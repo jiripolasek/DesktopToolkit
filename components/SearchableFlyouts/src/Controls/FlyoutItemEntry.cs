@@ -8,9 +8,13 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 internal sealed class FlyoutItemEntry(SearchableFlyoutItem item, bool hasChecks, bool hasIcons, bool rightToLeft)
 {
-    public SearchableFlyoutItem Item { get; } = item;
+    private static readonly SearchableFlyoutItem RetiredItem = new() { IsEnabled = false };
 
-    public DataTemplate? ChoiceTemplate { get; init; }
+    public SearchableFlyoutItem Item { get; private set; } = item;
+
+    internal bool IsRetired => ReferenceEquals(this.Item, RetiredItem);
+
+    public DataTemplate? ChoiceTemplate { get; set; }
 
     public int PositionInSet { get; internal set; }
 
@@ -27,6 +31,12 @@ internal sealed class FlyoutItemEntry(SearchableFlyoutItem item, bool hasChecks,
     public bool HasTemplatedContent => !this.Item.IsSeparator && this.ChoiceTemplate is not null;
 
     public Visibility SeparatorVisibility => this.Item.IsSeparator ? Visibility.Visible : Visibility.Collapsed;
+
+    internal void Retire()
+    {
+        this.Item = RetiredItem;
+        this.ChoiceTemplate = null;
+    }
 
     public static Visibility TextVisibility(string text)
     {

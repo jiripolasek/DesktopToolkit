@@ -29,6 +29,7 @@ public sealed partial class SearchableFlyoutItem : INotifyPropertyChanged
     private bool _isChecked;
     private bool _isSeparator;
     private bool _isVisible = true;
+    private bool? _shouldConstrainToRootBounds;
     private IconSource? _iconSource;
     private ICommand? _command;
     private object? _commandParameter;
@@ -117,6 +118,20 @@ public sealed partial class SearchableFlyoutItem : INotifyPropertyChanged
         set => this.SetProperty(ref this._isVisible, value);
     }
 
+    /// <summary>Gets or sets whether this item's submenu stays within the XAML root. The default is null, which inherits the parent flyout's setting.</summary>
+    public bool? ShouldConstrainToRootBounds
+    {
+        get => this._shouldConstrainToRootBounds;
+        set
+        {
+            if (this._shouldConstrainToRootBounds != value)
+            {
+                WindowedSubmenuCache.InvalidateGroup(this);
+                this.SetProperty(ref this._shouldConstrainToRootBounds, value);
+            }
+        }
+    }
+
     /// <summary>Gets or sets the icon displayed in preference to <see cref="Glyph"/>.</summary>
     public IconSource? IconSource
     {
@@ -146,6 +161,8 @@ public sealed partial class SearchableFlyoutItem : INotifyPropertyChanged
 
     internal bool HasChildren => this._hasChildren;
 
+    internal bool HasCachedWindowedSubmenu { get; set; }
+
     internal bool CanInvoke => this.IsVisible
                                && !this.IsSeparator
                                && this.IsEnabled
@@ -174,6 +191,11 @@ public sealed partial class SearchableFlyoutItem : INotifyPropertyChanged
         }
 
         this._hasChildren = hasChildren;
+        if (!hasChildren)
+        {
+            WindowedSubmenuCache.InvalidateGroup(this);
+        }
+
         this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.HasChildren)));
         this.NotifyCanExecuteChanged();
     }

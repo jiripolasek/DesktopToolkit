@@ -2,9 +2,11 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.XamlTypeInfo;
@@ -14,9 +16,7 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 internal static class MenuSearch
 {
-    // Component-only apps may lack the runtime version resource.
-    private static readonly Lazy<bool> _supportsSystemBackdropElement = new(static () =>
-        new XamlControlsXamlMetaDataProvider().GetXamlType("Microsoft.UI.Xaml.Controls.SystemBackdropElement") is not null);
+    private static readonly ConditionalWeakTable<Border, BackdropTarget> _backdrops = new();
 
     internal static string[] Tokenize(string query)
     {
@@ -118,24 +118,42 @@ internal static class MenuSearch
             themedBackground.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
         }
 
+        var child = host.Child;
+        if (_backdrops.TryGetValue(host, out var target) && (!enabled || !ReferenceEquals(target.Element, child)))
+        {
+            target.Member.SetValue(target.Element, null);
+            // Unloaded can release WinUI's backdrop link before it detaches the child visual.
+            ElementCompositionPreview.SetElementChildVisual(target.Element, null);
+            _backdrops.Remove(host);
+        }
+
         if (!enabled)
         {
             host.Child = null;
             return;
         }
 
-        if (host.Child is not null || !_supportsSystemBackdropElement.Value)
+        if (child is not null)
+        {
+            return;
+        }
+
+        // The WinUI 1.8 reference assembly does not include SystemBackdropElement.
+        var type = new XamlControlsXamlMetaDataProvider().GetXamlType("Microsoft.UI.Xaml.Controls.SystemBackdropElement");
+        if (type?.GetMember("SystemBackdrop") is not { } backdropMember)
         {
             return;
         }
 
         var corners = rounded ? " CornerRadius='{ThemeResource OverlayCornerRadius}'" : string.Empty;
-        host.Child = (UIElement)XamlReader.Load(
+        var backdrop = (UIElement)XamlReader.Load(
             "<SystemBackdropElement xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'"
             + " SystemBackdrop='{StaticResource MenuFlyoutSystemBackdrop}' IsHitTestVisible='False'"
             + " AutomationProperties.AccessibilityView='Raw'"
             + corners
             + " />");
+        _backdrops.Add(host, new BackdropTarget(backdrop, backdropMember));
+        host.Child = backdrop;
         host.ClearValue(Border.BackgroundProperty);
     }
 
@@ -165,4 +183,6 @@ internal static class MenuSearch
             ? FilterBoxPlacement.Top
             : FilterBoxPlacement.Bottom;
     }
+
+    private sealed record BackdropTarget(UIElement Element, IXamlMember Member);
 }

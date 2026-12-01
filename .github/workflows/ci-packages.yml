@@ -1,0 +1,60 @@
+name: Packages
+on:
+  workflow_call:
+    inputs:
+      full:
+        description: Check installed package consumers and retain the validated packages.
+        required: true
+        type: boolean
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env:
+      NET8_CONSUMER_SDK: '8.0.428'
+      NET10_CONSUMER_SDK: '10.0.404'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-winui
+        with:
+          dotnet-version: |
+            ${{ env.NET8_CONSUMER_SDK }}
+            ${{ env.NET10_CONSUMER_SDK }}
+            11.0.x
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('global.json', '**/*.csproj', '**/*.props', '**/*.targets', '**/[Nn]u[Gg]et.[Cc]onfig') }}
+          restore-keys: nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Test build and release scripts
+        run: Get-ChildItem ./eng/tests/*.Tests.ps1 -File | ForEach-Object { & $_.FullName }
+      - name: Build, test and pack the toolkit
+        env:
+          FULL_VALIDATION: ${{ inputs.full }}
+        run: ./eng/Build.ps1 -TestPackage:($env:FULL_VALIDATION -eq 'true')
+      - name: Check component package archives
+        if: ${{ !inputs.full }}
+        run: ./eng/Invoke-ComponentCheck.ps1 PackageCompatibility -Parameters @{ ArchiveOnly = $true }
+      - name: Verify installed package consumers
+        if: inputs.full
+        run: |
+          $sdks = @{ Net8SdkVersion = $env:NET8_CONSUMER_SDK; Net10SdkVersion = $env:NET10_CONSUMER_SDK }
+          ./eng/Invoke-ComponentCheck.ps1 PackageCompatibility -Parameters $sdks
+          ./eng/Test-Net10WinUIConsumers.ps1 -DotNetSdkVersion $env:NET10_CONSUMER_SDK
+      - name: Save validated NuGet packages
+        if: inputs.full
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ci-packages
+          path: |
+            artifacts/packages/*.nupkg
+            artifacts/packages/*.snupkg
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true

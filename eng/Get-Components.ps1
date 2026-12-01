@@ -17,13 +17,16 @@ $catalog = @(foreach ($dir in Get-ChildItem -Directory -LiteralPath (Join-Path $
     $project = "$base/src/$id.csproj"
     $test = if ($values.ComponentTestProject) { "$base/$($values.ComponentTestProject)" }
     $check = if ($values.ComponentPackageCheck) { "$base/$($values.ComponentPackageCheck)" }
-    foreach ($path in @($project, $test, $check) | Where-Object { $_ }) {
+    $integration = if ($values.ComponentIntegrationCheck) { "$base/$($values.ComponentIntegrationCheck)" }
+    $compatibility = if ($values.ComponentPackageCompatibilityCheck) { "$base/$($values.ComponentPackageCompatibilityCheck)" }
+    foreach ($path in @($project, $test, $check, $integration, $compatibility) | Where-Object { $_ }) {
         if (!(Test-Path -LiteralPath (Join-Path $root $path) -PathType Leaf)) { throw "Missing $path." }
     }
     [pscustomobject]@{
         slug = $slug; title = [string]$values.Title; stage = [string]$values.ComponentStage
         packageId = $id; version = $version; description = [string]$values.Description
         project = $project; testProject = $test; packageCheck = $check
+        integrationCheck = $integration; packageCompatibilityCheck = $compatibility
         hasSymbols = [string]$values.IncludeSymbols -ne 'false'
         tag = "$slug/v$version"
     }

@@ -7,11 +7,14 @@ using System.Diagnostics;
 using System.Globalization;
 using JPSoftworks.DesktopToolkit.Controls;
 using JPSoftworks.DesktopToolkit.Localization;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.XamlTypeInfo;
@@ -42,6 +45,25 @@ public partial class App : Application
     private async void RunTests(object sender, RoutedEventArgs args)
     {
         this._host.Loaded -= this.RunTests;
+        if (Environment.GetCommandLineArgs().Contains("--popup-lifetime"))
+        {
+            try
+            {
+                await this.CheckPopupLifetime();
+            }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine(error);
+                Environment.ExitCode = 1;
+            }
+            finally
+            {
+                this._window.Close();
+            }
+
+            return;
+        }
+
         (string Name, Func<Task> Run)[] cases =
         [
             (nameof(ThrowingLoaderFallsThroughPerKey), ThrowingLoaderFallsThroughPerKey),
@@ -51,15 +73,32 @@ public partial class App : Application
             (nameof(ResolvedStringsFollowCurrentUICulture), ResolvedStringsFollowCurrentUICulture),
             (nameof(ReswStringsFollowAppLanguage), ReswStringsFollowAppLanguage),
             (nameof(FilterTextNormalizesNull), FilterTextNormalizesNull),
+            (nameof(this.ClosedItemsFlyoutsCanBeCollected), this.ClosedItemsFlyoutsCanBeCollected),
+            (nameof(this.RetainedMenuViewReleasesClosedFlyout), this.RetainedMenuViewReleasesClosedFlyout),
+            (nameof(this.CanceledOpeningReleasesFlyout), this.CanceledOpeningReleasesFlyout),
+            (nameof(this.OpeningWithNestedDispatcherLoopKeepsSource), this.OpeningWithNestedDispatcherLoopKeepsSource),
+            (nameof(this.ClosedSubmenuReleasesParent), this.ClosedSubmenuReleasesParent),
+            (nameof(this.SubmenuCloseIsRaisedOnceAfterCancellation), this.SubmenuCloseIsRaisedOnceAfterCancellation),
+            (nameof(this.ReopenedItemsFlyoutAppliesFilterOnce), this.ReopenedItemsFlyoutAppliesFilterOnce),
+            (nameof(this.DiscardedDropDownsCanBeCollected), this.DiscardedDropDownsCanBeCollected),
             (nameof(EnglishTextIsAvailableByDefault), EnglishTextIsAvailableByDefault),
             (nameof(this.EmptyFlyoutPlaceholdersCanBeRestored), this.EmptyFlyoutPlaceholdersCanBeRestored),
             (nameof(this.DropDownTextUpdatesOpenFlyout), this.DropDownTextUpdatesOpenFlyout),
+            (nameof(this.DropDownHonorsWindowedPlacement), this.DropDownHonorsWindowedPlacement),
             (nameof(this.EqualChoicesKeepTheirSourceIndex), this.EqualChoicesKeepTheirSourceIndex),
             (nameof(this.NullChoicesPreserveSourceIndices), this.NullChoicesPreserveSourceIndices),
             (nameof(this.RefreshPreservesHighlightedChoice), this.RefreshPreservesHighlightedChoice),
             (nameof(this.ChoiceTemplateUsesOriginalItem), this.ChoiceTemplateUsesOriginalItem),
             (nameof(this.ChildChangesKeepSubmenuOpen), this.ChildChangesKeepSubmenuOpen),
-            (nameof(this.OpenSubmenusRefreshInheritedText), this.OpenSubmenusRefreshInheritedText),
+            (nameof(this.OpenSubmenusInheritFlyoutSettings), this.OpenSubmenusInheritFlyoutSettings),
+            (nameof(this.SubmenuPlacementUsesNearestOverride), this.SubmenuPlacementUsesNearestOverride),
+            (nameof(this.WindowedSiblingSubmenusReusePopup), this.WindowedSiblingSubmenusReusePopup),
+            (nameof(this.ReplacingWindowContentReleasesWindowedSubmenu), this.ReplacingWindowContentReleasesWindowedSubmenu),
+            (nameof(this.SubmenuHandoffHonorsCurrentRequest), this.SubmenuHandoffHonorsCurrentRequest),
+            (nameof(this.RemovedWindowedGroupIsCollectible), this.RemovedWindowedGroupIsCollectible),
+            (nameof(this.RemovingRetainedModelReleasesCachedSubmenu), this.RemovingRetainedModelReleasesCachedSubmenu),
+            (nameof(this.ResetDuringFinalizationReleasesWindowedBranch), this.ResetDuringFinalizationReleasesWindowedBranch),
+            (nameof(this.NestedWindowedSubmenuReusesPopupAfterReopen), this.NestedWindowedSubmenuReusesPopupAfterReopen),
             (nameof(this.AppendingChoicesScalesLinearly), this.AppendingChoicesScalesLinearly),
             (nameof(this.OpeningCanRebuildNativeMenu), this.OpeningCanRebuildNativeMenu),
             (nameof(this.UnnamedNativeSubmenuUsesParentFilterName), this.UnnamedNativeSubmenuUsesParentFilterName),
@@ -99,7 +138,8 @@ public partial class App : Application
         {
             ("JPSoftworks.DesktopToolkit.SearchableFlyouts", "DropDownDefaultPlaceholderText") => throw new InvalidOperationException(),
             ("JPSoftworks.DesktopToolkit.SearchableFlyouts", "DropDownDefaultNoResultsText") => " ",
-            ("JPSoftworks.DesktopToolkit.SearchableFlyouts", "MatchingCommandCountFormat") when ++attempts == 1 => throw new InvalidOperationException(),
+            ("JPSoftworks.DesktopToolkit.SearchableFlyouts", "MatchingCommandCountFormat") when ++attempts == 1 =>
+                throw new InvalidOperationException(),
             ("JPSoftworks.DesktopToolkit.SearchableFlyouts", "MatchingCommandCountFormat") => "Results: {0:N0}",
             _ => null,
         });
@@ -108,7 +148,8 @@ public partial class App : Application
             var picker = new SearchableDropDown();
             Check(picker.PlaceholderText == "Select an item", "A throwing lookup prevented the dropdown from using its default prompt.");
             Check(picker.NoResultsText == "No matching choices", "The loader's blank result replaced the default.");
-            Check(picker.Strings.MatchingCommandCountFormat == "Matching commands: {0:N0}", "A transient error skipped the default format.");
+            Check(
+                picker.Strings.MatchingCommandCountFormat == "Matching commands: {0:N0}", "A transient error skipped the default format.");
             Check(picker.Strings.MatchingCommandCountFormat == "Results: {0:N0}", "A transient loader error prevented a later lookup.");
         }
         finally
@@ -165,20 +206,26 @@ public partial class App : Application
             var items = new SearchableItemsFlyout();
             var native = new SearchableMenuFlyout();
             var placeholder = (TextBlock)picker.FindName("PlaceholderTextBlock");
-            Check(placeholder.Text == "First DropDownDefaultPlaceholderText" && strings.CommandCountFormat == "First CommandCountFormat",
+            Check(
+                placeholder.Text == "First DropDownDefaultPlaceholderText" && strings.CommandCountFormat == "First CommandCountFormat",
                 "The controls did not resolve the first loader values.");
 
             language = "Second";
             await Task.Run(ToolkitLocalization.InvalidateStringResources);
             await Until(() => placeholder.Text == "Second DropDownDefaultPlaceholderText");
-            Check(picker.DropDownFlyout.FilterPlaceholderText == "Second DropDownDefaultFilterPlaceholderText"
+            Check(
+                picker.DropDownFlyout.FilterPlaceholderText == "Second DropDownDefaultFilterPlaceholderText"
                 && picker.DropDownFlyout.FilterBoxAutomationName == "Second DropDownDefaultFilterBoxAutomationName"
                 && picker.DropDownFlyout.NoResultsText == "Fixed empty text", "The inner flyout lost its inherited or explicit text.");
-            Check(strings.CommandCountFormat == "Second CommandCountFormat" && strings.ChoiceCountFormat == "Fixed {0}"
+            Check(
+                strings.CommandCountFormat == "Second CommandCountFormat"
+                && strings.ChoiceCountFormat == "Fixed {0}"
                 && SearchableFlyoutStrings.Default.ChoiceCountFormat == "Second ChoiceCountFormat"
-                && strings.FilterSubmenuFormat == "Second FilterSubmenuFormat", "A flyout format ignored invalidation or lost its override.");
-            Check(items.FilterPlaceholderText == "Second DefaultFilterPlaceholderText" && native.NoResultsText == "Second DefaultNoResultsText",
-                "The flyout dependency properties retained old defaults.");
+                && strings.FilterSubmenuFormat == "Second FilterSubmenuFormat",
+                "A flyout format ignored invalidation or lost its override.");
+            Check(
+                items.FilterPlaceholderText == "Second DefaultFilterPlaceholderText"
+                && native.NoResultsText == "Second DefaultNoResultsText", "The flyout dependency properties retained old defaults.");
         }
         finally
         {
@@ -264,8 +311,7 @@ public partial class App : Application
             var strings = SearchableFlyoutStrings.Default;
             foreach (var (language, expected) in new[]
                      {
-                         ("en-US", "Type to search the test menu."),
-                         ("fr-FR", "Saisissez du texte pour rechercher dans le menu."),
+                         ("en-US", "Type to search the test menu."), ("fr-FR", "Saisissez du texte pour rechercher dans le menu."),
                          ("en-US", "Type to search the test menu."),
                      })
             {
@@ -298,6 +344,231 @@ public partial class App : Application
         Check(menuFlyout.FilterText == string.Empty, "The menu flyout getter must normalize a stored null filter.");
 
         return Task.CompletedTask;
+    }
+
+    private async Task ClosedItemsFlyoutsCanBeCollected()
+    {
+        var menus = new List<WeakReference<SearchableItemsFlyout>>();
+        for (var i = 0; i < 3; i++)
+        {
+            menus.Add(await ShowAndDismissFlyout());
+        }
+
+        await Until(
+            () =>
+            {
+                GC.Collect();
+                return menus.TrueForAll(menu => !menu.TryGetTarget(out _));
+            }, "Closed flyouts survived collection after their buttons were removed.");
+
+        async Task<WeakReference<SearchableItemsFlyout>> ShowAndDismissFlyout()
+        {
+            var menu = new SearchableItemsFlyout { Items = { new() { Text = "Command" } } };
+            var anchor = await this.AddControl(new Button { Flyout = menu });
+            menu.ShowAt(anchor);
+            try
+            {
+                await Until(() => menu.RealizedContainerCount > 0);
+                menu.FilterText = "pending";
+            }
+            finally
+            {
+                await DismissFlyout(menu);
+                anchor.Flyout = null;
+                this._host.Children.Remove(anchor);
+            }
+
+            return new(menu);
+        }
+    }
+
+    private async Task RetainedMenuViewReleasesClosedFlyout()
+    {
+        var (owner, list, row) = await OpenAndDismiss();
+        await Until(
+            () =>
+            {
+                GC.Collect();
+                return !owner.TryGetTarget(out _);
+            }, "A retained list or row kept its closed flyout alive.");
+        GC.KeepAlive(list);
+        GC.KeepAlive(row);
+
+        async Task<(WeakReference<SearchableItemsFlyout>, ListView, ListViewItem)> OpenAndDismiss()
+        {
+            var menu = new SearchableItemsFlyout { Items = { new() { Text = "Command" } } };
+            var anchor = await this.AddControl(new Button { Flyout = menu });
+            try
+            {
+                await ShowFlyout(menu, anchor);
+                var list = GetItemsList(menu);
+                await Until(() => list.ContainerFromIndex(0) is ListViewItem);
+                return (new(menu), list, (ListViewItem)list.ContainerFromIndex(0));
+            }
+            finally
+            {
+                await DismissFlyout(menu);
+                anchor.Flyout = null;
+                this._host.Children.Remove(anchor);
+            }
+        }
+    }
+
+    private async Task CanceledOpeningReleasesFlyout()
+    {
+        var source = new ObservableCollection<SearchableFlyoutItem> { new() { Text = "First" } };
+        var discarded = await CancelOpening(reopen: false);
+        await Until(
+            () =>
+            {
+                GC.Collect();
+                return !discarded.TryGetTarget(out _);
+            }, "A canceled flyout survived with its items source still alive.");
+
+        await CancelOpening(reopen: true);
+        GC.KeepAlive(source);
+
+        async Task<WeakReference<SearchableItemsFlyout>> CancelOpening(bool reopen)
+        {
+            var menu = new SearchableItemsFlyout { ItemsSource = source };
+            var anchor = await this.AddControl(new Button { Flyout = menu });
+            bool canceled = false;
+            menu.Opening += Cancel;
+            try
+            {
+                menu.ShowAt(anchor);
+                await Until(() => canceled);
+                Check(!menu.IsOpen, "Hide during Opening did not cancel the popup.");
+                if (reopen)
+                {
+                    menu.Opening -= Cancel;
+                    menu.ShowAt(anchor);
+                    await Until(() => menu.IsOpen && menu.RealizedContainerCount == 1);
+                    source.Add(new() { Text = "Second" });
+                    await Until(() => menu.FilteredItemCount == 2, "The reopened flyout stopped observing its source.");
+                    await DismissFlyout(menu);
+                }
+            }
+            finally
+            {
+                menu.Opening -= Cancel;
+                anchor.Flyout = null;
+                this._host.Children.Remove(anchor);
+            }
+
+            return new(menu);
+
+            void Cancel(object? sender, object args)
+            {
+                canceled = true;
+                menu.Hide();
+            }
+        }
+    }
+
+    private async Task OpeningWithNestedDispatcherLoopKeepsSource()
+    {
+        var source = new ObservableCollection<SearchableFlyoutItem> { new() { Text = "First" } };
+        var menu = new SearchableItemsFlyout { ItemsSource = source };
+        var anchor = await this.AddControl(new Button { Flyout = menu });
+        menu.Opening += (_, _) =>
+        {
+            var queue = menu.DispatcherQueue;
+            Check(queue.TryEnqueue(() => queue.EnqueueEventLoopExit()), "Unable to exit the nested dispatcher loop.");
+            queue.RunEventLoop(DispatcherRunOptions.QuitOnlyLocalLoop, null);
+        };
+        menu.ShowAt(anchor);
+        try
+        {
+            await Until(() => menu.IsOpen && menu.RealizedContainerCount == 1, "The modal opening lost the first item.");
+            source.Add(new() { Text = "Second" });
+            await Until(() => menu.FilteredItemCount == 2, "The modal opening lost its source subscription.");
+        }
+        finally
+        {
+            await DismissFlyout(menu);
+        }
+    }
+
+    private async Task ReopenedItemsFlyoutAppliesFilterOnce()
+    {
+        var menu = new SearchableItemsFlyout { Items = { new() { Text = "First" }, new() { Text = "Second" } } };
+        var anchor = await this.AddControl(new Button { Flyout = menu });
+        var changes = 0;
+        menu.FilterChanged += (_, _) => changes++;
+        for (var i = 0; i < 2; i++)
+        {
+            menu.ShowAt(anchor);
+            try
+            {
+                await Until(() => GetItemsList(menu) is { IsLoaded: true, Items.Count: 2 });
+                var before = changes;
+                menu.FilterText = "Second";
+                await Until(() => menu.FilteredItemCount == 1);
+                Check(changes == before + 1, "The flyout applied the filter more than once.");
+            }
+            finally
+            {
+                await DismissFlyout(menu);
+            }
+        }
+    }
+
+    private async Task DiscardedDropDownsCanBeCollected()
+    {
+        var (unloaded, items) = await LoadAndRemoveDropDown();
+        var neverLoaded = new WeakReference<SearchableDropDown>(new SearchableDropDown());
+        await Until(
+            () =>
+            {
+                GC.Collect();
+                return !unloaded.TryGetTarget(out _) && !neverLoaded.TryGetTarget(out _);
+            }, "A discarded dropdown survived collection.");
+        items.Add("Another choice");
+
+        async Task<(WeakReference<SearchableDropDown>, ObservableCollection<object>)> LoadAndRemoveDropDown()
+        {
+            var choice = new SearchableFlyoutItem { Text = "Choice" };
+            var picker = await this.AddControl(new SearchableDropDown { Items = { choice } });
+            choice.Text = "Pending edit";
+            this._host.Children.Remove(picker);
+            await Until(() => !picker.IsLoaded);
+            return (new(picker), picker.Items);
+        }
+    }
+
+    private static async Task ShowFlyout(SearchableItemsFlyout menu, FrameworkElement anchor)
+    {
+        var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        menu.Opened += OnOpened;
+        try
+        {
+            menu.ShowAt(anchor);
+            await opened.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        }
+        finally
+        {
+            menu.Opened -= OnOpened;
+        }
+
+        void OnOpened(object? sender, object args)
+        {
+            opened.TrySetResult();
+        }
+    }
+
+    private static Task DismissFlyout(FlyoutBase menu)
+    {
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        menu.Closed += OnClosed;
+        menu.Hide();
+        return closed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        void OnClosed(object? sender, object args)
+        {
+            menu.Closed -= OnClosed;
+            closed.SetResult();
+        }
     }
 
     private static Task EnglishTextIsAvailableByDefault()
@@ -349,7 +620,9 @@ public partial class App : Application
         dropdown.FilterPlaceholderText = string.Empty;
         ToolkitLocalization.InvalidateStringResources();
         Check(hint.Text == string.Empty && hint.Visibility == Visibility.Collapsed, "The closed dropdown displayed a suppressed hint.");
-        Check(dropdown.DropDownFlyout.FilterPlaceholderText == string.Empty && items.FilterPlaceholderText == string.Empty
+        Check(
+            dropdown.DropDownFlyout.FilterPlaceholderText == string.Empty
+            && items.FilterPlaceholderText == string.Empty
             && native.FilterPlaceholderText == string.Empty, "A flyout replaced an explicit empty filter hint.");
         dropdown.SelectedIndex = 0;
         Check(selected.Text == "Desktop" && selected.Visibility == Visibility.Visible, "A hidden hint also hid the selected item.");
@@ -360,10 +633,13 @@ public partial class App : Application
         dropdown.ClearValue(SearchableDropDown.FilterPlaceholderTextProperty);
         items.FilterPlaceholderText = null;
         native.ClearValue(SearchableMenuFlyout.FilterPlaceholderTextProperty);
-        Check(hint.Visibility == Visibility.Visible && hint.Text == "Select an item"
+        Check(
+            hint.Visibility == Visibility.Visible
+            && hint.Text == "Select an item"
             && dropdown.DropDownFlyout.FilterPlaceholderText == "Search...",
             "Resetting the dropdown hints did not restore their defaults.");
-        Check(items.FilterPlaceholderText == "Search commands..." && native.FilterPlaceholderText == "Search commands...",
+        Check(
+            items.FilterPlaceholderText == "Search commands..." && native.FilterPlaceholderText == "Search commands...",
             "Resetting a standalone flyout hint did not restore its default.");
     }
 
@@ -372,34 +648,36 @@ public partial class App : Application
     [WinRT.DynamicWindowsRuntimeCast(typeof(TextBlock))]
     private async Task DropDownTextUpdatesOpenFlyout()
     {
-        var picker = await this.AddControl(new SearchableDropDown
-        {
-            FilterBoxAutomationName = "Find a destination",
-            FilterPlaceholderText = "Search destinations...",
-            NoResultsText = "No matching destinations",
-            Strings = new SearchableFlyoutStrings
+        var picker = await this.AddControl(
+            new SearchableDropDown
             {
-                ChoiceCountFormat = string.Empty,
-                MatchingChoiceCountFormat = "{1}",
-                ChoicesName = " ",
-                KeyboardHelp = " ",
-            },
-            Items = { "Desktop" },
-        });
+                FilterBoxAutomationName = "Find a destination",
+                FilterPlaceholderText = "Search destinations...",
+                NoResultsText = "No matching destinations",
+                Strings = new SearchableFlyoutStrings
+                {
+                    ChoiceCountFormat = string.Empty, MatchingChoiceCountFormat = "{1}", ChoicesName = " ", KeyboardHelp = " ",
+                },
+                Items = { "Desktop" },
+            });
         var menu = picker.DropDownFlyout;
         menu.IsResultCountVisible = true;
         picker.IsDropDownOpen = true;
         try
         {
+            await Until(() => menu.FilteredItemCount == 1 && GetItemsList(menu) is { IsLoaded: true });
             var root = (FrameworkElement)menu.Content;
             var filter = (TextBox)root.FindName("FilterBox");
             var empty = (TextBlock)root.FindName("EmptyMessage");
             var resultCount = (TextBlock)root.FindName("ResultCount");
-            await Until(() => menu.FilteredItemCount == 1);
+            Check(
+                menu.ShouldConstrainToRootBounds && menu.IsConstrainedToRootBounds,
+                "The dropdown should open inside its XAML root by default.");
             Check(
                 AutomationProperties.GetName(filter) == "Find a destination"
                 && filter.PlaceholderText == "Search destinations..."
-                && AutomationProperties.GetName(GetItemsList(menu)) == "Choices", "The dropdown did not present its configured filter text.");
+                && AutomationProperties.GetName(GetItemsList(menu)) == "Choices",
+                "The dropdown did not present its configured filter text.");
             Check(
                 resultCount.Text == "Choices: 1 of 1" && AutomationProperties.GetItemStatus(filter) == "Matching choices: 1",
                 "Blank or invalid formats removed the result count or accessible status.");
@@ -425,7 +703,9 @@ public partial class App : Application
                 });
                 language = "Second";
                 ToolkitLocalization.InvalidateStringResources();
-                Check(AutomationProperties.GetName(filter) == "Second filter" && resultCount.Text == "Second 0/1"
+                Check(
+                    AutomationProperties.GetName(filter) == "Second filter"
+                    && resultCount.Text == "Second 0/1"
                     && empty.Text == "No destinations", "The open dropdown retained an old label or lost its explicit empty text.");
             }
             finally
@@ -434,7 +714,8 @@ public partial class App : Application
             }
 
             picker.FilterPlaceholderText = string.Empty;
-            Check(filter.PlaceholderText == string.Empty && AutomationProperties.GetName(filter) == "Filter choices",
+            Check(
+                filter.PlaceholderText == string.Empty && AutomationProperties.GetName(filter) == "Filter choices",
                 "Removing the open filter hint changed its accessible name or left stale text.");
             picker.FilterPlaceholderText = null;
             Check(filter.PlaceholderText == "Search...", "Resetting an open filter did not restore its default hint.");
@@ -442,6 +723,23 @@ public partial class App : Application
             menu.FilterBoxAutomationName = "Legacy filter name";
             picker.SelectedIndex = 0;
             Check(AutomationProperties.GetName(filter) == "Legacy filter name", "Selection overwrote the flyout's configured name.");
+        }
+        finally
+        {
+            menu.Hide();
+        }
+    }
+
+    private async Task DropDownHonorsWindowedPlacement()
+    {
+        var picker = await this.AddControl(new SearchableDropDown { Items = { "Choice" } });
+        var menu = picker.DropDownFlyout;
+        menu.ShouldConstrainToRootBounds = false;
+        picker.IsDropDownOpen = true;
+        try
+        {
+            await Until(() => menu.RealizedContainerCount > 0);
+            Check(!menu.IsConstrainedToRootBounds, "The dropdown did not honor its flyout's explicit windowed placement.");
         }
         finally
         {
@@ -514,11 +812,14 @@ public partial class App : Application
         var source = new ObservableCollection<SearchableFlyoutItem> { first, pending, other };
         picker.ItemsSource = source;
         picker.SelectedItem = first;
+        this._host.Children.Remove(picker);
+        await Until(() => !picker.IsLoaded);
+        await this.AddControl(picker);
         picker.IsDropDownOpen = true;
         try
         {
+            await Until(() => GetItemsList(picker.DropDownFlyout) is { IsLoaded: true, Items.Count: 3 });
             var rows = GetItemsList(picker.DropDownFlyout);
-            await Until(() => rows.Items.Count == 3 && rows.IsLoaded);
             rows.SelectedIndex = 1;
             var refreshed = false;
             picker.DropDownFlyout.FilterChanged += (_, _) => refreshed = true;
@@ -551,6 +852,7 @@ public partial class App : Application
         picker.IsDropDownOpen = true;
         try
         {
+            await Until(() => GetItemsList(picker.DropDownFlyout) is { IsLoaded: true });
             var rows = GetItemsList(picker.DropDownFlyout);
             await Until(() => FindRowText(rows.ContainerFromIndex(2), second.Description) is not null);
             Check(
@@ -618,15 +920,14 @@ public partial class App : Application
         var group = new SearchableFlyoutItem { AutomationName = "Group", Items = { new() { Text = "First" } } };
         var menu = new SearchableItemsFlyout
         {
-            Items = { group },
-            Strings = new SearchableFlyoutStrings { FilterSubmenuFormat = "Find in {0}" },
+            Items = { group }, Strings = new SearchableFlyoutStrings { FilterSubmenuFormat = "Find in {0}" },
         };
         var anchor = await this.AddControl(new Button { Content = "Open", Flyout = menu });
         menu.ShowAt(anchor);
         try
         {
+            await Until(() => GetItemsList(menu)?.ContainerFromIndex(0) is not null);
             var list = GetItemsList(menu);
-            await Until(() => list.ContainerFromIndex(0) is not null);
             var peer = FrameworkElementAutomationPeer.CreatePeerForElement(list);
             var groupPeer = peer.GetChildren().Single(child => child.GetName() == "Group");
             var expand = (IExpandCollapseProvider)groupPeer.GetPattern(PatternInterface.ExpandCollapse);
@@ -635,7 +936,9 @@ public partial class App : Application
             var submenu = VisualTreeHelper.GetOpenPopupsForXamlRoot(anchor.XamlRoot).Select(popup => popup.Child)
                 .Single(child => FindSubmenuList(child) is not null);
             var filter = (TextBox)FindNamedElement(submenu, "FilterBox")!;
-            Check(AutomationProperties.GetName(filter) == "Find in Group", "The submenu filter ignored the text-less item's accessible name.");
+            Check(
+                AutomationProperties.GetName(filter) == "Find in Group",
+                "The submenu filter ignored the text-less item's accessible name.");
             menu.FilterPlaceholderText = string.Empty;
             Check(filter.PlaceholderText == string.Empty, "The open submenu retained its parent's old filter hint.");
             menu.ClearValue(SearchableItemsFlyout.FilterPlaceholderTextProperty);
@@ -662,7 +965,7 @@ public partial class App : Application
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(TextBox))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(TextBlock))]
-    private async Task OpenSubmenusRefreshInheritedText()
+    private async Task OpenSubmenusInheritFlyoutSettings()
     {
         var inner = new SearchableFlyoutItem { Text = "Inner", Items = { new() { Text = "Save" } } };
         var menu = new SearchableItemsFlyout { Items = { new() { Items = { inner } } } };
@@ -672,9 +975,14 @@ public partial class App : Application
         {
             await ExpandOnlyGroup(() => GetItemsList(menu));
             await ExpandOnlyGroup(() => SubmenuList(anchor));
-            await Until(() => SubmenuRoot(2) is not null);
-            var first = SubmenuRoot(1)!;
-            var second = SubmenuRoot(2)!;
+            await Until(() => SubmenuPopup(anchor, 2) is not null);
+            var firstPopup = SubmenuPopup(anchor, 1)!;
+            var secondPopup = SubmenuPopup(anchor, 2)!;
+            Check(
+                menu.IsConstrainedToRootBounds && firstPopup.IsConstrainedToRootBounds && secondPopup.IsConstrainedToRootBounds,
+                "The default menu and its submenus should open inside the XAML root.");
+            var first = firstPopup.Child;
+            var second = secondPopup.Child;
             var parentFilter = (TextBox)FindNamedElement(first, "FilterBox")!;
             var filter = (TextBox)FindNamedElement(second, "FilterBox")!;
             var empty = (TextBlock)FindNamedElement(second, "EmptyMessage")!;
@@ -684,36 +992,125 @@ public partial class App : Application
             await Until(() => items.Items.Count == 0);
 
             menu.FilterBoxAutomationName = "Commands search";
-            menu.Strings = new() { FilterSubmenuFormat = "Search {0}", CommandCountFormat = "Hits {0}/{1}", MatchingCommandCountFormat = "Matches {0}" };
+            menu.Strings = new()
+            {
+                FilterSubmenuFormat = "Search {0}", CommandCountFormat = "Hits {0}/{1}", MatchingCommandCountFormat = "Matches {0}"
+            };
             menu.NoResultsText = "No commands here";
-            Check(AutomationProperties.GetName(parentFilter) == "Commands search" && AutomationProperties.GetName(filter) == "Search Inner",
+            Check(
+                AutomationProperties.GetName(parentFilter) == "Commands search" && AutomationProperties.GetName(filter) == "Search Inner",
                 "Open submenu filters kept their previous accessible names.");
-            Check(count.Text == "Hits 0/1" && AutomationProperties.GetHelpText(items) == "Matches 0" && empty.Text == "No commands here",
+            Check(
+                count.Text == "Hits 0/1" && AutomationProperties.GetHelpText(items) == "Matches 0" && empty.Text == "No commands here",
                 "The open nested submenu kept its previous count, status or empty message.");
-            Check(filter.Text == "missing" && ReferenceEquals(SubmenuRoot(2), second), "Updating inherited text reset or closed the filtered submenu.");
+            Check(
+                filter.Text == "missing" && ReferenceEquals(SubmenuPopup(anchor, 2)?.Child, second),
+                "Updating inherited text reset or closed the filtered submenu.");
         }
         finally
         {
             menu.Hide();
         }
+    }
 
-        DependencyObject? SubmenuRoot(int depth) => VisualTreeHelper.GetOpenPopupsForXamlRoot(anchor.XamlRoot)
-            .Select(popup => popup.Child).SingleOrDefault(child => FindSubmenuList(child, depth) is not null);
+    private async Task SubmenuPlacementUsesNearestOverride()
+    {
+        var windowed = (SearchableFlyoutItem)this.Resources["WindowedSubmenu"];
+        await Verify(windowed, root: true, first: false, second: false);
 
-        static async Task ExpandOnlyGroup(Func<ListView?> findList)
+        var inner = new SearchableFlyoutItem { Text = "Inner", Items = { new() { Text = "Run" } } };
+        var outer = new SearchableFlyoutItem { Text = "Outer", Items = { inner } };
+        await Verify(outer, root: false, first: false, second: false);
+        // Change placement after the first finalizer pass over discarded menus.
+        await Task.Run(() =>
         {
-            ListView? list = null;
-            await Until(() => (list = findList())?.ContainerFromIndex(0) is not null);
-            var peer = FrameworkElementAutomationPeer.CreatePeerForElement(list!);
-            peer.GetChildren().Select(child => child.GetPattern(PatternInterface.ExpandCollapse)).OfType<IExpandCollapseProvider>().Single().Expand();
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        });
+        outer.ShouldConstrainToRootBounds = true;
+        await Verify(outer, root: false, first: true, second: true);
+        inner.ShouldConstrainToRootBounds = false;
+        await Verify(outer, root: false, first: true, second: false);
+        outer.ShouldConstrainToRootBounds = null;
+        await Verify(outer, root: false, first: false, second: false);
+
+        async Task Verify(SearchableFlyoutItem group, bool root, bool first, bool second)
+        {
+            var menu = new SearchableItemsFlyout { ShouldConstrainToRootBounds = root, Items = { group } };
+            var anchor = await this.AddControl(new Button { Flyout = menu });
+            try
+            {
+                await ShowFlyout(menu, anchor);
+                await ExpandOnlyGroup(() => GetItemsList(menu));
+                await ExpandOnlyGroup(() => SubmenuList(anchor));
+                await Until(() => SubmenuList(anchor, 2)?.ContainerFromIndex(0) is not null);
+                var actual = (menu.IsConstrainedToRootBounds, SubmenuPopup(anchor, 1)!.IsConstrainedToRootBounds,
+                    SubmenuPopup(anchor, 2)!.IsConstrainedToRootBounds);
+                Check(
+                    actual == (root, first, second),
+                    $"Expected root, first and second popup bounds {(root, first, second)}. Observed {actual}.");
+            }
+            finally
+            {
+                menu.Hide();
+                await Until(() => !menu.IsOpen && SubmenuPopup(anchor, 1) is null);
+                anchor.Flyout = null;
+                this._host.Children.Remove(anchor);
+            }
         }
     }
 
-    private static ListView? SubmenuList(FrameworkElement anchor)
+    private async Task ClosedSubmenuReleasesParent()
+    {
+        var (list, parent) = await OpenAndRetire();
+        await Until(
+            () =>
+            {
+                GC.Collect();
+                return !parent.TryGetTarget(out _);
+            }, "A closed submenu's list retained the root flyout.");
+        GC.KeepAlive(list);
+
+        async Task<(ListView, WeakReference<SearchableItemsFlyout>)> OpenAndRetire()
+        {
+            var menu = new SearchableItemsFlyout { Items = { new() { Text = "More", Items = { new() { Text = "Run" } } } } };
+            var anchor = await this.AddControl(new Button { Flyout = menu });
+            menu.ShowAt(anchor);
+            try
+            {
+                await ExpandOnlyGroup(() => GetItemsList(menu));
+                await Until(() => SubmenuList(anchor)?.ContainerFromIndex(0) is not null);
+                return (SubmenuList(anchor)!, new(menu));
+            }
+            finally
+            {
+                menu.Hide();
+                anchor.Flyout = null;
+                this._host.Children.Remove(anchor);
+            }
+        }
+    }
+
+    private static async Task ExpandOnlyGroup(Func<ListView?> findList)
+    {
+        ListView? list = null;
+        await Until(() => (list = findList())?.ContainerFromIndex(0) is not null);
+        var peer = FrameworkElementAutomationPeer.CreatePeerForElement(list!);
+        peer.GetChildren().Select(child => child.GetPattern(PatternInterface.ExpandCollapse)).OfType<IExpandCollapseProvider>().Single()
+            .Expand();
+    }
+
+    private static Popup? SubmenuPopup(FrameworkElement anchor, int depth)
+    {
+        return VisualTreeHelper.GetOpenPopupsForXamlRoot(anchor.XamlRoot)
+            .SingleOrDefault(popup => FindSubmenuList(popup.Child, depth) is not null);
+    }
+
+    private static ListView? SubmenuList(FrameworkElement anchor, int depth = 1)
     {
         foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(anchor.XamlRoot))
         {
-            if (FindSubmenuList(popup.Child) is { } list)
+            if (FindSubmenuList(popup.Child, depth) is { } list)
             {
                 return list;
             }
@@ -809,9 +1206,7 @@ public partial class App : Application
                 return filter is { IsLoaded: true } && AutomationProperties.GetAutomationId(filter) == "NativeSearchFilterBoxDepth1";
             });
             var name = AutomationProperties.GetName(filter);
-            Check(
-                name == "Find an operation",
-                $"Expected the parent filter name for the unnamed native submenu, got '{name}'.");
+            Check(name == "Find an operation", $"Expected the parent filter name for the unnamed native submenu, got '{name}'.");
         }
         finally
         {
@@ -831,6 +1226,29 @@ public partial class App : Application
             CheckAcrylicBackground(themed, backdrop);
             menu.UseAcrylicBackdrop = false;
             CheckThemedBackground(themed, backdrop);
+            menu.UseAcrylicBackdrop = true;
+            var retired = backdrop.Child;
+            if (retired is not null)
+            {
+                await Until(() => ElementCompositionPreview.GetElementChildVisual(retired) is not null);
+            }
+
+            menu.Hide();
+            await Until(() => !menu.IsOpen && backdrop.Visibility == Visibility.Collapsed);
+            if (retired is not null)
+            {
+                var type = new XamlControlsXamlMetaDataProvider().GetXamlType("Microsoft.UI.Xaml.Controls.SystemBackdropElement");
+                Check(type.GetMember("SystemBackdrop").GetValue(retired) is null, "The closed menu kept its backdrop target connected.");
+                await Until(
+                    () => ElementCompositionPreview.GetElementChildVisual(retired) is null,
+                    "The discarded acrylic element retained its composition visual.");
+            }
+
+            CheckThemedBackground(themed, backdrop);
+
+            await ShowFlyout(menu, anchor);
+            await WaitForBackdropBordersAsync(menu);
+            CheckAcrylicBackground(themed, backdrop);
         }
         finally
         {
@@ -867,6 +1285,20 @@ public partial class App : Application
             var backdrop = (Border)FindNamedElement(header, "SearchFilterBackdrop")!;
             var themed = (Border)FindNamedElement(header, "SearchFilterThemedBackground")!;
             CheckBackdropOptIn(themed, backdrop, enabled => menu.UseAcrylicBackdrop = enabled);
+            menu.UseAcrylicBackdrop = true;
+            menu.Hide();
+            await Until(() => !menu.Items.Contains(header));
+            Check(
+                backdrop.Child is null && backdrop.Visibility == Visibility.Collapsed,
+                "The retired native menu header kept its acrylic layer.");
+
+            menu.ShowAt(anchor);
+            await Until(() => menu.FilteredItemCount == 1 && menu.Items.OfType<MenuSearchItem>().Any());
+            var reopened = menu.Items.OfType<MenuSearchItem>().First();
+            await Until(() => FindNamedElement(reopened, "SearchFilterBackdrop") is Border { IsLoaded: true });
+            CheckAcrylicBackground(
+                (Border)FindNamedElement(reopened, "SearchFilterThemedBackground")!,
+                (Border)FindNamedElement(reopened, "SearchFilterBackdrop")!);
         }
         finally
         {
@@ -951,14 +1383,14 @@ public partial class App : Application
         return control;
     }
 
-    private static async Task Until(Func<bool> condition)
+    private static async Task Until(Func<bool> condition, string message = "Expected UI state was not reached.")
     {
         var elapsed = Stopwatch.StartNew();
         while (!condition())
         {
             if (elapsed.Elapsed > TimeSpan.FromSeconds(5))
             {
-                throw new TimeoutException("Expected UI state was not reached.");
+                throw new TimeoutException(message);
             }
 
             await Task.Delay(20);
@@ -977,6 +1409,9 @@ public partial class App : Application
 
     private sealed class TestStringLoader(Func<string, string, string?> getString) : IStringResourceLoader
     {
-        public string? GetString(string catalogName, string key) => getString(catalogName, key);
+        public string? GetString(string catalogName, string key)
+        {
+            return getString(catalogName, key);
+        }
     }
 }

@@ -9,10 +9,15 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 internal sealed partial class FlyoutItemsListView : ListView
 {
-    internal SearchableItemsFlyout Menu { get; set; } = null!;
+    internal WeakReference<SearchableItemsFlyout>? Menu { get; set; }
 
     protected override AutomationPeer OnCreateAutomationPeer()
     {
-        return this.Menu is null || this.Menu.IsSelectionOnly ? base.OnCreateAutomationPeer() : new FlyoutItemsListAutomationPeer(this);
+        if (this.Menu is { } menu && menu.TryGetTarget(out var flyout) && !flyout.IsSelectionOnly)
+        {
+            return new FlyoutItemsListAutomationPeer(this, menu);
+        }
+
+        return base.OnCreateAutomationPeer();
     }
 }

@@ -19,9 +19,12 @@ foreach ($run in ($runs | ConvertFrom-Json)) {
         $run.head_repository.full_name -ne $Repository -or $run.event -notin 'push', 'workflow_dispatch') {
         continue
     }
-    $artifacts = gh api "$actions/runs/$($run.id)/artifacts?name=release-assets" | ConvertFrom-Json
+    $pages = gh api --paginate --slurp "$actions/runs/$($run.id)/artifacts?name=release-assets&per_page=100"
     if ($LASTEXITCODE -ne 0) { throw "Cannot list artifacts for CI run $($run.id)." }
-    $artifact = $artifacts.artifacts | Where-Object { $_.name -ceq 'release-assets' -and !$_.expired } | Select-Object -First 1
+    # Reruns can leave multiple release archives with the same name.
+    $artifact = ($pages | ConvertFrom-Json).artifacts |
+        Where-Object { $_.name -ceq 'release-assets' -and !$_.expired } |
+        Sort-Object -Property created_at, id -Descending | Select-Object -First 1
     if ($artifact) { break }
 }
 if (!$artifact) {
