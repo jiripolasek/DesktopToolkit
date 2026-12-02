@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -615,9 +616,11 @@ public partial class App
         Check(!args.Contains("--require-native-aot") || !RuntimeFeature.IsDynamicCodeSupported, "The release check requires Native AOT.");
         if (compareStock)
         {
-            var xaml = FileVersionInfo.GetVersionInfo(Path.Combine(AppContext.BaseDirectory, "Microsoft.UI.Xaml.dll"));
-            var input = FileVersionInfo.GetVersionInfo(Path.Combine(AppContext.BaseDirectory, "Microsoft.UI.Input.dll"));
-            Console.WriteLine($"Runtime WinUI={xaml.FileVersion}, Input={input.FileVersion}, OS={Environment.OSVersion.Version}");
+            using var process = Process.GetCurrentProcess();
+            var modules = process.Modules;
+            var xaml = GetModuleIdentity(modules, "Microsoft.UI.Xaml.dll");
+            var input = GetModuleIdentity(modules, "Microsoft.UI.Input.dll");
+            Console.WriteLine($"Runtime WinUI={xaml}, Input={input}, OS={Environment.OSVersion.Version}");
         }
 
         if (args.Contains("--mouse"))
@@ -675,6 +678,14 @@ public partial class App
             return (compareStock ? value.WindowsFitWithin(baseline) : value.FitsWithin(baseline))
                    && retired.All(item => !item.Page.TryGetTarget(out _) && !item.Flyout.TryGetTarget(out _));
         }
+    }
+
+    private static string GetModuleIdentity(ProcessModuleCollection modules, string name)
+    {
+        var module = modules.Cast<ProcessModule>().Single(candidate =>
+            string.Equals(candidate.ModuleName, name, StringComparison.OrdinalIgnoreCase));
+        using var file = File.OpenRead(module.FileName);
+        return $"{module.FileVersionInfo.FileVersion} (SHA256 {Convert.ToHexString(SHA256.HashData(file))})";
     }
 
     private static async Task Settle()

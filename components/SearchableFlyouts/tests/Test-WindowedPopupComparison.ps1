@@ -1,9 +1,10 @@
 $ErrorActionPreference = 'Stop'
 $compare = Join-Path $PSScriptRoot '../scripts/Compare-WindowedPopupLifetime.ps1'
+$runtime = "Runtime WinUI=test (SHA256 $('A' * 64)), Input=test (SHA256 $('B' * 64)), OS=test"
 
 function New-Samples([string]$Control, [bool]$Mouse, [bool]$Siblings = $false, [bool]$RepeatSiblings = $false) {
     "Native AOT=True, placement=windowed, control=$Control"
-    'Runtime WinUI=test, Input=test, OS=test'
+    $runtime
     'cycle,phase,popup,input,mit,composition,visible'
     if ($Siblings) {
         $popups = if ($Control -eq 'Toolkit') { 2 } else { 3 }
@@ -82,7 +83,8 @@ Test-Rejection $true '2,collected,1,3,3,18,0' '2,collected,2,4,4,23,0' 'more Com
 Test-Rejection $true '8,pointer-idle,1,3,3,24,1' '8,pointer-idle,1,3,3,25,1' 'more Composition handles'
 Test-Rejection $true '8,host-closed,0,1,1,14,0' '8,host-closed,0,1,1,15,0' 'more Composition handles'
 Test-Rejection $true '8,host-closed,0,1,1,14,0' '' 'Missing matched'
-Test-Rejection $true 'Runtime WinUI=test, Input=test, OS=test' 'Runtime WinUI=other' 'matching WinUI'
+Test-Rejection $true $runtime ($runtime.Replace('A' * 64, 'C' * 64)) 'matching WinUI'
+Test-Rejection $true $runtime 'Runtime WinUI=test, Input=test, OS=test' 'matching WinUI' -Both
 & $compare -StockLog (New-Samples 'WinUI MenuFlyout' $false $true) -ToolkitLog (New-Samples 'Toolkit' $false $true) -Siblings 6>$null
 Test-Rejection $false '8,open,2,4,4,21,2' '8,open,2,4,4,22,2' 'more Composition handles' -Siblings
 Test-Rejection $false '8,closed-held,2,4,4,17,0' '8,closed-held,2,4,4,18,0' 'more Composition handles' -Siblings

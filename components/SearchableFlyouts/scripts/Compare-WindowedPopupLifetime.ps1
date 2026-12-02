@@ -32,8 +32,11 @@ $stock = Read-Samples $StockLog 'WinUI MenuFlyout'
 $toolkit = Read-Samples $ToolkitLog 'Toolkit'
 $stockRuntime = @($StockLog -clike 'Runtime WinUI=*')
 $toolkitRuntime = @($ToolkitLog -clike 'Runtime WinUI=*')
-if ($stockRuntime.Count -ne 1 -or $toolkitRuntime.Count -ne 1 -or $stockRuntime[0] -cne $toolkitRuntime[0]) {
-    throw 'The stock and Toolkit runs require matching WinUI, Input and OS versions.'
+$digest = '\(SHA256 [0-9A-F]{64}\)'
+if ($stockRuntime.Count -ne 1 -or $toolkitRuntime.Count -ne 1 -or
+    $stockRuntime[0] -cnotmatch "^Runtime WinUI=.+ $digest, Input=.+ $digest, OS=.+$" -or
+    $stockRuntime[0] -cne $toolkitRuntime[0]) {
+    throw 'The stock and Toolkit runs require matching WinUI and Input binary hashes and OS versions.'
 }
 
 function Assert-Sample([string]$Key) {

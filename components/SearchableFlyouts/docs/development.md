@@ -65,7 +65,8 @@ after page removal. The mouse check also closes the host while a second window k
 process alive and accounts for the measured cost of closing a plain window.
 
 For explicit windowed placement, compare the Toolkit with stock `MenuFlyout` in fresh
-processes on the same runtime. The tests open nested groups, alternate between siblings,
+processes on the same runtime. Each process logs the versions and SHA-256 hashes of its
+loaded WinUI and Input DLLs. The tests open nested groups, alternate between siblings,
 collapse and reopen menus, and remove their pages. The last sibling run discards five
 menus in one process. Compare at the original idle sample. A diagnostic layout after a
 failure helps identify deferred native cleanup. Extra Toolkit HWNDs or Composition growth
@@ -82,6 +83,10 @@ this sequence. Stock `MenuFlyout` returned to zero on all five. A native trace s
 releases entering WinUI's `UIAffinityReleaseQueue` after its cleanup pass. The next layout
 destroyed the flyouts. A standalone app also reproduced delayed destruction with ordinary
 WinUI `Flyout` controls. [Issue 6](https://github.com/jiripolasek/DesktopToolkit/issues/6)
+
+WinUI merged a change that wakes the owning dispatcher when objects enter the release
+queue. WinUI 2.0.12 still depends on a later XAML tick to service those releases.
+[WinUI idle cleanup fix](https://github.com/microsoft/microsoft-ui-xaml/pull/12199)
 
 For an exported log with `baseline`, `open`, `collected` and `idle` rows, check for sustained
 growth with `./scripts/Test-PopupLifetimeLog.ps1 -Path ./popup-cycles.csv -BatchSize 2`.
