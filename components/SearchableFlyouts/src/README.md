@@ -71,8 +71,9 @@ by default. To keep the window overflow used by `0.1.0-preview.2`, set
 `ShouldConstrainToRootBounds="False"` on the flyout before its first opening.
 For a dropdown, set the property on `DropDownFlyout`.
 Each submenu inherits its parent's setting. Set `ShouldConstrainToRootBounds` on a group's
-`SearchableFlyoutItem` to override placement for that branch. Omit the value in XAML or set
-it to `null` in C# to inherit.
+`SearchableFlyoutItem` to override placement for that branch. Omit the value in XAML to inherit.
+In C#, `GetRootBoundsOverride()` returns `null` while the group inherits, and
+`ClearRootBoundsOverride()` restores inheritance.
 
 Windowed siblings can reuse one popup per parent. If only the root must cross the window
 edge, reuse the root flyout and constrain its top-level groups. Each new windowed popup

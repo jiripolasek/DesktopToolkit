@@ -19,7 +19,7 @@ Components can register additional checks in their `component.props`. Set `Compo
 ./eng/Invoke-ComponentCheck.ps1 Integration -Parameters @{ WindowsAppSdkVersion = '2.0.12' }
 ```
 
-Set `ComponentPackageCompatibilityCheck` for component-specific checks of built packages. CI passes `-ArchiveOnly` on pull requests and the consumer SDK versions (`-Net8SdkVersion` and `-Net10SdkVersion`) on full runs.
+Set `ComponentPackageCompatibilityCheck` for component-specific checks of built packages. CI passes the consumer SDK versions (`-Net8SdkVersion` and `-Net10SdkVersion`) on pull requests and full runs.
 
 Open [the solution](../JPSoftworks.DesktopToolkit.slnx), select x64 or ARM64, and choose the gallery or a component's dev app as the startup project. With WinApp CLI installed, you can also run the gallery from PowerShell.
 

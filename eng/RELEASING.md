@@ -4,9 +4,9 @@ One Git tag releases every package in the catalog and the gallery at the same ve
 `components/*/component.props` and in `gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj`, then check the package catalog with `./eng/Get-Components.ps1 -Tag v0.1.0-preview.2`.
 The check fails if any version differs from the tag.
 
-On pull requests, CI builds the Windows solution, runs the component tests, and checks the package archives. Component integration suites run in parallel on three WinUI configurations. The `validate` check requires the package job and every integration configuration to pass. [Package checks](../.github/workflows/ci-packages.yml) and [integration tests](../.github/workflows/ci-integration-tests.yml).
+On pull requests, CI builds the Windows solution, runs the component tests, and verifies the registered package consumers against the built NuGet archives. Component integration suites run in parallel on three WinUI configurations. The `validate` check requires the package job and every integration configuration to pass. [Package checks](../.github/workflows/ci-packages.yml) and [integration tests](../.github/workflows/ci-integration-tests.yml).
 
-On pushes to `main` and manual runs, CI also verifies trimmed and Native AOT package consumers. After validation, it checks the Gallery version against the catalog and bundles those same NuGet packages with the portable and single-file Gallery ZIPs for x64 and ARM64. [CI workflow](../.github/workflows/ci.yml).
+On pushes to `main` and manual runs, CI also verifies .NET 10 WinUI packages individually and together in trimmed and Native AOT apps. After validation, it checks the Gallery version against the catalog and bundles those same NuGet packages with the portable and single-file Gallery ZIPs for x64 and ARM64. [CI workflow](../.github/workflows/ci.yml).
 Run `./eng/Build.ps1 -TestPackage` on Windows to build, test, and pack the complete toolkit locally.
 Run `./eng/Publish-Gallery.ps1` to create both gallery downloads in `artifacts/gallery`, or pass `-Platform x64` or `-Platform ARM64` to build one architecture. Native AOT requires the Visual Studio C++ toolchain for the selected architectures.
 Pass `-SingleFile` to create ZIPs containing one self-contained Gallery executable and the license notices. The executable extracts its dependencies on first launch.

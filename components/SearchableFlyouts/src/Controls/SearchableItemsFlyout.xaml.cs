@@ -455,7 +455,7 @@ public sealed partial class SearchableItemsFlyout : Flyout
         this.ItemsList.SizeChanged += this.OnListSizeChanged;
         if (!this.ShouldConstrainToRootBounds
             && this._parentMenu is { _submenuItem: { HasChildren: true } group } parent
-            && !(group.ShouldConstrainToRootBounds ?? parent.ShouldConstrainToRootBounds))
+            && !(group.GetRootBoundsOverride() ?? parent.ShouldConstrainToRootBounds))
         {
             (parent._windowedGroups ??= new()).Remember(parent.ItemsSource ?? parent.Items, parent._sourceItems, group, this);
         }
@@ -1137,7 +1137,7 @@ public sealed partial class SearchableItemsFlyout : Flyout
             return;
         }
 
-        bool constrain = item.ShouldConstrainToRootBounds ?? this.ShouldConstrainToRootBounds;
+        bool constrain = item.GetRootBoundsOverride() ?? this.ShouldConstrainToRootBounds;
         SearchableItemsFlyout? submenu = null;
         if (!constrain)
         {

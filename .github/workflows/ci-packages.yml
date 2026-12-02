@@ -3,7 +3,7 @@ on:
   workflow_call:
     inputs:
       full:
-        description: Check installed package consumers and retain the validated packages.
+        description: Run the additional package checks and retain the validated packages.
         required: true
         type: boolean
 
@@ -38,15 +38,13 @@ jobs:
         env:
           FULL_VALIDATION: ${{ inputs.full }}
         run: ./eng/Build.ps1 -TestPackage:($env:FULL_VALIDATION -eq 'true')
-      - name: Check component package archives
-        if: ${{ !inputs.full }}
-        run: ./eng/Invoke-ComponentCheck.ps1 PackageCompatibility -Parameters @{ ArchiveOnly = $true }
-      - name: Verify installed package consumers
-        if: inputs.full
+      - name: Verify component package consumers
         run: |
           $sdks = @{ Net8SdkVersion = $env:NET8_CONSUMER_SDK; Net10SdkVersion = $env:NET10_CONSUMER_SDK }
           ./eng/Invoke-ComponentCheck.ps1 PackageCompatibility -Parameters $sdks
-          ./eng/Test-Net10WinUIConsumers.ps1 -DotNetSdkVersion $env:NET10_CONSUMER_SDK
+      - name: Verify .NET 10 WinUI package combinations
+        if: inputs.full
+        run: ./eng/Test-Net10WinUIConsumers.ps1 -DotNetSdkVersion $env:NET10_CONSUMER_SDK
       - name: Save validated NuGet packages
         if: inputs.full
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

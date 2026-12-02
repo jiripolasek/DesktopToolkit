@@ -118,18 +118,12 @@ public sealed partial class SearchableFlyoutItem : INotifyPropertyChanged
         set => this.SetProperty(ref this._isVisible, value);
     }
 
-    /// <summary>Gets or sets whether this item's submenu stays within the XAML root. The default is null, which inherits the parent flyout's setting.</summary>
-    public bool? ShouldConstrainToRootBounds
+    /// <summary>Gets or sets this group's root bounds constraint. The getter returns true when no override is set.</summary>
+    /// <remarks>The submenu inherits its parent flyout's setting until a value is assigned.</remarks>
+    public bool ShouldConstrainToRootBounds
     {
-        get => this._shouldConstrainToRootBounds;
-        set
-        {
-            if (this._shouldConstrainToRootBounds != value)
-            {
-                WindowedSubmenuCache.InvalidateGroup(this);
-                this.SetProperty(ref this._shouldConstrainToRootBounds, value);
-            }
-        }
+        get => this._shouldConstrainToRootBounds ?? true;
+        set => this.SetRootBoundsOverride(value);
     }
 
     /// <summary>Gets or sets the icon displayed in preference to <see cref="Glyph"/>.</summary>
@@ -177,6 +171,18 @@ public sealed partial class SearchableFlyoutItem : INotifyPropertyChanged
     /// <inheritdoc/>
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    /// <summary>Returns the group's explicit root bounds constraint, or null when the submenu inherits from its parent.</summary>
+    public bool? GetRootBoundsOverride()
+    {
+        return this._shouldConstrainToRootBounds;
+    }
+
+    /// <summary>Restores the parent flyout's placement setting for this group's submenu.</summary>
+    public void ClearRootBoundsOverride()
+    {
+        this.SetRootBoundsOverride(null);
+    }
+
     internal void NotifyCanExecuteChanged()
     {
         this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.CanInvoke)));
@@ -198,6 +204,18 @@ public sealed partial class SearchableFlyoutItem : INotifyPropertyChanged
 
         this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.HasChildren)));
         this.NotifyCanExecuteChanged();
+    }
+
+    private void SetRootBoundsOverride(bool? value)
+    {
+        if (this._shouldConstrainToRootBounds == value)
+        {
+            return;
+        }
+
+        WindowedSubmenuCache.InvalidateGroup(this);
+        this.SetProperty(ref this._shouldConstrainToRootBounds, value, nameof(this.ShouldConstrainToRootBounds));
+        this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.GetRootBoundsOverride)));
     }
 
     private void SetProperty<T>(ref T field, T value, [CallerMemberName] string? name = null)
