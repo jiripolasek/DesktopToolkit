@@ -96,17 +96,39 @@ public partial class App
 
     private async Task ReplacingWindowContentReleasesWindowedSubmenu()
     {
-        var baseline = await WaitForResources(_ => true, requireStable: true);
+        await this.CheckWindowContentReplacement(stockFirst: true);
+        await this.CheckWindowContentReplacement(stockFirst: false);
+    }
+
+    private async Task CheckWindowContentReplacement(bool stockFirst)
+    {
+        var originalWindows = new HashSet<PopupWindow>();
+        var baseline = await WaitForResources(_ => true, requireStable: true, windows: originalWindows);
         var replacement = new Button { Content = "Home" };
+        var observedWindows = new HashSet<PopupWindow>();
+        var liveWindows = new HashSet<PopupWindow>();
         try
         {
-            var owner = await ReplaceHost();
+            var (stock, toolkit) = await ReplaceHost();
+            observedWindows.UnionWith(stock.Windows);
+            observedWindows.UnionWith(toolkit.Windows);
             await Until(() => replacement.IsLoaded);
             replacement.Focus(FocusState.Programmatic);
-            var idle = await WaitForResources(value => value.WindowsFitWithin(baseline) && !owner.TryGetTarget(out _));
-            Check(
-                idle.WindowsFitWithin(baseline) && !owner.TryGetTarget(out _),
-                $"Replacing the window content retained a menu or popup HWND. Baseline={baseline}, idle={idle}.");
+            var idle = await WaitForResources(value => Released(value) && !stock.IsAlive && !toolkit.IsAlive, windows: liveWindows);
+            stock.CheckClosedAndCollected("MenuFlyout");
+            toolkit.CheckClosedAndCollected("Toolkit");
+            Check(idle.VisiblePopupWindows == baseline.VisiblePopupWindows, $"A discarded popup is still visible. {idle}");
+
+            var remaining = liveWindows.Except(originalWindows).ToArray();
+            Check(remaining.All(observedWindows.Contains), $"Window replacement left an unaccounted HWND. {idle}");
+            foreach (var kind in Enum.GetValues<PopupWindowKind>())
+            {
+                var stockCount = remaining.Count(w => w.Kind == kind && stock.Windows.Contains(w));
+                var toolkitCount = remaining.Count(w => w.Kind == kind && toolkit.Windows.Contains(w));
+                Check(
+                    toolkitCount <= stockCount,
+                    $"Window replacement retained extra {kind} HWNDs at idle. Stock={stockCount}, Toolkit={toolkitCount}. {idle}");
+            }
         }
         finally
         {
@@ -114,17 +136,70 @@ public partial class App
             await Until(() => this._host.IsLoaded);
         }
 
-        async Task<WeakReference<SearchableItemsFlyout>> ReplaceHost()
+        var restored = await WaitForResources(Released, windows: liveWindows);
+        Check(Released(restored), $"Restoring window content left popup HWNDs. Baseline={baseline}, restored={restored}.");
+
+        bool Released(PopupResources sample)
         {
+            return sample.WindowsFitWithin(baseline) && !observedWindows.Overlaps(liveWindows);
+        }
+
+        async Task<(DiscardedSubmenu Stock, DiscardedSubmenu Toolkit)> ReplaceHost()
+        {
+            // Both roots stay constrained. Only each explicit windowed child creates a bridge.
+            var command = new MenuFlyoutItem { Text = "Run" };
+            var stockChild = new MenuFlyout
+            {
+                ShouldConstrainToRootBounds = false, AreOpenCloseAnimationsEnabled = false, Items = { command }
+            };
+            var row = new Button { Content = "More", Flyout = stockChild };
+            var stockRoot = new Flyout { Content = row, ShouldConstrainToRootBounds = true, AreOpenCloseAnimationsEnabled = false };
+            var stockAnchor = await this.AddControl(new Button { Flyout = stockRoot });
             var menu = new SearchableItemsFlyout
             {
                 Items = { new() { Text = "More", ShouldConstrainToRootBounds = false, Items = { new() { Text = "Run" } } } }
             };
             var anchor = await this.AddControl(new Button { Flyout = menu });
-            await ReopenOnlySubmenu(menu, anchor);
+            var stock = new DiscardedSubmenu(stockRoot);
+            var toolkit = new DiscardedSubmenu(menu);
+            if (stockFirst)
+            {
+                await ExerciseStock();
+                await ExerciseToolkit();
+            }
+            else
+            {
+                await ExerciseToolkit();
+                await ExerciseStock();
+            }
+
+            Check(!stock.Windows.Overlaps(toolkit.Windows), "The two menus must own distinct HWNDs before window replacement.");
+            stockAnchor.Flyout = null;
             anchor.Flyout = null;
             this._window.Content = replacement;
-            return new(menu);
+            GC.KeepAlive(stockRoot);
+            GC.KeepAlive(menu);
+            return (stock, toolkit);
+
+            async Task ExerciseStock()
+            {
+                var before = PopupResources.CaptureWindows();
+                for (var visit = 0; visit < 2; visit++)
+                {
+                    await ShowFlyout(stockRoot, stockAnchor);
+                    await Until(() => row.IsLoaded);
+                    await ShowFlyout(stockChild, row);
+                    await Until(() => command.IsLoaded && command.ActualHeight > 0);
+                    stock.ObserveOpen(stockChild, before);
+                    await DismissFlyout(stockRoot);
+                }
+            }
+
+            async Task ExerciseToolkit()
+            {
+                var before = PopupResources.CaptureWindows();
+                await ReopenOnlySubmenu(menu, anchor, () => toolkit.ObserveOpen(GetOpenSubmenu(menu)!, before));
+            }
         }
     }
 
@@ -515,13 +590,14 @@ public partial class App
         }
     }
 
-    private static async Task ReopenOnlySubmenu(SearchableItemsFlyout menu, Button anchor)
+    private static async Task ReopenOnlySubmenu(SearchableItemsFlyout menu, Button anchor, Action? observeOpen = null)
     {
         for (int visit = 0; visit < 2; visit++)
         {
             await ShowFlyout(menu, anchor);
             await ExpandOnlyGroup(() => GetItemsList(menu));
             await Until(() => SubmenuList(anchor)?.ContainerFromIndex(0) is not null);
+            observeOpen?.Invoke();
             await DismissFlyout(menu);
         }
     }
@@ -614,14 +690,17 @@ public partial class App
         }
     }
 
-    private static async Task<PopupResources> WaitForResources(Func<PopupResources, bool> settled, bool requireStable = false)
+    private static async Task<PopupResources> WaitForResources(
+        Func<PopupResources, bool> settled,
+        bool requireStable = false,
+        HashSet<PopupWindow>? windows = null)
     {
         var elapsed = Stopwatch.StartNew();
         PopupResources? previous = null;
         while (true)
         {
             await Settle();
-            var sample = PopupResources.Capture();
+            var sample = PopupResources.Capture(out _, windows);
             bool stable = !requireStable || sample == previous;
             if (settled(sample) && stable)
             {
@@ -919,6 +998,50 @@ public partial class App
     {
         Console.WriteLine(
             $"{cycle},{phase},{sample.PopupWindows},{sample.InputSites},{sample.MessageWindows},{sample.CompositionHandles},{sample.VisiblePopupWindows}");
+    }
+
+    private sealed class DiscardedSubmenu(FlyoutBase root)
+    {
+        private readonly WeakReference<FlyoutBase> _root = new(root);
+        private WeakReference<FlyoutBase>? _child;
+        private int _closes;
+
+        internal HashSet<PopupWindow> Windows { get; } = [];
+
+        internal bool IsAlive => this._root.TryGetTarget(out _) || this._child?.TryGetTarget(out _) == true;
+
+        internal void ObserveOpen(FlyoutBase child, HashSet<PopupWindow> before)
+        {
+            var openWindows = new HashSet<PopupWindow>();
+            var resources = PopupResources.Capture(out var hwnd, openWindows);
+            Check(resources.VisiblePopupWindows == 1 && hwnd != 0, "Expected exactly one windowed submenu.");
+            this.Windows.UnionWith(openWindows.Except(before));
+            Check(this.Windows.Contains(new(hwnd, PopupWindowKind.Popup)), "The visible HWND did not belong to this submenu.");
+            if (this._child is null)
+            {
+                this._child = new(child);
+                child.Closed += this.OnClosed;
+            }
+            else
+            {
+                Check(
+                    this._child.TryGetTarget(out var previous) && ReferenceEquals(previous, child), "The submenu changed between visits.");
+            }
+        }
+
+        internal void CheckClosedAndCollected(string control)
+        {
+            bool rootAlive = this._root.TryGetTarget(out _);
+            bool childAlive = this._child?.TryGetTarget(out _) == true;
+            Check(
+                this._closes == 2 && !rootAlive && !childAlive,
+                $"{control} after window replacement: child Closed={this._closes}/2, root alive={rootAlive}, child alive={childAlive}.");
+        }
+
+        private void OnClosed(object? sender, object args)
+        {
+            this._closes++;
+        }
     }
 
     private sealed class FinalizationRoot(SearchableFlyoutItem group)

@@ -7,6 +7,15 @@ using System.Runtime.InteropServices;
 
 namespace JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.ControlTests;
 
+internal enum PopupWindowKind
+{
+    Popup,
+    InputSite,
+    Message
+}
+
+internal readonly record struct PopupWindow(nint Handle, PopupWindowKind Kind);
+
 internal readonly record struct PopupResources(int PopupWindows, int InputSites, int MessageWindows, int CompositionHandles)
 {
     internal int VisiblePopupWindows { get; private init; }
@@ -16,8 +25,16 @@ internal readonly record struct PopupResources(int PopupWindows, int InputSites,
         return Capture(out _);
     }
 
-    internal static PopupResources Capture(out nint visiblePopup)
+    internal static HashSet<PopupWindow> CaptureWindows()
     {
+        var windows = new HashSet<PopupWindow>();
+        Capture(out _, windows);
+        return windows;
+    }
+
+    internal static PopupResources Capture(out nint visiblePopup, HashSet<PopupWindow>? windows = null)
+    {
+        windows?.Clear();
         var seen = new HashSet<nint>();
         var popups = 0;
         var inputSites = 0;
@@ -52,6 +69,7 @@ internal readonly record struct PopupResources(int PopupWindows, int InputSites,
                 if (className.EndsWith("PopupWindowSiteBridge", StringComparison.Ordinal))
                 {
                     popups++;
+                    windows?.Add(new(hwnd, PopupWindowKind.Popup));
                     if (PopupResourceNative.IsWindowVisible(hwnd) != 0)
                     {
                         visible = hwnd;
@@ -61,10 +79,12 @@ internal readonly record struct PopupResources(int PopupWindows, int InputSites,
                 else if (className.EndsWith("InputSiteWindowClass", StringComparison.Ordinal))
                 {
                     inputSites++;
+                    windows?.Add(new(hwnd, PopupWindowKind.InputSite));
                 }
                 else if (className.EndsWith("MITMessageOnlyWindowClass", StringComparison.Ordinal))
                 {
                     messageWindows++;
+                    windows?.Add(new(hwnd, PopupWindowKind.Message));
                 }
 
                 CountChildren(hwnd);

@@ -71,6 +71,12 @@ menus in one process. Compare at the original idle sample. A diagnostic layout a
 failure helps identify deferred native cleanup. Extra Toolkit HWNDs or Composition growth
 above the stock budget block release.
 
+The window-content replacement check opens a constrained root with a windowed child
+twice for each control. It discards both menus in the same window replacement and
+compares their popup, input-site and message HWNDs at idle. A stock `MenuFlyout`
+child can also leave a hidden bridge at that point. Restoring the original window
+content must release every HWND observed for either submenu.
+
 On WinUI 2.6.5 the Toolkit retained two hidden popup HWNDs after a third page removal in
 this sequence. Stock `MenuFlyout` returned to zero on all five. A native trace showed final
 releases entering WinUI's `UIAffinityReleaseQueue` after its cleanup pass. The next layout

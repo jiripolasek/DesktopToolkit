@@ -537,7 +537,7 @@ public partial class App : Application
         }
     }
 
-    private static async Task ShowFlyout(SearchableItemsFlyout menu, FrameworkElement anchor)
+    private static async Task ShowFlyout(FlyoutBase menu, FrameworkElement anchor)
     {
         var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         menu.Opened += OnOpened;
