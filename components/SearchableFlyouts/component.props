@@ -8,6 +8,8 @@
     <ComponentSlug>searchable-flyouts</ComponentSlug>
     <ComponentStage>preview</ComponentStage>
     <ComponentTestProject>tests/SearchableFlyouts.ControlTests/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.ControlTests.csproj</ComponentTestProject>
+    <ComponentIntegrationCheck>tests/Test-Integration.ps1</ComponentIntegrationCheck>
     <ComponentPackageCheck>scripts/Test-Package.ps1</ComponentPackageCheck>
+    <ComponentPackageCompatibilityCheck>scripts/Test-PackageCompatibility.ps1</ComponentPackageCompatibilityCheck>
   </PropertyGroup>
 </Project>

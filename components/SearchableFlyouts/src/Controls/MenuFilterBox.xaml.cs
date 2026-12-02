@@ -158,6 +158,7 @@ internal static class MenuFilterBox
         private InputCursor? _previousCursor;
         private InputSystemCursor? _editingCursor;
         private bool _cursorRefreshQueued;
+        private bool _announcementPending;
         private string _keyboardHelp = string.Empty;
         private string _status = string.Empty;
         private string _announcedStatus = string.Empty;
@@ -168,7 +169,6 @@ internal static class MenuFilterBox
             this._timer = editor.DispatcherQueue.CreateTimer();
             this._timer.Interval = TimeSpan.FromMilliseconds(350);
             this._timer.IsRepeating = false;
-            this._timer.Tick += this.OnTick;
             editor.AddHandler(UIElement.PointerEnteredEvent, new PointerEventHandler(this.OnPointerMoved), true);
             editor.AddHandler(UIElement.PointerMovedEvent, new PointerEventHandler(this.OnPointerMoved), true);
             editor.PointerExited += (_, _) => this.RestoreCursor();
@@ -253,13 +253,29 @@ internal static class MenuFilterBox
             AutomationProperties.SetItemStatus(this._editor, status);
             this.UpdateHelpText();
             this._timer.Stop();
+            if (!this._announcementPending)
+            {
+                this._timer.Tick += this.OnTick;
+                this._announcementPending = true;
+            }
+
             this._timer.Start();
         }
 
         internal void CancelAnnouncements()
         {
-            this._timer.Stop();
+            this.StopAnnouncementTimer();
             this._announcedStatus = string.Empty;
+        }
+
+        private void StopAnnouncementTimer()
+        {
+            if (this._announcementPending)
+            {
+                this._timer.Stop();
+                this._timer.Tick -= this.OnTick;
+                this._announcementPending = false;
+            }
         }
 
         private void UpdateHelpText()
@@ -270,7 +286,7 @@ internal static class MenuFilterBox
 
         private void OnTick(DispatcherQueueTimer sender, object args)
         {
-            this._timer.Stop();
+            this.StopAnnouncementTimer();
             if (!this._editor.IsLoaded || this._editor.FocusState == FocusState.Unfocused || this._status == this._announcedStatus)
             {
                 return;

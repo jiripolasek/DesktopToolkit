@@ -66,6 +66,20 @@ and supports acrylic through `UseAcrylicBackdrop="True"`.
 Populate Commands with SearchableFlyoutItem objects. Use ICommand or ItemInvoked for execution.
 KeyboardAcceleratorText is a display hint; the host registers shortcuts for virtualized commands.
 
+`SearchableItemsFlyout` and the flyout owned by `SearchableDropDown` stay inside the app's XAML root
+by default. To keep the window overflow used by `0.1.0-preview.2`, set
+`ShouldConstrainToRootBounds="False"` on the flyout before its first opening.
+For a dropdown, set the property on `DropDownFlyout`.
+Each submenu inherits its parent's setting. Set `ShouldConstrainToRootBounds` on a group's
+`SearchableFlyoutItem` to override placement for that branch. Omit the value in XAML or set
+it to `null` in C# to inherit.
+
+Windowed siblings can reuse one popup per parent. If only the root must cross the window
+edge, reuse the root flyout and constrain its top-level groups. Each new windowed popup
+island can cost a Composition handle in WinUI. On WinUI 2.6.5, some discarded Toolkit menus
+also kept hidden popup windows until the next layout after a stock `MenuFlyout` had released
+its windows. [Known windowed placement issue](https://github.com/jiripolasek/DesktopToolkit/issues/6)
+
 ### Single selection
 
 ```xml

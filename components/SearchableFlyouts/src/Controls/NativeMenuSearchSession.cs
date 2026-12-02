@@ -140,6 +140,11 @@ internal sealed partial class NativeMenuSearchSession : IDisposable
         this._timer.Stop();
         this._timer.Tick -= this.OnTimerTick;
         this._filter.CancelAnnouncements();
+        if (this._filterBackdrop is not null)
+        {
+            MenuSearch.SetAcrylicBackdrop(this._filterBackdrop, this._filterThemedBackground, enabled: false);
+        }
+
         this._filter.TextChanged -= this.OnTextChanged;
         this._filter.ProcessKeyboardAccelerators -= this.OnProcessKeyboardAccelerators;
         this._filter.PreviewKeyDown -= this.OnFilterPreviewKeyDown;
@@ -268,7 +273,8 @@ internal sealed partial class NativeMenuSearchSession : IDisposable
         var filterName = this._owner.FilterBoxAutomationName;
         var label = this._parent is { } parent
             ? this._owner.Strings.Submenu(
-                SearchableFlyoutStrings.WithFallback(SearchableMenuFlyout.ItemText(parent), AutomationProperties.GetName(parent)), filterName)
+                SearchableFlyoutStrings.WithFallback(SearchableMenuFlyout.ItemText(parent), AutomationProperties.GetName(parent)),
+                filterName)
             : filterName;
         AutomationProperties.SetName(this._header, label);
         AutomationProperties.SetName(this._filter, label);

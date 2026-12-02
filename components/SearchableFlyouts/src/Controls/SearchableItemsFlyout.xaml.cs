@@ -38,16 +38,22 @@ public sealed partial class SearchableItemsFlyout : Flyout
     private readonly DispatcherQueueTimer _filterTimer;
     private readonly DispatcherQueueTimer _hoverTimer;
     private readonly Style _menuItemStyle;
+    private readonly WeakReference<SearchableItemsFlyout> _weakSelf;
     private INotifyCollectionChanged? _observableSource;
     private SearchableFlyoutItem[] _sourceItems = [];
     private List<SearchableFlyoutItem> _filteredItems = [];
     private FlyoutItemEntry[] _entries = [];
     private bool _entriesDirty;
-    private SearchableFlyoutItem? _hoveredItem;
+    private ListViewItem? _hoveredContainer;
     private bool _isOpen;
     private SearchableItemsFlyout? _parentMenu;
     private SearchableItemsFlyout? _submenu;
+    private SearchableItemsFlyout? _closingSubmenu;
     private SearchableFlyoutItem? _submenuItem;
+    private (SearchableFlyoutItem Item, bool FocusFilter)? _pendingSubmenu;
+    private int _submenuRequest;
+    private WindowedSubmenuCache? _windowedGroups;
+    private WeakReference<SearchableItemsFlyout>? _windowedSubmenu;
     private int _depth;
     private FilterBoxPlacement _effectiveFilterPlacement = FilterBoxPlacement.Top;
     private FlyoutPresenter? _presenter;
@@ -90,13 +96,11 @@ public sealed partial class SearchableItemsFlyout : Flyout
 
     /// <summary>Identifies the <see cref="FilterBoxAutomationName"/> dependency property.</summary>
     public static DependencyProperty FilterBoxAutomationNameProperty { get; } = DependencyProperty.Register(
-        nameof(FilterBoxAutomationName), typeof(string), typeof(SearchableItemsFlyout),
-        new PropertyMetadata(null, OnOptionsChanged));
+        nameof(FilterBoxAutomationName), typeof(string), typeof(SearchableItemsFlyout), new PropertyMetadata(null, OnOptionsChanged));
 
     /// <summary>Identifies the <see cref="FilterPlaceholderText"/> dependency property.</summary>
     public static DependencyProperty FilterPlaceholderTextProperty { get; } = DependencyProperty.Register(
-        nameof(FilterPlaceholderText), typeof(string), typeof(SearchableItemsFlyout),
-        new PropertyMetadata(null, OnOptionsChanged));
+        nameof(FilterPlaceholderText), typeof(string), typeof(SearchableItemsFlyout), new PropertyMetadata(null, OnOptionsChanged));
 
     /// <summary>Identifies the <see cref="IsResultCountVisible"/> dependency property.</summary>
     public static DependencyProperty IsResultCountVisibleProperty { get; } = DependencyProperty.Register(
@@ -104,8 +108,7 @@ public sealed partial class SearchableItemsFlyout : Flyout
 
     /// <summary>Identifies the <see cref="NoResultsText"/> dependency property.</summary>
     public static DependencyProperty NoResultsTextProperty { get; } = DependencyProperty.Register(
-        nameof(NoResultsText), typeof(string), typeof(SearchableItemsFlyout),
-        new PropertyMetadata(null, OnOptionsChanged));
+        nameof(NoResultsText), typeof(string), typeof(SearchableItemsFlyout), new PropertyMetadata(null, OnOptionsChanged));
 
     internal SearchableDropDown? DropDown { get; init; }
 
@@ -183,7 +186,8 @@ public sealed partial class SearchableItemsFlyout : Flyout
             }
 
             return this._parentMenu is { _submenuItem: { } item } parent
-                ? parent.Strings.Submenu(SearchableFlyoutStrings.WithFallback(item.Text, item.AutomationName), parent.FilterBoxAutomationName)
+                ? parent.Strings.Submenu(
+                    SearchableFlyoutStrings.WithFallback(item.Text, item.AutomationName), parent.FilterBoxAutomationName)
                 : this.DropDown?.FilterBoxAutomationName ?? SearchableFlyoutStrings.DefaultFilterBoxAutomationName;
         }
         set => this.SetValue(FilterBoxAutomationNameProperty, value);
@@ -195,9 +199,8 @@ public sealed partial class SearchableItemsFlyout : Flyout
     public string FilterPlaceholderText
     {
         get => WinUIResourceStrings.GetPlaceholderOverride((string?)this.GetValue(FilterPlaceholderTextProperty))
-            ?? this.DropDown?.FilterPlaceholderText
-            ?? this._parentMenu?.FilterPlaceholderText
-            ?? SearchableFlyoutStrings.DefaultFilterPlaceholderText;
+               ?? this.DropDown?.FilterPlaceholderText
+               ?? this._parentMenu?.FilterPlaceholderText ?? SearchableFlyoutStrings.DefaultFilterPlaceholderText;
         set => WinUIResourceStrings.SetTextValue(this, FilterPlaceholderTextProperty, value);
     }
 
@@ -232,37 +235,32 @@ public sealed partial class SearchableItemsFlyout : Flyout
     {
         this.InitializeComponent();
         this._menuItemStyle = this.ItemsList.ItemContainerStyle;
-        this.ItemsList.Menu = this;
+        this._weakSelf = new(this);
+        this.ConnectFlyoutEvents(this._weakSelf);
         this._filterTimer = this.DispatcherQueue.CreateTimer();
         this._filterTimer.Interval = TimeSpan.FromMilliseconds(70);
         this._filterTimer.IsRepeating = false;
-        this._filterTimer.Tick += (_, _) => this.ApplyFilter();
         this._hoverTimer = this.DispatcherQueue.CreateTimer();
         this._hoverTimer.Interval = TimeSpan.FromMilliseconds(400);
         this._hoverTimer.IsRepeating = false;
-        this._hoverTimer.Tick += (_, _) =>
-        {
-            if (this._isOpen && this._hoveredItem is { CanInvoke: true } item)
-            {
-                if (item.HasChildren)
-                {
-                    this.OpenSubmenu(item, focusFilter: false);
-                }
-                else
-                {
-                    this.CloseSubmenu();
-                }
-            }
-        };
         this.ApplyOptions();
-        WinUIResourceStrings.ObserveChanges(this, () =>
-        {
-            if (this._isOpen)
+        WinUIResourceStrings.ObserveChanges(
+            this, () =>
             {
-                this.ApplyOptions();
-                this.UpdateResultText();
-            }
-        });
+                if (this._isOpen)
+                {
+                    this.ApplyOptions();
+                    this.UpdateResultText();
+                }
+            });
+    }
+
+    internal void ReleaseCachedDescendants(SearchableFlyoutItem group)
+    {
+        if (this._weakSelf.TryGetTarget(out var submenu))
+        {
+            submenu._windowedGroups?.RemoveSource(group.Items);
+        }
     }
 
     /// <summary>Rereads the current source and reapplies the filter while the flyout is open. Call this after modifying a collection that does not report changes.</summary>
@@ -304,7 +302,16 @@ public sealed partial class SearchableItemsFlyout : Flyout
 
     private static void OnSourceChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
-        ((SearchableItemsFlyout)sender).Refresh();
+        var menu = (SearchableItemsFlyout)sender;
+        // Generated submenus temporarily unbind their source while closed.
+        var source = menu.ItemsSource;
+        bool unbindingSubmenu = source is null && menu._depth > 0;
+        if (!unbindingSubmenu && menu._windowedGroups?.ContainsSource(source ?? menu.Items) == false)
+        {
+            menu._windowedGroups = null;
+        }
+
+        menu.Refresh();
     }
 
     private static void OnOptionsChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -325,7 +332,8 @@ public sealed partial class SearchableItemsFlyout : Flyout
     {
         if (this.MenuBackdrop is not null)
         {
-            MenuSearch.SetAcrylicBackdrop(this.MenuBackdrop, this.MenuThemedBackground, this.UseAcrylicBackdrop, rounded: true);
+            MenuSearch.SetAcrylicBackdrop(
+                this.MenuBackdrop, this.MenuThemedBackground, this._isOpen && this.UseAcrylicBackdrop, rounded: true);
         }
 
         if (this._submenu is not null)
@@ -394,18 +402,67 @@ public sealed partial class SearchableItemsFlyout : Flyout
         this.MenuSurface.VerticalAlignment = atBottom ? VerticalAlignment.Bottom : VerticalAlignment.Top;
     }
 
-    private void OnOpening(object? sender, object args)
+    private void ConnectFlyoutEvents(WeakReference<SearchableItemsFlyout> menu)
     {
+        // A hidden native view can still hold its delegates after the flyout is discarded.
+        this.ItemsList.Menu = menu;
+        this.Opening += static (sender, _) => ((SearchableItemsFlyout)sender!).OnOpening();
+        this.Opened += static (sender, _) => ((SearchableItemsFlyout)sender!).OnOpened();
+        this.Closed += static (sender, _) => ((SearchableItemsFlyout)sender!).OnClosed();
+        this.LayoutRoot.Loading += (_, _) =>
+        {
+            if (menu.TryGetTarget(out var flyout) && flyout.IsOpen)
+            {
+                flyout.StartOpenSession();
+            }
+        };
+    }
+
+    private void OnOpening()
+    {
+        if (this._depth > 0 && this._parentMenu is null)
+        {
+            this.Hide();
+            return;
+        }
+
         this.SystemBackdrop = null;
-        this._isOpen = true;
-        this.ApplyBackdrop();
         this.LayoutRoot.FlowDirection = this.Target?.FlowDirection ?? FlowDirection.LeftToRight;
         this.ApplyOptions();
         if (this.ResetFilterOnOpen)
         {
             this.FilterText = string.Empty;
         }
+    }
 
+    private void StartOpenSession()
+    {
+        if (this._isOpen)
+        {
+            return;
+        }
+
+        // A canceled Opening never loads a popup and need not raise Closed.
+        this._isOpen = true;
+        this.LayoutRoot.KeyDown += this.OnRootKeyDown;
+        this.LayoutRoot.PointerPressed += this.OnSlotPointerPressed;
+        this.FilterBox.PreviewKeyDown += this.OnFilterKeyDown;
+        this.FilterBox.TextChanged += this.OnFilterTextChanged;
+        this.ItemsList.CharacterReceived += this.OnListCharacterReceived;
+        this.ItemsList.ContainerContentChanging += this.OnContainerContentChanging;
+        this.ItemsList.ItemClick += this.OnItemClick;
+        this.ItemsList.PreviewKeyDown += this.OnListKeyDown;
+        this.ItemsList.SizeChanged += this.OnListSizeChanged;
+        if (!this.ShouldConstrainToRootBounds
+            && this._parentMenu is { _submenuItem: { HasChildren: true } group } parent
+            && !(group.ShouldConstrainToRootBounds ?? parent.ShouldConstrainToRootBounds))
+        {
+            (parent._windowedGroups ??= new()).Remember(parent.ItemsSource ?? parent.Items, parent._sourceItems, group, this);
+        }
+
+        this._filterTimer.Tick += this.OnFilterTimerTick;
+        this._hoverTimer.Tick += this.OnHoverTimerTick;
+        this.ApplyBackdrop();
         this.Refresh();
         this.SetPopupHeight();
     }
@@ -424,8 +481,20 @@ public sealed partial class SearchableItemsFlyout : Flyout
         this.MenuSurface.MaxHeight = this.LayoutRoot.Height;
     }
 
-    private void OnOpened(object? sender, object args)
+    private void OnOpened()
     {
+        // WinUI can deliver a queued presenter load after the popup has closed.
+        if (!this.IsOpen)
+        {
+            return;
+        }
+
+        this.StartOpenSession();
+        if (this._presenter is not null)
+        {
+            this._presenter.SizeChanged -= this.OnPresenterSizeChanged;
+        }
+
         this._presenter = this.FindPresenter();
         if (this._presenter is not null && this.Target is not null)
         {
@@ -501,27 +570,78 @@ public sealed partial class SearchableItemsFlyout : Flyout
         }
     }
 
-    private void OnClosed(object? sender, object args)
+    private void OnClosed()
     {
         this._isOpen = false;
-        this._hoverTimer.Stop();
-        this._hoveredItem = null;
+        this.LayoutRoot.KeyDown -= this.OnRootKeyDown;
+        this.LayoutRoot.PointerPressed -= this.OnSlotPointerPressed;
+        this.FilterBox.PreviewKeyDown -= this.OnFilterKeyDown;
+        this.FilterBox.TextChanged -= this.OnFilterTextChanged;
+        this.ItemsList.CharacterReceived -= this.OnListCharacterReceived;
+        this.ItemsList.ContainerContentChanging -= this.OnContainerContentChanging;
+        this.ItemsList.ItemClick -= this.OnItemClick;
+        this.ItemsList.PreviewKeyDown -= this.OnListKeyDown;
+        this.ItemsList.SizeChanged -= this.OnListSizeChanged;
+        if (this.ItemsList.ItemsPanelRoot is { } panel)
+        {
+            foreach (var container in panel.Children.OfType<ListViewItem>())
+            {
+                this.DetachPointerHandlers(container);
+            }
+        }
+
+        this._filterTimer.Stop();
+        this._filterTimer.Tick -= this.OnFilterTimerTick;
+        this.CancelHover();
+        this._hoverTimer.Tick -= this.OnHoverTimerTick;
         if (this._presenter is not null)
         {
             this._presenter.SizeChanged -= this.OnPresenterSizeChanged;
+            if (this._depth > 0)
+            {
+                this._presenter.ClearValue(FrameworkElement.DataContextProperty);
+            }
+
             this._presenter = null;
         }
 
         this.CloseSubmenu();
-        this._filterTimer.Stop();
+        this.ApplyBackdrop();
         this.FilterBox.CancelAnnouncements();
         this.StopObserving();
         this._sourceItems = [];
         this._filteredItems = [];
+        this.RetireEntries();
         this._entries = [];
+        this.ItemsList.SelectedItem = null;
         this.ItemsList.ItemsSource = null;
         this.LayoutRoot.Height = double.NaN;
         this.MenuSurface.MaxHeight = double.PositiveInfinity;
+        if (this._parentMenu is { } parent)
+        {
+            this._parentMenu = null;
+            this.ItemsSource = null;
+            if (ReferenceEquals(parent._submenu, this))
+            {
+                var item = parent._submenuItem;
+                parent._submenu = null;
+                parent._submenuItem = null;
+                if (item is not null)
+                {
+                    parent.NotifyAutomationState(item);
+                }
+            }
+
+            if (ReferenceEquals(parent._closingSubmenu, this))
+            {
+                // WinUI releases the old placement target after Closed returns.
+                if (parent._pendingSubmenu is null || !parent.DispatcherQueue.TryEnqueue(() => parent.ReopenSubmenu(this)))
+                {
+                    parent._closingSubmenu = null;
+                    parent._pendingSubmenu = null;
+                }
+            }
+        }
     }
 
     private void StopObserving()
@@ -544,6 +664,15 @@ public sealed partial class SearchableItemsFlyout : Flyout
 
         this._observedItems.Clear();
         this._observedCommands.Clear();
+    }
+
+    private void RetireEntries()
+    {
+        // WinUI can retain recycled rows and their automation peers after removal.
+        foreach (var entry in this._entries)
+        {
+            entry.Retire();
+        }
     }
 
     private void OnSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs args)
@@ -593,11 +722,15 @@ public sealed partial class SearchableItemsFlyout : Flyout
         this.FilterText = this.FilterBox.Text;
     }
 
+    private void OnFilterTimerTick(DispatcherQueueTimer sender, object args)
+    {
+        this.ApplyFilter();
+    }
+
     private void ApplyFilter(SearchableFlyoutItem? preferredItem = null)
     {
         this._filterTimer.Stop();
-        this._hoverTimer.Stop();
-        this._hoveredItem = null;
+        this.CancelHover();
         this.CloseSubmenu();
         var current = (this.ItemsList.SelectedItem as FlyoutItemEntry)?.Item;
         var selected = preferredItem ?? (current is not null && this._sourceItems.Contains(current) ? current : this.SelectedItem);
@@ -615,6 +748,7 @@ public sealed partial class SearchableItemsFlyout : Flyout
             var hasIcons = this._sourceItems.Any(item =>
                 item.IsVisible && (!string.IsNullOrEmpty(item.Glyph) || item.IconSource is not null));
             var choiceTemplate = this.DropDown?.ItemTemplate;
+            this.RetireEntries();
             this._entries = this._filteredItems.Select(item =>
                 new FlyoutItemEntry(item, hasChecks, hasIcons, this.LayoutRoot.FlowDirection == FlowDirection.RightToLeft)
                 {
@@ -647,8 +781,7 @@ public sealed partial class SearchableItemsFlyout : Flyout
             resultCount, this._sourceItems.Count(item => item.IsVisible && !item.IsSeparator), this.IsSelectionOnly);
         var menuName = AutomationProperties.GetName(this);
         AutomationProperties.SetName(
-            this.ItemsList,
-            SearchableFlyoutStrings.WithFallback(menuName, this.Strings.ListName(this.IsSelectionOnly)));
+            this.ItemsList, SearchableFlyoutStrings.WithFallback(menuName, this.Strings.ListName(this.IsSelectionOnly)));
         var status = this.Strings.Matches(resultCount, this.IsSelectionOnly);
         AutomationProperties.SetHelpText(this.ItemsList, status);
         this.FilterBox.SetResultStatus(resultCount == 0 ? this.NoResultsText : status);
@@ -668,7 +801,21 @@ public sealed partial class SearchableItemsFlyout : Flyout
     [WinRT.DynamicWindowsRuntimeCast(typeof(ListViewItem))]
     private void OnContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
     {
-        if (!args.InRecycleQueue && args.Item is FlyoutItemEntry entry && args.ItemContainer is ListViewItem container)
+        if (args.ItemContainer is not ListViewItem container)
+        {
+            return;
+        }
+
+        if (args.InRecycleQueue)
+        {
+            if (ReferenceEquals(container, this._hoveredContainer))
+            {
+                this.CancelHover();
+            }
+
+            this.DetachPointerHandlers(container);
+        }
+        else if (args.Item is FlyoutItemEntry entry)
         {
             this.UpdateContainer(container, entry.Item);
             if (this.IsSelectionOnly)
@@ -706,8 +853,7 @@ public sealed partial class SearchableItemsFlyout : Flyout
             container.ClearValue(Control.PaddingProperty);
         }
 
-        container.PointerEntered -= this.OnItemPointerEntered;
-        container.PointerExited -= this.OnItemPointerExited;
+        this.DetachPointerHandlers(container);
         if (!this.IsSelectionOnly)
         {
             container.PointerEntered += this.OnItemPointerEntered;
@@ -718,6 +864,12 @@ public sealed partial class SearchableItemsFlyout : Flyout
             container, item.IsSeparator ? string.Empty : string.IsNullOrEmpty(item.AutomationName) ? item.Text : item.AutomationName);
         AutomationProperties.SetHelpText(container, item.AutomationHelpText);
         AutomationProperties.SetAutomationId(container, item.AutomationId);
+    }
+
+    private void DetachPointerHandlers(ListViewItem container)
+    {
+        container.PointerEntered -= this.OnItemPointerEntered;
+        container.PointerExited -= this.OnItemPointerExited;
     }
 
     internal void UpdateChoiceTemplate()
@@ -771,20 +923,27 @@ public sealed partial class SearchableItemsFlyout : Flyout
             item.IsChecked = !item.IsChecked;
         }
 
-        var root = this;
-        while (root._parentMenu is not null)
+        this.InvokeAndNotify(new FlyoutItemInvokedEventArgs(item), executeCommand: !this.IsSelectionOnly);
+    }
+
+    private void InvokeAndNotify(FlyoutItemInvokedEventArgs args, bool executeCommand)
+    {
+        if (this._parentMenu is { } parent)
         {
-            root = root._parentMenu;
+            parent.InvokeAndNotify(args, executeCommand);
+        }
+        else
+        {
+            this.CloseSubmenu();
+            this.Hide();
+            if (executeCommand)
+            {
+                var item = args.InvokedItem;
+                item.Command?.Execute(item.CommandParameter);
+            }
         }
 
-        root.CloseSubmenu();
-        root.Hide();
-        if (!this.IsSelectionOnly)
-        {
-            item.Command?.Execute(item.CommandParameter);
-        }
-
-        this.ItemInvoked?.Invoke(this, new FlyoutItemInvokedEventArgs(item));
+        this.ItemInvoked?.Invoke(this, args);
     }
 
     internal bool IsSubmenuOpen(SearchableFlyoutItem item)
@@ -794,7 +953,7 @@ public sealed partial class SearchableItemsFlyout : Flyout
 
     internal void CollapseSubmenu(SearchableFlyoutItem item)
     {
-        if (ReferenceEquals(this._submenuItem, item))
+        if (ReferenceEquals(this._pendingSubmenu?.Item ?? this._submenuItem, item))
         {
             this.CloseSubmenu();
         }
@@ -857,32 +1016,50 @@ public sealed partial class SearchableItemsFlyout : Flyout
         this.FocusFilterForEditing();
     }
 
+    private void OnHoverTimerTick(DispatcherQueueTimer sender, object args)
+    {
+        if (this._isOpen
+            && this._hoveredContainer is { } container
+            && this.ItemsList.ItemFromContainer(container) is FlyoutItemEntry { Item: { CanInvoke: true } item })
+        {
+            if (item.HasChildren)
+            {
+                this.OpenSubmenu(item, focusFilter: false);
+            }
+            else
+            {
+                this.CloseSubmenu();
+            }
+        }
+    }
+
     [WinRT.DynamicWindowsRuntimeCast(typeof(ListViewItem))]
     private void OnItemPointerEntered(object sender, PointerRoutedEventArgs args)
     {
         if (args.Pointer.PointerDeviceType == PointerDeviceType.Mouse
             && sender is ListViewItem container
-            && this.ItemsList.ItemFromContainer(container) is FlyoutItemEntry { Item.CanInvoke: true } entry)
+            && this.ItemsList.ItemFromContainer(container) is FlyoutItemEntry { Item.CanInvoke: true })
         {
-            this._hoveredItem = entry.Item;
+            this._hoveredContainer = container;
             this._hoverTimer.Stop();
             this._hoverTimer.Start();
         }
     }
 
-    [WinRT.DynamicWindowsRuntimeCast(typeof(ListViewItem))]
     private void OnItemPointerExited(object sender, PointerRoutedEventArgs args)
     {
-        if (sender is ListViewItem container
-            && this.ItemsList.ItemFromContainer(container) is FlyoutItemEntry entry
-            && ReferenceEquals(this._hoveredItem, entry.Item))
+        if (ReferenceEquals(sender, this._hoveredContainer))
         {
-            this._hoveredItem = null;
-            this._hoverTimer.Stop();
+            this.CancelHover();
         }
     }
 
-    [WinRT.DynamicWindowsRuntimeCast(typeof(ListViewItem))]
+    private void CancelHover()
+    {
+        this._hoverTimer.Stop();
+        this._hoveredContainer = null;
+    }
+
     internal void OpenSubmenu(SearchableFlyoutItem item, bool focusFilter = true)
     {
         if (!item.HasChildren || !item.CanInvoke)
@@ -890,7 +1067,14 @@ public sealed partial class SearchableItemsFlyout : Flyout
             return;
         }
 
-        if (ReferenceEquals(this._submenuItem, item) && this._submenu is { _isOpen: true })
+        var request = ++this._submenuRequest;
+        if (this._pendingSubmenu is not null)
+        {
+            this._pendingSubmenu = (item, focusFilter);
+            return;
+        }
+
+        if (ReferenceEquals(this._submenuItem, item) && this._submenu is { IsOpen: true })
         {
             if (focusFilter)
             {
@@ -901,50 +1085,93 @@ public sealed partial class SearchableItemsFlyout : Flyout
         }
 
         this.CloseSubmenu();
+        if (request != this._submenuRequest || !this.IsOpen)
+        {
+            return;
+        }
+
+        if (this._closingSubmenu is not null)
+        {
+            this._pendingSubmenu = (item, focusFilter);
+        }
+        else if (this._submenu is null)
+        {
+            this.ShowSubmenu(item, focusFilter);
+        }
+    }
+
+    private void ReopenSubmenu(SearchableItemsFlyout closed)
+    {
+        if (!ReferenceEquals(this._closingSubmenu, closed))
+        {
+            return;
+        }
+
+        this._closingSubmenu = null;
+        var pending = this._pendingSubmenu;
+        this._pendingSubmenu = null;
+        if (pending is { } next
+            && this.IsOpen
+            && this.LayoutRoot.IsLoaded
+            && next.Item is { HasChildren: true, CanInvoke: true, IsVisible: true })
+        {
+            this.ShowSubmenu(next.Item, next.FocusFilter);
+        }
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ListViewItem))]
+    private void ShowSubmenu(SearchableFlyoutItem item, bool focusFilter)
+    {
         var entry = this._entries.FirstOrDefault(entry => ReferenceEquals(entry.Item, item));
         if (entry is null)
         {
             return;
         }
 
+        var request = this._submenuRequest;
         this.ItemsList.SelectedItem = entry;
         this.ItemsList.ScrollIntoView(entry);
         this.ItemsList.UpdateLayout();
-        if (this.ItemsList.ContainerFromItem(entry) is not ListViewItem anchor)
+        if (request != this._submenuRequest || !this.IsOpen || this.ItemsList.ContainerFromItem(entry) is not ListViewItem anchor)
         {
             return;
         }
 
-        var submenu = new SearchableItemsFlyout
+        bool constrain = item.ShouldConstrainToRootBounds ?? this.ShouldConstrainToRootBounds;
+        SearchableItemsFlyout? submenu = null;
+        if (!constrain)
         {
-            ItemsSource = item.Items,
-            FilterBoxPlacement = this.FilterBoxPlacement,
-            FlyoutWidth = this.FlyoutWidth,
-            MaxListHeight = this.MaxListHeight,
-            UseAcrylicBackdrop = this.UseAcrylicBackdrop,
-            IsResultCountVisible = this.IsResultCountVisible,
-            Placement = FlyoutPlacementMode.RightEdgeAlignedTop,
-            ShowMode = focusFilter ? FlyoutShowMode.Standard : FlyoutShowMode.Transient,
-            _focusFilterOnOpen = focusFilter,
-            _parentMenu = this,
-            _depth = this._depth + 1,
-        };
+            this._windowedSubmenu?.TryGetTarget(out submenu);
+        }
+
+        if (submenu is null || submenu._parentMenu is not null || submenu.XamlRoot is { } root && !Equals(root, anchor.XamlRoot))
+        {
+            submenu = new SearchableItemsFlyout
+            {
+                ShouldConstrainToRootBounds = constrain, Placement = FlyoutPlacementMode.RightEdgeAlignedTop, _depth = this._depth + 1,
+            };
+            if (!constrain)
+            {
+                this._windowedGroups = null;
+                this._windowedSubmenu = submenu._weakSelf;
+            }
+        }
+
+        submenu._parentMenu = this;
+        submenu._focusFilterOnOpen = focusFilter;
+        submenu.ItemsSource = item.Items;
+        submenu.FilterBoxPlacement = this.FilterBoxPlacement;
+        submenu.FlyoutWidth = this.FlyoutWidth;
+        submenu.MaxListHeight = this.MaxListHeight;
+        submenu.UseAcrylicBackdrop = this.UseAcrylicBackdrop;
+        submenu.IsResultCountVisible = this.IsResultCountVisible;
+        submenu.ShowMode = focusFilter ? FlyoutShowMode.Standard : FlyoutShowMode.Transient;
         var suffix = $"Depth{submenu._depth}";
         AutomationProperties.SetAutomationId(submenu.FilterBox, $"MenuFilterBox{suffix}");
         AutomationProperties.SetAutomationId(submenu.ItemsList, $"FilteredMenuItems{suffix}");
         AutomationProperties.SetAutomationId(submenu.ResultCount, $"MenuResultCount{suffix}");
         AutomationProperties.SetAutomationId(submenu.EmptyMessage, $"MenuEmptyMessage{suffix}");
         AutomationProperties.SetAutomationId(submenu.MenuSurface, $"MenuSurface{suffix}");
-        submenu.ItemInvoked += (_, args) => this.ItemInvoked?.Invoke(this, args);
-        submenu.Closed += (_, _) =>
-        {
-            if (ReferenceEquals(this._submenu, submenu))
-            {
-                this._submenu = null;
-                this._submenuItem = null;
-                this.NotifyAutomationState(item);
-            }
-        };
         this._submenu = submenu;
         this._submenuItem = item;
         // Inset the exclusion area to allow the native 5-DIP submenu overlap.
@@ -968,9 +1195,42 @@ public sealed partial class SearchableItemsFlyout : Flyout
     {
         var submenu = this._submenu;
         var item = this._submenuItem;
+        this._pendingSubmenu = null;
         this._submenu = null;
         this._submenuItem = null;
-        submenu?.Hide();
+        if (submenu is not null)
+        {
+            submenu.CloseSubmenu();
+            if (submenu.IsOpen)
+            {
+                this._closingSubmenu = submenu;
+                submenu.Hide();
+                if (submenu.IsOpen)
+                {
+                    this._closingSubmenu = null;
+                    this._submenu = submenu;
+                    this._submenuItem = item;
+                    return;
+                }
+            }
+            else if (submenu._isOpen)
+            {
+                // Hide already committed. Closed will finish the pending switch.
+                this._closingSubmenu = submenu;
+            }
+            else
+            {
+                // A staged show can be superseded without an Opened or Closed event.
+                submenu._parentMenu = null;
+                submenu.ItemsSource = null;
+                submenu.Hide();
+                if (this._windowedSubmenu?.TryGetTarget(out var cached) == true && ReferenceEquals(cached, submenu))
+                {
+                    this._windowedSubmenu = null;
+                }
+            }
+        }
+
         if (item is not null)
         {
             this.NotifyAutomationState(item);
@@ -1095,6 +1355,7 @@ public sealed partial class SearchableItemsFlyout : Flyout
     {
         var parent = this._parentMenu;
         var item = parent?._submenuItem;
+        var request = parent?._submenuRequest;
         this.Hide();
         if (parent is null || item is null)
         {
@@ -1104,7 +1365,7 @@ public sealed partial class SearchableItemsFlyout : Flyout
         parent.DispatcherQueue.TryEnqueue(
             DispatcherQueuePriority.Low, () =>
             {
-                if (!parent._isOpen || parent._submenu is not null && !ReferenceEquals(parent._submenu, this))
+                if (!parent._isOpen || parent._submenuRequest != request)
                 {
                     return;
                 }

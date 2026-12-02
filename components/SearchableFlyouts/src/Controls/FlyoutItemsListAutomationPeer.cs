@@ -3,13 +3,15 @@
 // ------------------------------------------------------------
 
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
-internal sealed partial class FlyoutItemsListAutomationPeer(FlyoutItemsListView owner) : ListViewAutomationPeer(owner)
+internal sealed partial class FlyoutItemsListAutomationPeer(FlyoutItemsListView owner, WeakReference<SearchableItemsFlyout> menu)
+    : ListViewAutomationPeer(owner)
 {
     private readonly ConditionalWeakTable<FlyoutItemEntry, FlyoutItemEntryAutomationPeer> _peers = new();
 
@@ -41,40 +43,42 @@ internal sealed partial class FlyoutItemsListAutomationPeer(FlyoutItemsListView 
 
     protected override ItemAutomationPeer OnCreateItemAutomationPeer(object item)
     {
-        return this._peers.GetValue((FlyoutItemEntry)item, entry => new FlyoutItemEntryAutomationPeer(entry, this, owner.Menu));
+        return this._peers.GetValue((FlyoutItemEntry)item, entry => new FlyoutItemEntryAutomationPeer(entry, this, menu));
     }
 }
 
 internal sealed partial class FlyoutItemEntryAutomationPeer(
     FlyoutItemEntry entry,
     ListViewBaseAutomationPeer parent,
-    SearchableItemsFlyout menu) : ListViewItemDataAutomationPeer(entry, parent), IInvokeProvider, IToggleProvider, IExpandCollapseProvider
+    WeakReference<SearchableItemsFlyout> menu)
+    : ListViewItemDataAutomationPeer(entry, parent), IInvokeProvider, IToggleProvider, IExpandCollapseProvider
 {
     private ToggleState _lastToggleState = entry.Item.IsChecked ? ToggleState.On : ToggleState.Off;
 
-    private ExpandCollapseState _lastExpandState
-        = menu.IsSubmenuOpen(entry.Item) ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed;
+    private ExpandCollapseState _lastExpandState = menu.TryGetTarget(out var flyout) && flyout.IsSubmenuOpen(entry.Item)
+        ? ExpandCollapseState.Expanded
+        : ExpandCollapseState.Collapsed;
 
     private SearchableFlyoutItem MenuItem => entry.Item;
 
     public ExpandCollapseState ExpandCollapseState =>
-        menu.IsSubmenuOpen(this.MenuItem) ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed;
+        menu.TryGetTarget(out var active) && active.IsSubmenuOpen(this.MenuItem)
+            ? ExpandCollapseState.Expanded
+            : ExpandCollapseState.Collapsed;
 
     public void Expand()
     {
-        this.EnsureEnabled();
-        menu.OpenSubmenu(this.MenuItem);
+        this.GetAvailableMenu(requireEnabled: true).OpenSubmenu(this.MenuItem);
     }
 
     public void Collapse()
     {
-        menu.CollapseSubmenu(this.MenuItem);
+        this.GetAvailableMenu(requireEnabled: false).CollapseSubmenu(this.MenuItem);
     }
 
     public void Invoke()
     {
-        this.EnsureEnabled();
-        menu.InvokeItem(this.MenuItem);
+        this.GetAvailableMenu(requireEnabled: true).InvokeItem(this.MenuItem);
     }
 
     public ToggleState ToggleState => this.MenuItem.IsChecked ? ToggleState.On : ToggleState.Off;
@@ -159,11 +163,19 @@ internal sealed partial class FlyoutItemEntryAutomationPeer(
         }
     }
 
-    private void EnsureEnabled()
+    private SearchableItemsFlyout GetAvailableMenu(bool requireEnabled)
     {
-        if (!this.MenuItem.CanInvoke)
+        if (entry.IsRetired || !menu.TryGetTarget(out var active) || !active.IsOpen)
+        {
+            const int elementNotAvailable = unchecked((int)0x80040201); // UIA_E_ELEMENTNOTAVAILABLE
+            throw new COMException("The menu item is no longer available.", elementNotAvailable);
+        }
+
+        if (requireEnabled && !this.MenuItem.CanInvoke)
         {
             throw new ElementNotEnabledException();
         }
+
+        return active;
     }
 }

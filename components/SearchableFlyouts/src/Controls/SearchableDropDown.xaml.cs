@@ -67,13 +67,11 @@ public sealed partial class SearchableDropDown : DropDownButton
 
     /// <summary>Identifies the <see cref="FilterPlaceholderText"/> dependency property.</summary>
     public static DependencyProperty FilterPlaceholderTextProperty { get; } = DependencyProperty.Register(
-        nameof(FilterPlaceholderText), typeof(string), typeof(SearchableDropDown),
-        new PropertyMetadata(null, OnFlyoutTextChanged));
+        nameof(FilterPlaceholderText), typeof(string), typeof(SearchableDropDown), new PropertyMetadata(null, OnFlyoutTextChanged));
 
     /// <summary>Identifies the <see cref="FilterBoxAutomationName"/> dependency property.</summary>
     public static DependencyProperty FilterBoxAutomationNameProperty { get; } = DependencyProperty.Register(
-        nameof(FilterBoxAutomationName), typeof(string), typeof(SearchableDropDown),
-        new PropertyMetadata(null, OnFlyoutTextChanged));
+        nameof(FilterBoxAutomationName), typeof(string), typeof(SearchableDropDown), new PropertyMetadata(null, OnFlyoutTextChanged));
 
     /// <summary>Identifies the <see cref="NoResultsText"/> dependency property.</summary>
     public static DependencyProperty NoResultsTextProperty { get; } = DependencyProperty.Register(
@@ -134,7 +132,7 @@ public sealed partial class SearchableDropDown : DropDownButton
     public string PlaceholderText
     {
         get => WinUIResourceStrings.GetPlaceholderOverride((string?)this.GetValue(PlaceholderTextProperty))
-            ?? WinUIResourceStrings.Get("DropDownDefaultPlaceholderText");
+               ?? WinUIResourceStrings.Get("DropDownDefaultPlaceholderText");
         set => WinUIResourceStrings.SetTextValue(this, PlaceholderTextProperty, value);
     }
 
@@ -144,14 +142,15 @@ public sealed partial class SearchableDropDown : DropDownButton
     public string FilterPlaceholderText
     {
         get => WinUIResourceStrings.GetPlaceholderOverride((string?)this.GetValue(FilterPlaceholderTextProperty))
-            ?? WinUIResourceStrings.Get("DropDownDefaultFilterPlaceholderText");
+               ?? WinUIResourceStrings.Get("DropDownDefaultFilterPlaceholderText");
         set => WinUIResourceStrings.SetTextValue(this, FilterPlaceholderTextProperty, value);
     }
 
     /// <summary>Gets or sets the accessible name of the filter field.</summary>
     public string FilterBoxAutomationName
     {
-        get => WinUIResourceStrings.GetOverride((string?)this.GetValue(FilterBoxAutomationNameProperty), "DropDownDefaultFilterBoxAutomationName");
+        get => WinUIResourceStrings.GetOverride(
+            (string?)this.GetValue(FilterBoxAutomationNameProperty), "DropDownDefaultFilterBoxAutomationName");
         set => this.SetValue(FilterBoxAutomationNameProperty, value);
     }
 
@@ -199,12 +198,7 @@ public sealed partial class SearchableDropDown : DropDownButton
         this._refreshTimer = this.DispatcherQueue.CreateTimer();
         this._refreshTimer.Interval = TimeSpan.FromMilliseconds(70);
         this._refreshTimer.IsRepeating = false;
-        this._refreshTimer.Tick += (_, _) => this.Refresh();
-        this._menu = new SearchableItemsFlyout
-        {
-            DropDown = this,
-            UseAcrylicBackdrop = this.UseAcrylicBackdrop,
-        };
+        this._menu = new SearchableItemsFlyout { DropDown = this, UseAcrylicBackdrop = this.UseAcrylicBackdrop, };
         this.Flyout = this._menu;
         this._menu.Opening += (_, _) => this._menu.FlyoutWidth = Math.Max(this.ActualWidth, this.MinWidth);
         this._menu.Opened += (_, _) => this.SetOpenState(true);
@@ -217,7 +211,7 @@ public sealed partial class SearchableDropDown : DropDownButton
                 this.SelectedIndex = index;
             }
         };
-        this.Items.CollectionChanged += this.OnCollectionChanged;
+        this.ObserveItems();
         WinUIResourceStrings.ObserveChanges(this, this.UpdatePlaceholder);
         this.UpdateDisplay();
     }
@@ -230,10 +224,10 @@ public sealed partial class SearchableDropDown : DropDownButton
             return;
         }
 
-        var property = args.Property == StringsProperty ? SearchableItemsFlyout.StringsProperty
-            : args.Property == FilterPlaceholderTextProperty ? SearchableItemsFlyout.FilterPlaceholderTextProperty
-            : args.Property == FilterBoxAutomationNameProperty ? SearchableItemsFlyout.FilterBoxAutomationNameProperty
-            : SearchableItemsFlyout.NoResultsTextProperty;
+        var property = args.Property == StringsProperty ? SearchableItemsFlyout.StringsProperty :
+            args.Property == FilterPlaceholderTextProperty ? SearchableItemsFlyout.FilterPlaceholderTextProperty :
+            args.Property == FilterBoxAutomationNameProperty ? SearchableItemsFlyout.FilterBoxAutomationNameProperty :
+            SearchableItemsFlyout.NoResultsTextProperty;
         menu.SetValue(property, args.NewValue);
     }
 
@@ -447,6 +441,24 @@ public sealed partial class SearchableDropDown : DropDownButton
         this._syncingOpen = false;
     }
 
+    private void ObserveItems()
+    {
+        var owner = new WeakReference<SearchableDropDown>(this);
+        this.Items.CollectionChanged += OnChanged;
+
+        void OnChanged(object? sender, NotifyCollectionChangedEventArgs args)
+        {
+            if (owner.TryGetTarget(out var picker))
+            {
+                picker.OnCollectionChanged(sender, args);
+            }
+            else if (sender is ObservableCollection<object> items)
+            {
+                items.CollectionChanged -= OnChanged;
+            }
+        }
+    }
+
     private void ObserveSource()
     {
         if (this._observableSource is not null)
@@ -526,6 +538,8 @@ public sealed partial class SearchableDropDown : DropDownButton
 
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
+        this._refreshTimer.Tick -= this.OnRefreshTimerTick;
+        this._refreshTimer.Tick += this.OnRefreshTimerTick;
         this.ObserveSource();
         this.Refresh();
         if (this.IsDropDownOpen)
@@ -536,10 +550,22 @@ public sealed partial class SearchableDropDown : DropDownButton
 
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
+        // A queued Unloaded event can arrive after this control has rejoined the tree.
+        if (this.IsLoaded)
+        {
+            return;
+        }
+
         this.ObserveSource();
         this._refreshTimer.Stop();
+        this._refreshTimer.Tick -= this.OnRefreshTimerTick;
         this.StopObservingValues();
         this._menu.Hide();
+    }
+
+    private void OnRefreshTimerTick(DispatcherQueueTimer sender, object args)
+    {
+        this.Refresh();
     }
 
     private void OnPreviewKeyDown(object sender, KeyRoutedEventArgs args)

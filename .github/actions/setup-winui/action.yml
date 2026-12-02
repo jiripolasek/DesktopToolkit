@@ -1,0 +1,29 @@
+name: Set up WinUI build tools
+description: Install the .NET SDKs and Windows SDK used to build the toolkit.
+inputs:
+  dotnet-version:
+    description: .NET SDK versions to install, one per line.
+    required: false
+    default: 11.0.x
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+      with:
+        dotnet-version: ${{ inputs.dotnet-version }}
+    - name: Ensure Windows SDK 10.0.19041.0 is installed
+      shell: pwsh
+      run: |
+        $kitsRoot = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows Kits\Installed Roots' -Name KitsRoot10).KitsRoot10
+        $uapProps = Join-Path $kitsRoot 'DesignTime\CommonConfiguration\Neutral\UAP\10.0.19041.0\UAP.props'
+        if (!(Test-Path -LiteralPath $uapProps -PathType Leaf)) {
+          $installer = Join-Path $env:RUNNER_TEMP 'winsdksetup-19041.exe'
+          Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/?linkid=2120843' -OutFile $installer
+          $setup = Start-Process -FilePath $installer -ArgumentList '/quiet /norestart /ceip off /features OptionId.UWPManaged OptionId.UWPCPP' -PassThru -Wait -WindowStyle Hidden
+          if ($setup.ExitCode -notin 0, 3010) {
+            throw "Windows SDK 10.0.19041.0 setup failed with exit code $($setup.ExitCode)."
+          }
+          if (!(Test-Path -LiteralPath $uapProps -PathType Leaf)) {
+            throw "Windows SDK 10.0.19041.0 setup did not install $uapProps."
+          }
+        }

@@ -25,6 +25,73 @@ dotnet run --project .\tests\SearchableFlyouts.ControlTests -f net11.0-windows10
 .\scripts\Test-SolutionPlatform.ps1 -Configuration Release -Platform ARM64
 ```
 
+## Popup lifetime
+
+`SearchableItemsFlyout` and `SearchableDropDown.DropDownFlyout` stay within the
+XAML root by default. Each submenu inherits its parent's `ShouldConstrainToRootBounds`
+unless its group sets an explicit value. Windowed siblings share a popup while
+it is available. See the [package guide](../src/README.md#large-collections) for placement options.
+
+### Ownership and cleanup
+
+- Attach timer, input, item and command handlers when the presenter loads. If an `Opening`
+  handler calls `Hide()`, WinUI can skip both `Opened` and `Closed`. Stop timers and detach
+  their `Tick` handlers on close. A stopped `DispatcherQueueTimer` can still retain its subscriber.
+- Release the submenu's parent, item source and forwarded data context on close. Retire row
+  models and pointer handlers when rows are recycled or dismissed. Automation clients can
+  retain old row providers after the menu disappears.
+- Tie a cached windowed child to its group's membership in the current source. A removed
+  model can outlive the menu. Release its cached branch when it becomes a leaf or changes
+  placement. For a source without change notifications, keep the child only for the current snapshot.
+- Honor a canceled `Closing` event. Once `IsOpen` becomes false, let the pending `Closed`
+  event complete the submenu switch. Calling `Hide()` again raises `Closing` a second time.
+- Disconnect both the system backdrop and the composition child visual before removing an
+  owned acrylic element. Recreate it from the current settings when the menu reopens.
+
+### Release checks
+
+Run the Release Native AOT tests on an interactive Windows desktop. The mouse cases move
+and click the pointer. The runner uses the repository's pinned WinUI version by default.
+
+```powershell
+.\scripts\Test-PopupLifetime.ps1 -Placement Default,Constrained,Windowed -Mouse
+.\scripts\Test-PopupLifetime.ps1 -Placement Windowed -WindowsAppSdkVersion 2.0.12 -Mouse
+```
+
+The tests count process-owned `PopupWindowSiteBridge`, `InputSiteWindowClass` and
+`MITMessageOnlyWindowClass` HWNDs, including hidden windows, along with kernel handles of
+type `Composition`. Default and constrained placement must return to the pre-open counts
+after page removal. The mouse check also closes the host while a second window keeps the
+process alive and accounts for the measured cost of closing a plain window.
+
+For explicit windowed placement, compare the Toolkit with stock `MenuFlyout` in fresh
+processes on the same runtime. Each process logs the versions and SHA-256 hashes of its
+loaded WinUI and Input DLLs. The tests open nested groups, alternate between siblings,
+collapse and reopen menus, and remove their pages. The last sibling run discards five
+menus in one process. Compare at the original idle sample. A diagnostic layout after a
+failure helps identify deferred native cleanup. Extra Toolkit HWNDs or Composition growth
+above the stock budget block release.
+
+The window-content replacement check opens a constrained root with a windowed child
+twice for each control. It discards both menus in the same window replacement and
+compares their popup, input-site and message HWNDs at idle. A stock `MenuFlyout`
+child can also leave a hidden bridge at that point. Restoring the original window
+content must release every HWND observed for either submenu.
+
+On WinUI 2.6.5 the Toolkit retained two hidden popup HWNDs after a third page removal in
+this sequence. Stock `MenuFlyout` returned to zero on all five. A native trace showed final
+releases entering WinUI's `UIAffinityReleaseQueue` after its cleanup pass. The next layout
+destroyed the flyouts. A standalone app also reproduced delayed destruction with ordinary
+WinUI `Flyout` controls. [Issue 6](https://github.com/jiripolasek/DesktopToolkit/issues/6)
+
+WinUI merged a change that wakes the owning dispatcher when objects enter the release
+queue. WinUI 2.0.12 still depends on a later XAML tick to service those releases.
+[WinUI idle cleanup fix](https://github.com/microsoft/microsoft-ui-xaml/pull/12199)
+
+For an exported log with `baseline`, `open`, `collected` and `idle` rows, check for sustained
+growth with `./scripts/Test-PopupLifetimeLog.ps1 -Path ./popup-cycles.csv -BatchSize 2`.
+Use `-MaxIdleGrowth @{popup=0; input=0; mit=0}` when the HWND counts should return to baseline.
+
 ## Library build and package files
 
 The library project declares its target frameworks and component-specific dependencies. The rest is separated by
@@ -173,8 +240,8 @@ top; one above has search at the bottom. Submenus use their opening edge.
 The popup reserves its layout space once per opening. The visible surface
 shrinks away from the anchor as matches disappear, keeping the field's
 screen coordinates fixed. Clicking unused space dismisses the flyout.
-The popup can extend beyond the app window, like a native menu. The list
-remains constrained and scrollable near the monitor work-area boundary.
+The popup stays within the XAML root by default. With windowed placement enabled,
+it can extend beyond the app window. The list remains scrollable near the available edge.
 Explicit `Top` and `Bottom` placement overrides remain available.
 
 ### Submenus
