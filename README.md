@@ -66,9 +66,9 @@ For a local preview, [build the packages locally](eng/README.md#build-and-run) a
 Run the commands for the packages you want to use from your WinUI app project. The Controls bundle supports .NET 8, .NET 10, and .NET 11 on Windows 10 version 2004 or later. See the package guides above for Charts and Toast Windows requirements.
 
 ```powershell
-dotnet add package JPSoftworks.DesktopToolkit.Controls --version 0.1.0-preview.2
-dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --version 0.1.0-preview.2
-dotnet add package JPSoftworks.DesktopToolkit.ToastWindows --version 0.1.0-preview.2
+dotnet add package JPSoftworks.DesktopToolkit.Controls --version 0.1.0-preview.3
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --version 0.1.0-preview.3
+dotnet add package JPSoftworks.DesktopToolkit.ToastWindows --version 0.1.0-preview.3
 ```
 
 CalendarDateRangePicker, InfoLabel, KeyVisual, and Searchable Flyouts use the same XAML declaration, `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"`, even with individual package references. Charts uses `xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"`. See the [Controls usage example](components/Controls/src/README.md#usage) for a page that uses controls from two packages.

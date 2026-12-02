@@ -2,7 +2,7 @@
   <Import Project="../../eng/WinUI.PackagedApp.props" />
 
   <PropertyGroup>
-    <Version>0.1.0-preview.2</Version>
+    <Version>0.1.0-preview.3</Version>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(PublishPortableGallery)' != 'true' and '$(PublishAot)' == 'true'">

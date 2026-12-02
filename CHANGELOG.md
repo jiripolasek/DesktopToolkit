@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-preview.3
+
+- `SearchableItemsFlyout` and the flyout in `SearchableDropDown` now stay inside the XAML root by default. To allow window overflow, set `ShouldConstrainToRootBounds="False"` on the flyout.
+- Submenus inherit placement from their parent. Set `ShouldConstrainToRootBounds` on a group's `SearchableFlyoutItem` to override it, or call `ClearRootBoundsOverride()` to restore inheritance. The placement setting works in trimmed and Native AOT .NET 8 apps.
+- Closing a searchable flyout detaches its timers and presenter handlers and releases its owned acrylic resources. Windowed siblings reuse a submenu popup. On released WinUI versions, a discarded windowed menu can still retain hidden popup windows longer than stock `MenuFlyout`. [Known windowed popup issue](https://github.com/jiripolasek/DesktopToolkit/issues/6)
+- The Gallery and development apps now reference the Windows App SDK components they use. The Gallery ships portable Native AOT and single-file downloads for x64 and ARM64.
+
 ## 0.1.0-preview.2
 
 Initial preview of JPSoftworks Desktop Toolkit for WinUI 3.

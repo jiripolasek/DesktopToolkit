@@ -1,7 +1,7 @@
 # Releasing the toolkit
 
 One Git tag releases every package in the catalog and the gallery at the same version. Set `Version` in each
-`components/*/component.props` and in `gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj`, then check the package catalog with `./eng/Get-Components.ps1 -Tag v0.1.0-preview.2`.
+`components/*/component.props` and in `gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj`, then check the package catalog with `./eng/Get-Components.ps1 -Tag v0.1.0-preview.3`.
 The check fails if any version differs from the tag.
 
 On pull requests, CI builds the Windows solution, runs the component tests, and verifies the registered package consumers against the built NuGet archives. Component integration suites run in parallel on three WinUI configurations. The `validate` check requires the package job and every integration configuration to pass. [Package checks](../.github/workflows/ci-packages.yml) and [integration tests](../.github/workflows/ci-integration-tests.yml).
@@ -17,8 +17,8 @@ Allow new packages and versions matching `JPSoftworks.DesktopToolkit.*`.
 Wait for full CI on the release commit on `main` to pass and upload its `release-assets` artifact. From that commit, tag the release and push the tag.
 
 ```powershell
-git tag -a v0.1.0-preview.2 -m "JPSoftworks Desktop Toolkit 0.1.0-preview.2" HEAD
-git push origin refs/tags/v0.1.0-preview.2
+git tag -a v0.1.0-preview.3 -m "JPSoftworks Desktop Toolkit 0.1.0-preview.3" HEAD
+git push origin refs/tags/v0.1.0-preview.3
 ```
 
 The workflow verifies the CI archive digest, all four versioned Gallery ZIPs, and every package's metadata before NuGet publishing. It uploads Core and waits for NuGet.org to index that version before uploading the standalone controls and their symbols. It publishes the Controls bundle once NuGet.org indexes its five direct dependencies. It attaches the same packages, symbols, and gallery ZIPs to the GitHub release. Prerelease tags create GitHub prereleases.

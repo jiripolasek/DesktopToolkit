@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <PackageId>JPSoftworks.DesktopToolkit.Controls</PackageId>
-    <Version>0.1.0-preview.2</Version>
+    <Version>0.1.0-preview.3</Version>
     <Title>Controls</Title>
     <Description>The starting package for Desktop Toolkit WinUI controls and styles.</Description>
     <PackageTags>WinUI;WinUI3;controls;styles;toolkit</PackageTags>

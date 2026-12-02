@@ -65,6 +65,6 @@ Its source is compiled into each importing library. Keep the filename and shippe
 ./eng/Test-PackageMetadata.ps1
 ```
 
-The catalog lists each package and its version. The metadata check opens the packed NuGet archives and verifies their identity, metadata, and embedded assets. Pass a toolkit tag such as `-Tag v0.1.0-preview.2` to check the release set, or a component selector such as `-Tag charts/v0.1.0-preview.2` to check one package locally. Use `-PackageDirectory` to inspect a different output folder.
+The catalog lists each package and its version. The metadata check opens the packed NuGet archives and verifies their identity, metadata, and embedded assets. Pass a toolkit tag such as `-Tag v0.1.0-preview.3` to check the release set, or a component selector such as `-Tag charts/v0.1.0-preview.3` to check one package locally. Use `-PackageDirectory` to inspect a different output folder.
 
 See the [release guide](RELEASING.md) for tagging and publishing the toolkit.

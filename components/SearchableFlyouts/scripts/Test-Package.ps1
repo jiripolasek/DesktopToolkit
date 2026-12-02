@@ -201,7 +201,10 @@ $config.Save((Join-Path $consumer 'NuGet.Config'))
 $runtime = 'win-' + $Architecture.ToLowerInvariant()
 $publishArgs = @('publish', $projectPath, '-c', 'Release', '-r', $runtime,
     "-p:Platform=$Architecture", "-bl:$validationRoot/consumer-publish.binlog", '-warnaserror', '-v:minimal', '-nr:false')
-if ($ColdRestore) { $publishArgs += "-p:RestorePackagesPath=$validationRoot/n" }
+if ($ColdRestore) {
+    $restoreCache = Join-Path $validationRoot 'n'
+    $publishArgs += "-p:RestorePackagesPath=$restoreCache"
+}
 if ($DotNetSdkVersion) {
     @{ sdk = @{ version = $DotNetSdkVersion; rollForward = 'disable' } } | ConvertTo-Json |
         Set-Content -LiteralPath (Join-Path $consumer 'global.json') -Encoding utf8
@@ -301,5 +304,12 @@ $report = [ordered]@{
 }
 $reportJson = $report | ConvertTo-Json
 [IO.File]::WriteAllText((Join-Path $validationRoot 'publish-results.json'), $reportJson + [Environment]::NewLine)
+if ($ColdRestore) {
+    $cacheDirectory = Get-Item -LiteralPath $restoreCache
+    if ($cacheDirectory.Parent.FullName -ne $validationRoot -or $cacheDirectory.Attributes.HasFlag([IO.FileAttributes]::ReparsePoint)) {
+        throw "Unexpected NuGet cache path $restoreCache."
+    }
+    Remove-Item -LiteralPath $cacheDirectory.FullName -Recurse -Force
+}
 $reportJson
 Write-Output 'Launch the published directory with winapp run using the manifest and staging paths above, then run the three UI scripts against its PID.'
