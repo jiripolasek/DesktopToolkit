@@ -458,7 +458,7 @@ public partial class App
         menu.Items.Add(group);
         await CheckRetirement(() => group.ShouldConstrainToRootBounds = true, "constraining the group");
         group.ShouldConstrainToRootBounds = false;
-        await CheckRetirement(() => group.ShouldConstrainToRootBounds = null, "restoring inherited placement");
+        await CheckRetirement(group.ClearRootBoundsOverride, "restoring inherited placement");
         group.ShouldConstrainToRootBounds = false;
         await CheckRetirement(group.Items.Clear, "removing the group's last child");
         GC.KeepAlive(group);

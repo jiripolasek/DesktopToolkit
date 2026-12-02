@@ -1016,10 +1016,20 @@ public partial class App : Application
     private async Task SubmenuPlacementUsesNearestOverride()
     {
         var windowed = (SearchableFlyoutItem)this.Resources["WindowedSubmenu"];
+        Check(windowed.GetRootBoundsOverride() == false, "The explicit XAML placement was lost.");
         await Verify(windowed, root: true, first: false, second: false);
 
         var inner = new SearchableFlyoutItem { Text = "Inner", Items = { new() { Text = "Run" } } };
         var outer = new SearchableFlyoutItem { Text = "Outer", Items = { inner } };
+        var overrideChanges = new List<bool?>();
+        outer.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(SearchableFlyoutItem.GetRootBoundsOverride))
+            {
+                overrideChanges.Add(outer.GetRootBoundsOverride());
+            }
+        };
+        Check(outer.ShouldConstrainToRootBounds && outer.GetRootBoundsOverride() is null, "A new group must inherit placement.");
         await Verify(outer, root: false, first: false, second: false);
         // Change placement after the first finalizer pass over discarded menus.
         await Task.Run(() =>
@@ -1028,11 +1038,17 @@ public partial class App : Application
             GC.WaitForPendingFinalizers();
         });
         outer.ShouldConstrainToRootBounds = true;
+        outer.ShouldConstrainToRootBounds = true;
         await Verify(outer, root: false, first: true, second: true);
         inner.ShouldConstrainToRootBounds = false;
         await Verify(outer, root: false, first: true, second: false);
-        outer.ShouldConstrainToRootBounds = null;
+        outer.ClearRootBoundsOverride();
+        Check(overrideChanges is [true, null], "A binding must observe each change to the group's override exactly once.");
+        Check(
+            outer.GetRootBoundsOverride() is null && inner.GetRootBoundsOverride() == false,
+            "Clearing a group changed its child's override.");
         await Verify(outer, root: false, first: false, second: false);
+        await Verify(outer, root: true, first: true, second: false);
 
         async Task Verify(SearchableFlyoutItem group, bool root, bool first, bool second)
         {
