@@ -32,7 +32,7 @@ Keep your regular sources enabled for dependencies.
 Run this command from your WinUI app project directory.
 
 ```powershell
-dotnet add package JPSoftworks.DesktopToolkit.Controls.KeyVisual --version 0.1.0-preview.3
+dotnet add package JPSoftworks.DesktopToolkit.Controls.KeyVisual --version 0.1.0-preview.4
 ```
 
 ## Usage

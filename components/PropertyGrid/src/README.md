@@ -7,18 +7,38 @@
 | Where you work | Package to reference | What it provides |
 | --- | --- | --- |
 | WinUI 3 app or view library | `JPSoftworks.DesktopToolkit.Controls.PropertyGrid` | The control, built-in editors, and theme resources. NuGet also restores Property Editing and the toolkit's Core localization package. |
-| WinUI 3 app using several toolkit controls | [`JPSoftworks.DesktopToolkit.Controls`](../../Controls/src/README.md) | Installs Property Grid and its Property Editing dependency alongside the other bundled controls and styles. |
-| Library that defines inspected objects or external descriptors | [`JPSoftworks.DesktopToolkit.PropertyEditing`](../packages/PropertyEditing/src/README.md) | Typed property sheets, edit records, and the C# source generator. The package targets plain .NET 8 and has no NuGet dependencies. |
+| WinUI 3 app using several toolkit controls | [`JPSoftworks.DesktopToolkit.Controls`](https://desktoptoolkit.jiripolasek.com/components/controls/) | Installs Property Grid and its Property Editing dependency alongside the other bundled controls and styles. |
+| Library that defines inspected objects or external descriptors | [`JPSoftworks.DesktopToolkit.PropertyEditing`](https://desktoptoolkit.jiripolasek.com/components/property-editing/) | Typed property sheets, edit records, and the C# source generator. The package targets plain .NET 8 and has no NuGet dependencies. |
 
 For models declared in the WinUI app, either the bundle or the standalone control supplies the generator. If a separate class library declares the annotated model, reference Property Editing in that library so the generator runs where the class is compiled.
 
-The WinUI package supports .NET 8, 10, and 11 on Windows build 19041 or later. To try the local preview, run this command from the toolkit checkout. It writes the control, Property Editing, and matching Core packages to `artifacts/packages`.
+The WinUI package supports .NET 8, 10, and 11 on Windows build 19041 or later. Run this command from your WinUI app project directory.
 
 ```powershell
-./eng/Build.ps1 -ReleaseTag property-grid/v0.1.0-preview.3
+dotnet add package JPSoftworks.DesktopToolkit.Controls.PropertyGrid --version 0.1.0-preview.4
 ```
 
-For the bundle, use `-ReleaseTag controls/v0.1.0-preview.3` to pack it and its dependencies. If the app also needs toolkit packages outside the bundle, run `./eng/Build.ps1` to pack the full catalog.
+In the app's `App.xaml`, merge the property grid theme dictionary after WinUI resources and before app-specific overrides.
+
+```xml
+<ResourceDictionary.MergedDictionaries>
+    <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+    <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.PropertyGrid/Themes/ThemeResources.xaml" />
+</ResourceDictionary.MergedDictionaries>
+```
+
+WinUI discovers `Themes/Generic.xaml` automatically. PropertyGrid owns its
+`PropertyGrid...` theme resources, including Light, Dark, and High Contrast values.
+
+### Try a local build
+
+Run this command from the toolkit checkout to pack the control, Property Editing, and matching Core packages into `artifacts/packages`.
+
+```powershell
+./eng/Build.ps1 -ReleaseTag property-grid/v0.1.0-preview.4
+```
+
+For the bundle, use `-ReleaseTag controls/v0.1.0-preview.4` to pack it and its dependencies. If the app also needs toolkit packages outside the bundle, run `./eng/Build.ps1` to pack the full catalog.
 
 Place a `NuGet.Config` next to the consuming solution, or merge the settings below into its existing configuration. Replace the sample path with your checkout's package directory. The source mapping and separate cache select the locally built toolkit packages even when a published preview has the same version.
 
@@ -40,20 +60,6 @@ Place a `NuGet.Config` next to the consuming solution, or merge the settings bel
 </configuration>
 ```
 
-From the WinUI project directory, install `JPSoftworks.DesktopToolkit.Controls.PropertyGrid` or `JPSoftworks.DesktopToolkit.Controls` with `dotnet add package <package-id> --version 0.1.0-preview.3`. Either reference supplies the generator for models declared in that project.
-
-In the app's `App.xaml`, merge the property grid theme dictionary after WinUI resources and before app-specific overrides.
-
-```xml
-<ResourceDictionary.MergedDictionaries>
-    <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
-    <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.PropertyGrid/Themes/ThemeResources.xaml" />
-</ResourceDictionary.MergedDictionaries>
-```
-
-WinUI discovers `Themes/Generic.xaml` automatically. PropertyGrid owns its
-`PropertyGrid...` theme resources, including Light, Dark, and High Contrast values.
-
 ## Gallery examples
 
 Open **Property grid** in the Desktop Toolkit Gallery. Choose a feature in **Example**, then open **Source code** below the inspector to see the XAML and C# for that example.
@@ -62,20 +68,20 @@ Examples with settings show them beside the preview in wide windows and below it
 
 | Example | What to try |
 | --- | --- |
-| [Inspect an object](../samples/Examples/SelectedObjectExample.xaml.cs) | Change Text or Font size. The preview follows the same model supplied to `SelectedObject`. |
-| [Categories and filtering](../samples/Examples/CategoriesExample.xaml.cs) | Search for `margin`. Clear the filter and switch off grouping to see the same properties in alphabetical order. |
-| [Nested properties](../samples/Examples/NestedPropertiesExample.xaml.cs) | Expand **Transform > Position** and edit X. The model readout shows the new X alongside the original Y and Z. |
-| [Multiple selection and null](../samples/Examples/MultipleSelectionExample.xaml.cs) | Compare the two rates. Clear the mixed value, then enter a decimal to set both rates together. |
-| [Flags editor](../samples/Examples/FlagsEditorExample.xaml.cs) | Add Keywords to Title, then choose **Set to None** to clear the flags. |
-| [Custom editor template](../samples/Examples/CustomEditorExample.xaml) | Drag the Zoom slider. The caption scales as the typed template writes through the entry. |
-| [Converted text and validation](../samples/Examples/ConvertedValueExample.xaml.cs) | Enter `00:02:30` in Duration, then expand it and edit Total seconds. An invalid duration leaves the saved value intact. |
-| [Reset, undo and redo](../samples/Examples/ResetHistoryExample.xaml.cs) | Reset Indent from 24 to 8. Use the application's Undo and Redo buttons to replay the change. |
-| [External object descriptor](../samples/Examples/ExternalDescriptorExample.xaml.cs) | Change a live WinUI `TextBlock` through a descriptor registered on the grid. |
-| [Contextual help](../samples/Examples/PropertyHelpExample.xaml.cs) | Focus Quality, open help with F1, and try again with the description pane hidden. |
-| [Remembering a view](../samples/Examples/ViewStateExample.xaml.cs) | Filter Layout to `width`, switch to Output and back. A stable `ViewKey` restores the filter on the new sheet. |
-| [Classic WinForms style](../samples/Examples/ClassicPropertyGridExample.xaml) | Edit a live button in a ruled inspector with boxed expanders. Compare **Categorized** and **Alphabetical**, then try **Use Gallery theme**. |
-| [Fluent grid](../samples/Examples/FluentPropertyGridExample.xaml) | Edit a text preview with native editors, a resizable column divider, and an accent mark on the selected row. Turn on **Compact rows** to compare the spacing. |
-| [Comprehensive inspector](../samples/Examples/PropertyGridSample.xaml) | Inspect one or both cards and combine custom editors, nested objects, separate views, and undo. **View model source** opens the card model. |
+| [Inspect an object](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/samples/Examples/SelectedObjectExample.xaml.cs) | Change Text or Font size. The preview follows the same model supplied to `SelectedObject`. |
+| [Categories and filtering](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/samples/Examples/CategoriesExample.xaml.cs) | Search for `margin`. Clear the filter and switch off grouping to see the same properties in alphabetical order. |
+| [Nested properties](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/samples/Examples/NestedPropertiesExample.xaml.cs) | Expand **Transform > Position** and edit X. The model readout shows the new X alongside the original Y and Z. |
+| [Multiple selection and null](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/samples/Examples/MultipleSelectionExample.xaml.cs) | Compare the two rates. Clear the mixed value, then enter a decimal to set both rates together. |
+| [Flags editor](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/samples/Examples/FlagsEditorExample.xaml.cs) | Add Keywords to Title, then choose **Set to None** to clear the flags. |
+| [Custom editor template](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/samples/Examples/CustomEditorExample.xaml) | Drag the Zoom slider. The caption scales as the typed template writes through the entry. |
+| [Converted text and validation](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/samples/Examples/ConvertedValueExample.xaml.cs) | Enter `00:02:30` in Duration, then expand it and edit Total seconds. An invalid duration leaves the saved value intact. |
+| [Reset, undo and redo](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/samples/Examples/ResetHistoryExample.xaml.cs) | Reset Indent from 24 to 8. Use the application's Undo and Redo buttons to replay the change. |
+| [External object descriptor](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/samples/Examples/ExternalDescriptorExample.xaml.cs) | Change a live WinUI `TextBlock` through a descriptor registered on the grid. |
+| [Contextual help](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/samples/Examples/PropertyHelpExample.xaml.cs) | Focus Quality, open help with F1, and try again with the description pane hidden. |
+| [Remembering a view](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/samples/Examples/ViewStateExample.xaml.cs) | Filter Layout to `width`, switch to Output and back. A stable `ViewKey` restores the filter on the new sheet. |
+| [Classic WinForms style](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/samples/Examples/ClassicPropertyGridExample.xaml) | Edit a live button in a ruled inspector with boxed expanders. Compare **Categorized** and **Alphabetical**, then try **Use Gallery theme**. |
+| [Fluent grid](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/samples/Examples/FluentPropertyGridExample.xaml) | Edit a text preview with native editors, a resizable column divider, and an accent mark on the selected row. Turn on **Compact rows** to compare the spacing. |
+| [Comprehensive inspector](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/samples/Examples/PropertyGridSample.xaml) | Inspect one or both cards and combine custom editors, nested objects, separate views, and undo. **View model source** opens the card model. |
 
 ### Restyle one inspector
 
@@ -123,7 +129,7 @@ If the compiler reports `JPPG001`, follow the message on the annotated class. Fo
 
 Expand a `Vector3` row to edit X, Y, or Z. Each component edit replaces the entire vector through the parent setter. The grid reports one parent commit with the old and new vectors. Filtering by a path such as `position.X` temporarily reveals the matching component. Clearing the filter restores the expansion state.
 
-Implement the generated `partial void ConfigurePropertySheet(PropertySheet sheet)` hook to add entries or assign an `EditorKey`. The [Gallery card model](../samples/ViewModels/PropertyGridSampleViewModel.cs) uses generated rows alongside a compiled Zoom slider. Models can also implement `IPropertySheetSource.CreatePropertySheet()` directly and return a fresh sheet for each caller.
+Implement the generated `partial void ConfigurePropertySheet(PropertySheet sheet)` hook to add entries or assign an `EditorKey`. The [Gallery card model](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/samples/ViewModels/PropertyGridSampleViewModel.cs) uses generated rows alongside a compiled Zoom slider. Models can also implement `IPropertySheetSource.CreatePropertySheet()` directly and return a fresh sheet for each caller.
 
 The grid owns sheets it creates for the selection and observes the selected model's `INotifyPropertyChanged` events while loaded. A new selection releases the previous sheet. An unsupported object produces an empty inspector. An explicit `Properties` sheet takes precedence and stays owned by its caller. When referencing the source projects locally, add the Generator project as an analyzer reference as shown in the Gallery project.
 
@@ -500,7 +506,7 @@ The demo demonstrates a compiled custom slider in a published Native AOT app. Ap
 
 ### Localizing the inspector
 
-Supply translations for the `JPSoftworks.DesktopToolkit.PropertyGrid` catalog through the toolkit's `IStringResourceLoader` or application RESW resources. The catalog covers headings, filter and empty states, accessible actions, default category and picker captions. The [English catalog](Strings/en-US/JPSoftworks.DesktopToolkit.PropertyGrid.resw) lists each key and format argument.
+Supply translations for the `JPSoftworks.DesktopToolkit.PropertyGrid` catalog through the toolkit's `IStringResourceLoader` or application RESW resources. The catalog covers headings, filter and empty states, accessible actions, default category and picker captions. The [English catalog](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/src/Strings/en-US/JPSoftworks.DesktopToolkit.PropertyGrid.resw) lists each key and format argument.
 
 Assign `ToolkitLocalization.StringResourceLoader` to switch loaders, or call `ToolkitLocalization.InvalidateStringResources()` after the active language changes. Existing controls update in place. Templates can supply their own headings and tooltips. Supply translated property captions, help content, choice labels and model error messages in the model or descriptor.
 

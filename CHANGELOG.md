@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-preview.4
 
 - **Property Grid** adds a WinUI inspector for one or more objects, with nested editing, mixed values, reset to default, and application-owned undo. Install it on its own or through the **Controls** bundle. Both include the portable Property Editing package and its AOT-friendly source generator.
 - **WinUI Styles** adds `StoreNavigationViewStyle`, the compact left navigation rail in Microsoft Store style. Try it in the Gallery under **Styles > Store navigation view**.

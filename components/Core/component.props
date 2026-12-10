@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <PackageId>JPSoftworks.DesktopToolkit.Core</PackageId>
-    <Version>0.1.0-preview.3</Version>
+    <Version>0.1.0-preview.4</Version>
     <Title>Core</Title>
     <Description>Shared localization configuration for Desktop Toolkit components.</Description>
     <PackageTags>WinUI;WinUI3;localization;resw;toolkit</PackageTags>

@@ -242,7 +242,7 @@ restore of the package, using projection 10.0.19041.87 and all five compiled XAM
 Use the package script to verify the archive hash, selected assembly, runtime projection, and XAML.
 
 ```powershell
-$candidate = (Get-Item ../../artifacts/packages/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.0.1.0-preview.3.nupkg).FullName
+$candidate = (Get-Item ../../artifacts/packages/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.0.1.0-preview.4.nupkg).FullName
 ./scripts/Test-Package.ps1 -PackagePath $candidate -Flavor Aot -TargetFramework net10.0-windows10.0.19041.0 -WindowsAppSdkVersion 1.8.260317003
 ./scripts/Test-Package.ps1 -PackagePath $candidate -Flavor Aot -TargetFramework net11.0-windows10.0.26100.0
 ./scripts/Test-Package.ps1 -PackagePath $candidate -Flavor Trimmed -TargetFramework net10.0-windows10.0.26100.0 -WindowsAppSdkVersion 1.8.260317003 -ColdRestore

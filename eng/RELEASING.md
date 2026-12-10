@@ -1,6 +1,6 @@
 # Releasing the toolkit
 
-One Git tag releases every package in the catalog and the gallery at the same version. Set `Version` in each component's `component.props`, including companion packages under `components/<component>/packages/<companion>/component.props`, and in `gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj`. Then check the package catalog with `./eng/Get-Components.ps1 -Tag v0.1.0-preview.3`.
+One Git tag releases every package in the catalog and the gallery at the same version. Set `Version` in each component's `component.props`, including companion packages under `components/<component>/packages/<companion>/component.props`, and in `gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj`. Then check the package catalog with `./eng/Get-Components.ps1 -Tag v0.1.0-preview.4`.
 The check fails if any version differs from the tag.
 
 For the first public Property Grid release, publish a new toolkit version with the matching Core assembly. Property Grid uses Core's shared localization listener. The published `0.1.0-preview.3` Core assembly predates the grid's registration.
@@ -18,8 +18,8 @@ Allow new packages and versions matching `JPSoftworks.DesktopToolkit.*`.
 Wait for full CI on the release commit on `main` to pass and upload its `release-assets` artifact. From that commit, tag the release and push the tag.
 
 ```powershell
-git tag -a v0.1.0-preview.3 -m "JPSoftworks Desktop Toolkit 0.1.0-preview.3" HEAD
-git push origin refs/tags/v0.1.0-preview.3
+git tag -a v0.1.0-preview.4 -m "JPSoftworks Desktop Toolkit 0.1.0-preview.4" HEAD
+git push origin refs/tags/v0.1.0-preview.4
 ```
 
 The workflow verifies the CI archive digest, all four versioned Gallery ZIPs, and every package's metadata before NuGet publishing. It uploads Core and waits for NuGet.org to index that version before uploading the standalone controls and their symbols. It also waits for Property Editing to be indexed before uploading the WinUI Property Grid. It publishes the Controls bundle once NuGet.org indexes every direct dependency in its manifest, including Property Grid. It attaches the same packages, symbols, and gallery ZIPs to the GitHub release. Prerelease tags create GitHub prereleases.

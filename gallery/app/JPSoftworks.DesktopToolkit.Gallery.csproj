@@ -2,7 +2,7 @@
   <Import Project="../../eng/WinUI.PackagedApp.props" />
 
   <PropertyGroup>
-    <Version>0.1.0-preview.3</Version>
+    <Version>0.1.0-preview.4</Version>
     <RestoreEnablePackagePruning>true</RestoreEnablePackagePruning>
   </PropertyGroup>
 

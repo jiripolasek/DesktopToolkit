@@ -17,7 +17,7 @@ dotnet test components/PropertyGrid/tests/PropertyEditing/JPSoftworks.DesktopToo
 To build the solution, pack Property Grid with its Property Editing and Core dependencies, and run the [Native AOT package consumer](tests/PackageConsumer/App.xaml.cs), use the component's release tag. The consumer edits `Position.X` through `SelectedObject` and exercises application-owned undo, multi-selection, custom editors, validation, and localization.
 
 ```powershell
-./eng/Build.ps1 -ReleaseTag property-grid/v0.1.0-preview.3 -TestPackage
+./eng/Build.ps1 -ReleaseTag property-grid/v0.1.0-preview.4 -TestPackage
 ```
 
 With the Gallery running, the [UI checks](scripts/Test-UI.ps1) accept its process ID through `-AppPid`. Use `-SamplesOnly` to exercise the focused examples or `-KeyboardOnly` to check navigation and editing.

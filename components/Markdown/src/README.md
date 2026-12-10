@@ -1,6 +1,16 @@
 # Markdown editor and viewer
 
-`MarkdownEditor` lets people write directly in a formatted WinUI 3 document. The control exposes Markdown through its `Text` dependency property. Win2D draws the document. The editor and viewer share a read-only document model and heading outline.
+`MarkdownEditor` lets people write directly in a formatted WinUI 3 document. `MarkdownViewer` renders the same content in a read-only view. Both controls draw with Win2D and share a read-only document model and heading outline.
+
+## Installation
+
+Run this command from your WinUI app project directory.
+
+```powershell
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown --version 0.1.0-preview.4
+```
+
+Declare `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"` on the XAML page that hosts `controls:MarkdownEditor` or `controls:MarkdownViewer`. Set their `Text` property to the Markdown source.
 
 For a standalone development window, run the built `JPSoftworks.DesktopToolkit.Controls.Markdown.ControlTests.exe --edit <path-to-readme>`. It opens the Gallery editor sample with the selected file and its repository context. The [release guide](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/samples/Documents/ReleaseGuide.md) exercises metadata, table cells and navigation.
 

@@ -4,16 +4,16 @@ Use `JPSoftworks.DesktopToolkit.PropertyEditing` from a library that defines ins
 
 ## Install in a model project
 
-To build the Property Editing preview, run this command from the toolkit checkout.
+Run this command in the project that compiles the annotated types.
+
+```powershell
+dotnet add package JPSoftworks.DesktopToolkit.PropertyEditing --version 0.1.0-preview.4
+```
+
+To try a local build, run this command from the toolkit checkout and add the [local NuGet source](https://desktoptoolkit.jiripolasek.com/components/property-grid/#try-a-local-build) to your consuming project.
 
 ```powershell
 dotnet pack components/PropertyGrid/packages/PropertyEditing/src/JPSoftworks.DesktopToolkit.PropertyEditing.csproj -c Release -o artifacts/packages
-```
-
-Configure the [local preview feed](../../../src/README.md#install-property-grid), then run this command in the project that compiles the annotated types.
-
-```powershell
-dotnet add package JPSoftworks.DesktopToolkit.PropertyEditing --version 0.1.0-preview.3
 ```
 
 ## Edit a selection in plain .NET
@@ -59,6 +59,6 @@ For a type owned by another library, pass `PropertyObjectDescriptor.Create<T>(fa
 
 The caller owns a sheet created with these factory methods. Disposing it detaches model notifications. While it is in use, call `sheet.Refresh()` after an external edit if the model does not raise `INotifyPropertyChanged`.
 
-An expandable entry can accept a whole value via `TrySetText` and still expose its child properties. Register typed formatting and parsing callbacks with `WithTextConversion<T>`, or supply an explicit `TypeConverter` with `WithConverter<T>`. The [editable parent example](../../../src/README.md#editing-a-parent-as-text) shows both editing paths on the same duration.
+An expandable entry can accept a whole value via `TrySetText` and still expose its child properties. Register typed formatting and parsing callbacks with `WithTextConversion<T>`, or supply an explicit `TypeConverter` with `WithConverter<T>`. The [editable parent example](https://desktoptoolkit.jiripolasek.com/components/property-grid/#editing-a-parent-as-text) shows both editing paths on the same duration.
 
-In a WinUI app, bind the same objects to `SelectedObject` or `SelectedObjects`. The control owns the sheets it creates and reports completed gestures to the app's undo history. See the [Property Grid developer guide](../../../src/README.md).
+In a WinUI app, bind the same objects to `SelectedObject` or `SelectedObjects`. The control owns the sheets it creates and reports completed gestures to the app's undo history. See the [Property Grid developer guide](https://desktoptoolkit.jiripolasek.com/components/property-grid/).
