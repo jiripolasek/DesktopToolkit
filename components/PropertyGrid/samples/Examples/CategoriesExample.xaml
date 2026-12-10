@@ -1,0 +1,25 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.CategoriesExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <StackPanel x:Name="SampleLayout" Spacing="8">
+        <StackPanel x:Name="Options" Spacing="8">
+            <ToggleSwitch
+                x:Name="Grouping"
+                AutomationProperties.AutomationId="CategoryGrouping"
+                Header="Group properties"
+                IsOn="True" />
+            <ToggleSwitch
+                x:Name="Headers"
+                AutomationProperties.AutomationId="CategoryColumnHeaders"
+                Header="Show column headings"
+                IsOn="True" />
+        </StackPanel>
+        <controls:PropertyGrid
+            MaxHeight="340"
+            IsColumnHeaderVisible="{x:Bind Headers.IsOn, Mode=OneWay}"
+            IsGrouped="{x:Bind Grouping.IsOn, Mode=OneWay}"
+            SelectedObject="{x:Bind Settings}" />
+    </StackPanel>
+</Page>

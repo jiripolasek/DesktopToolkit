@@ -64,6 +64,7 @@
     <ProjectReference Include="../../components/InfoLabel/samples/JPSoftworks.DesktopToolkit.Controls.InfoLabel.Samples.csproj" />
     <ProjectReference Include="../../components/KeyVisual/samples/JPSoftworks.DesktopToolkit.Controls.KeyVisual.Samples.csproj" />
     <ProjectReference Include="../../components/Markdown/samples/JPSoftworks.DesktopToolkit.Controls.Markdown.Samples.csproj" />
+    <ProjectReference Include="../../components/PropertyGrid/samples/JPSoftworks.DesktopToolkit.Controls.PropertyGrid.Samples.csproj" />
     <ProjectReference Include="../../components/SearchableFlyouts/samples/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.Samples.csproj" />
     <ProjectReference Include="../../components/Styles/samples/JPSoftworks.DesktopToolkit.Styles.Samples.csproj" />
     <ProjectReference Include="../../components/Styles/src/JPSoftworks.DesktopToolkit.Styles.csproj" />

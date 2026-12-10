@@ -1,0 +1,13 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.FlagsEditorExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <StackPanel Spacing="8">
+        <controls:PropertyGrid
+            IsGrouped="False"
+            IsSearchVisible="False"
+            SelectedObject="{x:Bind Options}" />
+        <TextBlock AutomationProperties.AutomationId="IncludedMetadata" Text="{x:Bind Options.Selection, Mode=OneWay}" />
+    </StackPanel>
+</Page>

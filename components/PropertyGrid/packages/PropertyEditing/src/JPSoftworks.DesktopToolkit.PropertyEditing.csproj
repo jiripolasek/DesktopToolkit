@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../component.props" />
+  <Import Project="../../../../../eng/NuGet.Library.props" />
+  <PropertyGroup>
+    <RootNamespace>JPSoftworks.DesktopToolkit.PropertyEditing</RootNamespace>
+    <TargetFramework>net8.0</TargetFramework>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackPropertySheetGenerator</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.PropertyGrid" />
+    <ProjectReference Include="../../../generator/JPSoftworks.DesktopToolkit.Controls.PropertyGrid.Generator.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all">
+      <Targets Condition="'$(NoBuild)' == 'true'">GetTargetPath</Targets>
+    </ProjectReference>
+  </ItemGroup>
+  <Target Name="PackPropertySheetGenerator" DependsOnTargets="ResolveProjectReferences">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="@(Analyzer)" Condition="'%(Analyzer.Filename)' == 'JPSoftworks.DesktopToolkit.Controls.PropertyGrid.Generator'"
+                              PackagePath="analyzers/dotnet/cs/" />
+    </ItemGroup>
+  </Target>
+</Project>

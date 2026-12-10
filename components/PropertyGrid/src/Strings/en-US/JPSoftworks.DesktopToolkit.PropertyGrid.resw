@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PropertyHeader" xml:space="preserve"><value>Property</value></data>
+  <data name="Properties" xml:space="preserve"><value>Properties</value></data>
+  <data name="General" xml:space="preserve"><value>General</value></data>
+  <data name="ValueHeader" xml:space="preserve"><value>Value</value></data>
+  <data name="FilterProperties" xml:space="preserve"><value>Filter properties</value></data>
+  <data name="ColumnWidth" xml:space="preserve"><value>Property column width</value></data>
+  <data name="ResizeColumn" xml:space="preserve"><value>Resize the property column. Use Left or Right when focused.</value></data>
+  <data name="ResetToDefault" xml:space="preserve"><value>Reset to default</value></data>
+  <data name="ResetProperty" xml:space="preserve"><value>Reset {0}</value></data>
+  <data name="HelpTooltip" xml:space="preserve"><value>Property help (F1)</value></data>
+  <data name="HelpFor" xml:space="preserve"><value>Help for {0}</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>No matching properties.</value></data>
+  <data name="NoDescriptor" xml:space="preserve"><value>No property sheet is defined for this object.</value></data>
+  <data name="NoProperties" xml:space="preserve"><value>No properties to display.</value></data>
+  <data name="Expand" xml:space="preserve"><value>Expand {0}</value></data>
+  <data name="Collapse" xml:space="preserve"><value>Collapse {0}</value></data>
+  <data name="ExpandedWhileFiltering" xml:space="preserve"><value>{0}, expanded while filtering</value></data>
+  <data name="MultipleValues" xml:space="preserve"><value>Multiple values</value></data>
+  <data name="NotSet" xml:space="preserve"><value>Not set</value></data>
+  <data name="True" xml:space="preserve"><value>True</value></data>
+  <data name="False" xml:space="preserve"><value>False</value></data>
+  <data name="None" xml:space="preserve"><value>None</value></data>
+  <data name="SetToValue" xml:space="preserve"><value>Set to {0}</value></data>
+  <data name="SetToNull" xml:space="preserve"><value>Set to null</value></data>
+  <data name="ClearValue" xml:space="preserve"><value>Set {0} to null</value></data>
+  <data name="IncreaseValue" xml:space="preserve"><value>Increase {0}</value></data>
+  <data name="DecreaseValue" xml:space="preserve"><value>Decrease {0}</value></data>
+</root>

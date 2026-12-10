@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Property Grid** adds a WinUI inspector for one or more objects, with nested editing, mixed values, reset to default, and application-owned undo. Install it on its own or through the **Controls** bundle. Both include the portable Property Editing package and its AOT-friendly source generator.
 - **WinUI Styles** adds `StoreNavigationViewStyle`, the compact left navigation rail in Microsoft Store style. Try it in the Gallery under **Styles > Store navigation view**.
 - **Markdown Editor and Viewer** provides `MarkdownEditor` and `MarkdownViewer`, native controls for GitHub README-style Markdown. Both draw from one shared Win2D layout, virtualize large documents, and support Find, custom templates, a centered reading column with `MaxContentWidth`, and a `LineSpacingScale` resource.
     - **Editing.** The editor works directly on the formatted document, including tables and collapsible sections. Six-dot handles select, move, and re-nest blocks, also inside quotes and alerts, with block commands on right-click. Dragging near the top or bottom edge scrolls the document. Table edge (+) handles insert rows and columns, and a selection across cells copies as a rectangle. Style and list shortcuts apply to every selected block, and Replace All is a single undo step.

@@ -22,6 +22,7 @@ $plan = foreach ($component in $components) {
     }
     [pscustomobject]@{
         Package = $package
+        Component = $component
         Symbols = $symbols
         IsCore = $component.slug -eq 'core'
         IsBundle = $component.slug -eq 'controls'
@@ -29,16 +30,16 @@ $plan = foreach ($component in $components) {
     }
 }
 
-foreach ($item in ($plan | Sort-Object @{ Expression = 'IsCore'; Descending = $true }, IsBundle, Package)) {
+# The catalog lists a component's companion packages before the component.
+foreach ($item in ($plan | Sort-Object -Stable @{ Expression = 'IsCore'; Descending = $true }, IsBundle)) {
     if ($item.IsBundle) {
         $item.Published = & "$PSScriptRoot/Test-PackagePublication.ps1" -PackagePath $item.Package -CheckDependencies -DependencyWaitSeconds 1200
     }
     if (!$item.Published) {
         & dotnet nuget push $item.Package --source $source --api-key $env:NUGET_API_KEY --no-symbols
         if ($LASTEXITCODE -ne 0) { throw "NuGet package push failed for $($item.Package)." }
-        if ($item.IsCore) {
-            $core = $components | Where-Object slug -eq 'core'
-            Wait-PackageIndex $core.packageId $core.version ([DateTime]::UtcNow.AddMinutes(20))
+        if ($item.IsCore -or $item.Component.isCompanion) {
+            Wait-PackageIndex $item.Component.packageId $item.Component.version ([DateTime]::UtcNow.AddMinutes(20))
         }
     }
     if ($item.Symbols) {

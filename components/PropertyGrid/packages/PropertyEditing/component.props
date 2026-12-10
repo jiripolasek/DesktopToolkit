@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <PackageId>JPSoftworks.DesktopToolkit.PropertyEditing</PackageId>
+    <Version>0.1.0-preview.3</Version>
+    <Title>Property Editing</Title>
+    <Description>Typed property sheets, source generation, validation, and undo for .NET models.</Description>
+    <PackageTags>property-editing;propertygrid;property-inspector;source-generator;nativeaot</PackageTags>
+    <ComponentSlug>property-editing</ComponentSlug>
+    <ComponentStage>preview</ComponentStage>
+    <ComponentTestProject>../../tests/PropertyEditing/JPSoftworks.DesktopToolkit.PropertyEditing.Tests.csproj</ComponentTestProject>
+  </PropertyGroup>
+</Project>

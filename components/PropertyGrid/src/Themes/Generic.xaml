@@ -1,0 +1,321 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+
+    <!--  Merge ThemeResources.xaml at application scope so skin overrides take precedence.  -->
+
+    <Style TargetType="controls:PropertyGridRow">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:PropertyGridRow">
+                    <Grid>
+                        <Grid
+                            x:Name="PART_BranchGuides"
+                            AutomationProperties.AccessibilityView="Raw"
+                            IsHitTestVisible="False">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderBrush" Value="{ThemeResource PropertyGridChildGuideBrush}" />
+                                    <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+                                </Style>
+                            </Grid.Resources>
+                        </Grid>
+                        <Grid
+                            x:Name="PART_Layout"
+                            Padding="{ThemeResource PropertyGridRowPadding}"
+                            ColumnSpacing="4">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="124" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="28" />
+                            </Grid.ColumnDefinitions>
+                            <Grid x:Name="PART_LabelPanel">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    x:Name="PART_Label"
+                                    Grid.Column="1"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    FontSize="{ThemeResource PropertyGridBodyFontSize}"
+                                    TextWrapping="Wrap" />
+                                <Button
+                                    x:Name="PART_Expand"
+                                    Grid.ColumnSpan="2"
+                                    MinWidth="0"
+                                    MinHeight="32"
+                                    Padding="0"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
+                                    BorderThickness="0"
+                                    Style="{StaticResource SubtleButtonStyle}"
+                                    Visibility="Collapsed">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="20" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon
+                                            x:Name="PART_ExpandGlyph"
+                                            AutomationProperties.AccessibilityView="Raw"
+                                            FontSize="10"
+                                            Glyph="&#xE76C;"
+                                            MirroredWhenRightToLeft="True" />
+                                        <TextBlock
+                                            x:Name="PART_ExpandLabel"
+                                            Grid.Column="1"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            FontSize="{ThemeResource PropertyGridBodyFontSize}"
+                                            FontWeight="Medium"
+                                            TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                            </Grid>
+                            <ContentControl
+                                x:Name="PART_Editor"
+                                Grid.Column="1"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Center"
+                                IsTabStop="False" />
+                            <Button
+                                x:Name="PART_Reset"
+                                Grid.Column="2"
+                                Width="28"
+                                Height="28"
+                                Padding="0"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource SubtleButtonStyle}">
+                                <FontIcon FontSize="{ThemeResource PropertyGridIconFontSize}" Glyph="&#xE777;" />
+                            </Button>
+                            <TextBlock
+                                x:Name="PART_Error"
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Grid.ColumnSpan="2"
+                                Margin="0,4,0,0"
+                                Padding="{ThemeResource PropertyGridValueTextInset}"
+                                AutomationProperties.LiveSetting="Polite"
+                                FontSize="{ThemeResource PropertyGridCaptionFontSize}"
+                                Foreground="{ThemeResource PropertyGridErrorForegroundBrush}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+                        </Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="ValuePresentationStates">
+                                <VisualState x:Name="ValueEditor" />
+                                <VisualState x:Name="DisplayText">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_Editor.Margin" Value="{ThemeResource PropertyGridValueTextInset}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="DensityStates">
+                                <VisualState x:Name="Standard" />
+                                <VisualState x:Name="Compact">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_Layout.Padding" Value="{ThemeResource PropertyGridCompactRowPadding}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="controls:PropertyGridGroupHeader">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:PropertyGridGroupHeader">
+                    <Grid MinHeight="32" Margin="0,6,0,3">
+                        <Border
+                            Background="{ThemeResource PropertyGridCategoryBackgroundBrush}"
+                            BorderBrush="{ThemeResource PropertyGridDividerBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{ThemeResource ControlCornerRadius}" />
+                        <Button
+                            x:Name="PART_Button"
+                            Padding="{ThemeResource PropertyGridGroupHeaderPadding}"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            AutomationProperties.HeadingLevel="Level2"
+                            BorderThickness="0"
+                            Style="{StaticResource SubtleButtonStyle}">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    x:Name="PART_Title"
+                                    VerticalAlignment="Center"
+                                    FontSize="{ThemeResource PropertyGridCategoryFontSize}"
+                                    FontWeight="SemiBold"
+                                    TextWrapping="Wrap" />
+                                <FontIcon
+                                    x:Name="PART_Chevron"
+                                    Grid.Column="1"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    FontSize="12"
+                                    Glyph="&#xE70E;" />
+                            </Grid>
+                        </Button>
+                        <TextBlock
+                            x:Name="PART_FilterHeading"
+                            Padding="{ThemeResource PropertyGridGroupHeaderPadding}"
+                            VerticalAlignment="Center"
+                            AutomationProperties.HeadingLevel="Level2"
+                            FontSize="{ThemeResource PropertyGridCategoryFontSize}"
+                            FontWeight="SemiBold"
+                            TextWrapping="Wrap"
+                            Visibility="Collapsed" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="controls:PropertyGrid">
+        <Setter Property="Foreground" Value="{ThemeResource PropertyGridForegroundBrush}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:PropertyGrid">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBox
+                            x:Name="PART_Search"
+                            Margin="{ThemeResource PropertyGridSearchMargin}"
+                            AutomationProperties.AutomationId="PropertyFilter"
+                            FontSize="{ThemeResource PropertyGridBodyFontSize}" />
+                        <Grid
+                            x:Name="PART_ColumnHeader"
+                            Grid.Row="1"
+                            Margin="12,2,12,0"
+                            ColumnSpacing="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="124" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                x:Name="PART_PropertyHeading"
+                                Margin="20,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="{ThemeResource PropertyGridCaptionFontSize}"
+                                Foreground="{ThemeResource PropertyGridSecondaryForegroundBrush}" />
+                            <TextBlock
+                                x:Name="PART_ValueHeading"
+                                Grid.Column="1"
+                                Margin="{ThemeResource PropertyGridValueTextInset}"
+                                VerticalAlignment="Center"
+                                FontSize="{ThemeResource PropertyGridCaptionFontSize}"
+                                Foreground="{ThemeResource PropertyGridSecondaryForegroundBrush}" />
+                            <Thumb
+                                x:Name="PART_Divider"
+                                Width="16"
+                                Height="24"
+                                HorizontalAlignment="Right"
+                                AutomationProperties.AutomationId="PropertyColumnDivider"
+                                IsTabStop="True"
+                                UseSystemFocusVisuals="True">
+                                <Thumb.Template>
+                                    <ControlTemplate TargetType="Thumb">
+                                        <Grid Background="Transparent">
+                                            <Border
+                                                Width="1"
+                                                Margin="0,3"
+                                                Background="{ThemeResource PropertyGridDividerBrush}" />
+                                        </Grid>
+                                    </ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+                        </Grid>
+                        <ListView
+                            x:Name="PART_List"
+                            Grid.Row="2"
+                            Padding="8,0,8,12"
+                            AutomationProperties.AutomationId="PropertyList"
+                            IsItemClickEnabled="False"
+                            ItemContainerTransitions="{x:Null}"
+                            SelectionMode="None"
+                            TabNavigation="Local">
+                            <ListView.ItemContainerStyle>
+                                <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="MinHeight" Value="0" />
+                                    <Setter Property="IsTabStop" Value="False" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Transitions" Value="{x:Null}" />
+                                    <Setter Property="ContentTransitions" Value="{x:Null}" />
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                        </ListView>
+                        <TextBlock
+                            x:Name="PART_Empty"
+                            Grid.Row="2"
+                            Margin="16,24"
+                            AutomationProperties.AutomationId="PropertyEmpty"
+                            FontSize="{ThemeResource PropertyGridBodyFontSize}"
+                            Foreground="{ThemeResource PropertyGridSecondaryForegroundBrush}"
+                            TextWrapping="Wrap" />
+                        <Grid
+                            x:Name="PART_HelpFooter"
+                            Grid.Row="3"
+                            BorderBrush="{ThemeResource PropertyGridDividerBrush}"
+                            BorderThickness="0,1,0,0"
+                            ColumnSpacing="4"
+                            Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                x:Name="PART_Description"
+                                Margin="16,8,0,8"
+                                VerticalAlignment="Center"
+                                FontSize="{ThemeResource PropertyGridCaptionFontSize}"
+                                Foreground="{ThemeResource PropertyGridSecondaryForegroundBrush}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+                            <Button
+                                x:Name="PART_Help"
+                                Grid.Column="1"
+                                Margin="0,2,8,2"
+                                AutomationProperties.AutomationId="PropertyHelp"
+                                Style="{StaticResource SubtleButtonStyle}"
+                                Visibility="Collapsed">
+                                <FontIcon FontSize="14" Glyph="&#xE897;" />
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

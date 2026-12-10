@@ -21,18 +21,28 @@ try {
     Invoke-Dotnet @('build', 'JPSoftworks.DesktopToolkit.slnx', '-c', 'Release', "-p:Platform=$Platform", '-warnaserror')
     if ($BuildOnly) { return }
     if ($components.Count -eq 1 -and $components[0].slug -ne 'core') {
-        $core = & "$PSScriptRoot/Get-Components.ps1" | Where-Object slug -eq 'core'
         $assetsPath = & dotnet msbuild $components[0].project '-p:Configuration=Release' "-p:Platform=$Platform" '-getProperty:ProjectAssetsFile'
         if ($LASTEXITCODE -ne 0 -or !$assetsPath) { throw "Cannot resolve package dependencies for $($components[0].slug)." }
         $assets = Get-Content -Raw -LiteralPath $assetsPath | ConvertFrom-Json -AsHashtable
-        if ($assets.libraries.ContainsKey("$($core.packageId)/$($core.version)")) { $components += $core }
+        $selected = $components[0]
+        $dependencies = @(& "$PSScriptRoot/Get-Components.ps1" | Where-Object {
+            $_.slug -ne $selected.slug -and ($selected.slug -eq 'controls' -or $_.slug -eq 'core' -or $_.isCompanion) -and
+                $assets.libraries.ContainsKey("$($_.packageId)/$($_.version)")
+        })
+        $components = $dependencies + $components
     }
-    foreach ($component in ($components | Sort-Object -Stable { $_.slug -ne 'core' })) {
+    foreach ($component in ($components | Sort-Object -Stable { $_.slug -ne 'core' }, { $_.slug -eq 'controls' })) {
         if ($component.testProject) {
-            $frameworks = & dotnet msbuild $component.testProject '-getProperty:TargetFrameworks'
-            if ($LASTEXITCODE -ne 0 -or !$frameworks) { throw "Cannot resolve test targets for $($component.slug)." }
-            foreach ($framework in ($frameworks.Trim() -split ';')) {
-                Invoke-Dotnet @('run', '--project', $component.testProject, '-f', $framework, '-c', 'Release', "-p:Platform=$Platform", '--no-build')
+            $settings = & dotnet msbuild $component.testProject '-getProperty:IsTestProject,TargetFrameworks'
+            if ($LASTEXITCODE -ne 0) { throw "Cannot resolve test targets for $($component.slug)." }
+            $properties = ($settings | Out-String | ConvertFrom-Json).Properties
+            if ($properties.IsTestProject -eq 'true') {
+                Invoke-Dotnet @('test', $component.testProject, '-c', 'Release', "-p:Platform=$Platform", '--no-build')
+            } else {
+                if (!$properties.TargetFrameworks) { throw "Missing test frameworks for $($component.slug)." }
+                foreach ($framework in ($properties.TargetFrameworks -split ';')) {
+                    Invoke-Dotnet @('run', '--project', $component.testProject, '-f', $framework, '-c', 'Release', "-p:Platform=$Platform", '--no-build')
+                }
             }
         }
         Invoke-Dotnet @('pack', $component.project, '-c', 'Release', "-p:Platform=$Platform", '-p:EnableStrictModeForCompatibleTfms=true', '-warnaserror', '--no-build', '-o', $packages)

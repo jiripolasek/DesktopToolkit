@@ -26,8 +26,7 @@ Remove the workaround once your SDK selects a fixed projection by default.
 
 ## Installation
 
-For a local preview, run `./eng/Build.ps1` from the toolkit checkout and add `artifacts/packages` to your NuGet sources.
-Keep your regular sources enabled for dependencies.
+For a local preview including Property Grid, run `./eng/Build.ps1 -ReleaseTag controls/v0.1.0-preview.3` from the toolkit checkout. This packs the bundle and its dependencies. Use the [local preview feed configuration](../../PropertyGrid/src/README.md#install-property-grid) to restore these packages.
 
 Run this command from your WinUI app project directory.
 
@@ -37,7 +36,7 @@ dotnet add package JPSoftworks.DesktopToolkit.Controls --version 0.1.0-preview.3
 
 ## Usage
 
-CalendarDateRangePicker, InfoLabel, KeyVisual, and Searchable Flyouts share one XAML namespace whether you install the bundle or reference the individual packages. Declare `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"` once on the page and use the same prefix for all four.
+CalendarDateRangePicker, InfoLabel, KeyVisual, PropertyGrid, and Searchable Flyouts share the `JPSoftworks.DesktopToolkit.Controls` XAML namespace. Declare it once on the page, whether you install the bundle or the individual packages.
 
 ```xml
 <StackPanel xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls" Orientation="Horizontal">
@@ -47,15 +46,18 @@ CalendarDateRangePicker, InfoLabel, KeyVisual, and Searchable Flyouts share one 
 </StackPanel>
 ```
 
+To use `<controls:PropertyGrid>`, merge its theme dictionary in `App.xaml`, import `JPSoftworks.DesktopToolkit.PropertyEditing` in the model, mark the partial class with `[GeneratePropertySheet]`, and assign an instance to `SelectedObject`. The bundle supplies the control, the Property Editing package, and its source generator. A separate class library that declares the model can reference Property Editing directly. [Property Grid setup and example](../../PropertyGrid/src/README.md)
+
 ## Included packages
 
-The metapackage includes five packages.
+The metapackage includes six packages directly.
 
 | Package | Features |
 | --- | --- |
 | `JPSoftworks.DesktopToolkit.Controls.DateTime` | Calendar date range picker with presets and period comparison |
 | `JPSoftworks.DesktopToolkit.Controls.InfoLabel` | Contextual help beside fields and labels |
 | `JPSoftworks.DesktopToolkit.Controls.KeyVisual` | Keycaps, shortcut presentation, and shortcut editing |
+| [`JPSoftworks.DesktopToolkit.Controls.PropertyGrid`](../../PropertyGrid/src/README.md) | Inspect and edit one or more objects with generated or custom descriptors |
 | `JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts` | Searchable menus, item flyouts, and dropdowns |
 | `JPSoftworks.DesktopToolkit.Styles` | Opt-in templates for built-in WinUI controls |
 

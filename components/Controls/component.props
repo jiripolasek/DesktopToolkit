@@ -7,6 +7,7 @@
     <PackageTags>WinUI;WinUI3;controls;styles;toolkit</PackageTags>
     <ComponentSlug>controls</ComponentSlug>
     <ComponentStage>preview</ComponentStage>
+    <ComponentPackageCheck>scripts/Test-Package.ps1</ComponentPackageCheck>
     <IncludeSymbols>false</IncludeSymbols>
   </PropertyGroup>
 </Project>

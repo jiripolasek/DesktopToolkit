@@ -10,7 +10,7 @@ From the repository root, build the solution, run the control tests, and pack th
 ./eng/Build.ps1
 ```
 
-The packages are written to `artifacts/packages`. Add that folder to your NuGet sources to try a local preview. Use `-TestPackage` to run the standalone package consumer checks for components that define them.
+The packages are written to `artifacts/packages`. Add that folder to your NuGet sources to try a local preview. Use `-TestPackage` to run the registered checks against the packed NuGets. The Controls check runs a Native AOT app with the bundle as its only package reference.
 
 Components can register additional checks in their `component.props`. Set `ComponentIntegrationCheck` to the component-relative path of a PowerShell suite that accepts an optional `WindowsAppSdkVersion`. Run the registered suites on an interactive Windows desktop with the pinned SDK or a specific version.
 
@@ -50,6 +50,7 @@ Its source is compiled into each importing library. Keep the filename and shippe
 
 - `components/<name>/src/` holds the package project, its NuGet readme (`PACKAGE.md`), and the guide used by the documentation site (`README.md`). The top-level README in each component links to its guide and development resources.
   Examples, development apps, and tests live in `samples/`, `dev/`, and `tests/` alongside it when present.
+  A companion NuGet lives under `packages/<name>/` with its own `component.props` and `src/`, as in Property Editing.
 - `gallery/app/` hosts examples from the component sample projects. `gallery/ui/` holds the shared sample controls.
 - `eng/` contains build scripts and project imports. `WinUI.props` sets the common WinUI build defaults.
   `NuGet.Package.props` supplies package assets and metadata.

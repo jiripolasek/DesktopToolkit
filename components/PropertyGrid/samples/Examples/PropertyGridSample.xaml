@@ -1,0 +1,156 @@
+﻿<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.PropertyGridSample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:JPSoftworks.DesktopToolkit.Controls.Samples"
+    xmlns:editing="using:JPSoftworks.DesktopToolkit.PropertyEditing"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <StackPanel
+        x:Name="SampleLayout"
+        AutomationProperties.AutomationId="PropertyGridSample"
+        Spacing="12">
+        <Grid
+            MaxHeight="620"
+            RowDefinitions="Auto,Auto,*"
+            RowSpacing="8">
+            <Border
+                Padding="16"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <StackPanel Spacing="4">
+                    <StackPanel.RenderTransform>
+                        <TranslateTransform X="{x:Bind ViewModel.OffsetX, Mode=OneWay}" Y="{x:Bind ViewModel.OffsetY, Mode=OneWay}" />
+                    </StackPanel.RenderTransform>
+                    <TextBlock
+                        AutomationProperties.AutomationId="PropertyPreviewTitle"
+                        FontSize="{x:Bind ViewModel.PreviewSize, Mode=OneWay}"
+                        FontWeight="SemiBold"
+                        Text="{x:Bind ViewModel.Title, Mode=OneWay}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        AutomationProperties.AutomationId="PropertyPreviewDetails"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="{x:Bind ViewModel.Details, Mode=OneWay}"
+                        TextWrapping="Wrap"
+                        Visibility="{x:Bind local:PropertyGridSample.Show(ViewModel.ShowDetails), Mode=OneWay}" />
+                    <TextBlock
+                        x:Name="SecondPreview"
+                        AutomationProperties.AutomationId="PropertySecondPreview"
+                        Text="{x:Bind SecondCard.Details, Mode=OneWay}"
+                        TextWrapping="Wrap"
+                        Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+            <Button
+                x:Name="Undo"
+                Grid.Row="1"
+                HorizontalAlignment="Left"
+                AutomationProperties.AutomationId="PropertySampleUndo"
+                Click="OnUndo"
+                Content="Undo"
+                IsEnabled="False" />
+            <Border
+                Grid.Row="2"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <controls:PropertyGrid
+                    x:Name="Inspector"
+                    AutomationProperties.AutomationId="SamplePropertyGrid"
+                    LabelWidth="140"
+                    PropertyEditCompleted="OnEditCompleted"
+                    SelectedObject="{x:Bind ViewModel, Mode=OneWay}">
+                    <controls:PropertyGrid.Editors>
+                        <controls:PropertyEditorDefinition Key="zoom">
+                            <controls:PropertyEditorDefinition.EditorTemplate>
+                                <DataTemplate x:DataType="editing:PropertyEntry">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Slider
+                                            MinWidth="0"
+                                            AutomationProperties.AutomationId="PropertySampleZoom"
+                                            AutomationProperties.Name="Zoom"
+                                            Maximum="{x:Bind Maximum, Mode=OneTime}"
+                                            Minimum="{x:Bind Minimum, Mode=OneTime}"
+                                            SmallChange="5"
+                                            StepFrequency="5"
+                                            Value="{x:Bind NumberValue, Mode=TwoWay}" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.AutomationId="PropertySampleZoomValue"
+                                            Text="{x:Bind local:PropertyGridSample.FormatPercent(NumberValue), Mode=OneWay}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </controls:PropertyEditorDefinition.EditorTemplate>
+                        </controls:PropertyEditorDefinition>
+                    </controls:PropertyGrid.Editors>
+                </controls:PropertyGrid>
+            </Border>
+        </Grid>
+        <StackPanel x:Name="ExampleSettings" Spacing="8">
+            <ComboBox
+                x:Name="CardPicker"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="PropertySampleSelection"
+                Header="Selection"
+                SelectedIndex="0"
+                SelectionChanged="OnSourceChanged">
+                <ComboBoxItem Content="First card" />
+                <ComboBoxItem Content="Second card" />
+                <ComboBoxItem Content="Both cards" />
+            </ComboBox>
+            <ComboBox
+                x:Name="ViewPicker"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="PropertySampleView"
+                Header="View"
+                SelectedIndex="0"
+                SelectionChanged="OnSourceChanged">
+                <ComboBoxItem Content="All properties" />
+                <ComboBoxItem Content="Layout only" />
+            </ComboBox>
+            <CheckBox
+                AutomationProperties.AutomationId="PropertySampleGrouped"
+                Click="OnGroupingChanged"
+                Content="Group properties"
+                IsChecked="True" />
+            <CheckBox
+                AutomationProperties.AutomationId="PropertySampleReadOnly"
+                Click="OnReadOnlyChanged"
+                Content="Read only" />
+            <DropDownButton
+                HorizontalAlignment="Left"
+                AutomationProperties.AutomationId="PropertySampleOptions"
+                Content="Options">
+                <DropDownButton.Flyout>
+                    <MenuFlyout>
+                        <ToggleMenuFlyoutItem
+                            AutomationProperties.AutomationId="PropertySampleCompact"
+                            Click="OnCompact"
+                            Text="Compact rows" />
+                        <ToggleMenuFlyoutItem
+                            AutomationProperties.AutomationId="PropertySampleDescriptionPane"
+                            IsChecked="{x:Bind Inspector.IsDescriptionPaneVisible, Mode=TwoWay}"
+                            Text="Show description pane" />
+                        <ToggleMenuFlyoutItem
+                            AutomationProperties.AutomationId="PropertySampleCommitMode"
+                            Click="OnCommitMode"
+                            Text="Commit text on Enter or focus loss" />
+                    </MenuFlyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
+            <Button
+                HorizontalAlignment="Left"
+                AutomationProperties.AutomationId="PropertySampleCode"
+                Click="OnViewCode"
+                Content="View model source" />
+        </StackPanel>
+    </StackPanel>
+</Page>
