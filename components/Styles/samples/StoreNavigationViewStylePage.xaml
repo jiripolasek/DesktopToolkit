@@ -1,0 +1,54 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Styles.Samples.StoreNavigationViewStylePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:JPSoftworks.DesktopToolkit.Gallery.UI">
+    <Page.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Styles/Themes/StoreNavigationViewStyle.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Page.Resources>
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
+        <StackPanel
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            Padding="0,0,0,40"
+            Spacing="24">
+            <ui:GalleryPageHeader
+                x:Name="PageHeader"
+                Title="Store navigation view"
+                ApiNamespace="Microsoft.UI.Xaml.Controls"
+                ApiNotes="Apply StoreNavigationViewStyle to a NavigationView. Give each destination an icon and a short text label."
+                Description="The Microsoft Store-style navigation rail."
+                Glyph="&#xE700;" />
+            <ui:ExampleCard
+                x:Name="NavigationExample"
+                Description="Select a destination to center its icon and hide its label."
+                Header="Navigation rail">
+                <NavigationView
+                    x:Name="StoreNavigation"
+                    Height="300"
+                    AutomationProperties.Name="Store sections"
+                    IsTitleBarAutoPaddingEnabled="False"
+                    Style="{StaticResource StoreNavigationViewStyle}">
+                    <NavigationView.MenuItems>
+                        <NavigationViewItem
+                            Content="Home"
+                            Icon="Home"
+                            IsSelected="True" />
+                        <NavigationViewItem Content="Apps" Icon="AllApps" />
+                    </NavigationView.MenuItems>
+                    <NavigationView.FooterMenuItems>
+                        <NavigationViewItem Content="Library" Icon="Library" />
+                    </NavigationView.FooterMenuItems>
+                    <TextBlock
+                        Margin="24"
+                        VerticalAlignment="Top"
+                        Style="{ThemeResource SubtitleTextBlockStyle}"
+                        Text="{Binding SelectedItem.Content, ElementName=StoreNavigation}" />
+                </NavigationView>
+            </ui:ExampleCard>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

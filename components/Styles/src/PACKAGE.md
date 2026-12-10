@@ -1,15 +1,13 @@
 # JPSoftworks Desktop Toolkit - WinUI Styles
 
-Give a WinUI 3 search box a pill shape and a leading magnifier using an opt-in style for `AutoSuggestBox`.
+Give a WinUI 3 app a pill-shaped search box or a Microsoft Store-style navigation rail.
 
 This package is part of the [JPSoftworks Desktop Toolkit](https://desktoptoolkit.jiripolasek.com/).
 
 ## Package Contents
 
-The `Themes/PillSearchBoxStyle.xaml` dictionary exposes the `PillSearchBoxStyle` resource.
-
-- `JPSoftworks.DesktopToolkit.Styles`
-    - `SearchBoxLayout` provides the attached property that places the query icon before the text.
+- `Themes/PillSearchBoxStyle.xaml` exposes `PillSearchBoxStyle` for `AutoSuggestBox`. The `SearchBoxLayout` attached property places its query icon before the text.
+- `Themes/StoreNavigationViewStyle.xaml` exposes `StoreNavigationViewStyle` for `NavigationView`. It places icons above labels in a fixed-width left rail and highlights the selected icon.
 
 ## Documentation
 
