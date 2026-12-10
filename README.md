@@ -30,6 +30,7 @@ Download the gallery ZIP for your Windows PC (x64 or ARM64) from [GitHub Release
 | <img src="art/package-icons/calendar_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Date and Time Controls](components/DateTime/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.DateTime` | [![Date and Time Controls on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.DateTime?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.DateTime) |
 | <img src="art/package-icons/info_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [InfoLabel](components/InfoLabel/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.InfoLabel` | [![InfoLabel on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.InfoLabel?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.InfoLabel) |
 | <img src="art/package-icons/keyboard_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [KeyVisual](components/KeyVisual/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.KeyVisual` | [![KeyVisual on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.KeyVisual?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.KeyVisual) |
+| <img src="art/package-icons/settings_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Property Grid](components/PropertyGrid/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.PropertyGrid` | Local preview |
 | <img src="art/package-icons/search_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Searchable Flyouts](components/SearchableFlyouts/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts` | [![Searchable Flyouts on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts) |
 | <img src="art/package-icons/paint_brush_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [WinUI Styles](components/Styles/src/README.md) | `JPSoftworks.DesktopToolkit.Styles` | [![WinUI Styles on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Styles?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Styles) |
 
@@ -41,19 +42,25 @@ Download the gallery ZIP for your Windows PC (x64 or ARM64) from [GitHub Release
 | [GEmojiSharp provider for Markdown](components/Markdown.GEmojiSharp/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp` | In development |
 | [Lexilla highlighting for Markdown](components/Markdown.Lexilla/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla` | In development |
 | [Skia SVG renderer for Markdown](components/Markdown.Skia/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.Skia` | In development |
+| [Property Editing](components/PropertyGrid/packages/PropertyEditing/src/README.md) | `JPSoftworks.DesktopToolkit.PropertyEditing` | Local preview |
 | <img src="art/package-icons/data_bar_vertical_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Charts](components/Charts/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Charts` | [![Charts on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.Charts?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.Charts) |
 | <img src="art/package-icons/alert_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Toast Windows](components/Toasts/src/README.md) | `JPSoftworks.DesktopToolkit.ToastWindows` | [![Toast Windows on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.ToastWindows?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.ToastWindows) |
 | <img src="art/package-icons/settings_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Core](components/Core/src/README.md) | `JPSoftworks.DesktopToolkit.Core` | [![Core on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Core?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Core) |
 
 ### Controls and styles
 
-The [Controls bundle](components/Controls/src/README.md) installs these five packages together. Charts and Toast Windows install separately.
+The [Controls bundle](components/Controls/src/README.md) in this checkout installs these six packages together. Property Grid brings in Property Editing and its C# source generator. Charts and Toast Windows install separately.
 
 - **Searchable Flyouts** adds filtering to command menus and dropdowns, including virtualized lists for large item sets.
 - **KeyVisual** renders keycaps, presents shortcuts inline, and lets users capture and edit keyboard shortcuts.
 - **CalendarDateRangePicker** selects date ranges with presets and customizable flyout content.
 - **InfoLabel** adds a native help tooltip beside a field or label.
+- **Property Grid** groups editable properties by category and shows which values differ across selected objects.
 - **WinUI Styles** includes a pill-shaped search box with a leading magnifier and a Microsoft Store-style navigation rail.
+
+### Property Grid
+
+Give a WinUI editor an inspector for one object or a selection. Expand a nested value, replace an editor with a template, and add each completed change to the application's undo history. The [Property Grid guide](components/PropertyGrid/src/README.md) includes runnable Gallery examples. Use [Property Editing](components/PropertyGrid/packages/PropertyEditing/src/README.md) to define and test inspected types in plain .NET.
 
 ### Charts
 
@@ -75,7 +82,7 @@ dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --version 0.1.0-pr
 dotnet add package JPSoftworks.DesktopToolkit.ToastWindows --version 0.1.0-preview.3
 ```
 
-CalendarDateRangePicker, InfoLabel, KeyVisual, and Searchable Flyouts use the same XAML declaration, `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"`, even with individual package references. Charts uses `xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"`. See the [Controls usage example](components/Controls/src/README.md#usage) for a page that uses controls from two packages.
+CalendarDateRangePicker, InfoLabel, KeyVisual, PropertyGrid, and Searchable Flyouts share `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"`. Property Grid models and descriptors use `JPSoftworks.DesktopToolkit.PropertyEditing`. Charts uses `xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"`. [Controls usage examples](components/Controls/src/README.md#usage)
 
 ## Localize the controls
 
@@ -89,6 +96,7 @@ Copy the keys you want to translate from a resource template into `Strings/<loca
 | Charts | `JPSoftworks.DesktopToolkit.Charts.resw` | [English template](components/Charts/src/Strings/en-US/JPSoftworks.DesktopToolkit.Charts.resw) |
 | Info label | `JPSoftworks.DesktopToolkit.InfoLabel.resw` | [English template](components/InfoLabel/src/Strings/en-US/JPSoftworks.DesktopToolkit.InfoLabel.resw) |
 | Markdown editor | `JPSoftworks.DesktopToolkit.Markdown.resw` | [English template](components/Markdown/src/Strings/en-US/JPSoftworks.DesktopToolkit.Markdown.resw) |
+| Property Grid | `JPSoftworks.DesktopToolkit.PropertyGrid.resw` | [English template](components/PropertyGrid/src/Strings/en-US/JPSoftworks.DesktopToolkit.PropertyGrid.resw) |
 
 Explicit overrides on a control take precedence. An empty placeholder override hides its hint. Other blank overrides and blank resource entries use the next source. For each key, the toolkit checks the configured custom loader, the app's resource file, the library's resources, and the embedded English catalog in that order. Lookup errors and invalid formats also fall through.
 Include an app default-language entry for each translated key to avoid MakePri warning `PRI263`. If your app defaults to English, you can copy the corresponding values from the English templates.

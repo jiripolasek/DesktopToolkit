@@ -12,6 +12,7 @@
     <ProjectReference Include="../../DateTime/src/JPSoftworks.DesktopToolkit.Controls.DateTime.csproj" />
     <ProjectReference Include="../../InfoLabel/src/JPSoftworks.DesktopToolkit.Controls.InfoLabel.csproj" />
     <ProjectReference Include="../../KeyVisual/src/JPSoftworks.DesktopToolkit.Controls.KeyVisual.csproj" />
+    <ProjectReference Include="../../PropertyGrid/src/JPSoftworks.DesktopToolkit.Controls.PropertyGrid.csproj" PrivateAssets="none" />
     <ProjectReference Include="../../SearchableFlyouts/src/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.csproj" />
     <ProjectReference Include="../../Styles/src/JPSoftworks.DesktopToolkit.Styles.csproj" />
   </ItemGroup>

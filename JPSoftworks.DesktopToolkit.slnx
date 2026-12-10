@@ -40,6 +40,13 @@
   <Folder Name="/components/Markdown.Skia/">
     <Project Path="components/Markdown.Skia/src/JPSoftworks.DesktopToolkit.Controls.Markdown.Skia.csproj"><Platform Project="*" /></Project>
   </Folder>
+  <Folder Name="/components/PropertyGrid/">
+    <Project Path="components/PropertyGrid/src/JPSoftworks.DesktopToolkit.Controls.PropertyGrid.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/PropertyGrid/packages/PropertyEditing/src/JPSoftworks.DesktopToolkit.PropertyEditing.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/PropertyGrid/generator/JPSoftworks.DesktopToolkit.Controls.PropertyGrid.Generator.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/PropertyGrid/tests/PropertyEditing/JPSoftworks.DesktopToolkit.PropertyEditing.Tests.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/PropertyGrid/samples/JPSoftworks.DesktopToolkit.Controls.PropertyGrid.Samples.csproj"><Platform Project="*" /></Project>
+  </Folder>
   <Folder Name="/components/SearchableFlyouts/">
     <Project Path="components/SearchableFlyouts/src/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.csproj"><Platform Project="*" /></Project>
     <Project Path="components/SearchableFlyouts/samples/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.Samples.csproj"><Platform Project="*" /></Project>

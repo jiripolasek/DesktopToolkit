@@ -8,6 +8,10 @@ $bundle = $catalog | Where-Object slug -eq 'controls'
 $bundleName = "$($bundle.packageId).$($bundle.version).nupkg"
 $core = $catalog | Where-Object slug -eq 'core'
 $coreName = "$($core.packageId).$($core.version).nupkg"
+$editing = $catalog | Where-Object slug -eq 'property-editing'
+$editingName = "$($editing.packageId).$($editing.version).nupkg"
+$grid = $catalog | Where-Object slug -eq 'property-grid'
+$gridName = "$($grid.packageId).$($grid.version).nupkg"
 $folder = [IO.Directory]::CreateTempSubdirectory('DesktopToolkit-release-test-')
 $accepted = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::OrdinalIgnoreCase)
 $uploads = [Collections.Generic.List[string]]::new()
@@ -42,7 +46,10 @@ function dotnet {
     } else {
         if ($args -notcontains '--no-symbols') { throw 'Package and symbol uploads must be separate.' }
         if ($name -eq $leafName -and !$indexed.Contains($coreName)) { throw 'Uploaded a dependent control before Core was indexed.' }
-        if ($name -eq $bundleName -and !$indexed.Contains($leafName)) { throw 'Uploaded the bundle before its control was indexed.' }
+        if ($name -eq $gridName -and !$indexed.Contains($editingName)) { throw 'Uploaded Property Grid before Property Editing was indexed.' }
+        if ($name -eq $bundleName -and (!$indexed.Contains($leafName) -or !$indexed.Contains($gridName))) {
+            throw 'Uploaded the bundle before its controls were indexed.'
+        }
         $accepted.Add($name, $path)
     }
     $uploads.Add($name)
@@ -60,15 +67,17 @@ try {
         if (!$_.Exception.Message.Contains('must match every package version')) { throw }
     }
 
-    $leaf = $catalog | Where-Object slug -eq 'charts'
+    $leaf = $catalog | Where-Object slug -eq 'date-time'
     $leafName = "$($leaf.packageId).$($leaf.version).nupkg"
     $lastSymbol = "$($leaf.packageId).$($leaf.version).snupkg"
     foreach ($component in $catalog) {
         $baseName = "$($component.packageId).$($component.version)"
         $dependency = if ($component.slug -eq 'controls') {
-            "<dependencies><group><dependency id='$($leaf.packageId)' version='$($leaf.version)' /></group></dependencies>"
+            "<dependencies><group><dependency id='$($leaf.packageId)' version='$($leaf.version)' /><dependency id='$($grid.packageId)' version='$($grid.version)' /></group></dependencies>"
         } elseif ($component.slug -eq $leaf.slug) {
             "<dependencies><group><dependency id='$($core.packageId)' version='$($core.version)' /></group></dependencies>"
+        } elseif ($component.slug -eq $grid.slug) {
+            "<dependencies><group><dependency id='$($editing.packageId)' version='$($editing.version)' /></group></dependencies>"
         }
         $manifest = "<package><metadata><id>$($component.packageId)</id><version>$($component.version)</version>$dependency</metadata></package>"
         $archive = [IO.Compression.ZipFile]::Open((Join-Path $folder.FullName "$baseName.nupkg"), 'Create')
@@ -93,7 +102,7 @@ try {
     & $publish -Tag $tag -PackageDirectory $folder.FullName
     $symbolCount = @($catalog | Where-Object hasSymbols).Count
     if ($accepted.Count -ne $catalog.Count -or $uploads.Count -ne $catalog.Count + $symbolCount -or
-        $uploads[0] -cne $coreName -or $uploads[-1] -cne $bundleName -or $waits.Count -ne 2) {
+        $uploads[0] -cne $coreName -or $uploads[-1] -cne $bundleName -or $waits.Count -ne 4) {
         throw 'Expected all packages and symbols, an indexing retry for each dependency, Core first, and the Controls bundle last.'
     }
 

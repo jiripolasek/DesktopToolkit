@@ -24,7 +24,8 @@ internal sealed record GalleryComponent(
     string ApiNotes,
     GalleryLink[] Links,
     GalleryExample[] Examples,
-    bool IsExperimental = false)
+    bool IsExperimental = false,
+    bool UseExamplePicker = false)
 {
     public GalleryDestination Destination => new(
         this.Title, typeof(ControlPage), this.Description, this.SearchTerms, ComponentId: this.Id, Glyph: this.Glyph,
@@ -74,6 +75,62 @@ internal static class GalleryCatalog
 
     public static GalleryComponent[] Components { get; } =
     [
+        new(
+            "property-grid", "Property grid", "Inspect and edit the properties of one or more objects.", "\uE80A",
+            "PropertyGrid inspector nested properties editor validation undo reset", "JPSoftworks.DesktopToolkit.Controls",
+            "Import JPSoftworks.DesktopToolkit.PropertyEditing for [GeneratePropertySheet] and property descriptors. " +
+            "Set SelectedObject or SelectedObjects and handle PropertyEditCompleted to integrate with your undo history.", [
+                GalleryLink.ForComponentDocumentation("property-grid"),
+                GalleryLink.ForComponentSource("PropertyGrid"),
+                GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.PropertyGrid"),
+            ], [
+                new("Inspect an object", "Edit Text or Font size to update the caption above the grid.", () => new SelectedObjectExample()),
+                new(
+                    "Categories and filtering",
+                    "Search for margin to find the page margins, or turn grouping off to see an alphabetical list.",
+                    () => new CategoriesExample(), preview => ((CategoriesExample)preview).TakeSampleControls()),
+                new(
+                    "Nested properties", "Focus Position under Transform. Press Right to expand it and Right again to edit X, then compare the model coordinates.",
+                    () => new NestedPropertiesExample()),
+                new(
+                    "Multiple selection and null",
+                    "The two rates start with different values. Clear Rate to give both an unset value, then enter a shared rate.",
+                    () => new MultipleSelectionExample()),
+                new(
+                    "Flags editor", "Add Keywords while keeping Title selected. Choose Set to None to clear the flags.",
+                    () => new FlagsEditorExample()),
+                new(
+                    "Custom editor template", "Drag the Zoom slider. A keyed data template replaces the number box for this property.",
+                    () => new CustomEditorExample()),
+                new(
+                    "Converted text and validation",
+                    "Enter 00:02:30 in Duration and press Enter, or expand it to edit total seconds. Try invalid text to see validation.",
+                    () => new ConvertedValueExample()),
+                new(
+                    "Reset, undo and redo",
+                    "Reset Indent to its model default of 8. Undo and Redo replay that edit through the sample's history.",
+                    () => new ResetHistoryExample()),
+                new(
+                    "External object descriptor",
+                    "Edit the text or size of the preview. The selected object is the WinUI TextBlock itself.",
+                    () => new ExternalDescriptorExample()),
+                new(
+                    "Contextual help", "Focus Quality and press F1. Hide the description pane and try F1 again.",
+                    () => new PropertyHelpExample(), preview => ((PropertyHelpExample)preview).TakeSampleControls()),
+                new(
+                    "Remembering a view", "Filter Layout to width, switch to Output, then return to Layout to recover its filter.",
+                    () => new ViewStateExample(), preview => ((ViewStateExample)preview).TakeSampleControls()),
+                new(
+                    "Classic WinForms style", "Change Text or Width to update the button preview. Choose A-Z to list the same properties alphabetically.",
+                    () => new ClassicPropertyGridExample(), preview => ((ClassicPropertyGridExample)preview).TakeSampleControls()),
+                new(
+                    "Fluent grid", "Change the text or expand Padding to adjust its preview. Turn on Compact rows to compare the spacing.",
+                    () => new FluentPropertyGridExample(), preview => ((FluentPropertyGridExample)preview).TakeSampleControls()),
+                new(
+                    "Comprehensive inspector",
+                    "Inspect one card or both. Try custom editors, nested values, view switching, and application-owned undo together.",
+                    () => new PropertyGridSample(), preview => ((PropertyGridSample)preview).TakeSampleControls()),
+            ], UseExamplePicker: true),
         new(
             "calendar-date-range-picker", "Calendar date range picker",
             "Pick an inclusive range with presets, date limits, and custom flyout content.", "\uE787",

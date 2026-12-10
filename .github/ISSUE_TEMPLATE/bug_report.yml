@@ -19,6 +19,7 @@ body:
         - Date and Time Controls
         - InfoLabel
         - KeyVisual
+        - Property Grid
         - Searchable Flyouts
         - Toast Windows
         - WinUI Styles

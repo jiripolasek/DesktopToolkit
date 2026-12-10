@@ -3,7 +3,16 @@ param([string]$Tag, [switch]$Json)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$catalog = @(foreach ($dir in Get-ChildItem -Directory -LiteralPath (Join-Path $root 'components') | Sort-Object Name) {
+$packageDirs = foreach ($componentDir in Get-ChildItem -Directory -LiteralPath (Join-Path $root 'components') | Sort-Object Name) {
+    $additional = Join-Path $componentDir.FullName 'packages'
+    if (Test-Path -LiteralPath $additional -PathType Container) {
+        Get-ChildItem -Directory -LiteralPath $additional |
+            Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'component.props') -PathType Leaf } |
+            Sort-Object Name
+    }
+    $componentDir
+}
+$catalog = @(foreach ($dir in $packageDirs) {
     $manifest = Join-Path $dir.FullName 'component.props'
     $values = ([xml](Get-Content -Raw -LiteralPath $manifest)).Project.PropertyGroup
     $slug = [string]$values.ComponentSlug
@@ -13,7 +22,7 @@ $catalog = @(foreach ($dir in Get-ChildItem -Directory -LiteralPath (Join-Path $
         $version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$' -or !$values.Title -or !$values.Description -or !$values.ComponentStage) {
         throw "Invalid package metadata in $manifest."
     }
-    $base = "components/$($dir.Name)"
+    $base = [IO.Path]::GetRelativePath($root, $dir.FullName).Replace('\', '/')
     $project = "$base/src/$id.csproj"
     $test = if ($values.ComponentTestProject) { "$base/$($values.ComponentTestProject)" }
     $check = if ($values.ComponentPackageCheck) { "$base/$($values.ComponentPackageCheck)" }
@@ -27,6 +36,7 @@ $catalog = @(foreach ($dir in Get-ChildItem -Directory -LiteralPath (Join-Path $
         packageId = $id; version = $version; description = [string]$values.Description
         project = $project; testProject = $test; packageCheck = $check
         integrationCheck = $integration; packageCompatibilityCheck = $compatibility
+        isCompanion = $base -like '*/packages/*'
         hasSymbols = [string]$values.IncludeSymbols -ne 'false'
         tag = "$slug/v$version"
     }

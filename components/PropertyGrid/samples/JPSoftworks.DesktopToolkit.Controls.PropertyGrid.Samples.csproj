@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../../eng/WinUI.Samples.props" />
+  <PropertyGroup>
+    <RootNamespace>JPSoftworks.DesktopToolkit.Controls.Samples</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/JPSoftworks.DesktopToolkit.Controls.PropertyGrid.csproj" />
+    <ProjectReference Include="../generator/JPSoftworks.DesktopToolkit.Controls.PropertyGrid.Generator.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <EmbeddedResource Include="Examples/*.xaml;Examples/*.xaml.cs" LogicalName="ExampleSource.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="ViewModels/PropertyGridSampleViewModel.cs" LogicalName="Gallery.PropertyGridModel.cs" />
+  </ItemGroup>
+</Project>

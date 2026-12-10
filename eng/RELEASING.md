@@ -1,8 +1,9 @@
 # Releasing the toolkit
 
-One Git tag releases every package in the catalog and the gallery at the same version. Set `Version` in each
-`components/*/component.props` and in `gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj`, then check the package catalog with `./eng/Get-Components.ps1 -Tag v0.1.0-preview.3`.
+One Git tag releases every package in the catalog and the gallery at the same version. Set `Version` in each component's `component.props`, including companion packages under `components/<component>/packages/<companion>/component.props`, and in `gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj`. Then check the package catalog with `./eng/Get-Components.ps1 -Tag v0.1.0-preview.3`.
 The check fails if any version differs from the tag.
+
+For the first public Property Grid release, publish a new toolkit version with the matching Core assembly. Property Grid uses Core's shared localization listener. The published `0.1.0-preview.3` Core assembly predates the grid's registration.
 
 On pull requests, CI builds the Windows solution, runs the component tests, and verifies the registered package consumers against the built NuGet archives. Component integration suites run in parallel on three WinUI configurations. The `validate` check requires the package job and every integration configuration to pass. [Package checks](../.github/workflows/ci-packages.yml) and [integration tests](../.github/workflows/ci-integration-tests.yml).
 
@@ -21,7 +22,7 @@ git tag -a v0.1.0-preview.3 -m "JPSoftworks Desktop Toolkit 0.1.0-preview.3" HEA
 git push origin refs/tags/v0.1.0-preview.3
 ```
 
-The workflow verifies the CI archive digest, all four versioned Gallery ZIPs, and every package's metadata before NuGet publishing. It uploads Core and waits for NuGet.org to index that version before uploading the standalone controls and their symbols. It publishes the Controls bundle once NuGet.org indexes its five direct dependencies. It attaches the same packages, symbols, and gallery ZIPs to the GitHub release. Prerelease tags create GitHub prereleases.
+The workflow verifies the CI archive digest, all four versioned Gallery ZIPs, and every package's metadata before NuGet publishing. It uploads Core and waits for NuGet.org to index that version before uploading the standalone controls and their symbols. It also waits for Property Editing to be indexed before uploading the WinUI Property Grid. It publishes the Controls bundle once NuGet.org indexes every direct dependency in its manifest, including Property Grid. It attaches the same packages, symbols, and gallery ZIPs to the GitHub release. Prerelease tags create GitHub prereleases.
 
 If publication stops partway through, wait for the accepted packages to appear on NuGet.org and rerun the failed jobs. The workflow compares previously published package contents with the validated files, allows for NuGet.org's repository signature, and resumes missing uploads. A conflicting published version requires a new toolkit version.
 

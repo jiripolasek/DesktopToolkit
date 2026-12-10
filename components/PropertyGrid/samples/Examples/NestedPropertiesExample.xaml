@@ -1,0 +1,16 @@
+﻿<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.NestedPropertiesExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <StackPanel Spacing="8">
+        <controls:PropertyGrid
+            x:Name="Inspector"
+            IsGrouped="False"
+            IsSearchVisible="False" />
+        <TextBlock
+            x:Name="ModelPosition"
+            AutomationProperties.AutomationId="NestedModelValue"
+            Style="{ThemeResource CaptionTextBlockStyle}" />
+    </StackPanel>
+</Page>

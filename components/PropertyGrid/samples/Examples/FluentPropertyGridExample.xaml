@@ -1,0 +1,270 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.FluentPropertyGridExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <Grid
+        x:Name="SampleLayout"
+        RowDefinitions="Auto,Auto"
+        RowSpacing="12">
+        <Border
+            MaxWidth="560"
+            Padding="0,8,0,0"
+            AutomationProperties.AutomationId="FluentInspectorSurface"
+            AutomationProperties.Name="Text style inspector"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <Border.Resources>
+                <ResourceDictionary>
+                    <ResourceDictionary.ThemeDictionaries>
+                        <ResourceDictionary x:Key="Light">
+                            <StaticResource x:Key="FluentGridSelectionBrush" ResourceKey="AccentFillColorDefaultBrush" />
+                            <StaticResource x:Key="TextControlBackground" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="TextControlBorderBrush" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ComboBoxBackground" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="SubtleFillColorTransparentBrush" />
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="Dark">
+                            <StaticResource x:Key="FluentGridSelectionBrush" ResourceKey="AccentFillColorDefaultBrush" />
+                            <StaticResource x:Key="TextControlBackground" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="TextControlBorderBrush" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ComboBoxBackground" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="SubtleFillColorTransparentBrush" />
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="HighContrast">
+                            <StaticResource x:Key="FluentGridSelectionBrush" ResourceKey="SystemColorHighlightColorBrush" />
+                            <StaticResource x:Key="TextControlBackground" ResourceKey="SystemColorWindowColorBrush" />
+                            <StaticResource x:Key="TextControlBorderBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+                            <StaticResource x:Key="ComboBoxBackground" ResourceKey="SystemColorWindowColorBrush" />
+                            <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+                        </ResourceDictionary>
+                    </ResourceDictionary.ThemeDictionaries>
+                    <CornerRadius x:Key="ListViewItemCornerRadius">0</CornerRadius>
+                    <!--  Match the native editor's leading padding and border.  -->
+                    <Thickness x:Key="PropertyGridValueTextInset">11,0,0,0</Thickness>
+                    <Thickness x:Key="ComboBoxPadding">11,5,0,7</Thickness>
+                    <Style x:Key="FluentPropertyLabel" TargetType="TextBlock">
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                        <Setter Property="FontSize" Value="13" />
+                        <Setter Property="TextWrapping" Value="Wrap" />
+                    </Style>
+                    <Style
+                        x:Key="FluentCategoryLabel"
+                        BasedOn="{StaticResource BodyStrongTextBlockStyle}"
+                        TargetType="TextBlock">
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                        <Setter Property="TextWrapping" Value="Wrap" />
+                    </Style>
+                    <Style TargetType="controls:PropertyGridGroupHeader">
+                        <Setter Property="IsTabStop" Value="False" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="controls:PropertyGridGroupHeader">
+                                    <Grid
+                                        MinHeight="34"
+                                        Margin="0,4,0,0"
+                                        Background="{ThemeResource LayerFillColorDefaultBrush}"
+                                        BorderBrush="{ThemeResource PropertyGridDividerBrush}"
+                                        BorderThickness="0,0,0,1">
+                                        <Button
+                                            x:Name="PART_Button"
+                                            Padding="12,4"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Stretch"
+                                            AutomationProperties.HeadingLevel="Level2"
+                                            Style="{StaticResource SubtleButtonStyle}">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                                <TextBlock x:Name="PART_Title" Style="{StaticResource FluentCategoryLabel}" />
+                                                <FontIcon
+                                                    x:Name="PART_Chevron"
+                                                    Grid.Column="1"
+                                                    AutomationProperties.AccessibilityView="Raw"
+                                                    FontSize="12"
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            </Grid>
+                                        </Button>
+                                        <TextBlock
+                                            x:Name="PART_FilterHeading"
+                                            Margin="12,4"
+                                            AutomationProperties.HeadingLevel="Level2"
+                                            Style="{StaticResource FluentCategoryLabel}"
+                                            Visibility="Collapsed" />
+                                    </Grid>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                    <Style TargetType="controls:PropertyGridRow">
+                        <Setter Property="IsTabStop" Value="False" />
+                        <Setter Property="UseSystemFocusVisuals" Value="True" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="controls:PropertyGridRow">
+                                    <Grid
+                                        x:Name="RowSurface"
+                                        BorderBrush="{ThemeResource PropertyGridDividerBrush}"
+                                        BorderThickness="0,0,0,1">
+                                        <Grid
+                                            x:Name="PART_Layout"
+                                            Padding="4,5"
+                                            ColumnDefinitions="152,*,28"
+                                            ColumnSpacing="4"
+                                            RowDefinitions="Auto,Auto,Auto">
+                                            <Grid x:Name="PART_LabelPanel" ColumnDefinitions="20,*">
+                                                <TextBlock
+                                                    x:Name="PART_Label"
+                                                    Grid.Column="1"
+                                                    Style="{StaticResource FluentPropertyLabel}" />
+                                                <Button
+                                                    x:Name="PART_Expand"
+                                                    Grid.ColumnSpan="2"
+                                                    MinWidth="0"
+                                                    MinHeight="32"
+                                                    Padding="0"
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    BorderThickness="0"
+                                                    Style="{StaticResource SubtleButtonStyle}"
+                                                    Visibility="Collapsed">
+                                                    <Grid ColumnDefinitions="20,*">
+                                                        <FontIcon
+                                                            x:Name="PART_ExpandGlyph"
+                                                            AutomationProperties.AccessibilityView="Raw"
+                                                            FontSize="10"
+                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                            MirroredWhenRightToLeft="True" />
+                                                        <TextBlock
+                                                            x:Name="PART_ExpandLabel"
+                                                            Grid.Column="1"
+                                                            Style="{StaticResource FluentPropertyLabel}" />
+                                                    </Grid>
+                                                </Button>
+                                            </Grid>
+                                            <ContentControl
+                                                x:Name="PART_Editor"
+                                                Grid.Column="1"
+                                                HorizontalContentAlignment="Stretch"
+                                                VerticalContentAlignment="Center"
+                                                IsTabStop="False" />
+                                            <Button
+                                                x:Name="PART_Reset"
+                                                Grid.Column="2"
+                                                Width="28"
+                                                Height="28"
+                                                Padding="0"
+                                                VerticalAlignment="Center"
+                                                Style="{StaticResource SubtleButtonStyle}"
+                                                ToolTipService.ToolTip="Reset to default">
+                                                <FontIcon FontSize="12" Glyph="&#xE777;" />
+                                            </Button>
+                                            <TextBlock
+                                                x:Name="PART_Error"
+                                                Grid.Row="1"
+                                                Grid.Column="1"
+                                                Grid.ColumnSpan="2"
+                                                Margin="0,4,0,0"
+                                                Padding="{ThemeResource PropertyGridValueTextInset}"
+                                                AutomationProperties.LiveSetting="Polite"
+                                                Foreground="{ThemeResource PropertyGridErrorForegroundBrush}"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                TextWrapping="Wrap"
+                                                Visibility="Collapsed" />
+                                            <Grid
+                                                x:Name="ColumnRule"
+                                                Grid.RowSpan="3"
+                                                Width="16"
+                                                Margin="0,-5,0,-5"
+                                                HorizontalAlignment="Right"
+                                                AutomationProperties.AccessibilityView="Raw"
+                                                IsHitTestVisible="False">
+                                                <Border Width="1" Background="{ThemeResource PropertyGridDividerBrush}" />
+                                            </Grid>
+                                        </Grid>
+                                        <Border
+                                            x:Name="SelectionMark"
+                                            Width="3"
+                                            Height="16"
+                                            HorizontalAlignment="Left"
+                                            AutomationProperties.AccessibilityView="Raw"
+                                            Background="{ThemeResource FluentGridSelectionBrush}"
+                                            CornerRadius="2"
+                                            IsHitTestVisible="False"
+                                            Visibility="Collapsed" />
+                                        <VisualStateManager.VisualStateGroups>
+                                            <VisualStateGroup x:Name="ValuePresentationStates">
+                                                <VisualState x:Name="ValueEditor" />
+                                                <VisualState x:Name="DisplayText">
+                                                    <VisualState.Setters>
+                                                        <Setter Target="PART_Editor.Margin" Value="{ThemeResource PropertyGridValueTextInset}" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                            </VisualStateGroup>
+                                            <VisualStateGroup x:Name="SelectionStates">
+                                                <VisualState x:Name="Unselected" />
+                                                <VisualState x:Name="Selected">
+                                                    <VisualState.Setters>
+                                                        <Setter Target="RowSurface.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                                                        <Setter Target="SelectionMark.Visibility" Value="Visible" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                            </VisualStateGroup>
+                                            <VisualStateGroup x:Name="ColumnStates">
+                                                <VisualState x:Name="SideBySide" />
+                                                <VisualState x:Name="Stacked">
+                                                    <VisualState.Setters>
+                                                        <Setter Target="ColumnRule.Visibility" Value="Collapsed" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                            </VisualStateGroup>
+                                            <VisualStateGroup x:Name="DensityStates">
+                                                <VisualState x:Name="Standard" />
+                                                <VisualState x:Name="Compact">
+                                                    <VisualState.Setters>
+                                                        <Setter Target="PART_Layout.Padding" Value="4,1" />
+                                                        <Setter Target="ColumnRule.Margin" Value="0,-1,0,-1" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                            </VisualStateGroup>
+                                        </VisualStateManager.VisualStateGroups>
+                                    </Grid>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ResourceDictionary>
+            </Border.Resources>
+            <controls:PropertyGrid
+                x:Name="Inspector"
+                MaxHeight="484"
+                IsCompact="{x:Bind CompactRows.IsOn, Mode=OneWay}"
+                IsSearchVisible="False"
+                LabelWidth="152" />
+        </Border>
+        <StackPanel
+            x:Name="SampleSettings"
+            Grid.Row="1"
+            Spacing="12">
+            <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Text preview" />
+            <Border
+                x:Name="PreviewFrame"
+                Padding="16,12"
+                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{ThemeResource ControlCornerRadius}">
+                <TextBlock
+                    x:Name="PreviewText"
+                    AutomationProperties.AutomationId="FluentTextPreview"
+                    FontSize="22"
+                    Text="Field notes"
+                    TextWrapping="Wrap" />
+            </Border>
+            <ToggleSwitch
+                x:Name="CompactRows"
+                AutomationProperties.AutomationId="FluentCompactRows"
+                Header="Compact rows" />
+        </StackPanel>
+    </Grid>
+</Page>

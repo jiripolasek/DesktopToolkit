@@ -1,0 +1,14 @@
+﻿<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.ConvertedValueExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <StackPanel Spacing="8">
+        <controls:PropertyGrid
+            x:Name="Inspector"
+            IsGrouped="False"
+            IsSearchVisible="False"
+            TextCommitMode="OnEnterOrLostFocus" />
+        <TextBlock x:Name="SavedDuration" AutomationProperties.AutomationId="SavedDuration" />
+    </StackPanel>
+</Page>
