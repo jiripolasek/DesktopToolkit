@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <PackageId>JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp</PackageId>
-    <Version>0.1.0-preview.3</Version>
+    <Version>0.1.0-preview.4</Version>
     <Title>GEmojiSharp Provider for Markdown</Title>
     <Description>GitHub emoji shortcodes and artwork for the native Markdown editor and viewer.</Description>
     <PackageTags>markdown;emoji;gemoji;WinUI</PackageTags>

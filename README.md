@@ -8,19 +8,19 @@
 
 </div>
 
+Build WinUI 3 desktop apps with [reusable controls and styles](#controls-and-styles), [Markdown editing and viewing](#markdown), [interactive charts](#charts), and [in-app toast windows](#toast-windows). The toolkit controls support Native AOT and trimming.
 
-
-Build WinUI 3 desktop apps with [interactive charts](#charts), [in-app toast windows](#toast-windows), and [reusable controls and styles](#controls-and-styles). The gallery includes live examples and their source code. The toolkit controls are Native AOT compatible and support trimming.
-
-## Component highlights
+## Gallery
 
 <div align="center">
 <img src="art/gallery.png" alt="Overlapping Gallery screenshots showing the Desktop Toolkit banner, a Sankey chart, a searchable menu with its filter at the top, and an expanded date range picker">
 </div>
 
-Download the gallery ZIP for your Windows PC (x64 or ARM64) from [GitHub Releases](https://github.com/jiripolasek/DesktopToolkit/releases). Extract the entire ZIP and run `JPSoftworks.DesktopToolkit.Gallery.exe`. See the [Gallery privacy policy](https://desktoptoolkit.jiripolasek.com/privacy/).
+Try live examples and view their source code in the Gallery. Download the ZIP for your Windows PC (x64 or ARM64) from [GitHub Releases](https://github.com/jiripolasek/DesktopToolkit/releases). Extract the entire ZIP and run `JPSoftworks.DesktopToolkit.Gallery.exe`. See the [Gallery privacy policy](https://desktoptoolkit.jiripolasek.com/privacy/).
 
 ## NuGet packages
+
+Badges show the latest published NuGet versions. Packages marked **New in preview.4** make their NuGet debut in that release.
 
 ### Controls bundle and included packages
 
@@ -30,7 +30,7 @@ Download the gallery ZIP for your Windows PC (x64 or ARM64) from [GitHub Release
 | <img src="art/package-icons/calendar_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Date and Time Controls](components/DateTime/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.DateTime` | [![Date and Time Controls on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.DateTime?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.DateTime) |
 | <img src="art/package-icons/info_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [InfoLabel](components/InfoLabel/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.InfoLabel` | [![InfoLabel on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.InfoLabel?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.InfoLabel) |
 | <img src="art/package-icons/keyboard_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [KeyVisual](components/KeyVisual/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.KeyVisual` | [![KeyVisual on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.KeyVisual?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.KeyVisual) |
-| <img src="art/package-icons/settings_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Property Grid](components/PropertyGrid/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.PropertyGrid` | Local preview |
+| <img src="art/package-icons/settings_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Property Grid](components/PropertyGrid/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.PropertyGrid` | New in preview.4 |
 | <img src="art/package-icons/search_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Searchable Flyouts](components/SearchableFlyouts/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts` | [![Searchable Flyouts on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts) |
 | <img src="art/package-icons/paint_brush_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [WinUI Styles](components/Styles/src/README.md) | `JPSoftworks.DesktopToolkit.Styles` | [![WinUI Styles on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Styles?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Styles) |
 
@@ -38,18 +38,20 @@ Download the gallery ZIP for your Windows PC (x64 or ARM64) from [GitHub Release
 
 | Component guide | NuGet package ID | Version |
 | --- | --- | --- |
-| [Markdown editor and viewer](components/Markdown/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown` | In development |
-| [GEmojiSharp provider for Markdown](components/Markdown.GEmojiSharp/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp` | In development |
-| [Lexilla highlighting for Markdown](components/Markdown.Lexilla/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla` | In development |
-| [Skia SVG renderer for Markdown](components/Markdown.Skia/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.Skia` | In development |
-| [Property Editing](components/PropertyGrid/packages/PropertyEditing/src/README.md) | `JPSoftworks.DesktopToolkit.PropertyEditing` | Local preview |
+| <img src="art/package-icons/document_text_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Markdown](components/Markdown/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown` | New in preview.4 |
+| <img src="art/package-icons/emoji_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [GEmojiSharp](components/Markdown.GEmojiSharp/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp` | New in preview.4 |
+| <img src="art/package-icons/code_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Lexilla](components/Markdown.Lexilla/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla` | New in preview.4 |
+| <img src="art/package-icons/image_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Skia SVG](components/Markdown.Skia/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.Skia` | New in preview.4 |
+| <img src="art/package-icons/edit_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Property Editing](components/PropertyGrid/packages/PropertyEditing/src/README.md) | `JPSoftworks.DesktopToolkit.PropertyEditing` | New in preview.4 |
 | <img src="art/package-icons/data_bar_vertical_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Charts](components/Charts/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Charts` | [![Charts on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.Charts?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.Charts) |
 | <img src="art/package-icons/alert_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Toast Windows](components/Toasts/src/README.md) | `JPSoftworks.DesktopToolkit.ToastWindows` | [![Toast Windows on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.ToastWindows?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.ToastWindows) |
 | <img src="art/package-icons/settings_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Core](components/Core/src/README.md) | `JPSoftworks.DesktopToolkit.Core` | [![Core on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Core?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Core) |
 
+## Components
+
 ### Controls and styles
 
-The [Controls bundle](components/Controls/src/README.md) in this checkout installs these six packages together. Property Grid brings in Property Editing and its C# source generator. Charts and Toast Windows install separately.
+Starting with preview.4, the [Controls bundle](components/Controls/src/README.md) installs these six packages together.
 
 - **Searchable Flyouts** adds filtering to command menus and dropdowns, including virtualized lists for large item sets.
 - **KeyVisual** renders keycaps, presents shortcuts inline, and lets users capture and edit keyboard shortcuts.
@@ -62,6 +64,10 @@ The [Controls bundle](components/Controls/src/README.md) in this checkout instal
 
 Give a WinUI editor an inspector for one object or a selection. Expand a nested value, replace an editor with a template, and add each completed change to the application's undo history. The [Property Grid guide](components/PropertyGrid/src/README.md) includes runnable Gallery examples. Use [Property Editing](components/PropertyGrid/packages/PropertyEditing/src/README.md) to define and test inspected types in plain .NET.
 
+### Markdown
+
+Use the [Markdown editor and viewer](components/Markdown/src/README.md) to edit formatted Markdown or render it in a read-only view. Both controls support large documents, tables, and Find. Optional packages add [GitHub emoji](components/Markdown.GEmojiSharp/src/README.md), [code highlighting](components/Markdown.Lexilla/src/README.md), and [SVG text rendering](components/Markdown.Skia/src/README.md).
+
 ### Charts
 
 Build dashboards and data views with [Charts](components/Charts/src/README.md). Compare series with bar, line, and scatter charts. Show flows and hierarchies with Sankey charts, treemaps, and sunbursts. Monitor changing values with live area graphs, usage meters, and radial gauges.
@@ -72,14 +78,15 @@ Show save confirmations, status messages, or a report link with [Toast Windows](
 
 ## Installation
 
-For a local preview, [build the packages locally](eng/README.md#build-and-run) and add `artifacts/packages` to your NuGet sources. Keep your regular sources enabled for dependencies.
+To use a local build, [build the packages](eng/README.md#build-and-run) and add `artifacts/packages` to your NuGet sources. Keep your regular sources enabled for dependencies.
 
 Run the commands for the packages you want to use from your WinUI app project. The Controls bundle supports .NET 8, .NET 10, and .NET 11 on Windows 10 version 2004 or later. See the package guides above for Charts and Toast Windows requirements.
 
 ```powershell
-dotnet add package JPSoftworks.DesktopToolkit.Controls --version 0.1.0-preview.3
-dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --version 0.1.0-preview.3
-dotnet add package JPSoftworks.DesktopToolkit.ToastWindows --version 0.1.0-preview.3
+dotnet add package JPSoftworks.DesktopToolkit.Controls --version 0.1.0-preview.4
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown --version 0.1.0-preview.4
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --version 0.1.0-preview.4
+dotnet add package JPSoftworks.DesktopToolkit.ToastWindows --version 0.1.0-preview.4
 ```
 
 CalendarDateRangePicker, InfoLabel, KeyVisual, PropertyGrid, and Searchable Flyouts share `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"`. Property Grid models and descriptors use `JPSoftworks.DesktopToolkit.PropertyEditing`. Charts uses `xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"`. [Controls usage examples](components/Controls/src/README.md#usage)

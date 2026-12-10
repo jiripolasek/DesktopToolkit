@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <PackageId>JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts</PackageId>
-    <Version>0.1.0-preview.3</Version>
+    <Version>0.1.0-preview.4</Version>
     <Title>Searchable Flyouts</Title>
     <Description>Searchable menus and single-select dropdowns for WinUI 3, with virtualization for large item lists.</Description>
     <PackageTags>WinUI;WinUI3;menu;flyout;dropdown;combobox;filter;search;virtualization;accessibility</PackageTags>

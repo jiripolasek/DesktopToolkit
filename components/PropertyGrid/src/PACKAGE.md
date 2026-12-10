@@ -9,7 +9,7 @@ For a first inspector, follow [Inspect a selected object](https://desktoptoolkit
 
 This preview includes .NET 8, 10, and 11 assets for WinUI 3 apps targeting Windows build 19041 or later.
 
-Use `JPSoftworks.DesktopToolkit.Controls` for the WinUI controls. The `JPSoftworks.DesktopToolkit.PropertyEditing` package supplies the model types and source generator.
+Use `JPSoftworks.DesktopToolkit.PropertyEditing` in libraries that define inspected models or descriptors.
 
 ## Application resources
 

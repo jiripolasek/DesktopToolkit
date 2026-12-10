@@ -18,4 +18,4 @@ component pages for their examples and development notes.
 
 See the [toolkit development guide](../../eng/README.md) for build prerequisites and shared commands.
 
-Run `./eng/Build.ps1 -ReleaseTag controls/v0.1.0-preview.3 -TestPackage` to pack the bundle and run its Native AOT consumer. The app references Controls, generates a sheet for its document, edits `Position.X` through `SelectedObject`, and undoes the edit.
+Run `./eng/Build.ps1 -ReleaseTag controls/v0.1.0-preview.4 -TestPackage` to pack the bundle and run its Native AOT consumer. The app references Controls, generates a sheet for its document, edits `Position.X` through `SelectedObject`, and undoes the edit.

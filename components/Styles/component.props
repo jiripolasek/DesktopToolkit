@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <PackageId>JPSoftworks.DesktopToolkit.Styles</PackageId>
-    <Version>0.1.0-preview.3</Version>
+    <Version>0.1.0-preview.4</Version>
     <Title>WinUI Styles</Title>
     <Description>Opt-in styles for a pill-shaped search box and a Microsoft Store-style navigation rail in WinUI 3.</Description>
     <PackageTags>WinUI;WinUI3;XAML;styles;search;AutoSuggestBox;NavigationView</PackageTags>
