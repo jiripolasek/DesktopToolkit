@@ -110,13 +110,23 @@ public partial class App
         var summary = editor.Layout!.Bounds(session.Document.Disclosures.Single().Summary!);
         var target = summary.Top - 30;
         await WaitFor(
-            () => scroll.ScrollableHeight >= target,
-            () => $"The scrollable height {scroll.ScrollableHeight} did not reach the disclosure at {target}.");
-        scroll.ChangeView(null, target, null, true);
-        await WaitFor(
-            () => editor.ScrollOffset > 0 && summary.Top >= editor.ScrollOffset
-                  && summary.Bottom <= editor.ScrollOffset + scroll.ViewportHeight,
-            () => $"Disclosure at {summary.Top} is outside the viewport. Offset {editor.ScrollOffset}, height {scroll.ViewportHeight}.");
+            () =>
+            {
+                var top = editor.ScrollOffset;
+                if (top > 0 && summary.Top >= top && summary.Bottom <= top + scroll.ViewportHeight)
+                {
+                    return true;
+                }
+
+                // A pending focus or layout update can supersede the scroll request.
+                if (scroll.ScrollableHeight >= target)
+                {
+                    scroll.ChangeView(null, target, null, true);
+                }
+
+                return false;
+            },
+            () => $"Disclosure at {summary.Top} is outside the viewport. Offset {editor.ScrollOffset}, limit {scroll.ScrollableHeight}.");
 
         var offset = editor.ScrollOffset;
         var extent = scroll.ExtentHeight;
