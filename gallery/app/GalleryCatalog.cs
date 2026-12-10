@@ -178,6 +178,9 @@ internal static class GalleryCatalog
         new(
             "Pill search box", typeof(PillSearchBoxStylePage), "Give a WinUI search field a pill shape and a leading magnifier.",
             "styles PillSearchBoxStyle search box AutoSuggestBox", Glyph: "\uE721"),
+        new(
+            "Store navigation view", typeof(StoreNavigationViewStylePage), "Use the compact left navigation rail.",
+            "styles StoreNavigationViewStyle NavigationView Microsoft Store rail menu footer", Glyph: "\uE700"),
     ];
 
     private static GalleryDestination[] Charts { get; } =

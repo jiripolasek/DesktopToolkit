@@ -46,6 +46,12 @@ The Charts samples and development app adapt the WinUI Gallery control example u
 
 Copyright (c) Microsoft Corporation. All rights reserved.
 
+## Microsoft AI Dev Gallery
+
+WinUI Styles uses styles partially based on from Microsoft AI Dev Gallery under the MIT License.
+
+Copyright (c) Microsoft Corporation.
+
 ## Fluent UI System Icons
 
 **Source**: https://github.com/microsoft/fluentui-system-icons/

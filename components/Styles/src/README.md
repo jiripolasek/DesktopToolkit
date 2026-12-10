@@ -57,3 +57,30 @@ Apply the style to an `AutoSuggestBox` and set its query icon.
 ```
 
 Open **Styles > Pill search box** in the Desktop Toolkit Gallery to try the style and view the XAML that adds it to an app.
+
+### Store navigation view
+
+`StoreNavigationViewStyle` gives a `NavigationView` the 72-pixel left rail used by Microsoft Store. Each item shows its icon above a short label. Selecting an item hides the label and centers the accent-colored icon beside the selection indicator.
+
+Use a local build of the Styles package for this example. Merge the dictionary after `XamlControlsResources` in your app or in the resources of the page that uses the rail.
+
+```xml
+<ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Styles/Themes/StoreNavigationViewStyle.xaml" />
+```
+
+Apply the style to a `NavigationView` with a flat list of destinations. Give each item an `Icon` and a short text `Content`. Use `FooterMenuItems` for destinations that belong at the bottom of the rail.
+
+```xml
+<NavigationView Style="{StaticResource StoreNavigationViewStyle}">
+    <NavigationView.MenuItems>
+        <NavigationViewItem Content="Home" Icon="Home" IsSelected="True" />
+        <NavigationViewItem Content="Apps" Icon="AllApps" />
+    </NavigationView.MenuItems>
+    <NavigationView.FooterMenuItems>
+        <NavigationViewItem Content="Library" Icon="Library" />
+    </NavigationView.FooterMenuItems>
+    <Frame x:Name="ContentFrame" />
+</NavigationView>
+```
+
+Open **Styles > Store navigation view** in the Desktop Toolkit Gallery to try the rail.

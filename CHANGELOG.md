@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **WinUI Styles** adds `StoreNavigationViewStyle`, the compact left navigation rail in Microsoft Store style. Try it in the Gallery under **Styles > Store navigation view**.
+
 ## 0.1.0-preview.3
 
 - `SearchableItemsFlyout` and the flyout in `SearchableDropDown` now stay inside the XAML root by default. To allow window overflow, set `ShouldConstrainToRootBounds="False"` on the flyout.

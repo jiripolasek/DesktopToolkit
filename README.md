@@ -49,7 +49,7 @@ The [Controls bundle](components/Controls/src/README.md) installs these five pac
 - **KeyVisual** renders keycaps, presents shortcuts inline, and lets users capture and edit keyboard shortcuts.
 - **CalendarDateRangePicker** selects date ranges with presets and customizable flyout content.
 - **InfoLabel** adds a native help tooltip beside a field or label.
-- **WinUI Styles** provides opt-in styles such as `PillSearchBoxStyle` for a search box with a leading magnifier.
+- **WinUI Styles** includes a pill-shaped search box with a leading magnifier and a Microsoft Store-style navigation rail.
 
 ### Charts
 
