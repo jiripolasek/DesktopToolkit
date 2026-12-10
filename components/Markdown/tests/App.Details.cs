@@ -106,17 +106,27 @@ public partial class App
                       + "<details><summary>Toggle here</summary>Body</details>\n\n"
                       + string.Concat(Enumerable.Repeat("Below\n\n", 20));
         editor.FocusDocument();
-        editor.UpdateLayout();
-        await Task.Delay(80);
-        var scroll = Visuals<ScrollViewer>(editor).First();
-        var target = editor.Layout!.Bounds(session.Document.Disclosures.Single().Summary!).Top - 30;
+        var scroll = Visuals<ScrollViewer>(editor.ViewportElement).First();
+        var summary = editor.Layout!.Bounds(session.Document.Disclosures.Single().Summary!);
+        var target = summary.Top - 30;
+        await WaitFor(
+            () => scroll.ScrollableHeight >= target,
+            () => $"The scrollable height {scroll.ScrollableHeight} did not reach the disclosure at {target}.");
         scroll.ChangeView(null, target, null, true);
-        await WaitFor(() => Math.Abs(editor.ScrollOffset - target) < 2, () => "Could not scroll the disclosure into view.");
-        DisclosureControl(editor, "Toggle here").Expand();
-        await Task.Delay(60);
+        await WaitFor(
+            () => editor.ScrollOffset > 0 && summary.Top >= editor.ScrollOffset
+                  && summary.Bottom <= editor.ScrollOffset + scroll.ViewportHeight,
+            () => $"Disclosure at {summary.Top} is outside the viewport. Offset {editor.ScrollOffset}, height {scroll.ViewportHeight}.");
+
+        var offset = editor.ScrollOffset;
+        var extent = scroll.ExtentHeight;
+        var toggle = DisclosureControl(editor, "Toggle here");
+        toggle.Expand();
+        await WaitFor(() => scroll.ExtentHeight > extent, () => "The expanded disclosure did not increase the scroll extent.");
+        Check(toggle.ExpandCollapseState == ExpandCollapseState.Expanded, "The disclosure stayed collapsed.");
         Check(
-            Math.Abs(editor.ScrollOffset - target) < 2 && session.Selection.Active == 0,
-            $"Toggling moved the viewport from {target} to {editor.ScrollOffset} with caret {session.Selection.Active}.");
+            Math.Abs(editor.ScrollOffset - offset) < 2 && session.Selection.Active == 0,
+            $"Toggling moved the viewport from {offset} to {editor.ScrollOffset} with caret {session.Selection.Active}.");
         editor.Text = "```html\n<details open><summary>Example</summary></details>\n```";
         Check(
             session.Document.Disclosures.Count == 0 && session.Document.Text.Contains("<details open>"),
