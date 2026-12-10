@@ -2,11 +2,11 @@
 
 `MarkdownEditor` lets people write directly in a formatted WinUI 3 document. The control exposes Markdown through its `Text` dependency property. Win2D draws the document. The editor and viewer share a read-only document model and heading outline.
 
-For a standalone development window, run the built `JPSoftworks.DesktopToolkit.Controls.Markdown.ControlTests.exe --edit <path-to-readme>`. It opens the Gallery editor sample with the selected file and its repository context. The [release guide](../samples/Documents/ReleaseGuide.md) exercises metadata, table cells and navigation.
+For a standalone development window, run the built `JPSoftworks.DesktopToolkit.Controls.Markdown.ControlTests.exe --edit <path-to-readme>`. It opens the Gallery editor sample with the selected file and its repository context. The [release guide](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/samples/Documents/ReleaseGuide.md) exercises metadata, table cells and navigation.
 
 ## Code block highlighting
 
-The optional Lexilla provider highlights C#, C++, JavaScript, JSON, HTML, XML/XAML and YAML in both controls. Set `CodeHighlighter` on their shared configuration. The Gallery example includes a C# comment you can edit inline. [Provider setup and host options](../../Markdown.Lexilla/src/PACKAGE.md)
+The optional Lexilla provider highlights C#, C++, JavaScript, JSON, HTML, XML/XAML and YAML in both controls. Set `CodeHighlighter` on their shared configuration. The Gallery example includes a C# comment you can edit inline. [Provider setup and host options](https://desktoptoolkit.jiripolasek.com/components/markdown-lexilla/)
 
 ## Share a Markdown configuration
 
@@ -35,11 +35,11 @@ editor.Configuration = viewer.Configuration = configuration;
 
 To supply your own renderer, implement `IMarkdownSvgRenderer` from the base Markdown package. Its `RenderAsync` method receives the stream from the normal image loader and a `MarkdownSvgRenderOptions` with the selected source URI and enclosing image attributes. Pass the intrinsic viewport as a `Windows.Foundation.Size` in logical pixels to `options.GetPixelSize(intrinsicSize)`. It applies the host's size and display scale and returns a `Windows.Graphics.SizeInt32` in physical pixels. Return both sizes and the tightly packed premultiplied BGRA8 pixels in a `MarkdownSvgRaster`. Leave the input stream open.
 
-Changing `SvgRenderer` refreshes displayed SVGs in both controls. The Skia renderer supports static artwork with same-document and embedded resources.
+Changing `SvgRenderer` refreshes displayed SVGs in both controls. The Skia renderer supports static artwork with same-document and embedded resources. [Skia renderer guide](https://desktoptoolkit.jiripolasek.com/components/markdown-skia/)
 
 Both controls follow their inherited light or dark theme when displaying an HTML `<picture>`. The first supported `<source>` matching `prefers-color-scheme` or applying to both themes supplies the image. Each `srcset` uses its first valid candidate. The nested `<img src>` supplies the fallback and owns the alt text and dimensions. `request.Address` and `request.ResolvedUri` identify the selected asset. `request.Image.Url` preserves the authored `<img src>` across theme changes.
 
-`MeasureImage` receives the authored image, its decoded dimensions when available, the available width, and its default display size. An image alone in a paragraph uses its natural size up to the available width. Images alongside text or inside table cells use thumbnail sizing. Authored width and height take precedence in each case. Use `layout.Placement` to customize sizing for a particular location, such as `MarkdownImagePlacement.TableCell`. Changing the callback updates the layout without fetching the image again. The [Gallery sample](../samples/Examples/MarkdownToolkitExample.xaml.cs) shows both hooks.
+`MeasureImage` receives the authored image, its decoded dimensions when available, the available width, and its default display size. An image alone in a paragraph uses its natural size up to the available width. Images alongside text or inside table cells use thumbnail sizing. Authored width and height take precedence in each case. Use `layout.Placement` to customize sizing for a particular location, such as `MarkdownImagePlacement.TableCell`. Changing the callback updates the layout without fetching the image again. The [Gallery sample](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/samples/Examples/MarkdownToolkitExample.xaml.cs) shows both hooks.
 
 `HandleLink` can consume an activated link by returning true. Returning false continues with the built-in fragment or URI handling. Handle the viewer's `BlockRendering` event to present a block, such as a fenced diagram, with a native element.
 
@@ -76,7 +76,7 @@ By default, the editor and viewer honor HTML `align` on divs, paragraphs, and he
 
 The GitHub profile recognizes single- and double-tilde strikethrough and Unicode emoji shortcodes such as `:rocket:`. Copy as Markdown preserves the original alias. Clear `EmojiShortcodes` from `WriteFeatures` to keep newly typed aliases literal while reading existing ones. The same flag controls emoji independently when `ToolkitExtensions` is enabled.
 
-Install `JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp` and set `options.EmojiProvider = new GEmojiSharpProvider()` to enable the GitHub catalog, including image-only names such as `:shipit:`. The Gallery uses this provider. Unicode uses the system font. Emoji artwork follows the surrounding font size and bypasses `MeasureImage`. It copies as its shortcode and displays the literal alias if loading fails. Handle `OpenImageAsync` to serve your own bytes. The request identifies the authored alias in `Image.EmojiShortcode`. [Provider usage](../../Markdown.GEmojiSharp/src/PACKAGE.md)
+Install `JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp` and set `options.EmojiProvider = new GEmojiSharpProvider()` to enable the GitHub catalog, including image-only names such as `:shipit:`. The Gallery uses this provider. Unicode uses the system font. Emoji artwork follows the surrounding font size and bypasses `MeasureImage`. It copies as its shortcode and displays the literal alias if loading fails. Handle `OpenImageAsync` to serve your own bytes. The request identifies the authored alias in `Image.EmojiShortcode`. [Provider usage](https://desktoptoolkit.jiripolasek.com/components/markdown-gemojisharp/)
 
 Implement `IMarkdownEmojiProvider.Resolve(string shortcode)` for a custom catalog. The argument includes both colons. Return `MarkdownEmoji.FromUnicode(...)`, `MarkdownEmoji.FromImage(...)`, or null to try the built-in Unicode mapping. Keep lookups local, stable and thread-safe. Assigning a new provider reparses the editor and any viewer bound to text. A viewer given a snapshot keeps that snapshot's provider.
 
@@ -102,7 +102,7 @@ viewer.DiagnosticsChanged += (_, _) => UpdateIssues(viewer.Diagnostics);
 
 `UpdateIssues` is a host callback. Each control keeps up to 64 distinct diagnostics for its current revision. Optional source ranges use UTF-16 offsets. The event includes the exception type when available and omits its message and the source.
 
-After correcting a renderer or restoring image access, call `RefreshRendering()` on each affected control. This retries failed images as they become visible, keeps loaded images and pending requests, and leaves undo history intact. A provider that fails again produces a new diagnostic. [Recovery tests](../tests/App.Recovery.cs)
+After correcting a renderer or restoring image access, call `RefreshRendering()` on each affected control. This retries failed images as they become visible, keeps loaded images and pending requests, and leaves undo history intact. A provider that fails again produces a new diagnostic. [Recovery tests](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/tests/App.Recovery.cs)
 
 ## Host selections and toolbars
 
@@ -155,7 +155,7 @@ assistantBubble.Text = replyMarkdown;
 
 To remove disallowed styles from an imported draft or an export, call `MarkdownFormatting.StripDisallowed(source, composerOptions)`. It returns Markdown, preserves allowed formatting and keeps literal code readable when its formatting is removed. To offer cleanup as an undoable editor action, pass that result to `composer.ReplaceSource`. Opening a document or changing the policy keeps the original markup.
 
-The Gallery's **Markdown viewer > Chat messages** example uses a virtualizing WinUI list, a local Send action, and a fresh editor history for each draft. The host owns delivery and can update the active reply's viewer as text arrives. Each new text revision incurs Markdown parsing and layout. Hosts streaming responses can combine incoming chunks before assigning the visible reply. [Chat example](../samples/Examples/MarkdownChatExample.xaml.cs)
+The Gallery's **Markdown viewer > Chat messages** example uses a virtualizing WinUI list, a local Send action, and a fresh editor history for each draft. The host owns delivery and can update the active reply's viewer as text arrives. Each new text revision incurs Markdown parsing and layout. Hosts streaming responses can combine incoming chunks before assigning the visible reply. [Chat example](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/samples/Examples/MarkdownChatExample.xaml.cs)
 
 ## Find and Replace
 
@@ -178,15 +178,15 @@ if (changed > 0)
 }
 ```
 
-`FindAll` returns matches in reading order. `FindNext` and `FindPrevious` accept a previous result and a `wrap` argument. `ReplaceMatch` changes just one result. Search the new revision after any edit. Searching includes folded text and table cells and follows the control's metadata visibility setting. [Search tests](../tests/App.Search.cs)
+`FindAll` returns matches in reading order. `FindNext` and `FindPrevious` accept a previous result and a `wrap` argument. `ReplaceMatch` changes just one result. Search the new revision after any edit. Searching includes folded text and table cells and follows the control's metadata visibility setting. [Search tests](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/tests/App.Search.cs)
 
 The editor and viewer use the same Win2D layout and drawing code. At the same content width, a shared theme gives them matching text wrapping, heading sizes, block spacing, image sizes, and table geometry. The editor adds a caret and editing adorners. Hosts can choose different code headers and front matter visibility for each mode. In the viewer, Tab and Shift+Tab select links, and Enter opens the selected link through the host's link handler. The viewer has 16 DIPs of padding on all sides. The standard editor reserves another 22 DIPs on the left for block handles, so a viewer of the same outer width has more room for text. Set `Padding` in a `MarkdownViewer` style to change those insets independently of your application's `MarkdownEditor` style.
 
 For a chat bubble, set `Padding="0"` on the viewer and apply the bubble padding to its parent. After its first Win2D layout, short prose fits its widest line and starts at the same left edge as the author label. A stretched viewer uses the width its parent assigns. When the parent offers unlimited width, the window width supplies the wrapping limit. Tables, rules, percentage-width images, alert and code headers, and virtualized documents use the available text column.
 
-The viewer grows to its document height up to the height offered by its parent. When a vertical `StackPanel` or page `ScrollViewer` offers unlimited height, the viewer uses the window's XAML root height as its limit and scrolls longer documents internally. Use `Height` or `MaxHeight` to set a smaller reading area. [Viewer sizing tests](../tests/App.ViewerCanvas.cs)
+The viewer grows to its document height up to the height offered by its parent. When a vertical `StackPanel` or page `ScrollViewer` offers unlimited height, the viewer uses the window's XAML root height as its limit and scrolls longer documents internally. Use `Height` or `MaxHeight` to set a smaller reading area. [Viewer sizing tests](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/tests/App.ViewerCanvas.cs)
 
-Large documents automatically lay out text around the viewport. A positive `ViewportRenderingThreshold` also enables windowed layout at the specified source length. Registered block extensions and `BlockRendering` can supply native elements inside the same canvas. [Viewport rendering tests](../tests/App.BlockViewport.cs)
+Large documents automatically lay out text around the viewport. A positive `ViewportRenderingThreshold` also enables windowed layout at the specified source length. Registered block extensions and `BlockRendering` can supply native elements inside the same canvas. [Viewport rendering tests](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/tests/App.BlockViewport.cs)
 
 Matches expose `SourceStart` and `SourceLength` in the searched snapshot. Slice the original source with `Substring(match.SourceStart, match.SourceLength)`.
 
@@ -237,7 +237,7 @@ To copy into Excel, right-click a cell and choose **Copy table**, or choose **Co
 
 Ctrl+V preserves supported formatting from a browser. In an existing Markdown or HTML table, an Excel range replaces cell values starting at the current cell. A rectangular Markdown pipe table grows to fit. In an ordinary paragraph, pasting multiple Excel cells creates a table with the first row as its header. One undo restores the source and original selection. A range that crosses a merged cell or the edge of an HTML table shows an explanation. Ctrl+Shift+V always pastes literal text.
 
-All paste options are enabled by default. A host that wants to fill existing cells within fixed table bounds and paste ordinary text from browsers can set `configuration.PasteOptions = MarkdownPasteOptions.TableRanges;`. Link and image resolution still use the host's resource policy. [Clipboard interop tests](../tests/App.ClipboardInterop.cs)
+All paste options are enabled by default. A host that wants to fill existing cells within fixed table bounds and paste ordinary text from browsers can set `configuration.PasteOptions = MarkdownPasteOptions.TableRanges;`. Link and image resolution still use the host's resource policy. [Clipboard interop tests](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/tests/App.ClipboardInterop.cs)
 
 Select words in one paragraph or table cell and paste an HTTP or HTTPS address to turn them into a link. Set `ShouldLinkOnPaste` to choose which addresses become links. The callback receives the authored address, the document URI and the resolution for that host. A selection covering an existing link label updates its destination. Ctrl+Shift+V pastes the clipboard text as a replacement. Inline code and fenced code also use text replacement. Undo restores the original Markdown and selection.
 
@@ -311,7 +311,7 @@ Copy writes the code body as plain text, preserving indentation and internal bla
 
 ## Offer a source view
 
-Open the current `Text` in a multiline source editor. Read `editor.Selection.ActiveSourceOffset` to position its caret. Apply the edited Markdown with `ReplaceSource` for one-step undo and call `SetCaretFromSourceOffset` to return to the corresponding position. [Gallery editor sample](../samples/Examples/MarkdownEditorExample.xaml.cs)
+Open the current `Text` in a multiline source editor. Read `editor.Selection.ActiveSourceOffset` to position its caret. Apply the edited Markdown with `ReplaceSource` for one-step undo and call `SetCaretFromSourceOffset` to return to the corresponding position. [Gallery editor sample](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/samples/Examples/MarkdownEditorExample.xaml.cs)
 
 ## Read a document
 
@@ -468,7 +468,7 @@ private void OnHeadingInvoked(TreeView sender, TreeViewItemInvokedEventArgs args
 }
 ```
 
-Navigation uses the heading's identity within the displayed revision. `ScrollToHeading` returns false for a heading from an older snapshot. The Gallery shows this pattern in a responsive two-pane reader. [Complete viewer example](../samples/Examples/MarkdownViewerExample.xaml)
+Navigation uses the heading's identity within the displayed revision. `ScrollToHeading` returns false for a heading from an older snapshot. The Gallery shows this pattern in a responsive two-pane reader. [Complete viewer example](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/samples/Examples/MarkdownViewerExample.xaml)
 
 A host can pass a fragment to either control's `NavigateToFragment` method, or call `Document.TryResolveFragment` to look up its source offset. A jump opens enclosing disclosures. HTML `id` attributes and named anchors can serve as link destinations without adding entries to the outline.
 
@@ -476,7 +476,7 @@ A host can pass a fragment to either control's `NavigateToFragment` method, or c
 
 Set `DocumentUri` on both controls to the address of the Markdown file. Set `MarkdownConfiguration.RepositoryRoot` to the checkout directory or branch URL. An address beginning with one slash resolves from that directory. A relative address resolves from the Markdown file.
 
-`ResolveResource` receives the original address, proposed absolute URI, document URI and resource kind. Return a different absolute URI to choose a browsing or raw-asset endpoint, return the proposed URI to accept it, or return null to leave it unresolved. `HandleLink` receives the resolved request and can consume a click to open another document. With no document URI a local fragment remains usable when the resolver returns its unresolved proposal. Return an absolute URI to redirect it or consume the click in `HandleLink` to suppress navigation. The Gallery locates the containing Git checkout and opens local Markdown links with their fragments. [Gallery file handling](../samples/Examples/MarkdownEditorExample.Files.cs)
+`ResolveResource` receives the original address, proposed absolute URI, document URI and resource kind. Return a different absolute URI to choose a browsing or raw-asset endpoint, return the proposed URI to accept it, or return null to leave it unresolved. `HandleLink` receives the resolved request and can consume a click to open another document. With no document URI a local fragment remains usable when the resolver returns its unresolved proposal. Return an absolute URI to redirect it or consume the click in `HandleLink` to suppress navigation. The Gallery locates the containing Git checkout and opens local Markdown links with their fragments. [Gallery file handling](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/samples/Examples/MarkdownEditorExample.Files.cs)
 
 ## Import an image
 
@@ -484,7 +484,7 @@ Set `MarkdownConfiguration.ImportImageAsync` to accept pasted bitmaps and indivi
 
 ## Stage and export images
 
-The host chooses where to keep draft bytes. A memory buffer, private directory or existing application store can implement the same callbacks. The [Gallery draft](../samples/Examples/MarkdownImageDraft.cs) uses an opaque `draft-asset:` address per image and retains the original bytes through undo and redo.
+The host chooses where to keep draft bytes. A memory buffer, private directory or existing application store can implement the same callbacks. The [Gallery draft](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/samples/Examples/MarkdownImageDraft.cs) uses an opaque `draft-asset:` address per image and retains the original bytes through undo and redo.
 
 ```csharp
 editor.ResourceOwnerId = viewer.ResourceOwnerId = draft.Id;
@@ -510,7 +510,7 @@ var transfer = new MarkdownResourceTransfer(new[] { "draft-asset:" }, images.Own
 };
 ```
 
-Undo and redo restore the private address. The host keeps the image available while the draft or its history may need it. The [Gallery store](../samples/Examples/MarkdownImageDraft.cs) holds up to 256 images and 64 MiB of encoded data per draft, including pending imports. For larger drafts a host can keep the bytes in a private temporary directory and open a read stream on demand through `OpenImageAsync`.
+Undo and redo restore the private address. The host keeps the image available while the draft or its history may need it. The [Gallery store](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/samples/Examples/MarkdownImageDraft.cs) holds up to 256 images and 64 MiB of encoded data per draft, including pending imports. For larger drafts a host can keep the bytes in a private temporary directory and open a read stream on demand through `OpenImageAsync`.
 
 1. Copy the incoming stream before the import callback returns. Give each preview request a fresh stream, and retain the bytes while undo, redo or an in-flight operation may need them.
 2. Capture `editor.Document` and its owner before awaiting a save picker. Read `snapshot.Resources` to plan final addresses. Group **active**, owned destinations by asset ID. A shared definition can have many uses.
@@ -533,7 +533,7 @@ await SaveAssetsAndMarkdownAsync(result.Text);
 
 Here `decide`, `ShowExportIssues` and `SaveAssetsAndMarkdownAsync` belong to the host. Keep the plan tied to the captured snapshot while saving.
 
-For opaque custom blocks and container arguments, declare `WithoutResources()` or provide a pure scanner with `WithResources(scan)`. Scanner token offsets count UTF-16 code units from the start of the supplied slice. The inventory reports absolute document offsets. A token without an encoder can be inspected but cannot be rewritten. Container children follow the normal Markdown rules. [Gallery staging example](../samples/Examples/MarkdownImageDraft.cs)
+For opaque custom blocks and container arguments, declare `WithoutResources()` or provide a pure scanner with `WithResources(scan)`. Scanner token offsets count UTF-16 code units from the start of the supplied slice. The inventory reports absolute document offsets. A token without an encoder can be inspected but cannot be rewritten. Container children follow the normal Markdown rules. [Gallery staging example](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/samples/Examples/MarkdownImageDraft.cs)
 
 ## Edit metadata and rich table cells
 

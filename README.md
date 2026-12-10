@@ -38,9 +38,9 @@ Download the gallery ZIP for your Windows PC (x64 or ARM64) from [GitHub Release
 | Component guide | NuGet package ID | Version |
 | --- | --- | --- |
 | [Markdown editor and viewer](components/Markdown/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown` | In development |
-| [GEmojiSharp provider for Markdown](components/Markdown.GEmojiSharp/src/PACKAGE.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp` | In development |
-| [Lexilla highlighting for Markdown](components/Markdown.Lexilla/src/PACKAGE.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla` | In development |
-| [Skia SVG renderer for Markdown](components/Markdown.Skia/src/PACKAGE.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.Skia` | In development |
+| [GEmojiSharp provider for Markdown](components/Markdown.GEmojiSharp/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp` | In development |
+| [Lexilla highlighting for Markdown](components/Markdown.Lexilla/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla` | In development |
+| [Skia SVG renderer for Markdown](components/Markdown.Skia/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.Skia` | In development |
 | <img src="art/package-icons/data_bar_vertical_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Charts](components/Charts/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Charts` | [![Charts on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.Charts?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.Charts) |
 | <img src="art/package-icons/alert_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Toast Windows](components/Toasts/src/README.md) | `JPSoftworks.DesktopToolkit.ToastWindows` | [![Toast Windows on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.ToastWindows?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.ToastWindows) |
 | <img src="art/package-icons/settings_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Core](components/Core/src/README.md) | `JPSoftworks.DesktopToolkit.Core` | [![Core on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Core?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Core) |
