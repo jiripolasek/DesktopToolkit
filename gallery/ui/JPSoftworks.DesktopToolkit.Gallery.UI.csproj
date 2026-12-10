@@ -3,12 +3,14 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetFramework Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(DesktopToolkitAppTargetFramework)', '$(TargetFramework)'))">$(DesktopToolkitAppTargetFramework)</TargetFramework>
     <Platforms>x86;x64;ARM64</Platforms>
     <GenerateLibraryLayout>true</GenerateLibraryLayout>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.CsWinRT" IncludeAssets="compile;runtime;analyzers" Condition="$(TargetFramework.StartsWith('net8.0-'))" />
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
     <PackageReference Include="WinUIEdit" IncludeAssets="compile" PrivateAssets="all" />

@@ -25,6 +25,21 @@
     <Project Path="components/KeyVisual/dev/JPSoftworks.DesktopToolkit.Controls.KeyVisual.DevApp.csproj"><Platform Project="*" /></Project>
     <Project Path="components/KeyVisual/tests/JPSoftworks.DesktopToolkit.Controls.KeyVisual.ControlTests.csproj"><Platform Project="*" /></Project>
   </Folder>
+  <Folder Name="/components/Markdown/">
+    <Project Path="components/Markdown/src/JPSoftworks.DesktopToolkit.Controls.Markdown.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/Markdown/samples/JPSoftworks.DesktopToolkit.Controls.Markdown.Samples.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/Markdown/tests/JPSoftworks.DesktopToolkit.Controls.Markdown.ControlTests.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/Markdown/notepad/JPSoftworks.DesktopToolkit.Controls.Markdown.Notepad.csproj"><Platform Project="*" /></Project>
+  </Folder>
+  <Folder Name="/components/Markdown.GEmojiSharp/">
+    <Project Path="components/Markdown.GEmojiSharp/src/JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp.csproj"><Platform Project="*" /></Project>
+  </Folder>
+  <Folder Name="/components/Markdown.Lexilla/">
+    <Project Path="components/Markdown.Lexilla/src/JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla.csproj"><Platform Project="*" /></Project>
+  </Folder>
+  <Folder Name="/components/Markdown.Skia/">
+    <Project Path="components/Markdown.Skia/src/JPSoftworks.DesktopToolkit.Controls.Markdown.Skia.csproj"><Platform Project="*" /></Project>
+  </Folder>
   <Folder Name="/components/SearchableFlyouts/">
     <Project Path="components/SearchableFlyouts/src/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.csproj"><Platform Project="*" /></Project>
     <Project Path="components/SearchableFlyouts/samples/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.Samples.csproj"><Platform Project="*" /></Project>

@@ -4,6 +4,9 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <!-- Keep console output and generate the WinUI desktop STA entry point. -->
+    <EnableWin32Codegen>true</EnableWin32Codegen>
+    <ApplicationManifest Condition="'$(ApplicationManifest)' == ''">$(MSBuildThisFileDirectory)WinUI.ControlTests.manifest</ApplicationManifest>
     <TargetFrameworks>$(DesktopToolkitWinUITargetFrameworks)</TargetFrameworks>
     <Platforms>x64;ARM64</Platforms>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and ('$(Platform)' == 'x64' or '$(Platform)' == 'ARM64')">win-$(Platform.ToLowerInvariant())</RuntimeIdentifier>
@@ -16,4 +19,14 @@
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
   </ItemGroup>
+
+  <!-- Publish the resource index and compiled XAML from the app and referenced controls. -->
+  <Target Name="PublishControlTestXaml" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <_ControlTestXaml Include="$(TargetDir)**/*.xbf;$(TargetDir)$(AssemblyName).pri" Exclude="$(PublishDir)**;$(TargetDir)publish/**" />
+      <_ControlTestPublishXaml Include="@(_ControlTestXaml)" RelativePath="%(_ControlTestXaml.RecursiveDir)%(_ControlTestXaml.Filename)%(_ControlTestXaml.Extension)" />
+      <_ControlTestPublishXaml Remove="@(ResolvedFileToPublish)" MatchOnMetadata="RelativePath" MatchOnMetadataOptions="PathLike" />
+      <ResolvedFileToPublish Include="@(_ControlTestPublishXaml)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 </Project>

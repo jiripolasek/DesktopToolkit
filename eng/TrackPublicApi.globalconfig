@@ -1,0 +1,4 @@
+is_global = true
+
+# Track internals only for packages that declare an internal API baseline.
+dotnet_public_api_analyzer.require_api_files = true

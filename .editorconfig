@@ -15,6 +15,9 @@ indent_size = 2
 indent_size = 2
 end_of_line = lf
 
+[components/Markdown.Lexilla/native/LexHTML.patch]
+end_of_line = lf
+
 [*.xaml]
 charset = utf-8
 indent_size = 4

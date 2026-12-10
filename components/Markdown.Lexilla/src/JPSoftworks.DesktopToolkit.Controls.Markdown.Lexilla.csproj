@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../component.props" />
+  <Import Project="../../../eng/NuGet.Library.props" />
+  <Import Project="../../../eng/TrackPublicApi.props" />
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TargetFrameworks>$(DesktopToolkitWinUITargetFrameworks)</TargetFrameworks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Markdown/src/JPSoftworks.DesktopToolkit.Controls.Markdown.csproj" />
+    <None Include="ThirdParty/*.LICENSE.txt" Exclude="@(None)" />
+    <None Update="ThirdParty/*.LICENSE.txt" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+  <Import Project="../native/Lexilla.targets" />
+</Project>

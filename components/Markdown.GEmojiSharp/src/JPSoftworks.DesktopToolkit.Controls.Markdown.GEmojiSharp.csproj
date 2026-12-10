@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../component.props" />
+  <Import Project="../../../eng/NuGet.Library.props" />
+  <Import Project="../../../eng/TrackPublicApi.props" />
+  <PropertyGroup>
+    <TargetFrameworks>$(DesktopToolkitWinUITargetFrameworks)</TargetFrameworks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="GEmojiSharp" />
+    <ProjectReference Include="../../Markdown/src/JPSoftworks.DesktopToolkit.Controls.Markdown.csproj" />
+    <None Include="ThirdParty/GEmojiSharp.LICENSE.txt" Exclude="@(None)" />
+    <None Update="ThirdParty/GEmojiSharp.LICENSE.txt" Pack="true" PackagePath="licenses/GEmojiSharp.LICENSE.txt" />
+  </ItemGroup>
+</Project>

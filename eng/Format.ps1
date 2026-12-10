@@ -64,7 +64,14 @@ try {
                 }
             })
             if ($projectFiles.Count -eq 0) { continue }
-            dotnet format $project.Path --include @projectFiles
+            # Roslyn can emit conflicting edits for a file loaded under multiple target frameworks.
+            $targetFrameworks = & dotnet msbuild $project.Path -nologo -getProperty:TargetFrameworks
+            if ($LASTEXITCODE -ne 0) { throw "Could not determine target frameworks for '$($project.Path)'." }
+            $frameworkArgs = @()
+            if ($targetFrameworks -match ';') {
+                $frameworkArgs = @('--framework', ($targetFrameworks -split ';', 2)[0].Trim())
+            }
+            dotnet format $project.Path @frameworkArgs --include @projectFiles
             if ($LASTEXITCODE -ne 0) { throw "dotnet format failed for '$($project.Path)'." }
         }
 

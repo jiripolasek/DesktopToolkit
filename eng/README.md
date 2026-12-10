@@ -2,7 +2,7 @@
 
 ## Build and run
 
-On Windows, install the .NET 11 SDK selected by [global.json](../global.json), the .NET 8 and .NET 10 runtimes for control tests, and PowerShell 7. You also need the Windows SDK and MSVC C++ tools for Native AOT package checks.
+On Windows, install the .NET 11 SDK selected by [global.json](../global.json), the .NET 8 and .NET 10 runtimes for control tests, and PowerShell 7. The [Lexilla provider](../components/Markdown.Lexilla/README.md) and Native AOT package checks require the Windows SDK and MSVC C++ tools. Packing Lexilla requires both the x86/x64 and ARM64 toolsets.
 
 From the repository root, build the solution, run the control tests, and pack the libraries.
 

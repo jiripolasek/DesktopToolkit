@@ -1,0 +1,24 @@
+﻿<Application
+    x:Class="JPSoftworks.DesktopToolkit.Controls.MarkdownControlTests.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources />
+            </ResourceDictionary.MergedDictionaries>
+            <ControlTemplate x:Key="DocumentOnlyTemplate" TargetType="controls:MarkdownEditor">
+                <Border>
+                    <ContentPresenter
+                        x:Name="PART_DocumentPresenter"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch" />
+                </Border>
+            </ControlTemplate>
+            <ControlTemplate x:Key="EmptyEditorTemplate" TargetType="controls:MarkdownEditor">
+                <Grid />
+            </ControlTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

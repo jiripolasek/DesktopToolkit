@@ -3,6 +3,17 @@
 ## Unreleased
 
 - **WinUI Styles** adds `StoreNavigationViewStyle`, the compact left navigation rail in Microsoft Store style. Try it in the Gallery under **Styles > Store navigation view**.
+- **Markdown Editor and Viewer** provides `MarkdownEditor` and `MarkdownViewer`, native controls for GitHub README-style Markdown. Both draw from one shared Win2D layout, virtualize large documents, and support Find, custom templates, a centered reading column with `MaxContentWidth`, and a `LineSpacingScale` resource.
+    - **Editing.** The editor works directly on the formatted document, including tables and collapsible sections. Six-dot handles select, move, and re-nest blocks, also inside quotes and alerts, with block commands on right-click. Dragging near the top or bottom edge scrolls the document. Table edge (+) handles insert rows and columns, and a selection across cells copies as a rectangle. Style and list shortcuts apply to every selected block, and Replace All is a single undo step.
+    - **Commands and shortcuts.** Host menus can call `Cut`, `Copy`, `PasteAsync`, `PastePlainTextAsync`, `SelectAll`, `ClearFormatting`, `InsertTable`, `InsertImageAsync`, and `ExecuteCommand`, and each command reports its result. `MarkdownEditor.Shortcuts` is a table that hosts can rebind, clear, and reset. Paragraph styles use Ctrl+Alt+0 through Ctrl+Alt+6 with the left Alt key, so AltGr still types characters.
+    - **Host integration.** `MarkdownConfiguration` handles links and images, sizes images, and limits formatting with `FormattingPolicy`. `MarkdownFormatting.StripDisallowed` cleans imported drafts. Hosts can render custom blocks, read a read-only document model, use source offsets for selections and search results, and build toolbars from `Formatting`. Images can be staged in the host's own store, and only the assets a revision uses are exported. `ScrollAnchor`, `ScrollToAnchor`, and `ViewportChanged` keep a viewer preview in step with the editor.
+    - **Chat.** With `IsCompact`, the editor becomes a message composer with standard Tab navigation, and a viewer sizes itself to fit a message bubble.
+    - **SVG.** A built-in Windows renderer displays vector images. Hosts can supply their own renderer through `IMarkdownSvgRenderer`.
+- **Markdown add-ons** are optional packages for both controls:
+    - **Lexilla Highlighting for Markdown** highlights code in seven languages with WinUIEdit colors.
+    - **GEmojiSharp Provider for Markdown** adds GitHub emoji shortcodes and artwork.
+    - **Skia SVG Renderer for Markdown** renders SVGs with text, such as README badges, which the built-in renderer can't draw.
+- **Gallery** adds Markdown editor, viewer, live preview, and chat examples. It also opens **Markdown Pad** in its own window: a notepad-style README editor with a live preview that keeps each file's encoding and line endings.
 
 ## 0.1.0-preview.3
 

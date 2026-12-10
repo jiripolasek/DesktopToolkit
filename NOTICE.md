@@ -30,6 +30,44 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
+## Html Agility Pack
+
+The Markdown editor and viewer use Html Agility Pack, copyright ZZZ Projects Inc., under the MIT license to map HTML elements to their original source. [Html Agility Pack license](components/Markdown/src/ThirdParty/HtmlAgilityPack.LICENSE.txt)
+
+## Markdig
+
+The Markdown editor and viewer use Markdig under the BSD 2-Clause license. The component package and Gallery include its copyright notice and license. [Markdig license](components/Markdown/src/ThirdParty/Markdig.LICENSE.txt)
+
+## YamlDotNet
+
+The Markdown editor and viewer read YAML metadata with YamlDotNet by Antoine Aubry and contributors under the MIT license. [YamlDotNet license](components/Markdown/src/ThirdParty/YamlDotNet.LICENSE.txt)
+
+## Markdown syntax highlighting
+
+The optional Markdown highlighter builds selected Lexilla lexers with Scintilla interface headers by Neil Hodgson and contributors. It adapts the markup lexer changes and language profiles from WinUIEdit by Breece Walker and the theme colors from Visual Studio Code. The Gallery also uses WinUIEdit to display sample source code. [Lexilla and Scintilla license](components/Markdown.Lexilla/src/ThirdParty/Lexilla.LICENSE.txt), [WinUIEdit license](components/Markdown.Lexilla/src/ThirdParty/WinUIEdit.LICENSE.txt) and [Visual Studio Code theme license](components/Markdown.Lexilla/src/ThirdParty/VSCode.LICENSE.txt)
+
+## GEmojiSharp
+
+The optional Markdown emoji provider and the Gallery use GEmojiSharp by Henrik Lau Eriksson under the MIT license. [GEmojiSharp license](components/Markdown.GEmojiSharp/src/ThirdParty/GEmojiSharp.LICENSE.txt)
+
+## Svg.Skia
+
+The optional Markdown.Skia renderer and the Gallery use Svg.Skia. [Svg.Skia and dependency notices](components/Markdown.Skia/src/ThirdParty/Svg.Skia.LICENSE.txt)
+
+## Markdown sample material
+
+The Markdown Gallery and control tests include the Windows Community Toolkit sample document and images, and the W3C SVG logo by Harvey Rayner. [Sample credits and license terms](components/Markdown/samples/Documents/README.md)
+
+The field guide and field journal include Peter Trimming's photograph *The Squirrel Pose*. [Original photograph](https://commons.wikimedia.org/wiki/File:Squirrel_posing.jpg), [CC BY 2.0 license](https://creativecommons.org/licenses/by/2.0/).
+
+## GitHub Octicons
+
+The Markdown alert icons come from GitHub's Octicons. [Octicons license](components/Markdown/src/ThirdParty/Octicons.LICENSE.txt)
+
+## GitHub Flavored Markdown specification
+
+The Markdown control tests use examples from the GitHub Flavored Markdown specification under CC BY-SA 4.0. [Attribution and fixture changes](components/Markdown/tests/Fixtures/README.md)
+
 ## DevDrive Manager
 
 **Source**: https://github.com/crutkas/devdrive/blob/d08533898463055ae0a22f8210dd68fbef19ef81/DevDriveStorage/TreemapLayout.cs

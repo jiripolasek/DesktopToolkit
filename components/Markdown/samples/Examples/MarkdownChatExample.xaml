@@ -1,0 +1,97 @@
+﻿<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.MarkdownChatExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"
+    xmlns:local="using:JPSoftworks.DesktopToolkit.Controls.Samples">
+    <StackPanel Spacing="8">
+        <ListView
+            x:Name="Conversation"
+            Height="240"
+            AutomationProperties.Name="Conversation"
+            IsItemClickEnabled="False"
+            SelectionMode="None">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="0,3" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="local:MarkdownChatMessage">
+                    <Border
+                        MaxWidth="580"
+                        Padding="12,8"
+                        HorizontalAlignment="{x:Bind Alignment}"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        CornerRadius="8">
+                        <StackPanel Spacing="3">
+                            <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Author}" />
+                            <controls:MarkdownViewer
+                                Padding="0"
+                                AutomationProperties.Name="{x:Bind Author}"
+                                Background="Transparent"
+                                Document="{x:Bind Document}" />
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+        <Border
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="6">
+            <StackPanel>
+                <controls:MarkdownEditor
+                    x:Name="Composer"
+                    Height="76"
+                    AutomationProperties.AutomationId="ChatComposer"
+                    AutomationProperties.Name="Message"
+                    IsCompact="True" />
+                <Grid
+                    Padding="6"
+                    ColumnDefinitions="Auto,Auto,Auto,*,Auto"
+                    ColumnSpacing="4">
+                    <ToggleButton
+                        x:Name="Bold"
+                        Width="36"
+                        Padding="0"
+                        AutomationProperties.Name="Bold"
+                        Click="ToggleBold"
+                        ToolTipService.ToolTip="Bold (Ctrl+B)">
+                        <SymbolIcon Symbol="Bold" />
+                    </ToggleButton>
+                    <ToggleButton
+                        x:Name="Italic"
+                        Grid.Column="1"
+                        Width="36"
+                        Padding="0"
+                        AutomationProperties.Name="Italic"
+                        Click="ToggleItalic"
+                        ToolTipService.ToolTip="Italic (Ctrl+I)">
+                        <SymbolIcon Symbol="Italic" />
+                    </ToggleButton>
+                    <ToggleButton
+                        x:Name="Code"
+                        Grid.Column="2"
+                        Width="36"
+                        Padding="0"
+                        AutomationProperties.Name="Inline code"
+                        Click="ToggleCode"
+                        ToolTipService.ToolTip="Inline code (Ctrl+E)">
+                        <FontIcon Glyph="&#xE943;" />
+                    </ToggleButton>
+                    <Button
+                        x:Name="Send"
+                        Grid.Column="4"
+                        AutomationProperties.AutomationId="ChatSend"
+                        Click="SendClick"
+                        Content="Send"
+                        IsEnabled="False"
+                        Style="{StaticResource AccentButtonStyle}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</Page>

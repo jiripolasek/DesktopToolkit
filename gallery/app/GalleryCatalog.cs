@@ -23,10 +23,12 @@ internal sealed record GalleryComponent(
     string ApiNamespace,
     string ApiNotes,
     GalleryLink[] Links,
-    GalleryExample[] Examples)
+    GalleryExample[] Examples,
+    bool IsExperimental = false)
 {
     public GalleryDestination Destination => new(
-        this.Title, typeof(ControlPage), this.Description, this.SearchTerms, ComponentId: this.Id, Glyph: this.Glyph);
+        this.Title, typeof(ControlPage), this.Description, this.SearchTerms, ComponentId: this.Id, Glyph: this.Glyph,
+        IsExperimental: this.IsExperimental);
 }
 
 internal sealed record GalleryDestination(
@@ -36,9 +38,12 @@ internal sealed record GalleryDestination(
     string SearchTerms,
     string? ComponentId = null,
     string? Glyph = null,
-    string? IconResource = null)
+    string? IconResource = null,
+    bool IsExperimental = false)
 {
     public string Id => this.ComponentId ?? this.PageType.Name;
+
+    public string DisplayTitle => this.IsExperimental ? $"{this.Title} (Experimental)" : this.Title;
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
     public IconElement CreateIcon()
@@ -70,19 +75,23 @@ internal static class GalleryCatalog
     public static GalleryComponent[] Components { get; } =
     [
         new(
-            "calendar-date-range-picker", "Calendar date range picker", "Pick an inclusive range with presets, date limits, and custom flyout content.",
-            "\uE787", "CalendarDateRangePicker calendar date ranges reporting filter presets bounds blackout",
-            "JPSoftworks.DesktopToolkit.Controls", "Bind Selection in two-way mode to receive the committed range.", [
+            "calendar-date-range-picker", "Calendar date range picker",
+            "Pick an inclusive range with presets, date limits, and custom flyout content.", "\uE787",
+            "CalendarDateRangePicker calendar date ranges reporting filter presets bounds blackout", "JPSoftworks.DesktopToolkit.Controls",
+            "Bind Selection in two-way mode to receive the committed range.", [
                 GalleryLink.ForComponentDocumentation("date-time", "#calendardaterangepicker"),
                 GalleryLink.ForComponentSource("DateTime"),
                 GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.DateTime"),
             ], [
-                new("Basic date range", "Choose a start and end date, then apply the range.", () => new BasicCalendarDateRangePickerExample()),
+                new(
+                    "Basic date range", "Choose a start and end date, then apply the range.",
+                    () => new BasicCalendarDateRangePickerExample()),
                 new(
                     "Custom flyout content", "Add a report header and a switch for previous-period comparison.",
                     () => new CalendarDateRangePickerExample()),
                 new(
-                    "Date limits and blackout dates", "Try June 10 through June 14 with each blackout policy to see how the counted days change.",
+                    "Date limits and blackout dates",
+                    "Try June 10 through June 14 with each blackout policy to see how the counted days change.",
                     () => new DateRangeAvailabilityExample(), preview => ((DateRangeAvailabilityExample)preview).TakeSampleControls()),
                 new(
                     "Calendar view style", "Open the picker to change the first day of the week and the number of visible weeks.",
@@ -111,7 +120,8 @@ internal static class GalleryCatalog
                     "Keycap styles", "Compare keycap sizes, text, and validation states.", () => new KeyVisualExample(),
                     preview => ((KeyVisualExample)preview).TakeSampleControls()),
                 new(
-                    "Shortcut settings", "Each action has its own dialog title. Record the other action's shortcut to try replacing it. Ctrl+P is reserved for printing.",
+                    "Shortcut settings",
+                    "Each action has its own dialog title. Record the other action's shortcut to try replacing it. Ctrl+P is reserved for printing.",
                     () => new ShortcutEditorExample(), preview => ((ShortcutEditorExample)preview).TakeSampleControls()),
                 new("Command list", "Align compact keycaps at the trailing edge of command rows.", () => new ShortcutCommandListExample()),
                 new("Shortcut help", "Align compact keycaps in a reference list.", () => new ShortcutHelpExample()),
@@ -120,6 +130,34 @@ internal static class GalleryCatalog
                     "In Open launcher, record Ctrl+P for a delayed error or Ctrl+K for a conflict. Switch to Ctrl+J while a check is pending to discard its result.",
                     () => new AsyncShortcutEditorExample()),
             ]),
+        new(
+            "markdown-editor", "Markdown editor", "Edit a README on a native Win2D document surface.", "\uE70F",
+            "MarkdownEditor Win2D GitHub rich text editor syntax outline headings lists links images tables accessibility notepad pad",
+            "JPSoftworks.DesktopToolkit.Controls", "Bind MarkdownEditor.Text in two-way mode to edit a document.", [
+                GalleryLink.ForComponentSource("Markdown"),
+            ], [
+                new(
+                    "Edit a document", "Open a Markdown file from the toolbar or edit the sample below.",
+                    () => new MarkdownEditorExample()),
+                new(
+                    "Live preview", "Expand the read-only viewer and edit a heading to see both views update.",
+                    () => new MarkdownPreviewExample()),
+                new("Markdown Pad", "Open the notepad-style README editor in its own window.", () => new MarkdownPadExample()),
+            ], IsExperimental: true),
+        new(
+            "markdown-viewer", "Markdown viewer", "Read and select Markdown in a native WinUI document.", "\uE8A5",
+            "MarkdownViewer markdown readme reader hyperlinks images tables lists code tree view outline table of contents navigation",
+            "JPSoftworks.DesktopToolkit.Controls",
+            "Share a MarkdownDocumentSnapshot between the viewer and a TreeView bound to its Outline.", [
+                GalleryLink.ForComponentSource("Markdown"),
+            ], [
+                new("Read a README", "Choose a heading in Contents to scroll to its section.", () => new MarkdownViewerExample()),
+                new("Chat messages", "Write a formatted message and send it to the local conversation.", () => new MarkdownChatExample()),
+                new(
+                    "Community Toolkit Markdown sample",
+                    "Read or edit the original MarkdownTextBlock example and change how its images are sized.",
+                    () => new MarkdownToolkitExample()),
+            ], IsExperimental: true),
         new(
             "searchable-flyouts", "Menus & Dropdowns",
             "Add search to command menus and single-selection dropdowns, including lists with thousands of items.", "\uE721",
@@ -135,7 +173,8 @@ internal static class GalleryCatalog
                     "SearchableMenuFlyout", "Filter native commands, toggles, and nested menus. Try duplicate or bookmark.",
                     () => new SearchableMenuFlyoutExample()),
                 new(
-                    "SearchableItemsFlyout", "Search commands and 10,000 recent documents. Try recent 00042 to see the result count change.",
+                    "SearchableItemsFlyout",
+                    "Search commands and 10,000 recent documents. Try recent 00042 to see the result count change.",
                     () => new SearchableItemsFlyoutExample()),
                 new(
                     "Right-click context menu", "Right-click Project notes.docx and search for location to find Copy path.",
@@ -278,8 +317,9 @@ internal static class GalleryCatalog
 
         return SearchDestinations
             .Where(destination => words.All(word =>
-                destination.Title.Contains(word, StringComparison.OrdinalIgnoreCase)
+                destination.DisplayTitle.Contains(word, StringComparison.OrdinalIgnoreCase)
                 || destination.SearchTerms.Contains(word, StringComparison.OrdinalIgnoreCase))).OrderByDescending(destination =>
-                destination.Title.Equals(query.Trim(), StringComparison.OrdinalIgnoreCase));
+                destination.Title.Equals(query.Trim(), StringComparison.OrdinalIgnoreCase)
+                || destination.DisplayTitle.Equals(query.Trim(), StringComparison.OrdinalIgnoreCase));
     }
 }

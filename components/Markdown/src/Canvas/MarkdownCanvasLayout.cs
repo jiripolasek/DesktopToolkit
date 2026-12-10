@@ -1,0 +1,1838 @@
+// ------------------------------------------------------------
+// Copyright (c) Jiri Polasek. All rights reserved.
+// ------------------------------------------------------------
+
+using System.Numerics;
+using Markdig.Extensions.Alerts;
+using Markdig.Extensions.Tables;
+using Markdig.Syntax;
+using Microsoft.Graphics.Canvas;
+using Microsoft.Graphics.Canvas.Geometry;
+using Microsoft.Graphics.Canvas.Text;
+using Windows.Foundation;
+using Windows.UI;
+using Windows.UI.Text;
+using FontWeights = Microsoft.UI.Text.FontWeights;
+
+namespace JPSoftworks.DesktopToolkit.Controls;
+
+internal readonly record struct CanvasInk(
+    Color Text,
+    Color Link,
+    Color Stroke,
+    Color CodeBackground,
+    Color Selection,
+    Color SelectedText,
+    Color Placeholder,
+    IReadOnlyDictionary<string, Color> Alerts)
+{
+    internal Color TableBorder { get; init; }
+
+    internal Color TableBackground { get; init; }
+
+    internal Color InlineCodeBackground { get; init; }
+
+    internal Color QuoteBorder { get; init; }
+
+    internal Color QuoteForeground { get; init; }
+
+    internal Color ThematicBreak { get; init; }
+
+    internal Color HeadingRule { get; init; }
+
+    internal Color ContainerOutline { get; init; }
+
+    internal Color MutedHeading { get; init; }
+
+    internal Color TaskBackground { get; init; }
+
+    internal Color TaskChecked { get; init; }
+
+    internal Color TaskBorder { get; init; }
+
+    internal Color TaskMark { get; init; }
+}
+
+internal readonly record struct CanvasBlockMetrics(
+    float ParagraphGap,
+    float HeadingGap,
+    float ListGap,
+    float RuleThickness,
+    float RulePaddingScale,
+    float QuoteInset,
+    float QuoteRailWidth,
+    float AlertPadding,
+    float AlertTitleGap,
+    float IconSize,
+    float IconSpacing,
+    float BodyLineHeight,
+    bool IsCompact,
+    float[] HeadingScales,
+    float LineSpacingScale = 1,
+    double MaxContentWidth = double.PositiveInfinity)
+{
+    internal Microsoft.UI.Xaml.Thickness? ViewerPadding { get; init; }
+
+    internal Microsoft.UI.Xaml.Thickness CodePadding { get; init; } = new(10);
+
+    internal Microsoft.UI.Xaml.Thickness CellPadding { get; init; } = new(8, 7, 8, 7);
+
+    internal string CodeFont { get; init; } = "Consolas";
+
+    internal float CodeScale { get; init; } = 1;
+
+    internal bool HasBodyLineHeight { get; init; }
+
+    internal float CodeLineHeight { get; init; }
+
+    internal float HeadingLineHeight { get; init; }
+
+    internal float CodeRadius { get; init; } = 6;
+
+    internal float TaskSize { get; init; } = 16;
+
+    internal float ListIndent { get; init; } = 16;
+
+    internal float RuleHeight { get; init; } = 2;
+
+    internal float InlineImageSize { get; init; } = (float)MarkdownMedia.InlineImageSize;
+
+    internal float CellImageSize { get; init; } = (float)MarkdownMedia.CellImageSize;
+}
+
+internal sealed partial class MarkdownCanvasLayout : IDisposable
+{
+    internal const int GripSize = 22;
+    internal const int BlockGripWidth = 18;
+    private const int DocumentPadding = 16;
+    private const int HeadingIndicatorWidth = 16;
+    internal const int NestingIndent = 16;
+    internal const int DisclosureIndent = 24;
+    private readonly Dictionary<CanvasParagraph, Box> _index = [];
+    private readonly List<Box> _boxes = [];
+    private readonly List<(double Top, double Bottom, int First, int End)> _bands = [];
+    private readonly Dictionary<CanvasBlock, Rect> _blockBounds = [];
+    private readonly Dictionary<CanvasTable, Rect> _tableBounds = [];
+    private readonly Dictionary<CanvasHtmlBlockRange, Rect> _containerBounds = [];
+    private readonly List<(CanvasBlock Block, Rect Rail, Color Ink)> _quoteRails = [];
+    private readonly MarkdownCodeBlockHeaderOptions _codeHeaderOptions;
+    private readonly CanvasDevice _device;
+    private readonly CanvasInk _ink;
+    private readonly CanvasBlockMetrics _metrics;
+    private readonly Func<MarkdownImageSource, double, double, MarkdownImagePlacement, Size> _measureImage;
+    private readonly float _size;
+    private readonly string _font;
+    private readonly int _codeTabSize;
+    private readonly Func<CanvasParagraph, bool>? _canSetCodeLanguage;
+    private readonly MarkdownConfiguration? _configuration;
+    private readonly Func<MarkdownCodeStyle, Color?>? _codeColor;
+    private readonly Dictionary<MarkdownCodeStyle, Color> _codeColors = [];
+    private readonly Dictionary<(string Text, float Width, CanvasParagraphKind Kind, int Heading), float> _heights = [];
+    private readonly Dictionary<ShapeKey, Shape> _requestedShapes = [];
+    private readonly Queue<ShapeKey> _requestedOrder = [];
+    private Dictionary<ShapeKey, Shape> _shapes = [];
+
+    // Widens both margins to center a limited text column.
+    private int _readingMargin;
+    private float? _measuredColumn;
+    private (float Baseline, float Height, float Advance)? _codeLine;
+
+    private MarkdownCanvasDocument? _document;
+    private double _windowTop;
+    private double _windowBottom;
+
+    internal CanvasStrokeStyle DashedStroke { get; } = new() { DashStyle = CanvasDashStyle.Dash };
+
+    internal List<AlertTitle> AlertTitles { get; } = [];
+
+    internal List<(CanvasParagraph Part, Rect Bounds)> CodeHeaders { get; } = [];
+
+    internal List<(CanvasBlockPreview Preview, Rect Bounds)> BlockPreviews { get; } = [];
+
+    internal List<(CanvasBlockPreview Preview, Box Caption)> ContainerCaptions { get; } = [];
+
+    internal MarkdownRecoveryLog? Recovery { get; set; }
+
+    internal CanvasParagraph? ActivePart { get; set; }
+
+    internal CanvasBlockMetrics Metrics => this._metrics;
+
+    private float ListGutterLeft => this.ContentLeft - HeadingIndicatorWidth - 2;
+
+    // Block rails share the grip column.
+    internal float RailLeft => this.ListGutterLeft - BlockGripWidth;
+
+    private Microsoft.UI.Xaml.Thickness Insets => this._metrics.ViewerPadding ?? (this._metrics.IsCompact
+        ? new(12, 8, 12, 8)
+        : new(DocumentPadding + GripSize, DocumentPadding, DocumentPadding, DocumentPadding));
+
+    private float ContentLeft => (float)this.Insets.Left + this._readingMargin;
+
+    private int ReadingMargin(double viewport) => this._metrics.IsCompact || !double.IsFinite(this._metrics.MaxContentWidth)
+        ? 0
+        : (int)Math.Max(0, (viewport - this.Insets.Left - this.Insets.Right - this._metrics.MaxContentWidth) / 2);
+
+    private float ColumnWidth(double viewport) =>
+        (float)Math.Max(this._metrics.ViewerPadding.HasValue ? 1 : 16, viewport - this.Insets.Left - this.Insets.Right - 2 * this.ReadingMargin(viewport));
+
+    internal bool HasMeasuredWidth(double viewport) => this._measuredColumn == this.ColumnWidth(viewport);
+
+    internal double DesiredWidth { get; private set; }
+
+    internal CanvasInk Ink => this._ink;
+
+    internal double Height { get; private set; }
+
+    internal IReadOnlyList<Box> Boxes => this._boxes;
+
+    internal int RealizedShapeCount => this._shapes.Count + this._requestedShapes.Count;
+
+    internal MarkdownCanvasLayout(
+        CanvasDevice device,
+        CanvasInk ink,
+        CanvasBlockMetrics metrics,
+        double size,
+        string font,
+        Func<MarkdownImageSource, double, double, MarkdownImagePlacement, Size> measureImage,
+        MarkdownCodeBlockHeaderOptions codeHeaderOptions,
+        int codeTabSize,
+        MarkdownConfiguration? configuration = null,
+        Func<MarkdownCodeStyle, Color?>? codeColor = null,
+        Func<CanvasParagraph, bool>? canSetCodeLanguage = null)
+    {
+        this._device = device;
+        this._ink = ink;
+        this._metrics = metrics;
+        this._size = (float)size;
+        this._font = font;
+        this._measureImage = measureImage;
+        this._codeHeaderOptions = codeHeaderOptions;
+        this._codeTabSize = codeTabSize;
+        this._configuration = configuration;
+        this._codeColor = codeColor;
+        this._canSetCodeLanguage = canSetCodeLanguage;
+    }
+
+    public void Dispose()
+    {
+        foreach (var shape in this._shapes.Values)
+        {
+            shape.Dispose();
+        }
+
+        this._shapes.Clear();
+        this.ClearRequested();
+        this._heights.Clear();
+        this.DashedStroke.Dispose();
+        this._cellWidthFormat?.Dispose();
+        this._cellWidths.Clear();
+        this._cellHeights.Clear();
+        this._boxes.Clear();
+        this._index.Clear();
+    }
+
+    internal bool InRailGutter(double x)
+    {
+        return x >= this.RailLeft && x < this.RailLeft + BlockGripWidth;
+    }
+
+    internal bool Covers(double top, double height)
+    {
+        return top >= this._windowTop && top + height <= this._windowBottom;
+    }
+
+    private ShapeKey Key(CanvasParagraph p, float width, TableColumnAlign? align)
+    {
+        return new(
+            this._document!.Source[p.From..p.To], p.Text, width, p.Kind, p.Heading, p.Table is not null, p.HeaderCell, align, p.FenceInfo);
+    }
+
+    private Shape Demand(CanvasParagraph part, float width)
+    {
+        var key = this.Key(part, width, part.Alignment);
+        if (this._shapes.TryGetValue(key, out var shape) || this._requestedShapes.TryGetValue(key, out shape))
+        {
+            return shape;
+        }
+
+        if (this._requestedOrder.Count == 8)
+        {
+            var oldest = this._requestedOrder.Dequeue();
+            this._requestedShapes[oldest].Dispose();
+            this._requestedShapes.Remove(oldest);
+        }
+
+        this._requestedOrder.Enqueue(key);
+        return this._requestedShapes[key] = this.Create(part, width, part.Alignment, part.HeaderCell);
+    }
+
+    private void ClearRequested()
+    {
+        foreach (var shape in this._requestedShapes.Values)
+        {
+            shape.Dispose();
+        }
+
+        this._requestedShapes.Clear();
+        this._requestedOrder.Clear();
+    }
+
+    private float EstimatedHeight(CanvasParagraph part, float width)
+    {
+        var em = this._size * this._metrics.HeadingScales[part.Heading];
+        var columns = Math.Max(1, (int)(width / (em * .52f)));
+        var lines = 0;
+        foreach (var line in part.Text.AsSpan().EnumerateLines())
+        {
+            lines += Math.Max(1, (line.Length + columns - 1) / columns);
+        }
+
+        return Math.Max(1, lines) * em * 1.35f;
+    }
+
+    internal void Arrange(
+        MarkdownCanvasDocument doc,
+        double viewport,
+        double top = 0,
+        double height = double.PositiveInfinity,
+        CanvasParagraph? caret = null,
+        bool viewer = false,
+        bool forceViewport = false,
+        double? measureWidth = null)
+    {
+        this.ClearRequested();
+        if (doc.HasBlockPreviews && this._document is { HasBlockPreviews: true } previous && previous != doc)
+        {
+            doc.EstimatePreviewHeights(previous);
+        }
+
+        var measureColumn = this.ColumnWidth(measureWidth ?? viewport);
+        var measureIntrinsic = viewer && (this._document != doc || this._measuredColumn != measureColumn);
+        this._document = doc;
+        this._readingMargin = this.ReadingMargin(viewport);
+        var windowed = (doc.UseViewport || forceViewport) && height > 0 && double.IsFinite(height);
+        this._windowTop = windowed ? Math.Max(0, top - height) : 0;
+        this._windowBottom = windowed ? top + 2 * height : double.PositiveInfinity;
+        var measureTop = this._windowTop - height;
+        var measureBottom = this._windowBottom + height;
+        if (this._heights.Count > Math.Max(4096, 2 * doc.Parts.Count))
+        {
+            this._heights.Clear();
+        }
+
+        if (this._cellHeights.Count > Math.Max(4096, 2 * doc.Parts.Count))
+        {
+            this._cellHeights.Clear();
+        }
+
+        var used = new Dictionary<ShapeKey, Shape>();
+        var previousWidths = this._cellWidths;
+        this._cellWidths = [];
+        this._boxes.Clear();
+        this._index.Clear();
+        this._bands.Clear();
+        this._blockBounds.Clear();
+        this._tableBounds.Clear();
+        this._cellBounds.Clear();
+        this._containerBounds.Clear();
+        this._quoteRails.Clear();
+        this.AlertTitles.Clear();
+        this.CodeHeaders.Clear();
+        this.BlockPreviews.Clear();
+        this.ContainerCaptions.Clear();
+        var quotes = new Stack<(CanvasBlock Block, float X, float Top, float Padding, Color Color)>();
+        var available = this.ColumnWidth(viewport);
+        var fillsColumn = doc.UseViewport;
+        double widest = 0;
+        var quotedInset = this._metrics.QuoteRailWidth + this._metrics.QuoteInset;
+        var y = (float)this.Insets.Top;
+        for (var i = 0; i < doc.Parts.Count;)
+        {
+            var part = doc.Parts[i];
+            this.ActivePart = part;
+            this.Recovery?.Probe?.Invoke("LayoutBlock", part.From);
+            var quote = part.Kind is CanvasParagraphKind.Quote or CanvasParagraphKind.Alert;
+            if (i > 0)
+            {
+                y += this.GapBefore(doc.Parts[i - 1], part);
+            }
+
+            var bandStart = y;
+            OpenQuotes(part.Block, i);
+            var quoteDepth = Math.Max(quotes.Count, quote ? 1 : 0);
+            var levels = Math.Max(0, part.Depth - quoteDepth - (part.Kind == CanvasParagraphKind.List ? 1 : 0));
+            var leadingIndent = levels * this._metrics.ListIndent + (quoteDepth - (quote ? 1 : 0)) * quotedInset;
+            var trailingIndent = quoteDepth * this._metrics.QuoteInset;
+            var indent = Math.Min(available / 3, leadingIndent);
+            var left = this.ContentLeft + indent;
+            var width = Math.Max(1, available - indent - Math.Min(available / 3, trailingIndent));
+            if (part.Previews is { } previews)
+            {
+                var first = i;
+                foreach (var preview in previews)
+                {
+                    var previewHeight = preview.Height;
+                    if (preview.FallbackCaption is { } caption)
+                    {
+                        var captionKey = (caption.Text, width, caption.Kind, caption.Heading);
+                        if (!this._heights.TryGetValue(captionKey, out previewHeight))
+                        {
+                            previewHeight = this.EstimatedHeight(caption, width);
+                        }
+
+                        if (y + previewHeight >= measureTop && y <= measureBottom)
+                        {
+                            var shape = Get(caption, width, null);
+                            this._heights[captionKey] = previewHeight = shape.Height;
+                            this.ContainerCaptions.Add(
+                                (preview, new(this, caption, shape, width, new(left, y), new(left, y, width, previewHeight))));
+                        }
+                    }
+
+                    var bounds = new Rect(left, y, width, previewHeight);
+                    if (bounds.Bottom >= measureTop && bounds.Top <= measureBottom)
+                    {
+                        this.BlockPreviews.Add((preview, bounds));
+                    }
+
+                    if (previewHeight > 0)
+                    {
+                        IncludeBounds(preview.Owner, bounds);
+                    }
+
+                    if (viewer && preview.ReplacesContent && !preview.Fallback)
+                    {
+                        // Keep a source anchor for search and navigation without shaping the hidden text.
+                        for (; i <= preview.Owner.Last; i++)
+                        {
+                            AddBox(doc.Parts[i], null, width, new(left, y), bounds, replacement: true);
+                        }
+
+                        y += preview.Height;
+                        CloseQuotes(i);
+                        this._bands.Add((bandStart, y, first, i));
+                        break;
+                    }
+
+                    if (previewHeight > 0)
+                    {
+                        y += previewHeight + this._metrics.ListGap;
+                    }
+                }
+
+                if (i != first)
+                {
+                    continue;
+                }
+            }
+
+            if (part.TableRoot is { } table)
+            {
+                fillsColumn = true;
+                var start = i;
+                var grid = this.MeasureTable(table, width, MeasureCellHeight, previousWidths);
+                this.PlaceTable(grid, left, y, AddCell);
+                y += grid.Height;
+                i += table.PartCount;
+                CloseQuotes(i);
+                this._bands.Add((bandStart - GripSize / 2f, y, start, i));
+                continue;
+            }
+
+            var marker = part.IsSummary ? DisclosureIndent :
+                part.Kind is CanvasParagraphKind.List or CanvasParagraphKind.Footnote ? Math.Max(
+                    part.TaskOffset >= 0 ? this._metrics.TaskSize + 6 : 18, part.Marker.Length * this._size * .57f + 5) : 0;
+            var inset = part.Kind is CanvasParagraphKind.Code or CanvasParagraphKind.Source ? this._metrics.CodePadding : default;
+            var leading = quote ? quotedInset : marker;
+            var shapeWidth = Math.Max(1, width - leading - (float)(inset.Left + inset.Right));
+            var captionHeight = this.CodeHeaderHeight(part);
+            Shape? paragraph = null;
+            float bodyHeight;
+            var key = (part.HasPictures ? doc.Source[part.From..part.To] : part.Text, shapeWidth, part.Kind, part.Heading);
+            if (!windowed || part == caret || y <= measureBottom && y >= measureTop)
+            {
+                paragraph = Get(part, shapeWidth, part.Alignment);
+                bodyHeight = paragraph.Height;
+                if (windowed)
+                {
+                    this._heights[key] = bodyHeight;
+                }
+            }
+            else
+            {
+                if (!this._heights.TryGetValue(key, out bodyHeight))
+                {
+                    bodyHeight = this.EstimatedHeight(part, shapeWidth);
+                }
+
+                if (y < measureTop && y + bodyHeight >= measureTop)
+                {
+                    paragraph = Get(part, shapeWidth, part.Alignment);
+                    this._heights[key] = bodyHeight = paragraph.Height;
+                }
+            }
+
+            if (measureIntrinsic && !fillsColumn)
+            {
+                if (paragraph is null || part.Kind == CanvasParagraphKind.Rule || captionHeight > 0
+                    || paragraph.Pictures.Any(picture => picture.Image.WidthPercentage.HasValue))
+                {
+                    fillsColumn = true;
+                }
+                else
+                {
+                    var reserved = Math.Min(measureColumn / 3, leadingIndent) + Math.Min(measureColumn / 3, trailingIndent)
+                                   + leading + (float)(inset.Left + inset.Right);
+                    var fitWidth = Math.Max(1, measureColumn - reserved);
+                    // A shorter revision may still determine the arranged width on this pass.
+                    var measured = fitWidth == shapeWidth ? paragraph : Get(part, fitWidth, part.Alignment);
+                    widest = Math.Max(widest, reserved + measured.Layout.LayoutBounds.Width);
+                }
+            }
+
+            var h = bodyHeight + (float)(inset.Top + inset.Bottom) + captionHeight;
+            h = Math.Max(h, this._size * 1.35f);
+            if (part.Heading is 1 or 2 && this._metrics.RuleThickness > 0)
+            {
+                h += this._size * this._metrics.HeadingScales[part.Heading] * this._metrics.RulePaddingScale + this._metrics.RuleThickness;
+            }
+
+            AddBox(
+                part, paragraph, shapeWidth, new(left + leading + (float)inset.Left, y + (float)inset.Top + captionHeight),
+                new(left, y, width, h));
+            y += h;
+            i++;
+            CloseQuotes(i);
+            this._bands.Add((bandStart, y, i - 1, i));
+        }
+
+        this.Height = y + this.Insets.Bottom;
+        if (measureIntrinsic)
+        {
+            this._measuredColumn = measureColumn;
+            this.DesiredWidth = Math.Ceiling(this.Insets.Left + (fillsColumn ? measureColumn : widest) + this.Insets.Right);
+        }
+
+        foreach (var (key, shape) in this._shapes)
+        {
+            if (!used.ContainsKey(key))
+            {
+                shape.Dispose();
+            }
+        }
+
+        this._shapes = used;
+
+        void OpenQuotes(CanvasBlock? block, int index)
+        {
+            if (block is null || block.First != index)
+            {
+                return;
+            }
+
+            OpenQuotes(block.Parent, index);
+            if (block.Syntax is not QuoteBlock)
+            {
+                return;
+            }
+
+            var levels = 0;
+            for (var parent = block.Parent; parent is not null; parent = parent.Parent)
+            {
+                if (parent.Syntax is ListItemBlock || parent.HtmlTag?.Name == "li" || parent.Summary is not null)
+                {
+                    levels++;
+                }
+            }
+
+            var x = this.ContentLeft + Math.Min(available / 3, levels * this._metrics.ListIndent + quotes.Count * quotedInset);
+            var alert = block.Syntax as AlertBlock;
+            var kind = alert?.Parent is MarkdownDocument ? MarkdownBlockFormat.AlertKind(alert.Kind.ToString())?.ToString() : null;
+            var vertical = kind is null ? 0 : this._metrics.AlertPadding;
+            quotes.Push((block, x, y, vertical, kind is null ? this._ink.QuoteBorder : this._ink.Alerts[kind]));
+            if (alert is null)
+            {
+                return;
+            }
+
+            fillsColumn = true;
+            var titleHeight = Math.Max(this._size, kind is null ? 0 : this._metrics.IconSize);
+            var titleLeft = x + quotedInset;
+            var title = kind is null ? "[!" + alert.Kind + "]" : WinUIResourceStrings.Get(kind);
+            if (y + vertical + titleHeight >= measureTop && y <= measureBottom)
+            {
+                this.AlertTitles.Add(
+                    new(
+                        title, kind,
+                        new(
+                            titleLeft, y + vertical, Math.Max(1, this.ContentLeft + available - this._metrics.QuoteInset - titleLeft),
+                            titleHeight), block));
+            }
+
+            y += vertical + titleHeight + this._metrics.AlertTitleGap;
+        }
+
+        void CloseQuotes(int nextIndex)
+        {
+            while (quotes.TryPeek(out var quote) && quote.Block.Last < nextIndex)
+            {
+                quotes.Pop();
+                y += quote.Padding;
+                var rail = new Rect(quote.X, quote.Top, this._metrics.QuoteRailWidth, y - quote.Top);
+                this._quoteRails.Add((quote.Block, rail, quote.Color));
+                for (var group = quote.Block; group is not null; group = group.Parent)
+                {
+                    var bounds = this._blockBounds[group];
+                    bounds.Union(rail);
+                    this._blockBounds[group] = bounds;
+                }
+            }
+        }
+
+        Shape Get(CanvasParagraph p, float w, TableColumnAlign? align)
+        {
+            return GetKey(p, this.Key(p, w, align));
+        }
+
+        Shape GetKey(CanvasParagraph p, ShapeKey key)
+        {
+            if (used.TryGetValue(key, out var existing))
+            {
+                return existing;
+            }
+
+            if (!this._shapes.TryGetValue(key, out var shape))
+            {
+                shape = this.Create(p, key.Width, key.Align, key.Header);
+            }
+
+            used.Add(key, shape);
+            return shape;
+        }
+
+        float MeasureCellHeight(CanvasParagraph p, float w)
+        {
+            var key = this.Key(p, w, p.Alignment);
+            if (!windowed)
+            {
+                return GetKey(p, key).Height;
+            }
+
+            if (!p.HasPictures && this._cellHeights.TryGetValue(key, out var cached))
+            {
+                return cached;
+            }
+
+            if (this._shapes.TryGetValue(key, out var existing))
+            {
+                return existing.Height;
+            }
+
+            using var measured = this.Create(p, w, p.Alignment, p.HeaderCell);
+            if (!p.HasPictures)
+            {
+                this._cellHeights[key] = measured.Height;
+            }
+
+            return measured.Height;
+        }
+
+        void AddCell(CanvasParagraph p, float w, Vector2 origin, Rect bounds)
+        {
+            var visible = !windowed || p == caret || bounds.Bottom >= measureTop && bounds.Top <= measureBottom;
+            AddBox(p, visible ? Get(p, w, p.Alignment) : null, w, origin, bounds);
+        }
+
+        void AddBox(CanvasParagraph p, Shape? shape, float shapeWidth, Vector2 origin, Rect bounds, bool replacement = false)
+        {
+            var box = new Box(this, p, shape, shapeWidth, origin, bounds) { IsReplacement = replacement };
+            this._boxes.Add(box);
+            this._index.Add(p, box);
+            var headerHeight = replacement ? 0 : this.CodeHeaderHeight(p);
+            if (headerHeight > 0 && bounds.Bottom >= measureTop && bounds.Top <= measureBottom)
+            {
+                var inset = p.Cell is null ? this._metrics.CodePadding : this._metrics.CellPadding;
+                this.CodeHeaders.Add(
+                    (p,
+                        new(
+                            origin.X, origin.Y - headerHeight - inset.Top / 2, Math.Max(0, bounds.Right - inset.Right - origin.X),
+                            headerHeight)));
+            }
+
+            IncludeBounds(p.Block, bounds);
+        }
+
+        void IncludeBounds(CanvasBlock? owner, Rect bounds)
+        {
+            for (var block = owner; block is not null; block = block.Parent)
+            {
+                if (this._blockBounds.TryGetValue(block, out var prior))
+                {
+                    prior.Union(bounds);
+                    this._blockBounds[block] = prior;
+                }
+                else
+                {
+                    this._blockBounds.Add(block, bounds);
+                }
+            }
+        }
+    }
+
+    private float CodeHeaderHeight(CanvasParagraph part)
+    {
+        return part.Kind == CanvasParagraphKind.Code
+            ? MarkdownCodeBlockHeader.RowHeight(
+                this._codeHeaderOptions, part.FenceInfo, this._size, this._canSetCodeLanguage?.Invoke(part) == true)
+            : 0;
+    }
+
+    private float GapBefore(CanvasParagraph previous, CanvasParagraph next)
+    {
+        if (next.Heading > 0 || next.Kind == CanvasParagraphKind.Rule)
+        {
+            return this._metrics.HeadingGap;
+        }
+
+        if (previous.Kind == CanvasParagraphKind.List && next.Kind == CanvasParagraphKind.List && ListRoot(previous) == ListRoot(next)
+            || previous.Kind == CanvasParagraphKind.DefinitionTerm && next.Kind == CanvasParagraphKind.DefinitionDescription)
+        {
+            return this._metrics.ListGap;
+        }
+
+        return this._metrics.ParagraphGap;
+    }
+
+    private static CanvasBlock? ListRoot(CanvasParagraph part)
+    {
+        CanvasBlock? list = null;
+        for (var block = part.Block; block is not null; block = block.Parent)
+        {
+            if (block.Syntax is ListBlock || block.HtmlTag?.Name is "ul" or "ol")
+            {
+                list = block;
+            }
+        }
+
+        return list;
+    }
+
+    internal CanvasBlockPreview? PreviewAt(Point point, bool includeGutter = false)
+    {
+        foreach (var (preview, bounds) in this.BlockPreviews)
+        {
+            if (bounds.Height > 0
+                && point.Y >= bounds.Top
+                && point.Y < bounds.Bottom
+                && point.X <= bounds.Right
+                && (includeGutter || point.X >= bounds.Left))
+            {
+                return preview;
+            }
+        }
+
+        return null;
+    }
+
+    internal CanvasBlock? QuoteAt(CanvasBlock? block, Point point, bool railOnly = false)
+    {
+        CanvasBlock? nearest = null;
+        CanvasBlock? adjacent = null;
+        for (; block is not null; block = block.Parent)
+        {
+            if (block.Syntax is not QuoteBlock)
+            {
+                continue;
+            }
+
+            adjacent ??= block;
+            var bounds = this.BlockBounds(block);
+            if (point.Y < bounds.Top || point.Y > bounds.Bottom)
+            {
+                continue;
+            }
+
+            if (point.X >= bounds.Left && point.X < bounds.Left + this._metrics.QuoteRailWidth)
+            {
+                return block;
+            }
+
+            nearest ??= block;
+        }
+
+        return railOnly ? null : nearest ?? adjacent;
+    }
+
+    // The alert whose title row, including the padding above it, is under the point.
+    internal CanvasBlock? AlertTitleAt(Point point)
+    {
+        foreach (var title in this.AlertTitles)
+        {
+            if (point.Y >= this.BlockBounds(title.Block).Top && point.Y < title.Bounds.Bottom)
+            {
+                return title.Block;
+            }
+        }
+
+        return null;
+    }
+
+    internal CanvasBlock? BlockGestureAt(Point point)
+    {
+        if (this._quoteRails.Count > 0
+            && point.X >= this.ContentLeft
+            && this.QuoteAt(this.HoverAt(point, includeBlockGaps: true)?.Block, point, railOnly: true) is { } quote)
+        {
+            return quote;
+        }
+
+        return this.PreviewAt(point)?.Owner;
+    }
+
+    internal Point BlockGripPosition(CanvasParagraph part, CanvasBlock block)
+    {
+        var rail = this.RailLeft;
+        if (block.Syntax is QuoteBlock)
+        {
+            foreach (var title in this.AlertTitles)
+            {
+                if (title.Block == block)
+                {
+                    return new(rail, title.Bounds.Top + (title.Bounds.Height - GripSize) / 2);
+                }
+            }
+
+            return new(rail, this.BlockBounds(block).Top);
+        }
+
+        if (block.Preview is { Height: > 0 } preview)
+        {
+            return new(rail, this.BlockBounds(block).Top + Math.Clamp((preview.Height - GripSize) / 2, 0, GripSize));
+        }
+
+        if (part.TableRoot is { } table && block.IsTable)
+        {
+            if (block.HtmlTag is { Name: "table" } tag)
+            {
+                table = block.Document.TableAt(tag.From) ?? table;
+            }
+
+            var grid = this.TableBounds(table);
+            return new(grid.Left - BlockGripWidth / 2d, grid.Top - GripSize / 2d);
+        }
+
+        var primary = part.Block!.Scopes[^1];
+        var first = primary.Document.Parts[primary.First];
+        return new(rail, this.BlockBounds(primary).Top + this._index[first].HeadingGripOffset);
+    }
+
+    internal Rect BlockHighlightBounds(CanvasBlock block)
+    {
+        var bounds = this.BlockBounds(block);
+        if (block.Parent is { Syntax: QuoteBlock } quote)
+        {
+            var left = this.BlockBounds(quote).Left + this._metrics.QuoteRailWidth + this._metrics.QuoteInset;
+            if (left > bounds.Left && left < bounds.Right)
+            {
+                bounds = new(left, bounds.Top, bounds.Right - left, bounds.Height);
+            }
+        }
+
+        if (block.IsList || block.IsItem)
+        {
+            return new(bounds.Left - 3, bounds.Top - 1, bounds.Width + 6, bounds.Height + 2);
+        }
+
+        return bounds;
+    }
+
+    internal Rect BlockBounds(CanvasBlock block)
+    {
+        return this._blockBounds[block];
+    }
+
+    internal Rect TableBounds(CanvasTable table)
+    {
+        return this._tableBounds[table];
+    }
+
+    internal Rect Bounds(CanvasParagraph part)
+    {
+        return this._index[part].Bounds;
+    }
+
+    internal Box BoxFor(CanvasParagraph part)
+    {
+        return this._index[part];
+    }
+
+    internal Rect ContainerBounds(MarkdownCanvasDocument doc, CanvasHtmlBlockRange container)
+    {
+        if (this._containerBounds.TryGetValue(container, out var bounds))
+        {
+            return bounds;
+        }
+
+        bounds = this.Bounds(doc.Parts[container.First]);
+        for (var i = container.First + 1; i <= container.Last; i++)
+        {
+            bounds.Union(this.Bounds(doc.Parts[i]));
+        }
+
+        foreach (var (block, rail, _) in this._quoteRails)
+        {
+            if (block.First >= container.First && block.Last <= container.Last)
+            {
+                bounds.Union(rail);
+            }
+        }
+
+        var outline = new Rect(bounds.X - 4, bounds.Y - 3, bounds.Width + 8, bounds.Height + 6);
+        this._containerBounds.Add(container, outline);
+        return outline;
+    }
+
+    internal IEnumerable<Box> VisibleBoxes(double top, double bottom)
+    {
+        if (this._bands.Count == 0)
+        {
+            yield break;
+        }
+
+        var first = this._bands[Math.Max(0, this.UpperBand(top) - 1)].First;
+        var end = this._bands[Math.Max(0, this.UpperBand(bottom) - 1)].End;
+        for (var i = first; i < end; i++)
+        {
+            var box = this._boxes[i];
+            if (box.Bounds.Bottom >= top && box.Bounds.Top <= bottom)
+            {
+                yield return box;
+            }
+        }
+    }
+
+    private int UpperBand(double y)
+    {
+        var lo = 0;
+        var hi = this._bands.Count;
+        while (lo < hi)
+        {
+            var mid = (lo + hi) / 2;
+            if (this._bands[mid].Top <= y)
+            {
+                lo = mid + 1;
+            }
+            else
+            {
+                hi = mid;
+            }
+        }
+
+        return lo;
+    }
+
+    internal CanvasParagraph? HoverAt(Point point, bool includeBlockGaps = false)
+    {
+        var lo = this.UpperBand(point.Y);
+        if (lo == 0)
+        {
+            return null;
+        }
+
+        var band = this._bands[lo - 1];
+        if (point.Y > band.Bottom)
+        {
+            if (includeBlockGaps && lo < this._bands.Count)
+            {
+                var next = this._bands[lo];
+                if (point.Y - band.Bottom > next.Top - point.Y)
+                {
+                    band = next;
+                }
+            }
+            else if (point.Y > band.Bottom + 2)
+            {
+                return null;
+            }
+        }
+
+        var first = this._boxes[band.First];
+        if (first.IsReplacement || first.Part.TableRoot is not { } table)
+        {
+            return first.Part;
+        }
+
+        var bounds = this._tableBounds[table];
+        if (table.Caption is { } title && (point.Y < bounds.Top || bounds.Height == 0))
+        {
+            return title;
+        }
+
+        var inside = new Point(
+            Math.Clamp(point.X, bounds.Left + .1, bounds.Right - .1), Math.Clamp(point.Y, bounds.Top + .1, bounds.Bottom - .1));
+        for (var i = band.First; i < band.End; i++)
+        {
+            if (this._boxes[i].Bounds.Contains(inside))
+            {
+                return this._boxes[i].Part;
+            }
+        }
+
+        return null;
+    }
+
+    private Shape Create(CanvasParagraph p, float width, TableColumnAlign? align, bool header)
+    {
+        var code = p.Kind is CanvasParagraphKind.Code or CanvasParagraphKind.Source;
+        using var format = new CanvasTextFormat
+        {
+            FontFamily = code ? this._metrics.CodeFont : this._font,
+            FontSize = this._size * (code ? this._metrics.CodeScale : this._metrics.HeadingScales[p.Heading]),
+            FontWeight = p.Kind == CanvasParagraphKind.DefinitionTerm ? FontWeights.Bold :
+                header || p.Heading > 0 ? FontWeights.SemiBold : FontWeights.Normal,
+            WordWrapping = CanvasWordWrapping.Wrap,
+            HorizontalAlignment = align switch
+            {
+                TableColumnAlign.Center => CanvasHorizontalAlignment.Center,
+                TableColumnAlign.Right => CanvasHorizontalAlignment.Right,
+                _ => CanvasHorizontalAlignment.Left,
+            },
+        };
+        if (code && p.Text.Contains('\t'))
+        {
+            format.IncrementalTabStop = this.CodeMetrics().Advance * format.FontSize * this._codeTabSize;
+        }
+
+        var layout = new CanvasTextLayout(this._device, p.Text, format, width, 1000000) { Options = CanvasDrawTextOptions.EnableColorFont };
+        var pictures = new List<Picture>();
+        var hasScripts = false;
+        var hasInlineCode = false;
+        foreach (var run in p.Runs)
+        {
+            var start = run.Start;
+            var length = run.Text.Length;
+            if ((run.Image ?? run.EmojiArtwork) is { } image)
+            {
+                var thumbnail = run.EmojiArtwork is not null ? format.FontSize :
+                    p.Table is null ? this._metrics.InlineImageSize : this._metrics.CellImageSize;
+                var size = this._measureImage(image, width, thumbnail, p.ImagePlacement);
+                if (run.EmojiArtwork is null || size.Width > 0)
+                {
+                    var picture = new Picture(start, image, size);
+                    layout.SetInlineObject(start, length, picture);
+                    pictures.Add(picture);
+                    continue;
+                }
+            }
+
+            if (run.Style.HasFlag(MarkdownStyle.Bold))
+            {
+                layout.SetFontWeight(start, length, FontWeights.Bold);
+            }
+
+            if (run.Style.HasFlag(MarkdownStyle.Italic))
+            {
+                layout.SetFontStyle(start, length, FontStyle.Italic);
+            }
+
+            if (run.Style.HasFlag(MarkdownStyle.Strike))
+            {
+                layout.SetStrikethrough(start, length, true);
+            }
+
+            if (run.Style.HasFlag(MarkdownStyle.Underline))
+            {
+                layout.SetUnderline(start, length, true);
+            }
+
+            var script = run.Style & MarkdownInlineHtml.Scripts;
+            if (script != 0)
+            {
+                hasScripts = true;
+                layout.SetFontSize(start, length, format.FontSize * MarkdownInlineHtml.ScaleAt(run.ScriptDepth));
+            }
+
+            if (run.Style.HasFlag(MarkdownStyle.Code))
+            {
+                layout.SetFontFamily(start, length, this._metrics.CodeFont);
+                hasInlineCode |= !code;
+            }
+
+            if (run.Style.HasFlag(MarkdownStyle.LinkLabel))
+            {
+                layout.SetColor(start, length, this._ink.Link);
+                layout.SetUnderline(start, length, true);
+            }
+        }
+
+        // Quotes use the body line height; other prose scales its natural spacing when the host asks for it.
+        var quoted = p.Kind is CanvasParagraphKind.Quote or CanvasParagraphKind.Alert;
+        var scale = this._metrics.LineSpacingScale;
+        var lineHeight = code ? this._metrics.CodeLineHeight :
+            p.Heading > 0 ? this._metrics.HeadingLineHeight :
+            quoted || this._metrics.HasBodyLineHeight ? this._metrics.BodyLineHeight : 0;
+        if ((lineHeight > 0 || !code && scale != 1) && pictures.Count == 0 && layout.GetLineMetrics() is { Length: > 0 } lines)
+        {
+            var ascent = lines.Max(line => line.Baseline);
+            var natural = ascent + lines.Max(line => line.Height - line.Baseline);
+            var height = Math.Max(natural, format.FontSize * lineHeight) * (code ? 1 : scale);
+            layout.LineSpacingMode = CanvasLineSpacingMode.Uniform;
+            layout.LineSpacing = height;
+            layout.LineSpacingBaseline = ascent + (height - natural) / 2;
+        }
+
+        var spans = p.Kind == CanvasParagraphKind.Code
+            ? this._configuration?.HighlightCode(p.FenceInfo, p.Text, this.Recovery, p.From)
+            : null;
+        if (spans is not null)
+        {
+            foreach (var span in spans)
+            {
+                layout.SetColor(span.Start, span.Length, this.CodeColor(span.Style));
+                if (span.Style.Bold)
+                {
+                    layout.SetFontWeight(span.Start, span.Length, FontWeights.Bold);
+                }
+
+                if (span.Style.Italic)
+                {
+                    layout.SetFontStyle(span.Start, span.Length, FontStyle.Italic);
+                }
+
+                if (span.Style.Underline)
+                {
+                    layout.SetUnderline(span.Start, span.Length, true);
+                }
+            }
+        }
+
+        return new(
+            layout, pictures, hasScripts ? CreateScriptLayers(p, layout, format.FontSize) : null,
+            hasInlineCode ? this.MeasureInlineCode(p, layout, format.FontSize) : null) { CodeSpans = spans ?? [] };
+    }
+
+    private Color CodeColor(MarkdownCodeStyle style)
+    {
+        if (!this._codeColors.TryGetValue(style, out var color))
+        {
+            this._codeColors[style] = color = this._codeColor?.Invoke(style) ?? this._ink.Text;
+        }
+
+        return color;
+    }
+
+    private (float Baseline, float Height, float Advance) CodeMetrics()
+    {
+        if (this._codeLine is null)
+        {
+            using var format = new CanvasTextFormat { FontFamily = this._metrics.CodeFont, FontSize = this._size };
+            using var sample = new CanvasTextLayout(this._device, "M", format, 1000, 1000);
+            var natural = sample.GetLineMetrics()[0];
+            this._codeLine = (natural.Baseline / this._size, natural.Height / this._size, (float)sample.LayoutBounds.Width / this._size);
+        }
+
+        return this._codeLine.Value;
+    }
+
+    private List<Rect> MeasureInlineCode(CanvasParagraph part, CanvasTextLayout layout, float em)
+    {
+        var (baseline, height, _) = this.CodeMetrics();
+        var lines = layout.GetLineMetrics();
+        var line = 0;
+        var lineEnd = lines[0].CharacterCount;
+        var spans = new List<Rect>();
+        foreach (var run in part.Runs.Where(r => r.Image is null && r.Style.HasFlag(MarkdownStyle.Code)))
+        {
+            var script = run.Style & MarkdownInlineHtml.Scripts;
+            var shift = script == 0 ? 0 : em * MarkdownInlineHtml.BaselineShift(script, run.ScriptDepth);
+            var size = layout.GetFontSize(run.Start);
+            foreach (var region in layout.GetCharacterRegions(run.Start, run.Text.Length))
+            {
+                while (region.CharacterIndex >= lineEnd && line + 1 < lines.Length)
+                {
+                    lineEnd += lines[++line].CharacterCount;
+                }
+
+                var bounds = region.LayoutBounds;
+                bounds.Y += lines[line].Baseline - size * baseline + shift;
+                bounds.Height = size * height;
+                if (spans.Count > 0
+                    && spans[^1] is var previous
+                    && previous.Y == bounds.Y
+                    && previous.Height == bounds.Height
+                    && Math.Abs(previous.Right - bounds.Left) < .01)
+                {
+                    spans[^1] = new Rect(previous.X, previous.Y, bounds.Right - previous.X, previous.Height);
+                }
+                else
+                {
+                    spans.Add(bounds);
+                }
+            }
+        }
+
+        return spans;
+    }
+
+    private static List<ScriptLayer> CreateScriptLayers(CanvasParagraph part, CanvasTextLayout layout, float em)
+    {
+        // Color glyphs keep their own ink, so clip each baseline to the runs it owns.
+        var layers = new List<ScriptLayer>();
+        foreach (var group in part.Runs.GroupBy(run =>
+                 {
+                     var script = run.Style & MarkdownInlineHtml.Scripts;
+                     return script == 0 || run.Image is not null ? 0 : em * MarkdownInlineHtml.BaselineShift(script, run.ScriptDepth);
+                 }))
+        {
+            using var path = new CanvasPathBuilder(layout.Device);
+            path.SetFilledRegionDetermination(CanvasFilledRegionDetermination.Winding);
+            foreach (var run in group)
+            {
+                foreach (var region in layout.GetCharacterRegions(run.Start, run.Text.Length))
+                {
+                    using var rectangle = CanvasGeometry.CreateRectangle(layout.Device, region.LayoutBounds);
+                    path.AddGeometry(rectangle);
+                }
+            }
+
+            layers.Add(new(group.Key, CanvasGeometry.CreatePath(path)));
+        }
+
+        return layers;
+    }
+
+    internal Rect? ImageBounds(CanvasParagraph part, int start)
+    {
+        if (!this._index.TryGetValue(part, out var box)
+            || box.IsReplacement
+            || box.Pictures.Find(pic => pic.Start == start) is not { } picture)
+        {
+            return null;
+        }
+
+        var region = box.Layout.GetCharacterRegions(start, 1)[0].LayoutBounds;
+        var count = 0;
+        var top = box.Origin.Y;
+        foreach (var line in box.Layout.GetLineMetrics())
+        {
+            count += line.CharacterCount;
+            if (start < count)
+            {
+                return new Rect(box.Origin.X + region.X, top + line.Baseline - picture.Baseline, picture.Size.Width, picture.Size.Height);
+            }
+
+            top += line.Height;
+        }
+
+        return null;
+    }
+
+    internal Rect Caret(MarkdownCanvasDocument doc, int at, bool previous = false)
+    {
+        var part = doc.PartAt(at);
+        if (!this._index.TryGetValue(part, out var box))
+        {
+            return default;
+        }
+
+        if (box.IsReplacement)
+        {
+            return new(box.Bounds.Left, box.Bounds.Top, 1.5, Math.Min(box.Bounds.Height, this._size * 1.35));
+        }
+
+        var index = Math.Clamp(at - part.Start, 0, part.Text.Length);
+        var trailing = (previous || index == part.Text.Length) && index > 0 && part.Text[index - 1] != '\n';
+        var pos = box.Layout.GetCaretPosition(trailing ? index - 1 : index, trailing, out var region);
+        if (box.Scripts is not null)
+        {
+            var atRun = trailing ? index - 1 : index;
+            var run = part.Runs.FirstOrDefault(r => r.Start <= atRun && atRun < r.Start + r.Text.Length);
+            var script = (run?.Style ?? MarkdownStyle.Plain) & MarkdownInlineHtml.Scripts;
+            if (script != 0)
+            {
+                var scale = MarkdownInlineHtml.ScaleAt(run!.ScriptDepth);
+                var em = box.Layout.GetFontSize(atRun) / scale;
+                var height = region.LayoutBounds.Height * scale;
+                var y = region.LayoutBounds.Y
+                        + .8 * (region.LayoutBounds.Height - height)
+                        + em * MarkdownInlineHtml.BaselineShift(script, run.ScriptDepth);
+                return new(box.Origin.X + pos.X, box.Origin.Y + y, 1.5, height);
+            }
+        }
+
+        return new(box.Origin.X + pos.X, box.Origin.Y + region.LayoutBounds.Y, 1.5, Math.Max(this._size, region.LayoutBounds.Height));
+    }
+
+    internal (int Position, bool Picture)? CharacterAt(Box box, Point point)
+    {
+        if (box.IsReplacement
+            || !box.Bounds.Contains(point)
+            || !box.Layout.HitTest((float)point.X - box.Origin.X, (float)point.Y - box.Origin.Y, out var region))
+        {
+            return null;
+        }
+
+        var at = box.Part.Start + region.CharacterIndex;
+        foreach (var picture in box.Pictures)
+        {
+            if (picture.Start != region.CharacterIndex)
+            {
+                continue;
+            }
+
+            return this.ImageBounds(box.Part, picture.Start) is { } bounds && bounds.Contains(point) ? (at, true) : null;
+        }
+
+        return (at, false);
+    }
+
+    internal (int Position, bool Trailing, CanvasParagraph Part) Hit(Point point)
+    {
+        if (this.HoverAt(point) is { } part
+            && (part.TableRoot is null || this.Bounds(part).Contains(point) || point.Y < this.Bounds(part).Top))
+        {
+            return Hit(this._index[part], point);
+        }
+
+        Box? nearest = null;
+        var distance = double.PositiveInfinity;
+        foreach (var box in this._boxes)
+        {
+            var r = box.Bounds;
+            var dy = Math.Max(0, Math.Max(r.Top - point.Y, point.Y - r.Bottom));
+            var dx = Math.Max(0, Math.Max(r.Left - point.X, point.X - r.Right));
+            var d = dy * dy + dx * dx;
+            if (d < distance)
+            {
+                nearest = box;
+                distance = d;
+            }
+
+            if (d == 0)
+            {
+                break;
+            }
+        }
+
+        return Hit(nearest!, point);
+    }
+
+    private static (int Position, bool Trailing, CanvasParagraph Part) Hit(Box hit, Point point)
+    {
+        if (hit.IsReplacement)
+        {
+            return (hit.Part.Start, false, hit.Part);
+        }
+
+        hit.Layout.HitTest((float)point.X - hit.Origin.X, (float)point.Y - hit.Origin.Y, out var region, out var trailing);
+        var local = Math.Clamp(region.CharacterIndex + (trailing ? region.CharacterCount : 0), 0, hit.Part.Text.Length);
+        return (hit.Part.Start + local, trailing, hit.Part);
+    }
+
+    internal (int Position, bool Trailing, CanvasParagraph Part)? Vertical(
+        MarkdownCanvasDocument doc,
+        int at,
+        bool trailing,
+        double x,
+        bool down)
+    {
+        var part = doc.PartAt(at);
+        var box = this._index[part];
+        var caret = this.Caret(doc, at, trailing);
+        var middle = caret.Y + caret.Height / 2;
+        var lines = box.IsReplacement ? [] : box.Layout.GetLineMetrics();
+        double top = box.Origin.Y;
+        for (var i = 0; i < lines.Length; i++)
+        {
+            var bottom = top + lines[i].Height;
+            if (middle < bottom || i == lines.Length - 1)
+            {
+                if (down && i + 1 < lines.Length)
+                {
+                    return Hit(box, new(x, bottom + lines[i + 1].Height / 2));
+                }
+
+                if (!down && i > 0)
+                {
+                    return Hit(box, new(x, top - lines[i - 1].Height / 2));
+                }
+
+                break;
+            }
+
+            top = bottom;
+        }
+
+        var edge = down ? box.Bounds.Bottom : box.Bounds.Top;
+        Box? target = null;
+        if (part.Cell is { } cell)
+        {
+            var sibling = cell.Content.IndexOf(part) + (down ? 1 : -1);
+            CanvasParagraph? to = null;
+            if (sibling >= 0 && sibling < cell.Content.Count)
+            {
+                to = cell.Content[sibling] switch
+                {
+                    CanvasParagraph p => p, CanvasTable table => down ? table.FirstPart : table.LastPart, _ => null
+                };
+            }
+            else if (cell.Table.CellAt(down ? cell.Row + cell.RowSpan : cell.Row - 1, cell.Column) is { } adjacent)
+            {
+                to = down ? adjacent.FirstPart : adjacent.LastPart;
+            }
+
+            if (to is not null)
+            {
+                this._index.TryGetValue(to, out target);
+            }
+        }
+
+        target ??= this._boxes.Where(b => down ? b.Bounds.Top >= edge - .01 : b.Bounds.Bottom <= edge + .01)
+            .OrderBy(b => down ? b.Bounds.Top - edge : edge - b.Bounds.Bottom)
+            .ThenBy(b => Math.Max(0, Math.Max(b.Bounds.Left - x, x - b.Bounds.Right))).FirstOrDefault();
+        if (target is null)
+        {
+            return null;
+        }
+
+        if (target.IsReplacement)
+        {
+            return (target.Part.Start, false, target.Part);
+        }
+
+        var metrics = target.Layout.GetLineMetrics();
+        var y = down
+            ? target.Origin.Y + metrics[0].Height / 2
+            : target.Origin.Y + metrics.Sum(line => line.Height) - metrics[^1].Height / 2;
+        return Hit(target, new(x, y));
+    }
+
+    internal IEnumerable<Rect> Rectangles(int from, int to, double? top = null, double bottom = 0)
+    {
+        foreach (var box in top.HasValue ? this.VisibleBoxes(top.Value, bottom) : (IEnumerable<Box>)this._boxes)
+        {
+            var start = Math.Max(box.Part.Start, from);
+            var end = Math.Min(box.Part.End, to);
+            if (start >= end)
+            {
+                continue;
+            }
+
+            if (box.IsReplacement)
+            {
+                yield return box.Bounds;
+                continue;
+            }
+
+            foreach (var region in box.Layout.GetCharacterRegions(start - box.Part.Start, end - start))
+            {
+                var r = region.LayoutBounds;
+                yield return new(box.Origin.X + r.X, box.Origin.Y + r.Y, Math.Max(r.Width, 1), r.Height);
+            }
+        }
+    }
+
+    internal void Draw(
+        CanvasDrawingSession drawing,
+        MarkdownCanvasDocument doc,
+        CanvasSelection selection,
+        double scroll,
+        double height,
+        bool caret,
+        bool trailing,
+        bool editing,
+        Func<MarkdownImageSource, CanvasBitmap?> bitmap)
+    {
+        var dy = (float)scroll;
+        var current = editing && !this._metrics.IsCompact ? doc.PartAt(selection.Active) : null;
+        using var indicator = new CanvasTextFormat
+        {
+            FontSize = Math.Clamp(this._size * .58f, 9, 11),
+            FontFamily = this._font,
+            HorizontalAlignment = CanvasHorizontalAlignment.Center,
+            VerticalAlignment = CanvasVerticalAlignment.Center
+        };
+        using var markerFormat = new CanvasTextFormat
+        {
+            FontSize = this._size, FontFamily = this._font, Options = CanvasDrawTextOptions.EnableColorFont
+        };
+        foreach (var (_, rail, ink) in this._quoteRails)
+        {
+            if (rail.Bottom >= dy && rail.Top <= dy + height)
+            {
+                drawing.FillRectangle(new Rect(rail.X, rail.Y - dy, rail.Width, rail.Height), ink);
+            }
+        }
+
+        if (current is not null && doc.HtmlBlockAt(selection, divOnly: true) is { } div)
+        {
+            var bounds = this.ContainerBounds(doc, div);
+            bounds.Y -= dy;
+            drawing.DrawRoundedRectangle(bounds, 3, 3, this._ink.ContainerOutline, 1, this.DashedStroke);
+        }
+
+        // Across cells the selection covers whole cells, like a spreadsheet range: a light tint, one accent edge, and the active cell left clear.
+        foreach (var (_, caption) in this.ContainerCaptions)
+        {
+            if (caption.Bounds.Bottom >= scroll && caption.Bounds.Top <= scroll + height)
+            {
+                drawing.DrawTextLayout(caption.Layout, new Vector2(caption.Origin.X, caption.Origin.Y - dy), this._ink.Text);
+            }
+        }
+
+        var range = MarkdownTableClipboard.CellRange(doc, selection);
+        var activeCell = current?.Table?.Root.IsFrontMatter == false ? current.Cell : null;
+        if (range is { } owned)
+        {
+            activeCell = MarkdownTableClipboard.Owner(activeCell, owned.Table);
+        }
+
+        var tint = this._ink.Link;
+        tint.A = (byte)(tint.A * .16);
+        double rangeLeft = double.MaxValue, rangeTop = double.MaxValue, rangeRight = double.MinValue, rangeBottom = double.MinValue;
+        foreach (var (cell, bounds) in this._cellBounds)
+        {
+            var covered = range is { } cells && cell.Table == cells.Table && cells.Contains(cell);
+            if (covered)
+            {
+                rangeLeft = Math.Min(rangeLeft, bounds.Left);
+                rangeTop = Math.Min(rangeTop, bounds.Top);
+                rangeRight = Math.Max(rangeRight, bounds.Right);
+                rangeBottom = Math.Max(rangeBottom, bounds.Bottom);
+            }
+
+            if (bounds.Bottom < dy || bounds.Top > dy + height)
+            {
+                continue;
+            }
+
+            var area = new Rect(bounds.X, bounds.Y - dy, bounds.Width, bounds.Height);
+            if (cell.HeaderCell || cell.Row > 0 && cell.Row % 2 == 0)
+            {
+                drawing.FillRectangle(area, this._ink.TableBackground);
+            }
+
+            if (covered && cell != activeCell)
+            {
+                drawing.FillRectangle(area, tint);
+            }
+
+            drawing.DrawRectangle(area, this._ink.TableBorder, 1);
+        }
+
+        var outline = rangeLeft <= rangeRight ? new Rect(rangeLeft, rangeTop, rangeRight - rangeLeft, rangeBottom - rangeTop) :
+            activeCell is not null && this._cellBounds.TryGetValue(activeCell, out var single) ? single : Rect.Empty;
+        if (!outline.IsEmpty)
+        {
+            drawing.DrawRectangle(new Rect(outline.X + 1, outline.Y + 1 - dy, outline.Width - 2, outline.Height - 2), this._ink.Link, 2);
+        }
+
+        foreach (var box in this.VisibleBoxes(scroll, scroll + height))
+        {
+            if (box.IsReplacement)
+            {
+                continue;
+            }
+
+            var p = box.Part;
+            this.ActivePart = p;
+            this.Recovery?.Probe?.Invoke("DrawBlock", p.From);
+            var rect = box.Bounds;
+            rect.Y -= dy;
+            if (p.Kind is CanvasParagraphKind.Code or CanvasParagraphKind.Source)
+            {
+                drawing.FillRoundedRectangle(rect, this._metrics.CodeRadius, this._metrics.CodeRadius, this._ink.CodeBackground);
+            }
+            else if (p.Kind == CanvasParagraphKind.Quote && p.Quote is null)
+            {
+                drawing.FillRectangle(new Rect(rect.X, rect.Y, this._metrics.QuoteRailWidth, rect.Height), this._ink.QuoteBorder);
+            }
+
+            if (p.TableRoot is null && p.Heading is 1 or 2 && this._metrics.RuleThickness > 0)
+            {
+                drawing.FillRectangle(
+                    new Rect(rect.Left, rect.Bottom - this._metrics.RuleThickness, rect.Width, this._metrics.RuleThickness),
+                    this._ink.HeadingRule);
+            }
+
+            if (p.TableRoot is null && p.Heading > 0 && current == p)
+            {
+                var edge = ListRoot(p) is null ? this.ContentLeft : rect.Left;
+                var label = new Rect(edge - HeadingIndicatorWidth, rect.Top + box.HeadingGripOffset, HeadingIndicatorWidth, GripSize);
+                drawing.DrawText("H" + p.Heading, label, this._ink.Link, indicator);
+            }
+
+            if (editing && p.Length == 0 && p.Kind is CanvasParagraphKind.DefinitionTerm or CanvasParagraphKind.DefinitionDescription)
+            {
+                var hint = WinUIResourceStrings.Get(
+                    p.Kind == CanvasParagraphKind.DefinitionTerm ? "DefinitionTerm" : "DefinitionDescription");
+                drawing.DrawText(hint, box.Origin.X + 2, box.Origin.Y - dy, this._ink.Placeholder, markerFormat);
+            }
+
+            if (p.IsSummary && p.Length == 0)
+            {
+                drawing.DrawText(WinUIResourceStrings.Get("Details"), box.Origin.X, box.Origin.Y - dy, this._ink.Placeholder, markerFormat);
+            }
+
+            if (p.Kind == CanvasParagraphKind.Rule)
+            {
+                drawing.DrawLine(
+                    (float)rect.X, (float)(rect.Y + rect.Height / 2), (float)rect.Right, (float)(rect.Y + rect.Height / 2),
+                    this._ink.ThematicBreak, this._metrics.RuleHeight);
+            }
+
+            if (p.TaskOffset >= 0)
+            {
+                _ = box.Layout.GetCaretPosition(0, false, out var region);
+                var side = this._metrics.TaskSize;
+                var x = (float)rect.X + 1;
+                var y = box.Origin.Y - dy + (float)region.LayoutBounds.Y + ((float)region.LayoutBounds.Height - side) / 2;
+                var tick = doc.Source[p.TaskOffset] != ' ';
+                if (tick)
+                {
+                    drawing.FillRoundedRectangle(x, y, side, side, 3, 3, this._ink.TaskChecked);
+                    var tickInk = this._ink.TaskMark;
+                    drawing.DrawLine(x + side * .2f, y + side * .5f, x + side * .43f, y + side * .72f, tickInk, 1.7f);
+                    drawing.DrawLine(x + side * .43f, y + side * .72f, x + side * .82f, y + side * .27f, tickInk, 1.7f);
+                }
+                else
+                {
+                    drawing.FillRoundedRectangle(x, y, side, side, 3, 3, this._ink.TaskBackground);
+                    drawing.DrawRoundedRectangle(x, y, side, side, 3, 3, this._ink.TaskBorder, 1.4f);
+                }
+            }
+            else if (p.Kind is (CanvasParagraphKind.List or CanvasParagraphKind.Footnote) && p.Marker.Length > 0)
+            {
+                var x = p.Cell is null ? (float)rect.X : Math.Max((float)rect.X, box.Origin.X - p.Marker.Length * this._size * .57f - 4);
+                drawing.DrawText(
+                    p.Marker, x, p.Cell is null ? (float)rect.Y : box.Origin.Y - dy,
+                    p.Kind == CanvasParagraphKind.Footnote ? this._ink.Link : this._ink.Text, markerFormat);
+            }
+
+            if (box.InlineCode is { } spans)
+            {
+                foreach (var span in spans)
+                {
+                    drawing.FillRoundedRectangle(
+                        new Rect(box.Origin.X + span.X, box.Origin.Y - dy + span.Y, span.Width, span.Height), 3, 3,
+                        this._ink.InlineCodeBackground);
+                }
+            }
+
+            var a = Math.Max(selection.Start, p.Start);
+            var b = Math.Min(selection.End, p.End);
+            // In a cell range, the tint and edge mark the selection, so table text keeps its own color.
+            if (range is { } cellRange && MarkdownTableClipboard.Owner(p.Cell, cellRange.Table) is not null)
+            {
+                (a, b) = (0, 0);
+            }
+
+            if (b == a + 1 && a == selection.Start && b == selection.End && this.ImageBounds(p, a - p.Start) is { } onlyImage)
+            {
+                onlyImage.Y -= dy;
+                drawing.FillRectangle(onlyImage, this._ink.Selection);
+            }
+            else if (a < b)
+            {
+                foreach (var region in box.Layout.GetCharacterRegions(a - p.Start, b - a))
+                {
+                    var r = region.LayoutBounds;
+                    drawing.FillRectangle(
+                        new Rect(box.Origin.X + r.X, box.Origin.Y - dy + r.Y, Math.Max(1, r.Width), r.Height), this._ink.Selection);
+                }
+            }
+
+            if (p.Kind != CanvasParagraphKind.Rule)
+            {
+                var foreground = p.Kind == CanvasParagraphKind.Quote ? this._ink.QuoteForeground :
+                    p.Heading == 6 ? this._ink.MutedHeading : this._ink.Text;
+                foreach (var pic in box.Pictures)
+                {
+                    pic.Session = drawing;
+                    pic.Bitmap = bitmap(pic.Image);
+                }
+
+                if (a < b)
+                {
+                    box.Layout.SetColor(a - p.Start, b - a, this._ink.SelectedText);
+                }
+
+                try
+                {
+                    var origin = new Vector2(box.Origin.X, box.Origin.Y - dy);
+                    if (box.Scripts is { } layers)
+                    {
+                        foreach (var layer in layers)
+                        {
+                            var position = new Vector2(origin.X, origin.Y + layer.Offset);
+                            using var clip = drawing.CreateLayer(1, layer.Clip, Matrix3x2.CreateTranslation(position));
+                            drawing.DrawTextLayout(box.Layout, position, foreground);
+                        }
+                    }
+                    else
+                    {
+                        drawing.DrawTextLayout(box.Layout, origin, foreground);
+                    }
+                }
+                finally
+                {
+                    foreach (var pic in box.Pictures)
+                    {
+                        pic.Session = null;
+                        pic.Bitmap = null;
+                    }
+
+                    if (a < b)
+                    {
+                        box.Layout.SetColor(a - p.Start, b - a, foreground);
+                        foreach (var span in box.CodeSpans)
+                        {
+                            var start = Math.Max(span.Start, a - p.Start);
+                            var end = Math.Min(span.Start + span.Length, b - p.Start);
+                            if (start < end)
+                            {
+                                box.Layout.SetColor(start, end - start, this.CodeColor(span.Style));
+                            }
+                        }
+
+                        foreach (var run in p.Runs.Where(r => r.Style.HasFlag(MarkdownStyle.LinkLabel)))
+                        {
+                            box.Layout.SetColor(run.Start, run.Text.Length, this._ink.Link);
+                        }
+                    }
+                }
+            }
+        }
+
+        if (caret && selection.Empty)
+        {
+            var r = this.Caret(doc, selection.Active, trailing);
+            r.Y -= dy;
+            drawing.FillRectangle(r, this._ink.Text);
+        }
+    }
+
+    internal void InvalidatePictures(HashSet<MarkdownImageSource> images)
+    {
+        this._measuredColumn = null;
+        foreach (var (key, shape) in this._shapes.Where(entry => entry.Value.Pictures.Any(pic => images.Contains(pic.Image))).ToArray())
+        {
+            shape.Dispose();
+            this._shapes.Remove(key);
+        }
+    }
+
+    internal readonly record struct ScriptLayer(float Offset, CanvasGeometry Clip);
+
+    internal sealed class Box(MarkdownCanvasLayout owner, CanvasParagraph part, Shape? measured, float width, Vector2 origin, Rect bounds)
+    {
+        private Shape Native => measured ?? owner.Demand(part, width);
+
+        internal CanvasParagraph Part => part;
+
+        internal bool IsReplacement { get; init; }
+
+        internal CanvasTextLayout Layout => this.Native.Layout;
+
+        internal Vector2 Origin => origin;
+
+        internal Rect Bounds => bounds;
+
+        internal List<Picture> Pictures => this.IsReplacement ? [] : this.Native.Pictures;
+
+        internal List<ScriptLayer>? Scripts => this.Native.Scripts;
+
+        internal List<Rect>? InlineCode => this.Native.InlineCode;
+
+        internal MarkdownCodeSpan[] CodeSpans => this.Native.CodeSpans;
+
+        internal float HeadingGripOffset => !this.IsReplacement && part.Heading > 0 ? this.Native.HeadingGripOffset : 0;
+    }
+
+    private readonly record struct ShapeKey(
+        string Source,
+        string Text,
+        float Width,
+        CanvasParagraphKind Kind,
+        int Heading,
+        bool InTable,
+        bool Header,
+        TableColumnAlign? Align,
+        string? Language);
+
+    internal sealed partial record Shape(
+        CanvasTextLayout Layout,
+        List<Picture> Pictures,
+        List<ScriptLayer>? Scripts,
+        List<Rect>? InlineCode) : IDisposable
+    {
+        private float? _firstLineHeight;
+
+        internal MarkdownCodeSpan[] CodeSpans { get; init; } = [];
+
+        internal float Height { get; } = (float)Layout.LayoutBounds.Height;
+
+        internal float HeadingGripOffset =>
+            Math.Max(0, ((this._firstLineHeight ??= this.Layout.GetLineMetrics()[0].Height) - GripSize) / 2);
+
+        public void Dispose()
+        {
+            this.Layout.Dispose();
+            if (this.Scripts is { } layers)
+            {
+                foreach (var layer in layers)
+                {
+                    layer.Clip.Dispose();
+                }
+            }
+        }
+    }
+
+    internal readonly record struct AlertTitle(string Label, string? Kind, Rect Bounds, CanvasBlock Block);
+
+    internal sealed partial class Picture(int start, MarkdownImageSource image, Size size) : ICanvasTextInlineObject
+    {
+        internal int Start => start;
+
+        internal MarkdownImageSource Image => image;
+
+        internal CanvasDrawingSession? Session { get; set; }
+
+        internal CanvasBitmap? Bitmap { get; set; }
+
+        public Size Size => size;
+
+        public float Baseline => (float)size.Height * .82f;
+
+        public bool SupportsSideways => false;
+
+        public Rect DrawBounds => new(0, 0, size.Width, size.Height);
+
+        public CanvasLineBreakCondition BreakBefore => CanvasLineBreakCondition.Neutral;
+
+        public CanvasLineBreakCondition BreakAfter => CanvasLineBreakCondition.Neutral;
+
+        public void Draw(ICanvasTextRenderer renderer, Vector2 point, bool sideways, bool rtl, object brush)
+        {
+            if (this.Session is not { } drawing || size.Width <= 0 || size.Height <= 0)
+            {
+                return;
+            }
+
+            var x = point.X - (rtl ? (float)size.Width : 0);
+            if (this.Bitmap is { } bitmap)
+            {
+                var bounds = new Rect(x, point.Y, size.Width, size.Height);
+                if (image.EmojiShortcode is not null && bitmap.Size is { Width: > 0, Height: > 0 } natural)
+                {
+                    var scale = Math.Min(size.Width / natural.Width, size.Height / natural.Height);
+                    var width = natural.Width * scale;
+                    var height = natural.Height * scale;
+                    bounds = new(x + (size.Width - width) / 2, point.Y + (size.Height - height) / 2, width, height);
+                }
+
+                drawing.DrawImage(bitmap, bounds);
+            }
+        }
+    }
+}

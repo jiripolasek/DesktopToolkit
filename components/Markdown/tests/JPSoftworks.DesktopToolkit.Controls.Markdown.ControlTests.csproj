@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../../eng/WinUI.ControlTests.props" />
+
+  <PropertyGroup Condition="'$(MarkdownTestWinUIVersion)' != ''">
+    <BaseOutputPath>bin/winui-$(MarkdownTestWinUIVersion)/</BaseOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
+    <IntermediateOutputPath>$(BaseIntermediateOutputPath)winui-$(MarkdownTestWinUIVersion)/$(Platform)/$(Configuration)/</IntermediateOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageVersion Update="Microsoft.WindowsAppSDK.WinUI" Version="$(MarkdownTestWinUIVersion)" Condition="'$(MarkdownTestWinUIVersion)' != ''" />
+    <!-- Provider contracts share this STA host with the Markdown integration tests. -->
+    <Compile Include="../../Markdown.Lexilla/tests/App.Lexilla.cs;../../Markdown.GEmojiSharp/tests/App.GEmojiSharp.cs;../../Markdown.Skia/tests/App.Skia.cs"
+             Link="Providers/%(Filename)%(Extension)" />
+    <PackageReference Include="WinUIEdit" />
+    <PackageReference Include="HtmlAgilityPack" />
+    <PackageReference Include="Markdig" />
+    <ProjectReference Include="../src/JPSoftworks.DesktopToolkit.Controls.Markdown.csproj" />
+    <ProjectReference Include="../../Markdown.GEmojiSharp/src/JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp.csproj" />
+    <ProjectReference Include="../../Markdown.Lexilla/src/JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla.csproj" />
+    <ProjectReference Include="../../Markdown.Skia/src/JPSoftworks.DesktopToolkit.Controls.Markdown.Skia.csproj" />
+    <EmbeddedResource Include="../samples/Documents/ReleaseGuide.md" LogicalName="MarkdownReadme.ReleaseGuide.md" />
+    <EmbeddedResource Include="../../../README.md" LogicalName="ToolkitReadme.md" />
+    <EmbeddedResource Include="../samples/Documents/CommunityToolkit.md;../samples/Documents/*.png;../samples/Documents/*.svg"
+                      LogicalName="MarkdownToolkit.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Fixtures/gfm-examples.jsonl" LogicalName="GfmExamples.jsonl" />
+    <Content Include="../samples/Documents/ReleaseGuide.md" Link="Assets/ReleaseGuide.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../../gallery/app/Assets/StoreLogo.png" Link="Assets/StoreLogo.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../samples/Documents/Helpers.png" Link="Assets/Helpers.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../samples/Documents/RedSquirrel.jpg" Link="Assets/Markdown/RedSquirrel.jpg" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../../art/package-icons/info_16_regular.svg" Link="Assets/info.svg" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The Markdown Pad example opens a window from samples/MarkdownPad, which this host doesn't link. -->
+    <Page Include="../samples/Examples/*.xaml" Exclude="../samples/Examples/MarkdownPadExample.xaml" Link="Examples/%(Filename)%(Extension)" />
+    <Compile Include="../samples/Examples/*.cs" Exclude="../samples/Examples/MarkdownPadExample.xaml.cs" Link="Examples/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!-- Inspect the original public contracts even when the test executable is trimmed. -->
+  <Target Name="PublishMarkdownApiFixtures" AfterTargets="ComputeFilesToPublish" Condition="'$(PublishTrimmed)' == 'true'">
+    <ItemGroup>
+      <_ApiFixture Include="$(TargetDir)JPSoftworks.DesktopToolkit.Controls.Markdown.dll;$(TargetDir)JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp.dll;$(TargetDir)JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla.dll;$(TargetDir)JPSoftworks.DesktopToolkit.Controls.Markdown.Skia.dll" />
+      <ResolvedFileToPublish Include="@(_ApiFixture)" RelativePath="ApiContracts/%(_ApiFixture.Filename)%(_ApiFixture.Extension)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

@@ -1,0 +1,3 @@
+# GitHub Flavored Markdown examples
+
+The offline control tests use the Markdown inputs and expected HTML from GitHub's GFM specification, based on the CommonMark specification by John MacFarlane. The fixture includes all 672 examples in upstream order, with the section and example number. This extraction converts the specification's tab notation to literal tabs and stores the examples as JSON Lines. The fixture data is licensed under CC BY-SA 4.0. [Pinned upstream specification](https://github.com/github/cmark-gfm/blob/7fe8904ee31fa24b772ae565c4908b1394850de6/test/spec.txt) and [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

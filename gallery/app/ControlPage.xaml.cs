@@ -22,6 +22,7 @@ public sealed partial class ControlPage : Page
         base.OnNavigatedTo(args);
         this.Component = GalleryCatalog.Components.Single(component => component.Id == (string)args.Parameter);
         this.PageHeader.Title = this.Component.Title;
+        this.PageHeader.IsExperimental = this.Component.IsExperimental;
         this.PageHeader.Description = this.Component.Description;
         this.PageHeader.Glyph = this.Component.Glyph;
         this.PageHeader.ApiNamespace = this.Component.ApiNamespace;

@@ -21,6 +21,9 @@ public sealed partial class GalleryPageHeader : UserControl
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
         nameof(Title), typeof(string), typeof(GalleryPageHeader), new PropertyMetadata(string.Empty));
 
+    public static readonly DependencyProperty IsExperimentalProperty = DependencyProperty.Register(
+        nameof(IsExperimental), typeof(bool), typeof(GalleryPageHeader), new PropertyMetadata(false));
+
     public static readonly DependencyProperty DescriptionProperty = DependencyProperty.Register(
         nameof(Description), typeof(string), typeof(GalleryPageHeader), new PropertyMetadata(string.Empty));
 
@@ -37,6 +40,12 @@ public sealed partial class GalleryPageHeader : UserControl
         nameof(PreviewThemeToggleVisibility), typeof(Visibility), typeof(GalleryPageHeader), new PropertyMetadata(Visibility.Visible));
 
     public string Title { get => (string?)this.GetValue(TitleProperty) ?? string.Empty; set => this.SetValue(TitleProperty, value); }
+
+    public bool IsExperimental
+    {
+        get => (bool)this.GetValue(IsExperimentalProperty);
+        set => this.SetValue(IsExperimentalProperty, value);
+    }
 
     public string Description
     {

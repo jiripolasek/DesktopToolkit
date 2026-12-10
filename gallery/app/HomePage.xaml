@@ -42,8 +42,9 @@
                     VerticalAlignment="Stretch"
                     HorizontalContentAlignment="Stretch"
                     VerticalContentAlignment="Top"
+                    AutomationProperties.AutomationId="{x:Bind Id, Mode=OneTime}"
                     AutomationProperties.HelpText="{x:Bind Description, Mode=OneTime}"
-                    AutomationProperties.Name="{x:Bind Title, Mode=OneTime}"
+                    AutomationProperties.Name="{x:Bind DisplayTitle, Mode=OneTime}"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     Click="OnCardClicked"
@@ -69,13 +70,23 @@
                                 Style="{ThemeResource BodyStrongTextBlockStyle}"
                                 Text="{x:Bind Title, Mode=OneTime}"
                                 TextWrapping="Wrap" />
-                            <FontIcon
+                            <StackPanel
                                 Grid.Column="2"
-                                AutomationProperties.AccessibilityView="Raw"
-                                FontSize="10"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Glyph="&#xE76C;"
-                                MirroredWhenRightToLeft="True" />
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Spacing="4">
+                                <ContentPresenter
+                                    x:Name="ExperimentalBadge"
+                                    x:Load="{x:Bind IsExperimental, Mode=OneTime}"
+                                    Content="{x:Bind Mode=OneTime}"
+                                    ContentTemplate="{StaticResource ExperimentalBadgeTemplate}" />
+                                <FontIcon
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    FontSize="10"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Glyph="&#xE76C;"
+                                    MirroredWhenRightToLeft="True" />
+                            </StackPanel>
                         </Grid>
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"

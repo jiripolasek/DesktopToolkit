@@ -225,19 +225,8 @@ internal static class PackageSmokeTests
 
                     foreach (var canvas in Descendants((DependencyObject)frame.Content).OfType<CanvasControl>())
                     {
-                        var draws = 0;
-                        void OnDraw(CanvasControl sender, CanvasDrawEventArgs args) => Interlocked.Increment(ref draws);
-                        canvas.Draw += OnDraw;
-                        try
-                        {
-                            canvas.Invalidate();
-                            await WaitForAsync(() => Volatile.Read(ref draws) > 0);
-                            Assert(true, $"{theme}: {tag} Win2D draw");
-                        }
-                        finally
-                        {
-                            canvas.Draw -= OnDraw;
-                        }
+                        await WaitForDrawAsync(canvas);
+                        Assert(true, $"{theme}: {tag} Win2D draw");
                     }
 
                     foreach (var canvas in Descendants((DependencyObject)frame.Content).OfType<CanvasAnimatedControl>())
@@ -436,13 +425,16 @@ internal static class PackageSmokeTests
                     }
                 });
 
-                Assert(exceptions == 0 && peer.GetItemStatus() == "100, Normal",
+                Assert(
+                    exceptions == 0 && peer.GetItemStatus() == "100, Normal",
                     $"Repeated gauge updates skip the invalid format {pattern} and display the fallback status");
             }
 
             loader.Strings["ListPairFormat"] = "{{literal}}";
             ToolkitLocalization.InvalidateStringResources();
-            Assert(peer.GetItemStatus() == "{literal}", "A stationary gauge refreshes its accessible status using the replacement literal format");
+            Assert(
+                peer.GetItemStatus() == "{literal}",
+                "A stationary gauge refreshes its accessible status using the replacement literal format");
         }
         finally
         {
@@ -469,7 +461,8 @@ internal static class PackageSmokeTests
                     chart.ShowGrid = !chart.ShowGrid;
                 }
             });
-            Assert(HasTickLabels("HH:mm") && exceptions == 0,
+            Assert(
+                HasTickLabels("HH:mm") && exceptions == 0,
                 $"Redrawing with invalid override and resource date patterns uses the fallback ticks ({exceptions} format exceptions)");
 
             const string translation = "HH:mm:ss 'UTC'";
@@ -527,7 +520,10 @@ internal static class PackageSmokeTests
                 });
                 var expectedCulture = year == 2026 ? culture : CultureInfo.InvariantCulture;
                 var labels = GetLinePlot(chart).Children.OfType<TextBlock>().Select(label => label.Text).ToArray();
-                Assert(exceptions == 0 && labels.Contains(start.ToString(format, expectedCulture)) && labels.Contains(end.ToString(format, expectedCulture)),
+                Assert(
+                    exceptions == 0
+                    && labels.Contains(start.ToString(format, expectedCulture))
+                    && labels.Contains(end.ToString(format, expectedCulture)),
                     $"Year {year} uses the applicable calendar across redraws ({exceptions} formatting exceptions)");
             }
         }
@@ -575,19 +571,22 @@ internal static class PackageSmokeTests
             var funnel = new FunnelChart();
             var funnelPeer = FrameworkElementAutomationPeer.CreatePeerForElement(funnel)!;
             var sankeyPeer = FrameworkElementAutomationPeer.CreatePeerForElement(new SankeyChart())!;
-            Assert(funnelPeer.GetName() == "Funnel chart" && sankeyPeer.GetName() == "Sankey chart",
+            Assert(
+                funnelPeer.GetName() == "Funnel chart" && sankeyPeer.GetName() == "Sankey chart",
                 "Flow-chart automation peers expose their default names");
 
             loader.Strings["FunnelChartName"] = "Trichterdiagramm";
             loader.Strings["SankeyChartName"] = "Sankey-Diagramm";
             ToolkitLocalization.InvalidateStringResources();
-            Assert(funnelPeer.GetName() == "Trichterdiagramm" && sankeyPeer.GetName() == "Sankey-Diagramm",
+            Assert(
+                funnelPeer.GetName() == "Trichterdiagramm" && sankeyPeer.GetName() == "Sankey-Diagramm",
                 "Existing funnel and Sankey automation peers resolve the new translations");
 
             AutomationProperties.SetName(funnel, "Checkout stages");
             loader.Strings.Clear();
             ToolkitLocalization.InvalidateStringResources();
-            Assert(funnelPeer.GetName() == "Checkout stages" && sankeyPeer.GetName() == "Sankey chart",
+            Assert(
+                funnelPeer.GetName() == "Checkout stages" && sankeyPeer.GetName() == "Sankey chart",
                 "An explicit flow-chart name is preserved when the built-in names are restored");
         }
         finally
@@ -1742,10 +1741,7 @@ internal static class PackageSmokeTests
             "The contribution heatmap maps 365 days into week columns");
         var plot = Descendants(chart).OfType<Canvas>().Single(canvas => canvas.Name == "PART_Plot");
         var surface = plot.Children.OfType<CanvasControl>().Single();
-        var drawn = false;
-        surface.Draw += (_, _) => drawn = true;
-        surface.Invalidate();
-        await WaitForAsync(() => drawn);
+        await WaitForDrawAsync(surface);
         Assert(
             plot.Children.Count < 25 && chart.ColorScale is { IsStepped: true },
             "A continuous surface draws the calendar cells with few XAML visuals");
@@ -1788,11 +1784,13 @@ internal static class PackageSmokeTests
             loader.Strings["ListPairFormat"] = "First {0}/{1}";
             ToolkitLocalization.StringResourceLoader = loader;
             inspector.GetType().GetMethod("TryShow", fields)!.Invoke(inspector, [2, null, false, false]);
-            Assert(popup.IsOpen && card.Content is string first && first.StartsWith("First R1/C3", StringComparison.Ordinal),
+            Assert(
+                popup.IsOpen && card.Content is string first && first.StartsWith("First R1/C3", StringComparison.Ordinal),
                 "The open heatmap readout shows the translated cell coordinates");
             loader.Strings["ListPairFormat"] = "Second {1}/{0}";
             ToolkitLocalization.InvalidateStringResources();
-            Assert(popup.IsOpen && card.Content is string second && second.StartsWith("Second C3/R1", StringComparison.Ordinal),
+            Assert(
+                popup.IsOpen && card.Content is string second && second.StartsWith("Second C3/R1", StringComparison.Ordinal),
                 "An open heatmap readout refreshes the same cell without pointer or keyboard input");
         }
         finally
@@ -4496,6 +4494,23 @@ internal static class PackageSmokeTests
             var child = VisualTreeHelper.GetChild(parent, index);
             yield return child;
             foreach (var descendant in Descendants(child)) yield return descendant;
+        }
+    }
+
+    private static async Task WaitForDrawAsync(CanvasControl canvas)
+    {
+        var drawn = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnDraw(CanvasControl sender, CanvasDrawEventArgs args) => drawn.TrySetResult();
+        canvas.Draw += OnDraw;
+        try
+        {
+            canvas.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
+            canvas.Invalidate();
+            await drawn.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        }
+        finally
+        {
+            canvas.Draw -= OnDraw;
         }
     }
 

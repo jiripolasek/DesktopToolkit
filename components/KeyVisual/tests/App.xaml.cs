@@ -86,6 +86,8 @@ public sealed partial class App : Application
         this._window.Close();
     }
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(FontIcon))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Viewbox))]
     private async Task ChangesBetweenTextGlyphAndLogo()
     {
         var key = new KeyVisual { Content = VirtualKey.Up };
@@ -277,6 +279,7 @@ public sealed partial class App : Application
         var attempts = 0;
         var failure = new InvalidOperationException("Expected dispatched listener failure.");
         var escaped = false;
+
         void OnUnhandled(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs args)
         {
             if (args.Exception.Message == failure.Message)
@@ -295,13 +298,14 @@ public sealed partial class App : Application
             var label = (TextBlock)editor.FindName("AssignText");
             Check(label.Text == "First", "The shortcut did not start with the initial label.");
 
-            WinUIResourceStrings.ObserveChanges(owner, () =>
-            {
-                if (++attempts == 1)
+            WinUIResourceStrings.ObserveChanges(
+                owner, () =>
                 {
-                    throw failure;
-                }
-            });
+                    if (++attempts == 1)
+                    {
+                        throw failure;
+                    }
+                });
             labels["AssignButtonText"] = "Second";
             await Task.Run(ToolkitLocalization.InvalidateStringResources);
             await WaitUntil(() => attempts == 1 && label.Text == "Second");
@@ -317,11 +321,6 @@ public sealed partial class App : Application
             ToolkitLocalization.StringResourceLoader = previousLoader;
             GC.KeepAlive(owner);
         }
-    }
-
-    private sealed class ShortcutLabelLoader(IReadOnlyDictionary<string, string> labels) : IStringResourceLoader
-    {
-        public string? GetString(string catalogName, string key) => labels.GetValueOrDefault(key);
     }
 
     private async Task ShortcutEditorPreservesOpenHostDialog()
@@ -414,10 +413,7 @@ public sealed partial class App : Application
             Shortcut = original,
             Strings = new ShortcutEditorStrings
             {
-                AssignButtonText = " ",
-                CancelButtonText = " ",
-                DialogTitle = string.Empty,
-                SaveButtonText = string.Empty,
+                AssignButtonText = " ", CancelButtonText = " ", DialogTitle = string.Empty, SaveButtonText = string.Empty,
             },
         };
         await this.LoadElement(editor);
@@ -445,8 +441,7 @@ public sealed partial class App : Application
             capture.CaptureKey(recorded.Key, recorded.Modifiers)
             && capture.Draft == recorded
             && dialog.IsPrimaryButtonEnabled
-            && dialog.PrimaryButtonText == "Save",
-            "A valid chord did not become the pending shortcut.");
+            && dialog.PrimaryButtonText == "Save", "A valid chord did not become the pending shortcut.");
         Check(editor.Shortcut == original, "Recording changed the saved shortcut.");
         dialog.Hide();
         Check(!await edit.WaitAsync(TimeSpan.FromSeconds(5)) && editor.Shortcut == original, "Cancel did not preserve the saved shortcut.");
@@ -728,11 +723,7 @@ public sealed partial class App : Application
         var editor = new ShortcutEditor
         {
             Shortcut = original,
-            Strings = new ShortcutEditorStrings
-            {
-                ReplaceButtonText = string.Empty,
-                ReplaceableConflictMessageFormat = "{2}",
-            },
+            Strings = new ShortcutEditorStrings { ReplaceButtonText = string.Empty, ReplaceableConflictMessageFormat = "{2}", },
             FindConflict = _ => new ShortcutConflict(
                 ownerId, "Open search", () =>
                 {
@@ -943,6 +934,14 @@ public sealed partial class App : Application
         if (!condition)
         {
             throw new InvalidOperationException(message);
+        }
+    }
+
+    private sealed class ShortcutLabelLoader(IReadOnlyDictionary<string, string> labels) : IStringResourceLoader
+    {
+        public string? GetString(string catalogName, string key)
+        {
+            return labels.GetValueOrDefault(key);
         }
     }
 }

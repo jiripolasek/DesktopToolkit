@@ -1,0 +1,16 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="ExperimentalBadgeForegroundBrush" Color="#7E5810" />
+            <SolidColorBrush x:Key="ExperimentalBadgeBackgroundBrush" Color="#17B8860B" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Default">
+            <SolidColorBrush x:Key="ExperimentalBadgeForegroundBrush" Color="#DAB660" />
+            <SolidColorBrush x:Key="ExperimentalBadgeBackgroundBrush" Color="#1ADAA520" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <StaticResource x:Key="ExperimentalBadgeForegroundBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+            <StaticResource x:Key="ExperimentalBadgeBackgroundBrush" ResourceKey="SystemColorWindowColorBrush" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

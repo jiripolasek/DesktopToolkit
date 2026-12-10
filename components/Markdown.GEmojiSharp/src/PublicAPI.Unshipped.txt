@@ -1,0 +1,4 @@
+#nullable enable
+JPSoftworks.DesktopToolkit.Controls.GEmojiSharpProvider
+JPSoftworks.DesktopToolkit.Controls.GEmojiSharpProvider.GEmojiSharpProvider() -> void
+JPSoftworks.DesktopToolkit.Controls.GEmojiSharpProvider.Resolve(string! shortcode) -> JPSoftworks.DesktopToolkit.Controls.MarkdownEmoji?

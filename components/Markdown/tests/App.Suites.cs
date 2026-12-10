@@ -1,0 +1,250 @@
+// ------------------------------------------------------------
+// Copyright (c) Jiri Polasek. All rights reserved.
+// ------------------------------------------------------------
+
+using System.Diagnostics;
+
+namespace JPSoftworks.DesktopToolkit.Controls.MarkdownControlTests;
+
+public partial class App
+{
+    private readonly List<string> _roundTripFiles = [];
+
+    private static Suite[] Suites()
+    {
+        static Task Sync(Action action)
+        {
+            action();
+            return Task.CompletedTask;
+        }
+
+        return
+        [
+            new("staging", app => app.StagedImageSave(), "resources"),
+            new("draft-ui", app => app.StagedResourcePresentation(), "resources"),
+            new("draft-transfer", app => app.DraftResourceTransfer(), "resources"),
+            new("resource-owner", app => app.ResourceOwnerIsolation(), "resources"),
+            new("document-resources", _ => Sync(DocumentResourceTests.DocumentResources), "resources"),
+            new("resource-extensions", _ => Sync(DocumentResourceTests.ResourceExtensions), "resources"),
+            new("highlighting-contract", _ => Sync(CodeHighlightingContract), "highlighting"),
+            new("recovery-host", app => app.WithCanvas(app.RecoveryHostCallbacks), "recovery"),
+            new("recovery-surfaces", app => app.WithCanvas(app.RecoverySurfaces), "recovery"),
+            new("recovery-viewer", app => app.RecoveryViewer(), "recovery"),
+            new("recovery-edits", _ => Sync(RecoveryEdits), "recovery"),
+            new("recovery-interop", _ => Sync(RecoveryInterop), "recovery"),
+            new("recovery-transactions", _ => Sync(RecoveryTransactions), "recovery"),
+            new("recovery-sequences", _ => Sync(RecoveryEditSequences), "recovery"),
+            new("public-template", app => app.EditorTemplateContract(), "public-api"),
+            new("public-commands", app => app.EditorCommandResults(), "public-api"),
+            new("public-source", app => app.PublicSourceContracts(), "public-api"),
+            new("public-configuration", _ => Sync(PublicConfigurationReplacement), "public-api"),
+            new("public-image-retry", app => app.PublicImageRetry(), "public-api", "images"),
+            new("public-resource-policy", _ => PublicResourceCallbacks(), "public-api"),
+            new("public-resource-validation", _ => Sync(DocumentResourceTests.ResourceArguments), "public-api", "resources"),
+            new("public-xml", _ => Sync(PublicXmlDocumentation), "public-api"),
+            new("public-selection", app => app.WithCanvas(PublicSelectionContracts), "public-api"),
+            new("public-toolbar", app => app.WithCanvas(PublicToolbarContracts), "public-api"),
+            new("canvas-parity", app => app.ViewerAndEditorShareCanvasLayout(), "viewer"),
+            new("viewer-sizing", app => app.ViewerSizesToContent(), "viewer"),
+            new("viewer-style", app => app.ViewerIsolatesImplicitEditorStyle(), "viewer"),
+            new("public-render", app => app.PublicRenderContracts(), "public-api"),
+            new("public-document", app => app.PublicDocumentModel(), "public-api"),
+            new("public-parser-boundary", _ => Sync(PublicParserBoundary), "public-api"),
+            new("extension-grammar", _ => Sync(BlockExtensionGrammar), "public-api", "extensions"),
+            new("extension-editing", _ => Sync(BlockExtensionEditing), "public-api", "extensions"),
+            new("extension-rendering", app => app.BlockExtensionRendering(), "public-api", "extensions"),
+            new("extension-viewport", app => app.BlockExtensionViewport(), "public-api", "extensions"),
+            new("extension-viewport-editing", app => app.BlockExtensionViewportEditing(), "public-api", "extensions"),
+            new("extension-handles", app => app.BlockExtensionHandles(), "extensions", "adorners"),
+            new("container-drag", app => app.BlockContainerDrag(), "extensions", "adorners"),
+            new("quote-grips", app => app.QuoteBlockGrips(), "adorners"),
+            new("block-scopes", app => app.BlockScopes(), "adorners"),
+            new("quoted-lists", app => app.QuotedLists(), "canvas"),
+            new("edge-scroll", app => app.EdgeScroll(), "canvas"),
+            new("list-levels", app => app.ListLevels(), "adorners"),
+            new("reading-layout", app => app.ReadingLayout(), "adorners"),
+            new("container-source", _ => Sync(ContainerMoveSource), "extensions", "adorners"),
+            new("public-dialect", _ => Sync(PublicDialectContracts), "public-api"),
+            new("public-close", _ => ConfiguredViewerProcessExit(), "public-api"),
+            new("find-replace", app => app.WithCanvas(app.FindReplaceTransactions), "search"),
+            new("find-bar", app => app.ViewerSearchAndBar(), "search"),
+            new("viewport", app => app.WithCanvas(app.DistantSearchAndLayout), "search"),
+            new("table-viewport", app => app.WithCanvas(app.DistantTableGeometry), "search"),
+            new("document-outline", app => Sync(app.SnapshotExposesNavigableStructure), "viewer"),
+            new("viewer-tasks", app => app.ViewerShowsReadOnlyTaskStates(), "viewer"),
+            new("viewer-links", app => app.ViewerRendersNativeTextAndLinks(), "viewer"),
+            new("viewer-blocks", app => app.ViewerRendersQuotesAlertsAndDivs(), "viewer"),
+            new("viewer-badges", _ => AlignedHeaderAndBadgeLabels(), "viewer"),
+            new("code-parity", app => app.WithCanvas(app.CodeBlockParity), "canvas"),
+            new("code-editing", app => app.WithCanvas(app.InlineFenceEditing), "canvas"),
+            new("code-highlighting", app => app.InlineCodeHighlighting(), "code-styles"),
+            new("code-highlight-parity", app => app.WinUIEditHighlightParity(), "code-styles"),
+            new("code-fence-style", app => app.GeneratedCodeFenceStyle(), "code-block-headers", "clipboard"),
+            new("code-language-edits", _ => Sync(CodeLanguageSourceEdits), "code-block-headers"),
+            new("block-labels", app => app.WithCanvas(app.EditBlockLabels), "code-block-headers"),
+            new("code-headers", app => app.PlainCodeBlockHeaders(), "code-block-headers"),
+            new("viewer-styles", app => app.ViewerAppliesReadmeStylesAndOverrides(), "viewer", "code-block-headers"),
+            new("viewer-theme-scope", app => app.ViewerStylesAreScopedPerInstance(), "viewer"),
+            new("viewer-elements", app => app.ViewerDisplaysImagesTablesAndAnchors(), "viewer"),
+            new("viewer-headings", app => app.ViewerNavigatesDuplicateHeadings(), "viewer"),
+            new("contents-tree", app => app.ContentsTreeNavigatesViewer(), "viewer"),
+            new("preview", app => app.EditorAndViewerShareEditedSnapshot(), "viewer"),
+            new("viewer-source", app => app.ViewerKeepsItsDocumentSource(), "viewer"),
+            new("viewer-gfm", app => app.ViewerRendersGfmExamples(), "viewer", "gfm"),
+            new("toolkit", app => app.ToolkitDocumentAndResources()),
+            new("readme-editing", app => app.GitHubReadmeEditing(), "github-readme"),
+            new("emoji", app => app.EmojiProviders(), "github-readme"),
+            new("metadata", app => app.ReadmeSectionsAndMetadata(), "github-readme"),
+            new("repository-resources", app => app.ReadmeRepositoryResources(), "github-readme"),
+            new("image-import", app => app.ReadmeImageImport(), "github-readme"),
+            new("pipe-cell-blocks", app => app.PipeTableCellBlocks(), "github-readme"),
+            new("rich-tables", app => app.RichHtmlTableCellsAndCaptions(), "github-readme"),
+            new("review", app => app.ReviewRegressions(new MarkdownEditor { Width = 430, Height = 300 }), "canvas"),
+            new("repeat-review", app => app.RepeatReview(new MarkdownEditor { Width = 430, Height = 300 }), "canvas"),
+            new("chat", app => app.ChatMessageLifecycle()),
+            new("formatting-policy", app => app.FormattingPolicyAndChatComposition(), "clipboard", "canvas"),
+            new("editor-commands", app => app.EditorMenuCommands(), "clipboard", "canvas"),
+            new("html-break-gap", app => app.HtmlBreakGap(), "canvas", "html"),
+            new("editor-shortcuts", app => app.EditorShortcuts(), "canvas"),
+            new("browser-formatting", app => app.BrowserFormattingAndDirectedUndo(), "clipboard"),
+            new("browser-policies", app => app.BrowserPastePoliciesAndLiteralCode(), "clipboard"),
+            new("browser-boundaries", app => app.BrowserPasteAtFormattingAndBlockBoundaries(), "clipboard"),
+            new("copy-table", app => app.CopyTableToSpreadsheet(), "clipboard"),
+            new("copy-table-links", app => app.CopyTableLinkScopes(), "clipboard"),
+            new("desktop-excel", app => app.DesktopExcelFragment(), "clipboard"),
+            new("excel-rectangle", app => app.ExcelRectangleAndDirectedUndo(), "clipboard"),
+            new("html-spreadsheet", app => app.HtmlOnlySpreadsheetPreservesCellTags(), "clipboard"),
+            new("spreadsheet-bounds", app => app.SpreadsheetBoundsAndQuotedFields(), "clipboard"),
+            new("delayed-paste", app => app.DelayedClipboardHonorsDocumentReplacement(), "clipboard"),
+            new("file-editing", app => app.MarkdownFileEditing()),
+            new("file-preview", app => app.FilePreviewAndNavigation()),
+            new("canvas-input", app => app.WithCanvas(app.CanvasEditing), "canvas"),
+            new("movement", app => app.WithCanvas(v => Sync(() => app.CanvasHtmlAndMovement(v))), "canvas"),
+            new("keyboard", app => app.WithCanvas(v => Sync(() => app.CanvasKeyboard(v))), "canvas"),
+            new("canvas-commands", app => app.WithCanvas(app.CanvasReadmeAndCommands), "canvas"),
+            new("image-properties", app => app.WithCanvas(app.CanvasImageProperties), "canvas", "images"),
+            new("image-dimensions", app => app.WithCanvas(app.ViewerHtmlImageDimensions), "canvas", "images"),
+            new("standalone-images", app => app.WithCanvas(app.StandaloneImageSizing), "canvas", "images"),
+            new("picture-themes", app => app.PictureThemesAndLinkedBanner(), "canvas", "images"),
+            new("local-images", app => app.LocalIconsAndMissingImages(), "canvas", "images"),
+            new("word-selection", app => app.WithCanvas(v => Sync(() => CanvasWordSelection(v))), "canvas"),
+            new("heading-enter", app => app.WithCanvas(v => Sync(() => CanvasEnterBeforeHeading(v))), "canvas"),
+            new("basics", app => app.WithCanvas(app.CanvasBasics), "canvas"),
+            new("adorners", app => app.WithCanvas(app.CanvasAdorners), "canvas"),
+            new("html-lists", app => app.WithCanvas(app.CanvasHtmlLists), "canvas"),
+            new("definitions", app => app.WithCanvas(app.CanvasDefinitions), "canvas"),
+            new("inline-formatting", app => app.WithCanvas(app.CanvasInlineFormatting), "canvas"),
+            new("corpus", app => app.WithCanvas(v => Sync(() => app.CanvasCorpus(v))), "canvas", "gfm"),
+            new("details", app => app.WithCanvas(app.DisclosureSections), "canvas"),
+            new("block-visuals", app => app.WithCanvas(app.BlockVisualsAndAlignment), "canvas"),
+        ];
+    }
+
+    private static Suite[] SelectSuites(Suite[] suites, string[] arguments, List<string> roundTripFiles)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < arguments.Length; i++)
+        {
+            var argument = arguments[i];
+            if (argument == "--file-roundtrip" && i + 1 < arguments.Length)
+            {
+                roundTripFiles.Add(Path.GetFullPath(arguments[++i]));
+                names.Add("file-editing");
+            }
+            else if (argument == "--suite" && i + 1 < arguments.Length)
+            {
+                names.Add(arguments[++i]);
+            }
+            else if (argument.StartsWith("--", StringComparison.Ordinal))
+            {
+                names.Add(argument[2..]);
+            }
+            else
+            {
+                throw new ArgumentException($"Unknown argument {argument}. Use --list to see the available suites.");
+            }
+        }
+
+        // Keep the original --canvas --images form as a narrow selection.
+        if (arguments.Length > 1 && arguments[0] == "--canvas" && !arguments.Contains("--suite"))
+        {
+            names.Remove("canvas");
+        }
+
+        foreach (var name in names)
+        {
+            if (!suites.Any(s => s.Matches(name)))
+            {
+                throw new ArgumentException($"Unknown suite {name}. Use --list to see the available suites.");
+            }
+        }
+
+        return suites.Where(s => names.Count == 0 || names.Contains(s.Name) || s.Groups.Any(names.Contains)).ToArray();
+    }
+
+    private async Task RunSuites(string[] arguments)
+    {
+        var suites = Suites();
+        var worker = arguments is ["--isolated-suite", _, ..];
+        Suite[] selected;
+        if (worker)
+        {
+            selected = [suites.Single(s => s.Name == arguments[1])];
+            this._roundTripFiles.AddRange(arguments[2..]);
+        }
+        else
+        {
+            selected = SelectSuites(suites, arguments, this._roundTripFiles);
+        }
+
+        var failures = new List<string>();
+        var total = Stopwatch.StartNew();
+        foreach (var suite in selected)
+        {
+            var timer = Stopwatch.StartNew();
+            MarkdownDiagnostic? unexpected = null;
+            if (!suite.Groups.Contains("recovery"))
+            {
+                MarkdownRecoveryLog.TestObserver = issue =>
+                {
+                    if (issue.Stage is not (MarkdownFailureStage.Host or MarkdownFailureStage.Parse))
+                    {
+                        unexpected ??= issue;
+                    }
+                };
+            }
+
+            try
+            {
+                await suite.Run(this);
+                Check(unexpected is null, "Unexpected recovery in " + suite.Name + " " + unexpected);
+                Console.WriteLine($"SUITE {suite.Name} passed ({timer.ElapsedMilliseconds} ms)");
+            }
+            catch (Exception error)
+            {
+                failures.Add(suite.Name);
+                Console.Error.WriteLine($"FAIL {suite.Name} ({timer.ElapsedMilliseconds} ms)\n{error}");
+            }
+            finally
+            {
+                MarkdownRecoveryLog.TestObserver = null;
+            }
+        }
+
+        if (!worker)
+        {
+            Console.WriteLine(
+                $"Suites: {selected.Length - failures.Count} passed, {failures.Count} failed ({total.ElapsedMilliseconds} ms).");
+        }
+
+        Check(failures.Count == 0, "Failed suites: " + string.Join(", ", failures));
+    }
+
+    private sealed record Suite(string Name, Func<App, Task> Run, params string[] Groups)
+    {
+        public bool Matches(string selector)
+        {
+            return this.Name == selector || this.Groups.Contains(selector);
+        }
+    }
+}

@@ -1,0 +1,893 @@
+#nullable enable
+JPSoftworks.DesktopToolkit.Controls.IMarkdownCodeHighlighter
+JPSoftworks.DesktopToolkit.Controls.IMarkdownCodeHighlighter.Highlight(string! language, string! text) -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan>!
+JPSoftworks.DesktopToolkit.Controls.IMarkdownCodeHighlighter.Languages.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage!>!
+JPSoftworks.DesktopToolkit.Controls.IMarkdownEmojiProvider
+JPSoftworks.DesktopToolkit.Controls.IMarkdownEmojiProvider.Resolve(string! shortcode) -> JPSoftworks.DesktopToolkit.Controls.MarkdownEmoji?
+JPSoftworks.DesktopToolkit.Controls.IMarkdownSvgRenderer
+JPSoftworks.DesktopToolkit.Controls.IMarkdownSvgRenderer.RenderAsync(System.IO.Stream! source, JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRenderOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRaster!>!
+JPSoftworks.DesktopToolkit.Controls.JPSoftworks_DesktopToolkit_Controls_Markdown_XamlTypeInfo.XamlMetaDataProvider
+JPSoftworks.DesktopToolkit.Controls.JPSoftworks_DesktopToolkit_Controls_Markdown_XamlTypeInfo.XamlMetaDataProvider.XamlMetaDataProvider() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownAlertKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownAlertKind.Caution = 4 -> JPSoftworks.DesktopToolkit.Controls.MarkdownAlertKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownAlertKind.Important = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownAlertKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownAlertKind.Note = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownAlertKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownAlertKind.Tip = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownAlertKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownAlertKind.Warning = 3 -> JPSoftworks.DesktopToolkit.Controls.MarkdownAlertKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlock
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlock.AlertKind.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownAlertKind?
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlock.Children.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownBlock!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlock.CodeArguments.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlock.CodeBody.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlock.CodeLanguage.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlock.ExtensionContent.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlock.ExtensionId.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlock.HeadingLevel.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlock.Inlines.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownInline!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlock.IsContainer.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlock.IsFencedCode.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlock.Kind.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlock.ListStyle.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockContext
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockContext.Block.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlock!
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockContext.Content.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockContext.IsEditor.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockExtension
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockExtension.Id.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockExtension.InsertionTemplate.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockExtension.InsertionTemplate.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockExtension.MarkdownBlockExtension(string! id, JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax! syntax) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockExtension.MarkdownBlockExtension(string! id, JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax! syntax, System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownBlockContext!, Microsoft.UI.Xaml.FrameworkElement?>! createElement) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockExtension.Syntax.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax!
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions.All = JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions.Headings | JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions.BulletedLists | JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions.OrderedLists | JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions.Blockquotes | JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions.CodeBlocks | JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions.ThematicBreaks -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions.Blockquotes = 8 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions.BulletedLists = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions.CodeBlocks = 16 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions.Headings = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions.None = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions.OrderedLists = 4 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions.ThematicBreaks = 32 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.Alert = 4 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.BlockQuote = 3 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.CodeBlock = 5 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.CollapsibleSection = 8 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.Custom = 23 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.DefinitionDescription = 10 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.DefinitionItem = 20 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.DefinitionList = 19 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.DefinitionTerm = 9 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.Footnote = 11 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.FootnoteSection = 21 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.FrontMatter = 13 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.Heading = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.Html = 18 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.LinkDefinition = 22 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.List = 15 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.ListItem = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.Paragraph = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.Source = 14 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.Table = 16 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.TableCaption = 7 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.TableCell = 6 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.TableRow = 17 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind.ThematicBreak = 12 -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockRenderingEventArgs
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockRenderingEventArgs.Block.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlock!
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockRenderingEventArgs.Element.get -> Microsoft.UI.Xaml.FrameworkElement?
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockRenderingEventArgs.Element.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax.WithResources(System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice!, System.Collections.Generic.IEnumerable<JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken!>!>! scan) -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax!
+JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax.WithoutResources() -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax!
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeBlockHeaderOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeBlockHeaderOptions.CopyButton = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownCodeBlockHeaderOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeBlockHeaderOptions.Language = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownCodeBlockHeaderOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeBlockHeaderOptions.None = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownCodeBlockHeaderOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeFenceStyle
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeFenceStyle.Backtick = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownCodeFenceStyle
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeFenceStyle.Tilde = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownCodeFenceStyle
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage.<Clone>$() -> JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage!
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage.Aliases.get -> System.Collections.Generic.IReadOnlyList<string!>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage.Aliases.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage.Deconstruct(out string! Id, out string! DisplayName, out System.Collections.Generic.IReadOnlyList<string!>? Aliases) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage.DisplayName.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage.DisplayName.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage? other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage.Id.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage.Id.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage.MarkdownCodeLanguage(string! Id, string! DisplayName, System.Collections.Generic.IReadOnlyList<string!>? Aliases = null) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage.Matches(string? language) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan.Deconstruct(out int Start, out int Length, out JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle! Style) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan.Length.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan.Length.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan.MarkdownCodeSpan() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan.MarkdownCodeSpan(int Start, int Length, JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle! Style) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan.Start.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan.Start.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan.Style.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle!
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan.Style.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.<Clone>$() -> JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle!
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.Bold.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.Bold.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.Dark.get -> Windows.UI.Color
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.Dark.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.Deconstruct(out string! ResourceKey, out Windows.UI.Color Light, out Windows.UI.Color Dark, out bool Bold, out bool Italic, out bool Underline) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle? other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.Italic.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.Italic.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.Light.get -> Windows.UI.Color
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.Light.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.MarkdownCodeStyle(string! ResourceKey, Windows.UI.Color Light, Windows.UI.Color Dark, bool Bold = false, bool Italic = false, bool Underline = false) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.ResourceKey.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.ResourceKey.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.Underline.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.Underline.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.BlockExtensions.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownBlockExtension!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.BlockExtensions.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.CanAuthor(JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures features) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.CodeFenceStyle.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownCodeFenceStyle
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.CodeFenceStyle.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.CodeHighlighter.get -> JPSoftworks.DesktopToolkit.Controls.IMarkdownCodeHighlighter?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.CodeHighlighter.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.CopyCode.get -> System.Func<string!, bool>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.CopyCode.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.EditorCodeBlockHeader.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownCodeBlockHeaderOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.EditorCodeBlockHeader.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.EditorCodeTabSize.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.EditorCodeTabSize.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.EmojiProvider.get -> JPSoftworks.DesktopToolkit.Controls.IMarkdownEmojiProvider?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.EmojiProvider.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.FormattingPolicy.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy!
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.FormattingPolicy.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.FrontMatterVisibility.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownFrontMatterVisibility
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.FrontMatterVisibility.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.HandleLink.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest, bool>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.HandleLink.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ImportImageAsync.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource?>!>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ImportImageAsync.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.IsFindBarEnabled.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.IsFindBarEnabled.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MarkdownConfiguration() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MeasureImage.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout, Windows.Foundation.Size>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MeasureImage.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.OpenImageAsync.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.IO.Stream?>!>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.OpenImageAsync.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.PasteOptions.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.PasteOptions.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ReadFeatures.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ReadFeatures.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.RefreshTheme() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.RepositoryRoot.get -> System.Uri?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.RepositoryRoot.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ResolveResource.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest, System.Uri?>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ResolveResource.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ResourceTransfer.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceTransfer?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ResourceTransfer.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ShouldLinkOnPaste.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest, bool>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ShouldLinkOnPaste.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ShowRecoveryNotifications.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ShowRecoveryNotifications.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.SvgRenderer.get -> JPSoftworks.DesktopToolkit.Controls.IMarkdownSvgRenderer?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.SvgRenderer.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.Theme.get -> Microsoft.UI.Xaml.ResourceDictionary?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.Theme.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ViewerCodeBlockHeader.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownCodeBlockHeaderOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ViewerCodeBlockHeader.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.WriteFeatures.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.WriteFeatures.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.<Clone>$() -> JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic!
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.Code.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.Code.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.Deconstruct(out string! Code, out JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage Stage, out string! Operation, out JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery Recovery, out string! Message, out int? SourceStart, out int? SourceLength) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic? other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.MarkdownDiagnostic(string! Code, JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage Stage, string! Operation, JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery Recovery, string! Message, int? SourceStart = null, int? SourceLength = null) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.Message.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.Message.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.Operation.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.Operation.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.Recovery.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.Recovery.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.SourceLength.get -> int?
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.SourceLength.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.SourceStart.get -> int?
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.SourceStart.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.Stage.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage
+JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.Stage.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot
+JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot.Blocks.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownBlock!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot.EmojiProvider.get -> JPSoftworks.DesktopToolkit.Controls.IMarkdownEmojiProvider?
+JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot.Outline.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownHeading!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot.ReadFeatures.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot.Resources.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceIndex!
+JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot.RewriteResources(System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDestination!, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDecision!>! decide, System.Collections.Generic.IEnumerable<string!>! privatePrefixes) -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRewriteResult!
+JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot.Text.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot.TryResolveFragment(string! fragment, out int sourceOffset) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot.UsedFeatures.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ClearFormatting() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Configuration.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Configuration.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Copy() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.CreateInlineFormattingFlyout() -> Microsoft.UI.Xaml.Controls.MenuFlyout!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.CreateListStyleFlyout() -> Microsoft.UI.Xaml.Controls.MenuFlyout!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.CreateParagraphStyleFlyout(bool includeLists = true) -> Microsoft.UI.Xaml.Controls.MenuFlyout!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Cut() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.DiagnosticsChanged -> System.EventHandler?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Document.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Document.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.DocumentChanged -> System.EventHandler?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.DocumentUri.get -> System.Uri?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.DocumentUri.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.EditFrontMatterAsync() -> System.Threading.Tasks.Task!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.EditImageAsync() -> System.Threading.Tasks.Task!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.EditLinkAsync() -> System.Threading.Tasks.Task!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ExecuteCommand(JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand command) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Failed -> System.EventHandler<JPSoftworks.DesktopToolkit.Controls.MarkdownFailureEventArgs!>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.FindAll(string! query, JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions options = JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions.None) -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.FindNext(string! query, JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch? after = null, JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions options = JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions.None, bool wrap = true) -> JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.FindPrevious(string! query, JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch? before = null, JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions options = JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions.None, bool wrap = true) -> JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.FocusDocument() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Formatting.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.FormattingChanged -> System.EventHandler?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.InsertCollapsibleSection() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.InsertDefinitionList() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.InsertFootnote() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.InsertFrontMatter(string! yaml = "title: ") -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.InsertImageAsync(Windows.Storage.StorageFile! file) -> System.Threading.Tasks.Task<bool>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.InsertTable() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.InsertTable(int columns, int rows) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.IsCompact.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.IsCompact.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.IsReadOnly.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.IsReadOnly.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.LoadSource(string! source) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.MarkdownEditor() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.MaxContentWidth.get -> double
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.MaxContentWidth.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.NavigateToFragment(string! fragment) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.PasteAsync() -> System.Threading.Tasks.Task<bool>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.PastePlainTextAsync() -> System.Threading.Tasks.Task<bool>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Redo() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.RefreshRendering() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.RenderResources.get -> Microsoft.UI.Xaml.ResourceDictionary?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.RenderResources.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ReplaceAll(string! query, string! replacement, JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions options = JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions.None) -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ReplaceMatch(JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch! match, string! replacement) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ReplaceSource(string! source) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ResourceOwnerId.get -> System.Guid?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ResourceOwnerId.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.RevealMatch(JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch! match) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ScrollAnchor.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ScrollToAnchor(JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor anchor) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ScrollToHeading(JPSoftworks.DesktopToolkit.Controls.MarkdownHeading! heading) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.SelectAll() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Selection.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownSelection!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.SelectionChanged -> System.EventHandler?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.SetAlertKind(JPSoftworks.DesktopToolkit.Controls.MarkdownAlertKind? kind) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.SetBlockAlignment(Microsoft.UI.Xaml.TextAlignment? alignment) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.SetCaretFromSourceOffset(int offset) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.SetCodeLanguage(string? language) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.SetCollapsibleSectionOpenByDefault(bool open) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.SetHeadingLevel(int level) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Shortcuts.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorShortcuts!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ShowFindBar(bool replace = false) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Text.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Text.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ToggleBold() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ToggleInlineCode() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ToggleItalic() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ToggleStrikethrough() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ToggleSubscript() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ToggleSuperscript() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ToggleUnderline() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.TryInsertBlock(string! extensionId) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.TrySetSelection(JPSoftworks.DesktopToolkit.Controls.MarkdownSelection! selection) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Undo() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ViewportChanged -> System.EventHandler?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.Bold = 13 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.BulletedList = 7 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.DecreaseQuoteLevel = 12 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.EditFrontMatter = 21 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.Find = 19 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.Heading1 = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.Heading2 = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.Heading3 = 3 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.Heading4 = 4 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.Heading5 = 5 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.Heading6 = 6 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.IncreaseQuoteLevel = 11 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.InlineCode = 16 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.Italic = 14 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.Link = 17 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.NormalText = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.NumberedList = 8 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.Quote = 10 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.Replace = 20 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.TaskList = 9 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.ToggleTask = 18 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.Underline = 15 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorShortcuts
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorShortcuts.Changed -> System.EventHandler?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorShortcuts.Clear(JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand command) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorShortcuts.ClearAll() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorShortcuts.CommandFor(JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut shortcut) -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorShortcuts.GetText(JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand command) -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorShortcuts.MarkdownEditorShortcuts() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorShortcuts.Reset() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorShortcuts.this[JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand command].get -> JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditorShortcuts.this[JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand command].set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEmoji
+JPSoftworks.DesktopToolkit.Controls.MarkdownEmoji.Description.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEmoji.ImageUri.get -> System.Uri?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEmoji.Unicode.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownFailureEventArgs
+JPSoftworks.DesktopToolkit.Controls.MarkdownFailureEventArgs.Diagnostic.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic!
+JPSoftworks.DesktopToolkit.Controls.MarkdownFailureEventArgs.ExceptionType.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage
+JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage.Automation = 8 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage
+JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage.Command = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage
+JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage.Host = 7 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage
+JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage.Input = 3 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage
+JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage.Layout = 5 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage
+JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage.Parse = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage
+JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage.Paste = 4 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage
+JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage.Projection = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage
+JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage.Rendering = 6 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFailureStage
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.Alerts = 4 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.All = JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.DefinitionLists | JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.ToolkitExtensions | JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.GitHub -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.AutomaticLinks = 32 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.BlockAlignment = 512 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.DefinitionLists = 128 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.EmojiShortcodes = 1024 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.Footnotes = 16 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.FrontMatter = 2048 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.GitHub = JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.PipeTables | JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.TaskLists | JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.Alerts | JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.Strikethrough | JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.Footnotes | JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.AutomaticLinks | JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.Html | JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.BlockAlignment | JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.EmojiShortcodes | JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.FrontMatter | JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.HtmlBlocksInPipeTableCells -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.Html = 64 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.HtmlBlocksInPipeTableCells = 4096 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.None = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.PipeTables = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.Strikethrough = 8 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.TaskLists = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures.ToolkitExtensions = 256 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormatting
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy.<Clone>$() -> JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy!
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy.BlockFormats.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy.BlockFormats.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy.Deconstruct(out JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat TextFormats, out JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions BlockFormats) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy? other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy.MarkdownFormattingPolicy(JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat TextFormats = JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.All, JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions BlockFormats = JPSoftworks.DesktopToolkit.Controls.MarkdownBlockFormatOptions.All) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy.TextFormats.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy.TextFormats.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.ActiveFormats.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.AlertKind.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownAlertKind?
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.AvailableFormats.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.BlockKind.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.CanChangeAlertKind.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.CanChangeListStyle.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.CanChangeParagraphStyle.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.CanInsertFootnote.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.CanRedo.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.CanUndo.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.CodeLanguage.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.CollapsibleSectionOpenByDefault.get -> bool?
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.HeadingLevel.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.ListStyle.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.MarkdownFormattingState() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.ParagraphStyleName.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownFrontMatterVisibility
+JPSoftworks.DesktopToolkit.Controls.MarkdownFrontMatterVisibility.Both = JPSoftworks.DesktopToolkit.Controls.MarkdownFrontMatterVisibility.Editor | JPSoftworks.DesktopToolkit.Controls.MarkdownFrontMatterVisibility.Viewer -> JPSoftworks.DesktopToolkit.Controls.MarkdownFrontMatterVisibility
+JPSoftworks.DesktopToolkit.Controls.MarkdownFrontMatterVisibility.Editor = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFrontMatterVisibility
+JPSoftworks.DesktopToolkit.Controls.MarkdownFrontMatterVisibility.None = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFrontMatterVisibility
+JPSoftworks.DesktopToolkit.Controls.MarkdownFrontMatterVisibility.Viewer = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownFrontMatterVisibility
+JPSoftworks.DesktopToolkit.Controls.MarkdownHeading
+JPSoftworks.DesktopToolkit.Controls.MarkdownHeading.Children.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownHeading!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownHeading.Id.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownHeading.Level.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownHeading.SourceBlock.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlock!
+JPSoftworks.DesktopToolkit.Controls.MarkdownHeading.SourceLength.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownHeading.SourceStart.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownHeading.Title.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.<Clone>$() -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest!
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.Content.get -> System.IO.Stream!
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.Content.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.ContentType.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.ContentType.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.Deconstruct(out System.IO.Stream! Content, out string! FileName, out string! ContentType, out System.Uri? SourceUri, out System.Uri? DocumentUri, out System.Guid? ResourceOwnerId) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.DocumentUri.get -> System.Uri?
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.DocumentUri.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest? other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.FileName.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.FileName.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.MarkdownImageImportRequest(System.IO.Stream! Content, string! FileName, string! ContentType, System.Uri? SourceUri, System.Uri? DocumentUri, System.Guid? ResourceOwnerId = null) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.ResourceOwnerId.get -> System.Guid?
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.ResourceOwnerId.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.SourceUri.get -> System.Uri?
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.SourceUri.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.AvailableWidth.get -> double
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.AvailableWidth.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.Deconstruct(out JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource! Image, out Windows.Foundation.Size? IntrinsicSize, out double AvailableWidth, out JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement Placement, out Windows.Foundation.Size DefaultSize) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.DefaultSize.get -> Windows.Foundation.Size
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.DefaultSize.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.Image.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource!
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.Image.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.IntrinsicSize.get -> Windows.Foundation.Size?
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.IntrinsicSize.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.MarkdownImageLayout() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.MarkdownImageLayout(JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource! Image, Windows.Foundation.Size? IntrinsicSize, double AvailableWidth, JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement Placement, Windows.Foundation.Size DefaultSize) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.Placement.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.Placement.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement
+JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement.Inline = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement
+JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement.Standalone = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement
+JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement.TableCell = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.Address.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.Address.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.Deconstruct(out JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource! Image, out string! Address, out System.Uri? DocumentUri, out System.Uri? ResolvedUri, out System.Guid? ResourceOwnerId) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.DocumentUri.get -> System.Uri?
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.DocumentUri.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.Image.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource!
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.Image.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.MarkdownImageRequest() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.MarkdownImageRequest(JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource! Image, string! Address, System.Uri? DocumentUri, System.Uri? ResolvedUri, System.Guid? ResourceOwnerId = null) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.ResolvedUri.get -> System.Uri?
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.ResolvedUri.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.ResourceOwnerId.get -> System.Guid?
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.ResourceOwnerId.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.<Clone>$() -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource!
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.Attributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.Deconstruct(out string? Url, out string! Label, out string! Title, out string! Width, out string! Height) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.EmojiShortcode.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource? other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.Height.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.Height.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.Label.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.Label.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.MarkdownImageSource(string? Url, string! Label, string! Title = "", string! Width = "", string! Height = "") -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.OriginalHtml.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.Title.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.Title.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.Url.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.Url.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.Width.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.Width.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInline
+JPSoftworks.DesktopToolkit.Controls.MarkdownInline.Children.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownInline!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownInline.Destination.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInline.Format.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
+JPSoftworks.DesktopToolkit.Controls.MarkdownInline.Image.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInline.IsChecked.get -> bool?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInline.Kind.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownInline.Text.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Code = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Emoji = 10 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Emphasis = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.FootnoteReference = 9 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.HardBreak = 6 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Html = 7 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Image = 4 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Link = 3 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.SoftBreak = 5 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Source = 11 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.TaskMarker = 8 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Text = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle
+JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle.None = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle
+JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle.Ordered = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle
+JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle.Task = 3 -> JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle
+JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle.Unordered = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle
+JPSoftworks.DesktopToolkit.Controls.MarkdownNode
+JPSoftworks.DesktopToolkit.Controls.MarkdownNode.Document.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot!
+JPSoftworks.DesktopToolkit.Controls.MarkdownNode.GetSourceText() -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownNode.SourceLength.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownNode.SourceStart.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions.All = JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions.BrowserFormatting | JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions.TableRanges | JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions.ExpandPipeTables | JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions.CreatePipeTables -> JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions.BrowserFormatting = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions.CreatePipeTables = 8 -> JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions.ExpandPipeTables = 4 -> JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions.None = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions.TableRanges = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownPasteOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery
+JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery.BlockSource = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery
+JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery.DocumentSource = 3 -> JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery
+JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery.LiteralText = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery
+JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery.Placeholder = 5 -> JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery
+JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery.PlainCode = 4 -> JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery
+JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery.Rebuilt = 7 -> JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery
+JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery.Rejected = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery
+JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery.Skipped = 6 -> JPSoftworks.DesktopToolkit.Controls.MarkdownRecovery
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy.<Clone>$() -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy.Deconstruct(out string! Handle, out string? FallbackText, out string? ImageContentType) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy? other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy.FallbackText.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy.FallbackText.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy.Handle.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy.Handle.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy.ImageContentType.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy.ImageContentType.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy.MarkdownResourceCopy(string! Handle, string? FallbackText = null, string? ImageContentType = null) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest.<Clone>$() -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest.Deconstruct(out System.Guid ResourceOwnerId, out JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot! Fragment, out string! Text) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest? other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest.Fragment.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest.Fragment.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest.MarkdownResourceCopyRequest(System.Guid ResourceOwnerId, JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot! Fragment, string! Text) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest.ResourceOwnerId.get -> System.Guid
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest.ResourceOwnerId.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest.Text.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest.Text.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDecision
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDestination
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDestination.Address.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDestination.CanRewrite.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDestination.IsActive.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDestination.RawText.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDestination.SourceLength.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDestination.SourceStart.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDestination.Syntax.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSyntax
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDestination.Uses.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic.<Clone>$() -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic.Code.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic.Code.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic.Deconstruct(out string! Code, out int? SourceStart, out int SourceLength) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic? other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic.MarkdownResourceDiagnostic(string! Code, int? SourceStart = null, int SourceLength = 0) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic.SourceLength.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic.SourceLength.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic.SourceStart.get -> int?
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic.SourceStart.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceIndex
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceIndex.Destinations.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDestination!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceIndex.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceIndex.IsComplete.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceKind.Image = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceKind.Link = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest.<Clone>$() -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest.Deconstruct(out System.Guid ResourceOwnerId, out string! Handle) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest? other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest.Handle.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest.Handle.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest.MarkdownResourcePasteRequest(System.Guid ResourceOwnerId, string! Handle) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest.ResourceOwnerId.get -> System.Guid
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest.ResourceOwnerId.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.<Clone>$() -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.Address.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.Address.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.Attributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.Attributes.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.Deconstruct(out JPSoftworks.DesktopToolkit.Controls.MarkdownNode! Owner, out int SourceStart, out int SourceLength, out JPSoftworks.DesktopToolkit.Controls.MarkdownResourceKind Kind, out string! Address, out bool IsActive, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Attributes) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference? other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.IsActive.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.IsActive.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.Kind.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.Kind.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.MarkdownResourceReference(JPSoftworks.DesktopToolkit.Controls.MarkdownNode! Owner, int SourceStart, int SourceLength, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceKind Kind, string! Address, bool IsActive, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Attributes) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.Owner.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownNode!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.Owner.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.SourceLength.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.SourceLength.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.SourceStart.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.SourceStart.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.Address.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.Address.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.Deconstruct(out JPSoftworks.DesktopToolkit.Controls.MarkdownResourceKind Kind, out string! Address, out System.Uri? DocumentUri, out System.Uri? ResolvedUri, out System.Guid? ResourceOwnerId) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.DocumentUri.get -> System.Uri?
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.DocumentUri.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.Kind.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.Kind.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.MarkdownResourceRequest() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.MarkdownResourceRequest(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceKind Kind, string! Address, System.Uri? DocumentUri, System.Uri? ResolvedUri, System.Guid? ResourceOwnerId = null) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.ResolvedUri.get -> System.Uri?
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.ResolvedUri.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.ResourceOwnerId.get -> System.Guid?
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.ResourceOwnerId.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRewriteResult
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRewriteResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRewriteResult.Succeeded.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRewriteResult.Text.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice.<Clone>$() -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice.Deconstruct(out string! Text, out int SourceStart) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice? other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice.MarkdownResourceSlice(string! Text, int SourceStart) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice.SourceStart.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice.SourceStart.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice.Text.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice.Text.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSyntax
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSyntax.AngleBracket = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSyntax
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSyntax.AutoLink = 3 -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSyntax
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSyntax.Custom = 6 -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSyntax
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSyntax.Definition = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSyntax
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSyntax.HtmlAttribute = 4 -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSyntax
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSyntax.Markdown = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSyntax
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSyntax.SourceSet = 5 -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSyntax
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.<Clone>$() -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.Address.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.Address.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.Deconstruct(out int Start, out int Length, out string! Address, out JPSoftworks.DesktopToolkit.Controls.MarkdownResourceKind Kind, out System.Func<string!, string?>? Encode) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.Encode.get -> System.Func<string!, string?>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.Encode.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken? other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.Kind.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.Kind.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.Length.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.Length.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.MarkdownResourceToken(int Start, int Length, string! Address, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceKind Kind, System.Func<string!, string?>? Encode = null) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.Start.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.Start.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceTransfer
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceTransfer.GetImageDisplayName.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest, string?>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceTransfer.GetImageDisplayName.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceTransfer.ImportAsync.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string?>!>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceTransfer.ImportAsync.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceTransfer.MarkdownResourceTransfer(System.Collections.Generic.IEnumerable<string!>! privatePrefixes, System.Func<System.Guid, string!, bool>! ownsResource) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceTransfer.PrepareCopy.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest!, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy?>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceTransfer.PrepareCopy.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownResourceTransfer.PrivatePrefixes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor
+JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.Deconstruct(out int SourceOffset, out double Progress, out bool IsAtEnd) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.IsAtEnd.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.IsAtEnd.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.MarkdownScrollAnchor() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.MarkdownScrollAnchor(int SourceOffset, double Progress, bool IsAtEnd = false) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.Progress.get -> double
+JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.Progress.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.SourceOffset.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.SourceOffset.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch
+JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch.Document.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot!
+JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch.SourceLength.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch.SourceStart.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch.Text.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions.MatchCase = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions.None = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions.WholeWord = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownSelection
+JPSoftworks.DesktopToolkit.Controls.MarkdownSelection.ActiveSourceOffset.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownSelection.AnchorSourceOffset.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownSelection.Document.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot!
+JPSoftworks.DesktopToolkit.Controls.MarkdownSelection.IsBackward.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownSelection.IsCollapsed.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownSelection.IsEntireDocument.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownSelection.MarkdownSelection(JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot! document, int anchorSourceOffset, int activeSourceOffset) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownSelection.SourceLength.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownSelection.SourceStart.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut
+JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut.Deconstruct(out Windows.System.VirtualKey Key, out Windows.System.VirtualKeyModifiers Modifiers) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut.IsValid.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut.Key.get -> Windows.System.VirtualKey
+JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut.Key.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut.MarkdownShortcut() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut.MarkdownShortcut(Windows.System.VirtualKey Key, Windows.System.VirtualKeyModifiers Modifiers = Windows.System.VirtualKeyModifiers.None) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut.Modifiers.get -> Windows.System.VirtualKeyModifiers
+JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut.Modifiers.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRaster
+JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRaster.IntrinsicSize.get -> Windows.Foundation.Size
+JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRaster.MarkdownSvgRaster(Windows.Foundation.Size intrinsicSize, Windows.Graphics.SizeInt32 pixelSize, byte[]! pixels) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRaster.PixelSize.get -> Windows.Graphics.SizeInt32
+JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRaster.Pixels.get -> byte[]!
+JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRenderOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRenderOptions.GetPixelSize(Windows.Foundation.Size intrinsicSize) -> Windows.Graphics.SizeInt32
+JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRenderOptions.ImageAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRenderOptions.ImageAttributes.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRenderOptions.MarkdownSvgRenderOptions() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRenderOptions.Measure.get -> System.Func<Windows.Foundation.Size, Windows.Foundation.Size>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRenderOptions.Measure.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRenderOptions.RasterizationScale.get -> double
+JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRenderOptions.RasterizationScale.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRenderOptions.SourceUri.get -> System.Uri?
+JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRenderOptions.SourceUri.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
+JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.All = JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.Bold | JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.Italic | JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.InlineCode | JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.Strikethrough | JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.Superscript | JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.Subscript | JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.Underline -> JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
+JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.Bold = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
+JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.InlineCode = 4 -> JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
+JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.Italic = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
+JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.None = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
+JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.Strikethrough = 16 -> JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
+JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.Subscript = 4096 -> JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
+JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.Superscript = 2048 -> JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
+JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.Underline = 8192 -> JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.BlockRendering -> System.EventHandler<JPSoftworks.DesktopToolkit.Controls.MarkdownBlockRenderingEventArgs!>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.Configuration.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration?
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.Configuration.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.DiagnosticsChanged -> System.EventHandler?
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.Document.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot!
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.Document.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.DocumentUri.get -> System.Uri?
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.DocumentUri.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.Failed -> System.EventHandler<JPSoftworks.DesktopToolkit.Controls.MarkdownFailureEventArgs!>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.FindAll(string! query, JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions options = JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions.None) -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.FindNext(string! query, JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch? after = null, JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions options = JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions.None, bool wrap = true) -> JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch?
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.FindPrevious(string! query, JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch? before = null, JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions options = JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions.None, bool wrap = true) -> JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch?
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.MarkdownViewer() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.MaxContentWidth.get -> double
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.MaxContentWidth.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.NavigateToFragment(string! fragment) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.RefreshRendering() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.RenderResources.get -> Microsoft.UI.Xaml.ResourceDictionary?
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.RenderResources.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ResourceOwnerId.get -> System.Guid?
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ResourceOwnerId.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.RevealMatch(JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch! match) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ScrollToAnchor(JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor anchor) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ScrollToHeading(JPSoftworks.DesktopToolkit.Controls.MarkdownHeading! heading) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ShowFindBar() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.Text.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.Text.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ViewportRenderingThreshold.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ViewportRenderingThreshold.set -> void
+override JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut.ToString() -> string!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax.CodeFence(string! language) -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax.Container(string! opening, string! closing) -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax.Delimited(string! opening, string! closing) -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax.ExistingBlock(System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownBlock!, bool>! match) -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax.HtmlElement(string! name) -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax.SingleLine(string! prefix) -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockSyntax!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage? left, JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage? left, JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan left, JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan left, JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle? left, JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle? left, JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic? left, JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic? left, JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot.Parse(string! text) -> JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot.Parse(string! text, JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration! configuration) -> JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot.Parse(string! text, JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures readFeatures) -> JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.GetMenuOwner(Microsoft.UI.Xaml.DependencyObject! menu) -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditor?
+static JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.SetMenuOwner(Microsoft.UI.Xaml.DependencyObject! menu, JPSoftworks.DesktopToolkit.Controls.MarkdownEditor? editor) -> void
+static JPSoftworks.DesktopToolkit.Controls.MarkdownEditorShortcuts.Defaults.get -> System.Collections.Generic.IReadOnlyDictionary<JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand, JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut>!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownEmoji.FromImage(System.Uri! imageUri, string? description = null) -> JPSoftworks.DesktopToolkit.Controls.MarkdownEmoji!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownEmoji.FromUnicode(string! unicode) -> JPSoftworks.DesktopToolkit.Controls.MarkdownEmoji!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownFormatting.StripDisallowed(string! markdown, JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration! configuration) -> string!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy.Default.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy? left, JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy? left, JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingPolicy? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState left, JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState left, JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest? left, JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest? left, JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout left, JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout left, JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest left, JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest left, JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource? left, JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource? left, JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy? left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy? left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopy? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest? left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest? left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceCopyRequest? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDecision.Fail(string! code) -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDecision!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDecision.Keep.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDecision!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDecision.Replace(string! uriReference) -> JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDecision!
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic? left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic? left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceDiagnostic? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest? left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest? left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourcePasteRequest? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference? left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference? left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceReference? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice? left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice? left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken? left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken? left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceToken? right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor left, JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor left, JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut left, JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut left, JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut right) -> bool
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ConfigurationProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.DocumentProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.DocumentUriProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.IsCompactProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.IsReadOnlyProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.MaxContentWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.MenuOwnerProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.RenderResourcesProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.TextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ConfigurationProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.DocumentProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.DocumentUriProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.MaxContentWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.RenderResourcesProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.TextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ViewportRenderingThresholdProperty -> Microsoft.UI.Xaml.DependencyProperty!
+~JPSoftworks.DesktopToolkit.Controls.JPSoftworks_DesktopToolkit_Controls_Markdown_XamlTypeInfo.XamlMetaDataProvider.GetXamlType(System.Type type) -> Microsoft.UI.Xaml.Markup.IXamlType
+~JPSoftworks.DesktopToolkit.Controls.JPSoftworks_DesktopToolkit_Controls_Markdown_XamlTypeInfo.XamlMetaDataProvider.GetXamlType(string fullName) -> Microsoft.UI.Xaml.Markup.IXamlType
+~JPSoftworks.DesktopToolkit.Controls.JPSoftworks_DesktopToolkit_Controls_Markdown_XamlTypeInfo.XamlMetaDataProvider.GetXmlnsDefinitions() -> Microsoft.UI.Xaml.Markup.XmlnsDefinition[]
+~override JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan.Equals(object obj) -> bool
+~override JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan.ToString() -> string
+~override JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.Equals(object obj) -> bool
+~override JPSoftworks.DesktopToolkit.Controls.MarkdownFormattingState.ToString() -> string
+~override JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.Equals(object obj) -> bool
+~override JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.ToString() -> string
+~override JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.Equals(object obj) -> bool
+~override JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.ToString() -> string
+~override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.Equals(object obj) -> bool
+~override JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.ToString() -> string
+~override JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.Equals(object obj) -> bool
+~override JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.ToString() -> string
+~override JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut.Equals(object obj) -> bool

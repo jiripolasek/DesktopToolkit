@@ -1,0 +1,5 @@
+#nullable enable
+JPSoftworks.DesktopToolkit.Controls.LexillaCodeHighlighter
+JPSoftworks.DesktopToolkit.Controls.LexillaCodeHighlighter.Highlight(string! language, string! text) -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan>!
+JPSoftworks.DesktopToolkit.Controls.LexillaCodeHighlighter.Languages.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage!>!
+JPSoftworks.DesktopToolkit.Controls.LexillaCodeHighlighter.LexillaCodeHighlighter() -> void

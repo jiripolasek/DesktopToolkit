@@ -3,6 +3,7 @@
 
   <PropertyGroup>
     <Version>0.1.0-preview.3</Version>
+    <RestoreEnablePackagePruning>true</RestoreEnablePackagePruning>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(PublishPortableGallery)' != 'true' and '$(PublishAot)' == 'true'">
@@ -33,7 +34,12 @@
 
   <ItemGroup>
     <Content Update="Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../components/Markdown/samples/Documents/RedSquirrel.jpg" Link="Assets/Markdown/RedSquirrel.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../components/Charts/dev/ThirdParty/*.txt" Link="ThirdParty/Charts/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../components/Markdown/src/ThirdParty/*.LICENSE.txt" Link="ThirdParty/Markdown/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../components/Markdown.GEmojiSharp/src/ThirdParty/*.LICENSE.txt" Link="ThirdParty/Markdown.GEmojiSharp/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../components/Markdown.Lexilla/src/ThirdParty/*.LICENSE.txt" Link="ThirdParty/Markdown.Lexilla/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../components/Markdown.Skia/src/ThirdParty/*.LICENSE.txt" Link="ThirdParty/Markdown.Skia/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
@@ -57,6 +63,7 @@
     <ProjectReference Include="../../components/DateTime/samples/JPSoftworks.DesktopToolkit.Controls.DateTime.Samples.csproj" />
     <ProjectReference Include="../../components/InfoLabel/samples/JPSoftworks.DesktopToolkit.Controls.InfoLabel.Samples.csproj" />
     <ProjectReference Include="../../components/KeyVisual/samples/JPSoftworks.DesktopToolkit.Controls.KeyVisual.Samples.csproj" />
+    <ProjectReference Include="../../components/Markdown/samples/JPSoftworks.DesktopToolkit.Controls.Markdown.Samples.csproj" />
     <ProjectReference Include="../../components/SearchableFlyouts/samples/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.Samples.csproj" />
     <ProjectReference Include="../../components/Styles/samples/JPSoftworks.DesktopToolkit.Styles.Samples.csproj" />
     <ProjectReference Include="../../components/Styles/src/JPSoftworks.DesktopToolkit.Styles.csproj" />
