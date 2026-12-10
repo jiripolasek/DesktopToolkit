@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../../eng/WinUI.PackagedApp.props" />
+
+  <PropertyGroup>
+    <RootNamespace>JPSoftworks.DesktopToolkit.Controls.MarkdownPad</RootNamespace>
+    <AssemblyName>MarkdownPad</AssemblyName>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+    <!-- The window lives in the samples library so the Gallery can open it too. -->
+    <ProjectReference Include="../samples/JPSoftworks.DesktopToolkit.Controls.Markdown.Samples.csproj" />
+  </ItemGroup>
+</Project>

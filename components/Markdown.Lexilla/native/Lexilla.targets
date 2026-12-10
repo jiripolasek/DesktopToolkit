@@ -1,0 +1,31 @@
+<Project>
+  <PropertyGroup>
+    <_LexillaRoot>$(DesktopToolkitRoot)artifacts\markdown-lexilla</_LexillaRoot>
+    <_LexillaBuild>$(MSBuildThisFileDirectory)Build-Lexilla.ps1</_LexillaBuild>
+    <_LexillaDll>JPSoftworks.Markdown.Lexilla.dll</_LexillaDll>
+    <_LexillaArch>x64</_LexillaArch>
+    <_LexillaArch Condition="'$(Platform)' == 'ARM64' or '$(RuntimeIdentifier)' == 'win-arm64'">arm64</_LexillaArch>
+    <_LexillaArch Condition="'$(Platform)' == 'x86' or '$(RuntimeIdentifier)' == 'win-x86'">x86</_LexillaArch>
+  </PropertyGroup>
+  <ItemGroup>
+    <_LexillaInputs Include="$(MSBuildThisFileDirectory)*" Exclude="$(MSBuildThisFileFullPath)" />
+    <_LexillaPackArch Include="x64;arm64;x86">
+      <PackagePath>runtimes/win-%(Identity)/native/</PackagePath>
+    </_LexillaPackArch>
+    <None Include="@(_LexillaPackArch->'$(_LexillaRoot)\win-%(Identity)\$(_LexillaDll)')" Pack="true" Visible="false" />
+    <None Update="$(_LexillaRoot)\win-$(_LexillaArch)\$(_LexillaDll)" Link="$(_LexillaDll)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="BuildMarkdownLexilla" BeforeTargets="PrepareForBuild;GetCopyToOutputDirectoryItems"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(TargetFramework)' != ''"
+          Inputs="@(_LexillaInputs)" Outputs="$(_LexillaRoot)\win-$(_LexillaArch)\$(_LexillaDll)">
+    <Exec Command="pwsh -NoProfile -File &quot;$(_LexillaBuild)&quot; -Arch $(_LexillaArch) -OutputRoot &quot;$(_LexillaRoot)&quot;" />
+  </Target>
+
+  <Target Name="BuildMarkdownLexillaRuntimes" BeforeTargets="_GetPackageFiles"
+          Inputs="@(_LexillaInputs)" Outputs="$(_LexillaRoot)\win-%(_LexillaPackArch.Identity)\$(_LexillaDll)">
+    <Exec Command="pwsh -NoProfile -File &quot;$(_LexillaBuild)&quot; -Arch %(_LexillaPackArch.Identity) -OutputRoot &quot;$(_LexillaRoot)&quot;" />
+  </Target>
+
+</Project>

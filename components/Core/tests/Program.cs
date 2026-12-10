@@ -12,6 +12,7 @@ string[] shippedFriends =
     "JPSoftworks.DesktopToolkit.Controls.DateTime",
     "JPSoftworks.DesktopToolkit.Controls.InfoLabel",
     "JPSoftworks.DesktopToolkit.Controls.KeyVisual",
+    "JPSoftworks.DesktopToolkit.Controls.Markdown",
     "JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts",
 ];
 var grants = typeof(ToolkitLocalization).Assembly.GetCustomAttributes<InternalsVisibleToAttribute>()
@@ -36,15 +37,16 @@ static void ListenerFailuresAreIsolated()
     for (var i = 0; i < owners.Length; i++)
     {
         var index = i;
-        ToolkitLocalization.RegisterStringResourceListener(owners[i], () =>
-        {
-            calls[index]++;
-            if (failNext)
+        ToolkitLocalization.RegisterStringResourceListener(
+            owners[i], () =>
             {
-                failNext = false;
-                throw new InvalidOperationException("Expected listener failure.");
-            }
-        });
+                calls[index]++;
+                if (failNext)
+                {
+                    failNext = false;
+                    throw new InvalidOperationException("Expected listener failure.");
+                }
+            });
     }
 
     var previous = ToolkitLocalization.StringResourceLoader;
@@ -74,5 +76,8 @@ static void ListenerFailuresAreIsolated()
 
 file sealed class TestLoader : IStringResourceLoader
 {
-    public string? GetString(string catalogName, string key) => null;
+    public string? GetString(string catalogName, string key)
+    {
+        return null;
+    }
 }

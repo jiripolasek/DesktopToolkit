@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <PackageId>JPSoftworks.DesktopToolkit.Controls.Markdown.Skia</PackageId>
+    <Version>0.1.0-preview.3</Version>
+    <Title>Skia SVG Renderer for Markdown</Title>
+    <Description>Renders SVG images and text with Skia for the native Markdown editor and viewer.</Description>
+    <PackageTags>markdown;svg;skia;WinUI</PackageTags>
+    <ComponentSlug>markdown-skia</ComponentSlug>
+    <ComponentStage>preview</ComponentStage>
+  </PropertyGroup>
+</Project>

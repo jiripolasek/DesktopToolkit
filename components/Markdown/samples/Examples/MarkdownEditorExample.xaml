@@ -1,0 +1,400 @@
+﻿<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.MarkdownEditorExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <Page.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary x:Key="JournalMarkdownTheme">
+                <ResourceDictionary.ThemeDictionaries>
+                    <ResourceDictionary x:Key="Light">
+                        <SolidColorBrush x:Key="LinkForeground" Color="#21604F" />
+                        <SolidColorBrush x:Key="CodeBlockBackground" Color="#E8F1EC" />
+                        <SolidColorBrush x:Key="TableBorderBrush" Color="#819B8B" />
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="Dark">
+                        <SolidColorBrush x:Key="LinkForeground" Color="#8BD7B9" />
+                        <SolidColorBrush x:Key="CodeBlockBackground" Color="#253B33" />
+                        <SolidColorBrush x:Key="TableBorderBrush" Color="#688477" />
+                    </ResourceDictionary>
+                </ResourceDictionary.ThemeDictionaries>
+            </ResourceDictionary>
+        </ResourceDictionary>
+    </Page.Resources>
+    <Grid
+        x:Name="FileLayout"
+        ColumnDefinitions="3*,0"
+        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+        <TextBlock
+            x:Name="FileStatus"
+            Grid.ColumnSpan="2"
+            Margin="0,0,0,10"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{ThemeResource CaptionTextBlockStyle}"
+            TextTrimming="CharacterEllipsis"
+            Visibility="Collapsed" />
+        <InfoBar
+            x:Name="FileError"
+            Title="Could not access the file"
+            Grid.Row="1"
+            Grid.ColumnSpan="2"
+            Severity="Error" />
+        <Border
+            x:Name="Paper"
+            Grid.Row="2"
+            VerticalAlignment="Top"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="6">
+            <Grid RowDefinitions="Auto,*">
+                <Border
+                    Padding="6,2"
+                    BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                    BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid
+                            x:Name="Tools"
+                            ColumnDefinitions="Auto,*,Auto"
+                            ColumnSpacing="4">
+                            <DropDownButton
+                                x:Name="ParagraphStyles"
+                                MinWidth="112"
+                                MaxWidth="144"
+                                VerticalAlignment="Center"
+                                AutomationProperties.AutomationId="CanvasParagraphStyles"
+                                AutomationProperties.Name="Paragraph style"
+                                Content="{x:Bind Editor.Formatting.ParagraphStyleName, Mode=OneWay}"
+                                ToolTipService.ToolTip="Paragraph style" />
+                            <CommandBar
+                                Grid.Column="1"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                controls:MarkdownEditor.MenuOwner="{x:Bind Editor}"
+                                AutomationProperties.Name="Formatting"
+                                Background="Transparent"
+                                DefaultLabelPosition="Right">
+                                <AppBarToggleButton
+                                    x:Name="BoldButton"
+                                    Width="Auto"
+                                    MinWidth="40"
+                                    AutomationProperties.AutomationId="CanvasBold"
+                                    Click="Bold"
+                                    Icon="Bold"
+                                    Label="Bold"
+                                    LabelPosition="Collapsed"
+                                    ToolTipService.ToolTip="Bold (Ctrl+B)" />
+                                <AppBarToggleButton
+                                    x:Name="ItalicButton"
+                                    Width="Auto"
+                                    MinWidth="40"
+                                    AutomationProperties.AutomationId="CanvasItalic"
+                                    Click="Italic"
+                                    Icon="Italic"
+                                    Label="Italic"
+                                    LabelPosition="Collapsed"
+                                    ToolTipService.ToolTip="Italic (Ctrl+I)" />
+                                <AppBarToggleButton
+                                    x:Name="UnderlineButton"
+                                    Width="Auto"
+                                    MinWidth="40"
+                                    AutomationProperties.AutomationId="CanvasUnderline"
+                                    Click="Underline"
+                                    Icon="Underline"
+                                    Label="Underline"
+                                    LabelPosition="Collapsed"
+                                    ToolTipService.ToolTip="Underline (Ctrl+U)" />
+                                <AppBarToggleButton
+                                    x:Name="InlineCodeButton"
+                                    Width="Auto"
+                                    MinWidth="40"
+                                    AutomationProperties.AcceleratorKey="Ctrl+E"
+                                    AutomationProperties.AutomationId="CanvasInlineCode"
+                                    Click="InlineCode"
+                                    Label="Inline code"
+                                    LabelPosition="Collapsed"
+                                    ToolTipService.ToolTip="Inline code (Ctrl+E)">
+                                    <AppBarToggleButton.Icon>
+                                        <FontIcon
+                                            FontFamily="Consolas"
+                                            FontSize="15"
+                                            Glyph="&lt;/&gt;" />
+                                    </AppBarToggleButton.Icon>
+                                </AppBarToggleButton>
+                                <AppBarButton
+                                    x:Name="TextFormats"
+                                    Width="Auto"
+                                    MinWidth="40"
+                                    AutomationProperties.AutomationId="CanvasTextFormatting"
+                                    DynamicOverflowOrder="3"
+                                    Icon="Font"
+                                    Label="More text formats"
+                                    LabelPosition="Collapsed"
+                                    ToolTipService.ToolTip="Strikethrough, superscript, and subscript">
+                                    <AppBarButton.Flyout>
+                                        <MenuFlyout controls:MarkdownEditor.MenuOwner="{x:Bind Editor}">
+                                            <ToggleMenuFlyoutItem
+                                                x:Name="StrikeItem"
+                                                Click="Strike"
+                                                Text="Strikethrough" />
+                                            <ToggleMenuFlyoutItem
+                                                x:Name="SuperscriptItem"
+                                                Click="Superscript"
+                                                Text="Superscript" />
+                                            <ToggleMenuFlyoutItem
+                                                x:Name="SubscriptItem"
+                                                Click="Subscript"
+                                                Text="Subscript" />
+                                        </MenuFlyout>
+                                    </AppBarButton.Flyout>
+                                </AppBarButton>
+                                <AppBarSeparator DynamicOverflowOrder="5" />
+                                <AppBarButton
+                                    x:Name="ListsButton"
+                                    AutomationProperties.AutomationId="CanvasLists"
+                                    DynamicOverflowOrder="5"
+                                    Icon="Bullets"
+                                    Label="Lists"
+                                    ToolTipService.ToolTip="Bulleted, numbered, and task lists" />
+                                <AppBarButton
+                                    x:Name="InsertButton"
+                                    AutomationProperties.AutomationId="CanvasInsert"
+                                    DynamicOverflowOrder="4"
+                                    Icon="Add"
+                                    Label="Insert"
+                                    ToolTipService.ToolTip="Insert a link, image, table, or footnote">
+                                    <AppBarButton.Flyout>
+                                        <MenuFlyout controls:MarkdownEditor.MenuOwner="{x:Bind Editor}">
+                                            <MenuFlyoutItem
+                                                Click="Link"
+                                                Icon="Link"
+                                                KeyboardAcceleratorTextOverride="Ctrl+K"
+                                                Text="Link" />
+                                            <MenuFlyoutItem
+                                                Click="Image"
+                                                Icon="Pictures"
+                                                Text="Image" />
+                                            <MenuFlyoutItem
+                                                x:Name="TableItem"
+                                                Click="Table"
+                                                Text="Table">
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon Glyph="&#xF0E2;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                            <MenuFlyoutItem
+                                                x:Name="FootnoteButton"
+                                                AutomationProperties.AutomationId="InsertFootnote"
+                                                Click="InsertFootnote"
+                                                Text="Footnote" />
+                                            <MenuFlyoutItem
+                                                x:Name="MetadataItem"
+                                                Click="InsertMetadata"
+                                                Text="Document metadata" />
+                                            <MenuFlyoutItem
+                                                x:Name="DisclosureItem"
+                                                Click="InsertDisclosure"
+                                                Text="Collapsible section" />
+                                        </MenuFlyout>
+                                    </AppBarButton.Flyout>
+                                </AppBarButton>
+                                <AppBarSeparator DynamicOverflowOrder="1" />
+                                <AppBarButton
+                                    x:Name="UndoButton"
+                                    Width="Auto"
+                                    MinWidth="40"
+                                    AutomationProperties.AutomationId="CanvasUndo"
+                                    Click="Undo"
+                                    DynamicOverflowOrder="1"
+                                    Icon="Undo"
+                                    Label="Undo"
+                                    LabelPosition="Collapsed"
+                                    ToolTipService.ToolTip="Undo (Ctrl+Z)" />
+                                <AppBarButton
+                                    x:Name="RedoButton"
+                                    Width="Auto"
+                                    MinWidth="40"
+                                    AutomationProperties.AutomationId="CanvasRedo"
+                                    Click="Redo"
+                                    DynamicOverflowOrder="1"
+                                    Icon="Redo"
+                                    Label="Redo"
+                                    LabelPosition="Collapsed"
+                                    ToolTipService.ToolTip="Redo (Ctrl+Y)" />
+                                <CommandBar.SecondaryCommands>
+                                    <AppBarButton
+                                        Click="OpenFind"
+                                        Icon="Find"
+                                        KeyboardAcceleratorTextOverride="Ctrl+F"
+                                        Label="Find" />
+                                    <AppBarButton
+                                        Click="OpenReplace"
+                                        KeyboardAcceleratorTextOverride="Ctrl+H"
+                                        Label="Replace" />
+                                    <AppBarButton
+                                        AutomationProperties.AutomationId="CanvasContents"
+                                        Icon="List"
+                                        Label="Contents">
+                                        <AppBarButton.Flyout>
+                                            <MenuFlyout controls:MarkdownEditor.MenuOwner="{x:Bind Editor}" Opening="OpenContents" />
+                                        </AppBarButton.Flyout>
+                                    </AppBarButton>
+                                    <AppBarButton
+                                        Click="OpenReadme"
+                                        Icon="OpenFile"
+                                        Label="Open Markdown file" />
+                                    <AppBarButton
+                                        Click="SaveCopy"
+                                        Icon="Save"
+                                        Label="Save a copy" />
+                                    <AppBarSeparator />
+                                    <AppBarToggleButton
+                                        x:Name="MetadataVisibilityButton"
+                                        AutomationProperties.AutomationId="ShowDocumentMetadata"
+                                        Click="ToggleMetadata"
+                                        IsChecked="True"
+                                        Label="Show document metadata" />
+                                    <AppBarToggleButton
+                                        AutomationProperties.AutomationId="MarkdownJournalTheme"
+                                        Click="ChangeTheme"
+                                        Label="Journal theme" />
+                                </CommandBar.SecondaryCommands>
+                            </CommandBar>
+                            <AppBarButton
+                                Grid.Column="2"
+                                Width="40"
+                                VerticalAlignment="Center"
+                                AutomationProperties.AutomationId="CanvasEditSource"
+                                Click="EditSource"
+                                Label="Edit Markdown source"
+                                LabelPosition="Collapsed"
+                                ToolTipService.ToolTip="Edit Markdown source">
+                                <AppBarButton.Icon>
+                                    <FontIcon Glyph="&#xE943;" />
+                                </AppBarButton.Icon>
+                            </AppBarButton>
+                        </Grid>
+                        <CommandBar
+                            x:Name="SourceTools"
+                            HorizontalAlignment="Left"
+                            Background="Transparent"
+                            DefaultLabelPosition="Right"
+                            OverflowButtonVisibility="Collapsed"
+                            Visibility="Collapsed">
+                            <AppBarButton
+                                x:Name="ApplySourceButton"
+                                Click="ApplySource"
+                                Icon="Accept"
+                                Label="Apply changes" />
+                            <AppBarButton
+                                x:Name="CloseSourceButton"
+                                Click="CloseSource"
+                                Icon="Back"
+                                Label="Cancel" />
+                        </CommandBar>
+                    </Grid>
+                </Border>
+                <Grid Grid.Row="1" Height="440">
+                    <controls:MarkdownEditor
+                        x:Name="Editor"
+                        AutomationProperties.AutomationId="CanvasReadmeEditor"
+                        AutomationProperties.Name="README editor"
+                        FontSize="16" />
+                    <TextBox
+                        x:Name="SourceEditor"
+                        Padding="12"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        VerticalContentAlignment="Top"
+                        AcceptsReturn="True"
+                        AutomationProperties.AutomationId="CanvasMarkdownSource"
+                        AutomationProperties.Name="Markdown source"
+                        FontFamily="Consolas"
+                        FontSize="15"
+                        IsSpellCheckEnabled="False"
+                        IsTextPredictionEnabled="False"
+                        ScrollViewer.VerticalScrollBarVisibility="Auto"
+                        ScrollViewer.VerticalScrollMode="Enabled"
+                        TextWrapping="Wrap"
+                        Visibility="Collapsed" />
+                </Grid>
+            </Grid>
+        </Border>
+        <Expander
+            x:Name="Preview"
+            Grid.Row="3"
+            Margin="0,10,0,0"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Top"
+            HorizontalContentAlignment="Stretch"
+            AutomationProperties.AutomationId="CanvasFilePreview"
+            Header="Live preview">
+            <controls:MarkdownViewer
+                x:Name="Reader"
+                MaxHeight="320"
+                AutomationProperties.Name="Document preview"
+                ViewportRenderingThreshold="65536" />
+        </Expander>
+        <StackPanel
+            Grid.Row="4"
+            Grid.ColumnSpan="2"
+            Margin="0,10,0,0"
+            Orientation="Horizontal"
+            Spacing="24">
+            <ToggleSwitch
+                AutomationProperties.Name="Read-only"
+                Header="Read-only"
+                Toggled="ReadOnlyChanged" />
+            <ToggleSwitch
+                AutomationProperties.AutomationId="MarkdownDefinitionLists"
+                AutomationProperties.Name="Markdown definition lists"
+                Header="Markdown definition lists"
+                Toggled="DefinitionListsChanged" />
+            <ComboBox
+                AutomationProperties.AutomationId="MarkdownCodeFenceStyle"
+                AutomationProperties.Name="New code fences"
+                Header="New code fences"
+                SelectedIndex="0"
+                SelectionChanged="CodeFenceStyleChanged">
+                <ComboBoxItem Content="Tildes (~~~)" />
+                <ComboBoxItem Content="Backticks (```)" />
+            </ComboBox>
+        </StackPanel>
+        <StackPanel
+            Grid.Row="5"
+            Grid.ColumnSpan="2"
+            Margin="0,10,0,0"
+            Orientation="Horizontal"
+            Spacing="24">
+            <ComboBox
+                AutomationProperties.AutomationId="MarkdownFootnotePolicy"
+                AutomationProperties.Name="Footnotes"
+                Header="Footnotes"
+                SelectedIndex="0"
+                SelectionChanged="FootnotesChanged">
+                <ComboBoxItem Content="Read and write" />
+                <ComboBoxItem Content="Read existing" />
+                <ComboBoxItem Content="Off" />
+            </ComboBox>
+            <ComboBox
+                AutomationProperties.AutomationId="MarkdownPipeCellBlocksPolicy"
+                AutomationProperties.Name="Blocks in pipe cells"
+                Header="Blocks in pipe cells"
+                SelectedIndex="1"
+                SelectionChanged="PipeCellBlocksChanged">
+                <ComboBoxItem Content="Read and write" />
+                <ComboBoxItem Content="Read existing" />
+                <ComboBoxItem Content="Off" />
+            </ComboBox>
+            <ComboBox
+                AutomationProperties.Name="Block alignment"
+                Header="Block alignment"
+                SelectedIndex="0"
+                SelectionChanged="AlignmentChanged">
+                <ComboBoxItem Content="Read and write" />
+                <ComboBoxItem Content="Read existing" />
+                <ComboBoxItem Content="Off" />
+            </ComboBox>
+        </StackPanel>
+    </Grid>
+</Page>

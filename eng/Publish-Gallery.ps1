@@ -60,7 +60,8 @@ try {
                 Where-Object { $_ -ne "$name.exe" })
             if ($sidecars.Count) { throw "Unexpected publish files in the $rid single-file layout: $($sidecars -join ', ')" }
         } else {
-            $required += 'resources.pri', 'Microsoft.UI.Xaml.dll', 'Microsoft.Graphics.Canvas.dll', 'WinUIEditor.dll', 'Assets/HomeHero.jpg'
+            $required += 'resources.pri', 'Microsoft.UI.Xaml.dll', 'Microsoft.Graphics.Canvas.dll', 'WinUIEditor.dll',
+                'JPSoftworks.Markdown.Lexilla.dll', 'Assets/HomeHero.jpg'
         }
         foreach ($file in $required) {
             if (!(Test-Path -LiteralPath (Join-Path $layout $file) -PathType Leaf)) { throw "Missing $rid gallery file: $file" }

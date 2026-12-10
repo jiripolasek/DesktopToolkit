@@ -5,14 +5,19 @@
     xmlns:local="using:JPSoftworks.DesktopToolkit.Gallery.UI"
     IsTabStop="False">
     <UserControl.Resources>
-        <Style
-            x:Key="NuGetFlyoutPresenterStyle"
-            BasedOn="{StaticResource DefaultFlyoutPresenterStyle}"
-            TargetType="FlyoutPresenter">
-            <Setter Property="MaxWidth" Value="560" />
-            <Setter Property="ScrollViewer.HorizontalScrollMode" Value="Disabled" />
-            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Gallery.UI/ExperimentalBadgeBrushes.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style
+                x:Key="NuGetFlyoutPresenterStyle"
+                BasedOn="{StaticResource DefaultFlyoutPresenterStyle}"
+                TargetType="FlyoutPresenter">
+                <Setter Property="MaxWidth" Value="560" />
+                <Setter Property="ScrollViewer.HorizontalScrollMode" Value="Disabled" />
+                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            </Style>
+        </ResourceDictionary>
     </UserControl.Resources>
     <StackPanel Spacing="8">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
@@ -22,12 +27,31 @@
                 FontSize="20"
                 Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                 Glyph="{x:Bind Glyph, Mode=OneWay}" />
-            <TextBlock
+            <Grid
                 Grid.Column="1"
-                AutomationProperties.HeadingLevel="Level1"
-                Style="{ThemeResource TitleTextBlockStyle}"
-                Text="{x:Bind Title, Mode=OneWay}"
-                TextWrapping="Wrap" />
+                HorizontalAlignment="Left"
+                ColumnDefinitions="*,Auto">
+                <TextBlock
+                    AutomationProperties.HeadingLevel="Level1"
+                    Style="{ThemeResource TitleTextBlockStyle}"
+                    Text="{x:Bind Title, Mode=OneWay}"
+                    TextWrapping="Wrap" />
+                <Border
+                    Grid.Column="1"
+                    Margin="6,0,0,0"
+                    Padding="5,1"
+                    VerticalAlignment="Center"
+                    Background="{ThemeResource ExperimentalBadgeBackgroundBrush}"
+                    CornerRadius="4"
+                    Visibility="{x:Bind IsExperimental, Mode=OneWay}">
+                    <TextBlock
+                        FontSize="11"
+                        Foreground="{ThemeResource ExperimentalBadgeForegroundBrush}"
+                        LineHeight="14"
+                        Style="{ThemeResource CaptionTextBlockStyle}"
+                        Text="Experimental" />
+                </Border>
+            </Grid>
             <ToggleButton
                 x:Name="PreviewThemeToggle"
                 Grid.Column="2"

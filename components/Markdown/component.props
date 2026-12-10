@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <PackageId>JPSoftworks.DesktopToolkit.Controls.Markdown</PackageId>
+    <Version>0.1.0-preview.3</Version>
+    <Title>Markdown Editor and Viewer</Title>
+    <Description>Native WinUI 3 controls for editing and reading Markdown documents.</Description>
+    <PackageTags>WinUI;WinUI3;markdown;editor;viewer;rich-text</PackageTags>
+    <ComponentSlug>markdown</ComponentSlug>
+    <ComponentStage>preview</ComponentStage>
+    <ComponentTestProject>tests/JPSoftworks.DesktopToolkit.Controls.Markdown.ControlTests.csproj</ComponentTestProject>
+  </PropertyGroup>
+</Project>

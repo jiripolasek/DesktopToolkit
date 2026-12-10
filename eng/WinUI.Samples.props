@@ -6,6 +6,7 @@
     <TargetFramework Condition="'$(TargetFramework)' == '' and '$(TargetFrameworks)' == ''">$(DesktopToolkitAppTargetFramework)</TargetFramework>
     <Platforms>x64;ARM64</Platforms>
     <GenerateLibraryLayout>true</GenerateLibraryLayout>
+    <RestoreEnablePackagePruning>true</RestoreEnablePackagePruning>
   </PropertyGroup>
 
   <ItemGroup>

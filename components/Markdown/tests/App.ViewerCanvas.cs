@@ -1,0 +1,366 @@
+// ------------------------------------------------------------
+// Copyright (c) Jiri Polasek. All rights reserved.
+// ------------------------------------------------------------
+
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Controls;
+using Windows.Foundation;
+
+namespace JPSoftworks.DesktopToolkit.Controls.MarkdownControlTests;
+
+public partial class App
+{
+    private static MarkdownEditor ReaderCanvas(MarkdownViewer viewer)
+    {
+        return Visuals<MarkdownEditor>(viewer).Single(surface => surface.IsViewerSurface);
+    }
+
+    private static MarkdownCanvasLayout.Picture[] ReaderPictures(MarkdownEditor reader)
+    {
+        return reader.Layout?.Boxes.SelectMany(b => b.Pictures).ToArray() ?? [];
+    }
+
+    private static MarkdownCanvasAutomationPeer ReaderPeer(MarkdownEditor reader)
+    {
+        return (MarkdownCanvasAutomationPeer)FrameworkElementAutomationPeer.CreatePeerForElement(reader)!;
+    }
+
+    private static async Task<MarkdownEditor> WaitForReader(MarkdownViewer viewer)
+    {
+        await WaitFor(
+            () => viewer.IsLoaded
+                  && Visuals<MarkdownEditor>(viewer).Any(surface =>
+                      surface.IsViewerSurface
+                      && surface.Document == viewer.Document
+                      && surface.Layout?.Boxes.FirstOrDefault()?.Part == surface.Session.Document.Parts[0]),
+            () => "The viewer did not draw the current document on its canvas.");
+        return ReaderCanvas(viewer);
+    }
+
+    private async Task ViewerAndEditorShareCanvasLayout()
+    {
+        const string body = "# Field notes\n\nRead the **bold** and [linked](https://example.org) words across a line that wraps.\n\n"
+                            + "> [!TIP]\n> A quote.\n\n| Header | Count |\n| --- | ---: |\n| Rain | 4 |";
+        var editor = new MarkdownEditor { Text = body, Width = 318, Height = 190 };
+        var viewer = new MarkdownViewer { Document = editor.Document, Width = 318, Height = 190 };
+        this._window.Content = new StackPanel { Children = { editor, viewer } };
+        var reader = await WaitForReader(viewer);
+        await WaitFor(
+            () => editor.Layout?.Boxes.Count == reader.Layout!.Boxes.Count && editor.Layout is not null,
+            () => "The editor never drew the comparison document.");
+
+        var viewerHeading = reader.Layout!.Boxes[0].Bounds;
+        var editorGutter = editor.Layout!.Boxes[0].Bounds.Left - viewerHeading.Left;
+        Check(
+            viewer.Padding == new Thickness(16) && viewerHeading.Left == viewer.Padding.Left
+            && viewer.ActualWidth - viewerHeading.Right == viewer.Padding.Right && editorGutter == MarkdownCanvasLayout.GripSize,
+            $"At equal control widths the viewer heading was {viewerHeading} and the editor heading was {editor.Layout.Boxes[0].Bounds}.");
+
+        bool SameDocumentBounds(Rect a, Rect b) => a.X - editorGutter == b.X && a.Y == b.Y && a.Width == b.Width && a.Height == b.Height;
+
+        async Task CompareAtEditorWidth(double width)
+        {
+            editor.Width = width;
+            viewer.Width = width - editorGutter;
+            var contentWidth = viewer.Width - viewer.Padding.Left - viewer.Padding.Right;
+            await WaitFor(
+                () => editor.Layout!.Boxes[0].Bounds.Width == contentWidth && reader.Layout!.Boxes[0].Bounds.Width == contentWidth,
+                () => $"The two text columns did not reflow to {contentWidth} DIPs.");
+            Compare();
+        }
+
+        void Compare()
+        {
+            var left = editor.Layout!.Boxes;
+            var right = reader.Layout!.Boxes;
+            Check(left.Count == right.Count, $"Block count differs: editor {left.Count}, viewer {right.Count}.");
+            foreach (var (a, b) in left.Zip(right))
+            {
+                var lines = a.Layout.GetLineMetrics().Select(l => l.CharacterCount);
+                var otherLines = b.Layout.GetLineMetrics().Select(l => l.CharacterCount);
+                Check(
+                    a.Part.Text == b.Part.Text && SameDocumentBounds(a.Bounds, b.Bounds)
+                    && a.Origin.X - editorGutter == b.Origin.X && a.Origin.Y == b.Origin.Y && lines.SequenceEqual(otherLines),
+                    $"Layout of '{a.Part.Text}': editor {a.Bounds} at {a.Origin}, viewer {b.Bounds} at {b.Origin}.");
+            }
+
+            Check(
+                left[0].Layout.GetFontSize(0) == right[0].Layout.GetFontSize(0)
+                && !Visuals<RichTextBlock>(viewer).Any()
+                && !Visuals<RichEditBox>(viewer).Any(), "Unexpected rich-text surface or heading metrics.");
+        }
+
+        await CompareAtEditorWidth(318);
+        await CompareAtEditorWidth(214);
+        var settings = new MarkdownConfiguration
+        {
+            EditorCodeBlockHeader = MarkdownCodeBlockHeaderOptions.Language,
+            ViewerCodeBlockHeader = MarkdownCodeBlockHeaderOptions.Language,
+            Theme = new ResourceDictionary
+            {
+                ["Heading1Scale"] = 1.3d,
+                ["TableCellPadding"] = new Thickness(13, 5, 9, 3),
+                ["CodePadding"] = new Thickness(11, 6, 9, 8),
+                ["BodyLineHeight"] = 1.7d
+            },
+        };
+        editor.Height = viewer.Height = 365;
+        editor.Configuration = viewer.Configuration = settings;
+        editor.Text = body + "\n\n~~~cs\nreturn 1;\n~~~";
+        viewer.Document = editor.Document;
+        viewer.ViewportRenderingThreshold = 1;
+        await WaitForReader(viewer);
+        await WaitFor(
+            () => editor.Layout?.Boxes.LastOrDefault()?.Part.Kind == CanvasParagraphKind.Code,
+            () => "The editor did not lay out the code block.");
+        Compare();
+        Check(
+            editor.Layout!.Metrics.CellPadding == reader.Layout!.Metrics.CellPadding
+            && SameDocumentBounds(editor.Layout.CodeHeaders.Single().Bounds, reader.Layout.CodeHeaders.Single().Bounds),
+            "The shared theme or code header geometry diverged.");
+        var peer = FrameworkElementAutomationPeer.CreatePeerForElement(reader);
+        Check(
+            peer.GetAutomationControlType() == AutomationControlType.Document && reader.IsReadOnly,
+            "The viewer was exposed as an editable document.");
+        viewer.Height = double.NaN;
+        viewer.Text = "One line";
+        await WaitForReader(viewer);
+        await WaitFor(() => viewer.ActualHeight > 15 && viewer.ActualHeight < 110, () => $"Short viewer height {viewer.ActualHeight}.");
+        var oneLine = viewer.ActualHeight;
+        viewer.Text = body;
+        await WaitFor(() => viewer.ActualHeight > oneLine * 2, () => "Auto height did not follow new document content.");
+        viewer.Height = editor.Height;
+        var containers = new MarkdownConfiguration
+        {
+            BlockExtensions
+                = new MarkdownBlockExtension[] { new("aside", MarkdownBlockSyntax.Container(":::aside", ":::"), _ => null) },
+        };
+        editor.Configuration = viewer.Configuration = containers;
+        editor.Text = ":::aside A caption long enough to wrap across two lines\nChild text.\n:::";
+        viewer.Document = editor.Document;
+        await WaitForReader(viewer);
+        await WaitFor(
+            () => editor.Layout?.ContainerCaptions.Count == 1 && reader.Layout?.ContainerCaptions.Count == 1,
+            () => "A custom container with no host visual lost its caption.");
+        var editable = editor.Layout!.ContainerCaptions[0].Caption;
+        var readable = reader.Layout!.ContainerCaptions[0].Caption;
+        Check(
+            SameDocumentBounds(editable.Bounds, readable.Bounds)
+            && editable.Part.Text == readable.Part.Text
+            && editable.Layout.GetLineMetrics().Length > 1
+            && ReaderPeer(reader).GetChildren().Any(p => p.GetName() == readable.Part.Text),
+            "The fallback caption geometry or accessible label diverged.");
+        Compare();
+        await this.ReaderKeepsPositionWhenAnImageLoads();
+    }
+
+    private async Task ViewerIsolatesImplicitEditorStyle()
+    {
+        var styles = new ResourceDictionary { Source = new("ms-appx:///Fixtures/ImplicitMarkdownStyles.xaml") };
+        this.Resources.MergedDictionaries.Add(styles);
+        try
+        {
+            var editor = new MarkdownEditor { Text = "A styled editor.", Height = 90 };
+            var viewer = new MarkdownViewer
+            {
+                Text = "Here is a **short** reply.", Padding = new(0), HorizontalAlignment = HorizontalAlignment.Left,
+            };
+            this._window.Content = new StackPanel { Width = 400, Children = { editor, viewer } };
+            await WaitFor(
+                () => editor.IsLoaded && Visuals<MarkdownEditor>(viewer).Any(surface => surface.IsViewerSurface),
+                () => "The application did not load both controls.");
+            var reader = ReaderCanvas(viewer);
+            Check(
+                editor.IsCompact && editor.Padding == new Thickness(12) && editor.BorderThickness == new Thickness(3)
+                && editor.CornerRadius == new CornerRadius(8) && editor.BorderBrush is not null,
+                "The application style did not reach the standalone editor.");
+
+            bool FitsReply()
+            {
+                if (reader.Layout?.Boxes.FirstOrDefault() is not { Part.Text: "Here is a short reply." } box)
+                {
+                    return false;
+                }
+
+                var origin = reader.ViewportElement.TransformToVisual(viewer).TransformPoint(new(box.Origin.X, box.Origin.Y));
+                var width = Math.Ceiling(viewer.Padding.Left + box.Layout.LayoutBounds.Width + viewer.Padding.Right);
+                return box.Layout.GetLineMetrics().Length == 1 && Math.Abs(viewer.ActualWidth - width) <= 1
+                       && Math.Abs(origin.X - viewer.Padding.Left) < 1 && Math.Abs(origin.Y - viewer.Padding.Top) < 1;
+            }
+
+            await WaitFor(
+                FitsReply,
+                () => $"Reply layout has inner padding {reader.Padding.Left}, border {reader.BorderThickness.Left}, "
+                      + $"compact {reader.IsCompact}, lines {reader.Layout?.Boxes.FirstOrDefault()?.Layout.GetLineMetrics().Length}.");
+            Check(
+                !reader.IsCompact && reader.Padding == default && reader.BorderThickness == default && reader.CornerRadius == default
+                && reader.BorderBrush != editor.BorderBrush, "The viewer picked up editor chrome or compact spacing.");
+            viewer.ClearValue(Control.PaddingProperty);
+            await WaitFor(
+                () => viewer.Padding == new Thickness(5, 3, 7, 9) && FitsReply(),
+                () => "The viewer did not honor its own implicit padding and intrinsic width.");
+        }
+        finally
+        {
+            this._window.Content = null;
+            this.Resources.MergedDictionaries.Remove(styles);
+        }
+    }
+
+    private async Task ViewerSizesToContent()
+    {
+        var viewer = new MarkdownViewer
+        {
+            Text = "Yes.", Padding = new(0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+        };
+        var host = new Grid { Width = 480, Children = { viewer } };
+        this._window.Content = host;
+        var reader = await WaitForReader(viewer);
+
+        bool Fits()
+        {
+            if (reader.Layout?.Boxes is not { Count: > 0 } boxes)
+            {
+                return false;
+            }
+
+            var lineWidth = boxes.Max(box => box.Layout.LayoutBounds.Width);
+            return Math.Abs(viewer.ActualWidth - Math.Ceiling(lineWidth + viewer.Padding.Left + viewer.Padding.Right)) <= 1;
+        }
+
+        await WaitFor(() => Fits() && viewer.ActualWidth is > 5 and < 70, () => $"Short reply has width {viewer.ActualWidth}.");
+        Check(reader.Layout!.Boxes[0].Origin == default, "Zero padding reserved space around the viewer text.");
+        var shortWidth = viewer.ActualWidth;
+        viewer.Text = "OK.\n\nHere are the **updated** field notes.";
+        await WaitForReader(viewer);
+        await WaitFor(
+            () => Fits() && viewer.ActualWidth > shortWidth * 3 && viewer.ActualWidth < host.Width - 40,
+            () => $"Replacing a short reply did not grow it to its widest line ({viewer.ActualWidth}).");
+        var textWidth = viewer.ActualWidth;
+        viewer.Padding = new(7.5, 5, 12.5, 9);
+        await WaitFor(
+            () => Fits() && Math.Abs(viewer.ActualWidth - textWidth - 20) <= 1
+                         && reader.Layout?.Boxes[0].Origin is { X: 7.5f, Y: 5f },
+            () => "Changing asymmetric padding did not move the text and resize the viewer.");
+        Check(Math.Abs(viewer.ActualHeight - reader.Layout!.Boxes[^1].Bounds.Bottom - 9) <= 1, "The bottom padding was counted incorrectly.");
+
+        host.Width = 125;
+        await WaitFor(
+            () => viewer.ActualWidth <= 125 && reader.Layout?.Boxes[^1].Layout.GetLineMetrics().Length > 1,
+            () => "The reply did not wrap to the narrower host.");
+        var wrappedHeight = viewer.ActualHeight;
+        host.Width = 480;
+        await WaitFor(
+            () => Fits() && Math.Abs(viewer.ActualWidth - textWidth - 20) <= 1 && viewer.ActualHeight < wrappedHeight,
+            () => "Widening the parent left the viewer wrapped at its old width.");
+
+        viewer.Padding = new(0);
+        viewer.HorizontalAlignment = HorizontalAlignment.Stretch;
+        viewer.MaxContentWidth = 160;
+        await WaitFor(
+            () => viewer.ActualWidth == 480 && reader.Layout?.Boxes[0].Bounds is { X: 160, Width: 160 },
+            () => "The stretched viewer did not center its limited text column.");
+        viewer.Text = "Yes.";
+        host.Children.Remove(viewer);
+        this._window.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { viewer } };
+        reader = await WaitForReader(viewer);
+        await WaitFor(() => viewer.ActualWidth > 5 && Math.Abs(viewer.ActualWidth - shortWidth) <= 1,
+            () => $"An unconstrained horizontal stack gave the short reply {viewer.ActualWidth} DIPs.");
+
+        viewer.Text = "";
+        await WaitForReader(viewer);
+        await WaitFor(() => viewer.ActualWidth <= 1, () => "Clearing all text left the old bubble width.");
+        viewer.Text = "Yes.";
+        await WaitFor(() => Math.Abs(viewer.ActualWidth - shortWidth) <= 1, () => "The empty viewer did not grow again.");
+
+        await this.ViewerMeasuresImagesAtTheOfferedWidth();
+        await this.ViewerCapsUnboundedHeight();
+    }
+
+    private async Task ViewerMeasuresImagesAtTheOfferedWidth()
+    {
+        var viewer = new MarkdownViewer
+        {
+            Padding = new(0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+            Text = "<img src='ms-appx:///Assets/StoreLogo.png' width='50%'>",
+        };
+        var host = new Grid { Width = 320, Children = { viewer } };
+        this._window.Content = host;
+        var reader = await WaitForReader(viewer);
+        await WaitFor(
+            () => viewer.ActualWidth == 320 && ReaderPictures(reader) is [{ Size.Width: 160 }],
+            () => "A percentage image shrank its own containing column.");
+        host.Width = 240;
+        await WaitFor(
+            () => viewer.ActualWidth == 240 && ReaderPictures(reader) is [{ Size.Width: 120 }],
+            () => "The image width did not follow its resized column.");
+
+        var pending = new TaskCompletionSource<Stream?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        viewer.Configuration = new()
+        {
+            OpenImageAsync = (_, _) => pending.Task,
+            MeasureImage = image => image.IntrinsicSize.HasValue ? new(100, 40) : new(24, 16),
+        };
+        viewer.Text = "![Icon](image.png)";
+        await WaitForReader(viewer);
+        await WaitFor(() => viewer.ActualWidth == 24, () => "The viewer did not fit the placeholder image width.");
+        pending.SetResult(File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Assets", "StoreLogo.png")));
+        await WaitFor(
+            () => viewer.ActualWidth == 100 && ReaderPictures(reader) is [{ Size.Width: 100 }],
+            () => $"Loading the image did not update its intrinsic width ({viewer.ActualWidth}).");
+    }
+
+    private async Task ViewerCapsUnboundedHeight()
+    {
+        var viewer = new MarkdownViewer { Text = string.Concat(Enumerable.Repeat("A paragraph.\n\n", 320)) };
+        var pageScroll = new ScrollViewer { Content = new StackPanel { Children = { viewer } } };
+        this._window.Content = pageScroll;
+        await WaitForReader(viewer);
+        var scroll = ViewerScroll(viewer);
+        await WaitFor(
+            () => Math.Abs(viewer.ActualHeight - viewer.XamlRoot.Size.Height) <= 1 && scroll.ScrollableHeight > viewer.ActualHeight,
+            () => $"An unbounded page gave the long viewer {viewer.ActualHeight} DIPs in a {viewer.XamlRoot.Size.Height}-DIP window.");
+        scroll.ChangeView(null, viewer.ActualHeight, null, true);
+        await WaitFor(() => scroll.VerticalOffset > 0 && pageScroll.VerticalOffset == 0, () => "The document did not scroll inside the viewer.");
+        viewer.MaxHeight = 120;
+        await WaitFor(() => viewer.ActualHeight == 120 && scroll.ScrollableHeight > 120, () => "The host's smaller height limit was ignored.");
+    }
+
+    private async Task ReaderKeepsPositionWhenAnImageLoads()
+    {
+        var pending = new TaskCompletionSource<Stream?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var requested = false;
+        var viewer = new MarkdownViewer
+        {
+            Width = 340,
+            Height = 190,
+            Text = "![Header](image.png)\n\n# Destination\n\n" + string.Concat(Enumerable.Repeat("More content.\n\n", 16)),
+            Configuration = new()
+            {
+                OpenImageAsync = (_, _) =>
+                {
+                    requested = true;
+                    return pending.Task;
+                },
+                MeasureImage = image => image.IntrinsicSize.HasValue ? new(180, 240) : new(24, 16),
+            },
+        };
+        this._window.Content = viewer;
+        var reader = await WaitForReader(viewer);
+        var scroll = ViewerScroll(viewer);
+
+        double HeadingY()
+        {
+            return reader.Layout!.Boxes[1].Bounds.Top - scroll.VerticalOffset;
+        }
+
+        await WaitFor(() => requested, () => "The first image did not request its content.");
+        Check(viewer.ScrollToHeading(viewer.Document.Outline.Single()), "Heading navigation failed.");
+        await WaitFor(() => Math.Abs(HeadingY()) < 2, () => "The heading did not reach the viewport.");
+        pending.SetResult(File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Assets", "StoreLogo.png")));
+        await WaitFor(
+            () => ReaderPictures(reader).Single().Size.Height == 240 && Math.Abs(HeadingY()) < 2,
+            () => $"Loading the image displaced the reading position by {HeadingY()} DIPs.");
+    }
+}

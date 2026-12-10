@@ -1,0 +1,1036 @@
+﻿<Window
+    x:Class="JPSoftworks.DesktopToolkit.Controls.MarkdownPad.MarkdownPadWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid
+        x:Name="Root"
+        KeyboardAcceleratorPlacementMode="Hidden"
+        RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+        <Grid.Resources>
+            <Style
+                x:Key="StatusButtonStyle"
+                BasedOn="{StaticResource DefaultButtonStyle}"
+                TargetType="Button">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="8,2" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="FontSize" Value="12" />
+            </Style>
+            <Style
+                x:Key="StatusTextStyle"
+                BasedOn="{StaticResource CaptionTextBlockStyle}"
+                TargetType="TextBlock">
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="8,0" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+        </Grid.Resources>
+
+        <!--  Title bar  -->
+        <Grid
+            x:Name="AppTitleBar"
+            Height="36"
+            Padding="12,0,140,0"
+            ColumnDefinitions="Auto,*">
+            <FontIcon
+                VerticalAlignment="Center"
+                FontSize="14"
+                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                Glyph="&#xE70B;" />
+            <TextBlock
+                x:Name="TitleText"
+                Grid.Column="1"
+                Margin="10,0,0,0"
+                VerticalAlignment="Center"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="Untitled - Markdown Pad"
+                TextTrimming="CharacterEllipsis" />
+        </Grid>
+
+        <!--  Menu  -->
+        <MenuBar
+            Grid.Row="1"
+            Height="34"
+            Margin="4,0">
+            <MenuBarItem Title="File" AccessKey="F">
+                <MenuFlyoutItem
+                    Click="NewClick"
+                    Icon="Page2"
+                    KeyboardAcceleratorTextOverride="Ctrl+N"
+                    Text="New" />
+                <MenuFlyoutItem
+                    Click="NewWindowClick"
+                    KeyboardAcceleratorTextOverride="Ctrl+Shift+N"
+                    Text="New window" />
+                <MenuFlyoutItem
+                    Click="OpenClick"
+                    Icon="OpenFile"
+                    KeyboardAcceleratorTextOverride="Ctrl+O"
+                    Text="Open..." />
+                <MenuFlyoutSubItem x:Name="RecentMenu" Text="Open recent" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem
+                    Click="SaveClick"
+                    Icon="Save"
+                    KeyboardAcceleratorTextOverride="Ctrl+S"
+                    Text="Save" />
+                <MenuFlyoutItem
+                    Click="SaveAsClick"
+                    KeyboardAcceleratorTextOverride="Ctrl+Shift+S"
+                    Text="Save as..." />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem
+                    x:Name="RevealItem"
+                    Click="RevealClick"
+                    Icon="Folder"
+                    Text="Open containing folder" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Click="ExitClick" Text="Exit" />
+            </MenuBarItem>
+            <MenuBarItem Title="Edit" AccessKey="E">
+                <MenuFlyoutItem
+                    x:Name="UndoItem"
+                    Click="UndoClick"
+                    Icon="Undo"
+                    KeyboardAcceleratorTextOverride="Ctrl+Z"
+                    Text="Undo" />
+                <MenuFlyoutItem
+                    x:Name="RedoItem"
+                    Click="RedoClick"
+                    Icon="Redo"
+                    KeyboardAcceleratorTextOverride="Ctrl+Y"
+                    Text="Redo" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem
+                    x:Name="CutItem"
+                    Click="CutClick"
+                    Icon="Cut"
+                    KeyboardAcceleratorTextOverride="Ctrl+X"
+                    Text="Cut" />
+                <MenuFlyoutItem
+                    x:Name="CopyItem"
+                    Click="CopyClick"
+                    Icon="Copy"
+                    KeyboardAcceleratorTextOverride="Ctrl+C"
+                    Text="Copy" />
+                <MenuFlyoutItem
+                    x:Name="PasteItem"
+                    Click="PasteClick"
+                    Icon="Paste"
+                    KeyboardAcceleratorTextOverride="Ctrl+V"
+                    Text="Paste" />
+                <MenuFlyoutItem
+                    x:Name="PastePlainItem"
+                    Click="PastePlainClick"
+                    KeyboardAcceleratorTextOverride="Ctrl+Shift+V"
+                    Text="Paste as plain text" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem
+                    Click="SelectAllClick"
+                    Icon="SelectAll"
+                    KeyboardAcceleratorTextOverride="Ctrl+A"
+                    Text="Select all" />
+                <MenuFlyoutItem
+                    x:Name="ClearFormattingItem"
+                    Click="ClearFormattingClick"
+                    Icon="Clear"
+                    KeyboardAcceleratorTextOverride="Ctrl+Space"
+                    Text="Clear formatting" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem
+                    Click="FindClick"
+                    Icon="Find"
+                    KeyboardAcceleratorTextOverride="Ctrl+F"
+                    Text="Find..." />
+                <MenuFlyoutItem
+                    x:Name="ReplaceItem"
+                    Click="ReplaceClick"
+                    KeyboardAcceleratorTextOverride="Ctrl+H"
+                    Text="Replace..." />
+                <MenuFlyoutItem
+                    Click="GoToClick"
+                    KeyboardAcceleratorTextOverride="Ctrl+G"
+                    Text="Go to line..." />
+                <MenuFlyoutItem
+                    Click="JumpClick"
+                    KeyboardAcceleratorTextOverride="Ctrl+Shift+O"
+                    Text="Go to heading..." />
+            </MenuBarItem>
+            <MenuBarItem Title="Insert" AccessKey="I">
+                <MenuFlyoutItem
+                    x:Name="LinkItem"
+                    Click="LinkClick"
+                    Icon="Link"
+                    Text="Link..." />
+                <MenuFlyoutItem
+                    x:Name="ImageFileItem"
+                    Click="ImageFileClick"
+                    Icon="Pictures"
+                    KeyboardAcceleratorTextOverride="Ctrl+Shift+I"
+                    Text="Image from file..." />
+                <MenuFlyoutItem
+                    x:Name="ImageItem"
+                    Click="ImageClick"
+                    Text="Image from address..." />
+                <MenuFlyoutItem
+                    x:Name="TableItem"
+                    Click="TableDialogClick"
+                    Text="Table...">
+                    <MenuFlyoutItem.Icon>
+                        <FontIcon Glyph="&#xF0E2;" />
+                    </MenuFlyoutItem.Icon>
+                </MenuFlyoutItem>
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem
+                    x:Name="FootnoteItem"
+                    Click="FootnoteClick"
+                    Text="Footnote" />
+                <MenuFlyoutItem
+                    x:Name="DefinitionItem"
+                    Click="DefinitionListClick"
+                    Text="Definition list" />
+                <MenuFlyoutItem
+                    x:Name="DisclosureItem"
+                    Click="DisclosureClick"
+                    Text="Collapsible section" />
+                <MenuFlyoutItem
+                    x:Name="MetadataItem"
+                    Click="MetadataClick"
+                    Text="Document metadata" />
+            </MenuBarItem>
+            <MenuBarItem Title="Format" AccessKey="O">
+                <ToggleMenuFlyoutItem
+                    x:Name="BoldItem"
+                    Click="BoldClick"
+                    Icon="Bold"
+                    Text="Bold" />
+                <ToggleMenuFlyoutItem
+                    x:Name="ItalicItem"
+                    Click="ItalicClick"
+                    Icon="Italic"
+                    Text="Italic" />
+                <ToggleMenuFlyoutItem
+                    x:Name="UnderlineItem"
+                    Click="UnderlineClick"
+                    Icon="Underline"
+                    Text="Underline" />
+                <ToggleMenuFlyoutItem
+                    x:Name="StrikeItem"
+                    Click="StrikeClick"
+                    Text="Strikethrough" />
+                <ToggleMenuFlyoutItem
+                    x:Name="CodeItem"
+                    Click="CodeClick"
+                    Text="Inline code" />
+                <ToggleMenuFlyoutItem
+                    x:Name="SuperscriptItem"
+                    Click="SuperscriptClick"
+                    Text="Superscript" />
+                <ToggleMenuFlyoutItem
+                    x:Name="SubscriptItem"
+                    Click="SubscriptClick"
+                    Text="Subscript" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutSubItem x:Name="ParagraphMenu" Text="Paragraph">
+                    <MenuFlyoutItem
+                        x:Name="HeadingItem0"
+                        Click="HeadingClick"
+                        Tag="0"
+                        Text="Normal text" />
+                    <MenuFlyoutItem
+                        x:Name="HeadingItem1"
+                        Click="HeadingClick"
+                        Tag="1"
+                        Text="Heading 1" />
+                    <MenuFlyoutItem
+                        x:Name="HeadingItem2"
+                        Click="HeadingClick"
+                        Tag="2"
+                        Text="Heading 2" />
+                    <MenuFlyoutItem
+                        x:Name="HeadingItem3"
+                        Click="HeadingClick"
+                        Tag="3"
+                        Text="Heading 3" />
+                    <MenuFlyoutItem
+                        x:Name="HeadingItem4"
+                        Click="HeadingClick"
+                        Tag="4"
+                        Text="Heading 4" />
+                    <MenuFlyoutItem
+                        x:Name="HeadingItem5"
+                        Click="HeadingClick"
+                        Tag="5"
+                        Text="Heading 5" />
+                    <MenuFlyoutItem
+                        x:Name="HeadingItem6"
+                        Click="HeadingClick"
+                        Tag="6"
+                        Text="Heading 6" />
+                </MenuFlyoutSubItem>
+                <MenuFlyoutSubItem x:Name="AlignMenu" Text="Alignment">
+                    <MenuFlyoutItem
+                        Click="AlignClick"
+                        Tag=""
+                        Text="Default" />
+                    <MenuFlyoutItem
+                        Click="AlignClick"
+                        Icon="AlignLeft"
+                        Tag="Left"
+                        Text="Left" />
+                    <MenuFlyoutItem
+                        Click="AlignClick"
+                        Icon="AlignCenter"
+                        Tag="Center"
+                        Text="Center" />
+                    <MenuFlyoutItem
+                        Click="AlignClick"
+                        Icon="AlignRight"
+                        Tag="Right"
+                        Text="Right" />
+                </MenuFlyoutSubItem>
+                <MenuFlyoutSubItem x:Name="CalloutMenu" Text="Callout">
+                    <MenuFlyoutItem
+                        Click="CalloutClick"
+                        Tag="Note"
+                        Text="Note" />
+                    <MenuFlyoutItem
+                        Click="CalloutClick"
+                        Tag="Tip"
+                        Text="Tip" />
+                    <MenuFlyoutItem
+                        Click="CalloutClick"
+                        Tag="Important"
+                        Text="Important" />
+                    <MenuFlyoutItem
+                        Click="CalloutClick"
+                        Tag="Warning"
+                        Text="Warning" />
+                    <MenuFlyoutItem
+                        Click="CalloutClick"
+                        Tag="Caution"
+                        Text="Caution" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem
+                        Click="CalloutClick"
+                        Tag=""
+                        Text="Plain quote" />
+                </MenuFlyoutSubItem>
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem
+                    Click="SettingsClick"
+                    Icon="Font"
+                    Text="Font..." />
+            </MenuBarItem>
+            <MenuBarItem Title="View" AccessKey="V">
+                <MenuFlyoutSubItem Icon="Zoom" Text="Zoom">
+                    <MenuFlyoutItem
+                        Click="ZoomInClick"
+                        Icon="ZoomIn"
+                        KeyboardAcceleratorTextOverride="Ctrl+Plus"
+                        Text="Zoom in" />
+                    <MenuFlyoutItem
+                        Click="ZoomOutClick"
+                        Icon="ZoomOut"
+                        KeyboardAcceleratorTextOverride="Ctrl+Minus"
+                        Text="Zoom out" />
+                    <MenuFlyoutItem
+                        Click="ZoomResetClick"
+                        KeyboardAcceleratorTextOverride="Ctrl+0"
+                        Text="Restore default zoom" />
+                </MenuFlyoutSubItem>
+                <ToggleMenuFlyoutItem
+                    x:Name="OutlineToggle"
+                    Click="OutlineToggleClick"
+                    KeyboardAcceleratorTextOverride="Ctrl+Shift+L"
+                    Text="Outline sidebar" />
+                <ToggleMenuFlyoutItem
+                    x:Name="WidthToggle"
+                    Click="WidthToggleClick"
+                    Text="Limit text width" />
+                <ToggleMenuFlyoutItem
+                    x:Name="PreviewToggle"
+                    Click="PreviewToggleClick"
+                    Text="Preview pane" />
+                <ToggleMenuFlyoutItem
+                    x:Name="SyncToggle"
+                    Click="SyncToggleClick"
+                    IsChecked="True"
+                    Text="Sync preview scrolling" />
+                <ToggleMenuFlyoutItem
+                    x:Name="SourceToggle"
+                    Click="SourceToggleClick"
+                    KeyboardAcceleratorTextOverride="Ctrl+Shift+M"
+                    Text="Markdown source" />
+                <ToggleMenuFlyoutItem
+                    x:Name="StatusBarToggle"
+                    Click="StatusBarToggleClick"
+                    IsChecked="True"
+                    Text="Status bar" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutSubItem Text="App theme">
+                    <RadioMenuFlyoutItem
+                        x:Name="ThemeSystem"
+                        Click="ThemeClick"
+                        GroupName="Theme"
+                        Tag="Default"
+                        Text="Use system setting" />
+                    <RadioMenuFlyoutItem
+                        x:Name="ThemeLight"
+                        Click="ThemeClick"
+                        GroupName="Theme"
+                        Tag="Light"
+                        Text="Light" />
+                    <RadioMenuFlyoutItem
+                        x:Name="ThemeDark"
+                        Click="ThemeClick"
+                        GroupName="Theme"
+                        Tag="Dark"
+                        Text="Dark" />
+                </MenuFlyoutSubItem>
+                <MenuFlyoutItem
+                    Click="SettingsClick"
+                    Icon="Setting"
+                    Text="Settings..." />
+            </MenuBarItem>
+            <MenuBarItem Title="Help" AccessKey="H">
+                <MenuFlyoutItem
+                    Click="GuideClick"
+                    Icon="Help"
+                    Text="Markdown guide" />
+                <MenuFlyoutItem Click="AboutClick" Text="About Markdown Pad" />
+            </MenuBarItem>
+        </MenuBar>
+
+        <!--  Toolbar: plain buttons with scoped lightweight styling, so they stay flat and compact.  -->
+        <Grid
+            x:Name="Toolbar"
+            Grid.Row="2"
+            Height="40"
+            Padding="8,4"
+            ColumnDefinitions="*,Auto">
+            <Grid.Resources>
+                <ResourceDictionary>
+                    <ResourceDictionary.ThemeDictionaries>
+                        <ResourceDictionary x:Key="Default">
+                            <StaticResource x:Key="ButtonBackground" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="SubtleFillColorSecondaryBrush" />
+                            <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="SubtleFillColorTertiaryBrush" />
+                            <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ButtonBorderBrush" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBackground" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBackgroundPointerOver" ResourceKey="SubtleFillColorSecondaryBrush" />
+                            <StaticResource x:Key="ToggleButtonBackgroundPressed" ResourceKey="SubtleFillColorTertiaryBrush" />
+                            <StaticResource x:Key="ToggleButtonBackgroundDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBackgroundChecked" ResourceKey="SubtleFillColorSecondaryBrush" />
+                            <StaticResource x:Key="ToggleButtonBackgroundCheckedPointerOver" ResourceKey="SubtleFillColorTertiaryBrush" />
+                            <StaticResource x:Key="ToggleButtonBackgroundCheckedPressed" ResourceKey="SubtleFillColorTertiaryBrush" />
+                            <StaticResource x:Key="ToggleButtonBackgroundCheckedDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonForegroundChecked" ResourceKey="AccentTextFillColorPrimaryBrush" />
+                            <StaticResource x:Key="ToggleButtonForegroundCheckedPointerOver" ResourceKey="AccentTextFillColorPrimaryBrush" />
+                            <StaticResource x:Key="ToggleButtonForegroundCheckedPressed" ResourceKey="AccentTextFillColorSecondaryBrush" />
+                            <StaticResource x:Key="ToggleButtonForegroundCheckedDisabled" ResourceKey="TextFillColorDisabledBrush" />
+                            <StaticResource x:Key="ToggleButtonBorderBrush" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBorderBrushPointerOver" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBorderBrushPressed" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBorderBrushDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBorderBrushChecked" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBorderBrushCheckedPointerOver" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBorderBrushCheckedPressed" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBorderBrushCheckedDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="Light">
+                            <StaticResource x:Key="ButtonBackground" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="SubtleFillColorSecondaryBrush" />
+                            <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="SubtleFillColorTertiaryBrush" />
+                            <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ButtonBorderBrush" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBackground" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBackgroundPointerOver" ResourceKey="SubtleFillColorSecondaryBrush" />
+                            <StaticResource x:Key="ToggleButtonBackgroundPressed" ResourceKey="SubtleFillColorTertiaryBrush" />
+                            <StaticResource x:Key="ToggleButtonBackgroundDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBackgroundChecked" ResourceKey="SubtleFillColorSecondaryBrush" />
+                            <StaticResource x:Key="ToggleButtonBackgroundCheckedPointerOver" ResourceKey="SubtleFillColorTertiaryBrush" />
+                            <StaticResource x:Key="ToggleButtonBackgroundCheckedPressed" ResourceKey="SubtleFillColorTertiaryBrush" />
+                            <StaticResource x:Key="ToggleButtonBackgroundCheckedDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonForegroundChecked" ResourceKey="AccentTextFillColorPrimaryBrush" />
+                            <StaticResource x:Key="ToggleButtonForegroundCheckedPointerOver" ResourceKey="AccentTextFillColorPrimaryBrush" />
+                            <StaticResource x:Key="ToggleButtonForegroundCheckedPressed" ResourceKey="AccentTextFillColorSecondaryBrush" />
+                            <StaticResource x:Key="ToggleButtonForegroundCheckedDisabled" ResourceKey="TextFillColorDisabledBrush" />
+                            <StaticResource x:Key="ToggleButtonBorderBrush" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBorderBrushPointerOver" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBorderBrushPressed" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBorderBrushDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBorderBrushChecked" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBorderBrushCheckedPointerOver" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBorderBrushCheckedPressed" ResourceKey="SubtleFillColorTransparentBrush" />
+                            <StaticResource x:Key="ToggleButtonBorderBrushCheckedDisabled" ResourceKey="SubtleFillColorTransparentBrush" />
+                        </ResourceDictionary>
+                    </ResourceDictionary.ThemeDictionaries>
+                    <Style
+                        x:Key="ToolButton"
+                        BasedOn="{StaticResource DefaultButtonStyle}"
+                        TargetType="Button">
+                        <Setter Property="Width" Value="32" />
+                        <Setter Property="Height" Value="32" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="CornerRadius" Value="4" />
+                    </Style>
+                    <Style
+                        x:Key="ToolToggle"
+                        BasedOn="{StaticResource DefaultToggleButtonStyle}"
+                        TargetType="ToggleButton">
+                        <Setter Property="Width" Value="32" />
+                        <Setter Property="Height" Value="32" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="CornerRadius" Value="4" />
+                    </Style>
+                    <Style x:Key="ToolMenu" TargetType="DropDownButton">
+                        <Setter Property="Height" Value="32" />
+                        <Setter Property="Padding" Value="6,0,4,0" />
+                        <Setter Property="CornerRadius" Value="4" />
+                    </Style>
+                    <Style TargetType="FontIcon">
+                        <Setter Property="FontSize" Value="16" />
+                    </Style>
+                    <Style x:Key="ToolSeparator" TargetType="Border">
+                        <Setter Property="Width" Value="1" />
+                        <Setter Property="Height" Value="20" />
+                        <Setter Property="Margin" Value="6,0" />
+                        <Setter Property="Background" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                    </Style>
+                </ResourceDictionary>
+            </Grid.Resources>
+
+            <ScrollViewer
+                HorizontalScrollBarVisibility="Hidden"
+                HorizontalScrollMode="Auto"
+                VerticalScrollBarVisibility="Disabled"
+                VerticalScrollMode="Disabled">
+                <StackPanel
+                    AutomationProperties.Name="Formatting"
+                    Orientation="Horizontal"
+                    Spacing="2">
+                    <DropDownButton
+                        x:Name="ParagraphStyles"
+                        MinWidth="116"
+                        HorizontalContentAlignment="Left"
+                        AutomationProperties.Name="Paragraph style"
+                        Content="Paragraph"
+                        Style="{StaticResource ToolMenu}"
+                        ToolTipService.ToolTip="Paragraph style" />
+                    <Border Style="{StaticResource ToolSeparator}" />
+                    <ToggleButton
+                        x:Name="BoldButton"
+                        AutomationProperties.Name="Bold"
+                        Click="BoldClick"
+                        Style="{StaticResource ToolToggle}"
+                        ToolTipService.ToolTip="Bold">
+                        <FontIcon Glyph="&#xE8DD;" />
+                    </ToggleButton>
+                    <ToggleButton
+                        x:Name="ItalicButton"
+                        AutomationProperties.Name="Italic"
+                        Click="ItalicClick"
+                        Style="{StaticResource ToolToggle}"
+                        ToolTipService.ToolTip="Italic">
+                        <FontIcon Glyph="&#xE8DB;" />
+                    </ToggleButton>
+                    <ToggleButton
+                        x:Name="UnderlineButton"
+                        AutomationProperties.Name="Underline"
+                        Click="UnderlineClick"
+                        Style="{StaticResource ToolToggle}"
+                        ToolTipService.ToolTip="Underline">
+                        <FontIcon Glyph="&#xE8DC;" />
+                    </ToggleButton>
+                    <ToggleButton
+                        x:Name="StrikeButton"
+                        AutomationProperties.Name="Strikethrough"
+                        Click="StrikeClick"
+                        Style="{StaticResource ToolToggle}"
+                        ToolTipService.ToolTip="Strikethrough">
+                        <FontIcon Glyph="&#xEDE0;" />
+                    </ToggleButton>
+                    <ToggleButton
+                        x:Name="CodeButton"
+                        AutomationProperties.Name="Inline code"
+                        Click="CodeClick"
+                        Style="{StaticResource ToolToggle}"
+                        ToolTipService.ToolTip="Inline code">
+                        <FontIcon Glyph="&#xE943;" />
+                    </ToggleButton>
+                    <Button
+                        x:Name="ClearButton"
+                        AutomationProperties.Name="Clear formatting"
+                        Click="ClearFormattingClick"
+                        Style="{StaticResource ToolButton}"
+                        ToolTipService.ToolTip="Clear formatting (Ctrl+Space)">
+                        <FontIcon Glyph="&#xE75C;" />
+                    </Button>
+                    <Border Style="{StaticResource ToolSeparator}" />
+                    <DropDownButton
+                        x:Name="ListsButton"
+                        AutomationProperties.Name="Lists"
+                        Style="{StaticResource ToolMenu}"
+                        ToolTipService.ToolTip="Bulleted, numbered, and task lists">
+                        <FontIcon Glyph="&#xE8FD;" />
+                    </DropDownButton>
+                    <DropDownButton
+                        x:Name="AlignButton"
+                        AutomationProperties.Name="Alignment"
+                        Style="{StaticResource ToolMenu}"
+                        ToolTipService.ToolTip="Block alignment">
+                        <FontIcon Glyph="&#xE8E4;" />
+                        <DropDownButton.Flyout>
+                            <MenuFlyout controls:MarkdownEditor.MenuOwner="{x:Bind Editor, Mode=OneTime}">
+                                <MenuFlyoutItem
+                                    Click="AlignClick"
+                                    Tag=""
+                                    Text="Default" />
+                                <MenuFlyoutItem
+                                    Click="AlignClick"
+                                    Icon="AlignLeft"
+                                    Tag="Left"
+                                    Text="Left" />
+                                <MenuFlyoutItem
+                                    Click="AlignClick"
+                                    Icon="AlignCenter"
+                                    Tag="Center"
+                                    Text="Center" />
+                                <MenuFlyoutItem
+                                    Click="AlignClick"
+                                    Icon="AlignRight"
+                                    Tag="Right"
+                                    Text="Right" />
+                            </MenuFlyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+                    <Border Style="{StaticResource ToolSeparator}" />
+                    <Button
+                        x:Name="LinkButton"
+                        AutomationProperties.Name="Insert link"
+                        Click="LinkClick"
+                        Style="{StaticResource ToolButton}"
+                        ToolTipService.ToolTip="Insert link">
+                        <FontIcon Glyph="&#xE71B;" />
+                    </Button>
+                    <DropDownButton
+                        x:Name="ImageButton"
+                        AutomationProperties.Name="Insert image"
+                        Style="{StaticResource ToolMenu}"
+                        ToolTipService.ToolTip="Insert image">
+                        <FontIcon Glyph="&#xE8B9;" />
+                        <DropDownButton.Flyout>
+                            <MenuFlyout controls:MarkdownEditor.MenuOwner="{x:Bind Editor, Mode=OneTime}">
+                                <MenuFlyoutItem
+                                    Click="ImageFileClick"
+                                    Icon="OpenFile"
+                                    KeyboardAcceleratorTextOverride="Ctrl+Shift+I"
+                                    Text="Image from file..." />
+                                <MenuFlyoutItem
+                                    Click="ImageClick"
+                                    Icon="Link"
+                                    Text="Image from address..." />
+                            </MenuFlyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+                    <DropDownButton
+                        x:Name="TableButton"
+                        AutomationProperties.Name="Insert table"
+                        Style="{StaticResource ToolMenu}"
+                        ToolTipService.ToolTip="Insert table">
+                        <FontIcon Glyph="&#xF0E2;" />
+                        <DropDownButton.Flyout>
+                            <Flyout
+                                x:Name="TableFlyout"
+                                controls:MarkdownEditor.MenuOwner="{x:Bind Editor, Mode=OneTime}"
+                                Opened="TableFlyoutOpened" />
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+                    <Border Style="{StaticResource ToolSeparator}" />
+                    <Button
+                        x:Name="UndoButton"
+                        AutomationProperties.Name="Undo"
+                        Click="UndoClick"
+                        Style="{StaticResource ToolButton}"
+                        ToolTipService.ToolTip="Undo (Ctrl+Z)">
+                        <FontIcon Glyph="&#xE7A7;" />
+                    </Button>
+                    <Button
+                        x:Name="RedoButton"
+                        AutomationProperties.Name="Redo"
+                        Click="RedoClick"
+                        Style="{StaticResource ToolButton}"
+                        ToolTipService.ToolTip="Redo (Ctrl+Y)">
+                        <FontIcon Glyph="&#xE7A6;" />
+                    </Button>
+                </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel
+                Grid.Column="1"
+                Margin="8,0,0,0"
+                Orientation="Horizontal"
+                Spacing="2">
+                <Button
+                    AutomationProperties.Name="Find"
+                    Click="FindClick"
+                    Style="{StaticResource ToolButton}"
+                    ToolTipService.ToolTip="Find (Ctrl+F)">
+                    <FontIcon Glyph="&#xE721;" />
+                </Button>
+                <Border Style="{StaticResource ToolSeparator}" />
+                <ToggleButton
+                    x:Name="WidthToolButton"
+                    AutomationProperties.Name="Limit text width"
+                    Click="WidthToggleClick"
+                    Style="{StaticResource ToolToggle}"
+                    ToolTipService.ToolTip="Limit text width">
+                    <FontIcon Glyph="&#xE73F;" />
+                </ToggleButton>
+                <ToggleButton
+                    x:Name="PreviewButton"
+                    AutomationProperties.Name="Preview pane"
+                    Click="PreviewToggleClick"
+                    Style="{StaticResource ToolToggle}"
+                    ToolTipService.ToolTip="Preview pane">
+                    <FontIcon Glyph="&#xE89F;" />
+                </ToggleButton>
+                <ToggleButton
+                    x:Name="SourceButton"
+                    AutomationProperties.Name="Markdown source"
+                    Click="SourceToggleClick"
+                    Style="{StaticResource ToolToggle}"
+                    ToolTipService.ToolTip="Markdown source (Ctrl+Shift+M)">
+                    <FontIcon Glyph="&#xE7C3;" />
+                </ToggleButton>
+            </StackPanel>
+        </Grid>
+
+        <InfoBar
+            x:Name="Notice"
+            Grid.Row="3"
+            Margin="8,0,8,4"
+            IsOpen="False" />
+
+        <!--  Document  -->
+        <Grid
+            x:Name="DocumentArea"
+            Grid.Row="4"
+            ColumnDefinitions="Auto,*,0">
+            <!--  Outline sidebar  -->
+            <Grid
+                x:Name="OutlinePane"
+                Width="240"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="0,1,1,1"
+                RowDefinitions="Auto,*"
+                Visibility="Collapsed">
+                <Grid Padding="16,4,4,4" ColumnDefinitions="*,Auto">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="Outline" />
+                    <Button
+                        Grid.Column="1"
+                        Width="28"
+                        Height="28"
+                        Padding="0"
+                        AutomationProperties.Name="Close outline"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Click="OutlineToggleClick"
+                        ToolTipService.ToolTip="Close outline">
+                        <FontIcon FontSize="12" Glyph="&#xE711;" />
+                    </Button>
+                </Grid>
+                <ListView
+                    x:Name="OutlineList"
+                    Grid.Row="1"
+                    Padding="0,0,0,8"
+                    AutomationProperties.Name="Outline"
+                    IsItemClickEnabled="True"
+                    ItemClick="OutlineItemClick"
+                    SelectionMode="Single" />
+                <TextBlock
+                    x:Name="OutlineEmpty"
+                    Grid.Row="1"
+                    Margin="16,8"
+                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Text="No headings yet" />
+            </Grid>
+            <Border
+                Grid.Column="1"
+                Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="0,1,0,1">
+                <Grid>
+                    <controls:MarkdownEditor x:Name="Editor" AutomationProperties.Name="Document" />
+                    <TextBox
+                        x:Name="SourceEditor"
+                        Padding="24,16"
+                        AcceptsReturn="True"
+                        AutomationProperties.Name="Markdown source"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        CornerRadius="0"
+                        FontFamily="Cascadia Mono, Consolas"
+                        IsSpellCheckEnabled="False"
+                        IsTextPredictionEnabled="False"
+                        ScrollViewer.VerticalScrollBarVisibility="Auto"
+                        SelectionChanged="SourceSelectionChanged"
+                        TextChanged="SourceTextChanged"
+                        TextWrapping="Wrap"
+                        Visibility="Collapsed" />
+                </Grid>
+            </Border>
+            <Border
+                x:Name="PreviewPane"
+                Grid.Column="2"
+                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1,1,0,1"
+                Visibility="Collapsed">
+                <Grid RowDefinitions="Auto,*">
+                    <TextBlock
+                        Margin="16,8"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="Preview" />
+                    <controls:MarkdownViewer
+                        x:Name="Reader"
+                        Grid.Row="1"
+                        Padding="16,0,16,16"
+                        AutomationProperties.Name="Preview" />
+                </Grid>
+            </Border>
+
+            <!--  Quick jump palette  -->
+            <Popup
+                x:Name="JumpPopup"
+                Grid.ColumnSpan="3"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Closed="JumpClosed"
+                IsLightDismissEnabled="True">
+                <Border
+                    x:Name="JumpCard"
+                    Width="420"
+                    Margin="0,8,0,0"
+                    Padding="4"
+                    Background="{ThemeResource AcrylicBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource SurfaceStrokeColorFlyoutBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <StackPanel Spacing="4">
+                        <TextBox
+                            x:Name="JumpQuery"
+                            AutomationProperties.Name="Go to heading"
+                            PlaceholderText="Go to heading"
+                            PreviewKeyDown="JumpKeyDown"
+                            TextChanged="JumpQueryChanged" />
+                        <ListView
+                            x:Name="JumpList"
+                            MaxHeight="360"
+                            AutomationProperties.Name="Headings"
+                            IsItemClickEnabled="True"
+                            ItemClick="JumpItemClick"
+                            SelectionMode="Single" />
+                    </StackPanel>
+                </Border>
+            </Popup>
+        </Grid>
+
+        <!--  Status bar  -->
+        <Grid
+            x:Name="StatusBar"
+            Grid.Row="5"
+            Height="28"
+            Padding="4,0"
+            ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto,Auto">
+            <Button
+                MinWidth="110"
+                HorizontalContentAlignment="Left"
+                AutomationProperties.Name="Go to line"
+                Click="GoToClick"
+                Style="{StaticResource StatusButtonStyle}"
+                ToolTipService.ToolTip="Go to line (Ctrl+G)">
+                <TextBlock x:Name="CaretStatus" Text="Ln 1, Col 1" />
+            </Button>
+            <TextBlock
+                x:Name="CountStatus"
+                Grid.Column="1"
+                Style="{StaticResource StatusTextStyle}"
+                Text="0 characters" />
+            <TextBlock
+                x:Name="RepoStatus"
+                Grid.Column="2"
+                Style="{StaticResource StatusTextStyle}"
+                TextTrimming="CharacterEllipsis" />
+            <Button
+                x:Name="WidthButton"
+                Grid.Column="3"
+                Click="WidthToggleClick"
+                Style="{StaticResource StatusButtonStyle}">
+                <FontIcon
+                    x:Name="WidthGlyph"
+                    FontSize="12"
+                    Glyph="&#xE740;" />
+            </Button>
+            <Button
+                Grid.Column="4"
+                AutomationProperties.Name="Zoom"
+                Style="{StaticResource StatusButtonStyle}"
+                ToolTipService.ToolTip="Zoom">
+                <TextBlock x:Name="ZoomStatus" Text="100%" />
+                <Button.Flyout>
+                    <MenuFlyout Placement="TopEdgeAlignedRight">
+                        <MenuFlyoutItem
+                            Click="ZoomInClick"
+                            Icon="ZoomIn"
+                            KeyboardAcceleratorTextOverride="Ctrl+Plus"
+                            Text="Zoom in" />
+                        <MenuFlyoutItem
+                            Click="ZoomOutClick"
+                            Icon="ZoomOut"
+                            KeyboardAcceleratorTextOverride="Ctrl+Minus"
+                            Text="Zoom out" />
+                        <MenuFlyoutSeparator />
+                        <RadioMenuFlyoutItem
+                            x:Name="Zoom50"
+                            Click="ZoomPresetClick"
+                            GroupName="Zoom"
+                            Tag="50"
+                            Text="50%" />
+                        <RadioMenuFlyoutItem
+                            x:Name="Zoom75"
+                            Click="ZoomPresetClick"
+                            GroupName="Zoom"
+                            Tag="75"
+                            Text="75%" />
+                        <RadioMenuFlyoutItem
+                            x:Name="Zoom100"
+                            Click="ZoomPresetClick"
+                            GroupName="Zoom"
+                            Tag="100"
+                            Text="100%" />
+                        <RadioMenuFlyoutItem
+                            x:Name="Zoom125"
+                            Click="ZoomPresetClick"
+                            GroupName="Zoom"
+                            Tag="125"
+                            Text="125%" />
+                        <RadioMenuFlyoutItem
+                            x:Name="Zoom150"
+                            Click="ZoomPresetClick"
+                            GroupName="Zoom"
+                            Tag="150"
+                            Text="150%" />
+                        <RadioMenuFlyoutItem
+                            x:Name="Zoom200"
+                            Click="ZoomPresetClick"
+                            GroupName="Zoom"
+                            Tag="200"
+                            Text="200%" />
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+            <Border
+                Grid.Column="5"
+                Width="1"
+                Margin="4,6"
+                Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+            <Button
+                x:Name="LineEndingButton"
+                Grid.Column="6"
+                Content="Windows (CRLF)"
+                Style="{StaticResource StatusButtonStyle}"
+                ToolTipService.ToolTip="Line endings">
+                <Button.Flyout>
+                    <MenuFlyout>
+                        <RadioMenuFlyoutItem
+                            x:Name="CrLfItem"
+                            Click="LineEndingClick"
+                            GroupName="Eol"
+                            Tag="CrLf"
+                            Text="Windows (CRLF)" />
+                        <RadioMenuFlyoutItem
+                            x:Name="LfItem"
+                            Click="LineEndingClick"
+                            GroupName="Eol"
+                            Tag="Lf"
+                            Text="Unix (LF)" />
+                        <RadioMenuFlyoutItem
+                            x:Name="CrItem"
+                            Click="LineEndingClick"
+                            GroupName="Eol"
+                            Tag="Cr"
+                            Text="Macintosh (CR)" />
+                        <RadioMenuFlyoutItem
+                            x:Name="MixedItem"
+                            Click="LineEndingClick"
+                            GroupName="Eol"
+                            Tag="Mixed"
+                            Text="Keep mixed" />
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+            <Button
+                x:Name="EncodingButton"
+                Grid.Column="7"
+                Content="UTF-8"
+                Style="{StaticResource StatusButtonStyle}"
+                ToolTipService.ToolTip="Encoding">
+                <Button.Flyout>
+                    <MenuFlyout>
+                        <RadioMenuFlyoutItem
+                            x:Name="Utf8Item"
+                            Click="EncodingClick"
+                            GroupName="Enc"
+                            Tag="Utf8"
+                            Text="UTF-8" />
+                        <RadioMenuFlyoutItem
+                            x:Name="Utf8BomItem"
+                            Click="EncodingClick"
+                            GroupName="Enc"
+                            Tag="Utf8Bom"
+                            Text="UTF-8 with BOM" />
+                        <RadioMenuFlyoutItem
+                            x:Name="Utf16LeItem"
+                            Click="EncodingClick"
+                            GroupName="Enc"
+                            Tag="Utf16LittleEndian"
+                            Text="UTF-16 LE" />
+                        <RadioMenuFlyoutItem
+                            x:Name="Utf16BeItem"
+                            Click="EncodingClick"
+                            GroupName="Enc"
+                            Tag="Utf16BigEndian"
+                            Text="UTF-16 BE" />
+                        <RadioMenuFlyoutItem
+                            x:Name="Latin1Item"
+                            Click="EncodingClick"
+                            GroupName="Enc"
+                            Tag="Latin1"
+                            Text="Western (Latin-1)" />
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+        </Grid>
+    </Grid>
+</Window>

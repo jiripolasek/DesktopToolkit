@@ -26,4 +26,20 @@
     <EmbeddedResource Include="@(_WinUINeutralCatalog)" LogicalName="%(Filename)%(Extension)" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)../components/Core/src/JPSoftworks.DesktopToolkit.Core.csproj" />
   </ItemGroup>
+
+  <!-- The XAML pre-compile pass lacks generated types; keep its docs apart so a skipped final compile keeps complete docs. -->
+  <Target Name="_IsolateXamlPreCompileDocs" BeforeTargets="XamlPreCompile" Condition="'@(DocFileItem)' != '' And '@(XamlIntermediateAssembly)' != ''">
+    <ItemGroup>
+      <_FinalDocFileItem Include="@(DocFileItem)" />
+      <DocFileItem Remove="@(DocFileItem)" />
+      <DocFileItem Include="@(XamlIntermediateAssembly->'%(RelativeDir)%(Filename).xml')" />
+    </ItemGroup>
+  </Target>
+  <Target Name="_RestoreFinalDocs" AfterTargets="XamlPreCompile" Condition="'@(_FinalDocFileItem)' != ''">
+    <ItemGroup>
+      <DocFileItem Remove="@(DocFileItem)" />
+      <DocFileItem Include="@(_FinalDocFileItem)" />
+      <_FinalDocFileItem Remove="@(_FinalDocFileItem)" />
+    </ItemGroup>
+  </Target>
 </Project>

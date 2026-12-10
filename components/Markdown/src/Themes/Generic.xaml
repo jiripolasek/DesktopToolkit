@@ -1,0 +1,111 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:JPSoftworks.DesktopToolkit.Controls">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <Color x:Key="MarkdownInkColor">#1F2328</Color>
+            <Color x:Key="MarkdownPaperColor">#FFFFFF</Color>
+            <Color x:Key="MarkdownMutedColor">#59636E</Color>
+            <Color x:Key="MarkdownBorderColor">#D1D9E0</Color>
+            <Color x:Key="MarkdownSubtleColor">#F6F8FA</Color>
+            <Color x:Key="MarkdownInlineCodeColor">#1F818B98</Color>
+            <Color x:Key="MarkdownNoteColor">#0969DA</Color>
+            <Color x:Key="MarkdownTipColor">#1A7F37</Color>
+            <Color x:Key="MarkdownImportantColor">#8250DF</Color>
+            <Color x:Key="MarkdownWarningColor">#9A6700</Color>
+            <Color x:Key="MarkdownCautionColor">#CF222E</Color>
+            <Color x:Key="MarkdownLinkColor">#0969DA</Color>
+            <SolidColorBrush x:Key="MarkdownReaderForeground" Color="{StaticResource MarkdownInkColor}" />
+            <SolidColorBrush x:Key="MarkdownReaderBackground" Color="{StaticResource MarkdownPaperColor}" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Default">
+            <Color x:Key="MarkdownInkColor">#F0F6FC</Color>
+            <Color x:Key="MarkdownPaperColor">#0D1117</Color>
+            <Color x:Key="MarkdownMutedColor">#9198A1</Color>
+            <Color x:Key="MarkdownBorderColor">#3D444D</Color>
+            <Color x:Key="MarkdownSubtleColor">#151B23</Color>
+            <Color x:Key="MarkdownInlineCodeColor">#33656C76</Color>
+            <Color x:Key="MarkdownNoteColor">#4493F8</Color>
+            <Color x:Key="MarkdownTipColor">#3FB950</Color>
+            <Color x:Key="MarkdownImportantColor">#AB7DF8</Color>
+            <Color x:Key="MarkdownWarningColor">#D29922</Color>
+            <Color x:Key="MarkdownCautionColor">#F85149</Color>
+            <Color x:Key="MarkdownLinkColor">#4493F8</Color>
+            <SolidColorBrush x:Key="MarkdownReaderForeground" Color="{StaticResource MarkdownInkColor}" />
+            <SolidColorBrush x:Key="MarkdownReaderBackground" Color="{StaticResource MarkdownPaperColor}" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <StaticResource x:Key="MarkdownInkColor" ResourceKey="SystemColorWindowTextColor" />
+            <StaticResource x:Key="MarkdownPaperColor" ResourceKey="SystemColorWindowColor" />
+            <StaticResource x:Key="MarkdownMutedColor" ResourceKey="SystemColorWindowTextColor" />
+            <StaticResource x:Key="MarkdownBorderColor" ResourceKey="SystemColorWindowTextColor" />
+            <StaticResource x:Key="MarkdownSubtleColor" ResourceKey="SystemColorWindowColor" />
+            <StaticResource x:Key="MarkdownInlineCodeColor" ResourceKey="SystemColorWindowColor" />
+            <StaticResource x:Key="MarkdownNoteColor" ResourceKey="SystemColorWindowTextColor" />
+            <StaticResource x:Key="MarkdownTipColor" ResourceKey="SystemColorWindowTextColor" />
+            <StaticResource x:Key="MarkdownImportantColor" ResourceKey="SystemColorWindowTextColor" />
+            <StaticResource x:Key="MarkdownWarningColor" ResourceKey="SystemColorWindowTextColor" />
+            <StaticResource x:Key="MarkdownCautionColor" ResourceKey="SystemColorWindowTextColor" />
+            <StaticResource x:Key="MarkdownLinkColor" ResourceKey="SystemColorHotlightColor" />
+            <SolidColorBrush x:Key="MarkdownReaderForeground" Color="{StaticResource MarkdownInkColor}" />
+            <SolidColorBrush x:Key="MarkdownReaderBackground" Color="{StaticResource MarkdownPaperColor}" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+    <Style TargetType="local:MarkdownEditor">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:MarkdownEditor">
+                    <Grid
+                        x:Name="EditorChrome"
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <ContentPresenter
+                            x:Name="PART_DocumentPresenter"
+                            HorizontalContentAlignment="Stretch"
+                            VerticalContentAlignment="Stretch" />
+                        <ContentPresenter
+                            x:Name="PART_OverlayPresenter"
+                            HorizontalContentAlignment="Stretch"
+                            VerticalContentAlignment="Stretch" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="DocumentFocusStates">
+                                <VisualState x:Name="DocumentUnfocused" />
+                                <VisualState x:Name="DocumentFocused">
+                                    <VisualState.Setters>
+                                        <Setter Target="EditorChrome.Background" Value="{ThemeResource TextControlBackgroundFocused}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="local:MarkdownViewer">
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="{ThemeResource MarkdownReaderForeground}" />
+        <Setter Property="Background" Value="{ThemeResource MarkdownReaderBackground}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:MarkdownViewer">
+                    <Grid>
+                        <Grid x:Name="PART_Surface" />
+                        <Grid x:Name="PART_FindHost" Canvas.ZIndex="10" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

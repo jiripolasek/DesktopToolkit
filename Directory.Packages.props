@@ -6,6 +6,10 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.2.251219" />
+    <PackageVersion Include="GEmojiSharp" Version="4.1.0" />
+    <PackageVersion Include="HtmlAgilityPack" Version="1.13.1" />
+    <PackageVersion Include="Markdig" Version="1.6.0" />
+    <PackageVersion Include="YamlDotNet" Version="16.3.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.14" />
@@ -21,11 +25,13 @@
     <PackageVersion Update="Microsoft.WindowsAppSDK.WinUI" Version="$(DesktopToolkitWindowsAppSDKVersion)"
                     Condition="'$(MSBuildProjectName)' == 'JPSoftworks.DesktopToolkit.ToastWindows' or
                                '$(MSBuildProjectName)' == 'JPSoftworks.DesktopToolkit.Controls.KeyVisual.DevApp' or
+                               '$(MSBuildProjectName)' == 'JPSoftworks.DesktopToolkit.Controls.Markdown.Notepad' or
                                '$(MSBuildProjectName)' == 'JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.DevApp' or
                                '$(MSBuildProjectName)' == 'JPSoftworks.DesktopToolkit.Gallery'" />
     <PackageVersion Include="Serilog" Version="4.4.0" />
     <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
     <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageVersion Include="Svg.Skia" Version="5.2.4" />
     <PackageVersion Include="WinUIEdit" Version="0.0.5-prerelease" />
   </ItemGroup>
 </Project>

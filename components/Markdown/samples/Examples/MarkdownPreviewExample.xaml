@@ -1,0 +1,63 @@
+﻿<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.MarkdownPreviewExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <StackPanel Spacing="12">
+        <ComboBox
+            AutomationProperties.AutomationId="PreviewMetadataVisibility"
+            AutomationProperties.Name="Show document metadata in"
+            Header="Show document metadata in"
+            SelectedIndex="0"
+            SelectionChanged="MetadataVisibilityChanged">
+            <ComboBoxItem Content="Editor and viewer" />
+            <ComboBoxItem Content="Editor only" />
+            <ComboBoxItem Content="Viewer only" />
+            <ComboBoxItem Content="Neither" />
+        </ComboBox>
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ComboBox
+                HorizontalAlignment="Stretch"
+                AutomationProperties.Name="Editor code block header"
+                Header="Editor code block header"
+                SelectedIndex="1"
+                SelectionChanged="EditorCodeHeaderChanged">
+                <ComboBoxItem Content="Hidden" />
+                <ComboBoxItem Content="Language" />
+                <ComboBoxItem Content="Copy button" />
+                <ComboBoxItem Content="Language and Copy" />
+            </ComboBox>
+            <ComboBox
+                Grid.Column="1"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.Name="Viewer code block header"
+                Header="Viewer code block header"
+                SelectedIndex="3"
+                SelectionChanged="ViewerCodeHeaderChanged">
+                <ComboBoxItem Content="Hidden" />
+                <ComboBoxItem Content="Language" />
+                <ComboBoxItem Content="Copy button" />
+                <ComboBoxItem Content="Language and Copy" />
+            </ComboBox>
+        </Grid>
+        <controls:MarkdownEditor
+            x:Name="Editor"
+            Height="420"
+            AutomationProperties.AutomationId="MarkdownPreviewExample"
+            Text="{x:Bind InitialMarkdown, Mode=OneTime}" />
+        <Expander
+            x:Name="Preview"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Stretch"
+            Header="Read-only viewer">
+            <controls:MarkdownViewer
+                x:Name="Reader"
+                Height="420"
+                ViewportRenderingThreshold="1" />
+        </Expander>
+    </StackPanel>
+</Page>

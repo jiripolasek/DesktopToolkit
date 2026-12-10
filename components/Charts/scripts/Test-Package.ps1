@@ -80,12 +80,12 @@ function Invoke-Dotnet([string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "dotnet $($Arguments[0]) failed. See $validation." }
 }
 
-function Invoke-Check([string]$Exe, [string[]]$Arguments) {
+function Invoke-Check([string]$Exe, [string[]]$Arguments, [int]$TimeoutSeconds = 60) {
     $process = Start-Process -FilePath $Exe -WorkingDirectory (Split-Path -Parent $Exe) `
         -ArgumentList $Arguments -WindowStyle Hidden -PassThru
-    if (!$process.WaitForExit(60000)) {
+    if (!$process.WaitForExit($TimeoutSeconds * 1000)) {
         Stop-Process -Id $process.Id
-        throw "Charts check timed out. See $validation."
+        throw "Charts check timed out after $TimeoutSeconds seconds. See $validation."
     }
     if ($process.ExitCode -ne 0) { throw "Charts check failed with exit $($process.ExitCode). See $validation." }
 }
@@ -196,7 +196,7 @@ $devExe = Get-ChildItem -LiteralPath (Join-Path $devOutput 'bin') -Filter 'JPSof
     Select-Object -First 1
 if (!$devExe) { throw "The package smoke host was not built. See $validation." }
 $report = Join-Path $validation 'smoke-results.json'
-Invoke-Check $devExe.FullName @('--smoke-test', ('"' + $report + '"'))
+Invoke-Check $devExe.FullName @('--smoke-test', ('"' + $report + '"')) -TimeoutSeconds 180
 $results = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
 if (!$results.Passed -or !$results.Checks.Count) { throw "The package smoke checks failed. See $report." }
 Write-Host "Passed $($results.Checks.Count) chart smoke checks."

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../../eng/WinUI.Samples.props" />
+
+  <PropertyGroup>
+    <RootNamespace>JPSoftworks.DesktopToolkit.Controls.Samples</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../src/JPSoftworks.DesktopToolkit.Controls.Markdown.csproj" />
+    <ProjectReference Include="../../Markdown.GEmojiSharp/src/JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp.csproj" />
+    <ProjectReference Include="../../Markdown.Lexilla/src/JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla.csproj" />
+    <ProjectReference Include="../../Markdown.Skia/src/JPSoftworks.DesktopToolkit.Controls.Markdown.Skia.csproj" />
+    <Content Remove="Documents/RedSquirrel.jpg" />
+    <EmbeddedResource Include="Documents/*.md;Documents/*.png;Documents/*.svg;Documents/*.txt" Exclude="Documents/README.md"
+                      LogicalName="MarkdownToolkit.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Examples/*.xaml;Examples/*.xaml.cs"
+                      LogicalName="ExampleSource.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

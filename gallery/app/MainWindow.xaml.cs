@@ -7,6 +7,7 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
@@ -56,11 +57,20 @@ public sealed partial class MainWindow : Window
         this.Navigate(typeof(HomePage));
     }
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(InfoBadge))]
     private void AddNavigationItems(GalleryDestination[] destinations)
     {
         foreach (var destination in destinations)
         {
             var item = new NavigationViewItem { Content = destination.Title, Icon = destination.CreateIcon(), Tag = destination, };
+            if (destination.IsExperimental)
+            {
+                var template = (DataTemplate)Application.Current.Resources["ExperimentalBadgeTemplate"];
+                item.InfoBadge = (InfoBadge)template.LoadContent();
+                AutomationProperties.SetName(item, destination.DisplayTitle);
+                ToolTipService.SetToolTip(item, destination.DisplayTitle);
+            }
 
             this._destinationItems.Add(destination.Id, item);
             this.Navigation.MenuItems.Add(item);
@@ -333,7 +343,7 @@ public sealed partial class MainWindow : Window
 
         string[] suggestions = string.IsNullOrWhiteSpace(sender.Text)
             ? []
-            : GalleryCatalog.Search(sender.Text).Select(destination => destination.Title).ToArray();
+            : GalleryCatalog.Search(sender.Text).Select(destination => destination.DisplayTitle).ToArray();
 
         sender.ItemsSource = suggestions.Length == 0 && !string.IsNullOrWhiteSpace(sender.Text) ? new[] { NoSearchResults } : suggestions;
     }

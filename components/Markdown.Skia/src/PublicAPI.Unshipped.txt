@@ -1,0 +1,4 @@
+#nullable enable
+JPSoftworks.DesktopToolkit.Controls.SkiaSvgRenderer
+JPSoftworks.DesktopToolkit.Controls.SkiaSvgRenderer.RenderAsync(System.IO.Stream! source, JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRenderOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRaster!>!
+JPSoftworks.DesktopToolkit.Controls.SkiaSvgRenderer.SkiaSvgRenderer() -> void

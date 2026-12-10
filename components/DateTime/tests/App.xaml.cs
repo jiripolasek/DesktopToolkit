@@ -17,8 +17,13 @@ public partial class App : Application
 {
     private Window _window = null!;
 
-    public App() => this.InitializeComponent();
+    public App()
+    {
+        this.InitializeComponent();
+    }
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         var content = (FrameworkElement)((DataTemplate)this.Resources["PickerTestContent"]).LoadContent();
@@ -55,11 +60,14 @@ public partial class App : Application
             picker.SetValue(CalendarDateRangePicker.ApplyButtonTextProperty, picker.ApplyButtonText);
             loader.Language = "Second";
             ToolkitLocalization.InvalidateStringResources();
-            Check(Equals(button.Content, "Second PlaceholderText") && AutomationProperties.GetName(button) == "Second PickerName",
+            Check(
+                Equals(button.Content, "Second PlaceholderText") && AutomationProperties.GetName(button) == "Second PickerName",
                 "The existing button did not refresh its visible or accessible name.");
-            Check(presets.PlaceholderText == "Second PresetPlaceholderText" && startLabel.Text == "Second StartDateLabel",
+            Check(
+                presets.PlaceholderText == "Second PresetPlaceholderText" && startLabel.Text == "Second StartDateLabel",
                 "The flyout template retained its old prompt or calendar heading.");
-            Check(Equals(cancel.Content, "Keep cancel") && Equals(apply.Content, "First ApplyButtonText"),
+            Check(
+                Equals(cancel.Content, "Keep cancel") && Equals(apply.Content, "First ApplyButtonText"),
                 "Invalidation overwrote explicit strings or a local value equal to the old default.");
 
             picker.ClearValue(CalendarDateRangePicker.ApplyButtonTextProperty);
@@ -85,6 +93,7 @@ public partial class App : Application
         }
     }
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
     private async Task HeadingFreeTemplateKeepsAccessibleNames(CalendarDateRangePicker picker, TestLoader loader)
     {
         picker.IsEnabled = true;
@@ -99,9 +108,12 @@ public partial class App : Application
         var presets = (ComboBox)root.FindName("PART_Presets");
         var startDate = (CalendarDatePicker)root.FindName("PART_StartDate");
         var endDate = (CalendarDatePicker)root.FindName("PART_EndDate");
-        var startPeer = FrameworkElementAutomationPeer.CreatePeerForElement(start) ?? throw new InvalidOperationException("The start calendar has no automation peer.");
-        var endPeer = FrameworkElementAutomationPeer.CreatePeerForElement(end) ?? throw new InvalidOperationException("The end calendar has no automation peer.");
-        var presetPeer = FrameworkElementAutomationPeer.CreatePeerForElement(presets) ?? throw new InvalidOperationException("The presets have no automation peer.");
+        var startPeer = FrameworkElementAutomationPeer.CreatePeerForElement(start)
+                        ?? throw new InvalidOperationException("The start calendar has no automation peer.");
+        var endPeer = FrameworkElementAutomationPeer.CreatePeerForElement(end)
+                      ?? throw new InvalidOperationException("The end calendar has no automation peer.");
+        var presetPeer = FrameworkElementAutomationPeer.CreatePeerForElement(presets)
+                         ?? throw new InvalidOperationException("The presets have no automation peer.");
         CheckNames("Second");
         presets.Header = "Reporting period";
         Check(presetPeer.GetName() == "Reporting period", "The toolkit name hid the custom preset header.");
@@ -118,18 +130,28 @@ public partial class App : Application
         loader.Language = "Fourth";
         ToolkitLocalization.InvalidateStringResources();
         source.Content = "Updated presets";
-        Check(startPeer.GetName() == "Fourth StartCalendarName" && endPeer.GetName() == "Third EndCalendarName"
-              && presetPeer.GetName() == "Updated presets", "A refresh replaced an explicit or bound automation name.");
+        Check(
+            startPeer.GetName() == "Fourth StartCalendarName"
+            && endPeer.GetName() == "Third EndCalendarName"
+            && presetPeer.GetName() == "Updated presets", "A refresh replaced an explicit or bound automation name.");
 
         void CheckNames(string language)
         {
-            Check(startPeer.GetName() == language + " StartCalendarName" && endPeer.GetName() == language + " EndCalendarName"
-                  && presetPeer.GetName() == language + " PresetLabel" && AutomationProperties.GetName(startDate) == language + " StartDateLabel"
-                  && AutomationProperties.GetName(endDate) == "Departure", "The heading-free template lost a localized or explicit accessible name.");
+            Check(
+                startPeer.GetName() == language + " StartCalendarName"
+                && endPeer.GetName() == language + " EndCalendarName"
+                && presetPeer.GetName() == language + " PresetLabel"
+                && AutomationProperties.GetName(startDate) == language + " StartDateLabel"
+                && AutomationProperties.GetName(endDate) == "Departure",
+                "The heading-free template lost a localized or explicit accessible name.");
         }
     }
 
-    private static void DateFormatUpdatesSelectionAndDraft(CalendarDateRangePicker picker, DropDownButton button, ComboBox presets, TextBlock summary)
+    private static void DateFormatUpdatesSelectionAndDraft(
+        CalendarDateRangePicker picker,
+        DropDownButton button,
+        ComboBox presets,
+        TextBlock summary)
     {
         var originalCulture = CultureInfo.CurrentCulture;
         var originalStrings = picker.Strings;
@@ -143,7 +165,8 @@ public partial class App : Application
             var end = start.AddDays(7);
             picker.Selection = new(new DateRange(start, end));
             const string range = "2026-11-09 / 2026-11-02";
-            Check(Equals(button.Content, range) && AutomationProperties.GetItemStatus(button) == range && summary.Text == range + " (8)",
+            Check(
+                Equals(button.Content, range) && AutomationProperties.GetItemStatus(button) == range && summary.Text == range + " (8)",
                 "The XAML date format did not produce ISO dates in the requested range order.");
 
             var singleDay = new DateRange(start, start);
@@ -152,18 +175,22 @@ public partial class App : Application
             Check(summary.Text == "2026-11-02 (1)", "A single-day draft did not show one ISO date.");
 
             picker.DateFormat = "MMMM dd";
-            Check(Equals(button.Content, $"{end:MMMM dd} / {start:MMMM dd}") && summary.Text == $"{start:MMMM dd} (1)",
+            Check(
+                Equals(button.Content, $"{end:MMMM dd} / {start:MMMM dd}") && summary.Text == $"{start:MMMM dd} (1)",
                 "Changing to a regional format did not refresh the selection and its independent draft.");
             picker.DateFormat = "T";
-            Check(Equals(button.Content, "09 / 02") && summary.Text == $"{start:d} (1)",
+            Check(
+                Equals(button.Content, "09 / 02") && summary.Text == $"{start:d} (1)",
                 "An invalid date-only format did not restore the localized range and single-day formats.");
 
             picker.DateFormat = "O";
             picker.Selection = new(singleDay);
-            Check(Equals(button.Content, "2026-11-02") && AutomationProperties.GetItemStatus(button) == "2026-11-02",
+            Check(
+                Equals(button.Content, "2026-11-02") && AutomationProperties.GetItemStatus(button) == "2026-11-02",
                 "A committed single day did not show and announce one ISO date.");
             picker.ClearValue(CalendarDateRangePicker.DateFormatProperty);
-            Check(Equals(button.Content, start.ToString("d", culture)) && summary.Text == $"{start:d} (1)",
+            Check(
+                Equals(button.Content, start.ToString("d", culture)) && summary.Text == $"{start:d} (1)",
                 "Clearing DateFormat did not restore the regional short date.");
         }
         finally
@@ -180,19 +207,22 @@ public partial class App : Application
         var originalStrings = picker.Strings;
         picker.Strings = new() { PlaceholderText = "Range hint", PresetPlaceholderText = "Preset hint" };
         ToolkitLocalization.InvalidateStringResources();
-        Check(Equals(button.Content, string.Empty) && presets.PlaceholderText == string.Empty,
+        Check(
+            Equals(button.Content, string.Empty) && presets.PlaceholderText == string.Empty,
             "An empty XAML placeholder was replaced by a localized prompt.");
         Check(AutomationProperties.GetName(button) == picker.Strings.PickerName, "Hiding the prompt removed the picker's accessible name.");
 
         picker.Header = "Report dates";
-        Check(Equals(button.Content, string.Empty) && AutomationProperties.GetName(button) == "Report dates",
+        Check(
+            Equals(button.Content, string.Empty) && AutomationProperties.GetName(button) == "Report dates",
             "Adding a header replaced the explicitly empty prompt or lost the accessible name.");
         picker.ClearValue(CalendarDateRangePicker.PlaceholderTextProperty);
         Check(Equals(button.Content, "Range hint"), "Clearing the range prompt with a header did not restore Strings.");
         picker.PlaceholderText = string.Empty;
         picker.PlaceholderText = null;
         picker.ClearValue(CalendarDateRangePicker.PresetPlaceholderTextProperty);
-        Check(Equals(button.Content, "Range hint") && presets.PlaceholderText == "Preset hint",
+        Check(
+            Equals(button.Content, "Range hint") && presets.PlaceholderText == "Preset hint",
             "Resetting a prompt did not restore Strings.");
         picker.Strings = new() { PlaceholderText = " " };
         Check(Equals(button.Content, originalStrings.PlaceholderText), "A whitespace-only prompt did not restore the localized default.");
@@ -201,7 +231,8 @@ public partial class App : Application
         picker.Strings = new() { PlaceholderText = string.Empty, PresetPlaceholderText = string.Empty };
         Check(Equals(button.Content, string.Empty) && presets.PlaceholderText == string.Empty, "Strings could not suppress a placeholder.");
         var source = new ContentControl { Content = "Bound hint" };
-        picker.SetBinding(CalendarDateRangePicker.PlaceholderTextProperty, new Binding { Source = source, Path = new PropertyPath("Content") });
+        picker.SetBinding(
+            CalendarDateRangePicker.PlaceholderTextProperty, new Binding { Source = source, Path = new PropertyPath("Content") });
         Check(Equals(button.Content, "Bound hint"), "A bound placeholder did not override Strings.");
         picker.Strings = originalStrings;
         source.Content = string.Empty;
@@ -224,13 +255,15 @@ public partial class App : Application
             {
                 picker.IsEnabled = normal.IsEnabled = state != "Disabled";
                 picker.Selection = null;
-                Check(VisualStateManager.GoToState(button, state, false) && VisualStateManager.GoToState(normal, state, false),
+                Check(
+                    VisualStateManager.GoToState(button, state, false) && VisualStateManager.GoToState(normal, state, false),
                     $"The native button template did not enter {state}.");
                 await Task.Yield();
                 var expected = picker.IsEnabled ? hint.Foreground : RenderedText(normal).Foreground;
                 Check(Equals(RenderedText(button).Foreground, expected), $"The rendered {theme} {state} hint used the wrong brush.");
                 picker.Selection = selection;
-                Check(Equals(RenderedText(button).Foreground, RenderedText(normal).Foreground),
+                Check(
+                    Equals(RenderedText(button).Foreground, RenderedText(normal).Foreground),
                     $"The rendered {theme} {state} selection did not use the native button brush.");
             }
         }
@@ -256,12 +289,15 @@ public partial class App : Application
     {
         public string Language { get; set; } = string.Empty;
 
-        public string? GetString(string catalogName, string key) => key switch
+        public string? GetString(string catalogName, string key)
         {
-            "DateRangeFormat" => this.Language + " {0:dd}-{1:dd}",
-            "PlaceholderText" or "PickerName" or "ApplyButtonText" or "PresetPlaceholderText" or "StartDateLabel"
-                or "StartCalendarName" or "EndCalendarName" or "PresetLabel" => this.Language + " " + key,
-            _ => null,
-        };
+            return key switch
+            {
+                "DateRangeFormat" => this.Language + " {0:dd}-{1:dd}",
+                "PlaceholderText" or "PickerName" or "ApplyButtonText" or "PresetPlaceholderText" or "StartDateLabel" or "StartCalendarName"
+                    or "EndCalendarName" or "PresetLabel" => this.Language + " " + key,
+                _ => null,
+            };
+        }
     }
 }

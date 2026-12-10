@@ -1,0 +1,555 @@
+# Markdown editor and viewer
+
+`MarkdownEditor` lets people write directly in a formatted WinUI 3 document. The control exposes Markdown through its `Text` dependency property. Win2D draws the document. The editor and viewer share a read-only document model and heading outline.
+
+For a standalone development window, run the built `JPSoftworks.DesktopToolkit.Controls.Markdown.ControlTests.exe --edit <path-to-readme>`. It opens the Gallery editor sample with the selected file and its repository context. The [release guide](../samples/Documents/ReleaseGuide.md) exercises metadata, table cells and navigation.
+
+## Code block highlighting
+
+The optional Lexilla provider highlights C#, C++, JavaScript, JSON, HTML, XML/XAML and YAML in both controls. Set `CodeHighlighter` on their shared configuration. The Gallery example includes a C# comment you can edit inline. [Provider setup and host options](../../Markdown.Lexilla/src/PACKAGE.md)
+
+## Share a Markdown configuration
+
+`MarkdownDocumentSnapshot.Parse(text)` uses the GitHub dialect supplied by the installed library. An explicit enum mask, including `GitHub` or a flags enum's `All` member, is compiled into the calling app. Rebuild the app to pick up newly added flags in those masks.
+
+`OpenImageAsync` supplies a stream of encoded image bytes to the viewer and canvas editor. Both PNGs and SVGs use this callback. Inspect `request.Image.Attributes` for case-insensitive, HTML-decoded attributes such as `srcset` or `data-credit`. The request also includes the original HTML tag, authored dimensions, and document base. Return a fresh stream for a handled image or null for normal URI loading. The control takes ownership of the returned stream.
+
+**Treat destinations as untrusted input.** `ResolveResource` proposes an address. A non-null `ResolvedUri` can identify a file, private network target or custom scheme that the built-in loader would reject. Both image and link callbacks can see these requests, including unresolved ones.
+
+- In `OpenImageAsync`, supply a fresh stream only for an address your host authorizes. If you fetch the data yourself, restrict schemes, file roots, network destinations and every redirect. Return null to let the control apply its own loading policy.
+- In `HandleLink`, return true after handling a link or to block it. Return false to let the control apply its navigation policy. Validate the target before handing it to a browser, file handler or other application.
+- For private draft addresses, the control checks `ResourceTransfer` ownership before calling the provider. These addresses bypass the ordinary resolver.
+
+If your host stages images until Save, put the private address in the image destination, for example `<img src="draft-asset:7f31" alt="Survey photo">`. Resolve `request.Address` against the owning draft. A custom attribute such as `data-asset` can carry metadata, but a placeholder `src` with an ID only in that attribute gives an exporter no image address to rewrite.
+
+Give the editor and its preview the same `ResourceOwnerId`. Use a distinct, nonempty `Guid` for each draft, even when two drafts share a `MarkdownConfiguration` and `DocumentUri`. The owner travels with image, link and transfer requests. [Staging and exporting images](#stage-and-export-images)
+
+Both controls use the Windows SVG renderer for basic vector artwork by default. SVGs containing text use the missing-image indicator with this renderer. For Shields badges, system-font labels and more complex artwork, install `JPSoftworks.DesktopToolkit.Controls.Markdown.Skia` and select its renderer on the shared configuration.
+
+```csharp
+using JPSoftworks.DesktopToolkit.Controls;
+
+var configuration = new MarkdownConfiguration { SvgRenderer = new SkiaSvgRenderer() };
+editor.Configuration = viewer.Configuration = configuration;
+```
+
+To supply your own renderer, implement `IMarkdownSvgRenderer` from the base Markdown package. Its `RenderAsync` method receives the stream from the normal image loader and a `MarkdownSvgRenderOptions` with the selected source URI and enclosing image attributes. Pass the intrinsic viewport as a `Windows.Foundation.Size` in logical pixels to `options.GetPixelSize(intrinsicSize)`. It applies the host's size and display scale and returns a `Windows.Graphics.SizeInt32` in physical pixels. Return both sizes and the tightly packed premultiplied BGRA8 pixels in a `MarkdownSvgRaster`. Leave the input stream open.
+
+Changing `SvgRenderer` refreshes displayed SVGs in both controls. The Skia renderer supports static artwork with same-document and embedded resources.
+
+Both controls follow their inherited light or dark theme when displaying an HTML `<picture>`. The first supported `<source>` matching `prefers-color-scheme` or applying to both themes supplies the image. Each `srcset` uses its first valid candidate. The nested `<img src>` supplies the fallback and owns the alt text and dimensions. `request.Address` and `request.ResolvedUri` identify the selected asset. `request.Image.Url` preserves the authored `<img src>` across theme changes.
+
+`MeasureImage` receives the authored image, its decoded dimensions when available, the available width, and its default display size. An image alone in a paragraph uses its natural size up to the available width. Images alongside text or inside table cells use thumbnail sizing. Authored width and height take precedence in each case. Use `layout.Placement` to customize sizing for a particular location, such as `MarkdownImagePlacement.TableCell`. Changing the callback updates the layout without fetching the image again. The [Gallery sample](../samples/Examples/MarkdownToolkitExample.xaml.cs) shows both hooks.
+
+`HandleLink` can consume an activated link by returning true. Returning false continues with the built-in fragment or URI handling. Handle the viewer's `BlockRendering` event to present a block, such as a fenced diagram, with a native element.
+
+Assign the same `MarkdownConfiguration` to a `MarkdownEditor` and a `MarkdownViewer`. Each control also works with its default GitHub README settings.
+
+```csharp
+var options = new MarkdownConfiguration
+{
+    ReadFeatures = MarkdownFeatures.GitHub | MarkdownFeatures.DefinitionLists,
+    WriteFeatures = MarkdownFeatures.GitHub & ~MarkdownFeatures.Footnotes,
+    Theme = (ResourceDictionary)Resources["JournalMarkdownTheme"],
+};
+editor.Configuration = options;
+viewer.Configuration = options;
+viewer.Document = editor.Document;
+editor.DocumentChanged += (_, _) => viewer.Document = editor.Document;
+```
+
+In this example the canvas editor reads existing footnotes and both forms of definition list. Its Insert footnote command is disabled. Creating a definition list writes GitHub-compatible HTML. To write a Markdown term followed by a colon-prefixed definition, include `DefinitionLists` in both feature sets.
+
+- `ReadFeatures` selects the Markdown dialect used for source text. Optional flags cover pipe tables, task lists, alerts, strikethrough, footnotes, bare links, raw HTML, and Markdown definition lists. `None` keeps base Markdown, including ordinary links, images, lists, headings, and fenced code.
+- `WriteFeatures` controls the optional syntax that formatted commands and their typing shortcuts can introduce. `options.CanAuthor(feature)` checks both dialects, feature prerequisites and the formatting policy. For a toolbar, also consult `editor.Formatting` for availability at the current selection. Edits within existing constructs preserve their source format. Opening, editing source, and saving preserve the supplied Markdown. Rich paste also applies the host formatting policy to the incoming fragment. Bare URLs in prose follow the reader's automatic-link setting.
+- A snapshot captures its reading dialect. Replacing a configuration with the same reading flags, emoji provider and block registrations in the same order preserves the editor revision, selection and undo history. This also applies when you assign a document before setting a theme or write policy. Reuse the same extension instances when rebuilding a configuration.
+- Changing the reading flags, provider or registrations reparses the editor and a text-backed viewer. A viewer bound to `Document` always uses the supplied revision, including its dialect and heading identities.
+- To inspect a document before export, parse it with the dialect you want to check and compare `snapshot.UsedFeatures & ~options.WriteFeatures`. For example, an imported README can retain footnotes even when the editor only authors a smaller set of features.
+
+Bind `MarkdownEditor.Text` one way when the host chooses the file and saves explicitly. Local edits update the control's `Text` and `Document`, and the next bound value loads a fresh document. A two-way binding also writes edits to the source according to its update trigger. Assigning `editor.Document` loads that exact snapshot, uses its reading dialect for subsequent edits, and resets selection and undo history. Use `ReplaceSource` for an undoable source edit. A `DocumentChanged` handler can read the committed text, formatting and undo state together.
+
+When a control first publishes a local value over a one-way runtime binding, it keeps the host binding on a private input in the same XAML namescope. `GetBindingExpression` on the public property then returns the forwarding binding. Hosts that inspect the original binding's converter or path should retain their `Binding` instance.
+
+To let writers create lists, headings, quotes and paragraphs in a pipe-table cell, set `options.WriteFeatures |= MarkdownFeatures.HtmlBlocksInPipeTableCells`. The GitHub profile already displays existing cell blocks and allows text corrections. Clear the flag from `ReadFeatures` to use ordinary inline cells. Both pipe tables and HTML must be enabled for structured cells. The Gallery's **Blocks in pipe cells** setting demonstrates all three modes.
+
+By default, the editor and viewer honor HTML `align` on divs, paragraphs, and headings. To enable the editor's **Paragraph > Block alignment** menu, set `options.WriteFeatures |= MarkdownFeatures.BlockAlignment`. To display the same source with the host's default alignment, clear `BlockAlignment` from `ReadFeatures`. Table column alignment has its own commands.
+
+The GitHub profile recognizes single- and double-tilde strikethrough and Unicode emoji shortcodes such as `:rocket:`. Copy as Markdown preserves the original alias. Clear `EmojiShortcodes` from `WriteFeatures` to keep newly typed aliases literal while reading existing ones. The same flag controls emoji independently when `ToolkitExtensions` is enabled.
+
+Install `JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp` and set `options.EmojiProvider = new GEmojiSharpProvider()` to enable the GitHub catalog, including image-only names such as `:shipit:`. The Gallery uses this provider. Unicode uses the system font. Emoji artwork follows the surrounding font size and bypasses `MeasureImage`. It copies as its shortcode and displays the literal alias if loading fails. Handle `OpenImageAsync` to serve your own bytes. The request identifies the authored alias in `Image.EmojiShortcode`. [Provider usage](../../Markdown.GEmojiSharp/src/PACKAGE.md)
+
+Implement `IMarkdownEmojiProvider.Resolve(string shortcode)` for a custom catalog. The argument includes both colons. Return `MarkdownEmoji.FromUnicode(...)`, `MarkdownEmoji.FromImage(...)`, or null to try the built-in Unicode mapping. Keep lookups local, stable and thread-safe. Assigning a new provider reparses the editor and any viewer bound to text. A viewer given a snapshot keeps that snapshot's provider.
+
+`editor.SetBlockAlignment(TextAlignment.Center)` updates the nearest supported HTML block. On a top-level Markdown paragraph or heading it wraps the original Markdown in a div. Left, center, and right are supported. Pass `null` to remove the explicit alignment and inherit from the containing block. Each change can be undone in one step.
+
+`Theme` is a WinUI `ResourceDictionary`. The canvas and viewer share brush keys such as `BodyForeground`, `LinkForeground`, `TableBorderBrush`, `TableAlternateRowBackground`, and `CodeBlockBackground`. The same metrics and alert icon templates apply to both controls. Use `ThemeDictionaries` for light, dark, and high contrast. Local `RenderResources` overrides shared theme entries. Replace `options.Theme` to switch themes or call `options.RefreshTheme()` after editing the dictionary in place.
+
+In the Gallery, change **Footnotes** to try both policies on an open document. Choose **Journal theme** from the toolbar overflow to apply the sample's light and dark brushes.
+
+## Respond to a failed operation
+
+The editor and viewer keep the original Markdown available when a block cannot be displayed. The editor attempts a literal insertion for failed input and can switch to a multiline source view if the canvas fails repeatedly. A host can use the built-in notices or provide its own.
+
+```csharp
+configuration.ShowRecoveryNotifications = false;
+editor.Failed += (_, args) =>
+{
+    var issue = args.Diagnostic;
+    System.Diagnostics.Debug.WriteLine($"{issue.Code} {issue.Operation} {issue.Recovery}");
+};
+viewer.DiagnosticsChanged += (_, _) => UpdateIssues(viewer.Diagnostics);
+```
+
+`UpdateIssues` is a host callback. Each control keeps up to 64 distinct diagnostics for its current revision. Optional source ranges use UTF-16 offsets. The event includes the exception type when available and omits its message and the source.
+
+After correcting a renderer or restoring image access, call `RefreshRendering()` on each affected control. This retries failed images as they become visible, keeps loaded images and pending requests, and leaves undo history intact. A provider that fails again produces a new diagnostic. [Recovery tests](../tests/App.Recovery.cs)
+
+## Host selections and toolbars
+
+Read `editor.Selection` before opening a host command. Its `Document`, `AnchorSourceOffset`, and `ActiveSourceOffset` identify both ends in the committed Markdown. The active end is the caret. `SourceStart` and `SourceLength` give the normalized UTF-16 range in either direction. Subscribe to `SelectionChanged` to follow caret moves, direction changes, and document revisions.
+
+```csharp
+MarkdownSelection saved = editor.Selection;
+await ShowCommentDialogAsync();
+if (editor.TrySetSelection(saved))
+{
+    editor.FocusDocument();
+}
+```
+
+Restoring also works on a read-only editor. The call reveals the active end and lets the host decide when to return focus. It returns false if the document has changed, either endpoint is in hidden front matter, or keyboard input is pending. To select a known source range, pass `new MarkdownSelection(editor.Document, anchorSourceOffset, activeSourceOffset)`. Offsets count UTF-16 code units. The editor maps them to visible caret positions. Keep the captured object when restoring a selection across empty cells or restoring Select All.
+
+Read `editor.Formatting` on `FormattingChanged` to update a toolbar. Use `BlockKind` for the block at the active end and `ParagraphStyleName` for its localized label. `HeadingLevel` is 1 through 6 for headings and 0 elsewhere. `ListStyle` identifies unordered, ordered, and task items, including when the caret is in a nested code block. `CodeLanguage` returns the declared identifier, such as `cs` or `mermaid`, or null for unlabeled code and prose.
+
+The toolbar identifies a section summary with `MarkdownBlockKind.CollapsibleSection`. Within a section, `Formatting.CollapsibleSectionOpenByDefault` reports its authored `open` attribute. It is null outside a section. Expanding a section to read it does not edit that attribute.
+
+Formatting, insertion, selection and history commands report whether they applied a change. `TrySetSelection` reports whether the supplied range was accepted, including an already-current range. Await `PasteAsync()` for rich clipboard content or `PastePlainTextAsync()` for literal text. Both return true only when the document was edited.
+
+## Limit formatting in a composer
+
+Set `MarkdownEditor.MaxContentWidth` to limit the text column to a reading width, such as 880 for a GitHub README look. `MarkdownViewer.MaxContentWidth` does the same for the viewer. The column stays centered and the gutter follows it. Compact editors ignore the limit.
+
+Set MarkdownEditor.IsCompact to give a message field a small, even horizontal margin. Tab and Shift+Tab follow the surrounding controls. Enter supports multiline drafts, and lists keep their bullets and nesting. Set the formatting policy independently to choose which styles people can add.
+
+```csharp
+var composerOptions = new MarkdownConfiguration
+{
+    FormattingPolicy = new MarkdownFormattingPolicy(
+        MarkdownTextFormat.Bold | MarkdownTextFormat.Italic | MarkdownTextFormat.InlineCode,
+        MarkdownBlockFormatOptions.BulletedLists | MarkdownBlockFormatOptions.OrderedLists),
+    WriteFeatures = MarkdownFeatures.None,
+    PasteOptions = MarkdownPasteOptions.BrowserFormatting,
+};
+composer.IsCompact = true;
+composer.Configuration = composerOptions;
+
+// A sent message keeps its own revision as the next draft is edited.
+sentBubble.Document = composer.Document;
+composer.LoadSource(string.Empty);
+
+// Use an independent reader for incoming Markdown.
+assistantBubble.Text = replyMarkdown;
+```
+
+`FormattingPolicy` applies to formatted commands, keyboard formatting, typed block markers, browser HTML and pasted Markdown. `Formatting.AvailableFormats` reflects the selection and the policy. `ActiveFormats` can still report a style from an opened file. Clipboard range transfer, optional syntax, link handling and image loading retain their individual configuration settings.
+
+To remove disallowed styles from an imported draft or an export, call `MarkdownFormatting.StripDisallowed(source, composerOptions)`. It returns Markdown, preserves allowed formatting and keeps literal code readable when its formatting is removed. To offer cleanup as an undoable editor action, pass that result to `composer.ReplaceSource`. Opening a document or changing the policy keeps the original markup.
+
+The Gallery's **Markdown viewer > Chat messages** example uses a virtualizing WinUI list, a local Send action, and a fresh editor history for each draft. The host owns delivery and can update the active reply's viewer as text arrives. Each new text revision incurs Markdown parsing and layout. Hosts streaming responses can combine incoming chunks before assigning the visible reply. [Chat example](../samples/Examples/MarkdownChatExample.xaml.cs)
+
+## Find and Replace
+
+Ctrl+F opens Find on either control. Ctrl+H opens Replace in an editable document. F3 and Shift+F3 navigate results. A host can open the same UI with `editor.ShowFindBar(replace: true)`, or set `configuration.IsFindBarEnabled = false` and build its own.
+
+```csharp
+var options = MarkdownSearchOptions.WholeWord;
+var match = editor.FindNext("station", options: options);
+if (match is not null)
+{
+    editor.RevealMatch(match);
+    // The preview displays editor.Document.
+    viewer.RevealMatch(match);
+}
+
+int changed = editor.ReplaceAll("station", "site", options);
+if (changed > 0)
+{
+    editor.Undo();
+}
+```
+
+`FindAll` returns matches in reading order. `FindNext` and `FindPrevious` accept a previous result and a `wrap` argument. `ReplaceMatch` changes just one result. Search the new revision after any edit. Searching includes folded text and table cells and follows the control's metadata visibility setting. [Search tests](../tests/App.Search.cs)
+
+The editor and viewer use the same Win2D layout and drawing code. At the same content width, a shared theme gives them matching text wrapping, heading sizes, block spacing, image sizes, and table geometry. The editor adds a caret and editing adorners. Hosts can choose different code headers and front matter visibility for each mode. In the viewer, Tab and Shift+Tab select links, and Enter opens the selected link through the host's link handler. The viewer has 16 DIPs of padding on all sides. The standard editor reserves another 22 DIPs on the left for block handles, so a viewer of the same outer width has more room for text. Set `Padding` in a `MarkdownViewer` style to change those insets independently of your application's `MarkdownEditor` style.
+
+For a chat bubble, set `Padding="0"` on the viewer and apply the bubble padding to its parent. After its first Win2D layout, short prose fits its widest line and starts at the same left edge as the author label. A stretched viewer uses the width its parent assigns. When the parent offers unlimited width, the window width supplies the wrapping limit. Tables, rules, percentage-width images, alert and code headers, and virtualized documents use the available text column.
+
+The viewer grows to its document height up to the height offered by its parent. When a vertical `StackPanel` or page `ScrollViewer` offers unlimited height, the viewer uses the window's XAML root height as its limit and scrolls longer documents internally. Use `Height` or `MaxHeight` to set a smaller reading area. [Viewer sizing tests](../tests/App.ViewerCanvas.cs)
+
+Large documents automatically lay out text around the viewport. A positive `ViewportRenderingThreshold` also enables windowed layout at the specified source length. Registered block extensions and `BlockRendering` can supply native elements inside the same canvas. [Viewport rendering tests](../tests/App.BlockViewport.cs)
+
+Matches expose `SourceStart` and `SourceLength` in the searched snapshot. Slice the original source with `Substring(match.SourceStart, match.SourceLength)`.
+
+## Win2D document editor
+
+A custom viewer template needs a stretched `Grid` named `PART_Surface` for the document. Add a `Grid` named `PART_FindHost` above it to host the built-in Find bar.
+
+To restyle the editor, set its `Style` or `Template`. The control template hosts the editing surface in a stretched `ContentPresenter` named `PART_DocumentPresenter`. Add a second presenter named `PART_OverlayPresenter` above it to position the built-in Find bar separately. With only the document presenter, the editor overlays Find there. The default chrome uses the `DocumentFocused` and `DocumentUnfocused` visual states. Replacing the template preserves the document, selection and undo history.
+
+`MarkdownEditor` draws the document, caret, selection, images and tables on one native Win2D surface.
+
+The document surface uses the WinUI `TextControlBackgroundFocused` brush while you edit or use an editor menu. Override that brush in `MarkdownEditor.Resources` to customize the focused fill for one editor. On a host-defined flyout or a formatting command bar, set the attached `MarkdownEditor.MenuOwner` property to the editor to keep that appearance while its menu is open.
+
+Click an image to reveal its corner grip and properties button. Drag the body to move the image or the corner to resize it. Double-click the image or choose **Image properties** from its context menu to edit its address, alternative text, title, width, and height. Width accepts pixels or a percentage. Leaving one dimension empty preserves the original proportions. Sizing a Markdown image writes an HTML `img` tag. **Reset image size** clears the dimensions. These commands also work in table cells.
+
+Enter creates a paragraph at the caret. At the end of a heading it starts body text. The first picker in the Gallery toolbar shows the current paragraph style. Use it for headings and quotes. Choose **Lists** for bullets, numbering, and tasks. Choosing a different list type converts every item on that list level, as in a word processor, while nested levels keep their own type. Choosing the active list style again returns only the selected items to body text. In an empty paragraph, type `-`, `+`, or `*` to start a bulleted list, then type the first item. A space after the marker is optional. Enter creates the next item. Tab nests it under the preceding item, and Shift+Tab moves it up one level. Both work before you type a label and move any children with the item. Enter, Backspace, or Delete on an empty item returns to body text. Backspace and Delete also clear an empty quote or fenced block.
+
+With focus in the formatted document, use these shortcuts on the paragraphs in the selection, or on the paragraph at the caret. The **Paragraph style** and **Lists** menus show them beside their commands.
+
+| Shortcut | Block style |
+| --- | --- |
+| Ctrl+Alt+0 | Body paragraph |
+| Ctrl+Alt+1 through Ctrl+Alt+6 | Heading 1 through Heading 6 |
+| Ctrl+Shift+7 | Numbered list |
+| Ctrl+Shift+8 | Bulleted list |
+| Ctrl+Shift+9 | Task list |
+| Ctrl+Shift+Q | Block quote |
+
+The heading, list, and quote shortcuts toggle. Blocks without the style get it first, and once every selected block has it, the same shortcut returns them all to body text in one undo step. A different heading level replaces the current one. Ctrl+Alt+0 always sets body text. Blocks that cannot take a style, such as code blocks and tables, are skipped. A selection that ends at the start of a paragraph leaves that paragraph alone. `SetHeadingLevel` never toggles. AltGr (right Alt) does not trigger these shortcuts, so it still types characters such as ~ and `.
+
+### Customize shortcuts
+
+`MarkdownEditor.Shortcuts` holds the shortcut of every editor command, such as headings, lists, bold, links, and Find. Assign a `MarkdownShortcut` to rebind a command, or call `Clear` to remove its shortcut so the key reaches the host. Assigning a key that another command uses moves it. `Reset` restores `MarkdownEditorShortcuts.Defaults`. A shortcut needs Ctrl unless its key is a function key. Built-in menus read their labels from the table, and `GetText` gives the same text for host menus. `ExecuteCommand` runs a command without its shortcut, for host accelerators and buttons. Text editing keys, such as arrows, Enter, Tab, clipboard, undo, and redo, are not part of the table.
+
+```csharp
+editor.Shortcuts.Clear(MarkdownEditorCommand.Find);
+editor.Shortcuts[MarkdownEditorCommand.Heading1] = new(VirtualKey.Number1, VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift);
+menuItem.KeyboardAcceleratorTextOverride = editor.Shortcuts.GetText(MarkdownEditorCommand.Heading1);
+```
+
+To change a GitHub alert, right-click its title or body and choose **Alert type**, or press **Shift+F10** inside it. Choose **Note**, **Tip**, **Important**, **Warning**, or **Caution**. **Block quote** removes the alert title and keeps the quoted contents. The paragraph-style button also offers these choices and can turn a body paragraph or an ordinary quote into an alert. Hosts can call `MarkdownEditor.SetAlertKind` and read `Formatting.AlertKind` and `Formatting.CanChangeAlertKind`.
+
+At the start of a list item, type `[ ]` or `[x]` followed by Space to create a checkbox. With the caret in a task, press **Ctrl+Space** to check or uncheck it. **Task complete** in the **Lists** menu and the **Shift+F10** context menu shows the current state. Type a label such as `(Optional) Open a followup issue` normally. The editor saves the opening parenthesis as `\(` for GitHub. Pasting a Markdown checklist into an empty body paragraph keeps its checkboxes. [GitHub task lists](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#task-lists)
+
+Double-click a word to select it. Hold the second click and drag to extend the selection by whole words. Click a third time in the same spot to select its entire paragraph, including wrapped lines. In a list or table, the selection stays within the current paragraph or cell. In a code block, a triple-click selects one line of code. Drag through text to select a range. Drag the selection to move it, hold Ctrl to copy it, or press Escape to cancel. Each drop is one undo step.
+
+To copy into Excel, right-click a cell and choose **Copy table**, or choose **Copy row** or **Copy column** from its row or column menu. For a smaller rectangle, select from one corner cell to the opposite corner and press Ctrl+C. Excel receives separate cells, including multiline values. A cell containing only a link stays clickable in Excel. When a sentence contains a link, Excel keeps the sentence as text and Word keeps the link on its original words. A selection within one cell copies only the highlighted text.
+
+Ctrl+V preserves supported formatting from a browser. In an existing Markdown or HTML table, an Excel range replaces cell values starting at the current cell. A rectangular Markdown pipe table grows to fit. In an ordinary paragraph, pasting multiple Excel cells creates a table with the first row as its header. One undo restores the source and original selection. A range that crosses a merged cell or the edge of an HTML table shows an explanation. Ctrl+Shift+V always pastes literal text.
+
+All paste options are enabled by default. A host that wants to fill existing cells within fixed table bounds and paste ordinary text from browsers can set `configuration.PasteOptions = MarkdownPasteOptions.TableRanges;`. Link and image resolution still use the host's resource policy. [Clipboard interop tests](../tests/App.ClipboardInterop.cs)
+
+Select words in one paragraph or table cell and paste an HTTP or HTTPS address to turn them into a link. Set `ShouldLinkOnPaste` to choose which addresses become links. The callback receives the authored address, the document URI and the resolution for that host. A selection covering an existing link label updates its destination. Ctrl+Shift+V pastes the clipboard text as a replacement. Inline code and fenced code also use text replacement. Undo restores the original Markdown and selection.
+
+Choose **Insert** > **Footnote** in the Gallery toolbar or **Insert footnote** from the context menu to add a reference at the caret and start writing its note. You can also type `[^survey]` in the text and `[^survey]: Your note.` in a separate paragraph. Ctrl+click a superscript to edit its definition. The viewer numbers notes by first reference and collects them at the bottom. Each return link goes back to the particular reference that you followed. [GitHub footnotes](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#footnotes)
+
+Apply **Bold**, **Italic**, **Underline**, or **Inline code** to selected text or turn them on before typing. Use Ctrl+B, Ctrl+I, Ctrl+U, or Ctrl+E, respectively. Press Ctrl+E again to resume ordinary text. The editor saves code spans with backticks in Markdown and `<code>` in HTML blocks. **More text formats** offers strikethrough, superscript, and subscript. The buttons follow the caret and selection. A host can use the editor's `Formatting` property and `FormattingChanged` event to build its own toolbar. Superscript, subscript, and underline use GitHub's `<sup>`, `<sub>`, and `<ins>` tags. Both the canvas editor and the viewer display them in prose, link labels, and table cells. Copying a formula as plain text keeps the original characters.
+
+The canvas editor and `MarkdownViewer` display HTML `<ul>` and `<ol>` lists with nested items, links, and inline formatting. Numbered lists honor `start`, `reversed`, `type`, and item-level `value`. Enter splits an item, Shift+Enter adds a line break, and Tab or Shift+Tab changes its nesting. The item grip moves its children with it. Enter on an empty final item moves up one level or leaves the outermost list.
+
+Choose **Lists** > **Definition list** to use the current paragraph as a glossary term. The GitHub README format writes HTML `<dl>`, `<dt>`, and `<dd>`. Terms and rich descriptions stay on the document surface. Enter moves from a term into its description. Enter inside a description starts a paragraph. Enter on its empty final paragraph starts the next term, and Enter on an empty new term leaves the list. Shift+Enter adds a line break. **Add another term** and **Add another description** extend the same entry. Drag its grip to move its terms and descriptions together.
+
+Add `MarkdownFeatures.DefinitionLists` to `ReadFeatures` to recognize definitions introduced by a colon or tilde on the line after a term. Add the same flag to `WriteFeatures` to create new lists in this format. Existing HTML entries keep their HTML spelling. A viewer assigned an editor's `Document` inherits the snapshot's dialect. To create a standalone snapshot, use `MarkdownDocumentSnapshot.Parse(text, MarkdownFeatures.GitHub | MarkdownFeatures.DefinitionLists)`.
+
+The editor uses an empty `<span></span>` to preserve a blank term or continuation paragraph in a Markdown definition list when you save. Typing in that field replaces the empty span.
+
+```markdown
+Transect
+Survey route
+:   A fixed route walked on each visit.
+
+    Record the conditions before starting.
+```
+
+In a table, use Up and Down for visual lines and rows, Tab between cells, and Shift+Enter for an inline break. Enter moves to the cell below, or starts a paragraph below the last row. The cell with the caret has an accent edge. A selection that runs from one cell into another covers the rectangle of cells between them: the accent edge surrounds the whole rectangle, the other cells get a light tint, and the caret's cell stays clear. Copy takes those cells. Point at a cell to show its row and column handles, and a (+) on the table edge at the nearest row and column boundary. Point at a (+) to mark its boundary across the table, and click it to insert a row or column there. Click a handle to insert, delete, or move, or drag it to reorder. The same commands are available at the caret with Shift+F10. A pipe table keeps its header row and at least one column. HTML table moves preserve spans and row groups. In fenced code, Enter adds a code line. Ctrl+Enter inserts a body paragraph after the current block.
+
+Point at a block to reveal its six-dot move handle in the left gutter. Headings show their level beside the handle when the caret is in the heading. Top-level HTML elements written one after another without blank lines, such as a README header, get one handle each. A table's handle sits on its upper-left corner. Its row and column handles sit on the edges of the cell's row and column. Drag a block handle to the insertion line between siblings. Click a block handle to select its block, and click again to select the enclosing block, such as the list around an item; the clicks cycle back to the start. Right-click a block handle, or press Enter on it, for selection and move commands. Row and column handles open their commands on click. Each move is one undo step.
+
+Drag the six dots to move a list item with its children. Move the pointer sideways while dragging to choose the level: to the right to nest the item under the item above, starting a sublist if needed, and to the left to move it out of a sublist it ends. Dragging sideways on the item's own row indents or outdents it in place. The insertion line shows the level. Rest the pointer on the six dots, or in their column, to open a breadcrumb above them that names every block containing the row, outermost first, with the six dots' block highlighted. Point at a level to outline its block, click it to select that block, drag it to move that block, or right-click it for its commands. The six dots and the breadcrumb stay in place while you click, so you can step through the levels. Press Escape to cancel a drag. The item menu also offers **Select entire list**.
+
+In the Gallery sample, choose **Edit Markdown source** at the right edge of the formatting toolbar to edit raw Markdown in the document area. **Apply changes** records one undo step. **Cancel** returns to the formatted document.
+
+```xml
+<controls:MarkdownEditor
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"
+    Height="440"
+    DocumentUri="https://example.org/project/README.md"
+    Text="{x:Bind ViewModel.Markdown, Mode=TwoWay}" />
+```
+
+Set `IsReadOnly` to read the same layout. `Document` exposes the blocks, inlines and heading outline for the committed revision. Pass one of its headings to `ScrollToHeading` to navigate. Use `LoadSource` when opening a file to reset selection and undo history, including when two files have identical text. Use `ReplaceSource` to apply a source edit as one undo step. Link and image dialogs are available through `EditLinkAsync` and `EditImageAsync`. `InsertTable` places the caret in the new table. The **Markdown editor** Gallery page includes these commands and can open a local README with relative images.
+
+The canvas displays GitHub task items, alerts, fenced code, inline formatting, links, pictures, pipe tables and common README HTML. HTML table cells support `rowspan`, `colspan`, rich text and breaks. The editor keeps the original markup and edits the affected source ranges. Each fenced `MarkdownBlock` exposes its language, arguments and body, including Mermaid diagrams shown as editable code.
+
+Use a local `RenderResources` dictionary to customize the canvas. Brush keys include `BodyForeground`, `LinkForeground`, `TableBorderBrush`, `TableAlternateRowBackground`, `CodeBlockBackground`, `SelectionBackground`, `SelectionForeground` and `TipForeground`. Call `RefreshRendering` after changing a brush in place. Arbitrary HTML layout, math typesetting and Mermaid diagram drawing are outside the current rendering coverage.
+
+The editor puts 16 DIPs between ordinary blocks, 24 before headings, and 4 between list items. Set `ParagraphSpacing`, `HeadingSpacing`, and `ListItemSpacing` to change those gaps. Each nesting level adds 16 DIPs. The editor and viewer share `HeadingRuleBrush`, `HeadingRuleThickness` (1 DIP), and `HeadingRulePaddingScale` (0.3 times the heading font size) for H1 and H2. Set `HeadingRuleThickness` to zero to remove the divider and its padding in the editor. While editing inside a div, `ContainerOutlineBrush` draws a dashed outline around its contents.
+
+In both controls, a quote has a rail one quarter of the body font size wide and one body font size of padding on each side of its contents. Alerts add 8 DIPs above and below the block. The title icon and label share a row with 16 DIPs before the body. Override `QuoteRailWidth`, `QuoteInset`, `AlertVerticalPadding`, or `AlertTitleSpacing` to tune these dimensions. Use `AlertIconSize` and `AlertIconSpacing` for the icon, or supply a template such as `WarningIcon`.
+
+## Editing code blocks
+
+Fenced code, indented Markdown and HTML preformatted blocks support inline editing. Tab advances to the next tab stop. With a selection, Tab indents all touched lines and Shift+Tab removes one level. Enter continues the line's leading whitespace, including inside lists and quotes. Ctrl+Enter moves into prose after the enclosing block. Each indentation or line break uses one undo step. Set `MarkdownConfiguration.EditorCodeTabSize` to choose the number of columns per tab stop. The default is four.
+
+Set `MarkdownConfiguration.CodeFenceStyle` to `MarkdownCodeFenceStyle.Backtick` to generate backtick fences when editing indented code or pasting preformatted HTML. The default is `MarkdownCodeFenceStyle.Tilde`. Either choice lengthens the fence when its contents include a potential closing delimiter. Editing a fence already in the document keeps its original character.
+
+## Code block headers
+
+Use `EditorCodeBlockHeader` and `ViewerCodeBlockHeader` on a shared `MarkdownConfiguration` to choose the presentation independently. The editor shows the authored language by default, including in read-only mode. The viewer also shows a right-aligned **Copy** button. Writable unlabeled code shows **Plain text** when its language header is enabled. Read-only unlabeled code shows only an enabled Copy control. With neither element visible, the body takes the full space.
+
+```csharp
+var configuration = new MarkdownConfiguration
+{
+    EditorCodeBlockHeader = MarkdownCodeBlockHeaderOptions.None,
+    ViewerCodeBlockHeader = MarkdownCodeBlockHeaderOptions.Language | MarkdownCodeBlockHeaderOptions.CopyButton,
+};
+```
+
+Click the language or choose **Code language** from the code body's context menu. Select a language or enter a custom identifier. Highlighters can expose suggestions and aliases through `IMarkdownCodeHighlighter.Languages`. Hosts can call `MarkdownEditor.SetCodeLanguage` for the block at the caret. Changing a language or an alert type from its title preserves the body and takes one undo step.
+
+Copy writes the code body as plain text, preserving indentation and internal blank lines. Headers stay outside text selection. A viewer block factory that supplies a diagram owns its complete presentation. A host can set `CopyCode` to handle the button and return `true` after copying successfully. The Gallery's live preview sample lets you try each combination.
+
+## Offer a source view
+
+Open the current `Text` in a multiline source editor. Read `editor.Selection.ActiveSourceOffset` to position its caret. Apply the edited Markdown with `ReplaceSource` for one-step undo and call `SetCaretFromSourceOffset` to return to the corresponding position. [Gallery editor sample](../samples/Examples/MarkdownEditorExample.xaml.cs)
+
+## Read a document
+
+`MarkdownViewer` uses GitHub README typography and spacing by default. The first two heading levels have a divider. Quotes have a rail, and GitHub alerts have a colored title, rail, and Octicon. Inline code has a shaded background. Fenced and indented code share a rounded panel, preserve literal text, and wrap to the available width. Prose, code and table cells share one selectable canvas. Pipe tables wrap cell content to the available width and preserve inline formatting, alternating body rows, and column alignment. A linked image opens its destination. The viewer reads image widths and heights from HTML tags in prose, pipe tables, and HTML table cells. Percentage widths follow the available space in the document or table cell. [GitHub Markdown styles](https://github.com/primer/css/tree/main/src/markdown)
+
+Set `DocumentUri` to the document URI or a directory URI ending in a slash to resolve relative addresses. Links support HTTP, HTTPS, email, and GitHub-style heading fragments within the document. Images support HTTP, HTTPS, packaged assets (`ms-appx`), and local images with an explicit local file base.
+
+```xml
+<controls:MarkdownViewer
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"
+    DocumentUri="https://example.org/docs/"
+    Text="{x:Bind ViewModel.Markdown, Mode=OneWay}" />
+```
+
+## Customize the viewer
+
+Use the normal WinUI `FontFamily`, `FontSize`, `Foreground`, `Background`, and `Padding` properties for the reading surface. Assign a `ResourceDictionary` to `RenderResources` for element-specific overrides. A dictionary can be shared by multiple viewers. Omitted keys inherit the built-in presentation.
+
+```xml
+<controls:MarkdownViewer Text="{x:Bind ViewModel.Markdown}">
+    <controls:MarkdownViewer.RenderResources>
+        <ResourceDictionary>
+            <x:Double x:Key="ParagraphSpacing">10</x:Double>
+            <x:Double x:Key="Heading1Scale">1.75</x:Double>
+            <Thickness x:Key="CodePadding">12,8</Thickness>
+            <FontFamily x:Key="CodeFontFamily">Cascadia Mono</FontFamily>
+            <DataTemplate x:Key="TipIcon">
+                <SymbolIcon Symbol="Favorite" />
+            </DataTemplate>
+        </ResourceDictionary>
+    </controls:MarkdownViewer.RenderResources>
+</controls:MarkdownViewer>
+```
+
+| Element | Resource keys |
+| --- | --- |
+| Inline images | `InlineImageMaxSize`, `TableImageMaxSize` (34 and 20 DIPs by default) |
+| Body and lists | `ParagraphSpacing`, `BodyLineHeight`, `LineSpacingScale` (a 0.5 to 4 multiplier for prose line height), `ListIndent`, `ListItemSpacing`, `TaskCheckBoxSize`, `TaskBackground`, `TaskCheckedBackground`, `TaskBorderBrush`, `TaskMarkForeground` |
+| Headings | `Heading1Scale` through `Heading6Scale`, `HeadingSpacing`, `HeadingLineHeight`, `HeadingRulePaddingScale`, `HeadingRuleThickness`, `HeadingRuleBrush`, `MutedHeadingForeground` |
+| Quotes and rules | `QuoteInset`, `QuoteRailWidth`, `QuoteForeground`, `QuoteBorderBrush`, `ThematicBreakThickness`, `ThematicBreakBrush` |
+| Alerts | `AlertVerticalPadding`, `AlertTitleSpacing`, `AlertIconSize`, `AlertIconSpacing`, and a foreground brush and icon template for each kind, such as `TipForeground` and `TipIcon`. Kind prefixes are `Note`, `Tip`, `Important`, `Warning`, and `Caution`. |
+| Code | `CodeFontFamily`, `CodeFontScale`, `CodeLineHeight`, `CodePadding`, `CodeCornerRadius`, `CodeBlockBackground`, `InlineCodeBackground` |
+| Tables and links | `TableCellPadding`, `TableBorderBrush`, `TableAlternateRowBackground`, `LinkForeground` |
+
+Supply metrics as `x:Double`, padding as `Thickness`, and colors as brushes. Inline highlights use solid brushes. Line heights and font scales are multipliers. Spacing, insets, radii, and thicknesses use device-independent pixels. A heading rule thickness of zero hides the rule and its padding. Each alert's foreground also colors its rail and native icon.
+
+Use `ThemeDictionaries` for `Light`, `Dark` (or `Default`), and `HighContrast` variants. Replacing `RenderResources` applies the new settings immediately. Call `RefreshRendering()` after editing entries in a dictionary in place. The **Reading style** selector in the Gallery switches the same document between the default and a compact layout.
+
+Handle `viewer.BlockRendering` and set `args.Element` for blocks you want to replace. Leaving it null delegates to the registered extension or built-in renderer. Subscribe the same handler on multiple viewers to share behavior. Read `block.Document` for the owning snapshot. Supply a fresh WinUI element for each block you handle. The following example displays a `progress` fence containing a percentage as a native progress bar.
+
+```csharp
+viewer.BlockRendering += (_, args) =>
+{
+    if (args.Block is { IsFencedCode: true, CodeLanguage: "progress" } block &&
+        int.TryParse(block.CodeBody, out var percent))
+    {
+        args.Element = new ProgressBar { Width = 160, Maximum = 100, Value = Math.Clamp(percent, 0, 100) };
+    }
+};
+```
+
+A renderer can use the same hook for a `mermaid` fence. `CodeArguments` exposes any arguments after the language. `CodeBody` preserves line endings between code lines and removes the Markdown fence and enclosing list or quote prefixes. Replacing a container gives the handler responsibility for its children. Heading links and table-of-contents entries inside a replacement navigate to its start. A replacement control owns its accessibility and selection behavior.
+
+## Register custom blocks
+
+Set `BlockExtensions` when constructing a `MarkdownConfiguration`. The controls can share this configuration. A snapshot also carries the registrations into a viewer that receives it through `Document`. For a standalone snapshot use `MarkdownDocumentSnapshot.Parse(text, configuration)`.
+
+```csharp
+var configuration = new MarkdownConfiguration
+{
+    BlockExtensions = new MarkdownBlockExtension[]
+    {
+        new("bookmark", MarkdownBlockSyntax.ExistingBlock(block =>
+            block.Kind == MarkdownBlockKind.Paragraph &&
+            block.Inlines is [{ Kind: MarkdownInlineKind.Link }]),
+            context => new TextBlock { Text = context.Block.Inlines[0].GetSourceText() }),
+
+        new("progress", MarkdownBlockSyntax.SingleLine("::progress ").WithoutResources(), context =>
+            int.TryParse(context.Content, out var value)
+                ? new ProgressBar { Width = 160, Value = Math.Clamp(value, 0, 100) }
+                : null)
+        {
+            InsertionTemplate = "::progress 50",
+        },
+
+        new("step", MarkdownBlockSyntax.Container(":::step", ":::").WithoutResources(),
+            context => new TextBlock { Text = context.Content, FontSize = 20 })
+        {
+            InsertionTemplate = ":::step Review\nCheck **the result**.\n:::",
+        },
+    },
+};
+
+editor.Configuration = configuration;
+viewer.Configuration = configuration;
+editor.TryInsertBlock("step");
+```
+
+The following step has two editable children. The viewer shows a title, a formatted paragraph and a native progress bar.
+
+```markdown
+:::step Review
+Check **the result**.
+
+::progress 50
+:::
+```
+
+| Rule | Recognition and payload |
+| --- | --- |
+| `ExistingBlock(predicate)` | Tests the original public node. A match keeps its kind, source and children. The payload is the source or the body of a code block. |
+| `CodeFence("mermaid")` | Matches a fenced language ignoring case. Read `context.Content` for the code and `context.Block.CodeArguments` for the remaining info string. |
+| `SingleLine("::issue ")` | Consumes one line starting with the exact prefix. The payload follows the prefix. |
+| `Delimited("$$", "$$")` | Treats text between marker lines as literal content, including Markdown punctuation. |
+| `Container(":::step", ":::")` | Parses the body as Markdown. The payload is the trimmed opening argument. Read `context.Block.Children` for nested blocks. |
+| `HtmlElement("my-widget")` | With HTML reading enabled, matches a standalone self-closing tag such as `<my-widget id="42" />`. The payload is the tag. |
+
+Use `ExtensionId`, `ExtensionContent` and `IsContainer` on a `MarkdownBlock` to inspect a match. Grammar rules produce `MarkdownBlockKind.Custom` nodes. Longer markers take priority. For ties and structural rules the first matching registration wins. Keep predicates pure and thread-safe. Each id must be unique ignoring case.
+
+Return a fresh WinUI element for each factory call. The viewer asks its `BlockRendering` handler first. A registered leaf replaces the viewer's default presentation. A registered container supplies a heading above the native children. In the editor, both kinds get a preview above the editable content. `context.IsEditor` distinguishes the two. A null result or a failed factory leaves a native fallback. For asynchronous work, cancel outstanding requests on `Unloaded`. Both controls create elements near the visible area when they use viewport layout. Scrolling away and back can call the factory again for the same block. Keep persistent state in the host or document. Unseen blocks start with estimated heights and the controls reflow as measurements arrive.
+
+In the document editor, click a preview to select its whole block, including its Markdown markers. Drag the preview or its six-dot handle to move it. Right-click the preview for block commands. In the checklist sample, drag the title to move the visit or the progress bar to move the task list. Hover over the paragraph or an individual task to drag its own handle, even when the visit is selected. A task moves with its subtasks.
+
+To move a block into a container, point inside the destination and look for the outline and insertion line. Drop on a Visit title to insert at the start, including in an empty Visit. To move a child out, drag it over a block outside the container or into the left gutter. The editor adjusts quote markers and list indentation. To move a block, text, or a selection beyond the fold, drag toward the top or bottom edge or past it; the document scrolls faster the further out you go, and the drop target stays on the visible edge. Press Escape to cancel or Ctrl+Z to undo the move.
+
+Inside a quote or alert, the six dots move the block under the pointer, such as one list item. To move the whole alert, point at its title row and drag the six dots there. For any quote, you can also click the six dots again to widen the selection, pick the quote in the breadcrumb, or drag the vertical line at the level you want. Enter on an empty list item inside a quote ends the list but keeps the caret in the quote; press Enter again on the empty last paragraph to leave the quote. A list item dragged across a quote edge keeps its level unless you move it sideways.
+
+`InsertionTemplate` opts a registration into the editor command. It must produce one matching block. `TryInsertBlock` returns false if insertion is disabled or the destination cannot preserve the block. Typing and opening an existing document recognize the configured syntax independently of this command.
+
+## Use the document model for navigation
+
+`MarkdownDocumentSnapshot` represents one revision of the source. Use `MarkdownDocumentSnapshot.Parse(markdown)` for a standalone viewer, or bind to `MarkdownEditor.Document` to follow edits. Walk `Blocks` in source order. Each `MarkdownBlock` exposes its `Kind`, child blocks and top-level `Inlines`. Each `MarkdownInline` exposes its kind and any nested link label or formatting through `Children`. Use `SourceStart`, `SourceLength` and `GetSourceText()` on either type to recover the authored Markdown. Blocks and inlines are read-only and loaded on demand. Retaining a node keeps it attached to its original revision after an edit.
+
+`Outline` contains the root headings. Markdown and HTML headings share the same hierarchy and generated section IDs. Each `MarkdownHeading` exposes its plain-text `Title`, `Level`, `Children`, `Id` and owning `SourceBlock`. This is the same block instance you reach by walking `Blocks`. An HTML block can own several headings. Each heading's own `SourceStart` and `SourceLength` address its exact UTF-16 span, including CRLF. A skipped heading level nests under the nearest preceding heading with a lower level. Repeated titles are distinct heading objects.
+
+```xml
+<controls:MarkdownViewer x:Name="Viewer" Document="{x:Bind Editor.Document, Mode=OneWay}" />
+<TreeView ItemsSource="{x:Bind Editor.Document.Outline, Mode=OneWay}" ItemInvoked="OnHeadingInvoked">
+    <TreeView.ItemTemplate>
+        <DataTemplate x:DataType="controls:MarkdownHeading">
+            <TreeViewItem Content="{x:Bind Title}" ItemsSource="{x:Bind Children}" />
+        </DataTemplate>
+    </TreeView.ItemTemplate>
+</TreeView>
+```
+
+```csharp
+private void OnHeadingInvoked(TreeView sender, TreeViewItemInvokedEventArgs args)
+{
+    if (args.InvokedItem is MarkdownHeading heading)
+    {
+        this.Viewer.ScrollToHeading(heading);
+    }
+}
+```
+
+Navigation uses the heading's identity within the displayed revision. `ScrollToHeading` returns false for a heading from an older snapshot. The Gallery shows this pattern in a responsive two-pane reader. [Complete viewer example](../samples/Examples/MarkdownViewerExample.xaml)
+
+A host can pass a fragment to either control's `NavigateToFragment` method, or call `Document.TryResolveFragment` to look up its source offset. A jump opens enclosing disclosures. HTML `id` attributes and named anchors can serve as link destinations without adding entries to the outline.
+
+## Open a repository README
+
+Set `DocumentUri` on both controls to the address of the Markdown file. Set `MarkdownConfiguration.RepositoryRoot` to the checkout directory or branch URL. An address beginning with one slash resolves from that directory. A relative address resolves from the Markdown file.
+
+`ResolveResource` receives the original address, proposed absolute URI, document URI and resource kind. Return a different absolute URI to choose a browsing or raw-asset endpoint, return the proposed URI to accept it, or return null to leave it unresolved. `HandleLink` receives the resolved request and can consume a click to open another document. With no document URI a local fragment remains usable when the resolver returns its unresolved proposal. Return an absolute URI to redirect it or consume the click in `HandleLink` to suppress navigation. The Gallery locates the containing Git checkout and opens local Markdown links with their fragments. [Gallery file handling](../samples/Examples/MarkdownEditorExample.Files.cs)
+
+## Import an image
+
+Set `MarkdownConfiguration.ImportImageAsync` to accept pasted bitmaps and individual image files from Explorer. The request provides a suggested name, media type, readable stream, destination document URI, and original file URI when available. Bitmap input arrives as PNG. Return a `MarkdownImageSource` with the address to write into the document. Return null to cancel. The stream belongs to the editor and is available for the duration of the callback. The host owns any asset it creates. A change to the document or selection cancels the pending insertion. A drop keeps its own insertion position, and undo restores the selection that preceded the drop. Unsupported files leave other offered clipboard formats available. Ctrl+Shift+V uses the plain text. The Gallery stages pasted and dropped images in memory.
+
+## Stage and export images
+
+The host chooses where to keep draft bytes. A memory buffer, private directory or existing application store can implement the same callbacks. The [Gallery draft](../samples/Examples/MarkdownImageDraft.cs) uses an opaque `draft-asset:` address per image and retains the original bytes through undo and redo.
+
+```csharp
+editor.ResourceOwnerId = viewer.ResourceOwnerId = draft.Id;
+var configuration = new MarkdownConfiguration
+{
+    ResourceTransfer = draft.Transfer,
+    ImportImageAsync = draft.StageAsync,
+    OpenImageAsync = draft.OpenAsync,
+};
+editor.Configuration = viewer.Configuration = configuration;
+```
+
+Create the transfer policy with `new MarkdownResourceTransfer(new[] { "draft-asset:" }, ownsResource)`. The ownership callback checks the exact address and owner before use. A private request bypasses URI resolution. Only the host can provide the image bytes or handle a private link. Supply `PrepareCopy` and `ImportAsync` to authorize private clipboard transfers. Without them the control declines those transfers.
+
+Use the same nonempty set of private schemes for transfer and export. Each scheme needs at least two characters and a trailing colon. Drive letters and the built-in schemes `http:`, `https:`, `mailto:`, `file:` and `ms-appx:` are invalid. The constructor and `RewriteResources` reject an invalid set with `ArgumentException`. Null arguments raise `ArgumentNullException`.
+
+Set `MarkdownResourceTransfer.GetImageDisplayName` to show the original filename in **Image properties**. The dialog looks up the name synchronously on the UI thread when opening an owned private image. Use a lookup in the host's metadata and return `null` to omit the name. The read-only name is independent of the alternative text, title and final export path.
+
+```csharp
+var transfer = new MarkdownResourceTransfer(new[] { "draft-asset:" }, images.Owns)
+{
+    GetImageDisplayName = request => images.GetOriginalName(request.ResourceOwnerId, request.Address),
+};
+```
+
+Undo and redo restore the private address. The host keeps the image available while the draft or its history may need it. The [Gallery store](../samples/Examples/MarkdownImageDraft.cs) holds up to 256 images and 64 MiB of encoded data per draft, including pending imports. For larger drafts a host can keep the bytes in a private temporary directory and open a read stream on demand through `OpenImageAsync`.
+
+1. Copy the incoming stream before the import callback returns. Give each preview request a fresh stream, and retain the bytes while undo, redo or an in-flight operation may need them.
+2. Capture `editor.Document` and its owner before awaiting a save picker. Read `snapshot.Resources` to plan final addresses. Group **active**, owned destinations by asset ID. A shared definition can have many uses.
+3. Call `snapshot.RewriteResources(decide, policy.PrivatePrefixes)`. Return `MarkdownResourceDecision.Keep` for ordinary references, `Replace(uriReference)` for planned assets and `Fail(code)` for conflicts. Check `Succeeded` before writing any bytes. Show diagnostics if an address cannot be rewritten or a private reference remains.
+4. Write each planned asset once and publish the returned `Text` after all writes succeed. The live editor keeps its selection, private addresses and history. Saving after undo excludes images retained only for redo.
+
+The callback runs once per destination in source order until a check fails. A recoverable exception in the callback or encoder produces `DecisionFailed`. A failed result has no output text. Even a literal occurrence of a private prefix in a code example can prevent export. Check the result before writing assets.
+
+```csharp
+var snapshot = editor.Document;
+var result = snapshot.RewriteResources(decide, policy.PrivatePrefixes);
+if (!result.Succeeded)
+{
+    ShowExportIssues(result.Diagnostics);
+    return;
+}
+
+await SaveAssetsAndMarkdownAsync(result.Text);
+```
+
+Here `decide`, `ShowExportIssues` and `SaveAssetsAndMarkdownAsync` belong to the host. Keep the plan tied to the captured snapshot while saving.
+
+For opaque custom blocks and container arguments, declare `WithoutResources()` or provide a pure scanner with `WithResources(scan)`. Scanner token offsets count UTF-16 code units from the start of the supplied slice. The inventory reports absolute document offsets. A token without an encoder can be inspected but cannot be rewritten. Container children follow the normal Markdown rules. [Gallery staging example](../samples/Examples/MarkdownImageDraft.cs)
+
+## Edit metadata and rich table cells
+
+An opening `---` and a closing `---` or `...` enclose YAML metadata. By default, both controls show a row for each field, with nested tables for mappings and sequences. Click a key or value to edit it in place. Tab moves to the next cell. The context menu can add a field or remove the named field. Press F2 or choose **Edit document metadata** for the full YAML, including comments, aliases and multi-line strings.
+
+Set `MarkdownConfiguration.FrontMatterVisibility` to `Both` (the default), `Editor`, `Viewer`, or `None`. This applies immediately, including when both controls share the same snapshot. A hidden header occupies no space and stays outside the formatted selection, clipboard and accessibility text. The complete YAML remains in `Text` and `Document`. The editor treats Select All, cut and paste as operations on the visible body. A metadata-only document opens with an empty paragraph ready for typing.
+
+```csharp
+var options = new MarkdownConfiguration
+{
+    FrontMatterVisibility = MarkdownFrontMatterVisibility.Editor
+};
+editor.Configuration = viewer.Configuration = options;
+viewer.Document = editor.Document;
+```
+
+Use `MarkdownFeatures.FrontMatter` to control reading and writing independently. `InsertFrontMatter(yaml)` creates a header, and `EditFrontMatterAsync()` opens the native source dialog. Applying a valid mapping is one undoable edit. A viewer's `BlockRendering` handler can supply a different presentation. When metadata is visible, incomplete mappings and those beyond the native rendering limits appear as source.
+
+HTML table cells support multiple paragraphs, lists, formatted text and nested tables. Captions belong to their table. Pasting multiple formatted paragraphs keeps them in the destination cell. Tab advances in reading order through nested tables. Row and column moves carry cell contents and are available when the existing spans can be preserved. Use the cell menu to add a paragraph.

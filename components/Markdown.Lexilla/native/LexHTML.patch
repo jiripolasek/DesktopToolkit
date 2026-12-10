@@ -1,0 +1,134 @@
+--- a/LexHTML.cxx
++++ b/LexHTML.cxx
+@@ -365,5 +365,5 @@
+
+ void classifyWordHTJS(Sci_PositionU start, Sci_PositionU end,
+-                             const WordList &keywords, const WordClassifier &classifier, const WordClassifier &classifierServer, Accessor &styler, script_mode inScriptType) {
++                             const WordList &keywords, const WordList &keywords2, const WordClassifier &classifier, const WordClassifier &classifierServer, Accessor &styler, script_mode inScriptType) { // WinUI
+ 	const std::string s = styler.GetRange(start, end+1);
+ 	int chAttr = SCE_HJ_WORD;
+@@ -373,4 +373,6 @@
+ 	} else if (keywords.InList(s)) {
+ 		chAttr = SCE_HJ_KEYWORD;
++	} else if (keywords2.InList(s)) { // WinUI
++		chAttr = 54;
+ 	} else {
+ 		const int subStyle = (inScriptType == eNonHtmlScript) ? classifier.ValueFor(s) : classifierServer.ValueFor(s);
+@@ -766,4 +768,5 @@
+ 	bool foldHeredoc = false;
+ 	bool foldXmlAtTagOpen = false;
++	bool winuieditStyleTagBracketsAsTagEnd = false; // WinUI
+ };
+
+@@ -846,4 +849,9 @@
+ 			"The default is off.");
+
++		// WinUI
++		DefineProperty("winuiedit.style.tag.brackets.as.tag.end", &OptionsHTML::winuieditStyleTagBracketsAsTagEnd,
++			"Style the <, >, and / characters in tags as SCE_H_TAGEND instead of SCE_H_TAG. "
++			"The default is off.");
++
+ 		DefineWordListSets(isPHPScript_ ? phpscriptWordListDesc : htmlWordListDesc);
+ 	}
+@@ -1055,4 +1063,5 @@
+ 	WordList keywordsPHP;
+ 	WordList keywordsSGML; // SGML (DTD) keywords
++	WordList keywordsJSControl; // WinUI
+ 	OptionsHTML options;
+ 	OptionSetHTML osHTML;
+@@ -1170,4 +1179,7 @@
+ 		break;
+ 	default:
++	// WinUI
++	case 6:
++		wordListN = &keywordsJSControl;
+ 		break;
+ 	}
+@@ -1272,4 +1284,5 @@
+ 	const bool isDjango = options.isDjango;
+ 	const bool allowASP = (isXml ? options.allowASPinXML : options.allowASPinHTML) && !isMako && !isDjango;
++	const bool winuieditStyleTagBracketsAsTagEnd = options.winuieditStyleTagBracketsAsTagEnd; // WinUI
+ 	const CharacterSet setHTMLWord(CharacterSet::setAlphaNum, ".-_:!#", true);
+ 	const CharacterSet setTagContinue(CharacterSet::setAlphaNum, ".-_:!#[", true);
+@@ -1483,4 +1496,8 @@
+ 				// closing tag of the script (it's a closing HTML tag anyway)
+ 				styler.ColourTo(i - 1, StateToPrint);
++				// WinUI
++				if (winuieditStyleTagBracketsAsTagEnd) {
++					styler.ColourTo(i + 1, SCE_H_TAGEND);
++				}
+ 				state = SCE_H_TAGUNKNOWN;
+ 				inScriptType = eHtml;
+@@ -1782,5 +1799,5 @@
+ 			switch (state) {
+ 			case SCE_HJ_WORD:
+-				classifyWordHTJS(styler.GetStartSegment(), i - 1, keywordsJS, classifierJavaScript, classifierJavaScriptServer, styler, inScriptType);
++				classifyWordHTJS(styler.GetStartSegment(), i - 1, keywordsJS, keywordsJSControl, classifierJavaScript, classifierJavaScriptServer, styler, inScriptType); // WinUI
+ 				break;
+ 			case SCE_HB_WORD:
+@@ -1839,6 +1856,11 @@
+ 				}
+ 				styler.ColourTo(i - 1, StateToPrint);
+-				if (chNext != '!')
+-					state = SCE_H_TAGUNKNOWN;
++				// WinUI
++				if (chNext != '!') {
++					if (winuieditStyleTagBracketsAsTagEnd) {
++						styler.ColourTo(tagClosing ? i + 1 : i, SCE_H_TAGEND);
++					}
++					state = SCE_H_TAGUNKNOWN;
++				}
+ 			} else if (ch == '&') {
+ 				styler.ColourTo(i - 1, SCE_H_DEFAULT);
+@@ -2014,5 +2036,11 @@
+ 				}
+ 				if (ch == '>') {
+-					styler.ColourTo(i, eClass);
++					// WinUI
++					if (winuieditStyleTagBracketsAsTagEnd) {
++						styler.ColourTo(i - 1, eClass);
++						styler.ColourTo(i, SCE_H_TAGEND);
++					} else {
++						styler.ColourTo(i, eClass);
++					}
+ 					if (inScriptType == eNonHtmlScript) {
+ 						state = StateForScript(scriptLanguage);
+@@ -2058,5 +2086,5 @@
+ 				isLanguageType = classifyAttribHTML(inScriptType, styler.GetStartSegment(), i - 1, keywordsHTML, classifierAttributes, styler, lastTag);
+ 				if (ch == '>') {
+-					styler.ColourTo(i, SCE_H_TAG);
++					styler.ColourTo(i, winuieditStyleTagBracketsAsTagEnd ? SCE_H_TAGEND : SCE_H_TAG); // WinUI
+ 					if (inScriptType == eNonHtmlScript) {
+ 						state = StateForScript(scriptLanguage);
+@@ -2084,5 +2112,5 @@
+ 			if (ch == '>') {
+ 				styler.ColourTo(i - 1, StateToPrint);
+-				styler.ColourTo(i, SCE_H_TAG);
++				styler.ColourTo(i, winuieditStyleTagBracketsAsTagEnd ? SCE_H_TAGEND : SCE_H_TAG); // WinUI
+ 				if (inScriptType == eNonHtmlScript) {
+ 					state = StateForScript(scriptLanguage);
+@@ -2165,5 +2193,5 @@
+ 					}
+ 					if (ch == '>') {
+-						styler.ColourTo(i, SCE_H_TAG);
++						styler.ColourTo(i, winuieditStyleTagBracketsAsTagEnd ? SCE_H_TAGEND : SCE_H_TAG); // WinUI
+ 						if (inScriptType == eNonHtmlScript) {
+ 							state = StateForScript(scriptLanguage);
+@@ -2235,6 +2263,6 @@
+ 		case SCE_HJ_WORD:
+ 			if (!IsAWordChar(ch)) {
+-				classifyWordHTJS(styler.GetStartSegment(), i - 1, keywordsJS,
+-					classifierJavaScript, classifierJavaScriptServer, styler, inScriptType);
++				classifyWordHTJS(styler.GetStartSegment(), i - 1, keywordsJS, keywordsJSControl,
++					classifierJavaScript, classifierJavaScriptServer, styler, inScriptType); // WinUI
+ 				state = SCE_HJ_DEFAULT;
+ 			}
+@@ -2702,6 +2730,6 @@
+ 	switch (state) {
+ 	case SCE_HJ_WORD:
+-		classifyWordHTJS(styler.GetStartSegment(), lengthDoc - 1, keywordsJS,
+-			classifierJavaScript, classifierJavaScriptServer, styler, inScriptType);
++		classifyWordHTJS(styler.GetStartSegment(), lengthDoc - 1, keywordsJS, keywordsJSControl,
++			classifierJavaScript, classifierJavaScriptServer, styler, inScriptType); // WinUI
+ 		break;
+ 	case SCE_HB_WORD:
