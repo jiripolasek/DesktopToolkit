@@ -19,7 +19,7 @@ $catalog = @(foreach ($dir in Get-ChildItem -Directory -LiteralPath (Join-Path $
     $check = if ($values.ComponentPackageCheck) { "$base/$($values.ComponentPackageCheck)" }
     $integration = if ($values.ComponentIntegrationCheck) { "$base/$($values.ComponentIntegrationCheck)" }
     $compatibility = if ($values.ComponentPackageCompatibilityCheck) { "$base/$($values.ComponentPackageCompatibilityCheck)" }
-    foreach ($path in @($project, $test, $check, $integration, $compatibility) | Where-Object { $_ }) {
+    foreach ($path in @($project, "$base/src/README.md", $test, $check, $integration, $compatibility) | Where-Object { $_ }) {
         if (!(Test-Path -LiteralPath (Join-Path $root $path) -PathType Leaf)) { throw "Missing $path." }
     }
     [pscustomobject]@{
