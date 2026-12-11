@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <PackageId>JPSoftworks.DesktopToolkit.Controls.HexEditor</PackageId>
+    <Version>0.1.0-preview.4</Version>
+    <Title>Hex Editor</Title>
+    <Description>A stream-backed WinUI 3 hex editor and viewer for binary data.</Description>
+    <PackageTags>WinUI;WinUI3;hex;binary;editor</PackageTags>
+    <ComponentSlug>hex-editor</ComponentSlug>
+    <ComponentStage>preview</ComponentStage>
+    <ComponentIntegrationCheck>tests/Test-Integration.ps1</ComponentIntegrationCheck>
+    <ComponentTestProject>tests/JPSoftworks.DesktopToolkit.Controls.HexEditor.ControlTests.csproj</ComponentTestProject>
+  </PropertyGroup>
+</Project>

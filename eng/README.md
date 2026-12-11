@@ -48,6 +48,8 @@ Its source is compiled into each importing library. Keep the filename and shippe
 
 ## Repository layout
 
+See [Add a Desktop Toolkit component](ADDING-A-COMPONENT.md) for the package, Gallery, and validation checklist.
+
 - `components/<name>/src/` holds the package project, its NuGet readme (`PACKAGE.md`), and the guide used by the documentation site (`README.md`). The top-level README in each component links to its guide and development resources.
   Examples, development apps, and tests live in `samples/`, `dev/`, and `tests/` alongside it when present.
   A companion NuGet lives under `packages/<name>/` with its own `component.props` and `src/`, as in Property Editing.

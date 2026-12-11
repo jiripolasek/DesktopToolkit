@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="EditorName" xml:space="preserve">
+    <value>Hex editor</value>
+  </data>
+  <data name="EditorControlType" xml:space="preserve">
+    <value>hex editor</value>
+  </data>
+  <data name="ViewerControlType" xml:space="preserve">
+    <value>hex viewer</value>
+  </data>
+  <data name="KeyboardHelp" xml:space="preserve">
+    <value>Use arrows to move by byte. Hold Shift to select. F6 switches hex and ASCII. Ctrl+End moves to the end. Ctrl+G goes to an offset. Ctrl+Shift+C copies the current offset.</value>
+  </data>
+  <data name="GoToOffsetMenu" xml:space="preserve">
+    <value>Go to offset&#x2026;</value>
+  </data>
+  <data name="CopyOffset" xml:space="preserve">
+    <value>Copy offset</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="CopyHex" xml:space="preserve">
+    <value>Copy as hex</value>
+  </data>
+  <data name="CopyAscii" xml:space="preserve">
+    <value>Copy as ASCII</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="PasteOverwrite" xml:space="preserve">
+    <value>Paste overwrite</value>
+  </data>
+  <data name="CopyOffsetShortcut" xml:space="preserve">
+    <value>Ctrl+Shift+C</value>
+  </data>
+  <data name="UndoShortcut" xml:space="preserve">
+    <value>Ctrl+Z</value>
+  </data>
+  <data name="RedoShortcut" xml:space="preserve">
+    <value>Ctrl+Y</value>
+  </data>
+  <data name="PasteShortcut" xml:space="preserve">
+    <value>Ctrl+V</value>
+  </data>
+  <data name="PasteOverwriteShortcut" xml:space="preserve">
+    <value>Ctrl+Shift+V</value>
+  </data>
+  <data name="OffsetColumn" xml:space="preserve">
+    <value>Offset</value>
+  </data>
+  <data name="Ascii" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Hex" xml:space="preserve">
+    <value>Hex</value>
+  </data>
+  <data name="EmptyMessage" xml:space="preserve">
+    <value>No data</value>
+  </data>
+  <data name="ScrollRows" xml:space="preserve">
+    <value>Scroll byte rows</value>
+  </data>
+  <data name="OffsetPrompt" xml:space="preserve">
+    <value>Go to byte offset (hex)</value>
+  </data>
+  <data name="SubmitOffsetName" xml:space="preserve">
+    <value>Go to offset</value>
+  </data>
+  <data name="Go" xml:space="preserve">
+    <value>Go</value>
+  </data>
+  <data name="CloseOffsetName" xml:space="preserve">
+    <value>Close Go to offset</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="OffsetToolTip" xml:space="preserve">
+    <value>Offset {0} ({1:N0})</value>
+  </data>
+  <data name="OffsetOutOfRange" xml:space="preserve">
+    <value>Enter a hexadecimal offset from 0 to {0:X}.</value>
+  </data>
+  <data name="CopyLimit" xml:space="preserve">
+    <value>Select up to 1 MiB to copy to the text clipboard.</value>
+  </data>
+  <data name="ByteReadOnly" xml:space="preserve">
+    <value>The byte is read-only.</value>
+  </data>
+  <data name="EnterTwoHexDigits" xml:space="preserve">
+    <value>Enter two hexadecimal digits.</value>
+  </data>
+  <data name="StatusEndOfData" xml:space="preserve">
+    <value>{0}, end of data</value>
+  </data>
+  <data name="StatusByte" xml:space="preserve">
+    <value>{0}, offset {1:X}, byte {2}</value>
+  </data>
+  <data name="StatusWithDetail" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="StatusSelectionLength" xml:space="preserve">
+    <value>{0:N0} bytes selected</value>
+  </data>
+  <data name="StatusLowDigit" xml:space="preserve">
+    <value>low digit</value>
+  </data>
+  <data name="StatusHighDigit" xml:space="preserve">
+    <value>high digit</value>
+  </data>
+  <data name="StatusReadOnly" xml:space="preserve">
+    <value>read-only</value>
+  </data>
+  <data name="StatusFixedLength" xml:space="preserve">
+    <value>fixed length</value>
+  </data>
+  <data name="StatusMaximumLength" xml:space="preserve">
+    <value>maximum length {0:N0} bytes</value>
+  </data>
+  <data name="StatusAppend" xml:space="preserve">
+    <value>type to append</value>
+  </data>
+  <data name="PasteInvalidAscii" xml:space="preserve">
+    <value>Paste printable ASCII characters.</value>
+  </data>
+  <data name="PasteInvalidHex" xml:space="preserve">
+    <value>Paste complete hexadecimal byte pairs.</value>
+  </data>
+  <data name="PasteBeyondEnd" xml:space="preserve">
+    <value>The pasted bytes would extend past the end of the document.</value>
+  </data>
+  <data name="PasteMaximumLength" xml:space="preserve">
+    <value>Pasted {0:N0} bytes. The maximum length is {1:N0} bytes.</value>
+  </data>
+  <data name="PasteDecodeFailed" xml:space="preserve">
+    <value>The clipboard data could not be decoded.</value>
+  </data>
+  <data name="SampleShowHighlights" xml:space="preserve">
+    <value>Show highlighted ranges</value>
+    <comment>Toggle in the Hex Editor Gallery example.</comment>
+  </data>
+  <data name="SampleColumnBands" xml:space="preserve">
+    <value>Column bands</value>
+  </data>
+  <data name="SampleBandsOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="SampleBandsByByte" xml:space="preserve">
+    <value>Every byte</value>
+  </data>
+  <data name="SampleBandsByFour" xml:space="preserve">
+    <value>Groups of four</value>
+  </data>
+  <data name="SampleSeparatorInterval" xml:space="preserve">
+    <value>Bytes between separators</value>
+  </data>
+  <data name="SampleShowCurrentPosition" xml:space="preserve">
+    <value>Style current row and column</value>
+  </data>
+</root>
