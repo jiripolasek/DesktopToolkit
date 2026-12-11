@@ -104,6 +104,9 @@ public partial class App : Application
                     await CheckDragAutoscrollAsync(host);
                     await CheckScrollToOffsetAsync(host);
                     await CheckTemplateReplacementAsync(host);
+                    await CheckReentrantTemplateReplacementAsync(host);
+                    await CheckTemplatePasteAsync(host);
+                    await CheckCustomTemplateInputAsync(host);
                     await CheckCurrentStylingAsync(host);
                     await CheckHostHighlightsAsync(host);
                     await CheckAppendHoverAsync(host);
@@ -112,7 +115,7 @@ public partial class App : Application
                     CheckLocalizedText(editor);
                     File.WriteAllText(
                         report,
-                        $"PASS. {editor.Document!.Length:N0} bytes. Field and plain styles, spacing, column headings and bands, caret styling and separators, partial bottom row, template replacement, light and dark themes, mirrored selection, selection events, shared history, notification failures on undo and paste, drag autoscroll, viewport scrolling, host highlights, insertion caret and append hover, far navigation, editing modes, shared documents, localization and UI Automation.");
+                        $"PASS. {editor.Document!.Length:N0} bytes. Field and plain styles, spacing, column headings and bands, caret styling and separators, partial bottom row, template replacement and input, light and dark themes, mirrored selection, selection events, shared history, notification failures on undo and paste, drag autoscroll, viewport scrolling, host highlights, insertion caret and append hover, far navigation, editing modes, shared documents, localization and UI Automation.");
                 }
                 catch (Exception ex)
                 {

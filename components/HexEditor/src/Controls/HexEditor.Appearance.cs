@@ -205,7 +205,7 @@ public partial class HexEditor
             this.Rows.LayoutUpdated -= this.ArrangeSelection;
         }
 
-        this._selectionLayoutPending = this._revealColumnAfterLayout = false;
+        this._selectionLayoutPending = false;
         if (this.SelectionOutline is { } outline)
         {
             outline.Data = null;
@@ -249,6 +249,11 @@ public partial class HexEditor
 
     private void ArrangeSelection(object? sender, object args)
     {
+        if (!this._templateReady || !this._selectionLayoutPending)
+        {
+            return;
+        }
+
         this.Rows.LayoutUpdated -= this.ArrangeSelection;
         this._selectionLayoutPending = false;
         this.PositionCurrentBackgrounds();
@@ -263,6 +268,7 @@ public partial class HexEditor
         if (this._revealColumnAfterLayout)
         {
             this._revealColumnAfterLayout = false;
+            this._pendingHorizontalOffset = 0;
             this.BringActiveCharacterIntoView();
         }
         else if (this._pendingHorizontalOffset > 0 && this.Viewport.ScrollableWidth > 0)

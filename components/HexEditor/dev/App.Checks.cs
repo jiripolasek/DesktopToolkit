@@ -15,6 +15,8 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Documents;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI.Text;
 using SelectionPath = Microsoft.UI.Xaml.Shapes.Path;
@@ -915,6 +917,184 @@ public partial class App
                 || editor.SelectionStart != 14 || editor.SelectionLength != 5)
             {
                 throw new InvalidOperationException("The new template must preserve browsing and ignore events from discarded template parts.");
+            }
+
+            viewport.ChangeView(0, null, null, disableAnimation: true);
+            await NextFrameAsync(() => viewport.HorizontalOffset == 0);
+            editor.Template = new ControlTemplate();
+            editor.ApplyTemplate();
+            editor.Highlight(15, 1);
+            editor.ClearValue(Control.TemplateProperty);
+            editor.ApplyTemplate();
+            viewport = (ScrollViewer)editor.GetTemplatePart("PART_Viewport");
+            await NextFrameAsync(() => viewport.HorizontalOffset > 0);
+            if (editor.SelectionStart != 15 || editor.SelectionLength != 1)
+            {
+                throw new InvalidOperationException("Highlight between templates must reveal its selected byte when the new viewport is ready.");
+            }
+        }
+        finally
+        {
+            editor.Document = null;
+            host.Children.Remove(editor);
+        }
+    }
+
+    private static async Task CheckReentrantTemplateReplacementAsync(Grid host)
+    {
+        using var source = new MemoryStream(new byte[64], writable: false);
+        var editor = new ByteEditor { Document = new HexDocument(source) };
+        Grid.SetRow(editor, 1);
+        host.Children.Add(editor);
+        try
+        {
+            await NextFrameAsync(() => editor.IsLoaded);
+            var oldPrompt = (FrameworkElement)editor.GetTemplatePart("PART_OffsetPanel");
+            var oldRows = (StackPanel)editor.GetTemplatePart("PART_Rows");
+            var workingTemplate = editor.Template;
+            oldPrompt.Visibility = Visibility.Visible;
+            var replacements = 0;
+            var token = oldPrompt.RegisterPropertyChangedCallback(
+                UIElement.VisibilityProperty,
+                (_, _) =>
+                {
+                    if (oldPrompt.Visibility == Visibility.Collapsed)
+                    {
+                        replacements++;
+                        editor.Template = workingTemplate;
+                        editor.ApplyTemplate();
+                    }
+                });
+            try
+            {
+                editor.Template = new ControlTemplate();
+                editor.ApplyTemplate();
+            }
+            finally
+            {
+                oldPrompt.UnregisterPropertyChangedCallback(UIElement.VisibilityProperty, token);
+            }
+
+            var rows = (StackPanel)editor.GetTemplatePart("PART_Rows");
+            await NextFrameAsync(() => rows.Children.Count > 0);
+            if (replacements != 1 || ReferenceEquals(rows, oldRows) || !ReferenceEquals(editor.Template, workingTemplate))
+            {
+                throw new InvalidOperationException("Closing a retired prompt must leave a reentrant replacement template active.");
+            }
+        }
+        finally
+        {
+            editor.Document = null;
+            host.Children.Remove(editor);
+        }
+    }
+
+    private static async Task CheckTemplatePasteAsync(Grid host)
+    {
+        using var source = new MemoryStream([0x12, 0x34], writable: false);
+        var document = new HexDocument(source);
+        var editor = new ByteEditor { Document = document };
+        Grid.SetRow(editor, 1);
+        host.Children.Add(editor);
+        try
+        {
+            await NextFrameAsync(() => editor.IsLoaded);
+            var prompt = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            editor.PrepareHexPasteAsync = _ => prompt.Task;
+            var inputPaste = editor.PasteFromInputAsync(() => Task.FromResult<string?>("AB"), overwrite: true);
+            editor.Template = new ControlTemplate();
+            editor.ApplyTemplate();
+            editor.ClearValue(Control.TemplateProperty);
+            editor.ApplyTemplate();
+            prompt.SetResult("AB");
+            await inputPaste;
+            if (document.Revision != 0)
+            {
+                throw new InvalidOperationException("A paste from a discarded input surface must leave the document intact.");
+            }
+
+            prompt = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var hostPaste = editor.PasteAsync(() => Task.FromResult<string?>("CD"), overwrite: true);
+            editor.Template = new ControlTemplate();
+            editor.ApplyTemplate();
+            prompt.SetResult("CD");
+            await hostPaste;
+            var bytes = new byte[2];
+            if (document.Read(0, bytes) != 2 || bytes[0] != 0xCD || document.Revision != 1)
+            {
+                throw new InvalidOperationException("Host paste should still edit the same document while a visual template is unavailable.");
+            }
+        }
+        finally
+        {
+            editor.Document = null;
+            host.Children.Remove(editor);
+        }
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
+    private static async Task CheckCustomTemplateInputAsync(Grid host)
+    {
+        var template = (ControlTemplate)XamlReader.Load(
+            """
+            <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                             TargetType="Control">
+                <Grid x:Name="PART_Root" RowDefinitions="Auto,*">
+                    <Grid.Resources>
+                        <DataTemplate x:Key="ByteRowTemplate">
+                            <RichTextBlock>
+                                <RichTextBlock.TextHighlighters>
+                                    <TextHighlighter />
+                                    <TextHighlighter />
+                                    <TextHighlighter />
+                                    <TextHighlighter />
+                                    <TextHighlighter />
+                                    <TextHighlighter />
+                                </RichTextBlock.TextHighlighters>
+                                <Paragraph><Run x:Name="ByteText" /></Paragraph>
+                            </RichTextBlock>
+                        </DataTemplate>
+                    </Grid.Resources>
+                    <Button x:Name="HeaderButton" Content="Header" />
+                    <ScrollViewer Grid.Row="1" x:Name="PART_Viewport"
+                                  HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <Grid x:Name="PART_RowSurface">
+                            <TextBlock x:Name="PART_ColumnRuler" Text="0" Height="0" HorizontalAlignment="Left"
+                                       CharacterSpacing="{TemplateBinding CharacterSpacing}" />
+                            <StackPanel x:Name="PART_Rows" />
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
+            </ControlTemplate>
+            """);
+        using var source = new MemoryStream(new byte[64], writable: false);
+        var editor = new ByteEditor { Document = new HexDocument(source), Template = template };
+        Grid.SetRow(editor, 1);
+        host.Children.Add(editor);
+        try
+        {
+            await NextFrameAsync(() => editor.IsLoaded);
+            var ruler = (TextBlock)editor.GetTemplatePart("PART_ColumnRuler");
+            var header = (Button)editor.GetTemplatePart("HeaderButton");
+            var expected = new string('0', HexEditorRow.AsciiStart(8) + HexEditorRow.BytesPerRow);
+            if (ruler.Text != expected)
+            {
+                throw new InvalidOperationException("The byte ruler must be initialized even when the template supplies text.");
+            }
+
+            header.Focus(FocusState.Keyboard);
+            await NextFrameAsync(() => ReferenceEquals(FocusManager.GetFocusedElement(editor.XamlRoot), header));
+            if (editor.HasEditorKeyboardFocus)
+            {
+                throw new InvalidOperationException("A focused template child should own its own keyboard input.");
+            }
+
+            editor.Focus(FocusState.Keyboard);
+            await NextFrameAsync(() => ReferenceEquals(FocusManager.GetFocusedElement(editor.XamlRoot), editor));
+            if (!editor.HasEditorKeyboardFocus)
+            {
+                throw new InvalidOperationException("A focused Hex Editor should accept byte input and editor shortcuts.");
             }
         }
         finally

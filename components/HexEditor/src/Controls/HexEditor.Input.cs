@@ -69,6 +69,9 @@ public partial class HexEditor
     /// <summary>Optional decoder for additional hex clipboard formats, invoked after the paste prompt.</summary>
     public HexPasteReader? ReadCustomHexPaste { get; set; }
 
+    internal bool HasEditorKeyboardFocus => this._templateReady && this.IsEnabled
+        && this.XamlRoot is { } root && ReferenceEquals(FocusManager.GetFocusedElement(root), this);
+
     private static bool IsDown(VirtualKey key) => (InputKeyboardSource.GetKeyStateForCurrentThread(key) & CoreVirtualKeyStates.Down) != 0;
 
     private void Editor_CharacterReceived(UIElement sender, CharacterReceivedRoutedEventArgs args)
@@ -76,7 +79,7 @@ public partial class HexEditor
         var ctrl = IsDown(VirtualKey.Control);
         var alt = IsDown(VirtualKey.Menu);
         // AltGr layouts deliver printable characters with both Ctrl and Alt down.
-        if (!this._templateReady || this.OffsetPanel?.Visibility == Visibility.Visible || ctrl != alt)
+        if (!this.HasEditorKeyboardFocus || this.OffsetPanel?.Visibility == Visibility.Visible || ctrl != alt)
         {
             return;
         }
@@ -100,7 +103,7 @@ public partial class HexEditor
 
     private async void Editor_KeyDown(object sender, KeyRoutedEventArgs args)
     {
-        if (!this._templateReady || this.OffsetPanel?.Visibility == Visibility.Visible || IsDown(VirtualKey.Menu))
+        if (!this.HasEditorKeyboardFocus || this.OffsetPanel?.Visibility == Visibility.Visible || IsDown(VirtualKey.Menu))
         {
             return;
         }
@@ -379,34 +382,52 @@ public partial class HexEditor
 
     private void Rows_PointerPressed(object sender, PointerRoutedEventArgs args)
     {
-        if (args.Pointer.PointerDeviceType == PointerDeviceType.Mouse
-            && args.GetCurrentPoint(this.Rows).Properties.IsLeftButtonPressed
-            && this.SelectAt(args.GetCurrentPoint(this.Rows).Position, IsDown(VirtualKey.Shift)))
+        if (!this.IsCurrentRows(sender) || args.Pointer.PointerDeviceType != PointerDeviceType.Mouse)
         {
-            if (this.Rows.CapturePointer(args.Pointer))
-            {
-                this._dragPointer = args.Pointer.PointerId;
-            }
+            return;
+        }
 
-            args.Handled = true;
+        var rows = this.Rows;
+        var point = args.GetCurrentPoint(rows);
+        if (!point.Properties.IsLeftButtonPressed || !this.SelectAt(point.Position, IsDown(VirtualKey.Shift)))
+        {
+            return;
+        }
+
+        args.Handled = true;
+        if (this.IsCurrentRows(rows) && this.IsLoaded && this.IsEnabled
+            && rows.CapturePointer(args.Pointer) && this.IsCurrentRows(rows))
+        {
+            this._dragPointer = args.Pointer.PointerId;
         }
     }
 
     private void Rows_PointerMoved(object sender, PointerRoutedEventArgs args)
     {
-        if (this._dragPointer == args.Pointer.PointerId)
+        if (!this.IsCurrentRows(sender))
         {
-            this.UpdateDragSelection(args.GetCurrentPoint(this.Rows).Position);
+            return;
         }
 
-        if (args.Pointer.PointerDeviceType != PointerDeviceType.Touch)
+        var rows = this.Rows;
+        if (this._dragPointer == args.Pointer.PointerId)
         {
-            this.HoverAt(this.Rows.TransformToVisual(this.Viewport).TransformPoint(args.GetCurrentPoint(this.Rows).Position));
+            this.UpdateDragSelection(args.GetCurrentPoint(rows).Position);
+        }
+
+        if (this.IsCurrentRows(rows) && args.Pointer.PointerDeviceType != PointerDeviceType.Touch)
+        {
+            this.HoverAt(rows.TransformToVisual(this.Viewport).TransformPoint(args.GetCurrentPoint(rows).Position));
         }
     }
 
     internal void UpdateDragSelection(Point point)
     {
+        if (!this._templateReady)
+        {
+            return;
+        }
+
         if (point.Y >= 0 && point.Y < this.VisibleRowsHeight)
         {
             this._dragScrollTimer.Stop();
@@ -449,7 +470,7 @@ public partial class HexEditor
 
     private void Rows_PointerEnded(object sender, PointerRoutedEventArgs args)
     {
-        if (this._dragPointer == args.Pointer.PointerId)
+        if (this.IsCurrentRows(sender) && this._dragPointer == args.Pointer.PointerId)
         {
             this.StopDragSelection();
         }
@@ -463,7 +484,7 @@ public partial class HexEditor
 
     private void Rows_Tapped(object sender, TappedRoutedEventArgs args)
     {
-        if (args.PointerDeviceType != PointerDeviceType.Mouse)
+        if (this.IsCurrentRows(sender) && args.PointerDeviceType != PointerDeviceType.Mouse)
         {
             this.SelectAt(args.GetPosition(this.Rows), extend: false);
         }
@@ -561,9 +582,11 @@ public partial class HexEditor
 
     internal async Task PasteFromInputAsync(Func<Task<string?>> readText, bool overwrite)
     {
+        var generation = this._templateGeneration;
+        bool IsCurrentTemplate() => this._templateReady && generation == this._templateGeneration;
         try
         {
-            await this.PasteAsync(readText, overwrite);
+            await this.PasteAsync(readText, overwrite, IsCurrentTemplate);
         }
         catch (Exception error)
         {
@@ -652,16 +675,18 @@ public partial class HexEditor
         return content.Contains(StandardDataFormats.Text) ? await content.GetTextAsync() : null;
     }
 
-    internal async Task PasteAsync(Func<Task<string?>> readText, bool overwrite)
+    internal async Task PasteAsync(Func<Task<string?>> readText, bool overwrite, Func<bool>? isInputCurrent = null)
     {
         var target = this._buffer.CapturePasteTarget();
-        if (!this.IsLoaded || !this.IsEnabled || target.Document is null || !this._buffer.CanWrite)
+        if (!this.IsLoaded || !this.IsEnabled || target.Document is null || !this._buffer.CanWrite
+            || isInputCurrent?.Invoke() == false)
         {
             return;
         }
 
         var ascii = this._ascii;
-        bool CanApply() => this.IsLoaded && this.IsEnabled && ascii == this._ascii && target == this._buffer.CapturePasteTarget();
+        bool CanApply() => this.IsLoaded && this.IsEnabled && ascii == this._ascii
+            && isInputCurrent?.Invoke() != false && target == this._buffer.CapturePasteTarget();
 
         bool changed;
         HexEditorBuffer.PasteNotice? message;
@@ -707,7 +732,11 @@ public partial class HexEditor
         }
         catch (Exception ex) when (IsSourceError(ex) || ex is System.Runtime.InteropServices.COMException or OverflowException)
         {
-            this.ShowStatus(ex.Message);
+            if (isInputCurrent?.Invoke() != false)
+            {
+                this.ShowStatus(ex.Message);
+            }
+
             return;
         }
 

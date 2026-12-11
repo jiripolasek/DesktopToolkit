@@ -37,11 +37,20 @@ public partial class HexEditor
         };
     }
 
-    private void Rows_PointerExited(object sender, PointerRoutedEventArgs args) => this.ClearHover();
+    private void Rows_PointerExited(object sender, PointerRoutedEventArgs args)
+    {
+        if (this.IsCurrentRows(sender))
+        {
+            this.ClearHover();
+        }
+    }
 
     private void Rows_ContextRequested(UIElement sender, ContextRequestedEventArgs args)
     {
-        this._menuOffset = args.TryGetPosition(this.Rows, out var point) ? this.HitTestByte(point, exact: true)?.Offset : null;
+        if (this.IsCurrentRows(sender))
+        {
+            this._menuOffset = args.TryGetPosition(this.Rows, out var point) ? this.HitTestByte(point, exact: true)?.Offset : null;
+        }
     }
 
     internal void HoverAt(Point point)

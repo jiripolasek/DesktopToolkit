@@ -22,6 +22,7 @@ public partial class HexEditor
     private readonly PointerEventHandler _rowsPointerMoved;
     private DataTemplate? _rowTemplate;
     private bool _templateReady;
+    private long _templateGeneration;
     private double _pendingHorizontalOffset;
     private RectangleGeometry RowSurfaceClip { get; set; } = null!;
     private RectangleGeometry? ColumnHeaderClip { get; set; }
@@ -69,7 +70,12 @@ public partial class HexEditor
     [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
     protected override void OnApplyTemplate()
     {
-        this.ClearTemplate();
+        var generation = this.ClearTemplate();
+        if (generation != this._templateGeneration)
+        {
+            return;
+        }
+
         base.OnApplyTemplate();
         var resources = this.ReadTemplateParts(apply: true);
         this._rowTemplate = resources?.ContainsKey("ByteRowTemplate") == true ? resources["ByteRowTemplate"] as DataTemplate : null;
@@ -86,16 +92,20 @@ public partial class HexEditor
         this.Refresh(dataChanged: true, revealCaret: false);
     }
 
-    private void ClearTemplate()
+    private long ClearTemplate()
     {
-        if (this._templateReady)
+        var generation = ++this._templateGeneration;
+        var rows = this._templateReady ? this.Rows : null;
+        var prompt = this.OffsetPanel;
+        var hover = this.HoverMarks;
+        if (rows is not null)
         {
             if (this._pendingHorizontalOffset == 0)
             {
                 this._pendingHorizontalOffset = this.Viewport.HorizontalOffset;
             }
 
-            this.DetachTemplate();
+            this.DetachTemplateHandlers();
         }
 
         this.ReadTemplateParts(apply: false);
@@ -104,6 +114,34 @@ public partial class HexEditor
         this.ColumnHeaderClip = null;
         this.ColumnHeaderScroll = null;
         this.CaretPosition = null;
+        if (rows is null)
+        {
+            return generation;
+        }
+
+        this._selectionLayoutPending = false;
+        this._offsetRequest = null;
+        this.StopDragSelection();
+        this._caretBlink.Stop();
+        this._hoverPoint = null;
+        this._hoverByte = null;
+        this._hoverDelay.Stop();
+        this.ProtectedCursor = null;
+        this._offsetTip.IsOpen = false;
+
+        // Collapsing the old prompt or releasing capture can reenter template application.
+        if (hover is not null)
+        {
+            ToolTipService.SetToolTip(hover, null);
+        }
+
+        if (prompt is not null)
+        {
+            prompt.Visibility = Visibility.Collapsed;
+        }
+
+        rows.ReleasePointerCaptures();
+        return generation;
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
@@ -158,12 +196,12 @@ public partial class HexEditor
         return (FindPart("Root") as FrameworkElement)?.Resources;
     }
 
-
     internal DependencyObject GetTemplatePart(string name) =>
         this.GetTemplateChild(name) ?? throw new InvalidOperationException($"Missing Hex Editor template part: {name}.");
 
     private void AttachTemplate(Style? labelStyle)
     {
+        this.ColumnRuler.Text = string.Empty;
         this.RowSurface.Clip = this.RowSurfaceClip = new RectangleGeometry();
         this.ColumnHeaderClip = null;
         if (this.ColumnHeader is { } header)
@@ -226,14 +264,9 @@ public partial class HexEditor
         }
     }
 
-    private void DetachTemplate()
+    private void DetachTemplateHandlers()
     {
-        this.StopDragSelection();
-        this.Rows.ReleasePointerCaptures();
-        this.ResetOffsetPrompt();
-        this.ClearHover();
-        this.ClearSelectionVisuals();
-
+        this.Rows.LayoutUpdated -= this.ArrangeSelection;
         this.Viewport.SizeChanged -= this.Viewport_SizeChanged;
         this.Viewport.ViewChanged -= this.Viewport_ViewChanged;
         this.RowSurface.SizeChanged -= this.RowSurface_SizeChanged;
@@ -252,11 +285,6 @@ public partial class HexEditor
         if (this.ColumnHeader is { } header)
         {
             header.SizeChanged -= this.ColumnHeader_SizeChanged;
-        }
-
-        if (this.HoverMarks is { } hover)
-        {
-            ToolTipService.SetToolTip(hover, null);
         }
 
         if (this.RowScroll is { } scroll)
@@ -285,7 +313,15 @@ public partial class HexEditor
 
     private void Viewport_SizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateViewport();
 
-    private void RowSurface_SizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateRowClip();
+    private void RowSurface_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        if (this._templateReady && ReferenceEquals(sender, this.RowSurface))
+        {
+            this.UpdateRowClip();
+        }
+    }
+
+    private bool IsCurrentRows(object sender) => this._templateReady && ReferenceEquals(sender, this.Rows);
 
     private void ColumnRuler_SizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateColumns();
 
@@ -297,19 +333,28 @@ public partial class HexEditor
 
     private void Rows_PointerReleased(object sender, PointerRoutedEventArgs args)
     {
-        this.Rows_PointerEnded(sender, args);
-        this.Rows.ReleasePointerCapture(args.Pointer);
+        if (this.IsCurrentRows(sender))
+        {
+            this.Rows_PointerEnded(sender, args);
+            this.Rows.ReleasePointerCapture(args.Pointer);
+        }
     }
 
     private void Rows_ManipulationDelta(object sender, ManipulationDeltaRoutedEventArgs args)
     {
-        if (args.PointerDeviceType != PointerDeviceType.Mouse)
+        if (this.IsCurrentRows(sender) && args.PointerDeviceType != PointerDeviceType.Mouse)
         {
             this.Pan(-args.Delta.Translation.Y);
         }
     }
 
-    private void Rows_ManipulationStarted(object sender, ManipulationStartedRoutedEventArgs args) => this._panRemainder = 0;
+    private void Rows_ManipulationStarted(object sender, ManipulationStartedRoutedEventArgs args)
+    {
+        if (this.IsCurrentRows(sender))
+        {
+            this._panRemainder = 0;
+        }
+    }
 
     private void UpdateChromeVisibility()
     {

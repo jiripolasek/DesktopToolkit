@@ -211,6 +211,7 @@ public partial class HexEditor : Control
         };
         this.Unloaded += (_, _) =>
         {
+            this._templateGeneration++;
             this._pointerOver = this._focusWithin = false;
             this.StopDragSelection();
             this.ResetOffsetPrompt();
@@ -255,6 +256,7 @@ public partial class HexEditor : Control
         editor._firstRow = 0;
         editor._pendingScrollOffset = null;
         editor._pendingHorizontalOffset = 0;
+        editor._revealColumnAfterLayout = false;
         editor.Refresh(dataChanged: true);
     }
 
@@ -503,6 +505,11 @@ public partial class HexEditor : Control
 
     private void Viewport_ViewChanged(object? sender, ScrollViewerViewChangedEventArgs args)
     {
+        if (!this._templateReady || !ReferenceEquals(sender, this.Viewport))
+        {
+            return;
+        }
+
         if (this.ColumnHeaderScroll is { } headerScroll)
         {
             headerScroll.X = -this.Viewport.HorizontalOffset;
