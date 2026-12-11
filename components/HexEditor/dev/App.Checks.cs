@@ -322,12 +322,104 @@ public partial class App
             {
                 throw new InvalidOperationException("Host redo through a view must update both views and raise its edit event.");
             }
+
+            second.Highlight(45, 2);
+            var documentFailure = new InvalidOperationException("Document handler failed.");
+            var selectionFailure = new InvalidOperationException("Origin selection handler failed.");
+            var editFailure = new InvalidOperationException("Origin edit handler failed.");
+            var laterSelections = 0;
+            var laterEdits = 0;
+            EventHandler<HexDocumentChangedEventArgs> failDocument = (_, _) => throw documentFailure;
+            EventHandler failSelection = (_, _) => throw selectionFailure;
+            EventHandler failEdit = (_, _) => throw editFailure;
+            document.Changed += failDocument;
+            second.SelectionChanged += failSelection;
+            second.SelectionChanged += (_, _) => laterSelections++;
+            second.Edited += failEdit;
+            second.Edited += (_, _) => laterEdits++;
+            AggregateException? notificationFailure = null;
+            try
+            {
+                second.Undo();
+            }
+            catch (AggregateException ex)
+            {
+                notificationFailure = ex;
+            }
+            finally
+            {
+                document.Changed -= failDocument;
+                second.SelectionChanged -= failSelection;
+                second.Edited -= failEdit;
+            }
+
+            if (notificationFailure?.InnerExceptions.SequenceEqual(new[] { documentFailure, selectionFailure, editFailure }) != true
+                || document.IsModified || first.SelectionStart != 17 || second.SelectionStart != 0
+                || viewEdits != 3 || laterSelections != 1 || laterEdits != 1)
+            {
+                throw new InvalidOperationException("The committed undo must deliver all notifications and report each handler failure.");
+            }
         }
         finally
         {
             first.Document = second.Document = null;
             host.Children.Remove(first);
             host.Children.Remove(second);
+        }
+    }
+
+    private static async Task CheckPasteNotificationFailuresAsync(Grid host)
+    {
+        using var source = new MemoryStream([0x10, 0x20], writable: false);
+        var document = new HexDocument(source);
+        var editor = new ByteEditor { Document = document };
+        Grid.SetRow(editor, 1);
+        host.Children.Add(editor);
+        try
+        {
+            await NextFrameAsync(() => editor.IsLoaded);
+            var observerFailure = new IOException("Paste observer failed.");
+            var documentEvents = 0;
+            var editEvents = 0;
+            document.Changed += (_, _) => throw observerFailure;
+            document.Changed += (_, _) => documentEvents++;
+            editor.Edited += (_, _) => editEvents++;
+            IOException? failure = null;
+            try
+            {
+                await editor.PasteAsync(() => Task.FromResult<string?>("AB"), overwrite: true);
+            }
+            catch (IOException ex)
+            {
+                failure = ex;
+            }
+
+            var bytes = new byte[2];
+            if (!ReferenceEquals(failure, observerFailure) || document.Read(0, bytes) != 2
+                || bytes[0] != 0xAB || bytes[1] != 0x20 || documentEvents != 1 || editEvents != 1)
+            {
+                throw new InvalidOperationException("Paste must commit and notify before propagating an observer failure.");
+            }
+
+            var status = (TextBlock)editor.FindName("Status");
+            await editor.PasteFromInputAsync(() => Task.FromResult<string?>("CD"), overwrite: true);
+            if (status.Text != observerFailure.Message || document.Read(0, bytes) != 2
+                || bytes[0] != 0xAB || bytes[1] != 0xCD || documentEvents != 2 || editEvents != 2)
+            {
+                throw new InvalidOperationException("The UI paste command must report an observer failure after committing the edit.");
+            }
+
+            var clipboardFailure = new IOException("Clipboard read failed.");
+            await editor.PasteAsync(() => Task.FromException<string?>(clipboardFailure), overwrite: true);
+            if (status.Text != clipboardFailure.Message || documentEvents != 2 || editEvents != 2)
+            {
+                throw new InvalidOperationException("A clipboard read failure must be shown as status without changing the draft.");
+            }
+        }
+        finally
+        {
+            editor.Document = null;
+            host.Children.Remove(editor);
         }
     }
 
@@ -416,6 +508,17 @@ public partial class App
                 throw new InvalidOperationException("Scrolling to the containing row should preserve the caret, selection, focus and horizontal position.");
             }
 
+            viewer.IsReadOnly = true;
+            viewer.IsFixedLength = true;
+            await NextFrameAsync();
+            if ((long)((RichTextBlock)rows.Children[0]).Tag != 256
+                || viewer.SelectionStart != 13 || viewer.SelectionLength != 5 || changes != 0
+                || viewport.HorizontalOffset != horizontalOffset)
+            {
+                throw new InvalidOperationException("Changing editing modes should preserve a viewport scrolled away from the caret.");
+            }
+
+            viewer.IsReadOnly = viewer.IsFixedLength = false;
             viewer.ScrollToOffset(length);
             await NextFrameAsync();
             if (scroll.Value != scroll.Maximum || (long)((RichTextBlock)rows.Children[^1]).Tag != length)

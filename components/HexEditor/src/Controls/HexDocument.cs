@@ -2,8 +2,6 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
-using System.Runtime.ExceptionServices;
-
 namespace JPSoftworks.DesktopToolkit.Controls;
 
 /// <summary>
@@ -66,53 +64,29 @@ public sealed partial class HexDocument
         }
     }
 
-    internal void NotifyEdit(object origin)
+    private void NotifyEdit(object origin)
+    {
+        var notifications = new EditNotifications();
+        this.NotifyEdit(origin, ref notifications);
+        notifications.ThrowIfFailed();
+    }
+
+    internal void NotifyEdit(object origin, ref EditNotifications notifications)
     {
         var change = this.LastChange;
-        List<Exception>? errors = null;
         this._notifyingChange = true;
         try
         {
-            NotifyHandlers(this.ViewEdited, handler => handler(this, origin, change), ref errors);
+            notifications.Invoke(this.ViewEdited, handler => handler(this, origin, change));
             if (this.Changed is { } changed)
             {
                 var args = new HexDocumentChangedEventArgs(change.Offset, change.Removed, change.Inserted);
-                NotifyHandlers(changed, handler => handler(this, args), ref errors);
+                notifications.Invoke(changed, handler => handler(this, args));
             }
         }
         finally
         {
             this._notifyingChange = false;
-        }
-
-        if (errors is [var error])
-        {
-            ExceptionDispatchInfo.Throw(error);
-        }
-
-        if (errors is not null)
-        {
-            throw new AggregateException(errors);
-        }
-    }
-
-    private static void NotifyHandlers<T>(T? handlers, Action<T> invoke, ref List<Exception>? errors) where T : Delegate
-    {
-        if (handlers is null)
-        {
-            return;
-        }
-
-        foreach (T handler in handlers.GetInvocationList())
-        {
-            try
-            {
-                invoke(handler);
-            }
-            catch (Exception ex)
-            {
-                (errors ??= []).Add(ex);
-            }
         }
     }
 

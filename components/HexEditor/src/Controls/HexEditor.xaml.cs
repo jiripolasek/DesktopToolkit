@@ -283,7 +283,7 @@ public partial class HexEditor : UserControl
     {
         var editor = (HexEditor)sender;
         editor._buffer.SetEditOptions(editor.IsReadOnly, editor.IsFixedLength);
-        editor.Refresh(dataChanged: true);
+        editor.Refresh(dataChanged: true, revealCaret: false);
     }
 
     private static void OnMaxLengthChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -369,7 +369,9 @@ public partial class HexEditor : UserControl
         if (this._reportedSelection != selection)
         {
             this._reportedSelection = selection;
-            this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+            var notifications = new EditNotifications();
+            notifications.Invoke(this.SelectionChanged, handler => handler(this, EventArgs.Empty));
+            notifications.ThrowIfFailed();
         }
     }
 
@@ -531,17 +533,12 @@ public partial class HexEditor : UserControl
             this._detachedRevision = this.Document?.Revision;
         }
 
-        try
-        {
-            this.Document?.NotifyEdit(this);
-        }
-        finally
-        {
-            this.Refresh(dataChanged: true);
-            this.RevealColumn();
-        }
-
-        this.Edited?.Invoke(this, EventArgs.Empty);
+        var notifications = new EditNotifications();
+        this.Document?.NotifyEdit(this, ref notifications);
+        notifications.Invoke(() => this.Refresh(dataChanged: true));
+        notifications.Invoke(this.RevealColumn);
+        notifications.Invoke(this.Edited, handler => handler(this, EventArgs.Empty));
+        notifications.ThrowIfFailed();
     }
 
     private void OtherViewEdited(HexDocument document, object origin, HexDocument.Change change)

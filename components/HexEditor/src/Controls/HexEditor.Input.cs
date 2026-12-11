@@ -50,19 +50,22 @@ public partial class HexEditor
 
         try
         {
-            if (this._buffer.Type(args.Character, this._ascii))
+            if (!this._buffer.Type(args.Character, this._ascii))
             {
-                args.Handled = true;
-                this.PublishEdit();
+                return;
             }
         }
         catch (Exception ex) when (IsSourceError(ex) || ex is OverflowException)
         {
             this.ShowStatus(ex.Message);
+            return;
         }
+
+        args.Handled = true;
+        this.RunInputEdit(this.PublishEdit);
     }
 
-    private void Editor_KeyDown(object sender, KeyRoutedEventArgs args)
+    private async void Editor_KeyDown(object sender, KeyRoutedEventArgs args)
     {
         if (this.OffsetPanel.Visibility == Visibility.Visible || IsDown(VirtualKey.Menu))
         {
@@ -91,12 +94,12 @@ public partial class HexEditor
                 args.Handled = true;
                 return;
             case VirtualKey.V when ctrl:
-                _ = this.PasteAsync(overwrite: shift);
                 args.Handled = true;
+                await this.PasteFromInputAsync(ReadClipboardTextAsync, overwrite: shift);
                 return;
             case VirtualKey.Z or VirtualKey.Y when ctrl:
-                this.ReplayHistory(redo: args.Key == VirtualKey.Y || shift);
                 args.Handled = true;
+                this.RunInputEdit(() => this.ReplayHistory(redo: args.Key == VirtualKey.Y || shift));
                 return;
             case VirtualKey.G when ctrl:
                 _ = this.GoToOffsetAsync();
@@ -109,7 +112,7 @@ public partial class HexEditor
             case VirtualKey.Back or VirtualKey.Delete when !ctrl:
                 if (this._buffer.Delete(args.Key == VirtualKey.Back))
                 {
-                    this.PublishEdit();
+                    this.RunInputEdit(this.PublishEdit);
                 }
 
                 args.Handled = true;
@@ -488,13 +491,39 @@ public partial class HexEditor
 
     private void CopyAscii_Click(object sender, RoutedEventArgs args) => this.Copy(true);
 
-    private void Paste_Click(object sender, RoutedEventArgs args) => _ = this.PasteAsync();
+    private async void Paste_Click(object sender, RoutedEventArgs args) =>
+        await this.PasteFromInputAsync(ReadClipboardTextAsync, overwrite: false);
 
-    private void PasteOverwrite_Click(object sender, RoutedEventArgs args) => _ = this.PasteAsync(overwrite: true);
+    private async void PasteOverwrite_Click(object sender, RoutedEventArgs args) =>
+        await this.PasteFromInputAsync(ReadClipboardTextAsync, overwrite: true);
 
-    private void Undo_Click(object sender, RoutedEventArgs args) => this.ReplayHistory(redo: false);
+    private void Undo_Click(object sender, RoutedEventArgs args) => this.RunInputEdit(() => this.Undo());
 
-    private void Redo_Click(object sender, RoutedEventArgs args) => this.ReplayHistory(redo: true);
+    private void Redo_Click(object sender, RoutedEventArgs args) => this.RunInputEdit(() => this.Redo());
+
+    private void RunInputEdit(Action edit)
+    {
+        try
+        {
+            edit();
+        }
+        catch (Exception error)
+        {
+            this.ShowStatus(error.Message);
+        }
+    }
+
+    internal async Task PasteFromInputAsync(Func<Task<string?>> readText, bool overwrite)
+    {
+        try
+        {
+            await this.PasteAsync(readText, overwrite);
+        }
+        catch (Exception error)
+        {
+            this.ShowStatus(error.Message);
+        }
+    }
 
     /// <summary>Gets whether this view can undo an edit under its current editing restrictions.</summary>
     public bool CanUndo => this._buffer.CanReplayHistory(redo: false);
@@ -569,7 +598,15 @@ public partial class HexEditor
     }
 
     /// <summary>Pastes clipboard text in the active pane. Overwrite starts at the first selected byte and preserves the document length.</summary>
-    public async Task PasteAsync(bool overwrite = false)
+    public Task PasteAsync(bool overwrite = false) => this.PasteAsync(ReadClipboardTextAsync, overwrite);
+
+    private static async Task<string?> ReadClipboardTextAsync()
+    {
+        var content = Clipboard.GetContent();
+        return content.Contains(StandardDataFormats.Text) ? await content.GetTextAsync() : null;
+    }
+
+    internal async Task PasteAsync(Func<Task<string?>> readText, bool overwrite)
     {
         var target = this._buffer.CapturePasteTarget();
         if (!this.IsLoaded || !this.IsEnabled || target.Document is null || !this._buffer.CanWrite)
@@ -580,16 +617,12 @@ public partial class HexEditor
         var ascii = this._ascii;
         bool CanApply() => this.IsLoaded && this.IsEnabled && ascii == this._ascii && target == this._buffer.CapturePasteTarget();
 
+        bool changed;
+        HexEditorBuffer.PasteNotice? message;
         try
         {
-            var content = Clipboard.GetContent();
-            if (!content.Contains(StandardDataFormats.Text))
-            {
-                return;
-            }
-
-            var text = await content.GetTextAsync();
-            if (!CanApply())
+            var text = await readText();
+            if (text is null || !CanApply())
             {
                 return;
             }
@@ -624,22 +657,25 @@ public partial class HexEditor
             }
 
             var readCustom = this.ReadCustomHexPaste;
-            if (this._buffer.TryPaste(text, ascii, out var message, overwrite, readCustom, readCustom is null ? null : CanApply))
-            {
-                this.PublishEdit();
-            }
-
-            if (message is { } notice)
-            {
-                var key = notice.Kind.ToString();
-                this.ShowStatus(notice.Kind == HexEditorBuffer.PasteNoticeKind.PasteMaximumLength
-                    ? WinUIResourceStrings.FormatDefault(key, notice.BytesPasted, notice.MaximumLength)
-                    : WinUIResourceStrings.Get(key));
-            }
+            changed = this._buffer.TryPaste(text, ascii, out message, overwrite, readCustom, readCustom is null ? null : CanApply);
         }
         catch (Exception ex) when (IsSourceError(ex) || ex is System.Runtime.InteropServices.COMException or OverflowException)
         {
             this.ShowStatus(ex.Message);
+            return;
+        }
+
+        if (changed)
+        {
+            this.PublishEdit();
+        }
+
+        if (message is { } notice)
+        {
+            var key = notice.Kind.ToString();
+            this.ShowStatus(notice.Kind == HexEditorBuffer.PasteNoticeKind.PasteMaximumLength
+                ? WinUIResourceStrings.FormatDefault(key, notice.BytesPasted, notice.MaximumLength)
+                : WinUIResourceStrings.Get(key));
         }
     }
 
