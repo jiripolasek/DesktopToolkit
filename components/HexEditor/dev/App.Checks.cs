@@ -802,7 +802,21 @@ public partial class App
                 $"Could not scroll back to the first byte. Horizontal offset {viewport.HorizontalOffset}, prior offset {farColumn}, first glyph {glyph.X}, scrollable width {viewport.ScrollableWidth}.", error);
         }
         viewer.Highlight(15, 1);
-        await NextFrameAsync(() => viewport.HorizontalOffset >= farColumn - 1);
+        var labelGrid = (Grid)viewer.FindName("ColumnLabels");
+        double HeaderOffset() => labelGrid.TransformToVisual(rows).TransformPoint(default).X;
+
+        try
+        {
+            await NextFrameAsync(() => viewport.HorizontalOffset >= farColumn - 1 && Math.Abs(HeaderOffset()) <= 1);
+        }
+        catch (TimeoutException error)
+        {
+            throw new InvalidOperationException(
+                $"The column header should track the byte viewport after horizontal scrolling. " +
+                $"Horizontal offset {viewport.HorizontalOffset}, prior offset {farColumn}, header-to-rows offset {HeaderOffset()}.",
+                error);
+        }
+
         var row = (RichTextBlock)rows.Children[0];
         var bounds = ByteEditor.RowTextPosition(row, HexEditorRow.HexStart(8) + 45, LogicalDirection.Forward)!
             .GetCharacterRect(LogicalDirection.Forward);
@@ -810,14 +824,6 @@ public partial class App
         if (left < -1 || left + bounds.Width > viewport.ViewportWidth + 1)
         {
             throw new InvalidOperationException("Highlight should reveal the selected byte in a narrow read-only viewer.");
-        }
-
-        var labelGrid = (Grid)viewer.FindName("ColumnLabels");
-        var label = labelGrid.Children.OfType<TextBlock>().Single(item => item.Text == "0F");
-        var labelX = label.TransformToVisual(viewport).TransformPoint(default).X;
-        if (Math.Abs(labelX - left) > 1)
-        {
-            throw new InvalidOperationException("The column header should track the byte viewport after horizontal scrolling.");
         }
 
         var scrollBar = (ScrollBar)viewer.FindName("RowScroll");
