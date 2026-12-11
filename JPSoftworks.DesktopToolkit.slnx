@@ -6,6 +6,11 @@
   <Folder Name="/components/Controls/">
     <Project Path="components/Controls/src/JPSoftworks.DesktopToolkit.Controls.csproj"><Platform Project="*" /></Project>
   </Folder>
+  <Folder Name="/components/ColumnListView/">
+    <Project Path="components/ColumnListView/src/JPSoftworks.DesktopToolkit.Controls.ColumnListView.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/ColumnListView/samples/JPSoftworks.DesktopToolkit.Controls.ColumnListView.Samples.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/ColumnListView/tests/JPSoftworks.DesktopToolkit.Controls.ColumnListView.ControlTests.csproj"><Platform Project="*" /></Project>
+  </Folder>
   <Folder Name="/components/DateTime/">
     <Project Path="components/DateTime/src/JPSoftworks.DesktopToolkit.Controls.DateTime.csproj"><Platform Project="*" /></Project>
     <Project Path="components/DateTime/samples/JPSoftworks.DesktopToolkit.Controls.DateTime.Samples.csproj"><Platform Project="*" /></Project>

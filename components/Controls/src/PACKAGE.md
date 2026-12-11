@@ -1,14 +1,15 @@
 # JPSoftworks Desktop Toolkit - Controls
 
-Add date range picking, contextual help, keyboard shortcuts, property inspection, searchable menus, and WinUI styles to your app with one package reference.
+Add column lists, date range picking, contextual help, keyboard shortcuts, property inspection, searchable menus, and WinUI styles to your app with one package reference.
 
 This package is part of the [JPSoftworks Desktop Toolkit](https://desktoptoolkit.jiripolasek.com/).
 
 ## Package Contents
 
-The bundle brings in Date and Time Controls, InfoLabel, KeyVisual, Property Grid, Searchable Flyouts, and WinUI Styles.
+The bundle brings in ColumnListView, Date and Time Controls, InfoLabel, KeyVisual, Property Grid, Searchable Flyouts, and WinUI Styles.
 
 - `JPSoftworks.DesktopToolkit.Controls`
+    - `ColumnListView` displays virtualized rows with configurable columns and inline editing.
     - `CalendarDateRangePicker` for choosing dates and `InfoLabel` for field-level help.
     - `KeyVisual`, `ShortcutPresenter`, and `ShortcutEditor` for keyboard shortcuts.
     - `SearchableMenuFlyout`, `SearchableItemsFlyout`, and `SearchableDropDown` for filtering commands and choices.

@@ -155,6 +155,20 @@ internal static class GalleryCatalog
                     () => new DateRangeCalendarStyleExample()),
             ]),
         new(
+            "column-list-view", "Column list view",
+            "Display a virtualized list with configurable columns and inline editing.", "\uE8FD",
+            "ColumnListView details table rows sorting resize reorder auto-fit selection", "JPSoftworks.DesktopToolkit.Controls",
+            "Declare the columns and set ItemsSource. Handle SortRequested to apply the sort to your data.", [
+                GalleryLink.ForComponentDocumentation("column-list-view"),
+                GalleryLink.ForComponentSource("ColumnListView"),
+                GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.ColumnListView"),
+            ], [
+                new(
+                    "Project list",
+                    "Click a header to sort, drag a divider to resize, or right-click a header for layout options. Select a row and press F2 to edit its name.",
+                    () => new ColumnListViewExample()),
+            ]),
+        new(
             "info-label", "Help Tooltips", "Add a tooltip icon beside a label or other content.", "\uE946",
             "InfoLabel info label information help tooltip caption field", "JPSoftworks.DesktopToolkit.Controls",
             "Set InfoLabel.Description to the help text and place the control beside the field or label it describes.", [

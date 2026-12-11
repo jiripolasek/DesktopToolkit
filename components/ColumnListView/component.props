@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <PackageId>JPSoftworks.DesktopToolkit.Controls.ColumnListView</PackageId>
+    <Version>0.1.0-preview.5</Version>
+    <Title>ColumnListView</Title>
+    <Description>A virtualized WinUI 3 list with configurable columns, multi-selection, and inline editing.</Description>
+    <PackageTags>WinUI;WinUI3;ListView;columns;virtualization;editing</PackageTags>
+    <ComponentSlug>column-list-view</ComponentSlug>
+    <ComponentStage>preview</ComponentStage>
+    <ComponentTestProject>tests/JPSoftworks.DesktopToolkit.Controls.ColumnListView.ControlTests.csproj</ComponentTestProject>
+  </PropertyGroup>
+</Project>
