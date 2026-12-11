@@ -2,7 +2,7 @@
   <Import Project="../../eng/WinUI.PackagedApp.props" />
 
   <PropertyGroup>
-    <Version>0.1.0-preview.4</Version>
+    <Version>0.1.0-preview.5</Version>
     <RestoreEnablePackagePruning>true</RestoreEnablePackagePruning>
   </PropertyGroup>
 
@@ -61,6 +61,7 @@
     <ProjectReference Include="../ui/JPSoftworks.DesktopToolkit.Gallery.UI.csproj" />
     <ProjectReference Include="../../components/Charts/samples/JPSoftworks.DesktopToolkit.Controls.Charts.Samples.csproj" />
     <ProjectReference Include="../../components/DateTime/samples/JPSoftworks.DesktopToolkit.Controls.DateTime.Samples.csproj" />
+    <ProjectReference Include="../../components/HexEditor/samples/JPSoftworks.DesktopToolkit.Controls.HexEditor.Samples.csproj" />
     <ProjectReference Include="../../components/InfoLabel/samples/JPSoftworks.DesktopToolkit.Controls.InfoLabel.Samples.csproj" />
     <ProjectReference Include="../../components/KeyVisual/samples/JPSoftworks.DesktopToolkit.Controls.KeyVisual.Samples.csproj" />
     <ProjectReference Include="../../components/Markdown/samples/JPSoftworks.DesktopToolkit.Controls.Markdown.Samples.csproj" />

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../../eng/WinUI.ControlTests.props" />
+
+  <PropertyGroup>
+    <RootNamespace>JPSoftworks.DesktopToolkit.Controls.HexEditorDevApp</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Update="Microsoft.WindowsAppSDK.WinUI" VersionOverride="$(HexEditorTestWindowsAppSdkVersion)"
+                      Condition="'$(HexEditorTestWindowsAppSdkVersion)' != ''" />
+    <ProjectReference Include="../src/JPSoftworks.DesktopToolkit.Controls.HexEditor.csproj" />
+  </ItemGroup>
+</Project>

@@ -27,6 +27,7 @@
     <PackageVersion Include="Microsoft.WindowsAppSDK.WinUI" Version="1.8.260224000" />
     <PackageVersion Update="Microsoft.WindowsAppSDK.WinUI" Version="$(DesktopToolkitWindowsAppSDKVersion)"
                     Condition="'$(MSBuildProjectName)' == 'JPSoftworks.DesktopToolkit.ToastWindows' or
+                               '$(MSBuildProjectName)' == 'JPSoftworks.DesktopToolkit.Controls.HexEditor.DevApp' or
                                '$(MSBuildProjectName)' == 'JPSoftworks.DesktopToolkit.Controls.KeyVisual.DevApp' or
                                '$(MSBuildProjectName)' == 'JPSoftworks.DesktopToolkit.Controls.Markdown.Notepad' or
                                '$(MSBuildProjectName)' == 'JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.DevApp' or

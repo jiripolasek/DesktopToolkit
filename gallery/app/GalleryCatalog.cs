@@ -188,6 +188,19 @@ internal static class GalleryCatalog
                     () => new AsyncShortcutEditorExample()),
             ]),
         new(
+            "hex-editor", "Hex Editor", "View and edit bytes in a seekable stream.", "\uE943",
+            "HexEditor HexDocument hex binary bytes offset ASCII editor viewer", "JPSoftworks.DesktopToolkit.Controls",
+            "Assign a HexDocument to Document and keep its backing stream open while editing.", [
+                GalleryLink.ForComponentDocumentation("hex-editor"),
+                GalleryLink.ForComponentSource("HexEditor"),
+                GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.HexEditor"),
+            ], [
+                new(
+                    "Edit a byte buffer",
+                    "Type a hex byte or switch to ASCII with F6. Change the editing mode to try fixed-length or read-only viewing.",
+                    () => new HexEditorExample(), preview => ((HexEditorExample)preview).TakeSampleControls()),
+            ]),
+        new(
             "markdown-editor", "Markdown editor", "Edit a README on a native Win2D document surface.", "\uE70F",
             "MarkdownEditor Win2D GitHub rich text editor syntax outline headings lists links images tables accessibility notepad pad",
             "JPSoftworks.DesktopToolkit.Controls", "Bind MarkdownEditor.Text in two-way mode to edit a document.", [

@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <PackageId>JPSoftworks.DesktopToolkit.Controls.PropertyGrid</PackageId>
-    <Version>0.1.0-preview.4</Version>
+    <Version>0.1.0-preview.5</Version>
     <Title>Property Grid</Title>
     <Description>A WinUI property inspector with typed editors, nested properties, multi-object editing, and application-owned undo.</Description>
     <PackageTags>WinUI;WinUI3;propertygrid;property-inspector;nativeaot</PackageTags>

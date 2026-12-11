@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <PackageId>JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla</PackageId>
-    <Version>0.1.0-preview.4</Version>
+    <Version>0.1.0-preview.5</Version>
     <Title>Lexilla Highlighting for Markdown</Title>
     <Description>Standalone Lexilla syntax highlighting for inline Markdown code blocks.</Description>
     <PackageTags>markdown;syntax-highlighting;lexilla;WinUI</PackageTags>

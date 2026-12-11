@@ -1,0 +1,81 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.HexEditorExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:hex="using:JPSoftworks.DesktopToolkit.Controls"
+    xmlns:local="using:JPSoftworks.DesktopToolkit.Controls.Samples">
+    <Page.Resources>
+        <Style x:Key="CurrentPositionExampleStyle" TargetType="hex:HexEditor" BasedOn="{StaticResource DefaultHexEditorStyle}">
+            <Setter Property="CurrentRowBackground" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+            <Setter Property="CurrentRowForeground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+            <Setter Property="CurrentRowFontWeight" Value="Bold" />
+            <Setter Property="CurrentColumnBackground" Value="{ThemeResource HexEditorHighlightBackgroundBrush}" />
+            <Setter Property="CurrentColumnForeground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+            <Setter Property="CurrentColumnFontStyle" Value="Italic" />
+        </Style>
+    </Page.Resources>
+    <Grid x:Name="SampleLayout" RowDefinitions="Auto,Auto">
+        <hex:HexEditor
+            x:Name="Editor"
+            Height="360"
+            AutomationProperties.AutomationId="GalleryHexEditor"
+            AutomationProperties.Name="Sample bytes"
+            ByteSeparatorInterval="{x:Bind local:HexEditorExample.GetByteSeparatorInterval(SeparatorInterval.Value), Mode=OneWay}"
+            ColumnBandSize="{x:Bind local:HexEditorExample.GetColumnBandSize(ColumnBands.SelectedIndex), Mode=OneWay}"
+            ShowColumnHeaders="{x:Bind ColumnHeaders.IsOn, Mode=OneWay}"
+            ShowStatusBar="{x:Bind StatusBar.IsOn, Mode=OneWay}" />
+        <StackPanel
+            x:Name="Options"
+            Grid.Row="1"
+            Spacing="8">
+            <ComboBox
+                x:Name="EditingMode"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="HexEditorEditingMode"
+                Header="Editing mode"
+                SelectionChanged="OnEditingModeChanged">
+                <ComboBoxItem Content="Editable" />
+                <ComboBoxItem Content="Fixed length" />
+                <ComboBoxItem Content="Read-only" />
+            </ComboBox>
+            <ComboBox
+                x:Name="ColumnBands"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="HexEditorColumnBands"
+                SelectedIndex="2">
+                <ComboBoxItem x:Name="BandsOff" />
+                <ComboBoxItem x:Name="BandsByByte" />
+                <ComboBoxItem x:Name="BandsByFour" />
+            </ComboBox>
+            <NumberBox
+                x:Name="SeparatorInterval"
+                AutomationProperties.AutomationId="HexEditorSeparatorInterval"
+                Minimum="0"
+                Maximum="15"
+                SpinButtonPlacementMode="Inline"
+                Value="0" />
+            <ToggleSwitch
+                x:Name="ShowCurrentPosition"
+                AutomationProperties.AutomationId="HexEditorShowCurrentPosition"
+                Toggled="OnShowCurrentPositionToggled" />
+            <ToggleSwitch
+                x:Name="ColumnHeaders"
+                AutomationProperties.AutomationId="HexEditorColumnHeaders"
+                Header="Column headers"
+                IsOn="True" />
+            <ToggleSwitch
+                x:Name="StatusBar"
+                AutomationProperties.AutomationId="HexEditorShowStatusBar"
+                Header="Status bar"
+                IsOn="True" />
+            <ToggleSwitch
+                x:Name="ShowHighlights"
+                AutomationProperties.AutomationId="HexEditorShowHighlights"
+                Toggled="OnShowHighlightsToggled" />
+            <Button
+                AutomationProperties.AutomationId="HexEditorGoToOffset"
+                Click="OnGoToOffset"
+                Content="Go to offset" />
+        </StackPanel>
+    </Grid>
+</Page>

@@ -1,0 +1,258 @@
+// ------------------------------------------------------------
+// Copyright (c) Jiri Polasek. All rights reserved.
+// ------------------------------------------------------------
+
+using System.Globalization;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Documents;
+using Microsoft.UI.Xaml.Media;
+
+namespace JPSoftworks.DesktopToolkit.Controls;
+
+public partial class HexEditor
+{
+    /// <summary>Identifies the <see cref="ColumnBandSize"/> dependency property.</summary>
+    public static readonly DependencyProperty ColumnBandSizeProperty = DependencyProperty.Register(
+        nameof(ColumnBandSize), typeof(int), typeof(HexEditor), new PropertyMetadata(0, OnBandChanged));
+
+    /// <summary>Identifies the <see cref="ColumnBandBrush"/> dependency property.</summary>
+    public static readonly DependencyProperty ColumnBandBrushProperty = DependencyProperty.Register(
+        nameof(ColumnBandBrush), typeof(Brush), typeof(HexEditor),
+        new PropertyMetadata(null, (sender, _) => ((HexEditor)sender).UpdateColumns()));
+
+    /// <summary>Identifies the <see cref="ColumnBandForeground"/> dependency property.</summary>
+    public static readonly DependencyProperty ColumnBandForegroundProperty = DependencyProperty.Register(
+        nameof(ColumnBandForeground), typeof(Brush), typeof(HexEditor), new PropertyMetadata(null, OnBandChanged));
+
+    private readonly TextBlock?[] _byteLabels = new TextBlock[HexEditorRow.BytesPerRow];
+
+    /// <summary>Number of bytes in each alternating column group. Zero disables banding.</summary>
+    public int ColumnBandSize
+    {
+        get => (int)this.GetValue(ColumnBandSizeProperty);
+        set => this.SetValue(ColumnBandSizeProperty, value);
+    }
+
+    /// <summary>Gets or sets the background of alternating byte column groups.</summary>
+    public Brush? ColumnBandBrush
+    {
+        [WinRT.DynamicWindowsRuntimeCast(typeof(Brush))]
+        get => (Brush?)this.GetValue(ColumnBandBrushProperty);
+        set => this.SetValue(ColumnBandBrushProperty, value);
+    }
+
+    /// <summary>Foreground for bytes in alternating column groups in both panes. Null uses the normal text color.</summary>
+    public Brush? ColumnBandForeground
+    {
+        [WinRT.DynamicWindowsRuntimeCast(typeof(Brush))]
+        get => (Brush?)this.GetValue(ColumnBandForegroundProperty);
+        set => this.SetValue(ColumnBandForegroundProperty, value);
+    }
+
+    /// <summary>Identifies the <see cref="ByteSeparatorInterval"/> dependency property.</summary>
+    public static readonly DependencyProperty ByteSeparatorIntervalProperty = DependencyProperty.Register(
+        nameof(ByteSeparatorInterval), typeof(int), typeof(HexEditor),
+        new PropertyMetadata(0, (sender, _) => ((HexEditor)sender).UpdateColumns()));
+
+    /// <summary>Identifies the <see cref="ByteSeparatorBrush"/> dependency property.</summary>
+    public static readonly DependencyProperty ByteSeparatorBrushProperty = DependencyProperty.Register(
+        nameof(ByteSeparatorBrush), typeof(Brush), typeof(HexEditor),
+        new PropertyMetadata(null, (sender, _) => ((HexEditor)sender).UpdateColumns()));
+
+    /// <summary>Number of bytes between separator lines in the hex pane. Zero disables separators.</summary>
+    public int ByteSeparatorInterval
+    {
+        get => (int)this.GetValue(ByteSeparatorIntervalProperty);
+        set => this.SetValue(ByteSeparatorIntervalProperty, value);
+    }
+
+    /// <summary>Gets or sets the brush used to draw byte separator lines.</summary>
+    public Brush? ByteSeparatorBrush
+    {
+        [WinRT.DynamicWindowsRuntimeCast(typeof(Brush))]
+        get => (Brush?)this.GetValue(ByteSeparatorBrushProperty);
+        set => this.SetValue(ByteSeparatorBrushProperty, value);
+    }
+
+    private double CellWidth => !this._templateReady || this.ColumnRuler.Text.Length == 0
+        ? 0 : this.ColumnRuler.ActualWidth / this.ColumnRuler.Text.Length;
+
+    private void InitializeColumns(Style? style)
+    {
+        if (this.ColumnLabels is not { } labels)
+        {
+            return;
+        }
+
+        for (var i = 0; i < this._byteLabels.Length; i++)
+        {
+            var label = new TextBlock
+            {
+                Style = style, Text = i.ToString("X2", CultureInfo.InvariantCulture), TextAlignment = TextAlignment.Center
+            };
+            this._byteLabels[i] = label;
+            labels.Children.Add(label);
+        }
+    }
+
+    private void ColumnHeader_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        if (this.ColumnHeaderClip is { } clip)
+        {
+            clip.Rect = new Windows.Foundation.Rect(0, 0, args.NewSize.Width, args.NewSize.Height);
+        }
+    }
+
+    private static void OnBandChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        var editor = (HexEditor)sender;
+        if (editor.IsLoaded && editor._templateReady)
+        {
+            editor.UpdateColumns();
+            foreach (RichTextBlock row in editor.Rows.Children)
+            {
+                editor.UpdateBandText(row);
+            }
+        }
+    }
+
+    private void UpdateBandText(RichTextBlock row)
+    {
+        var layer = row.TextHighlighters[BandHighlight];
+        var ranges = layer.Ranges;
+        var size = this.ColumnBandSize;
+        if (size is <= 0 or >= HexEditorRow.BytesPerRow || this.ColumnBandForeground is not { } foreground)
+        {
+            if (ranges.Count > 0)
+            {
+                ranges.Clear();
+                row.InvalidateArrange();
+            }
+
+            return;
+        }
+
+        layer.Foreground = foreground;
+        ranges.Clear();
+        var ascii = HexEditorRow.AsciiStart(this._digits);
+        var count = RowText(row).Length - ascii;
+        for (var column = size; column < count; column += 2 * size)
+        {
+            var bytes = Math.Min(size, count - column);
+            ranges.Add(new TextRange { StartIndex = HexEditorRow.HexStart(this._digits) + column * 3, Length = bytes * 3 - 1 });
+            ranges.Add(new TextRange { StartIndex = ascii + column, Length = bytes });
+        }
+
+        row.InvalidateArrange();
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Border))]
+    private void UpdateColumns()
+    {
+        if (!this.IsLoaded || this.CellWidth <= 0)
+        {
+            return;
+        }
+
+        var cell = this.CellWidth;
+        var hex = HexEditorRow.HexStart(this._digits);
+        var ascii = HexEditorRow.AsciiStart(this._digits);
+        for (var i = 0; i < this._byteLabels.Length; i++)
+        {
+            if (this._byteLabels[i] is { } label)
+            {
+                label.Margin = new Thickness((hex + i * 3) * cell, 0, 0, 0);
+                label.Width = 2 * cell;
+            }
+        }
+
+        if (this.AsciiLabel is { } asciiLabel)
+        {
+            asciiLabel.Margin = new Thickness(ascii * cell, 0, 0, 0);
+        }
+
+        if (this.OffsetDivider is { } offsetDivider)
+        {
+            offsetDivider.Margin = new Thickness((hex - 1.5) * cell, 0, 0, 0);
+        }
+
+        if (this.AsciiDivider is { } asciiDivider)
+        {
+            asciiDivider.Margin = new Thickness((ascii - 1.5) * cell, 0, 0, 0);
+        }
+
+        this.UpdateSeparators(hex, cell);
+
+        if (this.ColumnBands is not { } bandLayer)
+        {
+            return;
+        }
+
+        var bands = bandLayer.Children;
+        var count = 0;
+        var size = this.ColumnBandSize;
+        if (size > 0 && size < HexEditorRow.BytesPerRow && this.Rows.ActualHeight > 0)
+        {
+            for (var column = size; column < HexEditorRow.BytesPerRow; column += 2 * size)
+            {
+                var bytes = Math.Min(size, HexEditorRow.BytesPerRow - column);
+                PlaceBand(hex + column * 3 - 0.5, bytes * 3);
+                PlaceBand(ascii + column, bytes);
+            }
+        }
+
+        while (bands.Count > count)
+        {
+            bands.RemoveAt(bands.Count - 1);
+        }
+
+        void PlaceBand(double start, int width)
+        {
+            if (count == bands.Count)
+            {
+                bands.Add(new Border());
+            }
+
+            var band = (Border)bands[count++];
+            Canvas.SetLeft(band, start * cell);
+            band.Width = width * cell;
+            band.Height = this.Rows.ActualHeight;
+            band.Background = this.ColumnBandBrush;
+        }
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Border))]
+    private void UpdateSeparators(int hex, double cell)
+    {
+        if (this.ByteSeparators is not { } separatorLayer)
+        {
+            return;
+        }
+
+        var lines = separatorLayer.Children;
+        var count = 0;
+        var interval = this.ByteSeparatorInterval;
+        var height = this.Rows.ActualHeight;
+        if (interval > 0 && interval < HexEditorRow.BytesPerRow && height > 0 && this.ByteSeparatorBrush is { } brush)
+        {
+            for (var column = interval; column < HexEditorRow.BytesPerRow; column += interval)
+            {
+                if (count == lines.Count)
+                {
+                    lines.Add(new Border { Width = 1 });
+                }
+
+                var line = (Border)lines[count++];
+                Canvas.SetLeft(line, (hex + column * 3 - 0.5) * cell - 0.5);
+                line.Height = height;
+                line.Background = brush;
+            }
+        }
+
+        while (lines.Count > count)
+        {
+            lines.RemoveAt(lines.Count - 1);
+        }
+    }
+}
