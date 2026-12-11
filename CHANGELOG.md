@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-preview.5
+
+- **ColumnListView** adds a virtualized WinUI list with resizable, reorderable, and hideable columns, multi-selection, and inline editing. Try it in the Gallery or reference it directly or through the **Controls** bundle.
+
 ## 0.1.0-preview.4
 
 - **Property Grid** adds a WinUI inspector for one or more objects, with nested editing, mixed values, reset to default, and application-owned undo. Install it on its own or through the **Controls** bundle. Both include the portable Property Editing package and its AOT-friendly source generator.

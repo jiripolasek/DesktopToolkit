@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.Charts" />
+    <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.ColumnListView" />
     <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.DateTime" />
     <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.HexEditor" />
     <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.InfoLabel" />

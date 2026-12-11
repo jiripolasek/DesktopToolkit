@@ -29,14 +29,14 @@ Remove the workaround once your SDK selects a fixed projection by default.
 Run this command from your WinUI app project directory.
 
 ```powershell
-dotnet add package JPSoftworks.DesktopToolkit.Controls --version 0.1.0-preview.4
+dotnet add package JPSoftworks.DesktopToolkit.Controls --prerelease
 ```
 
-To try a local build, run `./eng/Build.ps1 -ReleaseTag controls/v0.1.0-preview.4` from the toolkit checkout. This packs the bundle and its dependencies. Use the [local NuGet source](https://desktoptoolkit.jiripolasek.com/components/property-grid/#try-a-local-build) to restore these packages.
+ColumnListView joins the bundle in preview.5. To try it locally, run `./eng/Build.ps1 -ReleaseTag controls/v0.1.0-preview.5` from the toolkit checkout. This packs the bundle and its dependencies. Use the [local NuGet source](https://desktoptoolkit.jiripolasek.com/components/property-grid/#try-a-local-build) to restore these packages.
 
 ## Usage
 
-CalendarDateRangePicker, InfoLabel, KeyVisual, PropertyGrid, and Searchable Flyouts share the `JPSoftworks.DesktopToolkit.Controls` XAML namespace. Declare it once on the page, whether you install the bundle or the individual packages.
+CalendarDateRangePicker, ColumnListView, InfoLabel, KeyVisual, PropertyGrid, and Searchable Flyouts share the `JPSoftworks.DesktopToolkit.Controls` XAML namespace. Declare it once on the page, whether you install the bundle or the individual packages.
 
 ```xml
 <StackPanel xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls" Orientation="Horizontal">
@@ -50,10 +50,11 @@ To use `<controls:PropertyGrid>`, merge its theme dictionary in `App.xaml`, impo
 
 ## Included packages
 
-The metapackage includes six packages directly.
+The metapackage includes seven packages directly.
 
 | Package | Features |
 | --- | --- |
+| [`JPSoftworks.DesktopToolkit.Controls.ColumnListView`](../../ColumnListView/src/README.md) | Virtualized lists with configurable columns, multi-selection, and inline editing |
 | `JPSoftworks.DesktopToolkit.Controls.DateTime` | Calendar date range picker with presets and period comparison |
 | `JPSoftworks.DesktopToolkit.Controls.InfoLabel` | Contextual help beside fields and labels |
 | `JPSoftworks.DesktopToolkit.Controls.KeyVisual` | Keycaps, shortcut presentation, and shortcut editing |

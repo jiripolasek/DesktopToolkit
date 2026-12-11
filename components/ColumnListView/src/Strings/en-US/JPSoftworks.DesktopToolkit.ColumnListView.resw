@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ColumnListSelectItem" xml:space="preserve"><value>Select item</value></data>
+  <data name="ColumnListSelectNamedItem" xml:space="preserve"><value>Select {0}</value></data>
+  <data name="ColumnListSelectAll" xml:space="preserve"><value>Select all items</value></data>
+  <data name="ColumnListSelectAllHelp" xml:space="preserve"><value>Select or clear all items</value></data>
+  <data name="ColumnListEditCell" xml:space="preserve"><value>Edit {0}</value></data>
+  <data name="ColumnListResizeColumn" xml:space="preserve"><value>Resize {0} column</value></data>
+  <data name="ColumnListSortedAscending" xml:space="preserve"><value>Sorted ascending</value></data>
+  <data name="ColumnListSortedDescending" xml:space="preserve"><value>Sorted descending</value></data>
+  <data name="ColumnListUnsorted" xml:space="preserve"><value>Not sorted</value></data>
+  <data name="ColumnListMoveLeft" xml:space="preserve"><value>Move column left</value></data>
+  <data name="ColumnListMoveRight" xml:space="preserve"><value>Move column right</value></data>
+  <data name="ColumnListFitColumn" xml:space="preserve"><value>Size column to fit</value></data>
+  <data name="ColumnListFitAll" xml:space="preserve"><value>Size all columns to fit</value></data>
+  <data name="ColumnListReset" xml:space="preserve"><value>Reset columns</value></data>
+</root>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../../eng/WinUI.Samples.props" />
+
+  <PropertyGroup>
+    <RootNamespace>JPSoftworks.DesktopToolkit.Controls.Samples</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../src/JPSoftworks.DesktopToolkit.Controls.ColumnListView.csproj" />
+    <EmbeddedResource Include="Examples/*.xaml;Examples/*.xaml.cs"
+                      LogicalName="ExampleSource.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

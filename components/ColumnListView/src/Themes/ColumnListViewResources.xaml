@@ -1,0 +1,78 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:JPSoftworks.DesktopToolkit.Controls">
+    <ControlTemplate x:Key="IdleOverlayCheckBoxTemplate" TargetType="CheckBox">
+        <Rectangle
+            Width="{StaticResource CheckBoxSize}"
+            Height="{StaticResource CheckBoxSize}"
+            Fill="Transparent" />
+    </ControlTemplate>
+    <Style
+        x:Key="ColumnListViewColumnHeaderStyle"
+        BasedOn="{StaticResource SubtleButtonStyle}"
+        TargetType="Button">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="Padding" Value="0,4" />
+        <Setter Property="MinHeight" Value="28" />
+    </Style>
+    <Style x:Key="ColumnListViewItemContainerStyle" TargetType="ListViewItem">
+        <Setter Property="FocusVisualPrimaryThickness" Value="1" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="MinHeight" Value="28" />
+    </Style>
+    <Style x:Key="ColumnListViewCellTextStyle" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+    <Style x:Key="ColumnListViewInlineEditorStyle" TargetType="TextBox">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Padding" Value="6,2,6,2" />
+        <Setter Property="Margin" Value="-6,-2,0,-2" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="IsSpellCheckEnabled" Value="False" />
+    </Style>
+    <!--  Sort direction chevron beside a header; smaller and quieter than the header text.  -->
+    <Style x:Key="ColumnHeaderSortIconStyle" TargetType="FontIcon">
+        <Setter Property="FontFamily" Value="{ThemeResource SymbolThemeFontFamily}" />
+        <Setter Property="FontSize" Value="8" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="ColumnHeaderDragGhostStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource SolidBackgroundFillColorTertiaryBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+    </Style>
+    <Style x:Key="ColumnHeaderDragTextStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    </Style>
+    <Style x:Key="ColumnHeaderDropMarkerStyle" TargetType="Rectangle">
+        <Setter Property="Fill" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+    </Style>
+    <DataTemplate x:Key="ColumnRowTemplate">
+        <local:ColumnRow Padding="0,3" />
+    </DataTemplate>
+    <DataTemplate x:Key="CheckedCompactTemplate">
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="24" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <CheckBox IsTabStop="False" />
+            <Border x:Name="CheckedCompactContent" Grid.Column="1" />
+        </Grid>
+    </DataTemplate>
+    <Style x:Key="ColumnListViewHeaderRowStyle" TargetType="local:ColumnHeaderRow">
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="TabFocusNavigation" Value="Local" />
+    </Style>
+</ResourceDictionary>

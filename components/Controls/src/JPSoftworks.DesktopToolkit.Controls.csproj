@@ -9,6 +9,7 @@
   <Import Project="../../../eng/NuGet.Package.props" />
 
   <ItemGroup>
+    <ProjectReference Include="../../ColumnListView/src/JPSoftworks.DesktopToolkit.Controls.ColumnListView.csproj" />
     <ProjectReference Include="../../DateTime/src/JPSoftworks.DesktopToolkit.Controls.DateTime.csproj" />
     <ProjectReference Include="../../InfoLabel/src/JPSoftworks.DesktopToolkit.Controls.InfoLabel.csproj" />
     <ProjectReference Include="../../KeyVisual/src/JPSoftworks.DesktopToolkit.Controls.KeyVisual.csproj" />

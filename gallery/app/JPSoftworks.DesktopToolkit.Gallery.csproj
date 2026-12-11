@@ -60,6 +60,7 @@
   <ItemGroup>
     <ProjectReference Include="../ui/JPSoftworks.DesktopToolkit.Gallery.UI.csproj" />
     <ProjectReference Include="../../components/Charts/samples/JPSoftworks.DesktopToolkit.Controls.Charts.Samples.csproj" />
+    <ProjectReference Include="../../components/ColumnListView/samples/JPSoftworks.DesktopToolkit.Controls.ColumnListView.Samples.csproj" />
     <ProjectReference Include="../../components/DateTime/samples/JPSoftworks.DesktopToolkit.Controls.DateTime.Samples.csproj" />
     <ProjectReference Include="../../components/HexEditor/samples/JPSoftworks.DesktopToolkit.Controls.HexEditor.Samples.csproj" />
     <ProjectReference Include="../../components/InfoLabel/samples/JPSoftworks.DesktopToolkit.Controls.InfoLabel.Samples.csproj" />
