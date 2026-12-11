@@ -2,8 +2,16 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - README.md
+      - 'docs/**'
+      - 'components/*/docs/**'
   pull_request:
     branches: [main]
+    paths-ignore:
+      - README.md
+      - 'docs/**'
+      - 'components/*/docs/**'
   workflow_dispatch:
 
 permissions:
