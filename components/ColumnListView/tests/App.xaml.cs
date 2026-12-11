@@ -562,18 +562,30 @@ public partial class App : Application
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(ListViewItem))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
     private static async Task VerifyCompactCleanup(ColumnListView list)
     {
         list.ShowColumns = false;
         var rows = Enumerable.Range(0, 100).Select(index => new ObservableTestRow($"Row {index}")).ToArray();
         list.ItemsSource = rows;
-        list.ListView.ScrollIntoView(rows[0], ScrollIntoViewAlignment.Leading);
-        await WaitFor(() => list.VisibleItems.Contains(rows[0]) && rows[0].ObserverCount > 0);
-        var firstPage = list.VisibleItems.OfType<ObservableTestRow>().Where(row => row.ObserverCount > 0).ToArray();
-        list.ListView.ScrollIntoView(rows[^1], ScrollIntoViewAlignment.Leading);
+        var native = list.ListView;
+        var scroll = Descendants(native).OfType<ScrollViewer>().Single(viewer => viewer.Name == "ScrollViewer");
+        ObservableTestRow[] firstPage = [];
+        native.ScrollIntoView(rows[0], ScrollIntoViewAlignment.Leading);
+        await WaitFor(() =>
+        {
+            // WinUI can keep the focused container realized outside the viewport.
+            firstPage = list.VisibleItems.OfType<ObservableTestRow>().Where(row => row.ObserverCount > 0).ToArray();
+            return firstPage.Length > 1 && firstPage.Contains(rows[0]) && scroll.ScrollableHeight > scroll.VerticalOffset;
+        }, () => $"The first compact page did not realize multiple observed rows. Observed: {firstPage.Length}.");
+
+        Check(scroll.ChangeView(null, scroll.ScrollableHeight, null, true), "The compact list declined the scroll to its last page.");
         await WaitFor(() => list.VisibleItems.Contains(rows[^1]) && rows[^1].ObserverCount > 0
-            && firstPage.Any(row => list.ListView.ContainerFromItem(row) is null));
-        Check(firstPage.Where(row => list.ListView.ContainerFromItem(row) is null).All(row => row.ObserverCount == 0),
+            && firstPage.Any(row => native.ContainerFromItem(row) is null),
+            () => $"Compact recycling did not complete at offset {scroll.VerticalOffset} of {scroll.ScrollableHeight}. "
+                + $"Last row visible: {list.VisibleItems.Contains(rows[^1])}, observers: {rows[^1].ObserverCount}. "
+                + $"First-page containers still mapped: {firstPage.Count(row => native.ContainerFromItem(row) is not null)} of {firstPage.Length}.");
+        Check(firstPage.Where(row => native.ContainerFromItem(row) is null).All(row => row.ObserverCount == 0),
             "A recycled compact row retained its item observer.");
         list.SelectionCheckBoxes = SelectionCheckBoxMode.Default;
         Check(rows.All(row => row.ObserverCount == 0), "Leaving checked compact mode retained item observers.");
