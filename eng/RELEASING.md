@@ -15,7 +15,7 @@ Before the first release, set the `NUGET_USER` variable to `jiripolasek` in the 
 Configure NuGet.org trusted publishing for GitHub repository `jiripolasek/DesktopToolkit`, workflow file `release.yml`, and environment `nuget`.
 Allow new packages and versions matching `JPSoftworks.DesktopToolkit.*`.
 
-Wait for full CI on the release commit on `main` to pass and upload its `release-assets` artifact. From that commit, tag the release and push the tag.
+Wait for full CI on the release commit on `main` to upload its `release-assets` artifact. If automatic CI skipped that commit because only documentation changed, start the run with `gh workflow run ci.yml --ref main`. Once CI passes, tag the commit and push the tag.
 
 ```powershell
 git tag -a v0.1.0-preview.4 -m "JPSoftworks Desktop Toolkit 0.1.0-preview.4" HEAD

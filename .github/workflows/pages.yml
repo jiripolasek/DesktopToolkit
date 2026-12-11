@@ -2,6 +2,10 @@ name: Documentation
 on:
   push:
     branches: [main, docs]
+    paths-ignore:
+      - README.md
+      - 'docs/**'
+      - 'components/*/docs/**'
   pull_request:
     branches: [docs]
   workflow_dispatch:
