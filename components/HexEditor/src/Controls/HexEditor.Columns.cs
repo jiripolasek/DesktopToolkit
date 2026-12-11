@@ -25,7 +25,7 @@ public partial class HexEditor
     public static readonly DependencyProperty ColumnBandForegroundProperty = DependencyProperty.Register(
         nameof(ColumnBandForeground), typeof(Brush), typeof(HexEditor), new PropertyMetadata(null, OnBandChanged));
 
-    private readonly TextBlock[] _byteLabels = new TextBlock[HexEditorRow.BytesPerRow];
+    private readonly TextBlock?[] _byteLabels = new TextBlock[HexEditorRow.BytesPerRow];
 
     /// <summary>Number of bytes in each alternating column group. Zero disables banding.</summary>
     public int ColumnBandSize
@@ -75,12 +75,16 @@ public partial class HexEditor
         set => this.SetValue(ByteSeparatorBrushProperty, value);
     }
 
-    private double CellWidth => this.ColumnRuler.Text.Length == 0 ? 0 : this.ColumnRuler.ActualWidth / this.ColumnRuler.Text.Length;
+    private double CellWidth => !this._templateReady || this.ColumnRuler.Text.Length == 0
+        ? 0 : this.ColumnRuler.ActualWidth / this.ColumnRuler.Text.Length;
 
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
-    private void InitializeColumns()
+    private void InitializeColumns(Style? style)
     {
-        var style = (Style)this.Resources["ColumnLabelStyle"];
+        if (this.ColumnLabels is not { } labels)
+        {
+            return;
+        }
+
         for (var i = 0; i < this._byteLabels.Length; i++)
         {
             var label = new TextBlock
@@ -88,19 +92,22 @@ public partial class HexEditor
                 Style = style, Text = i.ToString("X2", CultureInfo.InvariantCulture), TextAlignment = TextAlignment.Center
             };
             this._byteLabels[i] = label;
-            this.ColumnLabels.Children.Add(label);
+            labels.Children.Add(label);
         }
-
-        this.ColumnRuler.SizeChanged += (_, _) => this.UpdateColumns();
     }
 
-    private void ColumnHeader_SizeChanged(object sender, SizeChangedEventArgs args) =>
-        this.ColumnHeaderClip.Rect = new Windows.Foundation.Rect(0, 0, args.NewSize.Width, args.NewSize.Height);
+    private void ColumnHeader_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        if (this.ColumnHeaderClip is { } clip)
+        {
+            clip.Rect = new Windows.Foundation.Rect(0, 0, args.NewSize.Width, args.NewSize.Height);
+        }
+    }
 
     private static void OnBandChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var editor = (HexEditor)sender;
-        if (editor.IsLoaded)
+        if (editor.IsLoaded && editor._templateReady)
         {
             editor.UpdateColumns();
             foreach (RichTextBlock row in editor.Rows.Children)
@@ -153,17 +160,36 @@ public partial class HexEditor
         var ascii = HexEditorRow.AsciiStart(this._digits);
         for (var i = 0; i < this._byteLabels.Length; i++)
         {
-            this._byteLabels[i].Margin = new Thickness((hex + i * 3) * cell, 0, 0, 0);
-            this._byteLabels[i].Width = 2 * cell;
+            if (this._byteLabels[i] is { } label)
+            {
+                label.Margin = new Thickness((hex + i * 3) * cell, 0, 0, 0);
+                label.Width = 2 * cell;
+            }
         }
 
-        this.AsciiLabel.Margin = new Thickness(ascii * cell, 0, 0, 0);
-        this.OffsetDivider.Margin = new Thickness((hex - 1.5) * cell, 0, 0, 0);
-        this.AsciiDivider.Margin = new Thickness((ascii - 1.5) * cell, 0, 0, 0);
+        if (this.AsciiLabel is { } asciiLabel)
+        {
+            asciiLabel.Margin = new Thickness(ascii * cell, 0, 0, 0);
+        }
+
+        if (this.OffsetDivider is { } offsetDivider)
+        {
+            offsetDivider.Margin = new Thickness((hex - 1.5) * cell, 0, 0, 0);
+        }
+
+        if (this.AsciiDivider is { } asciiDivider)
+        {
+            asciiDivider.Margin = new Thickness((ascii - 1.5) * cell, 0, 0, 0);
+        }
 
         this.UpdateSeparators(hex, cell);
 
-        var bands = this.ColumnBands.Children;
+        if (this.ColumnBands is not { } bandLayer)
+        {
+            return;
+        }
+
+        var bands = bandLayer.Children;
         var count = 0;
         var size = this.ColumnBandSize;
         if (size > 0 && size < HexEditorRow.BytesPerRow && this.Rows.ActualHeight > 0)
@@ -199,7 +225,12 @@ public partial class HexEditor
     [WinRT.DynamicWindowsRuntimeCast(typeof(Border))]
     private void UpdateSeparators(int hex, double cell)
     {
-        var lines = this.ByteSeparators.Children;
+        if (this.ByteSeparators is not { } separatorLayer)
+        {
+            return;
+        }
+
+        var lines = separatorLayer.Children;
         var count = 0;
         var interval = this.ByteSeparatorInterval;
         var height = this.Rows.ActualHeight;

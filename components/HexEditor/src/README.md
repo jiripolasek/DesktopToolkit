@@ -8,7 +8,7 @@ Override the [Hex Editor resource strings](https://github.com/jiripolasek/Deskto
 
 ## Hosting
 
-Merge the editor's resources after `XamlControlsResources` in the application's resource dictionary. Give the control a bounded viewport, such as the remaining row of a Grid.
+Merge the editor resources after `XamlControlsResources` in the application's resource dictionary. This makes the default template, named styles, and theme keys available to the app. Give the control a bounded viewport, such as the remaining row of a Grid.
 
 ```xml
 <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.HexEditor/Themes/HexEditorResources.xaml" />
@@ -112,6 +112,22 @@ Editor.Highlights.Add(new HexEditorHighlight(0x1C, 16, fieldBackground));
 ```
 
 Highlights appear above the column bands and beneath the selection. Later entries paint over earlier ones. Ranges stay at their supplied offsets when the document is edited, and only existing bytes are painted. Add, replace, or remove entries to refresh the view. To change the default color, set `HighlightBackground` on the editor or in its style, or override the `HexEditorHighlightBackgroundBrush` resource in the app's theme dictionaries.
+
+### Replacing the control template
+
+Set `HexEditor.Template` directly or in a derived style. Start from the [default template](Themes/HexEditorTemplate.xaml) to keep the built-in editing surface and any optional presentation you want to show. The template can be replaced while a document is open.
+
+The editing surface uses these parts.
+
+| Part | Type and purpose |
+| --- | --- |
+| `PART_Root` | `FrameworkElement` that owns the `ByteRowTemplate` resource. Keep the template's `RichTextBlock`, `ByteText` run, and six text highlighters in their original order. |
+| `PART_Viewport` | `ScrollViewer` that scrolls horizontally. The control virtualizes vertical rows. |
+| `PART_RowSurface` | `FrameworkElement` inside the viewport that the editor clips to the visible row area. |
+| `PART_Rows` | Empty `StackPanel` for the realized rows. |
+| `PART_ColumnRuler` | `TextBlock` that measures the byte columns. Give it the same font and character spacing as the rows. |
+
+Copy the corresponding parts for the header, scrollbar, status, caret, offset prompt, and highlight layers when you want those features in a custom template. The document and selection APIs also work before the visual template is applied.
 
 ### Host selection and scrolling
 

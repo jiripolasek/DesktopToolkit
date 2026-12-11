@@ -6,6 +6,7 @@ using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
 using Windows.Foundation;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
@@ -21,18 +22,12 @@ public partial class HexEditor
 
     private void InitializeHover()
     {
-        ToolTipService.SetToolTip(this.HoverMarks, this._offsetTip);
-        this.Rows.PointerExited += (_, _) => this.ClearHover();
-        this.Rows.ContextRequested += (_, args) =>
-        {
-            this._menuOffset = args.TryGetPosition(this.Rows, out var point) ? this.HitTestByte(point, exact: true)?.Offset : null;
-        };
         this._hoverDelay.Tick += (_, _) =>
         {
             this._hoverDelay.Stop();
-            if (this._hoverByte is { } hit && this._dragPointer is null && this.IsLoaded)
+            if (this._hoverByte is { } hit && this._dragPointer is null && this.IsLoaded
+                && (hit.Offset == this._buffer.Length ? this.AppendHover : hit.Ascii ? this.AsciiHover : this.HexHover) is { } mark)
             {
-                var mark = hit.Offset == this._buffer.Length ? this.AppendHover : hit.Ascii ? this.AsciiHover : this.HexHover;
                 this._offsetTip.PlacementRect = new Rect(Canvas.GetLeft(mark), Canvas.GetTop(mark), mark.Width, mark.Height);
                 var text = this.FormatOffsetTooltip(hit.Offset);
                 this._offsetTip.Content = text;
@@ -40,6 +35,13 @@ public partial class HexEditor
                 this._offsetTip.IsOpen = true;
             }
         };
+    }
+
+    private void Rows_PointerExited(object sender, PointerRoutedEventArgs args) => this.ClearHover();
+
+    private void Rows_ContextRequested(UIElement sender, ContextRequestedEventArgs args)
+    {
+        this._menuOffset = args.TryGetPosition(this.Rows, out var point) ? this.HitTestByte(point, exact: true)?.Offset : null;
     }
 
     internal void HoverAt(Point point)
@@ -60,13 +62,20 @@ public partial class HexEditor
         this.ProtectedCursor = null;
         this._hoverDelay.Stop();
         this._offsetTip.IsOpen = false;
-        this.HoverMarks.Visibility = Visibility.Collapsed;
-        this.AppendHover.Visibility = Visibility.Collapsed;
+        if (this.HoverMarks is { } hover)
+        {
+            hover.Visibility = Visibility.Collapsed;
+        }
+
+        if (this.AppendHover is { } append)
+        {
+            append.Visibility = Visibility.Collapsed;
+        }
     }
 
     private void UpdateHover(bool layoutChanged = false)
     {
-        if (this._hoverPoint is not { } point || !this.IsLoaded || this._menuOpen)
+        if (this._hoverPoint is not { } point || !this.IsLoaded || !this._templateReady || this._menuOpen)
         {
             return;
         }
@@ -76,7 +85,7 @@ public partial class HexEditor
             : null;
         if (hit is not { } target)
         {
-            if (this._hoverByte is not null)
+            if (this._hoverByte is not null || this.ProtectedCursor is not null)
             {
                 this.HideHover();
             }
@@ -92,8 +101,14 @@ public partial class HexEditor
             this.ProtectedCursor = cursor;
         }
 
+        if (this.HoverMarks is not { } hover || this.HexHover is not { } hexHover
+            || this.AsciiHover is not { } asciiHover || this.AppendHover is not { } appendHover)
+        {
+            return;
+        }
+
         var append = target.Offset == this._buffer.Length;
-        if (this._hoverByte != target || append != (this.AppendHover.Visibility == Visibility.Visible))
+        if (this._hoverByte != target || append != (appendHover.Visibility == Visibility.Visible))
         {
             this._hoverByte = target;
             this._offsetTip.IsOpen = false;
@@ -109,29 +124,29 @@ public partial class HexEditor
         var index = (int)(target.Offset / HexEditorRow.BytesPerRow - this._firstRow);
         var row = this.GetRow(index);
         var column = (int)(target.Offset % HexEditorRow.BytesPerRow);
-        this.AppendHover.Visibility = append ? Visibility.Visible : Visibility.Collapsed;
-        this.HexHover.Visibility = this.AsciiHover.Visibility = append ? Visibility.Collapsed : Visibility.Visible;
+        appendHover.Visibility = append ? Visibility.Visible : Visibility.Collapsed;
+        hexHover.Visibility = asciiHover.Visibility = append ? Visibility.Collapsed : Visibility.Visible;
         if (append)
         {
             var character = target.Ascii ? HexEditorRow.AsciiStart(this._digits) + column : HexEditorRow.HexStart(this._digits) + column * 3;
             var cell = this.CellWidth;
             var origin = row.TransformToVisual(this.Rows).TransformPoint(new Point(character * cell, 0));
-            PlaceMark(this.AppendHover, new Rect(origin.X, origin.Y, (target.Ascii ? 1 : 2) * cell, row.ActualHeight));
-            this.HoverMarks.Visibility = Visibility.Visible;
+            PlaceMark(appendHover, new Rect(origin.X, origin.Y, (target.Ascii ? 1 : 2) * cell, row.ActualHeight));
+            hover.Visibility = Visibility.Visible;
             return;
         }
 
-        PlaceMark(this.HexHover, this.RangeBounds(row, HexEditorRow.HexStart(this._digits) + column * 3, 2));
-        PlaceMark(this.AsciiHover, this.RangeBounds(row, HexEditorRow.AsciiStart(this._digits) + column, 1));
+        PlaceMark(hexHover, this.RangeBounds(row, HexEditorRow.HexStart(this._digits) + column * 3, 2));
+        PlaceMark(asciiHover, this.RangeBounds(row, HexEditorRow.AsciiStart(this._digits) + column, 1));
         var selected = target.Offset >= this.SelectionStart && target.Offset - this.SelectionStart < this.SelectionLength;
-        this.HexHover.ClearValue(Border.BorderBrushProperty);
-        this.AsciiHover.ClearValue(Border.BorderBrushProperty);
+        hexHover.ClearValue(Border.BorderBrushProperty);
+        asciiHover.ClearValue(Border.BorderBrushProperty);
         if (selected)
         {
-            var active = this._ascii ? this.AsciiHover : this.HexHover;
+            var active = this._ascii ? asciiHover : hexHover;
             active.BorderBrush = row.TextHighlighters[ActiveHighlight].Foreground;
         }
 
-        this.HoverMarks.Visibility = Visibility.Visible;
+        hover.Visibility = Visibility.Visible;
     }
 }

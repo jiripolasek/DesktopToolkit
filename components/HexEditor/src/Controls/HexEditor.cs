@@ -14,7 +14,7 @@ using Microsoft.UI.Xaml.Input;
 namespace JPSoftworks.DesktopToolkit.Controls;
 
 /// <summary>A keyboard-accessible editor for a seekable byte document.</summary>
-public partial class HexEditor : UserControl
+public partial class HexEditor : Control
 {
     /// <summary>Raised after a user edit has been applied to the draft.</summary>
     public event EventHandler? Edited;
@@ -108,8 +108,9 @@ public partial class HexEditor : UserControl
     /// <summary>Initializes a new hex editor.</summary>
     public HexEditor()
     {
-        this.InitializeComponent();
-        this.InitializeColumns();
+        this.DefaultStyleKey = typeof(HexEditor);
+        this._rowsPointerMoved = new PointerEventHandler(this.Rows_PointerMoved);
+        this.InitializeMenu();
         this.InitializeHover();
         this.Highlights.CollectionChanged += (_, _) => this.RequestSelectionLayout();
         this.ApplyLocalizedText();
@@ -128,7 +129,7 @@ public partial class HexEditor : UserControl
         };
         this.GotFocus += (_, args) =>
         {
-            if (ReferenceEquals(args.OriginalSource, this) && this.OffsetPanel.Visibility == Visibility.Visible)
+            if (ReferenceEquals(args.OriginalSource, this) && this.OffsetPanel?.Visibility == Visibility.Visible)
             {
                 this.ResetOffsetPrompt();
             }
@@ -144,6 +145,11 @@ public partial class HexEditor : UserControl
         this.RegisterPropertyChangedCallback(
             CharacterSpacingProperty, (_, _) =>
             {
+                if (!this._templateReady)
+                {
+                    return;
+                }
+
                 foreach (RichTextBlock row in this.Rows.Children)
                 {
                     row.CharacterSpacing = this.CharacterSpacing;
@@ -151,6 +157,7 @@ public partial class HexEditor : UserControl
 
                 this.RequestSelectionLayout();
             });
+        this.RegisterPropertyChangedCallback(TemplateProperty, (_, _) => this.ClearTemplate());
         this.RegisterPropertyChangedCallback(PaddingProperty, (_, _) => this.UpdateViewport());
         this.RegisterPropertyChangedCallback(BorderThicknessProperty, (_, _) => this.UpdateFieldState());
         this.RegisterPropertyChangedCallback(FocusStateProperty, (_, _) => this.RequestSelectionLayout());
@@ -160,33 +167,21 @@ public partial class HexEditor : UserControl
             if (!this.IsEnabled)
             {
                 this.StopDragSelection();
-                this.Rows.ReleasePointerCaptures();
+                this.Rows?.ReleasePointerCaptures();
                 this.ClearHover();
             }
 
             this.RequestSelectionLayout();
         };
         this.ActualThemeChanged += (_, _) => this.RequestSelectionLayout();
-        this._caretBlink.Tick += (_, _) => this.EditCaret.Opacity = this.EditCaret.Opacity == 0 ? 1 : 0;
-        this.Rows.PointerPressed += this.Rows_PointerPressed;
-        this.Rows.AddHandler(PointerMovedEvent, new PointerEventHandler(this.Rows_PointerMoved), true);
-        this._dragScrollTimer.Tick += (_, _) => this.ExtendDragSelectionAtEdge();
-        this.Rows.PointerReleased += (sender, args) =>
+        this._caretBlink.Tick += (_, _) =>
         {
-            this.Rows_PointerEnded(sender, args);
-            this.Rows.ReleasePointerCapture(args.Pointer);
-        };
-        this.Rows.PointerCaptureLost += this.Rows_PointerEnded;
-        this.Rows.PointerCanceled += this.Rows_PointerEnded;
-        this.Rows.Tapped += this.Rows_Tapped;
-        this.Rows.ManipulationDelta += (_, args) =>
-        {
-            if (args.PointerDeviceType != PointerDeviceType.Mouse)
+            if (this.EditCaret is { } caret)
             {
-                this.Pan(-args.Delta.Translation.Y);
+                caret.Opacity = caret.Opacity == 0 ? 1 : 0;
             }
         };
-        this.Rows.ManipulationStarted += (_, _) => this._panRemainder = 0;
+        this._dragScrollTimer.Tick += (_, _) => this.ExtendDragSelectionAtEdge();
         this.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(this.Editor_PointerWheelChanged), true);
         this.Loaded += (_, _) =>
         {
@@ -229,13 +224,6 @@ public partial class HexEditor : UserControl
                 this._detachedRevision = document.Revision;
             }
         };
-        this.Viewport.SizeChanged += (_, _) => this.UpdateViewport();
-        this.RowSurface.SizeChanged += (_, _) => this.UpdateRowClip();
-        this.Rows.SizeChanged += (_, _) =>
-        {
-            this.UpdateColumns();
-            this.UpdateViewport();
-        };
     }
 
     /// <inheritdoc/>
@@ -258,7 +246,7 @@ public partial class HexEditor : UserControl
         }
 
         editor.StopDragSelection();
-        editor.Rows.ReleasePointerCaptures();
+        editor.Rows?.ReleasePointerCaptures();
         editor.ResetOffsetPrompt();
         editor.ClearHover();
         var document = (HexDocument?)args.NewValue;
@@ -266,6 +254,7 @@ public partial class HexEditor : UserControl
         editor._detachedRevision = editor.IsLoaded ? null : document?.Revision;
         editor._firstRow = 0;
         editor._pendingScrollOffset = null;
+        editor._pendingHorizontalOffset = 0;
         editor.Refresh(dataChanged: true);
     }
 
@@ -377,7 +366,7 @@ public partial class HexEditor : UserControl
 
     private bool UpdateViewport(bool dataChanged = false)
     {
-        if (!this.IsLoaded)
+        if (!this.IsLoaded || !this._templateReady)
         {
             return false;
         }
@@ -393,17 +382,20 @@ public partial class HexEditor : UserControl
         }
 
         this._firstRow = Math.Clamp(this._firstRow, 0, this.MaxFirstRow);
-        this._settingScroll = true;
-        try
+        if (this.RowScroll is { } scroll)
         {
-            this.RowScroll.Maximum = this.MaxFirstRow;
-            this.RowScroll.ViewportSize = this.RowScroll.LargeChange = this._pageRows;
-            this.RowScroll.Value = this._firstRow;
-            this.RowScroll.Visibility = this.MaxFirstRow > 0 ? Visibility.Visible : Visibility.Collapsed;
-        }
-        finally
-        {
-            this._settingScroll = false;
+            this._settingScroll = true;
+            try
+            {
+                scroll.Maximum = this.MaxFirstRow;
+                scroll.ViewportSize = scroll.LargeChange = this._pageRows;
+                scroll.Value = this._firstRow;
+                scroll.Visibility = this.MaxFirstRow > 0 ? Visibility.Visible : Visibility.Collapsed;
+            }
+            finally
+            {
+                this._settingScroll = false;
+            }
         }
 
         var digits = this._buffer.LastPosition > uint.MaxValue ? 16 : 8;
@@ -416,7 +408,11 @@ public partial class HexEditor : UserControl
 
         var realizedRows = Math.Max(this._pageRows, (int)Math.Ceiling(rowsInViewport));
         var count = (int)Math.Min(realizedRows, this.RowCount - this._firstRow);
-        this.EmptyMessage.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (this.EmptyMessage is { } emptyMessage)
+        {
+            emptyMessage.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         while (this.Rows.Children.Count > count)
         {
             this.Rows.Children.RemoveAt(this.Rows.Children.Count - 1);
@@ -507,15 +503,19 @@ public partial class HexEditor : UserControl
 
     private void Viewport_ViewChanged(object? sender, ScrollViewerViewChangedEventArgs args)
     {
-        this.ColumnHeaderScroll.X = -this.Viewport.HorizontalOffset;
+        if (this.ColumnHeaderScroll is { } headerScroll)
+        {
+            headerScroll.X = -this.Viewport.HorizontalOffset;
+        }
+
         this.UpdateHover(layoutChanged: true);
     }
 
     private void RowScroll_ValueChanged(object sender, RangeBaseValueChangedEventArgs args)
     {
-        if (!this._settingScroll)
+        if (!this._settingScroll && this.RowScroll is { } scroll && ReferenceEquals(sender, scroll))
         {
-            this._firstRow = args.NewValue >= this.RowScroll.Maximum ? this.MaxFirstRow : (long)Math.Round(args.NewValue);
+            this._firstRow = args.NewValue >= scroll.Maximum ? this.MaxFirstRow : (long)Math.Round(args.NewValue);
             this.UpdateViewport();
         }
     }
@@ -631,19 +631,23 @@ public partial class HexEditor : UserControl
 
     private void ShowStatus(string text)
     {
-        if (this.Status.Text == text)
+        if (this.Status is { } status && status.Text != text)
+        {
+            status.Text = text;
+        }
+
+        if (AutomationProperties.GetItemStatus(this) == text)
         {
             return;
         }
 
-        this.Status.Text = text;
         AutomationProperties.SetItemStatus(this, text);
-        if (this.FocusState == FocusState.Unfocused && this.OffsetPanel.Visibility != Visibility.Visible)
+        if (this.FocusState == FocusState.Unfocused && this.OffsetPanel?.Visibility != Visibility.Visible)
         {
             return;
         }
 
-        if (!this.ShowStatusBar)
+        if (!this.ShowStatusBar || this.Status is null)
         {
             FrameworkElementAutomationPeer.CreatePeerForElement(this)?.RaiseNotificationEvent(
                 AutomationNotificationKind.Other, AutomationNotificationProcessing.MostRecent, text, "HexEditorStatus");

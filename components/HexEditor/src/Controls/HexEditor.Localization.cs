@@ -12,32 +12,59 @@ public partial class HexEditor
     private void ApplyLocalizedText()
     {
         WinUIResourceStrings.SetDefaultAutomationName(this, WinUIResourceStrings.Get("EditorName"));
-        this.GoToOffsetItem.Text = WinUIResourceStrings.Get("GoToOffsetMenu");
-        this.CopyOffsetItem.Text = WinUIResourceStrings.Get("CopyOffset");
-        this.UndoItem.Text = WinUIResourceStrings.Get("Undo");
-        this.RedoItem.Text = WinUIResourceStrings.Get("Redo");
-        this.CopyHexItem.Text = WinUIResourceStrings.Get("CopyHex");
-        this.CopyAsciiItem.Text = WinUIResourceStrings.Get("CopyAscii");
-        this.PasteItem.Text = WinUIResourceStrings.Get("Paste");
-        this.PasteOverwriteItem.Text = WinUIResourceStrings.Get("PasteOverwrite");
+        this._goToOffsetItem.Text = WinUIResourceStrings.Get("GoToOffsetMenu");
+        this._copyOffsetItem.Text = WinUIResourceStrings.Get("CopyOffset");
+        this._undoItem.Text = WinUIResourceStrings.Get("Undo");
+        this._redoItem.Text = WinUIResourceStrings.Get("Redo");
+        this._copyHexItem.Text = WinUIResourceStrings.Get("CopyHex");
+        this._copyAsciiItem.Text = WinUIResourceStrings.Get("CopyAscii");
+        this._pasteItem.Text = WinUIResourceStrings.Get("Paste");
+        this._pasteOverwriteItem.Text = WinUIResourceStrings.Get("PasteOverwrite");
 
-        this.CopyOffsetItem.KeyboardAcceleratorTextOverride = WinUIResourceStrings.Get("CopyOffsetShortcut");
-        this.UndoItem.KeyboardAcceleratorTextOverride = WinUIResourceStrings.Get("UndoShortcut");
-        this.RedoItem.KeyboardAcceleratorTextOverride = WinUIResourceStrings.Get("RedoShortcut");
-        this.PasteItem.KeyboardAcceleratorTextOverride = WinUIResourceStrings.Get("PasteShortcut");
-        this.PasteOverwriteItem.KeyboardAcceleratorTextOverride = WinUIResourceStrings.Get("PasteOverwriteShortcut");
-        AutomationProperties.SetAcceleratorKey(this.PasteItem, this.PasteItem.KeyboardAcceleratorTextOverride);
-        AutomationProperties.SetAcceleratorKey(this.PasteOverwriteItem, this.PasteOverwriteItem.KeyboardAcceleratorTextOverride);
+        this._copyOffsetItem.KeyboardAcceleratorTextOverride = WinUIResourceStrings.Get("CopyOffsetShortcut");
+        this._undoItem.KeyboardAcceleratorTextOverride = WinUIResourceStrings.Get("UndoShortcut");
+        this._redoItem.KeyboardAcceleratorTextOverride = WinUIResourceStrings.Get("RedoShortcut");
+        this._pasteItem.KeyboardAcceleratorTextOverride = WinUIResourceStrings.Get("PasteShortcut");
+        this._pasteOverwriteItem.KeyboardAcceleratorTextOverride = WinUIResourceStrings.Get("PasteOverwriteShortcut");
+        AutomationProperties.SetAcceleratorKey(this._pasteItem, this._pasteItem.KeyboardAcceleratorTextOverride);
+        AutomationProperties.SetAcceleratorKey(this._pasteOverwriteItem, this._pasteOverwriteItem.KeyboardAcceleratorTextOverride);
 
-        this.OffsetLabel.Text = WinUIResourceStrings.Get("OffsetColumn");
-        this.AsciiLabel.Text = WinUIResourceStrings.Get("Ascii");
-        this.EmptyMessage.Text = WinUIResourceStrings.Get("EmptyMessage");
-        AutomationProperties.SetName(this.RowScroll, WinUIResourceStrings.Get("ScrollRows"));
-        this.OffsetBox.Header = WinUIResourceStrings.Get("OffsetPrompt");
-        this.SubmitOffsetButton.Content = WinUIResourceStrings.Get("Go");
-        AutomationProperties.SetName(this.SubmitOffsetButton, WinUIResourceStrings.Get("SubmitOffsetName"));
-        AutomationProperties.SetName(this.CloseOffsetButton, WinUIResourceStrings.Get("CloseOffsetName"));
-        ToolTipService.SetToolTip(this.CloseOffsetButton, WinUIResourceStrings.Get("Close"));
+        if (this.OffsetLabel is { } offsetLabel)
+        {
+            offsetLabel.Text = WinUIResourceStrings.Get("OffsetColumn");
+        }
+
+        if (this.AsciiLabel is { } asciiLabel)
+        {
+            asciiLabel.Text = WinUIResourceStrings.Get("Ascii");
+        }
+
+        if (this.EmptyMessage is { } emptyMessage)
+        {
+            emptyMessage.Text = WinUIResourceStrings.Get("EmptyMessage");
+        }
+
+        if (this.RowScroll is { } scroll)
+        {
+            AutomationProperties.SetName(scroll, WinUIResourceStrings.Get("ScrollRows"));
+        }
+
+        if (this.OffsetBox is { } offsetBox)
+        {
+            offsetBox.Header = WinUIResourceStrings.Get("OffsetPrompt");
+        }
+
+        if (this.SubmitOffsetButton is { } submit)
+        {
+            submit.Content = WinUIResourceStrings.Get("Go");
+            AutomationProperties.SetName(submit, WinUIResourceStrings.Get("SubmitOffsetName"));
+        }
+
+        if (this.CloseOffsetButton is { } close)
+        {
+            AutomationProperties.SetName(close, WinUIResourceStrings.Get("CloseOffsetName"));
+            ToolTipService.SetToolTip(close, WinUIResourceStrings.Get("Close"));
+        }
 
         if (this._offsetTip.IsOpen && this._hoverByte is { } hit)
         {

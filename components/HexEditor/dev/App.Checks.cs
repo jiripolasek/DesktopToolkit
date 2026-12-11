@@ -39,11 +39,11 @@ public partial class App
             throw new InvalidOperationException("Automation should overwrite the last byte in fixed-length mode.");
         }
 
-        var bands = (Canvas)editor.FindName("ColumnBands");
-        var header = (Grid)editor.FindName("ColumnLabels");
+        var bands = (Canvas)editor.GetTemplatePart("PART_ColumnBands");
+        var header = (Grid)editor.GetTemplatePart("PART_ColumnLabels");
         await NextFrameAsync();
         host.UpdateLayout();
-        var row = ((StackPanel)editor.FindName("Rows")).Children.OfType<RichTextBlock>().First();
+        var row = ((StackPanel)editor.GetTemplatePart("PART_Rows")).Children.OfType<RichTextBlock>().First();
         var digits = last > uint.MaxValue ? 16 : 8;
         var firstBandedDigit = HexEditorRow.HexStart(digits) + 4 * 3;
         var expected = ByteEditor.RowTextPosition(row, firstBandedDigit, LogicalDirection.Forward)!.GetCharacterRect(LogicalDirection.Forward).X;
@@ -126,15 +126,15 @@ public partial class App
         await editor.GoToOffsetAsync();
         await NextFrameAsync();
         host.UpdateLayout();
-        var rows = (StackPanel)editor.FindName("Rows");
+        var rows = (StackPanel)editor.GetTemplatePart("PART_Rows");
         var endRow = rows.Children.OfType<RichTextBlock>().Last();
         var endText = ByteEditor.RowText(endRow);
-        var caret = (Border)editor.FindName("EditCaret");
+        var caret = (Border)editor.GetTemplatePart("PART_EditCaret");
         if (value.Value != ""
             || editor.SelectionLength != 0
             || endText.Length != HexEditorRow.AsciiStart(digits) + document.Length % 16
             || endRow.TextHighlighters[ByteEditor.ActiveHighlight].Ranges.Count != 0
-            || ((SelectionPath)editor.FindName("SelectionOutline")).Data is not null
+            || ((SelectionPath)editor.GetTemplatePart("PART_SelectionOutline")).Data is not null
             || caret.Visibility != Visibility.Visible
             || caret.Background != editor.Foreground
             || !AutomationProperties.GetItemStatus(editor).Contains("type to append"))
@@ -195,8 +195,8 @@ public partial class App
             || editor.SelectionLength != 0
             || caret.Visibility != Visibility.Visible
             || rows.Children.Count != 1
-            || ((SelectionPath)editor.FindName("SelectionOutline")).Data is not null
-            || ((SelectionPath)editor.FindName("SelectionFill")).Data is not null)
+            || ((SelectionPath)editor.GetTemplatePart("PART_SelectionOutline")).Data is not null
+            || ((SelectionPath)editor.GetTemplatePart("PART_SelectionFill")).Data is not null)
         {
             throw new InvalidOperationException("An empty editable document should start with just the insertion caret.");
         }
@@ -401,7 +401,7 @@ public partial class App
                 throw new InvalidOperationException("Paste must commit and notify before propagating an observer failure.");
             }
 
-            var status = (TextBlock)editor.FindName("Status");
+            var status = (TextBlock)editor.GetTemplatePart("PART_Status");
             await editor.PasteFromInputAsync(() => Task.FromResult<string?>("CD"), overwrite: true);
             if (status.Text != observerFailure.Message || document.Read(0, bytes) != 2
                 || bytes[0] != 0xAB || bytes[1] != 0xCD || documentEvents != 2 || editEvents != 2)
@@ -435,8 +435,8 @@ public partial class App
             await NextFrameAsync(() => viewer.IsLoaded);
             viewer.Highlight(anchor, 1);
             viewer.ScrollToOffset(anchor);
-            var rows = (StackPanel)viewer.FindName("Rows");
-            var scroll = (ScrollBar)viewer.FindName("RowScroll");
+            var rows = (StackPanel)viewer.GetTemplatePart("PART_Rows");
+            var scroll = (ScrollBar)viewer.GetTemplatePart("PART_RowScroll");
             await NextFrameAsync(() => rows.ActualHeight > 0 && scroll.Maximum > 30);
 
             viewer.UpdateDragSelection(new Windows.Foundation.Point(0, rows.ActualHeight + 20));
@@ -485,9 +485,9 @@ public partial class App
         try
         {
             await NextFrameAsync(() => viewer.IsLoaded);
-            var rows = (StackPanel)viewer.FindName("Rows");
-            var scroll = (ScrollBar)viewer.FindName("RowScroll");
-            var viewport = (ScrollViewer)viewer.FindName("Viewport");
+            var rows = (StackPanel)viewer.GetTemplatePart("PART_Rows");
+            var scroll = (ScrollBar)viewer.GetTemplatePart("PART_RowScroll");
+            var viewport = (ScrollViewer)viewer.GetTemplatePart("PART_Viewport");
             var value = (IValueProvider)FrameworkElementAutomationPeer.CreatePeerForElement(viewer)!.GetPattern(PatternInterface.Value);
             if ((long)((RichTextBlock)rows.Children[0]).Tag != 96)
             {
@@ -570,19 +570,19 @@ public partial class App
         try
         {
             await NextFrameAsync(() => viewer.IsLoaded);
-            var rows = (StackPanel)viewer.FindName("Rows");
+            var rows = (StackPanel)viewer.GetTemplatePart("PART_Rows");
             GC.Collect();
             viewer.ScrollToOffset(0);
             await NextFrameAsync();
             var row = rows.Children.OfType<RichTextBlock>().Single(item => (long)item.Tag == 16);
             var otherRow = rows.Children.OfType<RichTextBlock>().Single(item => (long)item.Tag == 0);
-            var rowFill = (Border)viewer.FindName("CurrentRowFill");
-            var hexFill = (Border)viewer.FindName("CurrentHexColumnFill");
-            var asciiFill = (Border)viewer.FindName("CurrentAsciiColumnFill");
-            var bands = (Canvas)viewer.FindName("ColumnBands");
-            var separators = (Canvas)viewer.FindName("ByteSeparators");
-            var ruler = (TextBlock)viewer.FindName("ColumnRuler");
-            var outline = (SelectionPath)viewer.FindName("SelectionOutline");
+            var rowFill = (Border)viewer.GetTemplatePart("PART_CurrentRowFill");
+            var hexFill = (Border)viewer.GetTemplatePart("PART_CurrentHexColumnFill");
+            var asciiFill = (Border)viewer.GetTemplatePart("PART_CurrentAsciiColumnFill");
+            var bands = (Canvas)viewer.GetTemplatePart("PART_ColumnBands");
+            var separators = (Canvas)viewer.GetTemplatePart("PART_ByteSeparators");
+            var ruler = (TextBlock)viewer.GetTemplatePart("PART_ColumnRuler");
+            var outline = (SelectionPath)viewer.GetTemplatePart("PART_SelectionOutline");
             var cell = ruler.ActualWidth / ruler.Text.Length;
             var hexIndex = HexEditorRow.HexStart(8) + 6;
             var asciiIndex = HexEditorRow.AsciiStart(8) + 2;
@@ -651,10 +651,10 @@ public partial class App
         try
         {
             await NextFrameAsync(() => viewer.IsLoaded);
-            var layer = (Canvas)viewer.FindName("RangeHighlightsLayer");
-            var bands = (Canvas)viewer.FindName("ColumnBands");
-            var fill = (SelectionPath)viewer.FindName("SelectionFill");
-            var rows = (StackPanel)viewer.FindName("Rows");
+            var layer = (Canvas)viewer.GetTemplatePart("PART_RangeHighlightsLayer");
+            var bands = (Canvas)viewer.GetTemplatePart("PART_ColumnBands");
+            var fill = (SelectionPath)viewer.GetTemplatePart("PART_SelectionFill");
+            var rows = (StackPanel)viewer.GetTemplatePart("PART_Rows");
             var layers = ((Grid)layer.Parent).Children;
             if (layers.IndexOf(bands) >= layers.IndexOf(layer)
                 || layers.IndexOf(layer) >= layers.IndexOf((Canvas)fill.Parent)
@@ -688,11 +688,11 @@ public partial class App
                 throw new InvalidOperationException("Changing highlights or their default brush should refresh the overlay and preserve editor state.");
             }
 
-            var scroll = (ScrollBar)viewer.FindName("RowScroll");
+            var scroll = (ScrollBar)viewer.GetTemplatePart("PART_RowScroll");
             scroll.Value = scroll.Maximum;
             await NextFrameAsync();
             var endMarks = layer.Children.OfType<Border>().ToArray();
-            var ruler = (TextBlock)viewer.FindName("ColumnRuler");
+            var ruler = (TextBlock)viewer.GetTemplatePart("PART_ColumnRuler");
             var cellWidth = ruler.ActualWidth / ruler.Text.Length;
             if (endMarks.Length != 2
                 || endMarks.Any(mark => mark.Background != brush)
@@ -731,11 +731,11 @@ public partial class App
         try
         {
             await NextFrameAsync(() => viewer.IsLoaded);
-            var rows = (StackPanel)viewer.FindName("Rows");
-            var viewport = (ScrollViewer)viewer.FindName("Viewport");
-            var ruler = (TextBlock)viewer.FindName("ColumnRuler");
-            var append = (Border)viewer.FindName("AppendHover");
-            var hex = (Border)viewer.FindName("HexHover");
+            var rows = (StackPanel)viewer.GetTemplatePart("PART_Rows");
+            var viewport = (ScrollViewer)viewer.GetTemplatePart("PART_Viewport");
+            var ruler = (TextBlock)viewer.GetTemplatePart("PART_ColumnRuler");
+            var append = (Border)viewer.GetTemplatePart("PART_AppendHover");
+            var hex = (Border)viewer.GetTemplatePart("PART_HexHover");
             const int appendColumn = length % HexEditorRow.BytesPerRow;
             var cursorProperty = typeof(UIElement).GetProperty("ProtectedCursor", BindingFlags.Instance | BindingFlags.NonPublic)!;
             var hexStart = HexEditorRow.HexStart(8);
@@ -769,7 +769,7 @@ public partial class App
             HoverLastRow(hexStart + appendColumn * 3);
             CheckMarker(true, "the hex append position");
             CheckCursor(true, "the hex append position");
-            if (hex.Visibility != Visibility.Collapsed || viewer.FindName("AppendIcon") is not FontIcon { Glyph: "\uE710" })
+            if (hex.Visibility != Visibility.Collapsed || viewer.GetTemplatePart("PART_AppendIcon") is not FontIcon { Glyph: "\uE710" })
             {
                 throw new InvalidOperationException("The append slot should show the Add icon in place of the ordinary hover mark.");
             }
@@ -841,10 +841,10 @@ public partial class App
         try
         {
             await NextFrameAsync(() => viewer.IsLoaded);
-            var rows = (StackPanel)viewer.FindName("Rows");
-            var surface = (Grid)viewer.FindName("RowSurface");
-            var viewport = (ScrollViewer)viewer.FindName("Viewport");
-            var scroll = (ScrollBar)viewer.FindName("RowScroll");
+            var rows = (StackPanel)viewer.GetTemplatePart("PART_Rows");
+            var surface = (Grid)viewer.GetTemplatePart("PART_RowSurface");
+            var viewport = (ScrollViewer)viewer.GetTemplatePart("PART_Viewport");
+            var scroll = (ScrollBar)viewer.GetTemplatePart("PART_RowScroll");
             viewport.HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden;
 
             await NextFrameAsync(() => rows.Children.Count > 0 && ((FrameworkElement)rows.Children[0]).ActualHeight > 0);
@@ -877,6 +877,53 @@ public partial class App
         }
     }
 
+    private static async Task CheckTemplateReplacementAsync(Grid host)
+    {
+        using var source = new MemoryStream(new byte[4096], writable: false);
+        var document = new HexDocument(source);
+        var editor = new ByteEditor { Document = document, Width = 280, Height = 145 };
+        Grid.SetRow(editor, 1);
+        host.Children.Add(editor);
+        try
+        {
+            await NextFrameAsync(() => editor.IsLoaded);
+            editor.Highlight(13, 5);
+            await NextFrameAsync();
+            var oldScroll = (ScrollBar)editor.GetTemplatePart("PART_RowScroll");
+            var oldViewport = (ScrollViewer)editor.GetTemplatePart("PART_Viewport");
+            editor.ScrollToOffset(512);
+            oldViewport.ChangeView(60, null, null, disableAnimation: true);
+            await NextFrameAsync(() => oldViewport.HorizontalOffset > 0);
+            var horizontalOffset = oldViewport.HorizontalOffset;
+
+            editor.Template = new ControlTemplate();
+            editor.ApplyTemplate();
+            oldScroll.Value = 1;
+            document.Replace(0, 0, [0xFF]);
+            if (editor.SelectionStart != 14 || editor.SelectionLength != 5)
+            {
+                throw new InvalidOperationException("Replacing a visual template must preserve the editor's document subscription and selection.");
+            }
+
+            editor.ClearValue(Control.TemplateProperty);
+            editor.ApplyTemplate();
+            var rows = (StackPanel)editor.GetTemplatePart("PART_Rows");
+            var viewport = (ScrollViewer)editor.GetTemplatePart("PART_Viewport");
+            await NextFrameAsync(() => rows.Children.Count > 0 && Math.Abs(viewport.HorizontalOffset - horizontalOffset) <= 1);
+            oldScroll.Value = 0;
+            if (ReferenceEquals(oldViewport, viewport) || (long)((RichTextBlock)rows.Children[0]).Tag != 512
+                || editor.SelectionStart != 14 || editor.SelectionLength != 5)
+            {
+                throw new InvalidOperationException("The new template must preserve browsing and ignore events from discarded template parts.");
+            }
+        }
+        finally
+        {
+            editor.Document = null;
+            host.Children.Remove(editor);
+        }
+    }
+
     private static async Task CheckSharedViewportAsync(Grid host, ByteEditor editor)
     {
         var original = editor.Document;
@@ -887,8 +934,8 @@ public partial class App
         host.Children.Add(viewer);
         await NextFrameAsync(() => viewer.IsLoaded);
         host.UpdateLayout();
-        var viewport = (ScrollViewer)viewer.FindName("Viewport");
-        var rows = (StackPanel)viewer.FindName("Rows");
+        var viewport = (ScrollViewer)viewer.GetTemplatePart("PART_Viewport");
+        var rows = (StackPanel)viewer.GetTemplatePart("PART_Rows");
         await NextFrameAsync(() => viewport.HorizontalOffset > 0);
         var farColumn = viewport.HorizontalOffset;
         viewer.Highlight(0, 1);
@@ -905,7 +952,7 @@ public partial class App
                 $"Could not scroll back to the first byte. Horizontal offset {viewport.HorizontalOffset}, prior offset {farColumn}, first glyph {glyph.X}, scrollable width {viewport.ScrollableWidth}.", error);
         }
         viewer.Highlight(15, 1);
-        var labelGrid = (Grid)viewer.FindName("ColumnLabels");
+        var labelGrid = (Grid)viewer.GetTemplatePart("PART_ColumnLabels");
         double HeaderOffset() => labelGrid.TransformToVisual(rows).TransformPoint(default).X;
 
         try
@@ -929,7 +976,7 @@ public partial class App
             throw new InvalidOperationException("Highlight should reveal the selected byte in a narrow read-only viewer.");
         }
 
-        var scrollBar = (ScrollBar)viewer.FindName("RowScroll");
+        var scrollBar = (ScrollBar)viewer.GetTemplatePart("PART_RowScroll");
         CheckWheelBoundaries(viewer, scrollBar);
         scrollBar.Value = 30;
         var first = (long)((RichTextBlock)rows.Children[0]).Tag;
@@ -1019,9 +1066,9 @@ public partial class App
     private static void CheckLocalizedText(ByteEditor editor)
     {
         var previous = ToolkitLocalization.StringResourceLoader;
-        var offsetLabel = (TextBlock)editor.FindName("OffsetLabel");
-        var goToItem = (MenuFlyoutItem)editor.FindName("GoToOffsetItem");
-        var scrollBar = (ScrollBar)editor.FindName("RowScroll");
+        var offsetLabel = (TextBlock)editor.GetTemplatePart("PART_OffsetLabel");
+        var goToItem = ((MenuFlyout)editor.ContextFlyout).Items.OfType<MenuFlyoutItem>().First();
+        var scrollBar = (ScrollBar)editor.GetTemplatePart("PART_RowScroll");
         var peer = FrameworkElementAutomationPeer.CreatePeerForElement(editor)!;
         var defaultHelp = peer.GetHelpText();
         if (offsetLabel.Text != "Offset" || AutomationProperties.GetName(editor) != "Hex editor"
@@ -1099,9 +1146,9 @@ public partial class App
             throw new InvalidOperationException("The self-test needs at least one source byte.");
         }
 
-        var rows = (StackPanel)editor.FindName("Rows");
-        var outline = (SelectionPath)editor.FindName("SelectionOutline");
-        var selectionFill = (SelectionPath)editor.FindName("SelectionFill");
+        var rows = (StackPanel)editor.GetTemplatePart("PART_Rows");
+        var outline = (SelectionPath)editor.GetTemplatePart("PART_SelectionOutline");
+        var selectionFill = (SelectionPath)editor.GetTemplatePart("PART_SelectionFill");
         var digits = document.Length > uint.MaxValue ? 16 : 8;
         if (document.Length > 16)
         {
@@ -1116,7 +1163,7 @@ public partial class App
                 throw new InvalidOperationException("Disconnected row ends should have separate outlines.");
             }
 
-            var ruler = (TextBlock)editor.FindName("ColumnRuler");
+            var ruler = (TextBlock)editor.GetTemplatePart("PART_ColumnRuler");
             var cellWidth = ruler.ActualWidth / ruler.Text.Length;
             CheckRowSelection(rows, (RichTextBlock)rows.Children[0], separate[0], hex + 42, 5, ascii + 14, 2, cellWidth);
             CheckRowSelection(rows, (RichTextBlock)rows.Children[1], separate[1], hex, 2, ascii, 1, cellWidth);
@@ -1147,10 +1194,10 @@ public partial class App
         var offset = document.Length - 1;
         editor.Highlight(offset, 1);
         host.UpdateLayout();
-        var header = (Border)editor.FindName("Header");
-        var status = (TextBlock)editor.FindName("Status");
-        var statusBar = (Border)editor.FindName("StatusBar");
-        var viewport = (ScrollViewer)editor.FindName("Viewport");
+        var header = (Border)editor.GetTemplatePart("PART_Header");
+        var status = (TextBlock)editor.GetTemplatePart("PART_Status");
+        var statusBar = (Border)editor.GetTemplatePart("PART_StatusBar");
+        var viewport = (ScrollViewer)editor.GetTemplatePart("PART_Viewport");
         var heightWithStatus = viewport.ActualHeight;
         if (!editor.ShowStatusBar
             || statusBar.Visibility != Visibility.Visible
@@ -1181,7 +1228,7 @@ public partial class App
             throw new InvalidOperationException("Showing the status again should restore the current text and layout.");
         }
 
-        var scroll = (ScrollBar)editor.FindName("RowScroll");
+        var scroll = (ScrollBar)editor.GetTemplatePart("PART_RowScroll");
         if (scroll.Visibility != Visibility.Visible || scroll.IndicatorMode != ScrollingIndicatorMode.MouseIndicator)
         {
             throw new InvalidOperationException("The scrollbar should show a draggable thumb when rows overflow.");
@@ -1232,7 +1279,7 @@ public partial class App
 
         await NextFrameAsync();
         host.UpdateLayout();
-        var caret = (Border)editor.FindName("EditCaret");
+        var caret = (Border)editor.GetTemplatePart("PART_EditCaret");
         var character = HexEditorRow.HexStart(digits) + ((int)(offset % 16) * 3);
         var expected = ByteEditor.RowTextPosition(farRow, character, LogicalDirection.Forward)!.GetCharacterRect(LogicalDirection.Forward);
         var actual = caret.TransformToVisual(farRow).TransformPoint(default);
@@ -1315,12 +1362,12 @@ public partial class App
 
     private static async Task CheckFieldStyleAsync(Grid host, ByteEditor editor)
     {
-        var root = (FrameworkElement)editor.Content;
-        var field = (Border)root.FindName("FieldChrome");
+        var root = (FrameworkElement)editor.GetTemplatePart("PART_Root");
+        var field = (Border)editor.GetTemplatePart("PART_FieldChrome");
         var states = VisualStateManager.GetVisualStateGroups(root).Single(group => group.Name == "CommonStates");
         var input = ((StackPanel)host.Children[0]).Children.OfType<TextBox>().Single();
-        var outline = (SelectionPath)editor.FindName("SelectionOutline");
-        var selectionFill = (SelectionPath)editor.FindName("SelectionFill");
+        var outline = (SelectionPath)editor.GetTemplatePart("PART_SelectionOutline");
+        var selectionFill = (SelectionPath)editor.GetTemplatePart("PART_SelectionFill");
         var nativeField = (Border)((FrameworkElement)VisualTreeHelper.GetChild(input, 0)).FindName("BorderElement");
         foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
         {
@@ -1329,7 +1376,7 @@ public partial class App
             await NextFrameAsync(() => nativeField.BorderThickness.Bottom > 1);
             var fill = ((SolidColorBrush)nativeField.Background).Color;
             var stroke = nativeField.BorderThickness;
-            var rows = (StackPanel)editor.FindName("Rows");
+            var rows = (StackPanel)editor.GetTemplatePart("PART_Rows");
             var highlight = ((RichTextBlock)rows.Children[0]).TextHighlighters[ByteEditor.ActiveHighlight];
             if (!new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast
                 && (highlight.Background is not SolidColorBrush activeSelection
@@ -1390,11 +1437,11 @@ public partial class App
         }
 
         host.UpdateLayout();
-        var header = (Border)editor.FindName("Header");
-        var labels = (Grid)editor.FindName("ColumnLabels");
-        var row = ((StackPanel)editor.FindName("Rows")).Children.OfType<RichTextBlock>().First();
-        var statusBar = (Border)editor.FindName("StatusBar");
-        var viewport = (ScrollViewer)editor.FindName("Viewport");
+        var header = (Border)editor.GetTemplatePart("PART_Header");
+        var labels = (Grid)editor.GetTemplatePart("PART_ColumnLabels");
+        var row = ((StackPanel)editor.GetTemplatePart("PART_Rows")).Children.OfType<RichTextBlock>().First();
+        var statusBar = (Border)editor.GetTemplatePart("PART_StatusBar");
+        var viewport = (ScrollViewer)editor.GetTemplatePart("PART_Viewport");
         var headerTop = header.TransformToVisual(field).TransformPoint(default).Y;
         var labelOffsetFromRow = labels.TransformToVisual(row).TransformPoint(default).X;
         var labelLeft = labels.TransformToVisual(header).TransformPoint(default).X;
@@ -1415,7 +1462,7 @@ public partial class App
         input.Focus(FocusState.Programmatic);
         await NextFrameAsync(() => states.CurrentState?.Name is "Normal" or "PointerOver");
 
-        var ruler = (TextBlock)editor.FindName("ColumnRuler");
+        var ruler = (TextBlock)editor.GetTemplatePart("PART_ColumnRuler");
         var width = ruler.ActualWidth;
         editor.CharacterSpacing = 0;
         await NextFrameAsync(() => ruler.ActualWidth < width);

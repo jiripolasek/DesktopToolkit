@@ -24,11 +24,12 @@ public partial class HexEditor
     /// <summary>Identifies the <see cref="ShowColumnHeaders"/> dependency property.</summary>
     public static readonly DependencyProperty ShowColumnHeadersProperty = DependencyProperty.Register(
         nameof(ShowColumnHeaders), typeof(bool), typeof(HexEditor),
-        new PropertyMetadata(true, (sender, _) => ((HexEditor)sender).UpdateViewport()));
+        new PropertyMetadata(true, (sender, _) => ((HexEditor)sender).UpdateChromeVisibility()));
 
     /// <summary>Identifies the <see cref="ShowStatusBar"/> dependency property.</summary>
     public static readonly DependencyProperty ShowStatusBarProperty = DependencyProperty.Register(
-        nameof(ShowStatusBar), typeof(bool), typeof(HexEditor), new PropertyMetadata(true));
+        nameof(ShowStatusBar), typeof(bool), typeof(HexEditor),
+        new PropertyMetadata(true, (sender, _) => ((HexEditor)sender).UpdateChromeVisibility()));
 
     /// <summary>Identifies the <see cref="SelectionBackground"/> dependency property.</summary>
     public static readonly DependencyProperty SelectionBackgroundProperty = RegisterBrush(nameof(SelectionBackground));
@@ -102,10 +103,10 @@ public partial class HexEditor
         set => this.SetValue(InactiveSelectionForegroundProperty, value);
     }
 
-    private bool CanShowCaret => this.IsEnabled
+    private bool CanShowCaret => this.EditCaret is not null && this.IsEnabled
                                  && this._buffer.CanWriteByte(this._buffer.Caret)
                                  && this.FocusState != FocusState.Unfocused
-                                 && this.OffsetPanel.Visibility == Visibility.Collapsed;
+                                 && this.OffsetPanel?.Visibility != Visibility.Visible;
 
     private void UpdateFieldState()
     {
@@ -121,20 +122,27 @@ public partial class HexEditor
             null, (sender, _) =>
             {
                 var editor = (HexEditor)sender;
-                if (editor.IsLoaded)
+                if (editor.IsLoaded && editor._templateReady)
                 {
                     editor.Rows.Children.Clear();
-                    editor.SelectionOutline.Data = null;
-                    editor.SelectionFill.Data = null;
+                    if (editor.SelectionOutline is { } outline)
+                    {
+                        outline.Data = null;
+                    }
+
+                    if (editor.SelectionFill is { } fill)
+                    {
+                        fill.Data = null;
+                    }
+
                     editor.UpdateViewport(dataChanged: true);
                 }
             }));
 
-    [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(RichTextBlock))]
     private RichTextBlock CreateRow()
     {
-        var row = (RichTextBlock)((DataTemplate)this.Resources["ByteRowTemplate"]).LoadContent();
+        var row = (RichTextBlock)this._rowTemplate!.LoadContent();
         row.SetValue(RowContentProperty, CreateRowContent(row));
         row.CharacterSpacing = this.CharacterSpacing;
         var inactive = row.TextHighlighters[InactiveHighlight];
@@ -184,23 +192,42 @@ public partial class HexEditor
     private void HideCaret()
     {
         this._caretBlink.Stop();
-        this.EditCaret.Visibility = Visibility.Collapsed;
+        if (this.EditCaret is { } caret)
+        {
+            caret.Visibility = Visibility.Collapsed;
+        }
     }
 
     private void ClearSelectionVisuals()
     {
-        this.Rows.LayoutUpdated -= this.ArrangeSelection;
+        if (this._templateReady)
+        {
+            this.Rows.LayoutUpdated -= this.ArrangeSelection;
+        }
+
         this._selectionLayoutPending = this._revealColumnAfterLayout = false;
-        this.SelectionOutline.Data = null;
-        this.SelectionFill.Data = null;
-        this.RangeHighlightsLayer.Children.Clear();
-        this.CurrentPositionLayer.Visibility = Visibility.Collapsed;
+        if (this.SelectionOutline is { } outline)
+        {
+            outline.Data = null;
+        }
+
+        if (this.SelectionFill is { } fill)
+        {
+            fill.Data = null;
+        }
+
+        this.RangeHighlightsLayer?.Children.Clear();
+        if (this.CurrentPositionLayer is { } shades)
+        {
+            shades.Visibility = Visibility.Collapsed;
+        }
+
         this.HideCaret();
     }
 
     private void RequestSelectionLayout()
     {
-        if (!this.IsLoaded || this.Rows.Children.Count == 0)
+        if (!this.IsLoaded || !this._templateReady || this.Rows.Children.Count == 0)
         {
             this.ClearSelectionVisuals();
             return;
@@ -238,10 +265,21 @@ public partial class HexEditor
             this._revealColumnAfterLayout = false;
             this.BringActiveCharacterIntoView();
         }
+        else if (this._pendingHorizontalOffset > 0 && this.Viewport.ScrollableWidth > 0)
+        {
+            var offset = Math.Min(this._pendingHorizontalOffset, this.Viewport.ScrollableWidth);
+            this._pendingHorizontalOffset = 0;
+            this.Viewport.ChangeView(offset, null, null, disableAnimation: true);
+        }
     }
 
     private void PositionSelectionOutline()
     {
+        if (this.SelectionOutline is null && this.SelectionFill is null)
+        {
+            return;
+        }
+
         // Each WinUI path needs its own geometry.
         var outline = new PathGeometry();
         var interior = new PathGeometry();
@@ -281,35 +319,42 @@ public partial class HexEditor
             AddSelectionFigure(interior, boundsByRow, isFilled: true);
         }
 
-        if ((this.InactiveSelectionBorderBrush ?? this.InactiveSelectionBackground ?? this.SelectionBackground) is { } brush)
+        if (this.SelectionOutline is { } outlinePart)
         {
-            this.SelectionOutline.Stroke = brush;
-        }
-        else
-        {
-            this.SelectionOutline.ClearValue(Microsoft.UI.Xaml.Shapes.Shape.StrokeProperty);
+            if ((this.InactiveSelectionBorderBrush ?? this.InactiveSelectionBackground ?? this.SelectionBackground) is { } brush)
+            {
+                outlinePart.Stroke = brush;
+            }
+            else
+            {
+                outlinePart.ClearValue(Microsoft.UI.Xaml.Shapes.Shape.StrokeProperty);
+            }
+
+            outlinePart.Data = outline.Figures.Count > 0 ? outline : null;
         }
 
-        if ((this.InactiveSelectionBackground ?? this.SelectionBackground) is { } fill)
+        if (this.SelectionFill is { } fillPart)
         {
-            this.SelectionFill.Fill = fill;
-        }
-        else
-        {
-            this.SelectionFill.ClearValue(Microsoft.UI.Xaml.Shapes.Shape.FillProperty);
-        }
+            if ((this.InactiveSelectionBackground ?? this.SelectionBackground) is { } fill)
+            {
+                fillPart.Fill = fill;
+            }
+            else
+            {
+                fillPart.ClearValue(Microsoft.UI.Xaml.Shapes.Shape.FillProperty);
+            }
 
-        if (this.InactiveSelectionBackground is not null)
-        {
-            this.SelectionFill.Opacity = 1;
-        }
-        else
-        {
-            this.SelectionFill.ClearValue(OpacityProperty);
-        }
+            if (this.InactiveSelectionBackground is not null)
+            {
+                fillPart.Opacity = 1;
+            }
+            else
+            {
+                fillPart.ClearValue(OpacityProperty);
+            }
 
-        this.SelectionOutline.Data = outline.Figures.Count > 0 ? outline : null;
-        this.SelectionFill.Data = interior.Figures.Count > 0 ? interior : null;
+            fillPart.Data = interior.Figures.Count > 0 ? interior : null;
+        }
     }
 
     private static void AddSelectionFigure(PathGeometry geometry, List<Rect> bounds, bool isFilled)
@@ -374,22 +419,27 @@ public partial class HexEditor
     private void PositionCaret()
     {
         this._caretBlink.Stop();
+        if (this.EditCaret is not { } caret || this.CaretPosition is not { } position)
+        {
+            return;
+        }
+
         if (this.GetCharacterBounds(this._buffer.Caret) is not { } cell)
         {
-            this.EditCaret.Visibility = Visibility.Collapsed;
+            caret.Visibility = Visibility.Collapsed;
             return;
         }
 
         var bounds = cell.Row.TransformToVisual(this.Rows).TransformBounds(cell.Bounds);
-        this.CaretPosition.X = bounds.X;
-        this.CaretPosition.Y = bounds.Y;
-        this.EditCaret.Height = bounds.Height;
-        this.EditCaret.Width = Math.Max(1u, this._caretSettings.CaretWidth);
-        this.EditCaret.Background = this._buffer.Caret == this._buffer.Length
+        position.X = bounds.X;
+        position.Y = bounds.Y;
+        caret.Height = bounds.Height;
+        caret.Width = Math.Max(1u, this._caretSettings.CaretWidth);
+        caret.Background = this._buffer.Caret == this._buffer.Length
             ? this.Foreground
             : cell.Row.TextHighlighters[ActiveHighlight].Foreground;
-        this.EditCaret.Opacity = 1;
-        this.EditCaret.Visibility = Visibility.Visible;
+        caret.Opacity = 1;
+        caret.Visibility = Visibility.Visible;
 
         var interval = this._caretSettings.CaretBlinkRate;
         if (interval is > 0 and < uint.MaxValue && this._caretSettings.AnimationsEnabled)

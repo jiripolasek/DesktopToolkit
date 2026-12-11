@@ -26,6 +26,39 @@ public partial class HexEditor
     private double _panRemainder;
     private object? _offsetRequest;
     private long? _menuOffset;
+    private readonly MenuFlyoutItem _goToOffsetItem = new();
+    private readonly MenuFlyoutItem _copyOffsetItem = new();
+    private readonly MenuFlyoutItem _undoItem = new();
+    private readonly MenuFlyoutItem _redoItem = new();
+    private readonly MenuFlyoutItem _copyHexItem = new();
+    private readonly MenuFlyoutItem _copyAsciiItem = new();
+    private readonly MenuFlyoutItem _pasteItem = new();
+    private readonly MenuFlyoutItem _pasteOverwriteItem = new();
+
+    private void InitializeMenu()
+    {
+        var menu = new MenuFlyout();
+        menu.Opening += this.Menu_Opening;
+        menu.Closed += this.Menu_Closed;
+        this._goToOffsetItem.Click += this.GoTo_Click;
+        this._copyOffsetItem.Click += this.CopyOffset_Click;
+        this._undoItem.Click += this.Undo_Click;
+        this._redoItem.Click += this.Redo_Click;
+        this._copyHexItem.Click += this.CopyHex_Click;
+        this._copyAsciiItem.Click += this.CopyAscii_Click;
+        this._pasteItem.Click += this.Paste_Click;
+        this._pasteOverwriteItem.Click += this.PasteOverwrite_Click;
+        menu.Items.Add(this._goToOffsetItem);
+        menu.Items.Add(this._copyOffsetItem);
+        menu.Items.Add(new MenuFlyoutSeparator());
+        menu.Items.Add(this._undoItem);
+        menu.Items.Add(this._redoItem);
+        menu.Items.Add(this._copyHexItem);
+        menu.Items.Add(this._copyAsciiItem);
+        menu.Items.Add(this._pasteItem);
+        menu.Items.Add(this._pasteOverwriteItem);
+        this.ContextFlyout = menu;
+    }
 
     /// <summary>Optional host prompt. Receives the current and last valid offsets. Return null to cancel.</summary>
     public Func<long, long, Task<long?>>? OffsetPromptAsync { get; set; }
@@ -43,7 +76,7 @@ public partial class HexEditor
         var ctrl = IsDown(VirtualKey.Control);
         var alt = IsDown(VirtualKey.Menu);
         // AltGr layouts deliver printable characters with both Ctrl and Alt down.
-        if (this.OffsetPanel.Visibility == Visibility.Visible || ctrl != alt)
+        if (!this._templateReady || this.OffsetPanel?.Visibility == Visibility.Visible || ctrl != alt)
         {
             return;
         }
@@ -67,7 +100,7 @@ public partial class HexEditor
 
     private async void Editor_KeyDown(object sender, KeyRoutedEventArgs args)
     {
-        if (this.OffsetPanel.Visibility == Visibility.Visible || IsDown(VirtualKey.Menu))
+        if (!this._templateReady || this.OffsetPanel?.Visibility == Visibility.Visible || IsDown(VirtualKey.Menu))
         {
             return;
         }
@@ -162,11 +195,15 @@ public partial class HexEditor
         this.ClearHover();
         if (this.OffsetPromptAsync is not { } prompt)
         {
-            this.OffsetPanel.Visibility = Visibility.Visible;
-            this.OffsetBox.Text = this._buffer.Caret.ToString("X", CultureInfo.InvariantCulture);
-            this.OffsetBox.Focus(FocusState.Keyboard);
-            this.OffsetBox.SelectAll();
-            this.RequestSelectionLayout();
+            if (this.OffsetPanel is { } panel && this.OffsetBox is { } box)
+            {
+                panel.Visibility = Visibility.Visible;
+                box.Text = this._buffer.Caret.ToString("X", CultureInfo.InvariantCulture);
+                box.Focus(FocusState.Keyboard);
+                box.SelectAll();
+                this.RequestSelectionLayout();
+            }
+
             return;
         }
 
@@ -205,7 +242,7 @@ public partial class HexEditor
             args.Handled = true;
             this.CloseOffsetPanel();
         }
-        else if (args.Key == VirtualKey.Enter && this.OffsetBox.FocusState != FocusState.Unfocused)
+        else if (args.Key == VirtualKey.Enter && this.OffsetBox is { FocusState: not FocusState.Unfocused })
         {
             args.Handled = true;
             this.SubmitOffset();
@@ -218,7 +255,12 @@ public partial class HexEditor
 
     private void SubmitOffset()
     {
-        var text = this.OffsetBox.Text.AsSpan().Trim();
+        if (this.OffsetBox is not { } box)
+        {
+            return;
+        }
+
+        var text = box.Text.AsSpan().Trim();
         if (text.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
         {
             text = text[2..];
@@ -242,7 +284,10 @@ public partial class HexEditor
     private void ResetOffsetPrompt()
     {
         this._offsetRequest = null;
-        this.OffsetPanel.Visibility = Visibility.Collapsed;
+        if (this.OffsetPanel is { } panel)
+        {
+            panel.Visibility = Visibility.Collapsed;
+        }
     }
 
     private void CloseOffsetPanel()
@@ -255,6 +300,7 @@ public partial class HexEditor
 
     private void RevealColumn()
     {
+        this._pendingHorizontalOffset = 0;
         this._revealColumnAfterLayout = true;
         this.RequestSelectionLayout();
     }
@@ -287,7 +333,7 @@ public partial class HexEditor
     [WinRT.DynamicWindowsRuntimeCast(typeof(RichTextBlock))]
     private (long Offset, bool Ascii)? HitTestByte(Point point, bool exact, bool includeAppend = false)
     {
-        if (point.Y < 0 || point.Y >= this.VisibleRowsHeight || point.X < 0)
+        if (!this._templateReady || point.Y < 0 || point.Y >= this.VisibleRowsHeight || point.X < 0)
         {
             return null;
         }
@@ -381,7 +427,7 @@ public partial class HexEditor
 
     private void ExtendDragSelectionAtEdge()
     {
-        if (!this.IsLoaded || !this.IsEnabled || this.RowCount == 0)
+        if (!this.IsLoaded || !this._templateReady || !this.IsEnabled || this.RowCount == 0)
         {
             this._dragScrollTimer.Stop();
             return;
@@ -426,7 +472,7 @@ public partial class HexEditor
     private void Editor_PointerWheelChanged(object sender, PointerRoutedEventArgs args)
     {
         var point = args.GetCurrentPoint(this);
-        if (!point.Properties.IsHorizontalMouseWheel && !IsDown(VirtualKey.Shift)
+        if (this._templateReady && !point.Properties.IsHorizontalMouseWheel && !IsDown(VirtualKey.Shift)
             && this.TryScrollWheel(point.Properties.MouseWheelDelta))
         {
             args.Handled = true;
@@ -456,20 +502,20 @@ public partial class HexEditor
         }
     }
 
-    private void Menu_Opening(object sender, object args)
+    private void Menu_Opening(object? sender, object args)
     {
         this._menuOpen = true;
         this.ClearHover();
-        this.UndoItem.Visibility = this.RedoItem.Visibility = this.IsReadOnly ? Visibility.Collapsed : Visibility.Visible;
-        this.UndoItem.IsEnabled = this.CanUndo;
-        this.RedoItem.IsEnabled = this.CanRedo;
-        this.CopyOffsetItem.IsEnabled = (this._menuOffset ?? this._buffer.Caret) < this._buffer.Length;
-        this.CopyHexItem.IsEnabled = this.CopyAsciiItem.IsEnabled = this.SelectionLength > 0;
-        this.PasteItem.Visibility = this.PasteOverwriteItem.Visibility = this._buffer.CanWrite ? Visibility.Visible : Visibility.Collapsed;
-        this.PasteOverwriteItem.IsEnabled = this.SelectionLength > 0;
+        this._undoItem.Visibility = this._redoItem.Visibility = this.IsReadOnly ? Visibility.Collapsed : Visibility.Visible;
+        this._undoItem.IsEnabled = this.CanUndo;
+        this._redoItem.IsEnabled = this.CanRedo;
+        this._copyOffsetItem.IsEnabled = (this._menuOffset ?? this._buffer.Caret) < this._buffer.Length;
+        this._copyHexItem.IsEnabled = this._copyAsciiItem.IsEnabled = this.SelectionLength > 0;
+        this._pasteItem.Visibility = this._pasteOverwriteItem.Visibility = this._buffer.CanWrite ? Visibility.Visible : Visibility.Collapsed;
+        this._pasteOverwriteItem.IsEnabled = this.SelectionLength > 0;
     }
 
-    private void Menu_Closed(object sender, object args)
+    private void Menu_Closed(object? sender, object args)
     {
         this._menuOpen = false;
         this._menuOffset = null;

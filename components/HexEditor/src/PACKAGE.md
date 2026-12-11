@@ -2,7 +2,7 @@
 
 Use `HexEditor` and `HexDocument` in the `JPSoftworks.DesktopToolkit.Controls` namespace to display and edit a seekable stream in a WinUI 3 app.
 
-Merge the editor resources in the application's merged dictionaries after `XamlControlsResources`.
+Merge the editor resources after `XamlControlsResources` in the application's merged dictionaries to load its styles and theme keys.
 
 ```xml
 <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.HexEditor/Themes/HexEditorResources.xaml" />

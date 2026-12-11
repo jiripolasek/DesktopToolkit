@@ -2,6 +2,8 @@
 
 Use [Hex Editor](../components/HexEditor/) as an example of a WinUI package with a Gallery page, a standalone development app, and regression tests.
 
+Use a templated `Control` when hosts need to replace a control's visuals. Load the default style from `Themes/Generic.xaml`, document the required template parts, and release old template subscriptions when the template changes.
+
 ## Register the package
 
 1. Create `components/<Name>/component.props` with the package ID, version, title, description, tags, slug, and stage. Match the Toolkit release version.

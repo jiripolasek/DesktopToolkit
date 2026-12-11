@@ -1,0 +1,332 @@
+// ------------------------------------------------------------
+// Copyright (c) Jiri Polasek. All rights reserved.
+// ------------------------------------------------------------
+
+using Microsoft.UI.Input;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using SelectionPath = Microsoft.UI.Xaml.Shapes.Path;
+
+namespace JPSoftworks.DesktopToolkit.Controls;
+
+[TemplatePart(Name = "PART_Root", Type = typeof(FrameworkElement))]
+[TemplatePart(Name = "PART_Viewport", Type = typeof(ScrollViewer))]
+[TemplatePart(Name = "PART_RowSurface", Type = typeof(FrameworkElement))]
+[TemplatePart(Name = "PART_Rows", Type = typeof(StackPanel))]
+[TemplatePart(Name = "PART_ColumnRuler", Type = typeof(TextBlock))]
+public partial class HexEditor
+{
+    private readonly PointerEventHandler _rowsPointerMoved;
+    private DataTemplate? _rowTemplate;
+    private bool _templateReady;
+    private double _pendingHorizontalOffset;
+    private RectangleGeometry RowSurfaceClip { get; set; } = null!;
+    private RectangleGeometry? ColumnHeaderClip { get; set; }
+    private TranslateTransform? ColumnHeaderScroll { get; set; }
+    private TranslateTransform? CaretPosition { get; set; }
+
+    private ScrollViewer Viewport { get; set; } = null!;
+    private FrameworkElement RowSurface { get; set; } = null!;
+    private StackPanel Rows { get; set; } = null!;
+    private TextBlock ColumnRuler { get; set; } = null!;
+
+    private FrameworkElement? Header { get; set; }
+    private FrameworkElement? ColumnHeader { get; set; }
+    private FrameworkElement? ColumnHeaderContent { get; set; }
+    private Grid? ColumnLabels { get; set; }
+    private TextBlock? OffsetLabel { get; set; }
+    private TextBlock? AsciiLabel { get; set; }
+    private FrameworkElement? OffsetDivider { get; set; }
+    private FrameworkElement? AsciiDivider { get; set; }
+    private Canvas? ColumnBands { get; set; }
+    private Canvas? CurrentPositionLayer { get; set; }
+    private Border? CurrentRowFill { get; set; }
+    private Border? CurrentHexColumnFill { get; set; }
+    private Border? CurrentAsciiColumnFill { get; set; }
+    private Canvas? RangeHighlightsLayer { get; set; }
+    private Canvas? ByteSeparators { get; set; }
+    private SelectionPath? SelectionFill { get; set; }
+    private SelectionPath? SelectionOutline { get; set; }
+    private Canvas? HoverMarks { get; set; }
+    private Border? HexHover { get; set; }
+    private Border? AsciiHover { get; set; }
+    private Border? AppendHover { get; set; }
+    private Border? EditCaret { get; set; }
+    private TextBlock? EmptyMessage { get; set; }
+    private ScrollBar? RowScroll { get; set; }
+    private FrameworkElement? OffsetPanel { get; set; }
+    private TextBox? OffsetBox { get; set; }
+    private Button? SubmitOffsetButton { get; set; }
+    private Button? CloseOffsetButton { get; set; }
+    private FrameworkElement? StatusBar { get; set; }
+    private TextBlock? Status { get; set; }
+
+    /// <inheritdoc/>
+    [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
+    protected override void OnApplyTemplate()
+    {
+        this.ClearTemplate();
+        base.OnApplyTemplate();
+        var resources = this.ReadTemplateParts(apply: true);
+        this._rowTemplate = resources?.ContainsKey("ByteRowTemplate") == true ? resources["ByteRowTemplate"] as DataTemplate : null;
+        this._templateReady = this._rowTemplate is not null && this.Viewport is not null && this.RowSurface is not null
+            && this.Rows is not null && this.ColumnRuler is not null;
+        if (this._templateReady)
+        {
+            this.AttachTemplate(resources?.ContainsKey("ColumnLabelStyle") == true ? resources["ColumnLabelStyle"] as Style : null);
+        }
+
+        this.UpdateChromeVisibility();
+        this.ApplyLocalizedText();
+        this.UpdateFieldState();
+        this.Refresh(dataChanged: true, revealCaret: false);
+    }
+
+    private void ClearTemplate()
+    {
+        if (this._templateReady)
+        {
+            if (this._pendingHorizontalOffset == 0)
+            {
+                this._pendingHorizontalOffset = this.Viewport.HorizontalOffset;
+            }
+
+            this.DetachTemplate();
+        }
+
+        this.ReadTemplateParts(apply: false);
+        this._rowTemplate = null;
+        this.RowSurfaceClip = null!;
+        this.ColumnHeaderClip = null;
+        this.ColumnHeaderScroll = null;
+        this.CaretPosition = null;
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(StackPanel))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(TextBlock))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Canvas))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Border))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(SelectionPath))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ScrollBar))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(TextBox))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+    private ResourceDictionary? ReadTemplateParts(bool apply)
+    {
+        DependencyObject? FindPart(string name) => apply ? this.GetTemplateChild("PART_" + name) : null;
+
+        this.Viewport = (FindPart(nameof(Viewport)) as ScrollViewer)!;
+        this.RowSurface = (FindPart(nameof(RowSurface)) as FrameworkElement)!;
+        this.Rows = (FindPart(nameof(Rows)) as StackPanel)!;
+        this.ColumnRuler = (FindPart(nameof(ColumnRuler)) as TextBlock)!;
+        this.Header = FindPart(nameof(Header)) as FrameworkElement;
+        this.ColumnHeader = FindPart(nameof(ColumnHeader)) as FrameworkElement;
+        this.ColumnHeaderContent = FindPart(nameof(ColumnHeaderContent)) as FrameworkElement;
+        this.ColumnLabels = FindPart(nameof(ColumnLabels)) as Grid;
+        this.OffsetLabel = FindPart(nameof(OffsetLabel)) as TextBlock;
+        this.AsciiLabel = FindPart(nameof(AsciiLabel)) as TextBlock;
+        this.OffsetDivider = FindPart(nameof(OffsetDivider)) as FrameworkElement;
+        this.AsciiDivider = FindPart(nameof(AsciiDivider)) as FrameworkElement;
+        this.ColumnBands = FindPart(nameof(ColumnBands)) as Canvas;
+        this.CurrentPositionLayer = FindPart(nameof(CurrentPositionLayer)) as Canvas;
+        this.CurrentRowFill = FindPart(nameof(CurrentRowFill)) as Border;
+        this.CurrentHexColumnFill = FindPart(nameof(CurrentHexColumnFill)) as Border;
+        this.CurrentAsciiColumnFill = FindPart(nameof(CurrentAsciiColumnFill)) as Border;
+        this.RangeHighlightsLayer = FindPart(nameof(RangeHighlightsLayer)) as Canvas;
+        this.ByteSeparators = FindPart(nameof(ByteSeparators)) as Canvas;
+        this.SelectionFill = FindPart(nameof(SelectionFill)) as SelectionPath;
+        this.SelectionOutline = FindPart(nameof(SelectionOutline)) as SelectionPath;
+        this.HoverMarks = FindPart(nameof(HoverMarks)) as Canvas;
+        this.HexHover = FindPart(nameof(HexHover)) as Border;
+        this.AsciiHover = FindPart(nameof(AsciiHover)) as Border;
+        this.AppendHover = FindPart(nameof(AppendHover)) as Border;
+        this.EditCaret = FindPart(nameof(EditCaret)) as Border;
+        this.EmptyMessage = FindPart(nameof(EmptyMessage)) as TextBlock;
+        this.RowScroll = FindPart(nameof(RowScroll)) as ScrollBar;
+        this.OffsetPanel = FindPart(nameof(OffsetPanel)) as FrameworkElement;
+        this.OffsetBox = FindPart(nameof(OffsetBox)) as TextBox;
+        this.SubmitOffsetButton = FindPart(nameof(SubmitOffsetButton)) as Button;
+        this.CloseOffsetButton = FindPart(nameof(CloseOffsetButton)) as Button;
+        this.StatusBar = FindPart(nameof(StatusBar)) as FrameworkElement;
+        this.Status = FindPart(nameof(Status)) as TextBlock;
+        return (FindPart("Root") as FrameworkElement)?.Resources;
+    }
+
+
+    internal DependencyObject GetTemplatePart(string name) =>
+        this.GetTemplateChild(name) ?? throw new InvalidOperationException($"Missing Hex Editor template part: {name}.");
+
+    private void AttachTemplate(Style? labelStyle)
+    {
+        this.RowSurface.Clip = this.RowSurfaceClip = new RectangleGeometry();
+        this.ColumnHeaderClip = null;
+        if (this.ColumnHeader is { } header)
+        {
+            header.Clip = this.ColumnHeaderClip = new RectangleGeometry();
+            header.SizeChanged += this.ColumnHeader_SizeChanged;
+        }
+
+        this.ColumnHeaderScroll = null;
+        if (this.ColumnHeaderContent is { } headerContent)
+        {
+            headerContent.RenderTransform = this.ColumnHeaderScroll = new TranslateTransform();
+        }
+
+        this.CaretPosition = null;
+        if (this.EditCaret is { } caret)
+        {
+            caret.RenderTransform = this.CaretPosition = new TranslateTransform();
+        }
+
+        if (this.HoverMarks is { } hover)
+        {
+            ToolTipService.SetToolTip(hover, this._offsetTip);
+        }
+
+        this.InitializeColumns(labelStyle);
+        this.Viewport.SizeChanged += this.Viewport_SizeChanged;
+        this.Viewport.ViewChanged += this.Viewport_ViewChanged;
+        this.RowSurface.SizeChanged += this.RowSurface_SizeChanged;
+        this.ColumnRuler.SizeChanged += this.ColumnRuler_SizeChanged;
+        this.Rows.SizeChanged += this.Rows_SizeChanged;
+        this.Rows.PointerPressed += this.Rows_PointerPressed;
+        this.Rows.AddHandler(PointerMovedEvent, this._rowsPointerMoved, true);
+        this.Rows.PointerReleased += this.Rows_PointerReleased;
+        this.Rows.PointerCaptureLost += this.Rows_PointerEnded;
+        this.Rows.PointerCanceled += this.Rows_PointerEnded;
+        this.Rows.PointerExited += this.Rows_PointerExited;
+        this.Rows.ContextRequested += this.Rows_ContextRequested;
+        this.Rows.Tapped += this.Rows_Tapped;
+        this.Rows.ManipulationDelta += this.Rows_ManipulationDelta;
+        this.Rows.ManipulationStarted += this.Rows_ManipulationStarted;
+        if (this.RowScroll is { } scroll)
+        {
+            scroll.ValueChanged += this.RowScroll_ValueChanged;
+        }
+
+        if (this.OffsetPanel is { } prompt)
+        {
+            prompt.KeyDown += this.OffsetPanel_KeyDown;
+        }
+
+        if (this.SubmitOffsetButton is { } submit)
+        {
+            submit.Click += this.SubmitOffset_Click;
+        }
+
+        if (this.CloseOffsetButton is { } close)
+        {
+            close.Click += this.CloseOffset_Click;
+        }
+    }
+
+    private void DetachTemplate()
+    {
+        this.StopDragSelection();
+        this.Rows.ReleasePointerCaptures();
+        this.ResetOffsetPrompt();
+        this.ClearHover();
+        this.ClearSelectionVisuals();
+
+        this.Viewport.SizeChanged -= this.Viewport_SizeChanged;
+        this.Viewport.ViewChanged -= this.Viewport_ViewChanged;
+        this.RowSurface.SizeChanged -= this.RowSurface_SizeChanged;
+        this.ColumnRuler.SizeChanged -= this.ColumnRuler_SizeChanged;
+        this.Rows.SizeChanged -= this.Rows_SizeChanged;
+        this.Rows.PointerPressed -= this.Rows_PointerPressed;
+        this.Rows.RemoveHandler(PointerMovedEvent, this._rowsPointerMoved);
+        this.Rows.PointerReleased -= this.Rows_PointerReleased;
+        this.Rows.PointerCaptureLost -= this.Rows_PointerEnded;
+        this.Rows.PointerCanceled -= this.Rows_PointerEnded;
+        this.Rows.PointerExited -= this.Rows_PointerExited;
+        this.Rows.ContextRequested -= this.Rows_ContextRequested;
+        this.Rows.Tapped -= this.Rows_Tapped;
+        this.Rows.ManipulationDelta -= this.Rows_ManipulationDelta;
+        this.Rows.ManipulationStarted -= this.Rows_ManipulationStarted;
+        if (this.ColumnHeader is { } header)
+        {
+            header.SizeChanged -= this.ColumnHeader_SizeChanged;
+        }
+
+        if (this.HoverMarks is { } hover)
+        {
+            ToolTipService.SetToolTip(hover, null);
+        }
+
+        if (this.RowScroll is { } scroll)
+        {
+            scroll.ValueChanged -= this.RowScroll_ValueChanged;
+        }
+
+        if (this.OffsetPanel is { } prompt)
+        {
+            prompt.KeyDown -= this.OffsetPanel_KeyDown;
+        }
+
+        if (this.SubmitOffsetButton is { } submit)
+        {
+            submit.Click -= this.SubmitOffset_Click;
+        }
+
+        if (this.CloseOffsetButton is { } close)
+        {
+            close.Click -= this.CloseOffset_Click;
+        }
+
+        Array.Clear(this._byteLabels);
+        this._templateReady = false;
+    }
+
+    private void Viewport_SizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateViewport();
+
+    private void RowSurface_SizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateRowClip();
+
+    private void ColumnRuler_SizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateColumns();
+
+    private void Rows_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        this.UpdateColumns();
+        this.UpdateViewport();
+    }
+
+    private void Rows_PointerReleased(object sender, PointerRoutedEventArgs args)
+    {
+        this.Rows_PointerEnded(sender, args);
+        this.Rows.ReleasePointerCapture(args.Pointer);
+    }
+
+    private void Rows_ManipulationDelta(object sender, ManipulationDeltaRoutedEventArgs args)
+    {
+        if (args.PointerDeviceType != PointerDeviceType.Mouse)
+        {
+            this.Pan(-args.Delta.Translation.Y);
+        }
+    }
+
+    private void Rows_ManipulationStarted(object sender, ManipulationStartedRoutedEventArgs args) => this._panRemainder = 0;
+
+    private void UpdateChromeVisibility()
+    {
+        var headerVisibility = this.ShowColumnHeaders ? Visibility.Visible : Visibility.Collapsed;
+        if (this.Header is { } header)
+        {
+            header.Visibility = headerVisibility;
+        }
+
+        if (this.ColumnHeader is { } labels)
+        {
+            labels.Visibility = headerVisibility;
+        }
+
+        if (this.StatusBar is { } status)
+        {
+            status.Visibility = this.ShowStatusBar ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+}

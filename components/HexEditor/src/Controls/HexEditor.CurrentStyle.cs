@@ -155,25 +155,31 @@ public partial class HexEditor
 
     private void PositionCurrentBackgrounds()
     {
+        if (this.CurrentPositionLayer is not { } layer || this.CurrentRowFill is not { } rowFill
+            || this.CurrentHexColumnFill is not { } hexFill || this.CurrentAsciiColumnFill is not { } asciiFill)
+        {
+            return;
+        }
+
         var rowBrush = this.CurrentRowBackground;
         var columnBrush = this.CurrentColumnBackground;
         if (rowBrush is null && columnBrush is null)
         {
-            this.CurrentPositionLayer.Visibility = Visibility.Collapsed;
+            layer.Visibility = Visibility.Collapsed;
             return;
         }
 
-        this.CurrentPositionLayer.Visibility = Visibility.Visible;
+        layer.Visibility = Visibility.Visible;
         var rowIndex = this._buffer.Caret / HexEditorRow.BytesPerRow - this._firstRow;
         if (rowBrush is not null && rowIndex >= 0 && rowIndex < this.Rows.Children.Count)
         {
             var row = this.GetRow((int)rowIndex);
             var position = row.TransformToVisual(this.Rows).TransformPoint(default);
-            Position(this.CurrentRowFill, rowBrush, new Rect(0, position.Y, this.RowSurface.ActualWidth, row.ActualHeight));
+            Position(rowFill, rowBrush, new Rect(0, position.Y, this.RowSurface.ActualWidth, row.ActualHeight));
         }
         else
         {
-            this.CurrentRowFill.Visibility = Visibility.Collapsed;
+            rowFill.Visibility = Visibility.Collapsed;
         }
 
         if (columnBrush is not null && this.CellWidth > 0)
@@ -181,14 +187,14 @@ public partial class HexEditor
             var column = (int)(this._buffer.Caret % HexEditorRow.BytesPerRow);
             var cell = this.CellWidth;
             var height = this.Rows.ActualHeight;
-            Position(this.CurrentHexColumnFill, columnBrush,
+            Position(hexFill, columnBrush,
                 new Rect((HexEditorRow.HexStart(this._digits) + column * 3 - 0.5) * cell, 0, cell * 3, height));
-            Position(this.CurrentAsciiColumnFill, columnBrush,
+            Position(asciiFill, columnBrush,
                 new Rect((HexEditorRow.AsciiStart(this._digits) + column) * cell, 0, cell, height));
         }
         else
         {
-            this.CurrentHexColumnFill.Visibility = this.CurrentAsciiColumnFill.Visibility = Visibility.Collapsed;
+            hexFill.Visibility = asciiFill.Visibility = Visibility.Collapsed;
         }
 
         static void Position(Border mark, Brush brush, Rect bounds)

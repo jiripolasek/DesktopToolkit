@@ -38,7 +38,12 @@ public partial class HexEditor
     [WinRT.DynamicWindowsRuntimeCast(typeof(Border))]
     private void PositionRangeHighlights()
     {
-        var visuals = this.RangeHighlightsLayer.Children;
+        if (this.RangeHighlightsLayer is not { } layer)
+        {
+            return;
+        }
+
+        var visuals = layer.Children;
         var count = 0;
         if (this.Highlights.Count > 0)
         {
