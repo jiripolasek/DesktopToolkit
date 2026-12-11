@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <PackageId>JPSoftworks.DesktopToolkit.Controls.HexEditor</PackageId>
-    <Version>0.1.0-preview.4</Version>
+    <Version>0.1.0-preview.5</Version>
     <Title>Hex Editor</Title>
     <Description>A stream-backed WinUI 3 hex editor and viewer for binary data.</Description>
     <PackageTags>WinUI;WinUI3;hex;binary;editor</PackageTags>
