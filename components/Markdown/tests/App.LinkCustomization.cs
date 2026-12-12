@@ -48,6 +48,29 @@ public partial class App
             "The sample did not display a small, muted trailing icon for web links.");
         var imageIcons = boxes[2].LinkGlyphs.Select(glyph => glyph.Icon.Image).OfType<MarkdownImageSource>().ToArray();
         Check(imageIcons.Length == 2, "The Gallery did not set a bitmap and SVG icon.");
+        Check(boxes[3].Part.Text == "Last check for Contoso settings returned Ready."
+              && boxes[3].Part.Runs.Count(r => r.Token is not null) == 2 && boxes[3].LinkGlyphs.Length == 0,
+            "The Gallery lost its tokens or decorated them as ordinary links.");
+        var review = boxes[4].Part;
+        var person = review.Runs.Single(run => run.Text == "Maya Chen");
+        var start = review.Start + person.Start;
+        var end = start + person.Text.Length;
+        Check(person.Token?.Style?.Icon?.Glyph == "\uE77B"
+              && review.Markup.Any(mark => mark.ActivationAddress == "person:maya") && boxes[4].LinkGlyphs.Length == 0
+              && review.Runs.Any(run => run.Text == "Logo.svg" && run.Token?.Style?.Icon?.Image is not null),
+            "The Gallery did not convert the person link to one actionable badge.");
+        if (!layout.Ink.IsHighContrast)
+        {
+            var green = Windows.UI.Color.FromArgb(255, 0x0F, 0x73, 0x4D);
+            using var normal = RenderLinkSample(reader, _ => null);
+            using var selected = RenderLinkSample(reader, _ => null, new(start, end));
+            var area = layout.Rectangles(start, end).Single();
+            var pixels = normal.GetPixelColors((int)area.Left, (int)area.Top, (int)area.Width, (int)area.Height);
+            Check(pixels.Contains(green) && pixels.Any(color => color.R > 235 && color.G > 235 && color.B > 235)
+                  && !selected.GetPixelColors().Contains(green),
+                "The badge lost its green fill, light text or selection colors.");
+        }
+
         await WaitFor(() => imageIcons.All(image => reader.LoadedLinkIcon(image) is not null),
             () => "The Gallery did not load its embedded link artwork.");
 
@@ -64,6 +87,16 @@ public partial class App
             () => Visuals<TextBlock>(sample).Any(text =>
                 text.Visibility == Visibility.Visible && text.Text == "Registry key\nHKEY_CURRENT_USER\\Software\\Contoso\\My App"),
             () => "The sample did not preview the decoded registry key.");
+
+        reader.Session.Select(start, end);
+        Check(reader.ContextMenuAt(default, keyboard: true)!.Items.OfType<MenuFlyoutItem>().Any(item => item.Text == "View profile"),
+            "The person badge did not offer a profile command.");
+        var personNode = ReaderPeer(reader).Nodes.Single(node => node.GetName() == "Maya Chen");
+        Check(personNode.GetHelpText().Contains("Product designer", StringComparison.Ordinal), "The profile had no accessible description.");
+        personNode.Invoke();
+        await WaitFor(() => Visuals<TextBlock>(sample).Any(text =>
+                text.Visibility == Visibility.Visible && text.Text == "Maya Chen\nProduct designer at Contoso"),
+            () => "The person badge did not preview the profile.");
 
         MenuFlyout LinkMenu(CanvasParagraph part)
         {

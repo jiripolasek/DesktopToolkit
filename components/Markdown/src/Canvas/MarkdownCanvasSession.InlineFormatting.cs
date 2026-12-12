@@ -78,7 +78,7 @@ internal sealed partial class MarkdownCanvasSession
                 var start = p.Start + r.Start;
                 var from = Math.Max(0, selection.Start - start);
                 var to = Math.Min(r.Text.Length, selection.End - start);
-                if (from >= to || r.Image is not null || r.FootnoteLink is not null || r.Text == "\n")
+                if (from >= to || r.Image is not null || r.Token is not null || r.FootnoteLink is not null || r.Text == "\n")
                 {
                     continue;
                 }
@@ -348,6 +348,7 @@ internal sealed partial class MarkdownCanvasSession
                     var b = Math.Min(end, run.Start + run.Text.Length);
                     if (a >= b
                         || run.Image is not null
+                        || run.Token is not null
                         || run.FootnoteLink is not null
                         || skip is { } already
                         && (run.Style.HasFlag(already) || (already & Emphasis) != 0 && run.Style.HasFlag(MarkdownStyle.Code)))

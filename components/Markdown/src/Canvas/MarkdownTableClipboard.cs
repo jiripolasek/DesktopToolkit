@@ -202,7 +202,7 @@ internal sealed class MarkdownTableClipboard
                 }
             }
 
-            var runs = ReadCell(cell, selection);
+            var runs = ReadCell(doc, cell, selection);
             var value = string.Concat(runs.Select(r => r.Text));
             var entire = selection is null || selection.Value.Start <= cell.FirstPart.Start && selection.Value.End >= cell.LastPart.End;
             var markdown = table.Syntax is not null && entire
@@ -222,7 +222,7 @@ internal sealed class MarkdownTableClipboard
         return new(result.TabSeparated(), raw, Table: result);
     }
 
-    private static List<Run> ReadCell(CanvasTableCell cell, CanvasSelection? selection)
+    private static List<Run> ReadCell(MarkdownCanvasDocument doc, CanvasTableCell cell, CanvasSelection? selection)
     {
         var runs = new List<Run>();
         CanvasParagraph? previous = null;
@@ -263,7 +263,8 @@ internal sealed class MarkdownTableClipboard
                 var text = run.Image?.Label ?? run.Text[(from - run.Start)..(to - run.Start)];
                 if (text.Length > 0)
                 {
-                    runs.Add(new(text.Replace('\v', '\n').ReplaceLineEndings("\n"), run.Style, address));
+                    var token = run.Token is not null ? doc.Source[run.From..run.To] : null;
+                    runs.Add(new(text.Replace('\v', '\n').ReplaceLineEndings("\n"), run.Style, address, token));
                 }
             }
         }
@@ -436,7 +437,7 @@ internal sealed class MarkdownTableClipboard
             for (var i = start; i < end; i++)
             {
                 var run = runs[i];
-                var value = WebUtility.HtmlEncode(run.Text)
+                var value = WebUtility.HtmlEncode(spreadsheet ? run.Text : run.TokenSource ?? run.Text)
                     .ReplaceLineEndings(spreadsheet ? "<br style=\"mso-data-placement:same-cell\">" : "<br />");
                 foreach (var (flag, name) in Formats)
                 {
@@ -480,7 +481,7 @@ internal sealed class MarkdownTableClipboard
                && text.Count(char.IsAsciiDigit) <= 15;
     }
 
-    private sealed record Run(string Text, MarkdownStyle Style = MarkdownStyle.Plain, string? Address = null);
+    private sealed record Run(string Text, MarkdownStyle Style = MarkdownStyle.Plain, string? Address = null, string? TokenSource = null);
 
     private sealed record Field(string Text, string Markdown, List<Run> Runs, bool Header, int Rows, int Columns);
 }

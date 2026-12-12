@@ -47,6 +47,9 @@ public enum MarkdownInlineKind
 
     /// <summary>Other inline content available through its source span.</summary>
     Source,
+
+    /// <summary>A registered host-defined inline token.</summary>
+    Token,
 }
 
 /// <summary>Read-only inline content, including nested formatting and link labels.</summary>
@@ -63,7 +66,7 @@ public sealed class MarkdownInline : MarkdownNode
         ? this._children ?? LazyInitializer.EnsureInitialized(ref this._children, () => ReadChildren(this.Document, container))
         : [];
 
-    /// <summary>Gets decoded text for literal text, code, emoji, or an automatic link.</summary>
+    /// <summary>Gets decoded text for literal text, code, emoji, tokens, or an automatic link.</summary>
     public string? Text => this._syntax switch
     {
         LiteralInline literal => literal.Content.ToString(),
@@ -72,6 +75,9 @@ public sealed class MarkdownInline : MarkdownNode
         AutolinkInline link => link.Url,
         _ => null,
     };
+
+    /// <summary>Gets the captured token descriptor, or null for other inlines.</summary>
+    public MarkdownInlineToken? Token => (this._syntax as MarkdownTokenInline)?.Token;
 
     /// <summary>Gets the formatting introduced by this inline.</summary>
     public MarkdownTextFormat Format => this._syntax switch
@@ -109,6 +115,7 @@ public sealed class MarkdownInline : MarkdownNode
         this.Kind = inline switch
         {
             EmojiInline => MarkdownInlineKind.Emoji,
+            MarkdownTokenInline => MarkdownInlineKind.Token,
             LiteralInline or HtmlEntityInline => MarkdownInlineKind.Text,
             EmphasisInline => MarkdownInlineKind.Emphasis,
             CodeInline => MarkdownInlineKind.Code,

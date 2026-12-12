@@ -148,7 +148,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
     /// <summary>Gets or sets the shared reading, authoring, and theme configuration.</summary>
     /// <remarks>
     /// Replacing the configuration keeps the current revision when its reading settings are equivalent.
-    /// Changing reading flags, the emoji provider or the ordered block registrations reparses the same text.
+    /// Changing reading flags, the emoji provider, inline tokens or block registrations reparses the same text.
     /// </remarks>
     public MarkdownConfiguration? Configuration
     {
@@ -294,6 +294,12 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             }
 
             var snapshot = this.Session.Document.Snapshot;
+            if (this._arranged is { } arranged && arranged.Snapshot.Registry != snapshot.Registry)
+            {
+                // New registrations can change the token appearance without changing its label.
+                this.ResetLayout();
+            }
+
             if (!this.Session.IsComposing && this._committed != snapshot)
             {
                 this._committed = snapshot;
@@ -392,6 +398,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         {
             this._mouseViewport = null;
             this.ObserveModifierKeys(null);
+            this.HideInlineHint();
             this.SetHoveredLink(null);
             this._openMenus.Clear();
             this._returnFocusAfterMenu = false;
@@ -549,7 +556,8 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
             this.ResetLayout();
         }
-        else if (property is nameof(MarkdownConfiguration.LinkIcons) or nameof(MarkdownConfiguration.LinkIconPatterns))
+        else if (property is nameof(MarkdownConfiguration.LinkIcons) or nameof(MarkdownConfiguration.LinkIconPatterns)
+                 or nameof(MarkdownConfiguration.InlineTokenStyle))
         {
             this.ResetLayout();
         }
@@ -1001,6 +1009,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
     {
         this._hoverViewport = null;
         this._mouseViewport = null;
+        this.HideInlineHint();
         this.HoveredLink = null;
         this.ObserveModifierKeys(null);
         this.CancelSelectionGesture();

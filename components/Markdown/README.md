@@ -8,7 +8,9 @@ To try deferred saving, paste an image or drop a picture file into **Markdown ed
 
 Try **Markdown viewer > Chat messages** for a local chat composer with limited formatting and selectable message bubbles. [Host formatting and cleanup API](src/README.md#limit-formatting-in-a-composer)
 
-Open **Markdown viewer > Link icons and actions** to see icons for web and registry links. Open the registry link's context menu and choose **Copy registry path**. [Link customization](src/README.md#customize-links)
+Open **Markdown viewer > Link icons and actions**. Hover over the purple registry link, then open its menu and choose **Copy registry path**. Select the green **Maya Chen** badge to preview her profile or **Logo.svg** to see file details. The [sample](samples/Examples/MarkdownLinkActionsExample.xaml.cs) shows [link styles](src/README.md#customize-links), [inline tokens](src/README.md#register-inline-tokens), a person lookup and a reusable file badge style.
+
+Preview the link and badge styles in the [light theme](docs/inline-tokens-light.png) or [dark theme](docs/inline-tokens-dark.png).
 
 The **Community Toolkit Markdown sample** on the viewer page opens the [original example document](samples/Documents/CommunityToolkit.md) in either the reader or the canvas editor. Its host loads the original raster and SVG assets from local resources and offers a natural-size image override.
 
@@ -34,6 +36,7 @@ The native control tests use the toolkit's baseline WinUI runtime by default. To
 | `--resources` | Runs the document checks plus Gallery staging, saving, undo, redo, private transfer and owner isolation. |
 | `--suite public-api` | Checks editor retemplating, command results, source bindings, configuration replacement, directed selection, toolbar state, the document tree, renderer and outline identity, parser isolation, XML documentation, resource callbacks and validation, image retries, viewer styling, Find selection, feature reporting and configured-window process exit. |
 | `--suite extensions` | Checks registration isolation, custom syntax, structural matches, editable leaf and container bodies, insertion, undo, and native previews in both controls. Includes preview selection, moving blocks across containers, source preservation, viewport realization, resizing and distant search. |
+| `--suite inline-tokens` | Checks token registration, atomic edits, copy formats, link and badge styles, tooltips, menus, UI Automation, activation and image loading in a large table. |
 | `--suite container-drag --suite container-source` | Checks drop feedback, nested moves, empty containers, source and selection mapping, undo and redo. |
 | `--suite clipboard` | Runs all clipboard interop contracts. `--suite excel-rectangle` selects only rectangular assignment and undo. |
 | `--suite clipboard --suite file-editing` | Runs the union of the selected suites once. |
@@ -46,7 +49,7 @@ The native control tests use the toolkit's baseline WinUI runtime by default. To
 | `--measure-image-memory` | Measures paste allocations, stored bytes, managed heap, private bytes and working set for a 6 MiB bitmap with preview off and on. Exercises 100 undo/redo cycles, a new edit after undo and document replacement. |
 | `--measure-structures table paragraph` | Measures a 1,024-row table and a single 128 KiB wrapped paragraph with preview open and closed. Checks distant Find results, Replace, Replace All and one-step undo. |
 | `--canvas` or `--canvas --images` | Runs the canvas group or its image cases using the original command-line form. |
-| `--screenshots DIRECTORY` | Captures the live sample in three editing states. Add `--extensions` for the registered visit container and checklist progress in both controls. Add `--virtualized` to the extensions capture to force viewport layout for the sample. Use `--chat` to capture the conversation and composer. |
+| `--screenshots DIRECTORY` | Captures the live sample in three editing states. Add `--extensions` for the registered visit container and checklist progress in both controls. Add `--virtualized` to the extensions capture to force viewport layout for the sample. Use `--chat` for the conversation and composer or `--inline-tokens` for the link and token sample in both themes. |
 
 Running without arguments executes every catalog entry. On .NET 8 Native AOT, the host runs each selected suite in a fresh process to avoid the WinRT garbage collector hang. It allows two minutes per worker, reports a timeout or crash as a failure, and continues with the remaining suites. Managed runs and Native AOT on .NET 10 and 11 keep the single-process run. An unknown selector exits with an error. [Suite catalog](tests/App.Suites.cs)
 

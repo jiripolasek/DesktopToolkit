@@ -131,7 +131,7 @@ internal sealed partial class MarkdownCanvasTextRange(MarkdownCanvasAutomationPe
 
     private AutomationTextDecorationLineStyle UnderlineStyle(CanvasParagraph part, CanvasTextRun? run)
     {
-        if (run is null || run.Image is not null
+        if (run is null || run.Image is not null || run.Token is not null
             || run.EmojiArtwork is { } artwork && !owner.Editor.IsImageUnavailable(artwork))
         {
             return AutomationTextDecorationLineStyle.None;

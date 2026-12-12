@@ -195,7 +195,7 @@ public sealed class MarkdownBlockContext
 
 public sealed partial class MarkdownConfiguration
 {
-    internal MarkdownBlockRegistry? Registry { get; private init; }
+    internal MarkdownExtensionRegistry? Registry { get; private set; }
 
     /// <summary>Gets or initializes the block registrations. The list is copied at configuration construction.</summary>
     /// <exception cref="ArgumentNullException">The list is null.</exception>
@@ -206,12 +206,12 @@ public sealed partial class MarkdownConfiguration
         init
         {
             ArgumentNullException.ThrowIfNull(value);
-            this.Registry = value.Count == 0 ? null : new(value);
+            this.Registry = MarkdownExtensionRegistry.Create(value, this.InlineTokens, this.LinkTokenPatterns);
         }
     }
 }
 
-internal sealed class MarkdownBlockRegistry
+internal sealed class MarkdownExtensionRegistry
 {
     private readonly ConcurrentDictionary<MarkdownFeatures, MarkdownPipeline> _pipelines = new();
     private readonly MarkdownBlockExtension[] _structural;
@@ -220,8 +220,23 @@ internal sealed class MarkdownBlockRegistry
 
     internal MarkdownBlockExtension[] Grammar { get; }
 
-    internal MarkdownBlockRegistry(IReadOnlyList<MarkdownBlockExtension> extensions)
+    internal IReadOnlyDictionary<string, MarkdownInlineToken> Tokens { get; }
+
+    internal IReadOnlyList<MarkdownLinkTokenPattern> LinkTokenPatterns { get; }
+
+    internal static MarkdownExtensionRegistry? Create(
+        IReadOnlyList<MarkdownBlockExtension> extensions, IReadOnlyDictionary<string, MarkdownInlineToken> tokens,
+        IReadOnlyList<MarkdownLinkTokenPattern> patterns)
     {
+        return extensions.Count == 0 && tokens.Count == 0 && patterns.Count == 0 ? null : new(extensions, tokens, patterns);
+    }
+
+    private MarkdownExtensionRegistry(
+        IReadOnlyList<MarkdownBlockExtension> extensions, IReadOnlyDictionary<string, MarkdownInlineToken> tokens,
+        IReadOnlyList<MarkdownLinkTokenPattern> patterns)
+    {
+        this.Tokens = tokens;
+        this.LinkTokenPatterns = patterns;
         var entries = extensions.ToArray();
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in entries)
@@ -239,7 +254,7 @@ internal sealed class MarkdownBlockRegistry
 
     internal MarkdownPipeline Pipeline(MarkdownFeatures features)
     {
-        return this._pipelines.GetOrAdd(features, key => MarkdownSyntax.Build(key, false, this.Grammar));
+        return this._pipelines.GetOrAdd(features, key => MarkdownSyntax.Build(key, false, this.Grammar, this.Tokens.Count > 0));
     }
 
     internal bool CanMatch(Block block)

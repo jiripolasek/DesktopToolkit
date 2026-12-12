@@ -130,6 +130,8 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownCodeStyle.Underline.init -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.AddLinkContextMenuItems.get -> System.Action<JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest, string!, System.Collections.Generic.IList<Microsoft.UI.Xaml.Controls.MenuFlyoutItemBase!>!>?
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.AddLinkContextMenuItems.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.AddTokenContextMenuItems.get -> System.Action<JPSoftworks.DesktopToolkit.Controls.MarkdownTokenContext!, System.Collections.Generic.IList<Microsoft.UI.Xaml.Controls.MenuFlyoutItemBase!>!>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.AddTokenContextMenuItems.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.BlockExtensions.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownBlockExtension!>!
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.BlockExtensions.init -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.CanAuthor(JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures features) -> bool
@@ -153,6 +155,10 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.HandleLink.get -> Syst
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.HandleLink.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ImportImageAsync.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource?>!>?
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ImportImageAsync.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.InlineTokenStyle.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle!
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.InlineTokenStyle.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.InlineTokens.get -> System.Collections.Generic.IReadOnlyDictionary<string!, JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.InlineTokens.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.IsFindBarEnabled.get -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.IsFindBarEnabled.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.LinkIconPatterns.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownLinkIconPattern>!
@@ -163,6 +169,8 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.LinkStyle.get -> JPSof
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.LinkStyle.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.LinkStylePatterns.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStylePattern>!
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.LinkStylePatterns.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.LinkTokenPatterns.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownLinkTokenPattern!>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.LinkTokenPatterns.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MarkdownConfiguration() -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MeasureImage.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout, Windows.Foundation.Size>?
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MeasureImage.set -> void
@@ -190,6 +198,7 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.SvgRenderer.get -> JPS
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.SvgRenderer.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.Theme.get -> Microsoft.UI.Xaml.ResourceDictionary?
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.Theme.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.TokenInvoked -> System.EventHandler<JPSoftworks.DesktopToolkit.Controls.MarkdownTokenInvokedEventArgs!>?
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ViewerCodeBlockHeader.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownCodeBlockHeaderOptions
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ViewerCodeBlockHeader.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.WriteFeatures.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
@@ -491,6 +500,7 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownInline.Image.get -> JPSoftworks.Desk
 JPSoftworks.DesktopToolkit.Controls.MarkdownInline.IsChecked.get -> bool?
 JPSoftworks.DesktopToolkit.Controls.MarkdownInline.Kind.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
 JPSoftworks.DesktopToolkit.Controls.MarkdownInline.Text.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInline.Token.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken?
 JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
 JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Code = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
 JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Emoji = 10 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
@@ -504,6 +514,62 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.SoftBreak = 5 -> JPSoftwo
 JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Source = 11 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
 JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.TaskMarker = 8 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
 JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Text = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Token = 12 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken.AutomationDescription.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken.AutomationDescription.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken.Background.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken.Background.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken.Foreground.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken.Foreground.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken.Glyph.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken.Glyph.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken.Label.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken.MarkdownInlineToken(string! label) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken.Style.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken.Style.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken.Target.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken.Target.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken.ToolTip.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken.ToolTip.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.AutomationDescription.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.AutomationDescription.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.Background.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.Background.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.BackgroundResourceKey.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.BackgroundResourceKey.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.BorderColor.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.BorderColor.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.BorderColorResourceKey.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.BorderColorResourceKey.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.BorderThickness.get -> double
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.BorderThickness.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.CornerRadius.get -> double
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.CornerRadius.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.FontScale.get -> double
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.FontScale.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.FontWeight.get -> Windows.UI.Text.FontWeight?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.FontWeight.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.Foreground.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.Foreground.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.ForegroundResourceKey.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.ForegroundResourceKey.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.HoverBackground.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.HoverBackground.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.HoverBackgroundResourceKey.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.HoverBackgroundResourceKey.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.HoverForeground.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.HoverForeground.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.HoverForegroundResourceKey.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.HoverForegroundResourceKey.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.Icon.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownLinkIcon?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.Icon.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.MarkdownInlineTokenStyle() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.Padding.get -> Microsoft.UI.Xaml.Thickness?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.Padding.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.ToolTip.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle.ToolTip.init -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkIcon
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkIcon.Deconstruct(out string! Glyph, out string! FontFamily) -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkIcon.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownLinkIcon other) -> bool
@@ -535,12 +601,30 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownLinkIconPlacement
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkIconPlacement.AfterLabel = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownLinkIconPlacement
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkIconPlacement.BeforeLabel = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownLinkIconPlacement
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.AutomationDescription.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.AutomationDescription.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.Background.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.Background.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.BackgroundResourceKey.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.BackgroundResourceKey.init -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle other) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.Foreground.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.Foreground.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.ForegroundResourceKey.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.ForegroundResourceKey.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.HoverBackground.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.HoverBackground.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.HoverBackgroundResourceKey.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.HoverBackgroundResourceKey.init -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.HoverForeground.get -> Windows.UI.Color?
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.HoverForeground.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.HoverForegroundResourceKey.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.HoverForegroundResourceKey.init -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.HoverUnderline.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownLinkUnderline?
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.HoverUnderline.init -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.MarkdownLinkStyle() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.ToolTip.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.ToolTip.init -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.Underline.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownLinkUnderline
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.Underline.init -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStylePattern
@@ -552,6 +636,12 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStylePattern.Pattern.get -> stri
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStylePattern.Pattern.init -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStylePattern.Style.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStylePattern.Style.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkTokenPattern
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkTokenPattern.MarkdownLinkTokenPattern(string! pattern, JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken! token) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkTokenPattern.MarkdownLinkTokenPattern(string! pattern, JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle! style) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkTokenPattern.Pattern.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkTokenPattern.Style.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineTokenStyle?
+JPSoftworks.DesktopToolkit.Controls.MarkdownLinkTokenPattern.Token.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken?
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkUnderline
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkUnderline.Dashed = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownLinkUnderline
 JPSoftworks.DesktopToolkit.Controls.MarkdownLinkUnderline.Dotted = 3 -> JPSoftworks.DesktopToolkit.Controls.MarkdownLinkUnderline
@@ -787,6 +877,18 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.Strikethrough = 16 -> JPS
 JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.Subscript = 4096 -> JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
 JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.Superscript = 2048 -> JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
 JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat.Underline = 8192 -> JPSoftworks.DesktopToolkit.Controls.MarkdownTextFormat
+JPSoftworks.DesktopToolkit.Controls.MarkdownTokenContext
+JPSoftworks.DesktopToolkit.Controls.MarkdownTokenContext.Id.get -> string!
+JPSoftworks.DesktopToolkit.Controls.MarkdownTokenContext.LinkAddress.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownTokenContext.SourceLength.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownTokenContext.SourceStart.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownTokenContext.Target.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownTokenContext.Token.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken!
+JPSoftworks.DesktopToolkit.Controls.MarkdownTokenContext.Type.get -> string?
+JPSoftworks.DesktopToolkit.Controls.MarkdownTokenInvokedEventArgs
+JPSoftworks.DesktopToolkit.Controls.MarkdownTokenInvokedEventArgs.Context.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownTokenContext!
+JPSoftworks.DesktopToolkit.Controls.MarkdownTokenInvokedEventArgs.Handled.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownTokenInvokedEventArgs.Handled.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.BlockRendering -> System.EventHandler<JPSoftworks.DesktopToolkit.Controls.MarkdownBlockRenderingEventArgs!>?
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.Configuration.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration?
@@ -928,6 +1030,7 @@ static JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.operator !=(JPSoftw
 static JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle left, JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStyle right) -> bool
 static JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStylePattern.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStylePattern left, JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStylePattern right) -> bool
 static JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStylePattern.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStylePattern left, JPSoftworks.DesktopToolkit.Controls.MarkdownLinkStylePattern right) -> bool
+static JPSoftworks.DesktopToolkit.Controls.MarkdownLinkTokenPattern.FromCallback(string! pattern, System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest, string!, JPSoftworks.DesktopToolkit.Controls.MarkdownInlineToken?>! selectToken) -> JPSoftworks.DesktopToolkit.Controls.MarkdownLinkTokenPattern!
 static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest right) -> bool
 static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest right) -> bool
 static JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice? left, JPSoftworks.DesktopToolkit.Controls.MarkdownResourceSlice? right) -> bool

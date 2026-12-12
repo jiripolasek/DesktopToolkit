@@ -72,7 +72,7 @@ In this example the canvas editor reads existing footnotes and both forms of def
 
 - `ReadFeatures` selects the Markdown dialect used for source text. Optional flags cover pipe tables, task lists, alerts, strikethrough, footnotes, bare links, raw HTML, and Markdown definition lists. `None` keeps base Markdown, including ordinary links, images, lists, headings, and fenced code.
 - `WriteFeatures` controls the optional syntax that formatted commands and their typing shortcuts can introduce. `options.CanAuthor(feature)` checks both dialects, feature prerequisites and the formatting policy. For a toolbar, also consult `editor.Formatting` for availability at the current selection. Edits within existing constructs preserve their source format. Opening, editing source, and saving preserve the supplied Markdown. Rich paste also applies the host formatting policy to the incoming fragment. Bare URLs in prose follow the reader's automatic-link setting.
-- A snapshot captures its reading dialect. Replacing a configuration with the same reading flags, emoji provider and block registrations in the same order preserves the editor revision, selection and undo history. This also applies when you assign a document before setting a theme or write policy. Reuse the same extension instances when rebuilding a configuration.
+- A snapshot captures its reading dialect. Replacing a configuration with the same reading flags, emoji provider, inline token map, link token rules and block registrations in the same order preserves the editor revision, selection and undo history. This also applies when you assign a document before setting a theme or write policy. Reuse the same extension and rule instances when rebuilding a configuration.
 - Changing the reading flags, provider or registrations reparses the editor and a text-backed viewer. A viewer bound to `Document` always uses the supplied revision, including its dialect and heading identities.
 - To inspect a document before export, parse it with the dialect you want to check and compare `snapshot.UsedFeatures & ~options.WriteFeatures`. For example, an imported README can retain footnotes even when the editor only authors a smaller set of features.
 
@@ -387,7 +387,7 @@ A renderer can use the same hook for a `mermaid` fence. `CodeArguments` exposes 
 
 ## Customize links
 
-`AddLinkContextMenuItems` appends native WinUI items beside **Open link** and **Copy link address** in the viewer. The callback runs when a user right-clicks a link or opens its menu with Shift+F10. It receives the same kind of resolved resource request as `HandleLink` and the rendered link label.
+`AddLinkContextMenuItems` appends native WinUI items beside **Open link** and **Copy link address** in the viewer and editor. The callback runs when a user right-clicks a link or opens its menu with Shift+F10. It receives the same kind of resolved resource request as `HandleLink` and the rendered link label.
 
 `LinkIconPatterns` matches the entire authored destination. Patterns are case-insensitive and the first matching rule to supply an icon wins. Use `*` for any run of characters and `?` for one character. A backslash escapes either wildcard. For example, `https://github.com/*/*/pull/*` can give pull requests their own glyph.
 
@@ -461,18 +461,126 @@ configuration.LinkIconPatterns = (MarkdownLinkIconPattern[])
 ];
 ```
 
-`LinkStyle` sets the default label appearance. Choose a solid, dashed, dotted, or hidden underline, and optionally set a separate `HoverUnderline` and `HoverForeground`. `LinkStylePatterns` uses the same destination wildcard syntax as `LinkIconPatterns`. The first match supplies the whole style. For example, give in-app actions a dashed underline that becomes solid on hover.
+`LinkStyle` sets the default label appearance. `LinkStylePatterns` uses the same destination wildcard syntax as `LinkIconPatterns`. The first match supplies the whole style. This example gives in-app actions a dashed underline, a themed hover highlight and a pointer hint. The link text still wraps and remains editable character by character.
 
 ```csharp
 configuration.LinkStylePatterns = (MarkdownLinkStylePattern[])
 [
-    new("person:*", new() { Underline = MarkdownLinkUnderline.Dashed, HoverUnderline = MarkdownLinkUnderline.Solid }),
+    new("person:*", new()
+    {
+        Underline = MarkdownLinkUnderline.Dashed,
+        HoverUnderline = MarkdownLinkUnderline.Solid,
+        ForegroundResourceKey = "ProfileLink",
+        HoverBackgroundResourceKey = "ProfileHighlight",
+        ToolTip = "View profile",
+        AutomationDescription = "Opens the profile in a new window",
+    }),
 ];
 ```
 
 Set `ShowLinkUnderlinesAtRest = false` to show link underlines on hover. The link uses `HoverUnderline` or its normal `Underline`. Authored underlines such as `<ins>` apply in both states.
 
+Set `Foreground`, `Background`, `HoverForeground` and `HoverBackground` directly or use the corresponding `ResourceKey` properties. Each key looks up a solid brush in `RenderResources` or `MarkdownConfiguration.Theme` before falling back to the explicit color. Selection and high contrast take precedence. `ToolTip` defaults to the authored link title. `AutomationDescription` supplies UI Automation help text separately from the visible name and defaults to the tooltip.
+
 Links use a theme-specific hover color by default. Set a solid `LinkHoverForeground` brush in `RenderResources` or `MarkdownConfiguration.Theme` for a custom theme color, or set `HoverForeground` on an individual style. Glyphs that inherit the link foreground also use its hover color. The viewer applies hover styling to the pointed link. In the editable canvas, it applies when the Ctrl key enables link activation. Both controls keep icons outside the underline and preserve line wrapping when a style changes.
+
+## Register inline tokens
+
+Set `MarkdownConfiguration.InlineTokens` to replace explicit markers such as `{{registry:contoso}}` with a compact label. A token can include a decorative Segoe MDL2 Assets glyph and an optional link target. Leave out `Target` for a status that has no action.
+
+```csharp
+var configuration = new MarkdownConfiguration
+{
+    InlineTokens = new Dictionary<string, MarkdownInlineToken>
+    {
+        ["registry:contoso"] = new("Contoso settings")
+        {
+            Glyph = "\uE713",
+            Target = "regedit2://HKCU/Software/Contoso",
+        },
+        ["status:ready"] = new("Ready"),
+    },
+    HandleLink = request =>
+    {
+        if (request.Address != "regedit2://HKCU/Software/Contoso")
+        {
+            return false;
+        }
+
+        ShowRegistryKey(@"HKEY_CURRENT_USER\Software\Contoso");
+        return true;
+    },
+};
+
+editor.Configuration = viewer.Configuration = configuration;
+editor.Text = "Last check for {{registry:contoso}} returned {{status:ready}}.";
+viewer.Document = editor.Document;
+```
+
+IDs are case-sensitive and can contain ASCII letters, digits, dots, colons, underscores and hyphens. The entire ID is the lookup key. Unknown markers remain text. Escape the first brace (`\{{status:ready}}`) or use a code span to show a registered marker literally. The default map is empty.
+
+The editor treats the label as a single unit for movement, selection and deletion. `Text`, `MarkdownInline.GetSourceText()` and Markdown copy preserve the authored marker. Plain-text copy, UI Automation and `MarkdownInline.Text` use the label. Inspect `MarkdownInline.Token` for the descriptor.
+
+Click an active token in the viewer or Ctrl+click it while editing. In the viewer, Tab selects it and Enter opens it. Marker lookup uses the copied map. Measuring and scrolling do not invoke link selectors or resolve activation targets. Bitmap and SVG icons use the usual image loader when visible.
+
+Assign a new map to update the editor and text-bound viewers. A viewer given a `Document` keeps that snapshot's registrations. An enclosing Markdown link supplies the action for a token inside its label.
+
+### Show a link as a person badge
+
+Use a `MarkdownInlineTokenStyle` rule to display each matching link as one badge with its original label and destination. For example, `[Maya Chen](person:maya)` and `[Eli](person:eli)` share a style while keeping their own names and profile addresses. Markdown copy preserves the original link. Plain-text copy uses the badge label.
+
+```csharp
+var person = new MarkdownInlineTokenStyle
+{
+    Icon = new MarkdownLinkIcon("\uE77B") { FontScale = 0.9 },
+    BackgroundResourceKey = "PersonBackground",
+    Background = Windows.UI.Color.FromArgb(255, 0x0F, 0x73, 0x4D),
+    Foreground = Microsoft.UI.Colors.White,
+    CornerRadius = 12,
+    BorderThickness = 0,
+    Padding = new Microsoft.UI.Xaml.Thickness(8, 2, 8, 2),
+    FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+    ToolTip = "View profile",
+};
+
+configuration.LinkTokenPatterns =
+[
+    new("person:*", person),
+];
+```
+
+Use `MarkdownConfiguration.InlineTokenStyle` for tokens without their own `Style`. Both explicit markers and link badges support label `FontScale`, `FontWeight`, padding, radius, border thickness and `BorderColor`. They share the link color, hover, tooltip and accessibility options above. `Icon` accepts a `MarkdownLinkIcon` with a custom glyph font, placement and scale, or `MarkdownLinkIcon.FromImage` for a bitmap or SVG. A token's own `Glyph`, `Foreground`, `Background`, `ToolTip` and `AutomationDescription` override the corresponding style defaults.
+
+Rules use the same wildcards as `LinkIconPatterns`. For a fixed label, use `new MarkdownLinkTokenPattern("person:maya", new MarkdownInlineToken("Maya Chen"))`. To match only known people, replace the rule with a selector. Return `null` to try later rules. Unmatched links keep their ordinary link behavior.
+
+```csharp
+configuration.LinkTokenPatterns =
+[
+    MarkdownLinkTokenPattern.FromCallback("person:*", (request, label) =>
+        request.Address == "person:maya"
+            ? new MarkdownInlineToken(label) { Style = person, ToolTip = "View Maya Chen's profile" }
+            : null),
+];
+```
+
+The selector receives the authored address and plain-text label before host URI resolution. Use a fast, thread-safe lookup. Each snapshot caches matches and misses by rule, address and label, so scrolling and measuring reuse the same result. Assign a new rule list to refresh text-bound controls, or supply a fresh snapshot to a document-bound viewer.
+
+### Handle token actions
+
+`TokenInvoked` runs before link resolution. Check the ID and destination before acting on untrusted Markdown. Set `Handled` to stop navigation. Otherwise the controls pass `Target` through the usual `ResolveResource`, `HandleLink` and navigation policy. A link badge uses its original destination unless its descriptor overrides `Target`.
+
+```csharp
+configuration.TokenInvoked += (_, args) =>
+{
+    if (args.Context.Id == "person:maya")
+    {
+        args.Handled = true;
+        ShowProfile("maya");
+    }
+};
+```
+
+`AddTokenContextMenuItems` appends host commands to the menu of an active or passive badge. It receives the same `MarkdownTokenContext` as the event, plus the menu items. `Id` is the full marker ID or original link address. `Type` is its prefix before the first colon. `Token`, `Target`, `LinkAddress`, `SourceStart` and `SourceLength` identify the exact occurrence. Ordinary links use `AddLinkContextMenuItems` and `HandleLink`.
 
 ## Register custom blocks
 

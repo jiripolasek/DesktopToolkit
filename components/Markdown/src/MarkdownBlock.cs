@@ -87,7 +87,7 @@ public sealed class MarkdownBlock : MarkdownNode
             block is FootnoteGroup ? 0 : block?.Span.Length ?? document.Text.Length)
     {
         this._syntax = block;
-        if (document.Registry is { } registry && block is not null)
+        if (document.Registry is { Entries.Count: > 0 } registry && block is not null)
         {
             this._extension = new(() => registry.Recognize(this, block));
         }

@@ -233,6 +233,7 @@ public sealed partial class MarkdownEditor
         this.ObserveModifierKeys(this.IsLoaded && !this.IsReadOnly && this._mouseViewport.HasValue ? this.XamlRoot?.Content : null);
         if (this._pressedBlock is not null && this._dragViewport is not null)
         {
+            this.HideInlineHint();
             this.SetHoveredLink(null);
             this._extent.SetPointerCursor(InputSystemCursorShape.SizeNorthSouth);
             return;
@@ -240,6 +241,7 @@ public sealed partial class MarkdownEditor
 
         if (this._selectionDragViewport is { } drag && this._layout is { } layout)
         {
+            this.HideInlineHint();
             this.SetHoveredLink(null);
             var hit = layout.Hit(new(drag.X, drag.Y + this.ScrollOffset));
             var allowed = this.InViewport(drag) && this.Session.CanDropSelection(hit.Position, control);
@@ -260,9 +262,11 @@ public sealed partial class MarkdownEditor
         else
         {
             MarkdownCanvasLayout.LinkHover? hover = null;
+            CanvasMarkup hint = default;
             var shape = this._mouseViewport is { } point && this.InViewport(point)
-                ? this.CursorAt(new(point.X, point.Y + this.ScrollOffset), this.IsReadOnly || control, out hover)
+                ? this.CursorAt(new(point.X, point.Y + this.ScrollOffset), this.IsReadOnly || control, out hover, out hint)
                 : null;
+            this.UpdateInlineHint(hint);
             this.SetHoveredLink(this._layout?.HasLinkHoverEffects == true ? hover : null);
             this._extent.SetPointerCursor(shape);
         }
@@ -300,8 +304,13 @@ public sealed partial class MarkdownEditor
     internal InputSystemCursorShape? CursorAt(Point point, bool followLinks) => this.CursorAt(point, followLinks, out _);
 
     internal InputSystemCursorShape? CursorAt(Point point, bool followLinks, out MarkdownCanvasLayout.LinkHover? hover)
+        => this.CursorAt(point, followLinks, out hover, out _);
+
+    private InputSystemCursorShape? CursorAt(
+        Point point, bool followLinks, out MarkdownCanvasLayout.LinkHover? hover, out CanvasMarkup hint)
     {
         hover = null;
+        hint = default;
         if (this._layout is not { Boxes.Count: > 0 } layout)
         {
             return null;
@@ -353,9 +362,10 @@ public sealed partial class MarkdownEditor
             return InputSystemCursorShape.Arrow;
         }
 
-        if (followLinks && LinkMarkupAt(part, hit.Position, false) is { Address: not null } link)
+        hint = LinkMarkupAt(part, hit.Position, false);
+        if (followLinks && hint.ActivationAddress is not null)
         {
-            hover = new(part, link);
+            hover = new(part, hint);
             return InputSystemCursorShape.Hand;
         }
 
@@ -414,6 +424,12 @@ public sealed partial class MarkdownEditor
         var at = (hit.Trailing || hit.Position == part.End) && hit.Position > part.Start
             ? this.Session.Step(hit.Position, false)
             : hit.Position;
+        var local = at - part.Start;
+        if (part.HasTokens && part.RunsIn(local, local + 1).FirstOrDefault() is { Token: not null } token)
+        {
+            return new(part.Start + token.Start, part.Start + token.Start + token.Text.Length);
+        }
+
         var left = Math.Clamp(this.Session.Step(this.Session.Step(at, true), false, true), part.Start, part.End);
         var right = Math.Min(part.End, this.Session.Step(left, true, true));
         while (right > left && char.IsWhiteSpace(this.Session.Document.Text[right - 1]))
@@ -467,6 +483,7 @@ public sealed partial class MarkdownEditor
     [WinRT.DynamicWindowsRuntimeCast(typeof(MenuFlyoutSeparator))]
     internal MenuFlyout? ContextMenuAt(Point point, bool keyboard = false)
     {
+        this.HideInlineHint();
         this.FlushInput();
         if (this._layout is not { } layout)
         {
@@ -707,10 +724,23 @@ public sealed partial class MarkdownEditor
 
         var actionBox = layout.BoxFor(actionPart);
         var linkPosition = keyboard ? actionOffset - (trailing ? 1 : 0) : layout.CharacterAt(actionBox, point)?.Position;
-        if (!actionBox.IsReplacement && linkPosition is { } position
-            && LinkMarkupAt(actionPart, position, false) is { Address: { } address } link)
+        var link = !actionBox.IsReplacement && linkPosition is { } position ? LinkMarkupAt(actionPart, position, false) : default;
+        if (keyboard && !selected.Empty && !actionBox.IsReplacement
+            && LinkMarkupAt(actionPart, selected.Start, false) is { End: > 0 } selectedLink
+            && selectedLink.Start + actionPart.Start == selected.Start && selectedLink.End + actionPart.Start == selected.End)
         {
-            Command("CanvasOpenLink", true, () => this.OpenLink(address));
+            link = selectedLink;
+        }
+
+        if (link.ActivationAddress is { } address)
+        {
+            Command("CanvasOpenLink", true, () =>
+            {
+                if (menuDocument == this.Session.Document)
+                {
+                    this.OpenLink(link);
+                }
+            });
             Command(
                 "CanvasCopyAddress", this.Configuration?.ResourceTransfer?.Contains(address) != true,
                 () =>
@@ -720,7 +750,11 @@ public sealed partial class MarkdownEditor
                         MarkdownClipboard.CopyText(address);
                     }
                 });
-            this.AddLinkContextMenuItems(menu.Items, actionPart, link, address);
+        }
+
+        if (link.Address is not null || link.Token is not null)
+        {
+            this.AddInlineContextMenuItems(menu.Items, actionPart, link);
             if (this._layout != layout || this.Session.Document != menuDocument)
             {
                 return null;
@@ -874,6 +908,7 @@ public sealed partial class MarkdownEditor
 
     private void PointerDown(object sender, PointerRoutedEventArgs e)
     {
+        this.HideInlineHint();
         var pointer = e.GetCurrentPoint(this._extent);
         var point = pointer.Position;
         var left = pointer.Properties.IsLeftButtonPressed;
@@ -916,7 +951,8 @@ public sealed partial class MarkdownEditor
         }
 
         this._input.Focus(FocusState.Pointer);
-        if (this.IsReadOnly && hit.Part.IsSummary && box.Bounds.Contains(point) && LinkAt(hit.Part, hit.Position, hit.Trailing) is null)
+        if (this.IsReadOnly && hit.Part.IsSummary && box.Bounds.Contains(point)
+            && LinkMarkupAt(hit.Part, hit.Position, hit.Trailing).ActivationAddress is null)
         {
             var disclosure = hit.Part.Disclosure!;
             this.Session.SetDisclosure(disclosure, !disclosure.Expanded);
@@ -951,10 +987,10 @@ public sealed partial class MarkdownEditor
         }
 
         if (followLinks
-            && LinkAt(hit.Part, hit.Position, hit.Trailing) is { } address
+            && LinkMarkupAt(hit.Part, hit.Position, hit.Trailing) is { ActivationAddress: not null } link
             && this._layout.Rectangles(hit.Part.Start, hit.Part.End).Any(r => r.Contains(point)))
         {
-            this.OpenLink(address);
+            this.OpenLink(link);
             e.Handled = true;
             return;
         }
@@ -1278,7 +1314,7 @@ public sealed partial class MarkdownEditor
             {
                 var start = part.Start + link.Start;
                 var end = part.Start + link.End;
-                if (link.Address is null || end <= start || (previous ? end > edge : start < edge))
+                if (link.ActivationAddress is null || end <= start || (previous ? end > edge : start < edge))
                 {
                     continue;
                 }
@@ -1292,22 +1328,18 @@ public sealed partial class MarkdownEditor
         return false;
     }
 
-    private static string? LinkAt(CanvasParagraph part, int position, bool trailing)
-    {
-        return LinkMarkupAt(part, position, trailing).Address;
-    }
-
     private static CanvasMarkup LinkMarkupAt(CanvasParagraph part, int position, bool trailing)
     {
         var at = position - part.Start - (trailing ? 1 : 0);
-        return part.LinksIn(at, at + 1).FirstOrDefault();
+        return part.LinksIn(at, at + 1, includeTokens: true).FirstOrDefault();
     }
 
-    private void AddLinkContextMenuItems(IList<MenuFlyoutItemBase> items, CanvasParagraph part, CanvasMarkup link, string address)
+    private void AddInlineContextMenuItems(IList<MenuFlyoutItemBase> items, CanvasParagraph part, CanvasMarkup link)
     {
         var configuration = this.Configuration;
-        if (!this.IsViewerSurface
-            || configuration?.AddLinkContextMenuItems is not { } addItems)
+        var addLinkItems = configuration?.AddLinkContextMenuItems;
+        var addTokenItems = configuration?.AddTokenContextMenuItems;
+        if (configuration is null || (link.Token is null ? addLinkItems is null : addTokenItems is null))
         {
             return;
         }
@@ -1315,18 +1347,27 @@ public sealed partial class MarkdownEditor
         var layout = this._layout;
         var document = this.Session.Document;
         bool IsCurrent() => this._layout == layout && this.Session.Document == document
-            && this.Configuration == configuration && configuration.AddLinkContextMenuItems == addItems;
+            && this.Configuration == configuration && configuration.AddLinkContextMenuItems == addLinkItems
+            && configuration.AddTokenContextMenuItems == addTokenItems;
 
         try
         {
-            if (MarkdownMedia.LinkRequest(address, this.DocumentUri, configuration, this.Recovery, this.ResourceOwnerId) is not { } request
-                || !IsCurrent())
+            var customItems = new List<MenuFlyoutItemBase>();
+            if (link.Token is not null)
             {
-                return;
+                if (!this.CanUseToken(link, configuration) || !IsCurrent())
+                {
+                    return;
+                }
+
+                addTokenItems!(new(link, document.Source), customItems);
+            }
+            else if (MarkdownMedia.LinkRequest(link.Address!, this.DocumentUri, configuration, this.Recovery, this.ResourceOwnerId)
+                     is { } request && IsCurrent())
+            {
+                addLinkItems!(request, part.LinkLabel(link), customItems);
             }
 
-            var customItems = new List<MenuFlyoutItemBase>();
-            addItems(request, part.LinkLabel(link), customItems);
             if (!IsCurrent())
             {
                 return;
@@ -1339,8 +1380,37 @@ public sealed partial class MarkdownEditor
         }
         catch (Exception error) when (MarkdownRecoveryLog.CanRecover(error))
         {
-            this.Recovery.Report(MarkdownFailureStage.Host, nameof(MarkdownConfiguration.AddLinkContextMenuItems), MarkdownRecovery.Skipped, error);
+            var operation = link.Token is null ? nameof(configuration.AddLinkContextMenuItems) : nameof(configuration.AddTokenContextMenuItems);
+            this.Recovery.Report(MarkdownFailureStage.Host, operation, MarkdownRecovery.Skipped, error);
         }
+    }
+
+    private bool CanUseToken(CanvasMarkup link, MarkdownConfiguration configuration)
+    {
+        return configuration.ResourceTransfer is not { } transfer
+            || (link.TokenTarget is not { } target || transfer.CanRead(this.ResourceOwnerId, target))
+            && (link.LinkAddress is not { } original || original == link.TokenTarget || transfer.CanRead(this.ResourceOwnerId, original));
+    }
+
+    internal void OpenLink(CanvasMarkup link)
+    {
+        if (link.ActivationAddress is not { } address)
+        {
+            return;
+        }
+
+        if (link.Token is not null && this.Configuration is { } configuration)
+        {
+            var document = this.Session.Document;
+            if (!this.CanUseToken(link, configuration) || this.Session.Document != document || this.Configuration != configuration
+                || configuration.InvokeToken(link, document.Source, this.Recovery)
+                || this.Session.Document != document || this.Configuration != configuration)
+            {
+                return;
+            }
+        }
+
+        this.OpenLink(address);
     }
 
     internal async void OpenLink(string address)
@@ -1391,6 +1461,16 @@ public sealed partial class MarkdownEditor
 
     private bool HandleKeyCore(VirtualKey key, bool control, bool shift, bool alt)
     {
+        if (key == VirtualKey.Escape && this._hintTarget is not null)
+        {
+            var wasOpen = this._inlineHint?.IsOpen == true;
+            this.HideInlineHint();
+            if (wasOpen)
+            {
+                return true;
+            }
+        }
+
         // Find and Replace are handled by the editor's preview handler, before the input box sees the key.
         if (this.PressedCommand(key, control, shift, alt) is { } command
                 and not (MarkdownEditorCommand.Find or MarkdownEditorCommand.Replace)
@@ -1564,10 +1644,15 @@ public sealed partial class MarkdownEditor
                     && this._layout?.BoxFor(part).IsReplacement == false)
                 {
                     var position = selection.Empty ? at : selection.Start;
-                    var address = LinkAt(part, position, false) ?? (selection.Empty ? LinkAt(part, at, this._trailing) : null);
-                    if (address is not null)
+                    var link = LinkMarkupAt(part, position, false);
+                    if (link.ActivationAddress is null && selection.Empty && this._trailing)
                     {
-                        this.OpenLink(address);
+                        link = LinkMarkupAt(part, at, true);
+                    }
+
+                    if (link.ActivationAddress is not null)
+                    {
+                        this.OpenLink(link);
                         return true;
                     }
 

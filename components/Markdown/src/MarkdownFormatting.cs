@@ -34,7 +34,7 @@ public static class MarkdownFormatting
         MarkdownFormattingPolicy policy,
         MarkdownFeatures features,
         IMarkdownEmojiProvider? emoji,
-        MarkdownBlockRegistry? registry = null)
+        MarkdownExtensionRegistry? registry = null)
     {
         if (source.Length == 0 || policy == MarkdownFormattingPolicy.Default)
         {
@@ -56,7 +56,7 @@ public static class MarkdownFormatting
         MarkdownFormattingPolicy policy,
         MarkdownFeatures features,
         IMarkdownEmojiProvider? emoji,
-        MarkdownBlockRegistry? registry)
+        MarkdownExtensionRegistry? registry)
     {
         private readonly List<(int Start, int End, string Value)> _edits = [];
         private readonly List<int> _literalMarkers = [];

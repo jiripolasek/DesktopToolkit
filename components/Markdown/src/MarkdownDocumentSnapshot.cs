@@ -59,7 +59,7 @@ public sealed partial class MarkdownDocumentSnapshot
     /// <summary>Gets the top-level headings in reading order. Each heading exposes its child headings.</summary>
     public IReadOnlyList<MarkdownHeading> Outline => this._navigation.Value.Outline;
 
-    internal MarkdownBlockRegistry? Registry { get; }
+    internal MarkdownExtensionRegistry? Registry { get; }
 
     internal bool HasExtensions => this._hasExtensions?.Value == true;
 
@@ -67,7 +67,7 @@ public sealed partial class MarkdownDocumentSnapshot
         string text,
         MarkdownFeatures features,
         IMarkdownEmojiProvider? emojiProvider = null,
-        MarkdownBlockRegistry? registry = null)
+        MarkdownExtensionRegistry? registry = null)
     {
         this.Text = text;
         this.ReadFeatures = features;
@@ -77,7 +77,7 @@ public sealed partial class MarkdownDocumentSnapshot
         this._resources = new(() => MarkdownResourceDiscovery.Read(this));
         this._tree = new(() => MarkdownSyntax.Parse(
             text, features, this.ReadEmojiProvider, registry, error => this.ParseError = error.GetType().Name));
-        if (registry is not null)
+        if (registry is { Entries.Count: > 0 })
         {
             this._hasExtensions = new(() =>
                 this.SyntaxTree?.Descendants<Block>().Any(b => registry.CanMatch(b) && this.Describe(b).Extension is not null) == true);
@@ -214,7 +214,7 @@ public sealed partial class MarkdownDocumentSnapshot
 
     /// <summary>Creates a snapshot with the configuration's current reading dialect.</summary>
     /// <param name="text">Complete Markdown source, including any metadata.</param>
-    /// <param name="configuration">Configuration whose reading features, emoji provider and block registrations are captured.</param>
+    /// <param name="configuration">Configuration whose reading features, emoji provider, tokens and block registrations are captured.</param>
     /// <returns>An immutable revision independent of subsequent configuration changes.</returns>
     /// <exception cref="ArgumentNullException">Either argument is null.</exception>
     public static MarkdownDocumentSnapshot Parse(string text, MarkdownConfiguration configuration)
@@ -232,7 +232,7 @@ public sealed partial class MarkdownDocumentSnapshot
         string text,
         MarkdownFeatures readFeatures,
         IMarkdownEmojiProvider? emojiProvider,
-        MarkdownBlockRegistry? registry = null)
+        MarkdownExtensionRegistry? registry = null)
     {
         ArgumentNullException.ThrowIfNull(text);
         if ((readFeatures & ~MarkdownFeatures.All) != 0)

@@ -104,7 +104,8 @@ internal sealed record CanvasTextRun(
     MarkdownImageSource? Image = null,
     FootnoteLink? FootnoteLink = null,
     int ScriptDepth = 1,
-    EmojiInline? Emoji = null)
+    EmojiInline? Emoji = null,
+    MarkdownInlineToken? Token = null)
 {
     internal MarkdownImageSource? EmojiArtwork => (this.Emoji as MarkdownArtworkInline)?.Artwork;
 }
@@ -118,7 +119,33 @@ internal readonly record struct CanvasMarkup(
     int OpenEnd = -1,
     int CloseStart = -1,
     string? ReferenceLabel = null,
-    bool IsCodeSpan = false);
+    bool IsCodeSpan = false,
+    MarkdownInlineToken? Token = null,
+    string? LinkAddress = null,
+    string? Title = null)
+{
+    internal string? TokenTarget => string.IsNullOrWhiteSpace(this.Token?.Target) ? this.LinkAddress : this.Token.Target;
+
+    internal string? ActivationAddress => this.Address ?? this.TokenTarget;
+
+    internal string? Hint(MarkdownConfiguration? configuration, bool accessible = false)
+    {
+        if (this.Token is { } token)
+        {
+            var style = token.Style ?? configuration?.InlineTokenStyle;
+            var tip = token.ToolTip ?? style?.ToolTip ?? this.Title;
+            return accessible ? token.AutomationDescription ?? style?.AutomationDescription ?? tip : tip;
+        }
+
+        if (this.Address is not { } address)
+        {
+            return null;
+        }
+
+        var link = MarkdownCanvasLayout.LinkStyleFor(address, configuration);
+        return (accessible ? link.AutomationDescription : null) ?? link.ToolTip ?? this.Title;
+    }
+}
 
 internal readonly record struct CanvasParagraphRemoval(int From, int To, int WrapFollowingUntil = 0)
 {
@@ -190,19 +217,21 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
 
     internal bool HasLinks { get; private set; }
 
+    internal bool HasTokens { get; private set; }
+
     internal void AddMarkup(CanvasMarkup markup)
     {
         this._markup.Add(markup);
-        if (markup.Address is not null)
+        if (markup.Address is not null || markup.Token is not null)
         {
-            this.HasLinks = true;
+            this.HasLinks |= markup.Address is not null;
             this._linkRanges = null;
         }
     }
 
-    internal IEnumerable<CanvasMarkup> LinksIn(int start, int end)
+    internal IEnumerable<CanvasMarkup> LinksIn(int start, int end, bool includeTokens = false)
     {
-        if (!this.HasLinks || start >= end)
+        if (start >= end || !this.HasLinks && !(includeTokens && this.HasTokens))
         {
             yield break;
         }
@@ -226,7 +255,7 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
         for (var index = first; index < ranges.Length && ranges[index].MinimumStart < end; index++)
         {
             var link = ranges[index].Link;
-            if (link.Start < end)
+            if (link.Start < end && (includeTokens || link.Address is not null))
             {
                 yield return link;
             }
@@ -236,7 +265,7 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
     private (CanvasMarkup Link, int MinimumStart)[] IndexLinks()
     {
         // Link marks are added as they close, so their ends are in ascending order.
-        var ranges = this._markup.Where(link => link.Address is not null && link.Start < link.End)
+        var ranges = this._markup.Where(link => (link.Address is not null || link.Token is not null) && link.Start < link.End)
             .Select(link => (Link: link, MinimumStart: link.Start)).ToArray();
         for (var index = ranges.Length - 2; index >= 0; index--)
         {
@@ -337,7 +366,7 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
     {
         get
         {
-            if (this.Block?.Document.Snapshot.Registry is null)
+            if (this.Block?.Document.Snapshot.Registry is not { Entries.Count: > 0 })
             {
                 return null;
             }
@@ -411,6 +440,16 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
         return result.Append(text.AsSpan(lines[^1].Start)).ToString();
     }
 
+    internal void AddToken(MarkdownInlineToken token, int from, int to, MarkdownStyle style, string? link = null, string? title = null)
+    {
+        var first = this.Length;
+        this.HasTokens = true;
+        this.Add(token.Label, from, to, link is null ? style : style | MarkdownStyle.LinkLabel, token: token);
+        // An enclosing link owns the interaction of its entire label.
+        this.AddMarkup(new(first, this.Length, from, to, Token: style.HasFlag(MarkdownStyle.LinkLabel) ? null : token,
+            LinkAddress: link, Title: title));
+    }
+
     internal void Add(
         string value,
         int left,
@@ -418,7 +457,8 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
         MarkdownStyle style,
         MarkdownImageSource? image = null,
         FootnoteLink? footnote = null,
-        EmojiInline? emoji = null)
+        EmojiInline? emoji = null,
+        MarkdownInlineToken? token = null)
     {
         if (value.Length == 0)
         {
@@ -427,7 +467,7 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
 
         this.HasPictures |= image is not null || emoji is MarkdownArtworkInline;
         this.HasSearchObjects |= this.HasPictures || footnote is not null;
-        this.Runs.Add(new(this.Length, value, left, right, style, image, footnote, Emoji: emoji));
+        this.Runs.Add(new(this.Length, value, left, right, style, image, footnote, Emoji: emoji, Token: token));
         if (this.Runs.Count > 1)
         {
             this._builder ??= new StringBuilder(this.Runs[0].Text);
@@ -495,13 +535,14 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
             return run.To;
         }
 
-        return run.To - run.From == run.Text.Length ? run.From + index : run.From;
+        return run.Token is null && run.To - run.From == run.Text.Length ? run.From + index : run.From;
     }
 }
 
 internal sealed partial class MarkdownCanvasDocument
 {
     private readonly HashSet<int>? _insideObject;
+    private readonly List<int>? _tokenEdges;
     private readonly IReadOnlyList<CanvasParagraph> _sourceOrder;
     private int[]? _graphemes;
 
@@ -531,13 +572,46 @@ internal sealed partial class MarkdownCanvasDocument
         {
             if (this._graphemes is null)
             {
-                var stops = StringInfo.ParseCombiningCharacters(this.Text);
+                var stops = this.GraphemeStarts();
                 this._graphemes = this._insideObject is null ? stops : stops.Where(i => !this._insideObject.Contains(i)).ToArray();
             }
 
             return this._graphemes;
         }
     }
+
+    private int[] GraphemeStarts()
+    {
+        if (this._tokenEdges is null)
+        {
+            return StringInfo.ParseCombiningCharacters(this.Text);
+        }
+
+        // Segment the gaps independently so combining marks cannot join a token to its neighbors.
+        var stops = new List<int>();
+        var at = 0;
+        for (var i = 0; i < this._tokenEdges.Count; i += 2)
+        {
+            var start = this._tokenEdges[i];
+            AppendUntil(start);
+            stops.Add(start);
+            at = this._tokenEdges[i + 1];
+        }
+
+        AppendUntil(this.Text.Length);
+        return stops.ToArray();
+
+        void AppendUntil(int end)
+        {
+            while (at < end)
+            {
+                stops.Add(at);
+                at += StringInfo.GetNextTextElementLength(this.Text.AsSpan(at, end - at));
+            }
+        }
+    }
+
+    internal bool IsTokenEdge(int position) => this._tokenEdges?.BinarySearch(position) >= 0;
 
     internal bool Editing { get; }
 
@@ -722,6 +796,14 @@ internal sealed partial class MarkdownCanvasDocument
             part.Seal();
             foreach (var run in part.Runs)
             {
+                if (run.Token is not null)
+                {
+                    var start = part.Start + run.Start;
+                    (this._tokenEdges ??= []).Add(start);
+                    this._tokenEdges.Add(start + run.Text.Length);
+                    continue;
+                }
+
                 if (run.FootnoteLink is null && run.EmojiArtwork is null)
                 {
                     continue;
@@ -746,7 +828,8 @@ internal sealed partial class MarkdownCanvasDocument
     {
         return position == 0
                || position == this.Text.Length
-               || char.IsAscii(this.Text[position])
+               || this._tokenEdges is null
+               && char.IsAscii(this.Text[position])
                && char.IsAscii(this.Text[position - 1])
                && (this.Text[position] != '\n' || this.Text[position - 1] != '\r')
                && this._insideObject?.Contains(position) != true;
@@ -1057,7 +1140,7 @@ internal sealed partial class MarkdownCanvasDocument
                 if (source <= run.To)
                 {
                     var offset = source == run.To ? run.Text.Length :
-                        run.FootnoteLink is not null ? 0 : Math.Min(source - run.From, run.Text.Length);
+                        run.FootnoteLink is not null || run.Token is not null ? 0 : Math.Min(source - run.From, run.Text.Length);
                     return part.Start + run.Start + offset;
                 }
 
@@ -1562,6 +1645,19 @@ internal sealed partial class MarkdownCanvasDocument
                 }
             }
 
+            var destination = node switch
+            {
+                LinkInline { IsImage: false } link => link.Url,
+                AutolinkInline auto => auto.IsEmail ? "mailto:" + auto.Url : auto.Url,
+                _ => null,
+            };
+            if (destination is { Length: > 0 } && this.Snapshot.Registry is { LinkTokenPatterns.Count: > 0 }
+                && !style.HasFlag(MarkdownStyle.LinkLabel) && this.Snapshot.MatchLinkToken(node, destination) is { } badge)
+            {
+                part.AddToken(badge, from, to, style, destination, (node as LinkInline)?.Title);
+                continue;
+            }
+
             switch (node)
             {
                 case FootnoteLink { IsBackLink: false } reference:
@@ -1601,6 +1697,9 @@ internal sealed partial class MarkdownCanvasDocument
                 case EmojiInline emoji:
                     part.Add(emoji.Content.ToString(), from, to, style, emoji: emoji);
                     break;
+                case MarkdownTokenInline token:
+                    part.AddToken(token.Token, from, to, style);
+                    break;
                 case LiteralInline literal:
                     var value = literal.Content.ToString();
                     if (node.PreviousSibling is TaskList)
@@ -1625,7 +1724,7 @@ internal sealed partial class MarkdownCanvasDocument
                         && this.Source.AsSpan(from + 1, value.Length).SequenceEqual(value))
                     {
                         part.Add(value[..1], from, from + 2, style);
-                        if (value[0] == ':')
+                        if (value[0] == ':' || value[0] == '{' && this.Snapshot.Registry?.Tokens.Count > 0)
                         {
                             part.AddMarkup(new(first, first + 1, from, from + 2));
                         }
@@ -1674,13 +1773,9 @@ internal sealed partial class MarkdownCanvasDocument
                 };
                 part.AddMarkup(
                     new(
-                        first, part.Length, from, to, node switch
-                        {
-                            LinkInline { IsImage: false } link => link.Url,
-                            AutolinkInline auto => auto.IsEmail ? "mailto:" + auto.Url : auto.Url,
-                            _ => null
-                        }, openEnd, closeStart, node is LinkInline { Reference: { } reference } ? reference.Label : null,
-                        node is CodeInline));
+                        first, part.Length, from, to, destination, openEnd, closeStart,
+                        node is LinkInline { Reference: { } reference } ? reference.Label : null, node is CodeInline,
+                        Title: (node as LinkInline)?.Title));
             }
         }
     }

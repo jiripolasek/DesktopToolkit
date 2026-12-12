@@ -246,7 +246,7 @@ internal sealed partial class MarkdownCanvasSession
         IMarkdownEmojiProvider? emojiProvider = null,
         bool showFrontMatter = true,
         MarkdownFormattingPolicy? formattingPolicy = null,
-        MarkdownBlockRegistry? registry = null)
+        MarkdownExtensionRegistry? registry = null)
     {
         this.Execute(draft => draft.SetFeaturesCore(read, write, emojiProvider, showFrontMatter, formattingPolicy, registry));
     }
@@ -257,7 +257,7 @@ internal sealed partial class MarkdownCanvasSession
         IMarkdownEmojiProvider? emojiProvider,
         bool showFrontMatter,
         MarkdownFormattingPolicy? formattingPolicy,
-        MarkdownBlockRegistry? registry)
+        MarkdownExtensionRegistry? registry)
     {
         var doc = this.Document;
         formattingPolicy ??= MarkdownFormattingPolicy.Default;
@@ -448,6 +448,7 @@ internal sealed partial class MarkdownCanvasSession
             {
                 var letter = char.IsLetterOrDigit(text[stops[index]]);
                 while (++index < stops.Length
+                       && !this.Document.IsTokenEdge(stops[index])
                        && !char.IsWhiteSpace(text[stops[index]])
                        && char.IsLetterOrDigit(text[stops[index]]) == letter)
                 {
@@ -480,7 +481,8 @@ internal sealed partial class MarkdownCanvasSession
             }
 
             var letter = char.IsLetterOrDigit(text[stops[index]]);
-            while (index > 0 && !char.IsWhiteSpace(text[stops[index - 1]]) && char.IsLetterOrDigit(text[stops[index - 1]]) == letter)
+            while (index > 0 && !this.Document.IsTokenEdge(stops[index])
+                   && !char.IsWhiteSpace(text[stops[index - 1]]) && char.IsLetterOrDigit(text[stops[index - 1]]) == letter)
             {
                 index--;
             }
@@ -1705,7 +1707,7 @@ internal sealed partial class MarkdownCanvasSession
         bool originalVisibility = true,
         bool restoreState = false,
         bool selectAll = false,
-        MarkdownBlockRegistry? originalRegistry = null,
+        MarkdownExtensionRegistry? originalRegistry = null,
         int? blockStart = null)
     {
         var current = this.Document.Snapshot;
@@ -1810,7 +1812,7 @@ internal sealed partial class MarkdownCanvasSession
         bool AfterSelectAll,
         MarkdownFeatures ReadFeatures,
         IMarkdownEmojiProvider? EmojiProvider,
-        MarkdownBlockRegistry? Registry,
+        MarkdownExtensionRegistry? Registry,
         bool ShowFrontMatter,
         MarkdownDetailsState BeforeDetails,
         MarkdownDetailsState AfterDetails,

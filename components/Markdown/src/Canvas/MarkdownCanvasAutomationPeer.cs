@@ -139,12 +139,13 @@ internal sealed partial class MarkdownCanvasAutomationPeer(MarkdownEditor editor
                         new(this, cell ?? fieldNode, p, p.Start, p.End, AutomationControlType.Text, p.AccessibleText, heading: p.Heading));
                 }
 
-                foreach (var group in p.Markup.Where(g => g.Address is not null))
+                foreach (var group in p.Markup.Where(g => g.ActivationAddress is not null || g.Token is not null))
                 {
                     nodes.Add(
                         new(
-                            this, cell ?? fieldNode, p, p.Start + group.Start, p.Start + group.End, AutomationControlType.Hyperlink,
-                            p.LinkLabel(group), group.Address));
+                            this, cell ?? fieldNode, p, p.Start + group.Start, p.Start + group.End,
+                            group.ActivationAddress is null ? AutomationControlType.Text : AutomationControlType.Hyperlink,
+                            p.LinkLabel(group), group));
                 }
 
                 foreach (var r in p.Runs)
@@ -531,7 +532,7 @@ internal sealed partial class MarkdownCanvasAutomationPeer(MarkdownEditor editor
         int end,
         AutomationControlType kind,
         string name,
-        string? address = null,
+        CanvasMarkup? link = null,
         MarkdownImageSource? image = null,
         CanvasTableCell? tableCell = null,
         int heading = 0,
@@ -574,13 +575,13 @@ internal sealed partial class MarkdownCanvasAutomationPeer(MarkdownEditor editor
 
         public void Invoke()
         {
-            if (address is not null)
+            if (link is { ActivationAddress: not null } mark)
             {
                 root._dispatcher.TryEnqueue(() =>
                 {
                     if (this.Current)
                     {
-                        root.Editor.OpenLink(address);
+                        root.Editor.OpenLink(mark);
                     }
                 });
             }
@@ -619,6 +620,11 @@ internal sealed partial class MarkdownCanvasAutomationPeer(MarkdownEditor editor
         protected override string GetNameCore()
         {
             return name;
+        }
+
+        protected override string GetHelpTextCore()
+        {
+            return root.OnUI(() => link?.Hint(root.Editor.Configuration, accessible: true) ?? string.Empty);
         }
 
         protected override AutomationHeadingLevel GetHeadingLevelCore()
