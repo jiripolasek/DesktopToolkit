@@ -27,6 +27,8 @@ public sealed partial class MarkdownEditor
     private int _inputGeneration;
     private uint? _pointer;
     private Point? _mouseViewport;
+    private UIElement? _modifierKeyRoot;
+    private KeyEventHandler? _modifierKeyHandler;
     private double? _preferredX;
     private Point? _selectionPress;
     private Point? _selectionDragViewport;
@@ -35,6 +37,8 @@ public sealed partial class MarkdownEditor
     private (int Position, bool Trailing)? _selectionDrop;
 
     private InfoBar? _pasteNotice;
+
+    internal MarkdownCanvasLayout.LinkHover? HoveredLink { get; private set; }
 
     private static bool Down(VirtualKey key)
     {
@@ -117,8 +121,7 @@ public sealed partial class MarkdownEditor
                 return;
             }
 
-            this._mouseViewport = null;
-            this.RefreshPointerCursor();
+            this.UpdateMousePosition(null);
         };
         this.PreviewKeyDown += this.CursorModifierChanged;
         this.PreviewKeyUp += this.CursorModifierChanged;
@@ -178,10 +181,37 @@ public sealed partial class MarkdownEditor
             return;
         }
 
-        this._mouseViewport = this._extent.Equals(e.OriginalSource) ? e.GetCurrentPoint(this._scroll).Position : null;
-        if (this._selectionDragViewport is null)
+        this.UpdateMousePosition(this._extent.Equals(e.OriginalSource) ? e.GetCurrentPoint(this._scroll).Position : null);
+    }
+
+    internal void UpdateMousePosition(Point? viewport)
+    {
+        this._mouseViewport = viewport;
+        if (viewport is null || this._selectionDragViewport is null)
         {
             this.RefreshPointerCursor();
+        }
+    }
+
+    private void ObserveModifierKeys(UIElement? root)
+    {
+        if (this._modifierKeyRoot == root)
+        {
+            return;
+        }
+
+        if (this._modifierKeyRoot is { } previous)
+        {
+            previous.RemoveHandler(KeyDownEvent, this._modifierKeyHandler!);
+            previous.RemoveHandler(KeyUpEvent, this._modifierKeyHandler!);
+        }
+
+        this._modifierKeyRoot = root;
+        if (root is not null)
+        {
+            var handler = this._modifierKeyHandler ??= this.CursorModifierChanged;
+            root.AddHandler(KeyDownEvent, handler, true);
+            root.AddHandler(KeyUpEvent, handler, true);
         }
     }
 
@@ -200,14 +230,17 @@ public sealed partial class MarkdownEditor
 
     internal void RefreshPointerCursor(bool control)
     {
+        this.ObserveModifierKeys(this.IsLoaded && !this.IsReadOnly && this._mouseViewport.HasValue ? this.XamlRoot?.Content : null);
         if (this._pressedBlock is not null && this._dragViewport is not null)
         {
+            this.SetHoveredLink(null);
             this._extent.SetPointerCursor(InputSystemCursorShape.SizeNorthSouth);
             return;
         }
 
         if (this._selectionDragViewport is { } drag && this._layout is { } layout)
         {
+            this.SetHoveredLink(null);
             var hit = layout.Hit(new(drag.X, drag.Y + this.ScrollOffset));
             var allowed = this.InViewport(drag) && this.Session.CanDropSelection(hit.Position, control);
             (int Position, bool Trailing)? target = allowed ? (hit.Position, hit.Trailing) : null;
@@ -226,13 +259,24 @@ public sealed partial class MarkdownEditor
         }
         else
         {
+            MarkdownCanvasLayout.LinkHover? hover = null;
             var shape = this._mouseViewport is { } point && this.InViewport(point)
-                ? this.CursorAt(new(point.X, point.Y + this.ScrollOffset), this.IsReadOnly || control)
+                ? this.CursorAt(new(point.X, point.Y + this.ScrollOffset), this.IsReadOnly || control, out hover)
                 : null;
+            this.SetHoveredLink(this._layout?.HasLinkHoverEffects == true ? hover : null);
             this._extent.SetPointerCursor(shape);
         }
 
         this.SelectionDragBadge.Visibility = Visibility.Collapsed;
+    }
+
+    private void SetHoveredLink(MarkdownCanvasLayout.LinkHover? hover)
+    {
+        if (this.HoveredLink != hover)
+        {
+            this.HoveredLink = hover;
+            this._canvas?.Invalidate();
+        }
     }
 
     private void ShowSelectionDragBadge(Point point, bool copy)
@@ -253,8 +297,11 @@ public sealed partial class MarkdownEditor
             0, point.Y + 20 + size.Height <= this._scroll.ViewportHeight ? point.Y + 20 : point.Y - size.Height - 8);
     }
 
-    internal InputSystemCursorShape? CursorAt(Point point, bool followLinks)
+    internal InputSystemCursorShape? CursorAt(Point point, bool followLinks) => this.CursorAt(point, followLinks, out _);
+
+    internal InputSystemCursorShape? CursorAt(Point point, bool followLinks, out MarkdownCanvasLayout.LinkHover? hover)
     {
+        hover = null;
         if (this._layout is not { Boxes.Count: > 0 } layout)
         {
             return null;
@@ -282,10 +329,7 @@ public sealed partial class MarkdownEditor
             return null;
         }
 
-        if (this.IsReadOnly && part.IsSummary)
-        {
-            return InputSystemCursorShape.Hand;
-        }
+        var summary = this.IsReadOnly && part.IsSummary;
 
         if (part.TableRoot?.IsFrontMatter == true && (part.MetadataScalar is null || !this.Session.CanAuthor(MarkdownFeatures.FrontMatter)))
         {
@@ -301,7 +345,7 @@ public sealed partial class MarkdownEditor
 
         if (layout.CharacterAt(box, point) is not { } hit)
         {
-            return background;
+            return summary ? InputSystemCursorShape.Hand : background;
         }
 
         if ((this._pointer is null || this._dragDocument is not null) && this.IsDraggableCharacter(hit.Position))
@@ -309,7 +353,13 @@ public sealed partial class MarkdownEditor
             return InputSystemCursorShape.Arrow;
         }
 
-        if (followLinks && (LinkAt(part, hit.Position, false) is not null || FootnoteAt(part, hit.Position, false) is not null))
+        if (followLinks && LinkMarkupAt(part, hit.Position, false) is { Address: not null } link)
+        {
+            hover = new(part, link);
+            return InputSystemCursorShape.Hand;
+        }
+
+        if (summary || followLinks && FootnoteAt(part, hit.Position, false) is not null)
         {
             return InputSystemCursorShape.Hand;
         }
@@ -423,6 +473,7 @@ public sealed partial class MarkdownEditor
             return null;
         }
 
+        var menuDocument = this.Session.Document;
         var blockTarget = keyboard ? this.Session.SelectedBlock?.Preview?.Owner : layout.PreviewAt(point)?.Owner;
         if (blockTarget is not null)
         {
@@ -654,12 +705,26 @@ public sealed partial class MarkdownEditor
             trailing = false;
         }
 
-        if (!layout.BoxFor(actionPart).IsReplacement && LinkAt(actionPart, actionOffset, trailing) is { } address)
+        var actionBox = layout.BoxFor(actionPart);
+        var linkPosition = keyboard ? actionOffset - (trailing ? 1 : 0) : layout.CharacterAt(actionBox, point)?.Position;
+        if (!actionBox.IsReplacement && linkPosition is { } position
+            && LinkMarkupAt(actionPart, position, false) is { Address: { } address } link)
         {
             Command("CanvasOpenLink", true, () => this.OpenLink(address));
             Command(
                 "CanvasCopyAddress", this.Configuration?.ResourceTransfer?.Contains(address) != true,
-                () => MarkdownClipboard.CopyText(address));
+                () =>
+                {
+                    if (this.Configuration?.ResourceTransfer?.Contains(address) != true)
+                    {
+                        MarkdownClipboard.CopyText(address);
+                    }
+                });
+            this.AddLinkContextMenuItems(menu.Items, actionPart, link, address);
+            if (this._layout != layout || this.Session.Document != menuDocument)
+            {
+                return null;
+            }
         }
 
         var reference = FootnoteAt(actionPart, keyboard ? selected.Active : hit.Position, keyboard ? this._trailing : hit.Trailing);
@@ -1229,8 +1294,53 @@ public sealed partial class MarkdownEditor
 
     private static string? LinkAt(CanvasParagraph part, int position, bool trailing)
     {
+        return LinkMarkupAt(part, position, trailing).Address;
+    }
+
+    private static CanvasMarkup LinkMarkupAt(CanvasParagraph part, int position, bool trailing)
+    {
         var at = position - part.Start - (trailing ? 1 : 0);
-        return part.Markup.FirstOrDefault(g => g.Address is not null && g.Start <= at && at < g.End).Address;
+        return part.LinksIn(at, at + 1).FirstOrDefault();
+    }
+
+    private void AddLinkContextMenuItems(IList<MenuFlyoutItemBase> items, CanvasParagraph part, CanvasMarkup link, string address)
+    {
+        var configuration = this.Configuration;
+        if (!this.IsViewerSurface
+            || configuration?.AddLinkContextMenuItems is not { } addItems)
+        {
+            return;
+        }
+
+        var layout = this._layout;
+        var document = this.Session.Document;
+        bool IsCurrent() => this._layout == layout && this.Session.Document == document
+            && this.Configuration == configuration && configuration.AddLinkContextMenuItems == addItems;
+
+        try
+        {
+            if (MarkdownMedia.LinkRequest(address, this.DocumentUri, configuration, this.Recovery, this.ResourceOwnerId) is not { } request
+                || !IsCurrent())
+            {
+                return;
+            }
+
+            var customItems = new List<MenuFlyoutItemBase>();
+            addItems(request, part.LinkLabel(link), customItems);
+            if (!IsCurrent())
+            {
+                return;
+            }
+
+            foreach (var item in customItems)
+            {
+                items.Add(item);
+            }
+        }
+        catch (Exception error) when (MarkdownRecoveryLog.CanRecover(error))
+        {
+            this.Recovery.Report(MarkdownFailureStage.Host, nameof(MarkdownConfiguration.AddLinkContextMenuItems), MarkdownRecovery.Skipped, error);
+        }
     }
 
     internal async void OpenLink(string address)

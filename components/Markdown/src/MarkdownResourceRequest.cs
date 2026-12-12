@@ -3,6 +3,7 @@
 // ------------------------------------------------------------
 
 using Windows.Foundation;
+using Windows.UI;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
@@ -28,6 +29,78 @@ public readonly record struct MarkdownResourceRequest(
     Uri? DocumentUri,
     Uri? ResolvedUri,
     Guid? ResourceOwnerId = null);
+
+/// <summary>Places an icon relative to the link label in reading order.</summary>
+public enum MarkdownLinkIconPlacement
+{
+    /// <summary>Positions the icon before the label.</summary>
+    BeforeLabel,
+    /// <summary>Positions the icon after the label.</summary>
+    AfterLabel,
+}
+
+/// <summary>Describes a decorative font glyph or image drawn alongside a Markdown link.</summary>
+/// <param name="Glyph">A single icon glyph.</param>
+/// <param name="FontFamily">The font containing the glyph.</param>
+public readonly record struct MarkdownLinkIcon(string Glyph, string FontFamily = "Segoe MDL2 Assets")
+{
+    internal const double DefaultFontScale = 0.72;
+
+    /// <summary>Gets the bitmap or SVG source for an image icon.</summary>
+    public MarkdownImageSource? Image { get; private init; }
+
+    /// <summary>Gets the icon placement. Defaults to before the label.</summary>
+    public MarkdownLinkIconPlacement Placement { get; init; }
+
+    /// <summary>Gets the icon size relative to the adjacent font size. Defaults to 0.72.</summary>
+    /// <remarks>Nonpositive or nonfinite values use the default.</remarks>
+    public double FontScale { get; init; } = DefaultFontScale;
+
+    /// <summary>Gets the glyph color. The link foreground is the default.</summary>
+    public Color? Foreground { get; init; }
+
+    /// <summary>Gets the key of a solid color brush in the Markdown theme.</summary>
+    /// <remarks>
+    /// For font glyphs, the brush takes precedence over <see cref="Foreground"/>. SecondaryLinkIconForeground has a muted default.
+    /// Selection and high contrast use the control's foreground colors.
+    /// </remarks>
+    public string? ForegroundResourceKey { get; init; }
+
+    /// <summary>Creates a bitmap or SVG icon loaded when it enters the viewport.</summary>
+    /// <param name="address">The image address, resolved through the document's image pipeline.</param>
+    /// <remarks>The artwork fits inside a square sized by <see cref="FontScale"/> and keeps its colors.</remarks>
+    public static MarkdownLinkIcon FromImage(string address)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(address);
+        return new("") { Image = new(address, "") };
+    }
+}
+
+/// <summary>Matches a link's entire authored destination to an icon rule.</summary>
+/// <param name="Pattern">A case-insensitive pattern. Use * for any run, ? for one character, and a backslash to escape either.</param>
+/// <param name="Icon">The icon to use. A default icon suppresses fallback.</param>
+public readonly record struct MarkdownLinkIconPattern(string Pattern, MarkdownLinkIcon Icon)
+{
+    internal Func<MarkdownResourceRequest, string, MarkdownLinkIcon?>? Selector { get; private init; }
+
+    /// <summary>Creates a pattern that asks the host to choose an icon for a matched destination.</summary>
+    /// <param name="pattern">The pattern matched against the entire authored destination.</param>
+    /// <param name="selectIcon">
+    /// Selects an icon from the resource request and rendered label. Return null to try later rules.
+    /// Return an empty icon to suppress fallback.
+    /// </param>
+    /// <remarks>
+    /// The callback runs synchronously on the UI thread when matching text is realized.
+    /// The resolved URI may be null. Call RefreshRendering on the control after changing host icon data.
+    /// </remarks>
+    public static MarkdownLinkIconPattern FromCallback(
+        string pattern, Func<MarkdownResourceRequest, string, MarkdownLinkIcon?> selectIcon)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(pattern);
+        ArgumentNullException.ThrowIfNull(selectIcon);
+        return new(pattern, default) { Selector = selectIcon };
+    }
+}
 
 /// <summary>Describes an authored raster or SVG image before its bytes are loaded.</summary>
 /// <param name="Image">The image, including its HTML attributes.</param>

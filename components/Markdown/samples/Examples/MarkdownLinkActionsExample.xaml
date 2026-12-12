@@ -1,0 +1,21 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.MarkdownLinkActionsExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <StackPanel Spacing="8">
+        <ToggleSwitch
+            x:Name="UnderlineVisibility"
+            Header="Show underlines at rest"
+            Toggled="OnUnderlineVisibilityChanged" />
+        <controls:MarkdownViewer
+            x:Name="Viewer"
+            AutomationProperties.Name="Registry and documentation links" />
+        <TextBlock
+            x:Name="Status"
+            AutomationProperties.LiveSetting="Polite"
+            IsTextSelectionEnabled="True"
+            TextWrapping="Wrap"
+            Visibility="Collapsed" />
+    </StackPanel>
+</Page>

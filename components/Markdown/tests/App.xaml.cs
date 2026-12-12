@@ -94,6 +94,12 @@ public partial class App : Application
             Check(apartment == ApartmentState.STA, $"WinUI automation requires an STA UI thread. The test host started in {apartment}.");
             Console.WriteLine("PASS WinUIAutomationThreadIsSta");
             var arguments = Environment.GetCommandLineArgs();
+            if (arguments is [_, "--link-hover-keyboard"])
+            {
+                await this.EditorStylesLinkHoverWithSiblingFocus(routed: true);
+                return;
+            }
+
             if (arguments is [_, "--close-configured-viewer", var configuration])
             {
                 await this.LoadViewerForClose(configuration);

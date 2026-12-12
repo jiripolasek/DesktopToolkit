@@ -597,7 +597,7 @@ internal sealed partial class MarkdownCanvasDocument
 
             if (first < part.Length && IsInline(node.Name))
             {
-                part.Markup.Add(
+                part.AddMarkup(
                     new(
                         first, part.Length, left, right, node.Name == "a" ? Attr(node, "href") : null, from + node.InnerStartIndex,
                         node.EndNode is { OuterStartIndex: >= 0 } close && close != node
@@ -767,7 +767,7 @@ internal sealed partial class MarkdownCanvasDocument
                 end = start + emoji.Match!.Length;
                 var first = part.Length;
                 part.Add(emoji.Content.ToString(), start, end, style, emoji: emoji);
-                part.Markup.Add(new(first, part.Length, start, end));
+                part.AddMarkup(new(first, part.Length, start, end));
                 start = end;
                 continue;
             }
@@ -783,7 +783,7 @@ internal sealed partial class MarkdownCanvasDocument
                     part.Add(preformatted ? decoded.ReplaceLineEndings("\n") : decoded, start, semi + 1, style);
                     if (decoded == ":")
                     {
-                        part.Markup.Add(new(first, part.Length, start, semi + 1));
+                        part.AddMarkup(new(first, part.Length, start, semi + 1));
                     }
 
                     start = semi + 1;

@@ -106,7 +106,8 @@ public sealed partial class MarkdownEditor
         }
         else
         {
-            if (!this.RealizeScrollTarget(layout, target.Part, offset, 1))
+            var destination = new ScrollDestination(offset, offset - target.Bounds.Top, Part: target.Part);
+            if (!this.RealizeScrollTarget(layout, destination, 1))
             {
                 return false;
             }
@@ -118,7 +119,7 @@ public sealed partial class MarkdownEditor
         return true;
     }
 
-    private bool RealizeScrollTarget(MarkdownCanvasLayout layout, CanvasParagraph part, double top, double height)
+    private bool RealizeScrollTarget(MarkdownCanvasLayout layout, ScrollDestination destination, double height)
     {
         var document = this.Session.Document;
         if (this._arranged != document)
@@ -126,9 +127,9 @@ public sealed partial class MarkdownEditor
             return false;
         }
 
-        if (!layout.Covers(top, height))
+        if (!layout.Covers(destination.Top, height))
         {
-            this.ArrangeDocument((part, top), changeScrollOffset: false);
+            this.ArrangeDocument(destination, changeScrollOffset: false);
         }
 
         return this._layout == layout && this._arranged == document && this.Session.Document == document;
@@ -153,10 +154,20 @@ public sealed partial class MarkdownEditor
 
     internal void SyncViewerScrollOffset(double offset, bool visible)
     {
+        var visibilityChanged = this._viewerVisibleInParent != visible;
         this._viewerVisibleInParent = visible;
         if (Math.Abs(offset - this.ScrollOffset) >= .5)
         {
             this._scroll.ChangeView(null, offset, null, true);
+        }
+
+        if (this._viewerScrollHost is not null && !this._viewerVisibleInParent && this._linkIconImages.Count > 0)
+        {
+            this.ClearLinkIconImages();
+        }
+        else if (visibilityChanged)
+        {
+            this._canvas?.Invalidate();
         }
     }
 

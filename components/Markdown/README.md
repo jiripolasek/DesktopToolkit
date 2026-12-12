@@ -8,6 +8,8 @@ To try deferred saving, paste an image or drop a picture file into **Markdown ed
 
 Try **Markdown viewer > Chat messages** for a local chat composer with limited formatting and selectable message bubbles. [Host formatting and cleanup API](src/README.md#limit-formatting-in-a-composer)
 
+Open **Markdown viewer > Link icons and actions** to see icons for web and registry links. Open the registry link's context menu and choose **Copy registry path**. [Link customization](src/README.md#customize-links)
+
 The **Community Toolkit Markdown sample** on the viewer page opens the [original example document](samples/Documents/CommunityToolkit.md) in either the reader or the canvas editor. Its host loads the original raster and SVG assets from local resources and offers a natural-size image override.
 
 The **Live preview** sample registers a `:::visit` container and recognizes task lists with at least three items. Toggle a task to update the native progress bar in both controls. [Registration and custom syntax](src/README.md#register-custom-blocks)

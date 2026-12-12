@@ -68,8 +68,7 @@ public sealed partial class MarkdownEditor
                     }
                 }
 
-                this.OpenSourceSurface();
-                this.Recovery.Report(stage, "DisplayDocument", MarkdownRecovery.DocumentSource, error);
+                this.OpenSourceSurface(stage, error);
             }
             catch (Exception recoveryError) when (MarkdownRecoveryLog.CanRecover(recoveryError))
             {
@@ -77,8 +76,7 @@ public sealed partial class MarkdownEditor
                 {
                     try
                     {
-                        this.OpenSourceSurface();
-                        this.Recovery.Report(stage, "DisplayDocument", MarkdownRecovery.DocumentSource, recoveryError);
+                        this.OpenSourceSurface(stage, recoveryError);
                         return;
                     }
                     catch (Exception final) when (MarkdownRecoveryLog.CanRecover(final))
@@ -92,7 +90,7 @@ public sealed partial class MarkdownEditor
         });
     }
 
-    private void OpenSourceSurface()
+    private void OpenSourceSurface(MarkdownFailureStage stage, Exception error)
     {
         // This surface does not depend on the Win2D layout or drawing device.
         var box = new TextBox
@@ -127,6 +125,12 @@ public sealed partial class MarkdownEditor
             this.Session.ReplaceSource(doc.Source[..doc.BodyStart] + box.Text.ReplaceLineEndings(doc.Newline));
             this.UpdateSourceSurface();
         };
+
+        this.ClearLinkIconImages();
+        if (box == this._sourceSurface)
+        {
+            this.Recovery.Report(stage, "DisplayDocument", MarkdownRecovery.DocumentSource, error);
+        }
     }
 
     private void UpdateSourceSurface()
