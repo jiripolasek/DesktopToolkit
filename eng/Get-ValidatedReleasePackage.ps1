@@ -5,11 +5,12 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^v[0-9]')][string]$Tag,
     [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{40}$')][string]$Commit,
     [Parameter(Mandatory)][string]$Repository,
-    [Parameter(Mandatory)][string]$PackageDirectory
+    [Parameter(Mandatory)][string]$PackageDirectory,
+    [string]$SourceRoot = (Split-Path -Parent $PSScriptRoot)
 )
 
 $ErrorActionPreference = 'Stop'
-$components = @(& "$PSScriptRoot/Get-Components.ps1" -Tag $Tag)
+$components = @(& "$PSScriptRoot/Get-Components.ps1" -Tag $Tag -SourceRoot $SourceRoot)
 $actions = "repos/$Repository/actions"
 $runs = gh api --paginate "$actions/workflows/ci.yml/runs?head_sha=$Commit&branch=main&status=success&per_page=100" --jq '.workflow_runs[]'
 if ($LASTEXITCODE -ne 0) { throw 'Cannot list successful CI runs.' }
@@ -67,5 +68,5 @@ try {
     } finally { $archive.Dispose() }
 } finally { Remove-Item -LiteralPath $archivePath }
 
-& "$PSScriptRoot/Test-PackageMetadata.ps1" -Tag $Tag -PackageDirectory $PackageDirectory
+& "$PSScriptRoot/Test-PackageMetadata.ps1" -Tag $Tag -PackageDirectory $PackageDirectory -SourceRoot $SourceRoot
 $components

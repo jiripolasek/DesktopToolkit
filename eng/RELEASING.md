@@ -31,7 +31,23 @@ Before the first release, set the `NUGET_USER` variable to `jiripolasek` in the 
 Configure NuGet.org trusted publishing for GitHub repository `jiripolasek/DesktopToolkit`, workflow file `release.yml`, and environment `nuget`.
 Allow new packages and versions matching `JPSoftworks.DesktopToolkit.*`.
 
-Wait for full CI on the release commit on `main` to upload its `release-assets` artifact. If automatic CI skipped that commit because only documentation changed, start the run with `gh workflow run ci.yml --ref main`. Once CI passes, tag the commit and push the tag.
+## Tag and publish
+
+Wait for full CI on the release commit on `main` to upload its `release-assets` artifact. If automatic CI skipped that commit because only documentation changed, start the run with `gh workflow run ci.yml --ref main` while that commit is still at the tip of `main`.
+
+Run **Actions > Tag and publish** on `main` and enter the merged release PR number without the #. Leave the dry run checked first. Review the version and commit in the summary, then run again with the box cleared to sign and push the tag. Follow **Release toolkit** for the separate NuGet and GitHub publication.
+
+The PR must come from this repository's `feature/release-v<version>` branch and increase the Gallery version. The checks use its merge commit even if `main` has advanced. They require a completed changelog entry, matching catalog and Gallery versions, a verified full CI archive, an unused tag and unpublished NuGet versions. A dry run uses read-only permissions and needs no signing credentials.
+
+### One-time GitHub setup for signing
+
+1. Install a dedicated GitHub App on this repository with **Contents** read and write access. The App for preparing PRs can also push the tag. Its token lets the tag push [trigger the release workflow](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow).
+2. Restrict the `release-automation` environment to the `main` branch. Set the `RELEASE_APP_CLIENT_ID` variable and `RELEASE_APP_PRIVATE_KEY` secret if not already configured.
+3. Use a dedicated OpenPGP signing key. Keep personal keys local. Set the environment variables `RELEASE_SIGNING_FINGERPRINT` (40 hex digits) and `RELEASE_SIGNING_EMAIL` (matching the key). Store the ASCII-armored private key in `RELEASE_SIGNING_KEY` and its optional passphrase in `RELEASE_SIGNING_PASSPHRASE` as environment secrets. For GitHub verification, [register the public key](https://docs.github.com/en/authentication/managing-commit-signature-verification/adding-a-gpg-key-to-your-github-account) with the signing account and verify the email there.
+
+### Local signing
+
+With GitHub CLI authenticated, run `git fetch origin main --tags` from a full checkout and then `./eng/Tag-Release.ps1 -PullRequest 123` with the actual PR number. Add `-Push` to sign with your configured local key and push to `origin` after verification. For a manually prepared release outside the branch convention, select the verified commit before using Git directly.
 
 ```powershell
 git tag -s v0.1.0-preview.5 -m "JPSoftworks Desktop Toolkit 0.1.0-preview.5" HEAD
