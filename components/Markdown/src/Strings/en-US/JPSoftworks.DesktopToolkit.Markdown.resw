@@ -25,6 +25,12 @@
   <data name="Image" xml:space="preserve"><value>Image</value></data>
   <data name="CopyCode" xml:space="preserve"><value>Copy code</value></data>
   <data name="CopyCodeLanguage" xml:space="preserve"><value>Copy {0} code</value></data>
+  <data name="CodeBlockMoreOptions" xml:space="preserve"><value>More code block options</value></data>
+  <data name="CodeWordWrap" xml:space="preserve"><value>Word wrap</value></data>
+  <data name="WrapCodeLines" xml:space="preserve"><value>Wrap code lines in all blocks in this editor</value></data>
+  <data name="CodeLineNumbers" xml:space="preserve"><value>Line numbers</value></data>
+  <data name="ShowCodeLineNumbers" xml:space="preserve"><value>Number lines in each code block outside tables</value></data>
+  <data name="CodeHorizontalScroll" xml:space="preserve"><value>Scroll code horizontally</value></data>
   <data name="CodeCopied" xml:space="preserve"><value>Copied</value></data>
   <data name="CopyImage" xml:space="preserve"><value>Copy image</value></data>
   <data name="CopyEmojiShortcode" xml:space="preserve"><value>Copy emoji shortcode</value></data>

@@ -27,7 +27,7 @@ public sealed partial class MarkdownPreviewExample : Page
     private readonly MarkdownConfiguration _configuration = new()
     {
         SvgRenderer = new SkiaSvgRenderer(),
-        CodeHighlighter = new LexillaCodeHighlighter(),
+        CodeHighlighter = new MermaidCodeHighlighter(new LexillaCodeHighlighter()),
         EmojiProvider = new GEmojiSharpProvider(),
         BlockExtensions = SampleBlocks(),
     };
@@ -40,6 +40,13 @@ public sealed partial class MarkdownPreviewExample : Page
                                                # Field notes
 
                                                The first **snowdrops** opened along the south wall. The soil under the hedge is still *frozen*.
+
+                                               ~~~mermaid
+                                               flowchart LR
+                                                   accTitle: When to count a flower
+                                                   Open{Fully open?} -->|Yes| Count
+                                                   Open -->|No| Revisit
+                                               ~~~
 
                                                ![Toolkit logo](ms-appx:///Assets/StoreLogo.png) [Desktop Toolkit field notes](https://github.com/jiripolasek/DesktopToolkit)
 
@@ -79,6 +86,7 @@ public sealed partial class MarkdownPreviewExample : Page
     {
         return
         [
+            MermaidBlockExtension.Create(),
             new(
                 "visit", MarkdownBlockSyntax.Container(":::visit", ":::").WithoutResources(),
                 context => new StackPanel

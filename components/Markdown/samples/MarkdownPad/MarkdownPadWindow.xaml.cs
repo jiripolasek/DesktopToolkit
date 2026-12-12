@@ -32,6 +32,7 @@ public sealed partial class MarkdownPadWindow : Window
     public MarkdownPadWindow(string? path = null, string? initialText = null)
     {
         this.InitializeComponent();
+        this.MainMenu.Populate();
         this.ExtendsContentIntoTitleBar = true;
         this.SetTitleBar(this.AppTitleBar);
         // Work area is in physical pixels, so this sizing is DPI independent.
@@ -42,8 +43,9 @@ public sealed partial class MarkdownPadWindow : Window
         this._configuration = new()
         {
             SvgRenderer = new SkiaSvgRenderer(),
-            CodeHighlighter = new LexillaCodeHighlighter(),
+            CodeHighlighter = new MermaidCodeHighlighter(new LexillaCodeHighlighter()),
             EmojiProvider = new GEmojiSharpProvider(),
+            BlockExtensions = new[] { MermaidBlockExtension.Create() },
             HandleLink = this.HandleLink,
             ImportImageAsync = this.ImportImageAsync,
         };
@@ -166,6 +168,7 @@ public sealed partial class MarkdownPadWindow : Window
         this.PreviewToggle.IsChecked = show;
         this.PreviewButton.IsChecked = show;
         this.PreviewPane.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        this.Editor.ShowCodePreviews = !show;
         this.DocumentArea.ColumnDefinitions[2].Width = show ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
         if (show)
         {
@@ -277,6 +280,7 @@ public sealed partial class MarkdownPadWindow : Window
         this.LinkButton.IsEnabled = this.LinkItem.IsEnabled = editable;
         this.ImageButton.IsEnabled = this.ImageItem.IsEnabled = this.ImageFileItem.IsEnabled = editable;
         this.TableButton.IsEnabled = this.TableItem.IsEnabled = editable && this._configuration.CanAuthor(MarkdownFeatures.PipeTables);
+        this.MermaidItem.IsEnabled = editable;
         this.FootnoteItem.IsEnabled = editable && state.CanInsertFootnote;
         this.DefinitionItem.IsEnabled = editable && this._configuration.CanAuthor(MarkdownFeatures.DefinitionLists);
         this.DisclosureItem.IsEnabled = editable && this._configuration.CanAuthor(MarkdownFeatures.Html);

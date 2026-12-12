@@ -10,7 +10,10 @@
   <ItemGroup>
     <PackageVersion Update="Microsoft.WindowsAppSDK.WinUI" Version="$(MarkdownTestWinUIVersion)" Condition="'$(MarkdownTestWinUIVersion)' != ''" />
     <!-- Provider contracts share this STA host with the Markdown integration tests. -->
-    <Compile Include="../../Markdown.Lexilla/tests/App.Lexilla.cs;../../Markdown.GEmojiSharp/tests/App.GEmojiSharp.cs;../../Markdown.Skia/tests/App.Skia.cs"
+    <Compile Include="../../Markdown.GEmojiSharp/tests/App.GEmojiSharp.cs;
+                      ../../Markdown.Lexilla/tests/App.Lexilla.cs;
+                      ../../Markdown.Mermaid/tests/App.Mermaid.cs;
+                      ../../Markdown.Skia/tests/App.Skia.cs"
              Link="Providers/%(Filename)%(Extension)" />
     <PackageReference Include="WinUIEdit" />
     <PackageReference Include="HtmlAgilityPack" />
@@ -18,6 +21,7 @@
     <ProjectReference Include="../src/JPSoftworks.DesktopToolkit.Controls.Markdown.csproj" />
     <ProjectReference Include="../../Markdown.GEmojiSharp/src/JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp.csproj" />
     <ProjectReference Include="../../Markdown.Lexilla/src/JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla.csproj" />
+    <ProjectReference Include="../../Markdown.Mermaid/src/JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid.csproj" />
     <ProjectReference Include="../../Markdown.Skia/src/JPSoftworks.DesktopToolkit.Controls.Markdown.Skia.csproj" />
     <EmbeddedResource Include="../samples/Documents/ReleaseGuide.md" LogicalName="MarkdownReadme.ReleaseGuide.md" />
     <EmbeddedResource Include="../../../README.md" LogicalName="ToolkitReadme.md" />
@@ -36,7 +40,11 @@
   <!-- Inspect the original public contracts even when the test executable is trimmed. -->
   <Target Name="PublishMarkdownApiFixtures" AfterTargets="ComputeFilesToPublish" Condition="'$(PublishTrimmed)' == 'true'">
     <ItemGroup>
-      <_ApiFixture Include="$(TargetDir)JPSoftworks.DesktopToolkit.Controls.Markdown.dll;$(TargetDir)JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp.dll;$(TargetDir)JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla.dll;$(TargetDir)JPSoftworks.DesktopToolkit.Controls.Markdown.Skia.dll" />
+      <_ApiFixture Include="$(TargetDir)JPSoftworks.DesktopToolkit.Controls.Markdown.dll;
+                            $(TargetDir)JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp.dll;
+                            $(TargetDir)JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla.dll;
+                            $(TargetDir)JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid.dll;
+                            $(TargetDir)JPSoftworks.DesktopToolkit.Controls.Markdown.Skia.dll" />
       <ResolvedFileToPublish Include="@(_ApiFixture)" RelativePath="ApiContracts/%(_ApiFixture.Filename)%(_ApiFixture.Extension)" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>

@@ -2,6 +2,10 @@
 JPSoftworks.DesktopToolkit.Controls.IMarkdownCodeHighlighter
 JPSoftworks.DesktopToolkit.Controls.IMarkdownCodeHighlighter.Highlight(string! language, string! text) -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan>!
 JPSoftworks.DesktopToolkit.Controls.IMarkdownCodeHighlighter.Languages.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage!>!
+JPSoftworks.DesktopToolkit.Controls.IMarkdownCodePreview
+JPSoftworks.DesktopToolkit.Controls.IMarkdownCodePreview.HasPreview.get -> bool
+JPSoftworks.DesktopToolkit.Controls.IMarkdownCodePreview.PreviewChanged -> System.EventHandler?
+JPSoftworks.DesktopToolkit.Controls.IMarkdownCodePreview.Update(JPSoftworks.DesktopToolkit.Controls.MarkdownBlockContext! context) -> void
 JPSoftworks.DesktopToolkit.Controls.IMarkdownEmojiProvider
 JPSoftworks.DesktopToolkit.Controls.IMarkdownEmojiProvider.Resolve(string! shortcode) -> JPSoftworks.DesktopToolkit.Controls.MarkdownEmoji?
 JPSoftworks.DesktopToolkit.Controls.IMarkdownSvgRenderer
@@ -234,6 +238,8 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot.TryResolveFragment(
 JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot.UsedFeatures.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ClearFormatting() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.CanToggleCodeLineNumbers.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.CanToggleCodeLineNumbers.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Configuration.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration?
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Configuration.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Copy() -> bool
@@ -301,6 +307,10 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.SetCodeLanguage(string? langu
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.SetCollapsibleSectionOpenByDefault(bool open) -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.SetHeadingLevel(int level) -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Shortcuts.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorShortcuts!
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ShowCodeLineNumbers.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ShowCodeLineNumbers.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ShowCodePreviews.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ShowCodePreviews.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ShowFindBar(bool replace = false) -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Text.get -> string!
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Text.set -> void
@@ -315,6 +325,8 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.TryInsertBlock(string! extens
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.TrySetSelection(JPSoftworks.DesktopToolkit.Controls.MarkdownSelection! selection) -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Undo() -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ViewportChanged -> System.EventHandler?
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.WrapCodeLines.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.WrapCodeLines.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.Bold = 13 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand.BulletedList = 7 -> JPSoftworks.DesktopToolkit.Controls.MarkdownEditorCommand
@@ -891,6 +903,8 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownTokenInvokedEventArgs.Handled.get ->
 JPSoftworks.DesktopToolkit.Controls.MarkdownTokenInvokedEventArgs.Handled.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.BlockRendering -> System.EventHandler<JPSoftworks.DesktopToolkit.Controls.MarkdownBlockRenderingEventArgs!>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.CanToggleCodeLineNumbers.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.CanToggleCodeLineNumbers.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.Configuration.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration?
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.Configuration.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic!>!
@@ -915,6 +929,8 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ResourceOwnerId.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.RevealMatch(JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch! match) -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ScrollToAnchor(JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor anchor) -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ScrollToHeading(JPSoftworks.DesktopToolkit.Controls.MarkdownHeading! heading) -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ShowCodeLineNumbers.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ShowCodeLineNumbers.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ShowFindBar() -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.Text.get -> string!
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.Text.set -> void
@@ -1041,6 +1057,7 @@ static JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.operator !=(JPSo
 static JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor left, JPSoftworks.DesktopToolkit.Controls.MarkdownScrollAnchor right) -> bool
 static JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut.operator !=(JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut left, JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut right) -> bool
 static JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut.operator ==(JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut left, JPSoftworks.DesktopToolkit.Controls.MarkdownShortcut right) -> bool
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.CanToggleCodeLineNumbersProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ConfigurationProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.DocumentProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.DocumentUriProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -1049,12 +1066,17 @@ static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.IsReadOnlyPro
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.MaxContentWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.MenuOwnerProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.RenderResourcesProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ShowCodeLineNumbersProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ShowCodePreviewsProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.TextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.WrapCodeLinesProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.CanToggleCodeLineNumbersProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ConfigurationProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.DocumentProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.DocumentUriProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.MaxContentWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.RenderResourcesProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ShowCodeLineNumbersProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.TextProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ViewportRenderingThresholdProperty -> Microsoft.UI.Xaml.DependencyProperty!
 ~JPSoftworks.DesktopToolkit.Controls.JPSoftworks_DesktopToolkit_Controls_Markdown_XamlTypeInfo.XamlMetaDataProvider.GetXamlType(System.Type type) -> Microsoft.UI.Xaml.Markup.IXamlType

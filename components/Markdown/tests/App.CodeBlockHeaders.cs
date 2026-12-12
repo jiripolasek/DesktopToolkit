@@ -5,9 +5,11 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Media;
+using Windows.System;
 
 namespace JPSoftworks.DesktopToolkit.Controls.MarkdownControlTests;
 
@@ -190,6 +192,319 @@ public partial class App
             "<pre class=wide><code class=\"language-python\">value</code></pre>");
         Change("<pre class='language-js'><code class=language-cs>value</code></pre>", "value", "", "<pre><code>value</code></pre>");
         Console.WriteLine("PASS CodeLanguageSourceEdits");
+    }
+
+    private static async Task ToggleCodeOption(MarkdownEditor editor, string language, string id, string label, bool expected)
+    {
+        var header = editor.CodeHeaders.Single(h => (h.Target?.FenceInfo ?? h.LanguageLabel.Text) == language);
+        var button = header.OverflowButton;
+        var peer = FrameworkElementAutomationPeer.CreatePeerForElement(button)!;
+        Check(
+            AutomationProperties.GetAutomationId(button) == "CodeBlockMoreOptions" && button.IsTabStop
+            && FrameworkElementAutomationPeer.CreatePeerForElement(editor)!.GetChildren().Contains(peer),
+            "The code overflow button was missing from automation or keyboard navigation.");
+        Invoke(button);
+        var menu = (MenuFlyout)button.Flyout;
+        var item = menu.Items.OfType<ToggleMenuFlyoutItem>().Single(i => AutomationProperties.GetAutomationId(i) == id);
+        await WaitFor(() => menu.IsOpen && item.IsLoaded, () => $"The code overflow menu did not show {label}.");
+        Check(
+            item.Visibility == Visibility.Visible && item.Text == label && item.IsEnabled && item.IsChecked == expected,
+            $"{label} was unavailable or showed the wrong state.");
+        var toggle = FrameworkElementAutomationPeer.CreatePeerForElement(item)!;
+        ((IToggleProvider)toggle.GetPattern(PatternInterface.Toggle)).Toggle();
+        menu.Hide();
+        await WaitFor(() => !menu.IsOpen, () => "The code overflow menu stayed open.");
+    }
+
+    private async Task CodeLineNumbers()
+    {
+        var line = string.Concat(Enumerable.Repeat("Calculate(); ", 6)) + "Finish();";
+        var source = $"Notes\r\n\r\n~~~cs\r\n{line}\r\n\r\nDone();\r\n~~~\r\n\r\n~~~js\r\nNext();\r\n~~~\r\n\r\n"
+                     + "<table><tr><td><pre><code class='language-json'>42</code></pre></td></tr></table>";
+        var editor = new MarkdownEditor { Width = 320, Height = 520 };
+        editor.LoadSource("Original");
+        editor.ReplaceSource(source);
+        var viewer = new MarkdownViewer { Document = editor.Document, Width = 320, Height = 520 };
+        this._window.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { editor, viewer } };
+        var reader = await WaitForReader(viewer);
+
+        MarkdownCanvasLayout.Box Code(string language) => editor.Layout!.Boxes.Single(b => b.Part.FenceInfo == language);
+
+        bool Numbered(bool enabled)
+        {
+            return editor.ShowCodeLineNumbers == enabled && editor.Layout is not null
+                   && editor.CodeHeaders.Count(h => h.Target?.Fence is not null && h.LineNumbersItem.IsChecked == enabled) == 2
+                   && (Code("cs").CodeGutter.Width > 0) == enabled && (Code("js").CodeGutter.Width > 0) == enabled;
+        }
+
+        await WaitFor(() => Numbered(false), () => "Line numbers were not off by default.");
+        var session = editor.Session;
+        var start = Code("cs").Part.Start;
+        session.Select(start + 5, start);
+        var selection = session.Selection;
+        await ToggleCodeOption(editor, "cs", "ToggleCodeLineNumbers", "Line numbers", expected: false);
+        await WaitFor(() => Numbered(true), () => "Enabling line numbers did not update both code blocks and menus.");
+        var code = Code("cs");
+        var metrics = code.Layout.GetLineMetrics();
+        var blankTop = metrics.Take(metrics.Length - 2).Sum(m => m.Height);
+        Check(
+            metrics.Length > 3 && code.CodeLineNumbers is [var first, var blank, var last]
+            && Math.Abs(first - metrics[0].Baseline) <= 1 && Math.Abs(blank - blankTop - metrics[^2].Baseline) <= 1
+            && Math.Abs(last - blankTop - metrics[^2].Height - metrics[^1].Baseline) <= 1
+            && Code("js").CodeLineNumbers is [var next] && Math.Abs(next - Code("js").Layout.GetLineMetrics()[0].Baseline) <= 1,
+            "Line numbers counted a soft wrap, skipped the blank line or did not restart in the second fence.");
+        Check(
+            editor.Layout!.Boxes[0].CodeGutter.Width == 0 && Code("json").CodeGutter.Width == 0
+            && reader.Layout!.Boxes.All(b => b.CodeGutter.Width == 0) && session.Selection == selection && editor.Document == viewer.Document,
+            "Numbering affected prose, a table cell, the viewer, the shared source or the directed selection.");
+
+        editor.WrapCodeLines = false;
+        await WaitFor(
+            () => Numbered(true) && editor.CodeScrollBars.Count() == 1 && Code("cs").Layout.GetLineMetrics().Length == 3,
+            () => "Turning off wrapping lost the numbered physical lines.");
+        var gutter = Code("cs").CodeGutter;
+        var bar = editor.CodeScrollBars.Single();
+        bar.Value = bar.Maximum / 2;
+        await WaitFor(() => Code("cs").CodeOffset > 0, () => "The numbered code did not scroll.");
+        code = Code("cs");
+        var visible = editor.Layout!.Rectangles(start, start + line.Length).ToArray();
+        Check(
+            code.CodeGutter == gutter && gutter.Right <= code.CodeViewport.Left + 1 && code.Origin.X < gutter.Left
+            && code.CodeLineNumbers.Count == 3 && visible.Length > 0 && visible.All(r => r.Left >= gutter.Right - 1),
+            "Horizontal scrolling moved the numbers or let selected code cover the gutter.");
+        await ToggleCodeOption(editor, "js", "ToggleCodeLineNumbers", "Line numbers", expected: true);
+        await WaitFor(() => Numbered(false), () => "Hiding line numbers left a gutter or a checked menu item.");
+        Check(
+            !editor.WrapCodeLines && session.Selection == selection && editor.Text == source
+            && editor.Undo() && editor.Text == "Original" && !session.CanUndo,
+            "Toggling line numbers affected word wrap, the selection or undo history.");
+    }
+
+    private async Task ViewerCodeLineNumbers()
+    {
+        const string body = "Start();\r\n\r\n    Finish();";
+        const string source = "~~~cs\r\n" + body + "\r\n~~~\r\n\r\n~~~js\r\nNext();\r\n~~~";
+        string? copied = null;
+        var configuration = new MarkdownConfiguration
+        {
+            CopyCode = text =>
+            {
+                copied = text;
+                return true;
+            }
+        };
+        var editor = new MarkdownEditor { Configuration = configuration, Text = source, Width = 340, Height = 320 };
+        var viewer = new MarkdownViewer { Configuration = configuration, Document = editor.Document, Width = 340, Height = 320 };
+        this._window.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { editor, viewer } };
+        var reader = await WaitForReader(viewer);
+
+        static bool Numbered(MarkdownEditor surface, bool enabled)
+        {
+            return surface.Layout?.Boxes.Count(b => b.Part.Fence is not null && (b.CodeGutter.Width > 0) == enabled) == 2;
+        }
+
+        bool ViewerMenus(bool visible)
+        {
+            var visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            return reader.CodeHeaders.Count == 2 && reader.CodeHeaders.All(h => h.OverflowButton.Visibility == visibility);
+        }
+
+        await WaitFor(
+            () => editor.CodeHeaders.Count == 2 && ViewerMenus(false) && Numbered(editor, false) && Numbered(reader, false),
+            () => "The viewer exposed line numbers or an overflow menu by default.");
+        Check(
+            !viewer.ShowCodeLineNumbers && !viewer.CanToggleCodeLineNumbers
+            && !editor.ShowCodeLineNumbers && editor.CanToggleCodeLineNumbers,
+            "The editor and viewer lost their independent line-number defaults.");
+
+        viewer.ShowCodeLineNumbers = true;
+        await WaitFor(() => ViewerMenus(false) && Numbered(reader, true), () => "Forced viewer numbers required an overflow menu.");
+        var headers = configuration.ViewerCodeBlockHeader;
+        configuration.ViewerCodeBlockHeader = MarkdownCodeBlockHeaderOptions.None;
+        await WaitFor(
+            () => reader.CodeHeaders.Count == 0 && Numbered(reader, true),
+            () => "Hiding the viewer headers also hid the line numbers.");
+        configuration.ViewerCodeBlockHeader = headers;
+        viewer.CanToggleCodeLineNumbers = true;
+        await WaitFor(
+            () => ViewerMenus(true)
+                  && reader.CodeHeaders.All(h => h.LineNumbersItem.IsChecked && h.WrapItem.Visibility == Visibility.Collapsed),
+            () => "The viewer failed to expose only the checked Line numbers option.");
+        await ToggleCodeOption(reader, "cs", "ToggleCodeLineNumbers", "Line numbers", expected: true);
+        await WaitFor(
+            () => !viewer.ShowCodeLineNumbers && Numbered(reader, false) && ViewerMenus(true)
+                  && reader.CodeHeaders.All(h => !h.LineNumbersItem.IsChecked),
+            () => "The first menu did not turn off both viewer gutters and update the public setting.");
+        await ToggleCodeOption(reader, "js", "ToggleCodeLineNumbers", "Line numbers", expected: false);
+        await WaitFor(
+            () => viewer.ShowCodeLineNumbers && Numbered(reader, true) && ViewerMenus(true)
+                  && reader.CodeHeaders.All(h => h.LineNumbersItem.IsChecked),
+            () => "The second menu did not restore both viewer gutters and checked states.");
+        Invoke(reader.CodeHeaders.Single(h => h.LanguageLabel.Text == "cs").CopyButton);
+        await WaitFor(() => copied == body, () => $"Copy changed the numbered code or its line endings: [{copied}]");
+        viewer.CanToggleCodeLineNumbers = false;
+        await WaitFor(
+            () => ViewerMenus(false) && viewer.ShowCodeLineNumbers && Numbered(reader, true),
+            () => "Disabling viewer toggles left the overflow menu or removed forced numbering.");
+        var children = FrameworkElementAutomationPeer.CreatePeerForElement(reader)!.GetChildren();
+        Check(
+            reader.CodeHeaders.All(h => !children.Contains(FrameworkElementAutomationPeer.CreatePeerForElement(h.OverflowButton)!)),
+            "The disabled viewer overflow menu was still available through automation.");
+        Check(
+            Numbered(editor, false) && !editor.ShowCodeLineNumbers && editor.Document == viewer.Document && editor.Text == source,
+            "Viewer line-number settings propagated to the editor or changed the shared document.");
+
+        editor.CanToggleCodeLineNumbers = false;
+        await WaitFor(
+            () => editor.CodeHeaders.Count == 2 && editor.CodeHeaders.All(h =>
+                h.LineNumbersItem.Visibility == Visibility.Collapsed && h.WrapItem.Visibility == Visibility.Visible
+                && h.OverflowButton.Visibility == Visibility.Visible),
+            () => "Disabling editor line-number toggles hid Word wrap or left Line numbers visible.");
+        await ToggleCodeOption(editor, "cs", "ToggleCodeWrap", "Word wrap", expected: true);
+        await WaitFor(() => !editor.WrapCodeLines && Numbered(reader, true), () => "Word wrap stopped working independently.");
+
+        configuration.ViewerCodeBlockHeader = MarkdownCodeBlockHeaderOptions.None;
+        viewer.Text = "~~~cs\r\nx\r\n~~~";
+        viewer.ShowCodeLineNumbers = false;
+        await WaitFor(
+            () => reader.Layout?.Boxes.Count == 1 && reader.CodeHeaders.Count == 0 && reader.ViewerContentSize.Width > 0,
+            () => "The headerless viewer did not measure the short fence.");
+        var width = reader.ViewerContentSize.Width;
+        viewer.ShowCodeLineNumbers = true;
+        await WaitFor(
+            () => reader.ViewerContentSize.Width > width && reader.Layout!.Boxes[0].CodeGutter.Width > 0,
+            () => "Numbering did not increase the intrinsic width of a short headerless fence.");
+        viewer.ShowCodeLineNumbers = false;
+        await WaitFor(
+            () => Math.Abs(reader.ViewerContentSize.Width - width) < 1,
+            () => "The headerless viewer retained the gutter width after numbering was hidden.");
+    }
+
+    private async Task CodeLineWrapping()
+    {
+        var prose = string.Join(" ", Enumerable.Repeat("Count the flowers along the path.", 3));
+        var line = string.Concat(Enumerable.Repeat("Calculate(); ", 5)) + "Finish();";
+        var source = $"{prose}\r\n\r\n~~~cs\r\n{line}\r\n~~~\r\n\r\n~~~js\r\n{line}\r\n~~~";
+        var configuration = new MarkdownConfiguration();
+        var editor = new MarkdownEditor { Configuration = configuration, Width = 320, Height = 480 };
+        editor.LoadSource(source);
+        var viewer = new MarkdownViewer { Configuration = configuration, Document = editor.Document, Width = 320, Height = 480 };
+        this._window.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { editor, viewer } };
+        var reader = await WaitForReader(viewer);
+
+        bool Ready() => editor.Layout is not null && editor.CodeHeaders.Count == 2;
+
+        static int Lines(MarkdownCanvasLayout.Box box) => box.Layout.GetLineMetrics().Length;
+
+        MarkdownCanvasLayout.Box Code(string language) => editor.Layout!.Boxes.Single(b => b.Part.FenceInfo == language);
+
+        await WaitFor(() => Ready() && reader.CodeHeaders.Count == 2, () => "The two fences did not load in both controls.");
+        var wrapped = Lines(Code("cs"));
+        var proseLines = Lines(editor.Layout!.Boxes[0]);
+        var viewerLines = Lines(reader.Layout!.Boxes.Single(b => b.Part.FenceInfo == "cs"));
+        Check(
+            editor.WrapCodeLines && wrapped > 1 && viewerLines > 1 && proseLines > 1 && !editor.CodeScrollBars.Any()
+            && editor.CodeHeaders.All(h => h.OverflowButton.Visibility == Visibility.Visible && h.WrapItem.IsChecked)
+            && reader.CodeHeaders.All(h => h.OverflowButton.Visibility == Visibility.Collapsed),
+            "Long lines did not wrap by default or the viewer exposed the editor toggle.");
+
+        var session = editor.Session;
+        var start = Code("cs").Part.Start;
+        session.Select(start + 5, start);
+        var selected = session.Selection;
+        await ToggleCodeOption(editor, "cs", "ToggleCodeWrap", "Word wrap", expected: true);
+        await WaitFor(
+            () => Ready() && !editor.WrapCodeLines && editor.CodeScrollBars.Count(b => b.IsLoaded && b.ActualWidth > 0) == 2
+                  && Lines(Code("cs")) == 1 && Lines(Code("js")) == 1 && editor.CodeHeaders.All(h => !h.WrapItem.IsChecked),
+            () => "Toggling one fence did not unwrap both code blocks.");
+        Check(
+            editor.Document == viewer.Document && session.Selection == selected && !session.CanUndo
+            && Lines(editor.Layout!.Boxes[0]) == proseLines && !reader.CodeScrollBars.Any()
+            && Lines(reader.Layout!.Boxes.Single(b => b.Part.FenceInfo == "cs")) == viewerLines,
+            "Unwrapping changed the selection, history, prose or viewer.");
+
+        var bar = editor.CodeScrollBars.OrderBy(b => b.TransformToVisual(editor).TransformPoint(default).Y).First();
+        Check(
+            AutomationProperties.GetAutomationId(bar) == "MarkdownCodeScrollBar" && bar.Orientation == Orientation.Horizontal
+            && bar.Maximum > 0 && bar.Visibility == Visibility.Visible,
+            "The overflowing code did not expose a horizontal scroll bar.");
+        var middle = bar.Maximum / 2;
+        bar.Value = middle;
+        await WaitFor(
+            () => Math.Abs(Code("cs").CodeOffset - middle) <= 1 && Code("js").CodeOffset == 0,
+            () => "Scrolling one code block did not move its text independently of the identical second block.");
+        editor.FocusDocument();
+        var finish = source.IndexOf("Finish", StringComparison.Ordinal);
+        editor.SetCaretFromSourceOffset(finish);
+        await WaitFor(() => Code("cs").CodeOffset > middle, () => "The editor did not reveal the offscreen caret.");
+        var layout = editor.Layout!;
+        var caret = layout.Caret(session.Document, session.Selection.Active);
+        var viewport = Code("cs").CodeViewport;
+        Check(
+            caret.X >= viewport.Left && caret.X <= viewport.Right + 1
+            && layout.Hit(new(caret.X, caret.Y + caret.Height / 2)).Position == session.Selection.Active,
+            "The scrolled caret and code hit test disagreed.");
+        session.Replace("New");
+        Check(
+            editor.Text == source.Insert(finish, "New") && editor.Undo() && editor.Text == source && !session.CanUndo,
+            "Editing scrolled code inserted text at the wrong position or required extra undo steps.");
+
+        editor.Width = 1000;
+        await WaitFor(
+            () => Ready() && editor.ActualWidth == 1000 && !editor.CodeScrollBars.Any() && Code("cs").CodeOffset == 0,
+            () => "Widening the editor left a scroll bar or offset on code that fits.");
+        editor.Width = 320;
+        await WaitFor(() => Ready() && editor.CodeScrollBars.Count() == 2, () => "Narrowing the editor lost the code scroll bars.");
+        await ToggleCodeOption(editor, "js", "ToggleCodeWrap", "Word wrap", expected: false);
+        await WaitFor(
+            () => Ready() && editor.WrapCodeLines && !editor.CodeScrollBars.Any()
+                  && Lines(Code("cs")) == wrapped && Code("cs").CodeOffset == 0 && editor.CodeHeaders.All(h => h.WrapItem.IsChecked),
+            () => "Re-enabling wrap did not restore the original lines and text origin.");
+        Check(session.CanRedo && editor.Redo() && editor.Text == source.Insert(finish, "New"), "Toggling wrap lost the redo history.");
+
+        editor.WrapCodeLines = false;
+        editor.LoadSource($"~~~cs\r\n{line}\r\nx\r\n{line}   \r\n~~~");
+        await WaitFor(
+            () => editor.CodeHeaders.Count == 1 && editor.CodeScrollBars.Count() == 1 && Lines(Code("cs")) == 3,
+            () => "Setting WrapCodeLines did not preserve the three physical code lines.");
+        editor.FocusDocument();
+        var first = Code("cs").Part.Start;
+        var last = first + line.Length + 3;
+        session.Select(first, first);
+        Check(
+            editor.HandleKey(VirtualKey.End, false, false) && session.Selection.Active == first + line.Length && Code("cs").CodeOffset > 0,
+            "End stopped at the viewport edge.");
+        Check(
+            editor.HandleKey(VirtualKey.Down, false, false) && Code("cs").CodeOffset == 0,
+            $"Moving to a short line left a horizontal offset of {Code("cs").CodeOffset}.");
+        Check(
+            editor.HandleKey(VirtualKey.Down, false, false) && session.Selection.Active == last + line.Length,
+            $"Moving past a short line reached {session.Selection.Active} instead of {last + line.Length}.");
+        Check(
+            editor.HandleKey(VirtualKey.End, false, false) && session.Selection.Active == Code("cs").Part.End
+            && editor.Layout!.VisibleCaret(session.Document, session.Selection.Active).Width > 0
+            && !editor.Layout.Rectangles(first, first + 1).Any(),
+            "The scrolled viewport lost trailing spaces or exposed clipped text.");
+        Check(
+            editor.HandleKey(VirtualKey.Home, false, true) && session.Selection.Active == last && session.Selection.Anchor == Code("cs").Part.End
+            && Code("cs").CodeOffset == 0,
+            "Shift+Home did not select back to the physical line start.");
+        session.Select(last, last);
+        editor.CodeScrollBars.Single().Value = 80;
+        Check(editor.HandleKey(VirtualKey.Home, false, false) && Code("cs").CodeOffset == 0, "Home left the caret scrolled out of view.");
+        editor.HandleKey(VirtualKey.End, false, false);
+        editor.FontSize += 1;
+        await WaitFor(
+            () => editor.Layout is { } updated && Code("cs").CodeOffset > 0 && updated.VisibleCaret(session.Document, last + line.Length + 3).Width > 0,
+            () => "Changing font size hid the code caret.");
+
+        var distant = string.Concat(Enumerable.Repeat("Another paragraph.\r\n\r\n", 300));
+        editor.LoadSource($"{distant}~~~cs\r\n{line}\r\n~~~");
+        await WaitFor(() => editor.Layout is not null && session.Document.UseViewport, () => "The distant code document did not load.");
+        Check(editor.RevealMatch(editor.FindAll("Finish").Single()), "The distant match could not be selected.");
+        await WaitFor(
+            () => Code("cs").CodeOffset > 0 && editor.Layout!.Rectangles(session.Selection.Start, session.Selection.End).Any(),
+            () => "Searching an unrealized fence left the match offscreen.");
     }
 
     private async Task PlainCodeBlockHeaders()

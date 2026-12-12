@@ -24,8 +24,21 @@ internal sealed partial class MarkdownCodeBlockHeader : UserControl
     {
         this.InitializeComponent();
         this.CopyLabel.Text = WinUIResourceStrings.Get("CanvasCopy");
-        this.SizeChanged += (_, args) => this.CopyLabel.Visibility = args.NewSize.Width < 66 ? Visibility.Collapsed : Visibility.Visible;
+        this.RefreshOptionStrings();
+        WinUIResourceStrings.ObserveChanges(this, this.RefreshOptionStrings);
+        this.SizeChanged += (_, _) => this.UpdateActions();
         this.Unloaded += (_, _) => this.EndFeedback();
+    }
+
+    private void RefreshOptionStrings()
+    {
+        var more = WinUIResourceStrings.Get("CodeBlockMoreOptions");
+        WinUIResourceStrings.SetDefaultAutomationName(this.OverflowButton, more);
+        ToolTipService.SetToolTip(this.OverflowButton, more);
+        this.WrapItem.Text = WinUIResourceStrings.Get("CodeWordWrap");
+        AutomationProperties.SetHelpText(this.WrapItem, WinUIResourceStrings.Get("WrapCodeLines"));
+        this.LineNumbersItem.Text = WinUIResourceStrings.Get("CodeLineNumbers");
+        AutomationProperties.SetHelpText(this.LineNumbersItem, WinUIResourceStrings.Get("ShowCodeLineNumbers"));
     }
 
     internal static float RowHeight(MarkdownCodeBlockHeaderOptions options, string? language, double fontSize, bool editable = false)
@@ -49,6 +62,8 @@ internal sealed partial class MarkdownCodeBlockHeader : UserControl
         string body,
         double fontSize,
         MarkdownConfiguration? configuration,
+        bool? wrapCodeLines,
+        bool? showCodeLineNumbers,
         bool editable = false,
         MarkdownRecoveryLog? recovery = null)
     {
@@ -75,7 +90,6 @@ internal sealed partial class MarkdownCodeBlockHeader : UserControl
 
         this.LanguageChoiceLabel.FontSize = this.LanguageLabel.FontSize = this.CopyLabel.FontSize = Math.Max(12, fontSize * .82);
         var showCopy = options.HasFlag(MarkdownCodeBlockHeaderOptions.CopyButton);
-        this.IsHitTestVisible = showCopy || showPicker;
         this.CopyButton.Visibility = showCopy ? Visibility.Visible : Visibility.Collapsed;
         this.CopyButton.IsEnabled = body.Length > 0;
         var name = string.IsNullOrEmpty(this.LanguageLabel.Text)
@@ -83,6 +97,28 @@ internal sealed partial class MarkdownCodeBlockHeader : UserControl
             : string.Format(CultureInfo.CurrentCulture, WinUIResourceStrings.Get("CopyCodeLanguage"), language);
         AutomationProperties.SetName(this.CopyButton, name);
         ToolTipService.SetToolTip(this.CopyButton, name);
+        this.OverflowButton.Visibility = wrapCodeLines.HasValue || showCodeLineNumbers.HasValue ? Visibility.Visible : Visibility.Collapsed;
+        this.WrapItem.Visibility = wrapCodeLines.HasValue ? Visibility.Visible : Visibility.Collapsed;
+        this.LineNumbersItem.Visibility = showCodeLineNumbers.HasValue ? Visibility.Visible : Visibility.Collapsed;
+        if (wrapCodeLines is { } wrap)
+        {
+            this.WrapItem.IsChecked = wrap;
+        }
+
+        if (showCodeLineNumbers is { } numbers)
+        {
+            this.LineNumbersItem.IsChecked = numbers;
+        }
+
+        this.UpdateActions();
+    }
+
+    private void UpdateActions()
+    {
+        var more = this.OverflowButton.Visibility == Visibility.Visible;
+        this.IsHitTestVisible = more || this.CopyButton.Visibility == Visibility.Visible || this.LanguageButton.Visibility == Visibility.Visible;
+        var available = this.ActualWidth - (more ? this.OverflowButton.Width + this.OverflowButton.Margin.Left : 0);
+        this.CopyLabel.Visibility = available < 66 ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void Copy(object sender, RoutedEventArgs args)

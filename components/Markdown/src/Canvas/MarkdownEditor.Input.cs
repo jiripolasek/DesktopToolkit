@@ -126,6 +126,7 @@ public sealed partial class MarkdownEditor
         this.PreviewKeyDown += this.CursorModifierChanged;
         this.PreviewKeyUp += this.CursorModifierChanged;
         this._extent.PointerPressed += this.PointerDown;
+        this._extent.PointerWheelChanged += this.CodePointerWheelChanged;
         this._extent.PointerMoved += this.PointerMove;
         this._extent.PointerReleased += this.PointerUp;
         this._extent.PointerCaptureLost += (_, e) =>
@@ -328,6 +329,11 @@ public sealed partial class MarkdownEditor
         }
 
         var box = layout.BoxFor(part);
+        if (box.CodeMaximum > 0 && box.CodeScrollBounds.Contains(point) || box.CodeGutterWidth > 0 && box.CodeGutter.Contains(point))
+        {
+            return InputSystemCursorShape.Arrow;
+        }
+
         if (box.IsReplacement || !box.Bounds.Contains(point))
         {
             return background;
@@ -1773,6 +1779,19 @@ public sealed partial class MarkdownEditor
                 {
                     next = end ? doc.Text.Length : 0;
                 }
+                else if (!this.WrapCodeLines && part.Kind == CanvasParagraphKind.Code && part.Table is null)
+                {
+                    var index = Math.Clamp(at - part.Start, 0, part.Text.Length);
+                    if (end)
+                    {
+                        var newline = part.Text.IndexOf('\n', index);
+                        next = newline < 0 ? part.End : part.Start + newline;
+                    }
+                    else
+                    {
+                        next = part.Start + part.Text.AsSpan(0, index).LastIndexOf('\n') + 1;
+                    }
+                }
                 else if (this._layout is { } homeLayout)
                 {
                     var c = homeLayout.Caret(doc, at, this._trailing);
@@ -1791,12 +1810,15 @@ public sealed partial class MarkdownEditor
                 }
 
                 var caret = layout.Caret(doc, at, this._trailing);
-                this._preferredX ??= caret.X;
+                var codeOffset = layout.ScrolledCode(part)?.CodeOffset ?? 0;
+                this._preferredX ??= caret.X + codeOffset;
+                var preferredX = this._preferredX.Value - codeOffset;
                 if (key is VirtualKey.PageUp or VirtualKey.PageDown)
                 {
                     var distance = Math.Max(caret.Height, this._scroll.ViewportHeight - caret.Height);
                     var y = caret.Y + caret.Height / 2 + (key == VirtualKey.PageDown ? distance : -distance);
-                    var page = layout.Hit(new(this._preferredX.Value, Math.Clamp(y, 0, layout.Height)));
+                    var page = layout.Hit(new(preferredX, Math.Clamp(y, 0, layout.Height)));
+                    this._preferredX = preferredX + (layout.ScrolledCode(page.Part)?.CodeOffset ?? 0);
                     next = page.Position;
                     this._trailing = page.Trailing;
                     var offset = Math.Clamp(this.ScrollOffset + (key == VirtualKey.PageDown ? distance : -distance), 0, this._scroll.ScrollableHeight);
@@ -1809,8 +1831,9 @@ public sealed partial class MarkdownEditor
                 }
 
                 var down = key == VirtualKey.Down;
-                if (layout.Vertical(doc, at, this._trailing, this._preferredX.Value, down) is { } target)
+                if (layout.Vertical(doc, at, this._trailing, preferredX, down) is { } target)
                 {
+                    this._preferredX = preferredX + (layout.ScrolledCode(target.Part)?.CodeOffset ?? 0);
                     next = target.Position;
                     this._trailing = target.Trailing;
                 }
@@ -1823,7 +1846,11 @@ public sealed partial class MarkdownEditor
                 break;
         }
 
-        this.Session.Select(shift ? selection.Anchor : next, next);
+        if (!this.Session.Select(shift ? selection.Anchor : next, next) && this._layout?.ScrolledCode(part) is not null)
+        {
+            this.Reveal(next);
+        }
+
         return true;
     }
 

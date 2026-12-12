@@ -57,6 +57,7 @@
             Grid.Column="1"
             Height="300"
             AutomationProperties.AutomationId="MarkdownViewerExample"
+            CanToggleCodeLineNumbers="True"
             Document="{x:Bind Document}"
             DocumentUri="ms-appx:///Assets/Markdown/" />
     </Grid>

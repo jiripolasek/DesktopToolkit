@@ -4,6 +4,8 @@ Open **Markdown editor** in the Desktop Toolkit Gallery and choose **Open Markdo
 
 ![The editor and viewer displaying the same field notes, with a GitHub alert, a table and a code block.](docs/editor-and-viewer.png)
 
+In **Markdown viewer > Read a README**, go to **Example entry** and choose **... > Line numbers** above the sample text. Markdown Pad and the Gallery's live previews also offer this option. Try turning on line numbers in the preview while leaving them off in the editor. [Code block settings](src/README.md#editing-code-blocks)
+
 To try deferred saving, paste an image or drop a picture file into **Markdown editor**. The status shows **1 image to save**, **1 in memory** and the size of the stored image data. Open **Image properties** to see the original filename. Leave **Replace address** empty to keep the attachment. **Edit Markdown source** shows the planned file path under `assets/`. Undo the insertion, then use **Save a copy** in the toolbar overflow and choose a fresh folder. Only the Markdown file appears. Redo and save again. Open the saved file to check the relative image under `assets/`. The [in-memory store](samples/Examples/MarkdownImageDraft.cs) keeps the encoded bytes once per import until you replace the draft or close the sample. This includes images whose redo entry has been cleared.
 
 Try **Markdown viewer > Chat messages** for a local chat composer with limited formatting and selectable message bubbles. [Host formatting and cleanup API](src/README.md#limit-formatting-in-a-composer)
@@ -20,6 +22,7 @@ The **Live preview** sample registers a `:::visit` container and recognizes task
 
 - [Control and usage guide](src/README.md)
 - [Optional Lexilla highlighting](../Markdown.Lexilla/src/PACKAGE.md)
+- [Optional Mermaid diagrams](../Markdown.Mermaid/src/README.md)
 - [Optional GEmojiSharp provider](../Markdown.GEmojiSharp/src/PACKAGE.md)
 - [Optional Skia renderer for SVG badges and labels](../Markdown.Skia/src/PACKAGE.md)
 - [Staging and saving images](src/README.md#stage-and-export-images)
@@ -37,6 +40,9 @@ The native control tests use the toolkit's baseline WinUI runtime by default. To
 | `--suite public-api` | Checks editor retemplating, command results, source bindings, configuration replacement, directed selection, toolbar state, the document tree, renderer and outline identity, parser isolation, XML documentation, resource callbacks and validation, image retries, viewer styling, Find selection, feature reporting and configured-window process exit. |
 | `--suite extensions` | Checks registration isolation, custom syntax, structural matches, editable leaf and container bodies, insertion, undo, and native previews in both controls. Includes preview selection, moving blocks across containers, source preservation, viewport realization, resizing and distant search. |
 | `--suite inline-tokens` | Checks token registration, atomic edits, copy formats, link and badge styles, tooltips, menus, UI Automation, activation and image loading in a large table. |
+| `--suite mermaid` | Checks syntax highlighting, language choices, live diagrams, placement, resizing, expanded view, zoom, panning, error recovery, theme changes, accessible labels, Copy, insertion, undo, and source fallback. |
+| `--suite code-wrapping` | Checks Word wrap in the code block menu, independent horizontal scrolling, caret positioning, selection, resizing, undo and viewer isolation. |
+| `--suite code-line-numbers` | Checks the Line numbers menu item, wrapped lines, blank lines, horizontal scrolling, independent editor and viewer settings and undo history. |
 | `--suite container-drag --suite container-source` | Checks drop feedback, nested moves, empty containers, source and selection mapping, undo and redo. |
 | `--suite clipboard` | Runs all clipboard interop contracts. `--suite excel-rectangle` selects only rectangular assignment and undo. |
 | `--suite clipboard --suite file-editing` | Runs the union of the selected suites once. |

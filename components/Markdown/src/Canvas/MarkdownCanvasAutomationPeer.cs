@@ -424,6 +424,19 @@ internal sealed partial class MarkdownCanvasAutomationPeer(MarkdownEditor editor
             {
                 peers.Add(copy);
             }
+
+            if (header.OverflowButton.Visibility == Visibility.Visible && CreatePeerForElement(header.OverflowButton) is { } more)
+            {
+                peers.Add(more);
+            }
+        }
+
+        foreach (var bar in editor.CodeScrollBars)
+        {
+            if (bar.Visibility == Visibility.Visible && CreatePeerForElement(bar) is { } scroll)
+            {
+                peers.Add(scroll);
+            }
         }
 
         foreach (var button in editor.AlertTypeButtons.Concat(editor.DisclosureButtons))
@@ -512,7 +525,7 @@ internal sealed partial class MarkdownCanvasAutomationPeer(MarkdownEditor editor
         var bottom = top + editor.ViewportElement.ActualHeight;
         var part = this.Document.PartAt(from);
         var regions = to == from + 1 && layout.ImageBounds(part, from - part.Start) is { } picture ? new[] { picture } :
-            from == to ? new[] { layout.Caret(this.Document, from) } : layout.Rectangles(from, to, top, bottom);
+            from == to ? new[] { layout.VisibleCaret(this.Document, from) } : layout.Rectangles(from, to, top, bottom);
         foreach (var r in regions)
         {
             var y = Math.Max(top, r.Top);

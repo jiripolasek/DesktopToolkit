@@ -42,15 +42,21 @@ internal static class MarkdownSamplePreview
             timer.Interval = remaining > typingPause ? remaining : typingPause;
             timer.Start();
         };
-        preview.Expanding += (_, _) => Refresh();
+        preview.Expanding += (_, _) =>
+        {
+            editor.ShowCodePreviews = false;
+            Refresh();
+        };
         preview.Collapsed += (_, _) =>
         {
             timer.Stop();
             reader.ClearValue(MarkdownViewer.DocumentProperty);
+            editor.ShowCodePreviews = true;
         };
         editor.Unloaded += (_, _) => timer.Stop();
         editor.Loaded += (_, _) =>
         {
+            editor.ShowCodePreviews = !preview.IsExpanded;
             if (preview.IsExpanded)
             {
                 Refresh();

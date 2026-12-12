@@ -5,9 +5,10 @@
     HorizontalContentAlignment="Stretch"
     VerticalContentAlignment="Stretch"
     IsTabStop="False">
-    <Grid ColumnSpacing="4">
+    <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <TextBlock
@@ -54,6 +55,7 @@
             Grid.Column="1"
             MinWidth="0"
             MinHeight="0"
+            Margin="4,0,0,0"
             Padding="6,2"
             HorizontalAlignment="Right"
             VerticalAlignment="Center"
@@ -71,6 +73,35 @@
                 </Viewbox>
                 <TextBlock x:Name="CopyLabel" VerticalAlignment="Center" />
             </StackPanel>
+        </Button>
+        <Button
+            x:Name="OverflowButton"
+            Grid.Column="2"
+            Width="28"
+            Height="24"
+            MinWidth="0"
+            MinHeight="0"
+            Margin="4,0,0,0"
+            Padding="0"
+            VerticalAlignment="Center"
+            x:FieldModifier="internal"
+            AllowFocusOnInteraction="False"
+            AutomationProperties.AutomationId="CodeBlockMoreOptions"
+            Style="{StaticResource SubtleButtonStyle}"
+            Visibility="Collapsed">
+            <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                    <ToggleMenuFlyoutItem
+                        x:Name="WrapItem"
+                        x:FieldModifier="internal"
+                        AutomationProperties.AutomationId="ToggleCodeWrap" />
+                    <ToggleMenuFlyoutItem
+                        x:Name="LineNumbersItem"
+                        x:FieldModifier="internal"
+                        AutomationProperties.AutomationId="ToggleCodeLineNumbers" />
+                </MenuFlyout>
+            </Button.Flyout>
+            <FontIcon FontSize="16" Glyph="&#xE712;" />
         </Button>
     </Grid>
 </UserControl>

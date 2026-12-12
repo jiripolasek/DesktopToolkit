@@ -108,6 +108,7 @@ internal readonly record struct CanvasBlockMetrics(
 internal sealed partial class MarkdownCanvasLayout : IDisposable
 {
     internal const int GripSize = 22;
+    private const int CodeScrollHeight = 14;
     internal const int BlockGripWidth = 18;
     private const int DocumentPadding = 16;
     private const int HeadingIndicatorWidth = 16;
@@ -136,6 +137,9 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
     private readonly Dictionary<ShapeKey, Shape> _requestedShapes = [];
     private readonly Queue<ShapeKey> _requestedOrder = [];
     private Dictionary<ShapeKey, Shape> _shapes = [];
+    private Dictionary<int, double> _codeOffsets = [];
+    private bool _wrapCodeLines = true;
+    private bool _showCodeLineNumbers;
 
     // Widens both margins to center a limited text column.
     private int _readingMargin;
@@ -154,7 +158,38 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
 
     internal List<(CanvasParagraph Part, Rect Bounds)> CodeHeaders { get; } = [];
 
+    internal List<Box> CodeScrollBars { get; } = [];
+
+    internal bool ShowCodeLineNumbers
+    {
+        get => this._showCodeLineNumbers;
+        set
+        {
+            if (this._showCodeLineNumbers != value)
+            {
+                this._showCodeLineNumbers = value;
+                this._measuredColumn = null;
+            }
+        }
+    }
+
+    internal bool WrapCodeLines
+    {
+        get => this._wrapCodeLines;
+        set
+        {
+            if (this._wrapCodeLines != value)
+            {
+                this._wrapCodeLines = value;
+                this._heights.Clear();
+                this._codeOffsets.Clear();
+            }
+        }
+    }
+
     internal List<(CanvasBlockPreview Preview, Rect Bounds)> BlockPreviews { get; } = [];
+
+    internal bool ShowCodePreviews { get; set; } = true;
 
     internal List<(CanvasBlockPreview Preview, Box Caption)> ContainerCaptions { get; } = [];
 
@@ -245,6 +280,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         this._dottedLinkUnderline?.Dispose();
         this._cellWidthFormat?.Dispose();
         this._tokens?.Dispose();
+        this._lineNumberFormat?.Dispose();
         foreach (var glyph in this._linkIconLayouts.Values)
         {
             glyph.Layout.Dispose();
@@ -272,7 +308,40 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
     {
         return new(
             this._document!.Source[p.From..p.To], p.Text, width, p.Kind, p.Heading, p.Table is not null, p.HeaderCell, align,
-            p.FenceInfo, decorateLinks ? this.LinkPart(p) : null, p.HasTokens ? this._tokenRevision : 0);
+            p.FenceInfo, this.UnwrappedCode(p), decorateLinks ? this.LinkPart(p) : null, p.HasTokens ? this._tokenRevision : 0);
+    }
+
+    private bool UnwrappedCode(CanvasParagraph part) =>
+        !this.WrapCodeLines && part.Kind == CanvasParagraphKind.Code && part.Table is null;
+
+    internal void ClearCodeOffsets() => this._codeOffsets.Clear();
+
+    private void RemapCodeOffsets(MarkdownCanvasDocument previous, MarkdownCanvasDocument next)
+    {
+        var prefix = previous.Source.AsSpan().CommonPrefixLength(next.Source);
+        var delta = next.Source.Length - previous.Source.Length;
+        var offsets = new Dictionary<int, double>();
+        foreach (var part in previous.Parts)
+        {
+            if (!this.UnwrappedCode(part) || !this._codeOffsets.TryGetValue(part.From, out var offset))
+            {
+                continue;
+            }
+
+            // Follow an intact block shifted by an edit, or keep its position during a body edit.
+            var shifted = part.From + delta;
+            if (part.To > prefix && shifted >= 0
+                && next.Source.AsSpan(shifted, part.To - part.From).SequenceEqual(previous.Source.AsSpan(part.From, part.To - part.From)))
+            {
+                offsets[shifted] = offset;
+            }
+            else if (part.From < prefix)
+            {
+                offsets[part.From] = offset;
+            }
+        }
+
+        this._codeOffsets = offsets;
     }
 
     private Shape Demand(CanvasParagraph part, float width)
@@ -310,9 +379,10 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         var em = this._size * this._metrics.HeadingScales[part.Heading];
         var columns = Math.Max(1, (int)(width / (em * .52f)));
         var lines = 0;
+        var unwrapped = this.UnwrappedCode(part);
         foreach (var line in part.Text.AsSpan().EnumerateLines())
         {
-            lines += Math.Max(1, (line.Length + columns - 1) / columns);
+            lines += unwrapped ? 1 : Math.Max(1, (line.Length + columns - 1) / columns);
         }
 
         return Math.Max(1, lines) * em * 1.35f;
@@ -388,6 +458,11 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
                 || part.Previews?.Any(preview => preview.FallbackCaption?.HasLinks == true) == true);
         }
 
+        if (this._codeOffsets.Count > 0 && this._document is { } prior && prior != doc)
+        {
+            this.RemapCodeOffsets(prior, doc);
+        }
+
         this._document = doc;
         this._readingMargin = this.ReadingMargin(viewport);
         var finiteViewport = height > 0 && double.IsFinite(height);
@@ -422,6 +497,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         this._quoteRails.Clear();
         this.AlertTitles.Clear();
         this.CodeHeaders.Clear();
+        this.CodeScrollBars.Clear();
         this.BlockPreviews.Clear();
         this.ContainerCaptions.Clear();
         var quotes = new Stack<(CanvasBlock Block, float X, float Top, float Padding, Color Color)>();
@@ -450,11 +526,27 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
             var indent = Math.Min(available / 3, leadingIndent);
             var left = this.ContentLeft + indent;
             var width = Math.Max(1, available - indent - Math.Min(available / 3, trailingIndent));
+            CanvasBlockPreview? codePreview = null;
+            Rect? unmeasuredFence = null;
             if (part.Previews is { } previews)
             {
                 var first = i;
                 foreach (var preview in previews)
                 {
+                    if (!viewer && preview.Block.IsFencedCode)
+                    {
+                        if (!this.ShowCodePreviews)
+                        {
+                            continue;
+                        }
+
+                        if (preview.IsCodePreview)
+                        {
+                            codePreview = preview;
+                            continue;
+                        }
+                    }
+
                     var previewHeight = preview.Height;
                     if (preview.FallbackCaption is { } caption)
                     {
@@ -473,10 +565,31 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
                         }
                     }
 
+                    var replace = viewer && preview.ReplacesContent && !preview.Fallback;
+                    if (replace && preview.IsCodePreview)
+                    {
+                        var header = this.CodeHeaderHeight(part);
+                        if (header > 0)
+                        {
+                            if (y + header >= measureTop && y <= measureBottom)
+                            {
+                                this.CodeHeaders.Add((part, new(left, y, width, header)));
+                            }
+
+                            y += header;
+                        }
+                    }
+
                     var bounds = new Rect(left, y, width, previewHeight);
                     if (bounds.Bottom >= measureTop && bounds.Top <= measureBottom)
                     {
                         this.BlockPreviews.Add((preview, bounds));
+                    }
+                    else if (!viewer && preview.Block.IsFencedCode && bounds.Bottom < measureTop)
+                    {
+                        // The factory can return a live preview even if only the end of the fence is visible.
+                        codePreview = preview;
+                        unmeasuredFence = bounds;
                     }
 
                     if (previewHeight > 0)
@@ -484,7 +597,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
                         IncludeBounds(preview.Owner, bounds);
                     }
 
-                    if (viewer && preview.ReplacesContent && !preview.Fallback)
+                    if (replace)
                     {
                         // Keep a source anchor for search and navigation without shaping the hidden text.
                         for (; i <= preview.Owner.Last; i++)
@@ -529,32 +642,44 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
             var inset = part.Kind is CanvasParagraphKind.Code or CanvasParagraphKind.Source ? this._metrics.CodePadding : default;
             var leading = quote ? quotedInset : marker;
             var shapeWidth = Math.Max(1, width - leading - (float)(inset.Left + inset.Right));
+            var gutter = this.CodeGutterWidth(part, shapeWidth);
+            shapeWidth -= gutter;
             var captionHeight = this.CodeHeaderHeight(part);
             var textTop = y + (float)inset.Top + captionHeight;
             Shape? paragraph = null;
-            float bodyHeight;
             var key = (part.HasPictures || part.HasTokens ? doc.Source[part.From..part.To] : part.Text,
                 shapeWidth, part.Kind, part.Heading, this.LinkPart(part));
-            if (!windowed || part == caret || y <= measureBottom && y >= measureTop)
-            {
-                paragraph = Get(part, shapeWidth, part.Alignment, textTop);
-                bodyHeight = paragraph.Height;
-                if (windowed)
-                {
-                    this._heights[key] = bodyHeight;
-                }
-            }
-            else
+            float bodyHeight = 0;
+            if (windowed && part != caret && (y > measureBottom || y < measureTop))
             {
                 if (!this._heights.TryGetValue(key, out bodyHeight))
                 {
                     bodyHeight = this.EstimatedHeight(part, shapeWidth);
                 }
+            }
 
-                if (y < measureTop && y + bodyHeight >= measureTop)
+            double codeMaximum = 0;
+            if (!windowed || part == caret || y <= measureBottom && y + bodyHeight >= measureTop)
+            {
+                paragraph = Get(part, shapeWidth, part.Alignment, textTop);
+                bodyHeight = paragraph.Height;
+                if (this.UnwrappedCode(part))
                 {
-                    paragraph = Get(part, shapeWidth, part.Alignment, textTop);
-                    this._heights[key] = bodyHeight = paragraph.Height;
+                    // Allow room for the caret after the last character, including trailing spaces.
+                    codeMaximum = Math.Max(0, Math.Ceiling(paragraph.Layout.LayoutBoundsIncludingTrailingWhitespace.Width) + 2 - shapeWidth);
+                    if (codeMaximum > 0)
+                    {
+                        bodyHeight += CodeScrollHeight;
+                    }
+                    else
+                    {
+                        this._codeOffsets.Remove(part.From);
+                    }
+                }
+
+                if (windowed)
+                {
+                    this._heights[key] = bodyHeight;
                 }
             }
 
@@ -569,6 +694,8 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
                 {
                     var reserved = Math.Min(measureColumn / 3, leadingIndent) + Math.Min(measureColumn / 3, trailingIndent)
                                    + leading + (float)(inset.Left + inset.Right);
+                    var fitGutter = this.CodeGutterWidth(part, measureColumn - reserved);
+                    reserved += fitGutter;
                     var fitWidth = Math.Max(1, measureColumn - reserved);
                     var contentWidth = paragraph.Layout.LayoutBounds.Width;
                     if (fitWidth != shapeWidth)
@@ -586,6 +713,11 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
                         }
                     }
 
+                    if (fitGutter > 0)
+                    {
+                        contentWidth = Math.Max(contentWidth, this.MinimumNumberedCodeWidth);
+                    }
+
                     widest = Math.Max(widest, reserved + contentWidth);
                 }
             }
@@ -599,8 +731,24 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
 
             AddBox(
                 part, paragraph, shapeWidth, new(left + leading + (float)inset.Left, textTop),
-                new(left, y, width, h));
+                new(left, y, width, h), codeMaximum: codeMaximum, gutter: gutter);
             y += h;
+            if (codePreview is not null)
+            {
+                var gap = codePreview.Height > 0 ? this._metrics.ListGap : 0;
+                var bounds = new Rect(left, y + gap, width, codePreview.Height);
+                if (bounds.Bottom >= measureTop && bounds.Top <= measureBottom)
+                {
+                    this.BlockPreviews.Add((codePreview, unmeasuredFence ?? bounds));
+                }
+
+                if (codePreview.IsCodePreview && codePreview.Height > 0)
+                {
+                    IncludeBounds(codePreview.Owner, bounds);
+                    y += gap + codePreview.Height;
+                }
+            }
+
             i++;
             CloseQuotes(i);
             this._bands.Add((bandStart, y, i - 1, i));
@@ -752,9 +900,19 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
             AddBox(p, visible ? Get(p, w, p.Alignment, origin.Y) : null, w, origin, bounds);
         }
 
-        void AddBox(CanvasParagraph p, Shape? shape, float shapeWidth, Vector2 origin, Rect bounds, bool replacement = false)
+        void AddBox(
+            CanvasParagraph p, Shape? shape, float shapeWidth, Vector2 origin, Rect bounds, bool replacement = false,
+            double codeMaximum = 0, float gutter = 0)
         {
-            var box = new Box(this, p, shape, shapeWidth, origin, bounds) { IsReplacement = replacement };
+            var box = new Box(this, p, shape, shapeWidth, new(origin.X + gutter, origin.Y), bounds)
+            {
+                IsReplacement = replacement, CodeMaximum = codeMaximum, CodeGutterWidth = gutter,
+            };
+            if (codeMaximum > 0 && bounds.Bottom >= measureTop && bounds.Top <= measureBottom)
+            {
+                this.CodeScrollBars.Add(box);
+            }
+
             this._boxes.Add(box);
             this._index.Add(p, box);
             var headerHeight = replacement ? 0 : this.CodeHeaderHeight(p);
@@ -914,7 +1072,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
             return new(rail, this.BlockBounds(block).Top);
         }
 
-        if (block.Preview is { Height: > 0 } preview)
+        if (block.Preview is { Height: > 0, IsCodePreview: false } preview && (!preview.Block.IsFencedCode || this.ShowCodePreviews))
         {
             return new(rail, this.BlockBounds(block).Top + Math.Clamp((preview.Height - GripSize) / 2, 0, GripSize));
         }
@@ -974,6 +1132,9 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
     {
         return this._index[part];
     }
+
+    internal Box? ScrolledCode(CanvasParagraph part) =>
+        !this.WrapCodeLines && this._index.TryGetValue(part, out var box) && box.CodeMaximum > 0 ? box : null;
 
     internal Rect ContainerBounds(MarkdownCanvasDocument doc, CanvasHtmlBlockRange container)
     {
@@ -1100,14 +1261,15 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         LinkCharacterRange? measureLinks = null)
     {
         var code = p.Kind is CanvasParagraphKind.Code or CanvasParagraphKind.Source;
+        var unwrapped = this.UnwrappedCode(p);
         using var format = new CanvasTextFormat
         {
             FontFamily = code ? this._metrics.CodeFont : this._font,
             FontSize = this._size * (code ? this._metrics.CodeScale : this._metrics.HeadingScales[p.Heading]),
             FontWeight = p.Kind == CanvasParagraphKind.DefinitionTerm ? FontWeights.Bold :
                 header || p.Heading > 0 ? FontWeights.SemiBold : FontWeights.Normal,
-            WordWrapping = CanvasWordWrapping.Wrap,
-            HorizontalAlignment = align switch
+            WordWrapping = unwrapped ? CanvasWordWrapping.NoWrap : CanvasWordWrapping.Wrap,
+            HorizontalAlignment = unwrapped ? CanvasHorizontalAlignment.Left : align switch
             {
                 TableColumnAlign.Center => CanvasHorizontalAlignment.Center,
                 TableColumnAlign.Right => CanvasHorizontalAlignment.Right,
@@ -1415,11 +1577,24 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         return new(box.Origin.X + pos.X, box.Origin.Y + region.LayoutBounds.Y, 1.5, Math.Max(this._size, region.LayoutBounds.Height));
     }
 
+    internal Rect VisibleCaret(MarkdownCanvasDocument doc, int at, bool previous = false)
+    {
+        var rect = this.Caret(doc, at, previous);
+        if (!this.WrapCodeLines && this.ScrolledCode(doc.PartAt(at)) is { } box)
+        {
+            rect.Intersect(box.CodeViewport);
+        }
+
+        return rect.IsEmpty ? default : rect;
+    }
+
     internal (int Position, bool Picture)? CharacterAt(Box box, Point point)
     {
         var local = new Point(point.X - box.Origin.X, point.Y - box.Origin.Y);
         if (box.IsReplacement
             || !box.Bounds.Contains(point)
+            || box.CodeGutterWidth > 0 && box.CodeGutter.Contains(point)
+            || box.CodeMaximum > 0 && !box.CodeViewport.Contains(point)
             || !box.Layout.HitTest((float)local.X, (float)local.Y, out var region))
         {
             return null;
@@ -1483,6 +1658,12 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         }
 
         hit.Layout.HitTest((float)point.X - hit.Origin.X, (float)point.Y - hit.Origin.Y, out var region, out var trailing);
+        if (hit.CodeGutterWidth > 0 && hit.CodeGutter.Contains(point))
+        {
+            var start = hit.Part.Text.AsSpan(0, Math.Min(region.CharacterIndex, hit.Part.Length)).LastIndexOf('\n') + 1;
+            return (hit.Part.Start + start, false, hit.Part);
+        }
+
         var local = Math.Clamp(region.CharacterIndex + (trailing ? region.CharacterCount : 0), 0, hit.Part.Text.Length);
         return (hit.Part.Start + local, trailing, hit.Part);
     }
@@ -1585,7 +1766,16 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
             foreach (var region in box.Layout.GetCharacterRegions(start - box.Part.Start, end - start))
             {
                 var r = region.LayoutBounds;
-                yield return new(box.Origin.X + r.X, box.Origin.Y + r.Y, Math.Max(r.Width, 1), r.Height);
+                var rect = new Rect(box.Origin.X + r.X, box.Origin.Y + r.Y, Math.Max(r.Width, 1), r.Height);
+                if (box.CodeMaximum > 0)
+                {
+                    rect.Intersect(box.CodeViewport);
+                }
+
+                if (!rect.IsEmpty)
+                {
+                    yield return rect;
+                }
             }
         }
     }
@@ -1704,6 +1894,10 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
             if (p.Kind is CanvasParagraphKind.Code or CanvasParagraphKind.Source)
             {
                 drawing.FillRoundedRectangle(rect, this._metrics.CodeRadius, this._metrics.CodeRadius, this._ink.CodeBackground);
+                if (box.CodeGutterWidth > 0)
+                {
+                    this.DrawCodeLineNumbers(drawing, box, dy, height);
+                }
             }
             else if (p.Kind == CanvasParagraphKind.Quote && p.Quote is null)
             {
@@ -1771,6 +1965,9 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
                     p.Kind == CanvasParagraphKind.Footnote ? this._ink.Link : this._ink.Text, markerFormat);
             }
 
+            var clip = box.CodeMaximum > 0 ? box.CodeViewport : default;
+            clip.Y -= dy;
+            using var codeClip = box.CodeMaximum > 0 ? drawing.CreateLayer(1, clip) : null;
             if (box.InlineCode is { } spans)
             {
                 foreach (var span in spans)
@@ -1834,9 +2031,12 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
 
         if (caret && selection.Empty)
         {
-            var r = this.Caret(doc, selection.Active, trailing);
-            r.Y -= dy;
-            drawing.FillRectangle(r, this._ink.Text);
+            var r = this.VisibleCaret(doc, selection.Active, trailing);
+            if (r.Width > 0)
+            {
+                r.Y -= dy;
+                drawing.FillRectangle(r, this._ink.Text);
+            }
         }
     }
 
@@ -1862,7 +2062,37 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
 
         internal CanvasTextLayout Layout => this.Native.Layout;
 
-        internal Vector2 Origin => origin;
+        internal Vector2 Origin => new(origin.X - (float)this.CodeOffset, origin.Y);
+
+        internal double CodeMaximum { get; init; }
+
+        internal double CodeOffset
+        {
+            get => this.CodeMaximum > 0 ? Math.Min(this.CodeMaximum, owner._codeOffsets.GetValueOrDefault(part.From)) : 0;
+            set
+            {
+                if (value > 0 && this.CodeMaximum > 0)
+                {
+                    owner._codeOffsets[part.From] = Math.Min(value, this.CodeMaximum);
+                }
+                else
+                {
+                    owner._codeOffsets.Remove(part.From);
+                }
+            }
+        }
+
+        internal Rect CodeViewport => new(origin.X, origin.Y, width, this.Native.Height);
+
+        internal float CodeGutterWidth { get; init; }
+
+        internal Rect CodeGutter => this.CodeGutterWidth > 0
+            ? new(origin.X - this.CodeGutterWidth, origin.Y, this.CodeGutterWidth, this.Native.Height)
+            : default;
+
+        internal List<float> CodeLineNumbers => this.Native.CodeLineNumbers ??= MeasureCodeLineNumbers(this.Layout);
+
+        internal Rect CodeScrollBounds => new(origin.X, this.CodeViewport.Bottom, width, CodeScrollHeight);
 
         internal Rect Bounds => bounds;
 
@@ -1903,6 +2133,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         bool Header,
         TableColumnAlign? Align,
         string? Language,
+        bool Unwrapped,
         CanvasParagraph? LinkPart,
         int TokenRevision);
 
@@ -1915,6 +2146,8 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         private float? _firstLineHeight;
 
         internal MarkdownCodeSpan[] CodeSpans { get; init; } = [];
+
+        internal List<float>? CodeLineNumbers { get; set; }
 
         internal LinkGlyph[] LinkGlyphs { get; init; } = [];
         internal List<MarkdownImageSource>? TokenImages { get; init; }

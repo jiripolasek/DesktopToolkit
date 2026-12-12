@@ -162,7 +162,7 @@
                                     DynamicOverflowOrder="4"
                                     Icon="Add"
                                     Label="Insert"
-                                    ToolTipService.ToolTip="Insert a link, image, table, or footnote">
+                                    ToolTipService.ToolTip="Insert a link, image, table, diagram, or other block">
                                     <AppBarButton.Flyout>
                                         <MenuFlyout controls:MarkdownEditor.MenuOwner="{x:Bind Editor}">
                                             <MenuFlyoutItem
@@ -182,6 +182,10 @@
                                                     <FontIcon Glyph="&#xF0E2;" />
                                                 </MenuFlyoutItem.Icon>
                                             </MenuFlyoutItem>
+                                            <MenuFlyoutItem
+                                                AutomationProperties.AutomationId="InsertMermaid"
+                                                Click="InsertMermaid"
+                                                Text="Mermaid diagram" />
                                             <MenuFlyoutItem
                                                 x:Name="FootnoteButton"
                                                 AutomationProperties.AutomationId="InsertFootnote"
@@ -333,6 +337,7 @@
                 x:Name="Reader"
                 MaxHeight="320"
                 AutomationProperties.Name="Document preview"
+                CanToggleCodeLineNumbers="True"
                 ViewportRenderingThreshold="65536" />
         </Expander>
         <StackPanel

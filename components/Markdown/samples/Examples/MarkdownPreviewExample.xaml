@@ -57,6 +57,7 @@
             <controls:MarkdownViewer
                 x:Name="Reader"
                 Height="420"
+                CanToggleCodeLineNumbers="True"
                 ViewportRenderingThreshold="1" />
         </Expander>
     </StackPanel>

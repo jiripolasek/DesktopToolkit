@@ -53,6 +53,14 @@ public sealed partial class MarkdownViewer : Control
         nameof(MaxContentWidth), typeof(double), typeof(MarkdownViewer),
         new PropertyMetadata(double.PositiveInfinity, (o, _) => ((MarkdownViewer)o).Render()));
 
+    /// <summary>Identifies the ShowCodeLineNumbers dependency property.</summary>
+    public static readonly DependencyProperty ShowCodeLineNumbersProperty = DependencyProperty.Register(
+        nameof(ShowCodeLineNumbers), typeof(bool), typeof(MarkdownViewer), new PropertyMetadata(false, OnContentChanged));
+
+    /// <summary>Identifies the CanToggleCodeLineNumbers dependency property.</summary>
+    public static readonly DependencyProperty CanToggleCodeLineNumbersProperty = DependencyProperty.Register(
+        nameof(CanToggleCodeLineNumbers), typeof(bool), typeof(MarkdownViewer), new PropertyMetadata(false, OnContentChanged));
+
     /// <summary>Identifies the Configuration dependency property.</summary>
     public static readonly DependencyProperty ConfigurationProperty = DependencyProperty.Register(
         nameof(Configuration), typeof(MarkdownConfiguration), typeof(MarkdownViewer),
@@ -73,6 +81,20 @@ public sealed partial class MarkdownViewer : Control
     }
 
     private double ContentWidthLimit => this.MaxContentWidth is > 0 and var width ? width : double.PositiveInfinity;
+
+    /// <summary>Gets or sets whether to number lines in code blocks outside tables. The default is false.</summary>
+    public bool ShowCodeLineNumbers
+    {
+        get => (bool)this.GetValue(ShowCodeLineNumbersProperty);
+        set => this.SetValue(ShowCodeLineNumbersProperty, value);
+    }
+
+    /// <summary>Gets or sets whether readers can toggle line numbers from code block headers. The default is false.</summary>
+    public bool CanToggleCodeLineNumbers
+    {
+        get => (bool)this.GetValue(CanToggleCodeLineNumbersProperty);
+        set => this.SetValue(CanToggleCodeLineNumbersProperty, value);
+    }
 
     /// <summary>Gets or sets the reading dialect for Text and the shared theme. A supplied Document owns its reading dialect.</summary>
     public MarkdownConfiguration? Configuration
