@@ -3,11 +3,12 @@
 [CmdletBinding()]
 param(
     [string]$Tag,
-    [string]$PackageDirectory = (Join-Path $PSScriptRoot '../artifacts/packages')
+    [string]$PackageDirectory = (Join-Path $PSScriptRoot '../artifacts/packages'),
+    [string]$SourceRoot = (Split-Path -Parent $PSScriptRoot)
 )
 
 $ErrorActionPreference = 'Stop'
-$components = & "$PSScriptRoot/Get-Components.ps1" -Tag $Tag
+$components = & "$PSScriptRoot/Get-Components.ps1" -Tag $Tag -SourceRoot $SourceRoot
 foreach ($component in $components) {
     $package = "$($component.packageId).$($component.version)"
     $packagePath = Join-Path $PackageDirectory "$package.nupkg"

@@ -1,0 +1,102 @@
+name: Tag and publish
+on:
+  workflow_dispatch:
+    inputs:
+      release_pr:
+        description: Merged release PR number
+        required: true
+        type: string
+      dry_run:
+        description: Check the release without signing or pushing a tag
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tag-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      commit: ${{ steps.check.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check merged PR, full CI, release assets and NuGet
+        id: check
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_PR: ${{ inputs.release_pr }}
+        run: |
+          if ($env:RELEASE_PR -cnotmatch '\A[1-9][0-9]*\z') { throw 'Enter just the PR number.' }
+          $result = ./eng/Tag-Release.ps1 -PullRequest $env:RELEASE_PR -Repository $env:GITHUB_REPOSITORY
+          "tag=$($result.Tag)" >> $env:GITHUB_OUTPUT
+          "commit=$($result.Commit)" >> $env:GITHUB_OUTPUT
+          "Verified **$($result.Tag)** at $($result.Commit) for PR #$env:RELEASE_PR." >> $env:GITHUB_STEP_SUMMARY
+
+  tag:
+    if: ${{ !inputs.dry_run }}
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release-automation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.verify.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - name: Sign the verified commit
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ needs.verify.outputs.tag }}
+          RELEASE_COMMIT: ${{ needs.verify.outputs.commit }}
+          GIT_COMMITTER_NAME: Desktop Toolkit Release
+          GIT_COMMITTER_EMAIL: ${{ vars.RELEASE_SIGNING_EMAIL }}
+          FINGERPRINT: ${{ vars.RELEASE_SIGNING_FINGERPRINT }}
+          PRIVATE_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+          KEY_PASSPHRASE: ${{ secrets.RELEASE_SIGNING_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$RELEASE_COMMIT" ]]
+          [[ "$FINGERPRINT" =~ ^[[:xdigit:]]{40}$ && -n "$GIT_COMMITTER_EMAIL" ]]
+          GNUPGHOME=$(mktemp -d)
+          export GNUPGHOME
+          trap 'gpgconf --kill gpg-agent; rm -rf -- "$GNUPGHOME"' EXIT
+          gpg --batch --import <<< "$PRIVATE_KEY"
+          unset PRIVATE_KEY
+          cat > "$GNUPGHOME/sign" <<'EOF'
+          #!/usr/bin/env bash
+          exec gpg --batch --pinentry-mode loopback --passphrase-fd 3 "$@" 3<<< "$KEY_PASSPHRASE"
+          EOF
+          chmod 700 "$GNUPGHOME/sign"
+          git -c gpg.program="$GNUPGHOME/sign" tag -u "$FINGERPRINT" "$RELEASE_TAG" \
+            -m "JPSoftworks Desktop Toolkit ${RELEASE_TAG#v}" "$RELEASE_COMMIT"
+          git verify-tag "$RELEASE_TAG"
+      - name: Push the signed tag to start Release toolkit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          RELEASE_TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin "refs/tags/$RELEASE_TAG"
+          echo "Pushed **$RELEASE_TAG**. Follow [Release toolkit]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/release.yml)." >> "$GITHUB_STEP_SUMMARY"

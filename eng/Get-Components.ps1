@@ -1,8 +1,8 @@
 [CmdletBinding()]
-param([string]$Tag, [switch]$Json)
+param([string]$Tag, [switch]$Json, [string]$SourceRoot = (Split-Path -Parent $PSScriptRoot))
 
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
+$root = (Get-Item -LiteralPath $SourceRoot).FullName
 $packageDirs = foreach ($componentDir in Get-ChildItem -Directory -LiteralPath (Join-Path $root 'components') | Sort-Object Name) {
     $additional = Join-Path $componentDir.FullName 'packages'
     if (Test-Path -LiteralPath $additional -PathType Container) {
