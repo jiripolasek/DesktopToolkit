@@ -36,6 +36,11 @@ jobs:
           restore-keys: nuget-${{ runner.os }}-${{ runner.arch }}-
       - name: Test build and release scripts
         run: Get-ChildItem ./eng/tests/*.Tests.ps1 -File | ForEach-Object { & $_.FullName }
+      - name: Cache Lexilla and Scintilla source archives
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: artifacts/markdown-lexilla/*.zip
+          key: markdown-lexilla-${{ hashFiles('components/Markdown.Lexilla/native/Build-Lexilla.ps1') }}
       - name: Build, test and pack the toolkit
         run: ./eng/Build.ps1
       - name: Verify component package consumers

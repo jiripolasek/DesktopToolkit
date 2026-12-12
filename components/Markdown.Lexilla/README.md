@@ -8,6 +8,10 @@ Install PowerShell 7, Git, the Windows SDK and the Visual Studio MSVC C++ tools.
 
 The first build downloads [Lexilla 5.5.0](https://www.scintilla.org/lexilla550.zip) and [Scintilla 5.6.3](https://www.scintilla.org/scintilla563.zip) from scintilla.org. [Build-Lexilla.ps1](native/Build-Lexilla.ps1) verifies the SHA-256 hashes before extracting the selected source files. For an offline build, place the same archives in `artifacts/markdown-lexilla` under the repository root as `lexilla550.zip` and `scintilla563.zip`. MSBuild reuses unchanged native outputs across target frameworks.
 
+CI caches only the source ZIPs for the package and Gallery builds. Both builds
+verify the hashes on every extraction. On a cache miss the script retries transient
+download failures twice. A checksum mismatch fails the build immediately.
+
 ## How highlighting works
 
 [LexillaCodeHighlighter](src/LexillaCodeHighlighter.cs) resolves the language alias and lends two buffers to [LexillaHighlight](native/Highlight.cpp) for one synchronous call. Each invocation owns its lexer and [in-memory document](native/Document.h). The library returns a style byte for each UTF-8 byte. The provider combines adjacent styles into UTF-16 spans for both controls.

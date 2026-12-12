@@ -56,6 +56,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-winui
+      - name: Restore Lexilla and Scintilla source archives
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: artifacts/markdown-lexilla/*.zip
+          key: markdown-lexilla-${{ hashFiles('components/Markdown.Lexilla/native/Build-Lexilla.ps1') }}
       - name: Build portable and single-file galleries for x64 and ARM64
         shell: pwsh
         run: |
