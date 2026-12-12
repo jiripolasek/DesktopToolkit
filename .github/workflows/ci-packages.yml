@@ -6,6 +6,10 @@ on:
         description: Run the additional package checks and retain the validated packages.
         required: true
         type: boolean
+      archive-only:
+        description: Verify the Flyouts archive without publishing unrelated consumers on PRs.
+        type: boolean
+        default: false
 
 env:
   NET8_CONSUMER_SDK: '8.0.428'
@@ -39,8 +43,11 @@ jobs:
       - name: Build, test and pack the toolkit
         run: ./eng/Build.ps1
       - name: Verify component package consumers
+        env:
+          ARCHIVE_ONLY: ${{ !inputs.full && inputs.archive-only }}
         run: |
           $sdks = @{ Net8SdkVersion = $env:NET8_CONSUMER_SDK; Net10SdkVersion = $env:NET10_CONSUMER_SDK }
+          if ($env:ARCHIVE_ONLY -eq 'true') { $sdks = @{ ArchiveOnly = $true } }
           ./eng/Invoke-ComponentCheck.ps1 PackageCompatibility -Parameters $sdks
       - name: Save packages for full validation
         if: inputs.full

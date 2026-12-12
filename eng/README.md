@@ -21,6 +21,14 @@ Components can register additional checks in their `component.props`. Set `Compo
 
 Set `ComponentPackageCompatibilityCheck` for component-specific checks of built packages. CI passes the consumer SDK versions (`-Net8SdkVersion` and `-Net10SdkVersion`) on pull requests and full runs.
 
+PRs limited to known component folders or Gallery app and UI files run only the
+affected integration suites. Unrelated PRs still check the Searchable Flyouts
+archive but skip its consumer publishes. The solution build, control tests and
+package validation always run. Changes to Core, the Controls bundle, component
+manifests, shared files or unrecognized paths trigger full checks, as do missing
+diffs, main builds and manual runs. Update `Get-PrChecks.ps1` and its tests when
+adding dependencies between components with integration checks.
+
 Open [the solution](../JPSoftworks.DesktopToolkit.slnx), select x64 or ARM64, and choose the gallery or a component's dev app as the startup project. With WinApp CLI installed, you can also run the gallery from PowerShell.
 
 ```powershell

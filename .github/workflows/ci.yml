@@ -22,16 +22,54 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      integration: ${{ steps.checks.outputs.integration }}
+      archive-only: ${{ steps.checks.outputs.archive-only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: checks
+        shell: pwsh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          $paths = @()
+          if ($env:BASE_SHA) {
+            if ((git rev-parse HEAD^1) -eq $env:BASE_SHA) {
+              # Include both sides of any move between components.
+              $paths = @(git diff --no-renames --name-only $env:BASE_SHA HEAD --)
+            }
+            if ($LASTEXITCODE) {
+              Write-Warning 'Cannot read the PR diff. Running all checks.'
+              $paths = @()
+              $global:LASTEXITCODE = 0
+            }
+          }
+          $checks = ./eng/Get-PrChecks.ps1 -ChangedPaths $paths
+          "integration=$($checks.Integration)" | Tee-Object -FilePath $env:GITHUB_OUTPUT -Append
+          "archive-only=$($checks.ArchiveOnly)" | Tee-Object -FilePath $env:GITHUB_OUTPUT -Append
+
   packages:
+    needs: scope
     uses: ./.github/workflows/ci-packages.yml
     with:
       full: ${{ github.event_name != 'pull_request' }}
+      archive-only: ${{ needs.scope.outputs.archive-only == 'true' }}
 
   integration-tests:
+    needs: scope
+    if: needs.scope.outputs.integration != '[]'
     uses: ./.github/workflows/ci-integration-tests.yml
+    with:
+      components: ${{ needs.scope.outputs.integration }}
 
   validate:
-    needs: [packages, integration-tests]
+    needs: [scope, packages, integration-tests]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -44,6 +82,8 @@ jobs:
           $jobs = ConvertFrom-Json -AsHashtable $env:JOBS
           if (!$jobs.Count) { throw 'No validation results were reported.' }
           foreach ($name in $jobs.Keys) {
+            if ($name -eq 'integration-tests' -and $jobs.scope.outputs.integration -eq '[]' -and
+                $jobs[$name].result -eq 'skipped') { continue }
             if ($jobs[$name].result -ne 'success') { throw "$name finished with $($jobs[$name].result)." }
           }
 
