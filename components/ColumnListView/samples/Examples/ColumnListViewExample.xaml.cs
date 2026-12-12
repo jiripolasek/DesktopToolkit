@@ -6,6 +6,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 namespace JPSoftworks.DesktopToolkit.Controls.Samples;
@@ -30,6 +31,14 @@ public sealed partial class ColumnListViewExample : Page
         this.Projects.ItemAutomationName = item => (item as ColumnListSampleItem)?.Name;
         this.Projects.SelectedItems = new ObservableCollection<object>();
         this.Projects.ItemsSource = this._projects;
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
+    private void RowDensityChanged(object sender, RoutedEventArgs args)
+    {
+        var roomy = this.RoomierRows.IsChecked == true;
+        this.Projects.ItemContainerStyle = roomy ? (Style)this.Resources["RoomyRowStyle"] : null;
+        this.Projects.InlineEditorStyle = roomy ? (Style)this.Resources["RoomyEditorStyle"] : null;
     }
 
     private void ProjectSortRequested(object? sender, string columnId)
