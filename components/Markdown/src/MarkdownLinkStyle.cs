@@ -36,6 +36,33 @@ public readonly record struct MarkdownLinkStyle
     /// Applies to the label and glyphs that inherit its foreground. High contrast and selection use the control's foreground colors.
     /// </remarks>
     public Color? HoverForeground { get; init; }
+
+    /// <summary>Gets the label color.</summary>
+    public Color? Foreground { get; init; }
+
+    /// <summary>Gets the theme brush key that takes precedence over <see cref="Foreground"/>.</summary>
+    public string? ForegroundResourceKey { get; init; }
+
+    /// <summary>Gets the fill.</summary>
+    public Color? Background { get; init; }
+
+    /// <summary>Gets the theme brush key that takes precedence over <see cref="Background"/>.</summary>
+    public string? BackgroundResourceKey { get; init; }
+
+    /// <summary>Gets the theme brush key that takes precedence over <see cref="HoverForeground"/>.</summary>
+    public string? HoverForegroundResourceKey { get; init; }
+
+    /// <summary>Gets the fill on hover.</summary>
+    public Color? HoverBackground { get; init; }
+
+    /// <summary>Gets the theme brush key that takes precedence over <see cref="HoverBackground"/>.</summary>
+    public string? HoverBackgroundResourceKey { get; init; }
+
+    /// <summary>Gets the pointer hint. Null uses the authored Markdown link title.</summary>
+    public string? ToolTip { get; init; }
+
+    /// <summary>Gets the accessible description. Null uses the pointer hint.</summary>
+    public string? AutomationDescription { get; init; }
 }
 
 /// <summary>Matches a link's entire authored destination to a label style.</summary>

@@ -241,7 +241,7 @@ public sealed partial class MarkdownConfiguration : INotifyPropertyChanged
         set => this.SetCallback(ref this._handleLink, value);
     }
 
-    /// <summary>Appends host items to the viewer's link context menu.</summary>
+    /// <summary>Appends host items to ordinary link context menus in both controls.</summary>
     /// <remarks>
     /// The callback receives the resolved resource request and display text. Add fresh menu items on each call.
     /// The destination is derived from untrusted source and may be unresolved.
@@ -636,6 +636,52 @@ public sealed partial class MarkdownConfiguration : INotifyPropertyChanged
         return features;
     }
 
+    internal static bool MatchesLinkPattern(string? pattern, string address)
+    {
+        if (string.IsNullOrEmpty(pattern))
+        {
+            return false;
+        }
+
+        var tokenIndex = 0;
+        var addressIndex = 0;
+        var retryToken = -1;
+        var retryAddress = 0;
+        while (addressIndex < address.Length)
+        {
+            if (tokenIndex < pattern.Length)
+            {
+                var token = pattern[tokenIndex];
+                if (token == '*')
+                {
+                    retryToken = ++tokenIndex;
+                    retryAddress = addressIndex;
+                    continue;
+                }
+
+                var escaped = token == '\\' && tokenIndex + 1 < pattern.Length && pattern[tokenIndex + 1] is '*' or '?' or '\\';
+                token = escaped ? pattern[tokenIndex + 1] : token;
+                var character = address[addressIndex];
+                if ((!escaped && token == '?') || token == character || char.ToUpperInvariant(token) == char.ToUpperInvariant(character))
+                {
+                    tokenIndex += escaped ? 2 : 1;
+                    addressIndex++;
+                    continue;
+                }
+            }
+
+            if (retryToken < 0)
+            {
+                return false;
+            }
+
+            tokenIndex = retryToken;
+            addressIndex = ++retryAddress;
+        }
+
+        return pattern.AsSpan(tokenIndex).TrimStart('*').IsEmpty;
+    }
+
     internal static void Connect(DependencyPropertyChangedEventArgs args, object owner, Action<string, bool> changed)
     {
         var previous = args.OldValue as MarkdownConfiguration;
@@ -644,6 +690,8 @@ public sealed partial class MarkdownConfiguration : INotifyPropertyChanged
         next?._controls.AddOrUpdate(owner, changed);
         var readingChanged = (previous?.ReadFeatures ?? MarkdownFeatures.GitHub) != (next?.ReadFeatures ?? MarkdownFeatures.GitHub)
                              || !ReferenceEquals(previous?.EmojiProvider, next?.EmojiProvider)
+                             || !SameTokens(previous?.InlineTokens, next?.InlineTokens)
+                             || !(previous?.LinkTokenPatterns ?? []).SequenceEqual(next?.LinkTokenPatterns ?? [])
                              || !(previous?.BlockExtensions ?? Array.Empty<MarkdownBlockExtension>()).SequenceEqual(
                                  next?.BlockExtensions ?? Array.Empty<MarkdownBlockExtension>());
         changed(string.Empty, readingChanged);
@@ -733,7 +781,8 @@ public sealed partial class MarkdownConfiguration : INotifyPropertyChanged
 
     private void Changed(string name)
     {
-        var readingChanged = name is nameof(this.ReadFeatures) or nameof(this.EmojiProvider);
+        var readingChanged = name is nameof(this.ReadFeatures) or nameof(this.EmojiProvider) or nameof(this.InlineTokens)
+            or nameof(this.LinkTokenPatterns);
         foreach (var control in this._controls)
         {
             control.Value(name, readingChanged);

@@ -752,13 +752,29 @@ internal sealed partial class MarkdownCanvasDocument
         bool preformatted,
         Dictionary<int, MarkdownCodeLine>? prefixes = null)
     {
-        var emojis = !preformatted
-                     && !style.HasFlag(MarkdownStyle.Code)
-                     && this.Snapshot.ReadFeatures.HasFlag(MarkdownFeatures.EmojiShortcodes);
+        var prose = !preformatted && !style.HasFlag(MarkdownStyle.Code);
+        var emojis = prose && this.Snapshot.ReadFeatures.HasFlag(MarkdownFeatures.EmojiShortcodes);
+        var tokens = prose && this.Snapshot.Registry?.Tokens is { Count: > 0 } map ? map : null;
         var start = from;
         while (start < to)
         {
             var end = start;
+            if (tokens is not null && this.Source[start] == '{'
+                && MarkdownTokenParser.TryRead(this.Source, start, to, tokens, out var tokenEnd, out var token))
+            {
+                if (token is null)
+                {
+                    part.Add(this.Source[start..tokenEnd], start, tokenEnd, style);
+                }
+                else
+                {
+                    part.AddToken(token, start, tokenEnd, style);
+                }
+
+                start = tokenEnd;
+                continue;
+            }
+
             if (emojis
                 && this.Source[start] == ':'
                 && MarkdownEmojiParser.Read(
@@ -781,7 +797,7 @@ internal sealed partial class MarkdownCanvasDocument
                 {
                     var first = part.Length;
                     part.Add(preformatted ? decoded.ReplaceLineEndings("\n") : decoded, start, semi + 1, style);
-                    if (decoded == ":")
+                    if (decoded == ":" || decoded == "{" && tokens is not null)
                     {
                         part.AddMarkup(new(first, part.Length, start, semi + 1));
                     }
@@ -827,6 +843,7 @@ internal sealed partial class MarkdownCanvasDocument
                 while (end < to
                        && this.Source[end] != '&'
                        && (!emojis || this.Source[end] != ':')
+                       && (tokens is null || this.Source[end] != '{')
                        && (preformatted ? this.Source[end] is not ('\r' or '\n') : !HtmlWhitespace(this.Source[end])))
                 {
                     end++;

@@ -149,7 +149,7 @@ internal sealed partial class MarkdownCanvasDocument
             var text = this.Source[from..to];
             // GFM can leave prose next to a summary or a <br> inside the raw HTML block.
             var blocks = MarkdownSyntax.Parse(
-                text + this.Snapshot.ReferenceDefinitions, this.Snapshot.ReadFeatures, this.Snapshot.EmojiProvider);
+                text + this.Snapshot.ReferenceDefinitions, this.Snapshot.ReadFeatures, this.Snapshot.EmojiProvider, this.Snapshot.Registry);
             var lastEnd = from;
             if (blocks is not null && blocks.Count > 0)
             {

@@ -230,7 +230,7 @@ internal static class GalleryCatalog
             ], IsExperimental: true),
         new(
             "markdown-viewer", "Markdown viewer", "Read and select Markdown in a native WinUI document.", "\uE8A5",
-            "MarkdownViewer markdown readme reader hyperlinks link icons context menu registry images tables lists code tree view outline table of contents navigation",
+            "MarkdownViewer markdown readme reader hyperlinks link icons inline tokens person badge context menu registry images tables lists code tree view outline table of contents navigation",
             "JPSoftworks.DesktopToolkit.Controls",
             "Share a MarkdownDocumentSnapshot between the viewer and a TreeView bound to its Outline.", [
                 GalleryLink.ForComponentSource("Markdown"),
@@ -238,7 +238,7 @@ internal static class GalleryCatalog
                 new("Read a README", "Choose a heading in Contents to scroll to its section.", () => new MarkdownViewerExample()),
                 new(
                     "Link icons and actions",
-                    "Hover over Contoso settings to see its underline change. Open it to preview the key or use its context menu to copy the path.",
+                    "Hover over Contoso settings to preview the link hint. Select Maya Chen to see her profile or Logo.svg for file details.",
                     () => new MarkdownLinkActionsExample()),
                 new("Chat messages", "Write a formatted message and send it to the local conversation.", () => new MarkdownChatExample()),
                 new(

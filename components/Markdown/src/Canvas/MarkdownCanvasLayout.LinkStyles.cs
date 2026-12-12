@@ -7,6 +7,7 @@ using System.Text;
 using Microsoft.Graphics.Canvas;
 using Microsoft.Graphics.Canvas.Geometry;
 using Microsoft.Graphics.Canvas.Text;
+using Windows.Foundation;
 using Windows.UI;
 using Windows.UI.Text;
 
@@ -14,7 +15,7 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 internal sealed partial class MarkdownCanvasLayout
 {
-    private bool _hasCustomLinkUnderlines;
+    private bool _hasCustomLinkStyles;
     private int _linkStyleVersion;
     private CanvasStrokeStyle? _dottedLinkUnderline;
     private readonly Dictionary<UnderlineFont, (float Offset, float Thickness)> _underlineMetrics = [];
@@ -26,21 +27,25 @@ internal sealed partial class MarkdownCanvasLayout
         var fallback = this._configuration?.LinkStyle ?? default;
         var patterns = this._configuration?.LinkStylePatterns;
         var showAtRest = this._configuration?.ShowLinkUnderlinesAtRest != false;
-        this._hasCustomLinkUnderlines = HasCustomUnderline(fallback) || patterns?.Any(rule => HasCustomUnderline(rule.Style)) == true;
+        this._hasCustomLinkStyles = HasCustomStyle(fallback) || patterns?.Any(rule => HasCustomStyle(rule.Style)) == true;
         this._linkStyleVersion++;
         this.HasLinkHoverEffects = this._ink.LinkHoverForeground.HasValue || HasHover(fallback)
             || patterns?.Any(rule => HasHover(rule.Style)) == true;
 
-        bool HasCustomUnderline(MarkdownLinkStyle style)
+        bool HasCustomStyle(MarkdownLinkStyle style)
         {
             var (rest, hover) = LinkUnderlines(style, showAtRest);
-            return rest != MarkdownLinkUnderline.Solid || hover != MarkdownLinkUnderline.Solid;
+            return rest != MarkdownLinkUnderline.Solid || hover != MarkdownLinkUnderline.Solid
+                || !this._ink.IsHighContrast && (style.Foreground.HasValue || style.ForegroundResourceKey is not null
+                    || style.Background.HasValue || style.BackgroundResourceKey is not null
+                    || style.HoverBackground.HasValue || style.HoverBackgroundResourceKey is not null);
         }
 
         bool HasHover(MarkdownLinkStyle style)
         {
             var (rest, hover) = LinkUnderlines(style, showAtRest);
-            return rest != hover || !this._ink.IsHighContrast && style.HoverForeground.HasValue;
+            return rest != hover || !this._ink.IsHighContrast && (style.HoverForeground.HasValue || style.HoverForegroundResourceKey is not null
+                || style.HoverBackground.HasValue || style.HoverBackgroundResourceKey is not null);
         }
     }
 
@@ -53,7 +58,7 @@ internal sealed partial class MarkdownCanvasLayout
 
         foreach (var rule in configuration.LinkStylePatterns)
         {
-            if (MatchesLinkPattern(rule.Pattern, address))
+            if (MarkdownConfiguration.MatchesLinkPattern(rule.Pattern, address))
             {
                 return rule.Style;
             }
@@ -64,9 +69,9 @@ internal sealed partial class MarkdownCanvasLayout
 
     private LinkStyleWindow? VisibleLinkStyles(Box box, Vector2 origin, double height)
     {
-        if (!this._hasCustomLinkUnderlines || !box.Part.HasLinks)
+        if (!this._hasCustomLinkStyles || !box.Part.HasLinks)
         {
-            return null;
+            return box.LinkStyles = null;
         }
 
         var top = -origin.Y;
@@ -86,14 +91,18 @@ internal sealed partial class MarkdownCanvasLayout
         {
             var style = LinkStyleFor(link.Address!, this._configuration);
             var (underline, hoverUnderline) = LinkUnderlines(style, showAtRest);
-            if (underline == MarkdownLinkUnderline.Solid && hoverUnderline == MarkdownLinkUnderline.Solid)
+            var foreground = this.ThemeColor(style.ForegroundResourceKey, style.Foreground);
+            var background = this.ThemeColor(style.BackgroundResourceKey, style.Background);
+            var hoverBackground = this.ThemeColor(style.HoverBackgroundResourceKey, style.HoverBackground);
+            if (underline == MarkdownLinkUnderline.Solid && hoverUnderline == MarkdownLinkUnderline.Solid
+                && foreground is null && background is null && hoverBackground is null)
             {
                 continue;
             }
 
             var range = new LinkCharacterRange(Math.Max(visible.Start, link.Start), Math.Min(visible.End, link.End));
             var underlines = UnderlineRanges(box.Layout, box.Part.RunsIn(range.Start, range.End), range);
-            spans.Add(new(link.Start, underline, hoverUnderline, underlines));
+            spans.Add(new(link.Start, underline, hoverUnderline, underlines, foreground, background, hoverBackground));
         }
 
         return box.LinkStyles = new(this._linkStyleVersion, window, [.. spans], lines);
@@ -104,7 +113,8 @@ internal sealed partial class MarkdownCanvasLayout
         var ranges = new List<LinkCharacterRange>();
         foreach (var run in runs)
         {
-            if ((run.Style & (MarkdownStyle.LinkLabel | MarkdownStyle.Underline)) != MarkdownStyle.LinkLabel || run.Image is not null
+            if ((run.Style & (MarkdownStyle.LinkLabel | MarkdownStyle.Underline)) != MarkdownStyle.LinkLabel
+                || run.Image is not null || run.Token is not null
                 || run.EmojiArtwork is not null && layout.GetInlineObject(run.Start) is not null)
             {
                 continue;
@@ -204,18 +214,24 @@ internal sealed partial class MarkdownCanvasLayout
 
     private (int Start, Color Color)? DrawParagraphText(
         CanvasDrawingSession drawing, Box box, Vector2 origin, Color foreground, double height,
-        int from = 0, int to = 0, LinkHover? hover = null)
+        int from = 0, int to = 0, LinkHover? hover = null,
+        Func<MarkdownImageSource, double, (CanvasBitmap Bitmap, Size Intrinsic)?>? linkIconBitmap = null)
     {
         var layout = box.Layout;
         var styles = this.VisibleLinkStyles(box, origin, height);
         var hoveredLink = hover is { } link && box.Part == link.Part ? hover : null;
         var hoveredStart = hoveredLink?.Start;
-        var hoverColor = hoveredLink is { } active && !this._ink.IsHighContrast
-            ? LinkStyleFor(active.Address, this._configuration).HoverForeground ?? this._ink.LinkHoverForeground
-            : null;
-        var tint = hoveredLink is { } hit && hoverColor.HasValue ? HoverCharacters(box, origin.Y, height, hit) : default;
+        var activeStyle = hoveredLink is { } active ? LinkStyleFor(active.Address, this._configuration) : default;
+        var hoverColor = this.ThemeColor(activeStyle.HoverForegroundResourceKey, activeStyle.HoverForeground)
+            ?? this._ink.LinkHoverForeground;
+        var tint = hoveredLink is { } hit ? HoverCharacters(box, origin.Y, height, hit) : default;
         var start = from < to ? from - box.Part.Start : 0;
         var end = from < to ? to - box.Part.Start : 0;
+        if (box.Part.HasTokens && this._tokens is not null)
+        {
+            this._tokens.Session = (drawing, height, start, end, foreground, tint, hoverColor, linkIconBitmap);
+        }
+
         try
         {
             SetLinkStyles(restore: false);
@@ -240,6 +256,11 @@ internal sealed partial class MarkdownCanvasLayout
         }
         finally
         {
+            if (box.Part.HasTokens && this._tokens is not null)
+            {
+                this._tokens.Session = null;
+            }
+
             if (start < end)
             {
                 layout.SetColor(start, end - start, foreground);
@@ -280,13 +301,42 @@ internal sealed partial class MarkdownCanvasLayout
             foreach (var span in styles.Spans)
             {
                 var hovered = span.Start == hoveredStart;
-                if ((hovered ? span.HoverUnderline : span.Underline) != MarkdownLinkUnderline.Solid)
+                var background = hovered ? span.HoverBackground ?? span.Background : span.Background;
+                var hideUnderline = (hovered ? span.HoverUnderline : span.Underline) != MarkdownLinkUnderline.Solid;
+                foreach (var range in span.Underlines)
                 {
-                    foreach (var range in span.Underlines)
+                    if (hideUnderline)
                     {
                         layout.SetUnderline(range.Start, range.End - range.Start, restore);
                     }
+
+                    if (span.Foreground is { } normal && (!hovered || hoverColor is null))
+                    {
+                        layout.SetColor(range.Start, range.End - range.Start, restore ? this._ink.Link : normal);
+                    }
+
+                    if (!restore && background is { } fill)
+                    {
+                        Fill(range.Start, Math.Clamp(start, range.Start, range.End), fill);
+                        Fill(Math.Clamp(end, range.Start, range.End), range.End, fill);
+                    }
                 }
+            }
+        }
+
+        void Fill(int first, int last, Color fill)
+        {
+            if (last <= first)
+            {
+                return;
+            }
+
+            foreach (var region in layout.GetCharacterRegions(first, last - first))
+            {
+                var bounds = region.LayoutBounds;
+                bounds.X += origin.X;
+                bounds.Y += origin.Y;
+                drawing.FillRoundedRectangle(bounds, 2, 2, fill);
             }
         }
 
@@ -308,7 +358,7 @@ internal sealed partial class MarkdownCanvasLayout
                     continue;
                 }
 
-                var color = hovered ? hoverColor ?? this._ink.Link : this._ink.Link;
+                var color = (hovered ? hoverColor : null) ?? span.Foreground ?? this._ink.Link;
                 var stroke = underline == MarkdownLinkUnderline.Dashed ? this.DashedStroke : this._dottedLinkUnderline ??= new()
                 {
                     DashStyle = CanvasDashStyle.Dot,
@@ -423,7 +473,7 @@ internal sealed partial class MarkdownCanvasLayout
 
     internal readonly record struct LinkHover(CanvasParagraph Part, int Start, int End, string Address)
     {
-        internal LinkHover(CanvasParagraph part, CanvasMarkup link) : this(part, link.Start, link.End, link.Address!)
+        internal LinkHover(CanvasParagraph part, CanvasMarkup link) : this(part, link.Start, link.End, link.ActivationAddress!)
         {
         }
     }
@@ -431,10 +481,30 @@ internal sealed partial class MarkdownCanvasLayout
     internal sealed record LinkStyleWindow(int Version, LinkWindow Window, LinkStyleSpan[] Spans, UnderlineLine[] Lines)
     {
         internal Dictionary<int, (float Offset, float Thickness)>? UnderlineMetrics { get; set; }
+
+        private Dictionary<int, Color>? _glyphColors;
+
+        internal Color GlyphColor(int start, Color fallback)
+        {
+            if (this._glyphColors is null)
+            {
+                this._glyphColors = [];
+                foreach (var span in this.Spans)
+                {
+                    if (span.Foreground is { } color)
+                    {
+                        this._glyphColors[span.Start] = color;
+                    }
+                }
+            }
+
+            return this._glyphColors.GetValueOrDefault(start, fallback);
+        }
     }
 
     internal readonly record struct LinkStyleSpan(
-        int Start, MarkdownLinkUnderline Underline, MarkdownLinkUnderline HoverUnderline, LinkCharacterRange[] Underlines);
+        int Start, MarkdownLinkUnderline Underline, MarkdownLinkUnderline HoverUnderline, LinkCharacterRange[] Underlines,
+        Color? Foreground, Color? Background, Color? HoverBackground);
 
     internal readonly record struct UnderlineLine(int End, double Bottom, float Baseline);
 }

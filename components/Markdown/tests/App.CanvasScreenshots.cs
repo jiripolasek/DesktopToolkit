@@ -340,6 +340,30 @@ public partial class App
             return;
         }
 
+        if (arguments.Contains("--inline-tokens", StringComparer.Ordinal))
+        {
+            var sample = new Samples.MarkdownLinkActionsExample { Width = 480 };
+            var card = new Border
+            {
+                Padding = new(20), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                Child = sample,
+            };
+            this._window.Content = card;
+            var viewer = (MarkdownViewer)sample.FindName("Viewer");
+            foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+            {
+                sample.RequestedTheme = theme;
+                var shade = theme == ElementTheme.Light ? (byte)255 : (byte)32;
+                card.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, shade, shade, shade));
+                var reader = await WaitForReader(viewer);
+                await WaitFor(() => reader.Layout?.RealizedLinkIconImages.Distinct().Count(image => reader.LoadedLinkIcon(image) is not null) == 2,
+                    () => "The sample's bitmap and SVG icons did not load.");
+                await Save($"inline-tokens-{theme}.png", card, 780);
+            }
+
+            return;
+        }
+
         if (arguments.Contains("--chat", StringComparer.Ordinal))
         {
             var chat = new Samples.MarkdownChatExample { Width = 620, RequestedTheme = ElementTheme.Dark };

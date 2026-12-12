@@ -200,6 +200,11 @@ internal sealed class MarkdownRecoveryLog
         {
             this.Report(Describe(MarkdownFailureStage.Host, "ResolveEmoji", MarkdownRecovery.Skipped), type);
         }
+
+        if (snapshot == this._revision && snapshot.LinkTokenError is { } tokenError)
+        {
+            this.Report(Describe(MarkdownFailureStage.Host, "SelectLinkToken", MarkdownRecovery.Skipped), tokenError);
+        }
     }
 
     internal void Begin(MarkdownDocumentSnapshot snapshot, bool reset = false)

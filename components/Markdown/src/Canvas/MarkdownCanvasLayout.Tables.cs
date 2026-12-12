@@ -153,8 +153,14 @@ internal sealed partial class MarkdownCanvasLayout
     {
         List<(int Start, MarkdownImageSource Image, Size Size)>? pictures = null;
         var limit = 360f;
+        var tokenSpacing = 0f;
         foreach (var run in part.Runs)
         {
+            if (run.Token is { } token)
+            {
+                tokenSpacing += this.Tokens.AdditionalWidth(token, this._size);
+            }
+
             if (run.Image is not { } image || image.Width.TrimEnd().EndsWith('%'))
             {
                 continue;
@@ -185,7 +191,7 @@ internal sealed partial class MarkdownCanvasLayout
         }
 
         this._cellWidths[part.Text] = measured;
-        return measured;
+        return tokenSpacing != 0 ? measured with { Natural = Math.Max(1, measured.Natural + tokenSpacing) } : measured;
     }
 
     private float CellIndent(CanvasParagraph part)

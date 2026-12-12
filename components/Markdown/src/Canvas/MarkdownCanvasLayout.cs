@@ -210,7 +210,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         Func<CanvasParagraph, bool>? canSetCodeLanguage = null,
         Uri? documentUri = null,
         Guid? resourceOwnerId = null,
-        Func<string, Color?>? linkIconColor = null)
+        Func<string, Color?>? themeColor = null)
     {
         this._device = device;
         this._ink = ink;
@@ -225,7 +225,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         this._canSetCodeLanguage = canSetCodeLanguage;
         this._linkIconRules = configuration?.LinkIcons.OrderByDescending(rule => rule.Key.Length).ToArray() ?? [];
         this._linkIconPatterns = configuration?.LinkIconPatterns ?? [];
-        this._linkIconColor = linkIconColor;
+        this._themeColor = themeColor;
         this._documentUri = documentUri;
         this._resourceOwnerId = resourceOwnerId;
         this.UpdateLinkStyles();
@@ -244,6 +244,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         this.DashedStroke.Dispose();
         this._dottedLinkUnderline?.Dispose();
         this._cellWidthFormat?.Dispose();
+        this._tokens?.Dispose();
         foreach (var glyph in this._linkIconLayouts.Values)
         {
             glyph.Layout.Dispose();
@@ -271,7 +272,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
     {
         return new(
             this._document!.Source[p.From..p.To], p.Text, width, p.Kind, p.Heading, p.Table is not null, p.HeaderCell, align,
-            p.FenceInfo, decorateLinks ? this.LinkPart(p) : null);
+            p.FenceInfo, decorateLinks ? this.LinkPart(p) : null, p.HasTokens ? this._tokenRevision : 0);
     }
 
     private Shape Demand(CanvasParagraph part, float width)
@@ -371,6 +372,14 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
 
         var measureColumn = this.ColumnWidth(measureWidth ?? viewport);
         var measureIntrinsic = viewer && (this._document != doc || this._measuredColumn != measureColumn);
+        if (this._document?.Snapshot != doc.Snapshot && doc.Snapshot.Registry is { LinkTokenPatterns.Count: > 0 })
+        {
+            // A selector can change a badge while preserving both source and label.
+            this._tokenRevision++;
+            this._tokens?.ClearMetrics();
+            this._heights.Clear();
+        }
+
         if (this.HasLinkIconRules && this._document != doc)
         {
             this._heights.Clear();
@@ -524,7 +533,8 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
             var textTop = y + (float)inset.Top + captionHeight;
             Shape? paragraph = null;
             float bodyHeight;
-            var key = (part.HasPictures ? doc.Source[part.From..part.To] : part.Text, shapeWidth, part.Kind, part.Heading, this.LinkPart(part));
+            var key = (part.HasPictures || part.HasTokens ? doc.Source[part.From..part.To] : part.Text,
+                shapeWidth, part.Kind, part.Heading, this.LinkPart(part));
             if (!windowed || part == caret || y <= measureBottom && y >= measureTop)
             {
                 paragraph = Get(part, shapeWidth, part.Alignment, textTop);
@@ -1111,12 +1121,25 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
 
         var layout = new CanvasTextLayout(this._device, p.Text, format, width, 1000000) { Options = CanvasDrawTextOptions.EnableColorFont };
         var pictures = new List<Picture>();
+        List<MarkdownImageSource>? tokenImages = null;
         var hasScripts = false;
         var hasInlineCode = false;
         foreach (var run in p.Runs)
         {
             var start = run.Start;
             var length = run.Text.Length;
+            if (run.Token is not null)
+            {
+                var slot = this.Tokens.Measure(run, format.FontSize, width);
+                layout.SetInlineObject(start, length, slot);
+                if (slot.Image is { } art)
+                {
+                    (tokenImages ??= []).Add(art);
+                }
+
+                continue;
+            }
+
             if ((run.Image ?? run.EmojiArtwork) is { } image)
             {
                 var thumbnail = run.EmojiArtwork is not null ? format.FontSize :
@@ -1223,6 +1246,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
             {
                 CodeSpans = spans ?? [],
                 LinkGlyphs = glyphs,
+                TokenImages = tokenImages,
                 LinkTextClip = CreateLinkTextClip(layout, glyphs),
                 LinkCharacters = linkCharacters,
                 LinkCoverage = linkWindow is null ? LinkWindow.Entire : LinkCoverage(layout, linkCharacters, p.Length),
@@ -1612,7 +1636,8 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         {
             if (caption.Bounds.Bottom >= scroll && caption.Bounds.Top <= scroll + height)
             {
-                this.DrawParagraphText(drawing, caption, new Vector2(caption.Origin.X, caption.Origin.Y - dy), this._ink.Text, height);
+                this.DrawParagraphText(drawing, caption, new Vector2(caption.Origin.X, caption.Origin.Y - dy), this._ink.Text, height,
+                    linkIconBitmap: linkIconBitmap);
                 this.DrawLinkGlyphs(drawing, caption, dy, height, 0, 0, linkIconBitmap);
             }
         }
@@ -1793,7 +1818,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
                 try
                 {
                     var origin = new Vector2(box.Origin.X, box.Origin.Y - dy);
-                    var hoverInk = this.DrawParagraphText(drawing, box, origin, foreground, height, a, b, hover);
+                    var hoverInk = this.DrawParagraphText(drawing, box, origin, foreground, height, a, b, hover, linkIconBitmap);
                     this.DrawLinkGlyphs(drawing, box, dy, height, a, b, linkIconBitmap, hoverInk);
                 }
                 finally
@@ -1878,7 +1903,8 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         bool Header,
         TableColumnAlign? Align,
         string? Language,
-        CanvasParagraph? LinkPart);
+        CanvasParagraph? LinkPart,
+        int TokenRevision);
 
     internal sealed partial record Shape(
         CanvasTextLayout Layout,
@@ -1891,6 +1917,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         internal MarkdownCodeSpan[] CodeSpans { get; init; } = [];
 
         internal LinkGlyph[] LinkGlyphs { get; init; } = [];
+        internal List<MarkdownImageSource>? TokenImages { get; init; }
         internal UnderlineLine[]? LinkLines { get; set; }
 
         internal CanvasGeometry? LinkTextClip { get; init; }

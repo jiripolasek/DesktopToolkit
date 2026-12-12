@@ -10,7 +10,25 @@
             Toggled="OnUnderlineVisibilityChanged" />
         <controls:MarkdownViewer
             x:Name="Viewer"
-            AutomationProperties.Name="Registry and documentation links" />
+            AutomationProperties.Name="Registry, documentation and review links">
+            <controls:MarkdownViewer.RenderResources>
+                <ResourceDictionary>
+                    <ResourceDictionary.ThemeDictionaries>
+                        <ResourceDictionary x:Key="Light">
+                            <SolidColorBrush x:Key="RegistryForeground" Color="#5B3F90" />
+                            <SolidColorBrush x:Key="RegistryHoverBackground" Color="#EEE6FF" />
+                            <SolidColorBrush x:Key="PersonHoverBackground" Color="#085C3D" />
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="Dark">
+                            <SolidColorBrush x:Key="RegistryForeground" Color="#D3B6FF" />
+                            <SolidColorBrush x:Key="RegistryHoverBackground" Color="#402D60" />
+                            <SolidColorBrush x:Key="PersonHoverBackground" Color="#197D55" />
+                        </ResourceDictionary>
+                    </ResourceDictionary.ThemeDictionaries>
+                    <SolidColorBrush x:Key="PersonBackground" Color="#0F734D" />
+                </ResourceDictionary>
+            </controls:MarkdownViewer.RenderResources>
+        </controls:MarkdownViewer>
         <TextBlock
             x:Name="Status"
             AutomationProperties.LiveSetting="Polite"

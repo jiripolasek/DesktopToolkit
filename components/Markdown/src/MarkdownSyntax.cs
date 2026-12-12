@@ -15,21 +15,24 @@ using Markdig.Syntax.Inlines;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
-internal sealed class MarkdownReadContext(IMarkdownEmojiProvider? provider) : MarkdownParserContext
+internal sealed class MarkdownReadContext(IMarkdownEmojiProvider? provider, IReadOnlyDictionary<string, MarkdownInlineToken>? tokens)
+    : MarkdownParserContext
 {
     internal IMarkdownEmojiProvider? Provider { get; } = provider;
 
+    internal IReadOnlyDictionary<string, MarkdownInlineToken>? Tokens { get; } = tokens;
+
     internal HashSet<int>? Incomplete { get; set; }
 
-    internal static MarkdownReadContext? For(IMarkdownEmojiProvider? provider)
+    internal static MarkdownReadContext? For(IMarkdownEmojiProvider? provider, IReadOnlyDictionary<string, MarkdownInlineToken>? tokens)
     {
-        return provider is null ? null : new(provider);
+        return provider is null && tokens is not { Count: > 0 } ? null : new(provider, tokens);
     }
 }
 
 internal static class MarkdownSyntax
 {
-    private static readonly ConcurrentDictionary<(MarkdownFeatures Features, bool Clipboard), MarkdownPipeline> Pipelines = new();
+    private static readonly ConcurrentDictionary<(MarkdownFeatures Features, bool Clipboard, bool Tokens), MarkdownPipeline> Pipelines = new();
 
     internal static MarkdownStyle EmphasisStyle(EmphasisInline emphasis)
     {
@@ -40,12 +43,13 @@ internal static class MarkdownSyntax
             };
     }
 
-    private static MarkdownPipeline PipelineFor(MarkdownFeatures features, bool clipboard = false)
+    private static MarkdownPipeline PipelineFor(MarkdownFeatures features, bool clipboard = false, bool tokens = false)
     {
-        return Pipelines.GetOrAdd((features, clipboard), static key => Build(key.Features, key.Clipboard));
+        return Pipelines.GetOrAdd((features, clipboard, tokens), static key => Build(key.Features, key.Clipboard, tokens: key.Tokens));
     }
 
-    internal static MarkdownPipeline Build(MarkdownFeatures features, bool clipboard, MarkdownBlockExtension[]? grammar = null)
+    internal static MarkdownPipeline Build(
+        MarkdownFeatures features, bool clipboard, MarkdownBlockExtension[]? grammar = null, bool tokens = false)
     {
         var builder = new MarkdownPipelineBuilder().UsePreciseSourceLocation().UseAutoIdentifiers(AutoIdentifierOptions.GitHub);
         if (!clipboard && features.HasFlag(MarkdownFeatures.FrontMatter))
@@ -71,6 +75,11 @@ internal static class MarkdownSyntax
         if (features.HasFlag(MarkdownFeatures.Strikethrough))
         {
             builder.Extensions.Add(new MarkdownStrikethroughExtension());
+        }
+
+        if (tokens)
+        {
+            builder.InlineParsers.InsertBefore<EmphasisInlineParser>(new MarkdownTokenParser());
         }
 
         if (features.HasFlag(MarkdownFeatures.EmojiShortcodes))
@@ -194,8 +203,9 @@ internal static class MarkdownSyntax
     {
         try
         {
-            var pipeline = PipelineFor(features, clipboard: true);
-            var tree = Markdown.Parse(source, pipeline, MarkdownReadContext.For(emojiProvider));
+            var tokens = configuration?.InlineTokens;
+            var pipeline = PipelineFor(features, clipboard: true, tokens: tokens is { Count: > 0 });
+            var tree = Markdown.Parse(source, pipeline, MarkdownReadContext.For(emojiProvider, tokens));
             MarkdownGithubAutolinks.Apply(tree, source, features);
             foreach (var auto in tree.Descendants<AutolinkInline>().ToArray())
             {
@@ -263,14 +273,14 @@ internal static class MarkdownSyntax
         string source,
         MarkdownFeatures features = MarkdownFeatures.GitHub,
         IMarkdownEmojiProvider? emojiProvider = null,
-        MarkdownBlockRegistry? registry = null,
+        MarkdownExtensionRegistry? registry = null,
         Action<Exception>? failed = null)
     {
         MarkdownDocument Read(MarkdownFeatures dialect)
         {
             if (registry is { Grammar.Length: > 0 })
             {
-                var context = new MarkdownReadContext(emojiProvider);
+                var context = new MarkdownReadContext(emojiProvider, registry.Tokens);
                 var pipeline = registry.Pipeline(dialect);
                 // Reparse unfinished pairs as ordinary Markdown. Bound retries for hostile input.
                 for (var pass = 0; pass < 3; pass++)
@@ -284,7 +294,8 @@ internal static class MarkdownSyntax
                 }
             }
 
-            return Markdown.Parse(source, PipelineFor(dialect), MarkdownReadContext.For(emojiProvider));
+            var tokens = registry?.Tokens;
+            return Markdown.Parse(source, PipelineFor(dialect, tokens: tokens is { Count: > 0 }), MarkdownReadContext.For(emojiProvider, tokens));
         }
 
         try
@@ -296,8 +307,9 @@ internal static class MarkdownSyntax
                 tree = Read(features & ~MarkdownFeatures.FrontMatter);
             }
 
-            if (features.HasFlag(MarkdownFeatures.EmojiShortcodes | MarkdownFeatures.Html)
-                && source.Contains(':')
+            if (features.HasFlag(MarkdownFeatures.Html)
+                && (features.HasFlag(MarkdownFeatures.EmojiShortcodes) && source.Contains(':')
+                    || registry?.Tokens.Count > 0 && source.Contains("{{", StringComparison.Ordinal))
                 && (source.Contains("<code", StringComparison.OrdinalIgnoreCase)
                     || source.Contains("<kbd", StringComparison.OrdinalIgnoreCase)))
             {
@@ -397,7 +409,7 @@ internal static class MarkdownSyntax
             }
 
             var depth = 0;
-            var literal = new List<EmojiInline>();
+            var literal = new List<LiteralInline>();
             foreach (var inline in inlines.Descendants<LeafInline>())
             {
                 if (inline is HtmlInline html && MarkdownInlineHtml.Name(html.Tag) is "code" or "kbd")
@@ -411,18 +423,18 @@ internal static class MarkdownSyntax
                         depth++;
                     }
                 }
-                else if (depth > 0 && inline is EmojiInline emoji)
+                else if (depth > 0 && inline is EmojiInline or MarkdownTokenInline)
                 {
-                    literal.Add(emoji);
+                    literal.Add((LiteralInline)inline);
                 }
             }
 
-            foreach (var emoji in literal)
+            foreach (var alias in literal)
             {
-                emoji.ReplaceBy(
-                    new LiteralInline(new StringSlice(source, emoji.Span.Start, emoji.Span.End))
+                alias.ReplaceBy(
+                    new LiteralInline(new StringSlice(source, alias.Span.Start, alias.Span.End))
                     {
-                        Span = emoji.Span, Line = emoji.Line, Column = emoji.Column
+                        Span = alias.Span, Line = alias.Line, Column = alias.Column
                     });
             }
         }

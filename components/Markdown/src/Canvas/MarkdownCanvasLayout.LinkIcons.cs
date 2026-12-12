@@ -15,17 +15,18 @@ internal sealed partial class MarkdownCanvasLayout
 {
     private readonly KeyValuePair<string, MarkdownLinkIcon>[] _linkIconRules;
     private readonly IReadOnlyList<MarkdownLinkIconPattern> _linkIconPatterns;
-    private readonly Func<string, Color?>? _linkIconColor;
+    private readonly Func<string, Color?>? _themeColor;
     private readonly Dictionary<(string Glyph, string FontFamily, float Size), (CanvasTextLayout Layout, Rect Ink)> _linkIconLayouts = [];
     private readonly Uri? _documentUri;
     private readonly Guid? _resourceOwnerId;
     private Dictionary<(CanvasParagraph Part, CanvasMarkup Link), MarkdownLinkIcon?>? _evaluatedLinkIcons;
-    private Dictionary<string, Color?>? _linkIconColors;
+    private Dictionary<string, Color?>? _themeColors;
 
     internal int RealizedLinkIconLayoutCount => this._linkIconLayouts.Count;
 
     internal IEnumerable<MarkdownImageSource> RealizedLinkIconImages =>
-        this._shapes.Values.SelectMany(shape => shape.LinkGlyphs).Select(glyph => glyph.Icon.Image).OfType<MarkdownImageSource>();
+        this._shapes.Values.SelectMany(shape => shape.LinkGlyphs).Select(glyph => glyph.Icon.Image).OfType<MarkdownImageSource>()
+            .Concat(this._shapes.Values.SelectMany(shape => shape.TokenImages ?? Enumerable.Empty<MarkdownImageSource>()));
 
     private bool HasLinkIconRules => this._linkIconRules.Length > 0 || this._linkIconPatterns.Count > 0;
 
@@ -207,7 +208,7 @@ internal sealed partial class MarkdownCanvasLayout
         string? label = null;
         foreach (var rule in this._linkIconPatterns)
         {
-            if (!MatchesLinkPattern(rule.Pattern, address))
+            if (!MarkdownConfiguration.MatchesLinkPattern(rule.Pattern, address))
             {
                 continue;
             }
@@ -267,52 +268,6 @@ internal sealed partial class MarkdownCanvasLayout
         }
     }
 
-    private static bool MatchesLinkPattern(string? pattern, string address)
-    {
-        if (string.IsNullOrEmpty(pattern))
-        {
-            return false;
-        }
-
-        var tokenIndex = 0;
-        var addressIndex = 0;
-        var retryToken = -1;
-        var retryAddress = 0;
-        while (addressIndex < address.Length)
-        {
-            if (tokenIndex < pattern.Length)
-            {
-                var token = pattern[tokenIndex];
-                if (token == '*')
-                {
-                    retryToken = ++tokenIndex;
-                    retryAddress = addressIndex;
-                    continue;
-                }
-
-                var escaped = token == '\\' && tokenIndex + 1 < pattern.Length && pattern[tokenIndex + 1] is '*' or '?' or '\\';
-                token = escaped ? pattern[tokenIndex + 1] : token;
-                var character = address[addressIndex];
-                if ((!escaped && token == '?') || token == character || char.ToUpperInvariant(token) == char.ToUpperInvariant(character))
-                {
-                    tokenIndex += escaped ? 2 : 1;
-                    addressIndex++;
-                    continue;
-                }
-            }
-
-            if (retryToken < 0)
-            {
-                return false;
-            }
-
-            tokenIndex = retryToken;
-            addressIndex = ++retryAddress;
-        }
-
-        return pattern.AsSpan(tokenIndex).TrimStart('*').IsEmpty;
-    }
-
     private LinkGlyph[] PlaceLinkGlyphs(CanvasTextLayout layout, List<LinkIconSpacing>? spacing)
     {
         if (spacing is null)
@@ -351,7 +306,7 @@ internal sealed partial class MarkdownCanvasLayout
             var height = Math.Min(line.Height, ink.Height);
             var bounds = new Rect(centerX - width / 2, centerY - height / 2, width, height);
             var drawOrigin = new Vector2((float)(centerX - ink.X - ink.Width / 2), (float)(centerY - ink.Y - ink.Height / 2));
-            var foreground = this.LinkIconForeground(slot.Icon);
+            var foreground = this.ThemeColor(slot.Icon.ForegroundResourceKey, slot.Icon.Foreground);
             glyphs.Add(new(slot.Start, slot.LinkStart, slot.Icon, slotBounds, bounds, glyphLayout, drawOrigin,
                 ink.Width > width || ink.Height > height, foreground ?? this._ink.Link, !foreground.HasValue));
         }
@@ -375,27 +330,22 @@ internal sealed partial class MarkdownCanvasLayout
         return glyph;
     }
 
-    private Color? LinkIconForeground(MarkdownLinkIcon icon)
+    private Color? ThemeColor(string? key, Color? fallback)
     {
-        if (this._ink.IsHighContrast)
+        if (this._ink.IsHighContrast || string.IsNullOrEmpty(key))
         {
-            return null;
+            return this._ink.IsHighContrast ? null : fallback;
         }
 
-        if (icon.ForegroundResourceKey is not { Length: > 0 } key)
-        {
-            return icon.Foreground;
-        }
-
-        var colors = this._linkIconColors ??= [];
+        var colors = this._themeColors ??= [];
         if (!colors.TryGetValue(key, out var color))
         {
-            color = this._linkIconColor?.Invoke(key)
+            color = this._themeColor?.Invoke(key)
                     ?? (key == "SecondaryLinkIconForeground" ? this._ink.SecondaryForeground : null);
             colors.Add(key, color);
         }
 
-        return color ?? icon.Foreground;
+        return color ?? fallback;
     }
 
     private void PruneLinkIconLayouts()
@@ -464,16 +414,27 @@ internal sealed partial class MarkdownCanvasLayout
             {
                 using var clip = glyph.IsClipped ? drawing.CreateLayer(1, bounds) : null;
                 var position = box.Part.Start + glyph.Start;
-                var foreground = glyph.UsesLinkForeground && hoverInk is { } ink && ink.Start == glyph.LinkStart ? ink.Color : glyph.Foreground;
+                var foreground = !glyph.UsesLinkForeground ? glyph.Foreground :
+                    hoverInk is { } ink && ink.Start == glyph.LinkStart ? ink.Color :
+                    box.LinkStyles?.GlyphColor(glyph.LinkStart, glyph.Foreground) ?? glyph.Foreground;
                 var color = selectionStart <= position && position < selectionEnd ? this._ink.SelectedText : foreground;
                 drawing.DrawTextLayout(text, origin + glyph.DrawOrigin, color);
             }
-            else if (glyph.Icon.Image is { } image && bounds.Width > 0 && linkIconBitmap?.Invoke(image, bounds.Width) is { } artwork)
+            else if (glyph.Icon.Image is { } image)
             {
-                var fit = MarkdownMedia.FitImage(artwork.Intrinsic, new(bounds.Width, bounds.Height));
-                drawing.DrawImage(artwork.Bitmap, new Rect(bounds.X + (bounds.Width - fit.Width) / 2,
-                    bounds.Y + (bounds.Height - fit.Height) / 2, fit.Width, fit.Height));
+                DrawIconImage(drawing, image, bounds, linkIconBitmap);
             }
+        }
+    }
+
+    private static void DrawIconImage(CanvasDrawingSession drawing, MarkdownImageSource image, Rect bounds,
+        Func<MarkdownImageSource, double, (CanvasBitmap Bitmap, Size Intrinsic)?>? bitmap)
+    {
+        if (bounds.Width > 0 && bitmap?.Invoke(image, bounds.Width) is { } artwork)
+        {
+            var fit = MarkdownMedia.FitImage(artwork.Intrinsic, new(bounds.Width, bounds.Height));
+            drawing.DrawImage(artwork.Bitmap, new Rect(bounds.X + (bounds.Width - fit.Width) / 2,
+                bounds.Y + (bounds.Height - fit.Height) / 2, fit.Width, fit.Height));
         }
     }
 

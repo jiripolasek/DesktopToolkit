@@ -59,6 +59,7 @@ internal sealed partial class MarkdownCanvasSession
             var end = Math.Min(right, run.Start + run.Text.Length);
             if (start >= end
                 || run.Image is not null
+                || run.Token is not null
                 || run.FootnoteLink is not null
                 || run.Style.HasFlag(MarkdownStyle.Code)
                 || run.Text is "\n"
