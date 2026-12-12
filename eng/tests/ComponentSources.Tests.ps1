@@ -1,0 +1,56 @@
+#requires -Version 7.4
+
+$ErrorActionPreference = 'Stop'
+$check = Join-Path $PSScriptRoot '../Test-ComponentSources.ps1'
+$folder = [IO.Directory]::CreateTempSubdirectory('toolkit-sources-')
+
+function Assert-SourceFailure([string]$Message, [string]$Slug = 'sample') {
+    try { & $check -SourceRoot $folder.FullName -Slug $Slug } catch {
+        if ($_.Exception.Message -like $Message) { return }
+        throw
+    }
+    throw "Expected an error matching $Message."
+}
+
+try {
+    $src = $folder.CreateSubdirectory('components/Sample/src').FullName
+    $project = Join-Path $src 'Sample.csproj'
+    $index = Join-Path $folder.FullName 'README.md'
+    $readme = Join-Path $src 'PACKAGE.md'
+    @'
+<Project><PropertyGroup>
+  <PackageId>Sample</PackageId><Version>1.0.0</Version>
+  <ComponentSlug>sample</ComponentSlug><ComponentStage>preview</ComponentStage>
+  <Title>Sample</Title><Description>Sample package</Description>
+</PropertyGroup></Project>
+'@ | Set-Content -LiteralPath (Join-Path $src '../component.props')
+    Set-Content -LiteralPath $project -Value '<Project />'
+    Set-Content -LiteralPath (Join-Path $src 'README.md') -Value 'Guide'
+    Set-Content -LiteralPath $index -Value '[Guide](components/Sample/src/README.md)'
+    Assert-SourceFailure 'Unknown component*' 'missing'
+    Assert-SourceFailure 'Missing or empty *PACKAGE.md*'
+    Set-Content -LiteralPath $readme -Value 'NuGet'
+    & $check -SourceRoot $folder.FullName
+
+    $name = 'JPSoftworks.DesktopToolkit.Sample.resw'
+    $english = Join-Path $folder.CreateSubdirectory('components/Sample/src/Strings/en-US').FullName $name
+    $translated = Join-Path $folder.CreateSubdirectory('components/Sample/src/Strings/fr-FR').FullName $name
+    $label = '<data name="Label"><value>Label</value></data>'
+    Set-Content -LiteralPath $translated -Value '<root><data name="Label"><value>Nom</value></data></root>'
+    Assert-SourceFailure 'Missing shared localization import*'
+    Set-Content -LiteralPath $project -Value '<Project><Import Project="JPSoftworks.DesktopToolkit.WinUI.Localization.projitems" /></Project>'
+    Assert-SourceFailure 'Expected one English Toolkit catalog*'
+    Set-Content -LiteralPath $english -Value "<root>$label$label</root>"
+    Assert-SourceFailure 'Link *resw from the root README.md.'
+    Add-Content -LiteralPath $index -Value "[English](components/Sample/src/Strings/en-US/$name)"
+    Assert-SourceFailure 'Duplicate resource*'
+    Set-Content -LiteralPath $english -Value '<root><data name="Label"><value> </value></data></root>'
+    Assert-SourceFailure 'Blank English resource*'
+    Set-Content -LiteralPath $english -Value '<root><data name="label"><value>Label</value></data></root>'
+    Assert-SourceFailure "Resource 'Label' * is missing from *"
+    Set-Content -LiteralPath $english -Value ('<root>' + $label + '<data name="Help"><value>Help</value></data></root>')
+    & $check -SourceRoot $folder.FullName -Slug sample
+    Write-Host 'Passed guide, localization and partial translation checks.'
+} finally {
+    if ($folder.Parent.FullName -eq [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath())) { $folder.Delete($true) }
+}
