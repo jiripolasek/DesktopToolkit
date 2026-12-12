@@ -14,13 +14,19 @@ body:
       description: Choose General issue if no single component applies.
       options:
         - General issue
-        - Charts
+        - Gallery
+        - Control - Charts
+        - Control - ColumnListView
+        - Control - Date and Time
+        - Control - Hex Editor
+        - Control - InfoLabel
+        - Control - KeyVisual
+        - Control - Markdown
+        - Control - Property Grid
+        - Control - Searchable Flyouts
         - Controls bundle
-        - Date and Time Controls
-        - InfoLabel
-        - KeyVisual
-        - Property Grid
-        - Searchable Flyouts
+        - Core
+        - Property Editing
         - Toast Windows
         - WinUI Styles
     validations:

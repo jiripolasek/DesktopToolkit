@@ -5,16 +5,23 @@ body:
     id: component
     attributes:
       label: Component
-      description: Choose General issue if no single component applies.
+      description: Choose New component to propose a new control or package. Choose General issue if the request spans components.
       options:
         - General issue
-        - Charts
+        - New component
+        - Gallery
+        - Control - Charts
+        - Control - ColumnListView
+        - Control - Date and Time
+        - Control - Hex Editor
+        - Control - InfoLabel
+        - Control - KeyVisual
+        - Control - Markdown
+        - Control - Property Grid
+        - Control - Searchable Flyouts
         - Controls bundle
-        - Date and Time Controls
-        - InfoLabel
-        - KeyVisual
-        - Property Grid
-        - Searchable Flyouts
+        - Core
+        - Property Editing
         - Toast Windows
         - WinUI Styles
     validations:

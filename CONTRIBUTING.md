@@ -5,8 +5,12 @@ Contributions to JPSoftworks Desktop Toolkit are welcome. Please follow the
 
 ## Bugs and feature requests
 
-Choose the affected component in either form. Select **General issue** for a new control, the gallery,
-documentation, or a concern that spans components.
+Choose the affected component in either form. Select **Gallery** for the sample app or
+**General issue** for documentation or concerns that span components. To propose a new
+control or package, select **New component** in the feature request form.
+
+Choose **Control - Markdown** for the editor, viewer, or any of the Markdown add-ons
+(GEmojiSharp, Lexilla, or Skia SVG).
 
 Open a [bug report](https://github.com/jiripolasek/DesktopToolkit/issues/new?template=bug_report.yml)
 with the steps to reproduce the problem and the expected and actual result. For component bugs,
