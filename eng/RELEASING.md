@@ -58,6 +58,12 @@ The workflow verifies the CI archive digest, all four versioned Gallery ZIPs, an
 
 If publication stops partway through, wait for the accepted packages to appear on NuGet.org and rerun the failed jobs. The workflow compares previously published package contents with the validated files, allows for NuGet.org's repository signature, and resumes missing uploads. A conflicting published version requires a new toolkit version.
 
+## GitHub release notes and downloads
+
+The first version section in `CHANGELOG.md` becomes the GitHub release notes. Replace draft commit subjects with the changes that matter to users. Keep migration steps, breaking changes and upgrade requirements in this section. Use repository-relative links such as `components/Markdown/src/README.md` for component guides.
+
+The workflow adds a Gallery download table for both architectures and a `SHA256SUMS` file for the packages, symbols and ZIPs. Before publishing, it compares every uploaded asset, including the checksum file, with its expected SHA-256 digest. If verification fails, inspect the draft for unexpected files and rerun the release job. It reuses matching uploads and leaves published releases unchanged.
+
 ## Accessibility and platform verification
 
 Use the gallery or the relevant component's development app for the interactions affected by a release.
