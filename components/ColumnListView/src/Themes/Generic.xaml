@@ -59,27 +59,30 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="primitives:ResizeThumb">
-                    <Thumb
-                        x:Name="PART_Grip"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch"
-                        IsTabStop="True"
-                        TabIndex="{TemplateBinding TabIndex}"
-                        UseSystemFocusVisuals="True">
-                        <Thumb.Template>
-                            <ControlTemplate TargetType="Thumb">
-                                <Grid Background="Transparent">
-                                    <Rectangle
-                                        Width="1"
-                                        Height="14"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        Fill="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
-                                        IsHitTestVisible="False" />
-                                </Grid>
-                            </ControlTemplate>
-                        </Thumb.Template>
-                    </Thumb>
+                    <!--  WinUI requires a logical parent for the Thumb to start a drag.  -->
+                    <Grid>
+                        <Thumb
+                            x:Name="PART_Grip"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            IsTabStop="True"
+                            TabIndex="{TemplateBinding TabIndex}"
+                            UseSystemFocusVisuals="True">
+                            <Thumb.Template>
+                                <ControlTemplate TargetType="Thumb">
+                                    <Grid Background="Transparent">
+                                        <Rectangle
+                                            Width="1"
+                                            Height="14"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Fill="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                            IsHitTestVisible="False" />
+                                    </Grid>
+                                </ControlTemplate>
+                            </Thumb.Template>
+                        </Thumb>
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
