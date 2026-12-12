@@ -9,11 +9,18 @@ namespace JPSoftworks.DesktopToolkit.Controls.Samples;
 
 public sealed partial class MarkdownViewerExample : Page
 {
-    public MarkdownDocumentSnapshot Document { get; } = MarkdownDocumentSnapshot.Parse(
+    private const string Sample =
         """
         # Field journal
 
         A plain-text notebook for **seasonal observations**.[^survey] Jump to the [example entry](#example-entry) for a count by location.
+
+        ~~~mermaid
+        sequenceDiagram
+            accTitle: Recording a flower count
+            Observer->>Journal: Six open snowdrops
+            Journal-->>Observer: Two more than last week
+        ~~~
 
         ## Record a visit
 
@@ -67,17 +74,22 @@ public sealed partial class MarkdownViewerExample : Page
         [^survey]: Count only **fully open** flowers.
 
             Use the same patch on every visit.
-        """);
+        """;
+
+    public MarkdownDocumentSnapshot Document { get; }
 
     public MarkdownViewerExample()
     {
-        this.InitializeComponent();
-        this.Viewer.Configuration = new()
+        var configuration = new MarkdownConfiguration
         {
             SvgRenderer = new SkiaSvgRenderer(),
-            CodeHighlighter = new LexillaCodeHighlighter(),
-            EmojiProvider = new GEmojiSharpProvider()
+            CodeHighlighter = new MermaidCodeHighlighter(new LexillaCodeHighlighter()),
+            EmojiProvider = new GEmojiSharpProvider(),
+            BlockExtensions = new[] { MermaidBlockExtension.Create() },
         };
+        this.Document = MarkdownDocumentSnapshot.Parse(Sample, configuration);
+        this.InitializeComponent();
+        this.Viewer.Configuration = configuration;
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(ResourceDictionary))]

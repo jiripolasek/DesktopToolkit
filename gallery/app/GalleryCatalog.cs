@@ -216,26 +216,28 @@ internal static class GalleryCatalog
             ]),
         new(
             "markdown-editor", "Markdown editor", "Edit a README on a native Win2D document surface.", "\uE70F",
-            "MarkdownEditor Win2D GitHub rich text editor syntax outline headings lists links images tables accessibility notepad pad",
+            "MarkdownEditor Win2D GitHub rich text editor syntax outline headings lists links images tables Mermaid diagram flowchart accessibility notepad pad",
             "JPSoftworks.DesktopToolkit.Controls", "Bind MarkdownEditor.Text in two-way mode to edit a document.", [
                 GalleryLink.ForComponentSource("Markdown"),
             ], [
                 new(
-                    "Edit a document", "Open a Markdown file from the toolbar or edit the sample below.",
+                    "Edit a document", "Open a Markdown file from the toolbar or try Insert > Mermaid diagram in the sample below.",
                     () => new MarkdownEditorExample()),
                 new(
-                    "Live preview", "Expand the read-only viewer and edit a heading to see both views update.",
+                    "Live preview", "Expand the read-only viewer and change Count to Photograph in the Mermaid source to update the flowchart.",
                     () => new MarkdownPreviewExample()),
                 new("Markdown Pad", "Open the notepad-style README editor in its own window.", () => new MarkdownPadExample()),
             ], IsExperimental: true),
         new(
             "markdown-viewer", "Markdown viewer", "Read and select Markdown in a native WinUI document.", "\uE8A5",
-            "MarkdownViewer markdown readme reader hyperlinks link icons inline tokens person badge context menu registry images tables lists code tree view outline table of contents navigation",
+            "MarkdownViewer markdown readme reader hyperlinks link icons inline tokens person badge context menu registry images tables lists code Mermaid diagram sequence tree view outline table of contents navigation",
             "JPSoftworks.DesktopToolkit.Controls",
             "Share a MarkdownDocumentSnapshot between the viewer and a TreeView bound to its Outline.", [
                 GalleryLink.ForComponentSource("Markdown"),
             ], [
-                new("Read a README", "Choose a heading in Contents to scroll to its section.", () => new MarkdownViewerExample()),
+                new(
+                    "Read a README", "Read the Mermaid sequence diagram or choose a heading in Contents to jump to a section.",
+                    () => new MarkdownViewerExample()),
                 new(
                     "Link icons and actions",
                     "Hover over Contoso settings to preview the link hint. Select Maya Chen to see her profile or Logo.svg for file details.",

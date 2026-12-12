@@ -160,7 +160,7 @@ public partial class App
         foreach (var assembly in new[]
                  {
                      typeof(MarkdownEditor).Assembly, typeof(GEmojiSharpProvider).Assembly, typeof(LexillaCodeHighlighter).Assembly,
-                     typeof(SkiaSvgRenderer).Assembly
+                     typeof(MermaidBlockExtension).Assembly, typeof(SkiaSvgRenderer).Assembly
                  })
         {
             var name = assembly.GetName().Name!;

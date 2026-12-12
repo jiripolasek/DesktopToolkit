@@ -175,13 +175,27 @@ public sealed class MarkdownBlockExtension
     }
 }
 
+/// <summary>Implemented by a fenced code element that can update in place as the user edits its source.</summary>
+public interface IMarkdownCodePreview
+{
+    /// <summary>Gets whether the viewer should show this preview in place of the code, keeping its header.</summary>
+    bool HasPreview { get; }
+
+    /// <summary>Raised when the preview becomes available or the viewer should show the source again.</summary>
+    event EventHandler? PreviewChanged;
+
+    /// <summary>Updates the element for a new revision of the same fence.</summary>
+    /// <param name="context">The edited block and its current source.</param>
+    void Update(MarkdownBlockContext context);
+}
+
 /// <summary>One native presentation of a recognized block. Containers retain their Markdown children below the element.</summary>
 public sealed class MarkdownBlockContext
 {
     /// <summary>Gets the original block and its source range in this revision.</summary>
     public MarkdownBlock Block { get; }
 
-    /// <summary>Gets whether the element appears above the editable block in the editor.</summary>
+    /// <summary>Gets whether the element appears alongside the editable block in the editor.</summary>
     public bool IsEditor { get; }
 
     /// <summary>Gets the directive payload, literal body, container opening arguments, or original block text.</summary>

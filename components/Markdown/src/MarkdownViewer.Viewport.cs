@@ -322,6 +322,7 @@ public sealed partial class MarkdownViewer
             // The local style keeps host editor styles off the viewer's canvas.
             this._viewport = new MarkdownEditor { Style = new(typeof(MarkdownEditor)), IsViewerSurface = true, IsReadOnly = true };
             this._viewport.ViewerContentSizeChanged = this.InvalidateMeasure;
+            this._viewport.ViewerLineNumbersChanged = value => this.ShowCodeLineNumbers = value;
             this._viewport.Session.Recovery = this.Recovery;
             this.UpdateBlockRenderer();
             this._surface!.EffectiveViewportChanged += this.OnEffectiveViewportChanged;
@@ -336,6 +337,8 @@ public sealed partial class MarkdownViewer
         viewport.Background = this.Background;
         viewport.SetViewerPadding(this.Padding);
         viewport.MaxContentWidth = this.ContentWidthLimit;
+        viewport.CanToggleCodeLineNumbers = this.CanToggleCodeLineNumbers;
+        viewport.ShowCodeLineNumbers = this.ShowCodeLineNumbers;
         viewport.ResourceOwnerId = this.ResourceOwnerId;
         if (viewport.Configuration != this.Configuration)
         {
@@ -378,6 +381,7 @@ public sealed partial class MarkdownViewer
         this._surface!.EffectiveViewportChanged -= this.OnEffectiveViewportChanged;
         this._viewport = null;
         viewport.ViewerContentSizeChanged = null;
+        viewport.ViewerLineNumbersChanged = null;
         viewport.SetViewerBlockRenderer(null);
         viewport.Session.Recovery = new();
         viewport.Configuration = null;

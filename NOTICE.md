@@ -50,6 +50,10 @@ The optional Markdown highlighter builds selected Lexilla lexers with Scintilla 
 
 The optional Markdown emoji provider and the Gallery use GEmojiSharp by Henrik Lau Eriksson under the MIT license. [GEmojiSharp license](components/Markdown.GEmojiSharp/src/ThirdParty/GEmojiSharp.LICENSE.txt)
 
+## Mermaid diagrams
+
+The optional Markdown.Mermaid package embeds Pele by kepano. Jint runs the script and uses Acornima for parsing. The package and Gallery include the [Pele and Lucide notices](components/Markdown.Mermaid/src/ThirdParty/Pele.LICENSE.txt), [Jint license](components/Markdown.Mermaid/src/ThirdParty/Jint.LICENSE.txt) and [Acornima license](components/Markdown.Mermaid/src/ThirdParty/Acornima.LICENSE.txt).
+
 ## Svg.Skia
 
 The optional Markdown.Skia renderer and the Gallery use Svg.Skia. [Svg.Skia and dependency notices](components/Markdown.Skia/src/ThirdParty/Svg.Skia.LICENSE.txt)

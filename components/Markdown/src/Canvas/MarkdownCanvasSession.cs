@@ -107,7 +107,7 @@ internal sealed partial class MarkdownCanvasSession
     private MarkdownCanvasDocument Project(string source, MarkdownDetailsState? state = null)
     {
         return MarkdownCanvasDocument.Build(
-            this.Document.Snapshot.WithText(source), this.Document.Editing, this.Recovery,
+            this.Document.Snapshot.WithText(source, edit: true), this.Document.Editing, this.Recovery,
             detailsState: state ?? this.Document.DetailsState.ForEdit(this.Document.Source, source),
             showFrontMatter: this.Document.ShowFrontMatter);
     }

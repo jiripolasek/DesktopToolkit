@@ -2,6 +2,7 @@
     x:Class="JPSoftworks.DesktopToolkit.Controls.MarkdownPad.MarkdownPadWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:pad="using:JPSoftworks.DesktopToolkit.Controls.MarkdownPad"
     xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
     <Window.SystemBackdrop>
         <MicaBackdrop />
@@ -54,11 +55,12 @@
         </Grid>
 
         <!--  Menu  -->
-        <MenuBar
+        <pad:MarkdownPadMenuBar
+            x:Name="MainMenu"
             Grid.Row="1"
             Height="34"
             Margin="4,0">
-            <MenuBarItem Title="File" AccessKey="F">
+            <pad:MarkdownPadMenu Title="File" AccessKey="F">
                 <MenuFlyoutItem
                     Click="NewClick"
                     Icon="Page2"
@@ -92,8 +94,8 @@
                     Text="Open containing folder" />
                 <MenuFlyoutSeparator />
                 <MenuFlyoutItem Click="ExitClick" Text="Exit" />
-            </MenuBarItem>
-            <MenuBarItem Title="Edit" AccessKey="E">
+            </pad:MarkdownPadMenu>
+            <pad:MarkdownPadMenu Title="Edit" AccessKey="E">
                 <MenuFlyoutItem
                     x:Name="UndoItem"
                     Click="UndoClick"
@@ -161,8 +163,8 @@
                     Click="JumpClick"
                     KeyboardAcceleratorTextOverride="Ctrl+Shift+O"
                     Text="Go to heading..." />
-            </MenuBarItem>
-            <MenuBarItem Title="Insert" AccessKey="I">
+            </pad:MarkdownPadMenu>
+            <pad:MarkdownPadMenu Title="Insert" AccessKey="I">
                 <MenuFlyoutItem
                     x:Name="LinkItem"
                     Click="LinkClick"
@@ -186,6 +188,10 @@
                         <FontIcon Glyph="&#xF0E2;" />
                     </MenuFlyoutItem.Icon>
                 </MenuFlyoutItem>
+                <MenuFlyoutItem
+                    x:Name="MermaidItem"
+                    Click="MermaidClick"
+                    Text="Mermaid diagram" />
                 <MenuFlyoutSeparator />
                 <MenuFlyoutItem
                     x:Name="FootnoteItem"
@@ -203,8 +209,8 @@
                     x:Name="MetadataItem"
                     Click="MetadataClick"
                     Text="Document metadata" />
-            </MenuBarItem>
-            <MenuBarItem Title="Format" AccessKey="O">
+            </pad:MarkdownPadMenu>
+            <pad:MarkdownPadMenu Title="Format" AccessKey="O">
                 <ToggleMenuFlyoutItem
                     x:Name="BoldItem"
                     Click="BoldClick"
@@ -327,8 +333,8 @@
                     Click="SettingsClick"
                     Icon="Font"
                     Text="Font..." />
-            </MenuBarItem>
-            <MenuBarItem Title="View" AccessKey="V">
+            </pad:MarkdownPadMenu>
+            <pad:MarkdownPadMenu Title="View" AccessKey="V">
                 <MenuFlyoutSubItem Icon="Zoom" Text="Zoom">
                     <MenuFlyoutItem
                         Click="ZoomInClick"
@@ -398,15 +404,15 @@
                     Click="SettingsClick"
                     Icon="Setting"
                     Text="Settings..." />
-            </MenuBarItem>
-            <MenuBarItem Title="Help" AccessKey="H">
+            </pad:MarkdownPadMenu>
+            <pad:MarkdownPadMenu Title="Help" AccessKey="H">
                 <MenuFlyoutItem
                     Click="GuideClick"
                     Icon="Help"
                     Text="Markdown guide" />
                 <MenuFlyoutItem Click="AboutClick" Text="About Markdown Pad" />
-            </MenuBarItem>
-        </MenuBar>
+            </pad:MarkdownPadMenu>
+        </pad:MarkdownPadMenuBar>
 
         <!--  Toolbar: plain buttons with scoped lightweight styling, so they stay flat and compact.  -->
         <Grid
@@ -816,7 +822,8 @@
                         x:Name="Reader"
                         Grid.Row="1"
                         Padding="16,0,16,16"
-                        AutomationProperties.Name="Preview" />
+                        AutomationProperties.Name="Preview"
+                        CanToggleCodeLineNumbers="True" />
                 </Grid>
             </Border>
 

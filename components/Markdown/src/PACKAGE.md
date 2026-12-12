@@ -14,6 +14,7 @@ Install `JPSoftworks.DesktopToolkit.Controls.Markdown`. Add both controls to a p
     <controls:MarkdownEditor x:Name="Editor"
         Text="{x:Bind ViewModel.Markdown, Mode=TwoWay}" />
     <controls:MarkdownViewer x:Name="Preview" Grid.Column="1"
+        CanToggleCodeLineNumbers="True"
         Document="{x:Bind Editor.Document, Mode=OneWay}" />
 </Grid>
 ```
@@ -22,6 +23,8 @@ Set `DocumentUri` on both controls to resolve relative links and images. Bind a 
 
 - **Editing** - Use `Editor.Formatting` for toolbar state. Set or restore a directed selection with `Selection` and `TrySetSelection`. Use `PasteAsync()` for rich clipboard data or `PastePlainTextAsync()` for literal text. Both report whether an edit was applied. Use `ReplaceSource` for one undoable edit and `LoadSource` for a new file.
 - **Search** - Ctrl+F works in both controls. Ctrl+H opens Replace in the editor. Use `FindAll`, `RevealMatch` and `ReplaceAll` with a custom UI.
+- **Code blocks** - Turn off **... > Word wrap** in the editor (`Editor.WrapCodeLines = false`) to scroll wide code blocks outside tables horizontally.
+- **Line numbers** - Each control has its own `ShowCodeLineNumbers` setting, off by default. `CanToggleCodeLineNumbers` adds **... > Line numbers** to visible code headers. It defaults to `true` on the editor and `false` on the viewer. The example enables it on both. Numbering starts at 1 in each code block outside tables and skips wrapped continuations and rendered diagrams.
 - **Large documents** - Both controls use Win2D for every document. Large documents virtualize automatically. A positive `ViewportRenderingThreshold` also enables windowed layout at the specified source length.
 
 ## Configure the host
@@ -44,6 +47,7 @@ The base package includes the Windows renderer for basic SVG artwork. To use you
 | --- | --- |
 | [JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown.Lexilla/src/PACKAGE.md) | Set `CodeHighlighter = new LexillaCodeHighlighter()` for C#, C++, JavaScript, JSON, HTML, XML/XAML and YAML. |
 | [JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown.GEmojiSharp/src/PACKAGE.md) | Set `EmojiProvider = new GEmojiSharpProvider()` for GitHub shortcodes and artwork such as `:shipit:`. |
+| [JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown.Mermaid/src/PACKAGE.md) | Add `MermaidBlockExtension.Create()` to `BlockExtensions` for offline diagrams and use `MermaidCodeHighlighter` to color their source. |
 | [JPSoftworks.DesktopToolkit.Controls.Markdown.Skia](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown.Skia/src/PACKAGE.md) | Set `SvgRenderer = new SkiaSvgRenderer()` for SVGs with text, including Shields badges. |
 
 The package targets .NET 8, 10, and 11 on Windows 10 version 2004 or later.

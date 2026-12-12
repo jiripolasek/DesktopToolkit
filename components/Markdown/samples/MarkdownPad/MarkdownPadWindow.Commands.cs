@@ -191,6 +191,11 @@ public sealed partial class MarkdownPadWindow
         this.Editor.InsertFootnote();
     }
 
+    private void MermaidClick(object sender, RoutedEventArgs args)
+    {
+        this.Editor.TryInsertBlock("mermaid");
+    }
+
     private void DefinitionListClick(object sender, RoutedEventArgs args)
     {
         this.Editor.InsertDefinitionList();

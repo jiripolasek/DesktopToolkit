@@ -1,0 +1,7 @@
+#nullable enable
+JPSoftworks.DesktopToolkit.Controls.MermaidBlockExtension
+JPSoftworks.DesktopToolkit.Controls.MermaidCodeHighlighter
+JPSoftworks.DesktopToolkit.Controls.MermaidCodeHighlighter.Highlight(string! language, string! text) -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan>!
+JPSoftworks.DesktopToolkit.Controls.MermaidCodeHighlighter.Languages.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage!>!
+JPSoftworks.DesktopToolkit.Controls.MermaidCodeHighlighter.MermaidCodeHighlighter(JPSoftworks.DesktopToolkit.Controls.IMarkdownCodeHighlighter? fallback = null) -> void
+static JPSoftworks.DesktopToolkit.Controls.MermaidBlockExtension.Create() -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockExtension!

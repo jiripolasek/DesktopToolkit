@@ -46,6 +46,12 @@ public sealed partial class MarkdownEditorExample : Page
 
                                   ### Survey route
 
+                                  ~~~mermaid
+                                  flowchart LR
+                                      accTitle: Survey route
+                                      Wall[South wall] --> Hedge[North hedge] --> Orchard
+                                  ~~~
+
                                   <ol start="3">
                                   <li>Inspect the <strong>south wall</strong>.
                                     <ul><li>Count open flowers.</li><li>Photograph the first cluster.</li></ul>
@@ -72,17 +78,15 @@ public sealed partial class MarkdownEditorExample : Page
                                   return observations.Count(flower => flower.IsOpen);
                                   ~~~
 
-                                  ~~~mermaid
-                                  flowchart LR
-                                      Survey --> Record
-                                  ~~~
-
                                   [^count]: Count only flowers that have opened fully.
                                   """;
 
     private readonly MarkdownConfiguration _configuration = new()
     {
-        SvgRenderer = new SkiaSvgRenderer(), CodeHighlighter = new LexillaCodeHighlighter(), EmojiProvider = new GEmojiSharpProvider()
+        SvgRenderer = new SkiaSvgRenderer(),
+        CodeHighlighter = new MermaidCodeHighlighter(new LexillaCodeHighlighter()),
+        EmojiProvider = new GEmojiSharpProvider(),
+        BlockExtensions = new[] { MermaidBlockExtension.Create() },
     };
 
     private MarkdownDraftSource? _sourceView;
@@ -126,6 +130,11 @@ public sealed partial class MarkdownEditorExample : Page
     private void InsertFootnote(object sender, RoutedEventArgs args)
     {
         this.Editor.InsertFootnote();
+    }
+
+    private void InsertMermaid(object sender, RoutedEventArgs args)
+    {
+        this.Editor.TryInsertBlock("mermaid");
     }
 
     private async void InsertMetadata(object sender, RoutedEventArgs args)

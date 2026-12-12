@@ -54,6 +54,21 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         nameof(IsReadOnly), typeof(bool), typeof(MarkdownEditor),
         new PropertyMetadata(false, (o, e) => ((MarkdownEditor)o).SetReadOnly((bool)e.NewValue)));
 
+    /// <summary>Identifies the WrapCodeLines dependency property.</summary>
+    public static readonly DependencyProperty WrapCodeLinesProperty = DependencyProperty.Register(
+        nameof(WrapCodeLines), typeof(bool), typeof(MarkdownEditor),
+        new PropertyMetadata(true, (o, _) => ((MarkdownEditor)o).ChangeCodeDisplay()));
+
+    /// <summary>Identifies the ShowCodeLineNumbers dependency property.</summary>
+    public static readonly DependencyProperty ShowCodeLineNumbersProperty = DependencyProperty.Register(
+        nameof(ShowCodeLineNumbers), typeof(bool), typeof(MarkdownEditor),
+        new PropertyMetadata(false, (o, _) => ((MarkdownEditor)o).ChangeCodeDisplay()));
+
+    /// <summary>Identifies the CanToggleCodeLineNumbers dependency property.</summary>
+    public static readonly DependencyProperty CanToggleCodeLineNumbersProperty = DependencyProperty.Register(
+        nameof(CanToggleCodeLineNumbers), typeof(bool), typeof(MarkdownEditor),
+        new PropertyMetadata(true, (o, _) => ((MarkdownEditor)o).PositionCodeHeaders()));
+
     /// <summary>Identifies the RenderResources dependency property.</summary>
     public static readonly DependencyProperty RenderResourcesProperty = DependencyProperty.Register(
         nameof(RenderResources), typeof(ResourceDictionary), typeof(MarkdownEditor),
@@ -170,6 +185,8 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
     internal Action? ViewerContentSizeChanged { get; set; }
 
+    internal Action<bool>? ViewerLineNumbersChanged { get; set; }
+
     private int CodeTabSize => this.Configuration?.EditorCodeTabSize ?? MarkdownConfiguration.DefaultCodeTabSize;
 
     private MarkdownCodeBlockHeaderOptions CodeHeaderOptions => this.IsViewerSurface
@@ -187,6 +204,23 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
     /// <summary>Gets or sets whether text can be changed. Reading and selection are available in either mode.</summary>
     public bool IsReadOnly { get => (bool)this.GetValue(IsReadOnlyProperty); set => this.SetValue(IsReadOnlyProperty, value); }
+
+    /// <summary>Gets or sets whether code blocks outside tables wrap long lines. The default is true.</summary>
+    public bool WrapCodeLines { get => (bool)this.GetValue(WrapCodeLinesProperty); set => this.SetValue(WrapCodeLinesProperty, value); }
+
+    /// <summary>Gets or sets whether to number lines in code blocks outside tables. The default is false.</summary>
+    public bool ShowCodeLineNumbers
+    {
+        get => (bool)this.GetValue(ShowCodeLineNumbersProperty);
+        set => this.SetValue(ShowCodeLineNumbersProperty, value);
+    }
+
+    /// <summary>Gets or sets whether users can toggle line numbers from code block headers. The default is true.</summary>
+    public bool CanToggleCodeLineNumbers
+    {
+        get => (bool)this.GetValue(CanToggleCodeLineNumbersProperty);
+        set => this.SetValue(CanToggleCodeLineNumbersProperty, value);
+    }
 
     /// <summary>Gets or sets the document URI used to resolve relative links and images.</summary>
     public Uri? DocumentUri { get => (Uri?)this.GetValue(DocumentUriProperty); set => this.SetValue(DocumentUriProperty, value); }
@@ -605,6 +639,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         this.CloseSourceSurface();
         this.ResetInput();
         var dialect = this.Configuration?.ReadFeatures ?? MarkdownFeatures.GitHub;
+        this._layout?.ClearCodeOffsets();
         this.Session.Load(MarkdownDocumentSnapshot.Parse(source, dialect, this.Configuration?.EmojiProvider, this.Configuration?.Registry));
     }
 
@@ -853,6 +888,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
         this.CloseSourceSurface();
         this.ResetInput();
+        this._layout?.ClearCodeOffsets();
         this.Session.Load(this.Document);
     }
 
@@ -931,10 +967,13 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                     this._input.FocusState != FocusState.Unfocused && !this.IsReadOnly, this.Bitmap, this.LinkIconBitmap, this.HoveredLink);
                 if (this._selectionDrop is { } drop && this._dragDocument == this.Session.Document && this._layout is { } layout)
                 {
-                    var rect = layout.Caret(this.Session.Document, drop.Position, drop.Trailing);
-                    rect.Y -= this.ScrollOffset;
-                    rect.Width = 3;
-                    e.DrawingSession.FillRectangle(rect, layout.Ink.Link);
+                    var rect = layout.VisibleCaret(this.Session.Document, drop.Position, drop.Trailing);
+                    if (rect.Width > 0)
+                    {
+                        rect.Y -= this.ScrollOffset;
+                        rect.Width = 3;
+                        e.DrawingSession.FillRectangle(rect, layout.Ink.Link);
+                    }
                 }
 
                 // A pointed grip or breadcrumb level outlines its block; an open breadcrumb outlines the grip's block.
@@ -1125,7 +1164,11 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         }
 
         var width = this._scroll.ViewportWidth > 0 ? Math.Min(canvas.ActualWidth, this._scroll.ViewportWidth) : canvas.ActualWidth;
+        var wrap = this.IsViewerSurface || this.WrapCodeLines;
+        var lineNumbers = this.ShowCodeLineNumbers;
+        var codeDisplayChanged = this._layout.WrapCodeLines != wrap || this._layout.ShowCodeLineNumbers != lineNumbers;
         if (destination is null
+            && !codeDisplayChanged
             && !picturesResized
             && !this._previewMeasureDirty
             && this._arranged == this.Session.Document
@@ -1140,9 +1183,19 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         var top = this.ScrollOffset;
         var doc = this.Session.Document;
         var layout = this._layout;
+        var caret = doc.PartAt(this.Session.Selection.Active);
+        var focusedCode = !this.IsViewerSurface && caret.Kind == CanvasParagraphKind.Code && this._input.FocusState != FocusState.Unfocused;
+        var freshCode = focusedCode && this._arranged is null && !wrap;
+        var revealCode = false;
+        if (focusedCode && this._arranged == doc && (codeDisplayChanged || !wrap && Math.Abs(this._width - width) >= .1))
+        {
+            var oldCaret = layout.Caret(doc, this.Session.Selection.Active, this._trailing);
+            revealCode = oldCaret.Bottom > top && oldCaret.Top < top + canvas.ActualHeight;
+        }
+
         var keepAnchor = this._viewerScrollHost is null
-            ? picturesResized || doc.UseViewport || this._viewerThreshold > 0 || layout.HasWindowedLinkIcons
-            : this._viewerVisibleInParent && (picturesResized || this._previewMeasureDirty || layout.HasWindowedLinkIcons);
+            ? codeDisplayChanged || picturesResized || doc.UseViewport || this._viewerThreshold > 0 || layout.HasWindowedLinkIcons
+            : this._viewerVisibleInParent && (codeDisplayChanged || picturesResized || this._previewMeasureDirty || layout.HasWindowedLinkIcons);
         if (destination is null
             && this._arranged == doc
             && top > 0
@@ -1166,7 +1219,9 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             doc.ConfigureViewerBlocks(this._viewerBlockRenderer is not null);
         }
 
-        var caret = doc.PartAt(this.Session.Selection.Active);
+        layout.WrapCodeLines = wrap;
+        layout.ShowCodeLineNumbers = lineNumbers;
+        layout.ShowCodePreviews = this.ShowCodePreviews;
         var adjusted = destination is { } target ? Math.Clamp(target.Top, 0, Math.Max(0, layout.Height - canvas.ActualHeight)) : top;
         // A new measurement can move the window to a different set of previews.
         for (var pass = 0;; pass++)
@@ -1260,6 +1315,15 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         }
 
         this.PositionCodeHeaders();
+        if (revealCode)
+        {
+            this.Reveal(this.Session.Selection.Active);
+        }
+        else if (freshCode && layout.ScrolledCode(caret) is { } code)
+        {
+            this.RevealCodePosition(code, layout.Caret(doc, this.Session.Selection.Active, this._trailing));
+        }
+
         this.PositionAlertTitles();
         this.PositionDisclosureButtons();
         this.PositionImageFallbacks();
@@ -1269,8 +1333,16 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         this.RefreshPointerCursor();
     }
 
+    private void ChangeCodeDisplay()
+    {
+        this._preferredX = null;
+        this.ArrangeDocument();
+        this._canvas?.Invalidate();
+    }
+
     private void PositionCodeHeaders()
     {
+        this.PositionCodeScrollBars();
         var rows = this._layout?.CodeHeaders;
         var count = rows?.Count ?? 0;
         while (this.CodeHeaders.Count > count)
@@ -1285,6 +1357,10 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             if (i == this.CodeHeaders.Count)
             {
                 var added = new MarkdownCodeBlockHeader();
+                added.WrapItem.RegisterPropertyChangedCallback(
+                    ToggleMenuFlyoutItem.IsCheckedProperty, (_, _) => this.CodeOptionToggled(WrapCodeLinesProperty, added.WrapItem.IsChecked));
+                added.LineNumbersItem.RegisterPropertyChangedCallback(
+                    ToggleMenuFlyoutItem.IsCheckedProperty, (_, _) => this.CodeOptionToggled(ShowCodeLineNumbersProperty, added.LineNumbersItem.IsChecked));
                 added.LanguageButton.Click += (_, _) =>
                 {
                     if (added.Target is { } target)
@@ -1306,14 +1382,41 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
             header.Target = editable ? part : null;
             header.LanguageButton.IsTabStop = !this.IsCompact;
+            header.OverflowButton.IsTabStop = !this.IsCompact;
+            var showWrap = !this.IsViewerSurface && part.Table is null && options.HasFlag(MarkdownCodeBlockHeaderOptions.Language);
+            var showNumbersOption = this.CanToggleCodeLineNumbers && part.Table is null && !this._layout!.BoxFor(part).IsReplacement;
             header.Update(
                 options, part.FenceInfo, options.HasFlag(MarkdownCodeBlockHeaderOptions.CopyButton) ? part.CodeBody : "", this.FontSize,
-                this.Configuration, editable, this.Recovery);
+                this.Configuration, showWrap ? this.WrapCodeLines : null, showNumbersOption ? this.ShowCodeLineNumbers : null, editable, this.Recovery);
             header.Width = bounds.Width;
             header.Height = bounds.Height;
             Canvas.SetLeft(header, bounds.X);
             Canvas.SetTop(header, bounds.Y);
         }
+    }
+
+    private void CodeOptionToggled(DependencyProperty property, bool enabled)
+    {
+        if (enabled == (bool)this.GetValue(property))
+        {
+            return;
+        }
+
+        if (property == ShowCodeLineNumbersProperty)
+        {
+            if (!this.CanToggleCodeLineNumbers)
+            {
+                return;
+            }
+
+            if (this.IsViewerSurface)
+            {
+                this.ViewerLineNumbersChanged?.Invoke(enabled);
+                return;
+            }
+        }
+
+        this.SetValue(property, enabled);
     }
 
     private object? RenderValue(string key)
@@ -1957,6 +2060,11 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         this._pendingReveal = null;
         var trailing = alignToTop is null ? this._trailing : !alignToTop.Value;
         var rect = this._layout.Caret(this.Session.Document, position, trailing);
+        if (!this._layout.WrapCodeLines && this._layout.ScrolledCode(this.Session.Document.PartAt(position)) is { } code)
+        {
+            this.RevealCodePosition(code, rect);
+        }
+
         var top = this.ScrollOffset;
         var height = this._scroll.ViewportHeight;
         if (this._viewerScrollHost is not null)
@@ -1997,6 +2105,11 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         {
             // Keep the requested text as the anchor even when its estimated position changes.
             this.ArrangeDocument(new(offset, offset - rect.Top, Position: position, Trailing: trailing));
+            if (this._arranged == this.Session.Document && this._layout is { WrapCodeLines: false } layout
+                && layout.ScrolledCode(this.Session.Document.PartAt(position)) is { } realized)
+            {
+                this.RevealCodePosition(realized, layout.Caret(this.Session.Document, position, trailing));
+            }
         }
         else
         {

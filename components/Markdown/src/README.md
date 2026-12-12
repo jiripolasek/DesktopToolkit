@@ -291,7 +291,11 @@ Set `IsReadOnly` to read the same layout. `Document` exposes the blocks, inlines
 
 The canvas displays GitHub task items, alerts, fenced code, inline formatting, links, pictures, pipe tables and common README HTML. HTML table cells support `rowspan`, `colspan`, rich text and breaks. The editor keeps the original markup and edits the affected source ranges. Each fenced `MarkdownBlock` exposes its language, arguments and body, including Mermaid diagrams shown as editable code.
 
-Use a local `RenderResources` dictionary to customize the canvas. Brush keys include `BodyForeground`, `LinkForeground`, `TableBorderBrush`, `TableAlternateRowBackground`, `CodeBlockBackground`, `SelectionBackground`, `SelectionForeground` and `TipForeground`. Call `RefreshRendering` after changing a brush in place. Arbitrary HTML layout, math typesetting and Mermaid diagram drawing are outside the current rendering coverage.
+To render [Mermaid diagrams](../../Markdown.Mermaid/src/README.md), add `MermaidBlockExtension.Create()` from the optional Markdown.Mermaid package to `BlockExtensions` before loading the document. The editor shows the diagram below the source. The viewer keeps the code header and falls back to selectable code when a diagram cannot render. Both controls can expand a scaled-down diagram for zooming and panning.
+
+Set `CodeHighlighter = new MermaidCodeHighlighter()` to color the source and add Mermaid to the language picker. Use `new MermaidCodeHighlighter(new LexillaCodeHighlighter())` to include Lexilla's languages too.
+
+Use a local `RenderResources` dictionary to customize the canvas. Brush keys include `BodyForeground`, `LinkForeground`, `TableBorderBrush`, `TableAlternateRowBackground`, `CodeBlockBackground`, `SelectionBackground`, `SelectionForeground` and `TipForeground`. Call `RefreshRendering` after changing a brush in place. Arbitrary HTML layout and math typesetting are outside the current rendering coverage.
 
 The editor puts 16 DIPs between ordinary blocks, 24 before headings, and 4 between list items. Set `ParagraphSpacing`, `HeadingSpacing`, and `ListItemSpacing` to change those gaps. Each nesting level adds 16 DIPs. The editor and viewer share `HeadingRuleBrush`, `HeadingRuleThickness` (1 DIP), and `HeadingRulePaddingScale` (0.3 times the heading font size) for H1 and H2. Set `HeadingRuleThickness` to zero to remove the divider and its padding in the editor. While editing inside a div, `ContainerOutlineBrush` draws a dashed outline around its contents.
 
@@ -313,6 +317,21 @@ var configuration = new MarkdownConfiguration
     EditorCodeBlockHeader = MarkdownCodeBlockHeaderOptions.None,
     ViewerCodeBlockHeader = MarkdownCodeBlockHeaderOptions.Language | MarkdownCodeBlockHeaderOptions.CopyButton,
 };
+```
+
+**Word wrap** is an editor-only option, on by default. Turn off **... > Word wrap** in a code header or set `editor.WrapCodeLines = false` to keep long code lines on one row. Each wide block outside tables has its own horizontal scrollbar and supports Shift+wheel.
+
+**Line numbers** apply to code blocks outside tables. Each block starts at 1. Wrapped continuations and rendered diagrams have no numbers. The editor and viewer keep separate settings even when they share the same document and configuration. Changing either setting leaves the Markdown source and undo history unchanged.
+
+- `ShowCodeLineNumbers` controls whether numbers appear. It defaults to `false` on both controls.
+- `CanToggleCodeLineNumbers` lets users choose **... > Line numbers** when a code block has a visible header. It defaults to `true` on the editor and `false` on the viewer. Enabling it does not add a header.
+
+For example, the host can keep line numbers on in the editor and let readers choose whether to show them in the viewer.
+
+```csharp
+editor.ShowCodeLineNumbers = true;
+editor.CanToggleCodeLineNumbers = false;
+viewer.CanToggleCodeLineNumbers = true;
 ```
 
 Click the language or choose **Code language** from the code body's context menu. Select a language or enter a custom identifier. Highlighters can expose suggestions and aliases through `IMarkdownCodeHighlighter.Languages`. Hosts can call `MarkdownEditor.SetCodeLanguage` for the block at the caret. Changing a language or an alert type from its title preserves the body and takes one undo step.
@@ -638,7 +657,9 @@ Check **the result**.
 
 Use `ExtensionId`, `ExtensionContent` and `IsContainer` on a `MarkdownBlock` to inspect a match. Grammar rules produce `MarkdownBlockKind.Custom` nodes. Longer markers take priority. For ties and structural rules the first matching registration wins. Keep predicates pure and thread-safe. Each id must be unique ignoring case.
 
-Return a fresh WinUI element for each factory call. The viewer asks its `BlockRendering` handler first. A registered leaf replaces the viewer's default presentation. A registered container supplies a heading above the native children. In the editor, both kinds get a preview above the editable content. `context.IsEditor` distinguishes the two. A null result or a failed factory leaves a native fallback. For asynchronous work, cancel outstanding requests on `Unloaded`. Both controls create elements near the visible area when they use viewport layout. Scrolling away and back can call the factory again for the same block. Keep persistent state in the host or document. Unseen blocks start with estimated heights and the controls reflow as measurements arrive.
+For fenced code, return an element implementing `IMarkdownCodePreview` to update a visible preview in place. The controls call `Update` when the same fence is edited. The viewer keeps the configured code header and Copy action. Set `HasPreview` to false and raise `PreviewChanged` to show the original code below an error. The editor places live previews below the editable code. Set `editor.ShowCodePreviews = false` to hide fenced code previews while a separate viewer is visible.
+
+Return a fresh WinUI element for each factory call. The viewer asks its `BlockRendering` handler first. A registered leaf replaces the viewer's default presentation. A registered container supplies a heading above the native children. The editor places previews above the editable content except for live code previews. `context.IsEditor` distinguishes the two controls. A null result or a failed factory leaves a native fallback. For asynchronous work, cancel outstanding requests on `Unloaded`. Both controls create elements near the visible area when they use viewport layout. Scrolling away and back can call the factory again for the same block. Keep persistent state in the host or document. Unseen blocks start with estimated heights and the controls reflow as measurements arrive.
 
 In the document editor, click a preview to select its whole block, including its Markdown markers. Drag the preview or its six-dot handle to move it. Right-click the preview for block commands. In the checklist sample, drag the title to move the visit or the progress bar to move the task list. Hover over the paragraph or an individual task to drag its own handle, even when the visit is selected. A task moves with its subtasks.
 

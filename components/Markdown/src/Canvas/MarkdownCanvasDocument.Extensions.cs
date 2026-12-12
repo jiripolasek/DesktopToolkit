@@ -16,6 +16,8 @@ internal sealed class CanvasBlockPreview(MarkdownBlock block, CanvasBlock group)
 
     internal bool IsHostReplacement { get; set; }
 
+    internal bool IsCodePreview { get; set; }
+
     internal bool ReplacesContent =>
         this.IsHostReplacement || !this.Block.IsContainer || this.Owner.Syntax is ExtensionContainer { Count: 0 };
 
