@@ -345,6 +345,7 @@ public partial class App : Application
         var grip = Descendants(list.HeaderRow).OfType<Thumb>().Single(thumb => AutomationProperties.GetAutomationId(thumb) == "nameResize");
         var selectAll = Descendants(list.HeaderRow).OfType<CheckBox>().Single();
         var row = (ListViewItem)list.ListView.ContainerFromIndex(0);
+        Check(grip.Parent is not null, "The resize thumb needs a logical parent to start a drag.");
         Check(grip.IsTabStop && grip.TabIndex > header.TabIndex && AutomationProperties.GetName(grip).Contains("Name", StringComparison.Ordinal),
             "The templated resize grip lost its keyboard order or accessible name.");
         Check(header.FontSize == 17 && row.MinHeight == 36
