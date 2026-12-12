@@ -117,6 +117,22 @@ public sealed partial class MarkdownViewer : Control
     {
         this.ConnectRecovery();
         this.DefaultStyleKey = typeof(MarkdownViewer);
+        this.Loaded += (_, _) =>
+        {
+            if (this._unboundedMeasure)
+            {
+                this.InvalidateMeasure();
+            }
+        };
+        this.Unloaded += (_, _) =>
+        {
+            this.StopObservingScrollAncestors(0);
+            this._parentScroller = null;
+            if (this._unboundedMeasure)
+            {
+                this.InvalidateMeasure();
+            }
+        };
         this.PreviewKeyDown += (_, e) =>
         {
             if (this.Configuration?.IsFindBarEnabled != false)

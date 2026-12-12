@@ -1604,11 +1604,12 @@ public sealed partial class MarkdownEditor
                     var page = layout.Hit(new(this._preferredX.Value, Math.Clamp(y, 0, layout.Height)));
                     next = page.Position;
                     this._trailing = page.Trailing;
-                    this._scroll.ChangeView(
-                        null,
-                        Math.Clamp(
-                            this.ScrollOffset + (key == VirtualKey.PageDown ? distance : -distance), 0, this._scroll.ScrollableHeight),
-                        null, true);
+                    var offset = Math.Clamp(this.ScrollOffset + (key == VirtualKey.PageDown ? distance : -distance), 0, this._scroll.ScrollableHeight);
+                    if (this._viewerScrollHost is null || Math.Abs(offset - this.ScrollOffset) >= .5)
+                    {
+                        this.ChangeScrollOffset(offset);
+                    }
+
                     break;
                 }
 

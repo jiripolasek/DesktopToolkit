@@ -5,7 +5,9 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Windows.Foundation;
+using Windows.System;
 
 namespace JPSoftworks.DesktopToolkit.Controls.MarkdownControlTests;
 
@@ -275,7 +277,9 @@ public partial class App
         await WaitFor(() => Math.Abs(viewer.ActualWidth - shortWidth) <= 1, () => "The empty viewer did not grow again.");
 
         await this.ViewerMeasuresImagesAtTheOfferedWidth();
-        await this.ViewerCapsUnboundedHeight();
+        await this.ViewerUsesParentScrollingAtUnboundedHeight();
+        await this.ViewerNavigatesWithinAPartlyVisibleReply();
+        await this.ReaderKeepsPositionWhenAnImageLoads(useParentScroll: true);
     }
 
     private async Task ViewerMeasuresImagesAtTheOfferedWidth()
@@ -311,30 +315,206 @@ public partial class App
             () => $"Loading the image did not update its intrinsic width ({viewer.ActualWidth}).");
     }
 
-    private async Task ViewerCapsUnboundedHeight()
+    private async Task ViewerUsesParentScrollingAtUnboundedHeight()
     {
-        var viewer = new MarkdownViewer { Text = string.Concat(Enumerable.Repeat("A paragraph.\n\n", 320)) };
-        var pageScroll = new ScrollViewer { Content = new StackPanel { Children = { viewer } } };
+        var source = "```text\nfirst line\nsecond line\n```\n\n| Name | Count |\n| --- | ---: |\n"
+                     + string.Concat(Enumerable.Repeat("| Sample | 42 |\n", 40)) + "\n"
+                     + string.Concat(Enumerable.Repeat("A paragraph.\n\n", 800)) + "## End of reply";
+        var viewer = new MarkdownViewer { Text = source };
+        var messages = new StackPanel
+        {
+            Children = { new TextBlock { Text = "Conversation" }, viewer, new TextBlock { Text = "Next reply" } },
+        };
+        var pageScroll = new ScrollViewer
+        {
+            Width = 480, Height = 260, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = messages,
+        };
         this._window.Content = pageScroll;
-        await WaitForReader(viewer);
+        var reader = await WaitForReader(viewer);
         var scroll = ViewerScroll(viewer);
         await WaitFor(
-            () => Math.Abs(viewer.ActualHeight - viewer.XamlRoot.Size.Height) <= 1 && scroll.ScrollableHeight > viewer.ActualHeight,
-            () => $"An unbounded page gave the long viewer {viewer.ActualHeight} DIPs in a {viewer.XamlRoot.Size.Height}-DIP window.");
-        scroll.ChangeView(null, viewer.ActualHeight, null, true);
-        await WaitFor(() => scroll.VerticalOffset > 0 && pageScroll.VerticalOffset == 0, () => "The document did not scroll inside the viewer.");
+            () => viewer.ActualHeight > 16_384 && Math.Abs(viewer.ActualHeight - reader.ViewerContentSize.Height) <= 1
+                  && pageScroll.ScrollableHeight > viewer.ActualHeight / 2
+                  && reader.ViewportElement.ActualHeight <= pageScroll.ViewportHeight + 1
+                  && scroll.VerticalScrollMode == ScrollMode.Disabled
+                  && scroll.ComputedVerticalScrollBarVisibility == Visibility.Collapsed,
+            () => $"The {reader.ViewerContentSize.Height}-DIP reply occupied {viewer.ActualHeight} DIPs with {pageScroll.ScrollableHeight} DIPs of page scrolling.");
+
+        var middle = viewer.ActualHeight / 2;
+        pageScroll.ChangeView(null, middle, null, true);
+        await WaitFor(
+            () => Math.Abs(pageScroll.VerticalOffset - middle) <= 1 && reader.ScrollOffset > 0
+                  && Math.Abs(reader.TransformToVisual(viewer).TransformPoint(default).Y - reader.ScrollOffset) <= 1
+                  && reader.Layout!.Covers(reader.ScrollOffset, reader.ViewportElement.ActualHeight),
+            () => $"Scrolling the page to {pageScroll.VerticalOffset} left the reader at {reader.ScrollOffset}.");
+
+        pageScroll.ZoomMode = ZoomMode.Enabled;
+        pageScroll.ChangeView(null, middle / 4, .25f, true);
+        await WaitFor(
+            () => pageScroll.ZoomFactor == .25f && reader.ViewportElement.ActualHeight >= 4 * pageScroll.ViewportHeight - 1,
+            () => $"The zoomed page used a {reader.ViewportElement.ActualHeight}-DIP drawing surface.");
+        pageScroll.ChangeView(null, middle, 1, true);
+        await WaitFor(() => pageScroll.ZoomFactor == 1, () => "The page did not return to its original zoom.");
+
+        messages.Margin = new Thickness(0, 320, 0, 0);
+        pageScroll.BringIntoViewOnFocusChange = false;
+        var heading = viewer.Document.Outline.Single();
+        Check(viewer.ScrollToHeading(heading), "Heading navigation did not find the end of the reply.");
+        await WaitFor(
+            () => pageScroll.VerticalOffset > viewer.ActualHeight / 2
+                  && reader.Layout?.Boxes[^1] is { } last
+                  && reader.ViewportElement.TransformToVisual(pageScroll).TransformPoint(new(0, last.Bounds.Top - reader.ScrollOffset)).Y
+                      is >= 0 and < 260,
+            () => $"The page did not reveal the final heading at offset {pageScroll.VerticalOffset}.");
+        pageScroll.BringIntoViewOnFocusChange = true;
+        messages.Margin = default;
+
+        var footer = new Border { Height = 460 };
+        messages.Children.Add(footer);
+        await WaitFor(() => pageScroll.ScrollableHeight > viewer.ActualHeight, () => "The page did not lay out the footer.");
+        pageScroll.ChangeView(null, pageScroll.ScrollableHeight, null, true);
+        await WaitFor(
+            () => pageScroll.VerticalOffset > viewer.ActualHeight && reader.ViewportElement.ActualHeight <= pageScroll.ViewportHeight + 1,
+            () => "The reply did not scroll fully offscreen with a viewport-sized drawing surface.");
+        Check(viewer.ScrollToAnchor(new(heading.SourceStart, 0, false)), "The viewer rejected a valid source anchor.");
+        await WaitFor(
+            () => reader.Layout?.Boxes[^1] is { } last
+                  && reader.ViewportElement.TransformToVisual(pageScroll).TransformPoint(new(0, last.Bounds.Top - reader.ScrollOffset)).Y
+                      is >= 0 and < 260,
+            () => "Restoring an anchor did not reveal the final heading from offscreen.");
+        messages.Children.Remove(footer);
+
         viewer.MaxHeight = 120;
-        await WaitFor(() => viewer.ActualHeight == 120 && scroll.ScrollableHeight > 120, () => "The host's smaller height limit was ignored.");
+        await WaitFor(
+            () => viewer.ActualHeight == 120 && pageScroll.ScrollableHeight == 0 && scroll.ScrollableHeight > 120
+                  && scroll.ComputedVerticalScrollBarVisibility == Visibility.Visible,
+            () => "The host's smaller height limit did not restore scrolling inside the viewer.");
+        scroll.ChangeView(null, 500, null, true);
+        await WaitFor(() => Math.Abs(scroll.VerticalOffset - 500) <= 1, () => "The bounded reply did not scroll inside the viewer.");
+
+        viewer.ClearValue(FrameworkElement.MaxHeightProperty);
+        await WaitFor(
+            () => viewer.ActualHeight > 16_384 && pageScroll.ScrollableHeight > 16_384
+                  && scroll.ComputedVerticalScrollBarVisibility == Visibility.Collapsed,
+            () => "Clearing the host's height limit did not return scrolling to the page.");
+
+        pageScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Hidden;
+        pageScroll.VerticalScrollMode = ScrollMode.Disabled;
+        await WaitFor(
+            () => viewer.ActualHeight == 260 && scroll.ComputedVerticalScrollBarVisibility == Visibility.Visible,
+            () => "Disabling scrolling on the page did not restore scrolling inside the reply.");
+        pageScroll.VerticalScrollMode = ScrollMode.Enabled;
+        await WaitFor(
+            () => viewer.ActualHeight > 16_384 && reader.ViewportElement.ActualHeight <= pageScroll.ViewportHeight + 1
+                  && scroll.ComputedVerticalScrollBarVisibility == Visibility.Collapsed,
+            () => "Enabling scrolling on the page did not return scrolling to it.");
+
+        messages.Height = 140;
+        await WaitFor(
+            () => viewer.ActualHeight == 140 && scroll.ComputedVerticalScrollBarVisibility == Visibility.Visible,
+            () => $"A new height limit on the stack left the reply {viewer.ActualHeight} DIPs tall.");
+        messages.ClearValue(FrameworkElement.HeightProperty);
+        await WaitFor(
+            () => viewer.ActualHeight > 16_384 && scroll.ComputedVerticalScrollBarVisibility == Visibility.Collapsed,
+            () => "Clearing the stack's height limit did not return scrolling to the page.");
+
+        messages.Children.Remove(viewer);
+        var scrollViewContent = new StackPanel { Children = { viewer } };
+        var scrollView = new ScrollView { Width = 480, Height = 260, Content = scrollViewContent };
+        this._window.Content = scrollView;
+        await WaitFor(
+            () => viewer.ActualHeight > 16_384 && scrollView.ScrollableHeight > 16_384
+                  && ViewerScroll(viewer).ComputedVerticalScrollBarVisibility == Visibility.Collapsed,
+            () => $"A ScrollView provided {scrollView.ScrollableHeight} DIPs of page scrolling.");
+
+        scrollViewContent.Children.Remove(viewer);
+        var unbounded = new ScrollViewer { Content = viewer };
+        this._window.Content = new StackPanel { Children = { unbounded } };
+        await WaitFor(
+            () => viewer.XamlRoot is { } root && Math.Abs(viewer.ActualHeight - root.Size.Height) <= 1
+                  && ViewerScroll(viewer).ComputedVerticalScrollBarVisibility == Visibility.Visible,
+            () => $"A reply inside an unbounded page scroller was {viewer.ActualHeight} DIPs tall.");
+
+        unbounded.Content = null;
+        var fixedStack = new StackPanel { Children = { viewer } };
+        var fixedRow = new Grid { Children = { fixedStack } };
+        var row = new RowDefinition { Height = GridLength.Auto };
+        fixedRow.RowDefinitions.Add(row);
+        var fixedPage = new ScrollViewer { Width = 480, Height = 260, Content = fixedRow };
+        this._window.Content = fixedPage;
+        await WaitFor(() => viewer.IsLoaded && viewer.ActualHeight > 16_384, () => "The auto row did not pass scrolling to the page.");
+        row.Height = new GridLength(140);
+        await WaitFor(
+            () => viewer.ActualHeight == 140 && ViewerScroll(viewer).ComputedVerticalScrollBarVisibility == Visibility.Visible,
+            () => $"The reply was {viewer.ActualHeight} DIPs tall in a stack measured at {LayoutInformation.GetAvailableSize(fixedStack).Height} DIPs.");
     }
 
-    private async Task ReaderKeepsPositionWhenAnImageLoads()
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Canvas))]
+    private async Task ViewerNavigatesWithinAPartlyVisibleReply()
+    {
+        const double inset = 24;
+        var viewer = new MarkdownViewer
+        {
+            Template = (ControlTemplate)this.Resources["InsetViewerTemplate"],
+            Padding = new(16, 0, 16, 16),
+            Text = string.Join("\n\n", Enumerable.Range(1, 45).Select(index => $"Line {index}")),
+        };
+        var page = new ScrollViewer
+        {
+            Width = 480, Height = 260,
+            Content = new StackPanel { Children = { new Border { Height = 190 }, viewer } },
+        };
+        this._window.Content = page;
+        var reader = await WaitForReader(viewer);
+        await WaitFor(
+            () => Math.Abs(viewer.ActualHeight - reader.ViewerContentSize.Height - inset) <= 1
+                  && Math.Abs(reader.ViewportElement.ActualHeight - 46) <= 1,
+            () => $"The inset viewer had {viewer.ActualHeight} DIPs of extent and {reader.ViewportElement.ActualHeight} DIPs of visible content.");
+
+        reader.Session.Select(0, 0);
+        Check(reader.FocusDocument(), "The reply's keyboard input could not receive focus.");
+        page.ChangeView(null, 0, null, true);
+        await WaitFor(
+            () => page.VerticalOffset == 0 && Math.Abs(reader.ViewportElement.ActualHeight - 46) <= 1,
+            () => "The page did not return to its partial view after giving the reader focus.");
+        Check(reader.HandleKey(VirtualKey.PageUp, false, false), "Page Up was not handled.");
+        await Task.Delay(50);
+        Check(page.VerticalOffset <= 1, $"Page Up scrolled down to {page.VerticalOffset} DIPs.");
+        Check(reader.HandleKey(VirtualKey.Down, false, false) && reader.HandleKey(VirtualKey.Down, false, false), "Down was not handled.");
+        await WaitFor(() => page.VerticalOffset > 0, () => "Moving the caret below the fold did not scroll the page.");
+
+        var button = new Button { Content = "Native action" };
+        Canvas.SetTop(button, 350);
+        ((Canvas)ViewerScroll(viewer).Content).Children.Add(button);
+        await WaitFor(() => button.IsLoaded && button.ActualHeight > 0, () => "The native control did not load.");
+        var before = page.VerticalOffset;
+        button.StartBringIntoView(new() { AnimationDesired = false });
+        await WaitFor(
+            () => page.VerticalOffset > before && button.TransformToVisual(page).TransformPoint(default).Y is >= 0 and < 260
+                  && Math.Abs(reader.TransformToVisual(viewer).TransformPoint(default).Y - inset - reader.ScrollOffset) <= 1,
+            () => "A native bring-into-view request moved the reader independently or left the control offscreen.");
+
+        page.ChangeView(null, 550, null, true);
+        await WaitFor(
+            () => Math.Abs(page.VerticalOffset - 550) <= 1 && Math.Abs(reader.TransformToVisual(page).TransformPoint(default).Y) <= 1,
+            () => "The template inset left a gap above the reader while scrolling.");
+
+        Check(viewer.ShowFindBar(), "The inset viewer did not open its Find bar.");
+        var bar = Visuals<MarkdownFindBar>(viewer).Single();
+        await WaitFor(
+            () => bar.ActualHeight > 0 && bar.TransformToVisual(page).TransformPoint(default).Y is >= 0 and <= 12,
+            () => "The Find bar was clipped by the inset template while scrolling.");
+    }
+
+    private async Task ReaderKeepsPositionWhenAnImageLoads(bool useParentScroll = false)
     {
         var pending = new TaskCompletionSource<Stream?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var requested = false;
         var viewer = new MarkdownViewer
         {
             Width = 340,
-            Height = 190,
+            Height = useParentScroll ? double.NaN : 190,
             Text = "![Header](image.png)\n\n# Destination\n\n" + string.Concat(Enumerable.Repeat("More content.\n\n", 16)),
             Configuration = new()
             {
@@ -346,13 +526,15 @@ public partial class App
                 MeasureImage = image => image.IntrinsicSize.HasValue ? new(180, 240) : new(24, 16),
             },
         };
-        this._window.Content = viewer;
+        var page = useParentScroll ? new ScrollViewer { Width = 340, Height = 190, Content = new StackPanel { Children = { viewer } } } : null;
+        this._window.Content = page is null ? viewer : page;
         var reader = await WaitForReader(viewer);
         var scroll = ViewerScroll(viewer);
 
         double HeadingY()
         {
-            return reader.Layout!.Boxes[1].Bounds.Top - scroll.VerticalOffset;
+            var y = reader.Layout!.Boxes[1].Bounds.Top - scroll.VerticalOffset;
+            return page is null ? y : reader.ViewportElement.TransformToVisual(page).TransformPoint(new(0, y)).Y;
         }
 
         await WaitFor(() => requested, () => "The first image did not request its content.");

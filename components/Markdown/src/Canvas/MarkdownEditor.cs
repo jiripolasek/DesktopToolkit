@@ -998,7 +998,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         this._canvas?.Invalidate();
     }
 
-    private void ArrangeDocument((CanvasParagraph Part, double Top)? destination = null)
+    private void ArrangeDocument((CanvasParagraph Part, double Top)? destination = null, bool changeScrollOffset = true)
     {
         if (this._sourceSurface is not null || this._repairPending)
         {
@@ -1007,7 +1007,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
         try
         {
-            this.ArrangeCore(destination);
+            this.ArrangeCore(destination, changeScrollOffset);
             if (this._layout is not null)
             {
                 this._layout.ActivePart = null;
@@ -1019,7 +1019,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         }
     }
 
-    private void ArrangeCore((CanvasParagraph Part, double Top)? destination)
+    private void ArrangeCore((CanvasParagraph Part, double Top)? destination, bool changeScrollOffset)
     {
         if (this._canvas is not { ReadyToDraw: true } canvas || canvas.ActualWidth < 1 || canvas.ActualHeight < 1)
         {
@@ -1054,10 +1054,13 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
         var top = this.ScrollOffset;
         var anchor = destination?.Part;
+        var keepAnchor = this._viewerScrollHost is null
+            ? picturesResized || this._arranged?.UseViewport == true || this._viewerThreshold > 0
+            : this._viewerVisibleInParent && (picturesResized || this._previewMeasureDirty);
         if (anchor is null
             && this._arranged == this.Session.Document
             && top > 0
-            && (picturesResized || this._arranged.UseViewport || this._viewerThreshold > 0))
+            && keepAnchor)
         {
             anchor = this._layout.HoverAt(new(40, top + 1), includeBlockGaps: true);
         }
@@ -1115,7 +1118,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         }
 
         this._extent.Height = Math.Max(layout.Height, canvas.ActualHeight);
-        if (Math.Abs(adjusted - top) > 1)
+        if (changeScrollOffset && Math.Abs(adjusted - top) > 1)
         {
             if (adjusted > this._scroll.ScrollableHeight)
             {
@@ -1126,7 +1129,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                 }
             }
 
-            this._scroll.ChangeView(null, adjusted, null, true);
+            this.ChangeScrollOffset(adjusted);
         }
 
         if (this._pendingReveal is { } pending)
@@ -1531,6 +1534,21 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         var rect = this._layout.Caret(this.Session.Document, position, alignToTop is null ? this._trailing : !alignToTop.Value);
         var top = this.ScrollOffset;
         var height = this._scroll.ViewportHeight;
+        if (this._viewerScrollHost is not null)
+        {
+            if (alignToTop.HasValue || !this._viewerVisibleInParent || rect.Top < top || rect.Bottom > top + height)
+            {
+                var layout = this._layout;
+                if (this.RealizeScrollTarget(layout, this._arranged.PartAt(position), rect.Top, rect.Height))
+                {
+                    rect = layout.Caret(this.Session.Document, position, alignToTop is null ? this._trailing : !alignToTop.Value);
+                    this.BringDocumentRectIntoView(rect, alignToTop switch { true => 0, false => 1, null => double.NaN }, alignToTop.HasValue);
+                }
+            }
+
+            return;
+        }
+
         double offset;
         if (alignToTop == true)
         {
@@ -1556,7 +1574,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         }
         else
         {
-            this._scroll.ChangeView(null, offset, null, true);
+            this.ChangeScrollOffset(offset);
         }
     }
 

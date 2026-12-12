@@ -3,6 +3,7 @@
 // ------------------------------------------------------------
 
 using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
 
@@ -280,6 +281,29 @@ public partial class App
         Check(
             viewport.Session.Document.Parts[1].Text == "broken" && viewer.Diagnostics.Count == 0,
             "Viewport did not retry the affected block.");
+
+        viewer.ClearValue(FrameworkElement.HeightProperty);
+        viewer.Text = string.Concat(Enumerable.Repeat("Long reply.\n\n", 80));
+        this._window.Content = null;
+        var page = new ScrollViewer { Width = 440, Height = 280, Content = new StackPanel { Children = { viewer } } };
+        this._window.Content = page;
+        await WaitFor(() => viewer.ActualHeight > 1600, () => "The page did not take ownership of the long reply.");
+        viewer.Recovery.Probe = (op, _) =>
+        {
+            if (op == "LayoutDocument")
+            {
+                throw new InvalidOperationException();
+            }
+        };
+        viewer.RefreshRendering();
+        await WaitFor(
+            () => viewport.UsingSourceSurface && viewer.XamlRoot is { } root && viewer.ActualHeight <= root.Size.Height + 1,
+            () => "Source recovery did not restore a bounded reading area.");
+        viewer.Recovery.Probe = null;
+        viewer.RefreshRendering();
+        await WaitFor(
+            () => !viewport.UsingSourceSurface && viewer.ActualHeight > 1600 && page.ScrollableHeight > page.Height,
+            () => "Retrying the renderer did not restore page scrolling.");
     }
 
     private static void RecoveryEdits()

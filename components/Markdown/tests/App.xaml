@@ -19,6 +19,16 @@
             <ControlTemplate x:Key="EmptyEditorTemplate" TargetType="controls:MarkdownEditor">
                 <Grid />
             </ControlTemplate>
+            <ControlTemplate x:Key="InsetViewerTemplate" TargetType="controls:MarkdownViewer">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="24" />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <Grid x:Name="PART_Surface" Grid.Row="1" />
+                    <Grid x:Name="PART_FindHost" Grid.RowSpan="2" />
+                </Grid>
+            </ControlTemplate>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

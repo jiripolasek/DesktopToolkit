@@ -109,6 +109,7 @@ public sealed partial class MarkdownEditor
         this.EditorFrame.Children.Add(box);
         this.DocumentSurface.Visibility = Visibility.Collapsed;
         this.UpdateSourceSurface();
+        this.ViewerContentSizeChanged?.Invoke();
         box.TextChanged += (_, _) =>
         {
             if (this._syncingSource || box != this._sourceSurface || this.IsReadOnly)
@@ -173,6 +174,7 @@ public sealed partial class MarkdownEditor
             this._sourceSurface = null;
             this.EditorFrame.Children.Remove(box);
             this.DocumentSurface.Visibility = Visibility.Visible;
+            this.ViewerContentSizeChanged?.Invoke();
         }
 
         if (this._recoveryNotice is not null)
