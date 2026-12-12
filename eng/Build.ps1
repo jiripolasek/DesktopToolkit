@@ -46,10 +46,9 @@ try {
             }
         }
         Invoke-Dotnet @('pack', $component.project, '-c', 'Release', "-p:Platform=$Platform", '-p:EnableStrictModeForCompatibleTfms=true', '-warnaserror', '--no-build', '-o', $packages)
-        $nupkg = Join-Path $packages "$($component.packageId).$($component.version).nupkg"
         & "$PSScriptRoot/Test-PackageMetadata.ps1" -Tag $component.tag -PackageDirectory $packages
-        if ($TestPackage -and $component.packageCheck) {
-            & (Join-Path $root $component.packageCheck) -PackagePath $nupkg -Architecture $Platform -ColdRestore -Flavor Aot
-        }
+    }
+    if ($TestPackage -and ($components | Where-Object packageCheck)) {
+        & "$PSScriptRoot/Invoke-ComponentCheck.ps1" Package -Components $components -Parameters @{ Architecture = $Platform }
     }
 } finally { Pop-Location }

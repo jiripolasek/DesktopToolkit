@@ -64,13 +64,21 @@ type `Composition`. Default and constrained placement must return to the pre-ope
 after page removal. The mouse check also closes the host while a second window keeps the
 process alive and accounts for the measured cost of closing a plain window.
 
+In the windowed mouse comparison, the pointer probe can return to baseline while
+Composition handles linger after host shutdown. If all owners and extra HWNDs are
+gone, the test logs `host-before-layout`, requests one layout on the surviving
+window and waits up to 15 seconds for cleanup. CI warns when this happens. The
+final `host-closed` sample must still stay within stock WinUI's measured growth.
+
 For explicit windowed placement, compare the Toolkit with stock `MenuFlyout` in fresh
 processes on the same runtime. Each process logs the versions and SHA-256 hashes of its
 loaded WinUI and Input DLLs. The tests open nested groups, alternate between siblings,
 collapse and reopen menus, and remove their pages. The last sibling run discards five
-menus in one process. Compare at the original idle sample. A diagnostic layout after a
-failure helps identify deferred native cleanup. Extra Toolkit HWNDs or Composition growth
-above the stock budget block release.
+menus in one process. If the managed sibling menu has been collected and only hidden
+popups remain at idle, the test requests one more layout. This applies to both stock
+and Toolkit menus. The log retains the original `idle` row and reports the
+`after-layout` row with a warning. A live owner, a visible popup, HWNDs that remain
+after layout, or Composition growth above the stock budget still fail the check.
 
 The window-content replacement check opens a constrained root with a windowed child
 twice for each control. It discards both menus in the same window replacement and

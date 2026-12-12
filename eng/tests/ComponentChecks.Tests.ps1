@@ -8,7 +8,10 @@ try {
     Copy-Item -LiteralPath "$PSScriptRoot/../Invoke-ComponentCheck.ps1" -Destination $dispatch
     @'
 foreach ($name in 'first', 'second') {
-    [pscustomobject]@{ slug = $name; title = $name; integrationCheck = "$name.ps1" }
+    [pscustomobject]@{
+        slug = $name; title = $name; integrationCheck = "$name.ps1"
+        packageId = "Example.$name"; version = '1.2.3'; packageCheck = 'package.ps1'
+    }
 }
 '@ | Set-Content -LiteralPath (Join-Path $eng.FullName 'Get-Components.ps1')
     @'
@@ -17,6 +20,12 @@ $PSNativeCommandUseErrorActionPreference = $false
 if ($Fail) { & pwsh -NoProfile -NonInteractive -Command 'exit 37' } else { 'first' }
 '@ | Set-Content -LiteralPath (Join-Path $folder.FullName 'first.ps1')
     "'second'" | Set-Content -LiteralPath (Join-Path $folder.FullName 'second.ps1')
+    @'
+param([string]$PackagePath, [string]$Architecture, [string]$Flavor, [switch]$ColdRestore)
+if (!$ColdRestore -or $Flavor -ne 'Aot') { throw 'Expected an isolated AOT consumer.' }
+if ((Split-Path -Parent $PackagePath) -ne (Join-Path $PSScriptRoot 'artifacts/packages')) { throw 'Unexpected package directory.' }
+"$Architecture/$(Split-Path -Leaf $PackagePath)"
+'@ | Set-Content -LiteralPath (Join-Path $folder.FullName 'package.ps1')
 
     try {
         & $dispatch Integration -Parameters @{ Fail = $true }
@@ -27,6 +36,13 @@ if ($Fail) { & pwsh -NoProfile -NonInteractive -Command 'exit 37' } else { 'firs
 
     $results = @(& $dispatch Integration)
     if (($results -join ',') -ne 'first,second') { throw 'Expected both registered checks to run successfully.' }
+    $results = @(& $dispatch Package -Parameters @{ Architecture = 'x64' })
+    if (($results -join ',') -ne 'x64/Example.first.1.2.3.nupkg,x64/Example.second.1.2.3.nupkg') {
+        throw 'Full validation did not check both packed archives.'
+    }
+    $selected = @(& "$($eng.FullName)/Get-Components.ps1" | Where-Object slug -eq 'second')
+    $results = @(& $dispatch Package -Components $selected -Parameters @{ Architecture = 'ARM64' })
+    if (($results -join ',') -ne 'ARM64/Example.second.1.2.3.nupkg') { throw 'Expected only the selected package.' }
     try {
         & $dispatch PackageCompatibility
         throw 'An empty check category passed.'

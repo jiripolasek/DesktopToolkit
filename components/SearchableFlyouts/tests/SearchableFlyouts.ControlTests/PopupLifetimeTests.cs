@@ -859,15 +859,17 @@ public partial class App
         home.Focus(FocusState.Programmatic);
         var idle = await WaitForResources(value => value.WindowsFitWithin(baseline) && !owner.TryGetTarget(out _), requireStable: true);
         Log(firstCycle + 8, "idle", idle);
-        if (!idle.WindowsFitWithin(baseline) && !owner.TryGetTarget(out _))
+        // WinUI can defer destruction of hidden popup windows until the next layout.
+        if (idle.PopupWindows > baseline.PopupWindows && idle.VisiblePopupWindows == 0 && !owner.TryGetTarget(out _))
         {
             this._host.InvalidateMeasure();
             this._host.UpdateLayout();
-            Log(firstCycle + 8, "after-layout", await WaitForResources(_ => true, requireStable: true));
+            idle = await WaitForResources(_ => true, requireStable: true);
+            Log(firstCycle + 8, "after-layout", idle);
         }
 
         Check(
-            idle.WindowsFitWithin(baseline) && !owner.TryGetTarget(out _),
+            idle.VisiblePopupWindows == 0 && idle.WindowsFitWithin(baseline) && !owner.TryGetTarget(out _),
             $"Discarded sibling menu alive={owner.TryGetTarget(out _)}, baseline={baseline}, idle={idle}.");
     }
 

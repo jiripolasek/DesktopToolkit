@@ -63,6 +63,7 @@ public partial class App
         var host = new Window { Content = content, Title = "Mouse popup lifetime" };
         var retired = new List<(WeakReference<Page> Page, WeakReference<FlyoutBase> Flyout)>();
         string? retentionFailure = null;
+        bool pointerReturnedToBaseline = false;
         const int cycles = 8;
         try
         {
@@ -121,6 +122,7 @@ public partial class App
             {
                 var sample = await SampleWithStockPointer(host, remove, probe, probeBaseline);
                 Log(cycles, "pointer-idle", sample);
+                pointerReturnedToBaseline = probeBaseline is { } initial && sample.FitsWithin(initial);
             }
         }
         finally
@@ -132,6 +134,18 @@ public partial class App
         var closed = await WaitForResources(
             value => (compareStock ? value.WindowsFitWithin(afterHostLimit) : value.FitsWithin(afterHostLimit))
                      && OwnersReleased(retired.Count), requireStable: compareStock);
+        // Give the surviving window one layout to drain releases queued during host shutdown.
+        if (pointerReturnedToBaseline && closed.CompositionHandles > plainClosed.CompositionHandles
+            && closed.VisiblePopupWindows == 0 && closed.WindowsFitWithin(afterHostLimit)
+            && OwnersReleased(retired.Count) && retentionFailure is null)
+        {
+            Log(cycles, "host-before-layout", closed);
+            this._host.InvalidateMeasure();
+            this._host.UpdateLayout();
+            closed = await WaitForResources(
+                value => value.FitsWithin(plainClosed) && OwnersReleased(retired.Count), requireStable: true);
+        }
+
         Log(cycles, "host-closed", closed);
         Check(
             (compareStock ? closed.WindowsFitWithin(afterHostLimit) : closed.FitsWithin(afterHostLimit))
