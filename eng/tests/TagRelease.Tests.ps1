@@ -63,6 +63,9 @@ function Assert-Blocked([string]$Message) {
 
 try {
     Copy-Item -LiteralPath "$PSScriptRoot/../Tag-Release.ps1" -Destination $entry
+    foreach ($file in 'Get-ReleaseCandidate.ps1', 'Get-ReleaseNotes.ps1') {
+        Copy-Item -LiteralPath "$PSScriptRoot/../$file" -Destination $folder.FullName
+    }
     $fixture = $folder.CreateSubdirectory('fixture')
     $galleryPath = Join-Path $fixture.CreateSubdirectory('gallery/app').FullName 'JPSoftworks.DesktopToolkit.Gallery.csproj'
     $logPath = Join-Path $fixture.FullName 'CHANGELOG.md'

@@ -33,6 +33,17 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
+      - name: Validate release PR
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/release-v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_BRANCH: ${{ github.head_ref }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if ($env:HEAD_REPOSITORY -ne $env:GITHUB_REPOSITORY) { throw 'Release PRs must originate in this repository.' }
+          ./eng/Get-ReleaseCandidate.ps1 -Branch $env:RELEASE_BRANCH -BaseCommit $env:BASE_SHA -Repository $env:GITHUB_REPOSITORY -CheckNuGet
       - id: checks
         shell: pwsh
         env:
