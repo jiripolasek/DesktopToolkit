@@ -1,6 +1,11 @@
 name: Component integration tests
 on:
   workflow_call:
+    inputs:
+      components:
+        description: JSON list of component slugs or all registered integration checks.
+        type: string
+        default: all
 
 jobs:
   winui:
@@ -20,4 +25,12 @@ jobs:
         shell: pwsh
         env:
           WINUI_VERSION: ${{ matrix.sdk }}
-        run: ./eng/Invoke-ComponentCheck.ps1 Integration -Parameters @{ WindowsAppSdkVersion = $env:WINUI_VERSION }
+          COMPONENTS: ${{ inputs.components }}
+        run: |
+          $checks = @(./eng/Get-Components.ps1 | Where-Object integrationCheck)
+          if ($env:COMPONENTS -and $env:COMPONENTS -ne 'all') {
+            $selected = @(ConvertFrom-Json $env:COMPONENTS)
+            $checks = @($checks | Where-Object slug -in $selected)
+            if ($checks.Count -ne $selected.Count) { throw 'Unknown integration check.' }
+          }
+          ./eng/Invoke-ComponentCheck.ps1 Integration -Components $checks -Parameters @{ WindowsAppSdkVersion = $env:WINUI_VERSION }
