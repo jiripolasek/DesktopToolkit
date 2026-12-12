@@ -2,10 +2,17 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Windows.Foundation;
+
 namespace JPSoftworks.DesktopToolkit.Controls;
 
 public sealed partial class MarkdownEditor
 {
+    private Action<BringIntoViewOptions, bool>? _viewerScrollHost;
+    private bool _viewerVisibleInParent;
+
     /// <summary>Occurs when the visible part of the document scrolls.</summary>
     public event EventHandler? ViewportChanged;
 
@@ -60,7 +67,15 @@ public sealed partial class MarkdownEditor
     {
         if (anchor.IsAtEnd)
         {
-            this._scroll.ChangeView(null, this._scroll.ScrollableHeight, null, true);
+            if (this._viewerScrollHost is null)
+            {
+                this.ChangeScrollOffset(this._scroll.ScrollableHeight);
+            }
+            else
+            {
+                this.BringDocumentRectIntoView(new(0, Math.Max(0, this._extent.Height - 1), 1, 1), 1, verticalOnly: true);
+            }
+
             return true;
         }
 
@@ -83,9 +98,106 @@ public sealed partial class MarkdownEditor
             return false;
         }
 
-        var offset = target.Bounds.Top + Math.Clamp(anchor.Progress, 0, 1) * target.Bounds.Height;
-        this._scroll.ChangeView(null, Math.Clamp(offset, 0, this._scroll.ScrollableHeight), null, true);
+        var progress = Math.Clamp(anchor.Progress, 0, 1);
+        var offset = target.Bounds.Top + progress * target.Bounds.Height;
+        if (this._viewerScrollHost is null)
+        {
+            this.ChangeScrollOffset(Math.Clamp(offset, 0, this._scroll.ScrollableHeight));
+        }
+        else
+        {
+            if (!this.RealizeScrollTarget(layout, target.Part, offset, 1))
+            {
+                return false;
+            }
+
+            var bounds = layout.Bounds(target.Part);
+            this.ChangeScrollOffset(bounds.Top + progress * bounds.Height);
+        }
+
         return true;
+    }
+
+    private bool RealizeScrollTarget(MarkdownCanvasLayout layout, CanvasParagraph part, double top, double height)
+    {
+        var document = this.Session.Document;
+        if (this._arranged != document)
+        {
+            return false;
+        }
+
+        if (!layout.Covers(top, height))
+        {
+            this.ArrangeDocument((part, top), changeScrollOffset: false);
+        }
+
+        return this._layout == layout && this._arranged == document && this.Session.Document == document;
+    }
+
+    internal void SetViewerScrollHost(Action<BringIntoViewOptions, bool>? scrollHost)
+    {
+        this._viewerScrollHost = scrollHost;
+        this._scroll.VerticalScrollBarVisibility = scrollHost is null ? ScrollBarVisibility.Auto : ScrollBarVisibility.Hidden;
+        if (scrollHost is null)
+        {
+            this._extent.BringIntoViewRequested -= this.ForwardViewerBringIntoView;
+            this._scroll.ClearValue(ScrollViewer.VerticalScrollModeProperty);
+            this._viewerVisibleInParent = false;
+        }
+        else
+        {
+            this._extent.BringIntoViewRequested += this.ForwardViewerBringIntoView;
+            this._scroll.VerticalScrollMode = ScrollMode.Disabled;
+        }
+    }
+
+    internal void SyncViewerScrollOffset(double offset, bool visible)
+    {
+        this._viewerVisibleInParent = visible;
+        if (Math.Abs(offset - this.ScrollOffset) >= .5)
+        {
+            this._scroll.ChangeView(null, offset, null, true);
+        }
+    }
+
+    private void ChangeScrollOffset(double offset)
+    {
+        if (this._viewerScrollHost is not null)
+        {
+            this.BringDocumentRectIntoView(new(0, Math.Max(0, offset), 1, 1), 0, verticalOnly: true);
+        }
+        else
+        {
+            this._scroll.ChangeView(null, offset, null, true);
+        }
+    }
+
+    private void BringDocumentRectIntoView(Rect target, double alignment, bool verticalOnly)
+    {
+        if (verticalOnly)
+        {
+            target.X = 0;
+            target.Width = Math.Max(1, this._extent.ActualWidth);
+        }
+
+        this._viewerScrollHost?.Invoke(new() { TargetRect = target, VerticalAlignmentRatio = alignment, AnimationDesired = false }, true);
+    }
+
+    private void ForwardViewerBringIntoView(UIElement sender, BringIntoViewRequestedEventArgs args)
+    {
+        if (!args.Handled && this._viewerScrollHost is { } scrollHost)
+        {
+            args.Handled = true;
+            scrollHost(new()
+            {
+                TargetRect = args.TargetElement.TransformToVisual(this._extent).TransformBounds(args.TargetRect),
+                AnimationDesired = args.AnimationDesired,
+                HorizontalAlignmentRatio = args.HorizontalAlignmentRatio,
+                VerticalAlignmentRatio = args.VerticalAlignmentRatio,
+                HorizontalOffset = args.HorizontalOffset,
+                VerticalOffset = args.VerticalOffset,
+            }, false);
+        }
     }
 
     private void NotifyViewportChanged()

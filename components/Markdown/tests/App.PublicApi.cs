@@ -221,6 +221,19 @@ public partial class App
             calls is ["old", "new"] && current.Layout!.Boxes.Single().Part.Text == "new" && !current.PreviewElements.Any(),
             "A stale replacement survived a reentrant render.");
 
+        this._window.Content = null;
+        viewer.Height = double.NaN;
+        viewer.ViewportRenderingThreshold = 1;
+        viewer.Text = string.Concat(Enumerable.Repeat("Reply.\n\n", 400)) + "old";
+        var conversation = new ScrollViewer { Width = 400, Height = 210, Content = new StackPanel { Children = { viewer } } };
+        this._window.Content = conversation;
+        await WaitForReader(viewer);
+        await WaitFor(() => conversation.ScrollableHeight > 5000, () => "The page did not take ownership of the long reply.");
+        var lastSourceOffset = viewer.Text.Length - "old".Length;
+        Check(
+            !viewer.ScrollToAnchor(new(lastSourceOffset, 0, false)) && viewer.Text == "new",
+            "Navigation completed against a document replaced by its block renderer.");
+
         var metrics = new ResourceDictionary { ["Heading1Scale"] = 1d, ["ParagraphSpacing"] = 4d };
         var page = new MarkdownViewer
         {

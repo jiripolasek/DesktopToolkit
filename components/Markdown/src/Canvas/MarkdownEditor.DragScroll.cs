@@ -46,7 +46,7 @@ public sealed partial class MarkdownEditor
         var offset = Math.Clamp(this.ScrollOffset + step, 0, this._scroll.ScrollableHeight);
         if (Math.Abs(offset - this.ScrollOffset) >= .5)
         {
-            this._scroll.ChangeView(null, offset, null, true);
+            this.ChangeScrollOffset(offset);
         }
     }
 

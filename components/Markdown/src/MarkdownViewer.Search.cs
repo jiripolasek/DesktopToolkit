@@ -3,6 +3,7 @@
 // ------------------------------------------------------------
 
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
@@ -11,6 +12,7 @@ public sealed partial class MarkdownViewer
     private readonly MarkdownSearch _search = new();
     private MarkdownFindBar? _findBar;
     private Grid? _findHost;
+    private readonly TranslateTransform _findBarPlacement = new();
 
     /// <summary>Opens the built-in Find bar in the default control template.</summary>
     /// <returns>True when the Find bar opened. A disabled bar or a template without a Find host returns false.</returns>
@@ -30,11 +32,31 @@ public sealed partial class MarkdownViewer
         if (this._findBar is null)
         {
             this._findBar = new(this.FindAll, this.RevealMatch, null, null, () => this._viewport?.FocusDocument(), () => 0);
+            this.PositionFindBar();
             this._findHost.Children.Add(this._findBar);
         }
 
         this._findBar.Open(false, this._viewport?.FindSelection() ?? "");
         return true;
+    }
+
+    private void PositionFindBar()
+    {
+        if (this._findBar is { } bar)
+        {
+            bar.RenderTransform = this._scrollWithParent ? this._findBarPlacement : null;
+            this.UpdateFindBarPlacement();
+        }
+    }
+
+    private void UpdateFindBarPlacement()
+    {
+        if (this._scrollWithParent && this._findBar is { } bar && this._findHost is { } host && this._surface is { } surface)
+        {
+            var top = double.IsFinite(this._parentViewport.Top) ? this._parentViewport.Top : 0;
+            var y = surface.TransformToVisual(host).TransformPoint(new(0, top)).Y;
+            this._findBarPlacement.Y = Math.Clamp(y, 0, Math.Max(0, host.ActualHeight - bar.ActualHeight - bar.Margin.Top));
+        }
     }
 
     /// <summary>Finds non-overlapping literal matches, including folded sections and words split by formatting.</summary>
