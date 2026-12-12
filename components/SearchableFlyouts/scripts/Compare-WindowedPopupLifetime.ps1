@@ -69,6 +69,11 @@ function Assert-PointerSample([string]$Key) {
     }
 }
 
+function Write-CleanupWarning([string]$Message) {
+    if ($env:GITHUB_ACTIONS -eq 'true') { Write-Host "::warning title=Deferred WinUI popup cleanup::$Message" }
+    else { Write-Warning $Message }
+}
+
 function Resolve-SiblingIdle([hashtable]$Samples, [string]$Control, [int]$Cycle) {
     $after = $Samples["$Cycle,after-layout"]
     if (!$after) { return }
@@ -80,9 +85,7 @@ function Resolve-SiblingIdle([hashtable]$Samples, [string]$Control, [int]$Cycle)
 
     # Apply the same HWND and Composition checks to the settled sample.
     $Samples["$Cycle,idle"] = $after
-    $message = "$Control needed an extra layout at sibling cycle $Cycle ($($idle.popup) hidden popups, $($after.popup) after layout)."
-    if ($env:GITHUB_ACTIONS -eq 'true') { Write-Host "::warning title=Deferred WinUI popup cleanup::$message" }
-    else { Write-Warning $message }
+    Write-CleanupWarning "$Control needed an extra layout at sibling cycle $Cycle ($($idle.popup) hidden popups, $($after.popup) after layout)."
 }
 
 function Assert-SiblingWindowsReleased([string]$Key) {
@@ -183,6 +186,9 @@ for ($cycle = 1; $cycle -le $cycles; $cycle++) {
 
 if ($Mouse) {
     Compare-Growth '0,pointer-baseline' "$cycles,pointer-idle"
+    if ($stock["$cycles,host-before-layout"] -or $toolkit["$cycles,host-before-layout"]) {
+        Write-CleanupWarning 'Composition handles remained after mouse host shutdown. Rechecked after one layout.'
+    }
     Compare-Growth '0,plain-host-closed' "$cycles,host-closed"
 } else {
     Compare-Growth '0,baseline' "$cycles,idle"

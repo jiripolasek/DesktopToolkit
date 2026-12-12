@@ -50,6 +50,13 @@ function New-Samples([string]$Control, [bool]$Mouse, [bool]$Siblings = $false, [
     }
 }
 
+function New-SettledMouseSamples([string]$Control) {
+    $samples = (New-Samples $Control $true) -replace '^8,pointer-idle,.*$', '8,pointer-idle,1,3,3,16,1'
+    $samples -notmatch '^8,host-closed,'
+    if ($Control -eq 'Toolkit') { '8,host-before-layout,0,1,1,9,0' }
+    '8,host-closed,0,1,1,6,0'
+}
+
 function Test-Rejection([bool]$Mouse, [string]$Original, [string[]]$Replacement, [string]$Expected, [switch]$Siblings, [switch]$RepeatSiblings, [switch]$Both) {
     $stock = @(New-Samples 'WinUI MenuFlyout' $Mouse $Siblings $RepeatSiblings)
     $toolkit = @(New-Samples 'Toolkit' $Mouse $Siblings $RepeatSiblings)
@@ -85,6 +92,18 @@ Test-Rejection $true '8,host-closed,0,1,1,14,0' '8,host-closed,0,1,1,15,0' 'more
 Test-Rejection $true '8,host-closed,0,1,1,14,0' '' 'Missing matched'
 Test-Rejection $true $runtime ($runtime.Replace('A' * 64, 'C' * 64)) 'matching WinUI'
 Test-Rejection $true $runtime 'Runtime WinUI=test, Input=test, OS=test' 'matching WinUI' -Both
+
+$stock = @(New-SettledMouseSamples 'WinUI MenuFlyout')
+$toolkit = @(New-SettledMouseSamples 'Toolkit')
+& $compare -StockLog $stock -ToolkitLog $toolkit -Mouse 3>$null 6>$null
+$retained = $toolkit -replace '^8,host-closed,.*$', '8,host-closed,0,1,1,9,0'
+try {
+    & $compare -StockLog $stock -ToolkitLog $retained -Mouse 3>$null 6>$null
+    throw 'Comparison accepted persistent Composition growth after layout.'
+} catch {
+    if (!$_.Exception.Message.Contains('more Composition handles')) { throw }
+}
+
 & $compare -StockLog (New-Samples 'WinUI MenuFlyout' $false $true) -ToolkitLog (New-Samples 'Toolkit' $false $true) -Siblings 6>$null
 Test-Rejection $false '8,open,2,4,4,21,2' '8,open,2,4,4,22,2' 'more Composition handles' -Siblings
 Test-Rejection $false '8,closed-held,2,4,4,17,0' '8,closed-held,2,4,4,18,0' 'more Composition handles' -Siblings
