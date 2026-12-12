@@ -69,6 +69,22 @@ function Assert-PointerSample([string]$Key) {
     }
 }
 
+function Resolve-SiblingIdle([hashtable]$Samples, [string]$Control, [int]$Cycle) {
+    $after = $Samples["$Cycle,after-layout"]
+    if (!$after) { return }
+
+    $idle = $Samples["$Cycle,idle"]
+    if ([int]$idle.visible -ne 0 -or [int]$idle.popup -le [int]$Samples['0,baseline'].popup) {
+        throw "Unexpected after-layout sample for $Control at cycle $Cycle."
+    }
+
+    # Apply the same HWND and Composition checks to the settled sample.
+    $Samples["$Cycle,idle"] = $after
+    $message = "$Control needed an extra layout at sibling cycle $Cycle ($($idle.popup) hidden popups, $($after.popup) after layout)."
+    if ($env:GITHUB_ACTIONS -eq 'true') { Write-Host "::warning title=Deferred WinUI popup cleanup::$message" }
+    else { Write-Warning $message }
+}
+
 function Assert-SiblingWindowsReleased([string]$Key) {
     Assert-Sample $Key
     foreach ($samples in $stock, $toolkit) {
@@ -98,7 +114,11 @@ function Compare-SiblingMenu([int]$FirstCycle) {
         foreach ($phase in $phases) {
             $key = "$($FirstCycle + $cycle),$phase"
             Assert-Sample $key
-            if ($phase -eq 'idle') { Assert-SiblingWindowsReleased $key }
+            if ($phase -eq 'idle') {
+                Resolve-SiblingIdle $stock 'WinUI MenuFlyout' ($FirstCycle + $cycle)
+                Resolve-SiblingIdle $toolkit 'Toolkit' ($FirstCycle + $cycle)
+                Assert-SiblingWindowsReleased $key
+            }
             $visible = switch ($phase) { 'open' { 2 } 'collapsed' { 1 } default { 0 } }
             if ([int]$stock[$key].visible -ne $visible -or [int]$toolkit[$key].visible -ne $visible) {
                 throw "Unexpected number of visible sibling popups at $key."

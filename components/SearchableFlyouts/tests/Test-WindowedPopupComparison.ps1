@@ -50,7 +50,7 @@ function New-Samples([string]$Control, [bool]$Mouse, [bool]$Siblings = $false, [
     }
 }
 
-function Test-Rejection([bool]$Mouse, [string]$Original, [string]$Replacement, [string]$Expected, [switch]$Siblings, [switch]$RepeatSiblings, [switch]$Both) {
+function Test-Rejection([bool]$Mouse, [string]$Original, [string[]]$Replacement, [string]$Expected, [switch]$Siblings, [switch]$RepeatSiblings, [switch]$Both) {
     $stock = @(New-Samples 'WinUI MenuFlyout' $Mouse $Siblings $RepeatSiblings)
     $toolkit = @(New-Samples 'Toolkit' $Mouse $Siblings $RepeatSiblings)
     if ($toolkit -cnotcontains $Original) { throw "Missing test fixture row $Original." }
@@ -58,9 +58,9 @@ function Test-Rejection([bool]$Mouse, [string]$Original, [string]$Replacement, [
         if ($line -cne $Original) { $line }
         elseif ($Replacement) { $Replacement }
     }
-    if ($Both) { $stock = $stock -creplace "^$([regex]::Escape($Original))$", $Replacement }
+    if ($Both) { $stock = $stock -creplace "^$([regex]::Escape($Original))$", $Replacement[0] }
     try {
-        & $compare -StockLog $stock -ToolkitLog $changed -Mouse:$Mouse -Siblings:$Siblings -RepeatSiblings:$RepeatSiblings 6>$null
+        & $compare -StockLog $stock -ToolkitLog $changed -Mouse:$Mouse -Siblings:$Siblings -RepeatSiblings:$RepeatSiblings 3>$null 6>$null
     } catch {
         if (!$_.Exception.Message.Contains($Expected)) { throw }
         return
@@ -97,3 +97,16 @@ Test-Rejection $false '32,baseline,0,1,1,13,0' '' 'Missing matched 32,baseline' 
 Test-Rejection $false '32,baseline,0,1,1,13,0' '32,baseline,1,2,2,14,0' 'extra sibling HWNDs at 32,baseline' -Siblings -RepeatSiblings -Both
 Test-Rejection $false '32,baseline,0,1,1,13,0' '32,baseline,0,1,1,14,0' 'more Composition handles' -Siblings -RepeatSiblings
 Test-Rejection $false '32,baseline,0,1,1,13,0' '32,baseline,0,1,1,13,1' 'still visible' -Siblings -RepeatSiblings
+
+$stock = @(New-Samples 'WinUI MenuFlyout' $false $true $true) -replace '^8,idle,.*$', '8,idle,3,4,4,23,0'
+$toolkit = @(New-Samples 'Toolkit' $false $true $true) -replace '^16,idle,.*$', '16,idle,2,3,3,19,0'
+& $compare -StockLog ($stock + '8,after-layout,0,1,1,7,0') -ToolkitLog ($toolkit + '16,after-layout,0,1,1,9,0') -Siblings -RepeatSiblings 3>$null 6>$null
+$idle = '8,idle,0,1,1,7,0'
+$delayed = '8,idle,2,3,3,17,0'
+$settled = '8,after-layout,0,1,1,7,0'
+Test-Rejection $false $idle @('8,idle,2,3,3,17,1', $settled) 'Unexpected after-layout' -Siblings
+Test-Rejection $false $idle @('8,idle,0,1,1,8,0', $settled) 'Unexpected after-layout' -Siblings
+Test-Rejection $false $idle @($delayed, '8,after-layout,1,2,2,12,0') 'extra sibling HWNDs' -Siblings
+Test-Rejection $false $idle @($delayed, '8,after-layout,0,1,1,8,0') 'more Composition handles' -Siblings
+Test-Rejection $false $idle @($delayed, '8,after-layout,1,2,2,12,1') 'still visible' -Siblings
+Test-Rejection $false $idle @($delayed, $settled, $settled) 'Duplicate 8,after-layout' -Siblings

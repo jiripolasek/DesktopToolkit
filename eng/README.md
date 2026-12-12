@@ -10,7 +10,7 @@ From the repository root, build the solution, run the control tests, and pack th
 ./eng/Build.ps1
 ```
 
-The packages are written to `artifacts/packages`. Add that folder to your NuGet sources to try a local preview. Use `-TestPackage` to run the registered checks against the packed NuGets. The Controls check runs a Native AOT app with the bundle as its only package reference.
+The packages are written to `artifacts/packages`. Add that folder to your NuGet sources to try a local preview. Use `-TestPackage` to run the registered checks against the packed NuGets. To rerun those checks against existing archives, use `./eng/Invoke-ComponentCheck.ps1 Package -Parameters @{ Architecture = 'x64' }`. The Controls check runs a Native AOT app with the bundle as its only package reference.
 
 Components can register additional checks in their `component.props`. Set `ComponentIntegrationCheck` to the component-relative path of a PowerShell suite that accepts an optional `WindowsAppSdkVersion`. Run the registered suites on an interactive Windows desktop with the pinned SDK or a specific version.
 

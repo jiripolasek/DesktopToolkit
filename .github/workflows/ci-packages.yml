@@ -7,13 +7,14 @@ on:
         required: true
         type: boolean
 
+env:
+  NET8_CONSUMER_SDK: '8.0.428'
+  NET10_CONSUMER_SDK: '10.0.404'
+
 jobs:
   build:
     runs-on: windows-2025
     timeout-minutes: 60
-    env:
-      NET8_CONSUMER_SDK: '8.0.428'
-      NET10_CONSUMER_SDK: '10.0.404'
     defaults:
       run:
         shell: pwsh
@@ -27,7 +28,8 @@ jobs:
             ${{ env.NET8_CONSUMER_SDK }}
             ${{ env.NET10_CONSUMER_SDK }}
             11.0.x
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: nuget
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('global.json', '**/*.csproj', '**/*.props', '**/*.targets', '**/[Nn]u[Gg]et.[Cc]onfig') }}
@@ -35,17 +37,12 @@ jobs:
       - name: Test build and release scripts
         run: Get-ChildItem ./eng/tests/*.Tests.ps1 -File | ForEach-Object { & $_.FullName }
       - name: Build, test and pack the toolkit
-        env:
-          FULL_VALIDATION: ${{ inputs.full }}
-        run: ./eng/Build.ps1 -TestPackage:($env:FULL_VALIDATION -eq 'true')
+        run: ./eng/Build.ps1
       - name: Verify component package consumers
         run: |
           $sdks = @{ Net8SdkVersion = $env:NET8_CONSUMER_SDK; Net10SdkVersion = $env:NET10_CONSUMER_SDK }
           ./eng/Invoke-ComponentCheck.ps1 PackageCompatibility -Parameters $sdks
-      - name: Verify .NET 10 WinUI package combinations
-        if: inputs.full
-        run: ./eng/Test-Net10WinUIConsumers.ps1 -DotNetSdkVersion $env:NET10_CONSUMER_SDK
-      - name: Save validated NuGet packages
+      - name: Save packages for full validation
         if: inputs.full
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -56,3 +53,40 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           overwrite: true
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: github.ref == 'refs/heads/main' && steps.nuget.outputs.cache-primary-key && steps.nuget.outputs.cache-hit != 'true'
+        with:
+          path: ~/.nuget/packages
+          key: ${{ steps.nuget.outputs.cache-primary-key }}
+
+  consumers:
+    if: inputs.full
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [native-aot, net10]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-winui
+        with:
+          dotnet-version: |
+            ${{ env.NET8_CONSUMER_SDK }}
+            ${{ env.NET10_CONSUMER_SDK }}
+            11.0.x
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ci-packages
+          path: artifacts/packages
+      - name: Verify Native AOT package consumers
+        if: matrix.check == 'native-aot'
+        shell: pwsh
+        run: ./eng/Invoke-ComponentCheck.ps1 Package -Parameters @{ Architecture = 'x64' }
+      - name: Verify .NET 10 WinUI package combinations
+        if: matrix.check == 'net10'
+        shell: pwsh
+        run: ./eng/Test-Net10WinUIConsumers.ps1 -DotNetSdkVersion $env:NET10_CONSUMER_SDK
