@@ -14,6 +14,25 @@ README links, the shared localization import and Toolkit catalogs. It checks
 translated keys against the English template while allowing partial translations.
 It does not compile XAML, inspect public types or run a consumer.
 
+## Repository skills
+
+The [skill index](../AGENTS.md#repository-skills) links to the shared
+workflows for development, review and documentation. Any agent or contributor
+can follow those Markdown files directly. For example, ask your agent to
+"Use `toolkit-component-review` to check this diff for breaking XAML changes."
+
+Edit the [Agent Skills](https://agentskills.io/specification) files in
+[`.agents/skills`](../.agents/skills/). [Codex](https://developers.openai.com/codex/skills/)
+and [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills)
+discover them there. The optional `agents/openai.yaml` files supply display labels only.
+[Claude Code](https://code.claude.com/docs/en/skills) reads [`CLAUDE.md`](../CLAUDE.md),
+which imports `AGENTS.md`, and discovers matching [project skills](../.claude/skills/).
+Each entry point links to the shared workflow so Windows checkouts work without symlinks.
+
+When adding or renaming a Toolkit skill, update the index and its Claude Code
+entry point. Keep the same `name` and `description` in both locations. Run
+`./eng/tests/ComponentSkills.Tests.ps1` to check the metadata and links.
+
 ## Build and run
 
 On Windows, install the .NET 11 SDK selected by [global.json](../global.json), the .NET 8 and .NET 10 runtimes for control tests, and PowerShell 7. The [Lexilla provider](../components/Markdown.Lexilla/README.md) and Native AOT package checks require the Windows SDK and MSVC C++ tools. Packing Lexilla requires both the x86/x64 and ARM64 toolsets.
