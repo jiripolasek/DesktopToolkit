@@ -1,5 +1,19 @@
 # Development guide
 
+## Work on a component
+
+Start with the [package, control or feature checklist](COMPONENT-CHECKLIST.md).
+Use the [component standard](COMPONENT-STANDARDS.md) for design and verification,
+the [samples and docs guide](COMPONENT-DOCS.md) for public examples and the
+[compatibility guide](COMPATIBILITY.md) to assess upgrade impact.
+
+Run `./eng/Test-ComponentSources.ps1` from the repository root with PowerShell 7.4+
+for a quick check before building. Use `-Slug hex-editor` to focus on one package
+after catalog discovery. It checks nonempty guide and NuGet readme files, root
+README links, the shared localization import and Toolkit catalogs. It checks
+translated keys against the English template while allowing partial translations.
+It does not compile XAML, inspect public types or run a consumer.
+
 ## Build and run
 
 On Windows, install the .NET 11 SDK selected by [global.json](../global.json), the .NET 8 and .NET 10 runtimes for control tests, and PowerShell 7. The [Lexilla provider](../components/Markdown.Lexilla/README.md) and Native AOT package checks require the Windows SDK and MSVC C++ tools. Packing Lexilla requires both the x86/x64 and ARM64 toolsets.

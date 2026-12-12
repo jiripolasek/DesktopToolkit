@@ -30,6 +30,11 @@ The [development guide](eng/README.md) covers prerequisites, repository layout, 
 control tests, package checks, and running the gallery. Keep a component's package, tests,
 samples, and development app together in its component directory.
 
+For a new package, control or feature, start with the [component checklist](eng/COMPONENT-CHECKLIST.md).
+The [component standard](eng/COMPONENT-STANDARDS.md) covers API design, styling,
+localization, accessibility and Native AOT. See the [samples and docs guide](eng/COMPONENT-DOCS.md)
+and [compatibility guidance](eng/COMPATIBILITY.md) for what consumers will see when they upgrade.
+
 ## Pull requests
 
 Keep a pull request focused on one problem. Explain the problem, the resulting behavior,

@@ -5,6 +5,18 @@ The check fails if any version differs from the tag.
 
 ## Prepare a release
 
+Review the [upgrade impact and proposed version policy](COMPATIBILITY.md) before
+choosing a version. Check API baselines, migrations and [public documentation](COMPONENT-DOCS.md)
+as part of the release PR. The preparation script updates selected version strings
+and drafts notes. It does not reconcile API baselines or verify consumer behavior.
+
+Include previews in the [upgrade checks](COMPATIBILITY.md#verify-the-upgrade).
+Check the approved API against the packed candidate and any prior release
+before promoting entries to the shipped baseline. For Core, compare the
+compatibility test's assembly list with all shipped friend grants, including
+older consumers. Keep the expected list independent of the current grants
+so a removed grant fails the test.
+
 Run **Actions > Prepare release** on `main`. Enter a newer version such as `0.1.0-preview.6`. The default dry run shows the diff without using any release credentials. Clear **Preview the diff** to create a draft PR from `feature/release-v0.1.0-preview.6`. The workflow never overwrites an existing branch.
 
 Review the draft changelog and install examples. By default the script lists first-parent commit subjects since the current catalog tag. Turn off **Draft changelog entries** to write the notes yourself. Mark the PR ready, merge it and wait for full CI on its merge commit.

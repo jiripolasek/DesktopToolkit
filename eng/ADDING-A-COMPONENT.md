@@ -1,8 +1,14 @@
 # Add a Desktop Toolkit component
 
+Start with the [component checklist](COMPONENT-CHECKLIST.md) for a new package,
+control or feature and the [component standard](COMPONENT-STANDARDS.md).
+For a control in an existing package, reuse its registration.
+
 Use [Hex Editor](../components/HexEditor/) as an example of a WinUI package with a Gallery page, a standalone development app, and regression tests.
 
-Use a templated `Control` when hosts need to replace a control's visuals. Load the default style from `Themes/Generic.xaml`, document the required template parts, and release old template subscriptions when the template changes.
+Use a templated `Control` or an appropriate native base. Keep `UserControl` out of the public API.
+Load the default style from `Themes/Generic.xaml`, follow the [styling conventions](COMPONENT-STANDARDS.md#styling),
+document the required template parts and release old template subscriptions when the template changes.
 
 ## Register the package
 
@@ -26,7 +32,7 @@ winapp run ./gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj -c Debug --ar
 ## Verify the component and package
 
 - Build the library for every target framework against its pinned WinUI version. Run the registered suite and any standalone UI checks. Record separately which architectures built and which ran.
-- Build with warnings as errors. Keep the Toolkit's XML documentation, trimming, and Native AOT analyzers enabled. Report a Native AOT run only after publishing and launching a Native AOT consumer.
+- Build with warnings as errors. Native AOT and trimming support are required. Keep XML documentation and compatibility analyzers enabled and [verify the published consumer](COMPONENT-STANDARDS.md#native-aot).
 - For packages with compiled XAML, follow an existing component that imports `eng/PackCompiledXaml.targets` and ships a `buildTransitive` targets file. Pack the NuGet and check that each framework includes its DLL, PRI, XBFs, and copy targets.
 - Restore the built NuGet into an isolated consumer with a package reference. Launch it and exercise the control using the documented resource URI. Check keyboard behavior and theme changes that affect the control.
 
