@@ -385,6 +385,95 @@ viewer.BlockRendering += (_, args) =>
 
 A renderer can use the same hook for a `mermaid` fence. `CodeArguments` exposes any arguments after the language. `CodeBody` preserves line endings between code lines and removes the Markdown fence and enclosing list or quote prefixes. Replacing a container gives the handler responsibility for its children. Heading links and table-of-contents entries inside a replacement navigate to its start. A replacement control owns its accessibility and selection behavior.
 
+## Customize links
+
+`AddLinkContextMenuItems` appends native WinUI items beside **Open link** and **Copy link address** in the viewer. The callback runs when a user right-clicks a link or opens its menu with Shift+F10. It receives the same kind of resolved resource request as `HandleLink` and the rendered link label.
+
+`LinkIconPatterns` matches the entire authored destination. Patterns are case-insensitive and the first matching rule to supply an icon wins. Use `*` for any run of characters and `?` for one character. A backslash escapes either wildcard. For example, `https://github.com/*/*/pull/*` can give pull requests their own glyph.
+
+`LinkIcons` supplies fallback icons by destination prefix. The longest case-insensitive prefix wins. A default icon suppresses a broader rule. Both forms match the parsed address as the controls realize text around the viewport.
+
+The controls reserve space beside the label and center the glyph on its line. `FontScale` sets the glyph size relative to the adjacent text and scales the reserved width. It defaults to `0.72`. `Placement` selects the start or end of the label in reading order. The underline follows the label text. Prose can rewrap, and table cells and captions show glyphs when they fit within the existing lines. Copied text and accessible labels use the link's authored content.
+
+Set `Foreground` for a specific color, or use `ForegroundResourceKey` to resolve a solid brush from `RenderResources` or `MarkdownConfiguration.Theme`. The built-in `SecondaryLinkIconForeground` key uses a muted color for the current theme and can be overridden. Selected glyphs use the selection foreground, and high contrast uses the link foreground.
+
+Use `MarkdownLinkIcon.FromImage` for a bitmap or SVG. `FontScale` sizes the square available to the artwork, which keeps its aspect ratio and colors. The control reserves this space before loading. An icon starts loading when it enters the viewport and uses the same URI resolution, `OpenImageAsync`, SVG renderer, and resource policy as document images.
+
+```csharp
+var packageIcon = MarkdownLinkIcon.FromImage("ms-appx:///Assets/Package.svg") with
+{
+    Placement = MarkdownLinkIconPlacement.AfterLabel,
+    FontScale = 0.8,
+};
+```
+
+```csharp
+using JPSoftworks.DesktopToolkit.Controls;
+using Microsoft.UI.Xaml.Controls;
+using Windows.ApplicationModel.DataTransfer;
+
+var externalIcon = new MarkdownLinkIcon("\uE8A7")
+{
+    Placement = MarkdownLinkIconPlacement.AfterLabel,
+    FontScale = 0.6,
+    ForegroundResourceKey = "SecondaryLinkIconForeground",
+};
+
+viewer.Configuration = new MarkdownConfiguration
+{
+    AddLinkContextMenuItems = (request, _, items) =>
+    {
+        if (request.ResolvedUri is not { Scheme: "regedit2", Host: "hkcu" } key)
+        {
+            return;
+        }
+
+        var path = "HKEY_CURRENT_USER" + Uri.UnescapeDataString(key.AbsolutePath).Replace('/', '\\');
+        var copyPath = new MenuFlyoutItem { Text = "Copy registry path" };
+        copyPath.Click += (_, _) =>
+        {
+            var data = new DataPackage();
+            data.SetText(path);
+            Clipboard.SetContent(data);
+        };
+        items.Add(copyPath);
+    },
+    LinkIcons = new Dictionary<string, MarkdownLinkIcon>
+    {
+        ["http:"] = externalIcon,
+        ["https:"] = externalIcon,
+        ["regedit2:"] = new("\uE713"),
+    },
+    LinkIconPatterns = (MarkdownLinkIconPattern[])
+    [
+        new("https://github.com/*/*/pull/*", new("\uE946") { Placement = MarkdownLinkIconPlacement.AfterLabel }),
+    ],
+};
+```
+
+Use `MarkdownLinkIconPattern.FromCallback` to choose an icon using host data. A selector runs on the UI thread for a matching realized link and receives its resolved resource request and rendered label. The control reuses that decision during layout and scrolling. Return null to try later patterns and prefixes, or `default(MarkdownLinkIcon)` to suppress the icon. Call `RefreshRendering()` when the host data changes.
+
+```csharp
+configuration.LinkIconPatterns = (MarkdownLinkIconPattern[])
+[
+    MarkdownLinkIconPattern.FromCallback("message:*", (request, _) =>
+        unreadMessages.Contains(request.Address) ? new MarkdownLinkIcon("\uE7E7") : null),
+];
+```
+
+`LinkStyle` sets the default label appearance. Choose a solid, dashed, dotted, or hidden underline, and optionally set a separate `HoverUnderline` and `HoverForeground`. `LinkStylePatterns` uses the same destination wildcard syntax as `LinkIconPatterns`. The first match supplies the whole style. For example, give in-app actions a dashed underline that becomes solid on hover.
+
+```csharp
+configuration.LinkStylePatterns = (MarkdownLinkStylePattern[])
+[
+    new("person:*", new() { Underline = MarkdownLinkUnderline.Dashed, HoverUnderline = MarkdownLinkUnderline.Solid }),
+];
+```
+
+Set `ShowLinkUnderlinesAtRest = false` to show link underlines on hover. The link uses `HoverUnderline` or its normal `Underline`. Authored underlines such as `<ins>` apply in both states.
+
+Links use a theme-specific hover color by default. Set a solid `LinkHoverForeground` brush in `RenderResources` or `MarkdownConfiguration.Theme` for a custom theme color, or set `HoverForeground` on an individual style. Glyphs that inherit the link foreground also use its hover color. The viewer applies hover styling to the pointed link. In the editable canvas, it applies when the Ctrl key enables link activation. Both controls keep icons outside the underline and preserve line wrapping when a style changes.
+
 ## Register custom blocks
 
 Set `BlockExtensions` when constructing a `MarkdownConfiguration`. The controls can share this configuration. A snapshot also carries the registrations into a viewer that receives it through `Document`. For a standalone snapshot use `MarkdownDocumentSnapshot.Parse(text, configuration)`.

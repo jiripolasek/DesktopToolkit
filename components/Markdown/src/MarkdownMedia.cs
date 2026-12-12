@@ -21,6 +21,17 @@ internal static partial class MarkdownMedia
     internal const double CellImageSize = 20;
     private static readonly HttpClient Images = new();
 
+    internal static Size FitImage(Size natural, Size bounds)
+    {
+        if (natural is not { Width: > 0, Height: > 0 } || !double.IsFinite(natural.Width) || !double.IsFinite(natural.Height))
+        {
+            return bounds;
+        }
+
+        var scale = Math.Min(bounds.Width / natural.Width, bounds.Height / natural.Height);
+        return new(natural.Width * scale, natural.Height * scale);
+    }
+
     internal static MarkdownResourceRequest Request(
         string? address,
         Uri? location,
@@ -175,6 +186,23 @@ internal static partial class MarkdownMedia
         return (null, Allowed(request.ResolvedUri, request.DocumentUri, false, request.Address));
     }
 
+    internal static MarkdownResourceRequest? LinkRequest(
+        string address,
+        Uri? location,
+        MarkdownConfiguration? configuration,
+        MarkdownRecoveryLog? recovery,
+        Guid? ownerId)
+    {
+        if (configuration?.ResourceTransfer is { } transfer && transfer.Contains(address))
+        {
+            return transfer.CanRead(ownerId, address)
+                ? new(MarkdownResourceKind.Link, address, location, null, ownerId)
+                : null;
+        }
+
+        return Request(address, location, configuration, recovery: recovery, ownerId: ownerId);
+    }
+
     internal static async Task ActivateLinkAsync(
         string address,
         Uri? location,
@@ -183,12 +211,11 @@ internal static partial class MarkdownMedia
         MarkdownRecoveryLog? recovery = null,
         Guid? ownerId = null)
     {
-        if (configuration?.ResourceTransfer?.CanRead(ownerId, address) == false)
+        if (LinkRequest(address, location, configuration, recovery, ownerId) is not { } request)
         {
             return;
         }
 
-        var request = Request(address, location, configuration, recovery: recovery, ownerId: ownerId);
         try
         {
             if (configuration?.HandleLink?.Invoke(request) == true)
@@ -565,17 +592,46 @@ internal static partial class MarkdownMedia
         MarkdownRecoveryLog? recovery = null,
         MarkdownResourceTransfer? transfer = null)
     {
-        if (transfer?.CanRead(request.ResourceOwnerId, request.Address) == false)
+        if (!CanReadImage(request, transfer, token))
         {
             return null;
         }
 
-        if (provider is not null && await OpenOverrideAsync(provider, request, token, recovery) is { } supplied)
+        return await OpenAuthorizedImageDataAsync(request, provider, token, recovery);
+    }
+
+    internal static async Task<IRandomAccessStream?> OpenAuthorizedImageDataAsync(
+        MarkdownImageRequest request,
+        Func<MarkdownImageRequest, CancellationToken, Task<Stream?>>? provider,
+        CancellationToken token,
+        MarkdownRecoveryLog? recovery = null,
+        Func<ValueTask<bool>>? stillNeeded = null)
+    {
+        token.ThrowIfCancellationRequested();
+        if (stillNeeded is not null && !await stillNeeded())
+        {
+            return null;
+        }
+
+        if (provider is not null && await OpenOverrideAsync(provider, request, token, recovery, stillNeeded) is { } supplied)
         {
             return supplied;
         }
 
+        if (stillNeeded is not null && !await stillNeeded())
+        {
+            return null;
+        }
+
         return await OpenUriAsync(Allowed(request.ResolvedUri, request.DocumentUri, true, request.Address), request.DocumentUri, token);
+    }
+
+    internal static bool CanReadImage(MarkdownImageRequest request, MarkdownResourceTransfer? transfer, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var allowed = transfer?.CanRead(request.ResourceOwnerId, request.Address) != false;
+        token.ThrowIfCancellationRequested();
+        return allowed;
     }
 
     private static async Task<IRandomAccessStream?> OpenUriAsync(Uri? uri, Uri? documentUri, CancellationToken token)
@@ -625,7 +681,8 @@ internal static partial class MarkdownMedia
         Func<MarkdownImageRequest, CancellationToken, Task<Stream?>> provider,
         MarkdownImageRequest request,
         CancellationToken token,
-        MarkdownRecoveryLog? recovery = null)
+        MarkdownRecoveryLog? recovery = null,
+        Func<ValueTask<bool>>? stillNeeded = null)
     {
         Stream? source;
         try
@@ -646,6 +703,11 @@ internal static partial class MarkdownMedia
         using (source)
         {
             token.ThrowIfCancellationRequested();
+            if (stillNeeded is not null && !await stillNeeded())
+            {
+                return null;
+            }
+
             if (source.CanSeek)
             {
                 if (source.Length > MarkdownContentLimits.ImageBytes)

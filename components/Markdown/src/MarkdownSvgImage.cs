@@ -35,7 +35,8 @@ internal sealed record MarkdownSvgDocument(byte[] Content, Size Viewport)
         Func<MarkdownImageLayout, Size>? measure = null,
         MarkdownImagePlacement placement = MarkdownImagePlacement.Standalone,
         double thumbnail = MarkdownMedia.InlineImageSize,
-        MarkdownRecoveryLog? recovery = null)
+        MarkdownRecoveryLog? recovery = null,
+        Size? fitBounds = null)
     {
         Size Desired(Size natural)
         {
@@ -43,7 +44,7 @@ internal sealed record MarkdownSvgDocument(byte[] Content, Size Viewport)
                 natural, availableWidth > 0 ? availableWidth : natural.Width, thumbnail, placement, measure, recovery: recovery);
         }
 
-        var measured = measure is not null && request.Image.EmojiShortcode is null ? Desired(this.Viewport) : (Size?)null;
+        var measured = fitBounds is null && measure is not null && request.Image.EmojiShortcode is null ? Desired(this.Viewport) : (Size?)null;
         var options = new MarkdownSvgRenderOptions
         {
             SourceUri = request.ResolvedUri,
@@ -51,6 +52,11 @@ internal sealed record MarkdownSvgDocument(byte[] Content, Size Viewport)
             RasterizationScale = displayScale,
             Measure = natural =>
             {
+                if (fitBounds is { } bounds)
+                {
+                    return MarkdownMedia.FitImage(natural, bounds);
+                }
+
                 if (measured is { } custom)
                 {
                     return new(Math.Max(1, custom.Width), Math.Max(1, custom.Height));

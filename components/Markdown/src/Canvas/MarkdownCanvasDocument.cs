@@ -137,6 +137,8 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
     private StringBuilder? _builder;
     private int _length;
     private string? _codeBody;
+    private readonly List<CanvasMarkup> _markup = [];
+    private (CanvasMarkup Link, int MinimumStart)[]? _linkRanges;
 
     internal int From { get; } = from;
 
@@ -154,13 +156,109 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
 
     internal List<CanvasTextRun> Runs { get; } = [];
 
+    internal IEnumerable<CanvasTextRun> RunsIn(int start, int end)
+    {
+        var first = 0;
+        var hi = this.Runs.Count;
+        while (first < hi)
+        {
+            var middle = first + (hi - first) / 2;
+            var run = this.Runs[middle];
+            if (run.Start + run.Text.Length <= start)
+            {
+                first = middle + 1;
+            }
+            else
+            {
+                hi = middle;
+            }
+        }
+
+        for (var index = first; index < this.Runs.Count && this.Runs[index].Start < end; index++)
+        {
+            yield return this.Runs[index];
+        }
+    }
+
     internal List<CanvasBlockPreview>? Previews { get; set; }
 
     internal bool HasPictures { get; private set; }
 
     internal bool HasSearchObjects { get; private set; }
 
-    internal List<CanvasMarkup> Markup { get; } = [];
+    internal IReadOnlyList<CanvasMarkup> Markup => this._markup;
+
+    internal bool HasLinks { get; private set; }
+
+    internal void AddMarkup(CanvasMarkup markup)
+    {
+        this._markup.Add(markup);
+        if (markup.Address is not null)
+        {
+            this.HasLinks = true;
+            this._linkRanges = null;
+        }
+    }
+
+    internal IEnumerable<CanvasMarkup> LinksIn(int start, int end)
+    {
+        if (!this.HasLinks || start >= end)
+        {
+            yield break;
+        }
+
+        var ranges = this._linkRanges ??= this.IndexLinks();
+        var first = 0;
+        var hi = ranges.Length;
+        while (first < hi)
+        {
+            var middle = first + (hi - first) / 2;
+            if (ranges[middle].Link.End <= start)
+            {
+                first = middle + 1;
+            }
+            else
+            {
+                hi = middle;
+            }
+        }
+
+        for (var index = first; index < ranges.Length && ranges[index].MinimumStart < end; index++)
+        {
+            var link = ranges[index].Link;
+            if (link.Start < end)
+            {
+                yield return link;
+            }
+        }
+    }
+
+    private (CanvasMarkup Link, int MinimumStart)[] IndexLinks()
+    {
+        // Link marks are added as they close, so their ends are in ascending order.
+        var ranges = this._markup.Where(link => link.Address is not null && link.Start < link.End)
+            .Select(link => (Link: link, MinimumStart: link.Start)).ToArray();
+        for (var index = ranges.Length - 2; index >= 0; index--)
+        {
+            ranges[index].MinimumStart = Math.Min(ranges[index].MinimumStart, ranges[index + 1].MinimumStart);
+        }
+
+        return ranges;
+    }
+
+    internal string LinkLabel(CanvasMarkup link)
+    {
+        var label = this.Text[link.Start..link.End];
+        if (!label.Contains('\uFFFC'))
+        {
+            return label;
+        }
+
+        return string.Concat(this.Runs.Where(r => r.Start < link.End && r.Start + r.Text.Length > link.Start).Select(r =>
+            r.Image is { } img
+                ? (img.Label.Length > 0 ? img.Label : WinUIResourceStrings.Get("Image"))
+                : r.Text[Math.Max(0, link.Start - r.Start)..Math.Min(r.Text.Length, link.End - r.Start)]));
+    }
 
     internal CanvasParagraphKind Kind { get; set; }
 
@@ -1447,7 +1545,7 @@ internal sealed partial class MarkdownCanvasDocument
                         if (index >= 0)
                         {
                             var open = tags[index];
-                            part.Markup.Add(new(open.Start, part.Length, open.Source, to, open.Address, open.OpenEnd, from));
+                            part.AddMarkup(new(open.Start, part.Length, open.Source, to, open.Address, open.OpenEnd, from));
                             tags.RemoveRange(index, tags.Count - index);
                             style = tags.Aggregate(inherited, (flags, t) => MarkdownInlineHtml.Combine(flags, t.Style));
                         }
@@ -1470,7 +1568,7 @@ internal sealed partial class MarkdownCanvasDocument
                     part.Add(
                         reference.Footnote.Order.ToString(CultureInfo.InvariantCulture), from, to,
                         MarkdownInlineHtml.Combine(style, MarkdownStyle.Superscript) | MarkdownStyle.LinkLabel, footnote: reference);
-                    part.Markup.Add(new(first, part.Length, from, to));
+                    part.AddMarkup(new(first, part.Length, from, to));
                     break;
                 case FootnoteLink:
                     break;
@@ -1529,7 +1627,7 @@ internal sealed partial class MarkdownCanvasDocument
                         part.Add(value[..1], from, from + 2, style);
                         if (value[0] == ':')
                         {
-                            part.Markup.Add(new(first, first + 1, from, from + 2));
+                            part.AddMarkup(new(first, first + 1, from, from + 2));
                         }
 
                         part.Add(value[1..], from + 2, to, style);
@@ -1574,7 +1672,7 @@ internal sealed partial class MarkdownCanvasDocument
                     CodeInline => (part.Runs[firstRun].From, part.Runs[^1].To),
                     _ => (-1, -1),
                 };
-                part.Markup.Add(
+                part.AddMarkup(
                     new(
                         first, part.Length, from, to, node switch
                         {

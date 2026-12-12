@@ -2,9 +2,11 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.Collections.Frozen;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Windows.Foundation;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
@@ -162,6 +164,12 @@ public sealed partial class MarkdownConfiguration : INotifyPropertyChanged
     private Uri? _repositoryRoot;
     private Func<MarkdownResourceRequest, Uri?>? _resolveResource;
     private Func<MarkdownResourceRequest, bool>? _handleLink;
+    private Action<MarkdownResourceRequest, string, IList<MenuFlyoutItemBase>>? _addLinkContextMenuItems;
+    private IReadOnlyDictionary<string, MarkdownLinkIcon> _linkIcons = FrozenDictionary<string, MarkdownLinkIcon>.Empty;
+    private IReadOnlyList<MarkdownLinkIconPattern> _linkIconPatterns = [];
+    private MarkdownLinkStyle _linkStyle;
+    private IReadOnlyList<MarkdownLinkStylePattern> _linkStylePatterns = [];
+    private bool _showLinkUnderlinesAtRest = true;
     private Func<MarkdownResourceRequest, bool>? _shouldLinkOnPaste;
     private MarkdownPasteOptions _pasteOptions = MarkdownPasteOptions.All;
     private Func<string, bool>? _copyCode;
@@ -231,6 +239,107 @@ public sealed partial class MarkdownConfiguration : INotifyPropertyChanged
     {
         get => this._handleLink;
         set => this.SetCallback(ref this._handleLink, value);
+    }
+
+    /// <summary>Appends host items to the viewer's link context menu.</summary>
+    /// <remarks>
+    /// The callback receives the resolved resource request and display text. Add fresh menu items on each call.
+    /// The destination is derived from untrusted source and may be unresolved.
+    /// </remarks>
+    public Action<MarkdownResourceRequest, string, IList<MenuFlyoutItemBase>>? AddLinkContextMenuItems
+    {
+        get => this._addLinkContextMenuItems;
+        set => this.SetCallback(ref this._addLinkContextMenuItems, value);
+    }
+
+    /// <summary>Gets or sets the decorative link icons keyed by destination prefix.</summary>
+    /// <remarks>
+    /// The map is copied. The longest case-insensitive prefix of the authored destination wins.
+    /// An empty prefix matches any destination. Clear both this map and <see cref="LinkIconPatterns"/> to disable icons.
+    /// </remarks>
+    public IReadOnlyDictionary<string, MarkdownLinkIcon> LinkIcons
+    {
+        get => this._linkIcons;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (ReferenceEquals(this._linkIcons, value))
+            {
+                return;
+            }
+
+            this._linkIcons = value.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+            this.Changed(nameof(this.LinkIcons));
+        }
+    }
+
+    /// <summary>Gets or sets the ordered icon patterns checked before destination prefixes.</summary>
+    /// <remarks>The list is copied. The first matching pattern to supply an icon wins.</remarks>
+    public IReadOnlyList<MarkdownLinkIconPattern> LinkIconPatterns
+    {
+        get => this._linkIconPatterns;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (ReferenceEquals(this._linkIconPatterns, value))
+            {
+                return;
+            }
+
+            this._linkIconPatterns = Array.AsReadOnly(value.ToArray());
+            this.Changed(nameof(this.LinkIconPatterns));
+        }
+    }
+
+    /// <summary>Gets or sets the appearance of link labels without a matching style pattern.</summary>
+    public MarkdownLinkStyle LinkStyle
+    {
+        get => this._linkStyle;
+        set
+        {
+            if (this._linkStyle == value)
+            {
+                return;
+            }
+
+            this._linkStyle = value;
+            this.Changed(nameof(this.LinkStyle));
+        }
+    }
+
+    /// <summary>Gets or sets the ordered style patterns for link labels.</summary>
+    /// <remarks>The list is copied. The first matching pattern supplies the style for the label.</remarks>
+    public IReadOnlyList<MarkdownLinkStylePattern> LinkStylePatterns
+    {
+        get => this._linkStylePatterns;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (ReferenceEquals(this._linkStylePatterns, value))
+            {
+                return;
+            }
+
+            this._linkStylePatterns = Array.AsReadOnly(value.ToArray());
+            this.Changed(nameof(this.LinkStylePatterns));
+        }
+    }
+
+    /// <summary>Gets or sets whether link labels show their link underline while the pointer is away. Defaults to true.</summary>
+    /// <remarks>The setting applies to default and patterned link styles. Hover uses their configured underline.</remarks>
+    public bool ShowLinkUnderlinesAtRest
+    {
+        get => this._showLinkUnderlinesAtRest;
+        set
+        {
+            if (this._showLinkUnderlinesAtRest == value)
+            {
+                return;
+            }
+
+            this._showLinkUnderlinesAtRest = value;
+            this.Changed(nameof(this.ShowLinkUnderlinesAtRest));
+        }
     }
 
     /// <summary>Gets or sets how the editor imports browser and spreadsheet selections. The default enables both formats.</summary>

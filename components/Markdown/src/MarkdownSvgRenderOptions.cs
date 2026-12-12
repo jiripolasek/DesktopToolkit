@@ -11,7 +11,7 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 /// <summary>Describes the display and source of one SVG rendering request.</summary>
 public sealed class MarkdownSvgRenderOptions
 {
-    private const int MaximumSide = 4096;
+    internal const int MaximumSide = 4096;
     private const int MaximumPixels = 4 * 1024 * 1024;
 
     /// <summary>Gets the number of device pixels per logical pixel.</summary>

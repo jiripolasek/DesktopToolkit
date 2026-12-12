@@ -141,20 +141,10 @@ internal sealed partial class MarkdownCanvasAutomationPeer(MarkdownEditor editor
 
                 foreach (var group in p.Markup.Where(g => g.Address is not null))
                 {
-                    var label = p.Text[group.Start..group.End];
-                    if (label.Contains('\uFFFC'))
-                    {
-                        label = string.Concat(
-                            p.Runs.Where(r => r.Start < group.End && r.Start + r.Text.Length > group.Start).Select(r =>
-                                r.Image is { } img
-                                    ? (img.Label.Length > 0 ? img.Label : WinUIResourceStrings.Get("Image"))
-                                    : r.Text[Math.Max(0, group.Start - r.Start)..Math.Min(r.Text.Length, group.End - r.Start)]));
-                    }
-
                     nodes.Add(
                         new(
-                            this, cell ?? fieldNode, p, p.Start + group.Start, p.Start + group.End, AutomationControlType.Hyperlink, label,
-                            group.Address));
+                            this, cell ?? fieldNode, p, p.Start + group.Start, p.Start + group.End, AutomationControlType.Hyperlink,
+                            p.LinkLabel(group), group.Address));
                 }
 
                 foreach (var r in p.Runs)

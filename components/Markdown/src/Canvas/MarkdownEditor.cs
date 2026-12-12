@@ -13,6 +13,7 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
+using Windows.Graphics.Imaging;
 using Windows.UI;
 using Windows.UI.ViewManagement;
 
@@ -101,6 +102,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
     };
 
     private readonly Dictionary<MarkdownImageSource, CanvasImage> _images = [];
+    private readonly Dictionary<MarkdownImageSource, CanvasImage> _linkIconImages = [];
     private readonly HashSet<MarkdownImageSource> _resizedPictures = [];
     private readonly DispatcherTimer _blink = new() { Interval = TimeSpan.FromMilliseconds(530) };
     private readonly AccessibilitySettings _accessibilitySettings = new();
@@ -112,10 +114,13 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
     private int _viewerThreshold;
     private Thickness? _viewerPadding;
     private double _viewerMeasureWidth;
-    private (MarkdownCanvasDocument Document, int Position, bool AlignTop)? _pendingReveal;
+    private (MarkdownCanvasDocument Document, int Position, bool? AlignTop)? _pendingReveal;
     private CanvasControl? _canvas;
     private MarkdownCanvasLayout? _layout;
+    private MarkdownCanvasLayout? _arrangingLayout;
+    private bool _arranging;
     private MarkdownCanvasDocument? _arranged;
+    private TaskCompletionSource? _linkIconLayoutReady;
     private double _width;
     private MarkdownDocumentSnapshot _committed = MarkdownDocumentSnapshot.Empty;
     private bool _caret = true;
@@ -314,8 +319,11 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                         .OfType<MarkdownImageSource>().ToHashSet();
                     foreach (var key in this._images.Keys.Where(key => !present.Contains(key)).ToArray())
                     {
-                        this._images[key].Release();
-                        this._images.Remove(key);
+                        this.RemoveImage(this._images, key);
+                        if (this._committed != snapshot)
+                        {
+                            return;
+                        }
                     }
                 }
 
@@ -382,6 +390,9 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         };
         this.Unloaded += (_, _) =>
         {
+            this._mouseViewport = null;
+            this.ObserveModifierKeys(null);
+            this.SetHoveredLink(null);
             this._openMenus.Clear();
             this._returnFocusAfterMenu = false;
             this.ShowDocumentFocus(false);
@@ -415,13 +426,22 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
     public void RefreshRendering()
     {
         this.RetryPresentation();
-        foreach (var (image, entry) in this._images.Where(pair => pair.Value is { Unavailable: true, Loading: null }).ToArray())
+        RetryImages(this._images);
+        RetryImages(this._linkIconImages);
+        foreach (var entry in this._linkIconImages.Values)
         {
-            entry.Release();
-            this._images.Remove(image);
+            entry.FailedIconPixels = 0;
         }
 
         this.ResetLayout();
+
+        void RetryImages(Dictionary<MarkdownImageSource, CanvasImage> images)
+        {
+            foreach (var image in images.Where(pair => pair.Value is { Unavailable: true, Loading: null }).Select(pair => pair.Key).ToArray())
+            {
+                this.RemoveImage(images, image);
+            }
+        }
     }
 
     internal void SetViewerPadding(Thickness padding)
@@ -511,14 +531,34 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         {
             foreach (var (image, entry) in this._images.Where(pair => pair.Value.IsSvg).ToArray())
             {
-                entry.Loading?.Cancel();
-                if (this._canvas is { } canvas)
+                this.RequestBitmap(image, entry);
+            }
+
+            if (property == nameof(MarkdownConfiguration.SvgRenderer))
+            {
+                foreach (var entry in this._linkIconImages.Values.Where(entry => entry.IsSvg).ToArray())
                 {
-                    _ = MarkdownMedia.StartOnUI(this.DispatcherQueue, () => this.LoadBitmap(canvas.Device, image, entry, entry.Address));
+                    entry.RenderedIconPixels = 0;
+                    entry.FailedIconPixels = 0;
+                    entry.Unavailable = false;
+                    var loading = entry.Loading;
+                    entry.Loading = null;
+                    this.CancelImageLoad(loading);
                 }
             }
 
             this.ResetLayout();
+        }
+        else if (property is nameof(MarkdownConfiguration.LinkIcons) or nameof(MarkdownConfiguration.LinkIconPatterns))
+        {
+            this.ResetLayout();
+        }
+        else if (property is nameof(MarkdownConfiguration.LinkStyle) or nameof(MarkdownConfiguration.LinkStylePatterns)
+                 or nameof(MarkdownConfiguration.ShowLinkUnderlinesAtRest))
+        {
+            this._layout?.UpdateLinkStyles();
+            this.RefreshPointerCursor();
+            this._canvas?.Invalidate();
         }
         else if (this.IsViewerSurface && property == nameof(MarkdownConfiguration.ViewerCodeBlockHeader)
                  || property is nameof(MarkdownConfiguration.CodeHighlighter) or nameof(MarkdownConfiguration.EditorCodeTabSize)
@@ -849,6 +889,13 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                 this.ResetGraphics();
             }
         };
+        canvas.SizeChanged += (_, e) =>
+        {
+            if (this._canvas == canvas && (e.NewSize.Width < 1 || e.NewSize.Height < 1))
+            {
+                this.ClearLinkIconImages();
+            }
+        };
         canvas.Draw += (_, e) =>
         {
             if (this._canvas != canvas || this._sourceSurface is not null || this._repairPending)
@@ -873,7 +920,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                 this._layout?.Draw(
                     e.DrawingSession, this.Session.Document, this.Session.Selection, this.ScrollOffset, canvas.ActualHeight,
                     this._input.FocusState != FocusState.Unfocused && this._caret, this._trailing,
-                    this._input.FocusState != FocusState.Unfocused && !this.IsReadOnly, this.Bitmap);
+                    this._input.FocusState != FocusState.Unfocused && !this.IsReadOnly, this.Bitmap, this.LinkIconBitmap, this.HoveredLink);
                 if (this._selectionDrop is { } drop && this._dragDocument == this.Session.Document && this._layout is { } layout)
                 {
                     var rect = layout.Caret(this.Session.Document, drop.Position, drop.Trailing);
@@ -954,6 +1001,8 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
     {
         this._hoverViewport = null;
         this._mouseViewport = null;
+        this.HoveredLink = null;
+        this.ObserveModifierKeys(null);
         this.CancelSelectionGesture();
         this._heldHandle?.Cancel();
         this._openHandle?.Flyout.Hide();
@@ -972,23 +1021,24 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
     private void ResetGraphics()
     {
-        foreach (var entry in this._images.Values)
-        {
-            entry.Release();
-        }
-
-        this._images.Clear();
+        this.ClearImages(this._images);
+        this.ClearLinkIconImages();
         this.ResetLayout();
     }
 
     private void ResetLayout()
     {
         this._codeLanguagePicker?.Hide();
-        this._layout?.Dispose();
-        this.ClearPreviews();
-        this._resizedPictures.Clear();
+        var oldLayout = this._layout;
         this._layout = null;
         this._arranged = null;
+        if (oldLayout != this._arrangingLayout)
+        {
+            oldLayout?.Dispose();
+        }
+
+        this.ClearPreviews();
+        this._resizedPictures.Clear();
         this.PositionCodeHeaders();
         this.PositionAlertTitles();
         this.PositionImageFallbacks();
@@ -998,13 +1048,20 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         this._canvas?.Invalidate();
     }
 
-    private void ArrangeDocument((CanvasParagraph Part, double Top)? destination = null, bool changeScrollOffset = true)
+    private void ArrangeDocument(ScrollDestination? destination = null, bool changeScrollOffset = true)
     {
         if (this._sourceSurface is not null || this._repairPending)
         {
             return;
         }
 
+        if (this._arranging)
+        {
+            this._canvas?.Invalidate();
+            return;
+        }
+
+        this._arranging = true;
         try
         {
             this.ArrangeCore(destination, changeScrollOffset);
@@ -1017,9 +1074,27 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         {
             this.RecoverSurface(MarkdownFailureStage.Layout, error);
         }
+        finally
+        {
+            this._arranging = false;
+            if (this._arranged == this.Session.Document && this._layout is not null && this._linkIconLayoutReady is { } ready)
+            {
+                this._linkIconLayoutReady = null;
+                ready.TrySetResult();
+            }
+        }
+
+        if (this._arranged == this.Session.Document && this._pendingReveal is { } pending)
+        {
+            this._pendingReveal = null;
+            if (pending.Document == this._arranged)
+            {
+                this.Reveal(pending.Position, pending.AlignTop);
+            }
+        }
     }
 
-    private void ArrangeCore((CanvasParagraph Part, double Top)? destination, bool changeScrollOffset)
+    private void ArrangeCore(ScrollDestination? destination, bool changeScrollOffset)
     {
         if (this._canvas is not { ReadyToDraw: true } canvas || canvas.ActualWidth < 1 || canvas.ActualHeight < 1)
         {
@@ -1028,7 +1103,8 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
         this._layout ??= new(
             canvas.Device, this.ColorsForTheme(), this.BlockMetrics(), this.FontSize, this.FontFamily?.Source ?? "Segoe UI",
-            this.MeasureImage, this.CodeHeaderOptions, this.CodeTabSize, this.Configuration, this.CodeColor, this.CanPickCodeLanguage)
+            this.MeasureImage, this.CodeHeaderOptions, this.CodeTabSize, this.Configuration, this.CodeColor, this.CanPickCodeLanguage,
+            this.DocumentUri, this.ResourceOwnerId, this.RenderBrushColor)
         {
             Recovery = this.Recovery
         };
@@ -1053,22 +1129,29 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         }
 
         var top = this.ScrollOffset;
-        var anchor = destination?.Part;
-        var keepAnchor = this._viewerScrollHost is null
-            ? picturesResized || this._arranged?.UseViewport == true || this._viewerThreshold > 0
-            : this._viewerVisibleInParent && (picturesResized || this._previewMeasureDirty);
-        if (anchor is null
-            && this._arranged == this.Session.Document
-            && top > 0
-            && keepAnchor)
-        {
-            anchor = this._layout.HoverAt(new(40, top + 1), includeBlockGaps: true);
-        }
-
-        var within = anchor is null ? 0 : (destination?.Top ?? top) - this._layout.Bounds(anchor).Top;
-        this._width = width;
         var doc = this.Session.Document;
         var layout = this._layout;
+        var keepAnchor = this._viewerScrollHost is null
+            ? picturesResized || doc.UseViewport || this._viewerThreshold > 0 || layout.HasWindowedLinkIcons
+            : this._viewerVisibleInParent && (picturesResized || this._previewMeasureDirty || layout.HasWindowedLinkIcons);
+        if (destination is null
+            && this._arranged == doc
+            && top > 0
+            && keepAnchor
+            && layout.HoverAt(new(40, top + 1), includeBlockGaps: true) is { } anchor)
+        {
+            if (layout.BoxFor(anchor) is { HasPartialLinkCoverage: true } box && top >= box.Origin.Y)
+            {
+                var (position, trailing, _) = layout.Hit(new(box.Origin.X, top + 1));
+                destination = new(top, top - layout.Caret(doc, position, trailing).Top, Position: position, Trailing: trailing);
+            }
+            else
+            {
+                destination = new(top, top - layout.Bounds(anchor).Top, Part: anchor);
+            }
+        }
+
+        this._width = width;
         if (this.IsViewerSurface)
         {
             doc.ConfigureViewerBlocks(this._viewerBlockRenderer is not null);
@@ -1080,14 +1163,43 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         for (var pass = 0;; pass++)
         {
             this.Recovery.Probe?.Invoke("LayoutDocument", null);
-            layout.Arrange(
-                doc, width, adjusted, canvas.ActualHeight, caret, viewer: this.IsViewerSurface,
-                forceViewport: this._viewerThreshold > 0 && doc.Source.Length >= this._viewerThreshold,
-                measureWidth: this.IsViewerSurface && this._viewerMeasureWidth > 0 ? this._viewerMeasureWidth : null);
-            layout.ActivePart = null;
-            if (anchor is not null)
+            this._arrangingLayout = layout;
+            try
             {
-                adjusted = Math.Clamp(layout.Bounds(anchor).Top + within, 0, Math.Max(0, layout.Height - canvas.ActualHeight));
+                layout.Arrange(
+                    doc, width, adjusted, canvas.ActualHeight, caret, viewer: this.IsViewerSurface,
+                    forceViewport: this._viewerThreshold > 0 && doc.Source.Length >= this._viewerThreshold,
+                    measureWidth: this.IsViewerSurface && this._viewerMeasureWidth > 0 ? this._viewerMeasureWidth : null,
+                    isCurrent: () => this._layout == layout && this.Session.Document == doc);
+            }
+            catch (MarkdownCanvasLayout.LinkSelectionInvalidatedException)
+            {
+                if (this._layout == layout)
+                {
+                    this.ResetLayout();
+                }
+
+                return;
+            }
+            finally
+            {
+                this._arrangingLayout = null;
+                if (this._layout != layout)
+                {
+                    layout.Dispose();
+                }
+            }
+
+            if (this._layout != layout || this.Session.Document != doc)
+            {
+                return;
+            }
+
+            layout.ActivePart = null;
+            if (destination is { } reveal)
+            {
+                var anchorTop = reveal.Part is { } part ? layout.Bounds(part).Top : layout.Caret(doc, reveal.Position, reveal.Trailing).Top;
+                adjusted = Math.Clamp(anchorTop + reveal.Offset, 0, Math.Max(0, layout.Height - canvas.ActualHeight));
             }
 
             var changed = this.PositionPreviews(layout, doc);
@@ -1107,6 +1219,12 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                 canvas.Invalidate();
                 break;
             }
+        }
+
+        this.PruneLinkIconImages(layout, doc);
+        if (this._layout != layout || this.Session.Document != doc)
+        {
+            return;
         }
 
         this._arranged = doc;
@@ -1130,15 +1248,6 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             }
 
             this.ChangeScrollOffset(adjusted);
-        }
-
-        if (this._pendingReveal is { } pending)
-        {
-            this._pendingReveal = null;
-            if (pending.Document == doc)
-            {
-                this.Reveal(pending.Position, pending.AlignTop);
-            }
         }
 
         this.PositionCodeHeaders();
@@ -1260,6 +1369,19 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
+    private Color? RenderBrushColor(string key)
+    {
+        if (this.RenderValue(key) is not SolidColorBrush brush)
+        {
+            return null;
+        }
+
+        var color = brush.Color;
+        color.A = (byte)Math.Round(color.A * brush.Opacity);
+        return color;
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
     private CanvasInk ColorsForTheme()
     {
         var dark = this.ActualTheme == ElementTheme.Dark;
@@ -1273,18 +1395,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
         var high = this._highContrast;
 
-        [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
-        Color Paint(string key, Color fallback)
-        {
-            if (this.RenderValue(key) is not SolidColorBrush brush)
-            {
-                return fallback;
-            }
-
-            var color = brush.Color;
-            color.A = (byte)Math.Round(color.A * brush.Opacity);
-            return color;
-        }
+        Color Paint(string key, Color fallback) => this.RenderBrushColor(key) ?? fallback;
 
         var normal = Paint(
             "BodyForeground", this.Foreground is SolidColorBrush foreground ? foreground.Color : dark ? Colors.White : Colors.Black);
@@ -1318,6 +1429,9 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                 Paint("SelectionBackground", Brush("TextBoxSelectionHighlightColorThemeBrush", Color.FromArgb(160, 57, 123, 185))),
                 Paint("SelectionForeground", normal), high ? normal : Brush("TextFillColorSecondaryBrush", normal), alerts)
             {
+                SecondaryForeground = muted,
+                LinkHoverForeground = high ? null : Paint("LinkHoverForeground", dark ? Colors.LightSkyBlue : Colors.DarkBlue),
+                IsHighContrast = high,
                 TableBorder = Paint("TableBorderBrush", stroke),
                 TableBackground = Paint("TableAlternateRowBackground", subtle),
                 InlineCodeBackground
@@ -1350,114 +1464,405 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         return this._images.GetValueOrDefault(image)?.Bitmap;
     }
 
-    private CanvasBitmap? Bitmap(MarkdownImageSource image)
+    internal (CanvasBitmap Bitmap, Size Intrinsic)? LoadedLinkIcon(MarkdownImageSource image)
     {
-        var address = image.AddressFor(this.ActualTheme);
-        if (this._images.TryGetValue(image, out var entry))
+        return IconArtwork(this._linkIconImages.GetValueOrDefault(image));
+    }
+
+    private static (CanvasBitmap Bitmap, Size Intrinsic)? IconArtwork(CanvasImage? entry)
+    {
+        return entry?.Bitmap is { } bitmap ? (bitmap, entry.NaturalSize ?? bitmap.Size) : null;
+    }
+
+    private bool HasLinkIconViewport =>
+        this._sourceSurface is null && this._canvas is { ReadyToDraw: true, ActualWidth: >= 1, ActualHeight: >= 1 }
+        && (this._viewerScrollHost is null || this._viewerVisibleInParent);
+
+    private void ClearLinkIconImages()
+    {
+        this._linkIconLayoutReady = null;
+        this.ClearImages(this._linkIconImages);
+    }
+
+    private void ClearImages(Dictionary<MarkdownImageSource, CanvasImage> images)
+    {
+        var removed = images.Values.ToArray();
+        images.Clear();
+        foreach (var entry in removed)
         {
+            this.ReleaseImage(entry);
+        }
+    }
+
+    private void RemoveImage(Dictionary<MarkdownImageSource, CanvasImage> images, MarkdownImageSource image)
+    {
+        if (images.Remove(image, out var entry))
+        {
+            this.ReleaseImage(entry);
+        }
+    }
+
+    private void ReleaseImage(CanvasImage entry)
+    {
+        var bitmap = entry.Bitmap;
+        var loading = entry.Loading;
+        entry.Bitmap = null;
+        entry.VectorDocument = null;
+        entry.Loading = null;
+        try
+        {
+            this.CancelImageLoad(loading);
+        }
+        finally
+        {
+            bitmap?.Dispose();
+        }
+    }
+
+    private void CancelImageLoad(CancellationTokenSource? loading)
+    {
+        try
+        {
+            loading?.Cancel();
+        }
+        catch (AggregateException error) when (error.Flatten().InnerExceptions.All(MarkdownRecoveryLog.CanRecover))
+        {
+            this.Recovery.Report(MarkdownFailureStage.Host, "CancelImageLoad", MarkdownRecovery.Skipped, error);
+        }
+    }
+
+    private void PruneLinkIconImages(MarkdownCanvasLayout layout, MarkdownCanvasDocument document)
+    {
+        if (this._linkIconImages.Count == 0)
+        {
+            return;
+        }
+
+        var realized = layout.RealizedLinkIconImages.ToHashSet();
+        foreach (var image in this._linkIconImages.Keys.Where(image => !realized.Contains(image)).ToArray())
+        {
+            this.RemoveImage(this._linkIconImages, image);
+            if (this._layout != layout || this.Session.Document != document)
+            {
+                break;
+            }
+        }
+    }
+
+    private Dictionary<MarkdownImageSource, CanvasImage> ImageCache(bool linkIcon) => linkIcon ? this._linkIconImages : this._images;
+
+    private CanvasBitmap? Bitmap(MarkdownImageSource image) => this.GetImage(image, 0).Bitmap;
+
+    private (CanvasBitmap Bitmap, Size Intrinsic)? LinkIconBitmap(MarkdownImageSource image, double size)
+    {
+        if (!this.HasLinkIconViewport)
+        {
+            return null;
+        }
+
+        var displayScale = this.XamlRoot?.RasterizationScale ?? 1;
+        var pixels = (uint)Math.Clamp(Math.Ceiling(size * displayScale), 1, MarkdownSvgRenderOptions.MaximumSide);
+        return IconArtwork(this.GetImage(image, pixels));
+    }
+
+    private CanvasImage GetImage(MarkdownImageSource image, uint iconPixels)
+    {
+        var images = this.ImageCache(iconPixels > 0);
+        var address = image.AddressFor(this.ActualTheme);
+        if (images.TryGetValue(image, out var entry))
+        {
+            entry.IconPixels = Math.Max(entry.IconPixels, iconPixels);
             if (entry.Address == address)
             {
-                return entry.Bitmap;
+                if (entry.IsLinkIcon && entry.Loading is null && !entry.Unavailable
+                    && Math.Max(entry.RenderedIconPixels, entry.FailedIconPixels) < entry.IconPixels)
+                {
+                    this.RequestBitmap(image, entry);
+                }
+
+                return entry;
             }
 
-            entry.Loading?.Cancel();
             if (entry.Unavailable)
             {
                 entry.Unavailable = false;
-                this.InvalidateImage(image, entry, true);
+                this.InvalidateImage(image, entry, !entry.IsLinkIcon);
             }
         }
         else
         {
-            this._images.Add(image, entry = new());
+            images.Add(image, entry = new() { IconPixels = iconPixels });
         }
 
         entry.VectorDocument = null;
         entry.Address = address;
         entry.IsSvg = false;
-        if (this._canvas is { } canvas)
-        {
-            _ = MarkdownMedia.StartOnUI(this.DispatcherQueue, () => this.LoadBitmap(canvas.Device, image, entry, address));
-        }
-
-        return entry.Bitmap;
+        entry.RenderedIconPixels = 0;
+        entry.FailedIconPixels = 0;
+        this.RequestBitmap(image, entry);
+        return entry;
     }
 
-    private async Task LoadBitmap(CanvasDevice device, MarkdownImageSource image, CanvasImage entry, string? address)
+    private void RequestBitmap(MarkdownImageSource image, CanvasImage entry)
     {
-        using var attempt = new CancellationTokenSource();
+        if (this._canvas is not { } canvas || this.ImageCache(entry.IsLinkIcon).GetValueOrDefault(image) != entry)
+        {
+            return;
+        }
+
+        var attempt = new CancellationTokenSource();
+        var previous = entry.Loading;
         entry.Loading = attempt;
+        var address = entry.Address;
+        this.CancelImageLoad(previous);
+        if (entry.Loading != attempt || this._canvas != canvas)
+        {
+            AbandonImageLoad(entry, attempt);
+            return;
+        }
+
+        var device = canvas.Device;
+        void Load()
+        {
+            _ = MarkdownMedia.StartOnUI(this.DispatcherQueue, () => this.LoadBitmap(device, image, entry, address, attempt));
+        }
+
+        // A host image provider can change the viewer. Run it outside the icon draw pass.
+        if (!entry.IsLinkIcon)
+        {
+            Load();
+            return;
+        }
+
+        var layout = this._layout;
+        var revision = layout?.ArrangementVersion;
+        var document = this._arranged;
+        var scroll = this.ScrollOffset;
+        var height = canvas.ActualHeight;
+        if (!this.DispatcherQueue.TryEnqueue(() =>
+        {
+            if (entry.Loading != attempt || !this.HasLinkIconViewport || this._layout != layout || layout?.ArrangementVersion != revision
+                || this.Session.Document != document || this.ScrollOffset != scroll || canvas.ActualHeight != height)
+            {
+                AbandonImageLoad(entry, attempt);
+                this._canvas?.Invalidate();
+                return;
+            }
+
+            Load();
+        }))
+        {
+            AbandonImageLoad(entry, attempt);
+        }
+    }
+
+    private static void AbandonImageLoad(CanvasImage entry, CancellationTokenSource attempt)
+    {
+        if (entry.Loading == attempt)
+        {
+            entry.Loading = null;
+        }
+
+        attempt.Dispose();
+    }
+
+    private async Task LoadBitmap(
+        CanvasDevice device, MarkdownImageSource image, CanvasImage entry, string? address, CancellationTokenSource attempt)
+    {
+        using var lifetime = attempt;
         var token = attempt.Token;
         CanvasBitmap? bitmap = null;
         Size? intrinsic = null;
+        var renderedIconPixels = entry.IconPixels;
+        var layout = this._layout;
+        var revision = layout?.ArrangementVersion;
+        var abandoned = false;
+        var canRead = false;
+        bool isCurrent;
+        async ValueTask<bool> StillNeeded()
+        {
+            if (!entry.IsLinkIcon)
+            {
+                return true;
+            }
+
+            while (!abandoned && entry.Loading == attempt && !token.IsCancellationRequested && this.HasLinkIconViewport)
+            {
+                if (!this._arranging && this._arranged == this.Session.Document && this._layout is { } active)
+                {
+                    if (active == layout && active.ArrangementVersion == revision || active.RealizedLinkIconImages.Contains(image))
+                    {
+                        layout = active;
+                        revision = active.ArrangementVersion;
+                        return true;
+                    }
+
+                    break;
+                }
+
+                var ready = this._linkIconLayoutReady ??= new(TaskCreationOptions.RunContinuationsAsynchronously);
+                try
+                {
+                    await ready.Task.WaitAsync(token);
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                {
+                    break;
+                }
+            }
+
+            abandoned = true;
+            return false;
+        }
+
         try
         {
-            var request = MarkdownMedia.ImageRequest(
-                image, this.DocumentUri, address, this.Configuration, this.Recovery, this.ResourceOwnerId);
-            using var stream = entry.VectorDocument is null
-                ? await MarkdownMedia.OpenImageDataAsync(
-                    request, this.Configuration?.OpenImageAsync, token, this.Recovery, this.Configuration?.ResourceTransfer)
+            token.ThrowIfCancellationRequested();
+            var configuration = this.Configuration;
+            var request = MarkdownMedia.ImageRequest(image, this.DocumentUri, address, configuration, this.Recovery, this.ResourceOwnerId);
+            token.ThrowIfCancellationRequested();
+            if (!await StillNeeded())
+            {
+                return;
+            }
+
+            canRead = MarkdownMedia.CanReadImage(request, configuration?.ResourceTransfer, token);
+            var vector = canRead ? entry.VectorDocument : null;
+            using var stream = canRead && vector is null
+                ? await MarkdownMedia.OpenAuthorizedImageDataAsync(
+                    request, configuration?.OpenImageAsync, token, this.Recovery, entry.IsLinkIcon ? StillNeeded : null)
                 : null;
             token.ThrowIfCancellationRequested();
-            if (stream is not null || entry.VectorDocument is not null)
+            if (canRead && await StillNeeded() && (stream is not null || vector is not null))
             {
-                if (entry.VectorDocument is not null || await MarkdownMedia.IsSvgAsync(stream!, token))
+                if (vector is not null || await MarkdownMedia.IsSvgAsync(stream!, token))
                 {
                     token.ThrowIfCancellationRequested();
+                    if (!await StillNeeded())
+                    {
+                        return;
+                    }
+
                     entry.IsSvg = true;
-                    var box = this._layout?.Boxes.FirstOrDefault(b => b.Part.Runs.Any(r => r.Image == image));
+                    var box = entry.IsLinkIcon ? null : this._layout?.Boxes.FirstOrDefault(b => b.Part.Runs.Any(r => r.Image == image));
                     var placement = box?.Part.ImagePlacement ?? MarkdownImagePlacement.Standalone;
-                    var parsed = entry.VectorDocument ?? await MarkdownSvgDocument.ReadAsync(stream!, token);
+                    var parsed = vector ?? await MarkdownSvgDocument.ReadAsync(stream!, token);
                     token.ThrowIfCancellationRequested();
+                    if (!await StillNeeded())
+                    {
+                        return;
+                    }
+
                     entry.VectorDocument = parsed;
+                    renderedIconPixels = entry.IconPixels;
+                    var displayScale = this.XamlRoot?.RasterizationScale ?? 1;
+                    var iconSize = renderedIconPixels / displayScale;
                     var svg = await parsed.RenderAsync(
-                        this.Configuration?.SvgRenderer, request, this.XamlRoot?.RasterizationScale ?? 1,
+                        this.Configuration?.SvgRenderer, request, displayScale,
                         box?.Layout.RequestedSize.Width ?? this.ActualWidth, token, this.Configuration?.MeasureImage, placement,
                         placement == MarkdownImagePlacement.TableCell ? MarkdownMedia.CellImageSize : MarkdownMedia.InlineImageSize,
-                        this.Recovery);
+                        this.Recovery, entry.IsLinkIcon ? new Size(iconSize, iconSize) : null);
                     token.ThrowIfCancellationRequested();
                     intrinsic = svg.IntrinsicSize;
                     bitmap = svg.ToCanvasBitmap(device);
                 }
                 else
                 {
-                    await MarkdownContentLimits.ReadBitmapHeaderAsync(stream!, token);
-                    bitmap = await CanvasBitmap.LoadAsync(device, stream!).AsTask(token);
+                    if (!await StillNeeded())
+                    {
+                        return;
+                    }
+
+                    var decoder = await MarkdownContentLimits.ReadBitmapHeaderAsync(stream!, token);
+                    if (entry.IsLinkIcon)
+                    {
+                        renderedIconPixels = entry.IconPixels;
+                        intrinsic = new(decoder.OrientedPixelWidth, decoder.OrientedPixelHeight);
+                        bitmap = await LoadIconBitmap(device, decoder, renderedIconPixels, token);
+                        if (Math.Max(decoder.PixelWidth, decoder.PixelHeight) <= renderedIconPixels)
+                        {
+                            // A bitmap at its original resolution can be reused at any slot size.
+                            renderedIconPixels = uint.MaxValue;
+                        }
+                    }
+                    else
+                    {
+                        bitmap = await CanvasBitmap.LoadAsync(device, stream!).AsTask(token);
+                    }
                 }
             }
+
+            _ = await StillNeeded();
         }
         catch (Exception error) when (MarkdownRecoveryLog.CanRecover(error))
         {
+            _ = await StillNeeded();
         }
         finally
         {
-            if (ReferenceEquals(entry.Loading, attempt))
+            isCurrent = ReferenceEquals(entry.Loading, attempt);
+            if (isCurrent)
             {
                 entry.Loading = null;
+                if (abandoned)
+                {
+                    this.InvalidateImage(image, entry, false);
+                }
             }
         }
 
-        if (token.IsCancellationRequested || this._images.GetValueOrDefault(image) != entry)
+        if (!isCurrent || token.IsCancellationRequested || abandoned && canRead || this.ImageCache(entry.IsLinkIcon).GetValueOrDefault(image) != entry)
         {
             bitmap?.Dispose();
             return;
         }
 
+        if (!canRead)
+        {
+            entry.VectorDocument = null;
+        }
+        else if (bitmap is null && entry.IsLinkIcon && entry.Bitmap is not null && entry.RenderedIconPixels > 0)
+        {
+            // A failed size upgrade can keep the smaller authorized thumbnail.
+            entry.FailedIconPixels = renderedIconPixels;
+            this.InvalidateImage(image, entry, false);
+            return;
+        }
+
         var size = bitmap is null ? (Size?)null : intrinsic ?? bitmap.Size;
         var unavailable = bitmap is null;
-        var reflow = size != entry.NaturalSize || unavailable != entry.Unavailable;
+        var reflow = !entry.IsLinkIcon && (size != entry.NaturalSize || unavailable != entry.Unavailable);
         entry.Bitmap?.Dispose();
         entry.Bitmap = bitmap;
         entry.NaturalSize = size;
         entry.Unavailable = unavailable;
+        entry.RenderedIconPixels = renderedIconPixels;
+        entry.FailedIconPixels = 0;
         this.InvalidateImage(image, entry, reflow);
+    }
+
+    private static async Task<CanvasBitmap> LoadIconBitmap(CanvasDevice device, BitmapDecoder decoder, uint pixels, CancellationToken token)
+    {
+        var transform = new BitmapTransform { InterpolationMode = BitmapInterpolationMode.Fant };
+        if (Math.Max(decoder.PixelWidth, decoder.PixelHeight) > pixels)
+        {
+            var fit = MarkdownMedia.FitImage(new(decoder.PixelWidth, decoder.PixelHeight), new(pixels, pixels));
+            transform.ScaledWidth = (uint)Math.Clamp(Math.Round(fit.Width), 1, pixels);
+            transform.ScaledHeight = (uint)Math.Clamp(Math.Round(fit.Height), 1, pixels);
+        }
+
+        using var thumbnail = await decoder.GetSoftwareBitmapAsync(
+            BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, transform,
+            ExifOrientationMode.RespectExifOrientation, ColorManagementMode.ColorManageToSRgb).AsTask(token);
+        token.ThrowIfCancellationRequested();
+        return CanvasBitmap.CreateFromSoftwareBitmap(device, thumbnail);
     }
 
     private void InvalidateImage(MarkdownImageSource image, CanvasImage entry, bool reflow)
     {
         this.DispatcherQueue.TryEnqueue(() =>
         {
-            if (this._images.GetValueOrDefault(image) != entry)
+            if (this.ImageCache(entry.IsLinkIcon).GetValueOrDefault(image) != entry)
             {
                 return;
             }
@@ -1515,6 +1920,16 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
     internal void Reveal(int position, bool? alignToTop = null)
     {
+        if (this._arranging)
+        {
+            if (alignToTop.HasValue || this._pendingReveal is null)
+            {
+                this._pendingReveal = (this.Session.Document, position, alignToTop);
+            }
+
+            return;
+        }
+
         if (alignToTop.HasValue && Math.Abs(this._extent.Height - this._scroll.ExtentHeight) > 1)
         {
             this._scroll.UpdateLayout();
@@ -1531,7 +1946,8 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         }
 
         this._pendingReveal = null;
-        var rect = this._layout.Caret(this.Session.Document, position, alignToTop is null ? this._trailing : !alignToTop.Value);
+        var trailing = alignToTop is null ? this._trailing : !alignToTop.Value;
+        var rect = this._layout.Caret(this.Session.Document, position, trailing);
         var top = this.ScrollOffset;
         var height = this._scroll.ViewportHeight;
         if (this._viewerScrollHost is not null)
@@ -1539,9 +1955,10 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             if (alignToTop.HasValue || !this._viewerVisibleInParent || rect.Top < top || rect.Bottom > top + height)
             {
                 var layout = this._layout;
-                if (this.RealizeScrollTarget(layout, this._arranged.PartAt(position), rect.Top, rect.Height))
+                var destination = new ScrollDestination(rect.Top, 0, Position: position, Trailing: trailing);
+                if (this.RealizeScrollTarget(layout, destination, rect.Height))
                 {
-                    rect = layout.Caret(this.Session.Document, position, alignToTop is null ? this._trailing : !alignToTop.Value);
+                    rect = layout.Caret(this.Session.Document, position, trailing);
                     this.BringDocumentRectIntoView(rect, alignToTop switch { true => 0, false => 1, null => double.NaN }, alignToTop.HasValue);
                 }
             }
@@ -1569,14 +1986,17 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
         if (!this._layout.Covers(offset, height))
         {
-            // Keep the requested block as the anchor even when its estimated position exceeds the scroll extent.
-            this.ArrangeDocument((this._arranged.PartAt(position), offset));
+            // Keep the requested text as the anchor even when its estimated position changes.
+            this.ArrangeDocument(new(offset, offset - rect.Top, Position: position, Trailing: trailing));
         }
         else
         {
             this.ChangeScrollOffset(offset);
         }
     }
+
+    private readonly record struct ScrollDestination(
+        double Top, double Offset, CanvasParagraph? Part = null, int Position = 0, bool Trailing = false);
 
     private void PositionInput()
     {
@@ -1600,11 +2020,9 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         internal bool Unavailable;
         internal bool IsSvg;
         internal MarkdownSvgDocument? VectorDocument;
-
-        internal void Release()
-        {
-            this.Loading?.Cancel();
-            this.Bitmap?.Dispose();
-        }
+        internal uint IconPixels;
+        internal uint RenderedIconPixels;
+        internal uint FailedIconPixels;
+        internal bool IsLinkIcon => this.IconPixels > 0;
     }
 }

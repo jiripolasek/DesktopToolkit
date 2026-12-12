@@ -2,15 +2,17 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using Microsoft.Graphics.Canvas;
 using Microsoft.Graphics.Canvas.Text;
 using WinRT;
 using AbiLineMetrics = ABI.Microsoft.Graphics.Canvas.Text.CanvasLineMetrics;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
-internal static class MarkdownCanvasTextMetrics
+internal static partial class MarkdownCanvasTextMetrics
 {
     private static readonly Guid TextLayoutInterface = new("BAE63E54-48AE-4446-A2C7-B6EF93806C20");
 
@@ -42,6 +44,50 @@ internal static class MarkdownCanvasTextMetrics
         finally
         {
             Marshal.FreeCoTaskMem((nint)native);
+        }
+    }
+
+    internal static (float Offset, float Thickness) MeasureUnderline(CanvasDevice device, CanvasTextFormat format, string text)
+    {
+        using var sample = new CanvasTextLayout(device, text, format, 0, 0);
+        sample.SetUnderline(0, text.Length, true);
+        var renderer = new UnderlineMetricsRenderer();
+        sample.DrawToTextRenderer(renderer, Vector2.Zero);
+        return renderer.Metrics;
+    }
+
+    private sealed partial class UnderlineMetricsRenderer : ICanvasTextRenderer
+    {
+        public float Dpi => 96;
+        public bool PixelSnappingDisabled => true;
+        public Matrix3x2 Transform => Matrix3x2.Identity;
+
+        internal (float Offset, float Thickness) Metrics { get; private set; }
+
+        public void DrawUnderline(
+            Vector2 point, float width, float thickness, float offset, float runHeight, CanvasTextDirection direction,
+            object brush, CanvasTextMeasuringMode measuringMode, string locale, CanvasGlyphOrientation orientation)
+        {
+            this.Metrics = (offset, thickness);
+        }
+
+        public void DrawGlyphRun(
+            Vector2 point, CanvasFontFace fontFace, float fontSize, CanvasGlyph[] glyphs, bool sideways, uint bidiLevel,
+            object brush, CanvasTextMeasuringMode measuringMode, string locale, string text, int[] clusters,
+            uint characterIndex, CanvasGlyphOrientation orientation)
+        {
+        }
+
+        public void DrawInlineObject(
+            Vector2 point, ICanvasTextInlineObject inlineObject, bool sideways, bool rightToLeft, object brush,
+            CanvasGlyphOrientation orientation)
+        {
+        }
+
+        public void DrawStrikethrough(
+            Vector2 point, float width, float thickness, float offset, CanvasTextDirection direction, object brush,
+            CanvasTextMeasuringMode measuringMode, string locale, CanvasGlyphOrientation orientation)
+        {
         }
     }
 }
