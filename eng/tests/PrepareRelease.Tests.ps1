@@ -1,0 +1,111 @@
+#requires -Version 7.4
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$folder = [IO.Directory]::CreateTempSubdirectory('toolkit-prepare-')
+$catalog = @(& "$root/eng/Get-Components.ps1")
+$original = $catalog[0].version
+$version = "$(([semver]$original).Major + 1).0.0-preview.1"
+$gallery = 'gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj'
+$prepare = Join-Path $folder.FullName 'eng/Prepare-Release.ps1'
+$requests = [Collections.Generic.List[string]]::new()
+
+function git {
+    $global:LASTEXITCODE = 0
+    switch ($args[2]) {
+        'tag' { if ($tagExists) { "v$version" } }
+        'merge-base' { if ($args[4] -cne "refs/tags/v$original") { throw 'Wrong notes base.' } }
+        'log' { 'First change (#12)'; 'Second change (#13)' }
+        'rev-parse' { 'a' * 40 }
+        'status' { if ($dirty) { ' M README.md' } }
+        default { throw "Unexpected git call: $args" }
+    }
+}
+
+function gh {
+    $global:LASTEXITCODE = 0
+    $requests.Add($args[1])
+    switch ($args[1]) {
+        'repos/example/toolkit/git/refs' {
+            if ($args -cnotcontains "ref=refs/heads/feature/release-v$version") { throw 'Wrong release branch.' }
+            if ($branchExists) { $global:LASTEXITCODE = 1 }
+        }
+        'graphql' {
+            $commit = ($input | ConvertFrom-Json).variables.input
+            if ($commit.expectedHeadOid -cne ('a' * 40) -or $commit.fileChanges.additions.Count -ne ($catalog.Count + 4)) {
+                throw 'Expected a commit based on HEAD with all edited files.'
+            }
+            $log = $commit.fileChanges.additions | Where-Object path -ceq 'CHANGELOG.md'
+            $text = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($log.contents))
+            if (!$text.Contains("## $version`n`n- First change (#12)`n- Second change (#13)`n`n## $original")) {
+                throw 'Expected draft notes above the previous release with LF endings.'
+            }
+        }
+        'create' {
+            if ($args -cnotcontains '--draft' -or $args -cnotcontains "feature/release-v$version") { throw 'Expected a draft release PR.' }
+        }
+        default { throw "Unexpected gh call: $args" }
+    }
+}
+
+function Assert-Rejected([scriptblock]$Action, [string]$Message) {
+    try { & $Action } catch {
+        if ($_.Exception.Message -like $Message) { return }
+        throw
+    }
+    throw "Expected an error matching $Message."
+}
+
+try {
+    $files = @('eng/Get-Components.ps1', 'eng/Prepare-Release.ps1', 'README.md', 'components/Controls/src/README.md', 'CHANGELOG.md', $gallery)
+    foreach ($component in $catalog) {
+        $files += $component.project.Replace("/src/$($component.packageId).csproj", '/component.props')
+        $paths = $component.project, $component.testProject, $component.packageCheck, $component.integrationCheck, $component.packageCompatibilityCheck
+        foreach ($path in $paths | Where-Object { $_ }) {
+            New-Item -ItemType File -Path (Join-Path $folder.FullName $path) -Force | Out-Null
+        }
+        New-Item -ItemType File -Path (Join-Path $folder.FullName (Split-Path $component.project) -AdditionalChildPath 'README.md') -Force | Out-Null
+    }
+    function Restore-Fixture {
+        foreach ($path in $files) {
+            $file = Join-Path $folder.FullName $path
+            [IO.Directory]::CreateDirectory((Split-Path $file)) | Out-Null
+            Copy-Item -LiteralPath (Join-Path $root $path) -Destination $file
+        }
+    }
+
+    Restore-Fixture
+    foreach ($bad in '1.2', 'v1.2.3', '1.2.3+a', '4.0.0-rc.01', "1.2.3`ninvalid") {
+        Assert-Rejected { & $prepare -Version $bad } 'Enter a semantic version*'
+    }
+    Assert-Rejected { & $prepare -Version $original } 'Version * must be newer*'
+    $tagExists = $true
+    Assert-Rejected { & $prepare -Version $version } 'Tag * already exists.'
+    $tagExists = $false
+    $dirty = $true
+    $open = { & $prepare -Version $version -OpenPullRequest -Repository example/toolkit }
+    Assert-Rejected $open 'Start with a clean checkout*'
+    $dirty = $false
+    Set-Content -LiteralPath (Join-Path $folder.FullName $gallery) -Value '<Project />'
+    Assert-Rejected { & $prepare -Version $version } 'Expected one *'
+    & "$($folder.FullName)/eng/Get-Components.ps1" -Tag "v$original" | Out-Null
+
+    Restore-Fixture
+    & $prepare -Version $version -SkipNotes
+    if ($requests.Count -or !(Get-Content -Raw (Join-Path $folder.FullName 'CHANGELOG.md')).Contains('<!-- Add release notes')) {
+        throw 'Manual preparation should leave a placeholder and make no GitHub requests.'
+    }
+    Restore-Fixture
+    $branchExists = $true
+    Assert-Rejected $open 'Cannot create *'
+    if ($requests.Count -ne 1) { throw 'Attempted to update an existing release branch.' }
+    $requests.Clear()
+    $branchExists = $false
+    Restore-Fixture
+    & $open
+    if (($requests -join ',') -cne 'repos/example/toolkit/git/refs,graphql,create') { throw 'Expected release branch, commit and PR.' }
+    if (!(Get-Content -Raw (Join-Path $folder.FullName $gallery)).Contains("<Version>$version</Version>")) { throw 'Gallery version was not updated.' }
+    Write-Host 'Passed release preparation, version safeguards, changelog and draft PR checks.'
+} finally {
+    if ($folder.Parent.FullName -eq [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath())) { $folder.Delete($true) }
+}
