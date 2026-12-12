@@ -28,6 +28,8 @@ Set `DocumentUri` on both controls to resolve relative links and images. Bind a 
 
 Share a `MarkdownConfiguration` to select a reading dialect, restrict new formatting, customize the theme or register block extensions. `PasteOptions` controls formatted browser paste and spreadsheet ranges. `FrontMatterVisibility` can hide YAML without removing it from the source.
 
+Set `LinkIcons` or `LinkIconPatterns` for glyph, bitmap, or SVG icons. Use `AddLinkContextMenuItems` to supply viewer actions and `ShowLinkUnderlinesAtRest` to control link decoration. [Link customization guide](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/src/README.md#customize-links)
+
 `MarkdownDocumentSnapshot.Parse(text)` uses the installed library's GitHub dialect. Explicit flags such as `MarkdownFeatures.GitHub` and `All` masks are compiled into the app and require a rebuild to include new bits.
 
 Host callbacks receive untrusted destinations. Validate addresses before fetching images or opening links yourself. Returning null from `OpenImageAsync` or false from `HandleLink` delegates to the built-in policy. Call `RefreshRendering()` to retry failed images after a provider recovers.

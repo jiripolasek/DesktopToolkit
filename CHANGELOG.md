@@ -3,6 +3,9 @@
 ## 0.1.0-preview.5
 
 - **ColumnListView** adds a virtualized WinUI list with resizable, reorderable, and hideable columns, multi-selection, and inline editing. Try it in the Gallery or reference it directly or through the **Controls** bundle.
+- **Hex Editor** displays and edits binary data in a seekable stream. It supports 64-bit offsets, hex and ASCII editing, fixed-length editing, and read-only viewing. Try the editable byte buffer in the Gallery.
+- **Markdown links** can show glyph, bitmap, or SVG icons in the viewer and editor. Hosts can customize hover colors and underlines, and add actions to the viewer's link context menu. Image icons load when their links enter view. Try **Markdown viewer > Link icons and actions** in the Gallery. [Link customization guide](components/Markdown/src/README.md#customize-links)
+- **Markdown viewer** can scroll with its parent `ScrollViewer` or `ScrollView` when the viewer has no height limit. This lets long Markdown replies flow with the conversation while keeping rendering virtualized.
 
 ## 0.1.0-preview.4
 

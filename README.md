@@ -27,7 +27,7 @@ Badges show the latest published NuGet versions.
 | Component guide | NuGet package ID | Version |
 | --- | --- | --- |
 | <img src="art/package-icons/box_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Controls bundle](components/Controls/src/README.md) | `JPSoftworks.DesktopToolkit.Controls` | [![Controls bundle on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls) |
-| [ColumnListView](components/ColumnListView/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.ColumnListView` | Unreleased |
+| <img src="art/package-icons/table_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [ColumnListView](components/ColumnListView/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.ColumnListView` | [![ColumnListView on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.ColumnListView?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.ColumnListView) |
 | <img src="art/package-icons/calendar_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Date and Time Controls](components/DateTime/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.DateTime` | [![Date and Time Controls on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.DateTime?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.DateTime) |
 | <img src="art/package-icons/info_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [InfoLabel](components/InfoLabel/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.InfoLabel` | [![InfoLabel on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.InfoLabel?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.InfoLabel) |
 | <img src="art/package-icons/keyboard_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [KeyVisual](components/KeyVisual/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.KeyVisual` | [![KeyVisual on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.KeyVisual?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.KeyVisual) |
@@ -45,7 +45,7 @@ Badges show the latest published NuGet versions.
 | <img src="art/package-icons/image_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Skia SVG](components/Markdown.Skia/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.Skia` | [![Skia SVG on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.Markdown.Skia?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.Markdown.Skia) |
 | <img src="art/package-icons/edit_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Property Editing](components/PropertyGrid/packages/PropertyEditing/src/README.md) | `JPSoftworks.DesktopToolkit.PropertyEditing` | [![Property Editing on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.PropertyEditing?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.PropertyEditing) |
 | <img src="art/package-icons/data_bar_vertical_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Charts](components/Charts/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Charts` | [![Charts on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.Charts?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.Charts) |
-| <img src="art/package-icons/code_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Hex Editor](components/HexEditor/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.HexEditor` | Unreleased |
+| <img src="art/package-icons/code_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Hex Editor](components/HexEditor/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.HexEditor` | [![Hex Editor on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.HexEditor?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.HexEditor) |
 | <img src="art/package-icons/alert_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Toast Windows](components/Toasts/src/README.md) | `JPSoftworks.DesktopToolkit.ToastWindows` | [![Toast Windows on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.ToastWindows?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.ToastWindows) |
 | <img src="art/package-icons/settings_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Core](components/Core/src/README.md) | `JPSoftworks.DesktopToolkit.Core` | [![Core on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Core?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Core) |
 
@@ -81,15 +81,14 @@ Show save confirmations, status messages, or a report link with [Toast Windows](
 
 ## Installation
 
-To try ColumnListView before preview.5 is published, [build the packages](eng/README.md#build-and-run) and add `artifacts/packages` to your NuGet sources. Keep your regular sources enabled for dependencies.
-
-Run the commands for the published preview.4 packages you want to use from your WinUI app project. The Controls bundle supports .NET 8, .NET 10, and .NET 11 on Windows 10 version 2004 or later. See the package guides above for Charts and Toast Windows requirements.
+Run the commands for the preview packages you want to use from your WinUI app project. The Controls bundle supports .NET 8, .NET 10, and .NET 11 on Windows 10 version 2004 or later. See the package guides above for individual requirements.
 
 ```powershell
-dotnet add package JPSoftworks.DesktopToolkit.Controls --version 0.1.0-preview.4
-dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown --version 0.1.0-preview.4
-dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --version 0.1.0-preview.4
-dotnet add package JPSoftworks.DesktopToolkit.ToastWindows --version 0.1.0-preview.4
+dotnet add package JPSoftworks.DesktopToolkit.Controls --version 0.1.0-preview.5
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown --version 0.1.0-preview.5
+dotnet add package JPSoftworks.DesktopToolkit.Controls.HexEditor --version 0.1.0-preview.5
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --version 0.1.0-preview.5
+dotnet add package JPSoftworks.DesktopToolkit.ToastWindows --version 0.1.0-preview.5
 ```
 
 CalendarDateRangePicker, ColumnListView, InfoLabel, KeyVisual, PropertyGrid, and Searchable Flyouts share `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"`. Property Grid models and descriptors use `JPSoftworks.DesktopToolkit.PropertyEditing`. Charts uses `xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"`. [Controls usage examples](components/Controls/src/README.md#usage)
