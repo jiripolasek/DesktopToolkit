@@ -6,8 +6,10 @@ using System.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Windows.Foundation;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
@@ -20,7 +22,7 @@ public sealed partial class ColumnRow : Grid
     private readonly Dictionary<ListColumn, FrameworkElement> _cells = [];
     private ColumnArrangement _applied = ColumnArrangement.Empty;
     private ColumnListView? _owner;
-    private (ListColumn Column, TextBox Box)? _editor;
+    private EditorOverlay? _editor;
     private INotifyPropertyChanged? _observedItem;
     private CheckBox? _selectionBox;
     private Border? _leadingCell;
@@ -108,10 +110,7 @@ public sealed partial class ColumnRow : Grid
             }
         }
 
-        if (this._editor is { } editor)
-        {
-            editor.Box.Style = this._owner?.EffectiveInlineEditorStyle;
-        }
+        this._editor?.UpdateStyle(this);
     }
 
     internal FrameworkElement? CellFor(ListColumn column)
@@ -142,23 +141,19 @@ public sealed partial class ColumnRow : Grid
     internal TextBox ShowEditor(ListColumn column, string text)
     {
         this.HideEditor();
-        var box = new TextBox
-        {
-            Text = text,
-            Style = this._owner?.EffectiveInlineEditorStyle
-        };
-        AutomationProperties.SetAutomationId(box, "InlineEditor");
-        Canvas.SetZIndex(box, 1);
-        SetColumn(box, Math.Max(0, this._applied.SlotOf(column)));
+        var editor = new EditorOverlay(column, text);
+        editor.UpdateStyle(this);
+        Canvas.SetZIndex(editor, 1);
+        SetColumn(editor, Math.Max(0, this._applied.SlotOf(column)));
         if (this.CellFor(column) is { } cell)
         {
             cell.Opacity = 0;
         }
 
-        this.Children.Add(box);
-        this._editor = (column, box);
+        this.Children.Add(editor);
+        this._editor = editor;
         this.UpdateEditorName();
-        return box;
+        return editor.Box;
     }
 
     internal void HideEditor()
@@ -169,7 +164,7 @@ public sealed partial class ColumnRow : Grid
         }
 
         this._editor = null;
-        this.Children.Remove(editor.Box);
+        this.Children.Remove(editor);
         if (this.CellFor(editor.Column) is { } cell)
         {
             cell.Opacity = 1;
@@ -244,7 +239,7 @@ public sealed partial class ColumnRow : Grid
 
         if (this._editor is { } editor && arrangement.SlotOf(editor.Column) is var editorSlot and >= 0)
         {
-            SetColumn(editor.Box, editorSlot);
+            SetColumn(editor, editorSlot);
         }
 
         this._applied = arrangement;
@@ -358,5 +353,68 @@ public sealed partial class ColumnRow : Grid
         this._pointerOver = false;
         this.ObserveItem();
         this._owner = null;
+    }
+
+    private sealed partial class EditorOverlay : Panel
+    {
+        private TextBlock? _textSource;
+
+        internal EditorOverlay(ListColumn column, string text)
+        {
+            this.Column = column;
+            this.Box = new TextBox { Text = text };
+            AutomationProperties.SetAutomationId(this.Box, "InlineEditor");
+            this.Children.Add(this.Box);
+        }
+
+        internal ListColumn Column { get; }
+
+        internal TextBox Box { get; }
+
+        [WinRT.DynamicWindowsRuntimeCast(typeof(TextBlock))]
+        internal void UpdateStyle(ColumnRow row)
+        {
+            this.Box.Style = row._owner?.EffectiveInlineEditorStyle;
+            var source = row._owner?.InlineEditorStyle is null ? row.CellFor(this.Column) as TextBlock : null;
+            if (source == this._textSource)
+            {
+                return;
+            }
+
+            this._textSource = source;
+            BindFont(Control.FontFamilyProperty, nameof(TextBlock.FontFamily));
+            BindFont(Control.FontSizeProperty, nameof(TextBlock.FontSize));
+            BindFont(Control.FontWeightProperty, nameof(TextBlock.FontWeight));
+            BindFont(Control.FontStyleProperty, nameof(TextBlock.FontStyle));
+            BindFont(Control.FontStretchProperty, nameof(TextBlock.FontStretch));
+            BindFont(Control.CharacterSpacingProperty, nameof(TextBlock.CharacterSpacing));
+            BindFont(Control.IsTextScaleFactorEnabledProperty, nameof(TextBlock.IsTextScaleFactorEnabled));
+
+            void BindFont(DependencyProperty property, string name)
+            {
+                if (source is null)
+                {
+                    this.Box.ClearValue(property);
+                }
+                else
+                {
+                    this.Box.SetBinding(property, new Binding { Source = source, Path = new PropertyPath(name) });
+                }
+            }
+        }
+
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            // The transparent display cell still determines the row height.
+            this.Box.Measure(new Size(availableSize.Width, double.PositiveInfinity));
+            return default;
+        }
+
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            var height = this.Box.DesiredSize.Height;
+            this.Box.Arrange(new Rect(0, (finalSize.Height - height) / 2, finalSize.Width, height));
+            return finalSize;
+        }
     }
 }
