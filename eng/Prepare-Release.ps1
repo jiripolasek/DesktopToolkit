@@ -96,6 +96,13 @@ gh api "repos/$Repository/git/refs" -f "ref=refs/heads/$branch" -f "sha=$base" -
 if ($LASTEXITCODE) { throw "Cannot create $branch. Check for an existing release PR." }
 $request | ConvertTo-Json -Depth 10 -Compress | gh api graphql --input - --jq '.data.createCommitOnBranch.commit.url'
 if ($LASTEXITCODE) { throw "Cannot commit to $branch. Inspect the branch before retrying." }
-$body = "Update $($catalog.Count) packages and the Gallery to $Version. Review CHANGELOG.md before merging, then wait for full CI on the merge commit."
+$body = @"
+Update $($catalog.Count) packages and the Gallery to $Version.
+
+- [ ] Review CHANGELOG.md for breaking changes, migration steps and upgrade requirements.
+- [ ] Check the install examples and component guides against the new version.
+
+After merging, wait for full CI on the merge commit before tagging.
+"@
 gh pr create --repo $Repository --base main --head $branch --draft --title $title --body $body
 if ($LASTEXITCODE) { throw "Open a draft PR from $branch into main manually." }

@@ -9,6 +9,11 @@ $version = "$(([semver]$original).Major + 1).0.0-preview.1"
 $gallery = 'gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj'
 $prepare = Join-Path $folder.FullName 'eng/Prepare-Release.ps1'
 $requests = [Collections.Generic.List[string]]::new()
+$lookups = [Collections.Generic.List[string]]::new()
+$base = 'b' * 40
+$check = {
+    & "$root/eng/Get-ReleaseCandidate.ps1" -Branch "feature/release-v$version" -BaseCommit $base -Repository example/toolkit -SourceRoot $folder.FullName -CheckNuGet
+}
 
 function git {
     $global:LASTEXITCODE = 0
@@ -18,6 +23,10 @@ function git {
         'log' { 'First change (#12)'; 'Second change (#13)' }
         'rev-parse' { 'a' * 40 }
         'status' { if ($dirty) { ' M README.md' } }
+        'show' {
+            if ($args[3] -cne "$($base):$gallery") { throw 'Expected the base Gallery project.' }
+            "<Project><PropertyGroup><Version>$original</Version></PropertyGroup></Project>"
+        }
         default { throw "Unexpected git call: $args" }
     }
 }
@@ -26,6 +35,7 @@ function gh {
     $global:LASTEXITCODE = 0
     $requests.Add($args[1])
     switch ($args[1]) {
+        "repos/example/toolkit/git/matching-refs/tags/v$version" { $refs }
         'repos/example/toolkit/git/refs' {
             if ($args -cnotcontains "ref=refs/heads/feature/release-v$version") { throw 'Wrong release branch.' }
             if ($branchExists) { $global:LASTEXITCODE = 1 }
@@ -46,6 +56,14 @@ function gh {
         }
         default { throw "Unexpected gh call: $args" }
     }
+}
+
+function Invoke-WebRequest([uri]$Uri, [string]$Method, [switch]$SkipHttpErrorCheck, [int]$TimeoutSec) {
+    if ($Method -ne 'Head' -or $Uri.Host -ne 'api.nuget.org' -or !$Uri.AbsolutePath.Contains("/$version/")) {
+        throw "Unexpected NuGet request for $Uri."
+    }
+    $lookups.Add($Uri.AbsolutePath)
+    @{ StatusCode = $status }
 }
 
 function Assert-Rejected([scriptblock]$Action, [string]$Message) {
@@ -95,6 +113,9 @@ try {
     if ($requests.Count -or !(Get-Content -Raw (Join-Path $folder.FullName 'CHANGELOG.md')).Contains('<!-- Add release notes')) {
         throw 'Manual preparation should leave a placeholder and make no GitHub requests.'
     }
+    $refs = '[]'
+    Assert-Rejected $check 'Complete the changelog*'
+    $requests.Clear()
     Restore-Fixture
     $branchExists = $true
     Assert-Rejected $open 'Cannot create *'
@@ -105,6 +126,23 @@ try {
     & $open
     if (($requests -join ',') -cne 'repos/example/toolkit/git/refs,graphql,create') { throw 'Expected release branch, commit and PR.' }
     if (!(Get-Content -Raw (Join-Path $folder.FullName $gallery)).Contains("<Version>$version</Version>")) { throw 'Gallery version was not updated.' }
+    $refs = "[{`"ref`":`"refs/tags/v$version`"}]"
+    Assert-Rejected $check 'Tag * already exists.'
+    $refs = '[]'
+    $status = 200
+    Assert-Rejected $check '* already exists on NuGet.org.'
+    $status = 503
+    Assert-Rejected $check 'Cannot check *HTTP 503*'
+    $status = 404
+    $lookups.Clear()
+    if ((& $check) -cne "v$version" -or ($lookups | Sort-Object -Unique).Count -ne $catalog.Count) {
+        throw 'Expected an availability check for every package, including companions.'
+    }
+    $manifest = $catalog[0].project -creplace '/src/[^/]+\.csproj$', '/component.props'
+    Copy-Item -LiteralPath (Join-Path $root $manifest) -Destination (Join-Path $folder.FullName $manifest)
+    $lookups.Clear()
+    Assert-Rejected $check 'Toolkit tag * must match every package version*'
+    if ($lookups.Count) { throw 'Queried NuGet before checking the catalog.' }
     Write-Host 'Passed release preparation, version safeguards, changelog and draft PR checks.'
 } finally {
     if ($folder.Parent.FullName -eq [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath())) { $folder.Delete($true) }

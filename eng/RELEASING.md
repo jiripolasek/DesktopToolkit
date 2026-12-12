@@ -11,6 +11,8 @@ Review the draft changelog and install examples. By default the script lists fir
 
 For local preparation, run `./eng/Prepare-Release.ps1 -Version 0.1.0-preview.6` in a checkout with tags and full history. Add `-SkipNotes` to skip history lookup. This edits the files locally. To also create the PR, start from clean, up-to-date `main` and add `-OpenPullRequest -Repository jiripolasek/DesktopToolkit` with GitHub CLI authenticated.
 
+CI checks `feature/release-v<version>` PRs before starting the Windows jobs. The branch version must be newer than the base Gallery version and match the Gallery and every package in the PR. Complete the first changelog entry and resolve any Git tag or NuGet version conflicts before merging. Tagging checks the merged files and published packages again.
+
 ### One-time GitHub setup for creating PRs
 
 1. Install a dedicated GitHub App on this repository only. Grant read and write access to **Contents** and **Pull requests**.
