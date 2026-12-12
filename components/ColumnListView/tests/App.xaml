@@ -15,6 +15,9 @@
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                 <Setter Property="MinHeight" Value="36" />
             </Style>
+            <Style x:Key="RoomyRowStyle" BasedOn="{StaticResource RowStyle}" TargetType="ListViewItem">
+                <Setter Property="MinHeight" Value="40" />
+            </Style>
             <Style x:Key="DeferredRowStyle" TargetType="ListViewItem">
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                 <Setter Property="MinHeight" Value="36" />

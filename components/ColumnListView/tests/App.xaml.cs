@@ -63,6 +63,8 @@ public partial class App : Application
             await VerifySelectionOwnedSource(list);
             await this.VerifyRetemplating(list);
             await this.VerifyScrollViewerReplacement(list);
+            await this.VerifyInlineEditorLayout(roomy: false);
+            await this.VerifyInlineEditorLayout(roomy: true);
         }
         catch (Exception error)
         {
@@ -795,6 +797,74 @@ public partial class App : Application
         }
 
         Console.WriteLine("PASS EditCancellationAllowsHostSourceChanges");
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ListViewItem))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(CheckBox))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ScrollContentPresenter))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
+    private async Task VerifyInlineEditorLayout(bool roomy)
+    {
+        var list = new ColumnListView { SelectionCheckBoxes = SelectionCheckBoxMode.Inline };
+        if (roomy)
+        {
+            list.ItemContainerStyle = (Style)this.Resources["RoomyRowStyle"];
+            list.CellTextStyle = (Style)this.Resources["CellStyle"];
+        }
+
+        list.Columns.Add(new ListColumn { Id = "name", CellText = item => item as string, IsEditable = true });
+        list.Columns.Add(new ListColumn { Id = "team", CellText = _ => "Engineering" });
+        list.ItemsSource = new[] { "Project 001", "Project 002" };
+        this._window.Content = list;
+        await WaitFor(() => list.VisibleItems.Contains("Project 002"));
+
+        var container = (ListViewItem)list.ListView.ContainerFromIndex(0);
+        var next = (ListViewItem)list.ListView.ContainerFromIndex(1);
+        var row = (ColumnRow)container.ContentTemplateRoot;
+        // The inline check box drops its default minimum height in Loaded.
+        await WaitFor(() => row.Children.OfType<CheckBox>().Any(box => box.IsLoaded && box.MinHeight == 0));
+        list.UpdateLayout();
+        var team = Descendants(row).OfType<TextBlock>().Single(text => text.Text == "Engineering");
+        var itemHeight = container.ActualHeight;
+        var rowHeight = row.ActualHeight;
+        var nextTop = next.TransformToVisual(list).TransformPoint(default).Y;
+
+        void CheckLayout()
+        {
+            list.UpdateLayout();
+            Check(container.ActualHeight == itemHeight && row.ActualHeight == rowHeight
+                && next.TransformToVisual(list).TransformPoint(default).Y == nextTop,
+                "The inline editor changed row heights or moved the next item.");
+        }
+
+        Check(list.BeginEdit("Project 001"), "The default inline editor did not open.");
+        var editor = Descendants(row).OfType<TextBox>().Single();
+        await WaitFor(() => editor.IsLoaded && editor.ActualHeight > 0);
+        CheckLayout();
+        Check(editor.FontSize == team.FontSize, "The default editor ignored the cell font size.");
+
+        var content = Descendants(editor).OfType<ScrollContentPresenter>().Single();
+        var offset = content.TransformToVisual(team).TransformPoint(default).Y;
+        Check(Math.Abs(offset) <= 1, $"The editor text is vertically offset by {offset} pixels from the other cells.");
+        list.MoveColumn("team", "name");
+        CheckLayout();
+        Check(editor.TransformToVisual(team).TransformPoint(default).X > 0, "The editor did not follow its column.");
+
+        if (roomy)
+        {
+            list.InlineEditorStyle = (Style)this.Resources["EditorStyle"];
+            CheckLayout();
+            var top = editor.TransformToVisual(container).TransformPoint(default).Y;
+            Check(editor.FontSize == 19 && top >= 0 && top + editor.ActualHeight <= itemHeight,
+                "The custom editor ignored its own font or exceeded the reserved row height.");
+            list.InlineEditorStyle = null;
+            CheckLayout();
+            Check(editor.FontSize == team.FontSize, "Restoring the default editor lost the cell font size.");
+        }
+
+        list.CancelEdit();
+        CheckLayout();
+        Console.WriteLine(roomy ? "PASS CustomInlineEditorPreservesRowLayout" : "PASS InlineEditorPreservesRowLayout");
     }
 
     private static async Task WaitFor(Func<bool> condition, Func<string>? describeFailure = null)

@@ -4,54 +4,77 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"
     xmlns:local="using:JPSoftworks.DesktopToolkit.Controls.Samples">
-    <Border
-        Height="320"
-        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-        BorderThickness="1"
-        CornerRadius="8">
-        <controls:ColumnListView
-            x:Name="Projects"
-            AutomationProperties.Name="Projects"
-            EditCommitting="ProjectEditCommitting"
-            SelectionCheckBoxes="Inline"
-            SortRequested="ProjectSortRequested">
-            <controls:ColumnListView.Columns>
-                <controls:ListColumn
-                    CanHide="False"
-                    DefaultWidth="200"
-                    Header="Project"
-                    Id="name"
-                    IsEditable="True"
-                    Sortable="True" />
-                <controls:ListColumn
-                    DefaultWidth="140"
-                    Header="Team"
-                    Id="team"
-                    Sortable="True">
-                    <controls:ListColumn.CellTemplate>
-                        <DataTemplate x:DataType="local:ColumnListSampleItem">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Text="{x:Bind Team, Mode=OneTime}"
-                                TextTrimming="CharacterEllipsis" />
-                        </DataTemplate>
-                    </controls:ListColumn.CellTemplate>
-                </controls:ListColumn>
-                <controls:ListColumn
-                    CellAlignment="Right"
-                    DefaultWidth="88"
-                    Header="Tasks"
-                    HeaderAlignment="Left"
-                    Id="tasks"
-                    Sortable="True" />
-                <controls:ListColumn
-                    CellAlignment="Center"
-                    Header="Status"
-                    HeaderAlignment="Left"
-                    Id="status"
-                    MinWidth="100"
-                    Sortable="True" />
-            </controls:ColumnListView.Columns>
-        </controls:ColumnListView>
-    </Border>
+    <Page.Resources>
+        <Style x:Key="RoomyRowStyle" TargetType="ListViewItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="MinHeight" Value="40" />
+        </Style>
+        <Style
+            x:Key="RoomyEditorStyle"
+            BasedOn="{StaticResource DefaultTextBoxStyle}"
+            TargetType="TextBox">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="6,9,6,8" />
+            <Setter Property="Margin" Value="-7,0,0,0" />
+            <Setter Property="IsSpellCheckEnabled" Value="False" />
+        </Style>
+    </Page.Resources>
+    <StackPanel Spacing="8">
+        <CheckBox
+            x:Name="RoomierRows"
+            Click="RowDensityChanged"
+            Content="Roomier rows" />
+        <Border
+            Height="320"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8">
+            <controls:ColumnListView
+                x:Name="Projects"
+                AutomationProperties.Name="Projects"
+                EditCommitting="ProjectEditCommitting"
+                SelectionCheckBoxes="Inline"
+                SortRequested="ProjectSortRequested">
+                <controls:ColumnListView.Columns>
+                    <controls:ListColumn
+                        CanHide="False"
+                        DefaultWidth="200"
+                        Header="Project"
+                        Id="name"
+                        IsEditable="True"
+                        Sortable="True" />
+                    <controls:ListColumn
+                        DefaultWidth="140"
+                        Header="Team"
+                        Id="team"
+                        Sortable="True">
+                        <controls:ListColumn.CellTemplate>
+                            <DataTemplate x:DataType="local:ColumnListSampleItem">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Text="{x:Bind Team, Mode=OneTime}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </controls:ListColumn.CellTemplate>
+                    </controls:ListColumn>
+                    <controls:ListColumn
+                        CellAlignment="Right"
+                        DefaultWidth="88"
+                        Header="Tasks"
+                        HeaderAlignment="Left"
+                        Id="tasks"
+                        Sortable="True" />
+                    <controls:ListColumn
+                        CellAlignment="Center"
+                        Header="Status"
+                        HeaderAlignment="Left"
+                        Id="status"
+                        MinWidth="100"
+                        Sortable="True" />
+                </controls:ColumnListView.Columns>
+            </controls:ColumnListView>
+        </Border>
+    </StackPanel>
 </Page>
