@@ -4,7 +4,8 @@
 param(
     [Parameter(Mandatory)][string]$PackagePath,
     [switch]$CheckDependencies,
-    [ValidateRange(0, 3600)][int]$DependencyWaitSeconds = 0
+    [ValidateRange(0, 3600)][int]$DependencyWaitSeconds = 0,
+    [ref]$PackageMetadata
 )
 
 $ErrorActionPreference = 'Stop'
@@ -34,6 +35,7 @@ try {
         $document.Load($stream)
     } finally { $stream.Dispose() }
     $metadata = $document.package.metadata
+    if ($PackageMetadata) { $PackageMetadata.Value = $metadata }
 
     if ($CheckDependencies) {
         $deadline = [DateTime]::UtcNow.AddSeconds($DependencyWaitSeconds)

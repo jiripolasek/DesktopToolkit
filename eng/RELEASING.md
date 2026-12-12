@@ -54,7 +54,7 @@ git tag -s v0.1.0-preview.5 -m "JPSoftworks Desktop Toolkit 0.1.0-preview.5" HEA
 git push origin refs/tags/v0.1.0-preview.5
 ```
 
-The workflow verifies the CI archive digest, all four versioned Gallery ZIPs, and every package's metadata before NuGet publishing. It uploads Core and waits for NuGet.org to index that version before uploading the standalone controls and their symbols. It also waits for Property Editing to be indexed before uploading the WinUI Property Grid. It publishes the Controls bundle once NuGet.org indexes every direct dependency in its manifest, including Property Grid. It attaches the same packages, symbols, and gallery ZIPs to the GitHub release. Prerelease tags create GitHub prereleases.
+The workflow verifies the CI archive digest, all four versioned Gallery ZIPs, and every package's metadata before NuGet publishing. It checks the entire catalog for conflicts and reads the dependency graph from the packed manifests. It uploads independent packages such as Core and Property Editing before waiting for indexing. Each dependent package can follow as soon as its own toolkit dependencies are available. For example, Property Grid needs both Core and Property Editing, while other controls can proceed with Core alone. The Controls bundle waits for all its direct dependencies. The GitHub release includes the same packages, symbols, and Gallery ZIPs. Prerelease tags create GitHub prereleases.
 
 If publication stops partway through, wait for the accepted packages to appear on NuGet.org and rerun the failed jobs. The workflow compares previously published package contents with the validated files, allows for NuGet.org's repository signature, and resumes missing uploads. A conflicting published version requires a new toolkit version.
 
