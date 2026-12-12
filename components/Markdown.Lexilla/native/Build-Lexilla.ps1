@@ -14,7 +14,17 @@ function Expand-Source([string]$Name, [string]$Hash, [string]$Pattern) {
     $archive = Join-Path $OutputRoot "$Name.zip"
     if (!(Test-Path -LiteralPath $archive)) {
         $download = "$archive.download"
-        Invoke-WebRequest "https://www.scintilla.org/$Name.zip" -OutFile $download
+        foreach ($attempt in 1..3) {
+            try {
+                Invoke-WebRequest "https://www.scintilla.org/$Name.zip" -OutFile $download -TimeoutSec 30
+                break
+            } catch [System.Net.Http.HttpRequestException], [System.OperationCanceledException] {
+                $status = [int]$_.Exception.Response.StatusCode
+                if ($attempt -eq 3 -or ($status -and $status -lt 500 -and $status -notin 408, 429)) { throw }
+                Write-Warning "Download of $Name.zip failed on attempt $attempt. Retrying. $($_.Exception.Message)"
+                Start-Sleep -Seconds (2 * $attempt)
+            }
+        }
         if ((Get-FileHash -LiteralPath $download).Hash -ne $Hash) { throw "Invalid SHA-256 for $Name." }
         Move-Item -LiteralPath $download -Destination $archive
     }
