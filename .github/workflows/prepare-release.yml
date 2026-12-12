@@ -1,0 +1,61 @@
+name: Prepare release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version without v (for example 0.1.0-preview.6)'
+        required: true
+        type: string
+      generate_notes:
+        description: Draft changelog entries from commits since the previous tag
+        type: boolean
+        default: true
+      dry_run:
+        description: Preview the diff without creating a branch or PR
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prepare-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release-automation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        if: ${{ !inputs.dry_run }}
+        id: app
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Prepare versions and changelog
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          VERSION: ${{ inputs.version }}
+          GENERATE_NOTES: ${{ inputs.generate_notes }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          $options = @{ Version = $env:VERSION; SkipNotes = $env:GENERATE_NOTES -ne 'true' }
+          if ($env:DRY_RUN -ne 'false') {
+            ./eng/Prepare-Release.ps1 @options
+            git diff --check
+            if ($LASTEXITCODE) { throw 'Invalid release diff.' }
+            git diff
+          } else {
+            ./eng/Prepare-Release.ps1 @options -OpenPullRequest -Repository $env:GITHUB_REPOSITORY |
+              Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY
+          }

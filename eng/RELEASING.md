@@ -3,7 +3,23 @@
 One Git tag releases every package in the catalog and the gallery at the same version. Set `Version` in each component's `component.props`, including companion packages under `components/<component>/packages/<companion>/component.props`, and in `gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj`. Then check the package catalog with `./eng/Get-Components.ps1 -Tag v0.1.0-preview.5`.
 The check fails if any version differs from the tag.
 
-For the first public Property Grid release, publish a new toolkit version with the matching Core assembly. Property Grid uses Core's shared localization listener. The published `0.1.0-preview.3` Core assembly predates the grid's registration.
+## Prepare a release
+
+Run **Actions > Prepare release** on `main`. Enter a newer version such as `0.1.0-preview.6`. The default dry run shows the diff without using any release credentials. Clear **Preview the diff** to create a draft PR from `feature/release-v0.1.0-preview.6`. The workflow never overwrites an existing branch.
+
+Review the draft changelog and install examples. By default the script lists first-parent commit subjects since the current catalog tag. Turn off **Draft changelog entries** to write the notes yourself. Mark the PR ready, merge it and wait for full CI on its merge commit.
+
+For local preparation, run `./eng/Prepare-Release.ps1 -Version 0.1.0-preview.6` in a checkout with tags and full history. Add `-SkipNotes` to skip history lookup. This edits the files locally. To also create the PR, start from clean, up-to-date `main` and add `-OpenPullRequest -Repository jiripolasek/DesktopToolkit` with GitHub CLI authenticated.
+
+### One-time GitHub setup for creating PRs
+
+1. Install a dedicated GitHub App on this repository only. Grant read and write access to **Contents** and **Pull requests**.
+2. Create the `release-automation` environment and restrict deployments to the `main` branch. Set the environment variable `RELEASE_APP_CLIENT_ID` and environment secret `RELEASE_APP_PRIVATE_KEY` (the App's PEM key).
+3. Keep the default workflow token read-only. The App creates a [GitHub-signed commit](https://github.blog/changelog/2021-09-13-a-simpler-api-for-authoring-commits/) and opens the PR so [CI starts automatically](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow).
+
+If PR creation fails after the commit, open a PR from the existing branch. If the commit failed, inspect the branch before removing it and retrying.
+
+## Validate and publish
 
 On pull requests, CI builds the Windows solution, runs the component tests, and verifies the registered package consumers against the built NuGet archives. Component integration suites run in parallel on three WinUI configurations. PRs can restore the NuGet cache. Only `main` saves new entries. The `validate` check requires all applicable [package checks](../.github/workflows/ci-packages.yml) and [integration tests](../.github/workflows/ci-integration-tests.yml) to pass.
 
