@@ -7,8 +7,10 @@ Keep each component's package, tests, samples, and development app together in i
 ## Desktop Toolkit components
 
 Use the [component checklist](eng/COMPONENT-CHECKLIST.md) and [standards](eng/COMPONENT-STANDARDS.md)
-for the affected work. Require Native AOT support, keep `UserControl` out of the public
-API and match WinUI styling. Plan compatibility for existing consumers before changing a shipped contract.
+for the affected work. Follow Windows App SDK and WinUI API conventions and explain
+intentional differences. Require Native AOT support, keep `UserControl` out of the
+public API and match WinUI styling. Plan compatibility for existing consumers
+before changing a shipped contract.
 
 Repository skills cover [component development](.agents/skills/toolkit-component/SKILL.md),
 [review and compatibility](.agents/skills/toolkit-component-review/SKILL.md) and

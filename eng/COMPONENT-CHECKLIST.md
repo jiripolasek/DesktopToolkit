@@ -67,6 +67,10 @@ Check the [shipping requirements](COMPONENT-STANDARDS.md#required-for-shipped-co
 See [compatibility](COMPATIBILITY.md), [samples and docs](COMPONENT-DOCS.md),
 [Native AOT](COMPONENT-STANDARDS.md#native-aot) and [commands](#commands).
 
+- [ ] For public API changes, [compare the same task](COMPONENT-STANDARDS.md#platform-api-consistency)
+  with the closest Windows App SDK or WinUI API and a Toolkit peer. Name the
+  examples in the PR or note when none exists. Explain significant differences
+  in names, defaults, binding, events and customization.
 - [ ] Compare against the released contract. Record the version impact, API
   baseline edits, migration or obsoletion path and a consumer-facing release note.
 - [ ] Check public XML docs, defaults, null and empty behavior, units, errors
@@ -140,6 +144,7 @@ between runs. A passing retry alone leaves the cause open.
 
 | Scenario | Package, host and configuration | Result or gap | Test, capture or repro |
 | --- | --- | --- | --- |
+| Platform API comparison and intentional differences | | | |
 | Existing consumer and upgrade | | | |
 | New behavior and boundary case | | | |
 | Keyboard, automation and Narrator | | | |

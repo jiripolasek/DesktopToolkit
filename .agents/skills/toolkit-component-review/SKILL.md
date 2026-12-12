@@ -14,12 +14,17 @@ Keep review-only requests read-only. Work from the library repository root.
    baseline. Apply the [compatibility matrix](../../../eng/COMPATIBILITY.md) to the
    actual consumer impact. Report an unknown baseline explicitly. Distinguish a
    proposed policy recommendation from a violation of a published contract.
-3. Trace an existing and a new consumer through the affected
+3. For public API changes, [compare the same task](../../../eng/COMPONENT-STANDARDS.md#platform-api-consistency)
+   with the closest Windows App SDK or WinUI API and a Toolkit peer. Name the
+   precedents in the review or state when none applies. Explain significant
+   differences and their effect on callers, including familiar names with
+   unexpected behavior. Account for shipped contracts when recommending changes.
+4. Trace an existing and a new consumer through the affected
    [component scenarios](../../../eng/COMPONENT-STANDARDS.md). Check for public
    `UserControl` exposure and Native AOT risks. For UI, compare styling against
    stock and sibling controls. Follow input to state, automation and localized
    feedback, then repeat after template replacement or reload.
-4. Cross-check [examples and public docs](../../../eng/COMPONENT-DOCS.md) against
+5. Cross-check [examples and public docs](../../../eng/COMPONENT-DOCS.md) against
    the consuming package. Use the applicable [checklist](../../../eng/COMPONENT-CHECKLIST.md)
    and run `./eng/Test-ComponentSources.ps1 -Slug $slug` with the catalog slug.
    Choose focused checks from the project's registrations.

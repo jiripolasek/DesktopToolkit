@@ -7,6 +7,9 @@ encounter them. A portable model, style or bundle only needs the relevant parts.
 
 ## Required for shipped components
 
+- **Follow Windows App SDK and WinUI API conventions.** Reuse familiar names
+  and behavior when the concepts match. [Compare the public API](#platform-api-consistency)
+  and explain intentional differences.
 - **Support Native AOT and trimming.** This includes the default path, optional
   features and documented customization. [Verify the packed consumer](#native-aot).
 - **Keep `UserControl` out of the public API.** No public type may derive from
@@ -25,10 +28,9 @@ illustrate a migration gap. Changing a public base type needs a
 
 ## Choose the public surface
 
-Write the shortest useful consumer example first. Identify the nearest WinUI
-control and Toolkit precedent. Reuse their names, defaults, input and events
-when the meaning matches. Describe what a host must supply, what the component
-owns and what happens when the user cancels or the data changes.
+Write the shortest useful consumer example first. Describe what a host must
+supply, what the component owns and what happens when the user cancels or
+the data changes.
 
 | Consumer need | Preferred approach | Example |
 | --- | --- | --- |
@@ -42,6 +44,36 @@ Use the [registration guide](ADDING-A-COMPONENT.md) for new packages. Check
 the actual library target frameworks and package pins separately from the
 Gallery. Keep optional heavy dependencies out of the base package when a
 provider or add-on is sufficient.
+
+## Platform API consistency
+
+For a new or changed public API, name the closest Windows App SDK or WinUI
+equivalent and a related Toolkit API when one exists. Compare how an app
+performs the same task in XAML and C#. Follow the platform's conventions
+where the semantics match. If there is no platform equivalent, say so and
+follow the closest applicable Toolkit or .NET convention.
+
+| Area | Compare with the platform |
+| --- | --- |
+| Properties and methods | Names, types, parameter order, defaults, null and empty values, and how to reset a value. |
+| Binding and state | Dependency properties, binding modes and updates from XAML, code and user input. |
+| Events and commands | Event names and arguments, notification order, cancellation, command parameters and enabled state. |
+| Items and content | Collection ownership, selection identity, indices, content properties and item templates. |
+| Customization | Template parts, visual states and how host styles and resources reach the control. |
+
+For example, [`SearchableDropDown`](../components/SearchableFlyouts/src/Controls/SearchableDropDown.xaml.cs)
+and [WinUI `ComboBox`](https://learn.microsoft.com/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.combobox)
+both expose `ItemsSource`, `ItemTemplate`, `SelectedItem`, `SelectedIndex`
+and `SelectionChanged`. Test what filtering means for `SearchableDropDown`.
+Start with Red, Green and Blue in that order and no selection. Filter to
+Blue and select the only visible row. `SelectedIndex` should be 2, the
+original source index. Both `SelectedItem` and the event's `AddedItems`
+should identify the original Blue item.
+
+Explain significant differences in the PR and document the effect on callers
+in the component guide. Use a distinct name when familiar terminology would
+promise different behavior. Check [compatibility](COMPATIBILITY.md)
+before renaming or changing a shipped member for consistency.
 
 ## API and naming
 

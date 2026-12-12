@@ -13,8 +13,9 @@ and the relevant sections of that standard. Support Native AOT, keep
 Keep proposals at design level when requested.
 
 1. Start with a consumer call or XAML snippet. Identify what the app owns, the expected
-   default and a failure or cancellation case. Compare the nearest WinUI and Toolkit
-   equivalents. Prefer the existing vocabulary and extension point when they fit.
+   default and a failure or cancellation case. [Compare the public API](../../../eng/COMPONENT-STANDARDS.md#platform-api-consistency)
+   with the closest Windows App SDK or WinUI equivalent and related Toolkit APIs.
+   Reuse matching names and behavior. Explain deliberate differences to callers.
 2. Locate the package with `./eng/Get-Components.ps1`. For a new package follow
    [registration and packaging](../../../eng/ADDING-A-COMPONENT.md). For an existing
    one inspect its manifest, project imports, guide and tests before choosing a pattern.
