@@ -13,6 +13,21 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 internal sealed partial class MarkdownCanvasLayout
 {
+    private readonly HashSet<EmojiLineCache> _activeEmojiCaches = [];
+
+    // Identical paragraphs can share a cache. Trim once after all visible boxes have drawn.
+    private readonly struct EmojiFrame(HashSet<EmojiLineCache> active) : IDisposable
+    {
+        public void Dispose()
+        {
+            active.RemoveWhere(static cache =>
+            {
+                cache.Trim();
+                return cache.Count == 0;
+            });
+        }
+    }
+
     // Direct2D expands color glyphs even when they are far outside the viewport.
     internal sealed partial class EmojiLineCache(bool styled, string codeFont) : IDisposable
     {
@@ -62,7 +77,7 @@ internal sealed partial class MarkdownCanvasLayout
             var offsetX = (origin.X * scale - x) / scale;
             if (this._scale != scale || this._offsetX != offsetX)
             {
-                this.Trim();
+                this.ClearCommands();
                 this._scale = scale;
                 this._offsetX = offsetX;
             }
@@ -99,13 +114,12 @@ internal sealed partial class MarkdownCanvasLayout
             }
             catch
             {
-                this._visible.Clear();
+                this.ClearCommands();
                 throw;
             }
             finally
             {
                 drawing.Transform = transform;
-                this.Trim();
             }
         }
 
@@ -144,7 +158,7 @@ internal sealed partial class MarkdownCanvasLayout
             drawing.DrawTextLayout(layout, this._offsetX, line.BaselineOffset - layout.GetLineMetrics()[0].Baseline, foreground);
         }
 
-        private void Trim()
+        internal void Trim()
         {
             foreach (var (key, commands) in this._commands)
             {
@@ -158,10 +172,12 @@ internal sealed partial class MarkdownCanvasLayout
             this._visible.Clear();
         }
 
-        public void Dispose()
+        private void ClearCommands()
         {
             this._visible.Clear();
             this.Trim();
         }
+
+        public void Dispose() => this.ClearCommands();
     }
 }

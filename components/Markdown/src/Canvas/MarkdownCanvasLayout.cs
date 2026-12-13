@@ -275,6 +275,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         }
 
         this._shapes.Clear();
+        this._activeEmojiCaches.Clear();
         this.ClearRequested();
         this._heights.Clear();
         this.DashedStroke.Dispose();
@@ -1820,6 +1821,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         Func<MarkdownImageSource, double, (CanvasBitmap Bitmap, Size Intrinsic)?>? linkIconBitmap = null,
         LinkHover? hover = null)
     {
+        using var emojiFrame = new EmojiFrame(this._activeEmojiCaches);
         var dy = (float)scroll;
         var current = editing && !this._metrics.IsCompact ? doc.PartAt(selection.Active) : null;
         using var indicator = new CanvasTextFormat

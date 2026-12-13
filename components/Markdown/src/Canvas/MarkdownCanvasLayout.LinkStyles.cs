@@ -221,6 +221,7 @@ internal sealed partial class MarkdownCanvasLayout
         var end = from < to ? to - box.Part.Start : 0;
         if (box.EmojiLines is { } emoji)
         {
+            this._activeEmojiCaches.Add(emoji);
             emoji.Draw(drawing, box, origin, height, foreground, this._ink.SelectedText, start, end);
             return null;
         }

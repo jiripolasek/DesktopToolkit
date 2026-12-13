@@ -286,6 +286,47 @@ public partial class App
         Check(original.SequenceEqual(target.GetPixelBytes()), "Clearing the selection left stale colors on the last line.");
     }
 
+    private async Task CanvasEmojiParagraphs()
+    {
+        const int width = 480, height = 180;
+        var paragraph = string.Concat(Enumerable.Repeat("Earth \U0001F30D ", 160)).TrimEnd();
+        var source = $"{paragraph}\n\n**{paragraph}**\n\n{paragraph}\n\n" + new string('a', 1024);
+        var editor = new MarkdownEditor { Width = width, Height = height, Text = source };
+        var viewer = new MarkdownViewer { Width = width, Height = height, Text = source };
+        this._window.Content = new StackPanel { Children = { editor, viewer } };
+        var reader = await WaitForReader(viewer);
+        await WaitFor(() => editor.Layout is { Boxes.Count: 4 }, () => "The editor did not lay out the emoji paragraphs.");
+        foreach (var surface in new[] { editor, reader })
+        {
+            var layout = surface.Layout!;
+            var boxes = layout.Boxes;
+            var first = boxes[0].EmojiLines!;
+            var second = boxes[1].EmojiLines!;
+            Check(ReferenceEquals(first, boxes[2].EmojiLines), "Identical paragraphs should share their shape.");
+            using var target = new CanvasRenderTarget(boxes[0].Layout.Device, width, height, 96);
+            void Draw(double scroll)
+            {
+                using var drawing = target.CreateDrawingSession();
+                drawing.Clear(Microsoft.UI.Colors.Transparent);
+                layout.Draw(drawing, surface.Session.Document, default, scroll, height, false, false, false, _ => null);
+            }
+
+            Draw(0);
+            var original = target.GetPixelBytes();
+            Check(first.Count > 0 && second.Count == 0, "Only the first paragraph should have commands.");
+            Draw(boxes[1].Bounds.Top - height / 2);
+            Check(first.Count > 0 && second.Count > 0, "Both visible paragraphs need commands.");
+            Draw(boxes[1].Bounds.Top + height);
+            Check(first.Count == 0 && second.Count > 0, "The offscreen paragraph retained its commands.");
+            Draw(boxes[2].Bounds.Top + height);
+            Check(first.Count > 0 && second.Count == 0, "The repeated paragraph did not replace the styled commands.");
+            Draw(boxes[3].Bounds.Top);
+            Check(first.Count == 0 && second.Count == 0, "A plain viewport retained emoji commands.");
+            Draw(0);
+            Check(first.Count > 0 && original.SequenceEqual(target.GetPixelBytes()), "Recreating emoji commands changed the rendering.");
+        }
+    }
+
     private static void CanvasEmojiStyles(MarkdownEditor view)
     {
         const string text = "same \U0001F30D";
