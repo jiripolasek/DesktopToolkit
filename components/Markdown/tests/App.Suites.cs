@@ -174,6 +174,7 @@ public partial class App
             new("definitions", app => app.WithCanvas(app.CanvasDefinitions), "canvas"),
             new("inline-formatting", app => app.WithCanvas(app.CanvasInlineFormatting), "canvas"),
             new("emoji-viewport", app => app.WithCanvas(view => Sync(() => CanvasEmojiViewport(view))), "canvas"),
+            new("emoji-paragraphs", app => app.CanvasEmojiParagraphs(), "canvas"),
             new("corpus", app => app.WithCanvas(v => Sync(() => app.CanvasCorpus(v))), "canvas", "gfm"),
             new("details", app => app.WithCanvas(app.DisclosureSections), "canvas"),
             new("block-visuals", app => app.WithCanvas(app.BlockVisualsAndAlignment), "canvas"),
