@@ -96,6 +96,7 @@ public partial class App
             new("public-close", _ => ConfiguredViewerProcessExit(), "public-api"),
             new("find-replace", app => app.WithCanvas(app.FindReplaceTransactions), "search"),
             new("find-bar", app => app.ViewerSearchAndBar(), "search"),
+            new("long-text-selection", app => app.LongTextSelection(), "search"),
             new("viewport", app => app.WithCanvas(app.DistantSearchAndLayout), "search"),
             new("table-viewport", app => app.WithCanvas(app.DistantTableGeometry), "search"),
             new("document-outline", app => Sync(app.SnapshotExposesNavigableStructure), "viewer"),
