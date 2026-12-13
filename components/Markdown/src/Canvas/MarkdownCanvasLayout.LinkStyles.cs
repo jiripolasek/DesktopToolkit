@@ -83,7 +83,7 @@ internal sealed partial class MarkdownCanvasLayout
         }
 
         var window = new LinkWindow(top - height, bottom + height);
-        var lines = box.LinkLines;
+        var lines = box.TextLines;
         var visible = StyleCharactersIn(box.Layout, lines, window);
         var showAtRest = this._configuration?.ShowLinkUnderlinesAtRest != false;
         var spans = new List<LinkStyleSpan>();
@@ -135,24 +135,24 @@ internal sealed partial class MarkdownCanvasLayout
         return [.. ranges];
     }
 
-    private static UnderlineLine[] CreateLinkLines(CanvasTextLayout layout)
+    private static TextLine[] CreateTextLines(CanvasTextLayout layout)
     {
         var end = 0;
         var bottom = layout.LayoutBounds.Top;
         var metrics = layout.GetLineMetrics();
-        var lines = new UnderlineLine[metrics.Length];
+        var lines = new TextLine[metrics.Length];
         for (var index = 0; index < metrics.Length; index++)
         {
             var line = metrics[index];
             bottom += line.Height;
             end += line.CharacterCount;
-            lines[index] = new(end, bottom, line.Baseline);
+            lines[index] = new(end, line.Baseline, bottom);
         }
 
         return lines;
     }
 
-    private static LinkCharacterRange StyleCharactersIn(CanvasTextLayout layout, UnderlineLine[] lines, LinkWindow window)
+    private static LinkCharacterRange StyleCharactersIn(CanvasTextLayout layout, TextLine[] lines, LinkWindow window)
     {
         var first = LineEndingAfter(lines, window.Top);
         if (first == lines.Length || window.Bottom <= layout.LayoutBounds.Top)
@@ -164,7 +164,7 @@ internal sealed partial class MarkdownCanvasLayout
         return new(first > 0 ? lines[first - 1].End : 0, lines[last].End);
     }
 
-    private static int LineEndingAfter(UnderlineLine[] lines, double y)
+    private static int LineEndingAfter(TextLine[] lines, double y)
     {
         var first = 0;
         var end = lines.Length;
@@ -208,7 +208,7 @@ internal sealed partial class MarkdownCanvasLayout
             return new(link.Start, link.End);
         }
 
-        var visible = StyleCharactersIn(layout, box.LinkLines, window);
+        var visible = StyleCharactersIn(layout, box.TextLines, window);
         return new(Math.Max(visible.Start, link.Start), Math.Min(visible.End, link.End));
     }
 
@@ -217,6 +217,14 @@ internal sealed partial class MarkdownCanvasLayout
         int from = 0, int to = 0, LinkHover? hover = null,
         Func<MarkdownImageSource, double, (CanvasBitmap Bitmap, Size Intrinsic)?>? linkIconBitmap = null)
     {
+        var start = from < to ? from - box.Part.Start : 0;
+        var end = from < to ? to - box.Part.Start : 0;
+        if (box.EmojiLines is { } emoji)
+        {
+            emoji.Draw(drawing, box, origin, height, foreground, this._ink.SelectedText, start, end);
+            return null;
+        }
+
         var layout = box.Layout;
         var styles = this.VisibleLinkStyles(box, origin, height);
         var hoveredLink = hover is { } link && box.Part == link.Part ? hover : null;
@@ -225,8 +233,6 @@ internal sealed partial class MarkdownCanvasLayout
         var hoverColor = this.ThemeColor(activeStyle.HoverForegroundResourceKey, activeStyle.HoverForeground)
             ?? this._ink.LinkHoverForeground;
         var tint = hoveredLink is { } hit ? HoverCharacters(box, origin.Y, height, hit) : default;
-        var start = from < to ? from - box.Part.Start : 0;
-        var end = from < to ? to - box.Part.Start : 0;
         if (box.Part.HasTokens && this._tokens is not null)
         {
             this._tokens.Session = (drawing, height, start, end, foreground, tint, hoverColor, linkIconBitmap);
@@ -478,7 +484,7 @@ internal sealed partial class MarkdownCanvasLayout
         }
     }
 
-    internal sealed record LinkStyleWindow(int Version, LinkWindow Window, LinkStyleSpan[] Spans, UnderlineLine[] Lines)
+    internal sealed record LinkStyleWindow(int Version, LinkWindow Window, LinkStyleSpan[] Spans, TextLine[] Lines)
     {
         internal Dictionary<int, (float Offset, float Thickness)>? UnderlineMetrics { get; set; }
 
@@ -506,5 +512,5 @@ internal sealed partial class MarkdownCanvasLayout
         int Start, MarkdownLinkUnderline Underline, MarkdownLinkUnderline HoverUnderline, LinkCharacterRange[] Underlines,
         Color? Foreground, Color? Background, Color? HoverBackground);
 
-    internal readonly record struct UnderlineLine(int End, double Bottom, float Baseline);
+    internal readonly record struct TextLine(int End, float Baseline, double Bottom);
 }
