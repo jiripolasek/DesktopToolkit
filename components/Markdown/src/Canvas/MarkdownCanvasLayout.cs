@@ -2,6 +2,7 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.Globalization;
 using System.Numerics;
 using Markdig.Extensions.Alerts;
 using Markdig.Extensions.Tables;
@@ -1282,6 +1283,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         }
 
         var layout = new CanvasTextLayout(this._device, p.Text, format, width, 1000000) { Options = CanvasDrawTextOptions.EnableColorFont };
+        LimitShapingRuns(layout, p.Text);
         var pictures = new List<Picture>();
         List<MarkdownImageSource>? tokenImages = null;
         var hasScripts = false;
@@ -1418,6 +1420,25 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         {
             layout.Dispose();
             throw;
+        }
+    }
+
+    private static void LimitShapingRuns(CanvasTextLayout layout, string text)
+    {
+        // DirectWrite can fail when selection changes the color past 32,000 characters in one run.
+        const int limit = 32_000;
+        var start = 0;
+        for (var at = 0; at < text.Length && text.Length - start > limit;)
+        {
+            var length = StringInfo.GetNextTextElementLength(text.AsSpan(at));
+            if (at > start && at - start + length > limit)
+            {
+                // Distinct empty typography objects separate runs without changing font features.
+                layout.SetTypography(start, at - start, new CanvasTypography());
+                start = at;
+            }
+
+            at += length;
         }
     }
 

@@ -2,6 +2,7 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using Microsoft.Graphics.Canvas;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -145,6 +146,38 @@ public partial class App
         await WaitFor(() => editor.Text == "done done", () => "The Replace all button did not update the document.");
         editor.Undo();
         Check(editor.Text == "needle needle" && !editor.Formatting.CanUndo, "Bar replacements did not undo together.");
+    }
+
+    private async Task LongTextSelection()
+    {
+        var editor = new MarkdownEditor { Width = 480, Height = 180 };
+        var viewer = new MarkdownViewer { Width = 480, Height = 180 };
+        this._window.Content = new StackPanel { Children = { editor, viewer } };
+        foreach (var source in new[] { new string('A', 32_001) + "Z", Convert.ToBase64String(new byte[80_000]) })
+        {
+            editor.LoadSource(source);
+            viewer.Text = source;
+            var reader = await WaitForReader(viewer);
+            await WaitFor(
+                () => editor.Layout?.Boxes.FirstOrDefault()?.Part == editor.Session.Document.Parts[0],
+                () => "The editor did not lay out the long paragraph.");
+            var tail = source[^1..];
+            var match = editor.FindNext(tail)!;
+            Check(editor.RevealMatch(match) && viewer.RevealMatch(viewer.FindNext(tail)!), "Could not reveal the final character.");
+            foreach (var surface in new[] { editor, reader })
+            {
+                var layout = surface.Layout!;
+                var session = surface.Session;
+                Check(session.Document.Text == source && surface.FindSelection() == tail, "The long paragraph or selection was truncated.");
+                using var target = new CanvasRenderTarget(layout.Boxes[0].Layout.Device, 480, 180, 96);
+                // Win2D can report a failed draw only when the drawing session closes.
+                using var drawing = target.CreateDrawingSession();
+                layout.Draw(drawing, session.Document, session.Selection, layout.Height - 180, 180, false, false, false, _ => null);
+            }
+
+            Check(editor.ReplaceMatch(match, "Q") && editor.Text == source[..^1] + "Q" && editor.Undo() && editor.Text == source,
+                "Editing the final character or undoing the edit changed the rest of the paragraph.");
+        }
     }
 
     private async Task DistantTableGeometry(MarkdownEditor view)
