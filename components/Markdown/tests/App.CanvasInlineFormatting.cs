@@ -249,6 +249,77 @@ public partial class App
         Console.WriteLine("PASS NativeViewerInlineScriptsAndUnderline");
     }
 
+    private static void CanvasEmojiViewport(MarkdownEditor view)
+    {
+        CanvasEmojiStyles(view);
+        const string earth = "\U0001F30D";
+        var source = string.Concat(Enumerable.Range(0, 1000).Select(i => $"{i:D4} {earth} ")) + "tail";
+        view.LoadSource(source);
+        var layout = view.Layout!;
+        var box = layout.Boxes.Single();
+        const int height = 120;
+        using var target = new CanvasRenderTarget(box.Layout.Device, (float)view.ActualWidth, height, 96);
+        void Draw(double scroll, CanvasSelection selection = default)
+        {
+            using var drawing = target.CreateDrawingSession();
+            drawing.Clear(Microsoft.UI.Colors.Transparent);
+            layout.Draw(drawing, view.Session.Document, selection, scroll, height, false, false, false, _ => null);
+            Check(box.EmojiLines is { Count: > 0 and < 20 }, "The color glyph cache must stay within the visible rows.");
+        }
+
+        for (var scroll = 0; scroll < layout.Height - height; scroll += height * 3)
+        {
+            Draw(scroll);
+        }
+
+        var last = source.LastIndexOf(earth, StringComparison.Ordinal);
+        var region = box.Layout.GetCharacterRegions(last, earth.Length)[0].LayoutBounds;
+        var offset = layout.Height - height;
+        Draw(offset);
+        var pixels = target.GetPixelColors(
+            (int)(box.Origin.X + region.X), (int)(box.Origin.Y + region.Y - offset), (int)region.Width, (int)region.Height);
+        Check(pixels.Any(c => c.A > 128 && c.B - c.R > 64), "The last emoji lost its color or moved away from its hit region.");
+        var original = target.GetPixelBytes();
+        Draw(offset, new(last, source.Length));
+        Check(!original.SequenceEqual(target.GetPixelBytes()), "Selecting the last line did not change its rendering.");
+        Draw(offset);
+        Check(original.SequenceEqual(target.GetPixelBytes()), "Clearing the selection left stale colors on the last line.");
+    }
+
+    private static void CanvasEmojiStyles(MarkdownEditor view)
+    {
+        const string text = "same \U0001F30D";
+        const string sample = $"{text}  \n**{text}**  \n_{text}_  \n~~{text}~~  \n<ins>{text}</ins>  \n`{text}`  \n";
+        const int height = 160;
+        byte[] Draw(int repeats, CanvasSelection selection)
+        {
+            view.LoadSource(string.Concat(Enumerable.Repeat(sample, repeats)) + "end");
+            var layout = view.Layout!;
+            var box = layout.Boxes.Single();
+            Check((box.EmojiLines is not null) == (repeats == 32), "Expected only the long paragraph to use cached emoji lines.");
+            using var target = new CanvasRenderTarget(box.Layout.Device, (float)view.ActualWidth, height, 96);
+            using (var drawing = target.CreateDrawingSession())
+            {
+                drawing.Clear(Microsoft.UI.Colors.Transparent);
+                layout.Draw(drawing, view.Session.Document, selection, 0, height, false, false, false, _ => null);
+            }
+
+            return target.GetPixelBytes();
+        }
+
+        foreach (var selection in new CanvasSelection[] { default, new(3, 35) })
+        {
+            Check(Draw(2, selection).SequenceEqual(Draw(32, selection)), "Cached emoji lines lost formatting or selection.");
+        }
+
+        var paragraph = string.Concat(Enumerable.Repeat(text + " ", 150));
+        foreach (var prefix in new[] { "\u05d0\u05d1 123 ", "[link](https://example.org) ", "x<sup>2</sup> " })
+        {
+            view.LoadSource(prefix + paragraph);
+            Check(view.Layout!.Boxes.Single().EmojiLines is null, "Context-dependent text must use the full paragraph.");
+        }
+    }
+
     private static void CanvasSystemEmoji(MarkdownEditor view)
     {
         const string sparkles = "\u2728", road = "\U0001F6E3\uFE0F", heart = "\u2764\uFE0F";

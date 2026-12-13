@@ -1318,37 +1318,14 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
                 }
             }
 
-            if (run.Style.HasFlag(MarkdownStyle.Bold))
-            {
-                layout.SetFontWeight(start, length, FontWeights.Bold);
-            }
-
-            if (run.Style.HasFlag(MarkdownStyle.Italic))
-            {
-                layout.SetFontStyle(start, length, FontStyle.Italic);
-            }
-
-            if (run.Style.HasFlag(MarkdownStyle.Strike))
-            {
-                layout.SetStrikethrough(start, length, true);
-            }
-
-            if (run.Style.HasFlag(MarkdownStyle.Underline))
-            {
-                layout.SetUnderline(start, length, true);
-            }
+            ApplyInlineStyle(layout, start, length, run.Style, this._metrics.CodeFont);
+            hasInlineCode |= !code && run.Style.HasFlag(MarkdownStyle.Code);
 
             var script = run.Style & MarkdownInlineHtml.Scripts;
             if (script != 0)
             {
                 hasScripts = true;
                 layout.SetFontSize(start, length, format.FontSize * MarkdownInlineHtml.ScaleAt(run.ScriptDepth));
-            }
-
-            if (run.Style.HasFlag(MarkdownStyle.Code))
-            {
-                layout.SetFontFamily(start, length, this._metrics.CodeFont);
-                hasInlineCode |= !code;
             }
 
             if (run.Style.HasFlag(MarkdownStyle.LinkLabel))
@@ -1412,6 +1389,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
                 LinkGlyphs = glyphs,
                 TokenImages = tokenImages,
                 LinkTextClip = CreateLinkTextClip(layout, glyphs),
+                EmojiLines = EmojiLineCache.Create(p, layout, this._metrics.CodeFont),
                 LinkCharacters = linkCharacters,
                 LinkCoverage = linkWindow is null ? LinkWindow.Entire : LinkCoverage(layout, linkCharacters, p.Length),
             };
@@ -1420,6 +1398,34 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         {
             layout.Dispose();
             throw;
+        }
+    }
+
+    private static void ApplyInlineStyle(CanvasTextLayout layout, int start, int length, MarkdownStyle style, string codeFont)
+    {
+        if (style.HasFlag(MarkdownStyle.Bold))
+        {
+            layout.SetFontWeight(start, length, FontWeights.Bold);
+        }
+
+        if (style.HasFlag(MarkdownStyle.Italic))
+        {
+            layout.SetFontStyle(start, length, FontStyle.Italic);
+        }
+
+        if (style.HasFlag(MarkdownStyle.Strike))
+        {
+            layout.SetStrikethrough(start, length, true);
+        }
+
+        if (style.HasFlag(MarkdownStyle.Underline))
+        {
+            layout.SetUnderline(start, length, true);
+        }
+
+        if (style.HasFlag(MarkdownStyle.Code))
+        {
+            layout.SetFontFamily(start, length, codeFont);
         }
     }
 
@@ -2126,13 +2132,14 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         internal MarkdownCodeSpan[] CodeSpans => this.Native.CodeSpans;
 
         internal LinkGlyph[] LinkGlyphs => this.Native.LinkGlyphs;
+        internal EmojiLineCache? EmojiLines => this.Native.EmojiLines;
         internal LinkStyleWindow? LinkStyles { get; set; }
-        internal UnderlineLine[] LinkLines
+        internal TextLine[] TextLines
         {
             get
             {
                 var shape = this.Native;
-                return shape.LinkLines ??= CreateLinkLines(shape.Layout);
+                return shape.TextLines ??= CreateTextLines(shape.Layout);
             }
         }
 
@@ -2171,8 +2178,9 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         internal List<float>? CodeLineNumbers { get; set; }
 
         internal LinkGlyph[] LinkGlyphs { get; init; } = [];
+        internal EmojiLineCache? EmojiLines { get; init; }
         internal List<MarkdownImageSource>? TokenImages { get; init; }
-        internal UnderlineLine[]? LinkLines { get; set; }
+        internal TextLine[]? TextLines { get; set; }
 
         internal CanvasGeometry? LinkTextClip { get; init; }
 
@@ -2188,6 +2196,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         public void Dispose()
         {
             this.Layout.Dispose();
+            this.EmojiLines?.Dispose();
             this.LinkTextClip?.Dispose();
             if (this.Scripts is { } layers)
             {
