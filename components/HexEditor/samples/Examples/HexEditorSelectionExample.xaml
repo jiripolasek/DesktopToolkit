@@ -1,0 +1,26 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.HexEditorSelectionExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:hex="using:JPSoftworks.DesktopToolkit.Controls">
+    <StackPanel Spacing="8">
+        <hex:HexEditor
+            x:Name="Editor"
+            Height="216"
+            AutomationProperties.AutomationId="HexEditorRecords"
+            AutomationProperties.Name="Fixed-size records"
+            CharacterSpacing="0"
+            IsReadOnly="True"
+            ShowStatusBar="False"
+            Style="{StaticResource PlainHexEditorStyle}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Click="OnSelectRecord" Content="Select record 17" />
+            <Button Click="OnScrollToStart" Content="Scroll to start" />
+            <Button Click="OnShowSelection" Content="Show selection" />
+        </StackPanel>
+        <TextBlock
+            x:Name="Inspector"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            TextWrapping="Wrap" />
+    </StackPanel>
+</Page>

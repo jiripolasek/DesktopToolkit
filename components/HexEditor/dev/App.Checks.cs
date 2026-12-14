@@ -1581,6 +1581,28 @@ public partial class App
                 throw new InvalidOperationException(
                     $"Focused {theme} TextBox: {fill}, {stroke}. Hex editor: {((SolidColorBrush)field.Background).Color}, {field.BorderThickness}.");
             }
+
+            var menu = editor.ContextFlyout;
+            menu.ShowAt(editor);
+            try
+            {
+                await NextFrameAsync(() => menu.IsOpen && !editor.HasEditorKeyboardFocus);
+                await NextFrameAsync();
+                if (states.CurrentState?.Name != "Focused"
+                    || field.BorderThickness != stroke
+                    || ((SolidColorBrush)field.Background).Color != fill)
+                {
+                    throw new InvalidOperationException($"The context menu should preserve the focused {theme} field appearance.");
+                }
+            }
+            finally
+            {
+                menu.Hide();
+            }
+
+            await NextFrameAsync(() => !menu.IsOpen && editor.HasEditorKeyboardFocus);
+            input.Focus(FocusState.Keyboard);
+            await NextFrameAsync(() => states.CurrentState?.Name is "Normal" or "PointerOver");
         }
 
         var activeBrush = new SolidColorBrush(Microsoft.UI.Colors.DarkCyan);

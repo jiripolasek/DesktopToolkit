@@ -112,7 +112,7 @@ public partial class HexEditor
     {
         var state = this.BorderThickness == default ? "Normal" :
             !this.IsEnabled ? "Disabled" :
-            this._focusWithin ? "Focused" :
+            this._focusWithin || this._menuOpen ? "Focused" :
             this._pointerOver ? "PointerOver" : "Normal";
         VisualStateManager.GoToState(this, state, false);
     }

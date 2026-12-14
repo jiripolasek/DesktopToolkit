@@ -243,7 +243,9 @@ internal static class GalleryCatalog
             ]),
         new(
             "hex-editor", "Hex Editor", "View and edit bytes in a seekable stream.", "HexEditor", "\uE943",
-            "HexEditor HexDocument hex binary bytes offset ASCII editor viewer", "JPSoftworks.DesktopToolkit.Controls",
+            "HexEditor HexDocument HexEditorHighlight area highlights binary bytes offset ASCII editor viewer selection ScrollToOffset " +
+            "ColumnBandSize ByteSeparatorInterval undo redo history",
+            "JPSoftworks.DesktopToolkit.Controls",
             "Assign a HexDocument to Document and keep its backing stream open while editing.", [
                 GalleryLink.ForComponentDocumentation("hex-editor"),
                 GalleryLink.ForComponentSource("HexEditor"),
@@ -253,6 +255,18 @@ internal static class GalleryCatalog
                     "Edit a byte buffer",
                     "Type a hex byte or switch to ASCII with F6. Change the editing mode to try fixed-length or read-only viewing.",
                     () => new HexEditorExample(), preview => ((HexEditorExample)preview).TakeSampleControls()),
+                new(
+                    "Highlight byte ranges",
+                    "Select bytes in the WAVE file and choose Highlight selection. Move to another byte to see the mark in both panes.",
+                    () => new HexEditorHighlightsExample()),
+                new(
+                    "Inspect a selection",
+                    "Select record 17, then scroll to the start. The inspector keeps showing the selected bytes. Choose Show selection to return.",
+                    () => new HexEditorSelectionExample()),
+                new(
+                    "Share a draft and its undo history",
+                    "Choose Set to FINAL or type in the first view. Undo and redo the edit to see both views update together.",
+                    () => new HexEditorHistoryExample()),
             ]),
         new(
             "markdown-editor", "Markdown editor", "Edit a README on a native Win2D document surface.", "MarkdownEditor", "\uE70F",
