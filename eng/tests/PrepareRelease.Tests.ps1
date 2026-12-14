@@ -8,6 +8,10 @@ $original = $catalog[0].version
 $version = "$(([semver]$original).Major + 1).0.0-preview.1"
 $gallery = 'gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj'
 $prepare = Join-Path $folder.FullName 'eng/Prepare-Release.ps1'
+$changelogPath = Join-Path $folder.FullName 'CHANGELOG.md'
+$fixtureHeader = "# Changelog`n`n"
+$previousNotes = "## $original`n`n- Previous release.`n"
+$authored = "### Migration`n`n- Update [styles](eng/STYLING-MIGRATION.md)."
 $requests = [Collections.Generic.List[string]]::new()
 $lookups = [Collections.Generic.List[string]]::new()
 $base = 'b' * 40
@@ -47,7 +51,7 @@ function gh {
             }
             $log = $commit.fileChanges.additions | Where-Object path -ceq 'CHANGELOG.md'
             $text = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($log.contents))
-            if (!$text.Contains("## $version`n`n- First change (#12)`n- Second change (#13)`n`n## $original")) {
+            if ($text -cne "$fixtureHeader## $version`n`n- First change (#12)`n- Second change (#13)`n`n$previousNotes") {
                 throw 'Expected draft notes above the previous release with LF endings.'
             }
         }
@@ -109,13 +113,31 @@ try {
     & "$($folder.FullName)/eng/Get-Components.ps1" -Tag "v$original" | Out-Null
 
     Restore-Fixture
+    foreach ($invalid in "$previousNotes`n## Unreleased`n", "## Unreleased`n`n## Unreleased`n`n$previousNotes") {
+        [IO.File]::WriteAllText($changelogPath, "$fixtureHeader$invalid")
+        Assert-Rejected { & $prepare -Version $version } 'Expected a single Unreleased*'
+    }
+    [IO.File]::WriteAllText($changelogPath, "$fixtureHeader## Unreleased`n`n$previousNotes")
     & $prepare -Version $version -SkipNotes
-    if ($requests.Count -or !(Get-Content -Raw (Join-Path $folder.FullName 'CHANGELOG.md')).Contains('<!-- Add release notes')) {
+    if ($requests.Count -or [IO.File]::ReadAllText($changelogPath) -cne "$fixtureHeader## $version`n`n<!-- Add release notes before merging. -->`n`n$previousNotes") {
         throw 'Manual preparation should leave a placeholder and make no GitHub requests.'
     }
     $refs = '[]'
     Assert-Rejected $check 'Complete the changelog*'
     $requests.Clear()
+
+    foreach ($skip in $true, $false) {
+        Restore-Fixture
+        $draft = "$fixtureHeader## Unreleased`n`n$authored`n`n$previousNotes"
+        [IO.File]::WriteAllText($changelogPath, $draft.ReplaceLineEndings("`r`n"))
+        & $prepare -Version $version -SkipNotes:$skip
+        $expected = $authored
+        if (!$skip) { $expected = "- First change (#12)`n- Second change (#13)`n`n$authored" }
+        if ([IO.File]::ReadAllText($changelogPath) -cne "$fixtureHeader## $version`n`n$expected`n`n$previousNotes".ReplaceLineEndings("`r`n")) {
+            throw "Expected Unreleased notes and previous releases to survive preparation with SkipNotes=$skip."
+        }
+    }
+
     Restore-Fixture
     $branchExists = $true
     Assert-Rejected $open 'Cannot create *'
@@ -123,6 +145,7 @@ try {
     $requests.Clear()
     $branchExists = $false
     Restore-Fixture
+    [IO.File]::WriteAllText($changelogPath, "$fixtureHeader$previousNotes".ReplaceLineEndings("`r`n"))
     & $open
     if (($requests -join ',') -cne 'repos/example/toolkit/git/refs,graphql,create') { throw 'Expected release branch, commit and PR.' }
     if (!(Get-Content -Raw (Join-Path $folder.FullName $gallery)).Contains("<Version>$version</Version>")) { throw 'Gallery version was not updated.' }

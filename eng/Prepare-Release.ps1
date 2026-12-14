@@ -54,15 +54,27 @@ if (!$changelog.StartsWith($header) -or $changelog.Split("`n").Trim() -contains 
     throw "Expected a changelog with no existing section for $Version."
 }
 
-$notes = '<!-- Add release notes before merging. -->'
+$history = $changelog.Substring($header.Length)
+$notes = ''
+if ($history -match '\A## Unreleased[ \t]*(?:\r?\n|\z)') {
+    $sections = $history.Substring($Matches[0].Length) -split '(?m)(?=^## )', 2
+    $notes = $sections[0].Trim("`r`n")
+    $history = [string]$sections[1]
+}
+if ($history -match '(?m)^## Unreleased[ \t]*\r?$') {
+    throw 'Expected a single Unreleased section at the top of the changelog.'
+}
+
 if (!$SkipNotes) {
     git -C $root merge-base --is-ancestor "refs/tags/v$previous" HEAD
     if ($LASTEXITCODE) { throw "Fetch the v$previous tag and full history or use -SkipNotes." }
     $subjects = @(git -C $root log --first-parent --reverse --format=%s "refs/tags/v$previous..HEAD" --)
     if ($LASTEXITCODE -or !$subjects.Count) { throw "No release notes found since v$previous. Use -SkipNotes to write them manually." }
-    $notes = ($subjects | ForEach-Object { "- $_" }) -join $nl
+    $draft = ($subjects | ForEach-Object { "- $_" }) -join $nl
+    $notes = if ($notes) { "$draft$nl$nl$notes" } else { $draft }
 }
-$edits['CHANGELOG.md'] = $changelog.Insert($header.Length, "## $Version$nl$nl$notes$nl$nl")
+if ([string]::IsNullOrWhiteSpace($notes)) { $notes = '<!-- Add release notes before merging. -->' }
+$edits['CHANGELOG.md'] = "$header## $Version$nl$nl$notes$nl$nl$history"
 
 foreach ($file in $edits.Keys) {
     [IO.File]::WriteAllText((Join-Path $root $file), $edits[$file])
