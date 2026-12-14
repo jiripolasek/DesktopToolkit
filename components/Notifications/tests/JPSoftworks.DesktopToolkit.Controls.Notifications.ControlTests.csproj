@@ -8,6 +8,9 @@
   <ItemGroup>
     <Compile Include="../../../shared/WinUI.Navigation/ControlTestHelpers.cs" Link="Shared/ControlTestHelpers.cs" />
     <Compile Include="../../../shared/WinUI.Lifetime/ElementLifetime.cs" Link="Shared/ElementLifetime.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../src/JPSoftworks.DesktopToolkit.Controls.Notifications.csproj" />
   </ItemGroup>
 </Project>
