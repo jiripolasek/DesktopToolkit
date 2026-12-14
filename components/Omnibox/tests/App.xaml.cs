@@ -97,6 +97,8 @@ public partial class App : Application
             Console.WriteLine("PASS Large reorders use one reset and preserve equal but distinct suggestions");
             await this.VerifyPopupTransferAsync();
             Console.WriteLine("PASS Editor transfers between roots and survives reparenting");
+            await this.VerifyEditDuringUnloadAsync();
+            Console.WriteLine("PASS Pending edit survives reparenting during unload and closes on removal");
             await this.VerifyWindowedContextAsync(panelRoot: true);
             await this.VerifyWindowedContextAsync(panelRoot: false);
             Console.WriteLine("PASS Windowed editor and suggestions follow theme, language and flow direction");
@@ -195,6 +197,36 @@ public partial class App : Application
         await WaitUntilAsync(() => box.IsLoaded && secondPopup.Child is null && secondPopup.PlacementTarget is null,
             "The previous root retained the suspended editor.");
         Check(!box.IsEditing, "Moving the suspended editor reopened it.");
+    }
+
+    private async Task VerifyEditDuringUnloadAsync()
+    {
+        var sibling = new Border();
+        var box = new Omnibox { Text = "Home", IsDisplayModeEnabled = true, IsWindowedEditorEnabled = true };
+        var first = new Grid { Children = { sibling, box } };
+        var second = new Grid();
+        this._window.Content = first;
+        await WaitUntilAsync(() => sibling.IsLoaded && box.IsLoaded, "The original panel did not load.");
+
+        // Start the next edit while WinUI is delivering the old panel's unload events.
+        sibling.Unloaded += (_, _) =>
+        {
+            second.Children.Add(box);
+            second.UpdateLayout();
+            box.BeginEdit();
+        };
+        first.Children.Remove(sibling);
+        first.Children.Remove(box);
+        this._window.Content = second;
+        await WaitForLayoutAsync(second);
+        await WaitUntilAsync(() => box.IsLoaded && box.IsEditing && FindOpen<TextBox>(box, "OmniboxInput")?.Text == "Home",
+            "The previous panel's unload canceled the new edit.");
+
+        var popup = VisualTreeHelper.GetOpenPopupsForXamlRoot(box.XamlRoot)
+            .Single(p => FindElement<TextBox>(p.Child, "OmniboxInput") is not null);
+        second.Children.Remove(box);
+        await WaitUntilAsync(() => !box.IsEditing && !popup.IsOpen && popup.Child is null && popup.PlacementTarget is null,
+            "Removing the editor did not release its popup.");
     }
 
     private async Task VerifyWindowedContextAsync(bool panelRoot)

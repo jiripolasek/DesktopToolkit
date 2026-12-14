@@ -13,6 +13,7 @@ $checks = @(
     'PASS Invoked suggestion survives focus transfer before submission'
     'PASS Large reorders use one reset and preserve equal but distinct suggestions'
     'PASS Editor transfers between roots and survives reparenting'
+    'PASS Pending edit survives reparenting during unload and closes on removal'
     'PASS Windowed editor and suggestions follow theme, language and flow direction'
     'PASS Windowed editor reopens below after opening above'
 )

@@ -484,8 +484,8 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
 
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
-        // A queued Unloaded can arrive after the editor has rejoined the tree.
-        if (this.IsLoaded)
+        // The old tree's Unloaded can arrive between BeginEdit and Loaded in the new tree.
+        if (this.IsLoaded || (this._focusOnLoad && NavigationVisuals.Contains(this.XamlRoot?.Content, this)))
         {
             return;
         }
