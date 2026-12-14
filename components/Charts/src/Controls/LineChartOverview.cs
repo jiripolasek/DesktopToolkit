@@ -49,7 +49,7 @@ public sealed partial class LineChartOverview : Control
     {
         this.DefaultStyleKey = typeof(LineChartOverview);
         this.Loaded += (_, _) => this._presenter?.Connect(this.Target);
-        this.Unloaded += (_, _) => this._presenter?.Connect(null);
+        ElementLifetime.OnDetached(this, () => this._presenter?.Connect(null));
         this.ActualThemeChanged += (_, _) => this._presenter?.Render();
         this.RegisterPropertyChangedCallback(ForegroundProperty, (_, _) => this._presenter?.RefreshWindow());
         this.IsEnabledChanged += (_, _) =>

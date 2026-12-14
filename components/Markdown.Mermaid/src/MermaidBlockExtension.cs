@@ -23,8 +23,9 @@ public static partial class MermaidBlockExtension
     public static MarkdownBlockExtension Create()
     {
         var renderer = new MermaidRenderer();
-        return new("mermaid", MarkdownBlockSyntax.CodeFence("mermaid"), context =>
-            new AccessibilitySettings().HighContrast ? null : new Preview(renderer, context))
+        return new(
+            "mermaid", MarkdownBlockSyntax.CodeFence("mermaid"),
+            context => new AccessibilitySettings().HighContrast ? null : new Preview(renderer, context))
         {
             InsertionTemplate = "```mermaid\nflowchart LR\n    Start --> Finish\n```",
         };
@@ -36,19 +37,32 @@ public static partial class MermaidBlockExtension
         private readonly MermaidRenderer _renderer;
         private readonly bool _editor;
         private readonly Image _image = new() { Stretch = Stretch.Uniform, IsHitTestVisible = false };
+
         private readonly Button _expand = new()
         {
-            Visibility = Visibility.Collapsed, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
-            Width = 32, Height = 32, Padding = new(0), Content = new FontIcon { Glyph = "\uE740", FontSize = 16 },
+            Visibility = Visibility.Collapsed,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+            Width = 32,
+            Height = 32,
+            Padding = new(0),
+            Content = new FontIcon { Glyph = "\uE740", FontSize = 16 },
         };
+
         private readonly TextBlock _error = new()
         {
             FontSize = 13, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center,
         };
+
         private readonly Grid _warning = new()
         {
-            Visibility = Visibility.Collapsed, ColumnSpacing = 8, Padding = new(10, 6, 10, 6), CornerRadius = new(4), IsHitTestVisible = false,
+            Visibility = Visibility.Collapsed,
+            ColumnSpacing = 8,
+            Padding = new(10, 6, 10, 6),
+            CornerRadius = new(4),
+            IsHitTestVisible = false,
         };
+
         private CancellationTokenSource? _pending;
         private XamlRoot? _root;
         private ScrollViewer? _viewport;
@@ -84,8 +98,7 @@ public static partial class MermaidBlockExtension
             this.Children.Add(new Grid { Children = { this._image, this._expand } });
             this.Children.Add(this._warning);
             this.SizeChanged += this.SizePreview;
-            this.Loaded += this.OnLoaded;
-            this.Unloaded += this.OnUnloaded;
+            ElementLifetime.Observe(this, this.Attach, this.Detach, this.RefreshViewport);
         }
 
         public bool HasPreview => this._image.Source is not null;
@@ -109,9 +122,17 @@ public static partial class MermaidBlockExtension
             return new FrameworkElementAutomationPeer(this);
         }
 
-        [WinRT.DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
-        private void OnLoaded(object sender, RoutedEventArgs args)
+        private void Attach()
         {
+            this._root = this.XamlRoot;
+            this._root.Changed += this.RootChanged;
+            this.Render(this._root.RasterizationScale);
+        }
+
+        [WinRT.DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
+        private void RefreshViewport()
+        {
+            this.DetachViewport();
             if (this._editor)
             {
                 for (var parent = VisualTreeHelper.GetParent(this); parent is not null; parent = VisualTreeHelper.GetParent(parent))
@@ -125,19 +146,21 @@ public static partial class MermaidBlockExtension
                 }
             }
 
-            this._root = this.XamlRoot;
-            this._root.Changed += this.RootChanged;
-            this.Render(this._root.RasterizationScale);
+            this.FitDiagram();
         }
 
-        private void OnUnloaded(object sender, RoutedEventArgs args)
+        private void DetachViewport()
         {
             if (this._viewport is { } viewport)
             {
                 viewport.SizeChanged -= this.SizePreview;
                 this._viewport = null;
             }
+        }
 
+        private void Detach()
+        {
+            this.DetachViewport();
             if (this._root is { } root)
             {
                 root.Changed -= this.RootChanged;
@@ -164,8 +187,7 @@ public static partial class MermaidBlockExtension
             this._expand.Visibility = scale < 1 ? Visibility.Visible : Visibility.Collapsed;
 
             // Keep the button clear of wide diagrams and center narrow ones in the full column.
-            var margin = scale < 1 && this.ActualWidth - this._intrinsic.Width * scale < 2 * this._expand.Width
-                ? this._expand.Width : 0;
+            var margin = scale < 1 && this.ActualWidth - this._intrinsic.Width * scale < 2 * this._expand.Width ? this._expand.Width : 0;
             scale = Math.Min(scale, Math.Max(1, this.ActualWidth - margin) / this._intrinsic.Width);
             this._image.Margin = new(0, 0, margin, 0);
             this._image.Width = this._intrinsic.Width * scale;

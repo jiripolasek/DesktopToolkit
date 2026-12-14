@@ -340,8 +340,11 @@ internal sealed class LineChartViewportInput
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
-        this.LeavePlot();
-        this._pinch.SetEnabled(false);
+        if (!ElementLifetime.IsConnected(this._owner))
+        {
+            this.LeavePlot();
+            this._pinch.SetEnabled(false);
+        }
     }
 
     private void OnEnabledChanged(object sender, DependencyPropertyChangedEventArgs e)

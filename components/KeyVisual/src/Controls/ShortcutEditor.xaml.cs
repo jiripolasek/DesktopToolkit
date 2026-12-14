@@ -109,7 +109,7 @@ public sealed partial class ShortcutEditor : UserControl
         this._defaultPreviewKeycapStyle = (Style)this.Resources["AccentKeyVisualStyle"];
         WinUIResourceStrings.ObserveChanges(this, this.UpdatePreview);
         this.UpdatePreview();
-        this.Unloaded += (_, _) => this._session?.Dismiss();
+        ElementLifetime.OnDetached(this, () => this._session?.Dismiss());
     }
 
     /// <summary>Shows the editor dialog and returns whether the user changed the shortcut.</summary>
@@ -192,13 +192,14 @@ public sealed partial class ShortcutEditor : UserControl
             {
                 null => new DraftReview(true),
                 { CanReplace: false } => new DraftReview(
-                    false, WinUIResourceStrings.Format(strings.ConflictMessageFormat, nameof(ShortcutEditorStrings.ConflictMessageFormat), conflict.OwnerName)),
+                    false,
+                    WinUIResourceStrings.Format(
+                        strings.ConflictMessageFormat, nameof(ShortcutEditorStrings.ConflictMessageFormat), conflict.OwnerName)),
                 _ => new DraftReview(
                     true,
                     WinUIResourceStrings.Format(
                         strings.ReplaceableConflictMessageFormat, nameof(ShortcutEditorStrings.ReplaceableConflictMessageFormat),
-                        conflict.OwnerName, strings.ReplaceButtonText),
-                    conflict),
+                        conflict.OwnerName, strings.ReplaceButtonText), conflict),
             };
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -364,7 +365,8 @@ public sealed partial class ShortcutEditor : UserControl
                     this._capture.IsEnabled = false;
                     this.ShowStatus(
                         WinUIResourceStrings.Format(
-                            this._strings.ReplacingMessageFormat, nameof(ShortcutEditorStrings.ReplacingMessageFormat), conflict.OwnerName));
+                            this._strings.ReplacingMessageFormat, nameof(ShortcutEditorStrings.ReplacingMessageFormat),
+                            conflict.OwnerName));
                 }
 
                 if (!await replacement)
@@ -373,8 +375,8 @@ public sealed partial class ShortcutEditor : UserControl
                         review with
                         {
                             Message = WinUIResourceStrings.Format(
-                                this._strings.ReplacementFailedMessageFormat, nameof(ShortcutEditorStrings.ReplacementFailedMessageFormat),
-                                conflict.OwnerName),
+                                this._strings.ReplacementFailedMessageFormat,
+                                nameof(ShortcutEditorStrings.ReplacementFailedMessageFormat), conflict.OwnerName),
                         }, KeyVisualState.Error);
                     return false;
                 }

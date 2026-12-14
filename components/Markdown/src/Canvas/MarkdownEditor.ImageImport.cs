@@ -92,11 +92,12 @@ public sealed partial class MarkdownEditor
                 wait.Complete();
             }
         };
-        this.Unloaded += (_, _) =>
-        {
-            this._draggedImageFile = null;
-            this.InvalidateTransfers();
-        };
+        ElementLifetime.OnDetached(
+            this, () =>
+            {
+                this._draggedImageFile = null;
+                this.InvalidateTransfers();
+            });
         this.Session.Changed += (_, _) => this.InvalidateTransfers();
         this.Session.SelectionChanged += (_, _) => this.InvalidateTransfers();
     }

@@ -550,8 +550,7 @@ public sealed partial class SearchableDropDown : DropDownButton
 
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
-        // A queued Unloaded event can arrive after this control has rejoined the tree.
-        if (this.IsLoaded)
+        if (ElementLifetime.IsConnected(this))
         {
             return;
         }

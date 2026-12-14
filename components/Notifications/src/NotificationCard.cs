@@ -99,9 +99,9 @@ public sealed partial class NotificationCard : Control
     private readonly StackPanel _actionButtons = new();
     private readonly ContentControl _actionGroup = new() { IsTabStop = false, HorizontalContentAlignment = HorizontalAlignment.Stretch };
     private readonly List<DataTemplate?> _actionTemplates = [];
+    private readonly NotificationVisibilityObserver _defaultVisibility = new();
     private ContentPresenter? _actionsPresenter;
     private ButtonBase? _defaultButton;
-    private readonly NotificationVisibilityObserver _defaultVisibility = new();
     private TextBlock? _headerTitle;
     private Border? _headerInset;
     private TextBlock? _headerLine;
@@ -225,7 +225,7 @@ public sealed partial class NotificationCard : Control
         this.KeyDown += this.Card_KeyDown;
         this.AddHandler(PointerPressedEvent, new PointerEventHandler(this.Card_PointerPressed), true);
         this.ActualThemeChanged += (_, _) => this.UpdatePresentation(forceIcon: true);
-        this.Unloaded += (_, _) => this.ClearPendingFocus();
+        ElementLifetime.OnDetached(this, this.ClearPendingFocus);
     }
 
     /// <inheritdoc/>
@@ -384,9 +384,7 @@ public sealed partial class NotificationCard : Control
     private Control? FocusedControl()
     {
         var current = this.XamlRoot is null ? null : FocusManager.GetFocusedElement(this.XamlRoot);
-        return this._pendingFocus is not null && ReferenceEquals(current, this._focusFallback)
-            ? this._pendingFocus
-            : current as Control;
+        return this._pendingFocus is not null && ReferenceEquals(current, this._focusFallback) ? this._pendingFocus : current as Control;
     }
 
     private void RestoreFocus(Control? target)
@@ -441,10 +439,7 @@ public sealed partial class NotificationCard : Control
         this._focusFallback = null;
     }
 
-    internal void Update(
-        NotificationSnapshot snapshot,
-        UIElement? shadowReceiver,
-        Func<string, IconSource?>? iconFactory)
+    internal void Update(NotificationSnapshot snapshot, UIElement? shadowReceiver, Func<string, IconSource?>? iconFactory)
     {
         var previous = this.ContentModel;
         this._actionFailed = snapshot.ActionFailed;
@@ -469,16 +464,15 @@ public sealed partial class NotificationCard : Control
 
     internal void AnnounceContent(Notification content)
     {
-        var detail = content.Progress is null ? this.TemplateSettings.Message
-            : this.TemplateSettings.ProgressLabel.Length > 0 ? this.TemplateSettings.ProgressLabel : this.TemplateSettings.BusyText;
+        var detail = content.Progress is null ? this.TemplateSettings.Message :
+            this.TemplateSettings.ProgressLabel.Length > 0 ? this.TemplateSettings.ProgressLabel : this.TemplateSettings.BusyText;
         var peer = FrameworkElementAutomationPeer.FromElement(this) ?? FrameworkElementAutomationPeer.CreatePeerForElement(this);
         peer?.RaiseNotificationEvent(
             AutomationNotificationKind.Other,
             content.Severity is NotificationSeverity.Error or NotificationSeverity.Warning
                 ? AutomationNotificationProcessing.ImportantMostRecent
                 : AutomationNotificationProcessing.CurrentThenMostRecent,
-            detail.Length == 0 ? content.Title : content.Title + Environment.NewLine + detail,
-            "InAppNotification");
+            detail.Length == 0 ? content.Title : content.Title + Environment.NewLine + detail, "InAppNotification");
     }
 
     private void UpdatePresentation(bool forceIcon = false)
@@ -521,10 +515,11 @@ public sealed partial class NotificationCard : Control
 
         var custom = this._customIcon is not null;
         var dismissLink = this._dismissAction is not null
-            && (content.DismissLabel is not null || this._closeButton is null && this._nativeNotice is null);
+                          && (content.DismissLabel is not null || this._closeButton is null && this._nativeNotice is null);
         var useCloseButton = !dismissLink;
-        var restoreDismiss = settings.IsClosable != useCloseButton && this.DismissTarget() is { } currentDismiss
-            && ReferenceEquals(this.FocusedControl(), currentDismiss);
+        var restoreDismiss = settings.IsClosable != useCloseButton
+                             && this.DismissTarget() is { } currentDismiss
+                             && ReferenceEquals(this.FocusedControl(), currentDismiss);
         settings.IsIndeterminate = content.Progress is { Value: null };
         settings.HasIcon = custom || content.Severity != NotificationSeverity.Neutral;
         settings.IsClosable = useCloseButton;
@@ -596,10 +591,9 @@ public sealed partial class NotificationCard : Control
 
                 var visual = template?.LoadContent();
                 var control = visual as ButtonBase ?? new Button { Content = visual };
-                if (control.Name == "PART_InheritCardFontSize"
-                    && control.ReadLocalValue(FontSizeProperty) == DependencyProperty.UnsetValue)
+                if (control.Name == "PART_InheritCardFontSize" && control.ReadLocalValue(FontSizeProperty) == DependencyProperty.UnsetValue)
                 {
-                    control.SetBinding(FontSizeProperty, new Binding { Source = this, Path = new PropertyPath(nameof(FontSize)) });
+                    control.SetBinding(FontSizeProperty, new Binding { Source = this, Path = new PropertyPath(nameof(this.FontSize)) });
                 }
 
                 if (visual is null)
@@ -675,8 +669,11 @@ public sealed partial class NotificationCard : Control
 
     private void DefaultButton_Unloaded(object sender, RoutedEventArgs args)
     {
-        this._defaultVisibility.Clear();
-        this.IsTabStop = false;
+        if (this._defaultButton is { } button && ReferenceEquals(sender, button) && !ElementLifetime.IsConnected(button))
+        {
+            this._defaultVisibility.Clear();
+            this.IsTabStop = false;
+        }
     }
 
     private void WatchDefaultButton(ButtonBase button)
@@ -684,7 +681,10 @@ public sealed partial class NotificationCard : Control
         this._defaultVisibility.Watch(button, this, (_, _) => this.UpdateTabStop());
     }
 
-    private void DefaultButton_IsEnabledChanged(object sender, DependencyPropertyChangedEventArgs args) => this.UpdateTabStop();
+    private void DefaultButton_IsEnabledChanged(object sender, DependencyPropertyChangedEventArgs args)
+    {
+        this.UpdateTabStop();
+    }
 
     private void UpdateTabStop()
     {
@@ -739,8 +739,11 @@ public sealed partial class NotificationCard : Control
     private bool TryInvokeAction(int index)
     {
         if (this.ContentModel is not { } content
-            || index < 0 || index >= content.Actions.Count || index >= this._actionButtons.Children.Count
-            || this._actionButtons.Children[index] is not ButtonBase button || !this.IsActionAvailable(button))
+            || index < 0
+            || index >= content.Actions.Count
+            || index >= this._actionButtons.Children.Count
+            || this._actionButtons.Children[index] is not ButtonBase button
+            || !this.IsActionAvailable(button))
         {
             return false;
         }

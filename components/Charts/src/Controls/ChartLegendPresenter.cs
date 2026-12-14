@@ -233,13 +233,14 @@ internal sealed class ChartLegendPresenter
                 this.SetHovered(-1);
             }
         };
-        row.Unloaded += (_, _) =>
-        {
-            if (this._hovered == index)
+        ElementLifetime.OnDetached(
+            row, () =>
             {
-                this.SetHovered(-1);
-            }
-        };
+                if (this._hovered == index)
+                {
+                    this.SetHovered(-1);
+                }
+            });
         var entry = new Entry(row, mark, name, value, swatch);
         if (this._itemTemplate is not null)
         {

@@ -119,8 +119,7 @@ public partial class HexEditor : Control
         }
     }
 
-    private double RowViewportHeight => Math.Max(
-        0, this.Viewport.ViewportHeight - this.Padding.Top - this.Padding.Bottom);
+    private double RowViewportHeight => Math.Max(0, this.Viewport.ViewportHeight - this.Padding.Top - this.Padding.Bottom);
 
     private double VisibleRowsHeight => Math.Min(this.Rows.ActualHeight, this.RowViewportHeight);
 
@@ -213,6 +212,7 @@ public partial class HexEditor : Control
             this.UpdateFieldState();
             if (this.Document is { } document)
             {
+                document.ViewEdited -= this.OtherViewEdited;
                 document.ViewEdited += this.OtherViewEdited;
             }
 
@@ -233,41 +233,42 @@ public partial class HexEditor : Control
                 this.RevealColumn();
             }
         };
-        this.Unloaded += (_, _) =>
-        {
-            this._templateGeneration++;
-            this._pointerOver = this._focusWithin = false;
-            this.StopDragSelection();
-            this.ResetOffsetPrompt();
-            this.ClearHover();
-            this._editCursor?.Dispose();
-            this._editCursor = null;
-            this.ClearSelectionVisuals();
-            if (this.Document is { } document)
+        ElementLifetime.OnDetached(
+            this, () =>
             {
-                document.ViewEdited -= this.OtherViewEdited;
-                this._detachedRevision = document.Revision;
-            }
-        };
+                this._templateGeneration++;
+                this._pointerOver = this._focusWithin = false;
+                this.StopDragSelection();
+                this.ResetOffsetPrompt();
+                this.ClearHover();
+                this._editCursor?.Dispose();
+                this._editCursor = null;
+                this.ClearSelectionVisuals();
+                if (this.Document is { } document)
+                {
+                    document.ViewEdited -= this.OtherViewEdited;
+                    this._detachedRevision = document.Revision;
+                }
+            });
     }
 
     /// <inheritdoc/>
-    protected override AutomationPeer OnCreateAutomationPeer() => new HexEditorAutomationPeer(this);
+    protected override AutomationPeer OnCreateAutomationPeer()
+    {
+        return new HexEditorAutomationPeer(this);
+    }
 
     private static void OnDocumentChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var editor = (HexEditor)sender;
-        if (editor.IsLoaded)
+        if (args.OldValue is HexDocument oldDocument)
         {
-            if (args.OldValue is HexDocument oldDocument)
-            {
-                oldDocument.ViewEdited -= editor.OtherViewEdited;
-            }
+            oldDocument.ViewEdited -= editor.OtherViewEdited;
+        }
 
-            if (args.NewValue is HexDocument newDocument)
-            {
-                newDocument.ViewEdited += editor.OtherViewEdited;
-            }
+        if (editor.IsLoaded && args.NewValue is HexDocument newDocument)
+        {
+            newDocument.ViewEdited += editor.OtherViewEdited;
         }
 
         editor.StopDragSelection();
@@ -355,7 +356,10 @@ public partial class HexEditor : Control
         this.UpdateViewport();
     }
 
-    private bool IsScrollableOffset(long offset) => offset >= 0 && offset <= this._buffer.LastPosition && this.LastRow >= 0;
+    private bool IsScrollableOffset(long offset)
+    {
+        return offset >= 0 && offset <= this._buffer.LastPosition && this.LastRow >= 0;
+    }
 
     private void Reveal(long offset)
     {
@@ -524,7 +528,10 @@ public partial class HexEditor : Control
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(RichTextBlock))]
-    private RichTextBlock GetRow(int index) => (RichTextBlock)this.Rows.Children[index];
+    private RichTextBlock GetRow(int index)
+    {
+        return (RichTextBlock)this.Rows.Children[index];
+    }
 
     private void Viewport_ViewChanged(object? sender, ScrollViewerViewChangedEventArgs args)
     {
@@ -581,7 +588,10 @@ public partial class HexEditor : Control
         }
     }
 
-    private static bool IsSourceError(Exception ex) => ex is IOException or ObjectDisposedException or UnauthorizedAccessException;
+    private static bool IsSourceError(Exception ex)
+    {
+        return ex is IOException or ObjectDisposedException or UnauthorizedAccessException;
+    }
 
     private void UpdateStatus()
     {
@@ -618,7 +628,11 @@ public partial class HexEditor : Control
             ? WinUIResourceStrings.FormatDefault("StatusEndOfData", mode)
             : WinUIResourceStrings.FormatDefault("StatusByte", mode, this._buffer.Caret, value);
 
-        void AppendStatus(string detail) => status = WinUIResourceStrings.FormatDefault("StatusWithDetail", status, detail);
+        void AppendStatus(string detail)
+        {
+            status = WinUIResourceStrings.FormatDefault("StatusWithDetail", status, detail);
+        }
+
         if (this.SelectionLength > 1)
         {
             AppendStatus(WinUIResourceStrings.FormatDefault("StatusSelectionLength", this.SelectionLength));

@@ -96,7 +96,10 @@ internal sealed class ChartContextMenuPresenter
 
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
-        this.Close();
+        if (!ElementLifetime.IsConnected(this._owner))
+        {
+            this.Close();
+        }
     }
 
     private void OnIsEnabledChanged(object sender, DependencyPropertyChangedEventArgs args)

@@ -195,9 +195,7 @@ internal static partial class MarkdownMedia
     {
         if (configuration?.ResourceTransfer is { } transfer && transfer.Contains(address))
         {
-            return transfer.CanRead(ownerId, address)
-                ? new(MarkdownResourceKind.Link, address, location, null, ownerId)
-                : null;
+            return transfer.CanRead(ownerId, address) ? new(MarkdownResourceKind.Link, address, location, null, ownerId) : null;
         }
 
         return Request(address, location, configuration, recovery: recovery, ownerId: ownerId);
@@ -291,7 +289,10 @@ internal static partial class MarkdownMedia
         IMarkdownSvgRenderer? renderedWith = null;
         CancellationTokenSource? loading = null;
         var owner = themeOwner ?? host;
-        host.Loaded += (_, _) =>
+        ElementLifetime.Observe(host, Attach, Detach, StartLoad);
+        return host;
+
+        void Attach()
         {
             if (image.PictureSources != default)
             {
@@ -302,10 +303,9 @@ internal static partial class MarkdownMedia
             {
                 configuration.PropertyChanged += RendererChanged;
             }
+        }
 
-            StartLoad();
-        };
-        host.Unloaded += (_, _) =>
+        void Detach()
         {
             if (image.PictureSources != default)
             {
@@ -326,7 +326,7 @@ internal static partial class MarkdownMedia
             // A reused inline can still be waiting for layout when the dispatcher runs.
             host.DispatcherQueue.TryEnqueue(() =>
             {
-                if (host.IsLoaded || !ReferenceEquals(loading, previous))
+                if (ElementLifetime.IsConnected(host) || !ReferenceEquals(loading, previous))
                 {
                     return;
                 }
@@ -335,8 +335,7 @@ internal static partial class MarkdownMedia
                 requested = false;
                 previous.Cancel();
             });
-        };
-        return host;
+        }
 
         void StartLoad()
         {

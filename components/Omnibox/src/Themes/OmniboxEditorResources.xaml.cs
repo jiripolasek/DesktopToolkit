@@ -15,12 +15,9 @@ internal sealed partial class OmniboxEditorResources : ResourceDictionary
 {
     private event Action? ActionLabelsChanged;
 
-    internal void RefreshActionLabels() => this.ActionLabelsChanged?.Invoke();
-
-    public OmniboxEditorResources() => this.InitializeComponent();
-
-    internal double IconInset => ((Thickness)this["SuggestionPopupBorderThickness"]).Left +
-        ((Thickness)this["SuggestionListMargin"]).Left + ((Thickness)this["SuggestionRowPadding"]).Left;
+    internal double IconInset => ((Thickness)this["SuggestionPopupBorderThickness"]).Left
+                                 + ((Thickness)this["SuggestionListMargin"]).Left
+                                 + ((Thickness)this["SuggestionRowPadding"]).Left;
 
     internal double IconWidth => (double)this["SuggestionIconWidth"];
 
@@ -32,16 +29,35 @@ internal sealed partial class OmniboxEditorResources : ResourceDictionary
         get => (DataTemplate)this["ToolkitOmniboxSuggestionTemplate"];
     }
 
-    internal void UpdateIconColumn(bool visible) =>
+    public OmniboxEditorResources()
+    {
+        this.InitializeComponent();
+    }
+
+    internal void RefreshActionLabels()
+    {
+        this.ActionLabelsChanged?.Invoke();
+    }
+
+    internal void UpdateIconColumn(bool visible)
+    {
         ((OmniboxSuggestionLayout)this["SuggestionLayout"]).IconVisibility = visible ? Visibility.Visible : Visibility.Collapsed;
+    }
 
-    internal static Visibility DescriptionVisibility(string? text) =>
-        string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
+    internal static Visibility DescriptionVisibility(string? text)
+    {
+        return string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
+    }
 
-    internal static string InlineDetail(string? text) => string.IsNullOrEmpty(text) ? string.Empty : "  \u00b7  " + text;
+    internal static string InlineDetail(string? text)
+    {
+        return string.IsNullOrEmpty(text) ? string.Empty : "  \u00b7  " + text;
+    }
 
-    internal static string SuggestionToolTip(string label, string? detail) =>
-        string.IsNullOrEmpty(detail) ? label : $"{label}\n{detail}";
+    internal static string SuggestionToolTip(string label, string? detail)
+    {
+        return string.IsNullOrEmpty(detail) ? label : $"{label}\n{detail}";
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
     private void ShowMore_Click(object sender, RoutedEventArgs args)
@@ -72,8 +88,10 @@ internal sealed partial class OmniboxEditorResources : ResourceDictionary
     [WinRT.DynamicWindowsRuntimeCast(typeof(DependencyObject))]
     private void SuggestionResult_Holding(object sender, HoldingRoutedEventArgs args)
     {
-        if (args.PointerDeviceType == PointerDeviceType.Touch && args.HoldingState == HoldingState.Completed &&
-            sender is DependencyObject element && TryShowSuggestionActions(element))
+        if (args.PointerDeviceType == PointerDeviceType.Touch
+            && args.HoldingState == HoldingState.Completed
+            && sender is DependencyObject element
+            && TryShowSuggestionActions(element))
         {
             args.Handled = true;
         }
@@ -83,12 +101,30 @@ internal sealed partial class OmniboxEditorResources : ResourceDictionary
     private void SuggestionActions_Loaded(object sender, RoutedEventArgs args)
     {
         var button = (Button)sender;
+        button.Loaded -= this.SuggestionActions_Loaded;
+        var stop = this.WatchSuggestionActions(button);
+        button.Loaded += (_, _) =>
+        {
+            stop?.Invoke();
+            stop = this.WatchSuggestionActions(button);
+        };
+        ElementLifetime.OnDetached(
+            button, () =>
+            {
+                stop?.Invoke();
+                stop = null;
+            });
+    }
+
+    private Action? WatchSuggestionActions(Button button)
+    {
         if (FindSuggestionRow(button) is not { } row)
         {
-            return;
+            return null;
         }
 
         var hovered = false;
+
         void UpdateLabel()
         {
             if (row.Content is OmniboxSuggestion item && FindOwner(row) is { } owner)
@@ -97,22 +133,34 @@ internal sealed partial class OmniboxEditorResources : ResourceDictionary
             }
         }
 
-        void Update() => button.Visibility = hovered || row.IsSelected ? Visibility.Visible : Visibility.Collapsed;
-        void Entered(object sender, PointerRoutedEventArgs args) { hovered = true; Update(); }
-        void Exited(object sender, PointerRoutedEventArgs args) { hovered = false; Update(); }
+        void Update()
+        {
+            button.Visibility = hovered || row.IsSelected ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        void Entered(object sender, PointerRoutedEventArgs args)
+        {
+            hovered = true;
+            Update();
+        }
+
+        void Exited(object sender, PointerRoutedEventArgs args)
+        {
+            hovered = false;
+            Update();
+        }
 
         var token = row.RegisterPropertyChangedCallback(SelectorItem.IsSelectedProperty, (_, _) => Update());
         var contentToken = row.RegisterPropertyChangedCallback(ContentControl.ContentProperty, (_, _) => UpdateLabel());
         this.ActionLabelsChanged += UpdateLabel;
         row.PointerEntered += Entered;
         row.PointerExited += Exited;
-        button.Unloaded += Detach;
         UpdateLabel();
         Update();
+        return Detach;
 
-        void Detach(object sender, RoutedEventArgs args)
+        void Detach()
         {
-            button.Unloaded -= Detach;
             row.PointerEntered -= Entered;
             row.PointerExited -= Exited;
             row.UnregisterPropertyChangedCallback(SelectorItem.IsSelectedProperty, token);
@@ -121,9 +169,11 @@ internal sealed partial class OmniboxEditorResources : ResourceDictionary
         }
     }
 
-    private static bool TryShowSuggestionActions(DependencyObject element) =>
-        FindSuggestionRow(element) is { Content: OmniboxSuggestion { HasActions: true } item } row &&
-        FindOwner(row)?.ShowSuggestionActions(row, item) == true;
+    private static bool TryShowSuggestionActions(DependencyObject element)
+    {
+        return FindSuggestionRow(element) is { Content: OmniboxSuggestion { HasActions: true } item } row
+               && FindOwner(row)?.ShowSuggestionActions(row, item) == true;
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(ListViewItem))]
     internal static ListViewItem? FindSuggestionRow(DependencyObject element)

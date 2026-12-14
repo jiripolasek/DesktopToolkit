@@ -143,6 +143,11 @@ cancel, successful apply and an update through binding as separate paths.
 - Stop owned timers and observers when no longer needed. Ignore stale async
   completions after rebinding, dispatch UI changes to the owning thread and
   restore subscriptions once on reload. Preserve caller-owned streams and models.
+- Use [ElementLifetime](../shared/WinUI.Lifetime/ElementLifetime.cs) for WinUI
+  subscriptions. `Observe` pairs setup and cleanup per XAML root. Use its
+  refresh callback for work that depends on the current parent. For idempotent
+  cleanup use `OnDetached`, or check `IsConnected` in removable handlers.
+  Test a move between parents without yielding, then removal and reattachment.
 - Check constrained and unconstrained layout. Decide who scrolls and document
   any required viewport. Try a narrow pane such as 320 DIPs where supported.
   For an overlay, verify the bounds of the input and actions against the

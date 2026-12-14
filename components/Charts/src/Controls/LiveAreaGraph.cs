@@ -419,8 +419,7 @@ public sealed partial class LiveAreaGraph : Control
         this._inspectionTimer = new DispatcherTimer { Interval = InspectionInterval, };
         this._inspectionTimer.Tick += this.OnInspectionTimerTick;
 
-        this.Loaded += this.OnLoaded;
-        this.Unloaded += this.OnUnloaded;
+        ElementLifetime.Observe(this, this.OnLoaded, this.OnUnloaded);
         this.ActualThemeChanged += this.OnActualThemeChanged;
         this.PointerEntered += this.OnPointerEnteredOrMoved;
         this.PointerMoved += this.OnPointerEnteredOrMoved;
@@ -776,7 +775,7 @@ public sealed partial class LiveAreaGraph : Control
         this.CreateCanvas();
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs e)
+    private void OnLoaded()
     {
         this.UpdateEffectiveGridColor();
         this.CreateCanvas();
@@ -795,7 +794,7 @@ public sealed partial class LiveAreaGraph : Control
         }
     }
 
-    private void OnUnloaded(object sender, RoutedEventArgs e)
+    private void OnUnloaded()
     {
         this._hoverTimer?.Stop();
         this._isPointerOver = false;

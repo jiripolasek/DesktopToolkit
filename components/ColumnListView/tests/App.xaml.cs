@@ -62,6 +62,7 @@ public partial class App : Application
             await this.VerifyCompactRetemplating(list);
             await this.VerifyCompactContainerTemplate(list);
             await this.VerifyEditWhileUnloaded(list);
+            await this.VerifySelectionAfterMove(list);
             await VerifyEditCancellationDuringSourceChange(list);
             await VerifySelectionOwnedSource(list);
             await this.VerifyRetemplating(list);
@@ -93,26 +94,33 @@ public partial class App : Application
         var saved = new ColumnLayout(columns);
         columns.Clear();
         var layout = saved.Normalize(specs);
-        Check(saved.Columns.Count == 3 && ColumnSizing.Compute(layout, specs, 400).All(double.IsFinite),
+        Check(
+            saved.Columns.Count == 3 && ColumnSizing.Compute(layout, specs, 400).All(double.IsFinite),
             "Layout must snapshot its input and produce finite sizes for invalid width metadata.");
         Check(ReferenceEquals(layout.Move("a", "b", specs), layout), "Programmatic reorder moved a pinned column.");
         Check(layout.Find("pinned")?.Width == 120, "An old user width overrode the clamped default of a fixed column.");
-        Check(layout != new ColumnLayout(layout.Columns.Reverse().ToArray())
+        Check(
+            layout != new ColumnLayout(layout.Columns.Reverse().ToArray())
             && layout != layout.Toggle("a", specs)
-            && layout != layout.Resize(specs[0], 200),
-            "Layout equality must distinguish order, visibility, and width.");
+            && layout != layout.Resize(specs[0], 200), "Layout equality must distinguish order, visibility, and width.");
 
         var json = JsonSerializer.Serialize(layout, ColumnListJsonContext.Default.ColumnLayout);
         var restored = JsonSerializer.Deserialize(json, ColumnListJsonContext.Default.ColumnLayout);
-        Check(restored is not null && layout.IsEquivalentTo(restored) && layout == restored
-            && layout.Equals((object)restored) && layout.GetHashCode() == restored.GetHashCode(),
+        Check(
+            restored is not null
+            && layout.IsEquivalentTo(restored)
+            && layout == restored
+            && layout.Equals((object)restored)
+            && layout.GetHashCode() == restored.GetHashCode(),
             "Column layout did not round-trip as an equivalent record through the package's JSON context.");
 
         ColumnSpec[] fillSpecs = [new("title", MinWidth: 300), new("body", FillWeight: 2), new("status")];
         var fill = ColumnLayout.Default(fillSpecs);
-        Check(ColumnSizing.Compute(fill, fillSpecs, 450).SequenceEqual(new double[] { 300, 100, 50 }),
+        Check(
+            ColumnSizing.Compute(fill, fillSpecs, 450).SequenceEqual(new double[] { 300, 100, 50 }),
             "The minimum-constrained column did not leave the correct weighted space for the other columns.");
-        Check(ColumnSizing.Compute(fill, fillSpecs, 350).SequenceEqual(new double[] { 300, 48, 48 }),
+        Check(
+            ColumnSizing.Compute(fill, fillSpecs, 350).SequenceEqual(new double[] { 300, 48, 48 }),
             "The columns did not preserve their minimum widths when space was insufficient.");
         Console.WriteLine("PASS LayoutSnapshotSizingAndSerialization");
     }
@@ -130,7 +138,8 @@ public partial class App : Application
         Check(Equals(list.ListView.SelectedItem, "B"), "Single selection did not restore the available item.");
 
         list.ItemsSource = new[] { "B", "C" };
-        Check(Equals(list.ListView.SelectedItem, "B") && selected.SequenceEqual(new object[] { "B", "Missing" }),
+        Check(
+            Equals(list.ListView.SelectedItem, "B") && selected.SequenceEqual(new object[] { "B", "Missing" }),
             "Replacing the source discarded the bound selection or its pending entry.");
         list.ListView.SelectedItem = "C";
         Check(selected.SequenceEqual(new object[] { "C" }), "A single selection change left a pending entry in the host list.");
@@ -142,7 +151,8 @@ public partial class App : Application
         list.ItemsSource = Enumerable.Range(0, 40).ToArray();
         Check(selected.SequenceEqual(new object[] { "B", "Missing" }), "Source replacement discarded pending items.");
         list.ListView.SelectAll();
-        Check(selected.Count == 40 && selected.SequenceEqual(list.ListView.SelectedItems),
+        Check(
+            selected.Count == 40 && selected.SequenceEqual(list.ListView.SelectedItems),
             "Select All and a single change must use the same host selection rule.");
         list.SelectedItems = null;
         Console.WriteLine("PASS BoundSelectionSurvivesSourceAndModeChanges");
@@ -154,7 +164,8 @@ public partial class App : Application
         var second = new TestRow("Second");
         list.ItemsSource = new[] { first, second };
         list.RestoreSelection(new[] { second });
-        Check(ReferenceEquals(list.ListView.Items[0], first) && ReferenceEquals(list.ListView.SelectedItem, second),
+        Check(
+            ReferenceEquals(list.ListView.Items[0], first) && ReferenceEquals(list.ListView.SelectedItem, second),
             "The items source lost the identity of rows from a typed array.");
 
         list.ItemsSource = new[] { 10, 20 };
@@ -168,14 +179,15 @@ public partial class App : Application
         list.ItemsSource = rows;
         list.ListView.SelectRange(new ItemIndexRange(0, 2));
         var group = list.PrepareItemDrag(rows[1]);
-        Check(group.SequenceEqual(rows.Take(2)) && list.ListView.SelectedItems.Count == 2,
-            "Dragging a selected item lost the group.");
-        Check(list.PrepareItemDrag(rows[2]).SequenceEqual(rows.Skip(2)) && Equals(list.ListView.SelectedItems.Single(), rows[2])
+        Check(group.SequenceEqual(rows.Take(2)) && list.ListView.SelectedItems.Count == 2, "Dragging a selected item lost the group.");
+        Check(
+            list.PrepareItemDrag(rows[2]).SequenceEqual(rows.Skip(2))
+            && Equals(list.ListView.SelectedItems.Single(), rows[2])
             && group.SequenceEqual(rows.Take(2)), "Dragging an unselected item must select it alone and preserve the earlier snapshot.");
-        Check(list.PrepareItemDrag("Removed").Count == 0 && list.ListView.SelectedIndex == 2,
-            "A stale drag changed the selection.");
+        Check(list.PrepareItemDrag("Removed").Count == 0 && list.ListView.SelectedIndex == 2, "A stale drag changed the selection.");
         list.SelectionMode = ListViewSelectionMode.None;
-        Check(Equals(list.PrepareItemDrag(rows[0]).Single(), rows[0]) && list.ListView.SelectedIndex == -1,
+        Check(
+            Equals(list.PrepareItemDrag(rows[0]).Single(), rows[0]) && list.ListView.SelectedIndex == -1,
             "Dragging with selection disabled must return the pressed row without selecting it.");
         list.SelectionMode = ListViewSelectionMode.Extended;
         Console.WriteLine("PASS DragItemsSnapshotAndSelection");
@@ -194,10 +206,14 @@ public partial class App : Application
         list.SelectedItems = selection;
         list.ItemsSource = selectionOwned;
         list.ListView.SelectRange(new ItemIndexRange(0, 1));
-        Check(ReferenceEquals(list.ListView.ItemsSource, selectionOwned) && selectionOwned.IsSelected(0)
-            && selection.Count == 1 && ReferenceEquals(selection[0], first),
+        Check(
+            ReferenceEquals(list.ListView.ItemsSource, selectionOwned)
+            && selectionOwned.IsSelected(0)
+            && selection.Count == 1
+            && ReferenceEquals(selection[0], first),
             "The selection-owning source lost its native interface or failed to synchronize the selected range.");
-        Check(ReferenceEquals(list.ListView.Items[0], first) && selectionOwned.ItemReads > 0,
+        Check(
+            ReferenceEquals(list.ListView.Items[0], first) && selectionOwned.ItemReads > 0,
             "The specialized source fixture did not observe native reads.");
         Check(ReferenceEquals(list.PrepareItemDrag(first).Single(), first), "Dragging lost a selection owned by the source.");
         var reads = selectionOwned.ItemReads;
@@ -207,22 +223,30 @@ public partial class App : Application
         var lookups = selectionOwned.IndexLookups;
         reads = selectionOwned.ItemReads;
         list.RestoreSelection(new[] { selectionOwned[^1] });
-        Check(selectionOwned.IsSelected(selectionOwned.Count - 1) && selectionOwned.IndexLookups > lookups
+        Check(
+            selectionOwned.IsSelected(selectionOwned.Count - 1)
+            && selectionOwned.IndexLookups > lookups
             && selectionOwned.ItemReads - reads < 100, "A sparse selection did not use indexed lookup.");
         lookups = selectionOwned.IndexLookups;
         list.RestoreSelection(selectionOwned);
-        Check(selectionOwned.IsSelected(0) && selectionOwned.IsSelected(selectionOwned.Count - 1)
+        Check(
+            selectionOwned.IsSelected(0)
+            && selectionOwned.IsSelected(selectionOwned.Count - 1)
             && selectionOwned.IndexLookups - lookups < 100, "A dense selection looked up each selected item separately.");
         Console.WriteLine("PASS SelectionOwnedSourceUsesNativeRanges");
 
         var native = list.ListView;
         var rows = new ObservableCollection<object> { "A", "B", "C", "D" };
         list.ItemsSource = rows;
-        Check(ReferenceEquals(list.ListView, native) && native.Items.Count == rows.Count && selection.Count == 0
-            && native.SelectedIndex == -1 && native.SelectedItem is null,
-            "Switching to ordinary items changed the native list or used the former source's selection.");
+        Check(
+            ReferenceEquals(list.ListView, native)
+            && native.Items.Count == rows.Count
+            && selection.Count == 0
+            && native.SelectedIndex == -1
+            && native.SelectedItem is null, "Switching to ordinary items changed the native list or used the former source's selection.");
         native.SelectRange(new ItemIndexRange(1, 2));
-        Check(selection.SequenceEqual(new object[] { "B", "C" }) && selectionOwned.IsSelected(selectionOwned.Count - 1),
+        Check(
+            selection.SequenceEqual(new object[] { "B", "C" }) && selectionOwned.IsSelected(selectionOwned.Count - 1),
             "Selecting ordinary items changed the former owner or missed the bound selection.");
 
         rows.Insert(2, "Inserted");
@@ -246,7 +270,10 @@ public partial class App : Application
         native.SelectRange(new ItemIndexRange(rows.Count - 1, 5));
         Check(native.SelectedRanges.Single().Length == 1, "The selection extended past the ordinary source.");
         list.ItemsSource = new[] { "New row" };
-        Check(native.SelectedIndex == -1 && native.SelectedItem is null && native.SelectedRanges.Count == 0
+        Check(
+            native.SelectedIndex == -1
+            && native.SelectedItem is null
+            && native.SelectedRanges.Count == 0
             && selection.SequenceEqual(new object[] { "D" }),
             "Replacing the ordinary source retained a stale native index or removed the pending host selection.");
 
@@ -254,7 +281,8 @@ public partial class App : Application
         list.ItemsSource = null;
         list.ItemsSource = new[] { "Again" };
         native.SelectAll();
-        Check(ReferenceEquals(list.ListView, native) && selection.SequenceEqual(new object[] { "Again" }),
+        Check(
+            ReferenceEquals(list.ListView, native) && selection.SequenceEqual(new object[] { "Again" }),
             "A repeated transition through an empty source did not restore ordinary selection.");
         list.SelectedItems = null;
         Console.WriteLine("PASS SelectionOwnedSourceCanReturnToOrdinaryItems");
@@ -270,7 +298,8 @@ public partial class App : Application
         }
         catch (ArgumentException)
         {
-            Check(ReferenceEquals(list.Columns.Single(), original) && list.EffectiveLayout.Columns.Single().Id == original.Id,
+            Check(
+                ReferenceEquals(list.Columns.Single(), original) && list.EffectiveLayout.Columns.Single().Id == original.Id,
                 "Rejecting a duplicate column changed the collection or effective layout.");
         }
 
@@ -290,17 +319,21 @@ public partial class App : Application
         list.Template = (ControlTemplate)this.Resources["AlternateColumnListTemplate"];
         list.ApplyTemplate();
         await WaitFor(() => Descendants(list).OfType<FrameworkElement>().Any(element => element.Name == "AlternateColumnListRoot")
-            && Descendants(list).Any(element => ReferenceEquals(element, native))
-            && Descendants(list).Any(element => ReferenceEquals(element, header)) && list.VisibleItems.Contains("Again"));
-        Check(ReferenceEquals(list.ListView, native) && ReferenceEquals(list.HeaderRow, header)
-            && ReferenceEquals(native.ItemsSource, source) && native.SelectionMode == selectionMode
+                            && Descendants(list).Any(element => ReferenceEquals(element, native))
+                            && Descendants(list).Any(element => ReferenceEquals(element, header))
+                            && list.VisibleItems.Contains("Again"));
+        Check(
+            ReferenceEquals(list.ListView, native)
+            && ReferenceEquals(list.HeaderRow, header)
+            && ReferenceEquals(native.ItemsSource, source)
+            && native.SelectionMode == selectionMode
             && Equals(native.SelectedItem, "Again"), "Changing templates replaced the list, header, source, or native selection.");
 
         list.Template = originalTemplate;
         list.ApplyTemplate();
         await WaitFor(() => Descendants(list).Any(element => ReferenceEquals(element, native))
-            && !Descendants(list).OfType<FrameworkElement>().Any(element => element.Name == "AlternateColumnListRoot")
-            && list.VisibleItems.Contains("Again"));
+                            && !Descendants(list).OfType<FrameworkElement>().Any(element => element.Name == "AlternateColumnListRoot")
+                            && list.VisibleItems.Contains("Again"));
         Check(Equals(native.SelectedItem, "Again"), "Reapplying the default template lost the native selection.");
         Console.WriteLine("PASS RetemplatingKeepsListHeaderAndSelection");
     }
@@ -316,7 +349,8 @@ public partial class App : Application
         var headerScroll = Descendants(list).OfType<ScrollViewer>().Single(scroll => scroll.Name == "PART_HeaderScroll");
         await WaitFor(() => originalScroll.ScrollableWidth > 200 && headerScroll.ScrollableWidth > 200);
         Check(originalScroll.ChangeView(80, null, null, true), "The default native viewer declined the horizontal scroll.");
-        await WaitFor(() => Math.Abs(headerScroll.HorizontalOffset - 80) < 1,
+        await WaitFor(
+            () => Math.Abs(headerScroll.HorizontalOffset - 80) < 1,
             () => $"Default scroll offsets were {originalScroll.HorizontalOffset} (list) and {headerScroll.HorizontalOffset} (header).");
 
         var originalOuterTemplate = list.Template;
@@ -326,16 +360,20 @@ public partial class App : Application
         list.Template = originalOuterTemplate;
         list.ApplyTemplate();
         headerScroll = Descendants(list).OfType<ScrollViewer>().Single(scroll => scroll.Name == "PART_HeaderScroll");
-        await WaitFor(() => Math.Abs(headerScroll.HorizontalOffset - 80) < 1 && Math.Abs(originalScroll.HorizontalOffset - 80) < 1,
-            () => $"Outer template replacement left offsets at {originalScroll.HorizontalOffset} (list) and {headerScroll.HorizontalOffset} (header).");
+        await WaitFor(
+            () => Math.Abs(headerScroll.HorizontalOffset - 80) < 1 && Math.Abs(originalScroll.HorizontalOffset - 80) < 1,
+            () =>
+                $"Outer template replacement left offsets at {originalScroll.HorizontalOffset} (list) and {headerScroll.HorizontalOffset} (header).");
 
         list.Template = (ControlTemplate)this.Resources["CollapsedHeaderColumnListTemplate"];
         list.ApplyTemplate();
         headerScroll = Descendants(list).OfType<ScrollViewer>().Single(scroll => scroll.Name == "PART_HeaderScroll");
         await WaitFor(() => headerScroll.IsLoaded);
         headerScroll.Visibility = Visibility.Visible;
-        await WaitFor(() => Math.Abs(headerScroll.HorizontalOffset - 80) < 1 && Math.Abs(originalScroll.HorizontalOffset - 80) < 1,
-            () => $"Revealing the new header left offsets at {originalScroll.HorizontalOffset} (list) and {headerScroll.HorizontalOffset} (header).");
+        await WaitFor(
+            () => Math.Abs(headerScroll.HorizontalOffset - 80) < 1 && Math.Abs(originalScroll.HorizontalOffset - 80) < 1,
+            () =>
+                $"Revealing the new header left offsets at {originalScroll.HorizontalOffset} (list) and {headerScroll.HorizontalOffset} (header).");
 
         native.Template = (ControlTemplate)this.Resources["AlternateNativeListTemplate"];
         native.ApplyTemplate();
@@ -355,25 +393,32 @@ public partial class App : Application
     {
         var column = list.Columns[0];
         column.CellText = item => item as string;
-        list.Columns.Add(new ListColumn
-        {
-            Id = "centered",
-            Header = "Centered",
-            HeaderAlignment = HorizontalAlignment.Right,
-            CellAlignment = TextAlignment.Center,
-            CellText = _ => "Centered cell"
-        });
+        list.Columns.Add(
+            new ListColumn
+            {
+                Id = "centered",
+                Header = "Centered",
+                HeaderAlignment = HorizontalAlignment.Right,
+                CellAlignment = TextAlignment.Center,
+                CellText = _ => "Centered cell"
+            });
         list.ItemsSource = new[] { "First row", "Second row" };
         await WaitFor(() => list.VisibleItems.Contains("First row"));
 
-        var header = Descendants(list.HeaderRow).OfType<Button>().Single(button => AutomationProperties.GetAutomationId(button) == "nameSortButton");
+        var header = Descendants(list.HeaderRow).OfType<Button>()
+            .Single(button => AutomationProperties.GetAutomationId(button) == "nameSortButton");
         var grip = Descendants(list.HeaderRow).OfType<Thumb>().Single(thumb => AutomationProperties.GetAutomationId(thumb) == "nameResize");
         var selectAll = Descendants(list.HeaderRow).OfType<CheckBox>().Single();
         var row = (ListViewItem)list.ListView.ContainerFromIndex(0);
         Check(grip.Parent is not null, "The resize thumb needs a logical parent to start a drag.");
-        Check(grip.IsTabStop && grip.TabIndex > header.TabIndex && AutomationProperties.GetName(grip).Contains("Name", StringComparison.Ordinal),
+        Check(
+            grip.IsTabStop
+            && grip.TabIndex > header.TabIndex
+            && AutomationProperties.GetName(grip).Contains("Name", StringComparison.Ordinal),
             "The templated resize grip lost its keyboard order or accessible name.");
-        Check(header.FontSize == 17 && row.MinHeight == 36
+        Check(
+            header.FontSize == 17
+            && row.MinHeight == 36
             && Descendants(row).OfType<TextBlock>().Any(text => text.Text == "First row" && text.FontSize == 18),
             "XAML styles did not reach the generated header, row, and text cell.");
         var centeredHeader = Descendants(list.HeaderRow).OfType<Button>()
@@ -381,7 +426,8 @@ public partial class App : Application
         var cells = Descendants(row).OfType<TextBlock>().ToArray();
         var name = cells.Single(text => text.Text == "First row");
         var center = cells.Single(text => text.Text == "Centered cell");
-        Check(header.HorizontalContentAlignment == HorizontalAlignment.Left
+        Check(
+            header.HorizontalContentAlignment == HorizontalAlignment.Left
             && name.TextAlignment == TextAlignment.Right
             && centeredHeader.HorizontalContentAlignment == HorizontalAlignment.Right
             && center.TextAlignment == TextAlignment.Center,
@@ -393,7 +439,8 @@ public partial class App : Application
         var loader = new TestStrings();
         ToolkitLocalization.StringResourceLoader = loader;
         column.SetValue(ListColumn.HeaderProperty, "New header");
-        Check(AutomationProperties.GetName(header) == "New header"
+        Check(
+            AutomationProperties.GetName(header) == "New header"
             && Descendants(header).OfType<TextBlock>().Any(text => text.Text == "New header"),
             "Updating a bindable column label did not refresh the existing header.");
 
@@ -403,7 +450,8 @@ public partial class App : Application
         Check(!list.TryGetDragSource(editor, default, out _, out _), "The list claimed input from the inline editor.");
         loader.Language = "Second";
         ToolkitLocalization.InvalidateStringResources();
-        Check(AutomationProperties.GetName(selectAll) == "Second all"
+        Check(
+            AutomationProperties.GetName(selectAll) == "Second all"
             && AutomationProperties.GetName(editor) == "Second edit New header"
             && Descendants(row).OfType<CheckBox>().Any(box => AutomationProperties.GetName(box) == "Second select First row"),
             "Invalidating shared strings did not refresh realized controls.");
@@ -412,7 +460,7 @@ public partial class App : Application
 
         list.ShowColumns = false;
         await WaitFor(() => list.VisibleItems.Contains("First row")
-            && Descendants(list.ListView).OfType<TextBlock>().Any(text => text.Text == "Compact row"));
+                            && Descendants(list.ListView).OfType<TextBlock>().Any(text => text.Text == "Compact row"));
         Console.WriteLine("PASS CompactModeReportsVisibleItems");
     }
 
@@ -421,12 +469,17 @@ public partial class App : Application
         FrameworkElement? Handle(TextBlock cell, double x)
         {
             var point = cell.TransformToVisual(list.ListView).TransformPoint(new Point(x, cell.RenderSize.Height / 2));
-            Check(list.TryGetDragSource(cell, point, out var item, out var handle) && item == row,
+            Check(
+                list.TryGetDragSource(cell, point, out var item, out var handle) && item == row,
                 "A passive cell should accept either row dragging or rectangle selection.");
             return handle;
         }
 
-        static void Starting(object? sender, ColumnDragItemsStartingEventArgs args) => args.Cancel = true;
+        static void Starting(object? sender, ColumnDragItemsStartingEventArgs args)
+        {
+            args.Cancel = true;
+        }
+
         list.DragItemsStarting += Starting;
         var right = name.RenderSize.Width - 5;
         Check(!list.CanDragItems && Handle(name, right) is null, "Row dragging must be opt-in.");
@@ -435,11 +488,14 @@ public partial class App : Application
         ColumnListView.SetIsDragHandle(name, false);
 
         list.CanDragItems = true;
-        Check(!list.ListView.CanDragItems && Handle(name, right) == row && Handle(center, center.RenderSize.Width / 2) == row,
+        Check(
+            !list.ListView.CanDragItems && Handle(name, right) == row && Handle(center, center.RenderSize.Width / 2) == row,
             "Row content in any column should start a drag without enabling native list dragging.");
-        Check(Handle(name, 5) is null && Handle(center, 5) is null && Handle(center, center.RenderSize.Width - 5) is null,
+        Check(
+            Handle(name, 5) is null && Handle(center, 5) is null && Handle(center, center.RenderSize.Width - 5) is null,
             "Blank space around aligned text must remain available for rectangle selection.");
-        Check(!list.TryGetDragSource(Descendants(row).OfType<CheckBox>().Single(), default, out _, out _),
+        Check(
+            !list.TryGetDragSource(Descendants(row).OfType<CheckBox>().Single(), default, out _, out _),
             "Checkboxes must keep their own gestures.");
         name.IsTextSelectionEnabled = true;
         Check(!list.TryGetDragSource(name, default, out _, out _), "Selectable text must keep its own gestures.");
@@ -454,9 +510,11 @@ public partial class App : Application
     {
         var data = new DataPackage();
         var starts = 0;
+
         void Starting(object? sender, ColumnDragItemsStartingEventArgs args)
         {
-            Check(ReferenceEquals(sender, list) && args.AllowedOperations == DataPackageOperation.Move,
+            Check(
+                ReferenceEquals(sender, list) && args.AllowedOperations == DataPackageOperation.Move,
                 "The drag event lost its owner or the initial operations.");
             args.Data.Properties["Rows"] = string.Join(", ", args.Items);
             args.AllowedOperations = DataPackageOperation.Copy;
@@ -466,14 +524,17 @@ public partial class App : Application
         list.ListView.SelectAll();
         list.DragItemsStarting += Starting;
         list.CanDragItems = true;
-        Check(list.RaiseDragItemsStarting(row, "Stale", data, DataPackageOperation.Move) is null && starts == 0,
+        Check(
+            list.RaiseDragItemsStarting(row, "Stale", data, DataPackageOperation.Move) is null && starts == 0,
             "A recycled row started a drag.");
         var first = list.RaiseDragItemsStarting(row, row.Content, data, DataPackageOperation.Move);
-        Check(first is { AllowedOperations: DataPackageOperation.Copy, Cancel: false }
+        Check(
+            first is { AllowedOperations: DataPackageOperation.Copy, Cancel: false }
             && Equals(data.Properties["Rows"], "First row, Second row"), "The host could not populate the selection's data package.");
         list.ListView.SelectedIndex = 1;
         var second = list.RaiseDragItemsStarting(row, row.Content, data, DataPackageOperation.Move);
-        Check(second is { Cancel: true, Items.Count: 1 } && starts == 2 && list.ListView.SelectedIndex == 0,
+        Check(
+            second is { Cancel: true, Items.Count: 1 } && starts == 2 && list.ListView.SelectedIndex == 0,
             "Canceling a row drag lost the pressed row or changed the number of notifications.");
         list.CanDragItems = false;
         list.DragItemsStarting -= Starting;
@@ -484,7 +545,11 @@ public partial class App : Application
     private static async Task VerifyVisibleItemsSubscription(ColumnListView list)
     {
         var notified = false;
-        void VisibleChanged(object? sender, EventArgs args) => notified = list.VisibleItems.Contains("First row");
+
+        void VisibleChanged(object? sender, EventArgs args)
+        {
+            notified = list.VisibleItems.Contains("First row");
+        }
 
         list.VisibleItemsChanged += VisibleChanged;
         await WaitFor(() => notified);
@@ -508,9 +573,14 @@ public partial class App : Application
         Check(cell.Text == "Ready", "Changing a bound row's status left the generated text stale.");
 
         var ended = new List<ColumnEditEndedEventArgs>();
-        void CountEnds(object? sender, ColumnEditEndedEventArgs args) => ended.Add(args);
+
+        void CountEnds(object? sender, ColumnEditEndedEventArgs args)
+        {
+            ended.Add(args);
+        }
 
         var commits = 0;
+
         void ReplaceEdit(object? sender, ColumnEditCommittingEventArgs args)
         {
             commits++;
@@ -523,9 +593,13 @@ public partial class App : Application
         list.EditEnded += CountEnds;
         Check(list.BeginEdit(first), "The first row could not enter edit mode.");
         Descendants(row).OfType<TextBox>().Single().Text = "Accepted";
-        Check(list.CommitEdit() && commits == 1 && ended.Count == 1 && ReferenceEquals(ended[0].Item, first)
-            && !ended[0].Committed && ReferenceEquals(list.EditingItem, second),
-            "The original edit ended twice or the replacement edit was lost.");
+        Check(
+            list.CommitEdit()
+            && commits == 1
+            && ended.Count == 1
+            && ReferenceEquals(ended[0].Item, first)
+            && !ended[0].Committed
+            && ReferenceEquals(list.EditingItem, second), "The original edit ended twice or the replacement edit was lost.");
         list.CancelEdit();
         Check(ended.Count == 2 && ReferenceEquals(ended[1].Item, second), "The replacement edit did not close normally.");
         list.EditCommitting -= ReplaceEdit;
@@ -539,7 +613,8 @@ public partial class App : Application
         list.EditCommitting += ChangePresentation;
         Check(list.BeginEdit(first), "The first row could not reenter edit mode.");
         Descendants(row).OfType<TextBox>().Single().Text = "Accepted while switching";
-        Check(list.CommitEdit() && !list.IsEditing && ended.Count == 3 && ended[2].Committed,
+        Check(
+            list.CommitEdit() && !list.IsEditing && ended.Count == 3 && ended[2].Committed,
             "Changing the presentation during commit discarded an accepted edit.");
         list.EditCommitting -= ChangePresentation;
         list.EditEnded -= CountEnds;
@@ -557,7 +632,7 @@ public partial class App : Application
         var second = new EqualRow("Draft");
         list.ItemsSource = new[] { first, second };
         await WaitFor(() => list.VisibleItems.Any(item => ReferenceEquals(item, first))
-            && list.VisibleItems.Any(item => ReferenceEquals(item, second)));
+                            && list.VisibleItems.Any(item => ReferenceEquals(item, second)));
 
         var firstRow = (ListViewItem)list.ListView.ContainerFromIndex(0);
         var secondRow = (ListViewItem)list.ListView.ContainerFromIndex(1);
@@ -566,25 +641,32 @@ public partial class App : Application
         list.SelectedItems = selection;
         Check(list.ListView.SelectedItems.Count == 2, "Bound selection combined two distinct equal-valued rows.");
         list.ListView.DeselectRange(new ItemIndexRange(0, 1));
-        Check(selection.Count == 1 && ReferenceEquals(selection[0], second),
+        Check(
+            selection.Count == 1 && ReferenceEquals(selection[0], second),
             "The host selection held a different equal-valued item than the native selection.");
         list.SelectedItems = null;
 
         var columnId = string.Empty;
-        void RecordColumn(object? sender, ColumnEditEndedEventArgs args) => columnId = args.ColumnId;
+
+        void RecordColumn(object? sender, ColumnEditEndedEventArgs args)
+        {
+            columnId = args.ColumnId;
+        }
 
         list.EditEnded += RecordColumn;
-        Check(list.BeginEdit(second) && ReferenceEquals(list.EditingItem, second)
-            && Descendants(secondRow!).OfType<TextBox>().Any() && !Descendants(firstRow!).OfType<TextBox>().Any(),
-            "Editing an equal-valued item opened an editor on a different row.");
+        Check(
+            list.BeginEdit(second)
+            && ReferenceEquals(list.EditingItem, second)
+            && Descendants(secondRow!).OfType<TextBox>().Any()
+            && !Descendants(firstRow!).OfType<TextBox>().Any(), "Editing an equal-valued item opened an editor on a different row.");
         list.CancelEdit();
         Check(columnId == secondary.Id, "The default editor ignored the displayed column order.");
 
         list.CanEditItem = (_, id) => id != secondary.Id;
         Check(list.BeginEdit(second), "An ineligible first column prevented editing an eligible column.");
         list.CancelEdit();
-        Check(columnId == list.Columns[0].Id && !list.BeginEdit(second, secondary.Id)
-            && !list.BeginEdit(new EqualRow("Draft")),
+        Check(
+            columnId == list.Columns[0].Id && !list.BeginEdit(second, secondary.Id) && !list.BeginEdit(new EqualRow("Draft")),
             "An explicit ineligible column or an equal item outside the source accepted an edit.");
         list.CanEditItem = null;
         list.EditEnded -= RecordColumn;
@@ -599,20 +681,24 @@ public partial class App : Application
             list.ItemsSource = source;
             list.ListView.ScrollIntoView(first, ScrollIntoViewAlignment.Leading);
             await WaitFor(() => list.VisibleItems.Any(item => ReferenceEquals(item, first))
-                && list.ListView.ContainerFromIndex(distantRows.Length - 1) is null);
-            Check(list.ListView.Items.IndexOf(offscreen) == distantRows.Length - 1 && list.BeginEdit(first),
+                                && list.ListView.ContainerFromIndex(distantRows.Length - 1) is null);
+            Check(
+                list.ListView.Items.IndexOf(offscreen) == distantRows.Length - 1 && list.BeginEdit(first),
                 "The exact item lookup did not locate the offscreen duplicate or realize the first item.");
             var replacementQueued = false;
-            void BeginReplacement(object? sender, ColumnEditEndedEventArgs args) =>
+
+            void BeginReplacement(object? sender, ColumnEditEndedEventArgs args)
+            {
                 replacementQueued = list.BeginEdit(offscreen);
+            }
 
             list.EditEnded += BeginReplacement;
             var competingRequest = source is Array ? distantRows[1] : distantRows[^2];
-            Check(!list.BeginEdit(competingRequest) && replacementQueued,
-                "The initial request overwrote a reentrant pending replacement.");
+            Check(!list.BeginEdit(competingRequest) && replacementQueued, "The initial request overwrote a reentrant pending replacement.");
             list.EditEnded -= BeginReplacement;
             await WaitFor(() => list.IsEditing);
-            Check(ReferenceEquals(list.EditingItem, offscreen)
+            Check(
+                ReferenceEquals(list.EditingItem, offscreen)
                 && list.ListView.ContainerFromIndex(distantRows.Length - 1) is ListViewItem distantContainer
                 && Descendants(distantContainer).OfType<TextBox>().Any(),
                 "A duplicate value prevented the requested offscreen item from entering edit mode.");
@@ -621,8 +707,9 @@ public partial class App : Application
 
         var added = new EqualRow("Added");
         observableRows.Add(added);
-        Check(list.ListView.Items.Count == distantRows.Length + 1
-            && ReferenceEquals(list.ListView.Items[^1], added), "The indexed source stopped forwarding live collection changes.");
+        Check(
+            list.ListView.Items.Count == distantRows.Length + 1 && ReferenceEquals(list.ListView.Items[^1], added),
+            "The indexed source stopped forwarding live collection changes.");
         Console.WriteLine("PASS EditTargetsCurrentItemAndVisibleColumnOrder");
     }
 
@@ -638,9 +725,12 @@ public partial class App : Application
         var firstPage = list.VisibleItems.OfType<ObservableTestRow>().ToArray();
 
         native.ScrollIntoView(rows[^1], ScrollIntoViewAlignment.Leading);
-        await WaitFor(() => list.VisibleItems.Contains(rows[^1]) && rows[^1].ObserverCount == 1
-            && firstPage.Any(row => native.ContainerFromItem(row) is null),
-            () => $"The last page did not replace the first. Visible rows: {string.Join(", ", list.VisibleItems.OfType<ObservableTestRow>().Select(row => row.Status))}. Last row observers: {rows[^1].ObserverCount}.");
+        await WaitFor(
+            () => list.VisibleItems.Contains(rows[^1])
+                  && rows[^1].ObserverCount == 1
+                  && firstPage.Any(row => native.ContainerFromItem(row) is null),
+            () =>
+                $"The last page did not replace the first. Visible rows: {string.Join(", ", list.VisibleItems.OfType<ObservableTestRow>().Select(row => row.Status))}. Last row observers: {rows[^1].ObserverCount}.");
         var recycled = firstPage.Where(row => native.ContainerFromItem(row) is null).ToArray();
         Check(recycled.All(row => row.ObserverCount == 0), "A recycled column row retained its item observer.");
 
@@ -649,7 +739,8 @@ public partial class App : Application
         native.ScrollIntoView(restored, ScrollIntoViewAlignment.Leading);
         await WaitFor(() => list.VisibleItems.Contains(restored) && restored.ObserverCount == 1);
         var container = native.ContainerFromItem(restored);
-        Check(Descendants(container).OfType<TextBlock>().Any(text => text.Text == restored.Status),
+        Check(
+            Descendants(container).OfType<TextBlock>().Any(text => text.Text == restored.Status),
             "The re-realized column row showed stale text.");
         Check(rows.All(row => row.ObserverCount < 2), "Column row reuse attached duplicate observers.");
         list.ShowColumns = false;
@@ -669,20 +760,24 @@ public partial class App : Application
         var scroll = Descendants(native).OfType<ScrollViewer>().Single(viewer => viewer.Name == "ScrollViewer");
         ObservableTestRow[] firstPage = [];
         native.ScrollIntoView(rows[0], ScrollIntoViewAlignment.Leading);
-        await WaitFor(() =>
-        {
-            // WinUI can keep the focused container realized outside the viewport.
-            firstPage = list.VisibleItems.OfType<ObservableTestRow>().Where(row => row.ObserverCount > 0).ToArray();
-            return firstPage.Length > 1 && firstPage.Contains(rows[0]) && scroll.ScrollableHeight > scroll.VerticalOffset;
-        }, () => $"The first compact page did not realize multiple observed rows. Observed: {firstPage.Length}.");
+        await WaitFor(
+            () =>
+            {
+                // WinUI can keep the focused container realized outside the viewport.
+                firstPage = list.VisibleItems.OfType<ObservableTestRow>().Where(row => row.ObserverCount > 0).ToArray();
+                return firstPage.Length > 1 && firstPage.Contains(rows[0]) && scroll.ScrollableHeight > scroll.VerticalOffset;
+            }, () => $"The first compact page did not realize multiple observed rows. Observed: {firstPage.Length}.");
 
         Check(scroll.ChangeView(null, scroll.ScrollableHeight, null, true), "The compact list declined the scroll to its last page.");
-        await WaitFor(() => list.VisibleItems.Contains(rows[^1]) && rows[^1].ObserverCount > 0
-            && firstPage.Any(row => native.ContainerFromItem(row) is null),
+        await WaitFor(
+            () => list.VisibleItems.Contains(rows[^1])
+                  && rows[^1].ObserverCount > 0
+                  && firstPage.Any(row => native.ContainerFromItem(row) is null),
             () => $"Compact recycling did not complete at offset {scroll.VerticalOffset} of {scroll.ScrollableHeight}. "
-                + $"Last row visible: {list.VisibleItems.Contains(rows[^1])}, observers: {rows[^1].ObserverCount}. "
-                + $"First-page containers still mapped: {firstPage.Count(row => native.ContainerFromItem(row) is not null)} of {firstPage.Length}.");
-        Check(firstPage.Where(row => native.ContainerFromItem(row) is null).All(row => row.ObserverCount == 0),
+                  + $"Last row visible: {list.VisibleItems.Contains(rows[^1])}, observers: {rows[^1].ObserverCount}. "
+                  + $"First-page containers still mapped: {firstPage.Count(row => native.ContainerFromItem(row) is not null)} of {firstPage.Length}.");
+        Check(
+            firstPage.Where(row => native.ContainerFromItem(row) is null).All(row => row.ObserverCount == 0),
             "A recycled compact row retained its item observer.");
         list.SelectionCheckBoxes = SelectionCheckBoxMode.Default;
         Check(rows.All(row => row.ObserverCount == 0), "Leaving checked compact mode retained item observers.");
@@ -693,12 +788,14 @@ public partial class App : Application
         var container = (ListViewItem)list.ListView.ContainerFromItem(current);
         var root = (FrameworkElement)container.ContentTemplateRoot;
         var peer = FrameworkElementAutomationPeer.CreatePeerForElement(container);
-        Check(AutomationProperties.GetName(root) == current.Status && peer?.GetName() == current.Status,
+        Check(
+            AutomationProperties.GetName(root) == current.Status && peer?.GetName() == current.Status,
             "The native compact row did not expose its host-supplied accessible name.");
         root.DataContext = "Template-local data context";
         list.ItemAutomationName = item => item is null ? null : ((ObservableTestRow)item).Status;
         current.Rename("Updated compact row");
-        Check(peer!.GetName() == current.Status && current.ObserverCount == 1,
+        Check(
+            peer!.GetName() == current.Status && current.ObserverCount == 1,
             "The compact row stopped following its item when the template replaced the root data context.");
         AutomationProperties.SetName(root, "Explicit template name");
         list.ItemAutomationName = _ => "Another fallback";
@@ -741,13 +838,14 @@ public partial class App : Application
                 var item = new ObservableTestRow("Deferred row");
                 list.ItemsSource = new[] { item };
                 await WaitFor(() => native.ContainerFromItem(item) is ListViewItem container
-                    && Descendants(container).OfType<FrameworkElement>().Any(element => element.Name == "DeferredRowRoot"));
+                                    && Descendants(container).OfType<FrameworkElement>().Any(element => element.Name == "DeferredRowRoot"));
                 var container = (ListViewItem)native.ContainerFromItem(item);
                 var root = Descendants(container).OfType<FrameworkElement>().Single(element => element.Name == "DeferredRowRoot");
                 await Task.Delay(80);
                 Check(container.ContentTemplateRoot is null && item.ObserverCount == 0, "The deferred row loaded before it was requested.");
                 Check(root.FindName("DeferredRowPresenter") is ContentPresenter, "The row presenter could not be loaded.");
-                await WaitFor(() => item.ObserverCount == 1 && list.VisibleItems.Contains(item),
+                await WaitFor(
+                    () => item.ObserverCount == 1 && list.VisibleItems.Contains(item),
                     () => $"The deferred row did not attach in {(showColumns ? "column" : "compact")} mode.");
                 Check(ReferenceEquals(container, native.ContainerFromItem(item)), "Loading the presenter recreated the item container.");
             }
@@ -776,7 +874,8 @@ public partial class App : Application
         try
         {
             await WaitFor(() => Descendants(list).OfType<FrameworkElement>().Any(element => element.Name == "AlternateColumnListRoot")
-                && list.VisibleItems.Contains(item) && item.ObserverCount == 1);
+                                && list.VisibleItems.Contains(item)
+                                && item.ObserverCount == 1);
             var container = (ListViewItem)list.ListView.ContainerFromItem(item);
             var checkBox = Descendants(container.ContentTemplateRoot).OfType<CheckBox>().Single();
             checkBox.IsChecked = true;
@@ -810,7 +909,8 @@ public partial class App : Application
                 list.CompactItemTemplate = (DataTemplate)this.Resources[template];
                 var item = new ObservableTestRow("Compact container item");
                 list.ItemsSource = new[] { item };
-                await WaitFor(() => list.VisibleItems.Contains(item) && item.ObserverCount == 1,
+                await WaitFor(
+                    () => list.VisibleItems.Contains(item) && item.ObserverCount == 1,
                     () => $"The compact ListViewItem template {template} did not observe its data item.");
                 var container = (ListViewItem)list.ListView.ContainerFromItem(item);
                 var peer = FrameworkElementAutomationPeer.CreatePeerForElement(container);
@@ -832,6 +932,41 @@ public partial class App : Application
         Console.WriteLine("PASS CompactContainerTemplateObservesItsDataItem");
     }
 
+    private async Task VerifySelectionAfterMove(ColumnListView list)
+    {
+        var selection = new ObservableCollection<object> { "First" };
+        list.ItemsSource = new[] { "First", "Second" };
+        list.SelectedItems = selection;
+        var parent = new Grid();
+        var unloaded = false;
+
+        void OnUnloaded(object sender, RoutedEventArgs args)
+        {
+            unloaded = true;
+        }
+
+        list.Unloaded += OnUnloaded;
+        try
+        {
+            this._window.Content = parent;
+            parent.Children.Add(list);
+            parent.UpdateLayout();
+            await WaitFor(() => unloaded && list.IsLoaded);
+            selection[0] = "Second";
+            Check(Equals(list.ListView.SelectedItem, "Second"), "Moving the list disconnected bound selection.");
+        }
+        finally
+        {
+            list.Unloaded -= OnUnloaded;
+            list.SelectedItems = null;
+            parent.Children.Remove(list);
+            this._window.Content = list;
+        }
+
+        await WaitFor(() => list.IsLoaded);
+        Console.WriteLine("PASS BoundSelectionSurvivesReparenting");
+    }
+
     private async Task VerifyEditWhileUnloaded(ColumnListView list)
     {
         list.ShowColumns = true;
@@ -842,8 +977,7 @@ public partial class App : Application
         try
         {
             await WaitFor(() => !list.ListView.IsLoaded && item.ObserverCount == 0);
-            Check(!list.BeginEdit(item) && !list.IsEditing && item.ObserverCount == 0,
-                "Editing an unloaded list reattached a cached row.");
+            Check(!list.BeginEdit(item) && !list.IsEditing && item.ObserverCount == 0, "Editing an unloaded list reattached a cached row.");
         }
         finally
         {
@@ -867,6 +1001,7 @@ public partial class App : Application
         Check(list.BeginEdit(removed) && list.IsEditing, "The row slated for removal could not be edited.");
 
         var cancelled = 0;
+
         void ReplaceRow(object? sender, ColumnEditEndedEventArgs args)
         {
             if (ReferenceEquals(args.Item, removed) && !args.Committed)
@@ -881,7 +1016,8 @@ public partial class App : Application
         {
             items.Remove(removed);
             Check(!list.IsEditing, "Removing an edited row left the editor open.");
-            await WaitFor(() => cancelled == 1 && list.VisibleItems.Contains(replacement),
+            await WaitFor(
+                () => cancelled == 1 && list.VisibleItems.Contains(replacement),
                 () => "EditEnded could not add a replacement row during cancellation.");
             Check(items.Count == 1 && list.ListView.Items.Count == 1, "Edit cancellation left the collection and list out of sync.");
         }
@@ -926,7 +1062,9 @@ public partial class App : Application
         void CheckLayout()
         {
             list.UpdateLayout();
-            Check(container.ActualHeight == itemHeight && row.ActualHeight == rowHeight
+            Check(
+                container.ActualHeight == itemHeight
+                && row.ActualHeight == rowHeight
                 && next.TransformToVisual(list).TransformPoint(default).Y == nextTop,
                 "The inline editor changed row heights or moved the next item.");
         }
@@ -949,7 +1087,8 @@ public partial class App : Application
             list.InlineEditorStyle = (Style)this.Resources["EditorStyle"];
             CheckLayout();
             var top = editor.TransformToVisual(container).TransformPoint(default).Y;
-            Check(editor.FontSize == 19 && top >= 0 && top + editor.ActualHeight <= itemHeight,
+            Check(
+                editor.FontSize == 19 && top >= 0 && top + editor.ActualHeight <= itemHeight,
                 "The custom editor ignored its own font or exceeded the reserved row height.");
             list.InlineEditorStyle = null;
             CheckLayout();
@@ -1002,15 +1141,41 @@ public partial class App : Application
             set => this[index] = value!;
         }
 
+        int IList.IndexOf(object? item)
+        {
+            return this.LookupIndex(item);
+        }
+
         object IList<object>.this[int index]
         {
             get => this.ReadItem(index);
             set => this[index] = value;
         }
 
-        int IList.IndexOf(object? item) => this.LookupIndex(item);
+        int IList<object>.IndexOf(object item)
+        {
+            return this.LookupIndex(item);
+        }
 
-        int IList<object>.IndexOf(object item) => this.LookupIndex(item);
+        public void SelectRange(ItemIndexRange itemIndexRange)
+        {
+            this._selection = itemIndexRange;
+        }
+
+        public void DeselectRange(ItemIndexRange itemIndexRange)
+        {
+            this._selection = null;
+        }
+
+        public bool IsSelected(int index)
+        {
+            return this._selection is { } range && index >= range.FirstIndex && index - range.FirstIndex < range.Length;
+        }
+
+        public IReadOnlyList<ItemIndexRange> GetSelectedRanges()
+        {
+            return this._selection is { } range ? new SelectionRangeList { range } : new SelectionRangeList();
+        }
 
         private object ReadItem(int index)
         {
@@ -1023,16 +1188,6 @@ public partial class App : Application
             this.IndexLookups++;
             return this.IndexOf(item!);
         }
-
-        public void SelectRange(ItemIndexRange itemIndexRange) => this._selection = itemIndexRange;
-
-        public void DeselectRange(ItemIndexRange itemIndexRange) => this._selection = null;
-
-        public bool IsSelected(int index) =>
-            this._selection is { } range && index >= range.FirstIndex && index - range.FirstIndex < range.Length;
-
-        public IReadOnlyList<ItemIndexRange> GetSelectedRanges() =>
-            this._selection is { } range ? new SelectionRangeList { range } : new SelectionRangeList();
     }
 
     [WinRT.GeneratedWinRTExposedType]
@@ -1042,11 +1197,11 @@ public partial class App : Application
 
     private sealed partial class ObservableTestRow(string status) : INotifyPropertyChanged
     {
-        public event PropertyChangedEventHandler? PropertyChanged;
-
         public string Status { get; private set; } = status;
 
         public int ObserverCount => this.PropertyChanged?.GetInvocationList().Length ?? 0;
+
+        public event PropertyChangedEventHandler? PropertyChanged;
 
         public void Rename(string value)
         {
@@ -1059,12 +1214,15 @@ public partial class App : Application
     {
         public string Language { get; set; } = "First";
 
-        public string? GetString(string catalogName, string key) => key switch
+        public string? GetString(string catalogName, string key)
         {
-            "ColumnListSelectAll" => this.Language + " all",
-            "ColumnListSelectNamedItem" => this.Language + " select {0}",
-            "ColumnListEditCell" => this.Language + " edit {0}",
-            _ => null
-        };
+            return key switch
+            {
+                "ColumnListSelectAll" => this.Language + " all",
+                "ColumnListSelectNamedItem" => this.Language + " select {0}",
+                "ColumnListEditCell" => this.Language + " edit {0}",
+                _ => null
+            };
+        }
     }
 }

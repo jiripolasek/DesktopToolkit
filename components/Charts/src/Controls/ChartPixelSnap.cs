@@ -48,7 +48,10 @@ internal sealed class ChartPixelSnap
 
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
-        this.Disconnect();
+        if (!ElementLifetime.IsConnected(this._owner))
+        {
+            this.Disconnect();
+        }
     }
 
     private void Connect()

@@ -49,6 +49,7 @@ public sealed partial class ChartPage : Page
             Bars,
             element => element.Content is ChartLegendItem { Name: "Used" }
                        && FindDescendant<TextBlock>(element, label => label.Text == "Used") is not null) is not null);
+        await VerifyLegendAfterMoveAsync();
         VerifyLocalizedAutomationNames();
         VerifyLocalizedDateTicks();
         var doughnut = FindDescendant<CanvasControl>(Doughnut)
@@ -75,13 +76,30 @@ public sealed partial class ChartPage : Page
         }
     }
 
+    private async Task VerifyLegendAfterMoveAsync()
+    {
+        var panel = (StackPanel)Content;
+        var index = panel.Children.IndexOf(DetachedLegend);
+        var unloaded = false;
+        DetachedLegend.Unloaded += (_, _) => unloaded = true;
+        panel.Children.RemoveAt(index);
+        panel.Children.Insert(index, DetachedLegend);
+        panel.UpdateLayout();
+        await WaitForAsync(() => unloaded && DetachedLegend.IsLoaded);
+        if (FindDescendant<ScrollViewer>(DetachedLegend, view => view.Name == "PART_ScrollViewer")?.Content is null)
+        {
+            throw new InvalidOperationException("Moving the legend disconnected it from the chart.");
+        }
+    }
+
     private void VerifyLocalizedAutomationNames()
     {
         var scroll = FindDescendant<ScrollViewer>(DetachedLegend, view => view.Name == "PART_ScrollViewer")
                      ?? throw new InvalidOperationException("The detached legend did not load.");
         var slices = FindDescendant<ScrollViewer>(Doughnut, view => view.Name == "PART_Legend")
                      ?? throw new InvalidOperationException("The slice legend did not load.");
-        var bar = FindDescendant<Border>(Bars, item => AutomationProperties.GetName(item).StartsWith("Memory, Used:", StringComparison.Ordinal))
+        var bar = FindDescendant<Border>(
+                      Bars, item => AutomationProperties.GetName(item).StartsWith("Memory, Used:", StringComparison.Ordinal))
                   ?? throw new InvalidOperationException("The rendered bar did not have its initial description.");
         var originalLoader = ToolkitLocalization.StringResourceLoader;
         var loader = new ChartStringLoader();

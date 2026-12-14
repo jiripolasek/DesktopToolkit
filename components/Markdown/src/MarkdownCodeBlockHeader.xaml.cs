@@ -27,7 +27,7 @@ internal sealed partial class MarkdownCodeBlockHeader : UserControl
         this.RefreshOptionStrings();
         WinUIResourceStrings.ObserveChanges(this, this.RefreshOptionStrings);
         this.SizeChanged += (_, _) => this.UpdateActions();
-        this.Unloaded += (_, _) => this.EndFeedback();
+        ElementLifetime.OnDetached(this, this.EndFeedback);
     }
 
     private void RefreshOptionStrings()
@@ -116,7 +116,8 @@ internal sealed partial class MarkdownCodeBlockHeader : UserControl
     private void UpdateActions()
     {
         var more = this.OverflowButton.Visibility == Visibility.Visible;
-        this.IsHitTestVisible = more || this.CopyButton.Visibility == Visibility.Visible || this.LanguageButton.Visibility == Visibility.Visible;
+        this.IsHitTestVisible
+            = more || this.CopyButton.Visibility == Visibility.Visible || this.LanguageButton.Visibility == Visibility.Visible;
         var available = this.ActualWidth - (more ? this.OverflowButton.Width + this.OverflowButton.Margin.Left : 0);
         this.CopyLabel.Visibility = available < 66 ? Visibility.Collapsed : Visibility.Visible;
     }

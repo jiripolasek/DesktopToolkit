@@ -70,7 +70,11 @@ public sealed partial class NativeMenuSearch : DependencyObject
     [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     private static void OnUnloaded(object sender, RoutedEventArgs args)
     {
-        Detach((FrameworkElement)sender);
+        var root = (FrameworkElement)sender;
+        if (!ElementLifetime.IsConnected(root))
+        {
+            Detach(root);
+        }
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]

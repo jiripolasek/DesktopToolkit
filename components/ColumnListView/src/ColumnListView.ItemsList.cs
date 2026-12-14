@@ -107,7 +107,10 @@ public sealed partial class ColumnListView
         }
 
         [WinRT.DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
-        private void ConnectScrollViewer() => this._owner.SetItemsScrollViewer(this.GetTemplateChild("ScrollViewer") as ScrollViewer);
+        private void ConnectScrollViewer()
+        {
+            this._owner.SetItemsScrollViewer(this.GetTemplateChild("ScrollViewer") as ScrollViewer);
+        }
 
         private void ListLoaded(object sender, RoutedEventArgs args)
         {
@@ -117,8 +120,7 @@ public sealed partial class ColumnListView
 
         private void ListUnloaded(object sender, RoutedEventArgs args)
         {
-            // Retemplating can rehost the list before WinUI delivers the old Unloaded event.
-            if (this.IsLoaded)
+            if (ElementLifetime.IsConnected(this))
             {
                 return;
             }
@@ -165,7 +167,10 @@ public sealed partial class ColumnListView
             }
         }
 
-        private void PendingRowLayoutUpdated(object? sender, object args) => this.QueueRefresh();
+        private void PendingRowLayoutUpdated(object? sender, object args)
+        {
+            this.QueueRefresh();
+        }
 
         [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
         private void RefreshRows()
@@ -188,8 +193,10 @@ public sealed partial class ColumnListView
                 if (container.ContentTemplateRoot is not FrameworkElement { IsLoaded: true } root)
                 {
                     // WinUI can use the compact template's ListViewItem as the row itself.
-                    if (!usesColumns && this._owner.EffectiveCheckBoxes == SelectionCheckBoxMode.Default
-                        && container.IsLoaded && !ReferenceEquals(container.ContentTemplate, this.ItemTemplate))
+                    if (!usesColumns
+                        && this._owner.EffectiveCheckBoxes == SelectionCheckBoxMode.Default
+                        && container.IsLoaded
+                        && !ReferenceEquals(container.ContentTemplate, this.ItemTemplate))
                     {
                         this._owner.AttachCompactRow(container, container);
                     }
@@ -229,7 +236,7 @@ public sealed partial class ColumnListView
 
         private void RowUnloaded(object sender, RoutedEventArgs args)
         {
-            if (sender is ColumnRow { IsLoaded: false, Container: { } container })
+            if (sender is ColumnRow { Container: { } container } row && !ElementLifetime.IsConnected(row))
             {
                 this.DetachRow(container);
                 this.QueueRefresh();
