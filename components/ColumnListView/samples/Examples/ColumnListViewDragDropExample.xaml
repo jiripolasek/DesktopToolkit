@@ -1,0 +1,73 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.ColumnListViewDragDropExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"
+    xmlns:local="using:JPSoftworks.DesktopToolkit.Controls.Samples">
+    <StackPanel x:Name="SampleLayout" Spacing="12">
+        <Border
+            Height="200"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8">
+            <controls:ColumnListView
+                x:Name="Projects"
+                AutomationProperties.Name="Available projects"
+                SelectionCheckBoxes="Inline">
+                <controls:ColumnListView.Columns>
+                    <controls:ListColumn
+                        CanHide="False"
+                        Header="Project"
+                        Id="project"
+                        MinWidth="144">
+                        <controls:ListColumn.CellTemplate>
+                            <DataTemplate x:DataType="local:ReviewProject">
+                                <Border
+                                    controls:ColumnListView.IsDragHandle="True"
+                                    Background="Transparent"
+                                    DragStarting="ProjectDragStarting">
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Text="{x:Bind Name}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </Border>
+                            </DataTemplate>
+                        </controls:ListColumn.CellTemplate>
+                    </controls:ListColumn>
+                    <controls:ListColumn Header="Team" Id="team" />
+                </controls:ColumnListView.Columns>
+            </controls:ColumnListView>
+        </Border>
+        <Border
+            MinHeight="76"
+            Padding="16,12"
+            AllowDrop="True"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            DragOver="ReviewDragOver"
+            Drop="ReviewDrop">
+            <StackPanel VerticalAlignment="Center" Spacing="4">
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Review group" />
+                <TextBlock
+                    x:Name="GroupMembers"
+                    AutomationProperties.LiveSetting="Polite"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+        <StackPanel x:Name="SampleActions" Spacing="8">
+            <Button
+                x:Name="UseSelection"
+                HorizontalAlignment="Stretch"
+                Click="UseSelectionClick"
+                Content="Use selection"
+                IsEnabled="False" />
+            <Button
+                x:Name="ClearGroup"
+                HorizontalAlignment="Stretch"
+                Click="ClearGroupClick"
+                Content="Clear group" />
+        </StackPanel>
+    </StackPanel>
+</Page>

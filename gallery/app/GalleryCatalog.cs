@@ -157,7 +157,9 @@ internal static class GalleryCatalog
         new(
             "column-list-view", "Column list view",
             "Display a virtualized list with configurable columns and inline editing.", "\uE8FD",
-            "ColumnListView details table rows sorting resize reorder auto-fit selection", "JPSoftworks.DesktopToolkit.Controls",
+            "ColumnListView details table rows sorting resize reorder auto-fit selection checkboxes overlay icons LeadingColumn SelectionCheckBoxes " +
+            "drag and drop drag & drop drag-and-drop IsDragHandle PrepareItemDrag",
+            "JPSoftworks.DesktopToolkit.Controls",
             "Declare the columns and set ItemsSource. Handle SortRequested to apply the sort to your data.", [
                 GalleryLink.ForComponentDocumentation("column-list-view"),
                 GalleryLink.ForComponentSource("ColumnListView"),
@@ -167,6 +169,15 @@ internal static class GalleryCatalog
                     "Project list",
                     "Click a header to sort, drag a divider to resize, or right-click a header for layout options. Select a row and press F2 to edit its name.",
                     () => new ColumnListViewExample()),
+                new(
+                    "Drag and drop projects",
+                    "Drag a project name to the review group. To copy several projects, select them and drag any selected name or choose Use selection.",
+                    () => new ColumnListViewDragDropExample(),
+                    preview => ((ColumnListViewDragDropExample)preview).TakeSampleControls()),
+                new(
+                    "Checkboxes over folder icons",
+                    "Hover over a row to reveal its checkbox. Select the folder and move the pointer away to keep the checkbox visible.",
+                    () => new ColumnListViewOverlayExample()),
             ]),
         new(
             "info-label", "Help Tooltips", "Add a tooltip icon beside a label or other content.", "\uE946",

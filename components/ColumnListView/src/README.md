@@ -60,6 +60,18 @@ A width of zero shares the remaining space among fill columns in proportion to `
 - Set `CompactItemTemplate` and turn off `ShowColumns` to switch to compact rows. `ItemAutomationName` supplies a fallback accessible name in either presentation. `VisibleItems` returns currently visible rows in either presentation. `VisibleItemsChanged` queues an initial notification on load or when subscribing to an already loaded control, and coalesces later notifications.
 - Users can resize a focused divider with the arrow keys and press Enter to auto-fit it. Ctrl+Shift+Left or Right moves the focused header among movable columns. The arrows and the context menu's move commands follow the visible direction in left-to-right and right-to-left layouts. The context menu also exposes visibility, auto-fit, and reset.
 
+## Show checkboxes over icons
+
+The Gallery's **Checkboxes over folder icons** example uses `SelectionCheckBoxes="Overlay"` with a folder icon in the `LeadingColumn` cell template. Hover over a row or select it to replace its icon with a checkbox. The folder name stays in place. To keep checkboxes visible in a separate column, use `SelectionCheckBoxes="Inline"` as in **Project list**.
+
+Use `Multiple` or `Extended` selection for either mode. Without a leading cell, `Overlay` falls back to `Inline`.
+
+## Drag selected rows
+
+In the Gallery's **Drag and drop projects** example, drag a project name to the review group. Dragging a selected name copies the whole selection. Dragging an unselected name selects just that project. **Use selection** performs the same copy from the keyboard. **Clear group** empties the target without changing the source list.
+
+Set `controls:ColumnListView.IsDragHandle="True"` on the part of a cell template that starts the mouse drag. Handle its `DragStarting` event and pass the row item to `PrepareItemDrag`. Cancel the drag if the result is empty. The app supplies the data and handles `DragOver` and `Drop` on the target. Leave `CanDrag` on the handle and `CanDragItems` and `CanReorderItems` on the inner list at their default of `false` so the control can recognize the handle and keep rectangle selection available elsewhere.
+
 ## Style the control
 
 Set these style properties directly or from a XAML `Style` targeting `ColumnListView`.
