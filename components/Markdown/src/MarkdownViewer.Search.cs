@@ -11,7 +11,7 @@ public sealed partial class MarkdownViewer
 {
     private readonly MarkdownSearch _search = new();
     private MarkdownFindBar? _findBar;
-    private Grid? _findHost;
+    private Panel? _findHost;
     private readonly TranslateTransform _findBarPlacement = new();
 
     /// <summary>Opens the built-in Find bar in the default control template.</summary>

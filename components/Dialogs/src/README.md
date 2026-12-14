@@ -241,7 +241,7 @@ To use the packaged style, add this dictionary to `ResourceDictionary.MergedDict
 <controls:DialogLayout
     Title="Export report"
     PrimaryButtonText="Export"
-    Style="{StaticResource DialogLayoutStretchedButtonsStyle}" />
+    Style="{StaticResource StretchedButtonsDialogLayoutStyle}" />
 ```
 
 You can also set `StretchButtons` in your own style.
@@ -254,7 +254,7 @@ You can also set `StretchButtons` in your own style.
 </Style>
 ```
 
-Declare `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"` on the containing XAML element. To replace the standard layout, base your template on [Themes/Generic.xaml](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Dialogs/src/Themes/Generic.xaml) and retain the action, dismiss, and body template parts for the behaviors you use. Keep the layout's content in `PART_Content` with bindings to `Content`, `ContentTemplate`, and `ContentTemplateSelector`. For the optional heading controls, use a `Border` named `PART_SeverityIconHost` and two `Button` elements named `PART_HeaderHelpButton` and `PART_DismissButton`.
+Declare `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"` on the containing XAML element. To replace the standard layout, base your template on [Themes/Generic.xaml](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Dialogs/src/Themes/Generic.xaml) and retain the action, dismiss, and body template parts for the behaviors you use. Keep the layout's content in `PART_Content` with bindings to `Content`, `ContentTemplate`, and `ContentTemplateSelector`. For the optional heading controls, use a `Border` named `PART_SeverityIconHost` and two `ButtonBase` elements named `PART_HeaderHelpButton` and `PART_DismissButton`. Keep `Button` for primary, secondary, and close actions so the layout can apply its button styles. The adaptive layout uses the grids `PART_LayoutRoot`, `PART_ActionsLayout`, and `PART_Actions` and the element `PART_BodyContent`.
 
 For inline validation, keep a `TextBlock` named `PART_ErrorText` with `AutomationProperties.LiveSetting="Polite"` and bind its foreground to `ErrorForeground`.
 

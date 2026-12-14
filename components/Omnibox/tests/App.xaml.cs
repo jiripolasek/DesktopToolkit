@@ -99,6 +99,8 @@ public partial class App : Application
             Console.WriteLine("PASS Large reorders use one reset and preserve equal but distinct suggestions");
             await this.VerifyPopupTransferAsync();
             Console.WriteLine("PASS Editor transfers between roots and survives reparenting");
+            await this.VerifyWindowedTemplateAsync();
+            Console.WriteLine("PASS Windowed template retains the native clear button");
             await this.VerifyEditDuringUnloadAsync();
             Console.WriteLine("PASS Pending edit survives reparenting during unload and closes on removal");
             await this.VerifyWindowedContextAsync(panelRoot: true);
@@ -199,6 +201,28 @@ public partial class App : Application
         await WaitUntilAsync(() => box.IsLoaded && secondPopup.Child is null && secondPopup.PlacementTarget is null,
             "The previous root retained the suspended editor.");
         Check(!box.IsEditing, "Moving the suspended editor reopened it.");
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
+    private async Task VerifyWindowedTemplateAsync()
+    {
+        var box = new Omnibox
+        {
+            Text = "Home",
+            IsDisplayModeEnabled = true,
+            IsWindowedEditorEnabled = true,
+            Template = (ControlTemplate)this.Resources["WindowedTemplate"],
+        };
+        this._window.Content = new Grid { Children = { box } };
+        await WaitUntilAsync(() => box.IsLoaded, "The custom template did not load.");
+        box.BeginEdit();
+        await WaitUntilAsync(() => FindOpen<TextBox>(box, "OmniboxInput") is not null, "No custom windowed editor.");
+        var input = FindOpen<TextBox>(box, "OmniboxInput")!;
+        input.ApplyTemplate();
+        var clear = FindPart<Button>(input, "DeleteButton");
+        Check(clear.IsHitTestVisible && clear.Width != 0 && clear.Opacity > 0,
+            "The native clear button was hidden without a replacement.");
+        box.CancelEdit();
     }
 
     private async Task VerifyEditDuringUnloadAsync()
@@ -565,7 +589,7 @@ public partial class App : Application
         var list = FindOpen<ListView>(host, "SuggestionsList")!;
         list.SelectedIndex = 0;
         var row = (Grid)((ListViewItem)list.ContainerFromIndex(0)).ContentTemplateRoot;
-        var button = (Button)row.FindName("SuggestionActionsButton");
+        var button = (Button)row.FindName("PART_SuggestionActionsButton");
         host.Strings = new() { MoreActions = "Actions: {0}" };
         await WaitUntilAsync(() => AutomationProperties.GetName(button) == "Actions: Recent",
             "Changing language did not update the action name.");

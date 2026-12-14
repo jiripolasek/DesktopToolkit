@@ -2,6 +2,9 @@
 
 ## 0.1.0-preview.6
 
+- **Breaking for custom templates and resource overrides.** Update [part names, styles, and resource keys](eng/STYLING-MIGRATION.md) when upgrading to preview.6. Click-only parts accept `ButtonBase` and chart legend panels accept `Panel`.
+- Custom PropertyGrid headers can omit columns. Notification history preserves app-supplied children, and Omnibox keeps its native clear button when a windowed template omits the replacement.
+- Store navigation honors foreground overrides. Markdown selection, Find, Mermaid overlays, and calendar range markers follow theme and contrast changes.
 - **Dialogs** shares form content, validation, and actions across in-app dialogs and owned modal or modeless windows. The Controls bundle includes Dialogs.
 - **In-App Notifications** adds a standalone host for timed notices, persistent alerts, progress, and recent-message history.
 - **BreadcrumbsBar** adds a standalone trail with ancestor overflow and searchable child menus. Supply a standard or custom flyout with `MenuOpening`. Use `BreadcrumbMenuButton` in replacement templates for accessible menu expansion.

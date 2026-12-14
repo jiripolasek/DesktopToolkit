@@ -10,11 +10,11 @@ using Windows.Foundation;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
-internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Grid? legend, ChartLegendSwatch swatch = ChartLegendSwatch.Line)
+internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? legend, ChartLegendSwatch swatch = ChartLegendSwatch.Line)
 {
     private readonly Control _owner = owner;
     private readonly Canvas _plot = plot;
-    private readonly Grid? _legend = legend;
+    private readonly Panel? _legend = legend;
     private readonly ChartLegendHighlight _highlight = new();
     private ChartLegendHost? _legendHost;
 

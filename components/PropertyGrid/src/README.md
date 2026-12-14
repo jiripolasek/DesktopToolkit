@@ -87,6 +87,8 @@ Examples with settings show them beside the preview in wide windows and below it
 
 The **Classic WinForms style** example puts implicit styles for `PropertyGrid`, `PropertyGridGroupHeader`, and `PropertyGridRow` in the resource dictionary around one inspector. Copy those styles and their brushes to apply the same appearance in your app. The sort buttons set `IsGrouped`. The grid supplies alphabetical ordering, the current property, and the editors.
 
+Use `ButtonBase` for the group header's `PART_Button`, the grid's `PART_Help`, and the row's `PART_Expand` and `PART_Reset`. A header without explicit columns manages its own widths. A three-column `PART_Layout` can switch between stacked and side-by-side rows even without `PART_Reset` or `PART_Error`.
+
 Both the category and row templates receive the `Expanded` and `Collapsed` visual states. The row also receives `Selected` and `Unselected` as `SelectedProperty` changes. Use these states to draw a disclosure or highlight the name cell. Keep `PART_List` at `TabNavigation="Local"` and retain the row's editor, reset, and error parts to preserve keyboard editing and validation.
 
 The **Fluent grid** example keeps the built-in grid template and editors. Copy the dictionary in `Border.Resources` around another inspector to reuse the style. Resting editors blend into the cells. Pointer and keyboard focus bring back the native editor chrome. The selected row uses the accent color in light and dark themes and the system highlight color in High Contrast.

@@ -1261,7 +1261,7 @@ public partial class App : Application
             FrameworkElement? filter = null;
             await Until(() =>
             {
-                filter = group.Items.OfType<MenuSearchItem>().Select(item => FindNamedElement(item, "SearchFilterBox")).FirstOrDefault();
+                filter = group.Items.OfType<MenuSearchItem>().Select(item => FindNamedElement(item, "PART_SearchFilterBox")).FirstOrDefault();
                 return filter is { IsLoaded: true } && AutomationProperties.GetAutomationId(filter) == "NativeSearchFilterBoxDepth1";
             });
             var name = AutomationProperties.GetName(filter);
@@ -1341,8 +1341,8 @@ public partial class App : Application
         {
             await Until(() => menu.FilteredItemCount == 1);
             var header = menu.Items.OfType<MenuSearchItem>().First();
-            var backdrop = (Border)FindNamedElement(header, "SearchFilterBackdrop")!;
-            var themed = (Border)FindNamedElement(header, "SearchFilterThemedBackground")!;
+            var backdrop = (Border)FindNamedElement(header, "PART_SearchFilterBackdrop")!;
+            var themed = (Border)FindNamedElement(header, "PART_SearchFilterThemedBackground")!;
             CheckBackdropOptIn(themed, backdrop, enabled => menu.UseAcrylicBackdrop = enabled);
             menu.UseAcrylicBackdrop = true;
             menu.Hide();
@@ -1354,10 +1354,10 @@ public partial class App : Application
             menu.ShowAt(anchor);
             await Until(() => menu.FilteredItemCount == 1 && menu.Items.OfType<MenuSearchItem>().Any());
             var reopened = menu.Items.OfType<MenuSearchItem>().First();
-            await Until(() => FindNamedElement(reopened, "SearchFilterBackdrop") is Border { IsLoaded: true });
+            await Until(() => FindNamedElement(reopened, "PART_SearchFilterBackdrop") is Border { IsLoaded: true });
             CheckAcrylicBackground(
-                (Border)FindNamedElement(reopened, "SearchFilterThemedBackground")!,
-                (Border)FindNamedElement(reopened, "SearchFilterBackdrop")!);
+                (Border)FindNamedElement(reopened, "PART_SearchFilterThemedBackground")!,
+                (Border)FindNamedElement(reopened, "PART_SearchFilterBackdrop")!);
         }
         finally
         {

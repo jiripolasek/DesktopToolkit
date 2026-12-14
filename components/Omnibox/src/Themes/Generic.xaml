@@ -3,20 +3,20 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:JPSoftworks.DesktopToolkit.Controls">
     <Style
-        x:Key="ToolkitOmniboxTextBoxStyle"
+        x:Key="OmniboxTextBoxStyle"
         BasedOn="{StaticResource AutoSuggestBoxTextBoxStyle}"
         TargetType="TextBox">
         <Setter Property="TextAlignment" Value="Start" />
     </Style>
 
     <Style
-        x:Key="ToolkitOmniboxEditorStyle"
+        x:Key="OmniboxEditorStyle"
         BasedOn="{StaticResource DefaultAutoSuggestBoxStyle}"
         TargetType="AutoSuggestBox">
-        <Setter Property="TextBoxStyle" Value="{StaticResource ToolkitOmniboxTextBoxStyle}" />
+        <Setter Property="TextBoxStyle" Value="{StaticResource OmniboxTextBoxStyle}" />
     </Style>
 
-    <Style x:Key="ToolkitOmniboxScopeButtonStyle" BasedOn="{StaticResource SubtleButtonStyle}" TargetType="Button">
+    <Style x:Key="OmniboxScopeButtonStyle" BasedOn="{StaticResource SubtleButtonStyle}" TargetType="Button">
         <Setter Property="Height" Value="28" />
         <Setter Property="MaxWidth" Value="132" />
     </Style>
@@ -25,8 +25,8 @@
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="ActionButtonStyle" Value="{StaticResource SubtleButtonStyle}" />
-        <Setter Property="ScopeButtonStyle" Value="{StaticResource ToolkitOmniboxScopeButtonStyle}" />
-        <Setter Property="EditorStyle" Value="{StaticResource ToolkitOmniboxEditorStyle}" />
+        <Setter Property="ScopeButtonStyle" Value="{StaticResource OmniboxScopeButtonStyle}" />
+        <Setter Property="EditorStyle" Value="{StaticResource OmniboxEditorStyle}" />
         <Setter Property="QueryIconSource">
             <Setter.Value>
                 <FontIconSource FontSize="14" Glyph="&#xE721;" />

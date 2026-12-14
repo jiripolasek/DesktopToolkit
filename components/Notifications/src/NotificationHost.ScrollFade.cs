@@ -14,13 +14,12 @@ public sealed partial class NotificationHost
 {
     private readonly List<CompositionObject> _scrollFadeResources = [];
     private readonly List<(Visual Visual, float Opacity)> _scrollFadeSources = [];
-    private Grid? _scrollSurface;
+    private FrameworkElement? _scrollSurface;
 
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     private void InitializeScrollFade()
     {
-        this._scrollSurface = this.GetTemplateChild("PART_ScrollSurface") as Grid;
+        this._scrollSurface = this.GetTemplateChild("PART_ScrollSurface") as FrameworkElement;
         if (this._scrollSurface is null || this.GetTemplateChild("PART_ScrollFadeMask") is not FrameworkElement mask)
         {
             return;

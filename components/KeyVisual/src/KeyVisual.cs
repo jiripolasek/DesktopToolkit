@@ -20,7 +20,7 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 [TemplateVisualState(Name = "Warning", GroupName = "CommonStates")]
 public sealed partial class KeyVisual : Control
 {
-    private const string PresenterPart = "KeyPresenter";
+    private const string PresenterPart = "PART_KeyPresenter";
     private KeyCharPresenter? _presenter;
     private string _label = string.Empty;
 

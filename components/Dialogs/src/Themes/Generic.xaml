@@ -7,28 +7,28 @@
     </ResourceDictionary.MergedDictionaries>
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-            <StaticResource x:Key="DialogContentBackground" ResourceKey="SolidBackgroundFillColorBaseBrush" />
-            <StaticResource x:Key="DialogFooterBackground" ResourceKey="SolidBackgroundFillColorSecondaryBrush" />
+            <StaticResource x:Key="DialogContentBackgroundBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
+            <StaticResource x:Key="DialogFooterBackgroundBrush" ResourceKey="SolidBackgroundFillColorSecondaryBrush" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-            <StaticResource x:Key="DialogContentBackground" ResourceKey="SolidBackgroundFillColorTertiaryBrush" />
-            <StaticResource x:Key="DialogFooterBackground" ResourceKey="ContentDialogBackground" />
+            <StaticResource x:Key="DialogContentBackgroundBrush" ResourceKey="SolidBackgroundFillColorTertiaryBrush" />
+            <StaticResource x:Key="DialogFooterBackgroundBrush" ResourceKey="ContentDialogBackground" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
-            <StaticResource x:Key="DialogContentBackground" ResourceKey="SystemColorWindowColorBrush" />
-            <StaticResource x:Key="DialogFooterBackground" ResourceKey="SystemColorWindowColorBrush" />
+            <StaticResource x:Key="DialogContentBackgroundBrush" ResourceKey="SystemColorWindowColorBrush" />
+            <StaticResource x:Key="DialogFooterBackgroundBrush" ResourceKey="SystemColorWindowColorBrush" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
     <Style BasedOn="{StaticResource DefaultContentDialogStyle}" TargetType="local:Dialog">
-        <Setter Property="Background" Value="{ThemeResource DialogFooterBackground}" />
+        <Setter Property="Background" Value="{ThemeResource DialogFooterBackgroundBrush}" />
         <Setter Property="ErrorForeground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
     </Style>
 
     <Style TargetType="local:DialogLayout">
-        <Setter Property="Background" Value="{ThemeResource DialogContentBackground}" />
+        <Setter Property="Background" Value="{ThemeResource DialogContentBackgroundBrush}" />
         <Setter Property="Foreground" Value="{ThemeResource ContentDialogForeground}" />
         <Setter Property="ErrorForeground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
-        <Setter Property="FooterBackground" Value="{ThemeResource DialogFooterBackground}" />
+        <Setter Property="FooterBackground" Value="{ThemeResource DialogFooterBackgroundBrush}" />
         <Setter Property="SmokeOverlayBrush" Value="{ThemeResource ContentDialogSmokeFill}" />
         <Setter Property="SeparatorBrush" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
         <Setter Property="DefaultButtonStyle" Value="{StaticResource AccentButtonStyle}" />
@@ -58,7 +58,7 @@
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
                         <Grid
-                            x:Name="DialogLayoutRoot"
+                            x:Name="PART_LayoutRoot"
                             Background="{TemplateBinding Background}"
                             RowDefinitions="Auto,*,Auto,Auto"
                             TabFocusNavigation="Cycle">
@@ -129,7 +129,7 @@
                                 VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                                 AutomationProperties.AutomationId="DialogBody"
                                 ZoomMode="Disabled">
-                                <Grid x:Name="DialogBodyContent" Padding="{TemplateBinding BodyPadding}">
+                                <Grid x:Name="PART_BodyContent" Padding="{TemplateBinding BodyPadding}">
                                     <TextBlock
                                         x:Name="PART_Message"
                                         Foreground="{TemplateBinding Foreground}"
@@ -161,9 +161,9 @@
                                 Background="{TemplateBinding FooterBackground}"
                                 BorderBrush="{TemplateBinding SeparatorBrush}"
                                 BorderThickness="0,1,0,0">
-                                <Grid x:Name="DialogActionsLayout">
+                                <Grid x:Name="PART_ActionsLayout">
                                     <Grid
-                                        x:Name="DialogActions"
+                                        x:Name="PART_Actions"
                                         HorizontalAlignment="Right"
                                         ColumnSpacing="8"
                                         RowSpacing="8">

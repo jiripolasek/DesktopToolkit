@@ -96,9 +96,9 @@ public sealed partial class ColumnHeaderRow : Grid
         this.CancelColumnDrag();
         this._drag = null;
         this._owner = owner;
-        this._ghost.Style = (Style)owner.Resources["ColumnHeaderDragGhostStyle"];
-        this._ghostText.Style = (Style)owner.Resources["ColumnHeaderDragTextStyle"];
-        this._marker.Style = (Style)owner.Resources["ColumnHeaderDropMarkerStyle"];
+        this._ghost.Style = (Style)owner.Resources["ColumnListViewColumnHeaderDragGhostStyle"];
+        this._ghostText.Style = (Style)owner.Resources["ColumnListViewColumnHeaderDragTextStyle"];
+        this._marker.Style = (Style)owner.Resources["ColumnListViewColumnHeaderDropMarkerStyle"];
         this.Children.Clear();
         this.Children.Add(owner.SelectAllBox);
         this._headers.Clear();

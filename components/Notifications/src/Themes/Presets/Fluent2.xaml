@@ -4,5 +4,5 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.Notifications/Themes/NotificationControls.xaml" />
     </ResourceDictionary.MergedDictionaries>
-    <Style BasedOn="{StaticResource NotificationHostFluent2Style}" TargetType="local:NotificationHost" />
+    <Style BasedOn="{StaticResource Fluent2NotificationHostStyle}" TargetType="local:NotificationHost" />
 </ResourceDictionary>

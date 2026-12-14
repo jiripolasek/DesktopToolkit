@@ -16,7 +16,7 @@
                         Stretch="UniformToFill" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
-                    <StaticResource x:Key="DesktopBackground" ResourceKey="SystemColorWindowBrush" />
+                    <StaticResource x:Key="DesktopBackground" ResourceKey="SystemColorWindowColorBrush" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>

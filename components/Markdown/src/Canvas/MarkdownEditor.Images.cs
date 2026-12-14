@@ -84,9 +84,9 @@ public sealed partial class MarkdownEditor
     private void ConnectImageAdorner()
     {
         this._imageGrip.Children.Add(this._gripMark);
-        this._imageProperties.Style = (Style)this.Resources["DocumentGripStyle"];
-        this._imageProperties.Content = ((DataTemplate)this.Resources["DocumentEllipsisGrip"]).LoadContent();
-        this._imageSizeFeedback.ContentTemplate = (DataTemplate)this.Resources["ImageSizeFeedback"];
+        this._imageProperties.Style = (Style)this.Resources["MarkdownEditorGripStyle"];
+        this._imageProperties.Content = ((DataTemplate)this.Resources["MarkdownEditorEllipsisGripTemplate"]).LoadContent();
+        this._imageSizeFeedback.ContentTemplate = (DataTemplate)this.Resources["MarkdownEditorImageSizeFeedbackTemplate"];
         AutomationProperties.SetAccessibilityView(this._imageSizeFeedback, AccessibilityView.Raw);
         foreach (var element in new FrameworkElement[]
                  {

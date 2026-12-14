@@ -460,7 +460,10 @@ public partial class App : Application
 
         list.ShowColumns = false;
         await WaitFor(() => list.VisibleItems.Contains("First row")
-                            && Descendants(list.ListView).OfType<TextBlock>().Any(text => text.Text == "Compact row"));
+                            && Descendants(list.ListView).OfType<TextBlock>().Any(text => text.Text == "Compact row"),
+            () => $"Compact mode visible items [{string.Join(", ", list.VisibleItems)}], " +
+                  $"text [{string.Join(", ", Descendants(list.ListView).OfType<TextBlock>().Select(text => text.Text))}], " +
+                  $"hosts [{string.Join(", ", Descendants(list.ListView).OfType<Border>().Select(border => border.Name))}].");
         Console.WriteLine("PASS CompactModeReportsVisibleItems");
     }
 

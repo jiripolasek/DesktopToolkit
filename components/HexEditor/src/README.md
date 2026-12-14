@@ -151,11 +151,11 @@ Highlights appear above the column bands and beneath the selection. Later entrie
 
 Set `HexEditor.Template` directly or in a derived style. Start from the [default template](Themes/HexEditorTemplate.xaml) to keep the built-in editing surface and any optional presentation you want to show. The template can be replaced while a document is open.
 
-The editing surface uses these parts.
+Use `ButtonBase` for `PART_SubmitOffsetButton` and `PART_CloseOffsetButton`. The editing surface uses these parts.
 
 | Part | Type and purpose |
 | --- | --- |
-| `PART_Root` | `FrameworkElement` that owns the `ByteRowTemplate` resource. Keep the template's `RichTextBlock`, `ByteText` run, and six text highlighters in their original order. |
+| `PART_Root` | `FrameworkElement` that owns the `HexEditorByteRowTemplate` resource. Keep the template's `RichTextBlock`, `PART_ByteText` run, and six text highlighters in their original order. |
 | `PART_Viewport` | `ScrollViewer` that scrolls horizontally. The control virtualizes vertical rows. |
 | `PART_RowSurface` | `FrameworkElement` inside the viewport that the editor clips to the visible row area. |
 | `PART_Rows` | Empty `StackPanel` for the realized rows. |

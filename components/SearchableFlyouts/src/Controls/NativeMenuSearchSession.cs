@@ -80,16 +80,16 @@ internal sealed partial class NativeMenuSearchSession : IDisposable
         this._root = root;
         this._header = header;
         this._header.ApplyTemplate();
-        this._filter = (TextBox)Find(this._header, "SearchFilterBox");
-        this._filterHost = (Border)Find(this._header, "SearchFilterHost");
-        this._filterBackdrop = FindOrDefault(this._header, "SearchFilterBackdrop") as Border;
-        this._filterThemedBackground = FindOrDefault(this._header, "SearchFilterThemedBackground") as Border;
-        this._surface = FindOrDefault(root, "SearchMenuSurface");
+        this._filter = (TextBox)Find(this._header, "PART_SearchFilterBox");
+        this._filterHost = (Border)Find(this._header, "PART_SearchFilterHost");
+        this._filterBackdrop = FindOrDefault(this._header, "PART_SearchFilterBackdrop") as Border;
+        this._filterThemedBackground = FindOrDefault(this._header, "PART_SearchFilterThemedBackground") as Border;
+        this._surface = FindOrDefault(root, "PART_SearchMenuSurface");
         this.ApplyBackdrop();
         Canvas.SetZIndex(this._header, 1);
         this._scroller = (ScrollViewer)Find(presenter, "MenuFlyoutPresenterScrollViewer");
         this._empty = empty;
-        this._count = (TextBlock)Find(root, "SearchResultCount");
+        this._count = (TextBlock)Find(root, "PART_SearchResultCount");
         this._parent = this._header.MenuParent;
         var depth = 0;
         for (var ancestor = this._parent; ancestor is not null; ancestor = owner.ParentOf(ancestor))
@@ -477,8 +477,8 @@ internal sealed partial class NativeMenuSearchSession : IDisposable
     {
         if (this._surface is null
             || this._popup is not { IsOpen: true } popup
-            || FindOrDefault(this._root, "SearchMenuChrome") is not Border chrome
-            || FindOrDefault(this._root, "SearchMenuBackdrop") is not Border backdrop)
+            || FindOrDefault(this._root, "PART_SearchMenuChrome") is not Border chrome
+            || FindOrDefault(this._root, "PART_SearchMenuBackdrop") is not Border backdrop)
         {
             return;
         }

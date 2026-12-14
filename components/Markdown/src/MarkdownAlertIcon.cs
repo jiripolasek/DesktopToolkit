@@ -32,7 +32,7 @@ internal static class MarkdownAlertIcon
         var useDefault = template is null;
         if (useDefault)
         {
-            defaults.TryGetValue(key, out template);
+            defaults.TryGetValue($"MarkdownAlert{key}Template", out template);
         }
 
         if (template is not DataTemplate data || data.LoadContent() is not FrameworkElement icon)

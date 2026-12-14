@@ -1,0 +1,21 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style x:Key="MarkdownMermaidSurfaceStyle" TargetType="Grid">
+        <Setter Property="Background" Value="{ThemeResource SmokeFillColorDefaultBrush}" />
+    </Style>
+    <Style x:Key="MarkdownMermaidPanelStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource SolidBackgroundFillColorBaseBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource SurfaceStrokeColorFlyoutBrush}" />
+    </Style>
+    <Style x:Key="MarkdownMermaidHeaderStyle" TargetType="Grid">
+        <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+    </Style>
+    <Style x:Key="MarkdownMermaidSeparatorStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+    </Style>
+    <Style x:Key="MarkdownMermaidWarningStyle" TargetType="Grid">
+        <Setter Property="Background" Value="{ThemeResource SystemFillColorCautionBackgroundBrush}" />
+    </Style>
+</ResourceDictionary>

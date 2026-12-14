@@ -29,7 +29,7 @@ internal sealed class HeatmapChartPresenter
     private HeatmapLayout _layout;
     private int _selected = -1;
 
-    public HeatmapChartPresenter(HeatmapChart owner, Canvas plot, Grid? legend, Popup? popup, TextBlock? details)
+    public HeatmapChartPresenter(HeatmapChart owner, Canvas plot, Panel? legend, Popup? popup, TextBlock? details)
     {
         this._owner = owner;
         this._plot = plot;

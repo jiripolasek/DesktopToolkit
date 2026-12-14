@@ -112,7 +112,7 @@ public sealed partial class MarkdownEditor
     {
         var row = axis == TablePart.Row;
         var block = axis == TablePart.Table;
-        var icon = (FrameworkElement)((DataTemplate)this.Resources[block ? "DocumentBlockGrip" : "DocumentEllipsisGrip"]).LoadContent();
+        var icon = (FrameworkElement)((DataTemplate)this.Resources[block ? "MarkdownEditorBlockGripTemplate" : "MarkdownEditorEllipsisGripTemplate"]).LoadContent();
         if (row)
         {
             icon.RenderTransformOrigin = new(.5, .5);
@@ -121,7 +121,7 @@ public sealed partial class MarkdownEditor
 
         var handle = new HandleButton(this, axis)
         {
-            Style = (Style)this.Resources[block ? "DocumentBlockGripStyle" : "DocumentGripStyle"],
+            Style = (Style)this.Resources[block ? "MarkdownEditorBlockGripStyle" : "MarkdownEditorGripStyle"],
             Content = icon,
             Width = block ? MarkdownCanvasLayout.BlockGripWidth : axis == TablePart.Column ? 32 : MarkdownCanvasLayout.GripSize,
             Height = row ? 26 : MarkdownCanvasLayout.GripSize,

@@ -7,6 +7,10 @@ Use the [component standard](COMPONENT-STANDARDS.md) for design and verification
 the [samples and docs guide](COMPONENT-DOCS.md) for public examples and the
 [compatibility guide](COMPATIBILITY.md) to assess upgrade impact.
 
+Run `./eng/Test-ComponentStyling.ps1` to check template names, lookup types,
+component resource names and theme parity. Run
+`./eng/tests/ComponentStyling.Tests.ps1` to include failure cases.
+
 Run `./eng/Test-ComponentSources.ps1` from the repository root with PowerShell 7.4+
 for a quick check before building. Use `-Slug hex-editor` to focus on one package
 after catalog discovery. It checks nonempty guide and NuGet readme files, root

@@ -22,9 +22,9 @@
                 <ControlTemplate TargetType="MenuFlyoutPresenter">
                     <Grid primitives:NativeMenuSearch.IsEnabled="True" Background="Transparent">
                         <!--  Keep the chrome on the popup's single-child path for backdrop clipping.  -->
-                        <Grid x:Name="SearchMenuSurface">
+                        <Grid x:Name="PART_SearchMenuSurface">
                             <Border
-                                x:Name="SearchMenuChrome"
+                                x:Name="PART_SearchMenuChrome"
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
@@ -35,7 +35,7 @@
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
                                     <Border
-                                        x:Name="SearchMenuBackdrop"
+                                        x:Name="PART_SearchMenuBackdrop"
                                         Grid.RowSpan="2"
                                         AutomationProperties.AccessibilityView="Raw"
                                         Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
@@ -60,9 +60,9 @@
                                         Grid.Row="1"
                                         BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                                         BorderThickness="0,1,0,0"
-                                        Visibility="{Binding ElementName=SearchResultCount, Path=Visibility}">
+                                        Visibility="{Binding ElementName=PART_SearchResultCount, Path=Visibility}">
                                         <TextBlock
-                                            x:Name="SearchResultCount"
+                                            x:Name="PART_SearchResultCount"
                                             Margin="12,1,12,6"
                                             AutomationProperties.LiveSetting="Polite"
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -77,7 +77,7 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <Style x:Key="SearchFilterItemStyle" TargetType="MenuFlyoutItem">
+    <Style x:Key="SearchableMenuFilterItemStyle" TargetType="MenuFlyoutItem">
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="MinHeight" Value="0" />
@@ -89,32 +89,32 @@
                 <ControlTemplate TargetType="MenuFlyoutItem">
                     <Grid>
                         <Border
-                            x:Name="SearchFilterThemedBackground"
+                            x:Name="PART_SearchFilterThemedBackground"
                             AutomationProperties.AccessibilityView="Raw"
                             Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}"
                             IsHitTestVisible="False" />
                         <Border
-                            x:Name="SearchFilterBackdrop"
+                            x:Name="PART_SearchFilterBackdrop"
                             AutomationProperties.AccessibilityView="Raw"
                             Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
                             IsHitTestVisible="False"
                             Visibility="Collapsed" />
                         <Border
-                            x:Name="SearchFilterHost"
+                            x:Name="PART_SearchFilterHost"
                             Background="{ThemeResource MenuFlyoutPresenterBackground}"
                             BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                             BorderThickness="0,0,0,1">
                             <Border.Resources>
                                 <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts/Controls/MenuFilterBox.xaml" />
                             </Border.Resources>
-                            <TextBox x:Name="SearchFilterBox" Style="{StaticResource MenuFilterBoxStyle}" />
+                            <TextBox x:Name="PART_SearchFilterBox" Style="{StaticResource SearchableMenuFilterBoxStyle}" />
                         </Border>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
-    <Style x:Key="SearchEmptyItemStyle" TargetType="MenuFlyoutItem">
+    <Style x:Key="SearchableMenuEmptyItemStyle" TargetType="MenuFlyoutItem">
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="IsEnabled" Value="False" />
         <Setter Property="MinHeight" Value="0" />

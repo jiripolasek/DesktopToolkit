@@ -11,8 +11,13 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 
 /// <summary>Compares several numeric dimensions on radial spokes.</summary>
 [TemplatePart(Name = "PART_Plot", Type = typeof(Canvas))]
-[TemplatePart(Name = "PART_Legend", Type = typeof(Grid))]
+[TemplatePart(Name = "PART_Legend", Type = typeof(Panel))]
 [TemplatePart(Name = ChartInspectorPresenter.PartName, Type = typeof(Popup))]
+[TemplatePart(Name = "PART_Details", Type = typeof(TextBlock))]
+[TemplateVisualState(Name = "LegendBelow", GroupName = "LegendStates")]
+[TemplateVisualState(Name = "LegendAbove", GroupName = "LegendStates")]
+[TemplateVisualState(Name = "LegendStart", GroupName = "LegendStates")]
+[TemplateVisualState(Name = "LegendBeside", GroupName = "LegendStates")]
 public sealed partial class SpiderChart : Control
 {
     /// <summary>Identifies the <see cref="Data"/> dependency property.</summary>
@@ -89,7 +94,7 @@ public sealed partial class SpiderChart : Control
 
     /// <inheritdoc />
     [WinRT.DynamicWindowsRuntimeCast(typeof(Canvas))]
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Panel))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Popup))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(TextBlock))]
     protected override void OnApplyTemplate()
@@ -100,7 +105,7 @@ public sealed partial class SpiderChart : Control
         if (this.GetTemplateChild("PART_Plot") is Canvas plot)
         {
             this._presenter = new SpiderChartPresenter(
-                this, plot, this.GetTemplateChild("PART_Legend") as Grid, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup,
+                this, plot, this.GetTemplateChild("PART_Legend") as Panel, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup,
                 this.GetTemplateChild("PART_Details") as TextBlock);
             this._presenter.Render();
         }

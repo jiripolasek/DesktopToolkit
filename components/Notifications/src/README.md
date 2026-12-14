@@ -295,12 +295,12 @@ Explicit styles take precedence. Remove the preset and clear any explicit style 
 
 | Dictionary | Named host style | Appearance |
 | --- | --- | --- |
-| `Fluent2.xaml` | `NotificationHostFluent2Style` | Full message, progress, and link actions |
-| `AccentRail.xaml` | `NotificationHostAccentRailStyle` | Rounded corners and a severity rail for non-neutral messages |
-| `Compact.xaml` | `NotificationHostCompactStyle` | Smaller padding and gaps |
-| `Native.xaml` | `NotificationHostNativeStyle` | WinUI InfoBar with its own severity background |
-| `Minimal.xaml` | `NotificationHostMinimalStyle` | Single-line title, actions, progress ring or thin bar, and localized failure feedback |
-| `Acrylic.xaml` | `NotificationHostAcrylicStyle` | Acrylic stack and cards with button actions |
+| `Fluent2.xaml` | `Fluent2NotificationHostStyle` | Full message, progress, and link actions |
+| `AccentRail.xaml` | `AccentRailNotificationHostStyle` | Rounded corners and a severity rail for non-neutral messages |
+| `Compact.xaml` | `CompactNotificationHostStyle` | Smaller padding and gaps |
+| `Native.xaml` | `NativeNotificationHostStyle` | WinUI InfoBar with its own severity background |
+| `Minimal.xaml` | `MinimalNotificationHostStyle` | Single-line title, actions, progress ring or thin bar, and localized failure feedback |
+| `Acrylic.xaml` | `AcrylicNotificationHostStyle` | Acrylic stack and cards with button actions |
 
 To mix styles on one page, merge `NotificationControls.xaml` once. It exposes all the named styles and templates.
 Apply a host style directly or use `BasedOn` to combine settings. For example, this card adds a severity rail and
@@ -314,7 +314,7 @@ buttons to the compact layout.
         </ResourceDictionary.MergedDictionaries>
         <Style x:Key="WorkspaceCardStyle"
                TargetType="controls:NotificationCard"
-               BasedOn="{StaticResource NotificationCardCompactStyle}">
+               BasedOn="{StaticResource CompactNotificationCardStyle}">
             <Setter Property="SeverityIndicatorStyle" Value="{StaticResource NotificationAccentRailStyle}" />
             <Setter Property="ActionTemplate" Value="{StaticResource NotificationActionButtonTemplate}" />
             <Setter Property="DefaultActionTemplate" Value="{StaticResource NotificationDefaultActionButtonTemplate}" />
@@ -322,11 +322,11 @@ buttons to the compact layout.
     </ResourceDictionary>
 </Page.Resources>
 
-<controls:NotificationHost Style="{StaticResource NotificationHostCompactStyle}"
+<controls:NotificationHost Style="{StaticResource CompactNotificationHostStyle}"
                            CardStyle="{StaticResource WorkspaceCardStyle}" />
 ```
 
-Each named host style has a matching card style, such as `NotificationCardCompactStyle`.
+Each named host style has a matching card style, such as `CompactNotificationCardStyle`.
 Use `DefaultNotificationHostStyle` and `DefaultNotificationCardStyle` as starting points for your own styles.
 Set the host's `Background` for the stack backplates and the card's `Background` for its surface.
 For per-message styling, set `CardStyleSelector` to a WinUI `StyleSelector`. Its `SelectStyleCore` receives
@@ -381,7 +381,7 @@ the built-in actions and dismissal button.
 | Host | `PART_HostStack`, `PART_StackDeck`, and `PART_Footer` as grids, `PART_CardsPanel` as a stack panel, `PART_CardsViewport` as a scroll viewer, and `PART_StackToggle` as a toggle button |
 | Card | Optional parts for action content, dismissal, custom icons, the card surface, and the native InfoBar |
 | History | `PART_HistoryList` as a list view. Optional parts include `PART_HistoryDismissAll` and `PART_HistoryClear` as buttons and `PART_HistoryEmpty` and `PART_HistoryOmitted` as text blocks |
-| History row | All parts are optional. Use `PART_HistoryTitle` and `PART_HistoryMessage` for host-managed text, `PART_HistoryDismiss` for dismissal and `PART_HistoryActions` for a panel of actions. Leave the button content unset for automatic dismissal labels. |
+| History row | All parts are optional. Use `PART_HistoryTitle` and `PART_HistoryMessage` for host-managed text, `PART_HistoryDismiss` for dismissal and `PART_HistoryActions` for a panel of actions. Generated buttons follow any custom children in that panel. Leave the button content unset for automatic dismissal labels. |
 
 The control declarations and [default host template](Themes/NotificationHost.xaml) list the remaining optional parts and visual states for
 stack backplates, clipping, and scroll edge effects.

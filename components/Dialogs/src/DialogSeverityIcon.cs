@@ -29,10 +29,10 @@ internal sealed class DialogSeverityIcon
         {
             Source = new Uri("ms-appx:///JPSoftworks.DesktopToolkit.Controls.Dialogs/Themes/DialogHeader.xaml")
         };
-        this._informationIcon = new FontIcon { Glyph = "\uE946", FontSize = IconSize, Style = (Style)resources["InformationIconStyle"] };
-        this._successIcon = new FontIcon { Glyph = "\uE930", FontSize = IconSize, Style = (Style)resources["SuccessIconStyle"] };
-        this._warningIcon = new FontIcon { Glyph = "\uE7BA", FontSize = IconSize, Style = (Style)resources["WarningIconStyle"] };
-        this._errorIcon = new FontIcon { Glyph = "\uEA39", FontSize = IconSize, Style = (Style)resources["ErrorIconStyle"] };
+        this._informationIcon = new FontIcon { Glyph = "\uE946", FontSize = IconSize, Style = (Style)resources["DialogInformationIconStyle"] };
+        this._successIcon = new FontIcon { Glyph = "\uE930", FontSize = IconSize, Style = (Style)resources["DialogSuccessIconStyle"] };
+        this._warningIcon = new FontIcon { Glyph = "\uE7BA", FontSize = IconSize, Style = (Style)resources["DialogWarningIconStyle"] };
+        this._errorIcon = new FontIcon { Glyph = "\uEA39", FontSize = IconSize, Style = (Style)resources["DialogErrorIconStyle"] };
         this.View = new Grid
         {
             Width = IconSize,

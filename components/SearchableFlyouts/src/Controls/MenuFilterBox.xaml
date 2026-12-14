@@ -16,7 +16,7 @@
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
     <Style
-        x:Key="MenuFilterBoxStyle"
+        x:Key="SearchableMenuFilterBoxStyle"
         BasedOn="{StaticResource DefaultTextBoxStyle}"
         TargetType="TextBox">
         <Setter Property="Background" Value="{ThemeResource TextControlBackground}" />

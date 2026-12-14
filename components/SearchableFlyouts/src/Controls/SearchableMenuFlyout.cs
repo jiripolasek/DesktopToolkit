@@ -185,8 +185,8 @@ public sealed partial class SearchableMenuFlyout : MenuFlyout
             Source = new Uri("ms-appx:///JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts/Controls/MenuStyles.xaml")
         };
         this.MenuFlyoutPresenterStyle = (Style)resources["SearchableMenuPresenterStyle"];
-        this._headerStyle = (Style)resources["SearchFilterItemStyle"];
-        this._emptyStyle = (Style)resources["SearchEmptyItemStyle"];
+        this._headerStyle = (Style)resources["SearchableMenuFilterItemStyle"];
+        this._emptyStyle = (Style)resources["SearchableMenuEmptyItemStyle"];
         this.AreOpenCloseAnimationsEnabled = false;
         this.Opening += this.OnOpening;
         WinUIResourceStrings.ObserveChanges(this, this.ApplyOptions);

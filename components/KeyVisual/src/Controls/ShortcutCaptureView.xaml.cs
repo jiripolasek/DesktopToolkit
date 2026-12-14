@@ -49,7 +49,7 @@ internal sealed partial class ShortcutCaptureView : UserControl
         this.EmptyLabel.Text = strings.UnassignedText;
         this.ResetButton.Content = strings.UseDefaultButtonText;
         this.ClearButton.Content = strings.ClearButtonText;
-        this.CapturePreview.KeycapStyle = (Style)this.Resources["CaptureKeycapStyle"];
+        this.CapturePreview.KeycapStyle = (Style)this.Resources["CaptureKeyVisualStyle"];
         this.CapturePreview.KeySpacing = 8;
         this.CaptureInstructions.Text = includeWindowsKey
             ? strings.CaptureWithWindowsKeyInstructions

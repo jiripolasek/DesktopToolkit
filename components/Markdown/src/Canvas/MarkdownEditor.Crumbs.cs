@@ -37,12 +37,12 @@ public sealed partial class MarkdownEditor
     [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
     private void CreateCrumbBar()
     {
-        this._crumbStyle = (Style)this.Resources["DocumentCrumbStyle"];
-        this._activeCrumbStyle = (Style)this.Resources["DocumentCrumbActiveStyle"];
+        this._crumbStyle = (Style)this.Resources["MarkdownEditorCrumbStyle"];
+        this._activeCrumbStyle = (Style)this.Resources["MarkdownEditorCrumbActiveStyle"];
         this._crumbRow = new StackPanel { Orientation = Orientation.Horizontal };
         this._crumbBar = new Border
         {
-            Style = (Style)this.Resources["DocumentCrumbBarStyle"], Child = this._crumbRow, Visibility = Visibility.Collapsed
+            Style = (Style)this.Resources["MarkdownEditorCrumbBarStyle"], Child = this._crumbRow, Visibility = Visibility.Collapsed
         };
         this._extent.Children.Add(this._crumbBar);
     }

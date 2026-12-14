@@ -99,8 +99,8 @@ public sealed partial class MarkdownEditor
     {
         var button = new Button
         {
-            Style = (Style)this.Resources["DocumentInsertStyle"],
-            Content = ((DataTemplate)this.Resources["DocumentInsertGlyph"]).LoadContent(),
+            Style = (Style)this.Resources["MarkdownEditorInsertStyle"],
+            Content = ((DataTemplate)this.Resources["MarkdownEditorInsertGlyphTemplate"]).LoadContent(),
             Width = InsertHandleSize,
             Height = InsertHandleSize,
             MinWidth = 0,

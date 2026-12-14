@@ -27,7 +27,7 @@ internal sealed class ScatterChartPresenter
     private SolidColorBrush[] _seriesBrushes = [];
     private double _radius;
 
-    public ScatterChartPresenter(ScatterChart owner, Canvas plot, Grid? legend, Popup? popup, TextBlock? details)
+    public ScatterChartPresenter(ScatterChart owner, Canvas plot, Panel? legend, Popup? popup, TextBlock? details)
     {
         this._owner = owner;
         this._plot = plot;

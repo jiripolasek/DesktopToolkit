@@ -68,8 +68,8 @@ public sealed partial class PropertyGrid
     public static readonly DependencyProperty HelpContentTemplateProperty = Register(
         nameof(HelpContentTemplate), typeof(DataTemplate), null);
 
-    private Button? _helpButton;
-    private Grid? _helpFooter;
+    private ButtonBase? _helpButton;
+    private UIElement? _helpFooter;
     private Flyout? _openHelp;
     private Grid? _columnHeader;
     private Thumb? _divider;
@@ -92,15 +92,16 @@ public sealed partial class PropertyGrid
         set => this.SetValue(HelpContentTemplateProperty, value);
     }
 
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ButtonBase))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Thumb))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(UIElement))]
     private void AttachTemplateParts()
     {
         this._columnHeader = this.GetTemplateChild("PART_ColumnHeader") as Grid;
         this._divider = this.GetTemplateChild("PART_Divider") as Thumb;
-        this._helpButton = this.GetTemplateChild("PART_Help") as Button;
-        this._helpFooter = this.GetTemplateChild("PART_HelpFooter") as Grid;
+        this._helpButton = this.GetTemplateChild("PART_Help") as ButtonBase;
+        this._helpFooter = this.GetTemplateChild("PART_HelpFooter") as UIElement;
         if (this._divider is not null)
         {
             this._divider.DragDelta += this.OnResize;
@@ -422,7 +423,10 @@ public sealed partial class PropertyGrid
 
         var rowWidth = Math.Max(0, this.ActualWidth - 24);
         this._columnHeader.Visibility = this.IsColumnHeaderVisible && rowWidth >= 300 ? Visibility.Visible : Visibility.Collapsed;
-        this._columnHeader.ColumnDefinitions[0].Width = new GridLength(EffectiveLabelWidth(rowWidth, this.LabelWidth));
+        if (this._columnHeader.ColumnDefinitions.Count > 0)
+        {
+            this._columnHeader.ColumnDefinitions[0].Width = new GridLength(EffectiveLabelWidth(rowWidth, this.LabelWidth));
+        }
     }
 
     internal static double EffectiveLabelWidth(double width, double requested)

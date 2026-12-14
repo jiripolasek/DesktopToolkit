@@ -7,7 +7,7 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.Notifications/Themes/NotificationResources.xaml" />
     </ResourceDictionary.MergedDictionaries>
-    <ControlTemplate x:Key="NotificationCardFluent2Template" TargetType="local:NotificationCard">
+    <ControlTemplate x:Key="Fluent2NotificationCardTemplate" TargetType="local:NotificationCard">
         <Grid>
             <Border
                 x:Name="PART_Surface"
@@ -264,7 +264,7 @@
             </VisualStateManager.VisualStateGroups>
         </Grid>
     </ControlTemplate>
-    <ControlTemplate x:Key="NotificationCardMinimalTemplate" TargetType="local:NotificationCard">
+    <ControlTemplate x:Key="MinimalNotificationCardTemplate" TargetType="local:NotificationCard">
         <Grid>
             <Border
                 x:Name="PART_Surface"
@@ -470,7 +470,7 @@
             </VisualStateManager.VisualStateGroups>
         </Grid>
     </ControlTemplate>
-    <ControlTemplate x:Key="NotificationCardNativeTemplate" TargetType="local:NotificationCard">
+    <ControlTemplate x:Key="NativeNotificationCardTemplate" TargetType="local:NotificationCard">
         <Grid>
             <themes:NotificationInfoBar
                 x:Name="PART_NativeNotice"
@@ -587,43 +587,43 @@
         <Setter Property="ActionPanelStyle" Value="{StaticResource NotificationActionPanelStyle}" />
         <Setter Property="ActionTemplate" Value="{StaticResource NotificationActionLinkTemplate}" />
         <Setter Property="DefaultActionTemplate" Value="{StaticResource NotificationDefaultActionLinkTemplate}" />
-        <Setter Property="Template" Value="{StaticResource NotificationCardFluent2Template}" />
+        <Setter Property="Template" Value="{StaticResource Fluent2NotificationCardTemplate}" />
     </Style>
     <Style BasedOn="{StaticResource DefaultNotificationCardStyle}" TargetType="local:NotificationCard" />
     <Style
-        x:Key="NotificationCardFluent2Style"
+        x:Key="Fluent2NotificationCardStyle"
         BasedOn="{StaticResource DefaultNotificationCardStyle}"
         TargetType="local:NotificationCard" />
     <Style
-        x:Key="NotificationCardAccentRailStyle"
+        x:Key="AccentRailNotificationCardStyle"
         BasedOn="{StaticResource DefaultNotificationCardStyle}"
         TargetType="local:NotificationCard">
         <Setter Property="CornerRadius" Value="{ThemeResource NotificationRoundedCornerRadius}" />
         <Setter Property="SeverityIndicatorStyle" Value="{StaticResource NotificationAccentRailStyle}" />
     </Style>
     <Style
-        x:Key="NotificationCardCompactStyle"
+        x:Key="CompactNotificationCardStyle"
         BasedOn="{StaticResource DefaultNotificationCardStyle}"
         TargetType="local:NotificationCard">
         <Setter Property="Padding" Value="{ThemeResource NotificationCompactPadding}" />
         <Setter Property="DetailSpacing" Value="{ThemeResource NotificationCompactDetailSpacing}" />
     </Style>
     <Style
-        x:Key="NotificationCardNativeStyle"
+        x:Key="NativeNotificationCardStyle"
         BasedOn="{StaticResource DefaultNotificationCardStyle}"
         TargetType="local:NotificationCard">
-        <Setter Property="Template" Value="{StaticResource NotificationCardNativeTemplate}" />
+        <Setter Property="Template" Value="{StaticResource NativeNotificationCardTemplate}" />
     </Style>
     <Style
-        x:Key="NotificationCardMinimalStyle"
+        x:Key="MinimalNotificationCardStyle"
         BasedOn="{StaticResource DefaultNotificationCardStyle}"
         TargetType="local:NotificationCard">
         <Setter Property="Padding" Value="{ThemeResource NotificationCompactPadding}" />
         <Setter Property="CornerRadius" Value="{ThemeResource NotificationRoundedCornerRadius}" />
-        <Setter Property="Template" Value="{StaticResource NotificationCardMinimalTemplate}" />
+        <Setter Property="Template" Value="{StaticResource MinimalNotificationCardTemplate}" />
     </Style>
     <Style
-        x:Key="NotificationCardAcrylicStyle"
+        x:Key="AcrylicNotificationCardStyle"
         BasedOn="{StaticResource DefaultNotificationCardStyle}"
         TargetType="local:NotificationCard">
         <Setter Property="Background" Value="{ThemeResource NotificationAcrylicBackgroundBrush}" />

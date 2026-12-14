@@ -59,7 +59,7 @@ internal sealed class LineChartPresenter
     private long _guideStartedAt;
     private TimeSpan _guideDuration;
 
-    public LineChartPresenter(LineChart owner, Canvas plot, Grid? legend, TextBlock? details, Popup? popup)
+    public LineChartPresenter(LineChart owner, Canvas plot, Panel? legend, TextBlock? details, Popup? popup)
     {
         this._owner = owner;
         this._plot = plot;

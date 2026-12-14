@@ -9,8 +9,8 @@ using Microsoft.UI.Xaml.Controls;
 namespace JPSoftworks.DesktopToolkit.Controls;
 
 /// <summary>Displays selectable Markdown with the same Win2D document layout as the editor.</summary>
-[TemplatePart(Name = "PART_Surface", Type = typeof(Grid))]
-[TemplatePart(Name = "PART_FindHost", Type = typeof(Grid))]
+[TemplatePart(Name = "PART_Surface", Type = typeof(Panel))]
+[TemplatePart(Name = "PART_FindHost", Type = typeof(Panel))]
 public sealed partial class MarkdownViewer : Control
 {
     /// <summary>Occurs before a Markdown block is rendered. Set the event's Element to supply a native replacement.</summary>
@@ -181,14 +181,14 @@ public sealed partial class MarkdownViewer : Control
     }
 
     /// <inheritdoc />
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Panel))]
     protected override void OnApplyTemplate()
     {
         this.DetachViewport();
         base.OnApplyTemplate();
         this._findBar = null;
-        this._findHost = this.GetTemplateChild("PART_FindHost") as Grid;
-        this._surface = this.GetTemplateChild("PART_Surface") as Grid;
+        this._findHost = this.GetTemplateChild("PART_FindHost") as Panel;
+        this._surface = this.GetTemplateChild("PART_Surface") as Panel;
         this.Render();
     }
 

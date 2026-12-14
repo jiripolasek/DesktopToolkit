@@ -7,11 +7,22 @@ using JPSoftworks.DesktopToolkit.PropertyEditing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Windows.System;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
+[TemplatePart(Name = "PART_Layout", Type = typeof(Grid))]
+[TemplatePart(Name = "PART_BranchGuides", Type = typeof(Grid))]
+[TemplatePart(Name = "PART_LabelPanel", Type = typeof(Grid))]
+[TemplatePart(Name = "PART_Expand", Type = typeof(ButtonBase))]
+[TemplatePart(Name = "PART_ExpandGlyph", Type = typeof(FontIcon))]
+[TemplatePart(Name = "PART_Label", Type = typeof(TextBlock))]
+[TemplatePart(Name = "PART_ExpandLabel", Type = typeof(TextBlock))]
+[TemplatePart(Name = "PART_Error", Type = typeof(TextBlock))]
+[TemplatePart(Name = "PART_Editor", Type = typeof(ContentControl))]
+[TemplatePart(Name = "PART_Reset", Type = typeof(ButtonBase))]
 public sealed partial class PropertyGridRow : Control
 {
     private readonly PropertyEntry _entry;
@@ -20,12 +31,12 @@ public sealed partial class PropertyGridRow : Control
     private Action? _resetTooltip;
     private Grid? _layout;
     private Grid? _labelPanel;
-    private Button? _expand;
+    private ButtonBase? _expand;
     private FontIcon? _expandGlyph;
     private TextBlock? _label;
     private TextBlock? _expandLabel;
     private TextBlock? _error;
-    private Button? _reset;
+    private ButtonBase? _reset;
     private ContentControl? _host;
     private FrameworkElement? _editor;
     private bool _updating;
@@ -162,7 +173,7 @@ public sealed partial class PropertyGridRow : Control
     }
 
     /// <inheritdoc />
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ButtonBase))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(ContentControl))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(FontIcon))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
@@ -194,7 +205,7 @@ public sealed partial class PropertyGridRow : Control
             this._labelPanel.SizeChanged += this.OnGuideSizeChanged;
         }
 
-        this._expand = this.GetTemplateChild("PART_Expand") as Button;
+        this._expand = this.GetTemplateChild("PART_Expand") as ButtonBase;
         this._expandGlyph = this.GetTemplateChild("PART_ExpandGlyph") as FontIcon;
         if (this._expand is not null)
         {
@@ -216,7 +227,7 @@ public sealed partial class PropertyGridRow : Control
 
         this._error = this.GetTemplateChild("PART_Error") as TextBlock;
         this._host = this.GetTemplateChild("PART_Editor") as ContentControl;
-        this._reset = this.GetTemplateChild("PART_Reset") as Button;
+        this._reset = this.GetTemplateChild("PART_Reset") as ButtonBase;
         this._resetTooltip = PropertyGrid.DefaultLabel(this._reset, ToolTipService.ToolTipProperty, "ResetToDefault");
         this._resetTooltip?.Invoke();
         if (this._reset is not null)
@@ -685,9 +696,7 @@ public sealed partial class PropertyGridRow : Control
     {
         if (this._layout?.ColumnDefinitions.Count != 3
             || this._label is null
-            || this._host is null
-            || this._reset is null
-            || this._error is null)
+            || this._host is null)
         {
             return;
         }
@@ -704,8 +713,16 @@ public sealed partial class PropertyGridRow : Control
         var labelContainer = (FrameworkElement?)this._labelPanel ?? this._label;
         Grid.SetColumnSpan(labelContainer, stacked ? 3 : 1);
         Grid.SetRow(this._host, stacked ? 1 : 0);
-        Grid.SetRow(this._reset, stacked ? 1 : 0);
-        Grid.SetRow(this._error, stacked ? 2 : 1);
+        if (this._reset is not null)
+        {
+            Grid.SetRow(this._reset, stacked ? 1 : 0);
+        }
+
+        if (this._error is not null)
+        {
+            Grid.SetRow(this._error, stacked ? 2 : 1);
+        }
+
         labelContainer.Margin = new Thickness(indent, 0, stacked ? 0 : 8, stacked ? 4 : 0);
         this.UpdateBranchGuides();
     }

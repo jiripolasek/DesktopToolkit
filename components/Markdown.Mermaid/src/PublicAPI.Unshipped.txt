@@ -5,3 +5,8 @@ JPSoftworks.DesktopToolkit.Controls.MermaidCodeHighlighter.Highlight(string! lan
 JPSoftworks.DesktopToolkit.Controls.MermaidCodeHighlighter.Languages.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage!>!
 JPSoftworks.DesktopToolkit.Controls.MermaidCodeHighlighter.MermaidCodeHighlighter(JPSoftworks.DesktopToolkit.Controls.IMarkdownCodeHighlighter? fallback = null) -> void
 static JPSoftworks.DesktopToolkit.Controls.MermaidBlockExtension.Create() -> JPSoftworks.DesktopToolkit.Controls.MarkdownBlockExtension!
+JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid.JPSoftworks_DesktopToolkit_Controls_Markdown_Mermaid_XamlTypeInfo.XamlMetaDataProvider
+JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid.JPSoftworks_DesktopToolkit_Controls_Markdown_Mermaid_XamlTypeInfo.XamlMetaDataProvider.XamlMetaDataProvider() -> void
+~JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid.JPSoftworks_DesktopToolkit_Controls_Markdown_Mermaid_XamlTypeInfo.XamlMetaDataProvider.GetXamlType(System.Type type) -> Microsoft.UI.Xaml.Markup.IXamlType
+~JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid.JPSoftworks_DesktopToolkit_Controls_Markdown_Mermaid_XamlTypeInfo.XamlMetaDataProvider.GetXamlType(string fullName) -> Microsoft.UI.Xaml.Markup.IXamlType
+~JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid.JPSoftworks_DesktopToolkit_Controls_Markdown_Mermaid_XamlTypeInfo.XamlMetaDataProvider.GetXmlnsDefinitions() -> Microsoft.UI.Xaml.Markup.XmlnsDefinition[]

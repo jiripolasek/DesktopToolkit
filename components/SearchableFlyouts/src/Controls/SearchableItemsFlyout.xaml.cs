@@ -389,7 +389,7 @@ public sealed partial class SearchableItemsFlyout : Flyout
 
         this.LayoutRoot.Width = double.IsFinite(this.FlyoutWidth) ? Math.Max(160, this.FlyoutWidth) : 280;
         this.ItemsList.ItemContainerStyle
-            = this.IsSelectionOnly ? (Style)this.LayoutRoot.Resources["ChoiceItemStyle"] : this._menuItemStyle;
+            = this.IsSelectionOnly ? (Style)this.LayoutRoot.Resources["SearchableFlyoutChoiceItemStyle"] : this._menuItemStyle;
         if (this.IsSelectionOnly)
         {
             // Add to the 2-DIP row margin to match the 5-DIP side inset.

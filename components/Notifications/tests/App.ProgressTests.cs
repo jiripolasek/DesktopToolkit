@@ -190,7 +190,7 @@ public sealed partial class App
         host.Strings = new NotificationStrings { Busy = "Preparing", Progress = "Report progress", ProgressFormat = "Done {0:P0}" };
         foreach (var preset in Presets)
         {
-            host.Style = (Style)this.Resources[$"NotificationHost{preset}Style"];
+            host.Style = (Style)this.Resources[$"{preset}NotificationHostStyle"];
             var notice = new Notification { Title = "Export", Severity = NotificationSeverity.Neutral };
             var handle = session.ShowProgress(notice);
             var reporter = handle.Progress;

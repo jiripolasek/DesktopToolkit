@@ -3,7 +3,7 @@
         <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.Markdown/Themes/MarkdownAlertIcons.xaml" />
     </ResourceDictionary.MergedDictionaries>
     <Style
-        x:Key="DocumentGripStyle"
+        x:Key="MarkdownEditorGripStyle"
         BasedOn="{StaticResource SubtleButtonStyle}"
         TargetType="Button">
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -11,13 +11,13 @@
     </Style>
     <!--  The block grip stays faint until hovered, so it does not compete with the text.  -->
     <Style
-        x:Key="DocumentBlockGripStyle"
-        BasedOn="{StaticResource DocumentGripStyle}"
+        x:Key="MarkdownEditorBlockGripStyle"
+        BasedOn="{StaticResource MarkdownEditorGripStyle}"
         TargetType="Button">
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
     </Style>
     <!--  A solid disc so the (+) reads over table borders and text; it fills with the accent on hover.  -->
-    <Style x:Key="DocumentInsertStyle" TargetType="Button">
+    <Style x:Key="MarkdownEditorInsertStyle" TargetType="Button">
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -59,14 +59,14 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <DataTemplate x:Key="DocumentInsertGlyph">
+    <DataTemplate x:Key="MarkdownEditorInsertGlyphTemplate">
         <PathIcon
             Width="8"
             Height="8"
             Data="M3.4,0 H4.6 V3.4 H8 V4.6 H4.6 V8 H3.4 V4.6 H0 V3.4 H3.4 Z" />
     </DataTemplate>
     <!--  The breadcrumb above the grip; opaque, since it overlays the line above the block.  -->
-    <Style x:Key="DocumentCrumbBarStyle" TargetType="Border">
+    <Style x:Key="MarkdownEditorCrumbBarStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource SolidBackgroundFillColorTertiaryBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -74,7 +74,7 @@
         <Setter Property="Padding" Value="2,1" />
     </Style>
     <Style
-        x:Key="DocumentCrumbStyle"
+        x:Key="MarkdownEditorCrumbStyle"
         BasedOn="{StaticResource SubtleButtonStyle}"
         TargetType="Button">
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -86,23 +86,23 @@
         <Setter Property="CornerRadius" Value="3" />
     </Style>
     <Style
-        x:Key="DocumentCrumbActiveStyle"
-        BasedOn="{StaticResource DocumentCrumbStyle}"
+        x:Key="MarkdownEditorCrumbActiveStyle"
+        BasedOn="{StaticResource MarkdownEditorCrumbStyle}"
         TargetType="Button">
         <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
-    <Style x:Key="GripSurfaceStyle" TargetType="Border">
+    <Style x:Key="MarkdownEditorGripSurfaceStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource SolidBackgroundFillColorSecondaryBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="4.5" />
     </Style>
-    <DataTemplate x:Key="DocumentEllipsisGrip">
+    <DataTemplate x:Key="MarkdownEditorEllipsisGripTemplate">
         <Border
             Width="20"
             Height="9"
-            Style="{StaticResource GripSurfaceStyle}">
+            Style="{StaticResource MarkdownEditorGripSurfaceStyle}">
             <Path
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
@@ -126,15 +126,15 @@
             </Path>
         </Border>
     </DataTemplate>
-    <DataTemplate x:Key="ImageSizeFeedback">
-        <Border Padding="5,1" Style="{StaticResource GripSurfaceStyle}">
+    <DataTemplate x:Key="MarkdownEditorImageSizeFeedbackTemplate">
+        <Border Padding="5,1" Style="{StaticResource MarkdownEditorGripSurfaceStyle}">
             <TextBlock
                 Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                 Style="{StaticResource CaptionTextBlockStyle}"
                 Text="{Binding}" />
         </Border>
     </DataTemplate>
-    <DataTemplate x:Key="DocumentBlockGrip">
+    <DataTemplate x:Key="MarkdownEditorBlockGripTemplate">
         <PathIcon Width="8" Height="12">
             <PathIcon.Data>
                 <GeometryGroup>
@@ -166,7 +166,7 @@
             </PathIcon.Data>
         </PathIcon>
     </DataTemplate>
-    <DataTemplate x:Key="MarkdownSelectionDragBadge">
+    <DataTemplate x:Key="MarkdownSelectionDragBadgeTemplate">
         <Border
             Padding="6,2"
             HorizontalAlignment="Left"
@@ -183,11 +183,11 @@
             </Border.RenderTransform>
             <StackPanel Orientation="Horizontal" Spacing="4">
                 <FontIcon
-                    x:Name="DragGlyph"
+                    x:Name="PART_DragGlyph"
                     FontSize="12"
                     Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                 <TextBlock
-                    x:Name="DragLabel"
+                    x:Name="PART_DragLabel"
                     Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                     Style="{StaticResource CaptionTextBlockStyle}" />
             </StackPanel>

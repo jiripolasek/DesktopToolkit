@@ -162,9 +162,14 @@ calendars, or keep `PART_StartDate` and `PART_EndDate` (`CalendarDatePicker`)
 for date fields. Custom templates can bind `CalendarView.Style` or
 `CalendarDatePicker.CalendarViewStyle` to the picker's `CalendarViewStyle`.
 `RangeHighlightBrush` and `RangeEndpointBrush` style inline
-day cells. Keep `PART_Apply` (`Button`) for committing. Include `PART_Presets`
-(`ComboBox`), `PART_Error` (`TextBlock`), and `PART_Cancel` (`Button`) for
+day cells. Keep `PART_Apply` (`ButtonBase`) for committing. Include `PART_Presets`
+(`ComboBox`), `PART_Error` (`TextBlock`), and `PART_Cancel` (`ButtonBase`) for
 presets, validation feedback, and an explicit dismissal action. The optional
 `PART_RangeSummary` (`TextBlock`) displays the live draft summary. Use
 `PART_FlyoutHeader` and `PART_FlyoutFooter` (`ContentPresenter`) to host the
-optional custom content.
+optional custom content. The optional `PART_StartCalendarLabel` and
+`PART_EndCalendarLabel` text blocks receive localized headings. Place a
+`PART_PresetLabel` text block in the preset combo box header to localize it.
+Override `CalendarDateRangePickerRangeHighlightBrush` and
+`CalendarDateRangePickerRangeEndpointBrush` for custom day markers. In high
+contrast the defaults underline the dates with a thicker mark at each endpoint.

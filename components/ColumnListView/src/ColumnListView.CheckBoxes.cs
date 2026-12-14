@@ -25,7 +25,7 @@ public sealed partial class ColumnListView
     internal ControlTemplate IdleOverlayCheckBoxTemplate
     {
         [WinRT.DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
-        get => (ControlTemplate)this.Resources["IdleOverlayCheckBoxTemplate"];
+        get => (ControlTemplate)this.Resources["ColumnListViewIdleOverlayCheckBoxTemplate"];
     }
 
     private bool SupportsMultipleSelection => this.Items.SelectionMode is ListViewSelectionMode.Extended or ListViewSelectionMode.Multiple;
@@ -190,7 +190,7 @@ public sealed partial class ColumnListView
         {
             if (row is not Grid { Children.Count: 2 } grid
                 || grid.Children[0] is not CheckBox box
-                || grid.Children[1] is not Border { Name: "CheckedCompactContent" } host)
+                || grid.Children[1] is not Border { Name: "PART_CheckedCompactContent" } host)
             {
                 return;
             }

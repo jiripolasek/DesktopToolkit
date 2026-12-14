@@ -336,6 +336,7 @@ public partial class App : Application
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
     private async Task VerifyRestoredRowHighlight(PropertyGrid grid)
     {
         var first = PropertyEntry.Text("first", "First", () => "A");
@@ -349,6 +350,10 @@ public partial class App : Application
         secondRow.Template = template;
         firstRow.ApplyTemplate();
         secondRow.ApplyTemplate();
+        var layout = (Grid?)Find(firstRow, "PART_Layout");
+        if (layout is null || !layout.ColumnDefinitions[0].Width.IsAbsolute)
+            throw new InvalidOperationException("The row skipped layout without optional reset and error parts.");
+
         var firstMark = Find(firstRow, "SelectionMark") ?? throw new InvalidOperationException("Missing first row highlight.");
         var secondMark = Find(secondRow, "SelectionMark") ?? throw new InvalidOperationException("Missing second row highlight.");
 
@@ -364,6 +369,13 @@ public partial class App : Application
         if (grid.SelectedProperty is not null || firstMark.Opacity != 0 || secondMark.Opacity != 0)
             throw new InvalidOperationException("Restoring an empty selection left a row highlighted.");
         Console.WriteLine("PASS Restored selection updates the highlight on existing rows.");
+
+        var simple = new PropertyGrid { Template = (ControlTemplate)this.Resources["SimpleHeaderTemplate"] };
+        simple.ApplyTemplate();
+        simple.Measure(new Windows.Foundation.Size(500, 300));
+        simple.Arrange(new Windows.Foundation.Rect(0, 0, 500, 300));
+        simple.IsColumnHeaderVisible = false;
+        Console.WriteLine("PASS A custom header can omit column definitions.");
     }
 
     private static async Task<FrameworkElement> WaitFor(PropertyGrid grid, string id, Func<FrameworkElement, bool>? ready = null)

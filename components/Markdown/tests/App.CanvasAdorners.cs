@@ -366,7 +366,7 @@ public partial class App
         view.LoadSource(source);
         var session = view.Session;
         var badge = Visuals<Border>(view).Single(b => b.Name == "SelectionDragBadge");
-        var label = Visuals<TextBlock>(badge).Single(t => t.Name == "DragLabel");
+        var label = Visuals<TextBlock>(badge).Single(t => t.Name == "PART_DragLabel");
         var cursorProperty = typeof(UIElement).GetProperty("ProtectedCursor", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
         InputSystemCursorShape? Cursor()

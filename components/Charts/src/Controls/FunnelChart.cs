@@ -11,8 +11,12 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 
 /// <summary>Compares ordered stages as bands or connected ribbons proportional to their values.</summary>
 [TemplatePart(Name = "PART_Plot", Type = typeof(Canvas))]
-[TemplatePart(Name = "PART_Legend", Type = typeof(Grid))]
+[TemplatePart(Name = "PART_Legend", Type = typeof(Panel))]
 [TemplatePart(Name = ChartInspectorPresenter.PartName, Type = typeof(Popup))]
+[TemplateVisualState(Name = "LegendBelow", GroupName = "LegendStates")]
+[TemplateVisualState(Name = "LegendAbove", GroupName = "LegendStates")]
+[TemplateVisualState(Name = "LegendStart", GroupName = "LegendStates")]
+[TemplateVisualState(Name = "LegendBeside", GroupName = "LegendStates")]
 public sealed partial class FunnelChart : Control
 {
     /// <summary>Identifies the <see cref="Data"/> dependency property.</summary>
@@ -132,7 +136,7 @@ public sealed partial class FunnelChart : Control
     /// <inheritdoc />
     [WinRT.DynamicWindowsRuntimeCast(typeof(Canvas))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Popup))]
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Panel))]
     protected override void OnApplyTemplate()
     {
         this._presenter?.Detach();
@@ -144,7 +148,7 @@ public sealed partial class FunnelChart : Control
             this._presenter = new(
                 this, plot, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup,
                 (presenter, bounds) => FunnelChartRenderer.Draw(this, presenter, bounds));
-            if (this.GetTemplateChild("PART_Legend") is Grid legend)
+            if (this.GetTemplateChild("PART_Legend") is Panel legend)
             {
                 this._legend = new ChartLegendHost(this, legend);
             }

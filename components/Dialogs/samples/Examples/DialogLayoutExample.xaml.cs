@@ -70,7 +70,7 @@ public sealed partial class DialogLayoutExample : Page
         };
         if (this.StretchButtons.IsChecked == true)
         {
-            layout.Style = (Style)this.Resources["DialogLayoutStretchedButtonsStyle"];
+            layout.Style = (Style)this.Resources["StretchedButtonsDialogLayoutStyle"];
         }
 
         field.TextChanged += (_, _) => layout.ShowError(null);

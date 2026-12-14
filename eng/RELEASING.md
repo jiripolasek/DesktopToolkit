@@ -19,7 +19,9 @@ so a removed grant fails the test.
 
 Run **Actions > Prepare release** on `main`. Enter a newer version such as `0.1.0-preview.6`. The default dry run shows the diff without using any release credentials. Clear **Preview the diff** to create a draft PR from `feature/release-v0.1.0-preview.6`. The workflow never overwrites an existing branch.
 
-Review the draft changelog and install examples. By default the script lists first-parent commit subjects since the current catalog tag. Turn off **Draft changelog entries** to write the notes yourself. Mark the PR ready, merge it and wait for full CI on its merge commit.
+You can collect notes under a single `## Unreleased` heading at the top of `CHANGELOG.md`. Preparation replaces that heading with the new version and keeps the notes. By default it lists first-parent commit subjects since the current catalog tag above those notes. Turn off **Draft changelog entries** or pass `-SkipNotes` to keep only the hand-written notes. If the section is empty or absent, this option leaves a placeholder to complete.
+
+Review the draft changelog and install examples. Mark the PR ready, merge it and wait for full CI on its merge commit.
 
 For local preparation, run `./eng/Prepare-Release.ps1 -Version 0.1.0-preview.6` in a checkout with tags and full history. Add `-SkipNotes` to skip history lookup. This edits the files locally. To also create the PR, start from clean, up-to-date `main` and add `-OpenPullRequest -Repository jiripolasek/DesktopToolkit` with GitHub CLI authenticated.
 

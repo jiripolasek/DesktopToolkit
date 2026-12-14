@@ -25,7 +25,7 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 [TemplatePart(Name = HeaderPresenterPart, Type = typeof(ContentPresenter))]
 [TemplatePart(Name = HeaderScrollPart, Type = typeof(ScrollViewer))]
 [TemplatePart(Name = SelectionLayerPart, Type = typeof(Canvas))]
-[TemplatePart(Name = SelectionRectanglePart, Type = typeof(Border))]
+[TemplatePart(Name = SelectionRectanglePart, Type = typeof(FrameworkElement))]
 public sealed partial class ColumnListView : Control
 {
     /// <summary>Raised when a sortable header is clicked; the host re-sorts and sets <see cref="SortColumnId" />.</summary>
@@ -325,7 +325,7 @@ public sealed partial class ColumnListView : Control
     private DataTemplate RowTemplate
     {
         [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
-        get => (DataTemplate)this.Resources["ColumnRowTemplate"];
+        get => (DataTemplate)this.Resources["ColumnListViewRowTemplate"];
     }
 
     private int SelectedItemCount => this.Items.SelectedItems?.Count
@@ -667,7 +667,7 @@ public sealed partial class ColumnListView : Control
         }
 
         this._specs = this.Columns.Select(column => column.ToSpec()).ToArray();
-        this.Header.Rebuild(this, this.Columns, this.EffectiveColumnHeaderStyle, (Style)this.Resources["ColumnHeaderSortIconStyle"]);
+        this.Header.Rebuild(this, this.Columns, this.EffectiveColumnHeaderStyle, (Style)this.Resources["ColumnListViewColumnHeaderSortIconStyle"]);
         this.ObserveColumnLabels(this.IsLoaded);
         this._layout = (this.Layout as ColumnLayout ?? ColumnLayout.Default(this._specs)).Normalize(this._specs);
         this.Arrange();
@@ -785,7 +785,7 @@ public sealed partial class ColumnListView : Control
         this.Header.Visibility = columns ? Visibility.Visible : Visibility.Collapsed;
         var template = columns || this.CompactItemTemplate is null ? this.RowTemplate :
             this.EffectiveCheckBoxes == SelectionCheckBoxMode.Default ? this.CompactItemTemplate :
-            (DataTemplate)this.Resources["CheckedCompactTemplate"];
+            (DataTemplate)this.Resources["ColumnListViewCheckedCompactTemplate"];
         if (this.Items.ItemTemplate != template)
         {
             this.Items.ItemTemplate = template;
