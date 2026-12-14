@@ -526,6 +526,7 @@ public partial class HexEditor
     private void Menu_Opening(object? sender, object args)
     {
         this._menuOpen = true;
+        this.UpdateFieldState();
         this.ClearHover();
         this._undoItem.Visibility = this._redoItem.Visibility = this.IsReadOnly ? Visibility.Collapsed : Visibility.Visible;
         this._undoItem.IsEnabled = this.CanUndo;
@@ -540,6 +541,7 @@ public partial class HexEditor
     {
         this._menuOpen = false;
         this._menuOffset = null;
+        this.UpdateFieldState();
     }
 
     private void CopyOffset_Click(object sender, RoutedEventArgs args) => this.CopyOffset(this._menuOffset ?? this._buffer.Caret);
