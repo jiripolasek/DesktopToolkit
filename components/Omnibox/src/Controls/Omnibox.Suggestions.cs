@@ -714,6 +714,7 @@ public sealed partial class Omnibox
             return;
         }
 
+        var preview = this.PreviewText;
         this.ClearSuggestions();
         string? text = submission.UpdateText ? submission.Text : null;
         if (this.SubmissionHandler is { } handle)
@@ -730,7 +731,7 @@ public sealed partial class Omnibox
 
                 if (!result.Accepted)
                 {
-                    this.FinishRejectedSubmission();
+                    this.FinishRejectedSubmission(preview);
                     return;
                 }
 
@@ -740,7 +741,7 @@ public sealed partial class Omnibox
             {
                 if (ReferenceEquals(this._submission, request))
                 {
-                    this.FinishRejectedSubmission();
+                    this.FinishRejectedSubmission(preview);
                     this.InteractionFailed?.Invoke(this, exception);
                 }
 
@@ -757,7 +758,7 @@ public sealed partial class Omnibox
 
         if (chosen is not null && !this.IsSelectable(chosen))
         {
-            this.FinishRejectedSubmission();
+            this.FinishRejectedSubmission(preview);
             return;
         }
 
@@ -788,11 +789,15 @@ public sealed partial class Omnibox
         }
     }
 
-    private void FinishRejectedSubmission()
+    private void FinishRejectedSubmission(string? preview)
     {
         if (this.IsDisplayModeEnabled && !this.HasEditorFocus)
         {
             this.ResetEditor(restoreFocus: false);
+        }
+        else if (this.InputText == preview && this._suggestionsList is { } list)
+        {
+            this.RestoreDraft(list);
         }
     }
 

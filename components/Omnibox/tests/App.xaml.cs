@@ -89,6 +89,8 @@ public partial class App : Application
             Console.WriteLine("PASS Command availability failure disables the row and preserves editing");
             await this.VerifyEditStateAsync();
             Console.WriteLine("PASS Observable edit state and focus after delayed rejection");
+            await this.VerifyRejectedPreviewAsync();
+            Console.WriteLine("PASS Rejected suggestion restores the focused draft");
             await this.VerifySuggestionIdentityAsync();
             Console.WriteLine("PASS Localized actions and submission preserve provider identity");
             await this.VerifySuggestionFocusTransferAsync();
@@ -476,6 +478,35 @@ public partial class App : Application
         Check(command.IsObserved, "The active edit lost its command subscription.");
         host.CancelEdit();
         Check(!command.IsObserved, "Cancellation kept the command subscription.");
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(AutoSuggestBox))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(TextBox))]
+    private async Task VerifyRejectedPreviewAsync()
+    {
+        var host = new Omnibox { Text = "design", IsDisplayModeEnabled = true, ShowSuggestionsOnOpen = true };
+        var suggestion = new OmniboxSuggestion("Design review");
+        host.SuggestionProvider = (_, _) => Task.FromResult<IReadOnlyList<OmniboxSuggestion>>(new[] { suggestion });
+        OmniboxQuerySubmittedEventArgs? submission = null;
+        host.SubmissionHandler = (args, _) =>
+        {
+            submission = args;
+            return Task.FromResult(new OmniboxSubmissionResult(false));
+        };
+        this._window.Content = host;
+        host.BeginEdit();
+        await WaitUntilAsync(() => FindOpen<ListView>(host, "SuggestionsList")?.Items.Count == 1, "Missing preview result.");
+        var editor = FindPart<AutoSuggestBox>(host, "PART_Editor");
+        var input = FindPart<TextBox>(editor, "TextBox");
+        host.Text = "Home";
+        InvokeResult(FindOpen<ListView>(host, "SuggestionsList")!);
+        await WaitUntilAsync(() => submission is not null, "The preview was not submitted.");
+        await WaitForLayoutAsync(host);
+        Check(submission!.Query.Text == "design" && ReferenceEquals(submission.Suggestion, suggestion),
+            "Submission lost the original query or suggestion.");
+        Check(host.IsEditing && input.FocusState != FocusState.Unfocused && host.Text == "Home" && host.QueryText == "design" &&
+            editor.Text == "design" && input.Text == "design",
+            $"Rejection did not restore the draft. Text='{host.Text}', query='{host.QueryText}', editor='{editor.Text}', input='{input.Text}'.");
     }
 
     private async Task VerifyEditStateAsync()
