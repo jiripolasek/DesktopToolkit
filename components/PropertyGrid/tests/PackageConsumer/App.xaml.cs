@@ -103,6 +103,7 @@ public partial class App : Application
             await this.VerifyParentText(grid);
 #if CONTROLS_BUNDLE
             await VerifyDialogs(grid);
+            await this.VerifyNavigationAsync();
 #endif
         }
         catch (Exception error)

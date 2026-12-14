@@ -32,6 +32,8 @@ Badges show the latest published NuGet versions.
 | <img src="art/package-icons/alert_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Dialogs](components/Dialogs/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Dialogs` | In development |
 | <img src="art/package-icons/info_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [InfoLabel](components/InfoLabel/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.InfoLabel` | [![InfoLabel on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.InfoLabel?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.InfoLabel) |
 | <img src="art/package-icons/keyboard_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [KeyVisual](components/KeyVisual/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.KeyVisual` | [![KeyVisual on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.KeyVisual?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.KeyVisual) |
+| <img src="art/package-icons/box_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Breadcrumbs Bar](components/BreadcrumbsBar/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar` | In development |
+| <img src="art/package-icons/search_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Omnibox](components/Omnibox/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Omnibox` | In development |
 | <img src="art/package-icons/settings_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Property Grid](components/PropertyGrid/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.PropertyGrid` | [![Property Grid on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.PropertyGrid?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.PropertyGrid) |
 | <img src="art/package-icons/search_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Searchable Flyouts](components/SearchableFlyouts/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts` | [![Searchable Flyouts on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts) |
 | <img src="art/package-icons/paint_brush_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [WinUI Styles](components/Styles/src/README.md) | `JPSoftworks.DesktopToolkit.Styles` | [![WinUI Styles on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Styles?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Styles) |
@@ -56,7 +58,7 @@ Badges show the latest published NuGet versions.
 
 ### Controls and styles
 
-The [Controls bundle](components/Controls/src/README.md) installs the packages below together. Dialogs is available in local builds while the next release is in development.
+The [Controls bundle](components/Controls/src/README.md) installs the packages below together.
 
 - **Searchable Flyouts** adds filtering to command menus and dropdowns, including virtualized lists for large item sets.
 - **KeyVisual** renders keycaps, presents shortcuts inline, and lets users capture and edit keyboard shortcuts.
@@ -64,6 +66,8 @@ The [Controls bundle](components/Controls/src/README.md) installs the packages b
 - **ColumnListView** displays virtualized rows with configurable columns, multi-selection, and inline editing.
 - **Dialogs** provides content dialogs with validation and a shared layout for in-app dialogs, modal windows, and non-modal windows.
 - **InfoLabel** adds a native help tooltip beside a field or label.
+- **Breadcrumbs Bar** displays a hierarchy with searchable child menus and overflow.
+- **Omnibox** supports search, scoped commands, and editable locations. Put a BreadcrumbsBar in its display slot to make an editable address bar.
 - **Property Grid** groups editable properties by category and shows which values differ across selected objects.
 - **WinUI Styles** includes a pill-shaped search box with a leading magnifier and a Microsoft Store-style navigation rail.
 
@@ -89,17 +93,19 @@ Show save confirmations, status messages, or a report link with [Toast Windows](
 
 ## Installation
 
-Run the commands for the preview packages you want to use from your WinUI app project. The Controls bundle supports .NET 8, .NET 10, and .NET 11 on Windows 10 version 2004 or later. See the package guides above for individual requirements.
+These examples target the unreleased preview.6 packages. [Build and configure the local feed](eng/README.md#build-and-run) or select a published version from the package table. Dialogs, Breadcrumbs Bar, Omnibox, and In-App Notifications require the new package set.
+
+Run the commands for the packages you want to use from your WinUI app project. The Controls bundle supports .NET 8, .NET 10, and .NET 11 on Windows 10 version 2004 or later. See the package guides above for individual requirements.
 
 ```powershell
-dotnet add package JPSoftworks.DesktopToolkit.Controls --version 0.1.0-preview.5
-dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown --version 0.1.0-preview.5
-dotnet add package JPSoftworks.DesktopToolkit.Controls.HexEditor --version 0.1.0-preview.5
-dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --version 0.1.0-preview.5
-dotnet add package JPSoftworks.DesktopToolkit.ToastWindows --version 0.1.0-preview.5
+dotnet add package JPSoftworks.DesktopToolkit.Controls --version 0.1.0-preview.6
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown --version 0.1.0-preview.6
+dotnet add package JPSoftworks.DesktopToolkit.Controls.HexEditor --version 0.1.0-preview.6
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --version 0.1.0-preview.6
+dotnet add package JPSoftworks.DesktopToolkit.ToastWindows --version 0.1.0-preview.6
 ```
 
-CalendarDateRangePicker, ColumnListView, InfoLabel, KeyVisual, NotificationHost, PropertyGrid, and Searchable Flyouts share `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"`. Property Grid models and descriptors use `JPSoftworks.DesktopToolkit.PropertyEditing`. Charts uses `xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"`. [Controls usage examples](components/Controls/src/README.md#usage)
+BreadcrumbsBar, CalendarDateRangePicker, ColumnListView, Dialog, DialogLayout, InfoLabel, KeyVisual, NotificationHost, Omnibox, PropertyGrid, and Searchable Flyouts share `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"`. Property Grid models and descriptors use `JPSoftworks.DesktopToolkit.PropertyEditing`. Charts uses `xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"`. [Controls usage examples](components/Controls/src/README.md#usage)
 
 For [In-App Notifications](components/Notifications/src/README.md#installation), build the standalone package and its matching Core dependency from this checkout.
 
@@ -118,6 +124,8 @@ Copy the keys you want to translate from a resource template into `Strings/<loca
 | In-App Notifications | `JPSoftworks.DesktopToolkit.Notifications.resw` | [English template](components/Notifications/src/Strings/en-US/JPSoftworks.DesktopToolkit.Notifications.resw) |
 | Info label | `JPSoftworks.DesktopToolkit.InfoLabel.resw` | [English template](components/InfoLabel/src/Strings/en-US/JPSoftworks.DesktopToolkit.InfoLabel.resw) |
 | Column list view | `JPSoftworks.DesktopToolkit.ColumnListView.resw` | [English template](components/ColumnListView/src/Strings/en-US/JPSoftworks.DesktopToolkit.ColumnListView.resw) |
+| Breadcrumbs Bar | `JPSoftworks.DesktopToolkit.BreadcrumbsBar.resw` | [English template](components/BreadcrumbsBar/src/Strings/en-US/JPSoftworks.DesktopToolkit.BreadcrumbsBar.resw) |
+| Omnibox | `JPSoftworks.DesktopToolkit.Omnibox.resw` | [English template](components/Omnibox/src/Strings/en-US/JPSoftworks.DesktopToolkit.Omnibox.resw) |
 | Markdown editor | `JPSoftworks.DesktopToolkit.Markdown.resw` | [English template](components/Markdown/src/Strings/en-US/JPSoftworks.DesktopToolkit.Markdown.resw) |
 | Mermaid diagrams | `JPSoftworks.DesktopToolkit.Markdown.Mermaid.resw` | [English template](components/Markdown.Mermaid/src/Strings/en-US/JPSoftworks.DesktopToolkit.Markdown.Mermaid.resw) |
 | Property Grid | `JPSoftworks.DesktopToolkit.PropertyGrid.resw` | [English template](components/PropertyGrid/src/Strings/en-US/JPSoftworks.DesktopToolkit.PropertyGrid.resw) |

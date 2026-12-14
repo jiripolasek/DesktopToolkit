@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <PackageId>JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid</PackageId>
-    <Version>0.1.0-preview.5</Version>
+    <Version>0.1.0-preview.6</Version>
     <Title>Mermaid diagrams for Markdown</Title>
     <Description>Renders Mermaid diagrams offline in the WinUI Markdown editor and viewer.</Description>
     <PackageTags>markdown;mermaid;diagrams;WinUI</PackageTags>

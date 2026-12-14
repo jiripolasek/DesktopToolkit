@@ -8,6 +8,10 @@ $bundle = $catalog | Where-Object slug -eq 'controls'
 $bundleName = "$($bundle.packageId).$($bundle.version).nupkg"
 $core = $catalog | Where-Object slug -eq 'core'
 $coreName = "$($core.packageId).$($core.version).nupkg"
+$flyouts = $catalog | Where-Object slug -eq 'searchable-flyouts'
+$flyoutsName = "$($flyouts.packageId).$($flyouts.version).nupkg"
+$breadcrumbs = $catalog | Where-Object slug -eq 'breadcrumbs-bar'
+$breadcrumbsName = "$($breadcrumbs.packageId).$($breadcrumbs.version).nupkg"
 $editing = $catalog | Where-Object slug -eq 'property-editing'
 $editingName = "$($editing.packageId).$($editing.version).nupkg"
 $grid = $catalog | Where-Object slug -eq 'property-grid'
@@ -54,10 +58,11 @@ function dotnet {
     } else {
         if ($args -notcontains '--no-symbols') { throw 'Package and symbol uploads must be separate.' }
         if ($name -eq $leafName -and !$indexed.Contains($coreName)) { throw 'Uploaded a dependent control before Core was indexed.' }
+        if ($name -eq $breadcrumbsName -and !$indexed.Contains($flyoutsName)) { throw 'Uploaded BreadcrumbsBar before Searchable Flyouts was indexed.' }
         if ($name -eq $gridName -and (!$indexed.Contains($editingName) -or !$indexed.Contains($coreName))) {
             throw 'Uploaded Property Grid before both prerequisites were indexed.'
         }
-        if ($name -eq $bundleName -and (!$indexed.Contains($leafName) -or !$indexed.Contains($gridName))) {
+        if ($name -eq $bundleName -and (!$indexed.Contains($leafName) -or !$indexed.Contains($gridName) -or !$indexed.Contains($breadcrumbsName))) {
             throw 'Uploaded the bundle before its controls were indexed.'
         }
         $accepted.Add($name, $path)
@@ -83,9 +88,13 @@ try {
     foreach ($component in $catalog) {
         $baseName = "$($component.packageId).$($component.version)"
         $dependency = if ($component.slug -eq 'controls') {
-            "<dependencies><group><dependency id='$($leaf.packageId)' version='$($leaf.version)' /><dependency id='$($grid.packageId)' version='$($grid.version)' /></group></dependencies>"
+            "<dependencies><group><dependency id='$($leaf.packageId)' version='$($leaf.version)' /><dependency id='$($grid.packageId)' version='$($grid.version)' /><dependency id='$($breadcrumbs.packageId)' version='$($breadcrumbs.version)' /></group></dependencies>"
         } elseif ($component.slug -eq $leaf.slug) {
             "<dependencies><dependency id='$($core.packageId)' version='$($core.version)' /><dependency id='External' version='[2,3)' /></dependencies>"
+        } elseif ($component.slug -eq $flyouts.slug) {
+            "<dependencies><dependency id='$($core.packageId)' version='$($core.version)' /></dependencies>"
+        } elseif ($component.slug -eq $breadcrumbs.slug) {
+            "<dependencies><group><dependency id='$($flyouts.packageId)' version='$($flyouts.version)' /><dependency id='$($core.packageId)' version='$($core.version)' /></group></dependencies>"
         } elseif ($component.slug -eq $grid.slug) {
             "<dependencies><group><dependency id='$($editing.packageId)' version='$($editing.version)' /><dependency id='$($core.packageId)' version='$($core.version)' /></group></dependencies>"
         }
@@ -112,8 +121,8 @@ try {
     & $publish -Tag $tag -PackageDirectory $folder.FullName
     $symbolCount = @($catalog | Where-Object hasSymbols).Count
     if ($accepted.Count -ne $catalog.Count -or $uploads.Count -ne $catalog.Count + $symbolCount -or
-        $uploads[0] -cne $coreName -or $uploads[-1] -cne $bundleName -or $waits.Count -ne 2 -or $indexed.Count -ne 4) {
-        throw 'Expected two shared indexing waits across four dependencies, Core first, and the Controls bundle last.'
+        $uploads[0] -cne $coreName -or $uploads[-1] -cne $bundleName -or $waits.Count -ne 3 -or $indexed.Count -ne 6) {
+        throw 'Expected three shared indexing waits across six dependencies, Core first, and the Controls bundle last.'
     }
 
     $uploads.Clear()

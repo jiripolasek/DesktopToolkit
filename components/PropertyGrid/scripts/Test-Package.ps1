@@ -27,6 +27,9 @@ if ($ControlsBundle) {
     $directId = [string]$bundle.PackageId
     $packedVersions[$directId] = [string]$bundle.Version
     $packedVersions[[string]$dialogs.PackageId] = [string]$dialogs.Version
+    foreach ($name in 'BreadcrumbsBar', 'Omnibox', 'SearchableFlyouts') {
+        $packedVersions["JPSoftworks.DesktopToolkit.Controls.$name"] = [string]$bundle.Version
+    }
 }
 $work = [IO.Directory]::CreateTempSubdirectory('dt-pg-').FullName
 Write-Host "Validating $directId in $work"
@@ -68,6 +71,7 @@ $settings = @("-p:PropertyGridPackageVersion=$version", "-p:ConsumerWindowsAppSD
 if ($ColdRestore) { $settings += "-p:RestorePackagesPath=$work/packages" }
 
 if ($ControlsBundle) {
+    Copy-Item -LiteralPath "$root/components/Controls/tests/NavigationChecks.cs" -Destination $consumer
     $settings += "-p:ControlsBundleVersion=$($bundle.Version)"
 } else {
     $modelConsumer = (New-Item -ItemType Directory -Path (Join-Path $work 'ModelConsumer')).FullName
@@ -122,6 +126,7 @@ if ($process.ExitCode -ne 0) {
 }
 $checks = 'PASS SelectedObject', 'PASS Expandable parent text', 'PASS Mixed custom editor', 'PASS Responsive column headers', 'PASS Background model validation',
     'PASS Background PropertyChanged', 'PASS Restored selection'
+if ($ControlsBundle) { $checks += 'PASS Breadcrumb menu veto and editor focus' }
 foreach ($check in $checks) {
     if (!(Select-String -LiteralPath $stdout -SimpleMatch $check -Quiet)) { throw "The consumer did not complete '$check'." }
 }

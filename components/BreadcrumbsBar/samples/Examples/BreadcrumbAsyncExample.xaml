@@ -1,0 +1,18 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.BreadcrumbAsyncExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <StackPanel Spacing="8">
+        <controls:BreadcrumbsBar
+            x:Name="Trail"
+            AutomationProperties.Name="Cloud folder"
+            ItemInvoked="Trail_ItemInvoked" />
+        <TextBlock
+            x:Name="Status"
+            AutomationProperties.LiveSetting="Polite"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            TextWrapping="Wrap" />
+    </StackPanel>
+</Page>

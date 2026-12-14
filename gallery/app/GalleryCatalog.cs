@@ -266,6 +266,34 @@ internal static class GalleryCatalog
                     () => new MarkdownToolkitExample()),
             ], IsExperimental: true),
         new(
+            "omnibox", "Omnibox", "Search, run scoped commands, or edit and submit an address.", "\uE721",
+            "address bar search suggestions scopes commands query", "JPSoftworks.DesktopToolkit.Controls",
+            "Set SuggestionProvider to load results and handle QuerySubmitted. Use DisplayContent to show an address or trail between edits.", [
+                GalleryLink.ForComponentDocumentation("omnibox"),
+                GalleryLink.ForComponentSource("Omnibox"),
+                GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.Omnibox"),
+            ], [
+                new("Search and commands", "Type design to find documents or type > to switch to commands.", () => new OmniboxExample()),
+                new("Editable address bar", "Open a child menu or choose Edit text and type a project path. Escape restores the current location.", () => new AddressBarExample()),
+            ]),
+        new(
+            "breadcrumbs-bar", "Breadcrumbs Bar", "Navigate a hierarchy with an expandable trail and ancestor overflow.", "\uE8B7",
+            "BreadcrumbsBar path navigation hierarchy overflow root child menu MenuOpening MenuFlyout searchable flyout", "JPSoftworks.DesktopToolkit.Controls",
+            "Set ItemsSource in root-to-current order and handle ItemInvoked. Use ChildrenProvider for searchable menus or handle MenuOpening to supply a flyout.", [
+                GalleryLink.ForComponentDocumentation("breadcrumbs-bar"),
+                GalleryLink.ForComponentSource("BreadcrumbsBar"),
+                GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar"),
+            ], [
+                new("Basic navigation", "Select an ancestor to go up the path. Use Home and End to move between the first and last buttons.", () => new BreadcrumbNavigationExample()),
+                new("Overflow", "Adjust the width and open the ellipsis to find hidden ancestors.", () => new BreadcrumbOverflowExample()),
+                new("Searchable menu", "Open the chevron after Docs and type media to filter the topics.", () => new BreadcrumbSearchableMenuExample()),
+                new("Standard menu", "Open the chevron after Workspace. A WinUI MenuFlyout marks the current folder.", () => new BreadcrumbStandardMenuExample()),
+                new("Custom root flyout", "Open the folder button to switch workspaces. Pin a workspace to list it first next time.", () => new BreadcrumbCustomFlyoutExample()),
+                new("Asynchronous loading", "Open the Projects chevron and press Escape to cancel loading. From Cloud, choose Archive or Offline and open its menu to try an empty folder or an error.", () => new BreadcrumbAsyncExample()),
+                new("Breadcrumb layouts", "Compare icon-only, text-only, combined and mixed segments on the same path.", () => new BreadcrumbsExample()),
+                new("Styling", "Change the reference version using the accent chevron. The labels and menu buttons have separate styles.", () => new BreadcrumbStylingExample()),
+            ]),
+        new(
             "searchable-flyouts", "Menus & Dropdowns",
             "Add search to command menus and single-selection dropdowns, including lists with thousands of items.", "\uE721",
             "SearchableMenuFlyout SearchableItemsFlyout SearchableDropDown searchable flyouts combo box filter input",

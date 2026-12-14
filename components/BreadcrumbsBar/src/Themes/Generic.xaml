@@ -1,0 +1,90 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:JPSoftworks.DesktopToolkit.Controls">
+    <Style
+        x:Key="ToolkitBreadcrumbItemButtonStyle"
+        BasedOn="{StaticResource SubtleButtonStyle}"
+        TargetType="Button">
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="6,0" />
+    </Style>
+
+    <!-- The default button border adds two DIPs to the menu glyph widths. -->
+    <Style
+        x:Key="ToolkitBreadcrumbMenuButtonStyle"
+        BasedOn="{StaticResource SubtleButtonStyle}"
+        TargetType="Button">
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+    </Style>
+
+    <Style TargetType="local:BreadcrumbSegment">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:BreadcrumbSegment">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="PART_LocationButton" />
+                        <local:BreadcrumbMenuButton x:Name="PART_ChildrenButton" Visibility="Collapsed">
+                            <FontIcon x:Name="PART_Chevron" Width="18" FontSize="10" />
+                        </local:BreadcrumbMenuButton>
+                        <FontIcon
+                            x:Name="PART_Separator"
+                            Margin="2,0"
+                            VerticalAlignment="Center"
+                            AutomationProperties.AccessibilityView="Raw"
+                            FontSize="10"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Visibility="Collapsed" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="local:BreadcrumbsBar">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="ItemButtonStyle" Value="{StaticResource ToolkitBreadcrumbItemButtonStyle}" />
+        <Setter Property="MenuButtonStyle" Value="{StaticResource ToolkitBreadcrumbMenuButtonStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:BreadcrumbsBar">
+                    <Grid
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        ColumnDefinitions="Auto,*"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <local:BreadcrumbMenuButton
+                            x:Name="PART_RootButton"
+                            AutomationProperties.AutomationId="BreadcrumbRoots"
+                            Style="{TemplateBinding MenuButtonStyle}"
+                            Visibility="Collapsed">
+                            <FontIcon Width="30" FontSize="14" Glyph="&#xE8B7;" />
+                        </local:BreadcrumbMenuButton>
+                        <Grid x:Name="PART_Viewport" Grid.Column="1" ColumnDefinitions="Auto,*">
+                            <local:BreadcrumbMenuButton
+                                x:Name="PART_OverflowButton"
+                                AutomationProperties.AutomationId="BreadcrumbOverflow"
+                                Style="{TemplateBinding MenuButtonStyle}"
+                                Visibility="Collapsed">
+                                <FontIcon Width="30" FontSize="14" Glyph="&#xE712;" />
+                            </local:BreadcrumbMenuButton>
+                            <StackPanel
+                                x:Name="PART_Trail"
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal" />
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

@@ -1,0 +1,26 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.AddressBarExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <StackPanel Spacing="8">
+        <TextBlock Text="Project location" />
+        <controls:Omnibox
+            x:Name="AddressBox"
+            AutomationProperties.Name="Project location"
+            IsDisplayModeEnabled="True"
+            IsTabCompletionEnabled="True"
+            PlaceholderText="Enter a project path"
+            QueryIconSource="{x:Null}"
+            QuerySubmitted="AddressBox_QuerySubmitted"
+            ShowSuggestionsOnOpen="True">
+            <controls:Omnibox.DisplayContent>
+                <controls:BreadcrumbsBar
+                    x:Name="AddressTrail"
+                    AutomationProperties.Name="Project path"
+                    ItemInvoked="AddressTrail_ItemInvoked" />
+            </controls:Omnibox.DisplayContent>
+        </controls:Omnibox>
+        <TextBlock x:Name="Status" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
+    </StackPanel>
+</Page>

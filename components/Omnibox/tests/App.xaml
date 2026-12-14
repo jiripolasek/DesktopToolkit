@@ -1,0 +1,25 @@
+<Application
+    x:Class="JPSoftworks.DesktopToolkit.Controls.OmniboxTests.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources />
+            </ResourceDictionary.MergedDictionaries>
+            <ControlTemplate x:Key="EditorOnlyTemplate" TargetType="controls:Omnibox">
+                <AutoSuggestBox x:Name="PART_Editor" AutomationProperties.Name="App editor" />
+            </ControlTemplate>
+            <DataTemplate x:Key="TestContent">
+                <StackPanel>
+                    <controls:Omnibox
+                        x:Name="TestOmnibox"
+                        IsDisplayModeEnabled="True"
+                        SuggestionIconColumnMode="Always"
+                        Text="Projects" />
+                </StackPanel>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

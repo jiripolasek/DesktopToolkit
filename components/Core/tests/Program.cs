@@ -8,6 +8,7 @@ using JPSoftworks.DesktopToolkit.Localization;
 
 string[] requiredFriends =
 [
+    "JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar",
     "JPSoftworks.DesktopToolkit.Controls.Charts",
     "JPSoftworks.DesktopToolkit.Controls.DateTime",
     "JPSoftworks.DesktopToolkit.Controls.Dialogs",
@@ -15,6 +16,7 @@ string[] requiredFriends =
     "JPSoftworks.DesktopToolkit.Controls.KeyVisual",
     "JPSoftworks.DesktopToolkit.Controls.Markdown",
     "JPSoftworks.DesktopToolkit.Controls.Notifications",
+    "JPSoftworks.DesktopToolkit.Controls.Omnibox",
     "JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts",
 ];
 var grants = typeof(ToolkitLocalization).Assembly.GetCustomAttributes<InternalsVisibleToAttribute>()

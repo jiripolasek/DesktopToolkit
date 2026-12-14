@@ -26,7 +26,7 @@ try {
         $assets = Get-Content -Raw -LiteralPath $assetsPath | ConvertFrom-Json -AsHashtable
         $selected = $components[0]
         $dependencies = @(& "$PSScriptRoot/Get-Components.ps1" | Where-Object {
-            $_.slug -ne $selected.slug -and ($selected.slug -eq 'controls' -or $_.slug -eq 'core' -or $_.isCompanion) -and
+            $_.slug -ne $selected.slug -and
                 $assets.libraries.ContainsKey("$($_.packageId)/$($_.version)")
         })
         $components = $dependencies + $components

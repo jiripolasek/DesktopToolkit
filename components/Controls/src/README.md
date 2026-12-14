@@ -32,7 +32,7 @@ Run this command from your WinUI app project directory.
 dotnet add package JPSoftworks.DesktopToolkit.Controls --prerelease
 ```
 
-The published preview.5 predates Dialogs. To try it in the bundle, build the bundle and its dependencies from the toolkit checkout.
+Dialogs, Breadcrumbs Bar, and Omnibox require the unreleased preview.6 bundle. Build the bundle and its dependencies from the toolkit checkout.
 
 ```powershell
 $bundle = ./eng/Get-Components.ps1 | Where-Object slug -eq 'controls'
@@ -43,7 +43,7 @@ Restore all toolkit packages from the [local source with an isolated cache](http
 
 ## Usage
 
-CalendarDateRangePicker, ColumnListView, Dialog, DialogLayout, InfoLabel, KeyVisual, PropertyGrid, and Searchable Flyouts share the `JPSoftworks.DesktopToolkit.Controls` XAML namespace. Declare it once on the page, whether you install the bundle or the individual packages.
+BreadcrumbsBar, CalendarDateRangePicker, ColumnListView, Dialog, DialogLayout, InfoLabel, KeyVisual, Omnibox, PropertyGrid, and Searchable Flyouts share the `JPSoftworks.DesktopToolkit.Controls` XAML namespace. Declare it once on the page, whether you install the bundle or the individual packages.
 
 ```xml
 <StackPanel xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls" Orientation="Horizontal">
@@ -57,8 +57,6 @@ To use `<controls:PropertyGrid>`, merge its theme dictionary in `App.xaml`, impo
 
 ## Included packages
 
-The development build of the metapackage includes eight packages directly.
-
 | Package | Features |
 | --- | --- |
 | [`JPSoftworks.DesktopToolkit.Controls.ColumnListView`](../../ColumnListView/src/README.md) | Virtualized lists with configurable columns, multi-selection, and inline editing |
@@ -66,6 +64,8 @@ The development build of the metapackage includes eight packages directly.
 | [`JPSoftworks.DesktopToolkit.Controls.Dialogs`](https://desktoptoolkit.jiripolasek.com/components/dialogs/) | Content dialogs, shared layouts, and modal and non-modal windows |
 | `JPSoftworks.DesktopToolkit.Controls.InfoLabel` | Contextual help beside fields and labels |
 | `JPSoftworks.DesktopToolkit.Controls.KeyVisual` | Keycaps, shortcut presentation, and shortcut editing |
+| [`JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar`](../../BreadcrumbsBar/src/README.md) | Hierarchical trails, ancestor overflow, and searchable child menus |
+| [`JPSoftworks.DesktopToolkit.Controls.Omnibox`](../../Omnibox/src/README.md) | Search, scoped commands, and editable address bars |
 | [`JPSoftworks.DesktopToolkit.Controls.PropertyGrid`](https://desktoptoolkit.jiripolasek.com/components/property-grid/) | Inspect and edit one or more objects with generated or custom descriptors |
 | `JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts` | Searchable menus, item flyouts, and dropdowns |
 | `JPSoftworks.DesktopToolkit.Styles` | Opt-in templates for built-in WinUI controls |
