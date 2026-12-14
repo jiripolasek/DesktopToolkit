@@ -1,0 +1,45 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.NotificationHostExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:notifications="using:JPSoftworks.DesktopToolkit.Controls"
+    Loaded="OnLoaded"
+    Unloaded="OnUnloaded">
+    <Page.Resources>
+        <Style x:Key="DraftActions" TargetType="StackPanel">
+            <Setter Property="Orientation" Value="Horizontal" />
+        </Style>
+        <Style x:Key="DraftCard" TargetType="notifications:NotificationCard">
+            <Setter Property="ActionPanelStyle" Value="{StaticResource DraftActions}" />
+        </Style>
+    </Page.Resources>
+    <StackPanel x:Name="SampleLayout" Spacing="12">
+        <Grid MinHeight="360">
+            <Border
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{ThemeResource ControlCornerRadius}">
+                <TextBox
+                    MaxWidth="320"
+                    Margin="16"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Header="Draft notes"
+                    PlaceholderText="Type while notifications are visible" />
+            </Border>
+            <notifications:NotificationHost x:Name="Host" CardStyle="{StaticResource DraftCard}" />
+        </Grid>
+        <StackPanel x:Name="SampleOptions" Spacing="8">
+            <Button HorizontalAlignment="Stretch" Click="OnShowSuccess" Content="Show success" />
+            <Button HorizontalAlignment="Stretch" Click="OnShowAlert" Content="Show alert" />
+            <Button HorizontalAlignment="Stretch" Click="OnUpdateProgress" Content="Update progress" />
+            <Button HorizontalAlignment="Stretch" Click="OnShowStack" Content="Show stack" />
+            <Button
+                x:Name="HistoryButton"
+                HorizontalAlignment="Stretch"
+                Click="OnShowHistory"
+                Content="Recent messages" />
+        </StackPanel>
+    </StackPanel>
+</Page>

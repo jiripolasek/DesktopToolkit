@@ -59,6 +59,11 @@
   <Folder Name="/components/Markdown.Skia/">
     <Project Path="components/Markdown.Skia/src/JPSoftworks.DesktopToolkit.Controls.Markdown.Skia.csproj"><Platform Project="*" /></Project>
   </Folder>
+  <Folder Name="/components/Notifications/">
+    <Project Path="components/Notifications/src/JPSoftworks.DesktopToolkit.Controls.Notifications.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/Notifications/samples/JPSoftworks.DesktopToolkit.Controls.Notifications.Samples.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/Notifications/tests/JPSoftworks.DesktopToolkit.Controls.Notifications.ControlTests.csproj"><Platform Project="*" /></Project>
+  </Folder>
   <Folder Name="/components/PropertyGrid/">
     <Project Path="components/PropertyGrid/src/JPSoftworks.DesktopToolkit.Controls.PropertyGrid.csproj"><Platform Project="*" /></Project>
     <Project Path="components/PropertyGrid/packages/PropertyEditing/src/JPSoftworks.DesktopToolkit.PropertyEditing.csproj"><Platform Project="*" /></Project>

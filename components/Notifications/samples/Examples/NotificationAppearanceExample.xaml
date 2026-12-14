@@ -1,0 +1,74 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.NotificationAppearanceExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"
+    Loaded="OnLoaded"
+    Unloaded="OnUnloaded">
+    <Page.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.Notifications/Themes/NotificationControls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Page.Resources>
+
+    <StackPanel x:Name="SampleLayout" Spacing="12">
+        <Grid MinHeight="360">
+            <Border
+                Padding="16"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{ThemeResource ControlCornerRadius}">
+                <StackPanel MaxWidth="320" VerticalAlignment="Center" Spacing="8">
+                    <TextBox
+                        Header="Review note"
+                        PlaceholderText="Add a note about the draft"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        x:Name="ReviewStatus"
+                        AutomationProperties.LiveSetting="Polite"
+                        TextWrapping="Wrap"
+                        Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+            <controls:NotificationHost x:Name="Host" />
+        </Grid>
+        <StackPanel x:Name="SampleOptions" Spacing="12">
+            <ComboBox
+                x:Name="PresetPicker"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="NotificationPresetPicker"
+                Header="Style"
+                SelectedIndex="0"
+                SelectionChanged="OnAppearanceChanged">
+                <ComboBoxItem Content="Fluent 2" Tag="{StaticResource NotificationHostFluent2Style}" />
+                <ComboBoxItem Content="Accent rail" Tag="{StaticResource NotificationHostAccentRailStyle}" />
+                <ComboBoxItem Content="Compact" Tag="{StaticResource NotificationHostCompactStyle}" />
+                <ComboBoxItem Content="Native InfoBar" Tag="{StaticResource NotificationHostNativeStyle}" />
+                <ComboBoxItem Content="Minimal" Tag="{StaticResource NotificationHostMinimalStyle}" />
+                <ComboBoxItem Content="Acrylic" Tag="{StaticResource NotificationHostAcrylicStyle}" />
+            </ComboBox>
+            <ComboBox
+                x:Name="PositionPicker"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="NotificationPositionPicker"
+                Header="Position"
+                SelectedIndex="0"
+                SelectionChanged="OnAppearanceChanged">
+                <ComboBoxItem Content="Bottom right" Tag="BottomRight" />
+                <ComboBoxItem Content="Bottom center" Tag="BottomCenter" />
+                <ComboBoxItem Content="Bottom left" Tag="BottomLeft" />
+                <ComboBoxItem Content="Top right" Tag="TopRight" />
+                <ComboBoxItem Content="Top center" Tag="TopCenter" />
+                <ComboBoxItem Content="Top left" Tag="TopLeft" />
+            </ComboBox>
+            <Button
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="ShowNotificationPreview"
+                Click="OnShowPreview"
+                Content="Show preview" />
+        </StackPanel>
+    </StackPanel>
+</Page>

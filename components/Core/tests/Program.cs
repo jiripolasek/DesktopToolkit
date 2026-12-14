@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using JPSoftworks.DesktopToolkit.Localization;
 
-string[] shippedFriends =
+string[] requiredFriends =
 [
     "JPSoftworks.DesktopToolkit.Controls.Charts",
     "JPSoftworks.DesktopToolkit.Controls.DateTime",
@@ -14,18 +14,19 @@ string[] shippedFriends =
     "JPSoftworks.DesktopToolkit.Controls.InfoLabel",
     "JPSoftworks.DesktopToolkit.Controls.KeyVisual",
     "JPSoftworks.DesktopToolkit.Controls.Markdown",
+    "JPSoftworks.DesktopToolkit.Controls.Notifications",
     "JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts",
 ];
 var grants = typeof(ToolkitLocalization).Assembly.GetCustomAttributes<InternalsVisibleToAttribute>()
     .Select(attribute => attribute.AssemblyName);
-var missing = shippedFriends.Except(grants, StringComparer.OrdinalIgnoreCase).ToArray();
+var missing = requiredFriends.Except(grants, StringComparer.OrdinalIgnoreCase).ToArray();
 if (missing.Length > 0)
 {
     Console.Error.WriteLine($"Core no longer grants internal access to {string.Join(", ", missing)}.");
     return 1;
 }
 
-Console.WriteLine($"Verified Core friend access for all {shippedFriends.Length} shipped control assemblies.");
+Console.WriteLine($"Verified Core friend access for all {requiredFriends.Length} required control assemblies.");
 ListenerFailuresAreIsolated();
 Console.WriteLine("PASS ListenerFailuresAreIsolated");
 return 0;
