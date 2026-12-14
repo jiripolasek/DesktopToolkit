@@ -2,6 +2,7 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using JPSoftworks.DesktopToolkit.Gallery.UI;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Input;
@@ -13,15 +14,16 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using Windows.Foundation;
 using Windows.Graphics;
+using Windows.UI.ViewManagement;
 
 namespace JPSoftworks.DesktopToolkit.Gallery;
 
 public sealed partial class MainWindow : Window
 {
-    private const string NoSearchResults = "No matching controls";
     private const double CompactTitleBarWidth = 720;
     private const double TitleBarDragWidth = 24;
     private readonly ILogger<MainWindow> _logger;
+    private readonly UISettings _colors = new();
     private readonly Dictionary<string, NavigationViewItem> _destinationItems = new();
     private InputNonClientPointerSource? _titleBarInput;
     private XamlRoot? _titleBarRoot;
@@ -45,6 +47,7 @@ public sealed partial class MainWindow : Window
         this.AppWindow.Changed += this.OnAppWindowChanged;
         this.ApplyTheme(GalleryPreferences.Theme);
         GalleryPreferences.ThemeChanged += this.ApplyTheme;
+        this._colors.ColorValuesChanged += this.OnColorValuesChanged;
         this.Closed += this.OnWindowClosed;
 
         foreach (var section in GalleryCatalog.Sections)
@@ -53,6 +56,7 @@ public sealed partial class MainWindow : Window
             this.AddNavigationItems(section.Destinations);
         }
 
+        this.UpdateNavigationIcons();
         this.PageFrame.NavigationFailed += this.OnNavigationFailed;
         this.Navigate(typeof(HomePage));
     }
@@ -63,7 +67,11 @@ public sealed partial class MainWindow : Window
     {
         foreach (var destination in destinations)
         {
-            var item = new NavigationViewItem { Content = destination.Title, Icon = destination.CreateIcon(), Tag = destination, };
+            var item = new NavigationViewItem
+            {
+                Content = destination.Title,
+                Tag = destination,
+            };
             if (destination.IsExperimental)
             {
                 var template = (DataTemplate)Application.Current.Resources["ExperimentalBadgeTemplate"];
@@ -74,6 +82,28 @@ public sealed partial class MainWindow : Window
 
             this._destinationItems.Add(destination.Id, item);
             this.Navigation.MenuItems.Add(item);
+        }
+    }
+
+    private void OnColorValuesChanged(UISettings sender, object args)
+    {
+        this.DispatcherQueue.TryEnqueue(() =>
+        {
+            if (GalleryPreferences.RefreshContrast())
+            {
+                this.UpdateNavigationIcons();
+            }
+        });
+    }
+
+    private void UpdateNavigationIcons()
+    {
+        const double iconSize = 20;
+        var highContrast = GalleryPreferences.HighContrast;
+        this.HomeItem.Icon = highContrast ? new SymbolIcon(Symbol.Home) : GalleryDestination.CreateColorIcon("Home", iconSize);
+        foreach (var item in this._destinationItems.Values)
+        {
+            item.Icon = ((GalleryDestination)item.Tag).CreateIcon(iconSize, highContrast);
         }
     }
 
@@ -247,6 +277,7 @@ public sealed partial class MainWindow : Window
         this._logger.LogError(args.Exception, "Failed to navigate to {Page}", args.SourcePageType.Name);
     }
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Page))]
     private void OnPageNavigated(object sender, NavigationEventArgs args)
     {
         this._logger.LogInformation("Navigated to {Page}", args.Parameter as string ?? args.SourcePageType.Name);
@@ -255,6 +286,11 @@ public sealed partial class MainWindow : Window
             SettingsPage => this.Navigation.SettingsItem,
             _ => this._destinationItems.GetValueOrDefault(args.Parameter as string ?? args.SourcePageType.Name, this.HomeItem),
         };
+        if (args.Content is Page page && this.Navigation.SelectedItem is NavigationViewItem { Tag: GalleryDestination destination })
+        {
+            GalleryPageHeader.SetPageIcon(page, new DestinationIcon { Width = 32, Height = 32, Destination = destination });
+        }
+
         this.UpdatePageMargin(this.RootLayout.ActualWidth);
         this.TitleBarBackButton.Visibility = this.PageFrame.CanGoBack ? Visibility.Visible : Visibility.Collapsed;
         this.QueueTitleBarInputUpdate();
@@ -331,6 +367,7 @@ public sealed partial class MainWindow : Window
         }
 
         this._titleBarInput = null;
+        this._colors.ColorValuesChanged -= this.OnColorValuesChanged;
         GalleryPreferences.ThemeChanged -= this.ApplyTheme;
     }
 
@@ -341,17 +378,21 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        string[] suggestions = string.IsNullOrWhiteSpace(sender.Text)
-            ? []
-            : GalleryCatalog.Search(sender.Text).Select(destination => destination.DisplayTitle).ToArray();
+        if (string.IsNullOrWhiteSpace(sender.Text))
+        {
+            sender.ItemsSource = null;
+            return;
+        }
 
-        sender.ItemsSource = suggestions.Length == 0 && !string.IsNullOrWhiteSpace(sender.Text) ? new[] { NoSearchResults } : suggestions;
+        var suggestions = GalleryCatalog.Search(sender.Text).Select(destination => new GallerySuggestion(destination)).ToArray();
+        sender.ItemsSource = suggestions.Length == 0 ? new[] { new GallerySuggestion(null) } : suggestions;
     }
 
     private void OnSearchSubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
     {
-        var query = args.ChosenSuggestion as string ?? args.QueryText;
-        var destination = GalleryCatalog.Search(query).FirstOrDefault();
+        var destination = args.ChosenSuggestion is GallerySuggestion suggestion
+            ? suggestion.Destination
+            : GalleryCatalog.Search(args.QueryText).FirstOrDefault();
         if (destination is not null)
         {
             this.Navigate(destination.PageType, destination.ComponentId);

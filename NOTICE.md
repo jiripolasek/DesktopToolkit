@@ -98,6 +98,6 @@ Copyright (c) Microsoft Corporation.
 
 **Source**: https://github.com/microsoft/fluentui-system-icons/
 
-The Charts samples and README use icons from this set under the MIT License reproduced above. The README uses 16 px regular icons from `@fluentui/svg-icons` version 1.1.347.
+The Desktop Toolkit Gallery, Charts samples and README use icons from this set under the MIT License reproduced above. The Gallery includes 24 px color icons from [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons/tree/6e619addf754db0da68466cf8f442b7a6bb8dde2/assets) and the [license](components/Charts/dev/ThirdParty/Fluent-UI-System-Icons.LICENSE.txt). The README uses 16 px regular icons from `@fluentui/svg-icons` version 1.1.347.
 
 Copyright (c) 2020 Microsoft Corporation

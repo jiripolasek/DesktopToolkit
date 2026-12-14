@@ -22,6 +22,7 @@ document the required template parts and release old template subscriptions when
 
 1. Create a WinUI sample library under `samples/` using `eng/WinUI.Samples.props`. Put the interactive example in a `Page`. Embed its XAML and code-behind as `ExampleSource.%(Filename)%(Extension)` so the Gallery can show the source.
 2. Reference that project in [the Gallery project](../gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj). Register it in [`GalleryCatalog.Components`](../gallery/app/GalleryCatalog.cs), which supplies the Controls navigation and search. Provide a title, search terms, and an example factory. Use `TakeSampleControls` when the example uses the Gallery settings sidebar.
+   Add a 24 x 24 color SVG to [Assets/Icons](../gallery/app/Assets/Icons). Set `IconName` to its filename without the extension and `Glyph` to a Segoe Fluent Icons glyph for Windows contrast themes.
 3. Merge any opt-in component dictionaries the page needs. Hex Editor merges its theme dictionary in [Gallery's App.xaml](../gallery/app/App.xaml) with the same assembly-qualified URI a package consumer uses.
 4. Run the Gallery and find the page from the Controls list and search. Interact with the example and open its source. Verify this even when the standalone app already passes its checks.
 

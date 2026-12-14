@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="window" x1="8" y1="3" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D2F8FF" />
+      <stop offset="1" stop-color="#7AB8FF" />
+    </linearGradient>
+    <linearGradient id="rail" x1="2" y1="3" x2="9" y2="21" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#16C5F6" />
+      <stop offset=".5" stop-color="#2877E5" />
+      <stop offset="1" stop-color="#5743CA" />
+    </linearGradient>
+    <linearGradient id="feature" x1="11" y1="6" x2="19" y2="12" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EC83F8" />
+      <stop offset="1" stop-color="#9653EA" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="3" width="20" height="18" rx="3.5" fill="url(#window)" />
+  <path d="M5.5 3H9V21H5.5A3.5 3.5 0 0 1 2 17.5v-11A3.5 3.5 0 0 1 5.5 3Z" fill="url(#rail)" />
+  <rect x="4" y="6" width="3" height="3" rx="1" fill="#FFFFFF" />
+  <circle cx="5.5" cy="12" r="1.25" fill="#CCEEFF" />
+  <circle cx="5.5" cy="16.5" r="1.25" fill="#CCEEFF" />
+  <rect x="11" y="6" width="9" height="6" rx="1.5" fill="url(#feature)" />
+  <rect x="11" y="14" width="3.75" height="4" rx="1" fill="#FFFFFF" />
+  <rect x="16.25" y="14" width="3.75" height="4" rx="1" fill="#FFFFFF" />
+</svg>
