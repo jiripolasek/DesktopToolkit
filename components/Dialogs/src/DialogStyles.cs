@@ -1,0 +1,36 @@
+// ------------------------------------------------------------
+// Copyright (c) Jiri Polasek. All rights reserved.
+// ------------------------------------------------------------
+
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using WinRT;
+
+namespace JPSoftworks.DesktopToolkit.Controls;
+
+internal static class DialogStyles
+{
+    [DynamicWindowsRuntimeCast(typeof(Setter))]
+    [DynamicWindowsRuntimeCast(typeof(Style))]
+    internal static Setter? FindSetter(Control control, DependencyProperty property)
+    {
+        var appliedStyle = control.Style;
+        if (appliedStyle is null && Application.Current.Resources.TryGetValue(control.GetType(), out var resource))
+        {
+            appliedStyle = resource as Style;
+        }
+
+        for (var style = appliedStyle; style is not null; style = style.BasedOn)
+        {
+            foreach (var setter in style.Setters)
+            {
+                if (setter is Setter value && value.Property == property)
+                {
+                    return value;
+                }
+            }
+        }
+
+        return null;
+    }
+}

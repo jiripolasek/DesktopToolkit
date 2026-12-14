@@ -23,8 +23,10 @@ $packedVersions = [ordered]@{
 }
 if ($ControlsBundle) {
     $bundle = ([xml](Get-Content -Raw -LiteralPath "$root/components/Controls/component.props")).Project.PropertyGroup
+    $dialogs = ([xml](Get-Content -Raw -LiteralPath "$root/components/Dialogs/component.props")).Project.PropertyGroup
     $directId = [string]$bundle.PackageId
     $packedVersions[$directId] = [string]$bundle.Version
+    $packedVersions[[string]$dialogs.PackageId] = [string]$dialogs.Version
 }
 $work = [IO.Directory]::CreateTempSubdirectory('dt-pg-').FullName
 Write-Host "Validating $directId in $work"

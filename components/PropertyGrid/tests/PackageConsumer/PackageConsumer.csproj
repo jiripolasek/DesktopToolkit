@@ -14,6 +14,9 @@
     <Nullable>enable</Nullable>
     <CsWinRTAotWarningLevel>3</CsWinRTAotWarningLevel>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(ControlsBundleVersion)' != ''">
+    <DefineConstants>$(DefineConstants);CONTROLS_BUNDLE</DefineConstants>
+  </PropertyGroup>
   <ItemGroup Condition="'$(ControlsBundleVersion)' != ''">
     <PackageReference Include="JPSoftworks.DesktopToolkit.Controls" Version="$(ControlsBundleVersion)" />
   </ItemGroup>
