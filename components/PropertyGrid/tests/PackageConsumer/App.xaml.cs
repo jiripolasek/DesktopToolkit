@@ -101,6 +101,9 @@ public partial class App : Application
             await this.VerifyBackgroundSelectionChanges(grid);
             await this.VerifyRestoredRowHighlight(grid);
             await this.VerifyParentText(grid);
+#if CONTROLS_BUNDLE
+            await this.VerifyNavigationAsync();
+#endif
         }
         catch (Exception error)
         {

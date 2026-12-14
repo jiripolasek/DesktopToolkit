@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-preview.6
+
+- **BreadcrumbsBar** adds a standalone trail with ancestor overflow and searchable child menus. Supply a standard or custom flyout with `MenuOpening`. Use `BreadcrumbMenuButton` in replacement templates for accessible menu expansion.
+- **Omnibox** supports asynchronous suggestions, scopes, commands, and editable locations. Install it alone or pair it with BreadcrumbsBar. The Controls bundle includes both packages.
+- **Searchable Flyouts** adds `ReserveListSpaceOnOpen` for asynchronously populated menus. Use matching preview.6 or newer packages for the new controls and their Core and Searchable Flyouts dependencies.
+
 ## 0.1.0-preview.5
 
 - **ColumnListView** adds a virtualized WinUI list with resizable, reorderable, and hideable columns, multi-selection, and inline editing. Try it in the Gallery or reference it directly or through the **Controls** bundle.

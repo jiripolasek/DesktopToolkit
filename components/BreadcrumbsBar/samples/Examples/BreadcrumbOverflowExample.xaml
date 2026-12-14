@@ -1,0 +1,25 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.BreadcrumbOverflowExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <StackPanel Spacing="12">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition MaxWidth="{x:Bind TrailWidth.Value, Mode=OneWay}" />
+            </Grid.ColumnDefinitions>
+            <controls:BreadcrumbsBar
+                x:Name="Trail"
+                AutomationProperties.Name="Source folder"
+                ItemInvoked="Trail_ItemInvoked" />
+        </Grid>
+        <Slider
+            x:Name="TrailWidth"
+            AutomationProperties.Name="Trail width"
+            Header="Trail width"
+            Maximum="840"
+            Minimum="120"
+            Value="320" />
+        <TextBlock x:Name="Result" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
+    </StackPanel>
+</Page>

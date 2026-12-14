@@ -32,11 +32,11 @@ Run this command from your WinUI app project directory.
 dotnet add package JPSoftworks.DesktopToolkit.Controls --prerelease
 ```
 
-ColumnListView joins the bundle in preview.5. To try it locally, run `./eng/Build.ps1 -ReleaseTag controls/v0.1.0-preview.5` from the toolkit checkout. This packs the bundle and its dependencies. Use the [local NuGet source](https://desktoptoolkit.jiripolasek.com/components/property-grid/#try-a-local-build) to restore these packages.
+Breadcrumbs Bar and Omnibox require the unreleased preview.6 bundle. Run `./eng/Build.ps1 -ReleaseTag controls/v0.1.0-preview.6` from the toolkit checkout. This packs the bundle and its dependencies. Use the [local NuGet source](https://desktoptoolkit.jiripolasek.com/components/property-grid/#try-a-local-build) to restore these packages.
 
 ## Usage
 
-CalendarDateRangePicker, ColumnListView, InfoLabel, KeyVisual, PropertyGrid, and Searchable Flyouts share the `JPSoftworks.DesktopToolkit.Controls` XAML namespace. Declare it once on the page, whether you install the bundle or the individual packages.
+BreadcrumbsBar, CalendarDateRangePicker, ColumnListView, InfoLabel, KeyVisual, Omnibox, PropertyGrid, and Searchable Flyouts share the `JPSoftworks.DesktopToolkit.Controls` XAML namespace. Declare it once on the page, whether you install the bundle or the individual packages.
 
 ```xml
 <StackPanel xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls" Orientation="Horizontal">
@@ -58,6 +58,8 @@ The metapackage includes seven packages directly.
 | `JPSoftworks.DesktopToolkit.Controls.DateTime` | Calendar date range picker with presets and period comparison |
 | `JPSoftworks.DesktopToolkit.Controls.InfoLabel` | Contextual help beside fields and labels |
 | `JPSoftworks.DesktopToolkit.Controls.KeyVisual` | Keycaps, shortcut presentation, and shortcut editing |
+| [`JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar`](../../BreadcrumbsBar/src/README.md) | Hierarchical trails, ancestor overflow, and searchable child menus |
+| [`JPSoftworks.DesktopToolkit.Controls.Omnibox`](../../Omnibox/src/README.md) | Search, scoped commands, and editable address bars |
 | [`JPSoftworks.DesktopToolkit.Controls.PropertyGrid`](https://desktoptoolkit.jiripolasek.com/components/property-grid/) | Inspect and edit one or more objects with generated or custom descriptors |
 | `JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts` | Searchable menus, item flyouts, and dropdowns |
 | `JPSoftworks.DesktopToolkit.Styles` | Opt-in templates for built-in WinUI controls |

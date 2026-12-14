@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <PackageId>JPSoftworks.DesktopToolkit.Controls.Omnibox</PackageId>
+    <Version>0.1.0-preview.6</Version>
+    <Title>Omnibox</Title>
+    <Description>A WinUI 3 search box with scoped queries, commands, asynchronous suggestions, and editable locations.</Description>
+    <PackageTags>WinUI;WinUI3;omnibox;search;suggestions;commands</PackageTags>
+    <ComponentSlug>omnibox</ComponentSlug>
+    <ComponentStage>preview</ComponentStage>
+    <ComponentTestProject>tests/JPSoftworks.DesktopToolkit.Controls.Omnibox.ControlTests.csproj</ComponentTestProject>
+    <ComponentPackageCheck>scripts/Test-Package.ps1</ComponentPackageCheck>
+  </PropertyGroup>
+</Project>

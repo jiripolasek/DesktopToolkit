@@ -85,6 +85,10 @@ public sealed partial class SearchableItemsFlyout : Flyout
     public static DependencyProperty MaxListHeightProperty { get; } = DependencyProperty.Register(
         nameof(MaxListHeight), typeof(double), typeof(SearchableItemsFlyout), new PropertyMetadata(320d, OnOptionsChanged));
 
+    /// <summary>Identifies the <see cref="ReserveListSpaceOnOpen"/> dependency property.</summary>
+    public static DependencyProperty ReserveListSpaceOnOpenProperty { get; } = DependencyProperty.Register(
+        nameof(ReserveListSpaceOnOpen), typeof(bool), typeof(SearchableItemsFlyout), new PropertyMetadata(false));
+
     /// <summary>Identifies the <see cref="UseAcrylicBackdrop"/> dependency property.</summary>
     public static DependencyProperty UseAcrylicBackdropProperty { get; } = DependencyProperty.Register(
         nameof(UseAcrylicBackdrop), typeof(bool), typeof(SearchableItemsFlyout),
@@ -159,6 +163,14 @@ public sealed partial class SearchableItemsFlyout : Flyout
     {
         get => (double)this.GetValue(MaxListHeightProperty);
         set => this.SetValue(MaxListHeightProperty, value);
+    }
+
+    /// <summary>Gets or sets whether to reserve room for items that arrive after opening. The default is false.</summary>
+    /// <remarks>Set before showing the flyout. The visible surface grows inside the reserved space as items arrive.</remarks>
+    public bool ReserveListSpaceOnOpen
+    {
+        get => (bool)this.GetValue(ReserveListSpaceOnOpenProperty);
+        set => this.SetValue(ReserveListSpaceOnOpenProperty, value);
     }
 
     /// <summary>Gets or sets whether this flyout and its submenus use an acrylic backdrop. The default is true.</summary>
@@ -298,6 +310,10 @@ public sealed partial class SearchableItemsFlyout : Flyout
         this._entriesDirty = true;
         var index = MenuSearch.FindChoiceIndex(this._sourceItems, pending?.Tag, pendingIndex);
         this.ApplyFilter(index >= 0 ? this._sourceItems[index] : null);
+        if (this.ReserveListSpaceOnOpen && !double.IsNaN(this.LayoutRoot.Height))
+        {
+            this.UpdateSurfaceHeight();
+        }
     }
 
     private static void OnSourceChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -470,16 +486,26 @@ public sealed partial class SearchableItemsFlyout : Flyout
     private void SetPopupHeight()
     {
         // Keep the native popup slot fixed; the visible surface shrinks away from its anchor edge.
-        var listHeight = this.DropDown?.ItemTemplate is not null
+        var listHeight = this.ReserveListSpaceOnOpen ? this.ItemsList.MaxHeight : this.GetContentHeight();
+        this.LayoutRoot.Height = listHeight + this.GetChromeHeight();
+        this.UpdateSurfaceHeight();
+    }
+
+    private double GetContentHeight() =>
+        this.DropDown?.ItemTemplate is not null
             ? this.ItemsList.MaxHeight
             : Math.Min(
                 this.ItemsList.MaxHeight,
                 Math.Max(
                     40,
                     this._sourceItems.Where(item => item.IsVisible).Sum(item => item.IsSeparator ? 9 : this.IsSelectionOnly ? 37 : 32)));
-        this.LayoutRoot.Height = listHeight + 48 + (this.IsResultCountVisible ? 24 : 0);
-        this.MenuSurface.MaxHeight = this.LayoutRoot.Height;
-    }
+
+    private double GetChromeHeight() => 48 + (this.IsResultCountVisible ? 24 : 0);
+
+    private void UpdateSurfaceHeight() =>
+        this.MenuSurface.MaxHeight = this.ReserveListSpaceOnOpen && this._sourceItems.Length > 0
+            ? Math.Min(this.LayoutRoot.Height, this.GetContentHeight() + this.GetChromeHeight())
+            : this.LayoutRoot.Height;
 
     private void OnOpened()
     {
@@ -557,7 +583,7 @@ public sealed partial class SearchableItemsFlyout : Flyout
             this.LayoutRoot.Height = this._presenter.ActualHeight;
         }
 
-        this.MenuSurface.MaxHeight = this.LayoutRoot.Height;
+        this.UpdateSurfaceHeight();
     }
 
     private void OnSlotPointerPressed(object sender, PointerRoutedEventArgs args)

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../../eng/WinUI.ControlTests.props" />
+
+  <PropertyGroup>
+    <RootNamespace>JPSoftworks.DesktopToolkit.Controls.OmniboxTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../../shared/WinUI.Navigation/ControlTestHelpers.cs" Link="ControlTestHelpers.cs" />
+    <ProjectReference Include="../src/JPSoftworks.DesktopToolkit.Controls.Omnibox.csproj" />
+  </ItemGroup>
+</Project>

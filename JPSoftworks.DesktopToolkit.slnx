@@ -26,6 +26,16 @@
     <Project Path="components/InfoLabel/src/JPSoftworks.DesktopToolkit.Controls.InfoLabel.csproj"><Platform Project="*" /></Project>
     <Project Path="components/InfoLabel/samples/JPSoftworks.DesktopToolkit.Controls.InfoLabel.Samples.csproj"><Platform Project="*" /></Project>
   </Folder>
+  <Folder Name="/components/BreadcrumbsBar/">
+    <Project Path="components/BreadcrumbsBar/src/JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/BreadcrumbsBar/samples/JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar.Samples.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/BreadcrumbsBar/tests/JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar.ControlTests.csproj"><Platform Project="*" /></Project>
+  </Folder>
+  <Folder Name="/components/Omnibox/">
+    <Project Path="components/Omnibox/src/JPSoftworks.DesktopToolkit.Controls.Omnibox.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/Omnibox/samples/JPSoftworks.DesktopToolkit.Controls.Omnibox.Samples.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/Omnibox/tests/JPSoftworks.DesktopToolkit.Controls.Omnibox.ControlTests.csproj"><Platform Project="*" /></Project>
+  </Folder>
   <Folder Name="/components/Core/">
     <Project Path="components/Core/src/JPSoftworks.DesktopToolkit.Core.csproj"><Platform Project="*" /></Project>
     <Project Path="components/Core/tests/JPSoftworks.DesktopToolkit.Core.CompatibilityTests.csproj"><Platform Project="*" /></Project>

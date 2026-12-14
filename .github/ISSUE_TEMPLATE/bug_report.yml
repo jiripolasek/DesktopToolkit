@@ -15,6 +15,7 @@ body:
       options:
         - General issue
         - Gallery
+        - Control - Breadcrumbs Bar
         - Control - Charts
         - Control - ColumnListView
         - Control - Date and Time
@@ -22,6 +23,7 @@ body:
         - Control - InfoLabel
         - Control - KeyVisual
         - Control - Markdown
+        - Control - Omnibox
         - Control - Property Grid
         - Control - Searchable Flyouts
         - Controls bundle

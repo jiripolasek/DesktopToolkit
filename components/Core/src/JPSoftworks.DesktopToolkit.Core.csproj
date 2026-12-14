@@ -13,6 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar" />
     <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.Charts" />
     <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.ColumnListView" />
     <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.DateTime" />
@@ -21,6 +22,7 @@
     <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.KeyVisual" />
     <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.Markdown" />
     <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid" />
+    <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.Omnibox" />
     <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.PropertyGrid" />
     <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts" />
     <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Core.CompatibilityTests" />

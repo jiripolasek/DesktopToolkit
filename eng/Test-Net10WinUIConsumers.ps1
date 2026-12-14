@@ -42,7 +42,16 @@ $cases = [ordered]@{
     Combined = @{
         References = 'controls', 'charts'
         WindowsBuild = '26100'
-        Controls = '<charts:LineChart /><controls:CalendarDateRangePicker /><controls:SearchableDropDown />'
+        Controls = @'
+<charts:LineChart />
+<controls:CalendarDateRangePicker />
+<controls:SearchableDropDown />
+<controls:Omnibox IsDisplayModeEnabled="True">
+  <controls:Omnibox.DisplayContent>
+    <controls:BreadcrumbsBar />
+  </controls:Omnibox.DisplayContent>
+</controls:Omnibox>
+'@
     }
 }
 
@@ -137,7 +146,7 @@ public sealed partial class MainWindow : Window
         } finally { Pop-Location }
 
         $assets = Get-Content -LiteralPath (Join-Path $consumer 'obj/project.assets.json') -Raw | ConvertFrom-Json -AsHashtable
-        $expected = if ($case.Key -eq 'Combined') { $catalog | Where-Object slug -in 'controls', 'charts', 'date-time', 'searchable-flyouts' }
+        $expected = if ($case.Key -eq 'Combined') { $catalog | Where-Object slug -in 'controls', 'charts', 'date-time', 'breadcrumbs-bar', 'omnibox', 'searchable-flyouts' }
             else { $references }
         foreach ($reference in $expected) {
             $identity = "$($reference.packageId)/$($reference.version)"

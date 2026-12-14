@@ -1,0 +1,136 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:JPSoftworks.DesktopToolkit.Controls">
+    <Style
+        x:Key="ToolkitOmniboxTextBoxStyle"
+        BasedOn="{StaticResource AutoSuggestBoxTextBoxStyle}"
+        TargetType="TextBox">
+        <Setter Property="TextAlignment" Value="Start" />
+    </Style>
+
+    <Style
+        x:Key="ToolkitOmniboxEditorStyle"
+        BasedOn="{StaticResource DefaultAutoSuggestBoxStyle}"
+        TargetType="AutoSuggestBox">
+        <Setter Property="TextBoxStyle" Value="{StaticResource ToolkitOmniboxTextBoxStyle}" />
+    </Style>
+
+    <Style x:Key="ToolkitOmniboxScopeButtonStyle" BasedOn="{StaticResource SubtleButtonStyle}" TargetType="Button">
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MaxWidth" Value="132" />
+    </Style>
+
+    <Style TargetType="local:Omnibox">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="ActionButtonStyle" Value="{StaticResource SubtleButtonStyle}" />
+        <Setter Property="ScopeButtonStyle" Value="{StaticResource ToolkitOmniboxScopeButtonStyle}" />
+        <Setter Property="EditorStyle" Value="{StaticResource ToolkitOmniboxEditorStyle}" />
+        <Setter Property="QueryIconSource">
+            <Setter.Value>
+                <FontIconSource FontSize="14" Glyph="&#xE721;" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="local:Omnibox">
+                    <Grid
+                        x:Name="PART_AddressRow"
+                        ColumnDefinitions="*,Auto"
+                        Padding="{TemplateBinding Padding}">
+                        <Border
+                            x:Name="PART_DisplayFrame"
+                            Grid.ColumnSpan="2"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            IsHitTestVisible="False"
+                            Visibility="Collapsed" />
+                        <Grid
+                            x:Name="PART_DisplayHost"
+                            MinHeight="32"
+                            Background="Transparent"
+                            ColumnDefinitions="Auto,*,Auto"
+                            Visibility="Collapsed">
+                            <TextBlock
+                                x:Name="PART_DisplayText"
+                                Grid.Column="1"
+                                Margin="10,0"
+                                VerticalAlignment="Center"
+                                FontFamily="{TemplateBinding FontFamily}"
+                                FontSize="{TemplateBinding FontSize}"
+                                FontWeight="{TemplateBinding FontWeight}"
+                                Foreground="{TemplateBinding Foreground}"
+                                Text="{TemplateBinding Text}"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTipService.ToolTip="{TemplateBinding Text}" />
+                            <ContentPresenter x:Name="PART_DisplayIcon" Margin="8,0,2,0" VerticalAlignment="Center" IsHitTestVisible="False" />
+                            <ContentPresenter x:Name="PART_DisplayPresenter" Grid.Column="1" VerticalContentAlignment="Center" />
+                            <Button
+                                x:Name="PART_EditButton"
+                                Grid.Column="2"
+                                Width="32"
+                                MinHeight="30"
+                                Padding="0"
+                                VerticalAlignment="Stretch"
+                                AutomationProperties.AutomationId="OmniboxEdit"
+                                Style="{TemplateBinding ActionButtonStyle}">
+                                <FontIcon FontSize="14" Glyph="&#xE70F;" />
+                            </Button>
+                        </Grid>
+                        <Grid x:Name="PART_EditorSlot" MinHeight="32">
+                            <Grid x:Name="PART_EditorHost">
+                                <AutoSuggestBox
+                                    x:Name="PART_Editor"
+                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    AutomationProperties.AutomationId="OmniboxInput"
+                                    FontFamily="{TemplateBinding FontFamily}"
+                                    FontSize="{TemplateBinding FontSize}"
+                                    FontWeight="{TemplateBinding FontWeight}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Style="{TemplateBinding EditorStyle}"
+                                    UpdateTextOnSelect="False" />
+                                <Grid x:Name="PART_EditorAccessories">
+                                    <ContentPresenter
+                                        x:Name="PART_EditorIcon"
+                                        Margin="16,0,0,0"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        IsHitTestVisible="False" />
+                                    <Button
+                                        x:Name="PART_ScopeButton"
+                                        Margin="5,0,0,0"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.AutomationId="OmniboxScopeToken"
+                                        Style="{TemplateBinding ScopeButtonStyle}"
+                                        Visibility="Collapsed" />
+                                    <Button x:Name="PART_ClearButton" Width="32" Height="28" Padding="0"
+                                            HorizontalAlignment="Right" VerticalAlignment="Center" AllowFocusOnInteraction="False"
+                                            AutomationProperties.AutomationId="ClearInputButton"
+                                            IsTabStop="False" Style="{TemplateBinding ActionButtonStyle}" Visibility="Collapsed">
+                                        <FontIcon FontSize="12" Glyph="&#xE894;" />
+                                    </Button>
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                        <ContentPresenter
+                            x:Name="PART_TrailingPresenter"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            Content="{TemplateBinding TrailingContent}"
+                            ContentTemplate="{TemplateBinding TrailingContentTemplate}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

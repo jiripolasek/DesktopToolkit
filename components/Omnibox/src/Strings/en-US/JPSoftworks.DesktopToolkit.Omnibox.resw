@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="EditText" xml:space="preserve"><value>Edit text</value></data>
+  <data name="QueryInput" xml:space="preserve"><value>Query</value></data>
+  <data name="ClearScope" xml:space="preserve"><value>Clear {0} scope</value></data>
+  <data name="ClearText" xml:space="preserve"><value>Clear text</value></data>
+  <data name="ShowMore" xml:space="preserve"><value>Show more</value></data>
+  <data name="ShowMoreFormat" xml:space="preserve"><value>Show more from {0}</value></data>
+  <data name="MoreActions" xml:space="preserve"><value>More actions for {0}</value></data>
+  <data name="SuggestionHint" xml:space="preserve"><value>Up/Down: Select. Enter: Choose. Esc: Close.</value></data>
+  <data name="TabSuggestionHint" xml:space="preserve"><value>Up/Down or Tab: Select. Enter: Choose. Esc: Close.</value></data>
+  <data name="Suggestions" xml:space="preserve"><value>Suggestions</value></data>
+  <data name="SuggestionCountFormat" xml:space="preserve"><value>Suggestions: {0}</value></data>
+  <data name="LoadingSuggestions" xml:space="preserve"><value>Loading suggestions</value></data>
+  <data name="SuggestionsUnavailable" xml:space="preserve"><value>Could not load suggestions</value></data>
+  <data name="ScopeCompletionHint" xml:space="preserve"><value>Tab: Complete. Esc: Close.</value></data>
+  <data name="DismissSuggestionsHint" xml:space="preserve"><value>Esc: Close.</value></data>
+  <data name="CopyText" xml:space="preserve"><value>Copy text</value></data>
+</root>

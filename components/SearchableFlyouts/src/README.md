@@ -64,6 +64,8 @@ and supports acrylic through `UseAcrylicBackdrop="True"`.
 ```
 
 Populate Commands with SearchableFlyoutItem objects. Use ICommand or ItemInvoked for execution.
+
+Set `ReserveListSpaceOnOpen` before opening if commands will arrive asynchronously. The flyout reserves room up to `MaxListHeight` and expands its visible surface as items arrive.
 KeyboardAcceleratorText is a display hint; the host registers shortcuts for virtualized commands.
 
 `SearchableItemsFlyout` and the flyout owned by `SearchableDropDown` stay inside the app's XAML root

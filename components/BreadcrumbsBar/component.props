@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <PackageId>JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar</PackageId>
+    <Version>0.1.0-preview.6</Version>
+    <Title>Breadcrumbs Bar</Title>
+    <Description>A standalone WinUI 3 breadcrumb trail with searchable child menus and automatic ancestor overflow.</Description>
+    <PackageTags>WinUI;WinUI3;breadcrumbs;hierarchy;navigation</PackageTags>
+    <ComponentSlug>breadcrumbs-bar</ComponentSlug>
+    <ComponentStage>preview</ComponentStage>
+    <ComponentTestProject>tests/JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar.ControlTests.csproj</ComponentTestProject>
+    <ComponentPackageCheck>scripts/Test-Package.ps1</ComponentPackageCheck>
+  </PropertyGroup>
+</Project>

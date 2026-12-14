@@ -1,0 +1,27 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.BreadcrumbCustomFlyoutExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <Page.Resources>
+        <DataTemplate x:Key="WorkspaceTemplate" x:DataType="controls:BreadcrumbItem">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <FontIcon AutomationProperties.AccessibilityView="Raw" FontSize="16" Glyph="&#xE8B7;" />
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="{x:Bind Label, Mode=OneTime}" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind Description, Mode=OneTime}"
+                        TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+    <controls:BreadcrumbsBar
+        x:Name="Trail"
+        AutomationProperties.Name="Recent workspace"
+        IsRootMenuVisible="True"
+        ItemInvoked="Trail_ItemInvoked"
+        MenuOpening="Trail_MenuOpening" />
+</Page>

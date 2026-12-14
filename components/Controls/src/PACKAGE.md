@@ -6,7 +6,7 @@ This package is part of the [JPSoftworks Desktop Toolkit](https://desktoptoolkit
 
 ## Package Contents
 
-The bundle brings in ColumnListView, Date and Time Controls, InfoLabel, KeyVisual, Property Grid, Searchable Flyouts, and WinUI Styles.
+The bundle brings in Breadcrumbs Bar, ColumnListView, Date and Time Controls, InfoLabel, KeyVisual, Omnibox, Property Grid, Searchable Flyouts, and WinUI Styles.
 
 - `JPSoftworks.DesktopToolkit.Controls`
     - `ColumnListView` displays virtualized rows with configurable columns and inline editing.
