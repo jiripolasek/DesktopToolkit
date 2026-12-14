@@ -60,6 +60,33 @@ A width of zero shares the remaining space among fill columns in proportion to `
 - Set `CompactItemTemplate` and turn off `ShowColumns` to switch to compact rows. `ItemAutomationName` supplies a fallback accessible name in either presentation. `VisibleItems` returns currently visible rows in either presentation. `VisibleItemsChanged` queues an initial notification on load or when subscribing to an already loaded control, and coalesces later notifications.
 - Users can resize a focused divider with the arrow keys and press Enter to auto-fit it. Ctrl+Shift+Left or Right moves the focused header among movable columns. The arrows and the context menu's move commands follow the visible direction in left-to-right and right-to-left layouts. The context menu also exposes visibility, auto-fit, and reset.
 
+## Show checkboxes over icons
+
+The Gallery's **Checkboxes over folder icons** example uses `SelectionCheckBoxes="Overlay"` with a folder icon in the `LeadingColumn` cell template. Hover over a row or select it to replace its icon with a checkbox. The folder name stays in place. To keep checkboxes visible in a separate column, use `SelectionCheckBoxes="Inline"` as in **Project list**.
+
+Use `Multiple` or `Extended` selection for either mode. Without a leading cell, `Overlay` falls back to `Inline`.
+
+## Drag selected rows
+
+In the Gallery's **Drag and drop projects** example, drag a project name or a team to the review group. To select several rows, start a rectangle in the blank space beside a value. The rectangle stays active as you cross text in other cells. Drag any selected value to copy the group, or choose **Use selection** from the keyboard.
+
+To enable mouse dragging on the list above, set `CanDragItems` (default `false`) and handle `DragItemsStarting` on `ColumnListView`. These APIs are available in the unreleased source.
+
+```csharp
+Results.CanDragItems = true;
+Results.DragItemsStarting += (_, args) =>
+{
+    args.AllowedOperations = DataPackageOperation.Copy;
+    args.Data.SetText(string.Join(", ", args.Items.OfType<Result>().Select(row => row.Name)));
+};
+```
+
+`DataPackageOperation` is in `Windows.ApplicationModel.DataTransfer`. The app chooses the data format and handles `DragOver` and `Drop` on the target. Set `args.Cancel = true` to decline a drag. The event receives a snapshot of the selection. Dragging an unselected row selects it alone. With `SelectionMode="None"`, the event receives just the pressed item without selecting it.
+
+Text and icons in any column can start a drag. Checkboxes, buttons, editors and selectable text keep their own gestures. Leave `CanDragItems` and `CanReorderItems` on the inner `ListView` off so that ColumnListView can distinguish dragging from rectangle selection.
+
+For custom content, mark a specific element with `controls:ColumnListView.IsDragHandle="True"`. Its entire area becomes a handle, so size it to the content. Existing templates can keep handling the element's `DragStarting` and calling `PrepareItemDrag` with list-level dragging off.
+
 ## Style the control
 
 Set these style properties directly or from a XAML `Style` targeting `ColumnListView`.

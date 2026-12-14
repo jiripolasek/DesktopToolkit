@@ -8,8 +8,11 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Data;
+using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
+using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
 using Windows.System;
 using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
@@ -18,6 +21,10 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 public sealed partial class ColumnListView
 {
+    /// <summary>Identifies the <see cref="CanDragItems" /> dependency property.</summary>
+    public static readonly DependencyProperty CanDragItemsProperty = DependencyProperty.Register(
+        nameof(CanDragItems), typeof(bool), typeof(ColumnListView), new PropertyMetadata(false));
+
     /// <summary>Identifies the <see cref="IsDragSelectionEnabled" /> dependency property.</summary>
     public static readonly DependencyProperty IsDragSelectionEnabledProperty = DependencyProperty.Register(
         nameof(IsDragSelectionEnabled), typeof(bool), typeof(ColumnListView),
@@ -30,6 +37,18 @@ public sealed partial class ColumnListView
     private SelectionDrag? _selectionDrag;
     private DispatcherQueueTimer? _selectionScrollTimer;
     private int _selectionAnchor = -1;
+
+    /// <summary>Raised when a row drag starts. Populate the data package or cancel the drag.</summary>
+    public event EventHandler<ColumnDragItemsStartingEventArgs>? DragItemsStarting;
+
+    /// <summary>Allows mouse drags from any column when <see cref="DragItemsStarting" /> is handled. Defaults to false.</summary>
+    public bool CanDragItems
+    {
+        get => (bool)this.GetValue(CanDragItemsProperty);
+        set => this.SetValue(CanDragItemsProperty, value);
+    }
+
+    private bool CanStartItemDrag => this.CanDragItems && this.DragItemsStarting is not null;
 
     /// <summary>Allows mouse rectangle selection in multiple and extended selection modes.</summary>
     public bool IsDragSelectionEnabled
@@ -45,9 +64,10 @@ public sealed partial class ColumnListView
     public static void SetIsDragHandle(DependencyObject element, bool value) => element.SetValue(IsDragHandleProperty, value);
 
     /// <summary>At drag start, keeps a selected group or selects the pressed item and returns it alone.</summary>
-    public IReadOnlyList<object> PrepareItemDrag(object item)
+    public IReadOnlyList<object> PrepareItemDrag(object item) => this.PrepareItemDragAt(this.FindItemIndex(item));
+
+    private IReadOnlyList<object> PrepareItemDragAt(int index)
     {
-        var index = this.FindItemIndex(item);
         if (index < 0)
         {
             return [];
@@ -93,7 +113,6 @@ public sealed partial class ColumnListView
         this.Items.PreviewKeyUp += (_, args) => this.SelectionModifierChanged(args.Key, false);
     }
 
-    [WinRT.DynamicWindowsRuntimeCast(typeof(DependencyObject))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(ListViewItem))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(ButtonBase))]
@@ -102,8 +121,74 @@ public sealed partial class ColumnListView
     [WinRT.DynamicWindowsRuntimeCast(typeof(TextBox))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(RichEditBox))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(PasswordBox))]
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Microsoft.UI.Xaml.Documents.Hyperlink))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Hyperlink))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(TextBlock))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(RichTextBlock))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Image))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(IconElement))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Shape))]
+    internal bool TryGetDragSource(DependencyObject? source, Point position, out ListViewItem? item, out FrameworkElement? handle)
+    {
+        item = null;
+        handle = null;
+        var canDrag = this.CanStartItemDrag;
+        var hitContent = false;
+        for (; source is not null && source != this.Items; source = VisualTreeHelper.GetParent(source))
+        {
+            if (source is UIElement { CanDrag: true })
+            {
+                return false;
+            }
+
+            if (source is ListViewItem row)
+            {
+                item = row;
+                if (hitContent)
+                {
+                    handle ??= row;
+                }
+
+                return !this.Items.CanDragItems && !this.Items.CanReorderItems;
+            }
+
+            if (source is FrameworkElement element && GetIsDragHandle(element))
+            {
+                handle ??= element;
+            }
+            else if (source is ButtonBase or ScrollBar or Thumb or TextBox or RichEditBox or PasswordBox
+                     or Hyperlink or Control { IsTabStop: true } and not ScrollViewer
+                     or TextBlock { IsTextSelectionEnabled: true } or RichTextBlock { IsTextSelectionEnabled: true })
+            {
+                return false;
+            }
+            else if (canDrag && !hitContent && handle is null)
+            {
+                hitContent = source switch
+                {
+                    Image or IconElement or Shape => true,
+                    TextBlock text => !string.IsNullOrWhiteSpace(text.Text)
+                        && this.HitsText(text, position, text.ContentStart, text.ContentEnd),
+                    RichTextBlock rich => this.HitsText(rich, position, rich.ContentStart, rich.ContentEnd),
+                    _ => false
+                };
+            }
+        }
+
+        return true;
+    }
+
+    private bool HitsText(FrameworkElement text, Point position, TextPointer first, TextPointer last)
+    {
+        // Stretched cells include blank space on either side of the rendered line.
+        var point = this.Items.TransformToVisual(text).TransformPoint(position);
+        var start = first.GetCharacterRect(LogicalDirection.Forward);
+        var end = last.GetCharacterRect(LogicalDirection.Backward);
+        return point.Y >= start.Top && point.Y < end.Bottom
+            && (start.Top != end.Top || (point.X >= Math.Min(start.X, end.X) && point.X < Math.Max(start.X, end.X)));
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(DependencyObject))]
     private void SelectionPressed(object sender, PointerRoutedEventArgs args)
     {
         var point = args.GetCurrentPoint(this.Items);
@@ -116,40 +201,15 @@ public sealed partial class ColumnListView
 
         this.EndSelectionDrag();
         this.StopSlowClick();
-        ListViewItem? item = null;
-        FrameworkElement? handle = null;
-        var rowIndex = -1;
-        for (var source = args.OriginalSource as DependencyObject;
-             source is not null && source != this.Items;
-             source = VisualTreeHelper.GetParent(source))
+        if (!this.TryGetDragSource(args.OriginalSource as DependencyObject, point.Position, out var item, out var handle))
         {
-            if (source is UIElement { CanDrag: true })
-            {
-                return;
-            }
+            return;
+        }
 
-            if (source is ListViewItem row)
-            {
-                rowIndex = this.Items.IndexFromContainer(row);
-                if (rowIndex < 0 || this.Items.CanDragItems || this.Items.CanReorderItems)
-                {
-                    return;
-                }
-
-                item = row;
-                break;
-            }
-
-            if (source is FrameworkElement element && GetIsDragHandle(element))
-            {
-                handle ??= element;
-            }
-            else if (source is ButtonBase or ScrollBar or Thumb or TextBox or RichEditBox or PasswordBox
-                     or Microsoft.UI.Xaml.Documents.Hyperlink or Control { IsTabStop: true } and not ScrollViewer
-                     or TextBlock { IsTextSelectionEnabled: true } or RichTextBlock { IsTextSelectionEnabled: true })
-            {
-                return;
-            }
+        var rowIndex = item is null ? -1 : this.Items.IndexFromContainer(item);
+        if (item is not null && rowIndex < 0)
+        {
+            return;
         }
 
         var scroll = this._itemsScroll;
@@ -212,14 +272,7 @@ public sealed partial class ColumnListView
                 args.Handled = true;
                 if (handle.IsLoaded && ItemIdentityComparer.Instance.Equals(drag.PressedItem, drag.Item?.Content))
                 {
-                    try
-                    {
-                        await handle.StartDragAsync(args.GetCurrentPoint(null));
-                    }
-                    catch (Exception ex) when (ex is OperationCanceledException || ex.HResult == unchecked((int)0x800704C7))
-                    {
-                        // WinUI can report a cancelled DragStarting event as ERROR_CANCELLED.
-                    }
+                    await this.StartItemDragAsync(drag, handle, args.GetCurrentPoint(null));
                 }
 
                 return;
@@ -246,6 +299,70 @@ public sealed partial class ColumnListView
 
         this.UpdateSelectionDrag();
         args.Handled = true;
+    }
+
+    private async Task StartItemDragAsync(SelectionDrag drag, FrameworkElement handle, PointerPoint point)
+    {
+        var notify = this.CanStartItemDrag && drag.Item is not null;
+        if (notify)
+        {
+            handle.DragStarting += Starting;
+        }
+        else if (handle == drag.Item)
+        {
+            // Only explicit handles can start their own drag without a list handler.
+            return;
+        }
+
+        try
+        {
+            await handle.StartDragAsync(point);
+        }
+        catch (Exception ex) when (ex is OperationCanceledException || ex.HResult == unchecked((int)0x800704C7))
+        {
+            // WinUI can report a cancelled DragStarting event as ERROR_CANCELLED.
+        }
+        finally
+        {
+            if (notify)
+            {
+                handle.DragStarting -= Starting;
+            }
+        }
+
+        void Starting(UIElement sender, DragStartingEventArgs args)
+        {
+            if (args.Cancel || this.RaiseDragItemsStarting(drag.Item, drag.PressedItem, args.Data, args.AllowedOperations)
+                is not { Cancel: false } request)
+            {
+                args.Cancel = true;
+                return;
+            }
+
+            args.AllowedOperations = request.AllowedOperations;
+        }
+    }
+
+    internal ColumnDragItemsStartingEventArgs? RaiseDragItemsStarting(
+        ListViewItem? row, object? pressedItem, DataPackage data, DataPackageOperation allowedOperations)
+    {
+        if (!this.CanStartItemDrag || row is null || !ItemIdentityComparer.Instance.Equals(pressedItem, row.Content))
+        {
+            return null;
+        }
+
+        var index = this.Items.IndexFromContainer(row);
+        var items = this.PrepareItemDragAt(index);
+        // SelectionChanged can replace the source or detach the drag handler.
+        if (items.Count == 0 || !this.CanDragItems || this.DragItemsStarting is not { } starting
+            || !row.IsLoaded || this.Items.IndexFromContainer(row) != index || !ItemIdentityComparer.Instance.Equals(pressedItem, row.Content))
+        {
+            return null;
+        }
+
+        var args = new ColumnDragItemsStartingEventArgs(items, data, allowedOperations);
+        starting(this, args);
+        return args;
     }
 
     private void SelectionPointerExited(object sender, PointerRoutedEventArgs args)
