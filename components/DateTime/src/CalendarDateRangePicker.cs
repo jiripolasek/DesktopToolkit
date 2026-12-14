@@ -628,7 +628,7 @@ public sealed partial class CalendarDateRangePicker : Control
         button.Content = text;
         var headerName = CalendarDateRangePickerStrings.WithFallback(headerText, strings.PickerName);
         var name = AutomationProperties.GetName(this);
-        AutomationProperties.SetName(button, CalendarDateRangePickerStrings.WithFallback(name, headerName));
+        WinUIResourceStrings.SetDefaultAutomationName(button, CalendarDateRangePickerStrings.WithFallback(name, headerName));
         AutomationProperties.SetItemStatus(button, text);
     }
 
