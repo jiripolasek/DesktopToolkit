@@ -171,7 +171,7 @@ internal static class GalleryCatalog
                     () => new ColumnListViewExample()),
                 new(
                     "Drag and drop projects",
-                    "Drag a project name to the review group. To copy several projects, select them and drag any selected name or choose Use selection.",
+                    "Drag from the blank space beside a name to select several rows. Drag a selected name to the review group or choose Use selection.",
                     () => new ColumnListViewDragDropExample(),
                     preview => ((ColumnListViewDragDropExample)preview).TakeSampleControls()),
                 new(

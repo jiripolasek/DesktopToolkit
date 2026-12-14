@@ -22,15 +22,13 @@
                         MinWidth="144">
                         <controls:ListColumn.CellTemplate>
                             <DataTemplate x:DataType="local:ReviewProject">
-                                <Border
+                                <TextBlock
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
                                     controls:ColumnListView.IsDragHandle="True"
-                                    Background="Transparent"
-                                    DragStarting="ProjectDragStarting">
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Text="{x:Bind Name}"
-                                        TextTrimming="CharacterEllipsis" />
-                                </Border>
+                                    DragStarting="ProjectDragStarting"
+                                    Text="{x:Bind Name}"
+                                    TextTrimming="CharacterEllipsis" />
                             </DataTemplate>
                         </controls:ListColumn.CellTemplate>
                     </controls:ListColumn>

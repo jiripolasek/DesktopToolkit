@@ -70,7 +70,9 @@ Use `Multiple` or `Extended` selection for either mode. Without a leading cell, 
 
 In the Gallery's **Drag and drop projects** example, drag a project name to the review group. Dragging a selected name copies the whole selection. Dragging an unselected name selects just that project. **Use selection** performs the same copy from the keyboard. **Clear group** empties the target without changing the source list.
 
-Set `controls:ColumnListView.IsDragHandle="True"` on the part of a cell template that starts the mouse drag. Handle its `DragStarting` event and pass the row item to `PrepareItemDrag`. Cancel the drag if the result is empty. The app supplies the data and handles `DragOver` and `Drop` on the target. Leave `CanDrag` on the handle and `CanDragItems` and `CanReorderItems` on the inner list at their default of `false` so the control can recognize the handle and keep rectangle selection available elsewhere.
+Set `controls:ColumnListView.IsDragHandle="True"` on the name's `TextBlock` and give it `HorizontalAlignment="Left"` so the handle fits the text. A drag that starts in the blank space beside the name draws a selection rectangle, even when it crosses another name. A handle that fills the cell takes that space away from rectangle selection.
+
+Handle `DragStarting` on the text and pass the row item to `PrepareItemDrag`. Cancel the drag if the result is empty. The app supplies the data and handles `DragOver` and `Drop` on the target. Leave `CanDrag` on the handle and `CanDragItems` and `CanReorderItems` on the inner list at their default of `false` so the control can recognize the handle.
 
 ## Style the control
 
