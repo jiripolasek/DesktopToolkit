@@ -201,7 +201,6 @@ public partial class HexEditor
 
     private void AttachTemplate(Style? labelStyle)
     {
-        this._measuredCellWidth = 0;
         this.ColumnRuler.Text = string.Empty;
         this.RowSurface.Clip = this.RowSurfaceClip = new RectangleGeometry();
         this.ColumnHeaderClip = null;
@@ -311,6 +310,7 @@ public partial class HexEditor
 
         this._byteLabels.Clear();
         this._columnLabelStyle = null;
+        this.CellWidth = 0;
         this._templateReady = false;
     }
 
@@ -341,10 +341,17 @@ public partial class HexEditor
             return;
         }
 
+        // ActualWidth preserves subpixel advances. WinUI omits the gap after the last glyph.
+        var ruler = this.ColumnRuler;
+        var scale = ruler.IsTextScaleFactorEnabled ? this._caretSettings.TextScaleFactor : 1;
+        var gap = ruler.CharacterSpacing * ruler.FontSize * scale / 1000;
+        var width = ruler.ActualWidth + gap;
+
         // Keep subpixel rounding of different ruler lengths from toggling the fitted width.
-        if (Math.Abs(this._measuredCellWidth * this.ColumnRuler.Text.Length - args.NewSize.Width) > 1)
+        if (gap != this._characterGap || Math.Abs(this.CellWidth * ruler.Text.Length - width) > 1)
         {
-            this._measuredCellWidth = this.CellWidth;
+            this._characterGap = gap;
+            this.CellWidth = width / ruler.Text.Length;
         }
 
         if (!this.UpdateRowWidth())

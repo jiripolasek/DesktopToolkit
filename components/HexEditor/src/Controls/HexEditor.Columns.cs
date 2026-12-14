@@ -40,7 +40,7 @@ public partial class HexEditor
 
     private readonly List<TextBlock> _byteLabels = [];
     private Style? _columnLabelStyle;
-    private double _measuredCellWidth;
+    private double _characterGap;
 
     /// <summary>Gets or sets the fixed number of bytes per row in this view. The default is 16.</summary>
     /// <remarks>Automatic modes retain this setting for the next switch to fixed sizing.</remarks>
@@ -115,8 +115,7 @@ public partial class HexEditor
         set => this.SetValue(ByteSeparatorBrushProperty, value);
     }
 
-    private double CellWidth => !this._templateReady || this.ColumnRuler.Text.Length == 0
-        ? 0 : this.ColumnRuler.ActualWidth / this.ColumnRuler.Text.Length;
+    private double CellWidth { get; set; }
 
     private static void OnBytesPerRowChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
@@ -135,10 +134,10 @@ public partial class HexEditor
     {
         var width = this.BytesPerRow;
         var mode = this.BytesPerRowMode;
-        if (mode != HexEditorBytesPerRowMode.Fixed && this._templateReady && this._measuredCellWidth > 0 && this.Viewport.ActualWidth > 0)
+        if (mode != HexEditorBytesPerRowMode.Fixed && this._templateReady && this.CellWidth > 0 && this.Viewport.ActualWidth > 0)
         {
             var available = this.Viewport.ActualWidth - this.Padding.Left - this.Padding.Right;
-            width = this._layout.FitBytesPerRow(available, this._measuredCellWidth, mode);
+            width = this._layout.FitBytesPerRow(available + this._characterGap, this.CellWidth, mode);
         }
 
         if (width == this._layout.BytesPerRow)

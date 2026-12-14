@@ -580,7 +580,7 @@ public partial class App
                 throw new InvalidOperationException("The default editor should display 16 bytes per row.");
             }
 
-            foreach (var width in new[] { 32, 8, 16 })
+            async Task CheckReflowAsync(int width)
             {
                 if (width == 16)
                 {
@@ -597,14 +597,18 @@ public partial class App
                 var lastLabel = labels.Children.OfType<TextBlock>().Single(label => label.Text == (width - 1).ToString("X2"));
                 var lastHex = 11 + (width - 1) * 3;
                 var lastX = ByteEditor.RowTextPosition(first, lastHex, LogicalDirection.Forward)!.GetCharacterRect(LogicalDirection.Forward).X;
+                var headerX = lastLabel.TransformToVisual(first).TransformPoint(default).X;
+                var labelCount = labels.Children.OfType<TextBlock>().Count(label => label.Text.Length == 2);
                 var ascii = 13 + width * 3;
                 if (editor.BytesPerRow != width || ruler.Text.Length != ascii + width
                     || ByteEditor.RowText(first).Length != ruler.Text.Length
-                    || Math.Abs(lastLabel.TransformToVisual(first).TransformPoint(default).X - lastX) > 1
-                    || labels.Children.OfType<TextBlock>().Count(label => label.Text.Length == 2) != width
+                    || Math.Abs(headerX - lastX) > 1 || labelCount != width
                     || bands.Children.Count != width / 4 || separators.Children.Count != width / 4 - 1)
                 {
-                    throw new InvalidOperationException($"Header, bands, separators or text did not reflow to {width} columns.");
+                    throw new InvalidOperationException(
+                        $"Expected {width} columns. Got {editor.BytesPerRow} bytes, {labelCount} labels, {bands.Children.Count} bands, " +
+                        $"{separators.Children.Count} separators, row/ruler lengths {ByteEditor.RowText(first).Length}/{ruler.Text.Length}, " +
+                        $"last header at {headerX}, digit at {lastX}, scale {editor.XamlRoot.RasterizationScale}.");
                 }
 
                 var hexRange = first.TextHighlighters[ByteEditor.ActiveHighlight].Ranges.Single();
@@ -618,6 +622,13 @@ public partial class App
                     throw new InvalidOperationException($"Changing to {width} columns moved a byte range or affected the other view.");
                 }
             }
+
+            await CheckReflowAsync(32);
+            await CheckReflowAsync(8);
+            await CheckReflowAsync(16);
+            editor.CharacterSpacing = 300;
+            await CheckReflowAsync(16);
+            editor.ClearValue(Control.CharacterSpacingProperty);
 
             editor.BytesPerRow = 12;
             await NextFrameAsync();
