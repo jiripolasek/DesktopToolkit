@@ -7,7 +7,7 @@ See the [package guide](src/README.md) for hosting, customization, and keyboard 
 ## Development
 
 - [src/](src/) contains the WinUI control, stream-backed document, and theme resources.
-- [samples/](samples/) contains the interactive example under **Controls > Hex Editor** in the Gallery.
+- [samples/](samples/) contains Gallery examples for editing bytes, highlighting ranges, inspecting selections and sharing a draft between views.
 - [dev/](dev/) contains the standalone sample. Pass a file path to open it, or launch without arguments to try the built-in bytes. On an interactive Windows desktop, pass `--self-test <report-path>` to run the UI checks and write the result.
 - [tests/](tests/) contains the document and editing tests run by the Toolkit build and the standalone UI check registered for integration CI.
 
