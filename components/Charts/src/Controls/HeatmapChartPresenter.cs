@@ -381,7 +381,8 @@ internal sealed class HeatmapChartPresenter
 
         var rowLabel = data.RowLabels.Count == 0 ? null : data.RowLabels[row];
         var columnLabel = data.ColumnLabels.Count == 0 ? null : data.ColumnLabels[column];
-        return WinUIResourceStrings.FormatDefault("ListPairFormat", rowLabel ?? WinUIResourceStrings.FormatDefault("HeatmapRowFormat", row + 1),
+        return WinUIResourceStrings.FormatDefault(
+            "ListPairFormat", rowLabel ?? WinUIResourceStrings.FormatDefault("HeatmapRowFormat", row + 1),
             columnLabel ?? WinUIResourceStrings.FormatDefault("HeatmapColumnFormat", column + 1));
     }
 
@@ -416,7 +417,10 @@ internal sealed class HeatmapChartPresenter
 
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
-        this.RemoveSurface();
+        if (!ElementLifetime.IsConnected(this._owner))
+        {
+            this.RemoveSurface();
+        }
     }
 
     private void CreateSurface()

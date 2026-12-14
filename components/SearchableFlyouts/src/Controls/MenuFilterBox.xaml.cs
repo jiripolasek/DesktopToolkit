@@ -172,11 +172,12 @@ internal static class MenuFilterBox
             editor.AddHandler(UIElement.PointerEnteredEvent, new PointerEventHandler(this.OnPointerMoved), true);
             editor.AddHandler(UIElement.PointerMovedEvent, new PointerEventHandler(this.OnPointerMoved), true);
             editor.PointerExited += (_, _) => this.RestoreCursor();
-            editor.Unloaded += (_, _) =>
-            {
-                this.CancelAnnouncements();
-                this.RestoreCursor();
-            };
+            ElementLifetime.OnDetached(
+                editor, () =>
+                {
+                    this.CancelAnnouncements();
+                    this.RestoreCursor();
+                });
         }
 
         [WinRT.DynamicWindowsRuntimeCast(typeof(DependencyObject))]

@@ -146,15 +146,16 @@ public sealed partial class MarkdownViewer : Control
                 this.InvalidateMeasure();
             }
         };
-        this.Unloaded += (_, _) =>
-        {
-            this.StopObservingScrollAncestors(0);
-            this._parentScroller = null;
-            if (this._unboundedMeasure)
+        ElementLifetime.OnDetached(
+            this, () =>
             {
-                this.InvalidateMeasure();
-            }
-        };
+                this.StopObservingScrollAncestors(0);
+                this._parentScroller = null;
+                if (this._unboundedMeasure)
+                {
+                    this.InvalidateMeasure();
+                }
+            });
         this.PreviewKeyDown += (_, e) =>
         {
             if (this.Configuration?.IsFindBarEnabled != false)

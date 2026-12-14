@@ -25,25 +25,36 @@ internal sealed class MermaidExpandedView
     private readonly XamlRoot _root;
     private readonly Popup _popup;
     private readonly Grid _surface = new() { TabFocusNavigation = KeyboardNavigationMode.Cycle };
+
     private readonly Border _panel = new()
     {
-        CornerRadius = new(8), BorderThickness = new(1), Shadow = new ThemeShadow(), Translation = new(0, 0, 32),
-        HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+        CornerRadius = new(8),
+        BorderThickness = new(1),
+        Shadow = new ThemeShadow(),
+        Translation = new(0, 0, 32),
+        HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Center,
     };
+
     private readonly Grid _header = new() { Padding = new(12, 8, 8, 8), BorderThickness = new(0, 0, 0, 1) };
     private readonly StackPanel _zoomTools = new() { Orientation = Orientation.Horizontal, Spacing = 2 };
     private readonly Border _separator = new() { Width = 1, Height = 18, Margin = new(8, 0, 8, 0) };
     private readonly List<(Button Button, string Resource)> _actions = [];
     private readonly TextBlock _closeLabel = new();
     private readonly TextBlock _fitLabel = new();
+
     private readonly TextBlock _title = new()
     {
-        FontWeight = FontWeights.SemiBold, Margin = new(6, 0, 12, 0),
-        VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
+        FontWeight = FontWeights.SemiBold,
+        Margin = new(6, 0, 12, 0),
+        VerticalAlignment = VerticalAlignment.Center,
+        TextTrimming = TextTrimming.CharacterEllipsis,
     };
+
     private readonly string? _diagramTitle;
     private readonly Image _diagram = new() { Stretch = Stretch.Uniform };
     private readonly TextBlock _percentage = new();
+
     private readonly ScrollViewer _viewport = new()
     {
         ZoomMode = ZoomMode.Enabled,
@@ -74,15 +85,16 @@ internal sealed class MermaidExpandedView
         this._root = owner.XamlRoot;
         this._popup = new()
         {
-            XamlRoot = this._root, Child = this._surface,
-            ChildTransitions = new TransitionCollection { new PopupThemeTransition { FromVerticalOffset = 0, FromHorizontalOffset = 0 } },
+            XamlRoot = this._root,
+            Child = this._surface,
+            ChildTransitions
+                = new TransitionCollection { new PopupThemeTransition { FromVerticalOffset = 0, FromHorizontalOffset = 0 } },
         };
         this.CreateHeader();
         Grid.SetRow(this._viewport, 1);
         this._panel.Child = new Grid
         {
-            RowDefinitions = { new() { Height = GridLength.Auto }, new() },
-            Children = { this._header, this._viewport },
+            RowDefinitions = { new() { Height = GridLength.Auto }, new() }, Children = { this._header, this._viewport },
         };
         this._surface.Children.Add(this._panel);
         this._surface.Tapped += (_, args) =>
@@ -114,15 +126,16 @@ internal sealed class MermaidExpandedView
                 this.Fit();
             }
         };
-        this._viewport.RegisterPropertyChangedCallback(ScrollViewer.ZoomFactorProperty, (_, _) =>
-        {
-            if (this._fitZoom is float fit && Math.Abs(this._viewport.ZoomFactor - fit) > 0.001)
+        this._viewport.RegisterPropertyChangedCallback(
+            ScrollViewer.ZoomFactorProperty, (_, _) =>
             {
-                this._fitZoom = null;
-            }
+                if (this._fitZoom is float fit && Math.Abs(this._viewport.ZoomFactor - fit) > 0.001)
+                {
+                    this._fitZoom = null;
+                }
 
-            this.UpdatePercentage();
-        });
+                this.UpdatePercentage();
+            });
         this._diagram.PointerPressed += this.StartPan;
         this._diagram.PointerMoved += this.Pan;
         this._diagram.PointerCaptureLost += (_, _) => this._panOrigin = null;
@@ -216,8 +229,8 @@ internal sealed class MermaidExpandedView
         this._root.Changed += this.RootChanged;
         this._owner.Unloaded += this.OwnerUnloaded;
         this._owner.ActualThemeChanged += this.ApplyTheme;
-        this._sourceToken = this._preview.RegisterPropertyChangedCallback(Image.SourceProperty, (_, _) =>
-            this._diagram.Source = this._preview.Source);
+        this._sourceToken = this._preview.RegisterPropertyChangedCallback(
+            Image.SourceProperty, (_, _) => this._diagram.Source = this._preview.Source);
         this._viewport.Focus(FocusState.Programmatic);
         this.Fit();
     }
@@ -267,7 +280,10 @@ internal sealed class MermaidExpandedView
 
     private void OwnerUnloaded(object sender, RoutedEventArgs args)
     {
-        this.Close();
+        if (!ElementLifetime.IsConnected(this._owner) || !ReferenceEquals(this._root, this._owner.XamlRoot))
+        {
+            this.Close();
+        }
     }
 
     private void Close()
@@ -317,8 +333,7 @@ internal sealed class MermaidExpandedView
         var ratio = zoom * basis / oldScale;
         view.ChangeView(
             Offset(view.HorizontalOffset, view.ActualWidth, this._size.Width),
-            Offset(view.VerticalOffset, view.ActualHeight, this._size.Height),
-            zoom, true);
+            Offset(view.VerticalOffset, view.ActualHeight, this._size.Height), zoom, true);
         this.UpdatePercentage();
 
         double Offset(double offset, double viewport, double length)
@@ -330,13 +345,15 @@ internal sealed class MermaidExpandedView
 
     private void UpdatePercentage()
     {
-        this._percentage.Text = this.Scale < 0.01 ? WinUIResourceStrings.FormatDefault("MermaidBelowZoom", 0.01) : this.Scale.ToString("P0");
+        this._percentage.Text
+            = this.Scale < 0.01 ? WinUIResourceStrings.FormatDefault("MermaidBelowZoom", 0.01) : this.Scale.ToString("P0");
     }
 
     private void StartPan(object sender, PointerRoutedEventArgs args)
     {
         var point = args.GetCurrentPoint(this._viewport);
-        if (args.Pointer.PointerDeviceType == PointerDeviceType.Mouse && point.Properties.IsLeftButtonPressed
+        if (args.Pointer.PointerDeviceType == PointerDeviceType.Mouse
+            && point.Properties.IsLeftButtonPressed
             && this._diagram.CapturePointer(args.Pointer))
         {
             this._panOrigin = new(point.Position.X + this._viewport.HorizontalOffset, point.Position.Y + this._viewport.VerticalOffset);
@@ -357,9 +374,7 @@ internal sealed class MermaidExpandedView
     private void PanTo(double x, double y)
     {
         this._viewport.ChangeView(
-            Math.Clamp(x, 0, this._viewport.ScrollableWidth),
-            Math.Clamp(y, 0, this._viewport.ScrollableHeight),
-            null, true);
+            Math.Clamp(x, 0, this._viewport.ScrollableWidth), Math.Clamp(y, 0, this._viewport.ScrollableHeight), null, true);
     }
 
     private void OnKeyDown(object sender, KeyRoutedEventArgs args)

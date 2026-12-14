@@ -384,8 +384,7 @@ public sealed partial class VerticalUsageBar : RangeBase
         this._animationTimer = new DispatcherTimer { Interval = RenderInterval, };
         this._animationTimer.Tick += this.OnAnimationTick;
 
-        this.Loaded += this.OnLoaded;
-        this.Unloaded += this.OnUnloaded;
+        ElementLifetime.Observe(this, this.OnLoaded, this.OnUnloaded);
     }
 
     /// <summary>
@@ -726,14 +725,14 @@ public sealed partial class VerticalUsageBar : RangeBase
         bar._inspector?.Refresh();
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs e)
+    private void OnLoaded()
     {
         this.UpdateForCurrentMode(animate: false);
         this.UpdateValueTextVisibility();
         this.RebuildGrid();
     }
 
-    private void OnUnloaded(object sender, RoutedEventArgs e)
+    private void OnUnloaded()
     {
         this.StopAnimation();
     }

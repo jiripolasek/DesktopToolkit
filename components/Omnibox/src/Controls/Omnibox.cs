@@ -22,6 +22,15 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 [TemplatePart(Name = "PART_ScopeButton", Type = typeof(Button))]
 public sealed partial class Omnibox : Control, INotifyPropertyChanged
 {
+    /// <summary>Occurs when a submission, command, suggestion action, or clipboard copy fails.</summary>
+    public event EventHandler<Exception>? InteractionFailed;
+
+    /// <summary>Occurs before a typed query or selected suggestion is accepted.</summary>
+    public event EventHandler<OmniboxQuerySubmittedEventArgs>? QuerySubmitted;
+
+    /// <summary>Occurs when the current request for suggestions fails.</summary>
+    public event EventHandler<Exception>? SuggestionsFailed;
+
     /// <summary>Identifies the <see cref="Text"/> dependency property.</summary>
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
         nameof(Text), typeof(string), typeof(Omnibox), new PropertyMetadata(string.Empty, OnTextChanged));
@@ -79,8 +88,7 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
 
     /// <summary>Identifies the <see cref="Scopes"/> dependency property.</summary>
     public static readonly DependencyProperty ScopesProperty = DependencyProperty.Register(
-        nameof(Scopes), typeof(object), typeof(Omnibox),
-        new PropertyMetadata(null, (sender, _) => ((Omnibox)sender).ClearSuggestions()));
+        nameof(Scopes), typeof(object), typeof(Omnibox), new PropertyMetadata(null, (sender, _) => ((Omnibox)sender).ClearSuggestions()));
 
     /// <summary>Identifies the <see cref="ShowSuggestionsOnOpen"/> dependency property.</summary>
     public static readonly DependencyProperty ShowSuggestionsOnOpenProperty = DependencyProperty.Register(
@@ -115,18 +123,6 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
 
     /// <summary>Gets or sets an asynchronous handler that accepts or rejects a submission.</summary>
     public Func<OmniboxQuerySubmittedEventArgs, CancellationToken, Task<OmniboxSubmissionResult>>? SubmissionHandler { get; set; }
-
-    /// <summary>Occurs when QueryText, ActiveScope, or IsEditing changes.</summary>
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    /// <summary>Occurs when a submission, command, suggestion action, or clipboard copy fails.</summary>
-    public event EventHandler<Exception>? InteractionFailed;
-
-    /// <summary>Occurs before a typed query or selected suggestion is accepted.</summary>
-    public event EventHandler<OmniboxQuerySubmittedEventArgs>? QuerySubmitted;
-
-    /// <summary>Occurs when the current request for suggestions fails.</summary>
-    public event EventHandler<Exception>? SuggestionsFailed;
 
     /// <summary>Gets or sets the committed text. Call <see cref="CancelEdit"/> to replace an active draft.</summary>
     public string Text
@@ -266,6 +262,8 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
     /// <summary>Gets whether the editable input is visible.</summary>
     public bool IsEditing => this._isEditing || !this.IsDisplayModeEnabled;
 
+    private bool HasEditorFocus => this.HasFocus(this._editorHost) || this.HasFocus(this._suggestionsList);
+
     /// <summary>Initializes an omnibox.</summary>
     public Omnibox()
     {
@@ -273,17 +271,21 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
         this.Loaded += this.OnLoaded;
         this.Unloaded += this.OnUnloaded;
         this.AccessKeyInvoked += this.OnEditAccessKeyInvoked;
-        this.RegisterPropertyChangedCallback(IsEnabledProperty, (_, _) =>
-        {
-            if (!this.IsEnabled)
+        this.RegisterPropertyChangedCallback(
+            IsEnabledProperty, (_, _) =>
             {
-                this.ResetEditor(restoreFocus: false);
-            }
-        });
+                if (!this.IsEnabled)
+                {
+                    this.ResetEditor(restoreFocus: false);
+                }
+            });
         this.RegisterPropertyChangedCallback(AutomationProperties.NameProperty, (_, _) => this.UpdateEditorOptions());
         this.RegisterPropertyChangedCallback(AutomationProperties.LabeledByProperty, (_, _) => this.UpdateEditorOptions());
         WinUIResourceStrings.ObserveChanges(this, this.UpdateEditorOptions);
     }
+
+    /// <summary>Occurs when QueryText, ActiveScope, or IsEditing changes.</summary>
+    public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>Shows and focuses the editor. An explicit scope starts with an empty draft.</summary>
     /// <remarks>If the display menu vetoes dismissal, the current mode and draft are preserved.</remarks>
@@ -303,6 +305,7 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
         {
             this._detachMenuClosed = Detach;
             closingMenu.Closed += OnMenuClosed;
+
             void Detach()
             {
                 closingMenu.Closed -= OnMenuClosed;
@@ -344,7 +347,10 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
     }
 
     /// <summary>Discards the draft, closes suggestions, and restores the committed text.</summary>
-    public void CancelEdit() => this.ResetEditor(restoreFocus: true);
+    public void CancelEdit()
+    {
+        this.ResetEditor(restoreFocus: true);
+    }
 
     /// <inheritdoc />
     [WinRT.DynamicWindowsRuntimeCast(typeof(AutoSuggestBox))]
@@ -461,13 +467,20 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
         }
     }
 
-    private static void OnEditorOptionsChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
+    private static void OnEditorOptionsChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
         ((Omnibox)sender).UpdateEditorOptions();
+    }
 
-    private static void OnDisplayOptionsChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
+    private static void OnDisplayOptionsChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
         ((Omnibox)sender).UpdateDisplay();
+    }
 
-    private void OnEditorLoaded(object sender, RoutedEventArgs args) => this.AttachSuggestionLayout();
+    private void OnEditorLoaded(object sender, RoutedEventArgs args)
+    {
+        this.AttachSuggestionLayout();
+    }
 
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
@@ -484,8 +497,7 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
 
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
-        // The old tree's Unloaded can arrive between BeginEdit and Loaded in the new tree.
-        if (this.IsLoaded || (this._focusOnLoad && NavigationVisuals.Contains(this.XamlRoot?.Content, this)))
+        if (ElementLifetime.IsConnected(this))
         {
             return;
         }
@@ -531,7 +543,7 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
         if (this._editorVisible != this.IsEditing)
         {
             this._editorVisible = this.IsEditing;
-            this.PropertyChanged?.Invoke(this, new(nameof(IsEditing)));
+            this.PropertyChanged?.Invoke(this, new(nameof(this.IsEditing)));
         }
     }
 
@@ -570,11 +582,16 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
     {
         if (this._editor is { } editor)
         {
-            editor.QueryIcon = this._activeScope is null && this.QueryIconSource is { } source ? new IconSourceElement { IconSource = source } : null;
+            editor.QueryIcon = this._activeScope is null && this.QueryIconSource is { } source
+                ? new IconSourceElement { IconSource = source }
+                : null;
         }
     }
 
-    private void OnEditClick(object sender, RoutedEventArgs args) => this.BeginEdit();
+    private void OnEditClick(object sender, RoutedEventArgs args)
+    {
+        this.BeginEdit();
+    }
 
     private void OnEditAccessKeyInvoked(UIElement sender, AccessKeyInvokedEventArgs args)
     {
@@ -587,10 +604,12 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
 
     private void OnDisplayKeyDown(object sender, KeyRoutedEventArgs args)
     {
-        if (args.Key is not (VirtualKey.Left or VirtualKey.Right) || NavigationVisuals.HasNavigationModifier() ||
-            this.DisplayContent is not INavigationDisplayContent<UIElement, FlyoutBase> display ||
-            this._editButton is not { IsEnabled: true, Visibility: Visibility.Visible } edit || this.XamlRoot is not { } root ||
-            display.LastNavigationTarget is not { } last)
+        if (args.Key is not (VirtualKey.Left or VirtualKey.Right)
+            || NavigationVisuals.HasNavigationModifier()
+            || this.DisplayContent is not INavigationDisplayContent<UIElement, FlyoutBase> display
+            || this._editButton is not { IsEnabled: true, Visibility: Visibility.Visible } edit
+            || this.XamlRoot is not { } root
+            || display.LastNavigationTarget is not { } last)
         {
             return;
         }
@@ -616,20 +635,29 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
         }
     }
 
-    private void OnScopeClick(object sender, RoutedEventArgs args) => this.ChangeScope(null, this._draft);
+    private void OnScopeClick(object sender, RoutedEventArgs args)
+    {
+        this.ChangeScope(null, this._draft);
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(DependencyObject))]
     private void OnEditorKeyDown(object sender, KeyRoutedEventArgs args)
     {
-        if (args.Key == VirtualKey.Escape &&
-            (this.IsDisplayModeEnabled || this._activeScope is not null || this._draft != this.Text ||
-             this.IsResultListOpen || this._suggestionsRequest is not null || this._submission is not null))
+        if (args.Key == VirtualKey.Escape
+            && (this.IsDisplayModeEnabled
+                || this._activeScope is not null
+                || this._draft != this.Text
+                || this.IsResultListOpen
+                || this._suggestionsRequest is not null
+                || this._submission is not null))
         {
             this.CancelEdit();
             args.Handled = true;
         }
-        else if (args.Key == VirtualKey.Back && this._activeScope is not null && this.InputText.Length == 0 &&
-                 !NavigationVisuals.Contains(this._suggestionsList, args.OriginalSource as DependencyObject))
+        else if (args.Key == VirtualKey.Back
+                 && this._activeScope is not null
+                 && this.InputText.Length == 0
+                 && !NavigationVisuals.Contains(this._suggestionsList, args.OriginalSource as DependencyObject))
         {
             this.ChangeScope(null, string.Empty);
             args.Handled = true;
@@ -645,8 +673,14 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
         var request = this._focusRequest;
         this.DispatcherQueue.TryEnqueue(() =>
         {
-            if (request != this._focusRequest || this._focusOnLoad || !this.IsEditing || this.HasEditorFocus ||
-                !this.IsLoaded || this._invokingSuggestion || this._actionMenu is not null || this._submission is not null)
+            if (request != this._focusRequest
+                || this._focusOnLoad
+                || !this.IsEditing
+                || this.HasEditorFocus
+                || !this.IsLoaded
+                || this._invokingSuggestion
+                || this._actionMenu is not null
+                || this._submission is not null)
             {
                 return;
             }
@@ -662,11 +696,11 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
         });
     }
 
-    private bool HasEditorFocus => this.HasFocus(this._editorHost) || this.HasFocus(this._suggestionsList);
-
     [WinRT.DynamicWindowsRuntimeCast(typeof(DependencyObject))]
-    private bool HasFocus(FrameworkElement? element) => this.XamlRoot is { } root &&
-        NavigationVisuals.Contains(element, FocusManager.GetFocusedElement(root) as DependencyObject);
+    private bool HasFocus(FrameworkElement? element)
+    {
+        return this.XamlRoot is { } root && NavigationVisuals.Contains(element, FocusManager.GetFocusedElement(root) as DependencyObject);
+    }
 
     private void QueueEditorFocus(bool selectAll, bool showSuggestions, OmniboxSuggestionReason reason = OmniboxSuggestionReason.Opened)
     {
@@ -743,12 +777,12 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
         this._activeScope = scope;
         if (textChanged)
         {
-            this.PropertyChanged?.Invoke(this, new(nameof(QueryText)));
+            this.PropertyChanged?.Invoke(this, new(nameof(this.QueryText)));
         }
 
         if (scopeChanged)
         {
-            this.PropertyChanged?.Invoke(this, new(nameof(ActiveScope)));
+            this.PropertyChanged?.Invoke(this, new(nameof(this.ActiveScope)));
         }
     }
 
@@ -771,8 +805,7 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
 
     private async void OnEditorTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
     {
-        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput || !this.IsEditing || !this.IsEnabled ||
-            !args.CheckCurrent())
+        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput || !this.IsEditing || !this.IsEnabled || !args.CheckCurrent())
         {
             return;
         }
@@ -793,8 +826,8 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
         this._preview = null;
         if (this._activeScope is null)
         {
-            var alias = this.Scopes.Where(scope => scope.Alias is { Length: > 0 } prefix &&
-                                                   text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            var alias = this.Scopes
+                .Where(scope => scope.Alias is { Length: > 0 } prefix && text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(scope => scope.Alias!.Length).FirstOrDefault();
             if (alias is not null)
             {
@@ -816,7 +849,8 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
         await this.RequestSuggestionsAsync(OmniboxSuggestionReason.Input);
     }
 
-    private OmniboxScope? FindScope(string keyword) => this.Scopes.FirstOrDefault(scope =>
-        string.Equals(keyword, scope.Keyword, StringComparison.OrdinalIgnoreCase));
-
+    private OmniboxScope? FindScope(string keyword)
+    {
+        return this.Scopes.FirstOrDefault(scope => string.Equals(keyword, scope.Keyword, StringComparison.OrdinalIgnoreCase));
+    }
 }

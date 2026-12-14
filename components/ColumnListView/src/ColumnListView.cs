@@ -134,6 +134,8 @@ public sealed partial class ColumnListView : Control
     private EventHandler? _visibleItemsChanged;
     private bool _visibleQueued;
 
+    private XamlRoot? _focusedListRoot;
+
     /// <summary>Gets the column declarations in their default order.</summary>
     public ObservableCollection<ListColumn> Columns { get; }
 
@@ -174,8 +176,6 @@ public sealed partial class ColumnListView : Control
 
     /// <summary>Keeps keyboard focus in the list when its items source is replaced.</summary>
     public bool KeepFocusOnItemsSourceChange { get; set; }
-
-    private XamlRoot? _focusedListRoot;
 
     /// <summary>Selects the first row during the next focus restoration if the list has no selection.</summary>
     public bool SelectFirstOnNextItemsSourceChange { get; set; }
@@ -328,6 +328,9 @@ public sealed partial class ColumnListView : Control
         get => (DataTemplate)this.Resources["ColumnRowTemplate"];
     }
 
+    private int SelectedItemCount => this.Items.SelectedItems?.Count
+                                     ?? (int)Math.Min(this.Items.Items.Count, this.Items.SelectedRanges.Sum(range => (long)range.Length));
+
     /// <summary>Initializes a column list view.</summary>
     public ColumnListView()
     {
@@ -387,14 +390,15 @@ public sealed partial class ColumnListView : Control
             this.InvalidateChrome();
             this.QueueVisibleChanged();
         };
-        this.Unloaded += (_, _) =>
-        {
-            this.CompleteColumnResize();
-            this.StopSlowClick();
-            this.StopPendingEdit();
-            this.ObserveColumnLabels(false);
-            this.DetachSelectionObserver();
-        };
+        ElementLifetime.OnDetached(
+            this, () =>
+            {
+                this.CompleteColumnResize();
+                this.StopSlowClick();
+                this.StopPendingEdit();
+                this.ObserveColumnLabels(false);
+                this.DetachSelectionObserver();
+            });
         this.InitializeEditing();
         this.InitializeDragSelection();
         this.Items.RegisterPropertyChangedCallback(ListView.SelectionModeProperty, (_, _) => this.UpdatePresentation());
@@ -663,8 +667,7 @@ public sealed partial class ColumnListView : Control
         }
 
         this._specs = this.Columns.Select(column => column.ToSpec()).ToArray();
-        this.Header.Rebuild(
-            this, this.Columns, this.EffectiveColumnHeaderStyle, (Style)this.Resources["ColumnHeaderSortIconStyle"]);
+        this.Header.Rebuild(this, this.Columns, this.EffectiveColumnHeaderStyle, (Style)this.Resources["ColumnHeaderSortIconStyle"]);
         this.ObserveColumnLabels(this.IsLoaded);
         this._layout = (this.Layout as ColumnLayout ?? ColumnLayout.Default(this._specs)).Normalize(this._specs);
         this.Arrange();
@@ -931,9 +934,6 @@ public sealed partial class ColumnListView : Control
         return -1;
     }
 
-    private int SelectedItemCount => this.Items.SelectedItems?.Count
-        ?? (int)Math.Min(this.Items.Items.Count, this.Items.SelectedRanges.Sum(range => (long)range.Length));
-
     private IList<object> GetSelectedItems()
     {
         if (this.Items.SelectedItems is { } selected)
@@ -971,8 +971,8 @@ public sealed partial class ColumnListView : Control
         {
             if (this.Items.SelectionMode == ListViewSelectionMode.Single)
             {
-                this.Items.SelectedIndex = source.Where(item => item is not null)
-                    .Select(this.FindItemIndex).FirstOrDefault(index => index >= 0, -1);
+                this.Items.SelectedIndex = source.Where(item => item is not null).Select(this.FindItemIndex)
+                    .FirstOrDefault(index => index >= 0, -1);
                 return;
             }
 
@@ -1034,8 +1034,7 @@ public sealed partial class ColumnListView : Control
             return true;
         }
 
-        var useIndexLookup = wanted.Count <= BatchThreshold
-            || (this.Items.SelectedItems is null && (long)wanted.Count * 2 < count);
+        var useIndexLookup = wanted.Count <= BatchThreshold || (this.Items.SelectedItems is null && (long)wanted.Count * 2 < count);
         var matches = useIndexLookup
             ? wanted.Select(this.FindItemIndex).Where(index => index >= 0).Distinct().Order()
             : Enumerable.Range(0, count).Where(index => wanted.Contains(items[index]));
@@ -1101,9 +1100,8 @@ public sealed partial class ColumnListView : Control
             this.Items.ItemsSource = source switch
             {
                 Array { Rank: 1 } array => new IndexedItemsSource(array),
-                IList items when source is not (Array or ICollectionView or ICollectionViewFactory
-                    or IItemsRangeInfo or ISelectionInfo or ISupportIncrementalLoading or IObservableVector<object>) =>
-                    new IndexedItemsSource(items),
+                IList items when source is not (Array or ICollectionView or ICollectionViewFactory or IItemsRangeInfo or ISelectionInfo
+                    or ISupportIncrementalLoading or IObservableVector<object>) => new IndexedItemsSource(items),
                 _ => source
             };
             if (this.Items.SelectedItems is not null)
@@ -1116,7 +1114,8 @@ public sealed partial class ColumnListView : Control
             }
 
             this.PushSelection();
-            if (this._localSelectionOwner is not null && this.SelectedItemCount == 0
+            if (this._localSelectionOwner is not null
+                && this.SelectedItemCount == 0
                 && (this.Items.SelectedIndex >= 0 || this.Items.SelectedItem is not null))
             {
                 this.RefreshLocalSelection();
@@ -1175,13 +1174,19 @@ public sealed partial class ColumnListView : Control
 
         // Navigation can restore a selection after replacing the rows, so wait before choosing the focus target.
         var focusMoved = false;
-        void LosingFallbackFocus(UIElement sender, LosingFocusEventArgs args) => focusMoved = true;
+
+        void LosingFallbackFocus(UIElement sender, LosingFocusEventArgs args)
+        {
+            focusMoved = true;
+        }
 
         fallback.LosingFocus += LosingFallbackFocus;
         if (!this.DispatcherQueue.TryEnqueue(() =>
             {
                 fallback.LosingFocus -= LosingFallbackFocus;
-                if (!focusMoved && this.Items.IsLoaded && this.Items.XamlRoot == root
+                if (!focusMoved
+                    && this.Items.IsLoaded
+                    && this.Items.XamlRoot == root
                     && ReferenceEquals(FocusManager.GetFocusedElement(root), fallback))
                 {
                     if (selectFirst && this.Items.SelectedIndex < 0 && this.Items.Items.Count > 0)
@@ -1193,7 +1198,8 @@ public sealed partial class ColumnListView : Control
                     {
                         this.Items.Focus(FocusState.Keyboard);
                     }
-                    else if (this.Items.SelectedItem is { } item && this.RealizeFocusRow(item) is { } row
+                    else if (this.Items.SelectedItem is { } item
+                             && this.RealizeFocusRow(item) is { } row
                              && ReferenceEquals(FocusManager.GetFocusedElement(root), fallback))
                     {
                         row.Focus(FocusState.Keyboard);
@@ -1300,8 +1306,7 @@ public sealed partial class ColumnListView : Control
         try
         {
             var selection = this.GetSelectedItems();
-            if (added + (args.RemovedItems?.Count ?? 0) > BatchThreshold
-                || Math.Abs(target.Count - selection.Count) > BatchThreshold)
+            if (added + (args.RemovedItems?.Count ?? 0) > BatchThreshold || Math.Abs(target.Count - selection.Count) > BatchThreshold)
             {
                 // One notification for select all, range selection and large deselection.
                 if (target is IRangeList range)
@@ -1382,7 +1387,8 @@ public sealed partial class ColumnListView : Control
                 throw new ArgumentException("The leading column must have its own declaration.", nameof(item));
             }
 
-            if (string.IsNullOrWhiteSpace(item.Id) || this.Items.Where((_, index) => index != replacedIndex).Any(column => column.Id == item.Id))
+            if (string.IsNullOrWhiteSpace(item.Id)
+                || this.Items.Where((_, index) => index != replacedIndex).Any(column => column.Id == item.Id))
             {
                 throw new ArgumentException("Column IDs must be unique and non-empty.", nameof(item));
             }

@@ -65,6 +65,7 @@ public sealed partial class PropertyGrid : Control
     private TextBlock? _empty;
     private TextBlock? _description;
     private bool _rebuilding;
+    private bool _sourceAttached;
     private PropertySheet? _objectSheet;
     private PropertyGridRow? _firstMatch;
 
@@ -145,14 +146,18 @@ public sealed partial class PropertyGrid : Control
         WinUIResourceStrings.ObserveChanges(this, this.RefreshLanguage);
         this.Loaded += (_, _) =>
         {
-            this._activation++;
-            this.LoadSheet();
+            if (!this._sourceAttached)
+            {
+                this._activation++;
+                this.LoadSheet();
+            }
         };
-        this.Unloaded += (_, _) =>
-        {
-            this._activation++;
-            this.ClearSheet();
-        };
+        ElementLifetime.OnDetached(
+            this, () =>
+            {
+                this._activation++;
+                this.ClearSheet();
+            });
         this.AddHandler(PreviewKeyDownEvent, new Microsoft.UI.Xaml.Input.KeyEventHandler(this.OnGridKeyDown), true);
         this.SizeChanged += (_, _) => this.UpdateDivider();
     }
@@ -242,6 +247,8 @@ public sealed partial class PropertyGrid : Control
 
     private void LoadSheet()
     {
+        // An empty selection still has subscriptions even when it produces no sheet.
+        this._sourceAttached = true;
         this.AttachSelection();
         if (this.Properties is null && this.SelectedObjects is { } source)
         {
@@ -272,6 +279,7 @@ public sealed partial class PropertyGrid : Control
         this._changingSheet = true;
         try
         {
+            this._sourceAttached = false;
             this.DetachSelection();
             foreach (var row in this._rows.Values)
             {

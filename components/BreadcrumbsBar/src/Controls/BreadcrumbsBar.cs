@@ -20,6 +20,35 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 [TemplatePart(Name = "PART_OverflowButton", Type = typeof(Button))]
 public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<UIElement, FlyoutBase>
 {
+    /// <summary>Occurs when a location is invoked. The caller owns updating the trail.</summary>
+    public event EventHandler<BreadcrumbItemInvokedEventArgs>? ItemInvoked;
+
+    /// <summary>Occurs before a menu opens. Supply a flyout synchronously to bypass the default menu and provider.</summary>
+    public event EventHandler<BreadcrumbMenuOpeningEventArgs>? MenuOpening
+    {
+        add
+        {
+            var hadMenus = this.HasMenuSource;
+            this._menuOpening += value;
+            if (!hadMenus && this.HasMenuSource)
+            {
+                this.RebuildTrail();
+            }
+        }
+        remove
+        {
+            var hadMenus = this.HasMenuSource;
+            this._menuOpening -= value;
+            if (hadMenus && !this.HasMenuSource)
+            {
+                this.RebuildTrail();
+            }
+        }
+    }
+
+    /// <summary>Occurs when the current request for menu entries fails.</summary>
+    public event EventHandler<Exception>? ChildrenLoadFailed;
+
     /// <summary>Identifies the <see cref="ItemsSource"/> dependency property.</summary>
     public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(
         nameof(ItemsSource), typeof(object), typeof(BreadcrumbsBar),
@@ -47,8 +76,7 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
 
     /// <summary>Identifies the <see cref="MenuButtonStyle"/> dependency property.</summary>
     public static readonly DependencyProperty MenuButtonStyleProperty = DependencyProperty.Register(
-        nameof(MenuButtonStyle), typeof(Style), typeof(BreadcrumbsBar),
-        new PropertyMetadata(null, OnMenuButtonStyleChanged));
+        nameof(MenuButtonStyle), typeof(Style), typeof(BreadcrumbsBar), new PropertyMetadata(null, OnMenuButtonStyleChanged));
 
     /// <summary>Identifies the <see cref="Strings"/> dependency property.</summary>
     public static readonly DependencyProperty StringsProperty = DependencyProperty.Register(
@@ -72,36 +100,7 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
     private CancellationTokenSource? _childrenRequest;
     private Func<BreadcrumbItem?, CancellationToken, Task<IReadOnlyList<BreadcrumbItem>>>? _childrenProvider;
 
-    /// <summary>Occurs when a location is invoked. The caller owns updating the trail.</summary>
-    public event EventHandler<BreadcrumbItemInvokedEventArgs>? ItemInvoked;
-
-    /// <summary>Occurs before a menu opens. Supply a flyout synchronously to bypass the default menu and provider.</summary>
-    public event EventHandler<BreadcrumbMenuOpeningEventArgs>? MenuOpening
-    {
-        add
-        {
-            var hadMenus = this.HasMenuSource;
-            this._menuOpening += value;
-            if (!hadMenus && this.HasMenuSource)
-            {
-                this.RebuildTrail();
-            }
-        }
-        remove
-        {
-            var hadMenus = this.HasMenuSource;
-            this._menuOpening -= value;
-            if (hadMenus && !this.HasMenuSource)
-            {
-                this.RebuildTrail();
-            }
-        }
-    }
-
     private bool HasMenuSource => this.ChildrenProvider is not null || this._menuOpening is not null;
-
-    /// <summary>Occurs when the current request for menu entries fails.</summary>
-    public event EventHandler<Exception>? ChildrenLoadFailed;
 
     /// <summary>Gets or sets the trail, ordered from root to the current location.</summary>
     public IEnumerable<BreadcrumbItem>? ItemsSource
@@ -174,28 +173,38 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
         this.Unloaded += this.OnUnloaded;
         this.PreviewKeyDown += this.OnPreviewKeyDown;
         this.RegisterPropertyChangedCallback(FlowDirectionProperty, (_, _) => this.RebuildTrail());
-        this.RegisterPropertyChangedCallback(IsEnabledProperty, (_, _) =>
-        {
-            if (!this.IsEnabled)
+        this.RegisterPropertyChangedCallback(
+            IsEnabledProperty, (_, _) =>
             {
-                this.InvalidateMenu();
-            }
-        });
+                if (!this.IsEnabled)
+                {
+                    this.InvalidateMenu();
+                }
+            });
         WinUIResourceStrings.ObserveChanges(this, this.UpdateStrings);
     }
 
-    /// <summary>Rereads a source that does not report collection changes.</summary>
-    public void Refresh() => this.RebuildTrail();
-
-    /// <summary>Requests dismissal and cancels pending child loading. A supplied flyout can cancel dismissal.</summary>
-    public void DismissMenu() => this.CloseMenu();
-
-    bool INavigationDisplayContent<UIElement, FlyoutBase>.TryDismissMenu() => this.CloseMenu();
+    bool INavigationDisplayContent<UIElement, FlyoutBase>.TryDismissMenu()
+    {
+        return this.CloseMenu();
+    }
 
     FlyoutBase? INavigationDisplayContent<UIElement, FlyoutBase>.OpenMenu => this._menu?.Flyout;
 
     UIElement? INavigationDisplayContent<UIElement, FlyoutBase>.LastNavigationTarget =>
         this.GetNavigationButtons().LastOrDefault();
+
+    /// <summary>Rereads a source that does not report collection changes.</summary>
+    public void Refresh()
+    {
+        this.RebuildTrail();
+    }
+
+    /// <summary>Requests dismissal and cancels pending child loading. A supplied flyout can cancel dismissal.</summary>
+    public void DismissMenu()
+    {
+        this.CloseMenu();
+    }
 
     /// <inheritdoc />
     [WinRT.DynamicWindowsRuntimeCast(typeof(StackPanel))]
@@ -249,7 +258,10 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
         this.RebuildTrail();
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs args) => this.OnItemsSourceChanged();
+    private void OnLoaded(object sender, RoutedEventArgs args)
+    {
+        this.OnItemsSourceChanged();
+    }
 
     private static void OnMenuButtonStyleChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
@@ -260,8 +272,7 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
 
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
-        // A queued Unloaded can arrive after the bar has rejoined the tree.
-        if (this.IsLoaded)
+        if (ElementLifetime.IsConnected(this))
         {
             return;
         }
@@ -295,7 +306,10 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
         }
     }
 
-    private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs args) => this.RebuildTrail();
+    private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs args)
+    {
+        this.RebuildTrail();
+    }
 
     private void RebuildTrail()
     {
@@ -311,8 +325,7 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
 
         if (this._rootButton is { } rootButton)
         {
-            rootButton.Visibility = this.IsRootMenuVisible && this.HasMenuSource
-                ? Visibility.Visible : Visibility.Collapsed;
+            rootButton.Visibility = this.IsRootMenuVisible && this.HasMenuSource ? Visibility.Visible : Visibility.Collapsed;
         }
 
         var items = this.ItemsSource?.ToArray() ?? [];
@@ -353,8 +366,9 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
         {
             var segment = this._segments[index];
             var hasMenu = segment.Item.HasChildren is bool enabled ? enabled && this.HasMenuSource : this.ChildrenProvider is not null;
-            segment.UpdatePresentation(this.ItemTemplate, this.ItemButtonStyle, this.MenuButtonStyle,
-                hasMenu, index < this._segments.Count - 1, this.FlowDirection);
+            segment.UpdatePresentation(
+                this.ItemTemplate, this.ItemButtonStyle, this.MenuButtonStyle, hasMenu, index < this._segments.Count - 1,
+                this.FlowDirection);
         }
 
         this.UpdateStrings();
@@ -384,7 +398,10 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
         return segment;
     }
 
-    private void OnViewportSizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateOverflow();
+    private void OnViewportSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        this.UpdateOverflow();
+    }
 
     private void UpdateStrings()
     {
@@ -410,7 +427,10 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
         }
     }
 
-    private void OnOverflowLostFocus(object sender, RoutedEventArgs args) => this._overflowFocusTarget = null;
+    private void OnOverflowLostFocus(object sender, RoutedEventArgs args)
+    {
+        this._overflowFocusTarget = null;
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
     private void UpdateOverflow()
@@ -454,11 +474,11 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
             }
         }
 
-        if (this._menu?.Anchor is { } anchor &&
-            (anchor.Visibility == Visibility.Collapsed ||
-             (ReferenceEquals(anchor, overflow) && previousFirstVisible != this._firstVisible) ||
-             this._segments.Take(this._firstVisible).Any(segment => segment.OwnsButton(anchor))) &&
-            this.InvalidateMenu())
+        if (this._menu?.Anchor is { } anchor
+            && (anchor.Visibility == Visibility.Collapsed
+                || (ReferenceEquals(anchor, overflow) && previousFirstVisible != this._firstVisible)
+                || this._segments.Take(this._firstVisible).Any(segment => segment.OwnsButton(anchor)))
+            && this.InvalidateMenu())
         {
             focused = anchor;
         }
@@ -482,26 +502,33 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
             }
             else if (this._firstVisible == 0)
             {
-                this.GetNavigationButtons().FirstOrDefault(button => !ReferenceEquals(button, overflow) &&
-                    !ReferenceEquals(button, this._rootButton))?.Focus(FocusState.Programmatic);
+                this.GetNavigationButtons()
+                    .FirstOrDefault(button => !ReferenceEquals(button, overflow) && !ReferenceEquals(button, this._rootButton))
+                    ?.Focus(FocusState.Programmatic);
             }
         }
 
         overflow.Visibility = this._firstVisible > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private async void OnRootClick(object sender, RoutedEventArgs args) =>
+    private async void OnRootClick(object sender, RoutedEventArgs args)
+    {
         await this.OpenMenuAsync(this._rootButton!, BreadcrumbInvocationSource.Root);
+    }
 
-    private async void OnOverflowClick(object sender, RoutedEventArgs args) =>
+    private async void OnOverflowClick(object sender, RoutedEventArgs args)
+    {
         await this.OpenMenuAsync(this._overflowButton!, BreadcrumbInvocationSource.Overflow);
+    }
 
-    private async Task OpenMenuAsync(Button anchor, BreadcrumbInvocationSource source,
-        BreadcrumbSegment? segment = null, int? index = null)
+    private async Task OpenMenuAsync(Button anchor, BreadcrumbInvocationSource source, BreadcrumbSegment? segment = null, int? index = null)
     {
         var overflow = source == BreadcrumbInvocationSource.Overflow;
-        if (!anchor.IsEnabled || anchor.Visibility != Visibility.Visible || segment?.Visibility == Visibility.Collapsed ||
-            (overflow ? this._firstVisible == 0 : !this.HasMenuSource) || !this.CloseMenu())
+        if (!anchor.IsEnabled
+            || anchor.Visibility != Visibility.Visible
+            || segment?.Visibility == Visibility.Collapsed
+            || (overflow ? this._firstVisible == 0 : !this.HasMenuSource)
+            || !this.CloseMenu())
         {
             return;
         }
@@ -509,8 +536,8 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
         var parent = segment?.Item;
         if (this._menuOpening is { } opening)
         {
-            var args = new BreadcrumbMenuOpeningEventArgs(source, parent, index,
-                overflow ? this._segments.Take(this._firstVisible).Select(s => s.Item).ToArray() : []);
+            var args = new BreadcrumbMenuOpeningEventArgs(
+                source, parent, index, overflow ? this._segments.Take(this._firstVisible).Select(s => s.Item).ToArray() : []);
             this._openingMenu = args;
             try
             {
@@ -558,8 +585,7 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
                 return;
             }
 
-            IReadOnlyList<BreadcrumbItem> items = this.ChildrenProvider is { } provider
-                ? await provider(parent, request.Token) : [];
+            IReadOnlyList<BreadcrumbItem> items = this.ChildrenProvider is { } provider ? await provider(parent, request.Token) : [];
             if (ReferenceEquals(this._childrenRequest, request))
             {
                 session.Status = items.Count == 0 ? MenuStatus.Empty : MenuStatus.Ready;
@@ -604,8 +630,7 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
         }
     }
 
-    private MenuSession CreateDefaultMenu(Button anchor, BreadcrumbInvocationSource source,
-        BreadcrumbSegment? segment, MenuStatus status)
+    private MenuSession CreateDefaultMenu(Button anchor, BreadcrumbInvocationSource source, BreadcrumbSegment? segment, MenuStatus status)
     {
         SharedChildMenu? shared = null;
         if (source != BreadcrumbInvocationSource.Overflow && this.XamlRoot?.Content is { } content)
@@ -652,8 +677,12 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
         {
             customArgs.Invoke = selection =>
             {
-                if (!owner.TryGetTarget(out var bar) || !bar.IsEnabled || !session.CanInvoke ||
-                    !ReferenceEquals(bar._menu, session) || !bar.CloseMenu() || !session.CanInvoke)
+                if (!owner.TryGetTarget(out var bar)
+                    || !bar.IsEnabled
+                    || !session.CanInvoke
+                    || !ReferenceEquals(bar._menu, session)
+                    || !bar.CloseMenu()
+                    || !session.CanInvoke)
                 {
                     return false;
                 }
@@ -689,8 +718,11 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
 
         void Invoked(object? sender, FlyoutItemInvokedEventArgs args)
         {
-            if (session.CanInvoke && owner.TryGetTarget(out var bar) && bar.IsEnabled &&
-                args.InvokedItem.Tag is MenuSelection selection && ReferenceEquals(selection.Session, session))
+            if (session.CanInvoke
+                && owner.TryGetTarget(out var bar)
+                && bar.IsEnabled
+                && args.InvokedItem.Tag is MenuSelection selection
+                && ReferenceEquals(selection.Session, session))
             {
                 bar.RaiseItemInvoked(selection.Invocation);
             }
@@ -723,25 +755,28 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
     [WinRT.DynamicWindowsRuntimeCast(typeof(TextBox))]
     private void QueueMenuFocusAnnouncement(MenuSession session, bool opened)
     {
-        this.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
-        {
-            if (this.XamlRoot is not { } root)
+        this.DispatcherQueue.TryEnqueue(
+            Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
             {
-                return;
-            }
+                if (this.XamlRoot is not { } root)
+                {
+                    return;
+                }
 
-            var focused = FocusManager.GetFocusedElement(root);
-            if (opened && ReferenceEquals(this._menu, session) && session.DefaultMenu is { } searchable &&
-                focused is TextBox filter &&
-                NavigationVisuals.Contains(searchable.Content, filter))
-            {
-                NavigationVisuals.Announce(filter, searchable.FilterBoxAutomationName, "BreadcrumbMenuFocus");
-            }
-            else if (!opened && this._menu is null && ReferenceEquals(focused, session.Anchor))
-            {
-                NavigationVisuals.Announce(session.Anchor, AutomationProperties.GetName(session.Anchor), "BreadcrumbMenuFocus");
-            }
-        });
+                var focused = FocusManager.GetFocusedElement(root);
+                if (opened
+                    && ReferenceEquals(this._menu, session)
+                    && session.DefaultMenu is { } searchable
+                    && focused is TextBox filter
+                    && NavigationVisuals.Contains(searchable.Content, filter))
+                {
+                    NavigationVisuals.Announce(filter, searchable.FilterBoxAutomationName, "BreadcrumbMenuFocus");
+                }
+                else if (!opened && this._menu is null && ReferenceEquals(focused, session.Anchor))
+                {
+                    NavigationVisuals.Announce(session.Anchor, AutomationProperties.GetName(session.Anchor), "BreadcrumbMenuFocus");
+                }
+            });
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
@@ -763,8 +798,10 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
         return menu;
     }
 
-    private static void UpdateMenuToolTip(ListViewBase sender, ContainerContentChangingEventArgs args) =>
+    private static void UpdateMenuToolTip(ListViewBase sender, ContainerContentChangingEventArgs args)
+    {
         ToolTipService.SetToolTip(args.ItemContainer, args.InRecycleQueue ? null : AutomationProperties.GetHelpText(args.ItemContainer));
+    }
 
     private void UpdateMenuStrings(MenuSession session)
     {
@@ -792,22 +829,26 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
         };
         menu.Strings = new SearchableFlyoutStrings
         {
-            CommandsName = name,
-            CommandCountFormat = strings.MatchingLocations,
-            MatchingCommandCountFormat = strings.MatchingLocations,
+            CommandsName = name, CommandCountFormat = strings.MatchingLocations, MatchingCommandCountFormat = strings.MatchingLocations,
         };
     }
 
-    private static SearchableFlyoutItem CreateMenuItem(MenuSession session, BreadcrumbItemInvokedEventArgs args) => new()
+    private static SearchableFlyoutItem CreateMenuItem(MenuSession session, BreadcrumbItemInvokedEventArgs args)
     {
-        Text = args.Item.Label,
-        Keywords = args.Item.Description ?? string.Empty,
-        AutomationHelpText = args.Item.Description ?? string.Empty,
-        IconSource = args.Item.IconSource,
-        Tag = new MenuSelection(session, args),
-    };
+        return new()
+        {
+            Text = args.Item.Label,
+            Keywords = args.Item.Description ?? string.Empty,
+            AutomationHelpText = args.Item.Description ?? string.Empty,
+            IconSource = args.Item.IconSource,
+            Tag = new MenuSelection(session, args),
+        };
+    }
 
-    private void RaiseItemInvoked(BreadcrumbItemInvokedEventArgs args) => this.ItemInvoked?.Invoke(this, args);
+    private void RaiseItemInvoked(BreadcrumbItemInvokedEventArgs args)
+    {
+        this.ItemInvoked?.Invoke(this, args);
+    }
 
     private bool InvalidateMenu()
     {
@@ -883,10 +924,10 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
     [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
     private async void OnPreviewKeyDown(object sender, KeyRoutedEventArgs args)
     {
-        if (args.Key is not (VirtualKey.Left or VirtualKey.Right or VirtualKey.Down or VirtualKey.Home or VirtualKey.End) ||
-            NavigationVisuals.HasNavigationModifier() ||
-            this.XamlRoot is not { } root ||
-            FocusManager.GetFocusedElement(root) is not Button focused)
+        if (args.Key is not (VirtualKey.Left or VirtualKey.Right or VirtualKey.Down or VirtualKey.Home or VirtualKey.End)
+            || NavigationVisuals.HasNavigationModifier()
+            || this.XamlRoot is not { } root
+            || FocusManager.GetFocusedElement(root) is not Button focused)
         {
             return;
         }
@@ -918,8 +959,9 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
         }
 
         var index = this._segments.FindIndex(segment => segment.OwnsButton(focused));
-        if (index >= 0 && this._segments[index] is { } segmentWithChildren &&
-            segmentWithChildren.ChildrenButton is { Visibility: Visibility.Visible, IsEnabled: true } anchor)
+        if (index >= 0
+            && this._segments[index] is { } segmentWithChildren
+            && segmentWithChildren.ChildrenButton is { Visibility: Visibility.Visible, IsEnabled: true } anchor)
         {
             args.Handled = true;
             await this.OpenMenuAsync(anchor, BreadcrumbInvocationSource.Children, segmentWithChildren, index);
@@ -947,9 +989,13 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
     private sealed record MenuSession(FlyoutBase Flyout, Button Anchor, BreadcrumbInvocationSource Source, BreadcrumbSegment? Segment)
     {
         internal SearchableItemsFlyout? DefaultMenu { get; init; }
+
         internal MenuStatus Status { get; set; }
+
         internal string? ErrorDetail { get; set; }
+
         internal Action? Detach { get; set; }
+
         internal bool CanInvoke { get; set; } = true;
 
         internal void SetExpanded(bool expanded)
@@ -964,6 +1010,7 @@ public sealed partial class BreadcrumbsBar : Control, INavigationDisplayContent<
     private sealed class SharedChildMenu
     {
         internal SearchableItemsFlyout Flyout { get; } = CreateFlyout();
+
         internal WeakReference<BreadcrumbsBar>? Owner { get; set; }
     }
 }

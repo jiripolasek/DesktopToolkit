@@ -15,8 +15,9 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 public sealed partial class ColumnListView
 {
-    private readonly Dictionary<ListViewItem, Action> _compactRows = [];
     private event Action? CompactAutomationNameChanged;
+
+    private readonly Dictionary<ListViewItem, Action> _compactRows = [];
 
     private bool? _nativeMultiSelectCheckBoxes;
     private bool _updatingSelectAll;
@@ -125,7 +126,10 @@ public sealed partial class ColumnListView
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(CheckBox))]
-    private void SelectionCheckBoxLoaded(object sender, RoutedEventArgs args) => this.ConfigureSelectionCheckBox((CheckBox)sender);
+    private void SelectionCheckBoxLoaded(object sender, RoutedEventArgs args)
+    {
+        this.ConfigureSelectionCheckBox((CheckBox)sender);
+    }
 
     private void ConfigureSelectionCheckBox(CheckBox box)
     {
@@ -184,7 +188,8 @@ public sealed partial class ColumnListView
         var item = this.Items.ItemFromContainer(container);
         if (this.EffectiveCheckBoxes != SelectionCheckBoxMode.Default)
         {
-            if (row is not Grid { Children.Count: 2 } grid || grid.Children[0] is not CheckBox box
+            if (row is not Grid { Children.Count: 2 } grid
+                || grid.Children[0] is not CheckBox box
                 || grid.Children[1] is not Border { Name: "CheckedCompactContent" } host)
             {
                 return;
@@ -194,11 +199,12 @@ public sealed partial class ColumnListView
             return;
         }
 
-        this.ObserveCompactRow(container, item, row, () =>
-        {
-            var name = this.ItemAutomationName?.Invoke(item);
-            WinUIResourceStrings.SetDefaultAutomationName(row, string.IsNullOrEmpty(name) ? null : name);
-        }, () => WinUIResourceStrings.SetDefaultAutomationName(row, null));
+        this.ObserveCompactRow(
+            container, item, row, () =>
+            {
+                var name = this.ItemAutomationName?.Invoke(item);
+                WinUIResourceStrings.SetDefaultAutomationName(row, string.IsNullOrEmpty(name) ? null : name);
+            }, () => WinUIResourceStrings.SetDefaultAutomationName(row, null));
     }
 
     private void AttachCheckedCompactRow(ListViewItem container, object? item, Grid row, CheckBox box, Border host)
@@ -218,9 +224,11 @@ public sealed partial class ColumnListView
             }
 
             AutomationProperties.SetName(row, name ?? string.Empty);
-            AutomationProperties.SetName(box, string.IsNullOrEmpty(name)
-                ? WinUIResourceStrings.Get("ColumnListSelectItem")
-                : WinUIResourceStrings.FormatDefault("ColumnListSelectNamedItem", name));
+            AutomationProperties.SetName(
+                box,
+                string.IsNullOrEmpty(name)
+                    ? WinUIResourceStrings.Get("ColumnListSelectItem")
+                    : WinUIResourceStrings.FormatDefault("ColumnListSelectNamedItem", name));
         }
 
         [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
@@ -244,21 +252,27 @@ public sealed partial class ColumnListView
         }
 
         var templateToken = this.RegisterPropertyChangedCallback(CompactItemTemplateProperty, LoadTemplate);
-        this.ObserveCompactRow(container, item, row, UpdateName, () =>
-        {
-            box.Click -= this.RowCheckBoxClicked;
-            box.DoubleTapped -= this.RowCheckBoxDoubleTapped;
-            box.ClearValue(ToggleButton.IsCheckedProperty);
-            this.UnregisterPropertyChangedCallback(CompactItemTemplateProperty, templateToken);
-            content?.UnregisterPropertyChangedCallback(AutomationProperties.NameProperty, nameToken);
-        });
+        this.ObserveCompactRow(
+            container, item, row, UpdateName, () =>
+            {
+                box.Click -= this.RowCheckBoxClicked;
+                box.DoubleTapped -= this.RowCheckBoxDoubleTapped;
+                box.ClearValue(ToggleButton.IsCheckedProperty);
+                this.UnregisterPropertyChangedCallback(CompactItemTemplateProperty, templateToken);
+                content?.UnregisterPropertyChangedCallback(AutomationProperties.NameProperty, nameToken);
+            });
         LoadTemplate(this, CompactItemTemplateProperty);
     }
 
     private void ObserveCompactRow(ListViewItem container, object? item, FrameworkElement row, Action updateName, Action detachContent)
     {
         var observedItem = item as INotifyPropertyChanged;
-        void ItemChanged(object? source, PropertyChangedEventArgs change) => updateName();
+
+        void ItemChanged(object? source, PropertyChangedEventArgs change)
+        {
+            updateName();
+        }
+
         if (observedItem is not null)
         {
             observedItem.PropertyChanged += ItemChanged;
@@ -271,7 +285,7 @@ public sealed partial class ColumnListView
 
         void Unloaded(object source, RoutedEventArgs e)
         {
-            if (!row.IsLoaded)
+            if (!ElementLifetime.IsConnected(row))
             {
                 Detach();
                 this.Items.QueueRefresh();

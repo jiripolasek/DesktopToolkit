@@ -116,7 +116,7 @@ internal sealed class ChartInspectorPresenter
                     this.Refresh();
                 }
             });
-        this._owner.Unloaded += this.OnClear;
+        this._owner.Unloaded += this.OnUnloaded;
         this._owner.LostFocus += this.OnClear;
         this._owner.IsEnabledChanged += this.OnOwnerEnabledChanged;
         this._owner.KeyDown += this.OnKeyDown;
@@ -133,7 +133,7 @@ internal sealed class ChartInspectorPresenter
         this._hoverTimer.Tick -= this.OnHoverDelayElapsed;
         this._owner.UnregisterPropertyChangedCallback(ChartInspection.IsEnabledProperty, this._enabledToken);
         this._owner.UnregisterPropertyChangedCallback(ChartInspection.ContentTemplateProperty, this._contentTemplateToken);
-        this._owner.Unloaded -= this.OnClear;
+        this._owner.Unloaded -= this.OnUnloaded;
         this._owner.LostFocus -= this.OnClear;
         this._owner.IsEnabledChanged -= this.OnOwnerEnabledChanged;
         this._owner.KeyDown -= this.OnKeyDown;
@@ -180,6 +180,14 @@ internal sealed class ChartInspectorPresenter
         if (this._popup is not null)
         {
             this._popup.IsOpen = false;
+        }
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (!ElementLifetime.IsConnected(this._owner))
+        {
+            this.Clear();
         }
     }
 

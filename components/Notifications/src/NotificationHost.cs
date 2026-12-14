@@ -297,6 +297,35 @@ public sealed partial class NotificationHost : Control
         set => this.SetValue(IsWindowActiveProperty, value);
     }
 
+    /// <summary>Initializes an unattached notification host on the current UI thread.</summary>
+    public NotificationHost()
+    {
+        this.DefaultStyleKey = typeof(NotificationHost);
+        this._dispatcherQueue = this.DispatcherQueue;
+        this.ActualThemeChanged += (_, _) => this.RequestRender();
+        this.RegisterPropertyChangedCallback(PaddingProperty, (_, _) => this.UpdateBounds());
+        this.GettingFocus += this.OnGettingFocus;
+        WinUIResourceStrings.ObserveChanges(
+            this, () =>
+            {
+                // Avoid querying WinUI on a detached host. Reload refreshes its retained cards.
+                if (this._isPresenting)
+                {
+                    this.RefreshStrings();
+                }
+            });
+        this._history.Closed += (_, _) =>
+        {
+            this.ResetPresentationSamples();
+            this.ReleaseHistoryContent();
+        };
+        this.SizeChanged += (_, _) => this.UpdateBounds();
+        this._timer = this._dispatcherQueue.CreateTimer();
+        this._timer.Interval = TimeSpan.FromMilliseconds(200);
+        ElementLifetime.Observe(this, this.StartWatching, this.OnUnloaded, this.OnLoaded);
+        this.RefreshStrings();
+    }
+
     private static void WindowActive_Changed(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var host = (NotificationHost)sender;
@@ -311,35 +340,6 @@ public sealed partial class NotificationHost : Control
         host.RequestRender();
     }
 
-    /// <summary>Initializes an unattached notification host on the current UI thread.</summary>
-    public NotificationHost()
-    {
-        this.DefaultStyleKey = typeof(NotificationHost);
-        this._dispatcherQueue = this.DispatcherQueue;
-        this.ActualThemeChanged += (_, _) => this.RequestRender();
-        this.RegisterPropertyChangedCallback(PaddingProperty, (_, _) => this.UpdateBounds());
-        this.GettingFocus += this.OnGettingFocus;
-        WinUIResourceStrings.ObserveChanges(this, () =>
-        {
-            // Avoid querying WinUI on a detached host. Reload refreshes its retained cards.
-            if (this._isPresenting)
-            {
-                this.RefreshStrings();
-            }
-        });
-        this._history.Closed += (_, _) =>
-        {
-            this.ResetPresentationSamples();
-            this.ReleaseHistoryContent();
-        };
-        this.SizeChanged += (_, _) => this.UpdateBounds();
-        this._timer = this._dispatcherQueue.CreateTimer();
-        this._timer.Interval = TimeSpan.FromMilliseconds(200);
-        this.Loaded += this.OnLoaded;
-        this.Unloaded += this.OnUnloaded;
-        this.RefreshStrings();
-    }
-
     [WinRT.DynamicWindowsRuntimeCast(typeof(Control))]
     private void OnGettingFocus(UIElement sender, GettingFocusEventArgs args)
     {
@@ -349,17 +349,22 @@ public sealed partial class NotificationHost : Control
         }
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs args)
+    private void StartWatching()
     {
         this._isPresenting = true;
-        this._visibility.Watch(this, null, (_, _) =>
-        {
-            this.ResetPresentationSamples();
-            this.RequestRender();
-        });
-        this.RefreshStrings();
         this._timer.Tick += this.Tick;
         this._uiSettings.AnimationsEnabledChanged += this.AnimationsEnabled_Changed;
+    }
+
+    private void OnLoaded()
+    {
+        this._visibility.Watch(
+            this, null, (_, _) =>
+            {
+                this.ResetPresentationSamples();
+                this.RequestRender();
+            });
+        this.RefreshStrings();
         if (this._templateReady && this._scrollFadeResources.Count == 0)
         {
             this.InitializeScrollFade();
@@ -368,7 +373,7 @@ public sealed partial class NotificationHost : Control
         this.StartPresentation();
     }
 
-    private void OnUnloaded(object sender, RoutedEventArgs args)
+    private void OnUnloaded()
     {
         this._isPresenting = false;
         this._visibility.Clear();
@@ -637,8 +642,7 @@ public sealed partial class NotificationHost : Control
     {
         var host = (NotificationHost)sender;
         var restoreFocus = host.IsLoaded
-                           && (host._cards.Values.Any(card => HasFocus(card.View))
-                               || host._stackToggle is { } toggle && HasFocus(toggle));
+                           && (host._cards.Values.Any(card => HasFocus(card.View)) || host._stackToggle is { } toggle && HasFocus(toggle));
         host.StopPresentation();
         host._history.Hide();
         host.ReleaseHistoryContent();
@@ -804,8 +808,10 @@ public sealed partial class NotificationHost : Control
         VisualStateManager.GoToState(this, (this.IsTop ? "Top" : "Bottom") + (expanded ? "Expanded" : "Collapsed"), false);
         WinUIResourceStrings.SetDefaultAutomationName(this._stackToggle, this.Strings.FormatStackName(expanded, active.Count));
         AutomationProperties.SetHelpText(this._stackToggle, expanded ? this.Strings.ExpandedStackHelp : this.Strings.CollapsedStackHelp);
-        var availableHeight = this.ActualHeight - this.Padding.Top - this.Padding.Bottom
-            - (showToggle ? this._footer.ActualHeight + this._hostStack.RowSpacing : 0);
+        var availableHeight = this.ActualHeight
+                              - this.Padding.Top
+                              - this.Padding.Bottom
+                              - (showToggle ? this._footer.ActualHeight + this._hostStack.RowSpacing : 0);
 
         // The scroll surface extends into the host padding to accommodate card shadows.
         var margin = this._scrollSurface?.Margin ?? default;
@@ -862,7 +868,8 @@ public sealed partial class NotificationHost : Control
                 card.View.ClearValue(NotificationCard.StringsProperty);
             }
 
-            if (!ReferenceEquals(card.View.ContentModel, item.Content) || card.View.TemplateSettings.IsActionRunning != item.IsActionRunning)
+            if (!ReferenceEquals(card.View.ContentModel, item.Content)
+                || card.View.TemplateSettings.IsActionRunning != item.IsActionRunning)
             {
                 card.LastPresentationSample = null;
             }
@@ -895,8 +902,11 @@ public sealed partial class NotificationHost : Control
             var viewport = this._cardsViewport;
             this.DispatcherQueue.TryEnqueue(() =>
             {
-                if (!this.IsLoaded || !this._templateReady || expanded != this.IsStackExpanded
-                    || !ReferenceEquals(this._session, session) || !ReferenceEquals(this._cardsViewport, viewport))
+                if (!this.IsLoaded
+                    || !this._templateReady
+                    || expanded != this.IsStackExpanded
+                    || !ReferenceEquals(this._session, session)
+                    || !ReferenceEquals(this._cardsViewport, viewport))
                 {
                     return;
                 }
@@ -1109,12 +1119,13 @@ public sealed partial class NotificationHost : Control
                 card.LastPresentationSample = null;
             }
         };
-        card.View.Unloaded += (_, _) =>
-        {
-            // WinUI can reuse the same effective viewport after reload.
-            card.IsPointerOver = false;
-            card.LastPresentationSample = null;
-        };
+        ElementLifetime.OnDetached(
+            card.View, () =>
+            {
+                // WinUI can reuse the same effective viewport after reload.
+                card.IsPointerOver = false;
+                card.LastPresentationSample = null;
+            });
         card.View.PointerEntered += (_, _) =>
         {
             card.IsPointerOver = true;
@@ -1401,10 +1412,12 @@ public sealed partial class NotificationHost : Control
                 dismiss.Click += (_, _) => this._session?.Dismiss(id);
             }
 
-            entry = new HistoryEntry(row, model,
-                row.FindName("PART_HistoryTitle") as TextBlock, row.FindName("PART_HistoryMessage") as TextBlock,
-                dismiss, row.FindName("PART_HistoryActions") as Panel,
-                dismiss is not null && dismiss.ReadLocalValue(ContentControl.ContentProperty) == DependencyProperty.UnsetValue && dismiss.Content is null);
+            entry = new HistoryEntry(
+                row, model, row.FindName("PART_HistoryTitle") as TextBlock, row.FindName("PART_HistoryMessage") as TextBlock, dismiss,
+                row.FindName("PART_HistoryActions") as Panel,
+                dismiss is not null
+                && dismiss.ReadLocalValue(ContentControl.ContentProperty) == DependencyProperty.UnsetValue
+                && dismiss.Content is null);
             this._historyRows.Add(id, entry);
             // Keep existing rows in place while reading. New arrivals append until the next opening.
             list.Items.Add(row);
@@ -1540,8 +1553,6 @@ public sealed partial class NotificationHost : Control
 
     private sealed class Announcement(NotificationSnapshot item)
     {
-        internal bool IsBacklog { get; set; }
-
         private readonly string _title = item.Content.Title;
         private readonly NotificationSeverity _severity = item.Content.Severity;
         private readonly string? _message = item.Content.Progress is null ? item.Content.Message : null;
@@ -1549,14 +1560,16 @@ public sealed partial class NotificationHost : Control
         // Each failed attempt creates new content. Avoid retaining its action callbacks after replacement.
         private readonly WeakReference<Notification>? _failure = item.ActionFailed ? new(item.Content) : null;
 
+        internal bool IsBacklog { get; set; }
+
         internal bool Matches(NotificationSnapshot current)
         {
             return this._title == current.Content.Title
-                && this._severity == current.Content.Severity
-                && this._message == (current.Content.Progress is null ? current.Content.Message : null)
-                && (current.ActionFailed
-                    ? this._failure is not null && this._failure.TryGetTarget(out var failed) && ReferenceEquals(failed, current.Content)
-                    : this._failure is null);
+                   && this._severity == current.Content.Severity
+                   && this._message == (current.Content.Progress is null ? current.Content.Message : null)
+                   && (current.ActionFailed
+                       ? this._failure is not null && this._failure.TryGetTarget(out var failed) && ReferenceEquals(failed, current.Content)
+                       : this._failure is null);
         }
     }
 

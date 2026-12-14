@@ -76,7 +76,7 @@ public sealed partial class PropertyGridRow : Control
             this.UpdateMetadata();
             this.SyncEditor();
         };
-        this.Unloaded += (_, _) => this.EndGesture();
+        ElementLifetime.OnDetached(this, this.EndGesture);
         this.AddHandler(PointerPressedEvent, new PointerEventHandler((_, _) => this.StartGesture()), true);
         this.AddHandler(PointerReleasedEvent, new PointerEventHandler((_, _) => this.EndGesture()), true);
         this.AddHandler(PointerCaptureLostEvent, new PointerEventHandler((_, _) => this.EndGesture()), true);

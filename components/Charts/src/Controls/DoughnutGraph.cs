@@ -228,8 +228,7 @@ public sealed partial class DoughnutGraph : Control
         this._animationTimer = new DispatcherTimer { Interval = RenderInterval, };
         this._animationTimer.Tick += this.OnAnimationTick;
 
-        this.Loaded += this.OnLoaded;
-        this.Unloaded += this.OnUnloaded;
+        ElementLifetime.Observe(this, this.OnLoaded, this.OnUnloaded);
         this.ActualThemeChanged += this.OnActualThemeChanged;
         this.SizeChanged += (_, _) => this._legend?.UpdateLayout();
         this.UpdateEffectiveTrackColor();
@@ -703,7 +702,7 @@ public sealed partial class DoughnutGraph : Control
         return normalizedValues;
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs e)
+    private void OnLoaded()
     {
         this.UpdateEffectiveTrackColor();
         this.CreateCanvas();
@@ -719,7 +718,7 @@ public sealed partial class DoughnutGraph : Control
         this._canvas?.Invalidate();
     }
 
-    private void OnUnloaded(object sender, RoutedEventArgs e)
+    private void OnUnloaded()
     {
         this.FinishAnimation();
         this.DestroyCanvas();

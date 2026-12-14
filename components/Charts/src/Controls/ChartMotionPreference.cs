@@ -19,11 +19,10 @@ internal sealed class ChartMotionPreference
     {
         this._owner = owner;
         this._finish = finish;
-        owner.Loaded += this.OnLoaded;
-        owner.Unloaded += this.OnUnloaded;
+        ElementLifetime.Observe(owner, this.OnLoaded, this.OnUnloaded);
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs args)
+    private void OnLoaded()
     {
         if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041))
         {
@@ -31,7 +30,7 @@ internal sealed class ChartMotionPreference
         }
     }
 
-    private void OnUnloaded(object sender, RoutedEventArgs args)
+    private void OnUnloaded()
     {
         if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041))
         {

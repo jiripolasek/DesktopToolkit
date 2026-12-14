@@ -36,7 +36,7 @@ public sealed partial class ChartLegendView : Control
         this.DefaultStyleKey = typeof(ChartLegendView);
         WinUIResourceStrings.ObserveChanges(this, this.UpdateStrings);
         this.Loaded += (_, _) => this.Connect();
-        this.Unloaded += (_, _) => this.Disconnect();
+        ElementLifetime.OnDetached(this, this.Disconnect);
     }
 
     /// <inheritdoc />

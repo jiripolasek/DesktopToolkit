@@ -2,6 +2,7 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.Collections.Specialized;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using JPSoftworks.DesktopToolkit.Controls;
@@ -82,6 +83,30 @@ public partial class App : Application
                 throw new InvalidOperationException("The consumer must run as Native AOT.");
 
             var original = this._document.Position;
+            await WaitFor(grid, "PropertyEditor_position.X");
+            var parent = new Grid();
+            var unloaded = false;
+            grid.Unloaded += (_, _) => unloaded = true;
+            this._window.Content = parent;
+            parent.Children.Add(grid);
+            parent.UpdateLayout();
+            await WaitFor(grid, "PropertyEditor_position.X", element => unloaded && ((NumberBox)element).Value == original.X);
+
+            var selection = new EmptySelection();
+            grid.SelectedObjects = selection;
+            await WaitFor(grid, "PART_List", _ => selection.Observers == 1);
+            unloaded = false;
+            parent.Children.Remove(grid);
+            parent.Children.Add(grid);
+            parent.UpdateLayout();
+            await WaitFor(grid, "PART_List", _ => unloaded);
+            if (selection.Observers != 1)
+                throw new InvalidOperationException("Moving an empty grid changed its selection subscription count.");
+            grid.SelectedObjects = null;
+            if (selection.Observers != 0)
+                throw new InvalidOperationException("The grid retained an empty selection after replacement.");
+            Console.WriteLine("PASS Moving a grid preserves property rows and a single selection subscription.");
+
             var editor = (NumberBox)await WaitFor(grid, "PropertyEditor_position.X", element => ((NumberBox)element).Value == original.X);
             editor.Value = 12;
             if (this._document.Position != new Vector3(12, original.Y, original.Z) || this._undo.Count != 1)
@@ -366,6 +391,17 @@ public partial class App : Application
         }
 
         return null;
+    }
+
+    private sealed partial class EmptySelection : List<object>, INotifyCollectionChanged
+    {
+        public int Observers { get; private set; }
+
+        public event NotifyCollectionChangedEventHandler? CollectionChanged
+        {
+            add => this.Observers++;
+            remove => this.Observers--;
+        }
     }
 
     private sealed class TestStrings : IStringResourceLoader

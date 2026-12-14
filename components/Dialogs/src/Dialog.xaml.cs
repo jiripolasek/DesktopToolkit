@@ -94,64 +94,6 @@ public sealed partial class Dialog : ContentDialog
     private Button? _headerHelp;
     private Button? _headerDismiss;
 
-    /// <summary>Initializes a dialog with a localized Cancel button.</summary>
-    public Dialog()
-    {
-        this.DefaultStyleKey = typeof(Dialog);
-        this.InitializeComponent();
-        this.BodyHost.BringIntoViewRequested += DialogBody.IncludeFocusVisual;
-        this.Loaded += (_, _) => this.RefreshHeader();
-        this.Unloaded += (_, _) => this.ObserveTitle(null);
-        this.Opened += this.OnOpened;
-        this.RegisterPropertyChangedCallback(CloseButtonTextProperty, (_, _) => this.RefreshCloseButton());
-        this.RegisterPropertyChangedCallback(StyleProperty, (_, _) => this.RefreshCloseButton(recheckStyle: true));
-        this.RegisterPropertyChangedCallback(TitleProperty, (_, _) => this.RefreshHeader());
-        WinUIResourceStrings.ObserveChanges(this, this.RefreshStrings);
-        this.RefreshCloseButton();
-    }
-
-    /// <summary>Initializes a dialog with a title, body, and localized Cancel button.</summary>
-    public Dialog(string title, object? body)
-        : this(title, body, string.Empty)
-    {
-    }
-
-    /// <summary>Initializes a dialog with a primary action and localized Cancel button.</summary>
-    public Dialog(string title, object? body, string primary)
-        : this(title, body, primary, null)
-    {
-    }
-
-    /// <summary>Initializes a dialog with the given title, body, and buttons.</summary>
-    /// <remarks>Empty labels hide buttons. A null close label uses the localized default.</remarks>
-    public Dialog(string title, object? body, string primary, string? close)
-        : this()
-    {
-        this.Title = title;
-        this.Body = body;
-        this.PrimaryButtonText = primary;
-        if (close is not null)
-        {
-            this.CloseButtonText = close;
-        }
-
-        if (!string.IsNullOrEmpty(primary))
-        {
-            this.DefaultButton = ContentDialogButton.Primary;
-        }
-        else if (!string.IsNullOrEmpty(this.CloseButtonText))
-        {
-            this.DefaultButton = ContentDialogButton.Close;
-        }
-    }
-
-    /// <summary>Initializes a dialog with an explicit default button.</summary>
-    public Dialog(string title, object? body, string primary, string? close, ContentDialogButton defaultButton)
-        : this(title, body, primary, close)
-    {
-        this.DefaultButton = defaultButton;
-    }
-
     /// <summary>Gets or sets the meaning conveyed by the dialog heading.</summary>
     /// <remarks>SeverityTitleFormat receives the severity label as {0} and the heading as {1}.</remarks>
     public DialogSeverity Severity
@@ -270,6 +212,64 @@ public sealed partial class Dialog : ContentDialog
         set => this.SetValue(MaxBodyHeightProperty, value);
     }
 
+    /// <summary>Initializes a dialog with a localized Cancel button.</summary>
+    public Dialog()
+    {
+        this.DefaultStyleKey = typeof(Dialog);
+        this.InitializeComponent();
+        this.BodyHost.BringIntoViewRequested += DialogBody.IncludeFocusVisual;
+        this.Loaded += (_, _) => this.RefreshHeader();
+        ElementLifetime.OnDetached(this, () => this.ObserveTitle(null));
+        this.Opened += this.OnOpened;
+        this.RegisterPropertyChangedCallback(CloseButtonTextProperty, (_, _) => this.RefreshCloseButton());
+        this.RegisterPropertyChangedCallback(StyleProperty, (_, _) => this.RefreshCloseButton(recheckStyle: true));
+        this.RegisterPropertyChangedCallback(TitleProperty, (_, _) => this.RefreshHeader());
+        WinUIResourceStrings.ObserveChanges(this, this.RefreshStrings);
+        this.RefreshCloseButton();
+    }
+
+    /// <summary>Initializes a dialog with a title, body, and localized Cancel button.</summary>
+    public Dialog(string title, object? body)
+        : this(title, body, string.Empty)
+    {
+    }
+
+    /// <summary>Initializes a dialog with a primary action and localized Cancel button.</summary>
+    public Dialog(string title, object? body, string primary)
+        : this(title, body, primary, null)
+    {
+    }
+
+    /// <summary>Initializes a dialog with the given title, body, and buttons.</summary>
+    /// <remarks>Empty labels hide buttons. A null close label uses the localized default.</remarks>
+    public Dialog(string title, object? body, string primary, string? close)
+        : this()
+    {
+        this.Title = title;
+        this.Body = body;
+        this.PrimaryButtonText = primary;
+        if (close is not null)
+        {
+            this.CloseButtonText = close;
+        }
+
+        if (!string.IsNullOrEmpty(primary))
+        {
+            this.DefaultButton = ContentDialogButton.Primary;
+        }
+        else if (!string.IsNullOrEmpty(this.CloseButtonText))
+        {
+            this.DefaultButton = ContentDialogButton.Close;
+        }
+    }
+
+    /// <summary>Initializes a dialog with an explicit default button.</summary>
+    public Dialog(string title, object? body, string primary, string? close, ContentDialogButton defaultButton)
+        : this(title, body, primary, close)
+    {
+        this.DefaultButton = defaultButton;
+    }
+
     /// <summary>Shows an inline validation message. Pass an empty or null message to clear it.</summary>
     public void ShowError(string? message)
     {
@@ -329,7 +329,9 @@ public sealed partial class Dialog : ContentDialog
         this.RefreshAccessibleTitle();
         var showIcon = DialogSeverityIcon.HasIcon(this.Severity, this.HeaderIconSource);
         if ((showIcon || this.HelpButtonCommand is not null || this.ShowDismissButton)
-            && this._severityIconHost is null && this._headerHelp is null && this._headerDismiss is null)
+            && this._severityIconHost is null
+            && this._headerHelp is null
+            && this._headerDismiss is null)
         {
             this.AttachNativeHeader();
         }
@@ -376,7 +378,10 @@ public sealed partial class Dialog : ContentDialog
         }
     }
 
-    private void OnHeaderDismissClick(object sender, RoutedEventArgs args) => this.Hide();
+    private void OnHeaderDismissClick(object sender, RoutedEventArgs args)
+    {
+        this.Hide();
+    }
 
     [DynamicWindowsRuntimeCast(typeof(Grid))]
     [DynamicWindowsRuntimeCast(typeof(ContentPresenter))]
@@ -384,9 +389,13 @@ public sealed partial class Dialog : ContentDialog
     private void AttachNativeHeader()
     {
         // The stock template places its title and content in the same two-row grid.
-        if (this._nativeTitle is not { } title || VisualTreeHelper.GetParent(title) is not Grid grid
-            || grid.ColumnDefinitions.Count != 0 || grid.Children.Count != 2 || Grid.GetRow(title) != 0
-            || grid.Children[1] is not ContentPresenter { Name: "Content" } content || Grid.GetRow(content) != 1)
+        if (this._nativeTitle is not { } title
+            || VisualTreeHelper.GetParent(title) is not Grid grid
+            || grid.ColumnDefinitions.Count != 0
+            || grid.Children.Count != 2
+            || Grid.GetRow(title) != 0
+            || grid.Children[1] is not ContentPresenter { Name: "Content" } content
+            || Grid.GetRow(content) != 1)
         {
             return;
         }
@@ -489,9 +498,10 @@ public sealed partial class Dialog : ContentDialog
                 return;
             }
 
-            if (ownsBinding || (this.ReadLocalValue(CloseButtonTextProperty) == DependencyProperty.UnsetValue
-                                && string.IsNullOrEmpty(this.CloseButtonText)
-                                && DialogStyles.FindSetter(this, CloseButtonTextProperty) is null))
+            if (ownsBinding
+                || (this.ReadLocalValue(CloseButtonTextProperty) == DependencyProperty.UnsetValue
+                    && string.IsNullOrEmpty(this.CloseButtonText)
+                    && DialogStyles.FindSetter(this, CloseButtonTextProperty) is null))
             {
                 this._defaultCloseBinding = new Binding { Source = fallback };
                 this.SetBinding(CloseButtonTextProperty, this._defaultCloseBinding);
@@ -524,9 +534,15 @@ public sealed partial class Dialog : ContentDialog
             field.Loaded += OnLoaded;
         }
 
-        void OnLoaded(object sender, RoutedEventArgs args) => QueueFocus();
+        void OnLoaded(object sender, RoutedEventArgs args)
+        {
+            QueueFocus();
+        }
 
-        void OnClosed(ContentDialog sender, ContentDialogClosedEventArgs args) => StopWaiting();
+        void OnClosed(ContentDialog sender, ContentDialogClosedEventArgs args)
+        {
+            StopWaiting();
+        }
 
         void StopWaiting()
         {
@@ -538,19 +554,20 @@ public sealed partial class Dialog : ContentDialog
         void QueueFocus()
         {
             // Let WinUI finish setting its default focus before selecting text.
-            this.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
-            {
-                if (!pending || !field.IsLoaded)
+            this.DispatcherQueue.TryEnqueue(
+                DispatcherQueuePriority.Low, () =>
                 {
-                    return;
-                }
+                    if (!pending || !field.IsLoaded)
+                    {
+                        return;
+                    }
 
-                StopWaiting();
-                if (field == this.InitialFocusElement && field.XamlRoot == this.XamlRoot)
-                {
-                    DialogBody.TryFocus(field, this.SelectAllOnOpen);
-                }
-            });
+                    StopWaiting();
+                    if (field == this.InitialFocusElement && field.XamlRoot == this.XamlRoot)
+                    {
+                        DialogBody.TryFocus(field, this.SelectAllOnOpen);
+                    }
+                });
         }
     }
 }
