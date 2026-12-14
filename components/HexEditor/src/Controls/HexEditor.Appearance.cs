@@ -167,17 +167,17 @@ public partial class HexEditor
 
     private (RichTextBlock Row, Rect Bounds)? GetCharacterBounds(long offset)
     {
-        var index = (offset / HexEditorRow.BytesPerRow) - this._firstRow;
+        var index = this._layout.RowIndex(offset) - this.FirstRow;
         if (index < 0 || index >= this.Rows.Children.Count)
         {
             return null;
         }
 
         var row = this.GetRow((int)index);
-        var column = (int)(offset % HexEditorRow.BytesPerRow);
+        var column = this._layout.Column(offset);
         var character = this._ascii
-            ? HexEditorRow.AsciiStart(this._digits) + column
-            : HexEditorRow.HexStart(this._digits) + (column * 3) + (this._buffer.LowNibble ? 1 : 0);
+            ? this._layout.AsciiStart + column
+            : this._layout.HexStart + (column * 3) + (this._buffer.LowNibble ? 1 : 0);
         if (offset == this._buffer.Length)
         {
             var insertion = RowTextPosition(row, 0, LogicalDirection.Forward)?.GetCharacterRect(LogicalDirection.Forward) ?? default;

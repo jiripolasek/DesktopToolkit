@@ -201,6 +201,7 @@ public partial class HexEditor
 
     private void AttachTemplate(Style? labelStyle)
     {
+        this._measuredCellWidth = 0;
         this.ColumnRuler.Text = string.Empty;
         this.RowSurface.Clip = this.RowSurfaceClip = new RectangleGeometry();
         this.ColumnHeaderClip = null;
@@ -227,7 +228,8 @@ public partial class HexEditor
             ToolTipService.SetToolTip(hover, this._offsetTip);
         }
 
-        this.InitializeColumns(labelStyle);
+        this._columnLabelStyle = labelStyle;
+        this.UpdateColumnLabels();
         this.Viewport.SizeChanged += this.Viewport_SizeChanged;
         this.Viewport.ViewChanged += this.Viewport_ViewChanged;
         this.RowSurface.SizeChanged += this.RowSurface_SizeChanged;
@@ -307,11 +309,20 @@ public partial class HexEditor
             close.Click -= this.CloseOffset_Click;
         }
 
-        Array.Clear(this._byteLabels);
+        this._byteLabels.Clear();
+        this._columnLabelStyle = null;
         this._templateReady = false;
     }
 
-    private void Viewport_SizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateViewport();
+    private void Viewport_SizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateViewportSize();
+
+    private void UpdateViewportSize()
+    {
+        if (!this.UpdateRowWidth())
+        {
+            this.UpdateViewport();
+        }
+    }
 
     private void RowSurface_SizeChanged(object sender, SizeChangedEventArgs args)
     {
@@ -323,7 +334,24 @@ public partial class HexEditor
 
     private bool IsCurrentRows(object sender) => this._templateReady && ReferenceEquals(sender, this.Rows);
 
-    private void ColumnRuler_SizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateColumns();
+    private void ColumnRuler_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        if (!this._templateReady || !ReferenceEquals(sender, this.ColumnRuler) || this.ColumnRuler.Text.Length == 0)
+        {
+            return;
+        }
+
+        // Keep subpixel rounding of different ruler lengths from toggling the fitted width.
+        if (Math.Abs(this._measuredCellWidth * this.ColumnRuler.Text.Length - args.NewSize.Width) > 1)
+        {
+            this._measuredCellWidth = this.CellWidth;
+        }
+
+        if (!this.UpdateRowWidth())
+        {
+            this.UpdateColumns();
+        }
+    }
 
     private void Rows_SizeChanged(object sender, SizeChangedEventArgs args)
     {

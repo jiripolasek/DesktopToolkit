@@ -39,11 +39,11 @@ public partial class HexEditor : Control
         nameof(MaxLength), typeof(long), typeof(HexEditor), new PropertyMetadata(0L, OnMaxLengthChanged));
 
     private readonly HexEditorBuffer _buffer = new();
-    private long _firstRow;
+    private long _scrollAnchor;
     private long? _pendingScrollOffset;
     private (long Start, long Length) _reportedSelection;
     private int _pageRows = 1;
-    private int _digits = 8;
+    private HexEditorRow _layout = new(8);
     private bool _settingScroll;
     private bool _ascii;
     private string _automationValue = string.Empty;
@@ -90,11 +90,34 @@ public partial class HexEditor : Control
 
     private bool HasStaleDetachedSelection => this._detachedRevision is { } revision && this.Document?.Revision != revision;
 
-    private long RowCount => this.Document is null || (!this._buffer.CanResize && this._buffer.Length == 0)
-        ? 0
-        : (this._buffer.LastPosition / HexEditorRow.BytesPerRow) + 1;
+    // At one byte per row the append row can have index long.MaxValue.
+    private long LastRow => this._buffer.Document is null || (!this._buffer.CanResize && this._buffer.Length == 0)
+        ? -1
+        : this._layout.RowIndex(this._buffer.LastPosition);
 
-    private long MaxFirstRow => Math.Max(0, this.RowCount - this._pageRows);
+    private long MaxFirstRow => Math.Max(0, this.LastRow - (this._pageRows - 1));
+
+    // Clamp the visible row without losing the requested byte when a wider page reaches the end.
+    private long FirstRow
+    {
+        get => Math.Min(this._layout.RowIndex(this._scrollAnchor), this.MaxFirstRow);
+        set
+        {
+            if (value != this.FirstRow)
+            {
+                this._scrollAnchor = this._layout.RowOffset(value);
+            }
+        }
+    }
+
+    private bool IsCaretRowVisible
+    {
+        get
+        {
+            var index = this._layout.RowIndex(this._buffer.Caret) - this.FirstRow;
+            return index >= 0 && index < this._pageRows;
+        }
+    }
 
     private double RowViewportHeight => Math.Max(
         0, this.Viewport.ViewportHeight - this.Padding.Top - this.Padding.Bottom);
@@ -158,7 +181,7 @@ public partial class HexEditor : Control
                 this.RequestSelectionLayout();
             });
         this.RegisterPropertyChangedCallback(TemplateProperty, (_, _) => this.ClearTemplate());
-        this.RegisterPropertyChangedCallback(PaddingProperty, (_, _) => this.UpdateViewport());
+        this.RegisterPropertyChangedCallback(PaddingProperty, (_, _) => this.UpdateViewportSize());
         this.RegisterPropertyChangedCallback(BorderThicknessProperty, (_, _) => this.UpdateFieldState());
         this.RegisterPropertyChangedCallback(FocusStateProperty, (_, _) => this.RequestSelectionLayout());
         this.IsEnabledChanged += (_, _) =>
@@ -194,12 +217,13 @@ public partial class HexEditor : Control
             }
 
             this._buffer.SetEditOptions(this.IsReadOnly, this.IsFixedLength);
+            this.UpdateRowWidth();
             var scrollOffset = this._pendingScrollOffset ?? -1;
             this._pendingScrollOffset = null;
             var scrollRequested = this.IsScrollableOffset(scrollOffset);
             if (scrollRequested)
             {
-                this._firstRow = scrollOffset / HexEditorRow.BytesPerRow;
+                this._scrollAnchor = scrollOffset;
             }
 
             this.Refresh(dataChanged: true, revealCaret: !scrollRequested);
@@ -253,7 +277,7 @@ public partial class HexEditor : Control
         var document = (HexDocument?)args.NewValue;
         editor._buffer.Load(document);
         editor._detachedRevision = editor.IsLoaded ? null : document?.Revision;
-        editor._firstRow = 0;
+        editor._scrollAnchor = 0;
         editor._pendingScrollOffset = null;
         editor._pendingHorizontalOffset = 0;
         editor._revealColumnAfterLayout = false;
@@ -265,7 +289,7 @@ public partial class HexEditor : Control
         if (this.HasStaleDetachedSelection)
         {
             this._buffer.MoveTo(0);
-            this._firstRow = 0;
+            this._scrollAnchor = 0;
             this._detachedRevision = this.Document?.Revision;
         }
     }
@@ -327,16 +351,16 @@ public partial class HexEditor : Control
             return;
         }
 
-        this._firstRow = offset / HexEditorRow.BytesPerRow;
+        this._scrollAnchor = offset;
         this.UpdateViewport();
     }
 
-    private bool IsScrollableOffset(long offset) => offset >= 0 && offset <= this._buffer.LastPosition && this.RowCount > 0;
+    private bool IsScrollableOffset(long offset) => offset >= 0 && offset <= this._buffer.LastPosition && this.LastRow >= 0;
 
     private void Reveal(long offset)
     {
-        var row = offset / HexEditorRow.BytesPerRow;
-        this._firstRow = Math.Clamp(this._firstRow, Math.Max(0, row - this._pageRows + 1), row);
+        var row = this._layout.RowIndex(offset);
+        this.FirstRow = Math.Clamp(this.FirstRow, Math.Max(0, row - this._pageRows + 1), row);
     }
 
     private void Refresh(bool dataChanged = false, bool revealCaret = true)
@@ -374,8 +398,7 @@ public partial class HexEditor : Control
         }
 
         var rowsInViewport = this.RowViewportHeight / this.RowHeight;
-        var caretRow = this._buffer.Caret / HexEditorRow.BytesPerRow;
-        var caretWasVisible = caretRow >= this._firstRow && caretRow - this._firstRow < this._pageRows;
+        var caretWasVisible = this.IsCaretRowVisible;
         this._pageRows = Math.Max(1, (int)rowsInViewport);
         this.UpdateRowClip();
         if (caretWasVisible)
@@ -383,7 +406,7 @@ public partial class HexEditor : Control
             this.Reveal(this._buffer.Caret);
         }
 
-        this._firstRow = Math.Clamp(this._firstRow, 0, this.MaxFirstRow);
+        this._scrollAnchor = Math.Min(this._scrollAnchor, this._buffer.LastPosition);
         if (this.RowScroll is { } scroll)
         {
             this._settingScroll = true;
@@ -391,7 +414,7 @@ public partial class HexEditor : Control
             {
                 scroll.Maximum = this.MaxFirstRow;
                 scroll.ViewportSize = scroll.LargeChange = this._pageRows;
-                scroll.Value = this._firstRow;
+                scroll.Value = this.FirstRow;
                 scroll.Visibility = this.MaxFirstRow > 0 ? Visibility.Visible : Visibility.Collapsed;
             }
             finally
@@ -401,15 +424,15 @@ public partial class HexEditor : Control
         }
 
         var digits = this._buffer.LastPosition > uint.MaxValue ? 16 : 8;
-        if (this._digits != digits || this.ColumnRuler.Text.Length == 0)
+        if (this._layout.Digits != digits || this.ColumnRuler.Text.Length != this._layout.CharacterCount)
         {
-            this._digits = digits;
+            this._layout = this._layout with { Digits = digits };
             dataChanged = true;
-            this.ColumnRuler.Text = new string('0', HexEditorRow.AsciiStart(digits) + HexEditorRow.BytesPerRow);
+            this.ColumnRuler.Text = new string('0', this._layout.CharacterCount);
         }
 
         var realizedRows = Math.Max(this._pageRows, (int)Math.Ceiling(rowsInViewport));
-        var count = (int)Math.Min(realizedRows, this.RowCount - this._firstRow);
+        var count = (int)Math.Min(realizedRows - 1, this.LastRow - this.FirstRow) + 1;
         if (this.EmptyMessage is { } emptyMessage)
         {
             emptyMessage.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -420,7 +443,7 @@ public partial class HexEditor : Control
             this.Rows.Children.RemoveAt(this.Rows.Children.Count - 1);
         }
 
-        Span<byte> bytes = stackalloc byte[HexEditorRow.BytesPerRow];
+        Span<byte> bytes = stackalloc byte[this._layout.BytesPerRow];
         try
         {
             for (var i = 0; i < count; i++)
@@ -431,11 +454,11 @@ public partial class HexEditor : Control
                 }
 
                 var row = this.GetRow(i);
-                var offset = (this._firstRow + i) * HexEditorRow.BytesPerRow;
+                var offset = this._layout.RowOffset(this.FirstRow + i);
                 if (dataChanged || row.Tag is not long previous || previous != offset)
                 {
                     var read = this.Document!.Read(offset, bytes);
-                    GetRowContent(row).Text = HexEditorRow.Format(bytes[..read], offset, digits);
+                    GetRowContent(row).Text = this._layout.Format(bytes[..read], offset);
                     row.Tag = offset;
                     var address = row.TextHighlighters[OffsetHighlight].Ranges;
                     address.Clear();
@@ -475,7 +498,7 @@ public partial class HexEditor : Control
         var first = this.SelectionStart;
         var last = first + (this.SelectionLength - 1);
         var start = Math.Max(first, offset) - offset;
-        var end = Math.Min(last - offset, HexEditorRow.BytesPerRow - 1);
+        var end = Math.Min(last - offset, this._layout.BytesPerRow - 1);
         if (start > end && active.Count == 0)
         {
             return;
@@ -493,9 +516,9 @@ public partial class HexEditor : Control
 
         var hex = new TextRange
         {
-            StartIndex = HexEditorRow.HexStart(this._digits) + ((int)start * 3), Length = (int)((end - start) * 3) + 2
+            StartIndex = this._layout.HexStart + ((int)start * 3), Length = (int)((end - start) * 3) + 2
         };
-        var ascii = new TextRange { StartIndex = HexEditorRow.AsciiStart(this._digits) + (int)start, Length = (int)(end - start) + 1 };
+        var ascii = new TextRange { StartIndex = this._layout.AsciiStart + (int)start, Length = (int)(end - start) + 1 };
         active.Add(this._ascii ? ascii : hex);
         inactive.Add(this._ascii ? hex : ascii);
     }
@@ -522,14 +545,14 @@ public partial class HexEditor : Control
     {
         if (!this._settingScroll && this.RowScroll is { } scroll && ReferenceEquals(sender, scroll))
         {
-            this._firstRow = args.NewValue >= scroll.Maximum ? this.MaxFirstRow : (long)Math.Round(args.NewValue);
+            this.FirstRow = args.NewValue >= scroll.Maximum ? this.MaxFirstRow : (long)Math.Round(args.NewValue);
             this.UpdateViewport();
         }
     }
 
     private void ScrollRows(long delta)
     {
-        this._firstRow += Math.Clamp(delta, -this._firstRow, this.MaxFirstRow - this._firstRow);
+        this.FirstRow += Math.Clamp(delta, -this.FirstRow, this.MaxFirstRow - this.FirstRow);
         this.UpdateViewport();
     }
 
@@ -553,7 +576,7 @@ public partial class HexEditor : Control
         if (!ReferenceEquals(origin, this) && this.IsLoaded && ReferenceEquals(document, this.Document))
         {
             this._buffer.ApplyExternalChange(change);
-            this._firstRow = change.MapPosition(this._firstRow * HexEditorRow.BytesPerRow) / HexEditorRow.BytesPerRow;
+            this._scrollAnchor = change.MapPosition(this._scrollAnchor);
             this.Refresh(dataChanged: true, revealCaret: false);
         }
     }

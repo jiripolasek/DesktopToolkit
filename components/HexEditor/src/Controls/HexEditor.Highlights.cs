@@ -47,10 +47,10 @@ public partial class HexEditor
         var count = 0;
         if (this.Highlights.Count > 0)
         {
-            var start = this._firstRow * HexEditorRow.BytesPerRow;
-            var end = start + Math.Min(this._buffer.Length - start, (long)this.Rows.Children.Count * HexEditorRow.BytesPerRow);
-            var hex = HexEditorRow.HexStart(this._digits);
-            var ascii = HexEditorRow.AsciiStart(this._digits);
+            var start = this._layout.RowOffset(this.FirstRow);
+            var end = start + Math.Min(this._buffer.Length - start, (long)this.Rows.Children.Count * this._layout.BytesPerRow);
+            var hex = this._layout.HexStart;
+            var ascii = this._layout.AsciiStart;
             var defaultBackground = this.HighlightBackground;
             foreach (var highlight in this.Highlights)
             {
@@ -63,9 +63,9 @@ public partial class HexEditor
 
                 while (offset < limit)
                 {
-                    var column = (int)(offset % HexEditorRow.BytesPerRow);
-                    var length = (int)Math.Min(limit - offset, HexEditorRow.BytesPerRow - column);
-                    var row = this.GetRow((int)(offset / HexEditorRow.BytesPerRow - this._firstRow));
+                    var column = this._layout.Column(offset);
+                    var length = (int)Math.Min(limit - offset, this._layout.BytesPerRow - column);
+                    var row = this.GetRow((int)(this._layout.RowIndex(offset) - this.FirstRow));
                     PlaceHighlight(this.RangeBounds(row, hex + column * 3, length * 3 - 1), brush);
                     PlaceHighlight(this.RangeBounds(row, ascii + column, length), brush);
                     offset += length;

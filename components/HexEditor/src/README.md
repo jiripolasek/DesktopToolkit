@@ -65,9 +65,43 @@ Set `MaxLength="4096"` to limit user input to 4,096 bytes. This 64-bit property 
 
 The default editor uses the WinUI TextBox background and border for normal, pointer-over, focused and disabled states. Use `Style="{StaticResource PlainHexEditorStyle}"` when the host supplies its own frame. Both styles use the same control and automation peer. The plain style uses the system keyboard focus visual.
 
+### Bytes per row
+
+The editor shows 16 bytes per row by default. In the development build, set `BytesPerRow` to match the size of a record. For example, show one 32-byte record per row with the following setting.
+
+```xml
+<hex:HexEditor x:Name="Editor" BytesPerRow="32" AutomationProperties.Name="File contents" />
+```
+
+Change the width while the document is open or clear the local value to restore the style or default.
+
+```csharp
+Editor.BytesPerRow = 8;
+Editor.ClearValue(HexEditor.BytesPerRowProperty);
+```
+
+`BytesPerRow` accepts integers from 1 through 256. An out-of-range assignment throws `ArgumentOutOfRangeException` and leaves the previous width in place. Each view of a shared `HexDocument` can use its own width. Changing it keeps the caret, selection and highlights at their byte offsets without raising `SelectionChanged`. The last row shows only the remaining bytes. Up and Down move by one row, and Home and End use the new row boundaries.
+
+To fit the editor to a resizable pane, set `BytesPerRowMode`. For example, keep whole eight-byte records together as the window changes size.
+
+```xml
+<hex:HexEditor BytesPerRowMode="MultipleOfEight" ByteSeparatorInterval="8" />
+```
+
+| `HexEditorBytesPerRowMode` | Row width | If 29 bytes fit |
+| --- | --- | --- |
+| `Fixed` (default) | Use `BytesPerRow`. | 16 by default |
+| `Auto` | Fit as many whole bytes as possible. | 29 |
+| `PowerOfTwo` | Round down to a power of two. | 16 |
+| `MultipleOfEight` | Round down to a multiple of eight. | 24 |
+
+Automatic sizing measures both panes and the offset column with the current font, character spacing and padding. It allows up to 256 bytes. If the minimum width of one byte (eight for `MultipleOfEight`) does not fit, scroll horizontally. Read or bind to `ActualBytesPerRow` for the current count. Before the first measurement it reports the fixed setting. Switch back to `HexEditorBytesPerRowMode.Fixed` to use the saved `BytesPerRow` value.
+
+### Columns and spacing
+
 The header and status divider span the field. `Padding` sets the inset for their text and the byte rows. Set `CharacterSpacing="0"` for compact data or increase it for more room. The default of `60` adds about 2.5 effective pixels between the starts of successive hex bytes at the default 14-pixel font size. WinUI measures character spacing in thousandths of an em. Header and status text keep their usual spacing.
 
-The list-style header labels the offset, hexadecimal byte positions (`00` through `0F`), and ASCII. Set `ShowColumnHeaders="False"` to give that space to the data rows. Set `ColumnBandSize="4"` to tint alternating groups of four bytes in both panes, or use `1` for alternating individual bytes. Band text uses the same primary theme color as the other byte columns. The default group size of `0` turns banding off. Set `ColumnBandForeground` and `ColumnBandBrush` independently in a style or on an instance to customize the text and background. Set either to `{x:Null}` to omit that part of the band.
+The list-style header labels the offset, hexadecimal byte positions (`00` through `0F` by default), and ASCII. Set `ShowColumnHeaders="False"` to give that space to the data rows. Set `ColumnBandSize="4"` to tint alternating groups of four bytes in both panes, or use `1` for alternating individual bytes. Band text uses the same primary theme color as the other byte columns. The default group size of `0` turns banding off. Set `ColumnBandForeground` and `ColumnBandBrush` independently in a style or on an instance to customize the text and background. Set either to `{x:Null}` to omit that part of the band.
 
 Use `CurrentRowBackground`, `CurrentRowForeground`, `CurrentRowFontStyle`, and `CurrentRowFontWeight` to style the caret row, including its offset. The matching `CurrentColumnBackground`, `CurrentColumnForeground`, `CurrentColumnFontStyle`, and `CurrentColumnFontWeight` follow the caret's byte column in both panes. The current column takes precedence where the guides intersect. Selection colors take precedence on selected bytes. Brushes default to null. Normal font style and weight inherit the underlying editor or row settings. Use a monospaced family whose variants share the same advance and line height.
 

@@ -39,6 +39,18 @@
                 <ComboBoxItem Content="Read-only" />
             </ComboBox>
             <ComboBox
+                x:Name="RowWidth"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="HexEditorBytesPerRow"
+                SelectionChanged="OnRowWidthChanged">
+                <ComboBoxItem Content="8" />
+                <ComboBoxItem Content="16" />
+                <ComboBoxItem Content="32" />
+                <ComboBoxItem x:Name="FitWidth" />
+                <ComboBoxItem x:Name="PowerOfTwo" />
+                <ComboBoxItem x:Name="MultipleOfEight" />
+            </ComboBox>
+            <ComboBox
                 x:Name="ColumnBands"
                 HorizontalAlignment="Stretch"
                 AutomationProperties.AutomationId="HexEditorColumnBands"
@@ -51,7 +63,7 @@
                 x:Name="SeparatorInterval"
                 AutomationProperties.AutomationId="HexEditorSeparatorInterval"
                 Minimum="0"
-                Maximum="15"
+                Maximum="{x:Bind local:HexEditorExample.GetMaximumSeparatorInterval(Editor.ActualBytesPerRow), Mode=OneWay}"
                 SpinButtonPlacementMode="Inline"
                 Value="0" />
             <ToggleSwitch

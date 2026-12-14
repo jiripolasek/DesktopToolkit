@@ -147,6 +147,22 @@
     <value>Show highlighted ranges</value>
     <comment>Toggle in the Hex Editor Gallery example.</comment>
   </data>
+  <data name="SampleBytesPerRow" xml:space="preserve">
+    <value>Bytes per row</value>
+  </data>
+  <data name="SampleActualBytesPerRow" xml:space="preserve">
+    <value>Bytes per row ({0})</value>
+    <comment>{0} is the number of bytes that fit in a full row.</comment>
+  </data>
+  <data name="SampleFitWidth" xml:space="preserve">
+    <value>Auto (fit width)</value>
+  </data>
+  <data name="SamplePowerOfTwo" xml:space="preserve">
+    <value>Auto (power of 2)</value>
+  </data>
+  <data name="SampleMultipleOfEight" xml:space="preserve">
+    <value>Auto (multiple of 8)</value>
+  </data>
   <data name="SampleColumnBands" xml:space="preserve">
     <value>Column bands</value>
   </data>
