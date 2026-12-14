@@ -13,12 +13,12 @@ internal static class MarkdownSamplePreview
 {
     internal static void Connect(MarkdownEditor editor, Expander preview, MarkdownViewer reader)
     {
-        var timer = editor.DispatcherQueue.CreateTimer();
+        DispatcherQueueTimer? timer = null;
         var typingPause = TimeSpan.FromMilliseconds(150);
         var lastRefresh = 0L;
         var refreshSpacing = TimeSpan.Zero;
-        timer.IsRepeating = false;
-        timer.Tick += (_, _) =>
+
+        void OnTick(DispatcherQueueTimer sender, object args)
         {
             var pending = editor.Document;
             editor.DispatcherQueue.TryEnqueue(
@@ -29,12 +29,20 @@ internal static class MarkdownSamplePreview
                         Refresh();
                     }
                 });
-        };
+        }
+
         editor.DocumentChanged += (_, _) =>
         {
             if (!preview.IsExpanded || !editor.IsLoaded)
             {
                 return;
+            }
+
+            if (timer is null)
+            {
+                timer = editor.DispatcherQueue.CreateTimer();
+                timer.IsRepeating = false;
+                timer.Tick += OnTick;
             }
 
             timer.Stop();
@@ -49,11 +57,22 @@ internal static class MarkdownSamplePreview
         };
         preview.Collapsed += (_, _) =>
         {
-            timer.Stop();
+            timer?.Stop();
             reader.ClearValue(MarkdownViewer.DocumentProperty);
             editor.ShowCodePreviews = true;
         };
-        editor.Unloaded += (_, _) => timer.Stop();
+        editor.Unloaded += (_, _) =>
+        {
+            // Reparenting can deliver the previous Unloaded after the next Loaded.
+            if (editor.IsLoaded || timer is null)
+            {
+                return;
+            }
+
+            timer.Stop();
+            timer.Tick -= OnTick;
+            timer = null;
+        };
         editor.Loaded += (_, _) =>
         {
             editor.ShowCodePreviews = !preview.IsExpanded;

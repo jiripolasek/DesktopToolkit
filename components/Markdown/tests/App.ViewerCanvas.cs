@@ -40,6 +40,59 @@ public partial class App
         return ReaderCanvas(viewer);
     }
 
+    private async Task MarkdownSurfacesUnload(bool livePreview)
+    {
+        var (editor, viewer) = await LoadAndRemove();
+        for (var attempt = 0; attempt < 8 && (editor.IsAlive || viewer.IsAlive); attempt++)
+        {
+            // Let the dispatcher close unloaded canvases and process finalizer releases.
+            await Task.Delay(50);
+            await Task.Run(() =>
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+            });
+        }
+
+        Check(!editor.IsAlive && !viewer.IsAlive, $"Survived unload: editor={editor.IsAlive}, viewer={viewer.IsAlive}.");
+
+        async Task<(WeakReference Editor, WeakReference Viewer)> LoadAndRemove()
+        {
+            var input = new MarkdownEditor { Text = "# Heading", Height = 120 };
+            var output = new MarkdownViewer { Height = 120 };
+            var panel = new StackPanel { Children = { input } };
+            if (livePreview)
+            {
+                var preview = new Expander { IsExpanded = true, Content = output };
+                Samples.MarkdownSamplePreview.Connect(input, preview, output);
+                panel.Children.Add(preview);
+            }
+            else
+            {
+                output.Document = input.Document;
+                panel.Children.Add(output);
+            }
+
+            this._window.Content = panel;
+            await WaitForReader(output);
+            await WaitFor(() => input.Layout is not null, () => "The editor did not draw.");
+            if (livePreview)
+            {
+                this._window.Content = null;
+                await WaitFor(() => !input.IsLoaded, () => "The editor did not unload.");
+                this._window.Content = panel;
+                await WaitFor(() => input.IsLoaded, () => "The editor did not reload.");
+                input.Text = "# Edited";
+                await WaitFor(() => output.Document == input.Document, () => "Live preview stopped updating after reload.");
+                input.Text = "# Pending";
+            }
+
+            this._window.Content = null;
+            return (new(input), new(output));
+        }
+    }
+
     private async Task ViewerAndEditorShareCanvasLayout()
     {
         const string body = "# Field notes\n\nRead the **bold** and [linked](https://example.org) words across a line that wraps.\n\n"

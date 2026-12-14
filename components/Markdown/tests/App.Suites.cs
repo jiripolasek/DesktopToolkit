@@ -120,6 +120,8 @@ public partial class App
             new("viewer-elements", app => app.ViewerDisplaysImagesTablesAndAnchors(), "viewer"),
             new("viewer-headings", app => app.ViewerNavigatesDuplicateHeadings(), "viewer"),
             new("contents-tree", app => app.ContentsTreeNavigatesViewer(), "viewer"),
+            new("canvas-unload", app => app.MarkdownSurfacesUnload(livePreview: false), "viewer"),
+            new("preview-unload", app => app.MarkdownSurfacesUnload(livePreview: true), "viewer"),
             new("preview", app => app.EditorAndViewerShareEditedSnapshot(), "viewer"),
             new("viewer-source", app => app.ViewerKeepsItsDocumentSource(), "viewer"),
             new("viewer-gfm", app => app.ViewerRendersGfmExamples(), "viewer", "gfm"),
