@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking for custom templates and resource overrides.** Update [part names, styles, and resource keys](eng/STYLING-MIGRATION.md) before upgrading from preview.6. Click-only parts accept `ButtonBase` and chart legend panels accept `Panel`.
+- Custom PropertyGrid headers can omit columns. Notification history preserves app-supplied children, and Omnibox keeps its native clear button when a windowed template omits the replacement.
+- Store navigation honors foreground overrides. Markdown selection, Find, Mermaid overlays, and calendar range markers follow theme and contrast changes.
+
 ## 0.1.0-preview.6
 
 - **Dialogs** shares form content, validation, and actions across in-app dialogs and owned modal or modeless windows. The Controls bundle includes Dialogs.

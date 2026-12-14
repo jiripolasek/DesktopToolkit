@@ -77,7 +77,7 @@
         </Setter>
     </Style>
 
-    <Style x:Key="ChoiceItemStyle" TargetType="ListViewItem">
+    <Style x:Key="SearchableFlyoutChoiceItemStyle" TargetType="ListViewItem">
         <Setter Property="MinHeight" Value="37" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="Padding" Value="{ThemeResource ComboBoxItemThemePadding}" />

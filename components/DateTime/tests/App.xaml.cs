@@ -47,7 +47,7 @@ public partial class App : Application
             picker.ApplyTemplate();
             var root = (FrameworkElement)VisualTreeHelper.GetChild(picker, 0);
             var button = (DropDownButton)root.FindName("PART_Button");
-            var startLabel = (TextBlock)root.FindName("StartCalendarLabel");
+            var startLabel = (TextBlock)root.FindName("PART_StartCalendarLabel");
             var presets = (ComboBox)root.FindName("PART_Presets");
             var apply = (Button)root.FindName("PART_Apply");
             var cancel = (Button)root.FindName("PART_Cancel");

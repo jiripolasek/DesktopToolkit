@@ -172,7 +172,7 @@ public partial class App : Application
         {
             layout.ApplyTemplate();
             var visual = (FrameworkElement)VisualTreeHelper.GetChild(layout, 0);
-            var actions = (Grid)visual.FindName("DialogActions");
+            var actions = (Grid)visual.FindName("PART_Actions");
             var heading = (TextBlock)visual.FindName("PART_Heading");
             var primary = GetButton(layout, "PART_PrimaryButton");
             var close = GetButton(layout, "PART_CloseButton");
@@ -211,7 +211,7 @@ public partial class App : Application
     {
         var layout = new DialogLayout
         {
-            Style = (Style)this.Resources["DialogLayoutStretchedButtonsStyle"],
+            Style = (Style)this.Resources["StretchedButtonsDialogLayoutStyle"],
             Title = "Export",
             Content = new Border { Width = 420, Height = 32 },
             PrimaryButtonText = "Export"
@@ -228,7 +228,7 @@ public partial class App : Application
                 var secondary = GetButton(layout, "PART_SecondaryButton");
                 var close = GetButton(layout, "PART_CloseButton");
                 var visual = (FrameworkElement)VisualTreeHelper.GetChild(layout, 0);
-                var area = (FrameworkElement)visual.FindName("DialogActionsLayout");
+                var area = (FrameworkElement)visual.FindName("PART_ActionsLayout");
                 Check(layout.StretchButtons && primary.Style == layout.DefaultButtonStyle, "The style lost the default action.");
                 await UntilAsync(() => primary.ActualWidth > 160 && FillsRow(primary, close));
 

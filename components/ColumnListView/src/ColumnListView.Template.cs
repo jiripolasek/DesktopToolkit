@@ -21,7 +21,7 @@ public sealed partial class ColumnListView
     private ContentPresenter? _listPresenter;
     private ContentPresenter? _headerPresenter;
     private Canvas? _selectionLayer;
-    private Border? _selectionRectangle;
+    private FrameworkElement? _selectionRectangle;
     private bool _headerScrollPending;
 
     internal CheckBox SelectAllBox { get; } = new() { TabIndex = 0, Visibility = Visibility.Collapsed };
@@ -32,7 +32,7 @@ public sealed partial class ColumnListView
     [WinRT.DynamicWindowsRuntimeCast(typeof(ContentPresenter))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Canvas))]
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Border))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     protected override void OnApplyTemplate()
     {
         this.EndSelectionDrag();
@@ -66,7 +66,7 @@ public sealed partial class ColumnListView
         this._headerPresenter = this.GetTemplateChild(HeaderPresenterPart) as ContentPresenter;
         this.HeaderScroll = this.GetTemplateChild(HeaderScrollPart) as ScrollViewer;
         this._selectionLayer = this.GetTemplateChild(SelectionLayerPart) as Canvas;
-        this._selectionRectangle = this.GetTemplateChild(SelectionRectanglePart) as Border;
+        this._selectionRectangle = this.GetTemplateChild(SelectionRectanglePart) as FrameworkElement;
 
         if (this._listPresenter is { } listPresenter)
         {

@@ -23,7 +23,7 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 [TemplatePart(Name = "PART_Heading", Type = typeof(TextBlock))]
 [TemplatePart(Name = "PART_Subtitle", Type = typeof(TextBlock))]
 [TemplatePart(Name = "PART_SeverityIconHost", Type = typeof(Border))]
-[TemplatePart(Name = "PART_HeaderHelpButton", Type = typeof(Button))]
+[TemplatePart(Name = "PART_HeaderHelpButton", Type = typeof(ButtonBase))]
 [TemplatePart(Name = "PART_Body", Type = typeof(ScrollViewer))]
 [TemplatePart(Name = "PART_Message", Type = typeof(TextBlock))]
 [TemplatePart(Name = "PART_Content", Type = typeof(ContentPresenter))]
@@ -32,7 +32,13 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 [TemplatePart(Name = "PART_PrimaryButton", Type = typeof(Button))]
 [TemplatePart(Name = "PART_SecondaryButton", Type = typeof(Button))]
 [TemplatePart(Name = "PART_CloseButton", Type = typeof(Button))]
-[TemplatePart(Name = "PART_DismissButton", Type = typeof(Button))]
+[TemplatePart(Name = "PART_DismissButton", Type = typeof(ButtonBase))]
+[TemplatePart(Name = "PART_BodyContent", Type = typeof(FrameworkElement))]
+[TemplatePart(Name = "PART_LayoutRoot", Type = typeof(Grid))]
+[TemplatePart(Name = "PART_ActionsLayout", Type = typeof(Grid))]
+[TemplatePart(Name = "PART_Actions", Type = typeof(Grid))]
+[TemplateVisualState(Name = "CompactHeader", GroupName = "HeaderStates")]
+[TemplateVisualState(Name = "SeparatedHeader", GroupName = "HeaderStates")]
 public sealed partial class DialogLayout : ContentControl
 {
     /// <summary>Identifies the <see cref="Title"/> dependency property.</summary>
@@ -180,7 +186,7 @@ public sealed partial class DialogLayout : ContentControl
     private TextBlock? _subtitle;
     private Border? _severityIconHost;
     private DialogSeverityIcon? _severityIcon;
-    private Button? _headerHelp;
+    private ButtonBase? _headerHelp;
     private FrameworkElement? _header;
     private ScrollViewer? _layoutViewport;
     private FrameworkElement? _bodyContent;
@@ -195,7 +201,7 @@ public sealed partial class DialogLayout : ContentControl
     private Button? _primary;
     private Button? _secondary;
     private Button? _close;
-    private Button? _dismiss;
+    private ButtonBase? _dismiss;
     private Button? _styledDefaultButton;
     private Style? _originalButtonStyle;
     private bool _windowed;
@@ -529,6 +535,7 @@ public sealed partial class DialogLayout : ContentControl
     [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     [DynamicWindowsRuntimeCast(typeof(Grid))]
     [DynamicWindowsRuntimeCast(typeof(Button))]
+    [DynamicWindowsRuntimeCast(typeof(ButtonBase))]
     protected override void OnApplyTemplate()
     {
         if (this._actionsLayout is not null)
@@ -549,10 +556,10 @@ public sealed partial class DialogLayout : ContentControl
         this._subtitle = this.GetTemplateChild("PART_Subtitle") as TextBlock;
         this._severityIconHost = this.GetTemplateChild("PART_SeverityIconHost") as Border;
         this._severityIcon = null;
-        this._headerHelp = this.GetTemplateChild("PART_HeaderHelpButton") as Button;
+        this._headerHelp = this.GetTemplateChild("PART_HeaderHelpButton") as ButtonBase;
         this._header = this.GetTemplateChild("PART_Header") as FrameworkElement;
         this._layoutViewport = this.GetTemplateChild("PART_LayoutViewport") as ScrollViewer;
-        this._bodyContent = this.GetTemplateChild("DialogBodyContent") as FrameworkElement;
+        this._bodyContent = this.GetTemplateChild("PART_BodyContent") as FrameworkElement;
         this._body = this.GetTemplateChild("PART_Body") as ScrollViewer;
         this._message = this.GetTemplateChild("PART_Message") as TextBlock;
         this._errorText = this.GetTemplateChild("PART_ErrorText") as TextBlock;
@@ -564,9 +571,9 @@ public sealed partial class DialogLayout : ContentControl
         }
 
         this._footer = this.GetTemplateChild("PART_Footer") as FrameworkElement;
-        this._layoutRoot = this.GetTemplateChild("DialogLayoutRoot") as Grid;
-        this._actionsLayout = this.GetTemplateChild("DialogActionsLayout") as Grid;
-        this._actions = this.GetTemplateChild("DialogActions") as Grid;
+        this._layoutRoot = this.GetTemplateChild("PART_LayoutRoot") as Grid;
+        this._actionsLayout = this.GetTemplateChild("PART_ActionsLayout") as Grid;
+        this._actions = this.GetTemplateChild("PART_Actions") as Grid;
         if (this._actionsLayout is not null)
         {
             this._actionsLayout.SizeChanged += this.OnActionsLayoutSizeChanged;
@@ -575,7 +582,7 @@ public sealed partial class DialogLayout : ContentControl
         this._primary = this.GetTemplateChild("PART_PrimaryButton") as Button;
         this._secondary = this.GetTemplateChild("PART_SecondaryButton") as Button;
         this._close = this.GetTemplateChild("PART_CloseButton") as Button;
-        this._dismiss = this.GetTemplateChild("PART_DismissButton") as Button;
+        this._dismiss = this.GetTemplateChild("PART_DismissButton") as ButtonBase;
         if (this._primary is not null)
         {
             this._primary.Click += this.OnPrimaryClick;

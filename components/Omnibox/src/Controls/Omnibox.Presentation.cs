@@ -44,8 +44,8 @@ public sealed partial class Omnibox
 
     private Grid? _addressRow;
     private Grid? _editorSlot;
-    private Grid? _editorAccessories;
-    private Border? _displayFrame;
+    private FrameworkElement? _editorAccessories;
+    private UIElement? _displayFrame;
     private ContentPresenter? _trailingPresenter;
     private Popup? _editorPopup;
     private long _popupLanguageToken;
@@ -56,7 +56,7 @@ public sealed partial class Omnibox
     private Thickness _inputMargin;
     private ContentPresenter? _displayIcon;
     private ContentPresenter? _editorIcon;
-    private Button? _clearButton;
+    private ButtonBase? _clearButton;
     private MenuFlyout? _displayMenu;
     private MenuFlyoutItem? _copyCommand;
     private MenuFlyoutItem? _editCommand;
@@ -101,22 +101,26 @@ public sealed partial class Omnibox
         set => this.SetValue(IsEditTargetExpandedProperty, value);
     }
 
-    private bool UseWindowedPresentation => this.IsDisplayModeEnabled && this.IsWindowedEditorEnabled && this._editorSlot is not null;
+    private bool UseWindowedPresentation =>
+        this.IsDisplayModeEnabled && this.IsWindowedEditorEnabled &&
+        this._editorSlot is { } slot && this._editorHost is { } host &&
+        (ReferenceEquals(this._editorPopup?.Child, host) || slot.Children.Contains(host));
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Border))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(UIElement))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(ContentPresenter))]
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ButtonBase))]
     private void ConnectPresentation()
     {
         this._addressRow = this.GetTemplateChild("PART_AddressRow") as Grid;
         this._editorSlot = this.GetTemplateChild("PART_EditorSlot") as Grid;
-        this._editorAccessories = this.GetTemplateChild("PART_EditorAccessories") as Grid;
-        this._displayFrame = this.GetTemplateChild("PART_DisplayFrame") as Border;
+        this._editorAccessories = this.GetTemplateChild("PART_EditorAccessories") as FrameworkElement;
+        this._displayFrame = this.GetTemplateChild("PART_DisplayFrame") as UIElement;
         this._trailingPresenter = this.GetTemplateChild("PART_TrailingPresenter") as ContentPresenter;
         this._displayIcon = this.GetTemplateChild("PART_DisplayIcon") as ContentPresenter;
         this._editorIcon = this.GetTemplateChild("PART_EditorIcon") as ContentPresenter;
-        this._clearButton = this.GetTemplateChild("PART_ClearButton") as Button;
+        this._clearButton = this.GetTemplateChild("PART_ClearButton") as ButtonBase;
         if (this._editorHost is { } host)
         {
             host.Tag = this;
@@ -242,16 +246,16 @@ public sealed partial class Omnibox
         this._presentationResources ??= new OmniboxEditorResources();
         this._richSelector = new OmniboxSuggestionTemplateSelector
         {
-            Result = (DataTemplate)this._presentationResources["SuggestionResultTemplate"],
-            PreviewHeader = (DataTemplate)this._presentationResources["SuggestionPreviewHeaderTemplate"],
+            Result = (DataTemplate)this._presentationResources["OmniboxSuggestionResultTemplate"],
+            PreviewHeader = (DataTemplate)this._presentationResources["OmniboxSuggestionPreviewHeaderTemplate"],
             Override = this.SuggestionItemTemplate,
         };
         editor.ItemTemplateSelector = this._richSelector;
         if (this.UseWindowedPresentation)
         {
             this._windowedTemplateApplied = true;
-            editor.Template = (ControlTemplate)this._presentationResources["SuggestionEditorTemplate"];
-            editor.ItemContainerStyle = (Style)this._presentationResources["SuggestionItemStyle"];
+            editor.Template = (ControlTemplate)this._presentationResources["OmniboxSuggestionEditorTemplate"];
+            editor.ItemContainerStyle = (Style)this._presentationResources["OmniboxSuggestionItemStyle"];
             this.UpdateSuggestionHint();
             AutomationProperties.SetAutomationId(editor, "OmniboxEditor");
         }
@@ -536,11 +540,11 @@ public sealed partial class Omnibox
 
     private void OnAccessorySizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateEditorAccessories();
 
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Panel))]
     private void MoveTrailingContentToPopup()
     {
-        if (this._trailingInPopup || this._addressRow is not { } address || this._editorHost is not Grid editor ||
-            this._trailingPresenter is not { } trailing)
+        if (this._trailingInPopup || this._addressRow is not { } address || this._editorHost is not Panel editor ||
+            this._trailingPresenter is not { } trailing || !address.Children.Contains(trailing))
         {
             return;
         }
@@ -553,10 +557,10 @@ public sealed partial class Omnibox
         this.UpdateEditorAccessories();
     }
 
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Panel))]
     private void RestoreTrailingContent()
     {
-        if (!this._trailingInPopup || this._addressRow is not { } address || this._editorHost is not Grid editor ||
+        if (!this._trailingInPopup || this._addressRow is not { } address || this._editorHost is not Panel editor ||
             this._trailingPresenter is not { } trailing)
         {
             return;
@@ -743,9 +747,9 @@ public sealed partial class Omnibox
         this._suggestionsList = FindEditorPart<ListView>(editor, "SuggestionsList");
         this.UpdateEditorAutomation(editor);
         this._suggestionPanel = FindEditorPart<Border>(editor, "SuggestionsContainer");
-        this._inputRow = FindEditorPart<Grid>(editor, "InputRow");
-        this._inputChrome = FindEditorPart<Border>(editor, "InputChrome");
-        if (this.UseWindowedPresentation)
+        this._inputRow = FindEditorPart<Grid>(editor, "PART_InputRow");
+        this._inputChrome = FindEditorPart<Border>(editor, "PART_InputChrome");
+        if (this.UseWindowedPresentation && this._clearButton is not null)
         {
             input.ApplyTemplate();
             if (FindEditorPart<Button>(input, "DeleteButton") is { } delete)

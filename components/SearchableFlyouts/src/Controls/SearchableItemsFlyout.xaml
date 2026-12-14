@@ -47,7 +47,7 @@
                     <ResourceDictionary.MergedDictionaries>
                         <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts/Controls/ItemStyles.xaml" />
                     </ResourceDictionary.MergedDictionaries>
-                    <BitmapIconSource x:Key="EmptyIconSource" />
+                    <BitmapIconSource x:Key="SearchableMenuEmptyIconSource" />
                 </ResourceDictionary>
             </Grid.Resources>
             <Grid
@@ -95,7 +95,7 @@
                             <TextBox
                                 x:Name="FilterBox"
                                 AutomationProperties.AutomationId="MenuFilterBox"
-                                Style="{StaticResource MenuFilterBoxStyle}" />
+                                Style="{StaticResource SearchableMenuFilterBoxStyle}" />
                         </Border>
 
                         <Grid Grid.Row="1">
@@ -154,7 +154,7 @@
                                                     Height="16"
                                                     HorizontalAlignment="Left">
                                                     <Viewbox Stretch="Uniform">
-                                                        <IconSourceElement AutomationProperties.AccessibilityView="Raw" IconSource="{x:Bind Item.IconSource, Mode=OneWay, TargetNullValue={StaticResource EmptyIconSource}}" />
+                                                        <IconSourceElement AutomationProperties.AccessibilityView="Raw" IconSource="{x:Bind Item.IconSource, Mode=OneWay, TargetNullValue={StaticResource SearchableMenuEmptyIconSource}}" />
                                                     </Viewbox>
                                                     <FontIcon
                                                         AutomationProperties.AccessibilityView="Raw"

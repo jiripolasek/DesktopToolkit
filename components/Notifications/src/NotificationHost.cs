@@ -29,18 +29,18 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 /// </remarks>
 [WinRT.GeneratedBindableCustomProperty(new[] { nameof(TemplateSettings) }, new Type[0])]
 [TemplatePart(Name = "PART_HostStack", Type = typeof(Grid))]
-[TemplatePart(Name = "PART_StackDeck", Type = typeof(Grid))]
-[TemplatePart(Name = "PART_Footer", Type = typeof(Grid))]
+[TemplatePart(Name = "PART_StackDeck", Type = typeof(FrameworkElement))]
+[TemplatePart(Name = "PART_Footer", Type = typeof(FrameworkElement))]
 [TemplatePart(Name = "PART_CardsPanel", Type = typeof(StackPanel))]
 [TemplatePart(Name = "PART_CardsViewport", Type = typeof(ScrollViewer))]
 [TemplatePart(Name = "PART_StackToggle", Type = typeof(ToggleButton))]
 [TemplatePart(Name = "PART_HostClip", Type = typeof(RectangleGeometry))]
-[TemplatePart(Name = "PART_ScrollSurface", Type = typeof(Grid))]
+[TemplatePart(Name = "PART_ScrollSurface", Type = typeof(FrameworkElement))]
 [TemplatePart(Name = "PART_ScrollFadeMask", Type = typeof(FrameworkElement))]
 [TemplatePart(Name = "PART_BackplateDirection", Type = typeof(ScaleTransform))]
-[TemplatePart(Name = "PART_PeekNear", Type = typeof(Border))]
-[TemplatePart(Name = "PART_PeekFar", Type = typeof(Border))]
-[TemplatePart(Name = "PART_PeekExpand", Type = typeof(Button))]
+[TemplatePart(Name = "PART_PeekNear", Type = typeof(UIElement))]
+[TemplatePart(Name = "PART_PeekFar", Type = typeof(UIElement))]
+[TemplatePart(Name = "PART_PeekExpand", Type = typeof(ButtonBase))]
 public sealed partial class NotificationHost : Control
 {
     /// <summary>Occurs when the host observes a notification action failure.</summary>
@@ -127,12 +127,12 @@ public sealed partial class NotificationHost : Control
 
     private RectangleGeometry? _hostClip;
     private ScaleTransform? _backplateDirection;
-    private Border? _peekNear;
-    private Border? _peekFar;
-    private Button? _peekExpand;
+    private UIElement? _peekNear;
+    private UIElement? _peekFar;
+    private ButtonBase? _peekExpand;
     private Grid _hostStack = null!;
-    private Grid _stackDeck = null!;
-    private Grid _footer = null!;
+    private FrameworkElement _stackDeck = null!;
+    private FrameworkElement _footer = null!;
     private StackPanel _cardsPanel = null!;
     private ScrollViewer _cardsViewport = null!;
     private ToggleButton _stackToggle = null!;
@@ -257,6 +257,7 @@ public sealed partial class NotificationHost : Control
     /// The root must be a FrameworkElement. Its data context is a <see cref="NotificationHistoryEntry"/>.
     /// Bind to its properties for custom content. Optional PART_HistoryTitle and PART_HistoryMessage text blocks
     /// receive localized text. PART_HistoryDismiss (ButtonBase) and PART_HistoryActions (Panel) opt into built-in commands.
+    /// Generated buttons follow existing panel children. The host manages only the buttons it creates.
     /// Leave the dismissal button's content unset to use the entry's dismissal label or the localized default.
     /// Existing rows retain their template until history is reopened.
     /// </remarks>
@@ -386,8 +387,9 @@ public sealed partial class NotificationHost : Control
     }
 
     /// <inheritdoc/>
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Border))]
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(UIElement))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ButtonBase))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(RectangleGeometry))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(ScaleTransform))]
@@ -402,12 +404,12 @@ public sealed partial class NotificationHost : Control
         base.OnApplyTemplate();
         this._hostClip = this.GetTemplateChild("PART_HostClip") as RectangleGeometry;
         this._backplateDirection = this.GetTemplateChild("PART_BackplateDirection") as ScaleTransform;
-        this._peekNear = this.GetTemplateChild("PART_PeekNear") as Border;
-        this._peekFar = this.GetTemplateChild("PART_PeekFar") as Border;
-        this._peekExpand = this.GetTemplateChild("PART_PeekExpand") as Button;
+        this._peekNear = this.GetTemplateChild("PART_PeekNear") as UIElement;
+        this._peekFar = this.GetTemplateChild("PART_PeekFar") as UIElement;
+        this._peekExpand = this.GetTemplateChild("PART_PeekExpand") as ButtonBase;
         this._hostStack = (this.GetTemplateChild("PART_HostStack") as Grid)!;
-        this._stackDeck = (this.GetTemplateChild("PART_StackDeck") as Grid)!;
-        this._footer = (this.GetTemplateChild("PART_Footer") as Grid)!;
+        this._stackDeck = (this.GetTemplateChild("PART_StackDeck") as FrameworkElement)!;
+        this._footer = (this.GetTemplateChild("PART_Footer") as FrameworkElement)!;
         this._cardsPanel = (this.GetTemplateChild("PART_CardsPanel") as StackPanel)!;
         this._cardsViewport = (this.GetTemplateChild("PART_CardsViewport") as ScrollViewer)!;
         this._stackToggle = (this.GetTemplateChild("PART_StackToggle") as ToggleButton)!;
@@ -1460,10 +1462,11 @@ public sealed partial class NotificationHost : Control
             return;
         }
 
+        var buttons = entry.ActionButtons;
         var count = active ? notification.Actions.Count : 0;
         for (var index = 0; index < count; index++)
         {
-            if (index == actions.Children.Count)
+            if (index == buttons.Count)
             {
                 var button = new Button();
                 button.Click += async (_, _) =>
@@ -1476,10 +1479,11 @@ public sealed partial class NotificationHost : Control
 
                     await this.InvokeActionAsync(id, action);
                 };
+                buttons.Add(button);
                 actions.Children.Add(button);
             }
 
-            var invoke = (Button)actions.Children[index];
+            var invoke = buttons[index];
             restoreFocus |= running && HasFocus(invoke);
             invoke.Content = notification.Actions[index].Label;
             invoke.Tag = notification.Actions[index];
@@ -1487,11 +1491,12 @@ public sealed partial class NotificationHost : Control
             AutomationProperties.SetAutomationId(invoke, $"HistoryAction_{id:N}_{index}");
         }
 
-        while (actions.Children.Count > count)
+        while (buttons.Count > count)
         {
-            var index = actions.Children.Count - 1;
-            restoreFocus |= HasFocus((FrameworkElement)actions.Children[index]);
-            actions.Children.RemoveAt(index);
+            var button = buttons[^1];
+            restoreFocus |= HasFocus(button);
+            actions.Children.Remove(button);
+            buttons.RemoveAt(buttons.Count - 1);
         }
 
         if (restoreFocus)
@@ -1549,7 +1554,10 @@ public sealed partial class NotificationHost : Control
         TextBlock? Message,
         ButtonBase? Dismiss,
         Panel? Actions,
-        bool UseDismissLabel);
+        bool UseDismissLabel)
+    {
+        public List<Button> ActionButtons { get; } = [];
+    }
 
     private sealed class Announcement(NotificationSnapshot item)
     {

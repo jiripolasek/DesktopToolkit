@@ -7,6 +7,7 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
@@ -16,6 +17,9 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 /// <summary>Provides a native content dialog with selectable message text and inline validation feedback.</summary>
 [ContentProperty(Name = nameof(Body))]
+[TemplatePart(Name = "PART_SeverityIconHost", Type = typeof(Border))]
+[TemplatePart(Name = "PART_HeaderHelpButton", Type = typeof(ButtonBase))]
+[TemplatePart(Name = "PART_DismissButton", Type = typeof(ButtonBase))]
 public sealed partial class Dialog : ContentDialog
 {
     /// <summary>Identifies the <see cref="Severity"/> dependency property.</summary>
@@ -91,8 +95,8 @@ public sealed partial class Dialog : ContentDialog
     private Grid? _nativeHeadingGrid;
     private Border? _severityIconHost;
     private DialogSeverityIcon? _severityIcon;
-    private Button? _headerHelp;
-    private Button? _headerDismiss;
+    private ButtonBase? _headerHelp;
+    private ButtonBase? _headerDismiss;
 
     /// <summary>Gets or sets the meaning conveyed by the dialog heading.</summary>
     /// <remarks>SeverityTitleFormat receives the severity label as {0} and the heading as {1}.</remarks>
@@ -279,7 +283,7 @@ public sealed partial class Dialog : ContentDialog
     /// <inheritdoc/>
     [DynamicWindowsRuntimeCast(typeof(ContentControl))]
     [DynamicWindowsRuntimeCast(typeof(Border))]
-    [DynamicWindowsRuntimeCast(typeof(Button))]
+    [DynamicWindowsRuntimeCast(typeof(ButtonBase))]
     protected override void OnApplyTemplate()
     {
         if (this._headerDismiss is not null)
@@ -294,8 +298,8 @@ public sealed partial class Dialog : ContentDialog
         this._nativeTitle = this.GetTemplateChild("Title") as ContentControl;
         this._nativeContent = null;
         this._severityIconHost = this.GetTemplateChild("PART_SeverityIconHost") as Border;
-        this._headerHelp = this.GetTemplateChild("PART_HeaderHelpButton") as Button;
-        this._headerDismiss = this.GetTemplateChild("PART_DismissButton") as Button;
+        this._headerHelp = this.GetTemplateChild("PART_HeaderHelpButton") as ButtonBase;
+        this._headerDismiss = this.GetTemplateChild("PART_DismissButton") as ButtonBase;
         if (this._headerDismiss is not null)
         {
             this._headerDismiss.Click += this.OnHeaderDismissClick;

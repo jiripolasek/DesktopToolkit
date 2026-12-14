@@ -22,7 +22,7 @@ public partial class HexEditor
     private static ByteRowContent CreateRowContent(RichTextBlock row)
     {
         var paragraph = (Paragraph)row.Blocks[0];
-        return new ByteRowContent(paragraph, (Run)row.FindName("ByteText"));
+        return new ByteRowContent(paragraph, (Run)row.FindName("PART_ByteText"));
     }
 
     internal static string RowText(RichTextBlock row) => GetRowContent(row).Text;

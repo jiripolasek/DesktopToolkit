@@ -183,8 +183,8 @@ The default templates use WinUI theme resources and standard button focus visual
 
 ### Custom control templates
 
-- For `Omnibox`, provide an `AutoSuggestBox` named `PART_Editor` and keep `UpdateTextOnSelect` false. An editor-only template works in always-editable mode. In display mode, also supply `PART_EditorHost`, `PART_DisplayHost`, and a `Button` named `PART_EditButton`. Use `PART_DisplayPresenter` for app content and `PART_DisplayText` for the plain-text fallback. Put `PART_ScopeButton` inside the editor host to expose the clear-scope action.
-- To use windowed editing with a custom template, place the editor host inside a `Grid` named `PART_EditorSlot`. Use an outer `Grid` named `PART_AddressRow` to anchor the popup and host `PART_TrailingPresenter` in its second column. The control moves that presenter with the editing row while the popup is open.
+- For `Omnibox`, provide an `AutoSuggestBox` named `PART_Editor` and keep `UpdateTextOnSelect` false. An editor-only template works in always-editable mode. In display mode, also supply `PART_EditorHost`, `PART_DisplayHost`, and a `ButtonBase` named `PART_EditButton`. Use `PART_DisplayPresenter` for app content and `PART_DisplayText` for the plain-text fallback. Put `PART_ScopeButton` (`ButtonBase`) inside the editor host to expose the clear-scope action.
+- To use windowed editing with a custom template, place the editor host directly inside a `Grid` named `PART_EditorSlot`. Use an outer `Grid` named `PART_AddressRow` to anchor the popup and host `PART_TrailingPresenter` in its second column. The control moves that presenter with the editing row if it is a direct child and the editor host is a `Panel`. Supply `PART_ClearButton` (`ButtonBase`) inside the host to replace the native clear button. The optional `PART_DisplayIcon` and `PART_EditorIcon` presenters show the leading icon. `PART_DisplayFrame` follows display visibility and `PART_EditorAccessories` follows the editor height.
 
 Give the control an accessible name. Keep the interactive parts focusable when replacing templates.
 

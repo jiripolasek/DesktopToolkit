@@ -53,6 +53,7 @@ internal sealed partial class MarkdownFindBar : StackPanel
     private MarkdownSearchOptions Options => (this._case.IsChecked == true ? MarkdownSearchOptions.MatchCase : 0)
                                              | (this._word.IsChecked == true ? MarkdownSearchOptions.WholeWord : 0);
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
     internal MarkdownFindBar(
         Func<string, MarkdownSearchOptions, IReadOnlyList<MarkdownSearchMatch>> find,
         Func<MarkdownSearchMatch, bool> reveal,
@@ -75,8 +76,11 @@ internal sealed partial class MarkdownFindBar : StackPanel
         this.Padding = new(4);
         this.CornerRadius = new(8);
         this.BorderThickness = new(1);
-        this.Background = Brush("AcrylicInAppFillColorDefaultBrush") ?? Brush("SolidBackgroundFillColorQuarternaryBrush");
-        this.BorderBrush = Brush("SurfaceStrokeColorFlyoutBrush");
+        var styles = new ResourceDictionary
+        {
+            Source = new Uri("ms-appx:///JPSoftworks.DesktopToolkit.Controls.Markdown/Themes/MarkdownFindBarResources.xaml"),
+        };
+        this.Style = (Style)styles["MarkdownFindBarStyle"];
         this.Shadow = new ThemeShadow();
         this.Translation = new(0, 0, 16);
         this._query.PlaceholderText = NameFor("FindText");
@@ -86,7 +90,7 @@ internal sealed partial class MarkdownFindBar : StackPanel
         AutomationProperties.SetAutomationId(this._query, "MarkdownFindQuery");
         AutomationProperties.SetAutomationId(this._replacement, "MarkdownReplacement");
         AutomationProperties.SetLiveSetting(this._status, AutomationLiveSetting.Polite);
-        this._status.Foreground = Brush("TextFillColorSecondaryBrush");
+        this._status.Style = (Style)styles["MarkdownFindBarStatusStyle"];
 
         this._showReplace = ActionButton("ShowReplacement", Glyph(0xE76C), () => this.ShowReplacement(!this._replaceShown));
         this._showReplace.Width = 24;
@@ -95,6 +99,7 @@ internal sealed partial class MarkdownFindBar : StackPanel
         this._word.Content = new TextBlock { Text = "ab", TextDecorations = Windows.UI.Text.TextDecorations.Underline, FontSize = 13 };
         this._case.Click += (_, _) => this.StartSearch();
         this._word.Click += (_, _) => this.StartSearch();
+        this._case.Style = this._word.Style = (Style)styles["MarkdownFindBarToggleButtonStyle"];
         this._previous = ActionButton("PreviousMatch", Glyph(0xE70E), () => this.Move(true));
         this._next = ActionButton("NextMatch", Glyph(0xE70D), () => this.Move(false));
         var close = ActionButton("CloseFind", Glyph(0xE711), this.Close);
@@ -166,12 +171,6 @@ internal sealed partial class MarkdownFindBar : StackPanel
         return ((char)code).ToString();
     }
 
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Brush))]
-    private static Brush? Brush(string key)
-    {
-        return Application.Current.Resources.TryGetValue(key, out var value) && value is Brush brush ? brush : null;
-    }
-
     [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
     private static Style? SubtleStyle(string key)
     {
@@ -211,7 +210,6 @@ internal sealed partial class MarkdownFindBar : StackPanel
             Height = 30,
             Padding = new(0),
             VerticalAlignment = VerticalAlignment.Center,
-            Background = Brush("SubtleFillColorTransparentBrush"),
             BorderThickness = new(0),
         };
         ToolTipService.SetToolTip(button, label);

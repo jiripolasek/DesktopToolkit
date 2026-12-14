@@ -2,7 +2,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:JPSoftworks.DesktopToolkit.Controls">
-    <ControlTemplate x:Key="IdleOverlayCheckBoxTemplate" TargetType="CheckBox">
+    <ControlTemplate x:Key="ColumnListViewIdleOverlayCheckBoxTemplate" TargetType="CheckBox">
         <Rectangle
             Width="{StaticResource CheckBoxSize}"
             Height="{StaticResource CheckBoxSize}"
@@ -43,33 +43,33 @@
         <Setter Property="IsSpellCheckEnabled" Value="False" />
     </Style>
     <!--  Sort direction chevron beside a header; smaller and quieter than the header text.  -->
-    <Style x:Key="ColumnHeaderSortIconStyle" TargetType="FontIcon">
+    <Style x:Key="ColumnListViewColumnHeaderSortIconStyle" TargetType="FontIcon">
         <Setter Property="FontFamily" Value="{ThemeResource SymbolThemeFontFamily}" />
         <Setter Property="FontSize" Value="8" />
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style x:Key="ColumnHeaderDragGhostStyle" TargetType="Border">
+    <Style x:Key="ColumnListViewColumnHeaderDragGhostStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource SolidBackgroundFillColorTertiaryBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
     </Style>
-    <Style x:Key="ColumnHeaderDragTextStyle" TargetType="TextBlock">
+    <Style x:Key="ColumnListViewColumnHeaderDragTextStyle" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
     </Style>
-    <Style x:Key="ColumnHeaderDropMarkerStyle" TargetType="Rectangle">
+    <Style x:Key="ColumnListViewColumnHeaderDropMarkerStyle" TargetType="Rectangle">
         <Setter Property="Fill" Value="{ThemeResource AccentFillColorDefaultBrush}" />
     </Style>
-    <DataTemplate x:Key="ColumnRowTemplate">
+    <DataTemplate x:Key="ColumnListViewRowTemplate">
         <local:ColumnRow Padding="0,3" />
     </DataTemplate>
-    <DataTemplate x:Key="CheckedCompactTemplate">
+    <DataTemplate x:Key="ColumnListViewCheckedCompactTemplate">
         <Grid ColumnSpacing="8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="24" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <CheckBox IsTabStop="False" />
-            <Border x:Name="CheckedCompactContent" Grid.Column="1" />
+            <Border x:Name="PART_CheckedCompactContent" Grid.Column="1" />
         </Grid>
     </DataTemplate>
     <Style x:Key="ColumnListViewHeaderRowStyle" TargetType="local:ColumnHeaderRow">

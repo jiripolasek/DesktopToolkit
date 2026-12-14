@@ -13,7 +13,6 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Windows.Foundation;
 using Windows.System;
-using Windows.UI;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
@@ -76,8 +75,14 @@ internal sealed class MermaidExpandedView
 
     private double FitScale => Math.Min(this._viewport.ActualWidth / this._size.Width, this._viewport.ActualHeight / this._size.Height);
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
     private MermaidExpandedView(FrameworkElement owner, Image preview, Size size, string? title)
     {
+        var styles = LoadStyles();
+        this._surface.Style = (Style)styles["MarkdownMermaidSurfaceStyle"];
+        this._panel.Style = (Style)styles["MarkdownMermaidPanelStyle"];
+        this._header.Style = (Style)styles["MarkdownMermaidHeaderStyle"];
+        this._separator.Style = (Style)styles["MarkdownMermaidSeparatorStyle"];
         this._owner = owner;
         this._preview = preview;
         this._diagramTitle = title;
@@ -262,21 +267,12 @@ internal sealed class MermaidExpandedView
     private void ApplyTheme(FrameworkElement sender, object? args)
     {
         this._surface.RequestedTheme = this._owner.ActualTheme;
-        var shade = this._owner.ActualTheme == ElementTheme.Dark ? (byte)32 : (byte)255;
-        this._surface.Background = Resource("SmokeFillColorDefaultBrush") ?? new SolidColorBrush(Color.FromArgb(96, 0, 0, 0));
-        this._panel.Background = Resource("SolidBackgroundFillColorBaseBrush")
-                                 ?? new SolidColorBrush(Color.FromArgb(255, shade, shade, shade));
-        this._panel.BorderBrush = Resource("SurfaceStrokeColorFlyoutBrush");
-        this._header.Background = Resource("CardBackgroundFillColorDefaultBrush");
-        this._header.BorderBrush = Resource("CardStrokeColorDefaultBrush");
-        this._separator.Background = Resource("DividerStrokeColorDefaultBrush");
-
-        [WinRT.DynamicWindowsRuntimeCast(typeof(Brush))]
-        static Brush? Resource(string key)
-        {
-            return Application.Current.Resources.TryGetValue(key, out var value) ? value as Brush : null;
-        }
     }
+
+    internal static ResourceDictionary LoadStyles() => new()
+    {
+        Source = new Uri("ms-appx:///JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid/Themes/MarkdownMermaidResources.xaml"),
+    };
 
     private void OwnerUnloaded(object sender, RoutedEventArgs args)
     {

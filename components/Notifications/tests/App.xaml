@@ -19,7 +19,7 @@
             </Style>
             <Style
                 x:Key="TestWarningCardStyle"
-                BasedOn="{StaticResource NotificationCardCompactStyle}"
+                BasedOn="{StaticResource CompactNotificationCardStyle}"
                 TargetType="controls:NotificationCard">
                 <Setter Property="SeverityIndicatorStyle" Value="{StaticResource NotificationAccentRailStyle}" />
                 <Setter Property="DefaultActionTemplate">
@@ -75,6 +75,9 @@
                     <TextBlock x:Name="RowTitle" Text="{Binding Title}" />
                     <TextBlock x:Name="RowIcon" Text="{Binding IconKey}" />
                     <TextBlock x:Name="RowStatus" Text="{Binding DisplayTitle}" />
+                    <StackPanel x:Name="PART_HistoryActions">
+                        <TextBlock x:Name="CustomActionLabel" Text="Actions" />
+                    </StackPanel>
                 </StackPanel>
             </DataTemplate>
             <Style x:Key="TestHistoryStyle" TargetType="FlyoutPresenter">

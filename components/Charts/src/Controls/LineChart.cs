@@ -13,10 +13,14 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 
 /// <summary>Plots supplied series on a shared numeric or time X axis.</summary>
 [TemplatePart(Name = PlotPartName, Type = typeof(Canvas))]
-[TemplatePart(Name = LegendPartName, Type = typeof(Grid))]
+[TemplatePart(Name = LegendPartName, Type = typeof(Panel))]
 [TemplatePart(Name = DetailsPartName, Type = typeof(TextBlock))]
 [TemplatePart(Name = ChartInspectorPresenter.PartName, Type = typeof(Popup))]
 [WinRT.GeneratedBindableCustomProperty]
+[TemplateVisualState(Name = "LegendBelow", GroupName = "LegendStates")]
+[TemplateVisualState(Name = "LegendAbove", GroupName = "LegendStates")]
+[TemplateVisualState(Name = "LegendStart", GroupName = "LegendStates")]
+[TemplateVisualState(Name = "LegendBeside", GroupName = "LegendStates")]
 public sealed partial class LineChart : Control, INotifyPropertyChanged
 {
     /// <summary>Occurs when the current X viewport changes.</summary>
@@ -355,7 +359,7 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
 
     /// <inheritdoc />
     [WinRT.DynamicWindowsRuntimeCast(typeof(Canvas))]
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Panel))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(TextBlock))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Popup))]
     protected override void OnApplyTemplate()
@@ -367,7 +371,7 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
         if (this.GetTemplateChild(PlotPartName) is Canvas plot)
         {
             this._presenter = new LineChartPresenter(
-                this, plot, this.GetTemplateChild(LegendPartName) as Grid, this.GetTemplateChild(DetailsPartName) as TextBlock,
+                this, plot, this.GetTemplateChild(LegendPartName) as Panel, this.GetTemplateChild(DetailsPartName) as TextBlock,
                 this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup);
             this._presenter.Render();
         }

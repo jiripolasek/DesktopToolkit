@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Windows.System;
 using Windows.UI.Core;
@@ -22,7 +23,7 @@ internal static class NavigationVisuals
     internal static bool IsKeyDown(VirtualKey key) =>
         (InputKeyboardSource.GetKeyStateForCurrentThread(key) & CoreVirtualKeyStates.Down) != 0;
 
-    internal static void SetButtonLabel(Button button, string label)
+    internal static void SetButtonLabel(ButtonBase button, string label)
     {
         WinUIResourceStrings.SetDefaultAutomationName(button, label);
         ToolTipService.SetToolTip(button, label);

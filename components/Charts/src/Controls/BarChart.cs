@@ -11,9 +11,13 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 
 /// <summary>Compares categories on a common value axis using grouped or stacked bars.</summary>
 [TemplatePart(Name = PlotPartName, Type = typeof(Canvas))]
-[TemplatePart(Name = LegendPartName, Type = typeof(Grid))]
+[TemplatePart(Name = LegendPartName, Type = typeof(Panel))]
 [TemplatePart(Name = DetailsPartName, Type = typeof(TextBlock))]
 [TemplatePart(Name = ChartInspectorPresenter.PartName, Type = typeof(Popup))]
+[TemplateVisualState(Name = "LegendBelow", GroupName = "LegendStates")]
+[TemplateVisualState(Name = "LegendAbove", GroupName = "LegendStates")]
+[TemplateVisualState(Name = "LegendStart", GroupName = "LegendStates")]
+[TemplateVisualState(Name = "LegendBeside", GroupName = "LegendStates")]
 public sealed partial class BarChart : Control
 {
     private const string PlotPartName = "PART_Plot";
@@ -211,7 +215,7 @@ public sealed partial class BarChart : Control
 
     /// <inheritdoc />
     [WinRT.DynamicWindowsRuntimeCast(typeof(Canvas))]
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Panel))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Popup))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(TextBlock))]
     protected override void OnApplyTemplate()
@@ -223,7 +227,7 @@ public sealed partial class BarChart : Control
         if (this.GetTemplateChild(PlotPartName) is Canvas plot)
         {
             this._presenter = new BarChartPresenter(
-                this, plot, this.GetTemplateChild(LegendPartName) as Grid, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup,
+                this, plot, this.GetTemplateChild(LegendPartName) as Panel, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup,
                 this.GetTemplateChild(DetailsPartName) as TextBlock);
             this._presenter.Render();
         }

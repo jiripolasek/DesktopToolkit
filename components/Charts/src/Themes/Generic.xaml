@@ -270,7 +270,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:VerticalUsageBar">
-                    <Grid x:Name="MeterRoot">
+                    <Grid x:Name="PART_MeterRoot">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />

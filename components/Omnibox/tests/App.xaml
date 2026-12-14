@@ -8,6 +8,18 @@
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources />
             </ResourceDictionary.MergedDictionaries>
+            <ControlTemplate x:Key="WindowedTemplate" TargetType="controls:Omnibox">
+                <Grid>
+                    <Grid x:Name="PART_DisplayHost">
+                        <HyperlinkButton x:Name="PART_EditButton" Content="Edit" />
+                    </Grid>
+                    <Grid x:Name="PART_EditorSlot">
+                        <Grid x:Name="PART_EditorHost">
+                            <AutoSuggestBox x:Name="PART_Editor" UpdateTextOnSelect="False" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </ControlTemplate>
             <ControlTemplate x:Key="EditorOnlyTemplate" TargetType="controls:Omnibox">
                 <AutoSuggestBox x:Name="PART_Editor" AutomationProperties.Name="App editor" />
             </ControlTemplate>

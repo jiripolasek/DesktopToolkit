@@ -8,10 +8,21 @@ using System.ComponentModel;
 using JPSoftworks.DesktopToolkit.PropertyEditing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
 /// <summary>Displays a searchable inspector for a property sheet or a selection of objects.</summary>
+[TemplatePart(Name = "PART_List", Type = typeof(ListView))]
+[TemplatePart(Name = "PART_Search", Type = typeof(TextBox))]
+[TemplatePart(Name = "PART_Empty", Type = typeof(TextBlock))]
+[TemplatePart(Name = "PART_Description", Type = typeof(TextBlock))]
+[TemplatePart(Name = "PART_ColumnHeader", Type = typeof(Grid))]
+[TemplatePart(Name = "PART_Divider", Type = typeof(Thumb))]
+[TemplatePart(Name = "PART_Help", Type = typeof(ButtonBase))]
+[TemplatePart(Name = "PART_HelpFooter", Type = typeof(UIElement))]
+[TemplatePart(Name = "PART_PropertyHeading", Type = typeof(TextBlock))]
+[TemplatePart(Name = "PART_ValueHeading", Type = typeof(TextBlock))]
 public sealed partial class PropertyGrid : Control
 {
     /// <summary>Occurs when a property value is committed.</summary>

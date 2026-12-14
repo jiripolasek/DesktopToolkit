@@ -43,12 +43,12 @@
                 Header="Style"
                 SelectedIndex="0"
                 SelectionChanged="OnAppearanceChanged">
-                <ComboBoxItem Content="Fluent 2" Tag="{StaticResource NotificationHostFluent2Style}" />
-                <ComboBoxItem Content="Accent rail" Tag="{StaticResource NotificationHostAccentRailStyle}" />
-                <ComboBoxItem Content="Compact" Tag="{StaticResource NotificationHostCompactStyle}" />
-                <ComboBoxItem Content="Native InfoBar" Tag="{StaticResource NotificationHostNativeStyle}" />
-                <ComboBoxItem Content="Minimal" Tag="{StaticResource NotificationHostMinimalStyle}" />
-                <ComboBoxItem Content="Acrylic" Tag="{StaticResource NotificationHostAcrylicStyle}" />
+                <ComboBoxItem Content="Fluent 2" Tag="{StaticResource Fluent2NotificationHostStyle}" />
+                <ComboBoxItem Content="Accent rail" Tag="{StaticResource AccentRailNotificationHostStyle}" />
+                <ComboBoxItem Content="Compact" Tag="{StaticResource CompactNotificationHostStyle}" />
+                <ComboBoxItem Content="Native InfoBar" Tag="{StaticResource NativeNotificationHostStyle}" />
+                <ComboBoxItem Content="Minimal" Tag="{StaticResource MinimalNotificationHostStyle}" />
+                <ComboBoxItem Content="Acrylic" Tag="{StaticResource AcrylicNotificationHostStyle}" />
             </ComboBox>
             <ComboBox
                 x:Name="PositionPicker"

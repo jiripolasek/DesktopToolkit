@@ -17,7 +17,7 @@ public sealed partial class MarkdownViewer
     public static readonly DependencyProperty ViewportRenderingThresholdProperty = DependencyProperty.Register(
         nameof(ViewportRenderingThreshold), typeof(int), typeof(MarkdownViewer), new PropertyMetadata(0, OnContentChanged));
 
-    private Grid? _surface;
+    private Panel? _surface;
     private MarkdownEditor? _viewport;
     private readonly TranslateTransform _viewportPlacement = new();
     private readonly List<ScrollAncestor> _scrollAncestors = [];

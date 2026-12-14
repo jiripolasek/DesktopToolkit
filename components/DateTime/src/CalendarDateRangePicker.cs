@@ -27,8 +27,11 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 [TemplatePart(Name = "PART_FlyoutFooter", Type = typeof(ContentPresenter))]
 [TemplatePart(Name = "PART_RangeSummary", Type = typeof(TextBlock))]
 [TemplatePart(Name = "PART_Error", Type = typeof(TextBlock))]
-[TemplatePart(Name = "PART_Apply", Type = typeof(Button))]
-[TemplatePart(Name = "PART_Cancel", Type = typeof(Button))]
+[TemplatePart(Name = "PART_Apply", Type = typeof(ButtonBase))]
+[TemplatePart(Name = "PART_Cancel", Type = typeof(ButtonBase))]
+[TemplatePart(Name = "PART_StartCalendarLabel", Type = typeof(TextBlock))]
+[TemplatePart(Name = "PART_EndCalendarLabel", Type = typeof(TextBlock))]
+[TemplatePart(Name = "PART_PresetLabel", Type = typeof(TextBlock))]
 public sealed partial class CalendarDateRangePicker : Control
 {
     /// <summary>Occurs when the draft is reset from the committed selection.</summary>
@@ -166,8 +169,8 @@ public sealed partial class CalendarDateRangePicker : Control
     private TextBlock? _rangeSummary;
     private TextBlock? _error;
     private Func<CalendarDateRangePickerStrings, string>? _localizedError;
-    private Button? _apply;
-    private Button? _cancel;
+    private ButtonBase? _apply;
+    private ButtonBase? _cancel;
     private DateRangePreset[] _visiblePresets = [];
 
     /// <summary>Gets or sets the committed selection. Null clears the selection.</summary>
@@ -340,7 +343,7 @@ public sealed partial class CalendarDateRangePicker : Control
     [WinRT.DynamicWindowsRuntimeCast(typeof(CalendarDatePicker))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(ComboBox))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(ContentPresenter))]
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ButtonBase))]
     protected override void OnApplyTemplate()
     {
         if (this._flyout is not null)
@@ -402,8 +405,8 @@ public sealed partial class CalendarDateRangePicker : Control
         this._flyoutFooter = this.GetTemplateChild("PART_FlyoutFooter") as ContentPresenter;
         this._rangeSummary = this.GetTemplateChild("PART_RangeSummary") as TextBlock;
         this._error = this.GetTemplateChild("PART_Error") as TextBlock;
-        this._apply = this.GetTemplateChild("PART_Apply") as Button;
-        this._cancel = this.GetTemplateChild("PART_Cancel") as Button;
+        this._apply = this.GetTemplateChild("PART_Apply") as ButtonBase;
+        this._cancel = this.GetTemplateChild("PART_Cancel") as ButtonBase;
 
         var firstDay = (Windows.Globalization.DayOfWeek)CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
         SetDefaultFirstDayOfWeek(this._start, CalendarDatePicker.FirstDayOfWeekProperty, firstDay);
@@ -538,12 +541,12 @@ public sealed partial class CalendarDateRangePicker : Control
     private void UpdateLabels()
     {
         var strings = this.Strings;
-        if (this.GetTemplateChild("StartCalendarLabel") is TextBlock start)
+        if (this.GetTemplateChild("PART_StartCalendarLabel") is TextBlock start)
         {
             start.Text = strings.StartDateLabel;
         }
 
-        if (this.GetTemplateChild("EndCalendarLabel") is TextBlock end)
+        if (this.GetTemplateChild("PART_EndCalendarLabel") is TextBlock end)
         {
             end.Text = strings.EndDateLabel;
         }
@@ -577,7 +580,7 @@ public sealed partial class CalendarDateRangePicker : Control
         if (this._presets is { } presets)
         {
             string? name = this.Strings.PresetLabel;
-            if (presets.Header is TextBlock { Name: "PresetLabel" } label)
+            if (presets.Header is TextBlock { Name: "PART_PresetLabel" } label)
             {
                 label.Text = name;
             }

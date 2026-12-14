@@ -16,8 +16,18 @@
             <DataTemplate x:Key="MixedSwatchEditor" controls:PropertyGrid.SupportsMixedValues="True">
                 <local:SwatchButton AutomationProperties.AutomationId="MixedSwatch" Content="Apply blue" />
             </DataTemplate>
+            <ControlTemplate x:Key="SimpleHeaderTemplate" TargetType="controls:PropertyGrid">
+                <Grid x:Name="PART_ColumnHeader" />
+            </ControlTemplate>
             <ControlTemplate x:Key="SelectionTemplate" TargetType="controls:PropertyGridRow">
-                <Grid MinHeight="24">
+                <Grid x:Name="PART_Layout" MinHeight="24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="PART_Label" />
+                    <ContentControl x:Name="PART_Editor" Grid.Column="1" />
                     <Border
                         x:Name="SelectionMark"
                         Background="{ThemeResource AccentFillColorDefaultBrush}"

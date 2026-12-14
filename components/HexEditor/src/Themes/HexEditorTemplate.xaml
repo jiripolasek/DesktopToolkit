@@ -5,7 +5,7 @@
     <ControlTemplate x:Key="HexEditorTemplate" TargetType="hex:HexEditor">
         <Grid x:Name="PART_Root" CornerRadius="{TemplateBinding CornerRadius}">
             <Grid.Resources>
-                <DataTemplate x:Key="ByteRowTemplate">
+                <DataTemplate x:Key="HexEditorByteRowTemplate">
                     <RichTextBlock
                         HorizontalAlignment="Left"
                         IsTextSelectionEnabled="False"
@@ -18,18 +18,18 @@
                             <TextHighlighter Background="Transparent" Foreground="{ThemeResource HexEditorInactiveSelectionForegroundBrush}" />
                             <TextHighlighter Background="{ThemeResource HexEditorSelectionBackgroundBrush}" Foreground="{ThemeResource HexEditorSelectionForegroundBrush}" />
                         </RichTextBlock.TextHighlighters>
-                        <Paragraph><Run x:Name="ByteText" /></Paragraph>
+                        <Paragraph><Run x:Name="PART_ByteText" /></Paragraph>
                     </RichTextBlock>
                 </DataTemplate>
-                <Style x:Key="SelectionFillStyle" TargetType="Path">
+                <Style x:Key="HexEditorSelectionFillStyle" TargetType="Path">
                     <Setter Property="Fill" Value="{ThemeResource HexEditorInactiveSelectionBackgroundBrush}" />
                     <Setter Property="Opacity" Value="0.3" />
                 </Style>
-                <Style x:Key="SelectionOutlineStyle" TargetType="Path">
+                <Style x:Key="HexEditorSelectionOutlineStyle" TargetType="Path">
                     <Setter Property="Stroke" Value="{ThemeResource HexEditorInactiveSelectionBorderBrush}" />
                     <Setter Property="StrokeThickness" Value="1" />
                 </Style>
-                <Style x:Key="ColumnLabelStyle" TargetType="TextBlock">
+                <Style x:Key="HexEditorColumnLabelStyle" TargetType="TextBlock">
                     <Setter Property="CharacterSpacing" Value="0" />
                     <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
                     <Setter Property="FontSize" Value="12" />
@@ -37,7 +37,7 @@
                     <Setter Property="HorizontalAlignment" Value="Left" />
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>
-                <Style x:Key="HoverMarkStyle" TargetType="Border">
+                <Style x:Key="HexEditorHoverMarkStyle" TargetType="Border">
                     <Setter Property="Background" Value="{ThemeResource HexEditorHoverBackgroundBrush}" />
                     <Setter Property="BorderBrush" Value="{ThemeResource HexEditorHoverStrokeBrush}" />
                     <Setter Property="BorderThickness" Value="0,0,0,2" />
@@ -64,10 +64,10 @@
                 <Grid x:Name="PART_ColumnHeader" Margin="0,0,0,1">
                     <StackPanel x:Name="PART_ColumnHeaderContent" Margin="{TemplateBinding Padding}" Orientation="Horizontal">
                         <Grid x:Name="PART_ColumnLabels">
-                            <TextBlock x:Name="PART_OffsetLabel" Style="{StaticResource ColumnLabelStyle}" />
+                            <TextBlock x:Name="PART_OffsetLabel" Style="{StaticResource HexEditorColumnLabelStyle}" />
                             <TextBlock
                                 x:Name="PART_AsciiLabel"
-                                Style="{StaticResource ColumnLabelStyle}" />
+                                Style="{StaticResource HexEditorColumnLabelStyle}" />
                             <Border
                                 x:Name="PART_OffsetDivider"
                                 Width="1"
@@ -124,26 +124,26 @@
                             AutomationProperties.AccessibilityView="Raw"
                             IsHitTestVisible="False" />
                         <Canvas AutomationProperties.AccessibilityView="Raw" IsHitTestVisible="False">
-                            <Path x:Name="PART_SelectionFill" Style="{StaticResource SelectionFillStyle}" />
+                            <Path x:Name="PART_SelectionFill" Style="{StaticResource HexEditorSelectionFillStyle}" />
                         </Canvas>
                         <StackPanel
                             x:Name="PART_Rows"
                             Background="Transparent"
                             ManipulationMode="TranslateY,TranslateInertia" />
                         <Canvas AutomationProperties.AccessibilityView="Raw" IsHitTestVisible="False">
-                            <Path x:Name="PART_SelectionOutline" Style="{StaticResource SelectionOutlineStyle}" />
+                            <Path x:Name="PART_SelectionOutline" Style="{StaticResource HexEditorSelectionOutlineStyle}" />
                         </Canvas>
                         <Canvas
                             x:Name="PART_HoverMarks"
                             AutomationProperties.AccessibilityView="Raw"
                             IsHitTestVisible="False"
                             Visibility="Collapsed">
-                            <Border x:Name="PART_HexHover" Style="{StaticResource HoverMarkStyle}" />
-                            <Border x:Name="PART_AsciiHover" Style="{StaticResource HoverMarkStyle}" />
+                            <Border x:Name="PART_HexHover" Style="{StaticResource HexEditorHoverMarkStyle}" />
+                            <Border x:Name="PART_AsciiHover" Style="{StaticResource HexEditorHoverMarkStyle}" />
                             <Border
                                 x:Name="PART_AppendHover"
                                 BorderThickness="0"
-                                Style="{StaticResource HoverMarkStyle}"
+                                Style="{StaticResource HexEditorHoverMarkStyle}"
                                 Visibility="Collapsed">
                                 <Viewbox StretchDirection="DownOnly">
                                     <Border

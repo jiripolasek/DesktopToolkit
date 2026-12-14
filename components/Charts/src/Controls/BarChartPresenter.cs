@@ -31,7 +31,7 @@ internal sealed class BarChartPresenter
     private int _hoveredMark = -1;
     private Brush? _outline;
 
-    public BarChartPresenter(BarChart owner, Canvas plot, Grid? legend, Popup? popup, TextBlock? details)
+    public BarChartPresenter(BarChart owner, Canvas plot, Panel? legend, Popup? popup, TextBlock? details)
     {
         this._owner = owner;
         this._plot = plot;

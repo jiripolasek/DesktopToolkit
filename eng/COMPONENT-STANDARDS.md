@@ -120,6 +120,9 @@ cancel, successful apply and an update through binding as separate paths.
 3. Give documented keys a component prefix and a role, such as
    `HexEditorHeaderForegroundBrush`. Keep equivalent keys in the supported
    theme dictionaries and use system colors in contrast themes.
+   Use `Brush`, `Color`, `Style` and `Template` suffixes for those resource types.
+   Put a control style variant first, as in `CompactNotificationHostStyle`.
+   Keep the exact platform spelling for scoped WinUI overrides.
    [Hex Editor resources](../components/HexEditor/src/Themes/HexEditorResources.xaml)
 4. Reuse native visual states. Check normal, pointer-over, pressed, focused,
    disabled, selected, invalid and read-only states where applicable. Check
@@ -137,7 +140,12 @@ cancel, successful apply and an update through binding as separate paths.
 - Keep the host's data context, bindings, explicit styles and ownership intact.
   Make clear which resources load automatically and which need an app merge.
 - Declare part names and types, visual states and required versus optional
-  parts. On template replacement detach old handlers, resolve new parts and
+  parts. Use `PART_PascalCase` for toolkit parts accessed from code. Match
+  `TemplatePart`, the lookup and the template. Use the least specific type
+  that supplies the behavior, such as `ButtonBase` for click handling or
+  `Panel` for a children collection. Preserve native WinUI part names.
+  Run `./eng/Test-ComponentStyling.ps1` after changing a template or resource.
+  On template replacement detach old handlers, resolve new parts and
   reapply current state. Test a missing optional part and a second template.
   [Hex Editor template](../components/HexEditor/src/Controls/HexEditor.Template.cs)
 - Stop owned timers and observers when no longer needed. Ignore stale async

@@ -17,6 +17,36 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 [TemplatePart(Name = "PART_RowSurface", Type = typeof(FrameworkElement))]
 [TemplatePart(Name = "PART_Rows", Type = typeof(StackPanel))]
 [TemplatePart(Name = "PART_ColumnRuler", Type = typeof(TextBlock))]
+[TemplatePart(Name = "PART_Header", Type = typeof(FrameworkElement))]
+[TemplatePart(Name = "PART_ColumnHeader", Type = typeof(FrameworkElement))]
+[TemplatePart(Name = "PART_ColumnHeaderContent", Type = typeof(FrameworkElement))]
+[TemplatePart(Name = "PART_ColumnLabels", Type = typeof(Grid))]
+[TemplatePart(Name = "PART_OffsetLabel", Type = typeof(TextBlock))]
+[TemplatePart(Name = "PART_AsciiLabel", Type = typeof(TextBlock))]
+[TemplatePart(Name = "PART_OffsetDivider", Type = typeof(FrameworkElement))]
+[TemplatePart(Name = "PART_AsciiDivider", Type = typeof(FrameworkElement))]
+[TemplatePart(Name = "PART_ColumnBands", Type = typeof(Canvas))]
+[TemplatePart(Name = "PART_CurrentPositionLayer", Type = typeof(Canvas))]
+[TemplatePart(Name = "PART_CurrentRowFill", Type = typeof(Border))]
+[TemplatePart(Name = "PART_CurrentHexColumnFill", Type = typeof(Border))]
+[TemplatePart(Name = "PART_CurrentAsciiColumnFill", Type = typeof(Border))]
+[TemplatePart(Name = "PART_RangeHighlightsLayer", Type = typeof(Canvas))]
+[TemplatePart(Name = "PART_ByteSeparators", Type = typeof(Canvas))]
+[TemplatePart(Name = "PART_SelectionFill", Type = typeof(SelectionPath))]
+[TemplatePart(Name = "PART_SelectionOutline", Type = typeof(SelectionPath))]
+[TemplatePart(Name = "PART_HoverMarks", Type = typeof(Canvas))]
+[TemplatePart(Name = "PART_HexHover", Type = typeof(Border))]
+[TemplatePart(Name = "PART_AsciiHover", Type = typeof(Border))]
+[TemplatePart(Name = "PART_AppendHover", Type = typeof(Border))]
+[TemplatePart(Name = "PART_EditCaret", Type = typeof(Border))]
+[TemplatePart(Name = "PART_EmptyMessage", Type = typeof(TextBlock))]
+[TemplatePart(Name = "PART_RowScroll", Type = typeof(ScrollBar))]
+[TemplatePart(Name = "PART_OffsetPanel", Type = typeof(FrameworkElement))]
+[TemplatePart(Name = "PART_OffsetBox", Type = typeof(TextBox))]
+[TemplatePart(Name = "PART_SubmitOffsetButton", Type = typeof(ButtonBase))]
+[TemplatePart(Name = "PART_CloseOffsetButton", Type = typeof(ButtonBase))]
+[TemplatePart(Name = "PART_StatusBar", Type = typeof(FrameworkElement))]
+[TemplatePart(Name = "PART_Status", Type = typeof(TextBlock))]
 public partial class HexEditor
 {
     private readonly PointerEventHandler _rowsPointerMoved;
@@ -60,8 +90,8 @@ public partial class HexEditor
     private ScrollBar? RowScroll { get; set; }
     private FrameworkElement? OffsetPanel { get; set; }
     private TextBox? OffsetBox { get; set; }
-    private Button? SubmitOffsetButton { get; set; }
-    private Button? CloseOffsetButton { get; set; }
+    private ButtonBase? SubmitOffsetButton { get; set; }
+    private ButtonBase? CloseOffsetButton { get; set; }
     private FrameworkElement? StatusBar { get; set; }
     private TextBlock? Status { get; set; }
 
@@ -78,12 +108,12 @@ public partial class HexEditor
 
         base.OnApplyTemplate();
         var resources = this.ReadTemplateParts(apply: true);
-        this._rowTemplate = resources?.ContainsKey("ByteRowTemplate") == true ? resources["ByteRowTemplate"] as DataTemplate : null;
+        this._rowTemplate = resources?.ContainsKey("HexEditorByteRowTemplate") == true ? resources["HexEditorByteRowTemplate"] as DataTemplate : null;
         this._templateReady = this._rowTemplate is not null && this.Viewport is not null && this.RowSurface is not null
             && this.Rows is not null && this.ColumnRuler is not null;
         if (this._templateReady)
         {
-            this.AttachTemplate(resources?.ContainsKey("ColumnLabelStyle") == true ? resources["ColumnLabelStyle"] as Style : null);
+            this.AttachTemplate(resources?.ContainsKey("HexEditorColumnLabelStyle") == true ? resources["HexEditorColumnLabelStyle"] as Style : null);
         }
 
         this.UpdateChromeVisibility();
@@ -154,7 +184,7 @@ public partial class HexEditor
     [WinRT.DynamicWindowsRuntimeCast(typeof(SelectionPath))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(ScrollBar))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(TextBox))]
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ButtonBase))]
     private ResourceDictionary? ReadTemplateParts(bool apply)
     {
         DependencyObject? FindPart(string name) => apply ? this.GetTemplateChild("PART_" + name) : null;
@@ -189,8 +219,8 @@ public partial class HexEditor
         this.RowScroll = FindPart(nameof(RowScroll)) as ScrollBar;
         this.OffsetPanel = FindPart(nameof(OffsetPanel)) as FrameworkElement;
         this.OffsetBox = FindPart(nameof(OffsetBox)) as TextBox;
-        this.SubmitOffsetButton = FindPart(nameof(SubmitOffsetButton)) as Button;
-        this.CloseOffsetButton = FindPart(nameof(CloseOffsetButton)) as Button;
+        this.SubmitOffsetButton = FindPart(nameof(SubmitOffsetButton)) as ButtonBase;
+        this.CloseOffsetButton = FindPart(nameof(CloseOffsetButton)) as ButtonBase;
         this.StatusBar = FindPart(nameof(StatusBar)) as FrameworkElement;
         this.Status = FindPart(nameof(Status)) as TextBlock;
         return (FindPart("Root") as FrameworkElement)?.Resources;

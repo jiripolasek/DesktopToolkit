@@ -6,6 +6,7 @@ using System.Windows.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
@@ -36,7 +37,7 @@ internal static class DialogHeader
             : WinUIResourceStrings.FormatDefault("SeverityTitleFormat", severityName, title);
     }
 
-    internal static void UpdateHelp(Button button, ICommand? command, object? parameter, string? label)
+    internal static void UpdateHelp(ButtonBase button, ICommand? command, object? parameter, string? label)
     {
         if (command is null)
         {
@@ -52,7 +53,7 @@ internal static class DialogHeader
         ToolTipService.SetToolTip(button, accessibleName);
     }
 
-    internal static void ClearHelp(Button? button)
+    internal static void ClearHelp(ButtonBase? button)
     {
         if (button is not null)
         {

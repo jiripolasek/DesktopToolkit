@@ -25,6 +25,8 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 [TemplateVisualState(Name = "Pie", GroupName = "ShapeStates")]
 [TemplateVisualState(Name = "LegendBelow", GroupName = "LegendStates")]
 [TemplateVisualState(Name = "LegendBeside", GroupName = "LegendStates")]
+[TemplateVisualState(Name = "LegendAbove", GroupName = "LegendStates")]
+[TemplateVisualState(Name = "LegendStart", GroupName = "LegendStates")]
 public sealed partial class DoughnutGraph : Control
 {
     private const string CanvasHostPartName = "PART_CanvasHost";

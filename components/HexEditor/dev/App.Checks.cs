@@ -1349,7 +1349,7 @@ public partial class App
                              TargetType="Control">
                 <Grid x:Name="PART_Root" RowDefinitions="Auto,*">
                     <Grid.Resources>
-                        <DataTemplate x:Key="ByteRowTemplate">
+                        <DataTemplate x:Key="HexEditorByteRowTemplate">
                             <RichTextBlock>
                                 <RichTextBlock.TextHighlighters>
                                     <TextHighlighter />
@@ -1359,7 +1359,7 @@ public partial class App
                                     <TextHighlighter />
                                     <TextHighlighter />
                                 </RichTextBlock.TextHighlighters>
-                                <Paragraph><Run x:Name="ByteText" /></Paragraph>
+                                <Paragraph><Run x:Name="PART_ByteText" /></Paragraph>
                             </RichTextBlock>
                         </DataTemplate>
                     </Grid.Resources>

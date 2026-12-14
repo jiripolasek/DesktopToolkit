@@ -110,7 +110,7 @@ The inline editor sits over the cell. Opening it leaves the row height unchanged
 
 Set `ItemContainerStyle="{StaticResource RoomyColumnListRowStyle}"` on the list. Keep row content stretched for column alignment. For custom headers, `SubtleButtonStyle` is a suitable WinUI base style. Use theme resources for custom brushes so your style follows app themes. Style templated cells inside their templates. Setting a style property to null restores the control's default style.
 
-To replace the outer layout, set `Template` on a style targeting `ColumnListView`. Use a `ContentPresenter` named `PART_ListPresenter` for the native list and one named `PART_HeaderPresenter` for the header. Place the header presenter inside a `ScrollViewer` named `PART_HeaderScroll` to synchronize horizontal scrolling. For mouse rectangle selection, include a `Canvas` named `PART_SelectionLayer` above the list and a `Border` named `PART_SelectionRectangle` inside it. The control keeps the native list, header, and selection when the template changes.
+To replace the outer layout, set `Template` on a style targeting `ColumnListView`. Use a `ContentPresenter` named `PART_ListPresenter` for the native list and one named `PART_HeaderPresenter` for the header. Place the header presenter inside a `ScrollViewer` named `PART_HeaderScroll` to synchronize horizontal scrolling. For mouse rectangle selection, include a `Canvas` named `PART_SelectionLayer` above the list and a `FrameworkElement` named `PART_SelectionRectangle` inside it. The control keeps the native list, header, and selection when the template changes.
 
 If you replace the template of the inner `ListView`, keep its `ScrollViewer` template part named `ScrollViewer` for header synchronization.
 

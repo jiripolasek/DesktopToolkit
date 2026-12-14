@@ -1048,13 +1048,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             return;
         }
 
-        var high = this._accessibilitySettings.HighContrast;
-        if (this._highContrast == high)
-        {
-            return;
-        }
-
-        this._highContrast = high;
+        this._highContrast = this._accessibilitySettings.HighContrast;
         this.ResetGraphics();
     }
 
@@ -1559,8 +1553,13 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         return
             new(
                 normal, link, stroke, Paint("CodeBlockBackground", subtle),
-                Paint("SelectionBackground", Brush("TextBoxSelectionHighlightColorThemeBrush", Color.FromArgb(160, 57, 123, 185))),
-                Paint("SelectionForeground", normal), high ? normal : Brush("TextFillColorSecondaryBrush", normal), alerts)
+                Paint("SelectionBackground", high
+                    ? this._themeColors.UIElementColor(UIElementType.Highlight)
+                    : this._input.SelectionHighlightColor?.Color ?? this._themeColors.GetColorValue(UIColorType.Accent)),
+                Paint("SelectionForeground", high
+                    ? this._themeColors.UIElementColor(UIElementType.HighlightText)
+                    : Brush("TextOnAccentFillColorSelectedTextBrush", Colors.White)),
+                high ? normal : Brush("TextFillColorSecondaryBrush", normal), alerts)
             {
                 SecondaryForeground = muted,
                 LinkHoverForeground = high ? null : Paint("LinkHoverForeground", dark ? Colors.LightSkyBlue : Colors.DarkBlue),

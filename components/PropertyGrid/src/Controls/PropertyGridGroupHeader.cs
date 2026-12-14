@@ -6,14 +6,19 @@ using JPSoftworks.DesktopToolkit.PropertyEditing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
 /// <summary>Displays an expandable category heading.</summary>
+[TemplatePart(Name = "PART_Title", Type = typeof(TextBlock))]
+[TemplatePart(Name = "PART_Chevron", Type = typeof(FontIcon))]
+[TemplatePart(Name = "PART_FilterHeading", Type = typeof(TextBlock))]
+[TemplatePart(Name = "PART_Button", Type = typeof(ButtonBase))]
 public sealed partial class PropertyGridGroupHeader : Control
 {
     private readonly PropertyGroup _group;
-    private Button? _button;
+    private ButtonBase? _button;
     private bool _filterActive;
 
     internal PropertyGroup Group => this._group;
@@ -68,7 +73,7 @@ public sealed partial class PropertyGridGroupHeader : Control
     }
 
     /// <inheritdoc />
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ButtonBase))]
     protected override void OnApplyTemplate()
     {
         if (this._button is not null)
@@ -77,7 +82,7 @@ public sealed partial class PropertyGridGroupHeader : Control
         }
 
         base.OnApplyTemplate();
-        this._button = this.GetTemplateChild("PART_Button") as Button;
+        this._button = this.GetTemplateChild("PART_Button") as ButtonBase;
         if (this._button is not null)
         {
             this._button.Click += this.OnClick;

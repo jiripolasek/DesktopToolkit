@@ -18,8 +18,16 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 [TemplatePart(Name = "PART_DisplayHost", Type = typeof(FrameworkElement))]
 [TemplatePart(Name = "PART_DisplayPresenter", Type = typeof(ContentPresenter))]
 [TemplatePart(Name = "PART_DisplayText", Type = typeof(TextBlock))]
-[TemplatePart(Name = "PART_EditButton", Type = typeof(Button))]
-[TemplatePart(Name = "PART_ScopeButton", Type = typeof(Button))]
+[TemplatePart(Name = "PART_EditButton", Type = typeof(ButtonBase))]
+[TemplatePart(Name = "PART_ScopeButton", Type = typeof(ButtonBase))]
+[TemplatePart(Name = "PART_AddressRow", Type = typeof(Grid))]
+[TemplatePart(Name = "PART_EditorSlot", Type = typeof(Grid))]
+[TemplatePart(Name = "PART_EditorAccessories", Type = typeof(FrameworkElement))]
+[TemplatePart(Name = "PART_DisplayFrame", Type = typeof(UIElement))]
+[TemplatePart(Name = "PART_TrailingPresenter", Type = typeof(ContentPresenter))]
+[TemplatePart(Name = "PART_DisplayIcon", Type = typeof(ContentPresenter))]
+[TemplatePart(Name = "PART_EditorIcon", Type = typeof(ContentPresenter))]
+[TemplatePart(Name = "PART_ClearButton", Type = typeof(ButtonBase))]
 public sealed partial class Omnibox : Control, INotifyPropertyChanged
 {
     /// <summary>Occurs when a submission, command, suggestion action, or clipboard copy fails.</summary>
@@ -104,8 +112,8 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
     private FrameworkElement? _displayHost;
     private ContentPresenter? _displayPresenter;
     private TextBlock? _displayText;
-    private Button? _editButton;
-    private Button? _scopeButton;
+    private ButtonBase? _editButton;
+    private ButtonBase? _scopeButton;
     private CancellationTokenSource? _suggestionsRequest;
     private Func<OmniboxQuery, CancellationToken, Task<IReadOnlyList<OmniboxSuggestion>>>? _suggestionProvider;
     private DataTemplate? _defaultSuggestionTemplate;
@@ -357,7 +365,7 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
     [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(ContentPresenter))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(TextBlock))]
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ButtonBase))]
     protected override void OnApplyTemplate()
     {
         this.DisconnectTemplate();
@@ -367,8 +375,8 @@ public sealed partial class Omnibox : Control, INotifyPropertyChanged
         this._displayHost = this.GetTemplateChild("PART_DisplayHost") as FrameworkElement;
         this._displayPresenter = this.GetTemplateChild("PART_DisplayPresenter") as ContentPresenter;
         this._displayText = this.GetTemplateChild("PART_DisplayText") as TextBlock;
-        this._editButton = this.GetTemplateChild("PART_EditButton") as Button;
-        this._scopeButton = this.GetTemplateChild("PART_ScopeButton") as Button;
+        this._editButton = this.GetTemplateChild("PART_EditButton") as ButtonBase;
+        this._scopeButton = this.GetTemplateChild("PART_ScopeButton") as ButtonBase;
         this.ConnectPresentation();
 
         if (this._editor is { } editor)

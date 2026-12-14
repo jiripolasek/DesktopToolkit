@@ -15,18 +15,18 @@ internal sealed partial class OmniboxEditorResources : ResourceDictionary
 {
     private event Action? ActionLabelsChanged;
 
-    internal double IconInset => ((Thickness)this["SuggestionPopupBorderThickness"]).Left
-                                 + ((Thickness)this["SuggestionListMargin"]).Left
-                                 + ((Thickness)this["SuggestionRowPadding"]).Left;
+    internal double IconInset => ((Thickness)this["OmniboxSuggestionPopupBorderThickness"]).Left
+                                 + ((Thickness)this["OmniboxSuggestionListMargin"]).Left
+                                 + ((Thickness)this["OmniboxSuggestionRowPadding"]).Left;
 
-    internal double IconWidth => (double)this["SuggestionIconWidth"];
+    internal double IconWidth => (double)this["OmniboxSuggestionIconWidth"];
 
-    internal double TextInset => this.IconInset + this.IconWidth + ((Thickness)this["SuggestionIconMargin"]).Right;
+    internal double TextInset => this.IconInset + this.IconWidth + ((Thickness)this["OmniboxSuggestionIconMargin"]).Right;
 
     internal DataTemplate DefaultSuggestionTemplate
     {
         [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
-        get => (DataTemplate)this["ToolkitOmniboxSuggestionTemplate"];
+        get => (DataTemplate)this["OmniboxSuggestionTemplate"];
     }
 
     public OmniboxEditorResources()
@@ -41,7 +41,7 @@ internal sealed partial class OmniboxEditorResources : ResourceDictionary
 
     internal void UpdateIconColumn(bool visible)
     {
-        ((OmniboxSuggestionLayout)this["SuggestionLayout"]).IconVisibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        ((OmniboxSuggestionLayout)this["OmniboxSuggestionLayout"]).IconVisibility = visible ? Visibility.Visible : Visibility.Collapsed;
     }
 
     internal static Visibility DescriptionVisibility(string? text)

@@ -34,7 +34,7 @@ public sealed partial class VerticalUsageBar : RangeBase
 {
     private const string TrackPartName = "PART_Track";
     private const string TrackFramePartName = "PART_TrackFrame";
-    private const string MeterRootPartName = "MeterRoot";
+    private const string MeterRootPartName = "PART_MeterRoot";
     private const string IndicatorHostPartName = "PART_IndicatorHost";
     private const string InactiveSegmentPartName = "PART_InactiveSegment";
     private const string GridPartName = "PART_Grid";

@@ -75,6 +75,7 @@ public static partial class MermaidBlockExtension
         [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
         internal Preview(MermaidRenderer renderer, MarkdownBlockContext context)
         {
+            this._warning.Style = (Style)MermaidExpandedView.LoadStyles()["MarkdownMermaidWarningStyle"];
             this._renderer = renderer;
             this._source = context.Content;
             this._editor = context.IsEditor;
@@ -299,17 +300,11 @@ public static partial class MermaidBlockExtension
             }
         }
 
-        [WinRT.DynamicWindowsRuntimeCast(typeof(Brush))]
         private void ShowError(MermaidRenderError error)
         {
             this._image.Opacity = 0.5;
             this._renderError = error;
             this.RefreshStrings();
-            if (Application.Current.Resources.TryGetValue("SystemFillColorCautionBackgroundBrush", out var background))
-            {
-                this._warning.Background = background as Brush;
-            }
-
             this._warning.Visibility = Visibility.Visible;
         }
     }

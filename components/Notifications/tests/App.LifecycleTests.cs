@@ -17,16 +17,27 @@ namespace JPSoftworks.DesktopToolkit.Controls.NotificationsControlTests;
 public sealed partial class App
 {
     [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(StackPanel))]
     private async Task HistoryRowsBindToLiveEntries(NotificationHost host)
     {
         using var session = new NotificationSession();
         host.Session = session;
         host.HistoryItemTemplate = (DataTemplate)this.Resources["TestHistoryRow"];
-        var handle = session.Show(new Notification { Title = "Uploading", IconKey = "Cloud", Duration = null });
+        var handle = session.Show(new Notification
+        {
+            Title = "Uploading",
+            IconKey = "Cloud",
+            Duration = null,
+            Actions = new[] { new NotificationAction("Retry", _ => Task.CompletedTask) },
+        });
         host.ShowHistory(this._history);
         await WaitFor(() => FindPopupChild<TextBlock>(host, "RowTitle")?.Text == "Uploading"
                             && FindPopupChild<TextBlock>(host, "RowIcon")?.Text == "Cloud",
             "The history template needed named parts or did not receive its entry");
+        var actions = FindPopupChild<StackPanel>(host, "PART_HistoryActions")!;
+        var label = FindPopupChild<TextBlock>(host, "CustomActionLabel")!;
+        Check(actions.Children.Count == 2 && ReferenceEquals(actions.Children[0], label),
+            "Generated actions displaced template content");
         var title = FindPopupChild<TextBlock>(host, "RowTitle")!;
         var status = FindPopupChild<TextBlock>(host, "RowStatus")!;
         var entry = (NotificationHistoryEntry)title.DataContext;
@@ -35,6 +46,8 @@ public sealed partial class App
         handle.Update(new Notification { Title = "Failed", IconKey = "Offline", Severity = NotificationSeverity.Error, Duration = null });
         await WaitFor(() => title.Text == "Failed" && FindPopupChild<TextBlock>(host, "RowIcon")?.Text == "Offline"
                             && entry.Severity == NotificationSeverity.Error, "The history row did not track a replacement");
+        Check(actions.Children.Count == 1 && ReferenceEquals(actions.Children[0], label),
+            "Updating history removed template content or retained an obsolete action");
         var activeStatus = status.Text;
         handle.Dismiss();
         await WaitFor(() => !entry.IsActive && entry.CloseReason == NotificationCloseReason.Dismissed

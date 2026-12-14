@@ -1012,7 +1012,7 @@ preview. For the timeline overview, open **Memory analysis**.
 
 - **Appearance** Set `Orientation` and `Mode` for rows, columns, and grouped or stacked bars. A finite `BarSpacing` fills the category span with the requested gap. `SegmentGap`, `SegmentCornerRadius`, and `SegmentRounding` style stacks. `OuterCorners` keeps joined edges square and `AllCorners` rounds every segment.
 - **Colors and labels** Use `BarChartSeries.Brush` to pin a series color or `ChartPalette.Colors` for theme-aware defaults. `CategoryAxis` controls category labels and `ValueAxis` controls numeric labels, grid lines, and reference lines. `ShowLegend` and `ChartLegend` control the series key.
-- **Template parts** Keep `PART_Plot` (`Canvas`), `PART_Legend` (`Grid`) for the series key, `PART_Details` (`TextBlock`) for the inline readout, and `PART_Inspector` for the popup.
+- **Template parts** Keep `PART_Plot` (`Canvas`), `PART_Legend` (`Panel`) for the series key, `PART_Details` (`TextBlock`) for the inline readout, and `PART_Inspector` for the popup.
 - **Gallery** In the gallery, compare **Compact CPU comparison** and **Sign-ups by platform**. The latter exposes gap and rounding in its sidebar.
 
 ```xml
@@ -1030,7 +1030,7 @@ preview. For the timeline overview, open **Memory analysis**.
 
 - **Appearance** Use `ShowAreaFill`, `Interpolation`, and `Mode` to choose a line, smooth trend, or stacked area. Set `LineChartSeries.LineColor`, `FillColor`, `StrokeThickness`, `IsStrokeDashed`, and its `ShowAreaFill` override for individual series.
 - **Colors and labels** Use `XAxis` and `YAxis` for independent labels and grid lines. Add targets through `ChartAxisOptions.ReferenceLines` and events through `Milestones`. `ShowLegend` and `ChartLegend` control the series key. `InspectionTransitionDuration` controls the inspection guide.
-- **Template parts** Keep `PART_Plot` (`Canvas`), `PART_Legend` (`Grid`), `PART_Details` (`TextBlock`), and `PART_Inspector`.
+- **Template parts** Keep `PART_Plot` (`Canvas`), `PART_Legend` (`Panel`), `PART_Details` (`TextBlock`), and `PART_Inspector`.
 - **Gallery** In the gallery, compare **Latency by request rate** with **Compact latency trend** and try the fill and interpolation options on **Sensor temperatures by time (UTC)**.
 
 ```xml
@@ -1066,7 +1066,7 @@ preview. For the timeline overview, open **Memory analysis**.
 
 - **Appearance** Set `MarkerSize` for the marker diameter. Use `ScatterChartSeries.MarkerColor` for an explicit color or `ChartPalette.Colors` for defaults.
 - **Colors and labels** Use `XAxis` and `YAxis` for the separate dimensions. Reference lines can mark limits on either axis and `Milestones` can highlight individual points. `ShowLegend` and `ChartLegend` control the series key.
-- **Template parts** Keep `PART_Plot` (`Canvas`), `PART_Legend` (`Grid`), `PART_Details` (`TextBlock`), and `PART_Inspector`.
+- **Template parts** Keep `PART_Plot` (`Canvas`), `PART_Legend` (`Panel`), `PART_Details` (`TextBlock`), and `PART_Inspector`.
 - **Gallery** In the gallery, change **Marker size** in **Request size versus latency** and compare it with **Scatter with subtle axes**.
 
 ```xml
@@ -1082,7 +1082,7 @@ preview. For the timeline overview, open **Memory analysis**.
 
 - **Appearance** Set `RingCount` for the rings and `ShowAreaFill` for filled profiles. `SpiderChartSeries.LineColor` and `FillColor` override the palette and derived fill.
 - **Colors and labels** Use `ChartAxisAppearance.LabelBrush` and `LineBrush` for labels and radial guides. `AxisOptions` controls label visibility and opacity as well as the radial guides. This legend displays series names.
-- **Template parts** Keep `PART_Plot` (`Canvas`), `PART_Legend` (`Grid`), and `PART_Inspector`.
+- **Template parts** Keep `PART_Plot` (`Canvas`), `PART_Legend` (`Panel`), `PART_Details` (`TextBlock`), and `PART_Inspector`.
 - **Gallery** In the gallery, toggle the area fill and use **Options** to compare the axes and palettes.
 
 ```xml
@@ -1098,7 +1098,7 @@ preview. For the timeline overview, open **Memory analysis**.
 
 - **Appearance** Use `ColorScale` for continuous or stepped values. `HeatmapColorScale.FromPalette` pairs a theme-specific ramp such as `ChartPalette.ActivityGreen` with numeric stops.
 - **Colors and labels** `KeepCellsSquare`, `CellSpacing`, and `CellCornerRadius` shape the grid. Use `RowAxis` and `ColumnAxis` for label visibility and opacity. `ShowLegend` toggles the color key and `ChartLegend.Alignment` positions it.
-- **Template parts** Keep `PART_Plot` (`Canvas`) for the drawing surface, `PART_Legend` (`Grid`) for the color key, and `PART_Inspector`.
+- **Template parts** Keep `PART_Plot` (`Canvas`) for the drawing surface, `PART_Legend` (`Panel`) for the color key, `PART_Details` (`TextBlock`), and `PART_Inspector`.
 - **Gallery** In the gallery, compare **Daily contributions** and **Request latency tiles**, or change the scale and cell geometry in **Request latency by region**.
 
 ```xml
@@ -1130,7 +1130,7 @@ preview. For the timeline overview, open **Memory analysis**.
 
 - **Appearance** `Presentation=Stages` uses `StageAlignment`, `IsTapered`, `StageSpacing`, and `StageCornerRadius` to shape each band. Use `Presentation=Flow` for connected cohort ribbons and `ShowLegend` for their key.
 - **Colors and labels** Set `ShowLabels` and `ValueFormat` for stage labels. Use `ChartPalette.Colors` for defaults or assign `FunnelChartStage.Brush` and `FunnelChartSeries.Brush` for explicit colors.
-- **Template parts** Keep `PART_Plot` (`Canvas`), `PART_Legend` (`Grid`) for the Flow legend, and `PART_Inspector`.
+- **Template parts** Keep `PART_Plot` (`Canvas`), `PART_Legend` (`Panel`) for the Flow legend, and `PART_Inspector`.
 - **Gallery** In the gallery, adjust **Trial to paid subscription** in its sidebar and compare it with **Support requests by channel**.
 
 ```xml
@@ -1212,7 +1212,7 @@ preview. For the timeline overview, open **Memory analysis**.
 
 - **Appearance** Use `IsCompact` for solid segments and `TrackThickness` for the cross-axis size. Set `SegmentGap` for separation and `CornerRadius` for the track ends. In the standard presentation, `FillOpacity`, `EdgeLineThickness`, `ShowGrid`, and `GridBrush` control the fill and guides.
 - **Colors and labels** `IndicatorBrush` colors a single-value meter. Assign `VerticalUsageBarSeries.IndicatorBrush` for individual segments. Use `ShowLegend`, `LegendPlacement`, `LegendOrientation`, `ShowLegendValues`, and the shared `ChartLegend` settings for the key.
-- **Template parts** Keep `PART_Track` (`FrameworkElement`) and `PART_IndicatorHost` (`Canvas`) for the meter. Wrap the track in `PART_TrackFrame` (`Border`) to retain `TrackThickness` and compact end rounding. To show unused compact capacity, place `PART_InactiveSegment` (`FrameworkElement`) in a canvas inside the track and give it a background brush. The default `MeterRoot` (`Grid`) receives orientation-specific minimum sizes. Retain `PART_Grid` (`Canvas`), `PART_ValueText` (`TextBlock`), `PART_SegmentHighlight` (`Border`), `PART_Legend` (`ContentControl`), and `PART_Inspector` to preserve those features. Keep `Vertical` and `Horizontal` in `OrientationStates` and `Standard` and `Compact` in `PresentationStates`.
+- **Template parts** Keep `PART_Track` (`FrameworkElement`) and `PART_IndicatorHost` (`Canvas`) for the meter. Wrap the track in `PART_TrackFrame` (`Border`) to retain `TrackThickness` and compact end rounding. To show unused compact capacity, place `PART_InactiveSegment` (`FrameworkElement`) in a canvas inside the track and give it a background brush. The default `PART_MeterRoot` (`Grid`) receives orientation-specific minimum sizes. Retain `PART_Grid` (`Canvas`), `PART_ValueText` (`TextBlock`), `PART_SegmentHighlight` (`Border`), `PART_Legend` (`ContentControl`), and `PART_Inspector` to preserve those features. Keep `Vertical` and `Horizontal` in `OrientationStates` and `Standard` and `Compact` in `PresentationStates`.
 - **Gallery** Adjust the storage meter's track thickness from 4 to 30 DIPs.
 
 ```xml

@@ -2,66 +2,66 @@
 
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Dark">
-            <StaticResource x:Key="StoreNavigationViewItemIconForeground" ResourceKey="ControlStrongFillColorDefaultBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemIconForegroundBrush" ResourceKey="ControlStrongFillColorDefaultBrush" />
 
-            <SolidColorBrush x:Key="StoreNavigationViewDefaultPaneBackground" Color="Transparent" />
-            <SolidColorBrush x:Key="StoreNavigationViewExpandedPaneBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="StoreNavigationViewDefaultPaneBackgroundBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="StoreNavigationViewExpandedPaneBackgroundBrush" Color="Transparent" />
 
-            <StaticResource x:Key="StoreNavigationViewItemForeground" ResourceKey="TextFillColorSecondaryBrush" />
-            <StaticResource x:Key="StoreNavigationViewItemBackground" ResourceKey="ControlFillColorTransparentBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemForegroundBrush" ResourceKey="TextFillColorSecondaryBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundBrush" ResourceKey="ControlFillColorTransparentBrush" />
             <StaticResource x:Key="StoreNavigationViewItemBorderBrush" ResourceKey="ControlFillColorTransparentBrush" />
 
-            <StaticResource x:Key="StoreNavigationViewItemForegroundPointerOver" ResourceKey="TextFillColorPrimaryBrush" />
-            <StaticResource x:Key="StoreNavigationViewItemBackgroundPointerOver" ResourceKey="SubtleFillColorSecondaryBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemForegroundPointerOverBrush" ResourceKey="TextFillColorPrimaryBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundPointerOverBrush" ResourceKey="SubtleFillColorSecondaryBrush" />
 
-            <StaticResource x:Key="StoreNavigationViewItemForegroundPressed" ResourceKey="TextFillColorSecondaryBrush" />
-            <StaticResource x:Key="StoreNavigationViewItemBackgroundPressed" ResourceKey="SubtleFillColorTertiaryBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemForegroundPressedBrush" ResourceKey="TextFillColorSecondaryBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundPressedBrush" ResourceKey="SubtleFillColorTertiaryBrush" />
 
-            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelected" ResourceKey="ControlSolidFillColorDefaultBrush" />
-            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelectedPointerOver" ResourceKey="ControlSolidFillColorDefaultBrush" />
-            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelectedPressed" ResourceKey="ControlSolidFillColorDefaultBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelectedBrush" ResourceKey="ControlSolidFillColorDefaultBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelectedPointerOverBrush" ResourceKey="ControlSolidFillColorDefaultBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelectedPressedBrush" ResourceKey="ControlSolidFillColorDefaultBrush" />
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Light">
-            <StaticResource x:Key="StoreNavigationViewItemIconForeground" ResourceKey="ControlStrongFillColorDefaultBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemIconForegroundBrush" ResourceKey="ControlStrongFillColorDefaultBrush" />
 
-            <SolidColorBrush x:Key="StoreNavigationViewDefaultPaneBackground" Color="Transparent" />
-            <SolidColorBrush x:Key="StoreNavigationViewExpandedPaneBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="StoreNavigationViewDefaultPaneBackgroundBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="StoreNavigationViewExpandedPaneBackgroundBrush" Color="Transparent" />
 
-            <StaticResource x:Key="StoreNavigationViewItemForeground" ResourceKey="TextFillColorSecondaryBrush" />
-            <StaticResource x:Key="StoreNavigationViewItemBackground" ResourceKey="ControlFillColorTransparentBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemForegroundBrush" ResourceKey="TextFillColorSecondaryBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundBrush" ResourceKey="ControlFillColorTransparentBrush" />
             <StaticResource x:Key="StoreNavigationViewItemBorderBrush" ResourceKey="ControlFillColorTransparentBrush" />
 
-            <StaticResource x:Key="StoreNavigationViewItemForegroundPointerOver" ResourceKey="TextFillColorPrimaryBrush" />
-            <StaticResource x:Key="StoreNavigationViewItemBackgroundPointerOver" ResourceKey="SubtleFillColorSecondaryBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemForegroundPointerOverBrush" ResourceKey="TextFillColorPrimaryBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundPointerOverBrush" ResourceKey="SubtleFillColorSecondaryBrush" />
 
-            <StaticResource x:Key="StoreNavigationViewItemForegroundPressed" ResourceKey="TextFillColorSecondaryBrush" />
-            <StaticResource x:Key="StoreNavigationViewItemBackgroundPressed" ResourceKey="SubtleFillColorTertiaryBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemForegroundPressedBrush" ResourceKey="TextFillColorSecondaryBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundPressedBrush" ResourceKey="SubtleFillColorTertiaryBrush" />
 
-            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelected" ResourceKey="ControlSolidFillColorDefaultBrush" />
-            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelectedPointerOver" ResourceKey="ControlSolidFillColorDefaultBrush" />
-            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelectedPressed" ResourceKey="ControlSolidFillColorDefaultBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelectedBrush" ResourceKey="ControlSolidFillColorDefaultBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelectedPointerOverBrush" ResourceKey="ControlSolidFillColorDefaultBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelectedPressedBrush" ResourceKey="ControlSolidFillColorDefaultBrush" />
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="HighContrast">
-            <StaticResource x:Key="StoreNavigationViewItemIconForeground" ResourceKey="SystemControlForegroundBaseHighBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemIconForegroundBrush" ResourceKey="SystemControlForegroundBaseHighBrush" />
 
-            <StaticResource x:Key="StoreNavigationViewDefaultPaneBackground" ResourceKey="SystemColorWindowBrush" />
-            <StaticResource x:Key="StoreNavigationViewExpandedPaneBackground" ResourceKey="SystemColorWindowBrush" />
+            <StaticResource x:Key="StoreNavigationViewDefaultPaneBackgroundBrush" ResourceKey="SystemColorWindowColorBrush" />
+            <StaticResource x:Key="StoreNavigationViewExpandedPaneBackgroundBrush" ResourceKey="SystemColorWindowColorBrush" />
 
-            <StaticResource x:Key="StoreNavigationViewItemForeground" ResourceKey="SystemControlForegroundBaseHighBrush" />
-            <StaticResource x:Key="StoreNavigationViewItemBackground" ResourceKey="SystemControlBackgroundBaseLowBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemForegroundBrush" ResourceKey="SystemControlForegroundBaseHighBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundBrush" ResourceKey="SystemControlBackgroundBaseLowBrush" />
             <StaticResource x:Key="StoreNavigationViewItemBorderBrush" ResourceKey="SubtleFillColorTransparentBrush" />
 
-            <StaticResource x:Key="StoreNavigationViewItemForegroundPointerOver" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-            <StaticResource x:Key="StoreNavigationViewItemBackgroundPointerOver" ResourceKey="SystemControlHighlightListLowBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemForegroundPointerOverBrush" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundPointerOverBrush" ResourceKey="SystemControlHighlightListLowBrush" />
 
-            <StaticResource x:Key="StoreNavigationViewItemForegroundPressed" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
-            <StaticResource x:Key="StoreNavigationViewItemBackgroundPressed" ResourceKey="SystemControlHighlightListMediumBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemForegroundPressedBrush" ResourceKey="SystemControlHighlightAltBaseHighBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundPressedBrush" ResourceKey="SystemControlHighlightListMediumBrush" />
 
-            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelected" ResourceKey="SystemControlHighlightListLowBrush" />
-            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelectedPointerOver" ResourceKey="SystemControlHighlightListLowBrush" />
-            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelectedPressed" ResourceKey="SystemControlHighlightListMediumBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelectedBrush" ResourceKey="SystemControlHighlightListLowBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelectedPointerOverBrush" ResourceKey="SystemControlHighlightListLowBrush" />
+            <StaticResource x:Key="StoreNavigationViewItemBackgroundSelectedPressedBrush" ResourceKey="SystemControlHighlightListMediumBrush" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
@@ -890,8 +890,8 @@
     </Style>
 
     <Style x:Key="StoreNavigationViewItemPresenterStyle" TargetType="NavigationViewItemPresenter">
-        <Setter Property="Foreground" Value="{ThemeResource StoreNavigationViewItemForeground}" />
-        <Setter Property="Background" Value="{ThemeResource StoreNavigationViewItemBackground}" />
+        <Setter Property="Foreground" Value="{ThemeResource StoreNavigationViewItemForegroundBrush}" />
+        <Setter Property="Background" Value="{ThemeResource StoreNavigationViewItemBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource StoreNavigationViewItemBorderBrush}" />
         <Setter Property="BorderThickness" Value="{StaticResource NavigationViewItemBorderThickness}" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
@@ -905,6 +905,8 @@
                         MinHeight="{ThemeResource StoreNavigationViewItemOnLeftMinHeight}"
                         Padding="4,0,4,4"
                         Background="Transparent"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
                         Control.IsTemplateFocusTarget="True"
                         CornerRadius="{TemplateBinding CornerRadius}">
                         <!--  Fade the two fills independently to avoid a flash between translucent and solid brushes.  -->
@@ -920,7 +922,7 @@
                             </Border>
                             <Border
                                 x:Name="SelectedBackplate"
-                                Background="{ThemeResource StoreNavigationViewItemBackgroundSelected}"
+                                Background="{ThemeResource StoreNavigationViewItemBackgroundSelectedBrush}"
                                 CornerRadius="{TemplateBinding CornerRadius}"
                                 Opacity="0"
                                 OpacityTransition="{StaticResource StoreNavigationViewItemOpacityTransition}" />
@@ -959,7 +961,7 @@
                                     VerticalContentAlignment="Stretch"
                                     AnimatedIcon.State="NormalOff"
                                     Content="{TemplateBinding Icon}"
-                                    Foreground="{ThemeResource StoreNavigationViewItemIconForeground}">
+                                    Foreground="{ThemeResource StoreNavigationViewItemIconForegroundBrush}">
                                     <ContentPresenter.Transitions>
                                         <TransitionCollection>
                                             <RepositionThemeTransition IsStaggeringEnabled="False" />
@@ -975,7 +977,7 @@
                                         x:Name="ContentPresenter"
                                         HorizontalAlignment="Center"
                                         AutomationProperties.AccessibilityView="Raw"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Foreground="{TemplateBinding Foreground}"
                                         MaxLines="2"
                                         Text="{TemplateBinding Content}"
                                         TextAlignment="Center"
@@ -995,21 +997,21 @@
                                 </VisualState>
                                 <VisualState x:Name="PointerOver">
                                     <VisualState.Setters>
-                                        <Setter Target="Backplate.Background" Value="{ThemeResource StoreNavigationViewItemBackgroundPointerOver}" />
+                                        <Setter Target="Backplate.Background" Value="{ThemeResource StoreNavigationViewItemBackgroundPointerOverBrush}" />
                                         <Setter Target="Backplate.Opacity" Value="1" />
                                         <Setter Target="SelectedBackplate.Opacity" Value="0" />
-                                        <Setter Target="Icon.Foreground" Value="{ThemeResource StoreNavigationViewItemForegroundPointerOver}" />
-                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource StoreNavigationViewItemForegroundPointerOver}" />
+                                        <Setter Target="Icon.Foreground" Value="{ThemeResource StoreNavigationViewItemForegroundPointerOverBrush}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource StoreNavigationViewItemForegroundPointerOverBrush}" />
                                         <Setter Target="Icon.(AnimatedIcon.State)" Value="PointerOverOff" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Pressed">
                                     <VisualState.Setters>
-                                        <Setter Target="Backplate.Background" Value="{ThemeResource StoreNavigationViewItemBackgroundPressed}" />
+                                        <Setter Target="Backplate.Background" Value="{ThemeResource StoreNavigationViewItemBackgroundPressedBrush}" />
                                         <Setter Target="Backplate.Opacity" Value="1" />
                                         <Setter Target="SelectedBackplate.Opacity" Value="0" />
-                                        <Setter Target="Icon.Foreground" Value="{ThemeResource StoreNavigationViewItemForegroundPressed}" />
-                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource StoreNavigationViewItemForegroundPressed}" />
+                                        <Setter Target="Icon.Foreground" Value="{ThemeResource StoreNavigationViewItemForegroundPressedBrush}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource StoreNavigationViewItemForegroundPressedBrush}" />
                                         <Setter Target="Icon.(AnimatedIcon.State)" Value="PressedOff" />
                                     </VisualState.Setters>
                                 </VisualState>
@@ -1024,9 +1026,9 @@
                                 </VisualState>
                                 <VisualState x:Name="PointerOverSelected">
                                     <VisualState.Setters>
-                                        <Setter Target="Backplate.Background" Value="{ThemeResource StoreNavigationViewItemBackgroundPointerOver}" />
+                                        <Setter Target="Backplate.Background" Value="{ThemeResource StoreNavigationViewItemBackgroundPointerOverBrush}" />
                                         <Setter Target="Backplate.Opacity" Value="0" />
-                                        <Setter Target="SelectedBackplate.Background" Value="{ThemeResource StoreNavigationViewItemBackgroundSelectedPointerOver}" />
+                                        <Setter Target="SelectedBackplate.Background" Value="{ThemeResource StoreNavigationViewItemBackgroundSelectedPointerOverBrush}" />
                                         <Setter Target="SelectedBackplate.Opacity" Value="1" />
                                         <Setter Target="Icon.(AnimatedIcon.State)" Value="PointerOverOn" />
                                         <Setter Target="Icon.Foreground" Value="{ThemeResource NavigationViewSelectionIndicatorForeground}" />
@@ -1035,9 +1037,9 @@
                                 </VisualState>
                                 <VisualState x:Name="PressedSelected">
                                     <VisualState.Setters>
-                                        <Setter Target="Backplate.Background" Value="{ThemeResource StoreNavigationViewItemBackgroundPressed}" />
+                                        <Setter Target="Backplate.Background" Value="{ThemeResource StoreNavigationViewItemBackgroundPressedBrush}" />
                                         <Setter Target="Backplate.Opacity" Value="0" />
-                                        <Setter Target="SelectedBackplate.Background" Value="{ThemeResource StoreNavigationViewItemBackgroundSelectedPressed}" />
+                                        <Setter Target="SelectedBackplate.Background" Value="{ThemeResource StoreNavigationViewItemBackgroundSelectedPressedBrush}" />
                                         <Setter Target="SelectedBackplate.Opacity" Value="1" />
                                         <Setter Target="Icon.(AnimatedIcon.State)" Value="PressedOn" />
                                         <Setter Target="Icon.Foreground" Value="{ThemeResource NavigationViewSelectionIndicatorForeground}" />
@@ -1077,9 +1079,9 @@
     </Style>
 
     <Style x:Key="StoreNavigationViewItemStyle" TargetType="NavigationViewItem">
-        <Setter Property="Foreground" Value="{ThemeResource NavigationViewItemForeground}" />
-        <Setter Property="Background" Value="{ThemeResource NavigationViewItemBackground}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource NavigationViewItemBorderBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource StoreNavigationViewItemForegroundBrush}" />
+        <Setter Property="Background" Value="{ThemeResource StoreNavigationViewItemBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource StoreNavigationViewItemBorderBrush}" />
         <Setter Property="BorderThickness" Value="{StaticResource NavigationViewItemBorderThickness}" />
         <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
         <Setter Property="FontWeight" Value="Normal" />
@@ -1240,7 +1242,7 @@
                             IsPaneOpen="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=IsPaneOpen, Mode=TwoWay}"
                             IsTabStop="False"
                             OpenPaneLength="{TemplateBinding OpenPaneLength}"
-                            PaneBackground="{ThemeResource StoreNavigationViewDefaultPaneBackground}"
+                            PaneBackground="{ThemeResource StoreNavigationViewDefaultPaneBackgroundBrush}"
                             Style="{StaticResource StoreNavigationViewSplitViewStyle}">
                             <SplitView.Pane>
                                 <Grid
@@ -1406,7 +1408,7 @@
                                 <VisualState x:Name="Compact" />
                                 <VisualState x:Name="Expanded">
                                     <VisualState.Setters>
-                                        <Setter Target="RootSplitView.PaneBackground" Value="{ThemeResource StoreNavigationViewExpandedPaneBackground}" />
+                                        <Setter Target="RootSplitView.PaneBackground" Value="{ThemeResource StoreNavigationViewExpandedPaneBackgroundBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Minimal">

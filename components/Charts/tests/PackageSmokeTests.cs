@@ -3748,7 +3748,7 @@ internal static class PackageSmokeTests
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
                 <ControlTemplate x:Key="TrackOnly" TargetType="charts:VerticalUsageBar">
-                    <Grid x:Name="MeterRoot">
+                    <Grid x:Name="PART_MeterRoot">
                         <Border x:Name="PART_TrackFrame">
                             <Grid x:Name="PART_Track">
                                 <Canvas x:Name="PART_IndicatorHost" />

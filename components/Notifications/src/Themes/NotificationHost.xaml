@@ -254,44 +254,44 @@
     </Style>
     <Style BasedOn="{StaticResource DefaultNotificationHostStyle}" TargetType="local:NotificationHost" />
     <Style
-        x:Key="NotificationHostFluent2Style"
+        x:Key="Fluent2NotificationHostStyle"
         BasedOn="{StaticResource DefaultNotificationHostStyle}"
         TargetType="local:NotificationHost">
-        <Setter Property="CardStyle" Value="{StaticResource NotificationCardFluent2Style}" />
+        <Setter Property="CardStyle" Value="{StaticResource Fluent2NotificationCardStyle}" />
     </Style>
     <Style
-        x:Key="NotificationHostAccentRailStyle"
+        x:Key="AccentRailNotificationHostStyle"
         BasedOn="{StaticResource DefaultNotificationHostStyle}"
         TargetType="local:NotificationHost">
-        <Setter Property="CardStyle" Value="{StaticResource NotificationCardAccentRailStyle}" />
+        <Setter Property="CardStyle" Value="{StaticResource AccentRailNotificationCardStyle}" />
         <Setter Property="CornerRadius" Value="{ThemeResource NotificationRoundedCornerRadius}" />
     </Style>
     <Style
-        x:Key="NotificationHostCompactStyle"
+        x:Key="CompactNotificationHostStyle"
         BasedOn="{StaticResource DefaultNotificationHostStyle}"
         TargetType="local:NotificationHost">
-        <Setter Property="CardStyle" Value="{StaticResource NotificationCardCompactStyle}" />
+        <Setter Property="CardStyle" Value="{StaticResource CompactNotificationCardStyle}" />
         <Setter Property="CardSpacing" Value="{ThemeResource NotificationCompactCardSpacing}" />
     </Style>
     <Style
-        x:Key="NotificationHostNativeStyle"
+        x:Key="NativeNotificationHostStyle"
         BasedOn="{StaticResource DefaultNotificationHostStyle}"
         TargetType="local:NotificationHost">
-        <Setter Property="CardStyle" Value="{StaticResource NotificationCardNativeStyle}" />
+        <Setter Property="CardStyle" Value="{StaticResource NativeNotificationCardStyle}" />
     </Style>
     <Style
-        x:Key="NotificationHostMinimalStyle"
+        x:Key="MinimalNotificationHostStyle"
         BasedOn="{StaticResource DefaultNotificationHostStyle}"
         TargetType="local:NotificationHost">
-        <Setter Property="CardStyle" Value="{StaticResource NotificationCardMinimalStyle}" />
+        <Setter Property="CardStyle" Value="{StaticResource MinimalNotificationCardStyle}" />
         <Setter Property="CardSpacing" Value="{ThemeResource NotificationCompactCardSpacing}" />
         <Setter Property="CornerRadius" Value="{ThemeResource NotificationRoundedCornerRadius}" />
     </Style>
     <Style
-        x:Key="NotificationHostAcrylicStyle"
+        x:Key="AcrylicNotificationHostStyle"
         BasedOn="{StaticResource DefaultNotificationHostStyle}"
         TargetType="local:NotificationHost">
         <Setter Property="Background" Value="{ThemeResource NotificationAcrylicBackgroundBrush}" />
-        <Setter Property="CardStyle" Value="{StaticResource NotificationCardAcrylicStyle}" />
+        <Setter Property="CardStyle" Value="{StaticResource AcrylicNotificationCardStyle}" />
     </Style>
 </ResourceDictionary>

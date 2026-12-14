@@ -10,11 +10,11 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 internal sealed class ChartLegendHost
 {
     private readonly Control _chart;
-    private readonly Grid _host;
+    private readonly Panel _host;
     private readonly ChartLegendPresenter _presenter;
     private readonly ScrollViewer _scroll;
 
-    public ChartLegendHost(Control chart, Grid host)
+    public ChartLegendHost(Control chart, Panel host)
     {
         this._chart = chart;
         this._host = host;

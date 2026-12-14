@@ -175,7 +175,7 @@ public sealed partial class App : Application
                 await WaitFor(() => FindChild<NotificationCard>(scopedHost) is { IsLoaded: true }, $"The {preset} dictionary did not load");
                 var card = FindChild<NotificationCard>(scopedHost)!;
                 Check(
-                    ReferenceEquals(card.Style, resources[$"NotificationCard{preset}Style"]),
+                    ReferenceEquals(card.Style, resources[$"{preset}NotificationCardStyle"]),
                     $"The {preset} dictionary did not set the host's card style");
                 Check(host.CardStyle is null, $"The {preset} dictionary changed an unrelated host");
             }
@@ -192,7 +192,7 @@ public sealed partial class App : Application
     {
         using var session = new NotificationSession();
         host.Session = session;
-        host.CardStyle = (Style)this.Resources["NotificationCardFluent2Style"];
+        host.CardStyle = (Style)this.Resources["Fluent2NotificationCardStyle"];
         var warningStyle = (Style)this.Resources["TestWarningCardStyle"];
         host.CardStyleSelector = new WarningStyleSelector(warningStyle);
         var notice = new Notification
@@ -258,7 +258,7 @@ public sealed partial class App : Application
     {
         using var session = new NotificationSession();
         host.Session = session;
-        host.CardStyleSelector = new WarningStyleSelector((Style)this.Resources["NotificationCardNativeStyle"]);
+        host.CardStyleSelector = new WarningStyleSelector((Style)this.Resources["NativeNotificationCardStyle"]);
         foreach (var label in new string?[] { null, "Later" })
         {
             var notice = new Notification { Title = "Sync", DismissLabel = label, Duration = null };
@@ -422,7 +422,7 @@ public sealed partial class App : Application
             () => Descendants<HyperlinkButton>(richCard).Count(link => link.Visibility == Visibility.Visible && link.FontSize == 32) == 2,
             "The action and dismissal links did not follow the card font size");
         richCard.ClearValue(Control.FontSizeProperty);
-        host.Style = (Style)this.Resources["NotificationHostMinimalStyle"];
+        host.Style = (Style)this.Resources["MinimalNotificationHostStyle"];
         handle.Update(
             notice with { Title = "Go", Actions = new[] { new NotificationAction("OK", _ => Task.CompletedTask) { IsDefault = true } }, });
         await WaitFor(
@@ -509,12 +509,12 @@ public sealed partial class App : Application
 
         foreach (var preset in Presets)
         {
-            var style = (Style)this.Resources[$"NotificationHost{preset}Style"];
+            var style = (Style)this.Resources[$"{preset}NotificationHostStyle"];
             host.Style = style;
             await WaitFor(
                 () => FindChild<NotificationCard>(host) is { } current
                       && ReferenceEquals(current.Style, host.CardStyle)
-                      && ReferenceEquals(current.Style, this.Resources[$"NotificationCard{preset}Style"])
+                      && ReferenceEquals(current.Style, this.Resources[$"{preset}NotificationCardStyle"])
                       && FindChild<HyperlinkButton>(current, "PART_DismissAction") is { IsLoaded: true, ActualWidth: > 0 },
                 $"The {preset} layout did not load");
             host.UpdateLayout();
@@ -546,7 +546,7 @@ public sealed partial class App : Application
     private async Task MinimalCardShowsLocalizedFailure(NotificationHost host)
     {
         using var session = new NotificationSession();
-        host.Style = (Style)this.Resources["NotificationHostMinimalStyle"];
+        host.Style = (Style)this.Resources["MinimalNotificationHostStyle"];
         host.Session = session;
         host.Strings = new NotificationStrings { ActionFailedMessage = "Try publishing again" };
         var notice = new Notification
@@ -1107,7 +1107,7 @@ public sealed partial class App : Application
     {
         using var session = new NotificationSession();
         host.Session = session;
-        host.CardStyle = (Style)this.Resources["NotificationCardNativeStyle"];
+        host.CardStyle = (Style)this.Resources["NativeNotificationCardStyle"];
         host.Strings = new NotificationStrings { DismissNotification = "Hide this alert", Dismiss = "Hide" };
         session.Show(new Notification { Title = "Status", Duration = null });
         await WaitFor(
@@ -1125,11 +1125,11 @@ public sealed partial class App : Application
         await WaitFor(
             () => AutomationProperties.GetName(FindChild<Button>(host, "CloseButton")!) == "Second DismissNotification",
             "The native close button kept a stale language");
-        host.CardStyle = (Style)this.Resources["NotificationCardFluent2Style"];
+        host.CardStyle = (Style)this.Resources["Fluent2NotificationCardStyle"];
         await WaitFor(
             () => FindChild<Button>(host, "PART_CloseButton") is { } button
                   && AutomationProperties.GetName(button) == "Second DismissNotification", "Changing styles lost localized dismissal");
-        host.CardStyle = (Style)this.Resources["NotificationCardNativeStyle"];
+        host.CardStyle = (Style)this.Resources["NativeNotificationCardStyle"];
         await WaitFor(
             () => FindChild<Button>(host, "CloseButton") is { } button
                   && AutomationProperties.GetName(button) == "Second DismissNotification", "Returning to Native lost localized dismissal");

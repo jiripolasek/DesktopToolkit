@@ -9,7 +9,7 @@
                 <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.KeyVisual/Themes/KeyVisualStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <Style
-                x:Key="CaptureKeycapStyle"
+                x:Key="CaptureKeyVisualStyle"
                 BasedOn="{StaticResource LargeKeyVisualStyle}"
                 TargetType="local:KeyVisual">
                 <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />

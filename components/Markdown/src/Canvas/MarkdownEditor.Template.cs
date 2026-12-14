@@ -32,11 +32,11 @@ public sealed partial class MarkdownEditor
             {
                 Source = new Uri("ms-appx:///JPSoftworks.DesktopToolkit.Controls.Markdown/Themes/MarkdownEditorResources.xaml"),
             });
-        var template = (DataTemplate)this.Resources["MarkdownSelectionDragBadge"];
+        var template = (DataTemplate)this.Resources["MarkdownSelectionDragBadgeTemplate"];
         this.SelectionDragBadge = (Border)template.LoadContent();
         this.SelectionDragBadge.Name = "SelectionDragBadge";
-        this.DragGlyph = (FontIcon)this.SelectionDragBadge.FindName("DragGlyph");
-        this.DragLabel = (TextBlock)this.SelectionDragBadge.FindName("DragLabel");
+        this.DragGlyph = (FontIcon)this.SelectionDragBadge.FindName("PART_DragGlyph");
+        this.DragLabel = (TextBlock)this.SelectionDragBadge.FindName("PART_DragLabel");
         this.DragBadgeOffset = (TranslateTransform)this.SelectionDragBadge.RenderTransform;
         this.DocumentSurface.Children.Add(this.SelectionDragBadge);
         this.EditorFrame.Children.Add(this.DocumentSurface);
