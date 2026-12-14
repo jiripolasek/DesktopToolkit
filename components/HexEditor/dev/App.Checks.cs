@@ -46,8 +46,8 @@ public partial class App
         await NextFrameAsync();
         host.UpdateLayout();
         var row = ((StackPanel)editor.GetTemplatePart("PART_Rows")).Children.OfType<RichTextBlock>().First();
-        var digits = last > uint.MaxValue ? 16 : 8;
-        var firstBandedDigit = HexEditorRow.HexStart(digits) + 4 * 3;
+        var layout = new HexEditorRow(last > uint.MaxValue ? 16 : 8, editor.BytesPerRow);
+        var firstBandedDigit = layout.HexStart + 4 * 3;
         var expected = ByteEditor.RowTextPosition(row, firstBandedDigit, LogicalDirection.Forward)!.GetCharacterRect(LogicalDirection.Forward).X;
         var gap = ByteEditor.RowTextPosition(row, firstBandedDigit - 1, LogicalDirection.Forward)!.GetCharacterRect(LogicalDirection.Forward).X;
         var label = header.Children.OfType<TextBlock>().Single(b => b.Text == "04");
@@ -68,12 +68,12 @@ public partial class App
         var highlights = row.TextHighlighters[ByteEditor.BandHighlight];
         var color = new SolidColorBrush(Microsoft.UI.Colors.Teal);
         editor.ColumnBandForeground = color;
-        var rowBytes = Math.Min(HexEditorRow.BytesPerRow, document.Length - (long)row.Tag);
+        var rowBytes = Math.Min(layout.BytesPerRow, document.Length - (long)row.Tag);
         if (highlights.Foreground != color
             || highlights.Ranges.Count != rowBytes / 2 * 2
             || (rowBytes >= 2
-                && (!highlights.Ranges.Any(r => r.StartIndex == HexEditorRow.HexStart(digits) + 3 && r.Length == 2)
-                    || !highlights.Ranges.Any(r => r.StartIndex == HexEditorRow.AsciiStart(digits) + 1 && r.Length == 1))))
+                && (!highlights.Ranges.Any(r => r.StartIndex == layout.HexStart + 3 && r.Length == 2)
+                    || !highlights.Ranges.Any(r => r.StartIndex == layout.AsciiStart + 1 && r.Length == 1))))
         {
             throw new InvalidOperationException("The host foreground should tint alternating bytes in both panes.");
         }
@@ -134,7 +134,7 @@ public partial class App
         var caret = (Border)editor.GetTemplatePart("PART_EditCaret");
         if (value.Value != ""
             || editor.SelectionLength != 0
-            || endText.Length != HexEditorRow.AsciiStart(digits) + document.Length % 16
+            || endText.Length != layout.AsciiStart + layout.Column(document.Length)
             || endRow.TextHighlighters[ByteEditor.ActiveHighlight].Ranges.Count != 0
             || ((SelectionPath)editor.GetTemplatePart("PART_SelectionOutline")).Data is not null
             || caret.Visibility != Visibility.Visible
@@ -452,7 +452,7 @@ public partial class App
 
             viewer.UpdateDragSelection(new Windows.Foundation.Point(0, -20));
             var firstScrollUp = scroll.Value;
-            await NextFrameAsync(() => scroll.Value <= firstScrollUp - 2 && scroll.Value < anchor / HexEditorRow.BytesPerRow);
+            await NextFrameAsync(() => scroll.Value <= firstScrollUp - 2 && scroll.Value < anchor / HexEditorRow.DefaultBytesPerRow);
             if (viewer.SelectionStart >= anchor)
             {
                 throw new InvalidOperationException("A stationary drag above the viewport should select backwards from the same anchor.");
@@ -549,6 +549,312 @@ public partial class App
         }
     }
 
+    private static async Task CheckBytesPerRowAsync(Grid host)
+    {
+        using var source = new MemoryStream(Enumerable.Range(0, 515).Select(i => (byte)i).ToArray());
+        var document = new HexDocument(source);
+        var editor = new ByteEditor { Document = document, Height = 210, ColumnBandSize = 4, ByteSeparatorInterval = 4 };
+        var other = new ByteEditor { Document = document, BytesPerRow = 8 };
+        editor.Highlight(30, 5);
+        editor.ScrollToOffset(0);
+        editor.Highlights.Add(new HexEditorHighlight(30, 5));
+        var changes = 0;
+        editor.SelectionChanged += (_, _) => changes++;
+        Grid.SetRow(editor, 1);
+        Grid.SetRow(other, 1);
+        host.Children.Add(other);
+        host.Children.Add(editor);
+        try
+        {
+            await NextFrameAsync(() => editor.IsLoaded && other.IsLoaded);
+            var rows = (StackPanel)editor.GetTemplatePart("PART_Rows");
+            var otherRows = (StackPanel)other.GetTemplatePart("PART_Rows");
+            var labels = (Grid)editor.GetTemplatePart("PART_ColumnLabels");
+            var bands = (Canvas)editor.GetTemplatePart("PART_ColumnBands");
+            var separators = (Canvas)editor.GetTemplatePart("PART_ByteSeparators");
+            var marks = (Canvas)editor.GetTemplatePart("PART_RangeHighlightsLayer");
+            var ruler = (TextBlock)editor.GetTemplatePart("PART_ColumnRuler");
+            var value = (IValueProvider)FrameworkElementAutomationPeer.CreatePeerForElement(editor)!.GetPattern(PatternInterface.Value);
+            if (editor.BytesPerRow != 16 || (long)((RichTextBlock)rows.Children[1]).Tag != 16)
+            {
+                throw new InvalidOperationException("The default editor should display 16 bytes per row.");
+            }
+
+            async Task CheckReflowAsync(int width)
+            {
+                if (width == 16)
+                {
+                    editor.ClearValue(ByteEditor.BytesPerRowProperty);
+                }
+                else
+                {
+                    editor.BytesPerRow = width;
+                }
+
+                await NextFrameAsync();
+                var first = rows.Children.OfType<RichTextBlock>().Single(row => (long)row.Tag == 32 - width);
+                var next = rows.Children.OfType<RichTextBlock>().Single(row => (long)row.Tag == 32);
+                var lastLabel = labels.Children.OfType<TextBlock>().Single(label => label.Text == (width - 1).ToString("X2"));
+                var lastHex = 11 + (width - 1) * 3;
+                var lastX = ByteEditor.RowTextPosition(first, lastHex, LogicalDirection.Forward)!.GetCharacterRect(LogicalDirection.Forward).X;
+                var headerX = lastLabel.TransformToVisual(first).TransformPoint(default).X;
+                var labelCount = labels.Children.OfType<TextBlock>().Count(label => label.Text.Length == 2);
+                var ascii = 13 + width * 3;
+                if (editor.BytesPerRow != width || ruler.Text.Length != ascii + width
+                    || ByteEditor.RowText(first).Length != ruler.Text.Length
+                    || Math.Abs(headerX - lastX) > 1 || labelCount != width
+                    || bands.Children.Count != width / 4 || separators.Children.Count != width / 4 - 1)
+                {
+                    throw new InvalidOperationException(
+                        $"Expected {width} columns. Got {editor.BytesPerRow} bytes, {labelCount} labels, {bands.Children.Count} bands, " +
+                        $"{separators.Children.Count} separators, row/ruler lengths {ByteEditor.RowText(first).Length}/{ruler.Text.Length}, " +
+                        $"last header at {headerX}, digit at {lastX}, scale {editor.XamlRoot.RasterizationScale}.");
+                }
+
+                var hexRange = first.TextHighlighters[ByteEditor.ActiveHighlight].Ranges.Single();
+                var asciiRange = next.TextHighlighters[ByteEditor.InactiveHighlight].Ranges.Single();
+                if (editor.SelectionStart != 30 || editor.SelectionLength != 5 || value.Value != "1E" || changes != 0
+                    || (hexRange.StartIndex, hexRange.Length) != (lastHex - 3, 5)
+                    || (asciiRange.StartIndex, asciiRange.Length) != (ascii, 3)
+                    || marks.Children.Count != 4 || document.Revision != 0
+                    || other.BytesPerRow != 8 || (long)((RichTextBlock)otherRows.Children[1]).Tag != 8)
+                {
+                    throw new InvalidOperationException($"Changing to {width} columns moved a byte range or affected the other view.");
+                }
+            }
+
+            await CheckReflowAsync(32);
+            await CheckReflowAsync(8);
+            await CheckReflowAsync(16);
+            editor.CharacterSpacing = 300;
+            await CheckReflowAsync(16);
+            editor.ClearValue(Control.CharacterSpacingProperty);
+
+            editor.BytesPerRow = 12;
+            await NextFrameAsync();
+            if (marks.Children.Count != 2 || changes != 0)
+            {
+                throw new InvalidOperationException("The selected and highlighted bytes should now fit on one row.");
+            }
+
+            editor.BytesPerRow = 8;
+            editor.BytesPerRow = 12;
+            await NextFrameAsync();
+            if (labels.Children.OfType<TextBlock>().Single(label => label.Text == "0B").Margin.Left <= 0)
+            {
+                throw new InvalidOperationException("Restoring a width before layout should still position the new labels.");
+            }
+
+            editor.ScrollToOffset(273);
+            editor.BytesPerRow = 32;
+            await NextFrameAsync();
+            if ((long)((RichTextBlock)rows.Children[0]).Tag != 256 || changes != 0)
+            {
+                throw new InvalidOperationException("Reflow should retain the top byte when scrolled away from the caret.");
+            }
+
+            editor.ScrollToOffset(514);
+            await NextFrameAsync();
+            var last = (RichTextBlock)rows.Children[^1];
+            if ((long)last.Tag != 512 || ByteEditor.RowText(last)[109..] != "...")
+            {
+                throw new InvalidOperationException("A short final row should have three ASCII bytes aligned under the full header.");
+            }
+
+            foreach (var invalid in new[] { 0, 257 })
+            {
+                try
+                {
+                    if (invalid == 0)
+                    {
+                        editor.BytesPerRow = invalid;
+                    }
+                    else
+                    {
+                        editor.SetValue(ByteEditor.BytesPerRowProperty, invalid);
+                    }
+
+                    throw new InvalidOperationException("The editor accepted an invalid row width.");
+                }
+                catch (ArgumentOutOfRangeException) when (editor.BytesPerRow == 32)
+                {
+                }
+            }
+        }
+        finally
+        {
+            editor.Document = other.Document = null;
+            host.Children.Remove(editor);
+            host.Children.Remove(other);
+        }
+    }
+
+    private static async Task CheckAutoRowWidthAsync(Grid host)
+    {
+        using var source = new MemoryStream(new byte[4096]);
+        var editor = new ByteEditor
+        {
+            Document = new HexDocument(source),
+            Width = 620,
+            Height = 210,
+            BytesPerRow = 12,
+            BytesPerRowMode = HexEditorBytesPerRowMode.Auto
+        };
+        editor.Highlight(29, 5);
+        editor.Highlights.Add(new HexEditorHighlight(29, 5));
+        var changes = 0;
+        editor.SelectionChanged += (_, _) => changes++;
+        Grid.SetRow(editor, 1);
+        host.Children.Add(editor);
+        try
+        {
+            await NextFrameAsync(() => editor.IsLoaded);
+            var viewport = (ScrollViewer)editor.GetTemplatePart("PART_Viewport");
+            var ruler = (TextBlock)editor.GetTemplatePart("PART_ColumnRuler");
+            var rows = (StackPanel)editor.GetTemplatePart("PART_Rows");
+
+            async Task CheckWidthAsync(int expected)
+            {
+                await NextFrameAsync();
+                host.UpdateLayout();
+                if (editor.ActualBytesPerRow != expected || ruler.Text.Length != 13 + 4 * expected
+                    || (long)((RichTextBlock)rows.Children[1]).Tag - (long)((RichTextBlock)rows.Children[0]).Tag != expected
+                    || editor.SelectionStart != 29 || editor.SelectionLength != 5 || changes != 0)
+                {
+                    throw new InvalidOperationException($"Expected {expected} columns for {editor.BytesPerRowMode}, got {editor.ActualBytesPerRow}.");
+                }
+            }
+
+            double WidthFor(int columns) => editor.ActualWidth - viewport.ActualWidth + editor.Padding.Left + editor.Padding.Right
+                + (13 + 4 * columns + 2) * ruler.ActualWidth / ruler.Text.Length;
+
+            editor.Width = WidthFor(13);
+            await CheckWidthAsync(13);
+            editor.ScrollToOffset(729);
+            editor.Width = WidthFor(17);
+            await CheckWidthAsync(17);
+            editor.Width = WidthFor(13);
+            await CheckWidthAsync(13);
+            if ((long)((RichTextBlock)rows.Children[0]).Tag != 728)
+            {
+                throw new InvalidOperationException("Resizing back and forth should keep the requested byte in the first row.");
+            }
+
+            editor.BytesPerRowMode = HexEditorBytesPerRowMode.PowerOfTwo;
+            await CheckWidthAsync(8);
+            editor.IsReadOnly = true;
+            var scroll = (ScrollBar)editor.GetTemplatePart("PART_RowScroll");
+            var anchor = source.Length - 16 * (long)scroll.ViewportSize;
+            editor.ScrollToOffset(anchor);
+            editor.Width = WidthFor(33);
+            await CheckWidthAsync(32);
+            if (scroll.Value != scroll.Maximum || (long)((RichTextBlock)rows.Children[0]).Tag >= anchor)
+            {
+                throw new InvalidOperationException("Wider rows should move the first row back to fill the last page.");
+            }
+
+            editor.Width = WidthFor(9);
+            await CheckWidthAsync(8);
+            if ((long)((RichTextBlock)rows.Children[0]).Tag != anchor)
+            {
+                throw new InvalidOperationException("Narrowing the last page should restore the requested top byte.");
+            }
+
+            editor.Width = WidthFor(7);
+            await CheckWidthAsync(4);
+            editor.BytesPerRowMode = HexEditorBytesPerRowMode.MultipleOfEight;
+            await CheckWidthAsync(8);
+            if (viewport.ScrollableWidth <= 0 || editor.BytesPerRow != 12)
+            {
+                throw new InvalidOperationException("A narrow viewport should scroll the minimum group and retain the fixed setting.");
+            }
+
+            editor.BytesPerRowMode = HexEditorBytesPerRowMode.Auto;
+            await CheckWidthAsync(7);
+            editor.Padding = new Thickness(editor.Padding.Left + ruler.ActualWidth / ruler.Text.Length * 4, 3,
+                editor.Padding.Right + ruler.ActualWidth / ruler.Text.Length * 4, 3);
+            await CheckWidthAsync(5);
+            editor.CharacterSpacing = 300;
+            await NextFrameAsync();
+            if (editor.ActualBytesPerRow >= 5 || viewport.ScrollableWidth > 1)
+            {
+                throw new InvalidOperationException("Increasing character spacing should fit fewer complete bytes.");
+            }
+
+            editor.ClearValue(ByteEditor.BytesPerRowModeProperty);
+            await CheckWidthAsync(12);
+        }
+        finally
+        {
+            editor.Document = null;
+            host.Children.Remove(editor);
+        }
+    }
+
+    private static async Task CheckLargeRowOffsetsAsync(Grid host)
+    {
+        using var source = new LargeByteSource();
+        var editor = new ByteEditor { Document = new HexDocument(source), BytesPerRow = 32 };
+        const long offset = (5L << 30) + 31;
+        editor.ScrollToOffset(offset);
+        Grid.SetRow(editor, 1);
+        host.Children.Add(editor);
+        try
+        {
+            await NextFrameAsync(() => editor.IsLoaded);
+            var rows = (StackPanel)editor.GetTemplatePart("PART_Rows");
+            if ((long)((RichTextBlock)rows.Children[0]).Tag != offset - 31)
+            {
+                throw new InvalidOperationException("The pending 32-byte row offset was truncated.");
+            }
+
+            editor.Highlight(offset, 2);
+            editor.BytesPerRow = 8;
+            await NextFrameAsync();
+            var row = rows.Children.OfType<RichTextBlock>().Single(item => (long)item.Tag == offset - 7);
+            if (!ByteEditor.RowText(row).StartsWith("0000000140000018", StringComparison.Ordinal)
+                || row.TextHighlighters[ByteEditor.InactiveHighlight].Ranges.Single().StartIndex != 52
+                || editor.SelectionStart != offset || editor.SelectionLength != 2)
+            {
+                throw new InvalidOperationException("The caret or its ASCII selection shifted above 4 GiB.");
+            }
+
+            editor.OffsetPromptAsync = (_, maximum) => Task.FromResult<long?>(maximum);
+            await editor.GoToOffsetAsync();
+            foreach (var width in new[] { 1, 12, 256 })
+            {
+                editor.BytesPerRow = width;
+                await NextFrameAsync();
+                var last = (RichTextBlock)rows.Children[^1];
+                if ((long)last.Tag != long.MaxValue - long.MaxValue % width
+                    || editor.SelectionStart != long.MaxValue || editor.SelectionLength != 0)
+                {
+                    throw new InvalidOperationException($"The final insertion row overflowed at {width} bytes per row.");
+                }
+            }
+        }
+        finally
+        {
+            editor.Document = null;
+            host.Children.Remove(editor);
+        }
+    }
+
+    private sealed class LargeByteSource : MemoryStream
+    {
+        public override long Length => long.MaxValue;
+
+        public override long Position { get; set; }
+
+        public override int Read(Span<byte> buffer)
+        {
+            var count = (int)Math.Min(buffer.Length, this.Length - this.Position);
+            buffer[..count].Clear();
+            this.Position += count;
+            return count;
+        }
+    }
+
     private static async Task CheckCurrentStylingAsync(Grid host)
     {
         using var source = new MemoryStream(new byte[128], writable: false);
@@ -586,8 +892,9 @@ public partial class App
             var ruler = (TextBlock)viewer.GetTemplatePart("PART_ColumnRuler");
             var outline = (SelectionPath)viewer.GetTemplatePart("PART_SelectionOutline");
             var cell = ruler.ActualWidth / ruler.Text.Length;
-            var hexIndex = HexEditorRow.HexStart(8) + 6;
-            var asciiIndex = HexEditorRow.AsciiStart(8) + 2;
+            var layout = new HexEditorRow(8, viewer.BytesPerRow);
+            var hexIndex = layout.HexStart + 6;
+            var asciiIndex = layout.AsciiStart + 2;
             var inlines = ((Paragraph)row.Blocks[0]).Inlines;
             if (row.FontWeight.Weight != FontWeights.Bold.Weight
                 || otherRow.FontWeight.Weight == FontWeights.Bold.Weight
@@ -608,7 +915,7 @@ public partial class App
                 || row.TextHighlighters[ByteEditor.ActiveHighlight].Ranges[0].StartIndex != hexIndex
                 || bands.Children.Count != 16
                 || separators.Children.Count != 3
-                || Math.Abs(Canvas.GetLeft((Border)separators.Children[0]) + 0.5 - (HexEditorRow.HexStart(8) + 11.5) * cell) > 1)
+                || Math.Abs(Canvas.GetLeft((Border)separators.Children[0]) + 0.5 - (layout.HexStart + 11.5) * cell) > 1)
             {
                 throw new InvalidOperationException("Column guides and selection should align with styled glyphs and byte-group boundaries.");
             }
@@ -720,7 +1027,7 @@ public partial class App
 
     private static async Task CheckAppendHoverAsync(Grid host)
     {
-        const int length = HexEditorRow.BytesPerRow + 1;
+        const int length = HexEditorRow.DefaultBytesPerRow + 1;
         using var source = new MemoryStream(new byte[length], writable: false);
         var viewer = new ByteEditor
         {
@@ -738,10 +1045,10 @@ public partial class App
             var ruler = (TextBlock)viewer.GetTemplatePart("PART_ColumnRuler");
             var append = (Border)viewer.GetTemplatePart("PART_AppendHover");
             var hex = (Border)viewer.GetTemplatePart("PART_HexHover");
-            const int appendColumn = length % HexEditorRow.BytesPerRow;
+            const int appendColumn = length % HexEditorRow.DefaultBytesPerRow;
             var cursorProperty = typeof(UIElement).GetProperty("ProtectedCursor", BindingFlags.Instance | BindingFlags.NonPublic)!;
-            var hexStart = HexEditorRow.HexStart(8);
-            var asciiStart = HexEditorRow.AsciiStart(8);
+            var hexStart = new HexEditorRow(8).HexStart;
+            var asciiStart = new HexEditorRow(8).AsciiStart;
 
             void HoverLastRow(int character)
             {
@@ -828,7 +1135,7 @@ public partial class App
     private static async Task CheckPartialBottomRowAsync(Grid host)
     {
         const int rowCount = 20;
-        using var source = new MemoryStream(new byte[rowCount * HexEditorRow.BytesPerRow], writable: false);
+        using var source = new MemoryStream(new byte[rowCount * HexEditorRow.DefaultBytesPerRow], writable: false);
         var viewer = new ByteEditor
         {
             Document = new HexDocument(source),
@@ -858,7 +1165,7 @@ public partial class App
             if (rows.Children.Count != 4
                 || scroll.ViewportSize != 3
                 || scroll.LargeChange != 3
-                || (long)((FrameworkElement)rows.Children[3]).Tag != 3 * HexEditorRow.BytesPerRow)
+                || (long)((FrameworkElement)rows.Children[3]).Tag != 3 * HexEditorRow.DefaultBytesPerRow)
             {
                 throw new InvalidOperationException("The viewer should render a clipped fourth row while keeping a three-row scroll page.");
             }
@@ -867,7 +1174,7 @@ public partial class App
             await NextFrameAsync();
             if (rows.Children.Count != 3
                 || scroll.Maximum != rowCount - 3
-                || (long)((FrameworkElement)rows.Children[2]).Tag != (rowCount - 1) * HexEditorRow.BytesPerRow)
+                || (long)((FrameworkElement)rows.Children[2]).Tag != (rowCount - 1) * HexEditorRow.DefaultBytesPerRow)
             {
                 throw new InvalidOperationException("The last page should end on a full final row.");
             }
@@ -1077,7 +1384,7 @@ public partial class App
             await NextFrameAsync(() => editor.IsLoaded);
             var ruler = (TextBlock)editor.GetTemplatePart("PART_ColumnRuler");
             var header = (Button)editor.GetTemplatePart("HeaderButton");
-            var expected = new string('0', HexEditorRow.AsciiStart(8) + HexEditorRow.BytesPerRow);
+            var expected = new string('0', new HexEditorRow(8).CharacterCount);
             if (ruler.Text != expected)
             {
                 throw new InvalidOperationException("The byte ruler must be initialized even when the template supplies text.");
@@ -1126,7 +1433,7 @@ public partial class App
         catch (TimeoutException error)
         {
             var firstRow = (RichTextBlock)rows.Children[0];
-            var glyph = ByteEditor.RowTextPosition(firstRow, HexEditorRow.HexStart(8), LogicalDirection.Forward)!
+            var glyph = ByteEditor.RowTextPosition(firstRow, new HexEditorRow(8).HexStart, LogicalDirection.Forward)!
                 .GetCharacterRect(LogicalDirection.Forward);
             throw new InvalidOperationException(
                 $"Could not scroll back to the first byte. Horizontal offset {viewport.HorizontalOffset}, prior offset {farColumn}, first glyph {glyph.X}, scrollable width {viewport.ScrollableWidth}.", error);
@@ -1148,7 +1455,7 @@ public partial class App
         }
 
         var row = (RichTextBlock)rows.Children[0];
-        var bounds = ByteEditor.RowTextPosition(row, HexEditorRow.HexStart(8) + 45, LogicalDirection.Forward)!
+        var bounds = ByteEditor.RowTextPosition(row, new HexEditorRow(8).HexStart + 45, LogicalDirection.Forward)!
             .GetCharacterRect(LogicalDirection.Forward);
         var left = row.TransformToVisual(viewport).TransformBounds(bounds).X;
         if (left < -1 || left + bounds.Width > viewport.ViewportWidth + 1)
@@ -1329,14 +1636,14 @@ public partial class App
         var rows = (StackPanel)editor.GetTemplatePart("PART_Rows");
         var outline = (SelectionPath)editor.GetTemplatePart("PART_SelectionOutline");
         var selectionFill = (SelectionPath)editor.GetTemplatePart("PART_SelectionFill");
-        var digits = document.Length > uint.MaxValue ? 16 : 8;
+        var layout = new HexEditorRow(document.Length > uint.MaxValue ? 16 : 8, editor.BytesPerRow);
         if (document.Length > 16)
         {
             editor.Highlight(14, 3);
             await NextFrameAsync();
             host.UpdateLayout();
-            var hex = HexEditorRow.HexStart(digits);
-            var ascii = HexEditorRow.AsciiStart(digits);
+            var hex = layout.HexStart;
+            var ascii = layout.AsciiStart;
             var separate = ((PathGeometry)outline.Data).Figures;
             if (separate.Count != 2)
             {
@@ -1451,7 +1758,7 @@ public partial class App
             throw new InvalidOperationException("Restoring the header should restore the original page size and selection.");
         }
 
-        var farRow = rows.Children.OfType<RichTextBlock>().Single(row => (long)row.Tag == offset - (offset % 16));
+        var farRow = rows.Children.OfType<RichTextBlock>().Single(row => (long)row.Tag == offset - layout.Column(offset));
         if (!editor.Focus(FocusState.Programmatic))
         {
             throw new InvalidOperationException("The sample could not focus the editor.");
@@ -1460,7 +1767,7 @@ public partial class App
         await NextFrameAsync();
         host.UpdateLayout();
         var caret = (Border)editor.GetTemplatePart("PART_EditCaret");
-        var character = HexEditorRow.HexStart(digits) + ((int)(offset % 16) * 3);
+        var character = layout.HexStart + layout.Column(offset) * 3;
         var expected = ByteEditor.RowTextPosition(farRow, character, LogicalDirection.Forward)!.GetCharacterRect(LogicalDirection.Forward);
         var actual = caret.TransformToVisual(farRow).TransformPoint(default);
         if (caret.Visibility != Visibility.Visible

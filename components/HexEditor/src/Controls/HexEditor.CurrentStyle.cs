@@ -106,12 +106,12 @@ public partial class HexEditor
 
     private void UpdateCurrentText(RichTextBlock row, long offset)
     {
-        var currentRow = offset / HexEditorRow.BytesPerRow == this._buffer.Caret / HexEditorRow.BytesPerRow;
+        var currentRow = this._layout.RowIndex(offset) == this._layout.RowIndex(this._buffer.Caret);
         var style = currentRow ? this.CurrentRowFontStyle : FontStyle.Normal;
         var weight = currentRow ? this.CurrentRowFontWeight : FontWeights.Normal;
-        var column = (int)(this._buffer.Caret % HexEditorRow.BytesPerRow);
-        var hex = HexEditorRow.HexStart(this._digits) + column * 3;
-        var ascii = HexEditorRow.AsciiStart(this._digits) + column;
+        var column = this._layout.Column(this._buffer.Caret);
+        var hex = this._layout.HexStart + column * 3;
+        var ascii = this._layout.AsciiStart + column;
         var content = GetRowContent(row);
         content.ApplyRowStyle(row, style, weight);
         var hasByte = ascii < content.Text.Length;
@@ -170,7 +170,7 @@ public partial class HexEditor
         }
 
         layer.Visibility = Visibility.Visible;
-        var rowIndex = this._buffer.Caret / HexEditorRow.BytesPerRow - this._firstRow;
+        var rowIndex = this._layout.RowIndex(this._buffer.Caret) - this.FirstRow;
         if (rowBrush is not null && rowIndex >= 0 && rowIndex < this.Rows.Children.Count)
         {
             var row = this.GetRow((int)rowIndex);
@@ -184,13 +184,13 @@ public partial class HexEditor
 
         if (columnBrush is not null && this.CellWidth > 0)
         {
-            var column = (int)(this._buffer.Caret % HexEditorRow.BytesPerRow);
+            var column = this._layout.Column(this._buffer.Caret);
             var cell = this.CellWidth;
             var height = this.Rows.ActualHeight;
             Position(hexFill, columnBrush,
-                new Rect((HexEditorRow.HexStart(this._digits) + column * 3 - 0.5) * cell, 0, cell * 3, height));
+                new Rect((this._layout.HexStart + column * 3 - 0.5) * cell, 0, cell * 3, height));
             Position(asciiFill, columnBrush,
-                new Rect((HexEditorRow.AsciiStart(this._digits) + column) * cell, 0, cell, height));
+                new Rect((this._layout.AsciiStart + column) * cell, 0, cell, height));
         }
         else
         {

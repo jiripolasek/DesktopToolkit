@@ -254,8 +254,8 @@ internal static class GalleryCatalog
             ]),
         new(
             "hex-editor", "Hex Editor", "View and edit bytes in a seekable stream.", "HexEditor", "\uE943",
-            "HexEditor HexDocument HexEditorHighlight area highlights binary bytes offset ASCII editor viewer selection ScrollToOffset " +
-            "ColumnBandSize ByteSeparatorInterval undo redo history",
+            "HexEditor HexDocument HexEditorHighlight area highlights hex binary bytes per row offset ASCII editor viewer selection ScrollToOffset " +
+            "BytesPerRow BytesPerRowMode ColumnBandSize ByteSeparatorInterval undo redo history",
             "JPSoftworks.DesktopToolkit.Controls",
             "Assign a HexDocument to Document and keep its backing stream open while editing.", [
                 GalleryLink.ForComponentDocumentation("hex-editor"),
@@ -264,7 +264,7 @@ internal static class GalleryCatalog
             ], [
                 new(
                     "Edit a byte buffer",
-                    "Type a hex byte or switch to ASCII with F6. Change the editing mode to try fixed-length or read-only viewing.",
+                    "Type a hex byte or switch to ASCII with F6. Select a range, then change the bytes per row to see it wrap.",
                     () => new HexEditorExample(), preview => ((HexEditorExample)preview).TakeSampleControls()),
                 new(
                     "Highlight byte ranges",

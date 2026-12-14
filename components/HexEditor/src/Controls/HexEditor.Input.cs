@@ -111,7 +111,6 @@ public partial class HexEditor
         var ctrl = IsDown(VirtualKey.Control);
         var shift = IsDown(VirtualKey.Shift);
         var caret = this._buffer.Caret;
-        var row = caret - (caret % HexEditorRow.BytesPerRow);
         switch (args.Key)
         {
             case VirtualKey.F6 when !ctrl:
@@ -154,19 +153,20 @@ public partial class HexEditor
                 args.Handled = true;
                 return;
             case VirtualKey.Home:
-                this._buffer.MoveTo(ctrl ? 0 : row, extend: shift);
+                this._buffer.MoveTo(ctrl ? 0 : caret - this._layout.Column(caret), extend: shift);
                 break;
             case VirtualKey.End:
-                this._buffer.MoveTo(ctrl ? this._buffer.LastPosition : row + HexEditorRow.BytesPerRow - 1, extend: shift);
+                var remaining = this._layout.BytesPerRow - 1 - this._layout.Column(caret);
+                this._buffer.MoveBy(ctrl ? this._buffer.LastPosition - caret : remaining, extend: shift);
                 break;
             default:
-                var page = (long)this._pageRows * HexEditorRow.BytesPerRow;
+                var page = (long)this._pageRows * this._layout.BytesPerRow;
                 var delta = args.Key switch
                 {
                     VirtualKey.Left => -1,
                     VirtualKey.Right => 1,
-                    VirtualKey.Up => -HexEditorRow.BytesPerRow,
-                    VirtualKey.Down => HexEditorRow.BytesPerRow,
+                    VirtualKey.Up => -this._layout.BytesPerRow,
+                    VirtualKey.Down => this._layout.BytesPerRow,
                     VirtualKey.PageUp => -page,
                     VirtualKey.PageDown => page,
                     _ => 0L
@@ -190,7 +190,7 @@ public partial class HexEditor
     /// <summary>Opens the host's offset prompt or the built-in hexadecimal input.</summary>
     public async Task GoToOffsetAsync()
     {
-        if (!this.IsLoaded || !this.IsEnabled || this.RowCount == 0 || this._offsetRequest is not null)
+        if (!this.IsLoaded || !this.IsEnabled || this.LastRow < 0 || this._offsetRequest is not null)
         {
             return;
         }
@@ -274,7 +274,7 @@ public partial class HexEditor
 
     private void ApplyOffset(long offset)
     {
-        if (offset < 0 || offset > this._buffer.LastPosition || this.RowCount == 0)
+        if (offset < 0 || offset > this._buffer.LastPosition || this.LastRow < 0)
         {
             this.ShowStatus(WinUIResourceStrings.FormatDefault("OffsetOutOfRange", this._buffer.LastPosition));
             return;
@@ -355,15 +355,16 @@ public partial class HexEditor
         }
 
         var character = (int)(local.X / cell);
-        if (!HexEditorRow.TryGetColumn(character, this._digits, out var column, out var ascii)
-            || (exact && !ascii && (character - HexEditorRow.HexStart(this._digits)) % 3 == 2))
+        if (!this._layout.TryGetColumn(character, out var column, out var ascii)
+            || column > this._buffer.LastPosition - start
+            || (exact && !ascii && (character - this._layout.HexStart) % 3 == 2))
         {
             return null;
         }
 
         var offset = start + column;
         var append = includeAppend && offset == this._buffer.Length && this.IsEnabled && this._buffer.CanWriteByte(offset);
-        return (exact ? offset < this._buffer.Length || append : offset <= this._buffer.LastPosition) ? (offset, ascii) : null;
+        return !exact || offset < this._buffer.Length || append ? (offset, ascii) : null;
     }
 
     private bool SelectAt(Point point, bool extend)
@@ -448,19 +449,20 @@ public partial class HexEditor
 
     private void ExtendDragSelectionAtEdge()
     {
-        if (!this.IsLoaded || !this._templateReady || !this.IsEnabled || this.RowCount == 0)
+        if (!this.IsLoaded || !this._templateReady || !this.IsEnabled || this.LastRow < 0)
         {
             this._dragScrollTimer.Stop();
             return;
         }
 
-        this._firstRow = Math.Clamp(this._firstRow + this._dragScrollDirection, 0, this.MaxFirstRow);
+        this.FirstRow += Math.Clamp(this._dragScrollDirection, -this.FirstRow, this.MaxFirstRow - this.FirstRow);
         var edge = this._dragScrollDirection < 0
-            ? this._firstRow
-            : this._firstRow + Math.Min(this._pageRows, this.RowCount - this._firstRow) - 1;
-        var column = this._buffer.Caret % HexEditorRow.BytesPerRow;
-        this._buffer.MoveTo((edge * HexEditorRow.BytesPerRow) + column, extend: true);
-        if (this._firstRow == (this._dragScrollDirection < 0 ? 0 : this.MaxFirstRow))
+            ? this.FirstRow
+            : this.FirstRow + Math.Min(this._pageRows - 1, this.LastRow - this.FirstRow);
+        var start = this._layout.RowOffset(edge);
+        var column = this._layout.Column(this._buffer.Caret);
+        this._buffer.MoveTo(start + Math.Min(column, this._buffer.LastPosition - start), extend: true);
+        if (this.FirstRow == (this._dragScrollDirection < 0 ? 0 : this.MaxFirstRow))
         {
             this._dragScrollTimer.Stop();
         }
@@ -502,7 +504,7 @@ public partial class HexEditor
 
     internal bool TryScrollWheel(int delta)
     {
-        if ((delta > 0 && this._firstRow > 0) || (delta < 0 && this._firstRow < this.MaxFirstRow))
+        if ((delta > 0 && this.FirstRow > 0) || (delta < 0 && this.FirstRow < this.MaxFirstRow))
         {
             this.Pan(-delta / 120.0 * 3 * this.RowHeight);
             return true;
@@ -554,7 +556,7 @@ public partial class HexEditor
         }
     }
 
-    private string FormatOffset(long offset) => "0x" + offset.ToString(this._digits == 8 ? "X8" : "X16", CultureInfo.InvariantCulture);
+    private string FormatOffset(long offset) => "0x" + offset.ToString(this._layout.Digits == 8 ? "X8" : "X16", CultureInfo.InvariantCulture);
 
     private void CopyHex_Click(object sender, RoutedEventArgs args) => this.Copy(false);
 

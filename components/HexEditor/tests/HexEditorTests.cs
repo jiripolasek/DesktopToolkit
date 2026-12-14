@@ -63,12 +63,77 @@ internal static class HexEditorTests
         CheckHistory(check);
         CheckLargeEditRetention(check);
 
-        var line = HexEditorRow.Format([0, (byte)'-', (byte)' '], 0, 8);
+        CheckRowLayout(check);
+    }
+
+    private static void CheckRowLayout(Action<bool, string> check)
+    {
+        var standard = new HexEditorRow(8);
+        var line = standard.Format([0, (byte)'-', (byte)' '], 0);
         check(
-            line[HexEditorRow.HexStart(8)..HexEditorRow.AsciiStart(8)].TrimEnd() == "00 2D 20"
-            && line[HexEditorRow.AsciiStart(8)..] == ".- "
-            && HexEditorRow.Format([], 16, 8).TrimEnd() == "00000010",
+            standard.BytesPerRow == 16 && standard.AsciiStart == 61
+            && line[standard.HexStart..standard.AsciiStart].TrimEnd() == "00 2D 20"
+            && line[standard.AsciiStart..] == ".- "
+            && standard.Format([], 16).TrimEnd() == "00000010",
             "Partial and empty rows contain only real bytes, including a trailing ASCII space");
+
+        const double cell = 8.5;
+        var space = (13 + 4 * 29) * cell;
+        check(
+            standard.FitBytesPerRow(space, cell, HexEditorBytesPerRowMode.Auto) == 29
+            && standard.FitBytesPerRow(space - 0.1, cell, HexEditorBytesPerRowMode.Auto) == 28
+            && new HexEditorRow(16).FitBytesPerRow(space, cell, HexEditorBytesPerRowMode.Auto) == 27
+            && standard.FitBytesPerRow(space, cell, HexEditorBytesPerRowMode.PowerOfTwo) == 16
+            && standard.FitBytesPerRow(space, cell, HexEditorBytesPerRowMode.MultipleOfEight) == 24,
+            "Automatic widths account for address digits and round down to a whole row group");
+
+        const double rulerWidth = 623;
+        var measuredCell = rulerWidth / standard.CharacterCount;
+        foreach (var mode in new[] { HexEditorBytesPerRowMode.Auto, HexEditorBytesPerRowMode.PowerOfTwo, HexEditorBytesPerRowMode.MultipleOfEight })
+        {
+            check(
+                standard.FitBytesPerRow(rulerWidth, measuredCell, mode) == 16
+                && standard.FitBytesPerRow(rulerWidth - 0.001, measuredCell, mode) == (mode == HexEditorBytesPerRowMode.Auto ? 15 : 8),
+                $"{mode} fits the exact 16-byte ruler width and rounds down just below it");
+        }
+
+        check(
+            standard.FitBytesPerRow(0, cell, HexEditorBytesPerRowMode.Auto) == 1
+            && standard.FitBytesPerRow(0, cell, HexEditorBytesPerRowMode.PowerOfTwo) == 1
+            && standard.FitBytesPerRow(0, cell, HexEditorBytesPerRowMode.MultipleOfEight) == 8
+            && standard.FitBytesPerRow(100000, cell, HexEditorBytesPerRowMode.Auto) == 256,
+            "Automatic widths keep their minimum group and cap the last header at FF");
+
+        foreach (var width in new[] { 1, 8, 12, 16, 32, 256 })
+        {
+            var layout = new HexEditorRow(16, width);
+            var bytes = Enumerable.Repeat((byte)'Z', width).ToArray();
+            var full = layout.Format(bytes, 1L << 32);
+            var ascii = 21 + 3 * width;
+            check(
+                full.StartsWith("0000000100000000   5A", StringComparison.Ordinal)
+                && full[ascii..] == new string('Z', width)
+                && full.Length == layout.CharacterCount
+                && layout.Format([0x41], 0)[ascii..] == "A",
+                $"Full and partial {width}-byte rows align the ASCII pane after the last hex column");
+
+            var last = width - 1;
+            var lastHex = 19 + 3 * last;
+            check(
+                layout.TryGetColumn(lastHex + 1, out var column, out var isAscii) && column == last && !isAscii
+                && !layout.TryGetColumn(lastHex + 2, out _, out _)
+                && !layout.TryGetColumn(ascii - 1, out _, out _)
+                && layout.TryGetColumn(ascii + last, out column, out isAscii) && column == last && isAscii
+                && !layout.TryGetColumn(ascii + width, out _, out _),
+                $"Pointer positions distinguish both panes and the gap at {width} bytes per row");
+
+            var row = layout.RowIndex(long.MaxValue);
+            check(
+                layout.RowOffset(row) == long.MaxValue - long.MaxValue % width
+                && layout.Column(long.MaxValue) == long.MaxValue % width
+                && layout.RowOffset(row - 1) == layout.RowOffset(row) - width,
+                $"The last address and preceding row retain 64-bit precision at width {width}");
+        }
     }
 
     private static void CheckHostEdits(Action<bool, string> check)
@@ -686,7 +751,7 @@ internal static class HexEditorTests
         editor.Select(long.MaxValue - 1, long.MaxValue);
         var beforeLast = source.BytesRead;
         document.Read(editor.Caret, row);
-        var line = HexEditorRow.Format(row[..1], editor.Caret, 16);
+        var line = new HexEditorRow(16).Format(row[..1], editor.Caret);
         check(
             line.StartsWith("7FFFFFFFFFFFFFFE", StringComparison.Ordinal) && source.BytesRead <= beforeLast + 8192,
             "The last byte displays its full address with bounded I/O");

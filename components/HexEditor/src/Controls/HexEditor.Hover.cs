@@ -130,14 +130,14 @@ public partial class HexEditor
             return;
         }
 
-        var index = (int)(target.Offset / HexEditorRow.BytesPerRow - this._firstRow);
+        var index = (int)(this._layout.RowIndex(target.Offset) - this.FirstRow);
         var row = this.GetRow(index);
-        var column = (int)(target.Offset % HexEditorRow.BytesPerRow);
+        var column = this._layout.Column(target.Offset);
         appendHover.Visibility = append ? Visibility.Visible : Visibility.Collapsed;
         hexHover.Visibility = asciiHover.Visibility = append ? Visibility.Collapsed : Visibility.Visible;
         if (append)
         {
-            var character = target.Ascii ? HexEditorRow.AsciiStart(this._digits) + column : HexEditorRow.HexStart(this._digits) + column * 3;
+            var character = target.Ascii ? this._layout.AsciiStart + column : this._layout.HexStart + column * 3;
             var cell = this.CellWidth;
             var origin = row.TransformToVisual(this.Rows).TransformPoint(new Point(character * cell, 0));
             PlaceMark(appendHover, new Rect(origin.X, origin.Y, (target.Ascii ? 1 : 2) * cell, row.ActualHeight));
@@ -145,8 +145,8 @@ public partial class HexEditor
             return;
         }
 
-        PlaceMark(hexHover, this.RangeBounds(row, HexEditorRow.HexStart(this._digits) + column * 3, 2));
-        PlaceMark(asciiHover, this.RangeBounds(row, HexEditorRow.AsciiStart(this._digits) + column, 1));
+        PlaceMark(hexHover, this.RangeBounds(row, this._layout.HexStart + column * 3, 2));
+        PlaceMark(asciiHover, this.RangeBounds(row, this._layout.AsciiStart + column, 1));
         var selected = target.Offset >= this.SelectionStart && target.Offset - this.SelectionStart < this.SelectionLength;
         hexHover.ClearValue(Border.BorderBrushProperty);
         asciiHover.ClearValue(Border.BorderBrushProperty);
