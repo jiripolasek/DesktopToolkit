@@ -5,6 +5,7 @@
 using System.ComponentModel;
 using Markdig.Syntax;
 using Microsoft.Graphics.Canvas;
+using Microsoft.Graphics.Canvas.UI;
 using Microsoft.Graphics.Canvas.UI.Xaml;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
@@ -926,99 +927,105 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         this._highContrast = this._accessibilitySettings.HighContrast;
         this._themeColors.ColorValuesChanged += this.CheckContrast;
         AutomationProperties.SetAccessibilityView(canvas, AccessibilityView.Raw);
-        canvas.CreateResources += (_, _) =>
+        canvas.CreateResources += this.OnCanvasCreateResources;
+        canvas.SizeChanged += this.OnCanvasSizeChanged;
+        canvas.Draw += this.OnCanvasDraw;
+        this.DocumentSurface.Children.Insert(0, canvas);
+    }
+
+    private void OnCanvasCreateResources(CanvasControl canvas, CanvasCreateResourcesEventArgs args)
+    {
+        if (this._canvas == canvas)
         {
-            if (this._canvas == canvas)
-            {
-                this.ResetGraphics();
-            }
-        };
-        canvas.SizeChanged += (_, e) =>
+            this.ResetGraphics();
+        }
+    }
+
+    private void OnCanvasSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        if (ReferenceEquals(this._canvas, sender) && (args.NewSize.Width < 1 || args.NewSize.Height < 1))
         {
-            if (this._canvas == canvas && (e.NewSize.Width < 1 || e.NewSize.Height < 1))
-            {
-                this.ClearLinkIconImages();
-            }
-        };
-        canvas.Draw += (_, e) =>
+            this.ClearLinkIconImages();
+        }
+    }
+
+    private void OnCanvasDraw(CanvasControl canvas, CanvasDrawEventArgs e)
+    {
+        if (this._canvas != canvas || this._sourceSurface is not null || this._repairPending)
         {
-            if (this._canvas != canvas || this._sourceSurface is not null || this._repairPending)
+            return;
+        }
+
+        try
+        {
+            this.ArrangeDocument();
+            if (this._repairPending)
             {
                 return;
             }
 
-            try
+            if (this._arranged != this.Session.Document)
             {
-                this.ArrangeDocument();
-                if (this._repairPending)
-                {
-                    return;
-                }
+                canvas.Invalidate();
+                return;
+            }
 
-                if (this._arranged != this.Session.Document)
+            this._layout?.Draw(
+                e.DrawingSession, this.Session.Document, this.Session.Selection, this.ScrollOffset, canvas.ActualHeight,
+                this._input.FocusState != FocusState.Unfocused && this._caret, this._trailing,
+                this._input.FocusState != FocusState.Unfocused && !this.IsReadOnly, this.Bitmap, this.LinkIconBitmap, this.HoveredLink);
+            if (this._selectionDrop is { } drop && this._dragDocument == this.Session.Document && this._layout is { } layout)
+            {
+                var rect = layout.VisibleCaret(this.Session.Document, drop.Position, drop.Trailing);
+                if (rect.Width > 0)
                 {
-                    canvas.Invalidate();
-                    return;
-                }
-
-                this._layout?.Draw(
-                    e.DrawingSession, this.Session.Document, this.Session.Selection, this.ScrollOffset, canvas.ActualHeight,
-                    this._input.FocusState != FocusState.Unfocused && this._caret, this._trailing,
-                    this._input.FocusState != FocusState.Unfocused && !this.IsReadOnly, this.Bitmap, this.LinkIconBitmap, this.HoveredLink);
-                if (this._selectionDrop is { } drop && this._dragDocument == this.Session.Document && this._layout is { } layout)
-                {
-                    var rect = layout.VisibleCaret(this.Session.Document, drop.Position, drop.Trailing);
-                    if (rect.Width > 0)
-                    {
-                        rect.Y -= this.ScrollOffset;
-                        rect.Width = 3;
-                        e.DrawingSession.FillRectangle(rect, layout.Ink.Link);
-                    }
-                }
-
-                // A pointed grip or breadcrumb level outlines its block; an open breadcrumb outlines the grip's block.
-                var grip = this._heldHandle ?? this._pointedGrip;
-                var group = this._pressedBlock
-                            ?? (grip is { Visibility: Visibility.Visible } ? grip.Block : null)
-                            ?? (this.CrumbsShown && this._blockHandle.Visibility == Visibility.Visible ? this._blockHandle.Block : null)
-                            ?? this.Session.SelectedBlock;
-                if (group is not null && group.Document == this._arranged && this._layout is { } arranged)
-                {
-                    var bounds = arranged.BlockHighlightBounds(group);
-                    bounds.Y -= this.ScrollOffset;
-                    e.DrawingSession.DrawRoundedRectangle(bounds, 3, 3, arranged.Ink.Link, 1);
-                }
-
-                if (this._handleDropMark is { } mark && this._layout is not null)
-                {
-                    if (this._dropParent is { } parent && parent.Document == this._arranged && parent != this._movingBlock?.Parent)
-                    {
-                        var target = this._layout.BlockBounds(parent);
-                        target.Y -= this.ScrollOffset;
-                        e.DrawingSession.DrawRoundedRectangle(target, 3, 3, this._layout.Ink.Link, 1);
-                    }
-
-                    mark.Y -= this.ScrollOffset;
-                    e.DrawingSession.FillRectangle(mark, this._layout.Ink.Link);
-                }
-
-                if (this._insertMark is { } insert && this._layout is not null && this._heldHandle is null)
-                {
-                    insert.Y -= this.ScrollOffset;
-                    e.DrawingSession.FillRectangle(insert, this._layout.Ink.Link);
-                }
-
-                if (this._layout is not null)
-                {
-                    this._layout.ActivePart = null;
+                    rect.Y -= this.ScrollOffset;
+                    rect.Width = 3;
+                    e.DrawingSession.FillRectangle(rect, layout.Ink.Link);
                 }
             }
-            catch (Exception error) when (MarkdownRecoveryLog.CanRecover(error))
+
+            // A pointed grip or breadcrumb level outlines its block; an open breadcrumb outlines the grip's block.
+            var grip = this._heldHandle ?? this._pointedGrip;
+            var group = this._pressedBlock
+                        ?? (grip is { Visibility: Visibility.Visible } ? grip.Block : null)
+                        ?? (this.CrumbsShown && this._blockHandle.Visibility == Visibility.Visible ? this._blockHandle.Block : null)
+                        ?? this.Session.SelectedBlock;
+            if (group is not null && group.Document == this._arranged && this._layout is { } arranged)
             {
-                this.RecoverSurface(MarkdownFailureStage.Rendering, error);
+                var bounds = arranged.BlockHighlightBounds(group);
+                bounds.Y -= this.ScrollOffset;
+                e.DrawingSession.DrawRoundedRectangle(bounds, 3, 3, arranged.Ink.Link, 1);
             }
-        };
-        this.DocumentSurface.Children.Insert(0, canvas);
+
+            if (this._handleDropMark is { } mark && this._layout is not null)
+            {
+                if (this._dropParent is { } parent && parent.Document == this._arranged && parent != this._movingBlock?.Parent)
+                {
+                    var target = this._layout.BlockBounds(parent);
+                    target.Y -= this.ScrollOffset;
+                    e.DrawingSession.DrawRoundedRectangle(target, 3, 3, this._layout.Ink.Link, 1);
+                }
+
+                mark.Y -= this.ScrollOffset;
+                e.DrawingSession.FillRectangle(mark, this._layout.Ink.Link);
+            }
+
+            if (this._insertMark is { } insert && this._layout is not null && this._heldHandle is null)
+            {
+                insert.Y -= this.ScrollOffset;
+                e.DrawingSession.FillRectangle(insert, this._layout.Ink.Link);
+            }
+
+            if (this._layout is not null)
+            {
+                this._layout.ActivePart = null;
+            }
+        }
+        catch (Exception error) when (MarkdownRecoveryLog.CanRecover(error))
+        {
+            this.RecoverSurface(MarkdownFailureStage.Rendering, error);
+        }
     }
 
     private void CheckContrast(UISettings sender, object args)
@@ -1062,6 +1069,9 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         this.ResetGraphics();
         if (canvas is not null)
         {
+            canvas.CreateResources -= this.OnCanvasCreateResources;
+            canvas.SizeChanged -= this.OnCanvasSizeChanged;
+            canvas.Draw -= this.OnCanvasDraw;
             this.DocumentSurface.Children.Remove(canvas);
             canvas.RemoveFromVisualTree();
         }
