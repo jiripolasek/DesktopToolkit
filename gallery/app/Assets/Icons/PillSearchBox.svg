@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="plum" x1="0" y1="0" x2="0.6" y2="1">
+      <stop stop-color="#F387F6" />
+      <stop offset="1" stop-color="#7134D0" />
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0.6" y2="1">
+      <stop stop-color="#D8FAFF" />
+      <stop offset="1" stop-color="#82C4FF" />
+    </linearGradient>
+  </defs>
+  <rect x="1" y="5" width="22" height="14" rx="7" fill="url(#glass)" />
+  <path d="M10.5 13.5L13 16" fill="none" stroke="#5137AA" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="8.5" cy="11.5" r="3.25" fill="#F0FCFF" stroke="url(#plum)" stroke-width="2.1" />
+</svg>

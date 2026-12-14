@@ -11,6 +11,7 @@ using JPSoftworks.DesktopToolkit.Styles.Samples;
 using JPSoftworks.DesktopToolkit.ToastWindows.Samples;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace JPSoftworks.DesktopToolkit.Gallery;
 
@@ -18,6 +19,7 @@ internal sealed record GalleryComponent(
     string Id,
     string Title,
     string Description,
+    string IconName,
     string Glyph,
     string SearchTerms,
     string ApiNamespace,
@@ -28,7 +30,7 @@ internal sealed record GalleryComponent(
     bool UseExamplePicker = false)
 {
     public GalleryDestination Destination => new(
-        this.Title, typeof(ControlPage), this.Description, this.SearchTerms, ComponentId: this.Id, Glyph: this.Glyph,
+        this.Title, typeof(ControlPage), this.Description, this.SearchTerms, this.IconName, this.Glyph, this.Id,
         IsExperimental: this.IsExperimental);
 }
 
@@ -37,31 +39,52 @@ internal sealed record GalleryDestination(
     Type PageType,
     string Description,
     string SearchTerms,
-    string? ComponentId = null,
+    string IconName,
     string? Glyph = null,
-    string? IconResource = null,
+    string? ComponentId = null,
     bool IsExperimental = false)
 {
     public string Id => this.ComponentId ?? this.PageType.Name;
 
     public string DisplayTitle => this.IsExperimental ? $"{this.Title} (Experimental)" : this.Title;
 
-    [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
-    public IconElement CreateIcon()
+    public static ImageIcon CreateColorIcon(string iconName, double size) => new()
     {
-        if (this.IconResource is { } resource
-            && Application.Current.Resources.TryGetValue(resource, out var value)
+        Source = new SvgImageSource(new Uri($"ms-appx:///Assets/Icons/{iconName}.svg")),
+        Width = size,
+        Height = size,
+    };
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
+    public IconElement CreateIcon(double size, bool highContrast)
+    {
+        if (!highContrast)
+        {
+            return CreateColorIcon(this.IconName, size);
+        }
+
+        if (this.Glyph is null
+            && Application.Current.Resources.TryGetValue($"{this.IconName}Icon", out var value)
             && value is DataTemplate template
-            && GalleryIcon.CreateIcon(template, 16) is { } icon)
+            && GalleryIcon.CreateIcon(template, size) is { } icon)
         {
             return icon;
         }
 
-        return new FontIcon { Glyph = this.Glyph ?? "\uE9D9", FontSize = 16 };
+        return new FontIcon { Glyph = this.Glyph ?? "\uE9D9", FontSize = size };
     }
 }
 
 internal sealed record GallerySection(string Title, GalleryDestination[] Destinations);
+
+internal sealed record GallerySuggestion(GalleryDestination? Destination)
+{
+    public bool HasIcon => this.Destination is not null;
+
+    public string Title => this.Destination?.DisplayTitle ?? "No matching controls";
+
+    public override string ToString() => this.Title;
+}
 
 internal sealed record GalleryExample(
     string Title,
@@ -76,7 +99,7 @@ internal static class GalleryCatalog
     public static GalleryComponent[] Components { get; } =
     [
         new(
-            "property-grid", "Property grid", "Inspect and edit the properties of one or more objects.", "\uE80A",
+            "property-grid", "Property grid", "Inspect and edit the properties of one or more objects.", "PropertyGrid", "\uE80A",
             "PropertyGrid inspector nested properties editor validation undo reset", "JPSoftworks.DesktopToolkit.Controls",
             "Import JPSoftworks.DesktopToolkit.PropertyEditing for [GeneratePropertySheet] and property descriptors. " +
             "Set SelectedObject or SelectedObjects and handle PropertyEditCompleted to integrate with your undo history.", [
@@ -133,7 +156,7 @@ internal static class GalleryCatalog
             ], UseExamplePicker: true),
         new(
             "calendar-date-range-picker", "Calendar date range picker",
-            "Pick an inclusive range with presets, date limits, and custom flyout content.", "\uE787",
+            "Pick an inclusive range with presets, date limits, and custom flyout content.", "CalendarDateRangePicker", "\uE787",
             "CalendarDateRangePicker calendar date ranges reporting filter presets bounds blackout", "JPSoftworks.DesktopToolkit.Controls",
             "Bind Selection in two-way mode to receive the committed range.", [
                 GalleryLink.ForComponentDocumentation("date-time", "#calendardaterangepicker"),
@@ -156,7 +179,7 @@ internal static class GalleryCatalog
             ]),
         new(
             "column-list-view", "Column list view",
-            "Display a virtualized list with configurable columns and inline editing.", "\uE8FD",
+            "Display a virtualized list with configurable columns and inline editing.", "ColumnListView", "\uE8FD",
             "ColumnListView details table rows sorting resize reorder auto-fit selection", "JPSoftworks.DesktopToolkit.Controls",
             "Declare the columns and set ItemsSource. Handle SortRequested to apply the sort to your data.", [
                 GalleryLink.ForComponentDocumentation("column-list-view"),
@@ -169,7 +192,7 @@ internal static class GalleryCatalog
                     () => new ColumnListViewExample()),
             ]),
         new(
-            "dialogs", "Dialogs", "Show a confirmation or form in the app or in a separate window.", "\uE737",
+            "dialogs", "Dialogs", "Show a confirmation or form in the app or in a separate window.", "Dialogs", "\uE737",
             "Dialog DialogLayout DialogPresenter content confirmation form modal modeless non-modal window find registry filters",
             "JPSoftworks.DesktopToolkit.Controls",
             "Use Dialog for native WinUI buttons or DialogLayout for the same heading and commands in both hosts. " +
@@ -186,7 +209,7 @@ internal static class GalleryCatalog
                 new("Inline validation", "Clear the preset name and choose Create to see how Dialog shows an error and returns focus to the field.", () => new DialogExample()),
             ]),
         new(
-            "info-label", "Help Tooltips", "Add a tooltip icon beside a label or other content.", "\uE946",
+            "info-label", "Help Tooltips", "Add a tooltip icon beside a label or other content.", "InfoLabel", "\uE946",
             "InfoLabel info label information help tooltip caption field", "JPSoftworks.DesktopToolkit.Controls",
             "Set InfoLabel.Description to the help text and place the control beside the field or label it describes.", [
                 GalleryLink.ForComponentDocumentation("info-label"),
@@ -197,7 +220,7 @@ internal static class GalleryCatalog
                 new("Formatted tooltip", "Use DescriptionContent to add a heading and paragraph.", () => new FormattedInfoLabelExample()),
             ]),
         new(
-            "key-visual", "Keyboard Shortcuts", "Display themed keycaps and let users edit keyboard shortcuts.", "\uE765",
+            "key-visual", "Keyboard Shortcuts", "Display themed keycaps and let users edit keyboard shortcuts.", "KeyVisual", "\uE765",
             "KeyVisual keyboard keycap shortcut hotkey glyph modifier editor capture", "JPSoftworks.DesktopToolkit.Controls",
             "Use ShortcutPresenter to display a shortcut and ShortcutEditor to capture and validate a new one.", [
                 GalleryLink.ForComponentDocumentation("key-visual"),
@@ -219,7 +242,7 @@ internal static class GalleryCatalog
                     () => new AsyncShortcutEditorExample()),
             ]),
         new(
-            "hex-editor", "Hex Editor", "View and edit bytes in a seekable stream.", "\uE943",
+            "hex-editor", "Hex Editor", "View and edit bytes in a seekable stream.", "HexEditor", "\uE943",
             "HexEditor HexDocument hex binary bytes offset ASCII editor viewer", "JPSoftworks.DesktopToolkit.Controls",
             "Assign a HexDocument to Document and keep its backing stream open while editing.", [
                 GalleryLink.ForComponentDocumentation("hex-editor"),
@@ -232,7 +255,7 @@ internal static class GalleryCatalog
                     () => new HexEditorExample(), preview => ((HexEditorExample)preview).TakeSampleControls()),
             ]),
         new(
-            "markdown-editor", "Markdown editor", "Edit a README on a native Win2D document surface.", "\uE70F",
+            "markdown-editor", "Markdown editor", "Edit a README on a native Win2D document surface.", "MarkdownEditor", "\uE70F",
             "MarkdownEditor Win2D GitHub rich text editor syntax outline headings lists links images tables Mermaid diagram flowchart accessibility notepad pad",
             "JPSoftworks.DesktopToolkit.Controls", "Bind MarkdownEditor.Text in two-way mode to edit a document.", [
                 GalleryLink.ForComponentSource("Markdown"),
@@ -246,7 +269,7 @@ internal static class GalleryCatalog
                 new("Markdown Pad", "Open the notepad-style README editor in its own window.", () => new MarkdownPadExample()),
             ], IsExperimental: true),
         new(
-            "markdown-viewer", "Markdown viewer", "Read and select Markdown in a native WinUI document.", "\uE8A5",
+            "markdown-viewer", "Markdown viewer", "Read and select Markdown in a native WinUI document.", "MarkdownViewer", "\uE8A5",
             "MarkdownViewer markdown readme reader hyperlinks link icons inline tokens person badge context menu registry images tables lists code Mermaid diagram sequence tree view outline table of contents navigation",
             "JPSoftworks.DesktopToolkit.Controls",
             "Share a MarkdownDocumentSnapshot between the viewer and a TreeView bound to its Outline.", [
@@ -266,7 +289,7 @@ internal static class GalleryCatalog
                     () => new MarkdownToolkitExample()),
             ], IsExperimental: true),
         new(
-            "omnibox", "Omnibox", "Search, run scoped commands, or edit and submit an address.", "\uE721",
+            "omnibox", "Omnibox", "Search, run scoped commands, or edit and submit an address.", "Omnibox", "\uE721",
             "address bar search suggestions scopes commands query", "JPSoftworks.DesktopToolkit.Controls",
             "Set SuggestionProvider to load results and handle QuerySubmitted. Use DisplayContent to show an address or trail between edits.", [
                 GalleryLink.ForComponentDocumentation("omnibox"),
@@ -277,7 +300,8 @@ internal static class GalleryCatalog
                 new("Editable address bar", "Open a child menu or choose Edit text and type a project path. Escape restores the current location.", () => new AddressBarExample()),
             ]),
         new(
-            "breadcrumbs-bar", "Breadcrumbs Bar", "Navigate a hierarchy with an expandable trail and ancestor overflow.", "\uE8B7",
+            "breadcrumbs-bar", "Breadcrumbs Bar",
+            "Navigate a hierarchy with an expandable trail and ancestor overflow.", "BreadcrumbsBar", "\uE8B7",
             "BreadcrumbsBar path navigation hierarchy overflow root child menu MenuOpening MenuFlyout searchable flyout", "JPSoftworks.DesktopToolkit.Controls",
             "Set ItemsSource in root-to-current order and handle ItemInvoked. Use ChildrenProvider for searchable menus or handle MenuOpening to supply a flyout.", [
                 GalleryLink.ForComponentDocumentation("breadcrumbs-bar"),
@@ -295,7 +319,7 @@ internal static class GalleryCatalog
             ]),
         new(
             "searchable-flyouts", "Menus & Dropdowns",
-            "Add search to command menus and single-selection dropdowns, including lists with thousands of items.", "\uE721",
+            "Add search to command menus and single-selection dropdowns, including lists with thousands of items.", "SearchableFlyouts", "\uE721",
             "SearchableMenuFlyout SearchableItemsFlyout SearchableDropDown searchable flyouts combo box filter input",
             "JPSoftworks.DesktopToolkit.Controls",
             "Use SearchableMenuFlyout for searchable commands. Bind SearchableDropDown.ItemsSource for a selection list and set ItemTemplate to customize its rows.",
@@ -329,7 +353,8 @@ internal static class GalleryCatalog
                     () => new SearchableDropDownIconsExample()),
             ]),
         new(
-            "notifications", "In-App Notifications", "Show timed notifications and persistent alerts over app content.", "\uEA8F",
+            "notifications", "In-App Notifications",
+            "Show timed notifications and persistent alerts over app content.", "Notifications", "\uEA8F",
             "NotificationHost NotificationSession in-app alerts toast warning progress history", "JPSoftworks.DesktopToolkit.Controls",
             "Place a NotificationHost over a bounded content area and attach a NotificationSession.", [
                 GalleryLink.ForComponentDocumentation("notifications"),
@@ -347,7 +372,8 @@ internal static class GalleryCatalog
                     () => new NotificationProgressExample(), preview => ((NotificationProgressExample)preview).TakeSampleControls()),
             ]),
         new(
-            "toasts", "Toast Windows", "Show acrylic toast windows that follow the Windows on-screen indicator position.", "\uE91C",
+            "toasts", "Toast Windows",
+            "Show acrylic toast windows that follow the Windows on-screen indicator position.", "ToastWindows", "\uE91C",
             "Toasts ToastWindow toast notification position acrylic banner overlay", "JPSoftworks.DesktopToolkit.ToastWindows",
             "Create a ToastWindow for the calling window. Set Position to an explicit placement or UseSystemSettings to follow Windows.", [
                 GalleryLink.ForComponentDocumentation("toasts"),
@@ -369,78 +395,78 @@ internal static class GalleryCatalog
     [
         new(
             "Pill search box", typeof(PillSearchBoxStylePage), "Give a WinUI search field a pill shape and a leading magnifier.",
-            "styles PillSearchBoxStyle search box AutoSuggestBox", Glyph: "\uE721"),
+            "styles PillSearchBoxStyle search box AutoSuggestBox", "PillSearchBox", "\uE721"),
         new(
             "Store navigation view", typeof(StoreNavigationViewStylePage), "Use the compact left navigation rail.",
-            "styles StoreNavigationViewStyle NavigationView Microsoft Store rail menu footer", Glyph: "\uE700"),
+            "styles StoreNavigationViewStyle NavigationView Microsoft Store rail menu footer", "StoreNavigationView", "\uE700"),
     ];
 
     private static GalleryDestination[] Charts { get; } =
     [
         new(
             "Live area graph", typeof(LiveAreaGraphPage), "Show live readings or a compact sparkline.", "live streaming sparkline",
-            IconResource: "LiveAreaGraphIcon"),
+            "LiveAreaGraph"),
         new(
             "Line chart", typeof(LineChartPage), "Plot numeric or time-based series with zoom and selection.",
-            "timeline time series stacked area", IconResource: "LineChartIcon"),
+            "timeline time series stacked area", "LineChart"),
         new(
             "Scatter chart", typeof(ScatterChartPage), "Compare paired measurements and spot outliers.", "points numeric",
-            IconResource: "ScatterChartIcon"),
+            "ScatterChart"),
         new(
             "Spider chart", typeof(SpiderChartPage), "Compare several metrics on shared radial axes.", "radar",
-            IconResource: "SpiderChartIcon"),
+            "SpiderChart"),
         new(
             "Heatmap", typeof(HeatmapChartPage), "Show a matrix of values or a calendar of activity.", "matrix calendar contributions",
-            IconResource: "HeatmapChartIcon"),
+            "HeatmapChart"),
         new(
             "Sankey chart", typeof(SankeyChartPage), "Follow weighted flows between sources and destinations.", "flow network ribbons",
-            IconResource: "SankeyChartIcon"),
+            "SankeyChart"),
         new(
             "Funnel chart", typeof(FunnelChartPage), "Compare counts and conversion through ordered stages.", "conversion stages pipeline",
-            IconResource: "FunnelChartIcon"),
+            "FunnelChart"),
         new(
             "Treemap", typeof(TreemapChartPage), "Compare folder sizes and drill into nested groups.", "tree hierarchy folder size",
-            IconResource: "TreemapIcon"),
+            "Treemap"),
         new(
             "Icicle", typeof(IcicleChartPage), "Explore a hierarchy in horizontal or vertical bands.", "tree hierarchy folder size",
-            IconResource: "IcicleIcon"),
+            "Icicle"),
         new(
             "Sunburst", typeof(SunburstChartPage), "Explore nested groups in concentric rings.", "tree hierarchy radial folder size",
-            IconResource: "SunburstIcon"),
+            "Sunburst"),
         new(
             "Bar chart", typeof(BarChartPage), "Compare categories with grouped, stacked, or 100% bars.", "stacked grouped columns",
-            IconResource: "BarChartIcon"),
+            "BarChart"),
         new(
             "Usage bar", typeof(VerticalUsageBarPage), "Show capacity or composition in a compact meter.",
-            "segmented meter storage composition", IconResource: "UsageBarIcon"),
+            "segmented meter storage composition", "UsageBar"),
         new(
             "Radial gauge", typeof(RadialGaugePage), "Show a value along an arc with threshold bands.", "meter dial threshold",
-            IconResource: "RadialGaugeIcon"),
+            "RadialGauge"),
         new(
             "Doughnut and pie", typeof(DoughnutGraphPage), "Show parts of a whole as a ring or a filled pie.", "donut pie slices",
-            IconResource: "DoughnutIcon"),
+            "Doughnut"),
         new(
             "Chart legends", typeof(ChartLegendsPage), "Move a chart legend or place it in a separate panel.",
-            "legend placement detached sidebar series key", Glyph: "\uE8FD"),
+            "legend placement detached sidebar series key", "ChartLegends", "\uE8FD"),
     ];
 
     private static GalleryDestination[] Scenarios { get; } =
     [
         new(
             "Dashboard widgets", typeof(DashboardWidgetsPage), "Build compact tiles for memory and service metrics.", "tiles sparkline",
-            Glyph: "\uE8A9"),
+            "DashboardWidgets", "\uE8A9"),
         new(
             "System monitor", typeof(SystemMonitorPage), "Chart live CPU, memory, and network activity.", "CPU memory performance",
-            IconResource: "SystemMonitorIcon"),
+            "SystemMonitor"),
         new(
             "Memory analysis", typeof(MemoryAnalysisPage), "Explore linked heap timelines and inspect a selected range.",
-            "heap timeline zoom selection", IconResource: "MemoryAnalysisIcon"),
+            "heap timeline zoom selection", "MemoryAnalysis"),
         new(
             "Sales performance", typeof(SalesPerformancePage), "Compare revenue, monthly variance, and return rates.",
-            "business revenue dashboard", IconResource: "SalesPerformanceIcon"),
+            "business revenue dashboard", "SalesPerformance"),
         new(
             "Web analytics", typeof(WebAnalyticsPage), "Explore traffic, acquisition, and checkout for a fictional shop.",
-            "google analytics sessions ecommerce conversion engagement", IconResource: "LineChartIcon"),
+            "google analytics sessions ecommerce conversion engagement", "WebAnalytics", "\uE774"),
     ];
 
     public static GallerySection[] Sections { get; } =

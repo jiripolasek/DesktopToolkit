@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.6" y2="1">
+      <stop stop-color="#46E4F6" />
+      <stop offset="1" stop-color="#0078D4" />
+    </linearGradient>
+    <linearGradient id="plum" x1="0" y1="0" x2="0.6" y2="1">
+      <stop stop-color="#F387F6" />
+      <stop offset="1" stop-color="#7134D0" />
+    </linearGradient>
+    <linearGradient id="pink" x1="0" y1="0" x2="0.6" y2="1">
+      <stop stop-color="#FF9CEB" />
+      <stop offset="1" stop-color="#D9279C" />
+    </linearGradient>
+    <linearGradient id="slate" x1="0" y1="0" x2="0.6" y2="1">
+      <stop stop-color="#A7B4CA" />
+      <stop offset="1" stop-color="#6B7F9D" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="5.75" height="5.75" rx="1.5" fill="url(#sky)" />
+  <rect x="2" y="9" width="5.75" height="5.75" rx="1.5" fill="url(#plum)" />
+  <rect x="2" y="16" width="5.75" height="5.75" rx="1.5" fill="url(#pink)" />
+  <path d="M11 3.5h9.5a1.375 1.375 0 0 1 0 2.75H11a1.375 1.375 0 0 1 0-2.75Z M11 10.5h7a1.375 1.375 0 0 1 0 2.75h-7a1.375 1.375 0 0 1 0-2.75Z M11 17.5h9.5a1.375 1.375 0 0 1 0 2.75H11a1.375 1.375 0 0 1 0-2.75Z" fill="url(#slate)" />
+</svg>

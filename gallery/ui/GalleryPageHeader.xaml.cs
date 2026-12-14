@@ -2,6 +2,7 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -16,6 +17,8 @@ namespace JPSoftworks.DesktopToolkit.Gallery.UI;
 
 public sealed partial class GalleryPageHeader : UserControl
 {
+    private static readonly ConditionalWeakTable<Page, FrameworkElement> PageIcons = new();
+
     public event Action<GalleryLinkKind>? LocalLinkInvoked;
 
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
@@ -76,6 +79,7 @@ public sealed partial class GalleryPageHeader : UserControl
     public GalleryPageHeader()
     {
         this.InitializeComponent();
+        this.Loaded += this.OnLoaded;
         this.ActualThemeChanged += (_, _) =>
         {
             if (this.PreviewThemeToggle.IsChecked == true)
@@ -83,6 +87,19 @@ public sealed partial class GalleryPageHeader : UserControl
                 this.UpdatePreviewTheme();
             }
         };
+    }
+
+    public static void SetPageIcon(Page page, FrameworkElement icon)
+    {
+        PageIcons.AddOrUpdate(page, icon);
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs args)
+    {
+        if (this.FindPage() is { } page && PageIcons.TryGetValue(page, out var icon))
+        {
+            this.HeaderIcon.Content = icon;
+        }
     }
 
     public void SetLinks(GalleryLink[] links)
@@ -188,16 +205,25 @@ public sealed partial class GalleryPageHeader : UserControl
 
     private void UpdatePreviewTheme()
     {
-        var theme = this.PreviewThemeToggle.IsChecked != true ? ElementTheme.Default :
-            this.ActualTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
+        if (this.FindPage() is { } page)
+        {
+            var theme = this.PreviewThemeToggle.IsChecked != true ? ElementTheme.Default :
+                this.ActualTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
+            SetExampleTheme(page, theme);
+        }
+    }
+
+    private Page? FindPage()
+    {
         for (DependencyObject? parent = this; parent is not null; parent = VisualTreeHelper.GetParent(parent))
         {
             if (parent is Page page)
             {
-                SetExampleTheme(page, theme);
-                return;
+                return page;
             }
         }
+
+        return null;
     }
 
     private static void SetExampleTheme(DependencyObject parent, ElementTheme theme)

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.6" y2="1">
+      <stop stop-color="#46E4F6" />
+      <stop offset="1" stop-color="#0078D4" />
+    </linearGradient>
+    <linearGradient id="plum" x1="0" y1="0" x2="0.6" y2="1">
+      <stop stop-color="#F387F6" />
+      <stop offset="1" stop-color="#7134D0" />
+    </linearGradient>
+    <linearGradient id="pink" x1="0" y1="0" x2="0.6" y2="1">
+      <stop stop-color="#FF9CEB" />
+      <stop offset="1" stop-color="#D9279C" />
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0.6" y2="1">
+      <stop stop-color="#D8FAFF" />
+      <stop offset="1" stop-color="#82C4FF" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="5.75" height="5.75" rx="1.5" fill="url(#glass)" />
+  <rect x="9" y="2" width="5.75" height="5.75" rx="1.5" fill="url(#sky)" />
+  <rect x="16" y="2" width="5.75" height="5.75" rx="1.5" fill="url(#plum)" />
+  <rect x="2" y="9" width="5.75" height="5.75" rx="1.5" fill="url(#sky)" />
+  <rect x="9" y="9" width="5.75" height="5.75" rx="1.5" fill="url(#plum)" />
+  <rect x="16" y="9" width="5.75" height="5.75" rx="1.5" fill="url(#pink)" />
+  <rect x="2" y="16" width="5.75" height="5.75" rx="1.5" fill="url(#glass)" />
+  <rect x="9" y="16" width="5.75" height="5.75" rx="1.5" fill="url(#sky)" />
+  <rect x="16" y="16" width="5.75" height="5.75" rx="1.5" fill="url(#glass)" />
+</svg>

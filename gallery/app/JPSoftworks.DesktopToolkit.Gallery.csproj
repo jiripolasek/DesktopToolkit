@@ -34,6 +34,9 @@
 
   <ItemGroup>
     <Content Update="Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Update="Assets/Icons/*.svg" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../components/Charts/dev/Assets/Icons/*.svg" Exclude="../../components/Charts/dev/Assets/Icons/Gallery.svg"
+             Link="Assets/Icons/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../components/Markdown/samples/Documents/RedSquirrel.jpg" Link="Assets/Markdown/RedSquirrel.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../components/Charts/dev/ThirdParty/*.txt" Link="ThirdParty/Charts/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../components/Markdown/src/ThirdParty/*.LICENSE.txt" Link="ThirdParty/Markdown/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

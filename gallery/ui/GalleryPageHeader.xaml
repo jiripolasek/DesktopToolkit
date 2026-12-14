@@ -21,12 +21,15 @@
     </UserControl.Resources>
     <StackPanel Spacing="8">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-            <FontIcon
+            <ContentPresenter
+                x:Name="HeaderIcon"
                 VerticalAlignment="Center"
-                AutomationProperties.AccessibilityView="Raw"
-                FontSize="20"
-                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                Glyph="{x:Bind Glyph, Mode=OneWay}" />
+                AutomationProperties.AccessibilityView="Raw">
+                <FontIcon
+                    FontSize="20"
+                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                    Glyph="{x:Bind Glyph, Mode=OneWay}" />
+            </ContentPresenter>
             <Grid
                 Grid.Column="1"
                 HorizontalAlignment="Left"

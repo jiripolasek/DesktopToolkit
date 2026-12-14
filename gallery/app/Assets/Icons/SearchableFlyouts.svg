@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="field" x1="3" y1="2" x2="21" y2="9" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#BC77FF" />
+      <stop offset="1" stop-color="#6341D5" />
+    </linearGradient>
+    <linearGradient id="menu" x1="6" y1="10" x2="18" y2="22" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E9E0FF" />
+      <stop offset="1" stop-color="#A59AFA" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="20" height="6.5" rx="2.25" fill="url(#field)" />
+  <path d="M5 5.25H11M15.5 4.25L17.5 6.25L19.5 4.25" fill="none" stroke="#FFFFFF" stroke-width="1.6"
+        stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="2" y="10" width="20" height="12" rx="2.5" fill="url(#menu)" />
+  <path d="M4.5 13.6L6 15L8.25 12.5M11 13.75H18.5M11 18.5H16.5" fill="none" stroke="#4E339F" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round" />
+</svg>
