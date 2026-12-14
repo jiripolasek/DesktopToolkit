@@ -180,7 +180,9 @@ internal static class GalleryCatalog
         new(
             "column-list-view", "Column list view",
             "Display a virtualized list with configurable columns and inline editing.", "ColumnListView", "\uE8FD",
-            "ColumnListView details table rows sorting resize reorder auto-fit selection", "JPSoftworks.DesktopToolkit.Controls",
+            "ColumnListView details table rows sorting resize reorder auto-fit selection checkboxes overlay icons LeadingColumn SelectionCheckBoxes " +
+            "drag and drop drag & drop drag-and-drop IsDragHandle PrepareItemDrag",
+            "JPSoftworks.DesktopToolkit.Controls",
             "Declare the columns and set ItemsSource. Handle SortRequested to apply the sort to your data.", [
                 GalleryLink.ForComponentDocumentation("column-list-view"),
                 GalleryLink.ForComponentSource("ColumnListView"),
@@ -190,6 +192,15 @@ internal static class GalleryCatalog
                     "Project list",
                     "Click a header to sort, drag a divider to resize, or right-click a header for layout options. Select a row and press F2 to edit its name.",
                     () => new ColumnListViewExample()),
+                new(
+                    "Drag and drop projects",
+                    "Drag a project name or team to the review group. To select several rows, drag from blank space, then drag a selected value or choose Use selection.",
+                    () => new ColumnListViewDragDropExample(),
+                    preview => ((ColumnListViewDragDropExample)preview).TakeSampleControls()),
+                new(
+                    "Checkboxes over folder icons",
+                    "Hover over a row to reveal its checkbox. Select the folder and move the pointer away to keep the checkbox visible.",
+                    () => new ColumnListViewOverlayExample()),
             ]),
         new(
             "dialogs", "Dialogs", "Show a confirmation or form in the app or in a separate window.", "Dialogs", "\uE737",

@@ -10,6 +10,7 @@
   <Import Project="../../../shared/WinUI.Localization/JPSoftworks.DesktopToolkit.WinUI.Localization.projitems" Label="Shared" />
 
   <ItemGroup>
+    <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.ColumnListView.ControlTests" />
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
   </ItemGroup>
 

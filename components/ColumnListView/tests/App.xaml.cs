@@ -14,6 +14,8 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Media;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.Foundation;
 
 namespace JPSoftworks.DesktopToolkit.Controls.ColumnListViewControlTests;
 
@@ -49,6 +51,7 @@ public partial class App : Application
             VerifyColumnDeclarations(list);
             VerifySelection(list);
             VerifyArrayItemsSource(list);
+            VerifyDragItems(list);
             await VerifyPresentation(list);
             await VerifyVisibleItemsSubscription(list);
             await VerifyLiveTextAndEdit(list);
@@ -159,6 +162,25 @@ public partial class App : Application
         Console.WriteLine("PASS ArrayItemsSourceKeepsIndexedRows");
     }
 
+    private static void VerifyDragItems(ColumnListView list)
+    {
+        var rows = new[] { "A", "B", "C" };
+        list.ItemsSource = rows;
+        list.ListView.SelectRange(new ItemIndexRange(0, 2));
+        var group = list.PrepareItemDrag(rows[1]);
+        Check(group.SequenceEqual(rows.Take(2)) && list.ListView.SelectedItems.Count == 2,
+            "Dragging a selected item lost the group.");
+        Check(list.PrepareItemDrag(rows[2]).SequenceEqual(rows.Skip(2)) && Equals(list.ListView.SelectedItems.Single(), rows[2])
+            && group.SequenceEqual(rows.Take(2)), "Dragging an unselected item must select it alone and preserve the earlier snapshot.");
+        Check(list.PrepareItemDrag("Removed").Count == 0 && list.ListView.SelectedIndex == 2,
+            "A stale drag changed the selection.");
+        list.SelectionMode = ListViewSelectionMode.None;
+        Check(Equals(list.PrepareItemDrag(rows[0]).Single(), rows[0]) && list.ListView.SelectedIndex == -1,
+            "Dragging with selection disabled must return the pressed row without selecting it.");
+        list.SelectionMode = ListViewSelectionMode.Extended;
+        Console.WriteLine("PASS DragItemsSnapshotAndSelection");
+    }
+
     private static async Task VerifySelectionOwnedSource(ColumnListView list)
     {
         var first = new TestRow("First");
@@ -177,6 +199,7 @@ public partial class App : Application
             "The selection-owning source lost its native interface or failed to synchronize the selected range.");
         Check(ReferenceEquals(list.ListView.Items[0], first) && selectionOwned.ItemReads > 0,
             "The specialized source fixture did not observe native reads.");
+        Check(ReferenceEquals(list.PrepareItemDrag(first).Single(), first), "Dragging lost a selection owned by the source.");
         var reads = selectionOwned.ItemReads;
         selection.Clear();
         Check(!selectionOwned.IsSelected(0), "Clearing the host selection did not clear the source's native range.");
@@ -356,11 +379,16 @@ public partial class App : Application
         var centeredHeader = Descendants(list.HeaderRow).OfType<Button>()
             .Single(button => AutomationProperties.GetAutomationId(button) == "centeredHeader");
         var cells = Descendants(row).OfType<TextBlock>().ToArray();
+        var name = cells.Single(text => text.Text == "First row");
+        var center = cells.Single(text => text.Text == "Centered cell");
         Check(header.HorizontalContentAlignment == HorizontalAlignment.Left
-            && cells.Single(text => text.Text == "First row").TextAlignment == TextAlignment.Right
+            && name.TextAlignment == TextAlignment.Right
             && centeredHeader.HorizontalContentAlignment == HorizontalAlignment.Right
-            && cells.Single(text => text.Text == "Centered cell").TextAlignment == TextAlignment.Center,
+            && center.TextAlignment == TextAlignment.Center,
             "Generated cells must use their own alignment regardless of the header alignment.");
+        await WaitFor(() => name.RenderSize.Width > 0 && center.RenderSize.Width > 0);
+        VerifyDragSources(list, row, name, center);
+        VerifyDragItemsStarting(list, row);
 
         var loader = new TestStrings();
         ToolkitLocalization.StringResourceLoader = loader;
@@ -372,6 +400,7 @@ public partial class App : Application
         Check(list.BeginEdit("First row"), "The first row could not enter edit mode.");
         var editor = Descendants(row).OfType<TextBox>().Single();
         Check(editor.FontSize == 19, "The inline editor ignored its XAML style.");
+        Check(!list.TryGetDragSource(editor, default, out _, out _), "The list claimed input from the inline editor.");
         loader.Language = "Second";
         ToolkitLocalization.InvalidateStringResources();
         Check(AutomationProperties.GetName(selectAll) == "Second all"
@@ -385,6 +414,71 @@ public partial class App : Application
         await WaitFor(() => list.VisibleItems.Contains("First row")
             && Descendants(list.ListView).OfType<TextBlock>().Any(text => text.Text == "Compact row"));
         Console.WriteLine("PASS CompactModeReportsVisibleItems");
+    }
+
+    private static void VerifyDragSources(ColumnListView list, ListViewItem row, TextBlock name, TextBlock center)
+    {
+        FrameworkElement? Handle(TextBlock cell, double x)
+        {
+            var point = cell.TransformToVisual(list.ListView).TransformPoint(new Point(x, cell.RenderSize.Height / 2));
+            Check(list.TryGetDragSource(cell, point, out var item, out var handle) && item == row,
+                "A passive cell should accept either row dragging or rectangle selection.");
+            return handle;
+        }
+
+        static void Starting(object? sender, ColumnDragItemsStartingEventArgs args) => args.Cancel = true;
+        list.DragItemsStarting += Starting;
+        var right = name.RenderSize.Width - 5;
+        Check(!list.CanDragItems && Handle(name, right) is null, "Row dragging must be opt-in.");
+        ColumnListView.SetIsDragHandle(name, true);
+        Check(Handle(name, 5) == name, "An explicit handle must still own its full area by default.");
+        ColumnListView.SetIsDragHandle(name, false);
+
+        list.CanDragItems = true;
+        Check(!list.ListView.CanDragItems && Handle(name, right) == row && Handle(center, center.RenderSize.Width / 2) == row,
+            "Row content in any column should start a drag without enabling native list dragging.");
+        Check(Handle(name, 5) is null && Handle(center, 5) is null && Handle(center, center.RenderSize.Width - 5) is null,
+            "Blank space around aligned text must remain available for rectangle selection.");
+        Check(!list.TryGetDragSource(Descendants(row).OfType<CheckBox>().Single(), default, out _, out _),
+            "Checkboxes must keep their own gestures.");
+        name.IsTextSelectionEnabled = true;
+        Check(!list.TryGetDragSource(name, default, out _, out _), "Selectable text must keep its own gestures.");
+        name.IsTextSelectionEnabled = false;
+        list.DragItemsStarting -= Starting;
+        Check(Handle(name, right) is null, "A list without a drag handler should leave rectangle selection available.");
+        list.CanDragItems = false;
+        Console.WriteLine("PASS RowDragContentAndWhitespace");
+    }
+
+    private static void VerifyDragItemsStarting(ColumnListView list, ListViewItem row)
+    {
+        var data = new DataPackage();
+        var starts = 0;
+        void Starting(object? sender, ColumnDragItemsStartingEventArgs args)
+        {
+            Check(ReferenceEquals(sender, list) && args.AllowedOperations == DataPackageOperation.Move,
+                "The drag event lost its owner or the initial operations.");
+            args.Data.Properties["Rows"] = string.Join(", ", args.Items);
+            args.AllowedOperations = DataPackageOperation.Copy;
+            args.Cancel = ++starts == 2;
+        }
+
+        list.ListView.SelectAll();
+        list.DragItemsStarting += Starting;
+        list.CanDragItems = true;
+        Check(list.RaiseDragItemsStarting(row, "Stale", data, DataPackageOperation.Move) is null && starts == 0,
+            "A recycled row started a drag.");
+        var first = list.RaiseDragItemsStarting(row, row.Content, data, DataPackageOperation.Move);
+        Check(first is { AllowedOperations: DataPackageOperation.Copy, Cancel: false }
+            && Equals(data.Properties["Rows"], "First row, Second row"), "The host could not populate the selection's data package.");
+        list.ListView.SelectedIndex = 1;
+        var second = list.RaiseDragItemsStarting(row, row.Content, data, DataPackageOperation.Move);
+        Check(second is { Cancel: true, Items.Count: 1 } && starts == 2 && list.ListView.SelectedIndex == 0,
+            "Canceling a row drag lost the pressed row or changed the number of notifications.");
+        list.CanDragItems = false;
+        list.DragItemsStarting -= Starting;
+        list.ListView.SelectedIndex = -1;
+        Console.WriteLine("PASS DragItemsStartingDataAndCancellation");
     }
 
     private static async Task VerifyVisibleItemsSubscription(ColumnListView list)
