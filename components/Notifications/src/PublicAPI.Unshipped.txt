@@ -1,0 +1,327 @@
+#nullable enable
+JPSoftworks.DesktopToolkit.Controls.JPSoftworks_DesktopToolkit_Controls_Notifications_XamlTypeInfo.XamlMetaDataProvider
+JPSoftworks.DesktopToolkit.Controls.JPSoftworks_DesktopToolkit_Controls_Notifications_XamlTypeInfo.XamlMetaDataProvider.XamlMetaDataProvider() -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationActionFailedEventArgs
+JPSoftworks.DesktopToolkit.Controls.NotificationActionFailedEventArgs.Action.get -> JPSoftworks.DesktopToolkit.Notifications.NotificationAction!
+JPSoftworks.DesktopToolkit.Controls.NotificationActionFailedEventArgs.Exception.get -> System.Exception!
+JPSoftworks.DesktopToolkit.Controls.NotificationActionFailedEventArgs.NotificationId.get -> System.Guid
+JPSoftworks.DesktopToolkit.Controls.NotificationCard
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.ActionPanelStyle.get -> Microsoft.UI.Xaml.Style?
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.ActionPanelStyle.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.ActionSpacing.get -> double
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.ActionSpacing.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.ActionTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.ActionTemplate.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.DefaultActionTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.DefaultActionTemplate.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.DetailSpacing.get -> double
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.DetailSpacing.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.IconForeground.get -> Microsoft.UI.Xaml.Media.Brush?
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.IconForeground.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.NotificationCard() -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.SeverityIndicatorStyle.get -> Microsoft.UI.Xaml.Style?
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.SeverityIndicatorStyle.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.ShadowDepth.get -> double
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.ShadowDepth.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.Strings.get -> JPSoftworks.DesktopToolkit.Controls.NotificationStrings!
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.Strings.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationCard.TemplateSettings.get -> JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings!
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings.BusyText.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings.ContentSpacing.get -> double
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings.DismissLabel.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings.DismissNotificationText.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings.HasIcon.get -> bool
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings.IconSource.get -> Microsoft.UI.Xaml.Controls.IconSource?
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings.IsActionRunning.get -> bool
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings.IsClosable.get -> bool
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings.IsIndeterminate.get -> bool
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings.Message.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings.ProgressLabel.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings.ProgressText.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings.ProgressValue.get -> double
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings.Severity.get -> JPSoftworks.DesktopToolkit.Notifications.NotificationSeverity
+JPSoftworks.DesktopToolkit.Controls.NotificationCardTemplateSettings.Title.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationHistoryEntry
+JPSoftworks.DesktopToolkit.Controls.NotificationHistoryEntry.ActionFailed.get -> bool
+JPSoftworks.DesktopToolkit.Controls.NotificationHistoryEntry.CloseReason.get -> JPSoftworks.DesktopToolkit.Notifications.NotificationCloseReason?
+JPSoftworks.DesktopToolkit.Controls.NotificationHistoryEntry.DisplayMessage.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationHistoryEntry.DisplayTitle.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationHistoryEntry.IconKey.get -> string?
+JPSoftworks.DesktopToolkit.Controls.NotificationHistoryEntry.Id.get -> System.Guid
+JPSoftworks.DesktopToolkit.Controls.NotificationHistoryEntry.IsActionRunning.get -> bool
+JPSoftworks.DesktopToolkit.Controls.NotificationHistoryEntry.IsActive.get -> bool
+JPSoftworks.DesktopToolkit.Controls.NotificationHistoryEntry.Message.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationHistoryEntry.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+JPSoftworks.DesktopToolkit.Controls.NotificationHistoryEntry.Severity.get -> JPSoftworks.DesktopToolkit.Notifications.NotificationSeverity
+JPSoftworks.DesktopToolkit.Controls.NotificationHistoryEntry.Title.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationHost
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.ActionFailed -> System.EventHandler<JPSoftworks.DesktopToolkit.Controls.NotificationActionFailedEventArgs!>?
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.CardSpacing.get -> double
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.CardSpacing.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.CardStyle.get -> Microsoft.UI.Xaml.Style?
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.CardStyle.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.CardStyleSelector.get -> Microsoft.UI.Xaml.Controls.StyleSelector?
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.CardStyleSelector.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.HistoryFlyoutPresenterStyle.get -> Microsoft.UI.Xaml.Style?
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.HistoryFlyoutPresenterStyle.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.HistoryItemTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.HistoryItemTemplate.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.HistoryTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.HistoryTemplate.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.IconFactory.get -> System.Func<string!, Microsoft.UI.Xaml.Controls.IconSource?>?
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.IconFactory.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.IsExpanded.get -> bool
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.IsExpanded.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.IsWindowActive.get -> bool
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.IsWindowActive.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.NotificationHost() -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.Position.get -> JPSoftworks.DesktopToolkit.Controls.NotificationPosition
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.Position.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.Session.get -> JPSoftworks.DesktopToolkit.Notifications.NotificationSession?
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.Session.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.ShadowReceiver.get -> Microsoft.UI.Xaml.UIElement?
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.ShadowReceiver.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.ShowHistory(Microsoft.UI.Xaml.FrameworkElement! anchor) -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.Strings.get -> JPSoftworks.DesktopToolkit.Controls.NotificationStrings!
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.Strings.set -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationHost.TemplateSettings.get -> JPSoftworks.DesktopToolkit.Controls.NotificationHostTemplateSettings!
+JPSoftworks.DesktopToolkit.Controls.NotificationHostTemplateSettings
+JPSoftworks.DesktopToolkit.Controls.NotificationHostTemplateSettings.ActiveCount.get -> int
+JPSoftworks.DesktopToolkit.Controls.NotificationHostTemplateSettings.ClearHistoryText.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationHostTemplateSettings.CountText.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationHostTemplateSettings.DismissAllText.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationHostTemplateSettings.DismissText.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationHostTemplateSettings.ExpandStackText.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationHostTemplateSettings.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+JPSoftworks.DesktopToolkit.Controls.NotificationPosition
+JPSoftworks.DesktopToolkit.Controls.NotificationPosition.BottomCenter = 1 -> JPSoftworks.DesktopToolkit.Controls.NotificationPosition
+JPSoftworks.DesktopToolkit.Controls.NotificationPosition.BottomLeft = 2 -> JPSoftworks.DesktopToolkit.Controls.NotificationPosition
+JPSoftworks.DesktopToolkit.Controls.NotificationPosition.BottomRight = 0 -> JPSoftworks.DesktopToolkit.Controls.NotificationPosition
+JPSoftworks.DesktopToolkit.Controls.NotificationPosition.TopCenter = 4 -> JPSoftworks.DesktopToolkit.Controls.NotificationPosition
+JPSoftworks.DesktopToolkit.Controls.NotificationPosition.TopLeft = 5 -> JPSoftworks.DesktopToolkit.Controls.NotificationPosition
+JPSoftworks.DesktopToolkit.Controls.NotificationPosition.TopRight = 3 -> JPSoftworks.DesktopToolkit.Controls.NotificationPosition
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.ActionFailedMessage.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.ActionFailedMessage.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.Busy.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.Busy.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.ClearHistory.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.ClearHistory.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.CollapseStackFormat.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.CollapseStackFormat.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.CollapsedStackHelp.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.CollapsedStackHelp.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.DefaultAction.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.DefaultAction.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.Dismiss.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.Dismiss.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.DismissAll.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.DismissAll.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.DismissNotification.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.DismissNotification.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.ExpandStack.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.ExpandStack.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.ExpandStackFormat.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.ExpandStackFormat.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.ExpandedStackHelp.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.ExpandedStackHelp.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.HistoryActive.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.HistoryActive.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.HistoryClosed.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.HistoryClosed.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.HistoryEmpty.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.HistoryEmpty.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.HistoryItemFormat.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.HistoryItemFormat.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.HistoryOmittedFormat.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.HistoryOmittedFormat.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.HistoryTitleFormat.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.HistoryTitleFormat.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.NotificationNameFormat.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.NotificationNameFormat.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.NotificationStrings() -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.Progress.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.Progress.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.ProgressFormat.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.ProgressFormat.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.ProgressWithMessageFormat.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.ProgressWithMessageFormat.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.SeverityError.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.SeverityError.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.SeverityInformational.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.SeverityInformational.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.SeverityNeutral.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.SeverityNeutral.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.SeveritySuccess.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.SeveritySuccess.init -> void
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.SeverityWarning.get -> string!
+JPSoftworks.DesktopToolkit.Controls.NotificationStrings.SeverityWarning.init -> void
+JPSoftworks.DesktopToolkit.Controls.Themes.NotificationInfoBar
+JPSoftworks.DesktopToolkit.Controls.Themes.NotificationInfoBar.NotificationInfoBar() -> void
+JPSoftworks.DesktopToolkit.Notifications.INotificationProgressService
+JPSoftworks.DesktopToolkit.Notifications.INotificationProgressService.ShowProgress(JPSoftworks.DesktopToolkit.Notifications.Notification! notification) -> JPSoftworks.DesktopToolkit.Notifications.NotificationProgressHandle!
+JPSoftworks.DesktopToolkit.Notifications.INotificationService
+JPSoftworks.DesktopToolkit.Notifications.INotificationService.Show(JPSoftworks.DesktopToolkit.Notifications.Notification! notification) -> JPSoftworks.DesktopToolkit.Notifications.NotificationHandle!
+JPSoftworks.DesktopToolkit.Notifications.Notification
+JPSoftworks.DesktopToolkit.Notifications.Notification.<Clone>$() -> JPSoftworks.DesktopToolkit.Notifications.Notification!
+JPSoftworks.DesktopToolkit.Notifications.Notification.Actions.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Notifications.NotificationAction!>!
+JPSoftworks.DesktopToolkit.Notifications.Notification.Actions.init -> void
+JPSoftworks.DesktopToolkit.Notifications.Notification.DismissLabel.get -> string?
+JPSoftworks.DesktopToolkit.Notifications.Notification.DismissLabel.init -> void
+JPSoftworks.DesktopToolkit.Notifications.Notification.Duration.get -> System.TimeSpan?
+JPSoftworks.DesktopToolkit.Notifications.Notification.Duration.init -> void
+JPSoftworks.DesktopToolkit.Notifications.Notification.Equals(JPSoftworks.DesktopToolkit.Notifications.Notification? other) -> bool
+JPSoftworks.DesktopToolkit.Notifications.Notification.IconKey.get -> string?
+JPSoftworks.DesktopToolkit.Notifications.Notification.IconKey.init -> void
+JPSoftworks.DesktopToolkit.Notifications.Notification.Key.get -> string?
+JPSoftworks.DesktopToolkit.Notifications.Notification.Key.init -> void
+JPSoftworks.DesktopToolkit.Notifications.Notification.Message.get -> string!
+JPSoftworks.DesktopToolkit.Notifications.Notification.Message.init -> void
+JPSoftworks.DesktopToolkit.Notifications.Notification.Notification() -> void
+JPSoftworks.DesktopToolkit.Notifications.Notification.Progress.get -> JPSoftworks.DesktopToolkit.Notifications.NotificationProgress?
+JPSoftworks.DesktopToolkit.Notifications.Notification.Progress.init -> void
+JPSoftworks.DesktopToolkit.Notifications.Notification.Severity.get -> JPSoftworks.DesktopToolkit.Notifications.NotificationSeverity
+JPSoftworks.DesktopToolkit.Notifications.Notification.Severity.init -> void
+JPSoftworks.DesktopToolkit.Notifications.Notification.Title.get -> string!
+JPSoftworks.DesktopToolkit.Notifications.Notification.Title.init -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationAction
+JPSoftworks.DesktopToolkit.Notifications.NotificationAction.<Clone>$() -> JPSoftworks.DesktopToolkit.Notifications.NotificationAction!
+JPSoftworks.DesktopToolkit.Notifications.NotificationAction.Deconstruct(out string! Label, out System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! ExecuteAsync) -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationAction.DismissOnSuccess.get -> bool
+JPSoftworks.DesktopToolkit.Notifications.NotificationAction.DismissOnSuccess.init -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationAction.Equals(JPSoftworks.DesktopToolkit.Notifications.NotificationAction? other) -> bool
+JPSoftworks.DesktopToolkit.Notifications.NotificationAction.ExecuteAsync.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
+JPSoftworks.DesktopToolkit.Notifications.NotificationAction.ExecuteAsync.init -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationAction.IsDefault.get -> bool
+JPSoftworks.DesktopToolkit.Notifications.NotificationAction.IsDefault.init -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationAction.Label.get -> string!
+JPSoftworks.DesktopToolkit.Notifications.NotificationAction.Label.init -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationAction.NotificationAction(string! Label, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! ExecuteAsync) -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationCloseReason
+JPSoftworks.DesktopToolkit.Notifications.NotificationCloseReason.ActionSucceeded = 3 -> JPSoftworks.DesktopToolkit.Notifications.NotificationCloseReason
+JPSoftworks.DesktopToolkit.Notifications.NotificationCloseReason.Dismissed = 1 -> JPSoftworks.DesktopToolkit.Notifications.NotificationCloseReason
+JPSoftworks.DesktopToolkit.Notifications.NotificationCloseReason.Evicted = 4 -> JPSoftworks.DesktopToolkit.Notifications.NotificationCloseReason
+JPSoftworks.DesktopToolkit.Notifications.NotificationCloseReason.Expired = 2 -> JPSoftworks.DesktopToolkit.Notifications.NotificationCloseReason
+JPSoftworks.DesktopToolkit.Notifications.NotificationCloseReason.Unknown = 0 -> JPSoftworks.DesktopToolkit.Notifications.NotificationCloseReason
+JPSoftworks.DesktopToolkit.Notifications.NotificationHandle
+JPSoftworks.DesktopToolkit.Notifications.NotificationHandle.Id.get -> System.Guid
+JPSoftworks.DesktopToolkit.Notifications.NotificationHandle.NotificationHandle(System.Guid id) -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem
+JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.<Clone>$() -> JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem!
+JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.ActionFailed.get -> bool
+JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.ActionFailed.init -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.CloseReason.get -> JPSoftworks.DesktopToolkit.Notifications.NotificationCloseReason
+JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.CloseReason.init -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.Content.get -> JPSoftworks.DesktopToolkit.Notifications.Notification!
+JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.Content.init -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.Deconstruct(out System.Guid Id, out JPSoftworks.DesktopToolkit.Notifications.Notification! Content) -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.Equals(JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem? other) -> bool
+JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.Id.get -> System.Guid
+JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.Id.init -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.NotificationHistoryItem(System.Guid Id, JPSoftworks.DesktopToolkit.Notifications.Notification! Content) -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationProgress
+JPSoftworks.DesktopToolkit.Notifications.NotificationProgress.<Clone>$() -> JPSoftworks.DesktopToolkit.Notifications.NotificationProgress!
+JPSoftworks.DesktopToolkit.Notifications.NotificationProgress.Deconstruct(out double? Value) -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationProgress.Equals(JPSoftworks.DesktopToolkit.Notifications.NotificationProgress? other) -> bool
+JPSoftworks.DesktopToolkit.Notifications.NotificationProgress.NotificationProgress(double? Value) -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationProgress.Value.get -> double?
+JPSoftworks.DesktopToolkit.Notifications.NotificationProgress.Value.init -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationProgressHandle
+JPSoftworks.DesktopToolkit.Notifications.NotificationProgressHandle.NotificationProgressHandle(JPSoftworks.DesktopToolkit.Notifications.NotificationHandle! handle, System.IProgress<JPSoftworks.DesktopToolkit.Notifications.NotificationProgress!>! progress) -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationProgressHandle.Progress.get -> System.IProgress<JPSoftworks.DesktopToolkit.Notifications.NotificationProgress!>!
+JPSoftworks.DesktopToolkit.Notifications.NotificationSession
+JPSoftworks.DesktopToolkit.Notifications.NotificationSession.Advance(System.TimeSpan elapsed, System.Collections.Generic.IReadOnlyCollection<System.Guid>! presented) -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationSession.Changed -> System.EventHandler?
+JPSoftworks.DesktopToolkit.Notifications.NotificationSession.ClearHistory() -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationSession.Dismiss(System.Guid id) -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationSession.DismissAll() -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationSession.Dispose() -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationSession.GetActive() -> JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot![]!
+JPSoftworks.DesktopToolkit.Notifications.NotificationSession.GetHistory() -> JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem![]!
+JPSoftworks.DesktopToolkit.Notifications.NotificationSession.GetSnapshot() -> JPSoftworks.DesktopToolkit.Notifications.NotificationSessionSnapshot!
+JPSoftworks.DesktopToolkit.Notifications.NotificationSession.InvokeActionAsync(System.Guid id, JPSoftworks.DesktopToolkit.Notifications.NotificationAction? expected = null) -> System.Threading.Tasks.Task!
+JPSoftworks.DesktopToolkit.Notifications.NotificationSession.NotificationSession(System.TimeSpan minimumDuration = default(System.TimeSpan)) -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationSession.OmittedCount.get -> int
+JPSoftworks.DesktopToolkit.Notifications.NotificationSession.Show(JPSoftworks.DesktopToolkit.Notifications.Notification! notification) -> JPSoftworks.DesktopToolkit.Notifications.NotificationHandle!
+JPSoftworks.DesktopToolkit.Notifications.NotificationSession.ShowProgress(JPSoftworks.DesktopToolkit.Notifications.Notification! notification) -> JPSoftworks.DesktopToolkit.Notifications.NotificationProgressHandle!
+JPSoftworks.DesktopToolkit.Notifications.NotificationSessionSnapshot
+JPSoftworks.DesktopToolkit.Notifications.NotificationSessionSnapshot.Active.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot!>!
+JPSoftworks.DesktopToolkit.Notifications.NotificationSessionSnapshot.History.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem!>!
+JPSoftworks.DesktopToolkit.Notifications.NotificationSessionSnapshot.OmittedCount.get -> int
+JPSoftworks.DesktopToolkit.Notifications.NotificationSeverity
+JPSoftworks.DesktopToolkit.Notifications.NotificationSeverity.Error = 3 -> JPSoftworks.DesktopToolkit.Notifications.NotificationSeverity
+JPSoftworks.DesktopToolkit.Notifications.NotificationSeverity.Informational = 0 -> JPSoftworks.DesktopToolkit.Notifications.NotificationSeverity
+JPSoftworks.DesktopToolkit.Notifications.NotificationSeverity.Neutral = 4 -> JPSoftworks.DesktopToolkit.Notifications.NotificationSeverity
+JPSoftworks.DesktopToolkit.Notifications.NotificationSeverity.Success = 1 -> JPSoftworks.DesktopToolkit.Notifications.NotificationSeverity
+JPSoftworks.DesktopToolkit.Notifications.NotificationSeverity.Warning = 2 -> JPSoftworks.DesktopToolkit.Notifications.NotificationSeverity
+JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot
+JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.<Clone>$() -> JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot!
+JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.ActionFailed.get -> bool
+JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.ActionFailed.init -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.Content.get -> JPSoftworks.DesktopToolkit.Notifications.Notification!
+JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.Content.init -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.Deconstruct(out System.Guid Id, out JPSoftworks.DesktopToolkit.Notifications.Notification! Content, out bool IsActionRunning) -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.Equals(JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot? other) -> bool
+JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.Id.get -> System.Guid
+JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.Id.init -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.IsActionRunning.get -> bool
+JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.IsActionRunning.init -> void
+JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.NotificationSnapshot(System.Guid Id, JPSoftworks.DesktopToolkit.Notifications.Notification! Content, bool IsActionRunning) -> void
+abstract JPSoftworks.DesktopToolkit.Notifications.NotificationHandle.Dismiss() -> void
+abstract JPSoftworks.DesktopToolkit.Notifications.NotificationHandle.Update(JPSoftworks.DesktopToolkit.Notifications.Notification! notification) -> void
+override JPSoftworks.DesktopToolkit.Notifications.Notification.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Notifications.Notification.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Notifications.Notification.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Notifications.NotificationAction.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Notifications.NotificationAction.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Notifications.NotificationAction.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Notifications.NotificationProgress.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Notifications.NotificationProgress.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Notifications.NotificationProgress.ToString() -> string!
+override JPSoftworks.DesktopToolkit.Notifications.NotificationProgressHandle.Dismiss() -> void
+override JPSoftworks.DesktopToolkit.Notifications.NotificationProgressHandle.Update(JPSoftworks.DesktopToolkit.Notifications.Notification! notification) -> void
+override JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.Equals(object? obj) -> bool
+override JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.GetHashCode() -> int
+override JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.ToString() -> string!
+static JPSoftworks.DesktopToolkit.Controls.NotificationStrings.Default.get -> JPSoftworks.DesktopToolkit.Controls.NotificationStrings!
+static JPSoftworks.DesktopToolkit.Notifications.Notification.operator !=(JPSoftworks.DesktopToolkit.Notifications.Notification? left, JPSoftworks.DesktopToolkit.Notifications.Notification? right) -> bool
+static JPSoftworks.DesktopToolkit.Notifications.Notification.operator ==(JPSoftworks.DesktopToolkit.Notifications.Notification? left, JPSoftworks.DesktopToolkit.Notifications.Notification? right) -> bool
+static JPSoftworks.DesktopToolkit.Notifications.NotificationAction.operator !=(JPSoftworks.DesktopToolkit.Notifications.NotificationAction? left, JPSoftworks.DesktopToolkit.Notifications.NotificationAction? right) -> bool
+static JPSoftworks.DesktopToolkit.Notifications.NotificationAction.operator ==(JPSoftworks.DesktopToolkit.Notifications.NotificationAction? left, JPSoftworks.DesktopToolkit.Notifications.NotificationAction? right) -> bool
+static JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.operator !=(JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem? left, JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem? right) -> bool
+static JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem.operator ==(JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem? left, JPSoftworks.DesktopToolkit.Notifications.NotificationHistoryItem? right) -> bool
+static JPSoftworks.DesktopToolkit.Notifications.NotificationProgress.Indeterminate.get -> JPSoftworks.DesktopToolkit.Notifications.NotificationProgress!
+static JPSoftworks.DesktopToolkit.Notifications.NotificationProgress.operator !=(JPSoftworks.DesktopToolkit.Notifications.NotificationProgress? left, JPSoftworks.DesktopToolkit.Notifications.NotificationProgress? right) -> bool
+static JPSoftworks.DesktopToolkit.Notifications.NotificationProgress.operator ==(JPSoftworks.DesktopToolkit.Notifications.NotificationProgress? left, JPSoftworks.DesktopToolkit.Notifications.NotificationProgress? right) -> bool
+static JPSoftworks.DesktopToolkit.Notifications.NotificationSession.Capacity.get -> int
+static JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.operator !=(JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot? left, JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot? right) -> bool
+static JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot.operator ==(JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot? left, JPSoftworks.DesktopToolkit.Notifications.NotificationSnapshot? right) -> bool
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationCard.ActionPanelStyleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationCard.ActionSpacingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationCard.ActionTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationCard.DefaultActionTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationCard.DetailSpacingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationCard.IconForegroundProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationCard.SeverityIndicatorStyleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationCard.ShadowDepthProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationCard.StringsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationHost.CardSpacingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationHost.CardStyleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationHost.CardStyleSelectorProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationHost.HistoryFlyoutPresenterStyleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationHost.HistoryItemTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationHost.HistoryTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationHost.IsExpandedProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationHost.IsWindowActiveProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationHost.PositionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationHost.SessionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationHost.ShadowReceiverProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.NotificationHost.StringsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+~JPSoftworks.DesktopToolkit.Controls.JPSoftworks_DesktopToolkit_Controls_Notifications_XamlTypeInfo.XamlMetaDataProvider.GetXamlType(System.Type type) -> Microsoft.UI.Xaml.Markup.IXamlType
+~JPSoftworks.DesktopToolkit.Controls.JPSoftworks_DesktopToolkit_Controls_Notifications_XamlTypeInfo.XamlMetaDataProvider.GetXamlType(string fullName) -> Microsoft.UI.Xaml.Markup.IXamlType
+~JPSoftworks.DesktopToolkit.Controls.JPSoftworks_DesktopToolkit_Controls_Notifications_XamlTypeInfo.XamlMetaDataProvider.GetXmlnsDefinitions() -> Microsoft.UI.Xaml.Markup.XmlnsDefinition[]

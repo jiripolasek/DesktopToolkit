@@ -47,6 +47,7 @@ Badges show the latest published NuGet versions.
 | <img src="art/package-icons/edit_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Property Editing](components/PropertyGrid/packages/PropertyEditing/src/README.md) | `JPSoftworks.DesktopToolkit.PropertyEditing` | [![Property Editing on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.PropertyEditing?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.PropertyEditing) |
 | <img src="art/package-icons/data_bar_vertical_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Charts](components/Charts/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Charts` | [![Charts on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.Charts?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.Charts) |
 | <img src="art/package-icons/code_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Hex Editor](components/HexEditor/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.HexEditor` | [![Hex Editor on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.HexEditor?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.HexEditor) |
+| <img src="art/package-icons/alert_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [In-App Notifications](components/Notifications/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Notifications` | In development |
 | <img src="art/package-icons/alert_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Toast Windows](components/Toasts/src/README.md) | `JPSoftworks.DesktopToolkit.ToastWindows` | [![Toast Windows on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.ToastWindows?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.ToastWindows) |
 | <img src="art/package-icons/settings_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Core](components/Core/src/README.md) | `JPSoftworks.DesktopToolkit.Core` | [![Core on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Core?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Core) |
 
@@ -76,6 +77,10 @@ Use the [Markdown editor and viewer](components/Markdown/src/README.md) to edit 
 
 Build dashboards and data views with [Charts](components/Charts/src/README.md). Compare series with bar, line, and scatter charts. Show flows and hierarchies with Sankey charts, treemaps, and sunbursts. Monitor changing values with live area graphs, usage meters, and radial gauges.
 
+### In-App Notifications
+
+Show [notifications and alerts](components/Notifications/src/README.md) over app content. A standalone host presents timed messages, persistent alerts, actions, progress, and recent-message history.
+
 ### Toast Windows
 
 Show save confirmations, status messages, or a report link with [Toast Windows](components/Toasts/src/README.md). These acrylic windows open without taking keyboard focus, dismiss automatically, and can include an action button. They follow the Windows on-screen indicator position by default.
@@ -92,7 +97,9 @@ dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --version 0.1.0-pr
 dotnet add package JPSoftworks.DesktopToolkit.ToastWindows --version 0.1.0-preview.5
 ```
 
-CalendarDateRangePicker, ColumnListView, InfoLabel, KeyVisual, PropertyGrid, and Searchable Flyouts share `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"`. Property Grid models and descriptors use `JPSoftworks.DesktopToolkit.PropertyEditing`. Charts uses `xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"`. [Controls usage examples](components/Controls/src/README.md#usage)
+CalendarDateRangePicker, ColumnListView, InfoLabel, KeyVisual, NotificationHost, PropertyGrid, and Searchable Flyouts share `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"`. Property Grid models and descriptors use `JPSoftworks.DesktopToolkit.PropertyEditing`. Charts uses `xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"`. [Controls usage examples](components/Controls/src/README.md#usage)
+
+For [In-App Notifications](components/Notifications/src/README.md#installation), build the standalone package and its matching Core dependency from this checkout.
 
 ## Localize the controls
 
@@ -105,6 +112,7 @@ Copy the keys you want to translate from a resource template into `Strings/<loca
 | Key names and shortcut editor | `JPSoftworks.DesktopToolkit.Keyboard.resw` | [English template](components/KeyVisual/src/Strings/en-US/JPSoftworks.DesktopToolkit.Keyboard.resw) |
 | Charts | `JPSoftworks.DesktopToolkit.Charts.resw` | [English template](components/Charts/src/Strings/en-US/JPSoftworks.DesktopToolkit.Charts.resw) |
 | Hex Editor | `JPSoftworks.DesktopToolkit.HexEditor.resw` | [English template](components/HexEditor/src/Strings/en-US/JPSoftworks.DesktopToolkit.HexEditor.resw) |
+| In-App Notifications | `JPSoftworks.DesktopToolkit.Notifications.resw` | [English template](components/Notifications/src/Strings/en-US/JPSoftworks.DesktopToolkit.Notifications.resw) |
 | Info label | `JPSoftworks.DesktopToolkit.InfoLabel.resw` | [English template](components/InfoLabel/src/Strings/en-US/JPSoftworks.DesktopToolkit.InfoLabel.resw) |
 | Column list view | `JPSoftworks.DesktopToolkit.ColumnListView.resw` | [English template](components/ColumnListView/src/Strings/en-US/JPSoftworks.DesktopToolkit.ColumnListView.resw) |
 | Markdown editor | `JPSoftworks.DesktopToolkit.Markdown.resw` | [English template](components/Markdown/src/Strings/en-US/JPSoftworks.DesktopToolkit.Markdown.resw) |
@@ -113,7 +121,7 @@ Copy the keys you want to translate from a resource template into `Strings/<loca
 
 Explicit overrides on a control take precedence. An empty placeholder override hides its hint. Other blank overrides and blank resource entries use the next source. For each key, the toolkit checks the configured custom loader, the app's resource file, the library's resources, and the embedded English catalog in that order. Lookup errors and invalid formats also fall through.
 Include an app default-language entry for each translated key to avoid MakePri warning `PRI263`. If your app defaults to English, you can copy the corresponding values from the English templates.
-To choose the app's language at startup, set `Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride` before loading resources or creating controls. After changing the language at runtime, call `ToolkitLocalization.InvalidateStringResources()`. Subsequent lookups use the new language, and existing charts, column lists, date range pickers, searchable dropdowns, open searchable flyouts, shortcut keycaps, and shortcut editor previews refresh their built-in text. Explicit text overrides keep their values.
+To choose the app's language at startup, set `Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride` before loading resources or creating controls. After changing the language at runtime, call `ToolkitLocalization.InvalidateStringResources()`. Subsequent lookups use the new language, and existing charts, column lists, date range pickers, notifications, searchable dropdowns, open searchable flyouts, shortcut keycaps, and shortcut editor previews refresh their built-in text. Explicit text overrides keep their values.
 
 Set `ToolkitLocalization.StringResourceLoader` to an `IStringResourceLoader` to supply strings from another source. Each assignment refreshes cached lookups. Return null for keys that should use the standard RESW lookup. The localized control packages bring in Core automatically.
 

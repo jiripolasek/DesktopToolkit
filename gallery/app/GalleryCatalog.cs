@@ -284,6 +284,24 @@ internal static class GalleryCatalog
                     () => new SearchableDropDownIconsExample()),
             ]),
         new(
+            "notifications", "In-App Notifications", "Show timed notifications and persistent alerts over app content.", "\uEA8F",
+            "NotificationHost NotificationSession in-app alerts toast warning progress history", "JPSoftworks.DesktopToolkit.Controls",
+            "Place a NotificationHost over a bounded content area and attach a NotificationSession.", [
+                GalleryLink.ForComponentDocumentation("notifications"),
+                GalleryLink.ForComponentSource("Notifications"),
+                GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.Notifications"),
+            ], [
+                new(
+                    "Notification host", "Show a timed notice, retry a persistent alert, update progress, or review the stack and history.",
+                    () => new NotificationHostExample(), preview => ((NotificationHostExample)preview).TakeSampleControls()),
+                new(
+                    "Styles and placement", "Choose a style and move the notification within the preview.",
+                    () => new NotificationAppearanceExample(), preview => ((NotificationAppearanceExample)preview).TakeSampleControls()),
+                new(
+                    "Cancellable export", "Start an export, hide its progress, then use Show progress to bring it back. You can cancel at any time.",
+                    () => new NotificationProgressExample(), preview => ((NotificationProgressExample)preview).TakeSampleControls()),
+            ]),
+        new(
             "toasts", "Toast Windows", "Show acrylic toast windows that follow the Windows on-screen indicator position.", "\uE91C",
             "Toasts ToastWindow toast notification position acrylic banner overlay", "JPSoftworks.DesktopToolkit.ToastWindows",
             "Create a ToastWindow for the calling window. Set Position to an explicit placement or UseSystemSettings to follow Windows.", [

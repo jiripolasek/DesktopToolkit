@@ -14,6 +14,7 @@ body:
         - Control - ColumnListView
         - Control - Date and Time
         - Control - Hex Editor
+        - Control - In-App Notifications
         - Control - InfoLabel
         - Control - KeyVisual
         - Control - Markdown
