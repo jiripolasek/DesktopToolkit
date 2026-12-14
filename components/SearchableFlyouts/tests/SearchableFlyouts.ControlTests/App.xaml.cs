@@ -84,6 +84,8 @@ public partial class App : Application
             (nameof(EnglishTextIsAvailableByDefault), EnglishTextIsAvailableByDefault),
             (nameof(this.EmptyFlyoutPlaceholdersCanBeRestored), this.EmptyFlyoutPlaceholdersCanBeRestored),
             (nameof(this.DropDownTextUpdatesOpenFlyout), this.DropDownTextUpdatesOpenFlyout),
+            (nameof(this.DisabledDropDownRejectsOpenRequests), this.DisabledDropDownRejectsOpenRequests),
+            (nameof(this.EnabledDropDownHonorsInitialOpenRequest), this.EnabledDropDownHonorsInitialOpenRequest),
             (nameof(this.DropDownHonorsWindowedPlacement), this.DropDownHonorsWindowedPlacement),
             (nameof(this.EqualChoicesKeepTheirSourceIndex), this.EqualChoicesKeepTheirSourceIndex),
             (nameof(this.NullChoicesPreserveSourceIndices), this.NullChoicesPreserveSourceIndices),
@@ -727,6 +729,47 @@ public partial class App : Application
         finally
         {
             menu.Hide();
+        }
+    }
+
+    private async Task DisabledDropDownRejectsOpenRequests()
+    {
+        var picker = new SearchableDropDown { Items = { "Choice" }, IsEnabled = false, IsDropDownOpen = true };
+        var menu = picker.DropDownFlyout;
+        var openings = 0;
+        menu.Opening += (_, _) => openings++;
+        try
+        {
+            await this.AddControl(picker);
+            Check(openings == 0 && !menu.IsOpen, "The disabled dropdown opened on load.");
+            Check(!picker.IsDropDownOpen, "The disabled dropdown retained its initial open request.");
+
+            picker.IsDropDownOpen = true;
+            Check(openings == 0 && !menu.IsOpen && !picker.IsDropDownOpen, "The disabled dropdown accepted an open request.");
+
+            picker.IsEnabled = true;
+            Check(openings == 0, "Enabling the dropdown replayed a rejected request.");
+            picker.IsDropDownOpen = true;
+            await Until(() => menu.IsOpen && menu.RealizedContainerCount == 1);
+            Check(openings == 1 && picker.IsDropDownOpen, "The enabled dropdown did not open exactly once.");
+        }
+        finally
+        {
+            menu.Hide();
+        }
+    }
+
+    private async Task EnabledDropDownHonorsInitialOpenRequest()
+    {
+        var picker = new SearchableDropDown { Items = { "Choice" }, IsDropDownOpen = true };
+        try
+        {
+            await this.AddControl(picker);
+            await Until(() => picker.DropDownFlyout.IsOpen && picker.DropDownFlyout.RealizedContainerCount == 1);
+        }
+        finally
+        {
+            picker.DropDownFlyout.Hide();
         }
     }
 
