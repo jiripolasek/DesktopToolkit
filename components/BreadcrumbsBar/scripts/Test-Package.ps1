@@ -1,3 +1,17 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$PackagePath,
+    [switch]$PublishOnly,
+    [string]$Architecture,
+    [string]$Flavor,
+    [string]$TargetFramework,
+    [string]$WindowsAppSdkVersion,
+    [string]$DotNetSdkVersion,
+    [string]$WorkRoot,
+    [switch]$ColdRestore,
+    [switch]$Offline
+)
+
 $checks = @(
     'PASS Live localization and per-instance overrides'
     'PASS Runtime binding for breadcrumb item templates'
@@ -12,4 +26,4 @@ $checks = @(
     'PASS Retemplated root and overflow expose ExpandCollapse and reject invalidated selections'
     'PASS Observable trail stays live after reparenting'
 )
-& "$PSScriptRoot/../../../shared/WinUI.Navigation/Test-Package.ps1" -ComponentSlug 'breadcrumbs-bar' -Dependencies @('core', 'searchable-flyouts') -ExpectedChecks $checks @args
+& "$PSScriptRoot/../../../shared/WinUI.Navigation/Test-Package.ps1" -ComponentSlug 'breadcrumbs-bar' -Dependencies @('core', 'searchable-flyouts') -ExpectedChecks $checks @PSBoundParameters

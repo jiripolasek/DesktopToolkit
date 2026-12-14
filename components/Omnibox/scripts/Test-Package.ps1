@@ -1,3 +1,17 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$PackagePath,
+    [switch]$PublishOnly,
+    [string]$Architecture,
+    [string]$Flavor,
+    [string]$TargetFramework,
+    [string]$WindowsAppSdkVersion,
+    [string]$DotNetSdkVersion,
+    [string]$WorkRoot,
+    [switch]$ColdRestore,
+    [switch]$Offline
+)
+
 $checks = @(
     'PASS Live localization and per-instance overrides'
     'PASS Default omnibox resources follow the requested theme'
@@ -17,4 +31,4 @@ $checks = @(
     'PASS Windowed editor and suggestions follow theme, language and flow direction'
     'PASS Windowed editor reopens below after opening above'
 )
-& "$PSScriptRoot/../../../shared/WinUI.Navigation/Test-Package.ps1" -ComponentSlug 'omnibox' -Dependencies @('core') -ExpectedChecks $checks @args
+& "$PSScriptRoot/../../../shared/WinUI.Navigation/Test-Package.ps1" -ComponentSlug 'omnibox' -Dependencies @('core') -ExpectedChecks $checks @PSBoundParameters
