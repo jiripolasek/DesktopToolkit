@@ -536,6 +536,11 @@ public sealed partial class DialogLayout : ContentControl
             this._actionsLayout.SizeChanged -= this.OnActionsLayoutSizeChanged;
         }
 
+        if (this._content is not null)
+        {
+            this._content.BringIntoViewRequested -= DialogBody.IncludeFocusVisual;
+        }
+
         DialogHeader.ClearHelp(this._headerHelp);
         this.RestoreDefaultButtonStyle();
         this.UnhookButtons();
@@ -553,6 +558,11 @@ public sealed partial class DialogLayout : ContentControl
         this._errorText = this.GetTemplateChild("PART_ErrorText") as TextBlock;
         DialogBody.UpdateError(this._errorText, this.ErrorMessage);
         this._content = this.GetTemplateChild("PART_Content") as ContentPresenter;
+        if (this._content is not null)
+        {
+            this._content.BringIntoViewRequested += DialogBody.IncludeFocusVisual;
+        }
+
         this._footer = this.GetTemplateChild("PART_Footer") as FrameworkElement;
         this._layoutRoot = this.GetTemplateChild("DialogLayoutRoot") as Grid;
         this._actionsLayout = this.GetTemplateChild("DialogActionsLayout") as Grid;

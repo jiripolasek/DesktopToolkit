@@ -3,6 +3,7 @@
 // ------------------------------------------------------------
 
 using System.Windows.Input;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -92,15 +93,18 @@ public sealed partial class Dialog : ContentDialog
     private DialogSeverityIcon? _severityIcon;
     private Button? _headerHelp;
     private Button? _headerDismiss;
+    private bool _isOpen;
 
     /// <summary>Initializes a dialog with a localized Cancel button.</summary>
     public Dialog()
     {
         this.DefaultStyleKey = typeof(Dialog);
         this.InitializeComponent();
+        this.BodyHost.BringIntoViewRequested += DialogBody.IncludeFocusVisual;
         this.Loaded += (_, _) => this.RefreshHeader();
         this.Unloaded += (_, _) => this.ObserveTitle(null);
         this.Opened += this.OnOpened;
+        this.Closed += (_, _) => this._isOpen = false;
         this.RegisterPropertyChangedCallback(CloseButtonTextProperty, (_, _) => this.RefreshCloseButton());
         this.RegisterPropertyChangedCallback(StyleProperty, (_, _) => this.RefreshCloseButton(recheckStyle: true));
         this.RegisterPropertyChangedCallback(TitleProperty, (_, _) => this.RefreshHeader());
@@ -505,6 +509,17 @@ public sealed partial class Dialog : ContentDialog
     {
         this.RefreshCloseButton(recheckStyle: true);
         this.RefreshHeader();
-        DialogBody.TryFocus(this.InitialFocusElement, this.SelectAllOnOpen);
+        this._isOpen = true;
+        if (this.InitialFocusElement is { } field)
+        {
+            // Let ContentDialog finish its own focus and selection changes first.
+            this.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+            {
+                if (this._isOpen && field == this.InitialFocusElement && field.IsLoaded && field.XamlRoot == this.XamlRoot)
+                {
+                    DialogBody.TryFocus(field, this.SelectAllOnOpen);
+                }
+            });
+        }
     }
 }

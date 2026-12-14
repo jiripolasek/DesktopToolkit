@@ -1121,10 +1121,11 @@ public partial class App : Application
         foreach (var windowed in new[] { false, true })
         {
             var field = new TextBox { Text = "Draft" };
+            var notes = new CheckBox { Content = "Notes", FocusVisualMargin = new Thickness(-3) };
             var layout = new DialogLayout
             {
                 Title = "Edit",
-                Content = new StackPanel { Children = { field, new Border { Height = 1600 } } },
+                Content = new StackPanel { Children = { field, new Border { Height = 1600 }, notes } },
                 InitialFocusElement = field,
                 SelectAllOnOpen = true,
                 PrimaryButtonText = "Save"
@@ -1158,6 +1159,20 @@ public partial class App : Application
             Check(body.ScrollableHeight > 0 && error.TransformToVisual(body).TransformPoint(default).Y >= body.ActualHeight - 1
                   && error.TransformToVisual(primary).TransformPoint(default).Y + error.ActualHeight <= 0,
                 "The error must remain between the scrolling form and the actions.");
+            var focusRect = new TaskCompletionSource<Rect>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var content = (FrameworkElement)visual.FindName("PART_Content");
+            content.BringIntoViewRequested += (_, args) =>
+            {
+                if (args.TargetElement == notes)
+                {
+                    focusRect.TrySetResult(args.TargetRect);
+                }
+            };
+            Check(notes.Focus(FocusState.Keyboard), "Could not move keyboard focus to the last field.");
+            notes.StartBringIntoView();
+            var rect = await focusRect.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Check(rect.Top <= -3 && rect.Bottom >= notes.ActualHeight + 3,
+                $"The scroll request {rect} did not include the focus outline for a {notes.ActualHeight} field ({notes.FocusState}).");
             field.Text = "Updated";
             await UntilAsync(() => error.Visibility == Visibility.Collapsed);
             InvokeButton(primary);
