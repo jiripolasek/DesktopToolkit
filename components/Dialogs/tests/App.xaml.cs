@@ -38,7 +38,7 @@ public partial class App : Application
         root.Loaded += this.RunChecks;
         this._window = new Window { Content = root };
         this._window.AppWindow.IsShownInSwitchers = false;
-        this._window.AppWindow.Show(false);
+        this._window.Activate();
     }
 
     [DynamicWindowsRuntimeCast(typeof(Grid))]
@@ -1097,7 +1097,7 @@ public partial class App : Application
         try
         {
             var error = (TextBlock)dialog.FindName("ErrorText");
-            Check(field.SelectedText == field.Text, "Dialog did not select the initial field.");
+            await WaitForInitialSelectionAsync(field, "Example");
             dialog.ShowError("Enter a different value.");
             Check(error is { Text: "Enter a different value.", Visibility: Visibility.Visible }, "The validation message was not shown.");
             dialog.ShowError(null);
@@ -1145,7 +1145,7 @@ public partial class App : Application
             var opened = NextOpen(layout);
             var result = windowed ? presenter.ShowWindowAsync(layout, new Size(420, 340)) : presenter.ShowAsync(layout);
             await WaitForOpenAsync(opened, result);
-            Check(field.SelectedText == "Draft", "DialogLayout did not select the initial field.");
+            await WaitForInitialSelectionAsync(field, "Draft");
             var visual = (FrameworkElement)VisualTreeHelper.GetChild(layout, 0);
             var error = (TextBlock)visual.FindName("PART_ErrorText");
             var body = (ScrollViewer)visual.FindName("PART_Body");
@@ -2115,6 +2115,20 @@ public partial class App : Application
         }
 
         return (ContentDialog?)ancestor ?? throw new InvalidOperationException("The overlay host was not found.");
+    }
+
+    private static async Task WaitForInitialSelectionAsync(TextBox field, string expected)
+    {
+        try
+        {
+            await UntilAsync(() => field.SelectedText == expected);
+        }
+        catch (OperationCanceledException error)
+        {
+            throw new InvalidOperationException(
+                $"Initial selection was {field.SelectionStart}+{field.SelectionLength} of {expected.Length} characters. " +
+                $"Loaded: {field.IsLoaded}, focus: {field.FocusState}.", error);
+        }
     }
 
     private static async Task UntilAsync(Func<bool> condition)
