@@ -19,6 +19,7 @@ public sealed partial class ColumnListViewDragDropExample : Page
     public ColumnListViewDragDropExample()
     {
         this.InitializeComponent();
+        this.Projects.FindColumn("project")!.CellText = item => (item as ReviewProject)?.Name;
         this.Projects.FindColumn("team")!.CellText = item => (item as ReviewProject)?.Team;
         this.Projects.ItemAutomationName = item => (item as ReviewProject)?.Name;
         this.Projects.SelectedItems = this._selection;
@@ -43,17 +44,10 @@ public sealed partial class ColumnListViewDragDropExample : Page
     private static string Names(IEnumerable<object> items) =>
         string.Join(", ", items.OfType<ReviewProject>().Select(project => project.Name));
 
-    private void ProjectDragStarting(UIElement sender, DragStartingEventArgs args)
+    private void ProjectsDragItemsStarting(object? sender, ColumnDragItemsStartingEventArgs args)
     {
-        if (sender is not FrameworkElement { DataContext: ReviewProject project }
-            || this.Projects.PrepareItemDrag(project) is not { Count: > 0 } items)
-        {
-            args.Cancel = true;
-            return;
-        }
-
         args.AllowedOperations = DataPackageOperation.Copy;
-        args.Data.Properties[ProjectNames] = Names(items);
+        args.Data.Properties[ProjectNames] = Names(args.Items);
     }
 
     private void ReviewDragOver(object sender, DragEventArgs args)
@@ -83,6 +77,6 @@ public sealed partial class ColumnListViewDragDropExample : Page
         this.GroupMembers.Text = names ?? "Drop projects here";
         this.ClearGroup.IsEnabled = names is not null;
     }
-}
 
-public sealed record ReviewProject(string Name, string Team);
+    private sealed record ReviewProject(string Name, string Team);
+}

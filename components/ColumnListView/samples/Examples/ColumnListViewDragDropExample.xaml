@@ -2,8 +2,7 @@
     x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.ColumnListViewDragDropExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"
-    xmlns:local="using:JPSoftworks.DesktopToolkit.Controls.Samples">
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
     <StackPanel x:Name="SampleLayout" Spacing="12">
         <Border
             Height="200"
@@ -13,25 +12,15 @@
             <controls:ColumnListView
                 x:Name="Projects"
                 AutomationProperties.Name="Available projects"
+                CanDragItems="True"
+                DragItemsStarting="ProjectsDragItemsStarting"
                 SelectionCheckBoxes="Inline">
                 <controls:ColumnListView.Columns>
                     <controls:ListColumn
                         CanHide="False"
                         Header="Project"
                         Id="project"
-                        MinWidth="144">
-                        <controls:ListColumn.CellTemplate>
-                            <DataTemplate x:DataType="local:ReviewProject">
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Center"
-                                    controls:ColumnListView.IsDragHandle="True"
-                                    DragStarting="ProjectDragStarting"
-                                    Text="{x:Bind Name}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </DataTemplate>
-                        </controls:ListColumn.CellTemplate>
-                    </controls:ListColumn>
+                        MinWidth="144" />
                     <controls:ListColumn Header="Team" Id="team" />
                 </controls:ColumnListView.Columns>
             </controls:ColumnListView>

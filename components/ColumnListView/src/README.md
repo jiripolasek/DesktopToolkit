@@ -68,11 +68,24 @@ Use `Multiple` or `Extended` selection for either mode. Without a leading cell, 
 
 ## Drag selected rows
 
-In the Gallery's **Drag and drop projects** example, drag a project name to the review group. Dragging a selected name copies the whole selection. Dragging an unselected name selects just that project. **Use selection** performs the same copy from the keyboard. **Clear group** empties the target without changing the source list.
+In the Gallery's **Drag and drop projects** example, drag a project name or a team to the review group. To select several rows, start a rectangle in the blank space beside a value. The rectangle stays active as you cross text in other cells. Drag any selected value to copy the group, or choose **Use selection** from the keyboard.
 
-Set `controls:ColumnListView.IsDragHandle="True"` on the name's `TextBlock` and give it `HorizontalAlignment="Left"` so the handle fits the text. A drag that starts in the blank space beside the name draws a selection rectangle, even when it crosses another name. A handle that fills the cell takes that space away from rectangle selection.
+To enable mouse dragging on the list above, set `CanDragItems` (default `false`) and handle `DragItemsStarting` on `ColumnListView`. These APIs are available in the unreleased source.
 
-Handle `DragStarting` on the text and pass the row item to `PrepareItemDrag`. Cancel the drag if the result is empty. The app supplies the data and handles `DragOver` and `Drop` on the target. Leave `CanDrag` on the handle and `CanDragItems` and `CanReorderItems` on the inner list at their default of `false` so the control can recognize the handle.
+```csharp
+Results.CanDragItems = true;
+Results.DragItemsStarting += (_, args) =>
+{
+    args.AllowedOperations = DataPackageOperation.Copy;
+    args.Data.SetText(string.Join(", ", args.Items.OfType<Result>().Select(row => row.Name)));
+};
+```
+
+`DataPackageOperation` is in `Windows.ApplicationModel.DataTransfer`. The app chooses the data format and handles `DragOver` and `Drop` on the target. Set `args.Cancel = true` to decline a drag. The event receives a snapshot of the selection. Dragging an unselected row selects it alone. With `SelectionMode="None"`, the event receives just the pressed item without selecting it.
+
+Text and icons in any column can start a drag. Checkboxes, buttons, editors and selectable text keep their own gestures. Leave `CanDragItems` and `CanReorderItems` on the inner `ListView` off so that ColumnListView can distinguish dragging from rectangle selection.
+
+For custom content, mark a specific element with `controls:ColumnListView.IsDragHandle="True"`. Its entire area becomes a handle, so size it to the content. Existing templates can keep handling the element's `DragStarting` and calling `PrepareItemDrag` with list-level dragging off.
 
 ## Style the control
 
