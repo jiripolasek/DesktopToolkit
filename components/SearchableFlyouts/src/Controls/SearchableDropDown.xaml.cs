@@ -169,6 +169,7 @@ public sealed partial class SearchableDropDown : DropDownButton
     }
 
     /// <summary>Gets or sets whether the dropdown is open.</summary>
+    /// <remarks>Initial requests are evaluated on load. A disabled dropdown rejects open requests and resets this property to false.</remarks>
     public bool IsDropDownOpen
     {
         get => (bool)this.GetValue(IsDropDownOpenProperty);
@@ -424,14 +425,25 @@ public sealed partial class SearchableDropDown : DropDownButton
             return;
         }
 
-        if (picker.IsDropDownOpen && picker.IsEnabled)
+        if (picker.IsDropDownOpen)
         {
-            picker._menu.ShowAt(picker);
+            picker.OpenDropDown();
         }
         else
         {
             picker._menu.Hide();
         }
+    }
+
+    private void OpenDropDown()
+    {
+        if (!this.IsEnabled)
+        {
+            this.SetOpenState(false);
+            return;
+        }
+
+        this._menu.ShowAt(this);
     }
 
     private void SetOpenState(bool isOpen)
@@ -544,7 +556,7 @@ public sealed partial class SearchableDropDown : DropDownButton
         this.Refresh();
         if (this.IsDropDownOpen)
         {
-            this._menu.ShowAt(this);
+            this.OpenDropDown();
         }
     }
 
