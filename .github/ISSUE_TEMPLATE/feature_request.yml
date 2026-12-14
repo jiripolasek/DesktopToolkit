@@ -13,6 +13,7 @@ body:
         - Control - Charts
         - Control - ColumnListView
         - Control - Date and Time
+        - Control - Dialogs
         - Control - Hex Editor
         - Control - InfoLabel
         - Control - KeyVisual

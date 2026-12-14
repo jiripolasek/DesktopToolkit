@@ -16,6 +16,11 @@
     <Project Path="components/DateTime/samples/JPSoftworks.DesktopToolkit.Controls.DateTime.Samples.csproj"><Platform Project="*" /></Project>
     <Project Path="components/DateTime/tests/JPSoftworks.DesktopToolkit.Controls.DateTime.ControlTests.csproj"><Platform Project="*" /></Project>
   </Folder>
+  <Folder Name="/components/Dialogs/">
+    <Project Path="components/Dialogs/src/JPSoftworks.DesktopToolkit.Controls.Dialogs.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/Dialogs/samples/JPSoftworks.DesktopToolkit.Controls.Dialogs.Samples.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/Dialogs/tests/JPSoftworks.DesktopToolkit.Controls.Dialogs.ControlTests.csproj"><Platform Project="*" /></Project>
+  </Folder>
   <Folder Name="/components/HexEditor/">
     <Project Path="components/HexEditor/src/JPSoftworks.DesktopToolkit.Controls.HexEditor.csproj"><Platform Project="*" /></Project>
     <Project Path="components/HexEditor/samples/JPSoftworks.DesktopToolkit.Controls.HexEditor.Samples.csproj"><Platform Project="*" /></Project>

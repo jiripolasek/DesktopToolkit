@@ -10,6 +10,7 @@ string[] shippedFriends =
 [
     "JPSoftworks.DesktopToolkit.Controls.Charts",
     "JPSoftworks.DesktopToolkit.Controls.DateTime",
+    "JPSoftworks.DesktopToolkit.Controls.Dialogs",
     "JPSoftworks.DesktopToolkit.Controls.InfoLabel",
     "JPSoftworks.DesktopToolkit.Controls.KeyVisual",
     "JPSoftworks.DesktopToolkit.Controls.Markdown",

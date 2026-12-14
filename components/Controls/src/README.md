@@ -32,11 +32,18 @@ Run this command from your WinUI app project directory.
 dotnet add package JPSoftworks.DesktopToolkit.Controls --prerelease
 ```
 
-ColumnListView joins the bundle in preview.5. To try it locally, run `./eng/Build.ps1 -ReleaseTag controls/v0.1.0-preview.5` from the toolkit checkout. This packs the bundle and its dependencies. Use the [local NuGet source](https://desktoptoolkit.jiripolasek.com/components/property-grid/#try-a-local-build) to restore these packages.
+The published preview.5 predates Dialogs. To try it in the bundle, build the bundle and its dependencies from the toolkit checkout.
+
+```powershell
+$bundle = ./eng/Get-Components.ps1 | Where-Object slug -eq 'controls'
+./eng/Build.ps1 -ReleaseTag $bundle.tag
+```
+
+Restore all toolkit packages from the [local source with an isolated cache](https://desktoptoolkit.jiripolasek.com/components/property-grid/#try-a-local-build). Disable shared fallback folders so NuGet picks up the matching local builds of Controls and Core.
 
 ## Usage
 
-CalendarDateRangePicker, ColumnListView, InfoLabel, KeyVisual, PropertyGrid, and Searchable Flyouts share the `JPSoftworks.DesktopToolkit.Controls` XAML namespace. Declare it once on the page, whether you install the bundle or the individual packages.
+CalendarDateRangePicker, ColumnListView, Dialog, DialogLayout, InfoLabel, KeyVisual, PropertyGrid, and Searchable Flyouts share the `JPSoftworks.DesktopToolkit.Controls` XAML namespace. Declare it once on the page, whether you install the bundle or the individual packages.
 
 ```xml
 <StackPanel xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls" Orientation="Horizontal">
@@ -50,12 +57,13 @@ To use `<controls:PropertyGrid>`, merge its theme dictionary in `App.xaml`, impo
 
 ## Included packages
 
-The metapackage includes seven packages directly.
+The development build of the metapackage includes eight packages directly.
 
 | Package | Features |
 | --- | --- |
 | [`JPSoftworks.DesktopToolkit.Controls.ColumnListView`](../../ColumnListView/src/README.md) | Virtualized lists with configurable columns, multi-selection, and inline editing |
 | `JPSoftworks.DesktopToolkit.Controls.DateTime` | Calendar date range picker with presets and period comparison |
+| [`JPSoftworks.DesktopToolkit.Controls.Dialogs`](https://desktoptoolkit.jiripolasek.com/components/dialogs/) | Content dialogs, shared layouts, and modal and non-modal windows |
 | `JPSoftworks.DesktopToolkit.Controls.InfoLabel` | Contextual help beside fields and labels |
 | `JPSoftworks.DesktopToolkit.Controls.KeyVisual` | Keycaps, shortcut presentation, and shortcut editing |
 | [`JPSoftworks.DesktopToolkit.Controls.PropertyGrid`](https://desktoptoolkit.jiripolasek.com/components/property-grid/) | Inspect and edit one or more objects with generated or custom descriptors |

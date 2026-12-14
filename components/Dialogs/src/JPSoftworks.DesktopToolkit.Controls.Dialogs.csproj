@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../component.props" />
+
+  <PropertyGroup>
+    <RootNamespace>JPSoftworks.DesktopToolkit.Controls</RootNamespace>
+    <TargetFrameworks>$(DesktopToolkitWinUITargetFrameworks)</TargetFrameworks>
+  </PropertyGroup>
+
+  <Import Project="../../../eng/WinUI.Package.props" />
+  <Import Project="../../../shared/WinUI.Localization/JPSoftworks.DesktopToolkit.WinUI.Localization.projitems" Label="Shared" />
+  <Import Project="../../../eng/TrackPublicApi.props" />
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.Dialogs.ControlTests" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+  </ItemGroup>
+
+  <Import Project="../../../eng/PackCompiledXaml.targets" />
+</Project>

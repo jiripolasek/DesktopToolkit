@@ -1,0 +1,45 @@
+<ContentDialog
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Dialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ContentDialog.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <StaticResource x:Key="ContentDialogTopOverlay" ResourceKey="SolidBackgroundFillColorBaseBrush" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <StaticResource x:Key="ContentDialogTopOverlay" ResourceKey="SolidBackgroundFillColorTertiaryBrush" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <StaticResource x:Key="ContentDialogTopOverlay" ResourceKey="SystemColorWindowColorBrush" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <x:Double x:Key="ContentDialogMinHeight">0</x:Double>
+            <Thickness x:Key="ContentDialogPadding">24,12</Thickness>
+        </ResourceDictionary>
+    </ContentDialog.Resources>
+    <ContentDialog.Content>
+        <ScrollViewer MaxHeight="{x:Bind MaxBodyHeight, Mode=OneWay}" VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="{x:Bind MaxBodyWidth, Mode=OneWay}" Spacing="16">
+                <TextBlock
+                    x:Name="MessageText"
+                    IsTextSelectionEnabled="True"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+                <ContentPresenter
+                    x:Name="BodyHost"
+                    HorizontalContentAlignment="Stretch"
+                    ContentTemplate="{x:Bind BodyTemplate, Mode=OneWay}"
+                    Visibility="Collapsed" />
+                <TextBlock
+                    x:Name="ErrorText"
+                    AutomationProperties.AutomationId="DialogError"
+                    AutomationProperties.LiveSetting="Polite"
+                    Foreground="{x:Bind ErrorForeground, Mode=OneWay}"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+            </StackPanel>
+        </ScrollViewer>
+    </ContentDialog.Content>
+</ContentDialog>

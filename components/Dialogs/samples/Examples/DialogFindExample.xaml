@@ -1,0 +1,125 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.DialogFindExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:JPSoftworks.DesktopToolkit.Controls.Samples">
+    <Page.Resources>
+        <DataTemplate x:Key="FindForm" x:DataType="local:DialogFindOptions">
+            <StackPanel Spacing="12">
+                <StackPanel Spacing="8">
+                    <TextBox
+                        AutomationProperties.AutomationId="DialogFindQuery"
+                        Header="Find what"
+                        Loaded="Query_Loaded"
+                        PlaceholderText="Leave blank to search by filters alone"
+                        Text="{x:Bind Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <ComboBox
+                        HorizontalAlignment="Stretch"
+                        Header="Search in"
+                        SelectedIndex="{x:Bind ScopeIndex, Mode=TwoWay}">
+                        <x:String>Current key and subkeys</x:String>
+                        <x:String>All hives on this computer</x:String>
+                    </ComboBox>
+                </StackPanel>
+                <!-- Let the divider request the preferred width so the fields can still shrink. -->
+                <Border
+                    MinWidth="420"
+                    Height="1"
+                    Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                <StackPanel>
+                    <TextBlock
+                        AutomationProperties.HeadingLevel="Level2"
+                        FontWeight="SemiBold"
+                        Text="Search options" />
+                    <Grid
+                        ColumnDefinitions="*,*"
+                        ColumnSpacing="12"
+                        RowDefinitions="Auto,Auto,Auto">
+                        <CheckBox Content="Key names" IsChecked="{x:Bind KeyNames, Mode=TwoWay}" />
+                        <CheckBox
+                            Grid.Column="1"
+                            Content="Value names"
+                            IsChecked="{x:Bind ValueNames, Mode=TwoWay}" />
+                        <CheckBox
+                            Grid.Row="1"
+                            Content="Value data"
+                            IsChecked="{x:Bind ValueData, Mode=TwoWay}" />
+                        <CheckBox
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Content="Notes"
+                            IsChecked="{x:Bind Notes, Mode=TwoWay}" />
+                        <CheckBox
+                            Grid.Row="2"
+                            Content="Match whole string"
+                            IsChecked="{x:Bind WholeString, Mode=TwoWay}" />
+                        <CheckBox
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Content="Match case"
+                            IsChecked="{x:Bind MatchCase, Mode=TwoWay}" />
+                    </Grid>
+                </StackPanel>
+                <Expander
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    Header="More filters"
+                    IsExpanded="True">
+                    <StackPanel Spacing="8">
+                        <TextBox
+                            Header="Value types (blank for all)"
+                            PlaceholderText="REG_SZ, REG_DWORD, 99"
+                            Text="{x:Bind ValueTypes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <ComboBox
+                                HorizontalAlignment="Stretch"
+                                Header="My activity"
+                                SelectedIndex="{x:Bind ActivityIndex, Mode=TwoWay}">
+                                <x:String>No activity filter</x:String>
+                                <x:String>Edited</x:String>
+                                <x:String>Inspected</x:String>
+                                <x:String>Edited or inspected</x:String>
+                            </ComboBox>
+                            <ComboBox
+                                Grid.Column="1"
+                                HorizontalAlignment="Stretch"
+                                Header="Key last modified"
+                                SelectedIndex="{x:Bind ModifiedIndex, Mode=TwoWay}">
+                                <x:String>Any time</x:String>
+                                <x:String>Last hour</x:String>
+                                <x:String>Last 24 hours</x:String>
+                                <x:String>Last 7 days</x:String>
+                                <x:String>Last 30 days</x:String>
+                            </ComboBox>
+                        </Grid>
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+        </DataTemplate>
+    </Page.Resources>
+    <StackPanel Spacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button
+                AutomationProperties.AutomationId="ShowFindDialogButton"
+                Click="ShowInApp_Click"
+                Content="Show in Gallery" />
+            <Button
+                AutomationProperties.AutomationId="ShowWindowedFindDialogButton"
+                Click="ShowWindow_Click"
+                Content="Show modal window" />
+            <Button
+                AutomationProperties.AutomationId="ShowModelessFindDialogButton"
+                Click="ShowModelessWindow_Click"
+                Content="Show non-modal window" />
+        </StackPanel>
+        <CheckBox
+            x:Name="DimOwner"
+            AutomationProperties.AutomationId="FindSmokeOverlayCheckBox"
+            Content="Dim the Gallery behind the modal window"
+            IsChecked="True" />
+        <TextBlock
+            x:Name="ResultText"
+            AutomationProperties.LiveSetting="Polite"
+            TextWrapping="Wrap" />
+    </StackPanel>
+</Page>

@@ -1,0 +1,31 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.DialogSeverityExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="8">
+        <ComboBox
+            x:Name="SeverityPicker"
+            Header="Severity"
+            SelectedIndex="1">
+            <x:String>Informational</x:String>
+            <x:String>Warning</x:String>
+            <x:String>Error</x:String>
+            <x:String>Success</x:String>
+            <x:String>Custom</x:String>
+        </ComboBox>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button
+                AutomationProperties.AutomationId="ShowSeverityDialogButton"
+                Click="ShowInApp_Click"
+                Content="Show in Gallery" />
+            <Button
+                AutomationProperties.AutomationId="ShowWindowedSeverityDialogButton"
+                Click="ShowWindow_Click"
+                Content="Show in window" />
+        </StackPanel>
+        <TextBlock
+            x:Name="ResultText"
+            AutomationProperties.LiveSetting="Polite"
+            TextWrapping="Wrap" />
+    </StackPanel>
+</Page>

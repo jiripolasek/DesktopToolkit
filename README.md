@@ -29,6 +29,7 @@ Badges show the latest published NuGet versions.
 | <img src="art/package-icons/box_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Controls bundle](components/Controls/src/README.md) | `JPSoftworks.DesktopToolkit.Controls` | [![Controls bundle on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls) |
 | <img src="art/package-icons/table_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [ColumnListView](components/ColumnListView/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.ColumnListView` | [![ColumnListView on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.ColumnListView?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.ColumnListView) |
 | <img src="art/package-icons/calendar_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Date and Time Controls](components/DateTime/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.DateTime` | [![Date and Time Controls on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.DateTime?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.DateTime) |
+| <img src="art/package-icons/alert_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Dialogs](components/Dialogs/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Dialogs` | In development |
 | <img src="art/package-icons/info_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [InfoLabel](components/InfoLabel/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.InfoLabel` | [![InfoLabel on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.InfoLabel?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.InfoLabel) |
 | <img src="art/package-icons/keyboard_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [KeyVisual](components/KeyVisual/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.KeyVisual` | [![KeyVisual on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.KeyVisual?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.KeyVisual) |
 | <img src="art/package-icons/settings_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Property Grid](components/PropertyGrid/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.PropertyGrid` | [![Property Grid on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.PropertyGrid?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.PropertyGrid) |
@@ -54,12 +55,13 @@ Badges show the latest published NuGet versions.
 
 ### Controls and styles
 
-Starting with preview.5, the [Controls bundle](components/Controls/src/README.md) installs these seven packages together.
+The [Controls bundle](components/Controls/src/README.md) installs the packages below together. Dialogs is available in local builds while the next release is in development.
 
 - **Searchable Flyouts** adds filtering to command menus and dropdowns, including virtualized lists for large item sets.
 - **KeyVisual** renders keycaps, presents shortcuts inline, and lets users capture and edit keyboard shortcuts.
 - **CalendarDateRangePicker** selects date ranges with presets and customizable flyout content.
 - **ColumnListView** displays virtualized rows with configurable columns, multi-selection, and inline editing.
+- **Dialogs** provides content dialogs with validation and a shared layout for in-app dialogs, modal windows, and non-modal windows.
 - **InfoLabel** adds a native help tooltip beside a field or label.
 - **Property Grid** groups editable properties by category and shows which values differ across selected objects.
 - **WinUI Styles** includes a pill-shaped search box with a leading magnifier and a Microsoft Store-style navigation rail.
@@ -101,6 +103,7 @@ Copy the keys you want to translate from a resource template into `Strings/<loca
 | Feature | App resource filename | English template |
 | --- | --- | --- |
 | Date and Time Controls | `JPSoftworks.DesktopToolkit.DateTime.resw` | [English template](components/DateTime/src/Strings/en-US/JPSoftworks.DesktopToolkit.DateTime.resw) |
+| Dialogs | `JPSoftworks.DesktopToolkit.Dialogs.resw` | [English template](components/Dialogs/src/Strings/en-US/JPSoftworks.DesktopToolkit.Dialogs.resw) |
 | Searchable menus and dropdowns | `JPSoftworks.DesktopToolkit.SearchableFlyouts.resw` | [English template](components/SearchableFlyouts/src/Strings/en-US/JPSoftworks.DesktopToolkit.SearchableFlyouts.resw) |
 | Key names and shortcut editor | `JPSoftworks.DesktopToolkit.Keyboard.resw` | [English template](components/KeyVisual/src/Strings/en-US/JPSoftworks.DesktopToolkit.Keyboard.resw) |
 | Charts | `JPSoftworks.DesktopToolkit.Charts.resw` | [English template](components/Charts/src/Strings/en-US/JPSoftworks.DesktopToolkit.Charts.resw) |
