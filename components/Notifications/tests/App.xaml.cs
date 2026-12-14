@@ -107,6 +107,7 @@ public sealed partial class App : Application
             this.TimedNotificationWaitsWhileHistoryIsOpen,
             this.TimedNotificationResumesAfterReloadAtSameBounds,
             this.DismissingLastNotificationRestoresPreviousFocus,
+            this.RemovingFocusedStackItemsTransfersFocusDirectly,
         ];
 
         foreach (var test in tests)
@@ -1402,14 +1403,68 @@ public sealed partial class App : Application
 
             var peer = FrameworkElementAutomationPeer.CreatePeerForElement(dismiss);
             Check(peer?.GetPattern(PatternInterface.Invoke) is IInvokeProvider, "The dismissal button is not invokable by automation");
-            ((IInvokeProvider)peer!.GetPattern(PatternInterface.Invoke)).Invoke();
-            await WaitFor(() => host.TemplateSettings.ActiveCount == 0, "The notification did not close");
-            Check(ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), editor), "Dismissing the notification lost the editor's focus");
+            var invoke = (IInvokeProvider)peer!.GetPattern(PatternInterface.Invoke);
+            await this.CheckDirectFocusTransfer(host, editor, invoke.Invoke);
+            Check(host.TemplateSettings.ActiveCount == 0, "The notification did not close");
         }
         finally
         {
             this._surface.Children.Remove(editor);
         }
+    }
+
+    private async Task RemovingFocusedStackItemsTransfersFocusDirectly(NotificationHost host)
+    {
+        using var session = new NotificationSession();
+        var editor = new TextBox { Header = "Editor", Width = 180, HorizontalAlignment = HorizontalAlignment.Left };
+        this._surface.Children.Insert(1, editor);
+        try
+        {
+            host.Session = session;
+            host.IsExpanded = true;
+            var items = Enumerable.Range(1, 4).Select(index =>
+                session.Show(new Notification { Title = $"Draft {index}", Duration = null })).ToArray();
+            await WaitForCardRender(host, () => editor.IsLoaded && Descendants<NotificationCard>(host).Count(card => card.IsLoaded) == 4,
+                "The expanded stack did not load");
+            var toggle = FindChild<ToggleButton>(host, "PART_StackToggle")!;
+            Check(editor.Focus(FocusState.Programmatic), "The editor did not take focus");
+            FocusDismiss("Draft 4");
+            await this.CheckDirectFocusTransfer(host, toggle, items[3].Dismiss);
+            await this.CheckDirectFocusTransfer(host, editor, items[2].Dismiss);
+            FocusDismiss("Draft 2");
+            await this.CheckDirectFocusTransfer(host, editor, items[1].Dismiss);
+            FocusDismiss("Draft 1");
+            await this.CheckDirectFocusTransfer(host, editor, () => host.Session = null);
+        }
+        finally
+        {
+            this._surface.Children.Remove(editor);
+        }
+
+        void FocusDismiss(string title)
+        {
+            var card = Descendants<NotificationCard>(host).Single(item => item.TemplateSettings.Title == title);
+            Check(FindChild<Button>(card, "PART_CloseButton")!.Focus(FocusState.Programmatic), $"Could not focus {title}");
+        }
+    }
+
+    private async Task CheckDirectFocusTransfer(NotificationHost host, Control target, Action change)
+    {
+        var diverted = false;
+        this._surface.GettingFocus += TrackFocus;
+        try
+        {
+            change();
+            await WaitForCardRender(host, () => ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), target),
+                "Focus did not reach the expected control");
+            Check(!diverted, "Focus visited an unrelated control before reaching its target");
+        }
+        finally
+        {
+            this._surface.GettingFocus -= TrackFocus;
+        }
+
+        void TrackFocus(UIElement sender, GettingFocusEventArgs args) => diverted |= !ReferenceEquals(args.NewFocusedElement, target);
     }
 
     private static void Check(bool condition, string message)

@@ -646,12 +646,12 @@ public sealed partial class NotificationHost : Control
         host._initialSessionRenderPending = host._session is not null;
         host.ResetExpansion();
         host._isStackHovered = false;
-        host.ClearCards();
         if (restoreFocus)
         {
             host.RestorePreviousFocus();
         }
 
+        host.ClearCards();
         if (host.IsLoaded)
         {
             host.StartPresentation();
@@ -736,8 +736,14 @@ public sealed partial class NotificationHost : Control
         }
 
         var many = active.Count > 2;
-        var hasCardFocus = this._cards.Values.Any(card => HasFocus(card.View));
-        var restoreFocus = !many && HasFocus(this._stackToggle) || active.Count == 0 && hasCardFocus;
+        var focusedCard = this._cards.Values.FirstOrDefault(card => HasFocus(card.View));
+        var removingFocusedCard = focusedCard is not null && !active.Any(item => item.Id == focusedCard.Id);
+        // Move focus before WinUI picks a fallback when a focused element disappears.
+        if (!many && (removingFocusedCard || HasFocus(this._stackToggle)))
+        {
+            this.RestorePreviousFocus();
+        }
+
         this._hostStack.Visibility = active.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         if (!many)
         {
@@ -748,7 +754,7 @@ public sealed partial class NotificationHost : Control
         this._stackToggle.IsChecked = expanded;
         this._scrollToFront |= expanded && !wasExpanded;
         // Defer a resize under the pointer until keyboard navigation needs the toggle.
-        var pointerOnly = this._isStackHovered && !hasCardFocus;
+        var pointerOnly = this._isStackHovered && focusedCard is null;
         var showToggle = many && (expanded || this._footer.Visibility == Visibility.Visible || !pointerOnly);
         this._footer.Visibility = showToggle ? Visibility.Visible : Visibility.Collapsed;
         this._hostStack.RowSpacing = showToggle ? 4 : 0;
@@ -807,9 +813,13 @@ public sealed partial class NotificationHost : Control
         this._cardsViewport.MaxHeight = Math.Max(0, limit - margin.Top - margin.Bottom);
         this._cardsViewport.VerticalScrollMode = ScrollMode.Enabled;
         this._cardsViewport.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+        if (showToggle && removingFocusedCard)
+        {
+            this._stackToggle.Focus(FocusState.Programmatic);
+        }
+
         foreach (var id in this._cards.Keys.Except(visible.Select(item => item.Id)).ToArray())
         {
-            restoreFocus |= HasFocus(this._cards[id].View);
             this._cardsPanel.Children.Remove(this._cards[id].View);
             this._cards.Remove(id);
         }
@@ -876,18 +886,6 @@ public sealed partial class NotificationHost : Control
                 {
                     this._announcements[item.Id] = new Announcement(item) { IsBacklog = true };
                 }
-            }
-        }
-
-        if (restoreFocus)
-        {
-            if (showToggle)
-            {
-                this._stackToggle.Focus(FocusState.Programmatic);
-            }
-            else
-            {
-                this.RestorePreviousFocus();
             }
         }
 

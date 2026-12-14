@@ -143,8 +143,14 @@ Dismissal leaves running work alone. Only session disposal cancels the action to
 
 Use Tab and Shift+Tab to reach actions and dismissal. Enter invokes the focused button. The card itself
 is a tab stop only when its template presents an enabled, visible default action. Press Enter on the card
-to invoke that action. The card's accessible name combines the localized
-severity and the app's title. Neutral messages use the generic label "Notification". Set
+to invoke that action.
+
+When you dismiss a focused card and more than two notifications remain, focus moves to the stack
+toggle. Otherwise, focus returns directly to the control you came from if it can still take focus.
+The host also returns focus when the focused toggle disappears or the session detaches.
+
+The card's accessible name combines the localized severity and the app's title.
+Neutral messages use the generic label "Notification". Set
 `AutomationProperties.Name` in a card style to supply a different accessible name.
 The host announces new cards and failed attempts through UI Automation. Expanding the stack skips
 unchanged messages from the initial backlog and cards already announced. If a hidden progress entry
