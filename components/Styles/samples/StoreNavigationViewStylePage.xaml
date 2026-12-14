@@ -8,6 +8,17 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Styles/Themes/StoreNavigationViewStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Default">
+                    <ImageBrush
+                        x:Key="DesktopBackground"
+                        ImageSource="ms-appx:///Assets/HomeHero.jpg"
+                        Stretch="UniformToFill" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <StaticResource x:Key="DesktopBackground" ResourceKey="SystemColorWindowBrush" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </Page.Resources>
     <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
@@ -26,28 +37,61 @@
                 x:Name="NavigationExample"
                 Description="Select a destination to center its icon and hide its label."
                 Header="Navigation rail">
-                <NavigationView
-                    x:Name="StoreNavigation"
-                    Height="300"
-                    AutomationProperties.Name="Store sections"
-                    IsTitleBarAutoPaddingEnabled="False"
-                    Style="{StaticResource StoreNavigationViewStyle}">
-                    <NavigationView.MenuItems>
-                        <NavigationViewItem
-                            Content="Home"
-                            Icon="Home"
-                            IsSelected="True" />
-                        <NavigationViewItem Content="Apps" Icon="AllApps" />
-                    </NavigationView.MenuItems>
-                    <NavigationView.FooterMenuItems>
-                        <NavigationViewItem Content="Library" Icon="Library" />
-                    </NavigationView.FooterMenuItems>
-                    <TextBlock
-                        Margin="24"
-                        VerticalAlignment="Top"
-                        Style="{ThemeResource SubtitleTextBlockStyle}"
-                        Text="{Binding SelectedItem.Content, ElementName=StoreNavigation}" />
-                </NavigationView>
+                <Grid
+                    Padding="32,24,0,0"
+                    Background="{ThemeResource DesktopBackground}"
+                    CornerRadius="{ThemeResource ControlCornerRadius}">
+                    <Grid
+                        Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+                        BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
+                        BorderThickness="1,1,0,0"
+                        CornerRadius="8,0,0,0"
+                        RowDefinitions="Auto,300"
+                        Translation="0,0,32">
+                        <Grid.Shadow>
+                            <ThemeShadow />
+                        </Grid.Shadow>
+                        <StackPanel
+                            MinHeight="40"
+                            Margin="16,0"
+                            IsHitTestVisible="False"
+                            Orientation="Horizontal"
+                            Spacing="12">
+                            <FontIcon
+                                AutomationProperties.AccessibilityView="Raw"
+                                FontSize="16"
+                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                Glyph="&#xE719;" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                AutomationProperties.AccessibilityView="Raw"
+                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                Text="Store" />
+                        </StackPanel>
+                        <NavigationView
+                            x:Name="StoreNavigation"
+                            Grid.Row="1"
+                            AutomationProperties.Name="Store sections"
+                            IsTitleBarAutoPaddingEnabled="False"
+                            Style="{StaticResource StoreNavigationViewStyle}">
+                            <NavigationView.MenuItems>
+                                <NavigationViewItem
+                                    Content="Home"
+                                    Icon="Home"
+                                    IsSelected="True" />
+                                <NavigationViewItem Content="Apps" Icon="AllApps" />
+                            </NavigationView.MenuItems>
+                            <NavigationView.FooterMenuItems>
+                                <NavigationViewItem Content="Library" Icon="Library" />
+                            </NavigationView.FooterMenuItems>
+                            <TextBlock
+                                Margin="24"
+                                VerticalAlignment="Top"
+                                Style="{ThemeResource SubtitleTextBlockStyle}"
+                                Text="{Binding SelectedItem.Content, ElementName=StoreNavigation}" />
+                        </NavigationView>
+                    </Grid>
+                </Grid>
             </ui:ExampleCard>
         </StackPanel>
     </ScrollViewer>
