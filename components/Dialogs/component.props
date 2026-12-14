@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <PackageId>JPSoftworks.DesktopToolkit.Controls.Dialogs</PackageId>
+    <Version>0.1.0-preview.6</Version>
+    <Title>Dialogs</Title>
+    <Description>WinUI 3 dialogs with inline validation and a shared layout for in-app dialogs, modal windows, and modeless windows.</Description>
+    <PackageTags>WinUI;WinUI3;dialog;modal;modeless;window;validation</PackageTags>
+    <ComponentSlug>dialogs</ComponentSlug>
+    <ComponentStage>preview</ComponentStage>
+    <ComponentTestProject>tests/JPSoftworks.DesktopToolkit.Controls.Dialogs.ControlTests.csproj</ComponentTestProject>
+  </PropertyGroup>
+</Project>

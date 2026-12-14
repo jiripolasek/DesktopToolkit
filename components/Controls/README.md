@@ -1,6 +1,6 @@
 # Controls Bundle
 
-Install ColumnListView, Date and Time Controls, InfoLabel, KeyVisual, Breadcrumbs Bar, Omnibox, Property Grid, Searchable Flyouts, and WinUI Styles with one package reference.
+Install Breadcrumbs Bar, ColumnListView, Date and Time Controls, Dialogs, InfoLabel, KeyVisual, Omnibox, Property Grid, Searchable Flyouts, and WinUI Styles with one package reference.
 
 See the [package guide](src/README.md) for requirements, installation, and usage.
 
@@ -9,8 +9,9 @@ See the [package guide](src/README.md) for requirements, installation, and usage
 The [metapackage project](src/JPSoftworks.DesktopToolkit.Controls.csproj) defines the dependencies. Use the
 component pages for their examples and development notes.
 
-- [ColumnListView](../ColumnListView/src/README.md)
+- [ColumnListView](../ColumnListView/README.md)
 - [Date and Time Controls](../DateTime/README.md)
+- [Dialogs](../Dialogs/README.md)
 - [InfoLabel](../InfoLabel/README.md)
 - [KeyVisual](../KeyVisual/README.md)
 - [Breadcrumbs Bar](../BreadcrumbsBar/README.md)
@@ -21,4 +22,9 @@ component pages for their examples and development notes.
 
 See the [toolkit development guide](../../eng/README.md) for build prerequisites and shared commands.
 
-Run `./eng/Build.ps1 -ReleaseTag controls/v0.1.0-preview.6 -TestPackage` to pack the bundle and run its Native AOT consumer. The app references Controls, generates a sheet for its document, edits `Position.X` through `SelectedObject`, and undoes the edit. It also checks menu cancellation and keyboard focus when BreadcrumbsBar is hosted by Omnibox.
+Run the Native AOT consumer from the repository root. The app references only Controls, edits and undoes a property change, checks both dialog layouts, and verifies menu cancellation and keyboard focus when BreadcrumbsBar is hosted by Omnibox.
+
+```powershell
+$bundle = ./eng/Get-Components.ps1 | Where-Object slug -eq 'controls'
+./eng/Build.ps1 -ReleaseTag $bundle.tag -TestPackage
+```

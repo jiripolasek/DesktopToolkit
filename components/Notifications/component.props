@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <PackageId>JPSoftworks.DesktopToolkit.Controls.Notifications</PackageId>
+    <Version>0.1.0-preview.6</Version>
+    <Title>In-App Notifications</Title>
+    <Description>Stacked in-app notifications and alerts for WinUI 3, with actions, progress, and session history.</Description>
+    <PackageTags>WinUI;WinUI3;notifications;alerts;toast;progress</PackageTags>
+    <ComponentSlug>notifications</ComponentSlug>
+    <ComponentStage>preview</ComponentStage>
+    <ComponentTestProject>tests/JPSoftworks.DesktopToolkit.Controls.Notifications.ControlTests.csproj</ComponentTestProject>
+    <ComponentPackageCheck>scripts/Test-Package.ps1</ComponentPackageCheck>
+  </PropertyGroup>
+</Project>

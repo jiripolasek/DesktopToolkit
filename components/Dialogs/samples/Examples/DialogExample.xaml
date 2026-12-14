@@ -1,0 +1,12 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.DialogExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="8">
+        <Button
+            AutomationProperties.AutomationId="ShowAppDialogButton"
+            Click="ShowDialog_Click"
+            Content="Create preset" />
+        <TextBlock x:Name="ResultText" AutomationProperties.LiveSetting="Polite" />
+    </StackPanel>
+</Page>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="DismissNotification" xml:space="preserve">
+    <value>Dismiss notification</value>
+  </data>
+  <data name="DefaultAction" xml:space="preserve">
+    <value>Default action</value>
+  </data>
+  <data name="Progress" xml:space="preserve">
+    <value>Operation progress</value>
+  </data>
+  <data name="Busy" xml:space="preserve">
+    <value>Operation in progress</value>
+  </data>
+  <data name="ExpandStack" xml:space="preserve">
+    <value>Expand notification stack</value>
+  </data>
+  <data name="ExpandStackFormat" xml:space="preserve">
+    <value>Show all {0} notifications</value>
+    <comment>{0} is the number of active notifications in the collapsed stack.</comment>
+  </data>
+  <data name="CollapseStackFormat" xml:space="preserve">
+    <value>Collapse {0} notifications</value>
+    <comment>{0} is the number of active notifications in the expanded stack.</comment>
+  </data>
+  <data name="ExpandedStackHelp" xml:space="preserve">
+    <value>Notifications won&apos;t close automatically while you review them.</value>
+  </data>
+  <data name="CollapsedStackHelp" xml:space="preserve">
+    <value>Expand the stack to review all active notifications.</value>
+  </data>
+  <data name="DismissAll" xml:space="preserve">
+    <value>Dismiss all active notifications</value>
+  </data>
+  <data name="ClearHistory" xml:space="preserve">
+    <value>Clear history</value>
+  </data>
+  <data name="HistoryTitleFormat" xml:space="preserve">
+    <value>Notification history ({0})</value>
+    <comment>{0} is the number of active and closed notifications shown in history.</comment>
+  </data>
+  <data name="HistoryOmittedFormat" xml:space="preserve">
+    <value>Older notifications removed: {0}.</value>
+    <comment>{0} is the number of older notifications removed from history.</comment>
+  </data>
+  <data name="HistoryActive" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="HistoryClosed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="HistoryItemFormat" xml:space="preserve">
+    <value>{0} &#xB7; {1}</value>
+    <comment>{0} is the active or closed status. {1} is the notification's display name.</comment>
+  </data>
+  <data name="NotificationNameFormat" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>{0} is the localized severity label. {1} is the app-provided title.</comment>
+  </data>
+  <data name="ProgressFormat" xml:space="preserve">
+    <value>{0:P0} complete</value>
+    <comment>{0} is the completed fraction from 0 to 1, formatted as a percentage.</comment>
+  </data>
+  <data name="ProgressWithMessageFormat" xml:space="preserve">
+    <value>{0} &#xB7; {1:P0} complete</value>
+    <comment>{0} is the app-provided message. {1} is the completed fraction from 0 to 1, formatted as a percentage.</comment>
+  </data>
+  <data name="SeverityNeutral" xml:space="preserve">
+    <value>Notification</value>
+    <comment>Generic label for a notification without a severity icon.</comment>
+  </data>
+  <data name="SeverityInformational" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="SeveritySuccess" xml:space="preserve">
+    <value>Success</value>
+  </data>
+  <data name="SeverityWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="SeverityError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>No recent notifications.</value>
+  </data>
+  <data name="ActionFailedMessage" xml:space="preserve">
+    <value>The action could not be completed. Try again.</value>
+  </data>
+</root>

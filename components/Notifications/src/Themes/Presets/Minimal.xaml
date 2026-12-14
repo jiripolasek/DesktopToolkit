@@ -1,0 +1,8 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:local="using:JPSoftworks.DesktopToolkit.Controls">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.Notifications/Themes/NotificationControls.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+    <Style BasedOn="{StaticResource NotificationHostMinimalStyle}" TargetType="local:NotificationHost" />
+</ResourceDictionary>

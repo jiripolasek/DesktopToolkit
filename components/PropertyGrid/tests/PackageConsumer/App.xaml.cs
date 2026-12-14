@@ -102,6 +102,7 @@ public partial class App : Application
             await this.VerifyRestoredRowHighlight(grid);
             await this.VerifyParentText(grid);
 #if CONTROLS_BUNDLE
+            await VerifyDialogs(grid);
             await this.VerifyNavigationAsync();
 #endif
         }
@@ -115,6 +116,37 @@ public partial class App : Application
             this._window.Close();
         }
     }
+
+#if CONTROLS_BUNDLE
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+    private static async Task VerifyDialogs(FrameworkElement owner)
+    {
+        var presenter = new DialogPresenter(owner);
+        var dialog = new Dialog("Preview", "Review the changes.");
+        dialog.Opened += (_, _) => dialog.Hide();
+        if (await presenter.ShowAsync(dialog) != ContentDialogResult.None || dialog.CloseButtonText != "Cancel")
+            throw new InvalidOperationException("The bundled dialog did not load its default resources.");
+
+        var layout = new DialogLayout
+        {
+            Title = "Apply changes?",
+            Severity = DialogSeverity.Informational,
+            PrimaryButtonText = "Apply",
+            StretchButtons = true
+        };
+        var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        layout.Opened += (_, _) => opened.TrySetResult();
+        var result = presenter.ShowAsync(layout);
+        await Task.WhenAny(opened.Task, result).WaitAsync(TimeSpan.FromSeconds(10));
+        if (result.IsCompleted || Find(layout, "PrimaryButton") is not Button button)
+            throw new InvalidOperationException("The bundled layout did not open with a primary button.");
+        ((IInvokeProvider)new ButtonAutomationPeer(button)).Invoke();
+        if (await result.WaitAsync(TimeSpan.FromSeconds(10)) != ContentDialogResult.Primary)
+            throw new InvalidOperationException("The bundled dialog lost its action.");
+
+        Console.WriteLine("PASS Bundled Dialog and DialogLayout resources and actions.");
+    }
+#endif
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(TextBox))]
     private async Task VerifyParentText(PropertyGrid grid)

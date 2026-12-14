@@ -169,6 +169,23 @@ internal static class GalleryCatalog
                     () => new ColumnListViewExample()),
             ]),
         new(
+            "dialogs", "Dialogs", "Show a confirmation or form in the app or in a separate window.", "\uE737",
+            "Dialog DialogLayout DialogPresenter content confirmation form modal modeless non-modal window find registry filters",
+            "JPSoftworks.DesktopToolkit.Controls",
+            "Use Dialog for native WinUI buttons or DialogLayout for the same heading and commands in both hosts. " +
+            "Both support inline validation.", [
+                GalleryLink.ForComponentDocumentation("dialogs"),
+                GalleryLink.ForComponentSource("Dialogs"),
+                GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.Dialogs"),
+            ], [
+                new("Shared dialog layout", "Clear the file name and choose Export to try inline validation in the Gallery or a modal window.", () => new DialogLayoutExample()),
+                new("Find in registry",
+                    "Open a non-modal window to keep using the Gallery while you adjust the filters. This sample never accesses the registry.",
+                    () => new DialogFindExample()),
+                new("Severity and help", "Try the severity icons and help button in either presentation of the shared layout.", () => new DialogSeverityExample()),
+                new("Inline validation", "Clear the preset name and choose Create to see how Dialog shows an error and returns focus to the field.", () => new DialogExample()),
+            ]),
+        new(
             "info-label", "Help Tooltips", "Add a tooltip icon beside a label or other content.", "\uE946",
             "InfoLabel info label information help tooltip caption field", "JPSoftworks.DesktopToolkit.Controls",
             "Set InfoLabel.Description to the help text and place the control beside the field or label it describes.", [
@@ -310,6 +327,24 @@ internal static class GalleryCatalog
                 new(
                     "SearchableDropDown with icons", "Filter save locations by name. The selected location keeps its icon.",
                     () => new SearchableDropDownIconsExample()),
+            ]),
+        new(
+            "notifications", "In-App Notifications", "Show timed notifications and persistent alerts over app content.", "\uEA8F",
+            "NotificationHost NotificationSession in-app alerts toast warning progress history", "JPSoftworks.DesktopToolkit.Controls",
+            "Place a NotificationHost over a bounded content area and attach a NotificationSession.", [
+                GalleryLink.ForComponentDocumentation("notifications"),
+                GalleryLink.ForComponentSource("Notifications"),
+                GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.Notifications"),
+            ], [
+                new(
+                    "Notification host", "Show a timed notice, retry a persistent alert, update progress, or review the stack and history.",
+                    () => new NotificationHostExample(), preview => ((NotificationHostExample)preview).TakeSampleControls()),
+                new(
+                    "Styles and placement", "Choose a style and move the notification within the preview.",
+                    () => new NotificationAppearanceExample(), preview => ((NotificationAppearanceExample)preview).TakeSampleControls()),
+                new(
+                    "Cancellable export", "Start an export, hide its progress, then use Show progress to bring it back. You can cancel at any time.",
+                    () => new NotificationProgressExample(), preview => ((NotificationProgressExample)preview).TakeSampleControls()),
             ]),
         new(
             "toasts", "Toast Windows", "Show acrylic toast windows that follow the Windows on-screen indicator position.", "\uE91C",

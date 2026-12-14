@@ -1,0 +1,53 @@
+<Application
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Dialogs.ControlTests.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources />
+                <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.Dialogs/Themes/DialogLayoutStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="TestLayoutStyle" TargetType="controls:DialogLayout">
+                <Setter Property="HeaderBackground" Value="{ThemeResource SystemFillColorAttentionBackgroundBrush}" />
+                <Setter Property="SeparatorBrush" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                <Setter Property="CloseButtonText" Value="Keep style caption" />
+                <Setter Property="BodyPadding" Value="36,20" />
+                <Setter Property="SelectAllOnOpen" Value="True" />
+                <Setter Property="ShowDismissButton" Value="False" />
+                <Setter Property="ErrorMessage" Value="Review the values." />
+                <Setter Property="ErrorForeground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+            </Style>
+            <Style x:Key="TestNoCloseButtonStyle" TargetType="controls:Dialog">
+                <Setter Property="CloseButtonText" Value="" />
+            </Style>
+            <Style x:Key="TestContentDialogStyle" TargetType="controls:Dialog">
+                <Setter Property="MaxBodyWidth" Value="350" />
+                <Setter Property="CloseButtonText" Value="Keep native style caption" />
+            </Style>
+            <Style x:Key="TestHiddenCancelLayoutStyle" TargetType="controls:DialogLayout">
+                <Setter Property="CloseButtonText" Value="" />
+            </Style>
+            <ControlTemplate x:Key="ErrorOnlyTemplate" TargetType="controls:DialogLayout">
+                <TextBlock
+                    x:Name="PART_ErrorText"
+                    AutomationProperties.LiveSetting="Polite"
+                    Foreground="{TemplateBinding ErrorForeground}" />
+            </ControlTemplate>
+            <ResourceDictionary x:Key="TestImplicitDialogResources">
+                <Style TargetType="controls:Dialog">
+                    <Setter Property="CloseButtonText" Value="" />
+                </Style>
+                <Style TargetType="controls:DialogLayout">
+                    <Setter Property="CloseButtonText" Value="" />
+                </Style>
+            </ResourceDictionary>
+            <DataTemplate x:Key="ContentDialogMarkup">
+                <controls:Dialog Title="Confirm" SelectAllOnOpen="True" ShowDismissButton="True">
+                    <TextBlock Text="Body from markup" />
+                </controls:Dialog>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

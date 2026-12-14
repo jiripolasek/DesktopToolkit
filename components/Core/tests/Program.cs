@@ -11,9 +11,11 @@ string[] requiredFriends =
     "JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar",
     "JPSoftworks.DesktopToolkit.Controls.Charts",
     "JPSoftworks.DesktopToolkit.Controls.DateTime",
+    "JPSoftworks.DesktopToolkit.Controls.Dialogs",
     "JPSoftworks.DesktopToolkit.Controls.InfoLabel",
     "JPSoftworks.DesktopToolkit.Controls.KeyVisual",
     "JPSoftworks.DesktopToolkit.Controls.Markdown",
+    "JPSoftworks.DesktopToolkit.Controls.Notifications",
     "JPSoftworks.DesktopToolkit.Controls.Omnibox",
     "JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts",
 ];

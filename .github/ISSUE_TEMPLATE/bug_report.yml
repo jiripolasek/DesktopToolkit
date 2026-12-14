@@ -19,7 +19,9 @@ body:
         - Control - Charts
         - Control - ColumnListView
         - Control - Date and Time
+        - Control - Dialogs
         - Control - Hex Editor
+        - Control - In-App Notifications
         - Control - InfoLabel
         - Control - KeyVisual
         - Control - Markdown

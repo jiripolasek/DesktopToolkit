@@ -1,0 +1,49 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.NotificationProgressExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"
+    Loaded="OnLoaded"
+    Unloaded="OnUnloaded">
+    <StackPanel x:Name="SampleLayout" Spacing="12">
+        <Grid MinHeight="360">
+            <Border
+                Padding="16"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{ThemeResource ControlCornerRadius}">
+                <StackPanel Spacing="4">
+                    <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Sample reports" />
+                    <TextBlock
+                        x:Name="ExportStatus"
+                        AutomationProperties.AutomationId="SampleExportStatus"
+                        Text="Ready to export"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <controls:NotificationHost x:Name="Host" />
+        </Grid>
+        <StackPanel x:Name="SampleOptions" Spacing="8">
+            <Button
+                x:Name="StartButton"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="StartSampleExport"
+                Click="OnStartExport"
+                Content="Start export" />
+            <Button
+                x:Name="CancelButton"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="CancelSampleExport"
+                Click="OnCancelExport"
+                Content="Cancel export"
+                IsEnabled="False" />
+            <Button
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="ShowSampleExportProgress"
+                Click="OnShowProgress"
+                Content="Show progress"
+                Visibility="{x:Bind GetRestoreVisibility(Host.TemplateSettings.ActiveCount, CancelButton.IsEnabled), Mode=OneWay}" />
+        </StackPanel>
+    </StackPanel>
+</Page>
