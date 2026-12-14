@@ -78,6 +78,8 @@ public partial class App : Application
             Console.WriteLine("PASS ExistingPickerRefreshesLocalizedText");
             await this.PlaceholderForegroundFollowsSelection(picker, button);
             Console.WriteLine("PASS PlaceholderForegroundFollowsSelection");
+            ButtonNameBindingSurvivesLocalization(picker, button);
+            Console.WriteLine("PASS ButtonNameBindingSurvivesLocalization");
             await this.HeadingFreeTemplateKeepsAccessibleNames(picker, loader);
             Console.WriteLine("PASS HeadingFreeTemplateKeepsAccessibleNames");
         }
@@ -91,6 +93,20 @@ public partial class App : Application
             ToolkitLocalization.StringResourceLoader = previous;
             this._window.Close();
         }
+    }
+
+    private static void ButtonNameBindingSurvivesLocalization(CalendarDateRangePicker picker, DropDownButton button)
+    {
+        var source = new ContentControl { Content = "Report dates" };
+        button.SetBinding(AutomationProperties.NameProperty, new Binding { Source = source, Path = new PropertyPath("Content") });
+        Check(AutomationProperties.GetName(button) == "Report dates", "The button did not pick up its bound name.");
+        ToolkitLocalization.InvalidateStringResources();
+        source.Content = "Updated dates";
+        Check(AutomationProperties.GetName(button) == "Updated dates", "A resource refresh replaced the button name binding.");
+
+        button.ClearValue(AutomationProperties.NameProperty);
+        ToolkitLocalization.InvalidateStringResources();
+        Check(AutomationProperties.GetName(button) == picker.Strings.PickerName, "Clearing the binding did not restore the localized name.");
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
