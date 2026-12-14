@@ -93,7 +93,6 @@ public sealed partial class Dialog : ContentDialog
     private DialogSeverityIcon? _severityIcon;
     private Button? _headerHelp;
     private Button? _headerDismiss;
-    private bool _isOpen;
 
     /// <summary>Initializes a dialog with a localized Cancel button.</summary>
     public Dialog()
@@ -104,7 +103,6 @@ public sealed partial class Dialog : ContentDialog
         this.Loaded += (_, _) => this.RefreshHeader();
         this.Unloaded += (_, _) => this.ObserveTitle(null);
         this.Opened += this.OnOpened;
-        this.Closed += (_, _) => this._isOpen = false;
         this.RegisterPropertyChangedCallback(CloseButtonTextProperty, (_, _) => this.RefreshCloseButton());
         this.RegisterPropertyChangedCallback(StyleProperty, (_, _) => this.RefreshCloseButton(recheckStyle: true));
         this.RegisterPropertyChangedCallback(TitleProperty, (_, _) => this.RefreshHeader());
@@ -509,13 +507,46 @@ public sealed partial class Dialog : ContentDialog
     {
         this.RefreshCloseButton(recheckStyle: true);
         this.RefreshHeader();
-        this._isOpen = true;
-        if (this.InitialFocusElement is { } field)
+        if (this.InitialFocusElement is not { } field)
         {
-            // Let ContentDialog finish its own focus and selection changes first.
+            return;
+        }
+
+        // ContentDialog.Opened can precede the first layout pass of the body.
+        var pending = true;
+        this.Closed += OnClosed;
+        if (field.IsLoaded)
+        {
+            QueueFocus();
+        }
+        else
+        {
+            field.Loaded += OnLoaded;
+        }
+
+        void OnLoaded(object sender, RoutedEventArgs args) => QueueFocus();
+
+        void OnClosed(ContentDialog sender, ContentDialogClosedEventArgs args) => StopWaiting();
+
+        void StopWaiting()
+        {
+            pending = false;
+            field.Loaded -= OnLoaded;
+            this.Closed -= OnClosed;
+        }
+
+        void QueueFocus()
+        {
+            // Let WinUI finish setting its default focus before selecting text.
             this.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
             {
-                if (this._isOpen && field == this.InitialFocusElement && field.IsLoaded && field.XamlRoot == this.XamlRoot)
+                if (!pending || !field.IsLoaded)
+                {
+                    return;
+                }
+
+                StopWaiting();
+                if (field == this.InitialFocusElement && field.XamlRoot == this.XamlRoot)
                 {
                     DialogBody.TryFocus(field, this.SelectAllOnOpen);
                 }

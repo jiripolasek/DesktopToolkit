@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Input;
 using JPSoftworks.DesktopToolkit.Localization;
 using Microsoft.UI;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -72,6 +73,8 @@ public partial class App : Application
             Console.WriteLine("PASS StretchedButtonsFollowVisibleActions");
             await this.ContentDialogOpensAndDisplaysValidation(root);
             Console.WriteLine("PASS ContentDialogOpensAndDisplaysValidation");
+            await InitialFocusWaitsForField(root);
+            Console.WriteLine("PASS InitialFocusWaitsForField");
             await LayoutValidationPreservesInput(root);
             Console.WriteLine("PASS LayoutValidationPreservesInput");
             await ValidatorFaultReachesCaller(root);
@@ -1110,6 +1113,31 @@ public partial class App : Application
 
         Check(await presentation.WaitAsync(TimeSpan.FromSeconds(10)) == ContentDialogResult.None,
             "Dismissing Dialog returned the wrong result.");
+    }
+
+    private static async Task InitialFocusWaitsForField(Grid root)
+    {
+        var body = new Grid();
+        var field = new TextBox { Text = "Delayed" };
+        var dialog = new Dialog("Edit", body, "Save") { InitialFocusElement = field, SelectAllOnOpen = true };
+        var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        dialog.Opened += (_, _) => opened.TrySetResult();
+        var result = new DialogPresenter(root).ShowAsync(dialog);
+        await WaitForOpenAsync(opened.Task, result);
+        try
+        {
+            // Load the field after any focus work queued by Opened.
+            Check(root.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => body.Children.Add(field)),
+                "Could not schedule the initial field.");
+            await WaitForInitialSelectionAsync(field, "Delayed");
+            Check(field.FocusState != FocusState.Unfocused, "The late-loading initial field did not receive focus.");
+        }
+        finally
+        {
+            dialog.Hide();
+        }
+
+        await result.WaitAsync(TimeSpan.FromSeconds(10));
     }
 
     [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
