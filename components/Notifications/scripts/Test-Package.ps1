@@ -80,6 +80,7 @@ foreach ($mode in $Flavor) {
     $app = [IO.Directory]::CreateDirectory("$work/$mode").FullName
     Copy-Item -LiteralPath "$component/tests/PackageConsumer/PackageConsumer.csproj", "$component/tests/App.xaml" -Destination $app
     Copy-Item -Path "$component/tests/App*.cs" -Destination $app
+    Copy-Item -LiteralPath "$root/shared/WinUI.Navigation/ControlTestHelpers.cs", "$root/shared/WinUI.Lifetime/ElementLifetime.cs" -Destination $app
     Copy-Item -LiteralPath "$component/tests/ExpansionBindingPage.xaml", "$component/tests/ExpansionBindingPage.xaml.cs" -Destination $app
     Copy-Item -LiteralPath "$component/tests/Strings" -Destination $app -Recurse
     Copy-Item -LiteralPath "$root/eng/WinUI.ControlTests.manifest" -Destination "$app/app.manifest"
