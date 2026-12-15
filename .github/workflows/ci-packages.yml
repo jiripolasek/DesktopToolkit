@@ -6,6 +6,11 @@ on:
         description: Native AOT consumer slugs on the selected branch, separated by commas (e.g. notifications,omnibox).
         required: true
         type: string
+      trace:
+        description: Use existing checks, add diagnostic listeners or disable control test tracing.
+        type: choice
+        options: [standard, events, 'off']
+        default: standard
   workflow_call:
     inputs:
       full:
@@ -21,6 +26,7 @@ permissions:
   contents: read
 
 env:
+  TOOLKIT_TEST_TRACE: ${{ inputs.trace || 'standard' }}
   NET8_CONSUMER_SDK: '8.0.428'
   NET10_CONSUMER_SDK: '10.0.404'
 
@@ -68,6 +74,13 @@ jobs:
         run: |
           $selected = ./eng/Get-PackageConsumers.ps1 -Slugs $env:CONSUMERS
           ./eng/Invoke-ComponentCheck.ps1 Package -Components $selected -Parameters @{ Architecture = 'x64' }
+      - name: Save control test failure evidence
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: control-test-build-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/control-test-failures
+          if-no-files-found: ignore
       - name: Verify component package consumers
         env:
           ARCHIVE_ONLY: ${{ !inputs.full && inputs.archive-only }}
@@ -130,3 +143,10 @@ jobs:
         if: matrix.check == 'net10'
         shell: pwsh
         run: ./eng/Test-Net10WinUIConsumers.ps1 -DotNetSdkVersion $env:NET10_CONSUMER_SDK
+      - name: Save control test failure evidence
+        if: failure() && matrix.check == 'native-aot'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: control-test-native-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/control-test-failures
+          if-no-files-found: ignore

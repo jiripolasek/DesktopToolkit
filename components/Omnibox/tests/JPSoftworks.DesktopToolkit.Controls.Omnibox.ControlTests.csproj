@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="../../../eng/ControlTestTrace.cs" Link="ControlTestTrace.cs" />
     <Compile Include="../../../shared/WinUI.Navigation/ControlTestHelpers.cs" Link="ControlTestHelpers.cs" />
     <ProjectReference Include="../src/JPSoftworks.DesktopToolkit.Controls.Omnibox.csproj" />
   </ItemGroup>

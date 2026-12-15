@@ -2,8 +2,10 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Windows.Input;
+using JPSoftworks.DesktopToolkit.Controls.Testing;
 using JPSoftworks.DesktopToolkit.Localization;
 using Microsoft.UI;
 using Microsoft.UI.Dispatching;
@@ -21,6 +23,7 @@ using Windows.Foundation;
 using Windows.Graphics;
 using WinRT;
 using WinRT.Interop;
+using static JPSoftworks.DesktopToolkit.Controls.Testing.ControlTestTrace;
 
 namespace JPSoftworks.DesktopToolkit.Controls.Dialogs.ControlTests;
 
@@ -38,6 +41,7 @@ public partial class App : Application
         var root = new Grid();
         root.Loaded += this.RunChecks;
         this._window = new Window { Content = root };
+        ControlTestTrace.Start(this._window);
         this._window.AppWindow.IsShownInSwitchers = false;
         this._window.Activate();
     }
@@ -142,6 +146,7 @@ public partial class App : Application
         }
         catch (Exception error)
         {
+            ControlTestTrace.Fail(error.Message);
             Console.Error.WriteLine(error);
             Environment.ExitCode = 1;
         }
@@ -157,6 +162,7 @@ public partial class App : Application
     [DynamicWindowsRuntimeCast(typeof(TextBlock))]
     private static async Task DefaultLayoutAdaptsToNarrowWidths(Grid root)
     {
+        ControlTestTrace.Begin();
         var field = new TextBox { Text = "Example" };
         var layout = new DialogLayout
         {
@@ -209,6 +215,7 @@ public partial class App : Application
     [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     private async Task StretchedButtonsFollowVisibleActions(Grid root)
     {
+        ControlTestTrace.Begin();
         var layout = new DialogLayout
         {
             Style = (Style)this.Resources["StretchedButtonsDialogLayoutStyle"],
@@ -274,6 +281,7 @@ public partial class App : Application
 
     private static void MissingWindowOwnerIsRejected()
     {
+        ControlTestTrace.Begin();
         try
         {
             DialogPresenter.GetWindowOwner(null);
@@ -288,6 +296,7 @@ public partial class App : Application
 
     private static async Task WindowWaitsForFirstFrame(Grid root, DialogWindowMode mode)
     {
+        ControlTestTrace.Begin();
         var layout = new DialogLayout { Title = "First frame", Content = new TextBox { Header = "Filter" } };
         var opened = NextOpen(layout);
         nint handle = 0;
@@ -340,6 +349,7 @@ public partial class App : Application
 
     private async Task WindowRevealFailureReleasesOwner(Grid root, DialogWindowMode mode)
     {
+        ControlTestTrace.Begin();
         const int failure = unchecked((int)0x80004005);
         var owner = WindowNative.GetWindowHandle(this._window);
         var layout = new DialogLayout { Title = "Reveal failure", CanDismiss = false, ShowSmokeOverlay = true };
@@ -382,6 +392,7 @@ public partial class App : Application
     [DynamicWindowsRuntimeCast(typeof(Border))]
     private async Task SmokeOverlayFollowsModalWindow(Grid root)
     {
+        ControlTestTrace.Begin();
         var owner = this._window.AppWindow;
         var originalSize = owner.Size;
         var originalTheme = root.RequestedTheme;
@@ -427,6 +438,7 @@ public partial class App : Application
 
     private async Task NativeCloseVetoLeavesModalUsable(Grid root)
     {
+        ControlTestTrace.Begin();
         const uint closeMessage = 0x0010;
         var layout = new DialogLayout { Title = "Native close", PrimaryButtonText = "Save", ShowSmokeOverlay = true };
         var opened = NextOpen(layout);
@@ -485,6 +497,7 @@ public partial class App : Application
 
     private async Task CancelRestoresOwnerAfterWindowSwitch(Grid root)
     {
+        ControlTestTrace.Begin();
         var ownerHandle = WindowNative.GetWindowHandle(this._window);
         var other = new Window { Content = new Grid() };
         try
@@ -525,6 +538,7 @@ public partial class App : Application
 
     private async Task SeverityWindowCanFollowDismissal(Grid root, bool windowed, bool useCaption = false)
     {
+        ControlTestTrace.Begin();
         var first = new DialogLayout { Title = "Find in registry" };
         var opened = NextOpen(first);
         var presenter = new DialogPresenter(root);
@@ -604,6 +618,7 @@ public partial class App : Application
 
     private async Task ModelessWindowsKeepOwnerInteractive(Grid root)
     {
+        ControlTestTrace.Begin();
         var ownerHandle = WindowNative.GetWindowHandle(this._window);
         var presenter = new DialogPresenter(root);
         var size = new Size(420, 300);
@@ -648,6 +663,7 @@ public partial class App : Application
 
     private async Task NativeCloseWinsOverValidationOnOwnerActivation(Grid root)
     {
+        ControlTestTrace.Begin();
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var validation = new TaskCompletionSource<bool>();
         var layout = new DialogLayout
@@ -695,6 +711,7 @@ public partial class App : Application
     [DynamicWindowsRuntimeCast(typeof(Run))]
     private void LocalizedDefaultsRefreshWithoutReplacingOverrides(Grid root, TestStrings loader)
     {
+        ControlTestTrace.Begin();
         var dialog = new Dialog();
         var layout = new DialogLayout { Title = "Edit", Subject = "sample", Severity = DialogSeverity.Warning };
         root.Children.Add(layout);
@@ -747,6 +764,7 @@ public partial class App : Application
     [DynamicWindowsRuntimeCast(typeof(TextBlock))]
     private static async Task HeaderDecorationsPreserveNativeTitle(Grid root)
     {
+        ControlTestTrace.Begin();
         var title = new TextBlock { Text = "Report unavailable" };
         var command = new XamlUICommand();
         var requests = new List<object?>();
@@ -878,6 +896,7 @@ public partial class App : Application
     [DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
     private async Task XamlContentAndStylesApply(Grid root)
     {
+        ControlTestTrace.Begin();
         var dialog = (Dialog)((DataTemplate)this.Resources["ContentDialogMarkup"]).LoadContent();
         Check(dialog.Body is TextBlock { Text: "Body from markup" }, "Nested XAML should populate Body.");
         Check(dialog.SelectAllOnOpen && dialog.ShowDismissButton, "Dialog ignored its XAML options.");
@@ -937,6 +956,7 @@ public partial class App : Application
     [DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
     private static async Task DialogSurfacesFollowTheme(Grid root)
     {
+        ControlTestTrace.Begin();
         var originalTheme = root.RequestedTheme;
         var layout = new DialogLayout { Title = "Edit", Content = new TextBox() };
         var dialog = new Dialog("Edit", new TextBox(), "Save");
@@ -980,6 +1000,7 @@ public partial class App : Application
     [DynamicWindowsRuntimeCast(typeof(Border))]
     private static async Task HeaderFollowsContentAndTitle(Grid root)
     {
+        ControlTestTrace.Begin();
         var layout = new DialogLayout { Title = "Edit", Content = new TextBox(), Width = 420 };
         root.Children.Add(layout);
         try
@@ -1011,6 +1032,7 @@ public partial class App : Application
     [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     private static async Task ShortMessagesKeepHeadingAndIconTogether(Grid root)
     {
+        ControlTestTrace.Begin();
         var layout = new DialogLayout
         {
             Title = "Sync paused",
@@ -1069,6 +1091,7 @@ public partial class App : Application
 
     private static void DialogDefaultsAndWindowMode(Grid root)
     {
+        ControlTestTrace.Begin();
         var cancelOnly = new Dialog("Preview", "Message");
         Check(cancelOnly.DefaultButton == ContentDialogButton.Close && cancelOnly.CloseButtonText == "Cancel",
             "A dialog without a primary action must default to the visible close button.");
@@ -1090,6 +1113,7 @@ public partial class App : Application
     [DynamicWindowsRuntimeCast(typeof(TextBlock))]
     private async Task ContentDialogOpensAndDisplaysValidation(Grid root)
     {
+        ControlTestTrace.Begin();
         var field = new TextBox { Text = "Example" };
         var dialog = new Dialog("Edit", field, "Save") { InitialFocusElement = field, SelectAllOnOpen = true };
         var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -1117,6 +1141,7 @@ public partial class App : Application
 
     private static async Task InitialFocusWaitsForField(Grid root)
     {
+        ControlTestTrace.Begin();
         var body = new Grid();
         var field = new TextBox { Text = "Delayed" };
         var dialog = new Dialog("Edit", body, "Save") { InitialFocusElement = field, SelectAllOnOpen = true };
@@ -1145,6 +1170,7 @@ public partial class App : Application
     [DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
     private static async Task LayoutValidationPreservesInput(Grid root)
     {
+        ControlTestTrace.Begin();
         var presenter = new DialogPresenter(root);
         foreach (var windowed in new[] { false, true })
         {
@@ -1211,6 +1237,7 @@ public partial class App : Application
 
     private static async Task ValidatorFaultReachesCaller(Grid root)
     {
+        ControlTestTrace.Begin();
         var presenter = new DialogPresenter(root);
         foreach (var windowed in new[] { false, true })
         {
@@ -1242,6 +1269,7 @@ public partial class App : Application
     [DynamicWindowsRuntimeCast(typeof(TextBlock))]
     private async Task LayoutCanMoveBetweenPresentationModes(Grid root)
     {
+        ControlTestTrace.Begin();
         root.FlowDirection = FlowDirection.RightToLeft;
         var command = new TestHelpCommand();
         var layout = new DialogLayout
@@ -1352,6 +1380,7 @@ public partial class App : Application
 
     private static async Task OwnerShutdownClosesDialog()
     {
+        ControlTestTrace.Begin();
         var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var ownerRoot = new Grid();
         ownerRoot.Loaded += (_, _) => loaded.TrySetResult();
@@ -1400,6 +1429,7 @@ public partial class App : Application
 
     private static async Task OwnerShutdownDismissesContentDialog()
     {
+        ControlTestTrace.Begin();
         var root = new Grid();
         var owner = new Window { Content = root };
         var dialog = new Dialog("Owner shutdown", "Closing this window dismisses the dialog.");
@@ -1429,6 +1459,7 @@ public partial class App : Application
 
     private static async Task OwnerShutdownReleasesLayout(Grid nextRoot)
     {
+        ControlTestTrace.Begin();
         var root = new Grid();
         var owner = new Window { Content = root };
         var started = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -1478,6 +1509,7 @@ public partial class App : Application
 
     private static void DialogPositionUsesVirtualScreenCoordinates()
     {
+        ControlTestTrace.Begin();
         var workArea = new RectInt32(12, 40, 1800, 1000);
         var right = DialogPresenter.GetWindowBounds(
             new RectInt32(2280, 200, 880, 640), new RectInt32(1920, 0, 1920, 1080), workArea, 1.5, new Size(400, 300));
@@ -1490,6 +1522,7 @@ public partial class App : Application
 
     private async Task PendingValidationIsCanceledOnDismiss(Grid root)
     {
+        ControlTestTrace.Begin();
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var canceled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var layout = new DialogLayout
@@ -1524,6 +1557,7 @@ public partial class App : Application
 
     private static async Task DismissalWinsOverLateValidationFailure(Grid root)
     {
+        ControlTestTrace.Begin();
         var started = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
         var validation = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var layout = new DialogLayout
@@ -1554,6 +1588,7 @@ public partial class App : Application
 
     private static async Task NativeOverlayDismissalWinsOverLateValidationFailure(Grid root)
     {
+        ControlTestTrace.Begin();
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var validation = new TaskCompletionSource<bool>();
         var layout = new DialogLayout
@@ -1597,6 +1632,7 @@ public partial class App : Application
 
     private static async Task PrimaryCannotRunAgainDuringClose(Grid root)
     {
+        ControlTestTrace.Begin();
         var validationCount = 0;
         var layout = new DialogLayout
         {
@@ -1639,6 +1675,7 @@ public partial class App : Application
 
     private static async Task DismissalBlocksPrimary(Grid root)
     {
+        ControlTestTrace.Begin();
         foreach (var action in new[] { "PART_CloseButton", "PART_SecondaryButton", "PART_DismissButton", null })
         {
             var validationCount = 0;
@@ -1687,6 +1724,7 @@ public partial class App : Application
 
     private static async Task PrimaryCanRetryAfterCloseVeto(Grid root)
     {
+        ControlTestTrace.Begin();
         foreach (var nativeDismissal in new[] { false, true })
         {
             var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -1774,6 +1812,7 @@ public partial class App : Application
 
     private static async Task CanceledValidationCanRetryAfterCloseVeto(Grid root)
     {
+        ControlTestTrace.Begin();
         var started = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
         var validation = new TaskCompletionSource<bool>();
         var validationCount = 0;
@@ -1817,6 +1856,7 @@ public partial class App : Application
 
     private static async Task ProvisionalCloseVetoDoesNotRepeatValidation(Grid root)
     {
+        ControlTestTrace.Begin();
         var validationCount = 0;
         var layout = new DialogLayout
         {
@@ -1867,6 +1907,7 @@ public partial class App : Application
 
     private static async Task RepeatedCloseVetoesLeaveSaveAvailable(Grid root)
     {
+        ControlTestTrace.Begin();
         var validationCount = 0;
         var closeCount = 0;
         var layout = new DialogLayout
@@ -1899,6 +1940,7 @@ public partial class App : Application
 
     private static async Task RejectedRetryCannotCommitPrimary(Grid root)
     {
+        ControlTestTrace.Begin();
         var validationCount = 0;
         var layout = new DialogLayout
         {
@@ -1953,6 +1995,7 @@ public partial class App : Application
 
     private async Task OverlayResizesWithOwner(Grid root)
     {
+        ControlTestTrace.Begin();
         var originalSize = this._window.AppWindow.Size;
         var layout = new DialogLayout { Content = new Border { Width = 700, Height = 20 } };
         var scale = root.XamlRoot.RasterizationScale;
@@ -1989,6 +2032,7 @@ public partial class App : Application
     [DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
     private async Task CompactDialogsKeepBodyAndActionsReachable(Grid root)
     {
+        ControlTestTrace.Begin();
         const string message = "Continuing will overwrite the last saved copy of your document.";
         var layout = new DialogLayout
         {
@@ -2070,6 +2114,7 @@ public partial class App : Application
     [DynamicWindowsRuntimeCast(typeof(ResourceDictionary))]
     private async Task ImplicitDialogStyleCanHideCancel(Grid root)
     {
+        ControlTestTrace.Begin();
         const string styleResource = "TestImplicitDialogResources";
         var styles = (ResourceDictionary)this.Resources[styleResource];
         this.Resources.Remove(styleResource);
@@ -2119,6 +2164,7 @@ public partial class App : Application
     [DynamicWindowsRuntimeCast(typeof(DependencyObject))]
     private static async Task EscapeDismissesWithoutLayoutFocus(Grid root)
     {
+        ControlTestTrace.Begin();
         var layout = new DialogLayout { CloseButtonText = string.Empty };
         var opened = NextOpen(layout);
         var result = new DialogPresenter(root).ShowWindowAsync(layout, new Size(420, 300));
@@ -2162,9 +2208,12 @@ public partial class App : Application
 
     private static async Task WaitForInitialSelectionAsync(TextBox field, string expected)
     {
+        ControlTestTrace.Watch(field);
+        if (ControlTestTrace.Enabled) { ControlTestTrace.Record("await selection", ControlTestTrace.Selection(field)); }
         try
         {
             await UntilAsync(() => field.SelectedText == expected);
+            if (ControlTestTrace.Enabled) { ControlTestTrace.Record("selection ready", ControlTestTrace.Selection(field)); }
         }
         catch (OperationCanceledException error)
         {
@@ -2174,17 +2223,28 @@ public partial class App : Application
         }
     }
 
-    private static async Task UntilAsync(Func<bool> condition)
+    private static async Task UntilAsync(Func<bool> condition, [CallerArgumentExpression(nameof(condition))] string? expression = null)
     {
+        ControlTestTrace.Record("wait", expression);
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        while (!condition())
+        try
         {
-            await Task.Delay(20, timeout.Token);
+            while (!condition())
+            {
+                await Task.Delay(20, timeout.Token);
+            }
+            ControlTestTrace.Record("ready");
+        }
+        catch (Exception error)
+        {
+            ControlTestTrace.Fail(error.Message);
+            throw;
         }
     }
 
     private static Task NextOpen(DialogLayout layout)
     {
+        ControlTestTrace.Watch(layout);
         var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         layout.Opened += OnOpened;
         return ready.Task;
@@ -2192,16 +2252,27 @@ public partial class App : Application
         void OnOpened(object? sender, EventArgs args)
         {
             layout.Opened -= OnOpened;
+            ControlTestTrace.Record("layout opened");
             ready.TrySetResult();
         }
     }
 
     private static async Task WaitForOpenAsync(Task opened, Task<ContentDialogResult> presentation)
     {
-        if (await Task.WhenAny(opened, presentation).WaitAsync(TimeSpan.FromSeconds(10)) == presentation)
+        ControlTestTrace.Record("waiting for open");
+        try
         {
-            var result = await presentation;
-            throw new InvalidOperationException($"The dialog closed before opening with result {result}.");
+            if (await Task.WhenAny(opened, presentation).WaitAsync(TimeSpan.FromSeconds(10)) == presentation)
+            {
+                var result = await presentation;
+                throw new InvalidOperationException($"The dialog closed before opening with result {result}.");
+            }
+            ControlTestTrace.Record("opened");
+        }
+        catch (Exception error)
+        {
+            ControlTestTrace.Fail(error.Message);
+            throw;
         }
     }
 
@@ -2228,6 +2299,7 @@ public partial class App : Application
 
     private static void InvokeButton(Button button)
     {
+        if (ControlTestTrace.Enabled) { ControlTestTrace.Record("invoke", button.Name); }
         var provider = (IInvokeProvider)FrameworkElementAutomationPeer.CreatePeerForElement(button).GetPattern(PatternInterface.Invoke);
         provider.Invoke();
     }
@@ -2260,14 +2332,6 @@ public partial class App : Application
 
     [LibraryImport("user32.dll", EntryPoint = "PostMessageW")]
     private static partial int PostMessage(nint window, uint message, nuint wParam, nint lParam);
-
-    private static void Check(bool condition, string message)
-    {
-        if (!condition)
-        {
-            throw new InvalidOperationException(message);
-        }
-    }
 
     private sealed class TestStrings : IStringResourceLoader
     {

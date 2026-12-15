@@ -2,6 +2,7 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.Runtime.CompilerServices;
 using JPSoftworks.DesktopToolkit.Controls;
 using JPSoftworks.DesktopToolkit.Controls.Testing;
 using JPSoftworks.DesktopToolkit.Localization;
@@ -32,7 +33,11 @@ public sealed partial class App : Application
 
     public App()
     {
-        this.UnhandledException += (_, args) => Console.Error.WriteLine($"FAIL Unhandled exception: {args.Message} {args.Exception}");
+        this.UnhandledException += (_, args) =>
+        {
+            ControlTestTrace.Fail(args.Message);
+            Console.Error.WriteLine($"FAIL Unhandled exception: {args.Message} {args.Exception}");
+        };
         this.InitializeComponent();
     }
 
@@ -40,6 +45,7 @@ public sealed partial class App : Application
     {
         this._surface.Children.Add(this._history);
         this._window = new Window { Content = this._surface, Title = "Notification control tests" };
+        ControlTestTrace.Start(this._window);
         this._surface.Loaded += this.RunTests;
         this._window.AppWindow.Show(false);
     }
@@ -114,6 +120,7 @@ public sealed partial class App : Application
 
         foreach (var test in tests)
         {
+            ControlTestTrace.Begin(test.Method.Name);
             NotificationHost host;
             try
             {
@@ -121,6 +128,7 @@ public sealed partial class App : Application
             }
             catch (Exception error)
             {
+                ControlTestTrace.Fail(error.Message);
                 Console.Error.WriteLine($"FAIL NotificationHost constructor: {error}");
                 Environment.ExitCode = 1;
                 break;
@@ -129,6 +137,8 @@ public sealed partial class App : Application
             var previousLoader = ToolkitLocalization.StringResourceLoader;
             try
             {
+                ControlTestTrace.Watch(host);
+                ControlTestTrace.Record("attach host");
                 this._surface.Children.Add(host);
                 await WaitFor(() => host.IsLoaded, "The host did not load");
                 await test(host);
@@ -136,6 +146,7 @@ public sealed partial class App : Application
             }
             catch (Exception error)
             {
+                ControlTestTrace.Fail(error.Message);
                 Console.Error.WriteLine($"FAIL {test.Method.Name}: {error}");
                 Environment.ExitCode = 1;
             }
@@ -1607,6 +1618,8 @@ public sealed partial class App : Application
         this._surface.GettingFocus += TrackFocus;
         try
         {
+            ControlTestTrace.Watch(target);
+            ControlTestTrace.Record("change focused action");
             change();
             await WaitForCardRender(
                 host, () => ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), target),
@@ -1620,17 +1633,13 @@ public sealed partial class App : Application
 
         void TrackFocus(UIElement sender, GettingFocusEventArgs args)
         {
+            ControlTestTrace.Record("focus transfer", ReferenceEquals(args.NewFocusedElement, target) ? "target" : "other");
             diverted |= !ReferenceEquals(args.NewFocusedElement, target);
         }
     }
 
-    private static void Check(bool condition, string message)
-    {
-        if (!condition)
-        {
-            throw new InvalidOperationException(message);
-        }
-    }
+    private static void Check(bool condition, string message, [CallerArgumentExpression(nameof(condition))] string? expression = null) =>
+        ControlTestTrace.Check(condition, message, expression);
 
     private static async Task<HyperlinkButton> WaitForCardAction(NotificationHost host, Guid id, string label)
     {
@@ -1644,19 +1653,29 @@ public sealed partial class App : Application
         return button!;
     }
 
-    private static async Task WaitFor(Func<bool> ready, string message)
+    private static async Task WaitFor(Func<bool> ready, string message, [CallerArgumentExpression(nameof(ready))] string? expression = null)
     {
-        for (var attempt = 0; attempt < 100; attempt++)
+        ControlTestTrace.Record("wait", expression);
+        try
         {
-            if (ready())
+            for (var attempt = 0; attempt < 100; attempt++)
             {
-                return;
+                if (ready())
+                {
+                    ControlTestTrace.Record("ready");
+                    return;
+                }
+
+                await Task.Delay(TimeSpan.FromMilliseconds(20));
             }
 
-            await Task.Delay(TimeSpan.FromMilliseconds(20));
+            throw new TimeoutException(message);
         }
-
-        throw new TimeoutException(message);
+        catch (Exception error)
+        {
+            ControlTestTrace.Fail(error.Message);
+            throw;
+        }
     }
 
     private static T? FindPopupChild<T>(NotificationHost host, string? name = null)

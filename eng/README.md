@@ -58,6 +58,24 @@ Components can register additional checks in their `component.props`. Set `Compo
 
 Set `ComponentPackageCompatibilityCheck` for component-specific checks of built packages. CI passes the consumer SDK versions (`-Net8SdkVersion` and `-Net10SdkVersion`) on pull requests and full runs.
 
+### Diagnose a control test failure
+
+For Dialogs, Omnibox and Notifications, the existing Packages job saves the first
+failure under `artifacts/control-test-failures`. Open the **control-test** artifact
+from the failing run attempt for `trace.log`, `stdout.log` and `stderr.log`.
+Manual reruns keep separate artifacts. No test is retried automatically.
+
+Standard tracing keeps the last 128 observations from the checks in memory.
+On failure it records the current test, focus, selection, open popups, XAML
+roots and window IDs before cleanup. The runner adds the target framework,
+architecture and Windows App SDK package versions from the restore.
+
+Use the **trace** input on a manual **Packages** run or set
+`$env:TOOLKIT_TEST_TRACE = 'events'` before `./eng/Build.ps1` for additional
+focus, activation, loading and selection events. Extra listeners can affect
+timing. Set the value to `off` for a timing comparison or remove the variable
+to return to standard tracing.
+
 ### Package checks on pull requests
 
 The script tests check package argument forwarding, dependencies and linked
