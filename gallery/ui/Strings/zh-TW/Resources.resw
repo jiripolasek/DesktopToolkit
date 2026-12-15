@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Experimental" xml:space="preserve">
+    <value>實驗性</value>
+  </data>
+  <data name="AlternateSampleTheme" xml:space="preserve">
+    <value>切換範例佈景主題</value>
+  </data>
+  <data name="PreviewThemeTooltip" xml:space="preserve">
+    <value>使用與目前明暗設定相反的佈景主題預覽範例</value>
+  </data>
+  <data name="ApiInformation" xml:space="preserve">
+    <value>API 資訊</value>
+  </data>
+  <data name="NamespaceLabel" xml:space="preserve">
+    <value>命名空間</value>
+  </data>
+  <data name="Documentation" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>原始程式碼</value>
+  </data>
+  <data name="PackageId" xml:space="preserve">
+    <value>套件識別碼</value>
+  </data>
+  <data name="ViewPackage" xml:space="preserve">
+    <value>在 NuGet.org 上檢視</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>複製</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>已複製</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>複製失敗</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>選項</value>
+  </data>
+  <data name="OptionsName" xml:space="preserve">
+    <value>{0} 的選項</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SourceCode" xml:space="preserve">
+    <value>原始程式碼</value>
+  </data>
+  <data name="SourceName" xml:space="preserve">
+    <value>{0} 的原始程式碼</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SourceLanguage" xml:space="preserve">
+    <value>原始程式碼語言</value>
+  </data>
+  <data name="CopySource" xml:space="preserve">
+    <value>複製原始程式碼</value>
+  </data>
+  <data name="SampleSource" xml:space="preserve">
+    <value>範例原始程式碼</value>
+  </data>
+  <data name="SourceUnavailable" xml:space="preserve">
+    <value>無法取得原始程式碼。</value>
+  </data>
+</root>

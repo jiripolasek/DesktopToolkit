@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PillSearchBoxStylePage.Title" xml:space="preserve">
+    <value>膠囊形搜尋方塊</value>
+  </data>
+  <data name="PillSearchBoxStylePage.Description" xml:space="preserve">
+    <value>膠囊形 AutoSuggestBox，開頭帶放大鏡圖示。</value>
+  </data>
+  <data name="PillSearchBoxStylePage.ApiNotes" xml:space="preserve">
+    <value>合併 JPSoftworks.DesktopToolkit.Styles 中的 PillSearchBoxStyle.xaml 資源字典。將 PillSearchBoxStyle 套用至 AutoSuggestBox，並將 QueryIcon 設為 Find。</value>
+  </data>
+  <data name="PillSearchBoxStyleSearchBoxExample.Header" xml:space="preserve">
+    <value>搜尋設定</value>
+  </data>
+  <data name="PillSearchBoxStyleSearchBoxExample.Description" xml:space="preserve">
+    <value>輸入文字以預覽搜尋方塊及其清除按鈕。</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.Title" xml:space="preserve">
+    <value>Microsoft Store 導覽檢視</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.Description" xml:space="preserve">
+    <value>Microsoft Store 風格的導覽列。</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.ApiNotes" xml:space="preserve">
+    <value>將 StoreNavigationViewStyle 套用至 NavigationView。為每個導覽目標設定圖示和簡短的文字標籤。</value>
+  </data>
+  <data name="StoreNavigationViewStyleNavigationExample.Header" xml:space="preserve">
+    <value>導覽列</value>
+  </data>
+  <data name="StoreNavigationViewStyleNavigationExample.Description" xml:space="preserve">
+    <value>選取一個導覽目標，其圖示會置中顯示，標籤則會隱藏。</value>
+  </data>
+</root>

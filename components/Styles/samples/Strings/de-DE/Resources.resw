@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PillSearchBoxStylePage.Title" xml:space="preserve">
+    <value>Abgerundetes Suchfeld</value>
+  </data>
+  <data name="PillSearchBoxStylePage.Description" xml:space="preserve">
+    <value>Eine AutoSuggestBox mit abgerundeten Enden und einem Lupensymbol am Anfang.</value>
+  </data>
+  <data name="PillSearchBoxStylePage.ApiNotes" xml:space="preserve">
+    <value>Binden Sie das Ressourcenwörterbuch PillSearchBoxStyle.xaml aus JPSoftworks.DesktopToolkit.Styles in die zusammengeführten Wörterbücher ein. Wenden Sie PillSearchBoxStyle auf eine AutoSuggestBox an und setzen Sie QueryIcon auf Find.</value>
+  </data>
+  <data name="PillSearchBoxStyleSearchBoxExample.Header" xml:space="preserve">
+    <value>Suche in den Einstellungen</value>
+  </data>
+  <data name="PillSearchBoxStyleSearchBoxExample.Description" xml:space="preserve">
+    <value>Geben Sie Text ein, um das Feld und die Schaltfläche zum Löschen auszuprobieren.</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.Title" xml:space="preserve">
+    <value>Navigation im Store-Stil</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.Description" xml:space="preserve">
+    <value>Die Navigationsleiste im Stil des Microsoft Store.</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.ApiNotes" xml:space="preserve">
+    <value>Wenden Sie StoreNavigationViewStyle auf eine NavigationView an. Versehen Sie jedes Ziel mit einem Symbol und einer kurzen Beschriftung.</value>
+  </data>
+  <data name="StoreNavigationViewStyleNavigationExample.Header" xml:space="preserve">
+    <value>Navigationsleiste</value>
+  </data>
+  <data name="StoreNavigationViewStyleNavigationExample.Description" xml:space="preserve">
+    <value>Wählen Sie ein Ziel aus, um das Symbol zu zentrieren und die Beschriftung auszublenden.</value>
+  </data>
+</root>

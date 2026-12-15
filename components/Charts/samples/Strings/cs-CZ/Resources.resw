@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="BarChartPage.Title" xml:space="preserve">
+    <value>Pruhový graf</value>
+  </data>
+  <data name="BarChartPage.Description" xml:space="preserve">
+    <value>Porovnejte skupiny hodnot, součty nebo procentuální podíly. Hodnotu zobrazíte najetím na pruh nebo pomocí šipek, když má graf fokus.</value>
+  </data>
+  <data name="BarChartPage.ApiNotes" xml:space="preserve">
+    <value>Vytvořte vazbu na BarChartData a pro svislou nebo vodorovnou orientaci zvolte Grouped, Stacked nebo Stacked100. SegmentCornerRadius zaoblí konce skládaného pruhu. Pomocí SegmentRounding můžete zaoblit každý segment. Barvy řad nastavíte pomocí ChartPalette.Colors. Volbou InspectionMode určíte, zda chcete porovnat pruhy, kategorie nebo řady.</value>
+  </data>
+  <data name="BarChartCpuExample.Header" xml:space="preserve">
+    <value>Vytížení jednotlivých logických procesorů</value>
+  </data>
+  <data name="BarChartCpuExample.Description" xml:space="preserve">
+    <value>Přerušovaná čára označuje hranici 85 %. Volba Horizontal labels only ponechá popisky pod grafem v obou orientacích.</value>
+  </data>
+  <data name="BarChartCompactCpuExample.Header" xml:space="preserve">
+    <value>Kompaktní srovnání vytížení procesorů</value>
+  </data>
+  <data name="BarChartCompactCpuExample.Description" xml:space="preserve">
+    <value>Stejná data se zaoblenými pruhy, skrytými osami a svislou legendou.</value>
+  </data>
+  <data name="BarChartStorageExample.Header" xml:space="preserve">
+    <value>Týdenní změny využití úložiště</value>
+  </data>
+  <data name="BarChartSignedStackExample.Header" xml:space="preserve">
+    <value>Měsíční tržby a srážky</value>
+  </data>
+  <data name="BarChartPercentStackExample.Header" xml:space="preserve">
+    <value>Registrace podle platformy</value>
+  </data>
+  <data name="ChartLegendsPage.Title" xml:space="preserve">
+    <value>Legendy grafů</value>
+  </data>
+  <data name="ChartLegendsPage.Description" xml:space="preserve">
+    <value>Vyzkoušejte zalamování řádků a uspořádání do jednoho sloupce ve vestavěné i samostatné legendě. Najetím na položku zvýrazníte příslušnou řadu nebo výseč.</value>
+  </data>
+  <data name="ChartLegendsPage.ApiNotes" xml:space="preserve">
+    <value>Uspořádání položek na grafu nastavíte pomocí ChartLegend.Layout. Umístění vestavěné legendy určuje ChartLegend.Placement. Pro samostatnou legendu vytvořte vazbu mezi ChartLegendView.Chart a zdrojovým grafem a na grafu nastavte ShowLegend na False.</value>
+  </data>
+  <data name="ChartLegendsBuiltInExample.Header" xml:space="preserve">
+    <value>Vestavěná legenda</value>
+  </data>
+  <data name="ChartLegendsDetachedExample.Header" xml:space="preserve">
+    <value>Samostatná legenda</value>
+  </data>
+  <data name="ChartLegendsDetachedExample.Description" xml:space="preserve">
+    <value>Změňte hodnoty využití úložiště. Graf i samostatná legenda se aktualizují současně.</value>
+  </data>
+  <data name="DashboardWidgetsPage.Title" xml:space="preserve">
+    <value>Widgety na řídicím panelu</value>
+  </data>
+  <data name="DashboardWidgetsPage.Description" xml:space="preserve">
+    <value>Zobrazte aktuální hodnotu na první pohled a podrobnosti nabídněte při procházení grafu.</value>
+  </data>
+  <data name="DashboardWidgetsPage.ApiNotes" xml:space="preserve">
+    <value>Vzhled celého grafu zjednodušíte pomocí ChartAxisAppearance.Presentation. Pro jednotlivé osy můžete v ChartAxisOptions nastavit číselné meze a snížit krytí popisků. BarSpacing určuje mezery mezi sloupci a umožňuje krajním sloupcům dosáhnout až k okrajům grafu.</value>
+  </data>
+  <data name="DashboardWidgetsWidgetExample.Header" xml:space="preserve">
+    <value>Ukazatele paměti a služeb</value>
+  </data>
+  <data name="DoughnutGraphPage.Title" xml:space="preserve">
+    <value>Prstencový a výsečový graf</value>
+  </data>
+  <data name="DoughnutGraphPage.Description" xml:space="preserve">
+    <value>Porovnejte části celku na prstencovém nebo výsečovém grafu. Hodnotu a podíl zobrazíte najetím na výseč nebo pomocí šipek, když má graf fokus.</value>
+  </data>
+  <data name="DoughnutGraphPage.ApiNotes" xml:space="preserve">
+    <value>Vytvořte vazbu na DoughnutGraphData s barvami řad a konečnými nezápornými hodnotami. Legenda ShowLegend se přizpůsobí dostupné šířce. Formát hodnoty určuje ValueFormat. Pro plný kruh nastavte Mode=Pie. Ve středu prstence můžete zobrazit CenterValue a CenterLabel.</value>
+  </data>
+  <data name="DoughnutGraphValuesExample.Header" xml:space="preserve">
+    <value>Využití úložiště v prstencovém grafu</value>
+  </data>
+  <data name="DoughnutGraphPieExample.Header" xml:space="preserve">
+    <value>Využití úložiště ve výsečovém grafu</value>
+  </data>
+  <data name="DoughnutGraphShapeExample.Header" xml:space="preserve">
+    <value>Tloušťka prstence a mezery mezi výsečemi</value>
+  </data>
+  <data name="FunnelChartPage.Title" xml:space="preserve">
+    <value>Trychtýřový graf</value>
+  </data>
+  <data name="FunnelChartPage.Description" xml:space="preserve">
+    <value>Porovnejte součty v jednotlivých fázích nebo sledujte, jak se mění zastoupení jednotlivých skupin.</value>
+  </data>
+  <data name="FunnelChartPage.ApiNotes" xml:space="preserve">
+    <value>Pásy jednotlivých fází zarovnáte pomocí StageAlignment. Tok skupin zobrazíte pomocí FunnelChartData.FromSeries a nastavení Presentation=Flow. Při procházení grafu se zobrazí počty a míry konverze vůči první a předchozí fázi.</value>
+  </data>
+  <data name="FunnelChartFlowExample.Header" xml:space="preserve">
+    <value>Od zkušební verze k placenému předplatnému</value>
+  </data>
+  <data name="FunnelChartCohortExample.Header" xml:space="preserve">
+    <value>Požadavky na podporu podle kanálu</value>
+  </data>
+  <data name="FunnelChartCohortExample.Description" xml:space="preserve">
+    <value>Sledujte, kolik požadavků z jednotlivých kanálů zbývá v každé fázi řešení.</value>
+  </data>
+  <data name="HeatmapChartPage.Title" xml:space="preserve">
+    <value>Teplotní mapa</value>
+  </data>
+  <data name="HeatmapChartPage.Description" xml:space="preserve">
+    <value>Odhalte souvislosti mezi dvěma kategoriemi nebo sledujte denní aktivitu v čase.</value>
+  </data>
+  <data name="HeatmapChartPage.ApiNotes" xml:space="preserve">
+    <value>Vytvořte vazbu na matici HeatmapChartData. Hodnota null ponechá buňku prázdnou, zatímco nula představuje naměřenou hodnotu. Mezi řádky a sloupci se můžete pohybovat šipkami.</value>
+  </data>
+  <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
+    <value>Příspěvky po dnech</value>
+  </data>
+  <data name="HeatmapChartMatrixExample.Header" xml:space="preserve">
+    <value>Doba odezvy podle oblasti</value>
+  </data>
+  <data name="HeatmapChartTilesExample.Header" xml:space="preserve">
+    <value>Dlaždice s dobou odezvy</value>
+  </data>
+  <data name="HeatmapChartTilesExample.Description" xml:space="preserve">
+    <value>Zaoblené buňky se skrytými popisky os a viditelnou barevnou stupnicí.</value>
+  </data>
+  <data name="IcicleChartPage.Title" xml:space="preserve">
+    <value>Rampouchový graf</value>
+  </data>
+  <data name="IcicleChartPage.Description" xml:space="preserve">
+    <value>Výběrem dlaždice otevřete složku. Klávesami se šipkami můžete dlaždice procházet a klávesou Enter je otevřít. Zpět se vrátíte výběrem složky v cestě.</value>
+  </data>
+  <data name="IcicleChartPage.ApiNotes" xml:space="preserve">
+    <value>Použijte stejná data HierarchyChartData jako u grafu Treemap. Změňte směr vykreslování úrovní nebo načtěte větev Packages a prohlédněte si její obsah na další úrovni.</value>
+  </data>
+  <data name="IcicleChartFolderExample.Header" xml:space="preserve">
+    <value>Velikosti složek v pracovním prostoru</value>
+  </data>
+  <data name="LineChartPage.Title" xml:space="preserve">
+    <value>Spojnicový graf</value>
+  </data>
+  <data name="LineChartPage.Description" xml:space="preserve">
+    <value>Zobrazte naměřené hodnoty na číselné nebo časové ose. Každá řada může mít vzorky v jiných bodech.</value>
+  </data>
+  <data name="LineChartPage.ApiNotes" xml:space="preserve">
+    <value>Vytvořte vazbu vlastnosti Data na LineChartData. V každé řadě seřaďte hodnoty X vzestupně. Hodnota null u Y přeruší čáru i výplň. V ukázce doby odezvy vyberte tažením rozsah. Potom ho můžete přesunout nebo upravit tažením za kterýkoli okraj.</value>
+  </data>
+  <data name="LineChartNumericExample.Header" xml:space="preserve">
+    <value>Doba odezvy podle počtu požadavků za sekundu</value>
+  </data>
+  <data name="LineChartNumericExample.Description" xml:space="preserve">
+    <value>Vypněte Y-axis labels. V grafu zůstanou popisky vodorovné osy, mřížka a přerušovaná čára označující limit 80 ms.</value>
+  </data>
+  <data name="LineChartCompactLatencyExample.Header" xml:space="preserve">
+    <value>Kompaktní graf vývoje doby odezvy</value>
+  </data>
+  <data name="LineChartCompactLatencyExample.Description" xml:space="preserve">
+    <value>Vyhlazené čáry s plošnou výplní a jedinou pomocnou čarou pro limit doby odezvy.</value>
+  </data>
+  <data name="LineChartTimeExample.Header" xml:space="preserve">
+    <value>Teploty naměřené čidly v čase (UTC)</value>
+  </data>
+  <data name="LineChartTimeExample.Description" xml:space="preserve">
+    <value>Kosočtverce označují události údržby.</value>
+  </data>
+  <data name="LineChartStackedExample.Header" xml:space="preserve">
+    <value>Počty požadavků za hodinu podle služby (UTC)</value>
+  </data>
+  <data name="LiveAreaGraphPage.Title" xml:space="preserve">
+    <value>Živý plošný graf</value>
+  </data>
+  <data name="LiveAreaGraphPage.Description" xml:space="preserve">
+    <value>Zobrazte plynule se posouvající časové řady. Hodnoty prozkoumáte najetím na graf nebo pomocí šipek, když má graf fokus.</value>
+  </data>
+  <data name="LiveAreaGraphPage.ApiNotes" xml:space="preserve">
+    <value>Před odesláním vzorků vytvořte vazbu na SeriesSource nebo přidejte řady ve vlákně uživatelského rozhraní. Metodu AppendSample lze volat z vlákna, které vytváří vzorky. Hodnoty předávejte v pořadí nastavených řad. Zobrazení upravíte pomocí HistoryDuration, ValueRange a GridMode. Metoda Clear vymaže historii a zachová řady.</value>
+  </data>
+  <data name="LiveAreaGraphLiveExample.Header" xml:space="preserve">
+    <value>Plynule se posouvající graf</value>
+  </data>
+  <data name="LiveAreaGraphEdgeExample.Header" xml:space="preserve">
+    <value>Řady s plnou čarou, přerušovanou čarou a samotnou výplní</value>
+  </data>
+  <data name="LiveAreaGraphSparklineExample.Header" xml:space="preserve">
+    <value>Dlaždice s vytížením procesoru</value>
+  </data>
+  <data name="MemoryAnalysisPage.Title" xml:space="preserve">
+    <value>Analýza paměti</value>
+  </data>
+  <data name="MemoryAnalysisPage.Description" xml:space="preserve">
+    <value>Sledujte import fotografií, porovnejte velikost haldy ve dvou okamžicích a prozkoumejte zbývající vyrovnávací paměti.</value>
+  </data>
+  <data name="MemoryAnalysisPage.ApiNotes" xml:space="preserve">
+    <value>LineChartViewportGroup synchronizuje časové okno a při zapnuté vlastnosti IsSelectionSynchronized také vybraný rozsah. Posouvejte okno v přehledu tažením a měňte jeho velikost pomocí úchytů. Na obou časových osách i v přehledu můžete měnit přiblížení pomocí Ctrl a kolečka myši nebo gestem dvěma prsty. Vybraný interval určuje porovnání haldy i obsah grafu Sunburst.</value>
+  </data>
+  <data name="MemoryAnalysisTimelineExample.Header" xml:space="preserve">
+    <value>Vývoj využití paměti v čase</value>
+  </data>
+  <data name="MemoryAnalysisDeltaExample.Header" xml:space="preserve">
+    <value>Změna velikosti haldy ve vybraném intervalu</value>
+  </data>
+  <data name="MemoryAnalysisPayloadExample.Header" xml:space="preserve">
+    <value>Vyrovnávací paměti zbývající na konci intervalu</value>
+  </data>
+  <data name="RadialGaugePage.Title" xml:space="preserve">
+    <value>Kruhové měřidlo</value>
+  </data>
+  <data name="RadialGaugePage.Description" xml:space="preserve">
+    <value>Zobrazte aktuální hodnotu a její stav. Najetím na měřidlo zjistíte rozsah, najetím na pásmo jeho meze.</value>
+  </data>
+  <data name="RadialGaugePage.ApiNotes" xml:space="preserve">
+    <value>StartAngle určuje začátek oblouku ve směru hodinových ručiček od pravého okraje. SweepAngle určuje jeho délku ve stupních. IsDirectionReversed prohodí polohu minima a maxima. Pro prahová pásma vytvořte vazbu na BandsSource. Chcete-li výplň obarvit podle aktivního pásma, zapněte UseActiveBandColor.</value>
+  </data>
+  <data name="RadialGaugeBatteryExample.Header" xml:space="preserve">
+    <value>Stav nabití baterie</value>
+  </data>
+  <data name="SalesPerformancePage.Title" xml:space="preserve">
+    <value>Výsledky prodeje</value>
+  </data>
+  <data name="SalesPerformancePage.Description" xml:space="preserve">
+    <value>Porovnejte maloobchodní tržby s plánem a zjistěte, které trhy a prodejní kanály se na rozdílu podílejí.</value>
+  </data>
+  <data name="SalesPerformancePage.ApiNotes" xml:space="preserve">
+    <value>Oba filtry platí pro všechny grafy. Spojnicový graf porovnává čisté a plánované tržby. Skládané sloupce ukazují, jak jednotlivé oblasti přispěly ke kladné či záporné měsíční odchylce. Teplotní mapa zobrazuje podíl vrácených objednávek. U kanálů, které ještě nebyly v provozu, zůstávají buňky prázdné.</value>
+  </data>
+  <data name="SalesPerformanceRevenueExample.Header" xml:space="preserve">
+    <value>Čisté tržby oproti plánu</value>
+  </data>
+  <data name="SalesPerformanceVarianceExample.Header" xml:space="preserve">
+    <value>Měsíční odchylka podle oblasti</value>
+  </data>
+  <data name="SalesPerformanceReturnsExample.Header" xml:space="preserve">
+    <value>Podíl vrácených objednávek podle kanálu</value>
+  </data>
+  <data name="SankeyChartPage.Title" xml:space="preserve">
+    <value>Sankeyův diagram</value>
+  </data>
+  <data name="SankeyChartPage.Description" xml:space="preserve">
+    <value>Sledujte cestu návštěvníků od zdrojů návštěvnosti přes vstupní stránky až po výsledné akce.</value>
+  </data>
+  <data name="SankeyChartPage.ApiNotes" xml:space="preserve">
+    <value>Vytvořte vazbu na SankeyChartData s jedinečnými klíči uzlů a váženými spoji. Spoje s kladnou váhou musí tvořit orientovaný graf bez cyklů. Tok prozkoumáte najetím na uzel nebo pás, případně pomocí šipek.</value>
+  </data>
+  <data name="SankeyChartFlowExample.Header" xml:space="preserve">
+    <value>Cesty návštěvníků na webu</value>
+  </data>
+  <data name="ScatterChartPage.Title" xml:space="preserve">
+    <value>Bodový graf</value>
+  </data>
+  <data name="ScatterChartPage.Description" xml:space="preserve">
+    <value>Porovnejte dvojice měření a zjistěte, jak velikost požadavku souvisí s dobou odezvy.</value>
+  </data>
+  <data name="ScatterChartPage.ApiNotes" xml:space="preserve">
+    <value>Vytvořte vazbu na ScatterChartData. Body mohou mít libovolné konečné číselné souřadnice X a Y a můžete je zadat v libovolném pořadí. Podrobnosti zobrazíte najetím na bod nebo pomocí šipek, když má graf fokus.</value>
+  </data>
+  <data name="ScatterChartRequestExample.Header" xml:space="preserve">
+    <value>Velikost požadavku a doba odezvy</value>
+  </data>
+  <data name="ScatterChartSubtleExample.Header" xml:space="preserve">
+    <value>Bodový graf s nenápadnými osami</value>
+  </data>
+  <data name="ScatterChartSubtleExample.Description" xml:space="preserve">
+    <value>Kompaktní zobrazení s méně výraznými popisky os, menšími značkami a bez mřížky.</value>
+  </data>
+  <data name="SpiderChartPage.Title" xml:space="preserve">
+    <value>Paprskový graf</value>
+  </data>
+  <data name="SpiderChartPage.Description" xml:space="preserve">
+    <value>Porovnejte přednosti dvou konfigurací notebooku podle šesti kritérií.</value>
+  </data>
+  <data name="SpiderChartPage.ApiNotes" xml:space="preserve">
+    <value>Vytvořte vazbu na SpiderChartData s alespoň třemi osami. Každá osa má vlastní číselný rozsah. Najetím na paprsek nebo pomocí šipek zobrazíte hodnoty všech řad na dané ose.</value>
+  </data>
+  <data name="SpiderChartComparisonExample.Header" xml:space="preserve">
+    <value>Porovnání notebooků</value>
+  </data>
+  <data name="SunburstChartPage.Title" xml:space="preserve">
+    <value>Víceúrovňový prstenec</value>
+  </data>
+  <data name="SunburstChartPage.Description" xml:space="preserve">
+    <value>Prozkoumejte velikosti složek od pracovního prostoru uprostřed po soubory ve vnějších prstencích. Najetím na výseč zobrazíte podrobnosti a jejím výběrem přejdete do složky.</value>
+  </data>
+  <data name="SunburstChartPage.ApiNotes" xml:space="preserve">
+    <value>Vytvořte vazbu na HierarchyChartData. MaxDepth omezuje počet prstenců a StartAngle určuje natočení první výseče. Výseče můžete procházet šipkami a klávesou Enter přejít o úroveň níž.</value>
+  </data>
+  <data name="SunburstChartFolderExample.Header" xml:space="preserve">
+    <value>Velikosti složek v pracovním prostoru</value>
+  </data>
+  <data name="SystemMonitorPage.Title" xml:space="preserve">
+    <value>Sledování systému</value>
+  </data>
+  <data name="SystemMonitorPage.Description" xml:space="preserve">
+    <value>Sledujte vytížení procesoru a využití fyzické paměti tohoto počítače. Rychlosti přenosu dat zobrazíte rozbalením části Network throughput.</value>
+  </data>
+  <data name="SystemMonitorPage.ApiNotes" xml:space="preserve">
+    <value>Stránka zajišťuje sběr vzorků a pozastavuje oba grafy současně. Rychlosti přenosu se počítají z rozdílů mezi po sobě jdoucími hodnotami čítačů aktivních adaptérů. Graf zobrazuje zvolené období a měřítko přizpůsobuje nedávnému maximu.</value>
+  </data>
+  <data name="SystemMonitorMonitorExample.Header" xml:space="preserve">
+    <value>Procesor a fyzická paměť</value>
+  </data>
+  <data name="TreemapChartPage.Title" xml:space="preserve">
+    <value>Stromová mapa</value>
+  </data>
+  <data name="TreemapChartPage.Description" xml:space="preserve">
+    <value>Výběrem dlaždice otevřete složku, pravým tlačítkem zobrazíte její nabídku. Dlaždice procházejte šipkami, složku otevřete klávesou Enter a nabídku zkratkou Shift+F10. Zpět se vrátíte výběrem složky v cestě.</value>
+  </data>
+  <data name="TreemapChartPage.ApiNotes" xml:space="preserve">
+    <value>Vlastnosti Layout přiřaďte vestavěný způsob rozložení nebo vlastní implementaci ITreemapLayout. Vytvořte vazbu na HierarchyChartData. U větví s odloženým načítáním zadejte známý součet, dokud nebudou dostupné jejich podřízené položky.</value>
+  </data>
+  <data name="TreemapChartFolderExample.Header" xml:space="preserve">
+    <value>Velikosti složek v pracovním prostoru</value>
+  </data>
+  <data name="VerticalUsageBarPage.Title" xml:space="preserve">
+    <value>Ukazatel využití</value>
+  </data>
+  <data name="VerticalUsageBarPage.Description" xml:space="preserve">
+    <value>Zobrazte míru využití prostředku nebo rozdělení jeho kapacity mezi několik položek. Najetím na část ukazatele zjistíte její hodnotu.</value>
+  </data>
+  <data name="VerticalUsageBarPage.ApiNotes" xml:space="preserve">
+    <value>Pomocí IsCompact získáte kompaktní ukazatel vhodný na řídicí panel. SegmentGap odděluje jednotlivé položky i neutrální část pro zbývající kapacitu. ShowLegend přidá názvy a hodnoty položek. Hlavní údaj nastavíte nezávisle pomocí Value a ValueText.</value>
+  </data>
+  <data name="VerticalUsageBarSegmentedExample.Header" xml:space="preserve">
+    <value>Kompaktní ukazatele kapacity</value>
+  </data>
+  <data name="VerticalUsageBarSingleExample.Header" xml:space="preserve">
+    <value>Jedna hodnota se zápatím nebo bez něj</value>
+  </data>
+  <data name="VerticalUsageBarStackedExample.Header" xml:space="preserve">
+    <value>Využití úložiště podle kategorií</value>
+  </data>
+  <data name="WebAnalyticsPage.Title" xml:space="preserve">
+    <value>Webová analytika</value>
+  </data>
+  <data name="WebAnalyticsPage.Description" xml:space="preserve">
+    <value>Northline Outfitters  /  Ukázkový web</value>
+  </data>
+  <data name="WebAnalyticsPage.ApiNotes" xml:space="preserve">
+    <value>Výběrem období a kanálu můžete filtrovat všechny přehledy. Pro zobrazení trendů použijte LineChart, pro aktivitu po hodinách HeatmapChart a pro jednotlivé kroky nákupu FunnelChart.</value>
+  </data>
+  <data name="Styling" xml:space="preserve">
+    <value>Vzhled</value>
+  </data>
+  <data name="StylingTitle" xml:space="preserve">
+    <value>Vzhled prvku {0}</value>
+    <comment>{0} is the chart control type name.</comment>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Zavřít</value>
+  </data>
+  <data name="GoToPreview" xml:space="preserve">
+    <value>Přejít na ukázku</value>
+  </data>
+  <data name="StyleExample" xml:space="preserve">
+    <value>Ukázka stylu v XAML</value>
+  </data>
+  <data name="StyleHeading" xml:space="preserve">
+    <value>Styl v XAML</value>
+  </data>
+  <data name="SharedStyling" xml:space="preserve">
+    <value>Společné nastavení vzhledu</value>
+  </data>
+  <data name="CopyXaml" xml:space="preserve">
+    <value>Kopírovat XAML</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Zkopírováno</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>Kopírování se nezdařilo</value>
+  </data>
+</root>

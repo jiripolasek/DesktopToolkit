@@ -11,8 +11,8 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Controls;
 
 public sealed partial class SamplePageHeader : UserControl
 {
-    internal static readonly GalleryLink Documentation = GalleryLink.ForComponentDocumentation("charts");
-    internal static readonly GalleryLink Source = GalleryLink.ForComponentSource("Charts");
+    internal static GalleryLink Documentation => GalleryLink.ForComponentDocumentation("charts");
+    internal static GalleryLink Source => GalleryLink.ForComponentSource("Charts");
     internal static readonly GalleryLink NuGetPackage = GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.Charts");
 
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
@@ -62,7 +62,7 @@ public sealed partial class SamplePageHeader : UserControl
         this.PageHeader.SetLinks(
             string.IsNullOrEmpty(this.StylingControl)
                 ? [Documentation, Source, NuGetPackage]
-                : [Documentation, new(GalleryLinkKind.Styling, "Styling", null), Source, NuGetPackage]);
+                : [Documentation, new(GalleryLinkKind.Styling, ChartStylingGuide.Strings.Get("Styling"), null), Source, NuGetPackage]);
     }
 
     private Page? FindPage()
@@ -86,10 +86,10 @@ public sealed partial class SamplePageHeader : UserControl
             var stylingDialog = new ContentDialog
             {
                 XamlRoot = this.XamlRoot,
-                Title = $"{control} styling",
+                Title = ChartStylingGuide.Strings.Format("StylingTitle", control),
                 Content = ChartStylingGuide.CreateView(guide),
-                CloseButtonText = "Close",
-                PrimaryButtonText = preview is null ? string.Empty : "Go to preview",
+                CloseButtonText = ChartStylingGuide.Strings.Get("Close"),
+                PrimaryButtonText = preview is null ? string.Empty : ChartStylingGuide.Strings.Get("GoToPreview"),
             };
             if (await stylingDialog.ShowAsync() == ContentDialogResult.Primary)
             {

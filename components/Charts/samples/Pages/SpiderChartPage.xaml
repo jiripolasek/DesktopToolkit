@@ -16,14 +16,12 @@
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
-                Title="Spider chart"
-                ApiNotes="Bind a SpiderChartData snapshot with at least three axes. Each axis has its own numeric range. Hover or use arrow keys to inspect all series on a spoke."
-                Description="Compare the strengths of two laptop configurations across six dimensions."
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SpiderChartPage"
                 StylingControl="SpiderChart"
                 StylingExample="ComparisonExample" />
             <sample:ExampleCard
                 x:Name="ComparisonExample"
-                Header="Laptop comparison"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SpiderChartComparisonExample"
                 PreviewVerticalAlignment="Top">
                 <charts:SpiderChart
                     x:Name="ComparisonChart"

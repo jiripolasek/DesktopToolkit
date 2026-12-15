@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Experimental" xml:space="preserve">
+    <value>Experimentell</value>
+  </data>
+  <data name="AlternateSampleTheme" xml:space="preserve">
+    <value>Alternatives Design für Beispiele</value>
+  </data>
+  <data name="PreviewThemeTooltip" xml:space="preserve">
+    <value>Beispiele im jeweils anderen Design anzeigen</value>
+  </data>
+  <data name="ApiInformation" xml:space="preserve">
+    <value>API-Informationen</value>
+  </data>
+  <data name="NamespaceLabel" xml:space="preserve">
+    <value>Namespace</value>
+  </data>
+  <data name="Documentation" xml:space="preserve">
+    <value>Dokumentation</value>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>Quelle</value>
+  </data>
+  <data name="PackageId" xml:space="preserve">
+    <value>Paket-ID</value>
+  </data>
+  <data name="ViewPackage" xml:space="preserve">
+    <value>Auf NuGet.org anzeigen</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Kopiert</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>Kopieren fehlgeschlagen</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Optionen</value>
+  </data>
+  <data name="OptionsName" xml:space="preserve">
+    <value>Optionen für {0}</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SourceCode" xml:space="preserve">
+    <value>Quellcode</value>
+  </data>
+  <data name="SourceName" xml:space="preserve">
+    <value>Quellcode für {0}</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SourceLanguage" xml:space="preserve">
+    <value>Programmiersprache</value>
+  </data>
+  <data name="CopySource" xml:space="preserve">
+    <value>Quellcode kopieren</value>
+  </data>
+  <data name="SampleSource" xml:space="preserve">
+    <value>Quellcode des Beispiels</value>
+  </data>
+  <data name="SourceUnavailable" xml:space="preserve">
+    <value>Quellcode ist nicht verfügbar.</value>
+  </data>
+</root>

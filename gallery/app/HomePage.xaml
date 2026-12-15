@@ -135,13 +135,13 @@
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Style="{ThemeResource BodyLargeTextBlockStyle}"
-                            Text="Explore reusable WinUI components through interactive examples."
+                            Text="{x:Bind local:GalleryCatalog.Strings.Get('HomeIntroduction.Text'), Mode=OneTime}"
                             TextWrapping="Wrap" />
                     </StackPanel>
                 </Grid>
             </Border>
 
-            <ItemsRepeater ItemsSource="{x:Bind local:GalleryCatalog.Sections, Mode=OneTime}">
+            <ItemsRepeater ItemsSource="{x:Bind Sections, Mode=OneTime}">
                 <ItemsRepeater.Layout>
                     <StackLayout Spacing="28" />
                 </ItemsRepeater.Layout>

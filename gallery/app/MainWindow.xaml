@@ -61,10 +61,10 @@
             <Button
                 x:Name="TitleBarBackButton"
                 Grid.Column="1"
-                AutomationProperties.Name="Back"
+                AutomationProperties.Name="{x:Bind local:GalleryCatalog.Strings.Get('Back'), Mode=OneTime}"
                 Click="OnBackRequested"
                 Style="{StaticResource TitleBarButtonStyle}"
-                ToolTipService.ToolTip="Back"
+                ToolTipService.ToolTip="{x:Bind local:GalleryCatalog.Strings.Get('Back'), Mode=OneTime}"
                 Visibility="Collapsed">
                 <FontIcon
                     FontSize="16"
@@ -74,10 +74,10 @@
             <Button
                 x:Name="TitleBarPaneToggleButton"
                 Grid.Column="2"
-                AutomationProperties.Name="Toggle navigation"
+                AutomationProperties.Name="{x:Bind local:GalleryCatalog.Strings.Get('ToggleNavigation'), Mode=OneTime}"
                 Click="OnPaneToggleRequested"
                 Style="{StaticResource TitleBarButtonStyle}"
-                ToolTipService.ToolTip="Toggle navigation">
+                ToolTipService.ToolTip="{x:Bind local:GalleryCatalog.Strings.Get('ToggleNavigation'), Mode=OneTime}">
                 <FontIcon FontSize="16" Glyph="&#xE700;" />
             </Button>
             <Grid
@@ -118,14 +118,14 @@
                     MaxWidth="420"
                     VerticalAlignment="Center"
                     AutomationProperties.AcceleratorKey="Ctrl+K"
-                    AutomationProperties.Name="Search controls and samples"
+                    AutomationProperties.Name="{x:Bind local:GalleryCatalog.Strings.Get('Search'), Mode=OneTime}"
                     ItemTemplate="{StaticResource SuggestionTemplate}"
-                    PlaceholderText="Search controls and samples"
+                    PlaceholderText="{x:Bind local:GalleryCatalog.Strings.Get('Search'), Mode=OneTime}"
                     QueryIcon="Find"
                     QuerySubmitted="OnSearchSubmitted"
                     Style="{StaticResource PillSearchBoxStyle}"
                     TextChanged="OnSearchTextChanged"
-                    ToolTipService.ToolTip="Search controls and samples (Ctrl+K)"
+                    ToolTipService.ToolTip="{x:Bind local:GalleryCatalog.Strings.Get('SearchTooltip'), Mode=OneTime}"
                     UpdateTextOnSelect="False" />
             </Grid>
         </Grid>
@@ -138,14 +138,14 @@
             <AutoSuggestBox
                 x:Name="CompactGallerySearch"
                 AutomationProperties.AcceleratorKey="Ctrl+K"
-                AutomationProperties.Name="Search controls and samples"
+                AutomationProperties.Name="{x:Bind local:GalleryCatalog.Strings.Get('Search'), Mode=OneTime}"
                 ItemTemplate="{StaticResource SuggestionTemplate}"
-                PlaceholderText="Search controls and samples"
+                PlaceholderText="{x:Bind local:GalleryCatalog.Strings.Get('Search'), Mode=OneTime}"
                 QueryIcon="Find"
                 QuerySubmitted="OnSearchSubmitted"
                 Style="{StaticResource PillSearchBoxStyle}"
                 TextChanged="OnSearchTextChanged"
-                ToolTipService.ToolTip="Search controls and samples (Ctrl+K)"
+                ToolTipService.ToolTip="{x:Bind local:GalleryCatalog.Strings.Get('SearchTooltip'), Mode=OneTime}"
                 UpdateTextOnSelect="False" />
         </Grid>
         <NavigationView
@@ -189,7 +189,9 @@
                 </Style>
             </NavigationView.Resources>
             <NavigationView.MenuItems>
-                <NavigationViewItem x:Name="HomeItem" Content="Home" />
+                <NavigationViewItem
+                    x:Name="HomeItem"
+                    Content="{x:Bind local:GalleryCatalog.Strings.Get('Home.Content'), Mode=OneTime}" />
             </NavigationView.MenuItems>
             <Frame x:Name="PageFrame" Navigated="OnPageNavigated" />
         </NavigationView>

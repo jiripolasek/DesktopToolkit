@@ -1,0 +1,951 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="ToggleNavigation" xml:space="preserve">
+    <value>ナビゲーションの表示と非表示を切り替える</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>コントロールとサンプルを検索</value>
+  </data>
+  <data name="SearchTooltip" xml:space="preserve">
+    <value>コントロールとサンプルを検索 (Ctrl+K)</value>
+  </data>
+  <data name="Home.Content" xml:space="preserve">
+    <value>ホーム</value>
+  </data>
+  <data name="HomeIntroduction.Text" xml:space="preserve">
+    <value>実際に操作できるサンプルで、再利用可能な WinUI コンポーネントをお試しください。</value>
+  </data>
+  <data name="SectionControls" xml:space="preserve">
+    <value>コントロール</value>
+  </data>
+  <data name="SectionStyles" xml:space="preserve">
+    <value>スタイル</value>
+  </data>
+  <data name="SectionCharts" xml:space="preserve">
+    <value>グラフ</value>
+  </data>
+  <data name="SectionScenarios" xml:space="preserve">
+    <value>シナリオ</value>
+  </data>
+  <data name="ChartsSearchTerms" xml:space="preserve">
+    <value>グラフ チャート</value>
+  </data>
+  <data name="NoMatches" xml:space="preserve">
+    <value>一致するコントロールがありません</value>
+  </data>
+  <data name="ExperimentalTitle" xml:space="preserve">
+    <value>{0} (試験段階)</value>
+    <comment>{0} is the name of the component.</comment>
+  </data>
+  <data name="ExperimentalBadgeText.Text" xml:space="preserve">
+    <value>試験段階</value>
+  </data>
+  <data name="ExamplePicker.Header" xml:space="preserve">
+    <value>使用例</value>
+  </data>
+  <data name="LoadExample.Content" xml:space="preserve">
+    <value>使用例を読み込む</value>
+  </data>
+  <data name="LoadExampleName" xml:space="preserve">
+    <value>使用例を読み込む: {0}</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SettingsHeading.Text" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="AppearanceHeading.Text" xml:space="preserve">
+    <value>外観</value>
+  </data>
+  <data name="ThemeSetting.Header" xml:space="preserve">
+    <value>アプリのテーマ</value>
+  </data>
+  <data name="ThemeSetting.Description" xml:space="preserve">
+    <value>ギャラリーの外観を選択します。</value>
+  </data>
+  <data name="SystemTheme" xml:space="preserve">
+    <value>システム設定を使用する</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>ライト</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>ダーク</value>
+  </data>
+  <data name="LanguageSetting.Header" xml:space="preserve">
+    <value>アプリの言語</value>
+  </data>
+  <data name="LanguageSetting.Description" xml:space="preserve">
+    <value>ギャラリーの表示言語を選択します。サンプルの内容は英語のままです。</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>システム設定を使用する</value>
+  </data>
+  <data name="Language_en-US" xml:space="preserve">
+    <value>英語 - English</value>
+  </data>
+  <data name="Language_cs-CZ" xml:space="preserve">
+    <value>チェコ語 - Čeština</value>
+  </data>
+  <data name="Language_de-DE" xml:space="preserve">
+    <value>ドイツ語 - Deutsch</value>
+  </data>
+  <data name="Language_es-ES" xml:space="preserve">
+    <value>スペイン語 - Español</value>
+  </data>
+  <data name="Language_fr" xml:space="preserve">
+    <value>フランス語 - Français</value>
+  </data>
+  <data name="Language_it-IT" xml:space="preserve">
+    <value>イタリア語 - Italiano</value>
+  </data>
+  <data name="Language_ja-JP" xml:space="preserve">
+    <value>日本語</value>
+  </data>
+  <data name="Language_ko-KR" xml:space="preserve">
+    <value>韓国語 - 한국어</value>
+  </data>
+  <data name="Language_nl-NL" xml:space="preserve">
+    <value>オランダ語 - Nederlands</value>
+  </data>
+  <data name="Language_pl-PL" xml:space="preserve">
+    <value>ポーランド語 - Polski</value>
+  </data>
+  <data name="Language_pt-BR" xml:space="preserve">
+    <value>ポルトガル語 (ブラジル) - Português (Brasil)</value>
+  </data>
+  <data name="Language_pt-PT" xml:space="preserve">
+    <value>ポルトガル語 (ポルトガル) - Português (Portugal)</value>
+  </data>
+  <data name="Language_zh-CN" xml:space="preserve">
+    <value>中国語 (簡体字) - 简体中文</value>
+  </data>
+  <data name="Language_zh-TW" xml:space="preserve">
+    <value>中国語 (繁体字) - 繁體中文</value>
+  </data>
+  <data name="LanguageSaveFailed" xml:space="preserve">
+    <value>言語設定を保存できませんでした。</value>
+  </data>
+  <data name="DiagnosticsHeading.Text" xml:space="preserve">
+    <value>診断</value>
+  </data>
+  <data name="LogsSetting.Header" xml:space="preserve">
+    <value>アプリケーション ログ</value>
+  </data>
+  <data name="LogsSetting.Description" xml:space="preserve">
+    <value>このデバイスに保存されたギャラリーのログ ファイルを確認します。</value>
+  </data>
+  <data name="OpenLogFolder.Content" xml:space="preserve">
+    <value>ログ フォルダーを開く</value>
+  </data>
+  <data name="LogFolderError.Title" xml:space="preserve">
+    <value>ログ フォルダーを開けませんでした。</value>
+  </data>
+  <data name="ErrorReportSetting.Header" xml:space="preserve">
+    <value>エラー レポート</value>
+  </data>
+  <data name="ErrorReportSetting.Description" xml:space="preserve">
+    <value>ギャラリーのログとクラッシュ レポートを ZIP ファイルに保存します。</value>
+  </data>
+  <data name="ExportLogs.Content" xml:space="preserve">
+    <value>ログをエクスポート</value>
+  </data>
+  <data name="ReportSaved" xml:space="preserve">
+    <value>エラー レポートを保存しました</value>
+  </data>
+  <data name="ReportSavedMessage" xml:space="preserve">
+    <value>{0} を保存しました。</value>
+    <comment>{0} is the name of the ZIP file.</comment>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>ログをエクスポートできませんでした</value>
+  </data>
+  <data name="ZipArchive" xml:space="preserve">
+    <value>ZIP アーカイブ</value>
+  </data>
+  <data name="BugReportsSetting.Header" xml:space="preserve">
+    <value>バグ報告</value>
+  </data>
+  <data name="BugReportsSetting.Description" xml:space="preserve">
+    <value>プロジェクトの GitHub リポジトリに新しい Issue を作成します。</value>
+  </data>
+  <data name="ReportBug.Content" xml:space="preserve">
+    <value>バグを報告</value>
+  </data>
+  <data name="AboutHeading.Text" xml:space="preserve">
+    <value>バージョン情報</value>
+  </data>
+  <data name="HomepageSetting.Header" xml:space="preserve">
+    <value>ホームページ</value>
+  </data>
+  <data name="AuthorSetting.Header" xml:space="preserve">
+    <value>作成者</value>
+  </data>
+  <data name="RepositorySetting.Header" xml:space="preserve">
+    <value>Git リポジトリ</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>バージョン {0}</value>
+    <comment>{0} is the Gallery version.</comment>
+  </data>
+  <data name="SelectedObjectExampleTitle" xml:space="preserve">
+    <value>オブジェクトの確認</value>
+  </data>
+  <data name="SelectedObjectExampleDescription" xml:space="preserve">
+    <value>[Text] または [Font size] を編集すると、グリッドの上のキャプションが更新されます。</value>
+  </data>
+  <data name="CategoriesExampleTitle" xml:space="preserve">
+    <value>カテゴリとフィルター</value>
+  </data>
+  <data name="CategoriesExampleDescription" xml:space="preserve">
+    <value>「margin」を検索するとページの余白が見つかります。グループ化をオフにすると、アルファベット順の一覧が表示されます。</value>
+  </data>
+  <data name="NestedPropertiesExampleTitle" xml:space="preserve">
+    <value>入れ子のプロパティ</value>
+  </data>
+  <data name="NestedPropertiesExampleDescription" xml:space="preserve">
+    <value>[Transform] の下の [Position] にフォーカスを移します。右方向キーで展開し、もう一度押して X を編集してから、モデルの座標と比較します。</value>
+  </data>
+  <data name="MultipleSelectionExampleTitle" xml:space="preserve">
+    <value>複数選択と null 値</value>
+  </data>
+  <data name="MultipleSelectionExampleDescription" xml:space="preserve">
+    <value>最初は 2 つのレートが異なります。[Rate] をクリアして両方を未設定にしてから、共通のレートを入力します。</value>
+  </data>
+  <data name="FlagsEditorExampleTitle" xml:space="preserve">
+    <value>フラグ エディター</value>
+  </data>
+  <data name="FlagsEditorExampleDescription" xml:space="preserve">
+    <value>[Title] を選択したまま [Keywords] を追加します。[Set to None] を選ぶとフラグがすべて解除されます。</value>
+  </data>
+  <data name="CustomEditorExampleTitle" xml:space="preserve">
+    <value>カスタム エディター テンプレート</value>
+  </data>
+  <data name="CustomEditorExampleDescription" xml:space="preserve">
+    <value>[Zoom] スライダーをドラッグします。このプロパティでは、キー付きのデータ テンプレートで数値入力ボックスを置き換えています。</value>
+  </data>
+  <data name="ConvertedValueExampleTitle" xml:space="preserve">
+    <value>テキストの変換と検証</value>
+  </data>
+  <data name="ConvertedValueExampleDescription" xml:space="preserve">
+    <value>[Duration] に 00:02:30 と入力して Enter キーを押すか、項目を展開して合計秒数を編集します。無効なテキストを入力して検証の動作を確認してください。</value>
+  </data>
+  <data name="ResetHistoryExampleTitle" xml:space="preserve">
+    <value>リセット、元に戻す、やり直し</value>
+  </data>
+  <data name="ResetHistoryExampleDescription" xml:space="preserve">
+    <value>[Indent] をモデルの既定値である 8 に戻します。[Undo] と [Redo] でサンプルの編集履歴を使って変更を元に戻したり、やり直したりできます。</value>
+  </data>
+  <data name="ExternalDescriptorExampleTitle" xml:space="preserve">
+    <value>外部オブジェクトの記述子</value>
+  </data>
+  <data name="ExternalDescriptorExampleDescription" xml:space="preserve">
+    <value>プレビューのテキストや文字サイズを編集します。選択されているオブジェクトは WinUI の TextBlock 自体です。</value>
+  </data>
+  <data name="PropertyHelpExampleTitle" xml:space="preserve">
+    <value>コンテキスト ヘルプ</value>
+  </data>
+  <data name="PropertyHelpExampleDescription" xml:space="preserve">
+    <value>[Quality] にフォーカスを移して F1 キーを押します。説明ペインを非表示にして、もう一度 F1 キーを押します。</value>
+  </data>
+  <data name="ViewStateExampleTitle" xml:space="preserve">
+    <value>ビューの設定を記憶</value>
+  </data>
+  <data name="ViewStateExampleDescription" xml:space="preserve">
+    <value>[Layout] で「width」と入力して絞り込み、[Output] に切り替えます。[Layout] に戻るとフィルターが復元されます。</value>
+  </data>
+  <data name="ClassicPropertyGridExampleTitle" xml:space="preserve">
+    <value>従来の WinForms スタイル</value>
+  </data>
+  <data name="ClassicPropertyGridExampleDescription" xml:space="preserve">
+    <value>[Text] または [Width] を変更すると、ボタンのプレビューが更新されます。[A-Z] を選ぶと、同じプロパティがアルファベット順に並びます。</value>
+  </data>
+  <data name="FluentPropertyGridExampleTitle" xml:space="preserve">
+    <value>Fluent スタイルのグリッド</value>
+  </data>
+  <data name="FluentPropertyGridExampleDescription" xml:space="preserve">
+    <value>テキストを変更するか、[Padding] を展開してプレビューの余白を調整します。[Compact rows] をオンにして行間を比較します。</value>
+  </data>
+  <data name="PropertyGridSampleTitle" xml:space="preserve">
+    <value>多機能プロパティ インスペクター</value>
+  </data>
+  <data name="PropertyGridSampleDescription" xml:space="preserve">
+    <value>片方または両方のカードのプロパティを確認します。カスタム エディター、入れ子の値、ビューの切り替え、アプリ独自の元に戻す機能を組み合わせてお試しください。</value>
+  </data>
+  <data name="BasicCalendarDateRangePickerExampleTitle" xml:space="preserve">
+    <value>基本的な日付範囲</value>
+  </data>
+  <data name="BasicCalendarDateRangePickerExampleDescription" xml:space="preserve">
+    <value>開始日と終了日を選び、範囲を適用します。</value>
+  </data>
+  <data name="CalendarDateRangePickerExampleTitle" xml:space="preserve">
+    <value>ポップアップの内容をカスタマイズ</value>
+  </data>
+  <data name="CalendarDateRangePickerExampleDescription" xml:space="preserve">
+    <value>レポートのヘッダーと、前の期間との比較を切り替えるスイッチを追加します。</value>
+  </data>
+  <data name="DateRangeAvailabilityExampleTitle" xml:space="preserve">
+    <value>日付の制限と選択不可の日付</value>
+  </data>
+  <data name="DateRangeAvailabilityExampleDescription" xml:space="preserve">
+    <value>6 月 10 日から 14 日までを選び、選択不可の日付の扱いによって集計される日数がどう変わるかを確認します。</value>
+  </data>
+  <data name="DateRangeCalendarStyleExampleTitle" xml:space="preserve">
+    <value>カレンダー ビューのスタイル</value>
+  </data>
+  <data name="DateRangeCalendarStyleExampleDescription" xml:space="preserve">
+    <value>ピッカーを開いて週の開始曜日と表示する週数を変更します。</value>
+  </data>
+  <data name="ColumnListViewExampleTitle" xml:space="preserve">
+    <value>プロジェクト一覧</value>
+  </data>
+  <data name="ColumnListViewExampleDescription" xml:space="preserve">
+    <value>列見出しをクリックすると並べ替え、区切り線をドラッグすると幅の調整、見出しを右クリックするとレイアウトの設定ができます。行を選んで F2 キーを押すと名前を編集できます。</value>
+  </data>
+  <data name="ColumnListViewDragDropExampleTitle" xml:space="preserve">
+    <value>プロジェクトのドラッグ アンド ドロップ</value>
+  </data>
+  <data name="ColumnListViewDragDropExampleDescription" xml:space="preserve">
+    <value>プロジェクト名またはチームをレビュー用のグループにドラッグします。複数行を選ぶには、空白部分からドラッグした後、選択した値をドラッグするか [Use selection] を選びます。</value>
+  </data>
+  <data name="ColumnListViewOverlayExampleTitle" xml:space="preserve">
+    <value>フォルダー アイコンに重ねるチェック ボックス</value>
+  </data>
+  <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
+    <value>行にポインターを合わせるとチェック ボックスが表示されます。フォルダーを選ぶと、ポインターを離してもチェック ボックスが表示されたままになります。</value>
+  </data>
+  <data name="DialogLayoutExampleTitle" xml:space="preserve">
+    <value>共通のダイアログ レイアウト</value>
+  </data>
+  <data name="DialogLayoutExampleDescription" xml:space="preserve">
+    <value>ファイル名を消して [Export] を選び、ギャラリー内またはモーダル ウィンドウでインライン検証を試します。</value>
+  </data>
+  <data name="DialogFindExampleTitle" xml:space="preserve">
+    <value>レジストリの検索</value>
+  </data>
+  <data name="DialogFindExampleDescription" xml:space="preserve">
+    <value>モードレス ウィンドウを開くと、フィルターの調整中もギャラリーを操作できます。このサンプルがレジストリにアクセスすることはありません。</value>
+  </data>
+  <data name="DialogSeverityExampleTitle" xml:space="preserve">
+    <value>重大度とヘルプ</value>
+  </data>
+  <data name="DialogSeverityExampleDescription" xml:space="preserve">
+    <value>共通レイアウトの 2 種類の表示方法で、重大度アイコンとヘルプ ボタンを試します。</value>
+  </data>
+  <data name="DialogExampleTitle" xml:space="preserve">
+    <value>インライン検証</value>
+  </data>
+  <data name="DialogExampleDescription" xml:space="preserve">
+    <value>プリセット名を消して [Create] を選びます。Dialog がエラーを表示し、入力欄にフォーカスを戻す様子を確認します。</value>
+  </data>
+  <data name="InfoLabelExampleTitle" xml:space="preserve">
+    <value>プレーンテキストのツールヒント</value>
+  </data>
+  <data name="InfoLabelExampleDescription" xml:space="preserve">
+    <value>アイコンにポインターを合わせるか、Tab キーでフォーカスを移します。</value>
+  </data>
+  <data name="FormattedInfoLabelExampleTitle" xml:space="preserve">
+    <value>書式付きツールヒント</value>
+  </data>
+  <data name="FormattedInfoLabelExampleDescription" xml:space="preserve">
+    <value>DescriptionContent を使って見出しと段落を追加します。</value>
+  </data>
+  <data name="KeyVisualExampleTitle" xml:space="preserve">
+    <value>キーキャップのスタイル</value>
+  </data>
+  <data name="KeyVisualExampleDescription" xml:space="preserve">
+    <value>キーキャップのサイズ、テキスト、検証状態を比較します。</value>
+  </data>
+  <data name="ShortcutEditorExampleTitle" xml:space="preserve">
+    <value>ショートカットの設定</value>
+  </data>
+  <data name="ShortcutEditorExampleDescription" xml:space="preserve">
+    <value>操作ごとにダイアログのタイトルが異なります。もう一方の操作のショートカットを入力して、置き換えを試します。Ctrl+P は印刷用に予約されています。</value>
+  </data>
+  <data name="ShortcutCommandListExampleTitle" xml:space="preserve">
+    <value>コマンド一覧</value>
+  </data>
+  <data name="ShortcutCommandListExampleDescription" xml:space="preserve">
+    <value>小型のキーキャップを各コマンド行の末尾に揃えます。</value>
+  </data>
+  <data name="ShortcutHelpExampleTitle" xml:space="preserve">
+    <value>ショートカットのヘルプ</value>
+  </data>
+  <data name="ShortcutHelpExampleDescription" xml:space="preserve">
+    <value>早見表の小型キーキャップの位置を揃えます。</value>
+  </data>
+  <data name="AsyncShortcutEditorExampleTitle" xml:space="preserve">
+    <value>ショートカットの非同期チェック</value>
+  </data>
+  <data name="AsyncShortcutEditorExampleDescription" xml:space="preserve">
+    <value>[Open launcher] で Ctrl+P を入力すると少し遅れてエラーが表示され、Ctrl+K を入力すると競合が発生します。チェック中に Ctrl+J に変更すると、前のチェック結果は破棄されます。</value>
+  </data>
+  <data name="HexEditorExampleTitle" xml:space="preserve">
+    <value>バイト バッファーの編集</value>
+  </data>
+  <data name="HexEditorExampleDescription" xml:space="preserve">
+    <value>バイトを 16 進数で入力するか、F6 キーで ASCII に切り替えます。範囲を選択してから 1 行あたりのバイト数を変更し、選択範囲の折り返しを確認します。</value>
+  </data>
+  <data name="HexEditorHighlightsExampleTitle" xml:space="preserve">
+    <value>バイト範囲の強調表示</value>
+  </data>
+  <data name="HexEditorHighlightsExampleDescription" xml:space="preserve">
+    <value>WAVE ファイル内のバイトを選択し、[Highlight selection] を選びます。別のバイトに移動し、両方のペインで強調表示を確認します。</value>
+  </data>
+  <data name="HexEditorSelectionExampleTitle" xml:space="preserve">
+    <value>選択範囲の確認</value>
+  </data>
+  <data name="HexEditorSelectionExampleDescription" xml:space="preserve">
+    <value>レコード 17 を選び、先頭までスクロールします。インスペクターには選択したバイトが引き続き表示されます。[Show selection] で選択範囲に戻れます。</value>
+  </data>
+  <data name="HexEditorHistoryExampleTitle" xml:space="preserve">
+    <value>下書きと元に戻すための編集履歴を共有</value>
+  </data>
+  <data name="HexEditorHistoryExampleDescription" xml:space="preserve">
+    <value>[Set to FINAL] を選ぶか、最初のビューに入力します。編集を元に戻したりやり直したりして、両方のビューが同時に更新される様子を確認します。</value>
+  </data>
+  <data name="MarkdownEditorExampleTitle" xml:space="preserve">
+    <value>ドキュメントの編集</value>
+  </data>
+  <data name="MarkdownEditorExampleDescription" xml:space="preserve">
+    <value>ツール バーから Markdown ファイルを開くか、下のサンプルで [Insert &gt; Mermaid diagram] を試します。</value>
+  </data>
+  <data name="MarkdownPreviewExampleTitle" xml:space="preserve">
+    <value>ライブ プレビュー</value>
+  </data>
+  <data name="MarkdownPreviewExampleDescription" xml:space="preserve">
+    <value>読み取り専用のビューアーを展開し、Mermaid のソースで「Count」を「Photograph」に書き換えてフローチャートを更新します。</value>
+  </data>
+  <data name="MarkdownPadExampleTitle" xml:space="preserve">
+    <value>Markdown メモ帳</value>
+  </data>
+  <data name="MarkdownPadExampleDescription" xml:space="preserve">
+    <value>メモ帳風の README エディターを別のウィンドウで開きます。</value>
+  </data>
+  <data name="MarkdownViewerExampleTitle" xml:space="preserve">
+    <value>README の閲覧</value>
+  </data>
+  <data name="MarkdownViewerExampleDescription" xml:space="preserve">
+    <value>Mermaid のシーケンス図を確認するか、[Contents] で見出しを選んで該当のセクションに移動します。</value>
+  </data>
+  <data name="MarkdownLinkActionsExampleTitle" xml:space="preserve">
+    <value>リンクのアイコンと操作</value>
+  </data>
+  <data name="MarkdownLinkActionsExampleDescription" xml:space="preserve">
+    <value>[Contoso settings] にポインターを合わせると、リンクのヒントが表示されます。[Maya Chen] を選ぶとプロフィール、[Logo.svg] を選ぶとファイルの詳細が表示されます。</value>
+  </data>
+  <data name="MarkdownChatExampleTitle" xml:space="preserve">
+    <value>チャット メッセージ</value>
+  </data>
+  <data name="MarkdownChatExampleDescription" xml:space="preserve">
+    <value>書式付きのメッセージを作成し、ローカルの会話に送信します。</value>
+  </data>
+  <data name="MarkdownToolkitExampleTitle" xml:space="preserve">
+    <value>Community Toolkit の Markdown サンプル</value>
+  </data>
+  <data name="MarkdownToolkitExampleDescription" xml:space="preserve">
+    <value>元の MarkdownTextBlock のサンプルを表示または編集し、画像サイズの調整方法を変更します。</value>
+  </data>
+  <data name="OmniboxExampleTitle" xml:space="preserve">
+    <value>検索とコマンド</value>
+  </data>
+  <data name="OmniboxExampleDescription" xml:space="preserve">
+    <value>「design」と入力してドキュメントを検索するか、「&gt;」と入力してコマンドに切り替えます。</value>
+  </data>
+  <data name="AddressBarExampleTitle" xml:space="preserve">
+    <value>編集可能なアドレス バー</value>
+  </data>
+  <data name="AddressBarExampleDescription" xml:space="preserve">
+    <value>サブメニューを開くか、[Edit text] を選んでプロジェクトのパスを入力します。Escape キーを押すと現在の場所に戻ります。</value>
+  </data>
+  <data name="BreadcrumbNavigationExampleTitle" xml:space="preserve">
+    <value>基本的なナビゲーション</value>
+  </data>
+  <data name="BreadcrumbNavigationExampleDescription" xml:space="preserve">
+    <value>上位の項目を選んでパスをさかのぼります。Home キーで先頭のボタンに、End キーで末尾のボタンに移動します。</value>
+  </data>
+  <data name="BreadcrumbOverflowExampleTitle" xml:space="preserve">
+    <value>オーバーフロー</value>
+  </data>
+  <data name="BreadcrumbOverflowExampleDescription" xml:space="preserve">
+    <value>幅を調整し、省略記号のメニューを開いて非表示の上位項目を確認します。</value>
+  </data>
+  <data name="BreadcrumbSearchableMenuExampleTitle" xml:space="preserve">
+    <value>検索可能なメニュー</value>
+  </data>
+  <data name="BreadcrumbSearchableMenuExampleDescription" xml:space="preserve">
+    <value>[Docs] の後ろの矢印を開き、「media」と入力してトピックを絞り込みます。</value>
+  </data>
+  <data name="BreadcrumbStandardMenuExampleTitle" xml:space="preserve">
+    <value>標準のメニュー</value>
+  </data>
+  <data name="BreadcrumbStandardMenuExampleDescription" xml:space="preserve">
+    <value>[Workspace] の後ろの矢印を開きます。WinUI の MenuFlyout には、現在のフォルダーに印が付きます。</value>
+  </data>
+  <data name="BreadcrumbCustomFlyoutExampleTitle" xml:space="preserve">
+    <value>ルートのカスタム ポップアップ</value>
+  </data>
+  <data name="BreadcrumbCustomFlyoutExampleDescription" xml:space="preserve">
+    <value>フォルダー ボタンを開いてワークスペースを切り替えます。ワークスペースをピン留めすると、次回から先頭に表示されます。</value>
+  </data>
+  <data name="BreadcrumbAsyncExampleTitle" xml:space="preserve">
+    <value>非同期読み込み</value>
+  </data>
+  <data name="BreadcrumbAsyncExampleDescription" xml:space="preserve">
+    <value>[Projects] の矢印を開き、Escape キーで読み込みをキャンセルします。[Cloud] から [Archive] または [Offline] を選んでメニューを開くと、空のフォルダーやエラーの表示を確認できます。</value>
+  </data>
+  <data name="BreadcrumbsExampleTitle" xml:space="preserve">
+    <value>パンくずリストのレイアウト</value>
+  </data>
+  <data name="BreadcrumbsExampleDescription" xml:space="preserve">
+    <value>同じパスをアイコンのみ、テキストのみ、両方の併記、項目ごとの混在で表示して比較します。</value>
+  </data>
+  <data name="BreadcrumbStylingExampleTitle" xml:space="preserve">
+    <value>スタイルの設定</value>
+  </data>
+  <data name="BreadcrumbStylingExampleDescription" xml:space="preserve">
+    <value>アクセント カラーの矢印でリファレンスのバージョンを切り替えます。ラベルとメニュー ボタンには個別のスタイルが設定されています。</value>
+  </data>
+  <data name="SearchableMenuFlyoutExampleTitle" xml:space="preserve">
+    <value>SearchableMenuFlyout</value>
+  </data>
+  <data name="SearchableMenuFlyoutExampleDescription" xml:space="preserve">
+    <value>標準のコマンド、切り替え項目、入れ子のメニューを絞り込みます。「duplicate」または「bookmark」と入力してみてください。</value>
+  </data>
+  <data name="SearchableItemsFlyoutExampleTitle" xml:space="preserve">
+    <value>SearchableItemsFlyout</value>
+  </data>
+  <data name="SearchableItemsFlyoutExampleDescription" xml:space="preserve">
+    <value>コマンドと最近使った 10,000 件のドキュメントを検索します。「recent 00042」と入力して結果件数の変化を確認します。</value>
+  </data>
+  <data name="SearchableContextMenuExampleTitle" xml:space="preserve">
+    <value>右クリックのコンテキスト メニュー</value>
+  </data>
+  <data name="SearchableContextMenuExampleDescription" xml:space="preserve">
+    <value>[Project notes.docx] を右クリックして「location」を検索すると、[Copy path] が見つかります。</value>
+  </data>
+  <data name="SearchableSubmenuExampleTitle" xml:space="preserve">
+    <value>サブメニューの検索</value>
+  </data>
+  <data name="SearchableSubmenuExampleDescription" xml:space="preserve">
+    <value>[Document formats] を開き、「portable」を検索します。フィルターはサブメニューごとに独立しています。</value>
+  </data>
+  <data name="MenuFlyoutReplacementExampleTitle" xml:space="preserve">
+    <value>ファイル メニューの置き換え</value>
+  </data>
+  <data name="MenuFlyoutReplacementExampleDescription" xml:space="preserve">
+    <value>同じファイル メニューの標準版と検索対応版を比較します。コマンドとお気に入りの状態は両方で共有されます。</value>
+  </data>
+  <data name="SearchableDropDownExampleTitle" xml:space="preserve">
+    <value>SearchableDropDown</value>
+  </data>
+  <data name="SearchableDropDownExampleDescription" xml:space="preserve">
+    <value>一覧を絞り込み、キーボードまたはポインターで 1 項目を選んで確定します。</value>
+  </data>
+  <data name="SearchableDropDownIconsExampleTitle" xml:space="preserve">
+    <value>アイコン付きの SearchableDropDown</value>
+  </data>
+  <data name="SearchableDropDownIconsExampleDescription" xml:space="preserve">
+    <value>保存先を名前で絞り込みます。選択後も保存先のアイコンが表示されます。</value>
+  </data>
+  <data name="NotificationHostExampleTitle" xml:space="preserve">
+    <value>通知ホスト</value>
+  </data>
+  <data name="NotificationHostExampleDescription" xml:space="preserve">
+    <value>一定時間で消える通知の表示、常駐アラートからの再試行、進行状況の更新、積み重なった通知や履歴の確認ができます。</value>
+  </data>
+  <data name="NotificationAppearanceExampleTitle" xml:space="preserve">
+    <value>スタイルと配置</value>
+  </data>
+  <data name="NotificationAppearanceExampleDescription" xml:space="preserve">
+    <value>スタイルを選び、プレビュー内で通知を移動します。</value>
+  </data>
+  <data name="NotificationProgressExampleTitle" xml:space="preserve">
+    <value>キャンセル可能なエクスポート</value>
+  </data>
+  <data name="NotificationProgressExampleDescription" xml:space="preserve">
+    <value>エクスポートを開始し、進行状況を非表示にしてから [Show progress] で再表示します。エクスポートはいつでもキャンセルできます。</value>
+  </data>
+  <data name="ToastWindowExampleTitle" xml:space="preserve">
+    <value>トースト通知のプレビュー</value>
+  </data>
+  <data name="ToastWindowExampleDescription" xml:space="preserve">
+    <value>プレビュー オプションでアクションの有無を切り替えてトースト通知を表示します。</value>
+  </data>
+  <data name="ToastPositionSettingsExampleTitle" xml:space="preserve">
+    <value>トースト通知の位置設定</value>
+  </data>
+  <data name="ToastPositionSettingsExampleDescription" xml:space="preserve">
+    <value>位置を保存するか、Windows の画面上のインジケーターの設定に従います。</value>
+  </data>
+  <data name="PropertyGridTitle" xml:space="preserve">
+    <value>プロパティ グリッド</value>
+  </data>
+  <data name="PropertyGridDescription" xml:space="preserve">
+    <value>1 つ以上のオブジェクトのプロパティを確認、編集します。</value>
+  </data>
+  <data name="PropertyGridSearchTerms" xml:space="preserve">
+    <value>PropertyGrid インスペクター 入れ子 プロパティ エディター 検証 元に戻す リセット</value>
+  </data>
+  <data name="PropertyGridApiNotes" xml:space="preserve">
+    <value>[GeneratePropertySheet] とプロパティ記述子を使うには、JPSoftworks.DesktopToolkit.PropertyEditing をインポートします。SelectedObject または SelectedObjects を設定し、PropertyEditCompleted を処理して、変更をアプリの編集履歴に組み込みます。</value>
+  </data>
+  <data name="CalendarDateRangePickerTitle" xml:space="preserve">
+    <value>カレンダー日付範囲ピッカー</value>
+  </data>
+  <data name="CalendarDateRangePickerDescription" xml:space="preserve">
+    <value>プリセット、日付の制限、カスタム ポップアップを使って、開始日と終了日を含む範囲を選びます。</value>
+  </data>
+  <data name="CalendarDateRangePickerSearchTerms" xml:space="preserve">
+    <value>CalendarDateRangePicker カレンダー 日付 範囲 レポート フィルター プリセット 上限 下限 選択不可</value>
+  </data>
+  <data name="CalendarDateRangePickerApiNotes" xml:space="preserve">
+    <value>Selection を双方向にバインドして確定した範囲を受け取ります。</value>
+  </data>
+  <data name="ColumnListViewTitle" xml:space="preserve">
+    <value>複数列のリスト ビュー</value>
+  </data>
+  <data name="ColumnListViewDescription" xml:space="preserve">
+    <value>列の設定とインライン編集に対応した仮想化リストを表示します。</value>
+  </data>
+  <data name="ColumnListViewSearchTerms" xml:space="preserve">
+    <value>ColumnListView 詳細 テーブル 行 並べ替え サイズ変更 順序変更 幅の自動調整 選択 チェック ボックス オーバーレイ アイコン LeadingColumn SelectionCheckBoxes ドラッグ アンド ドロップ IsDragHandle PrepareItemDrag</value>
+  </data>
+  <data name="ColumnListViewApiNotes" xml:space="preserve">
+    <value>列を宣言して ItemsSource を設定します。SortRequested を処理してデータを並べ替えます。</value>
+  </data>
+  <data name="DialogsTitle" xml:space="preserve">
+    <value>ダイアログ</value>
+  </data>
+  <data name="DialogsDescription" xml:space="preserve">
+    <value>アプリ内または別のウィンドウに確認メッセージやフォームを表示します。</value>
+  </data>
+  <data name="DialogsSearchTerms" xml:space="preserve">
+    <value>Dialog DialogLayout DialogPresenter コンテンツ 確認 フォーム モーダル モードレス 非モーダル ウィンドウ 検索 レジストリ フィルター</value>
+  </data>
+  <data name="DialogsApiNotes" xml:space="preserve">
+    <value>WinUI 標準のボタンを使う場合は Dialog を、両方のホストで見出しとコマンドを共通にする場合は DialogLayout を使います。いずれもインライン検証に対応しています。</value>
+  </data>
+  <data name="InfoLabelTitle" xml:space="preserve">
+    <value>ヘルプ ツールヒント</value>
+  </data>
+  <data name="InfoLabelDescription" xml:space="preserve">
+    <value>ラベルなどのコンテンツの横にツールヒント アイコンを追加します。</value>
+  </data>
+  <data name="InfoLabelSearchTerms" xml:space="preserve">
+    <value>InfoLabel 情報 ラベル ヘルプ ツールヒント キャプション フィールド</value>
+  </data>
+  <data name="InfoLabelApiNotes" xml:space="preserve">
+    <value>InfoLabel.Description にヘルプ テキストを設定し、説明の対象となるフィールドやラベルの横にコントロールを配置します。</value>
+  </data>
+  <data name="KeyVisualTitle" xml:space="preserve">
+    <value>キーボード ショートカット</value>
+  </data>
+  <data name="KeyVisualDescription" xml:space="preserve">
+    <value>テーマに合わせたキーキャップを表示し、ユーザーがキーボード ショートカットを編集できるようにします。</value>
+  </data>
+  <data name="KeyVisualSearchTerms" xml:space="preserve">
+    <value>KeyVisual キーボード キーキャップ ショートカット ホットキー グリフ 修飾キー エディター 取得</value>
+  </data>
+  <data name="KeyVisualApiNotes" xml:space="preserve">
+    <value>ShortcutPresenter でショートカットを表示し、ShortcutEditor で新しいショートカットの入力を受け付けて検証します。</value>
+  </data>
+  <data name="HexEditorTitle" xml:space="preserve">
+    <value>16 進エディター</value>
+  </data>
+  <data name="HexEditorDescription" xml:space="preserve">
+    <value>シーク可能なストリーム内のバイトを表示、編集します。</value>
+  </data>
+  <data name="HexEditorSearchTerms" xml:space="preserve">
+    <value>HexEditor HexDocument HexEditorHighlight 範囲 強調表示 ハイライト 16進数 バイナリ 行あたりのバイト数 オフセット ASCII エディター ビューアー 選択 ScrollToOffset BytesPerRow BytesPerRowMode ColumnBandSize ByteSeparatorInterval 元に戻す やり直し 履歴</value>
+  </data>
+  <data name="HexEditorApiNotes" xml:space="preserve">
+    <value>Document に HexDocument を割り当て、編集中は基になるストリームを開いたままにします。</value>
+  </data>
+  <data name="MarkdownEditorTitle" xml:space="preserve">
+    <value>Markdown エディター</value>
+  </data>
+  <data name="MarkdownEditorDescription" xml:space="preserve">
+    <value>Win2D ネイティブのドキュメント編集領域で README を編集します。</value>
+  </data>
+  <data name="MarkdownEditorSearchTerms" xml:space="preserve">
+    <value>MarkdownEditor Win2D GitHub リッチ テキスト エディター 構文 アウトライン 見出し リスト リンク 画像 表 Mermaid 図 フローチャート アクセシビリティ メモ帳</value>
+  </data>
+  <data name="MarkdownEditorApiNotes" xml:space="preserve">
+    <value>MarkdownEditor.Text を双方向にバインドしてドキュメントを編集します。</value>
+  </data>
+  <data name="MarkdownViewerTitle" xml:space="preserve">
+    <value>Markdown ビューアー</value>
+  </data>
+  <data name="MarkdownViewerDescription" xml:space="preserve">
+    <value>WinUI ネイティブのドキュメントで Markdown を閲覧し、テキストを選択します。</value>
+  </data>
+  <data name="MarkdownViewerSearchTerms" xml:space="preserve">
+    <value>MarkdownViewer Markdown README リーダー ハイパーリンク リンク アイコン インライン トークン 人物 バッジ コンテキスト メニュー レジストリ 画像 表 リスト コード Mermaid 図 シーケンス ツリー ビュー アウトライン 目次 ナビゲーション</value>
+  </data>
+  <data name="MarkdownViewerApiNotes" xml:space="preserve">
+    <value>ビューアーと TreeView で MarkdownDocumentSnapshot を共有し、その Outline に TreeView をバインドします。</value>
+  </data>
+  <data name="OmniboxTitle" xml:space="preserve">
+    <value>多機能アドレス バー</value>
+  </data>
+  <data name="OmniboxDescription" xml:space="preserve">
+    <value>検索、範囲を指定したコマンドの実行、アドレスの編集と送信ができます。</value>
+  </data>
+  <data name="OmniboxSearchTerms" xml:space="preserve">
+    <value>アドレス バー 検索 候補 スコープ コマンド クエリ</value>
+  </data>
+  <data name="OmniboxApiNotes" xml:space="preserve">
+    <value>SuggestionProvider を設定して結果を読み込み、QuerySubmitted を処理します。編集中でないときは DisplayContent でアドレスやパスを表示します。</value>
+  </data>
+  <data name="BreadcrumbsBarTitle" xml:space="preserve">
+    <value>パンくずリスト バー</value>
+  </data>
+  <data name="BreadcrumbsBarDescription" xml:space="preserve">
+    <value>展開可能なパスと上位項目のオーバーフロー メニューを使って階層を移動します。</value>
+  </data>
+  <data name="BreadcrumbsBarSearchTerms" xml:space="preserve">
+    <value>BreadcrumbsBar パス ナビゲーション 階層 オーバーフロー ルート 子 メニュー MenuOpening MenuFlyout 検索 ポップアップ</value>
+  </data>
+  <data name="BreadcrumbsBarApiNotes" xml:space="preserve">
+    <value>ルートから現在の項目までの順序で ItemsSource を設定し、ItemInvoked を処理します。検索可能なメニューには ChildrenProvider を使い、独自のポップアップを表示する場合は MenuOpening を処理します。</value>
+  </data>
+  <data name="SearchableFlyoutsTitle" xml:space="preserve">
+    <value>メニューとドロップダウン</value>
+  </data>
+  <data name="SearchableFlyoutsDescription" xml:space="preserve">
+    <value>コマンド メニューや単一選択のドロップダウンに検索機能を追加します。数千件の項目を含む一覧にも対応します。</value>
+  </data>
+  <data name="SearchableFlyoutsSearchTerms" xml:space="preserve">
+    <value>SearchableMenuFlyout SearchableItemsFlyout SearchableDropDown 検索 ポップアップ コンボ ボックス フィルター 入力</value>
+  </data>
+  <data name="SearchableFlyoutsApiNotes" xml:space="preserve">
+    <value>コマンドを検索できるようにするには SearchableMenuFlyout を使います。選択リストには SearchableDropDown.ItemsSource をバインドし、ItemTemplate で行をカスタマイズします。</value>
+  </data>
+  <data name="NotificationsTitle" xml:space="preserve">
+    <value>アプリ内通知</value>
+  </data>
+  <data name="NotificationsDescription" xml:space="preserve">
+    <value>一定時間で消える通知や常駐アラートをアプリのコンテンツに重ねて表示します。</value>
+  </data>
+  <data name="NotificationsSearchTerms" xml:space="preserve">
+    <value>NotificationHost NotificationSession アプリ内 アラート トースト 警告 進行状況 履歴</value>
+  </data>
+  <data name="NotificationsApiNotes" xml:space="preserve">
+    <value>表示範囲を指定したコンテンツ領域に NotificationHost を重ねて配置し、NotificationSession を関連付けます。</value>
+  </data>
+  <data name="ToastWindowsTitle" xml:space="preserve">
+    <value>トースト ウィンドウ</value>
+  </data>
+  <data name="ToastWindowsDescription" xml:space="preserve">
+    <value>Windows の画面上のインジケーターと同じ位置に、アクリル効果のトースト ウィンドウを表示します。</value>
+  </data>
+  <data name="ToastWindowsSearchTerms" xml:space="preserve">
+    <value>Toasts ToastWindow トースト 通知 位置 アクリル バナー オーバーレイ</value>
+  </data>
+  <data name="ToastWindowsApiNotes" xml:space="preserve">
+    <value>呼び出し元のウィンドウ用に ToastWindow を作成します。Position に表示位置を指定するか、UseSystemSettings を設定して Windows の設定に従います。</value>
+  </data>
+  <data name="PillSearchBoxTitle" xml:space="preserve">
+    <value>カプセル型の検索ボックス</value>
+  </data>
+  <data name="PillSearchBoxDescription" xml:space="preserve">
+    <value>WinUI の検索欄をカプセル型にし、先頭に虫眼鏡アイコンを付けます。</value>
+  </data>
+  <data name="PillSearchBoxSearchTerms" xml:space="preserve">
+    <value>スタイル PillSearchBoxStyle 検索ボックス AutoSuggestBox</value>
+  </data>
+  <data name="StoreNavigationViewTitle" xml:space="preserve">
+    <value>ストア風ナビゲーション ビュー</value>
+  </data>
+  <data name="StoreNavigationViewDescription" xml:space="preserve">
+    <value>左側にコンパクトなナビゲーション レールを表示します。</value>
+  </data>
+  <data name="StoreNavigationViewSearchTerms" xml:space="preserve">
+    <value>スタイル StoreNavigationViewStyle NavigationView Microsoft Store レール メニュー フッター</value>
+  </data>
+  <data name="LiveAreaGraphTitle" xml:space="preserve">
+    <value>リアルタイム面グラフ</value>
+  </data>
+  <data name="LiveAreaGraphDescription" xml:space="preserve">
+    <value>リアルタイムの測定値やコンパクトなスパークラインを表示します。</value>
+  </data>
+  <data name="LiveAreaGraphSearchTerms" xml:space="preserve">
+    <value>リアルタイム ストリーミング スパークライン</value>
+  </data>
+  <data name="LineChartTitle" xml:space="preserve">
+    <value>折れ線グラフ</value>
+  </data>
+  <data name="LineChartDescription" xml:space="preserve">
+    <value>数値や時刻を基準にデータ系列を描画します。ズームと範囲選択ができます。</value>
+  </data>
+  <data name="LineChartSearchTerms" xml:space="preserve">
+    <value>タイムライン 時系列 積み上げ 面グラフ</value>
+  </data>
+  <data name="ScatterChartTitle" xml:space="preserve">
+    <value>散布図</value>
+  </data>
+  <data name="ScatterChartDescription" xml:space="preserve">
+    <value>対になった測定値を比較し、外れ値を見つけます。</value>
+  </data>
+  <data name="ScatterChartSearchTerms" xml:space="preserve">
+    <value>点 数値</value>
+  </data>
+  <data name="SpiderChartTitle" xml:space="preserve">
+    <value>レーダー チャート</value>
+  </data>
+  <data name="SpiderChartDescription" xml:space="preserve">
+    <value>共通の放射状の軸で複数の指標を比較します。</value>
+  </data>
+  <data name="SpiderChartSearchTerms" xml:space="preserve">
+    <value>レーダー スパイダー チャート</value>
+  </data>
+  <data name="HeatmapChartTitle" xml:space="preserve">
+    <value>ヒートマップ</value>
+  </data>
+  <data name="HeatmapChartDescription" xml:space="preserve">
+    <value>数値の行列やアクティビティ カレンダーを表示します。</value>
+  </data>
+  <data name="HeatmapChartSearchTerms" xml:space="preserve">
+    <value>行列 カレンダー コントリビューション</value>
+  </data>
+  <data name="SankeyChartTitle" xml:space="preserve">
+    <value>サンキー図</value>
+  </data>
+  <data name="SankeyChartDescription" xml:space="preserve">
+    <value>起点から終点までの重み付きの流れをたどります。</value>
+  </data>
+  <data name="SankeyChartSearchTerms" xml:space="preserve">
+    <value>フロー ネットワーク リボン</value>
+  </data>
+  <data name="FunnelChartTitle" xml:space="preserve">
+    <value>ファネル チャート</value>
+  </data>
+  <data name="FunnelChartDescription" xml:space="preserve">
+    <value>段階ごとの件数とコンバージョン率を順に比較します。</value>
+  </data>
+  <data name="FunnelChartSearchTerms" xml:space="preserve">
+    <value>コンバージョン ステージ パイプライン</value>
+  </data>
+  <data name="TreemapTitle" xml:space="preserve">
+    <value>ツリーマップ</value>
+  </data>
+  <data name="TreemapDescription" xml:space="preserve">
+    <value>フォルダーのサイズを比較し、入れ子のグループを掘り下げます。</value>
+  </data>
+  <data name="TreemapSearchTerms" xml:space="preserve">
+    <value>ツリー 階層 フォルダー サイズ</value>
+  </data>
+  <data name="IcicleTitle" xml:space="preserve">
+    <value>アイシクル チャート</value>
+  </data>
+  <data name="IcicleDescription" xml:space="preserve">
+    <value>横または縦に並ぶ帯で階層構造を確認します。</value>
+  </data>
+  <data name="IcicleSearchTerms" xml:space="preserve">
+    <value>ツリー 階層 フォルダー サイズ</value>
+  </data>
+  <data name="SunburstTitle" xml:space="preserve">
+    <value>サンバースト</value>
+  </data>
+  <data name="SunburstDescription" xml:space="preserve">
+    <value>同心円状のリングで入れ子のグループを確認します。</value>
+  </data>
+  <data name="SunburstSearchTerms" xml:space="preserve">
+    <value>ツリー 階層 放射状 フォルダー サイズ</value>
+  </data>
+  <data name="BarChartTitle" xml:space="preserve">
+    <value>棒グラフ</value>
+  </data>
+  <data name="BarChartDescription" xml:space="preserve">
+    <value>集合、積み上げ、100% 積み上げの棒グラフでカテゴリを比較します。</value>
+  </data>
+  <data name="BarChartSearchTerms" xml:space="preserve">
+    <value>積み上げ 集合 縦棒</value>
+  </data>
+  <data name="UsageBarTitle" xml:space="preserve">
+    <value>使用量バー</value>
+  </data>
+  <data name="UsageBarDescription" xml:space="preserve">
+    <value>コンパクトなメーターで容量や内訳を表示します。</value>
+  </data>
+  <data name="UsageBarSearchTerms" xml:space="preserve">
+    <value>セグメント メーター ストレージ 内訳</value>
+  </data>
+  <data name="RadialGaugeTitle" xml:space="preserve">
+    <value>円形ゲージ</value>
+  </data>
+  <data name="RadialGaugeDescription" xml:space="preserve">
+    <value>しきい値の帯が付いた円弧上に値を表示します。</value>
+  </data>
+  <data name="RadialGaugeSearchTerms" xml:space="preserve">
+    <value>メーター 目盛り しきい値</value>
+  </data>
+  <data name="DoughnutTitle" xml:space="preserve">
+    <value>ドーナツ グラフと円グラフ</value>
+  </data>
+  <data name="DoughnutDescription" xml:space="preserve">
+    <value>ドーナツ グラフや円グラフで全体に占める各項目の割合を表示します。</value>
+  </data>
+  <data name="DoughnutSearchTerms" xml:space="preserve">
+    <value>ドーナツ 円 扇形</value>
+  </data>
+  <data name="ChartLegendsTitle" xml:space="preserve">
+    <value>グラフの凡例</value>
+  </data>
+  <data name="ChartLegendsDescription" xml:space="preserve">
+    <value>グラフの凡例を移動したり、別のパネルに配置したりできます。</value>
+  </data>
+  <data name="ChartLegendsSearchTerms" xml:space="preserve">
+    <value>凡例 配置 分離 サイドバー 系列 記号</value>
+  </data>
+  <data name="DashboardWidgetsTitle" xml:space="preserve">
+    <value>ダッシュボード ウィジェット</value>
+  </data>
+  <data name="DashboardWidgetsDescription" xml:space="preserve">
+    <value>メモリとサービスの指標を表示するコンパクトなタイルを作成します。</value>
+  </data>
+  <data name="DashboardWidgetsSearchTerms" xml:space="preserve">
+    <value>タイル スパークライン</value>
+  </data>
+  <data name="SystemMonitorTitle" xml:space="preserve">
+    <value>システム モニター</value>
+  </data>
+  <data name="SystemMonitorDescription" xml:space="preserve">
+    <value>CPU、メモリ、ネットワークの使用状況をリアルタイムでグラフに表示します。</value>
+  </data>
+  <data name="SystemMonitorSearchTerms" xml:space="preserve">
+    <value>CPU メモリ パフォーマンス</value>
+  </data>
+  <data name="MemoryAnalysisTitle" xml:space="preserve">
+    <value>メモリ分析</value>
+  </data>
+  <data name="MemoryAnalysisDescription" xml:space="preserve">
+    <value>連動するヒープのタイムラインをたどり、選択範囲を詳しく調べます。</value>
+  </data>
+  <data name="MemoryAnalysisSearchTerms" xml:space="preserve">
+    <value>ヒープ タイムライン ズーム 選択</value>
+  </data>
+  <data name="SalesPerformanceTitle" xml:space="preserve">
+    <value>売上実績</value>
+  </data>
+  <data name="SalesPerformanceDescription" xml:space="preserve">
+    <value>売上高、月ごとの予実差、返品率を比較します。</value>
+  </data>
+  <data name="SalesPerformanceSearchTerms" xml:space="preserve">
+    <value>ビジネス 売上高 ダッシュボード</value>
+  </data>
+  <data name="WebAnalyticsTitle" xml:space="preserve">
+    <value>Web 分析</value>
+  </data>
+  <data name="WebAnalyticsDescription" xml:space="preserve">
+    <value>架空のショップのトラフィック、集客、購入手続きを分析します。</value>
+  </data>
+  <data name="WebAnalyticsSearchTerms" xml:space="preserve">
+    <value>Google アナリティクス セッション eコマース コンバージョン エンゲージメント</value>
+  </data>
+</root>

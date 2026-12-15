@@ -16,14 +16,12 @@
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
-                Title="Sankey chart"
-                ApiNotes="Bind SankeyChartData with unique node keys and weighted links. Positive links must form a directed acyclic network. Hover a node or ribbon, or use the arrow keys, to inspect its flow."
-                Description="Follow visitors from acquisition channels through landing pages to outcomes."
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyChartPage"
                 StylingControl="SankeyChart"
                 StylingExample="FlowExample" />
             <sample:ExampleCard
                 x:Name="FlowExample"
-                Header="Website acquisition paths"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyChartFlowExample"
                 PreviewVerticalAlignment="Top">
                 <charts:SankeyChart
                     x:Name="Diagram"

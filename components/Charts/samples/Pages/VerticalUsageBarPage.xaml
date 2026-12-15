@@ -15,14 +15,12 @@
             MaxWidth="1600"
             Spacing="32">
             <demo:SamplePageHeader
-                Title="Usage bar"
-                ApiNotes="Use IsCompact for a solid track that fits into a dashboard. SegmentGap separates contributions and the neutral segment for remaining capacity. ShowLegend adds contribution names and values. Value and ValueText provide the independent headline."
-                Description="Show a resource level or how several contributions share a capacity. Hover a meter segment to inspect its value."
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/VerticalUsageBarPage"
                 StylingControl="VerticalUsageBar"
                 StylingExample="SegmentedExample" />
             <sample:ExampleCard
                 x:Name="SegmentedExample"
-                Header="Compact capacity meters"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/VerticalUsageBarSegmentedExample"
                 PreviewVerticalAlignment="Top">
                 <StackPanel Spacing="24">
                     <StackPanel Spacing="9">
@@ -98,7 +96,7 @@
                     <demo:ChartSampleOptions Target="{x:Bind CompactStorageMeter}" />
                 </sample:ExampleCard.Options>
             </sample:ExampleCard>
-            <sample:ExampleCard x:Name="SingleExample" Header="A single value, with or without a footer">
+            <sample:ExampleCard x:Name="SingleExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/VerticalUsageBarSingleExample">
                 <StackPanel
                     HorizontalAlignment="Center"
                     Orientation="Horizontal"
@@ -142,7 +140,7 @@
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>
-            <sample:ExampleCard x:Name="StackedExample" Header="Stacked storage usage">
+            <sample:ExampleCard x:Name="StackedExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/VerticalUsageBarStackedExample">
                 <StackPanel Spacing="20">
                     <StackPanel
                         HorizontalAlignment="Center"

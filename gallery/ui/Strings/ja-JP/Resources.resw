@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Experimental" xml:space="preserve">
+    <value>試験段階</value>
+  </data>
+  <data name="AlternateSampleTheme" xml:space="preserve">
+    <value>サンプルのテーマを切り替える</value>
+  </data>
+  <data name="PreviewThemeTooltip" xml:space="preserve">
+    <value>ライトとダークを反転してサンプルをプレビュー</value>
+  </data>
+  <data name="ApiInformation" xml:space="preserve">
+    <value>API 情報</value>
+  </data>
+  <data name="NamespaceLabel" xml:space="preserve">
+    <value>名前空間</value>
+  </data>
+  <data name="Documentation" xml:space="preserve">
+    <value>ドキュメント</value>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>ソース</value>
+  </data>
+  <data name="PackageId" xml:space="preserve">
+    <value>パッケージ ID</value>
+  </data>
+  <data name="ViewPackage" xml:space="preserve">
+    <value>NuGet.org で表示</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>コピーしました</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>コピーできませんでした</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>オプション</value>
+  </data>
+  <data name="OptionsName" xml:space="preserve">
+    <value>{0} のオプション</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SourceCode" xml:space="preserve">
+    <value>ソース コード</value>
+  </data>
+  <data name="SourceName" xml:space="preserve">
+    <value>{0} のソース コード</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SourceLanguage" xml:space="preserve">
+    <value>ソース コードの言語</value>
+  </data>
+  <data name="CopySource" xml:space="preserve">
+    <value>ソース コードをコピー</value>
+  </data>
+  <data name="SampleSource" xml:space="preserve">
+    <value>サンプルのソース コード</value>
+  </data>
+  <data name="SourceUnavailable" xml:space="preserve">
+    <value>ソース コードは利用できません。</value>
+  </data>
+</root>

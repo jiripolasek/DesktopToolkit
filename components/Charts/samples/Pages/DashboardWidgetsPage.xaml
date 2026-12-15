@@ -26,10 +26,8 @@
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
-                Title="Dashboard widgets"
-                ApiNotes="Use ChartAxisAppearance.Presentation to simplify a whole chart. ChartAxisOptions can still set the numeric bounds and reduce label opacity on one axis. BarSpacing sets the gap between columns and lets the first and last columns reach the edges of the plot."
-                Description="Show the current reading at a glance and let the chart inspector reveal the details." />
-            <sample:ExampleCard x:Name="WidgetExample" Header="Memory and service metrics">
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/DashboardWidgetsPage" />
+            <sample:ExampleCard x:Name="WidgetExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/DashboardWidgetsWidgetExample">
                 <Grid
                     x:Name="Tiles"
                     RowSpacing="16"

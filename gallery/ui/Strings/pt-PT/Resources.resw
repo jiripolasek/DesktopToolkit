@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Experimental" xml:space="preserve">
+    <value>Experimental</value>
+  </data>
+  <data name="AlternateSampleTheme" xml:space="preserve">
+    <value>Alternar tema dos exemplos</value>
+  </data>
+  <data name="PreviewThemeTooltip" xml:space="preserve">
+    <value>Pré-visualizar exemplos com o tema oposto</value>
+  </data>
+  <data name="ApiInformation" xml:space="preserve">
+    <value>Informações sobre a API</value>
+  </data>
+  <data name="NamespaceLabel" xml:space="preserve">
+    <value>Espaço de nomes</value>
+  </data>
+  <data name="Documentation" xml:space="preserve">
+    <value>Documentação</value>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>Código fonte</value>
+  </data>
+  <data name="PackageId" xml:space="preserve">
+    <value>ID do pacote</value>
+  </data>
+  <data name="ViewPackage" xml:space="preserve">
+    <value>Ver no NuGet.org</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copiado</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>Não foi possível copiar</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Opções</value>
+  </data>
+  <data name="OptionsName" xml:space="preserve">
+    <value>Opções de {0}</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SourceCode" xml:space="preserve">
+    <value>Código fonte</value>
+  </data>
+  <data name="SourceName" xml:space="preserve">
+    <value>Código fonte de {0}</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SourceLanguage" xml:space="preserve">
+    <value>Linguagem do código fonte</value>
+  </data>
+  <data name="CopySource" xml:space="preserve">
+    <value>Copiar código fonte</value>
+  </data>
+  <data name="SampleSource" xml:space="preserve">
+    <value>Código fonte do exemplo</value>
+  </data>
+  <data name="SourceUnavailable" xml:space="preserve">
+    <value>O código fonte não está disponível.</value>
+  </data>
+</root>

@@ -4,6 +4,7 @@
 
 using System.IO;
 using System.Runtime.InteropServices;
+using JPSoftworks.DesktopToolkit.Gallery.UI;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -19,6 +20,8 @@ internal static class ChartStylingGuide
     private const string StylingHeading = "\n## Styling and theming\n";
     private const string ExampleFence = "\n```xml\n";
     private static readonly Lazy<Dictionary<string, Section>> Sections = new(ReadSections);
+
+    internal static GalleryStrings Strings { get; } = new("JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources");
 
     public static Section? Get(string key)
     {
@@ -40,15 +43,15 @@ internal static class ChartStylingGuide
                 FontFamily = new FontFamily("Consolas"),
                 Text = example,
             };
-            AutomationProperties.SetName(code, "XAML style example");
-            var copy = new Button { Content = "Copy XAML" };
+            AutomationProperties.SetName(code, Strings.Get("StyleExample"));
+            var copy = new Button { Content = Strings.Get("CopyXaml") };
             copy.Click += (_, _) => CopyExample(copy, example);
             var sourceHeader = new Grid { ColumnSpacing = 12 };
             sourceHeader.ColumnDefinitions.Add(new ColumnDefinition());
             sourceHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var title = new TextBlock
             {
-                Text = "XAML style", FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center,
+                Text = Strings.Get("StyleHeading"), FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center,
             };
             Grid.SetColumn(copy, 1);
             sourceHeader.Children.Add(title);
@@ -60,7 +63,7 @@ internal static class ChartStylingGuide
         AddEntries(content, guide);
         if (Get("Shared styling") is { } shared)
         {
-            content.Children.Add(new TextBlock { Text = "Shared styling", FontWeight = FontWeights.SemiBold });
+            content.Children.Add(new TextBlock { Text = Strings.Get("SharedStyling"), FontWeight = FontWeights.SemiBold });
             AddEntries(content, shared);
         }
 
@@ -100,11 +103,11 @@ internal static class ChartStylingGuide
         try
         {
             Clipboard.SetContent(data);
-            button.Content = "Copied";
+            button.Content = Strings.Get("Copied");
         }
         catch (COMException)
         {
-            button.Content = "Copy failed";
+            button.Content = Strings.Get("CopyFailed");
         }
     }
 

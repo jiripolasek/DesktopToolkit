@@ -42,15 +42,12 @@
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
-                Title="Line chart"
-                ApiNotes="Bind Data to a LineChartData snapshot. Supply ascending X values within each series. A null Y value breaks the line and its fill. In the latency example, drag to select a range, then drag it or resize it by either fence."
-                Description="Plot supplied measurements against numeric coordinates or timestamps. Series can have different sampling positions."
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LineChartPage"
                 StylingControl="LineChart"
                 StylingExample="CompactLatencyExample" />
             <sample:ExampleCard
                 x:Name="NumericExample"
-                Description="Turn off Y-axis labels to keep the horizontal labels, grid, and dashed 80 ms budget line visible."
-                Header="Latency by request rate"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LineChartNumericExample"
                 PreviewVerticalAlignment="Top">
                 <charts:LineChart
                     x:Name="NumericChart"
@@ -92,8 +89,7 @@
             </sample:ExampleCard>
             <sample:ExampleCard
                 x:Name="CompactLatencyExample"
-                Description="Smooth lines and area fill with the latency budget as the only guide."
-                Header="Compact latency trend">
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LineChartCompactLatencyExample">
                 <charts:LineChart
                     x:Name="CompactLatencyChart"
                     Height="140"
@@ -109,8 +105,7 @@
             </sample:ExampleCard>
             <sample:ExampleCard
                 x:Name="TimeExample"
-                Description="Diamonds mark maintenance events."
-                Header="Sensor temperatures by time (UTC)"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LineChartTimeExample"
                 PreviewVerticalAlignment="Top">
                 <charts:LineChart
                     x:Name="TemperatureChart"
@@ -145,7 +140,7 @@
                     <demo:ChartSampleOptions Target="{x:Bind TemperatureChart}" />
                 </sample:ExampleCard.Options>
             </sample:ExampleCard>
-            <sample:ExampleCard x:Name="StackedExample" Header="Hourly requests by service (UTC)">
+            <sample:ExampleCard x:Name="StackedExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LineChartStackedExample">
                 <StackPanel Spacing="8">
                     <charts:LineChart
                         Height="250"

@@ -147,13 +147,13 @@ public sealed partial class GalleryPageHeader : UserControl
     {
         var packageName = new TextBox
         {
-            Header = "Package ID",
+            Header = GalleryStrings.Shared.Get("PackageId"),
             Text = packageId,
             IsReadOnly = true,
             TextWrapping = TextWrapping.Wrap,
             FontFamily = new FontFamily("Consolas"),
         };
-        var copyButton = new Button { Content = "Copy", MinWidth = 72, VerticalAlignment = VerticalAlignment.Bottom };
+        var copyButton = new Button { Content = GalleryStrings.Shared.Get("Copy"), MinWidth = 72, VerticalAlignment = VerticalAlignment.Bottom };
         copyButton.Click += (_, _) =>
         {
             var data = new DataPackage();
@@ -161,11 +161,11 @@ public sealed partial class GalleryPageHeader : UserControl
             try
             {
                 Clipboard.SetContent(data);
-                copyButton.Content = "Copied";
+                copyButton.Content = GalleryStrings.Shared.Get("Copied");
             }
             catch (COMException)
             {
-                copyButton.Content = "Copy failed";
+                copyButton.Content = GalleryStrings.Shared.Get("CopyFailed");
             }
         };
         var packageRow = new Grid { ColumnSpacing = 8 };
@@ -177,7 +177,7 @@ public sealed partial class GalleryPageHeader : UserControl
 
         var content = new StackPanel { Spacing = 8 };
         content.Children.Add(packageRow);
-        content.Children.Add(new HyperlinkButton { Content = "View on NuGet.org", NavigateUri = packageUri });
+        content.Children.Add(new HyperlinkButton { Content = GalleryStrings.Shared.Get("ViewPackage"), NavigateUri = packageUri });
 
         var flyout = new Flyout
         {
@@ -185,7 +185,7 @@ public sealed partial class GalleryPageHeader : UserControl
             FlyoutPresenterStyle = (Style)this.Resources["NuGetFlyoutPresenterStyle"],
             Content = content,
         };
-        flyout.Opening += (_, _) => copyButton.Content = "Copy";
+        flyout.Opening += (_, _) => copyButton.Content = GalleryStrings.Shared.Get("Copy");
         return flyout;
     }
 

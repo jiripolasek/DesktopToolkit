@@ -9,6 +9,8 @@ namespace JPSoftworks.DesktopToolkit.Gallery;
 
 public sealed partial class HomePage : Page
 {
+    private GallerySection[] Sections => GalleryCatalog.Current.Sections;
+
     public HomePage()
     {
         this.InitializeComponent();

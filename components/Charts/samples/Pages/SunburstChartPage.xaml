@@ -16,14 +16,12 @@
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
-                Title="Sunburst"
-                ApiNotes="Bind a HierarchyChartData snapshot. MaxDepth sets the ring limit and StartAngle rotates the first segment. Use the arrow keys to inspect and Enter to drill in."
-                Description="Explore folder sizes from the workspace at the center to its files in the outer rings. Hover to inspect a segment, or select it to zoom into its folder."
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SunburstChartPage"
                 StylingControl="SunburstChart"
                 StylingExample="FolderExample" />
             <sample:ExampleCard
                 x:Name="FolderExample"
-                Header="Workspace folder sizes"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SunburstChartFolderExample"
                 PreviewVerticalAlignment="Top">
                 <demo:HierarchyDrillDown x:Name="FolderNavigation">
                     <charts:SunburstChart

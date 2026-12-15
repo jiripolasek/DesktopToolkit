@@ -16,9 +16,7 @@
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
-                Title="Sales performance"
-                ApiNotes="Both filters apply to all charts. The line compares net revenue and planned revenue. The stacked bars show each region's signed contribution to the monthly variance. The heatmap divides returned orders by all orders and leaves gaps for channels that had not launched."
-                Description="Compare retail revenue with plan, then see which markets and sales channels explain the difference." />
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SalesPerformancePage" />
             <StackPanel Spacing="12">
                 <Grid
                     MaxWidth="480"
@@ -61,7 +59,7 @@
                     FontWeight="SemiBold"
                     TextWrapping="Wrap" />
             </StackPanel>
-            <sample:ExampleCard x:Name="RevenueExample" Header="Net revenue versus plan">
+            <sample:ExampleCard x:Name="RevenueExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SalesPerformanceRevenueExample">
                 <charts:LineChart
                     x:Name="RevenueHistory"
                     Height="235"
@@ -69,7 +67,7 @@
                     ValueFormat="0.#' k USD'"
                     XValueFormat="MMM" />
             </sample:ExampleCard>
-            <sample:ExampleCard x:Name="VarianceExample" Header="Monthly variance by region">
+            <sample:ExampleCard x:Name="VarianceExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SalesPerformanceVarianceExample">
                 <charts:BarChart
                     x:Name="RegionalVariance"
                     Height="235"
@@ -77,7 +75,7 @@
                     Mode="Stacked"
                     ValueFormat="+0.#' k USD';-0.#' k USD';0' k USD'" />
             </sample:ExampleCard>
-            <sample:ExampleCard x:Name="ReturnsExample" Header="Return rate by channel">
+            <sample:ExampleCard x:Name="ReturnsExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SalesPerformanceReturnsExample">
                 <charts:HeatmapChart
                     x:Name="ReturnRates"
                     Height="195"

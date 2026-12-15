@@ -21,12 +21,17 @@ document the required template parts and release old template subscriptions when
 ## Show the control in the Gallery
 
 1. Create a WinUI sample library under `samples/` using `eng/WinUI.Samples.props`. Put the interactive example in a `Page`. Embed its XAML and code-behind as `ExampleSource.%(Filename)%(Extension)` so the Gallery can show the source.
-2. Reference that project in [the Gallery project](../gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj). Register it in [`GalleryCatalog.Components`](../gallery/app/GalleryCatalog.cs), which supplies the Controls navigation and search. Provide a title, search terms, and an example factory. Use `TakeSampleControls` when the example uses the Gallery settings sidebar.
+2. Reference that project in [the Gallery project](../gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj). Register it in [`GalleryCatalog.Current.Components`](../gallery/app/GalleryCatalog.cs), which supplies the Controls navigation and search. Give each example a stable resource key and a preview factory. Use `TakeSampleControls` when the example uses the Gallery settings sidebar.
    Add a 24 x 24 color SVG to [Assets/Icons](../gallery/app/Assets/Icons). Set `IconName` to its filename without the extension and `Glyph` to a Segoe Fluent Icons glyph for Windows contrast themes.
+   Add entries to the [English catalog](../gallery/app/Strings/en-US/Resources.resw) and translate them in each [Gallery language](../gallery/app/Strings/).
+   Use the icon name as the prefix for `Title`, `Description`, `SearchTerms` and `ApiNotes`, and the example key as the prefix for `Title` and `Description`.
+   For example, `PropertyGridTitle` labels the page and `SelectedObjectExampleTitle` labels its first example.
+   Keep API names and literal inputs intact. Search includes the English title and keywords in every language.
 3. Merge any opt-in component dictionaries the page needs. Hex Editor merges its theme dictionary in [Gallery's App.xaml](../gallery/app/App.xaml) with the same assembly-qualified URI a package consumer uses.
 4. Run the Gallery and find the page from the Controls list and search. Interact with the example and open its source. Verify this even when the standalone app already passes its checks.
 
 ```powershell
+./eng/tests/GalleryLocalization.Tests.ps1
 winapp run ./gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj -c Debug --arch x64 --detach
 ```
 

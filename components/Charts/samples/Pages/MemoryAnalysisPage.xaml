@@ -19,9 +19,7 @@
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
-                Title="Memory analysis"
-                ApiNotes="LineChartViewportGroup shares the time window and, with IsSelectionSynchronized enabled, the selected range. Drag the overview window to pan or either handle to resize it. Use Ctrl+wheel or pinch on either timeline or the overview to zoom. The interval picker controls the heap comparison and Sunburst."
-                Description="Follow a photo import, compare heap sizes at two points, and inspect the buffers that remain."
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/MemoryAnalysisPage"
                 StylingControl="LineChartOverview"
                 StylingExample="TimelineExample" />
             <StackPanel Spacing="8">
@@ -44,7 +42,7 @@
                     AutomationProperties.LiveSetting="Polite"
                     Style="{StaticResource ChartsDescriptionStyle}" />
             </StackPanel>
-            <sample:ExampleCard x:Name="TimelineExample" Header="Memory timelines">
+            <sample:ExampleCard x:Name="TimelineExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/MemoryAnalysisTimelineExample">
                 <StackPanel Spacing="8">
                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Managed heap by generation" />
                     <charts:LineChart
@@ -123,7 +121,7 @@
                     </ComboBox>
                 </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>
-            <sample:ExampleCard x:Name="DeltaExample" Header="Heap change over the selected interval">
+            <sample:ExampleCard x:Name="DeltaExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/MemoryAnalysisDeltaExample">
                 <charts:BarChart
                     x:Name="HeapDelta"
                     Height="250"
@@ -132,7 +130,7 @@
                     ShowLegend="False"
                     ValueFormat="+0.##' MiB';-0.##' MiB';0' MiB'" />
             </sample:ExampleCard>
-            <sample:ExampleCard x:Name="PayloadExample" Header="Retained workload buffers at the end of the interval">
+            <sample:ExampleCard x:Name="PayloadExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/MemoryAnalysisPayloadExample">
                 <StackPanel Spacing="8">
                     <charts:SunburstChart
                         x:Name="RetainedPayload"

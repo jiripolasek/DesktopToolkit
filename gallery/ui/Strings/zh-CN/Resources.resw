@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Experimental" xml:space="preserve">
+    <value>实验性</value>
+  </data>
+  <data name="AlternateSampleTheme" xml:space="preserve">
+    <value>切换示例主题</value>
+  </data>
+  <data name="PreviewThemeTooltip" xml:space="preserve">
+    <value>使用与当前主题相反的明暗主题预览示例</value>
+  </data>
+  <data name="ApiInformation" xml:space="preserve">
+    <value>API 信息</value>
+  </data>
+  <data name="NamespaceLabel" xml:space="preserve">
+    <value>命名空间</value>
+  </data>
+  <data name="Documentation" xml:space="preserve">
+    <value>文档</value>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>源代码</value>
+  </data>
+  <data name="PackageId" xml:space="preserve">
+    <value>包 ID</value>
+  </data>
+  <data name="ViewPackage" xml:space="preserve">
+    <value>在 NuGet.org 上查看</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>已复制</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>复制失败</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>选项</value>
+  </data>
+  <data name="OptionsName" xml:space="preserve">
+    <value>{0} 的选项</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SourceCode" xml:space="preserve">
+    <value>源代码</value>
+  </data>
+  <data name="SourceName" xml:space="preserve">
+    <value>{0} 的源代码</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SourceLanguage" xml:space="preserve">
+    <value>源代码语言</value>
+  </data>
+  <data name="CopySource" xml:space="preserve">
+    <value>复制源代码</value>
+  </data>
+  <data name="SampleSource" xml:space="preserve">
+    <value>示例源代码</value>
+  </data>
+  <data name="SourceUnavailable" xml:space="preserve">
+    <value>源代码不可用。</value>
+  </data>
+</root>

@@ -2,6 +2,7 @@
     x:Class="JPSoftworks.DesktopToolkit.Gallery.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:JPSoftworks.DesktopToolkit.Gallery"
     xmlns:toolkit="using:CommunityToolkit.WinUI.Controls">
     <ScrollViewer
         x:Name="PageScroll"
@@ -15,38 +16,64 @@
             <TextBlock
                 AutomationProperties.HeadingLevel="Level1"
                 Style="{ThemeResource TitleLargeTextBlockStyle}"
-                Text="Settings" />
+                Text="{x:Bind local:GalleryCatalog.Strings.Get('SettingsHeading.Text'), Mode=OneTime}" />
             <StackPanel Spacing="8">
                 <TextBlock
                     AutomationProperties.HeadingLevel="Level2"
                     Style="{ThemeResource SubtitleTextBlockStyle}"
-                    Text="Appearance" />
-                <toolkit:SettingsCard Description="Choose how the gallery looks." Header="App theme">
+                    Text="{x:Bind local:GalleryCatalog.Strings.Get('AppearanceHeading.Text'), Mode=OneTime}" />
+                <toolkit:SettingsCard
+                    Header="{x:Bind local:GalleryCatalog.Strings.Get('ThemeSetting.Header'), Mode=OneTime}"
+                    Description="{x:Bind local:GalleryCatalog.Strings.Get('ThemeSetting.Description'), Mode=OneTime}">
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE790;" />
                     </toolkit:SettingsCard.HeaderIcon>
-                    <ComboBox x:Name="ThemePicker" AutomationProperties.Name="App theme" />
+                    <ComboBox
+                        x:Name="ThemePicker"
+                        AutomationProperties.Name="{x:Bind local:GalleryCatalog.Strings.Get('ThemeSetting.Header'), Mode=OneTime}" />
                 </toolkit:SettingsCard>
+                <toolkit:SettingsCard
+                    Header="{x:Bind local:GalleryCatalog.Strings.Get('LanguageSetting.Header'), Mode=OneTime}"
+                    Description="{x:Bind local:GalleryCatalog.Strings.Get('LanguageSetting.Description'), Mode=OneTime}">
+                    <toolkit:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE774;" />
+                    </toolkit:SettingsCard.HeaderIcon>
+                    <ComboBox
+                        x:Name="LanguagePicker"
+                        AutomationProperties.AutomationId="LanguagePicker"
+                        AutomationProperties.Name="{x:Bind local:GalleryCatalog.Strings.Get('LanguageSetting.Header'), Mode=OneTime}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock MaxWidth="300" Text="{x:Bind}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </toolkit:SettingsCard>
+                <InfoBar x:Name="LanguageError" Severity="Warning" />
             </StackPanel>
             <StackPanel Spacing="8">
                 <TextBlock
                     AutomationProperties.HeadingLevel="Level2"
                     Style="{ThemeResource SubtitleTextBlockStyle}"
-                    Text="Diagnostics" />
-                <toolkit:SettingsCard Description="View the gallery's local log files." Header="Application logs">
+                    Text="{x:Bind local:GalleryCatalog.Strings.Get('DiagnosticsHeading.Text'), Mode=OneTime}" />
+                <toolkit:SettingsCard
+                    Header="{x:Bind local:GalleryCatalog.Strings.Get('LogsSetting.Header'), Mode=OneTime}"
+                    Description="{x:Bind local:GalleryCatalog.Strings.Get('LogsSetting.Description'), Mode=OneTime}">
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE8A5;" />
                     </toolkit:SettingsCard.HeaderIcon>
                     <Button
                         AutomationProperties.AutomationId="OpenLogFolderButton"
                         Click="OnOpenLogFolder"
-                        Content="Open log folder" />
+                        Content="{x:Bind local:GalleryCatalog.Strings.Get('OpenLogFolder.Content'), Mode=OneTime}" />
                 </toolkit:SettingsCard>
                 <InfoBar
                     x:Name="LogFolderError"
-                    Title="Couldn't open the log folder."
+                    Title="{x:Bind local:GalleryCatalog.Strings.Get('LogFolderError.Title'), Mode=OneTime}"
                     Severity="Warning" />
-                <toolkit:SettingsCard Description="Save the gallery's logs and crash reports as a ZIP file." Header="Error report">
+                <toolkit:SettingsCard
+                    Header="{x:Bind local:GalleryCatalog.Strings.Get('ErrorReportSetting.Header'), Mode=OneTime}"
+                    Description="{x:Bind local:GalleryCatalog.Strings.Get('ErrorReportSetting.Description'), Mode=OneTime}">
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE74E;" />
                     </toolkit:SettingsCard.HeaderIcon>
@@ -54,16 +81,18 @@
                         x:Name="ExportLogsButton"
                         AutomationProperties.AutomationId="ExportLogsButton"
                         Click="OnExportLogs"
-                        Content="Export logs" />
+                        Content="{x:Bind local:GalleryCatalog.Strings.Get('ExportLogs.Content'), Mode=OneTime}" />
                 </toolkit:SettingsCard>
                 <InfoBar x:Name="LogExportStatus" IsClosable="True" />
-                <toolkit:SettingsCard Description="Open a new issue in the project's GitHub repository." Header="Bug reports">
+                <toolkit:SettingsCard
+                    Header="{x:Bind local:GalleryCatalog.Strings.Get('BugReportsSetting.Header'), Mode=OneTime}"
+                    Description="{x:Bind local:GalleryCatalog.Strings.Get('BugReportsSetting.Description'), Mode=OneTime}">
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xEBE8;" />
                     </toolkit:SettingsCard.HeaderIcon>
                     <HyperlinkButton
                         AutomationProperties.AutomationId="ReportBugButton"
-                        Content="Report a bug"
+                        Content="{x:Bind local:GalleryCatalog.Strings.Get('ReportBug.Content'), Mode=OneTime}"
                         NavigateUri="{x:Bind NewIssueUri, Mode=OneTime}" />
                 </toolkit:SettingsCard>
             </StackPanel>
@@ -71,7 +100,7 @@
                 <TextBlock
                     AutomationProperties.HeadingLevel="Level2"
                     Style="{ThemeResource SubtitleTextBlockStyle}"
-                    Text="About" />
+                    Text="{x:Bind local:GalleryCatalog.Strings.Get('AboutHeading.Text'), Mode=OneTime}" />
                 <toolkit:SettingsExpander
                     x:Name="AboutExpander"
                     Description="Copyright &#xA9; 2026 Jiri Polasek"
@@ -83,17 +112,17 @@
                         <TextBlock x:Name="AboutVersion" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </toolkit:SettingsExpander.Content>
                     <toolkit:SettingsExpander.Items>
-                        <toolkit:SettingsCard Header="Homepage">
+                        <toolkit:SettingsCard Header="{x:Bind local:GalleryCatalog.Strings.Get('HomepageSetting.Header'), Mode=OneTime}">
                             <HyperlinkButton NavigateUri="{x:Bind HomepageUri, Mode=OneTime}">
                                 <TextBlock Text="{x:Bind HomepageUri.OriginalString, Mode=OneTime}" TextWrapping="Wrap" />
                             </HyperlinkButton>
                         </toolkit:SettingsCard>
-                        <toolkit:SettingsCard Header="Author">
+                        <toolkit:SettingsCard Header="{x:Bind local:GalleryCatalog.Strings.Get('AuthorSetting.Header'), Mode=OneTime}">
                             <HyperlinkButton NavigateUri="{x:Bind AuthorUri, Mode=OneTime}">
                                 <TextBlock Text="{x:Bind AuthorUri.OriginalString, Mode=OneTime}" TextWrapping="Wrap" />
                             </HyperlinkButton>
                         </toolkit:SettingsCard>
-                        <toolkit:SettingsCard Header="Git repository">
+                        <toolkit:SettingsCard Header="{x:Bind local:GalleryCatalog.Strings.Get('RepositorySetting.Header'), Mode=OneTime}">
                             <HyperlinkButton NavigateUri="{x:Bind RepositoryUri, Mode=OneTime}">
                                 <TextBlock Text="{x:Bind RepositoryUri.OriginalString, Mode=OneTime}" TextWrapping="Wrap" />
                             </HyperlinkButton>

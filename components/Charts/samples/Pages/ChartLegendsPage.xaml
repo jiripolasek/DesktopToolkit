@@ -15,11 +15,9 @@
             MaxWidth="1600"
             Spacing="32">
             <demo:SamplePageHeader
-                Title="Chart legends"
-                ApiNotes="Set ChartLegend.Layout on the chart to arrange the entries. ChartLegend.Placement positions a built-in legend. For a detached legend, bind ChartLegendView.Chart to the source chart and set ShowLegend to False on the chart."
-                Description="Try wrapping rows and a single column in a built-in or detached legend. Hover over an entry to highlight its series or slice." />
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartLegendsPage" />
 
-            <sample:ExampleCard x:Name="BuiltInExample" Header="Built-in legend">
+            <sample:ExampleCard x:Name="BuiltInExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartLegendsBuiltInExample">
                 <charts:LineChart
                     x:Name="ThroughputChart"
                     Height="245"
@@ -62,8 +60,7 @@
 
             <sample:ExampleCard
                 x:Name="DetachedExample"
-                Description="Change the storage values to update the chart and the separate legend together."
-                Header="Detached legend">
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartLegendsDetachedExample">
                 <Grid
                     x:Name="StorageLayout"
                     ColumnDefinitions="Auto,*,Auto"

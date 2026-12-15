@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PillSearchBoxStylePage.Title" xml:space="preserve">
+    <value>캡슐형 검색 상자</value>
+  </data>
+  <data name="PillSearchBoxStylePage.Description" xml:space="preserve">
+    <value>앞에 돋보기 아이콘이 있는 캡슐 모양의 AutoSuggestBox입니다.</value>
+  </data>
+  <data name="PillSearchBoxStylePage.ApiNotes" xml:space="preserve">
+    <value>JPSoftworks.DesktopToolkit.Styles의 PillSearchBoxStyle.xaml 리소스 사전을 병합합니다. AutoSuggestBox에 PillSearchBoxStyle을 적용하고 QueryIcon을 Find로 설정합니다.</value>
+  </data>
+  <data name="PillSearchBoxStyleSearchBoxExample.Header" xml:space="preserve">
+    <value>설정 검색</value>
+  </data>
+  <data name="PillSearchBoxStyleSearchBoxExample.Description" xml:space="preserve">
+    <value>텍스트를 입력하여 검색 필드와 지우기 단추를 미리 봅니다.</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.Title" xml:space="preserve">
+    <value>스토어 스타일 탐색 보기</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.Description" xml:space="preserve">
+    <value>Microsoft Store 스타일의 탐색 모음입니다.</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.ApiNotes" xml:space="preserve">
+    <value>NavigationView에 StoreNavigationViewStyle을 적용합니다. 각 탐색 대상에 아이콘과 짧은 텍스트 레이블을 지정합니다.</value>
+  </data>
+  <data name="StoreNavigationViewStyleNavigationExample.Header" xml:space="preserve">
+    <value>탐색 모음</value>
+  </data>
+  <data name="StoreNavigationViewStyleNavigationExample.Description" xml:space="preserve">
+    <value>탐색 대상을 선택하면 해당 아이콘이 가운데에 표시되고 레이블은 숨겨집니다.</value>
+  </data>
+</root>

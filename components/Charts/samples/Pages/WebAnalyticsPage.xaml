@@ -120,10 +120,8 @@
 
         <ui:GalleryPageHeader
             x:Name="PageHeader"
-            Title="Web analytics"
+            x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/WebAnalyticsPage"
             ApiNamespace="JPSoftworks.DesktopToolkit.Charts"
-            ApiNotes="Use the date picker and channel selector to filter all reports. Use LineChart for trends, HeatmapChart for hourly activity, and FunnelChart for checkout stages."
-            Description="Northline Outfitters  /  Demo property"
             Glyph="&#xE9D9;"
             PreviewThemeToggleVisibility="Collapsed" />
 

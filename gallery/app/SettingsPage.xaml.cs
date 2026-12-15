@@ -17,12 +17,8 @@ namespace JPSoftworks.DesktopToolkit.Gallery;
 
 public sealed partial class SettingsPage : Page
 {
-    private static readonly (ElementTheme Theme, string Label)[] ThemeOptions =
-    [
-        (ElementTheme.Default, "Use system setting"),
-        (ElementTheme.Light, "Light"),
-        (ElementTheme.Dark, "Dark"),
-    ];
+    private static readonly ElementTheme[] Themes = [ElementTheme.Default, ElementTheme.Light, ElementTheme.Dark];
+    private string? _exportedFile;
 
     private readonly GalleryDiagnostics _diagnostics;
     private readonly ILogger<SettingsPage> _logger;
@@ -45,10 +41,26 @@ public sealed partial class SettingsPage : Page
         this.InitializeComponent();
         this.InitializeAbout();
 
-        var currentTheme = GalleryPreferences.Theme;
-        this.ThemePicker.ItemsSource = ThemeOptions.Select(option => option.Label).ToArray();
-        this.ThemePicker.SelectedIndex = Array.FindIndex(ThemeOptions, option => option.Theme == currentTheme);
+        this.UpdatePickers();
+    }
+
+    private void UpdatePickers()
+    {
+        this.ThemePicker.SelectionChanged -= this.OnThemeChanged;
+        this.ThemePicker.ItemsSource = new[]
+        {
+            GalleryCatalog.Strings.Get("SystemTheme"),
+            GalleryCatalog.Strings.Get("LightTheme"),
+            GalleryCatalog.Strings.Get("DarkTheme"),
+        };
+        this.ThemePicker.SelectedIndex = Array.IndexOf(Themes, GalleryPreferences.Theme);
         this.ThemePicker.SelectionChanged += this.OnThemeChanged;
+
+        this.LanguagePicker.SelectionChanged -= this.OnLanguageChanged;
+        this.LanguagePicker.ItemsSource = Array.ConvertAll(GalleryPreferences.Languages,
+            tag => GalleryCatalog.Strings.Get(tag.Length == 0 ? "LanguageSystem" : "Language_" + tag));
+        this.LanguagePicker.SelectedIndex = GalleryPreferences.LanguageIndex;
+        this.LanguagePicker.SelectionChanged += this.OnLanguageChanged;
     }
 
     private void InitializeAbout()
@@ -65,7 +77,8 @@ public sealed partial class SettingsPage : Page
 
         var assembly = typeof(SettingsPage).Assembly;
         var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+', 2)[0];
-        this.AboutVersion.Text = $"Version {version ?? assembly.GetName().Version?.ToString()}";
+        this.AboutVersion.Text = GalleryCatalog.Strings.Format(
+            "VersionLabel", version ?? assembly.GetName().Version?.ToString() ?? string.Empty);
     }
 
     private async void OnOpenLogFolder(object sender, RoutedEventArgs args)
@@ -98,14 +111,13 @@ public sealed partial class SettingsPage : Page
 
             var fileName = Path.GetFileName(destinationPath);
             this.LogExportStatus.Severity = InfoBarSeverity.Success;
-            this.LogExportStatus.Title = "Error report saved";
-            this.LogExportStatus.Message = $"Saved {fileName}.";
+            this._exportedFile = fileName;
             this._logger.LogInformation("Exported error report {FileName}", fileName);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or COMException)
         {
             this.LogExportStatus.Severity = InfoBarSeverity.Warning;
-            this.LogExportStatus.Title = "Couldn't export logs";
+            this._exportedFile = null;
             this.LogExportStatus.Message = exception.Message;
             this._logger.LogWarning(exception, "Could not export the error report");
         }
@@ -114,7 +126,21 @@ public sealed partial class SettingsPage : Page
             this.ExportLogsButton.IsEnabled = true;
         }
 
+        this.UpdateExportStatus();
         this.LogExportStatus.IsOpen = true;
+    }
+
+    private void UpdateExportStatus()
+    {
+        if (this._exportedFile is { } fileName)
+        {
+            this.LogExportStatus.Title = GalleryCatalog.Strings.Get("ReportSaved");
+            this.LogExportStatus.Message = GalleryCatalog.Strings.Format("ReportSavedMessage", fileName);
+        }
+        else
+        {
+            this.LogExportStatus.Title = GalleryCatalog.Strings.Get("ExportFailed");
+        }
     }
 
     private async Task<string?> PickLogDestinationAsync()
@@ -132,17 +158,53 @@ public sealed partial class SettingsPage : Page
             SuggestedFileName = string.Create(
                 CultureInfo.InvariantCulture, $"Desktop-Toolkit-Gallery-Report-{DateTime.Now:yyyyMMdd-HHmmss}"),
         };
-        picker.FileTypeChoices.Add("ZIP archive", [".zip"]);
+        picker.FileTypeChoices.Add(GalleryCatalog.Strings.Get("ZipArchive"), [".zip"]);
 
         var destination = await picker.PickSaveFileAsync();
         return destination?.Path;
+    }
+
+    private void OnLanguageChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (this.LanguagePicker.SelectedIndex < 0)
+        {
+            return;
+        }
+
+        var language = GalleryPreferences.Languages[this.LanguagePicker.SelectedIndex];
+        if (language == GalleryPreferences.Language)
+        {
+            return;
+        }
+
+        try
+        {
+            GalleryPreferences.SetLanguage(language);
+            this.LanguageError.IsOpen = false;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or COMException)
+        {
+            this.LanguagePicker.SelectedIndex = GalleryPreferences.LanguageIndex;
+            this.LanguageError.Title = GalleryCatalog.Strings.Get("LanguageSaveFailed");
+            this.LanguageError.IsOpen = true;
+            this._logger.LogWarning(exception, "Could not save the Gallery language");
+            return;
+        }
+
+        this.Bindings.Update();
+        this.UpdatePickers();
+        this.InitializeAbout();
+        if (this.LogExportStatus.IsOpen)
+        {
+            this.UpdateExportStatus();
+        }
     }
 
     private void OnThemeChanged(object sender, SelectionChangedEventArgs args)
     {
         if (this.ThemePicker.SelectedIndex >= 0)
         {
-            GalleryPreferences.Theme = ThemeOptions[this.ThemePicker.SelectedIndex].Theme;
+            GalleryPreferences.Theme = Themes[this.ThemePicker.SelectedIndex];
         }
     }
 }

@@ -1,0 +1,951 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Back" xml:space="preserve">
+    <value>Voltar</value>
+  </data>
+  <data name="ToggleNavigation" xml:space="preserve">
+    <value>Alternar navegação</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Pesquisar controlos e exemplos</value>
+  </data>
+  <data name="SearchTooltip" xml:space="preserve">
+    <value>Pesquisar controlos e exemplos (Ctrl+K)</value>
+  </data>
+  <data name="Home.Content" xml:space="preserve">
+    <value>Início</value>
+  </data>
+  <data name="HomeIntroduction.Text" xml:space="preserve">
+    <value>Explore componentes reutilizáveis do WinUI através de exemplos interativos.</value>
+  </data>
+  <data name="SectionControls" xml:space="preserve">
+    <value>Controlos</value>
+  </data>
+  <data name="SectionStyles" xml:space="preserve">
+    <value>Estilos</value>
+  </data>
+  <data name="SectionCharts" xml:space="preserve">
+    <value>Gráficos</value>
+  </data>
+  <data name="SectionScenarios" xml:space="preserve">
+    <value>Cenários</value>
+  </data>
+  <data name="ChartsSearchTerms" xml:space="preserve">
+    <value>gráficos diagramas</value>
+  </data>
+  <data name="NoMatches" xml:space="preserve">
+    <value>Não foram encontrados controlos</value>
+  </data>
+  <data name="ExperimentalTitle" xml:space="preserve">
+    <value>{0} (experimental)</value>
+    <comment>{0} is the name of the component.</comment>
+  </data>
+  <data name="ExperimentalBadgeText.Text" xml:space="preserve">
+    <value>Experimental</value>
+  </data>
+  <data name="ExamplePicker.Header" xml:space="preserve">
+    <value>Exemplo</value>
+  </data>
+  <data name="LoadExample.Content" xml:space="preserve">
+    <value>Carregar exemplo</value>
+  </data>
+  <data name="LoadExampleName" xml:space="preserve">
+    <value>Carregar exemplo: {0}</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SettingsHeading.Text" xml:space="preserve">
+    <value>Definições</value>
+  </data>
+  <data name="AppearanceHeading.Text" xml:space="preserve">
+    <value>Aspeto</value>
+  </data>
+  <data name="ThemeSetting.Header" xml:space="preserve">
+    <value>Tema da aplicação</value>
+  </data>
+  <data name="ThemeSetting.Description" xml:space="preserve">
+    <value>Escolha o aspeto da galeria.</value>
+  </data>
+  <data name="SystemTheme" xml:space="preserve">
+    <value>Utilizar a definição do sistema</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>Escuro</value>
+  </data>
+  <data name="LanguageSetting.Header" xml:space="preserve">
+    <value>Idioma da aplicação</value>
+  </data>
+  <data name="LanguageSetting.Description" xml:space="preserve">
+    <value>Escolha o idioma da galeria. O conteúdo dos exemplos mantém-se em inglês.</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Utilizar a definição do sistema</value>
+  </data>
+  <data name="Language_en-US" xml:space="preserve">
+    <value>Inglês - English</value>
+  </data>
+  <data name="Language_cs-CZ" xml:space="preserve">
+    <value>Checo - Čeština</value>
+  </data>
+  <data name="Language_de-DE" xml:space="preserve">
+    <value>Alemão - Deutsch</value>
+  </data>
+  <data name="Language_es-ES" xml:space="preserve">
+    <value>Espanhol - Español</value>
+  </data>
+  <data name="Language_fr" xml:space="preserve">
+    <value>Francês - Français</value>
+  </data>
+  <data name="Language_it-IT" xml:space="preserve">
+    <value>Italiano</value>
+  </data>
+  <data name="Language_ja-JP" xml:space="preserve">
+    <value>Japonês - 日本語</value>
+  </data>
+  <data name="Language_ko-KR" xml:space="preserve">
+    <value>Coreano - 한국어</value>
+  </data>
+  <data name="Language_nl-NL" xml:space="preserve">
+    <value>Neerlandês - Nederlands</value>
+  </data>
+  <data name="Language_pl-PL" xml:space="preserve">
+    <value>Polaco - Polski</value>
+  </data>
+  <data name="Language_pt-BR" xml:space="preserve">
+    <value>Português (Brasil)</value>
+  </data>
+  <data name="Language_pt-PT" xml:space="preserve">
+    <value>Português (Portugal)</value>
+  </data>
+  <data name="Language_zh-CN" xml:space="preserve">
+    <value>Chinês (simplificado) - 简体中文</value>
+  </data>
+  <data name="Language_zh-TW" xml:space="preserve">
+    <value>Chinês (tradicional) - 繁體中文</value>
+  </data>
+  <data name="LanguageSaveFailed" xml:space="preserve">
+    <value>Não foi possível guardar a preferência de idioma.</value>
+  </data>
+  <data name="DiagnosticsHeading.Text" xml:space="preserve">
+    <value>Diagnóstico</value>
+  </data>
+  <data name="LogsSetting.Header" xml:space="preserve">
+    <value>Registos da aplicação</value>
+  </data>
+  <data name="LogsSetting.Description" xml:space="preserve">
+    <value>Consulte os ficheiros de registo locais da galeria.</value>
+  </data>
+  <data name="OpenLogFolder.Content" xml:space="preserve">
+    <value>Abrir pasta de registos</value>
+  </data>
+  <data name="LogFolderError.Title" xml:space="preserve">
+    <value>Não foi possível abrir a pasta de registos.</value>
+  </data>
+  <data name="ErrorReportSetting.Header" xml:space="preserve">
+    <value>Relatório de erros</value>
+  </data>
+  <data name="ErrorReportSetting.Description" xml:space="preserve">
+    <value>Guarde os registos e os relatórios de falhas da galeria num ficheiro ZIP.</value>
+  </data>
+  <data name="ExportLogs.Content" xml:space="preserve">
+    <value>Exportar registos</value>
+  </data>
+  <data name="ReportSaved" xml:space="preserve">
+    <value>Relatório de erros guardado</value>
+  </data>
+  <data name="ReportSavedMessage" xml:space="preserve">
+    <value>Ficheiro guardado: {0}.</value>
+    <comment>{0} is the name of the ZIP file.</comment>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Não foi possível exportar os registos</value>
+  </data>
+  <data name="ZipArchive" xml:space="preserve">
+    <value>Ficheiro ZIP</value>
+  </data>
+  <data name="BugReportsSetting.Header" xml:space="preserve">
+    <value>Comunicação de erros</value>
+  </data>
+  <data name="BugReportsSetting.Description" xml:space="preserve">
+    <value>Crie uma nova questão no repositório do projeto no GitHub.</value>
+  </data>
+  <data name="ReportBug.Content" xml:space="preserve">
+    <value>Comunicar um erro</value>
+  </data>
+  <data name="AboutHeading.Text" xml:space="preserve">
+    <value>Acerca de</value>
+  </data>
+  <data name="HomepageSetting.Header" xml:space="preserve">
+    <value>Página inicial</value>
+  </data>
+  <data name="AuthorSetting.Header" xml:space="preserve">
+    <value>Autor</value>
+  </data>
+  <data name="RepositorySetting.Header" xml:space="preserve">
+    <value>Repositório Git</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>Versão {0}</value>
+    <comment>{0} is the Gallery version.</comment>
+  </data>
+  <data name="SelectedObjectExampleTitle" xml:space="preserve">
+    <value>Inspecionar um objeto</value>
+  </data>
+  <data name="SelectedObjectExampleDescription" xml:space="preserve">
+    <value>Edite Text ou Font size para atualizar a legenda acima da grelha.</value>
+  </data>
+  <data name="CategoriesExampleTitle" xml:space="preserve">
+    <value>Categorias e filtros</value>
+  </data>
+  <data name="CategoriesExampleDescription" xml:space="preserve">
+    <value>Pesquise margin para localizar as margens da página ou desative o agrupamento para ver a lista por ordem alfabética.</value>
+  </data>
+  <data name="NestedPropertiesExampleTitle" xml:space="preserve">
+    <value>Propriedades aninhadas</value>
+  </data>
+  <data name="NestedPropertiesExampleDescription" xml:space="preserve">
+    <value>Coloque o foco em Position, em Transform. Prima a seta para a direita para expandir e volte a premi-la para editar X. Compare as coordenadas do modelo.</value>
+  </data>
+  <data name="MultipleSelectionExampleTitle" xml:space="preserve">
+    <value>Seleção múltipla e valor nulo</value>
+  </data>
+  <data name="MultipleSelectionExampleDescription" xml:space="preserve">
+    <value>As duas taxas têm valores iniciais diferentes. Limpe Rate para deixar ambas sem valor e introduza uma taxa comum.</value>
+  </data>
+  <data name="FlagsEditorExampleTitle" xml:space="preserve">
+    <value>Editor de sinalizadores</value>
+  </data>
+  <data name="FlagsEditorExampleDescription" xml:space="preserve">
+    <value>Adicione Keywords sem desmarcar Title. Selecione Set to None para limpar os sinalizadores.</value>
+  </data>
+  <data name="CustomEditorExampleTitle" xml:space="preserve">
+    <value>Modelo de editor personalizado</value>
+  </data>
+  <data name="CustomEditorExampleDescription" xml:space="preserve">
+    <value>Arraste o controlo de deslize Zoom. Um modelo de dados com chave substitui a caixa numérica desta propriedade.</value>
+  </data>
+  <data name="ConvertedValueExampleTitle" xml:space="preserve">
+    <value>Texto convertido e validação</value>
+  </data>
+  <data name="ConvertedValueExampleDescription" xml:space="preserve">
+    <value>Introduza 00:02:30 em Duration e prima Enter ou expanda o campo para editar o total de segundos. Teste a validação com texto inválido.</value>
+  </data>
+  <data name="ResetHistoryExampleTitle" xml:space="preserve">
+    <value>Repor, anular e refazer</value>
+  </data>
+  <data name="ResetHistoryExampleDescription" xml:space="preserve">
+    <value>Reponha Indent no valor predefinido do modelo, 8. Utilize Undo e Redo para anular e refazer a edição através do histórico do exemplo.</value>
+  </data>
+  <data name="ExternalDescriptorExampleTitle" xml:space="preserve">
+    <value>Descritor de objeto externo</value>
+  </data>
+  <data name="ExternalDescriptorExampleDescription" xml:space="preserve">
+    <value>Edite o texto ou o tamanho da pré-visualização. O objeto selecionado é o próprio TextBlock do WinUI.</value>
+  </data>
+  <data name="PropertyHelpExampleTitle" xml:space="preserve">
+    <value>Ajuda contextual</value>
+  </data>
+  <data name="PropertyHelpExampleDescription" xml:space="preserve">
+    <value>Coloque o foco em Quality e prima F1. Oculte o painel de descrição e volte a premir F1.</value>
+  </data>
+  <data name="ViewStateExampleTitle" xml:space="preserve">
+    <value>Memorizar uma vista</value>
+  </data>
+  <data name="ViewStateExampleDescription" xml:space="preserve">
+    <value>Filtre Layout por width, mude para Output e volte a Layout para recuperar o filtro.</value>
+  </data>
+  <data name="ClassicPropertyGridExampleTitle" xml:space="preserve">
+    <value>Estilo clássico do WinForms</value>
+  </data>
+  <data name="ClassicPropertyGridExampleDescription" xml:space="preserve">
+    <value>Altere Text ou Width para atualizar a pré-visualização do botão. Selecione A-Z para listar as mesmas propriedades por ordem alfabética.</value>
+  </data>
+  <data name="FluentPropertyGridExampleTitle" xml:space="preserve">
+    <value>Grelha Fluent</value>
+  </data>
+  <data name="FluentPropertyGridExampleDescription" xml:space="preserve">
+    <value>Altere o texto ou expanda Padding para ajustar a pré-visualização. Ative Compact rows para comparar o espaçamento.</value>
+  </data>
+  <data name="PropertyGridSampleTitle" xml:space="preserve">
+    <value>Inspetor completo</value>
+  </data>
+  <data name="PropertyGridSampleDescription" xml:space="preserve">
+    <value>Inspecione um ou ambos os cartões. Experimente combinar editores personalizados, valores aninhados, mudança de vista e anulação de ações gerida pela aplicação.</value>
+  </data>
+  <data name="BasicCalendarDateRangePickerExampleTitle" xml:space="preserve">
+    <value>Intervalo de datas básico</value>
+  </data>
+  <data name="BasicCalendarDateRangePickerExampleDescription" xml:space="preserve">
+    <value>Escolha as datas de início e de fim e aplique o intervalo.</value>
+  </data>
+  <data name="CalendarDateRangePickerExampleTitle" xml:space="preserve">
+    <value>Conteúdo personalizado do painel de opções</value>
+  </data>
+  <data name="CalendarDateRangePickerExampleDescription" xml:space="preserve">
+    <value>Adicione um cabeçalho de relatório e uma opção para comparar com o período anterior.</value>
+  </data>
+  <data name="DateRangeAvailabilityExampleTitle" xml:space="preserve">
+    <value>Limites e datas bloqueadas</value>
+  </data>
+  <data name="DateRangeAvailabilityExampleDescription" xml:space="preserve">
+    <value>Experimente o intervalo de 10 a 14 de junho com cada política de bloqueio e compare a contagem de dias.</value>
+  </data>
+  <data name="DateRangeCalendarStyleExampleTitle" xml:space="preserve">
+    <value>Estilo da vista de calendário</value>
+  </data>
+  <data name="DateRangeCalendarStyleExampleDescription" xml:space="preserve">
+    <value>Abra o seletor para alterar o primeiro dia da semana e o número de semanas visíveis.</value>
+  </data>
+  <data name="ColumnListViewExampleTitle" xml:space="preserve">
+    <value>Lista de projetos</value>
+  </data>
+  <data name="ColumnListViewExampleDescription" xml:space="preserve">
+    <value>Clique num cabeçalho para ordenar, arraste um separador para redimensionar ou clique com o botão direito do rato num cabeçalho para ver as opções de esquema. Selecione uma linha e prima F2 para editar o nome.</value>
+  </data>
+  <data name="ColumnListViewDragDropExampleTitle" xml:space="preserve">
+    <value>Arrastar e largar projetos</value>
+  </data>
+  <data name="ColumnListViewDragDropExampleDescription" xml:space="preserve">
+    <value>Arraste o nome de um projeto ou uma equipa para o grupo de revisão. Para selecionar várias linhas, arraste a partir de uma área vazia. Depois, arraste um valor selecionado ou escolha Use selection.</value>
+  </data>
+  <data name="ColumnListViewOverlayExampleTitle" xml:space="preserve">
+    <value>Caixas de verificação sobre os ícones das pastas</value>
+  </data>
+  <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
+    <value>Passe o ponteiro sobre uma linha para mostrar a caixa de verificação. Selecione a pasta e afaste o ponteiro para manter a caixa visível.</value>
+  </data>
+  <data name="DialogLayoutExampleTitle" xml:space="preserve">
+    <value>Esquema de diálogo partilhado</value>
+  </data>
+  <data name="DialogLayoutExampleDescription" xml:space="preserve">
+    <value>Limpe o nome do ficheiro e escolha Export para testar a validação no próprio campo, na galeria ou numa janela modal.</value>
+  </data>
+  <data name="DialogFindExampleTitle" xml:space="preserve">
+    <value>Localizar no Registo</value>
+  </data>
+  <data name="DialogFindExampleDescription" xml:space="preserve">
+    <value>Abra uma janela não modal para continuar a utilizar a galeria enquanto ajusta os filtros. Este exemplo nunca acede ao Registo.</value>
+  </data>
+  <data name="DialogSeverityExampleTitle" xml:space="preserve">
+    <value>Gravidade e ajuda</value>
+  </data>
+  <data name="DialogSeverityExampleDescription" xml:space="preserve">
+    <value>Experimente os ícones de gravidade e o botão de ajuda nas duas apresentações do esquema partilhado.</value>
+  </data>
+  <data name="DialogExampleTitle" xml:space="preserve">
+    <value>Validação no próprio campo</value>
+  </data>
+  <data name="DialogExampleDescription" xml:space="preserve">
+    <value>Limpe o nome da predefinição e escolha Create para ver como Dialog apresenta o erro e devolve o foco ao campo.</value>
+  </data>
+  <data name="InfoLabelExampleTitle" xml:space="preserve">
+    <value>Descrição em texto simples</value>
+  </data>
+  <data name="InfoLabelExampleDescription" xml:space="preserve">
+    <value>Passe o ponteiro sobre o ícone ou utilize a tecla Tab para lhe dar o foco.</value>
+  </data>
+  <data name="FormattedInfoLabelExampleTitle" xml:space="preserve">
+    <value>Descrição formatada</value>
+  </data>
+  <data name="FormattedInfoLabelExampleDescription" xml:space="preserve">
+    <value>Utilize DescriptionContent para adicionar um título e um parágrafo.</value>
+  </data>
+  <data name="KeyVisualExampleTitle" xml:space="preserve">
+    <value>Estilos de teclas</value>
+  </data>
+  <data name="KeyVisualExampleDescription" xml:space="preserve">
+    <value>Compare os tamanhos, o texto e os estados de validação das teclas.</value>
+  </data>
+  <data name="ShortcutEditorExampleTitle" xml:space="preserve">
+    <value>Definições de atalhos</value>
+  </data>
+  <data name="ShortcutEditorExampleDescription" xml:space="preserve">
+    <value>Cada ação tem o seu próprio título de diálogo. Registe o atalho da outra ação para experimentar a substituição. Ctrl+P está reservado para impressão.</value>
+  </data>
+  <data name="ShortcutCommandListExampleTitle" xml:space="preserve">
+    <value>Lista de comandos</value>
+  </data>
+  <data name="ShortcutCommandListExampleDescription" xml:space="preserve">
+    <value>Alinhe as teclas compactas no final das linhas de comando.</value>
+  </data>
+  <data name="ShortcutHelpExampleTitle" xml:space="preserve">
+    <value>Ajuda sobre atalhos</value>
+  </data>
+  <data name="ShortcutHelpExampleDescription" xml:space="preserve">
+    <value>Alinhe as teclas compactas numa lista de referência.</value>
+  </data>
+  <data name="AsyncShortcutEditorExampleTitle" xml:space="preserve">
+    <value>Verificação assíncrona de atalhos</value>
+  </data>
+  <data name="AsyncShortcutEditorExampleDescription" xml:space="preserve">
+    <value>Em Open launcher, registe Ctrl+P para ver um erro após uma pausa ou Ctrl+K para criar um conflito. Mude para Ctrl+J durante a verificação para descartar o resultado.</value>
+  </data>
+  <data name="HexEditorExampleTitle" xml:space="preserve">
+    <value>Editar uma memória intermédia de bytes</value>
+  </data>
+  <data name="HexEditorExampleDescription" xml:space="preserve">
+    <value>Introduza um byte hexadecimal ou prima F6 para mudar para ASCII. Selecione um intervalo e altere os bytes por linha para ver como a seleção se redistribui.</value>
+  </data>
+  <data name="HexEditorHighlightsExampleTitle" xml:space="preserve">
+    <value>Realçar intervalos de bytes</value>
+  </data>
+  <data name="HexEditorHighlightsExampleDescription" xml:space="preserve">
+    <value>Selecione bytes no ficheiro WAVE e escolha Highlight selection. Desloque-se para outro byte para ver a marca nos dois painéis.</value>
+  </data>
+  <data name="HexEditorSelectionExampleTitle" xml:space="preserve">
+    <value>Inspecionar uma seleção</value>
+  </data>
+  <data name="HexEditorSelectionExampleDescription" xml:space="preserve">
+    <value>Selecione o registo 17 e desloque-se para o início. O inspetor continua a mostrar os bytes selecionados. Escolha Show selection para voltar.</value>
+  </data>
+  <data name="HexEditorHistoryExampleTitle" xml:space="preserve">
+    <value>Partilhar um rascunho e o respetivo histórico de ações</value>
+  </data>
+  <data name="HexEditorHistoryExampleDescription" xml:space="preserve">
+    <value>Escolha Set to FINAL ou escreva na primeira vista. Anule e refaça a edição para ver as duas vistas atualizarem-se em simultâneo.</value>
+  </data>
+  <data name="MarkdownEditorExampleTitle" xml:space="preserve">
+    <value>Editar um documento</value>
+  </data>
+  <data name="MarkdownEditorExampleDescription" xml:space="preserve">
+    <value>Abra um ficheiro Markdown na barra de ferramentas ou experimente Insert &gt; Mermaid diagram no exemplo abaixo.</value>
+  </data>
+  <data name="MarkdownPreviewExampleTitle" xml:space="preserve">
+    <value>Pré-visualização em tempo real</value>
+  </data>
+  <data name="MarkdownPreviewExampleDescription" xml:space="preserve">
+    <value>Expanda o visualizador só de leitura e substitua Count por Photograph no código fonte Mermaid para atualizar o fluxograma.</value>
+  </data>
+  <data name="MarkdownPadExampleTitle" xml:space="preserve">
+    <value>Markdown Pad</value>
+  </data>
+  <data name="MarkdownPadExampleDescription" xml:space="preserve">
+    <value>Abra o editor de README ao estilo do Bloco de Notas numa janela própria.</value>
+  </data>
+  <data name="MarkdownViewerExampleTitle" xml:space="preserve">
+    <value>Ler um README</value>
+  </data>
+  <data name="MarkdownViewerExampleDescription" xml:space="preserve">
+    <value>Leia o diagrama de sequência Mermaid ou escolha um título em Contents para ir para uma secção.</value>
+  </data>
+  <data name="MarkdownLinkActionsExampleTitle" xml:space="preserve">
+    <value>Ícones e ações de ligações</value>
+  </data>
+  <data name="MarkdownLinkActionsExampleDescription" xml:space="preserve">
+    <value>Passe o ponteiro sobre Contoso settings para ver a descrição da ligação. Selecione Maya Chen para ver o perfil ou Logo.svg para ver os detalhes do ficheiro.</value>
+  </data>
+  <data name="MarkdownChatExampleTitle" xml:space="preserve">
+    <value>Mensagens de conversação</value>
+  </data>
+  <data name="MarkdownChatExampleDescription" xml:space="preserve">
+    <value>Escreva uma mensagem formatada e envie-a para a conversa local.</value>
+  </data>
+  <data name="MarkdownToolkitExampleTitle" xml:space="preserve">
+    <value>Exemplo de Markdown do Community Toolkit</value>
+  </data>
+  <data name="MarkdownToolkitExampleDescription" xml:space="preserve">
+    <value>Leia ou edite o exemplo original do MarkdownTextBlock e altere o dimensionamento das imagens.</value>
+  </data>
+  <data name="OmniboxExampleTitle" xml:space="preserve">
+    <value>Pesquisa e comandos</value>
+  </data>
+  <data name="OmniboxExampleDescription" xml:space="preserve">
+    <value>Escreva design para encontrar documentos ou &gt; para mudar para comandos.</value>
+  </data>
+  <data name="AddressBarExampleTitle" xml:space="preserve">
+    <value>Barra de endereços editável</value>
+  </data>
+  <data name="AddressBarExampleDescription" xml:space="preserve">
+    <value>Abra um submenu ou escolha Edit text e introduza o caminho de um projeto. A tecla Esc repõe a localização atual.</value>
+  </data>
+  <data name="BreadcrumbNavigationExampleTitle" xml:space="preserve">
+    <value>Navegação básica</value>
+  </data>
+  <data name="BreadcrumbNavigationExampleDescription" xml:space="preserve">
+    <value>Selecione um nível superior para subir no caminho. Utilize Home e End para ir para o primeiro e o último botão.</value>
+  </data>
+  <data name="BreadcrumbOverflowExampleTitle" xml:space="preserve">
+    <value>Itens ocultos</value>
+  </data>
+  <data name="BreadcrumbOverflowExampleDescription" xml:space="preserve">
+    <value>Ajuste a largura e abra o menu de reticências para encontrar os níveis superiores ocultos.</value>
+  </data>
+  <data name="BreadcrumbSearchableMenuExampleTitle" xml:space="preserve">
+    <value>Menu com pesquisa</value>
+  </data>
+  <data name="BreadcrumbSearchableMenuExampleDescription" xml:space="preserve">
+    <value>Abra a seta a seguir a Docs e escreva media para filtrar os tópicos.</value>
+  </data>
+  <data name="BreadcrumbStandardMenuExampleTitle" xml:space="preserve">
+    <value>Menu predefinido</value>
+  </data>
+  <data name="BreadcrumbStandardMenuExampleDescription" xml:space="preserve">
+    <value>Abra a seta a seguir a Workspace. Um MenuFlyout do WinUI indica a pasta atual.</value>
+  </data>
+  <data name="BreadcrumbCustomFlyoutExampleTitle" xml:space="preserve">
+    <value>Menu personalizado da raiz</value>
+  </data>
+  <data name="BreadcrumbCustomFlyoutExampleDescription" xml:space="preserve">
+    <value>Utilize o botão da pasta para alternar entre áreas de trabalho. Afixe uma área de trabalho para que apareça em primeiro lugar da próxima vez.</value>
+  </data>
+  <data name="BreadcrumbAsyncExampleTitle" xml:space="preserve">
+    <value>Carregamento assíncrono</value>
+  </data>
+  <data name="BreadcrumbAsyncExampleDescription" xml:space="preserve">
+    <value>Abra a seta de Projects e prima Esc para cancelar o carregamento. Em Cloud, escolha Archive ou Offline e abra o menu para experimentar uma pasta vazia ou um erro.</value>
+  </data>
+  <data name="BreadcrumbsExampleTitle" xml:space="preserve">
+    <value>Esquemas do percurso de navegação</value>
+  </data>
+  <data name="BreadcrumbsExampleDescription" xml:space="preserve">
+    <value>Compare segmentos com apenas ícones, apenas texto, ambos ou uma combinação de estilos no mesmo caminho.</value>
+  </data>
+  <data name="BreadcrumbStylingExampleTitle" xml:space="preserve">
+    <value>Estilo</value>
+  </data>
+  <data name="BreadcrumbStylingExampleDescription" xml:space="preserve">
+    <value>Altere a versão da referência com a seta realçada. As etiquetas e os botões de menu têm estilos independentes.</value>
+  </data>
+  <data name="SearchableMenuFlyoutExampleTitle" xml:space="preserve">
+    <value>SearchableMenuFlyout</value>
+  </data>
+  <data name="SearchableMenuFlyoutExampleDescription" xml:space="preserve">
+    <value>Filtre comandos nativos, opções e menus aninhados. Experimente duplicate ou bookmark.</value>
+  </data>
+  <data name="SearchableItemsFlyoutExampleTitle" xml:space="preserve">
+    <value>SearchableItemsFlyout</value>
+  </data>
+  <data name="SearchableItemsFlyoutExampleDescription" xml:space="preserve">
+    <value>Pesquise comandos e 10 000 documentos recentes. Escreva recent 00042 para ver a contagem de resultados mudar.</value>
+  </data>
+  <data name="SearchableContextMenuExampleTitle" xml:space="preserve">
+    <value>Menu de contexto do botão direito do rato</value>
+  </data>
+  <data name="SearchableContextMenuExampleDescription" xml:space="preserve">
+    <value>Clique com o botão direito do rato em Project notes.docx e pesquise location para encontrar Copy path.</value>
+  </data>
+  <data name="SearchableSubmenuExampleTitle" xml:space="preserve">
+    <value>Pesquisar num submenu</value>
+  </data>
+  <data name="SearchableSubmenuExampleDescription" xml:space="preserve">
+    <value>Abra Document formats e pesquise portable. Cada submenu tem o seu próprio filtro.</value>
+  </data>
+  <data name="MenuFlyoutReplacementExampleTitle" xml:space="preserve">
+    <value>Substituir um menu de ficheiro</value>
+  </data>
+  <data name="MenuFlyoutReplacementExampleDescription" xml:space="preserve">
+    <value>Compare as versões nativa e com pesquisa do mesmo menu de ficheiro. Ambas partilham os comandos e o estado dos favoritos.</value>
+  </data>
+  <data name="SearchableDropDownExampleTitle" xml:space="preserve">
+    <value>SearchableDropDown</value>
+  </data>
+  <data name="SearchableDropDownExampleDescription" xml:space="preserve">
+    <value>Filtre uma lista e confirme uma única seleção com o teclado ou o ponteiro.</value>
+  </data>
+  <data name="SearchableDropDownIconsExampleTitle" xml:space="preserve">
+    <value>SearchableDropDown com ícones</value>
+  </data>
+  <data name="SearchableDropDownIconsExampleDescription" xml:space="preserve">
+    <value>Filtre as localizações de gravação por nome. A localização selecionada mantém o ícone.</value>
+  </data>
+  <data name="NotificationHostExampleTitle" xml:space="preserve">
+    <value>Anfitrião de notificações</value>
+  </data>
+  <data name="NotificationHostExampleDescription" xml:space="preserve">
+    <value>Apresente um aviso temporário, repita a operação de um alerta persistente, atualize o progresso ou consulte a pilha e o histórico.</value>
+  </data>
+  <data name="NotificationAppearanceExampleTitle" xml:space="preserve">
+    <value>Estilos e posicionamento</value>
+  </data>
+  <data name="NotificationAppearanceExampleDescription" xml:space="preserve">
+    <value>Escolha um estilo e mova a notificação na pré-visualização.</value>
+  </data>
+  <data name="NotificationProgressExampleTitle" xml:space="preserve">
+    <value>Exportação cancelável</value>
+  </data>
+  <data name="NotificationProgressExampleDescription" xml:space="preserve">
+    <value>Inicie uma exportação e oculte o progresso. Utilize Show progress para voltar a apresentá-lo. Pode cancelar a qualquer momento.</value>
+  </data>
+  <data name="ToastWindowExampleTitle" xml:space="preserve">
+    <value>Pré-visualização de notificação do sistema</value>
+  </data>
+  <data name="ToastWindowExampleDescription" xml:space="preserve">
+    <value>Utilize as opções de pré-visualização para apresentar uma notificação com ou sem uma ação.</value>
+  </data>
+  <data name="ToastPositionSettingsExampleTitle" xml:space="preserve">
+    <value>Posição da notificação do sistema</value>
+  </data>
+  <data name="ToastPositionSettingsExampleDescription" xml:space="preserve">
+    <value>Guarde uma posição ou siga a definição do indicador no ecrã do Windows.</value>
+  </data>
+  <data name="PropertyGridTitle" xml:space="preserve">
+    <value>Grelha de propriedades</value>
+  </data>
+  <data name="PropertyGridDescription" xml:space="preserve">
+    <value>Inspecione e edite as propriedades de um ou mais objetos.</value>
+  </data>
+  <data name="PropertyGridSearchTerms" xml:space="preserve">
+    <value>PropertyGrid inspetor propriedades aninhadas editor validação anular repor</value>
+  </data>
+  <data name="PropertyGridApiNotes" xml:space="preserve">
+    <value>Importe JPSoftworks.DesktopToolkit.PropertyEditing para utilizar [GeneratePropertySheet] e os descritores de propriedades. Defina SelectedObject ou SelectedObjects e trate PropertyEditCompleted para integrar as alterações no histórico de ações.</value>
+  </data>
+  <data name="CalendarDateRangePickerTitle" xml:space="preserve">
+    <value>Seletor de intervalo de datas</value>
+  </data>
+  <data name="CalendarDateRangePickerDescription" xml:space="preserve">
+    <value>Escolha um intervalo que inclua as datas de início e de fim, com predefinições, limites de datas e conteúdo personalizado no painel de opções.</value>
+  </data>
+  <data name="CalendarDateRangePickerSearchTerms" xml:space="preserve">
+    <value>CalendarDateRangePicker calendário intervalos de datas relatório filtro predefinições limites bloqueio</value>
+  </data>
+  <data name="CalendarDateRangePickerApiNotes" xml:space="preserve">
+    <value>Crie uma ligação bidirecional a Selection para receber o intervalo confirmado.</value>
+  </data>
+  <data name="ColumnListViewTitle" xml:space="preserve">
+    <value>Lista com colunas</value>
+  </data>
+  <data name="ColumnListViewDescription" xml:space="preserve">
+    <value>Apresente uma lista virtualizada com colunas configuráveis e edição na própria linha.</value>
+  </data>
+  <data name="ColumnListViewSearchTerms" xml:space="preserve">
+    <value>ColumnListView detalhes tabela linhas ordenar redimensionar reordenar ajuste automático seleção caixas de verificação ícones sobreposição LeadingColumn SelectionCheckBoxes arrastar e largar IsDragHandle PrepareItemDrag</value>
+  </data>
+  <data name="ColumnListViewApiNotes" xml:space="preserve">
+    <value>Declare as colunas e defina ItemsSource. Trate SortRequested para aplicar a ordenação aos dados.</value>
+  </data>
+  <data name="DialogsTitle" xml:space="preserve">
+    <value>Caixas de diálogo</value>
+  </data>
+  <data name="DialogsDescription" xml:space="preserve">
+    <value>Apresente uma confirmação ou um formulário na aplicação ou numa janela separada.</value>
+  </data>
+  <data name="DialogsSearchTerms" xml:space="preserve">
+    <value>Dialog DialogLayout DialogPresenter conteúdo confirmação formulário modal não modal janela localizar registo filtros</value>
+  </data>
+  <data name="DialogsApiNotes" xml:space="preserve">
+    <value>Utilize Dialog para obter botões nativos do WinUI ou DialogLayout para manter o título e os comandos nas duas apresentações. Ambos permitem validar os dados no próprio campo.</value>
+  </data>
+  <data name="InfoLabelTitle" xml:space="preserve">
+    <value>Descrições de ajuda</value>
+  </data>
+  <data name="InfoLabelDescription" xml:space="preserve">
+    <value>Adicione um ícone de ajuda junto a uma etiqueta ou a outro conteúdo.</value>
+  </data>
+  <data name="InfoLabelSearchTerms" xml:space="preserve">
+    <value>InfoLabel informação etiqueta ajuda descrição legenda campo</value>
+  </data>
+  <data name="InfoLabelApiNotes" xml:space="preserve">
+    <value>Atribua o texto de ajuda a InfoLabel.Description e coloque o controlo junto ao campo ou à etiqueta correspondente.</value>
+  </data>
+  <data name="KeyVisualTitle" xml:space="preserve">
+    <value>Atalhos de teclado</value>
+  </data>
+  <data name="KeyVisualDescription" xml:space="preserve">
+    <value>Apresente teclas a condizer com o tema e permita que os utilizadores editem os atalhos de teclado.</value>
+  </data>
+  <data name="KeyVisualSearchTerms" xml:space="preserve">
+    <value>KeyVisual teclado tecla atalho tecla de atalho glifo modificador editor captura</value>
+  </data>
+  <data name="KeyVisualApiNotes" xml:space="preserve">
+    <value>Utilize ShortcutPresenter para apresentar um atalho e ShortcutEditor para registar e validar um novo atalho.</value>
+  </data>
+  <data name="HexEditorTitle" xml:space="preserve">
+    <value>Editor hexadecimal</value>
+  </data>
+  <data name="HexEditorDescription" xml:space="preserve">
+    <value>Veja e edite bytes num fluxo que permita alterar a posição.</value>
+  </data>
+  <data name="HexEditorSearchTerms" xml:space="preserve">
+    <value>HexEditor HexDocument HexEditorHighlight área realces hexadecimal binário bytes por linha deslocamento ASCII editor visualizador seleção ScrollToOffset BytesPerRow BytesPerRowMode ColumnBandSize ByteSeparatorInterval anular refazer histórico</value>
+  </data>
+  <data name="HexEditorApiNotes" xml:space="preserve">
+    <value>Atribua um HexDocument a Document e mantenha o fluxo de dados aberto durante a edição.</value>
+  </data>
+  <data name="MarkdownEditorTitle" xml:space="preserve">
+    <value>Editor de Markdown</value>
+  </data>
+  <data name="MarkdownEditorDescription" xml:space="preserve">
+    <value>Edite um README numa superfície de documento nativa do Win2D.</value>
+  </data>
+  <data name="MarkdownEditorSearchTerms" xml:space="preserve">
+    <value>MarkdownEditor Win2D GitHub editor texto formatado sintaxe estrutura títulos listas ligações imagens tabelas Mermaid diagrama fluxograma acessibilidade bloco de notas</value>
+  </data>
+  <data name="MarkdownEditorApiNotes" xml:space="preserve">
+    <value>Crie uma ligação bidirecional a MarkdownEditor.Text para editar um documento.</value>
+  </data>
+  <data name="MarkdownViewerTitle" xml:space="preserve">
+    <value>Visualizador de Markdown</value>
+  </data>
+  <data name="MarkdownViewerDescription" xml:space="preserve">
+    <value>Leia e selecione texto Markdown num documento nativo do WinUI.</value>
+  </data>
+  <data name="MarkdownViewerSearchTerms" xml:space="preserve">
+    <value>MarkdownViewer markdown readme leitor hiperligações ligação ícones tokens pessoa distintivo menu de contexto registo imagens tabelas listas código Mermaid diagrama sequência árvore estrutura índice navegação</value>
+  </data>
+  <data name="MarkdownViewerApiNotes" xml:space="preserve">
+    <value>Partilhe um MarkdownDocumentSnapshot entre o visualizador e um TreeView ligado à propriedade Outline.</value>
+  </data>
+  <data name="OmniboxTitle" xml:space="preserve">
+    <value>Omnibox</value>
+  </data>
+  <data name="OmniboxDescription" xml:space="preserve">
+    <value>Pesquise, execute comandos num âmbito específico ou edite e envie um endereço.</value>
+  </data>
+  <data name="OmniboxSearchTerms" xml:space="preserve">
+    <value>barra de endereços pesquisa sugestões âmbitos comandos consulta</value>
+  </data>
+  <data name="OmniboxApiNotes" xml:space="preserve">
+    <value>Defina SuggestionProvider para carregar resultados e trate QuerySubmitted. Utilize DisplayContent para apresentar um endereço ou percurso entre edições.</value>
+  </data>
+  <data name="BreadcrumbsBarTitle" xml:space="preserve">
+    <value>Barra do percurso de navegação</value>
+  </data>
+  <data name="BreadcrumbsBarDescription" xml:space="preserve">
+    <value>Navegue numa hierarquia com um percurso expansível e um menu para os níveis superiores ocultos.</value>
+  </data>
+  <data name="BreadcrumbsBarSearchTerms" xml:space="preserve">
+    <value>BreadcrumbsBar caminho navegação hierarquia itens ocultos raiz filho menu MenuOpening MenuFlyout pesquisa lista pendente</value>
+  </data>
+  <data name="BreadcrumbsBarApiNotes" xml:space="preserve">
+    <value>Defina ItemsSource pela ordem da raiz até ao item atual e trate ItemInvoked. Utilize ChildrenProvider para menus com pesquisa ou trate MenuOpening para fornecer um menu de opções.</value>
+  </data>
+  <data name="SearchableFlyoutsTitle" xml:space="preserve">
+    <value>Menus e listas pendentes</value>
+  </data>
+  <data name="SearchableFlyoutsDescription" xml:space="preserve">
+    <value>Adicione pesquisa a menus de comandos e listas pendentes de seleção única, mesmo com milhares de itens.</value>
+  </data>
+  <data name="SearchableFlyoutsSearchTerms" xml:space="preserve">
+    <value>SearchableMenuFlyout SearchableItemsFlyout SearchableDropDown pesquisa menus pendentes caixa de combinação filtro introdução</value>
+  </data>
+  <data name="SearchableFlyoutsApiNotes" xml:space="preserve">
+    <value>Utilize SearchableMenuFlyout para comandos com pesquisa. Ligue SearchableDropDown.ItemsSource a uma lista de seleção e defina ItemTemplate para personalizar as linhas.</value>
+  </data>
+  <data name="NotificationsTitle" xml:space="preserve">
+    <value>Notificações na aplicação</value>
+  </data>
+  <data name="NotificationsDescription" xml:space="preserve">
+    <value>Apresente notificações temporárias e alertas persistentes sobre o conteúdo da aplicação.</value>
+  </data>
+  <data name="NotificationsSearchTerms" xml:space="preserve">
+    <value>NotificationHost NotificationSession aplicação alertas notificação aviso progresso histórico</value>
+  </data>
+  <data name="NotificationsApiNotes" xml:space="preserve">
+    <value>Coloque um NotificationHost sobre uma área de conteúdo delimitada e associe uma NotificationSession.</value>
+  </data>
+  <data name="ToastWindowsTitle" xml:space="preserve">
+    <value>Janelas de notificação do sistema</value>
+  </data>
+  <data name="ToastWindowsDescription" xml:space="preserve">
+    <value>Apresente janelas de notificação com efeito acrílico na posição do indicador no ecrã do Windows.</value>
+  </data>
+  <data name="ToastWindowsSearchTerms" xml:space="preserve">
+    <value>Toasts ToastWindow notificação posição acrílico faixa sobreposição</value>
+  </data>
+  <data name="ToastWindowsApiNotes" xml:space="preserve">
+    <value>Crie uma ToastWindow para a janela de origem. Defina uma posição explícita em Position ou escolha UseSystemSettings para seguir a configuração do Windows.</value>
+  </data>
+  <data name="PillSearchBoxTitle" xml:space="preserve">
+    <value>Caixa de pesquisa arredondada</value>
+  </data>
+  <data name="PillSearchBoxDescription" xml:space="preserve">
+    <value>Aplique a um campo de pesquisa do WinUI um formato de cápsula com uma lupa no início.</value>
+  </data>
+  <data name="PillSearchBoxSearchTerms" xml:space="preserve">
+    <value>estilos PillSearchBoxStyle caixa de pesquisa AutoSuggestBox</value>
+  </data>
+  <data name="StoreNavigationViewTitle" xml:space="preserve">
+    <value>Navegação ao estilo da Microsoft Store</value>
+  </data>
+  <data name="StoreNavigationViewDescription" xml:space="preserve">
+    <value>Utilize a barra de navegação compacta à esquerda.</value>
+  </data>
+  <data name="StoreNavigationViewSearchTerms" xml:space="preserve">
+    <value>estilos StoreNavigationViewStyle NavigationView Microsoft Store barra menu rodapé</value>
+  </data>
+  <data name="LiveAreaGraphTitle" xml:space="preserve">
+    <value>Gráfico de área em tempo real</value>
+  </data>
+  <data name="LiveAreaGraphDescription" xml:space="preserve">
+    <value>Apresente leituras em tempo real ou um minigráfico compacto.</value>
+  </data>
+  <data name="LiveAreaGraphSearchTerms" xml:space="preserve">
+    <value>tempo real transmissão minigráfico</value>
+  </data>
+  <data name="LineChartTitle" xml:space="preserve">
+    <value>Gráfico de linhas</value>
+  </data>
+  <data name="LineChartDescription" xml:space="preserve">
+    <value>Represente séries numéricas ou temporais com zoom e seleção.</value>
+  </data>
+  <data name="LineChartSearchTerms" xml:space="preserve">
+    <value>linha cronológica séries temporais área empilhada</value>
+  </data>
+  <data name="ScatterChartTitle" xml:space="preserve">
+    <value>Gráfico de dispersão</value>
+  </data>
+  <data name="ScatterChartDescription" xml:space="preserve">
+    <value>Compare pares de medições e identifique valores atípicos.</value>
+  </data>
+  <data name="ScatterChartSearchTerms" xml:space="preserve">
+    <value>pontos numéricos</value>
+  </data>
+  <data name="SpiderChartTitle" xml:space="preserve">
+    <value>Gráfico de radar</value>
+  </data>
+  <data name="SpiderChartDescription" xml:space="preserve">
+    <value>Compare várias métricas nos mesmos eixos radiais.</value>
+  </data>
+  <data name="SpiderChartSearchTerms" xml:space="preserve">
+    <value>radar</value>
+  </data>
+  <data name="HeatmapChartTitle" xml:space="preserve">
+    <value>Mapa de calor</value>
+  </data>
+  <data name="HeatmapChartDescription" xml:space="preserve">
+    <value>Apresente uma matriz de valores ou um calendário de atividades.</value>
+  </data>
+  <data name="HeatmapChartSearchTerms" xml:space="preserve">
+    <value>matriz calendário contribuições</value>
+  </data>
+  <data name="SankeyChartTitle" xml:space="preserve">
+    <value>Diagrama de Sankey</value>
+  </data>
+  <data name="SankeyChartDescription" xml:space="preserve">
+    <value>Acompanhe fluxos ponderados entre origens e destinos.</value>
+  </data>
+  <data name="SankeyChartSearchTerms" xml:space="preserve">
+    <value>fluxo rede faixas</value>
+  </data>
+  <data name="FunnelChartTitle" xml:space="preserve">
+    <value>Gráfico de funil</value>
+  </data>
+  <data name="FunnelChartDescription" xml:space="preserve">
+    <value>Compare contagens e taxas de conversão ao longo de fases ordenadas.</value>
+  </data>
+  <data name="FunnelChartSearchTerms" xml:space="preserve">
+    <value>conversão fases processo</value>
+  </data>
+  <data name="TreemapTitle" xml:space="preserve">
+    <value>Mapa de árvore</value>
+  </data>
+  <data name="TreemapDescription" xml:space="preserve">
+    <value>Compare tamanhos de pastas e explore grupos aninhados.</value>
+  </data>
+  <data name="TreemapSearchTerms" xml:space="preserve">
+    <value>árvore hierarquia tamanho pasta</value>
+  </data>
+  <data name="IcicleTitle" xml:space="preserve">
+    <value>Gráfico de cascata hierárquica</value>
+  </data>
+  <data name="IcicleDescription" xml:space="preserve">
+    <value>Explore uma hierarquia em faixas horizontais ou verticais.</value>
+  </data>
+  <data name="IcicleSearchTerms" xml:space="preserve">
+    <value>árvore hierarquia tamanho pasta</value>
+  </data>
+  <data name="SunburstTitle" xml:space="preserve">
+    <value>Gráfico de explosão solar</value>
+  </data>
+  <data name="SunburstDescription" xml:space="preserve">
+    <value>Explore grupos aninhados em anéis concêntricos.</value>
+  </data>
+  <data name="SunburstSearchTerms" xml:space="preserve">
+    <value>árvore hierarquia radial tamanho pasta</value>
+  </data>
+  <data name="BarChartTitle" xml:space="preserve">
+    <value>Gráfico de barras</value>
+  </data>
+  <data name="BarChartDescription" xml:space="preserve">
+    <value>Compare categorias com barras agrupadas, empilhadas ou 100% empilhadas.</value>
+  </data>
+  <data name="BarChartSearchTerms" xml:space="preserve">
+    <value>empilhadas agrupadas colunas</value>
+  </data>
+  <data name="UsageBarTitle" xml:space="preserve">
+    <value>Barra de utilização</value>
+  </data>
+  <data name="UsageBarDescription" xml:space="preserve">
+    <value>Apresente a capacidade ou a composição num medidor compacto.</value>
+  </data>
+  <data name="UsageBarSearchTerms" xml:space="preserve">
+    <value>medidor segmentado armazenamento composição</value>
+  </data>
+  <data name="RadialGaugeTitle" xml:space="preserve">
+    <value>Medidor radial</value>
+  </data>
+  <data name="RadialGaugeDescription" xml:space="preserve">
+    <value>Apresente um valor ao longo de um arco com faixas de limiar.</value>
+  </data>
+  <data name="RadialGaugeSearchTerms" xml:space="preserve">
+    <value>medidor mostrador limiar</value>
+  </data>
+  <data name="DoughnutTitle" xml:space="preserve">
+    <value>Gráficos em anel e circulares</value>
+  </data>
+  <data name="DoughnutDescription" xml:space="preserve">
+    <value>Apresente as partes de um todo num gráfico em anel ou circular.</value>
+  </data>
+  <data name="DoughnutSearchTerms" xml:space="preserve">
+    <value>anel circular setores</value>
+  </data>
+  <data name="ChartLegendsTitle" xml:space="preserve">
+    <value>Legendas de gráficos</value>
+  </data>
+  <data name="ChartLegendsDescription" xml:space="preserve">
+    <value>Mova a legenda de um gráfico ou coloque-a num painel separado.</value>
+  </data>
+  <data name="ChartLegendsSearchTerms" xml:space="preserve">
+    <value>legenda posição separada barra lateral série chave</value>
+  </data>
+  <data name="DashboardWidgetsTitle" xml:space="preserve">
+    <value>Widgets do painel</value>
+  </data>
+  <data name="DashboardWidgetsDescription" xml:space="preserve">
+    <value>Crie mosaicos compactos para métricas de memória e serviços.</value>
+  </data>
+  <data name="DashboardWidgetsSearchTerms" xml:space="preserve">
+    <value>mosaicos minigráfico</value>
+  </data>
+  <data name="SystemMonitorTitle" xml:space="preserve">
+    <value>Monitor do sistema</value>
+  </data>
+  <data name="SystemMonitorDescription" xml:space="preserve">
+    <value>Acompanhe a atividade do CPU, da memória e da rede em tempo real.</value>
+  </data>
+  <data name="SystemMonitorSearchTerms" xml:space="preserve">
+    <value>CPU memória desempenho</value>
+  </data>
+  <data name="MemoryAnalysisTitle" xml:space="preserve">
+    <value>Análise de memória</value>
+  </data>
+  <data name="MemoryAnalysisDescription" xml:space="preserve">
+    <value>Explore linhas cronológicas ligadas da heap e inspecione um intervalo selecionado.</value>
+  </data>
+  <data name="MemoryAnalysisSearchTerms" xml:space="preserve">
+    <value>heap linha cronológica zoom seleção</value>
+  </data>
+  <data name="SalesPerformanceTitle" xml:space="preserve">
+    <value>Desempenho de vendas</value>
+  </data>
+  <data name="SalesPerformanceDescription" xml:space="preserve">
+    <value>Compare as receitas, os desvios mensais e as taxas de devolução.</value>
+  </data>
+  <data name="SalesPerformanceSearchTerms" xml:space="preserve">
+    <value>negócios receitas painel</value>
+  </data>
+  <data name="WebAnalyticsTitle" xml:space="preserve">
+    <value>Análise da Web</value>
+  </data>
+  <data name="WebAnalyticsDescription" xml:space="preserve">
+    <value>Explore o tráfego, a aquisição e a conclusão de compras de uma loja fictícia.</value>
+  </data>
+  <data name="WebAnalyticsSearchTerms" xml:space="preserve">
+    <value>google analytics sessões comércio eletrónico conversão interação</value>
+  </data>
+</root>

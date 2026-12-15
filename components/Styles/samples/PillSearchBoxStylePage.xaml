@@ -10,15 +10,12 @@
             Spacing="24">
             <ui:GalleryPageHeader
                 x:Name="PageHeader"
-                Title="Pill search box"
+                x:Uid="/JPSoftworks.DesktopToolkit.Styles.Samples/Resources/PillSearchBoxStylePage"
                 ApiNamespace="Microsoft.UI.Xaml.Controls"
-                ApiNotes="Merge the PillSearchBoxStyle.xaml dictionary from JPSoftworks.DesktopToolkit.Styles. Apply PillSearchBoxStyle to an AutoSuggestBox and set QueryIcon to Find."
-                Description="A pill-shaped AutoSuggestBox with a leading magnifier."
                 Glyph="&#xE721;" />
             <ui:ExampleCard
                 x:Name="SearchBoxExample"
-                Description="Type to preview the field and its clear button."
-                Header="Settings search">
+                x:Uid="/JPSoftworks.DesktopToolkit.Styles.Samples/Resources/PillSearchBoxStyleSearchBoxExample">
                 <Border
                     Padding="16"
                     Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"

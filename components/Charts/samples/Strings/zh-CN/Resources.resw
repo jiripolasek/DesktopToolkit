@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="BarChartPage.Title" xml:space="preserve">
+    <value>条形图</value>
+  </data>
+  <data name="BarChartPage.Description" xml:space="preserve">
+    <value>比较分组条形、堆积总量或百分比。将指针悬停在条形上，或将焦点移到图表上并使用方向键查看数值。</value>
+  </data>
+  <data name="BarChartPage.ApiNotes" xml:space="preserve">
+    <value>绑定 BarChartData 快照，在任一方向下均可选择 Grouped、Stacked 或 Stacked100。SegmentCornerRadius 可让堆积条形的末端呈圆角，SegmentRounding 可为每一段设置圆角。使用 ChartPalette.Colors 设置系列颜色，使用 InspectionMode 选择按条形、类别或系列进行比较。</value>
+  </data>
+  <data name="BarChartCpuExample.Header" xml:space="preserve">
+    <value>各逻辑处理器的 CPU 使用率</value>
+  </data>
+  <data name="BarChartCpuExample.Description" xml:space="preserve">
+    <value>虚线表示 85% 的阈值。启用“Horizontal labels only”后，无论图表方向如何，标签都会显示在底部。</value>
+  </data>
+  <data name="BarChartCompactCpuExample.Header" xml:space="preserve">
+    <value>紧凑型 CPU 对比图</value>
+  </data>
+  <data name="BarChartCompactCpuExample.Description" xml:space="preserve">
+    <value>使用圆角条形和纵向图例显示相同的 CPU 数据，并隐藏坐标轴。</value>
+  </data>
+  <data name="BarChartStorageExample.Header" xml:space="preserve">
+    <value>每周存储空间变化</value>
+  </data>
+  <data name="BarChartSignedStackExample.Header" xml:space="preserve">
+    <value>各月收入和扣减额</value>
+  </data>
+  <data name="BarChartPercentStackExample.Header" xml:space="preserve">
+    <value>各平台注册人数</value>
+  </data>
+  <data name="ChartLegendsPage.Title" xml:space="preserve">
+    <value>图例</value>
+  </data>
+  <data name="ChartLegendsPage.Description" xml:space="preserve">
+    <value>在内置或独立图例中尝试自动换行和单列布局。将指针悬停在图例项上可突出显示对应的系列或扇区。</value>
+  </data>
+  <data name="ChartLegendsPage.ApiNotes" xml:space="preserve">
+    <value>在图表上设置 ChartLegend.Layout 以排列图例项。ChartLegend.Placement 决定内置图例的位置。要使用独立图例，请将 ChartLegendView.Chart 绑定到源图表，并将图表的 ShowLegend 设为 False。</value>
+  </data>
+  <data name="ChartLegendsBuiltInExample.Header" xml:space="preserve">
+    <value>内置图例</value>
+  </data>
+  <data name="ChartLegendsDetachedExample.Header" xml:space="preserve">
+    <value>独立图例</value>
+  </data>
+  <data name="ChartLegendsDetachedExample.Description" xml:space="preserve">
+    <value>更改存储数值，图表和独立图例会同步更新。</value>
+  </data>
+  <data name="DashboardWidgetsPage.Title" xml:space="preserve">
+    <value>仪表板小组件</value>
+  </data>
+  <data name="DashboardWidgetsPage.Description" xml:space="preserve">
+    <value>快速查看当前读数，并通过图表检查器了解详细信息。</value>
+  </data>
+  <data name="DashboardWidgetsPage.ApiNotes" xml:space="preserve">
+    <value>使用 ChartAxisAppearance.Presentation 简化整个图表的外观。仍可通过 ChartAxisOptions 设置单个轴的数值上下限并降低标签的不透明度。BarSpacing 设置柱间距，并允许首尾两根柱延伸到绘图区边缘。</value>
+  </data>
+  <data name="DashboardWidgetsWidgetExample.Header" xml:space="preserve">
+    <value>内存和服务指标</value>
+  </data>
+  <data name="DoughnutGraphPage.Title" xml:space="preserve">
+    <value>圆环图和饼图</value>
+  </data>
+  <data name="DoughnutGraphPage.Description" xml:space="preserve">
+    <value>通过圆环图或实心饼图比较各部分的占比。将指针悬停在扇区上可查看数值和占比，也可将焦点移到图表上并使用方向键查看。</value>
+  </data>
+  <data name="DoughnutGraphPage.ApiNotes" xml:space="preserve">
+    <value>绑定包含系列颜色和非负有限数值的 DoughnutGraphData 快照。ShowLegend 会根据可用宽度调整图例。ValueFormat 设置所查看数值的格式。使用 Mode=Pie 显示实心扇区，或在圆环图中使用 CenterValue 和 CenterLabel。</value>
+  </data>
+  <data name="DoughnutGraphValuesExample.Header" xml:space="preserve">
+    <value>存储空间构成（圆环图）</value>
+  </data>
+  <data name="DoughnutGraphPieExample.Header" xml:space="preserve">
+    <value>存储空间构成（饼图）</value>
+  </data>
+  <data name="DoughnutGraphShapeExample.Header" xml:space="preserve">
+    <value>自定义圆环粗细和扇区间距</value>
+  </data>
+  <data name="FunnelChartPage.Title" xml:space="preserve">
+    <value>漏斗图</value>
+  </data>
+  <data name="FunnelChartPage.Description" xml:space="preserve">
+    <value>比较各阶段的总数，或跟踪每个阶段中的各个群组。</value>
+  </data>
+  <data name="FunnelChartPage.ApiNotes" xml:space="preserve">
+    <value>使用 StageAlignment 对齐各阶段的条带。使用 FunnelChartData.FromSeries 和 Presentation=Flow 显示群组流带。检查器显示数量以及相对于首个阶段和上一阶段的转化率。</value>
+  </data>
+  <data name="FunnelChartFlowExample.Header" xml:space="preserve">
+    <value>从试用到付费订阅</value>
+  </data>
+  <data name="FunnelChartCohortExample.Header" xml:space="preserve">
+    <value>各渠道的支持请求</value>
+  </data>
+  <data name="FunnelChartCohortExample.Description" xml:space="preserve">
+    <value>查看每个支持阶段中各渠道还剩多少请求。</value>
+  </data>
+  <data name="HeatmapChartPage.Title" xml:space="preserve">
+    <value>热力图</value>
+  </data>
+  <data name="HeatmapChartPage.Description" xml:space="preserve">
+    <value>观察两个分类维度下的数据规律，或跟踪每日活动随时间的变化。</value>
+  </data>
+  <data name="HeatmapChartPage.ApiNotes" xml:space="preserve">
+    <value>绑定 HeatmapChartData 矩阵。值为 null 的单元格显示为空白，零则表示实际测量值。使用方向键可上下左右移动。</value>
+  </data>
+  <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
+    <value>每日贡献</value>
+  </data>
+  <data name="HeatmapChartMatrixExample.Header" xml:space="preserve">
+    <value>各区域的请求延迟</value>
+  </data>
+  <data name="HeatmapChartTilesExample.Header" xml:space="preserve">
+    <value>请求延迟磁贴</value>
+  </data>
+  <data name="HeatmapChartTilesExample.Description" xml:space="preserve">
+    <value>使用圆角单元格，隐藏坐标轴标签并显示色阶。</value>
+  </data>
+  <data name="IcicleChartPage.Title" xml:space="preserve">
+    <value>冰柱图</value>
+  </data>
+  <data name="IcicleChartPage.Description" xml:space="preserve">
+    <value>选择矩形块可进入对应的文件夹，也可使用方向键浏览并按 Enter 打开。选择路径中的文件夹可返回上级视图。</value>
+  </data>
+  <data name="IcicleChartPage.ApiNotes" xml:space="preserve">
+    <value>绑定与矩形树图相同的 HierarchyChartData。切换层级方向，或加载“Packages”分支以显示下一层的子项。</value>
+  </data>
+  <data name="IcicleChartFolderExample.Header" xml:space="preserve">
+    <value>工作区文件夹大小</value>
+  </data>
+  <data name="LineChartPage.Title" xml:space="preserve">
+    <value>折线图</value>
+  </data>
+  <data name="LineChartPage.Description" xml:space="preserve">
+    <value>按数值坐标或时间戳绘制测量值。各系列的采样位置可以不同。</value>
+  </data>
+  <data name="LineChartPage.ApiNotes" xml:space="preserve">
+    <value>将 Data 绑定到 LineChartData 快照。每个系列的 X 值需按升序提供。Y 值为 null 时，折线及其填充区域会中断。在延迟示例中，拖动选择一个范围，然后可拖动选区来移动它，或拖动任一边界来调整范围。</value>
+  </data>
+  <data name="LineChartNumericExample.Header" xml:space="preserve">
+    <value>不同请求速率下的延迟</value>
+  </data>
+  <data name="LineChartNumericExample.Description" xml:space="preserve">
+    <value>关闭“Y-axis labels”后，仍会显示横轴标签、网格和表示 80 毫秒延迟预算的虚线。</value>
+  </data>
+  <data name="LineChartCompactLatencyExample.Header" xml:space="preserve">
+    <value>紧凑型延迟趋势图</value>
+  </data>
+  <data name="LineChartCompactLatencyExample.Description" xml:space="preserve">
+    <value>使用平滑曲线和区域填充，仅保留延迟预算参考线。</value>
+  </data>
+  <data name="LineChartTimeExample.Header" xml:space="preserve">
+    <value>传感器温度随时间的变化 (UTC)</value>
+  </data>
+  <data name="LineChartTimeExample.Description" xml:space="preserve">
+    <value>菱形表示维护事件。</value>
+  </data>
+  <data name="LineChartStackedExample.Header" xml:space="preserve">
+    <value>各服务每小时的请求数 (UTC)</value>
+  </data>
+  <data name="LiveAreaGraphPage.Title" xml:space="preserve">
+    <value>实时面积图</value>
+  </data>
+  <data name="LiveAreaGraphPage.Description" xml:space="preserve">
+    <value>以平滑过渡效果显示持续滚动的时间序列。悬停指针可查看数值，也可将焦点移到图表上并使用方向键查看。</value>
+  </data>
+  <data name="LiveAreaGraphPage.ApiNotes" xml:space="preserve">
+    <value>发送样本前，绑定 SeriesSource 或在 UI 线程上添加系列。可从生成数据的线程调用 AppendSample，按配置的系列顺序传入数值。绑定 HistoryDuration、ValueRange 和 GridMode 可自定义视图。Clear 会清除历史记录并保留系列。</value>
+  </data>
+  <data name="LiveAreaGraphLiveExample.Header" xml:space="preserve">
+    <value>持续滚动的图表</value>
+  </data>
+  <data name="LiveAreaGraphEdgeExample.Header" xml:space="preserve">
+    <value>实线、虚线和仅填充的系列</value>
+  </data>
+  <data name="LiveAreaGraphSparklineExample.Header" xml:space="preserve">
+    <value>CPU 仪表板磁贴</value>
+  </data>
+  <data name="MemoryAnalysisPage.Title" xml:space="preserve">
+    <value>内存分析</value>
+  </data>
+  <data name="MemoryAnalysisPage.Description" xml:space="preserve">
+    <value>跟踪照片导入过程，比较两个时间点的堆大小，并检查仍在保留的缓冲区。</value>
+  </data>
+  <data name="MemoryAnalysisPage.ApiNotes" xml:space="preserve">
+    <value>LineChartViewportGroup 共享时间窗口，启用 IsSelectionSynchronized 后还会同步所选范围。拖动概览中的窗口可平移视图，拖动任一手柄可调整窗口大小。在任一时间线或概览上按住 Ctrl 并滚动鼠标滚轮，或用双指捏合或张开即可缩放。区间选取器同时控制堆比较和旭日图。</value>
+  </data>
+  <data name="MemoryAnalysisTimelineExample.Header" xml:space="preserve">
+    <value>内存时间线</value>
+  </data>
+  <data name="MemoryAnalysisDeltaExample.Header" xml:space="preserve">
+    <value>所选区间内的堆变化</value>
+  </data>
+  <data name="MemoryAnalysisPayloadExample.Header" xml:space="preserve">
+    <value>区间结束时仍保留的工作负载缓冲区</value>
+  </data>
+  <data name="RadialGaugePage.Title" xml:space="preserve">
+    <value>径向仪表</value>
+  </data>
+  <data name="RadialGaugePage.Description" xml:space="preserve">
+    <value>显示当前值及其状态。将指针悬停在仪表上可查看量程，悬停在阈值区间上可查看其上下限。</value>
+  </data>
+  <data name="RadialGaugePage.ApiNotes" xml:space="preserve">
+    <value>StartAngle 从正右方起按顺时针方向指定圆弧起点。SweepAngle 以度为单位设置圆弧跨度。IsDirectionReversed 可对调最小值和最大值所在的端点。绑定 BandsSource 设置阈值，启用 UseActiveBandColor 以使用当前区间的颜色填充。</value>
+  </data>
+  <data name="RadialGaugeBatteryExample.Header" xml:space="preserve">
+    <value>电池电量</value>
+  </data>
+  <data name="SalesPerformancePage.Title" xml:space="preserve">
+    <value>销售业绩</value>
+  </data>
+  <data name="SalesPerformancePage.Description" xml:space="preserve">
+    <value>比较实际零售收入与计划收入，了解哪些市场和销售渠道造成了差异。</value>
+  </data>
+  <data name="SalesPerformancePage.ApiNotes" xml:space="preserve">
+    <value>两个筛选条件均适用于所有图表。折线图比较净收入与计划收入。堆积条形图显示各区域对月度差额的正向或负向贡献。热力图显示退货订单占全部订单的比例，尚未上线的渠道留空。</value>
+  </data>
+  <data name="SalesPerformanceRevenueExample.Header" xml:space="preserve">
+    <value>净收入与计划收入对比</value>
+  </data>
+  <data name="SalesPerformanceVarianceExample.Header" xml:space="preserve">
+    <value>各区域月度差额</value>
+  </data>
+  <data name="SalesPerformanceReturnsExample.Header" xml:space="preserve">
+    <value>各渠道退货率</value>
+  </data>
+  <data name="SankeyChartPage.Title" xml:space="preserve">
+    <value>桑基图</value>
+  </data>
+  <data name="SankeyChartPage.Description" xml:space="preserve">
+    <value>跟踪访客从获客渠道经着陆页到最终结果的路径。</value>
+  </data>
+  <data name="SankeyChartPage.ApiNotes" xml:space="preserve">
+    <value>绑定包含唯一节点键和加权链接的 SankeyChartData。权重为正的链接必须构成有向无环图。将指针悬停在节点或流带上，或使用方向键查看流量。</value>
+  </data>
+  <data name="SankeyChartFlowExample.Header" xml:space="preserve">
+    <value>网站获客路径</value>
+  </data>
+  <data name="ScatterChartPage.Title" xml:space="preserve">
+    <value>散点图</value>
+  </data>
+  <data name="ScatterChartPage.Description" xml:space="preserve">
+    <value>比较成对的测量值，了解请求大小与延迟的关系。</value>
+  </data>
+  <data name="ScatterChartPage.ApiNotes" xml:space="preserve">
+    <value>绑定 ScatterChartData 快照。每个点的 X 和 Y 坐标必须是有限数值，数据点可按任意顺序提供。将指针悬停在某个点上，或将焦点移到图表上并使用方向键查看该点。</value>
+  </data>
+  <data name="ScatterChartRequestExample.Header" xml:space="preserve">
+    <value>请求大小与延迟的关系</value>
+  </data>
+  <data name="ScatterChartSubtleExample.Header" xml:space="preserve">
+    <value>淡化坐标轴的散点图</value>
+  </data>
+  <data name="ScatterChartSubtleExample.Description" xml:space="preserve">
+    <value>紧凑视图使用更淡的坐标轴标签和更小的标记，并隐藏网格线。</value>
+  </data>
+  <data name="SpiderChartPage.Title" xml:space="preserve">
+    <value>雷达图</value>
+  </data>
+  <data name="SpiderChartPage.Description" xml:space="preserve">
+    <value>从六个维度比较两种笔记本电脑配置的优势。</value>
+  </data>
+  <data name="SpiderChartPage.ApiNotes" xml:space="preserve">
+    <value>绑定至少包含三个轴的 SpiderChartData 快照。每个轴都有自己的数值范围。将指针悬停在某条径向轴上或使用方向键，可查看该轴上所有系列的值。</value>
+  </data>
+  <data name="SpiderChartComparisonExample.Header" xml:space="preserve">
+    <value>笔记本电脑对比</value>
+  </data>
+  <data name="SunburstChartPage.Title" xml:space="preserve">
+    <value>旭日图</value>
+  </data>
+  <data name="SunburstChartPage.Description" xml:space="preserve">
+    <value>从中心的工作区到外环的文件，逐层查看文件夹大小。将指针悬停在扇区上可查看详细信息，选择扇区可进入对应的文件夹。</value>
+  </data>
+  <data name="SunburstChartPage.ApiNotes" xml:space="preserve">
+    <value>绑定 HierarchyChartData 快照。MaxDepth 限制圆环数量，StartAngle 设置第一个扇区的旋转角度。使用方向键浏览，按 Enter 进入下一层。</value>
+  </data>
+  <data name="SunburstChartFolderExample.Header" xml:space="preserve">
+    <value>工作区文件夹大小</value>
+  </data>
+  <data name="SystemMonitorPage.Title" xml:space="preserve">
+    <value>系统监视器</value>
+  </data>
+  <data name="SystemMonitorPage.Description" xml:space="preserve">
+    <value>查看这台电脑的 CPU 负载和物理内存使用情况。展开网络吞吐量部分可查看传输速率。</value>
+  </data>
+  <data name="SystemMonitorPage.ApiNotes" xml:space="preserve">
+    <value>页面负责采样并同步暂停两个图表。根据活动网络适配器相邻两次的计数器读数计算传输速率。图表显示所选时间范围内的历史数据，并根据近期峰值调整刻度。</value>
+  </data>
+  <data name="SystemMonitorMonitorExample.Header" xml:space="preserve">
+    <value>CPU 和物理内存</value>
+  </data>
+  <data name="TreemapChartPage.Title" xml:space="preserve">
+    <value>矩形树图</value>
+  </data>
+  <data name="TreemapChartPage.Description" xml:space="preserve">
+    <value>选择矩形块可进入对应的文件夹，右键单击可查看文件夹命令。使用方向键浏览，按 Enter 打开，或按 Shift+F10 显示菜单。选择路径中的文件夹可返回上级视图。</value>
+  </data>
+  <data name="TreemapChartPage.ApiNotes" xml:space="preserve">
+    <value>将 Layout 设为内置布局策略或 ITreemapLayout 的实现。绑定 HierarchyChartData 快照。对于延迟加载的分支，请在子项可用之前提供已知的总量。</value>
+  </data>
+  <data name="TreemapChartFolderExample.Header" xml:space="preserve">
+    <value>工作区文件夹大小</value>
+  </data>
+  <data name="VerticalUsageBarPage.Title" xml:space="preserve">
+    <value>用量条</value>
+  </data>
+  <data name="VerticalUsageBarPage.Description" xml:space="preserve">
+    <value>显示资源用量或各项占用的容量。将指针悬停在指示条的某一段上可查看其数值。</value>
+  </data>
+  <data name="VerticalUsageBarPage.ApiNotes" xml:space="preserve">
+    <value>使用 IsCompact 创建适合仪表板的实心指示条。SegmentGap 在各用量段及表示剩余容量的中性色段之间留出间距。ShowLegend 添加各项的名称和值。使用 Value 和 ValueText 单独设置主要读数。</value>
+  </data>
+  <data name="VerticalUsageBarSegmentedExample.Header" xml:space="preserve">
+    <value>紧凑型容量指示条</value>
+  </data>
+  <data name="VerticalUsageBarSingleExample.Header" xml:space="preserve">
+    <value>单个数值，可选择是否显示页脚</value>
+  </data>
+  <data name="VerticalUsageBarStackedExample.Header" xml:space="preserve">
+    <value>堆积显示的存储空间用量</value>
+  </data>
+  <data name="WebAnalyticsPage.Title" xml:space="preserve">
+    <value>网站分析</value>
+  </data>
+  <data name="WebAnalyticsPage.Description" xml:space="preserve">
+    <value>Northline Outfitters  /  演示媒体资源</value>
+  </data>
+  <data name="WebAnalyticsPage.ApiNotes" xml:space="preserve">
+    <value>使用日期选取器和渠道选择器筛选所有报表。使用 LineChart 显示趋势，使用 HeatmapChart 显示每小时的活动，使用 FunnelChart 显示结账的各个阶段。</value>
+  </data>
+  <data name="Styling" xml:space="preserve">
+    <value>样式设置</value>
+  </data>
+  <data name="StylingTitle" xml:space="preserve">
+    <value>{0} 的样式设置</value>
+    <comment>{0} is the chart control type name.</comment>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="GoToPreview" xml:space="preserve">
+    <value>转到预览</value>
+  </data>
+  <data name="StyleExample" xml:space="preserve">
+    <value>XAML 样式示例</value>
+  </data>
+  <data name="StyleHeading" xml:space="preserve">
+    <value>XAML 样式</value>
+  </data>
+  <data name="SharedStyling" xml:space="preserve">
+    <value>共享样式</value>
+  </data>
+  <data name="CopyXaml" xml:space="preserve">
+    <value>复制 XAML</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>已复制</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>复制失败</value>
+  </data>
+</root>

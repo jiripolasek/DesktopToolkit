@@ -16,14 +16,12 @@
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
-                Title="Scatter chart"
-                ApiNotes="Bind a ScatterChartData snapshot. Points accept finite numeric X and Y values in any order. Hover over a point or use the arrow keys on the focused chart to inspect it."
-                Description="Compare paired measurements to see how request size relates to latency."
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ScatterChartPage"
                 StylingControl="ScatterChart"
                 StylingExample="SubtleExample" />
             <sample:ExampleCard
                 x:Name="RequestExample"
-                Header="Request size versus latency"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ScatterChartRequestExample"
                 PreviewVerticalAlignment="Top">
                 <charts:ScatterChart
                     x:Name="Requests"
@@ -52,8 +50,7 @@
             </sample:ExampleCard>
             <sample:ExampleCard
                 x:Name="SubtleExample"
-                Description="A compact view with softer axis labels, smaller markers, and no gridlines."
-                Header="Scatter with subtle axes">
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ScatterChartSubtleExample">
                 <charts:ScatterChart
                     x:Name="SubtleRequests"
                     Height="176"

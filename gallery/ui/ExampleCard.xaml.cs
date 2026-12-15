@@ -107,12 +107,12 @@ public sealed partial class ExampleCard : UserControl
 
     private string GetOptionsName(string title)
     {
-        return $"Options for {title}";
+        return GalleryStrings.Shared.Format("OptionsName", title);
     }
 
     private string GetSourceName(string title)
     {
-        return $"Source code for {title}";
+        return GalleryStrings.Shared.Format("SourceName", title);
     }
 
     private Visibility GetTextVisibility(string text)
@@ -162,7 +162,7 @@ public sealed partial class ExampleCard : UserControl
         }
 
         this._sourceEditor = new CodeEditorControl();
-        AutomationProperties.SetName(this._sourceEditor, "Sample source code");
+        AutomationProperties.SetName(this._sourceEditor, GalleryStrings.Shared.Get("SampleSource"));
         this.SourceHost.Content = this._sourceEditor;
         this.UpdateSource();
     }
@@ -217,14 +217,14 @@ public sealed partial class ExampleCard : UserControl
         var editor = this._sourceEditor.Editor;
         this._sourceEditor.HighlightingLanguage = source is null ? string.Empty : this.IsCSharpSelected ? "csharp" : "xml";
         editor.ReadOnly = false;
-        editor.SetText(source ?? "Source code is unavailable.");
+        editor.SetText(source ?? GalleryStrings.Shared.Get("SourceUnavailable"));
         editor.EmptyUndoBuffer();
         editor.ReadOnly = true;
         editor.FirstVisibleLine = 0;
         this._sourceEditor.Height = Math.Clamp(editor.LineCount * 18 + 16, 88, 360);
 
         this.CopySource.IsEnabled = source is not null;
-        this.CopySource.Content = "Copy";
+        this.CopySource.Content = GalleryStrings.Shared.Get("Copy");
     }
 
     private void OnCopySource(object sender, RoutedEventArgs args)
@@ -239,11 +239,11 @@ public sealed partial class ExampleCard : UserControl
         try
         {
             Clipboard.SetContent(data);
-            this.CopySource.Content = "Copied";
+            this.CopySource.Content = GalleryStrings.Shared.Get("Copied");
         }
         catch (COMException)
         {
-            this.CopySource.Content = "Copy failed";
+            this.CopySource.Content = GalleryStrings.Shared.Get("CopyFailed");
         }
     }
 }

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PillSearchBoxStylePage.Title" xml:space="preserve">
+    <value>カプセル型の検索ボックス</value>
+  </data>
+  <data name="PillSearchBoxStylePage.Description" xml:space="preserve">
+    <value>先頭に虫眼鏡アイコンが付いたカプセル型の AutoSuggestBox です。</value>
+  </data>
+  <data name="PillSearchBoxStylePage.ApiNotes" xml:space="preserve">
+    <value>JPSoftworks.DesktopToolkit.Styles の PillSearchBoxStyle.xaml リソース ディクショナリをマージします。AutoSuggestBox に PillSearchBoxStyle を適用し、QueryIcon を Find に設定します。</value>
+  </data>
+  <data name="PillSearchBoxStyleSearchBoxExample.Header" xml:space="preserve">
+    <value>設定の検索</value>
+  </data>
+  <data name="PillSearchBoxStyleSearchBoxExample.Description" xml:space="preserve">
+    <value>文字を入力して検索欄とクリア ボタンをプレビューします。</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.Title" xml:space="preserve">
+    <value>ストア風ナビゲーション ビュー</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.Description" xml:space="preserve">
+    <value>Microsoft Store 風のナビゲーション レールです。</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.ApiNotes" xml:space="preserve">
+    <value>NavigationView に StoreNavigationViewStyle を適用します。各移動先にアイコンと短いテキスト ラベルを設定します。</value>
+  </data>
+  <data name="StoreNavigationViewStyleNavigationExample.Header" xml:space="preserve">
+    <value>ナビゲーション レール</value>
+  </data>
+  <data name="StoreNavigationViewStyleNavigationExample.Description" xml:space="preserve">
+    <value>移動先を選ぶと、アイコンが中央に配置され、ラベルが非表示になります。</value>
+  </data>
+</root>

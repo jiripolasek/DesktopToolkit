@@ -16,14 +16,12 @@
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
-                Title="Icicle"
-                ApiNotes="Bind the same HierarchyChartData used by Treemap. Toggle the level direction or load the Packages branch to reveal its children at the next level."
-                Description="Select a tile to dive into its folder, or use the arrow keys to inspect and Enter to open. Select a folder in the path to zoom back out."
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/IcicleChartPage"
                 StylingControl="IcicleChart"
                 StylingExample="FolderExample" />
             <sample:ExampleCard
                 x:Name="FolderExample"
-                Header="Workspace folder sizes"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/IcicleChartFolderExample"
                 PreviewVerticalAlignment="Top">
                 <demo:HierarchyDrillDown x:Name="FolderNavigation">
                     <charts:IcicleChart

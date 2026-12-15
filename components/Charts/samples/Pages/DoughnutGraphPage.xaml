@@ -15,14 +15,12 @@
             MaxWidth="1600"
             Spacing="32">
             <demo:SamplePageHeader
-                Title="Doughnut and pie"
-                ApiNotes="Bind a DoughnutGraphData snapshot containing series colors and finite, non-negative values. ShowLegend adapts to the available width. ValueFormat formats the inspected amount. Use Mode=Pie for filled sectors, or CenterValue and CenterLabel for a doughnut."
-                Description="Compare parts of a whole with a ring or filled pie. Hover a slice to see its value and share, or focus the chart and use the arrow keys."
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/DoughnutGraphPage"
                 StylingControl="DoughnutGraph"
                 StylingExample="ShapeExample" />
             <sample:ExampleCard
                 x:Name="ValuesExample"
-                Header="Storage composition as a doughnut"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/DoughnutGraphValuesExample"
                 PreviewVerticalAlignment="Top">
                 <charts:DoughnutGraph
                     x:Name="Graph"
@@ -65,7 +63,7 @@
                     <demo:ChartSampleOptions Target="{x:Bind Graph}" />
                 </sample:ExampleCard.Options>
             </sample:ExampleCard>
-            <sample:ExampleCard x:Name="PieExample" Header="Storage composition as a pie">
+            <sample:ExampleCard x:Name="PieExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/DoughnutGraphPieExample">
                 <charts:DoughnutGraph
                     x:Name="PieGraph"
                     Height="270"
@@ -77,7 +75,7 @@
             </sample:ExampleCard>
             <sample:ExampleCard
                 x:Name="ShapeExample"
-                Header="Customize ring thickness and slice gaps"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/DoughnutGraphShapeExample"
                 PreviewVerticalAlignment="Top">
                 <charts:DoughnutGraph
                     x:Name="ShapeGraph"

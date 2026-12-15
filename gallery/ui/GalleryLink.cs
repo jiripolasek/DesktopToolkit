@@ -19,13 +19,15 @@ public sealed record GalleryLink(GalleryLinkKind Kind, string Label, Uri? Uri, s
     public static GalleryLink ForComponentDocumentation(string componentSlug, string section = "")
     {
         return new(
-            GalleryLinkKind.Documentation, "Documentation",
+            GalleryLinkKind.Documentation, GalleryStrings.Shared.Get("Documentation"),
             new Uri($"https://desktoptoolkit.jiripolasek.com/components/{componentSlug}/{section}"));
     }
 
     public static GalleryLink ForComponentSource(string componentDirectory)
     {
-        return new(GalleryLinkKind.SourceCode, "Source", new Uri($"{RepositoryUrl}/tree/main/components/{componentDirectory}"));
+        return new(
+            GalleryLinkKind.SourceCode, GalleryStrings.Shared.Get("Source"),
+            new Uri($"{RepositoryUrl}/tree/main/components/{componentDirectory}"));
     }
 
     public static GalleryLink ForNuGetPackage(string packageId)

@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="BarChartPage.Title" xml:space="preserve">
+    <value>棒グラフ</value>
+  </data>
+  <data name="BarChartPage.Description" xml:space="preserve">
+    <value>集合棒の値、積み上げの合計、各項目の割合を比較します。棒にポインターを合わせるか、グラフにフォーカスを移して方向キーを使うと、値を確認できます。</value>
+  </data>
+  <data name="BarChartPage.ApiNotes" xml:space="preserve">
+    <value>BarChartData のスナップショットをバインドし、縦横いずれの向きでも Grouped、Stacked、Stacked100 から選びます。SegmentCornerRadius は積み上げた棒の端を丸め、SegmentRounding では各セグメントの角も丸められます。ChartPalette.Colors で系列の色を設定し、InspectionMode で棒、カテゴリ、系列のどの単位で比較するかを選びます。</value>
+  </data>
+  <data name="BarChartCpuExample.Header" xml:space="preserve">
+    <value>論理プロセッサ別の CPU 使用率</value>
+  </data>
+  <data name="BarChartCpuExample.Description" xml:space="preserve">
+    <value>破線は 85% のしきい値を示します。[Horizontal labels only] をオンにすると、どちらの向きでも下端のラベルだけが表示されます。</value>
+  </data>
+  <data name="BarChartCompactCpuExample.Header" xml:space="preserve">
+    <value>コンパクトな CPU 比較</value>
+  </data>
+  <data name="BarChartCompactCpuExample.Description" xml:space="preserve">
+    <value>同じ CPU データを角丸の棒と縦並びの凡例で表示し、軸は非表示にします。</value>
+  </data>
+  <data name="BarChartStorageExample.Header" xml:space="preserve">
+    <value>週ごとのストレージの変化</value>
+  </data>
+  <data name="BarChartSignedStackExample.Header" xml:space="preserve">
+    <value>月別の売上高と控除額</value>
+  </data>
+  <data name="BarChartPercentStackExample.Header" xml:space="preserve">
+    <value>プラットフォーム別の登録数</value>
+  </data>
+  <data name="ChartLegendsPage.Title" xml:space="preserve">
+    <value>グラフの凡例</value>
+  </data>
+  <data name="ChartLegendsPage.Description" xml:space="preserve">
+    <value>組み込みの凡例と独立した凡例で、行の折り返しと 1 列のレイアウトを試します。項目にポインターを合わせると、対応する系列や扇形が強調表示されます。</value>
+  </data>
+  <data name="ChartLegendsPage.ApiNotes" xml:space="preserve">
+    <value>グラフの ChartLegend.Layout で項目の並べ方を設定します。ChartLegend.Placement は組み込みの凡例の位置を決めます。独立した凡例を使う場合は、ChartLegendView.Chart を元のグラフにバインドし、グラフの ShowLegend を False に設定します。</value>
+  </data>
+  <data name="ChartLegendsBuiltInExample.Header" xml:space="preserve">
+    <value>組み込みの凡例</value>
+  </data>
+  <data name="ChartLegendsDetachedExample.Header" xml:space="preserve">
+    <value>独立した凡例</value>
+  </data>
+  <data name="ChartLegendsDetachedExample.Description" xml:space="preserve">
+    <value>ストレージの値を変更すると、グラフと独立した凡例が同時に更新されます。</value>
+  </data>
+  <data name="DashboardWidgetsPage.Title" xml:space="preserve">
+    <value>ダッシュボード ウィジェット</value>
+  </data>
+  <data name="DashboardWidgetsPage.Description" xml:space="preserve">
+    <value>現在の測定値がひと目でわかります。詳細はグラフのインスペクターで確認できます。</value>
+  </data>
+  <data name="DashboardWidgetsPage.ApiNotes" xml:space="preserve">
+    <value>ChartAxisAppearance.Presentation でグラフ全体の表示を簡略化します。個々の軸では引き続き ChartAxisOptions で数値の上下限を設定したり、ラベルの不透明度を下げたりできます。BarSpacing は棒の間隔を設定し、両端の棒をプロット領域の端まで表示できるようにします。</value>
+  </data>
+  <data name="DashboardWidgetsWidgetExample.Header" xml:space="preserve">
+    <value>メモリとサービスの指標</value>
+  </data>
+  <data name="DoughnutGraphPage.Title" xml:space="preserve">
+    <value>ドーナツ グラフと円グラフ</value>
+  </data>
+  <data name="DoughnutGraphPage.Description" xml:space="preserve">
+    <value>ドーナツ グラフや円グラフで全体の内訳を比較します。扇形にポインターを合わせるか、グラフにフォーカスを移して方向キーを使うと、値と割合を確認できます。</value>
+  </data>
+  <data name="DoughnutGraphPage.ApiNotes" xml:space="preserve">
+    <value>系列の色と 0 以上の有限値を含む DoughnutGraphData のスナップショットをバインドします。ShowLegend は利用可能な幅に合わせて凡例を調整します。ValueFormat は確認中の値の書式を設定します。円グラフには Mode=Pie、ドーナツ グラフには CenterValue と CenterLabel を使います。</value>
+  </data>
+  <data name="DoughnutGraphValuesExample.Header" xml:space="preserve">
+    <value>ストレージの内訳 (ドーナツ グラフ)</value>
+  </data>
+  <data name="DoughnutGraphPieExample.Header" xml:space="preserve">
+    <value>ストレージの内訳 (円グラフ)</value>
+  </data>
+  <data name="DoughnutGraphShapeExample.Header" xml:space="preserve">
+    <value>リングの太さと扇形の間隔をカスタマイズ</value>
+  </data>
+  <data name="FunnelChartPage.Title" xml:space="preserve">
+    <value>ファネル チャート</value>
+  </data>
+  <data name="FunnelChartPage.Description" xml:space="preserve">
+    <value>各段階の合計を比較したり、各段階を構成するグループを追跡したりできます。</value>
+  </data>
+  <data name="FunnelChartPage.ApiNotes" xml:space="preserve">
+    <value>StageAlignment で各段階の帯の位置を揃えます。FunnelChartData.FromSeries と Presentation=Flow を使うと、コホートごとの流れがリボンで表示されます。インスペクターには件数と、最初の段階および直前の段階からのコンバージョン率が表示されます。</value>
+  </data>
+  <data name="FunnelChartFlowExample.Header" xml:space="preserve">
+    <value>試用から有料サブスクリプションへの移行</value>
+  </data>
+  <data name="FunnelChartCohortExample.Header" xml:space="preserve">
+    <value>チャネル別のサポート リクエスト</value>
+  </data>
+  <data name="FunnelChartCohortExample.Description" xml:space="preserve">
+    <value>サポートの各段階で、チャネルごとに何件のリクエストが残っているかを確認します。</value>
+  </data>
+  <data name="HeatmapChartPage.Title" xml:space="preserve">
+    <value>ヒートマップ</value>
+  </data>
+  <data name="HeatmapChartPage.Description" xml:space="preserve">
+    <value>2 つのカテゴリにまたがる傾向を確認したり、日々のアクティビティを時系列で追跡したりできます。</value>
+  </data>
+  <data name="HeatmapChartPage.ApiNotes" xml:space="preserve">
+    <value>HeatmapChartData の行列をバインドします。null のセルは空白になり、0 は測定値として扱われます。方向キーで上下左右に移動できます。</value>
+  </data>
+  <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
+    <value>日別のコントリビューション</value>
+  </data>
+  <data name="HeatmapChartMatrixExample.Header" xml:space="preserve">
+    <value>地域別のリクエストの待機時間</value>
+  </data>
+  <data name="HeatmapChartTilesExample.Header" xml:space="preserve">
+    <value>リクエストの待機時間を示すタイル</value>
+  </data>
+  <data name="HeatmapChartTilesExample.Description" xml:space="preserve">
+    <value>角丸のセルを使い、軸ラベルを非表示にしてカラー スケールを表示します。</value>
+  </data>
+  <data name="IcicleChartPage.Title" xml:space="preserve">
+    <value>アイシクル チャート</value>
+  </data>
+  <data name="IcicleChartPage.Description" xml:space="preserve">
+    <value>タイルを選ぶとそのフォルダーに移動します。方向キーでタイルを確認し、Enter キーで開くこともできます。パス内のフォルダーを選ぶと上位の表示に戻ります。</value>
+  </data>
+  <data name="IcicleChartPage.ApiNotes" xml:space="preserve">
+    <value>ツリーマップと同じ HierarchyChartData をバインドします。階層の向きを切り替えるか、[Packages] の枝を読み込んで次の階層に子項目を表示します。</value>
+  </data>
+  <data name="IcicleChartFolderExample.Header" xml:space="preserve">
+    <value>ワークスペース内のフォルダー サイズ</value>
+  </data>
+  <data name="LineChartPage.Title" xml:space="preserve">
+    <value>折れ線グラフ</value>
+  </data>
+  <data name="LineChartPage.Description" xml:space="preserve">
+    <value>数値座標またはタイムスタンプに沿って測定値をプロットします。サンプリング位置は系列ごとに異なっていてもかまいません。</value>
+  </data>
+  <data name="LineChartPage.ApiNotes" xml:space="preserve">
+    <value>Data を LineChartData のスナップショットにバインドします。各系列の X 値は昇順で指定します。Y 値が null の位置では線と塗りつぶしが途切れます。待機時間の例では、ドラッグして範囲を選び、選択範囲をドラッグして移動するか、左右の境界をドラッグして幅を調整します。</value>
+  </data>
+  <data name="LineChartNumericExample.Header" xml:space="preserve">
+    <value>リクエスト頻度別の待機時間</value>
+  </data>
+  <data name="LineChartNumericExample.Description" xml:space="preserve">
+    <value>[Y-axis labels] をオフにすると、横軸のラベル、グリッド、待機時間の許容値 80 ミリ秒を示す破線が残ります。</value>
+  </data>
+  <data name="LineChartCompactLatencyExample.Header" xml:space="preserve">
+    <value>待機時間の推移をコンパクトに表示</value>
+  </data>
+  <data name="LineChartCompactLatencyExample.Description" xml:space="preserve">
+    <value>滑らかな線と領域の塗りつぶしを使い、待機時間の許容値だけをガイドとして表示します。</value>
+  </data>
+  <data name="LineChartTimeExample.Header" xml:space="preserve">
+    <value>時刻別のセンサー温度 (UTC)</value>
+  </data>
+  <data name="LineChartTimeExample.Description" xml:space="preserve">
+    <value>ひし形はメンテナンス イベントを示します。</value>
+  </data>
+  <data name="LineChartStackedExample.Header" xml:space="preserve">
+    <value>サービス別の 1 時間ごとのリクエスト数 (UTC)</value>
+  </data>
+  <data name="LiveAreaGraphPage.Title" xml:space="preserve">
+    <value>リアルタイム面グラフ</value>
+  </data>
+  <data name="LiveAreaGraphPage.Description" xml:space="preserve">
+    <value>滑らかにスクロールし続ける時系列データを表示します。ポインターを合わせるか、グラフにフォーカスを移して方向キーを使うと、値を確認できます。</value>
+  </data>
+  <data name="LiveAreaGraphPage.ApiNotes" xml:space="preserve">
+    <value>サンプルの送信前に SeriesSource をバインドするか、UI スレッドで系列を追加します。AppendSample はデータを生成するスレッドから呼び出せます。値は設定済みの系列の順に渡します。HistoryDuration、ValueRange、GridMode をバインドして表示をカスタマイズします。Clear は系列を残して履歴を消去します。</value>
+  </data>
+  <data name="LiveAreaGraphLiveExample.Header" xml:space="preserve">
+    <value>連続スクロールするグラフ</value>
+  </data>
+  <data name="LiveAreaGraphEdgeExample.Header" xml:space="preserve">
+    <value>実線、破線、塗りつぶしのみの系列</value>
+  </data>
+  <data name="LiveAreaGraphSparklineExample.Header" xml:space="preserve">
+    <value>CPU ダッシュボード タイル</value>
+  </data>
+  <data name="MemoryAnalysisPage.Title" xml:space="preserve">
+    <value>メモリ分析</value>
+  </data>
+  <data name="MemoryAnalysisPage.Description" xml:space="preserve">
+    <value>写真のインポートを追跡し、2 つの時点のヒープ サイズを比較して、残っているバッファーを調べます。</value>
+  </data>
+  <data name="MemoryAnalysisPage.ApiNotes" xml:space="preserve">
+    <value>LineChartViewportGroup は表示期間を共有し、IsSelectionSynchronized が有効な場合は選択範囲も同期します。概要内の表示枠をドラッグして移動し、左右のハンドルで幅を変更します。どちらのタイムラインでも概要でも、Ctrl キーを押しながらマウス ホイールを回すか、ピンチ操作でズームできます。期間ピッカーの選択はヒープの比較とサンバーストに反映されます。</value>
+  </data>
+  <data name="MemoryAnalysisTimelineExample.Header" xml:space="preserve">
+    <value>メモリのタイムライン</value>
+  </data>
+  <data name="MemoryAnalysisDeltaExample.Header" xml:space="preserve">
+    <value>選択期間中のヒープの変化</value>
+  </data>
+  <data name="MemoryAnalysisPayloadExample.Header" xml:space="preserve">
+    <value>期間の終了時点で保持されているワークロードのバッファー</value>
+  </data>
+  <data name="RadialGaugePage.Title" xml:space="preserve">
+    <value>円形ゲージ</value>
+  </data>
+  <data name="RadialGaugePage.Description" xml:space="preserve">
+    <value>現在の値と状態を表示します。ゲージにポインターを合わせると表示範囲が、しきい値の帯に合わせると上下限が表示されます。</value>
+  </data>
+  <data name="RadialGaugePage.ApiNotes" xml:space="preserve">
+    <value>StartAngle は右方向を基準に時計回りで円弧の始点を指定します。SweepAngle は円弧の広がりを度単位で指定します。IsDirectionReversed で最小値と最大値の位置を入れ替えます。BandsSource をバインドしてしきい値を設定し、UseActiveBandColor を有効にして現在の帯の色で塗りつぶします。</value>
+  </data>
+  <data name="RadialGaugeBatteryExample.Header" xml:space="preserve">
+    <value>バッテリー残量</value>
+  </data>
+  <data name="SalesPerformancePage.Title" xml:space="preserve">
+    <value>売上実績</value>
+  </data>
+  <data name="SalesPerformancePage.Description" xml:space="preserve">
+    <value>小売売上高を計画と比較し、どの市場と販売チャネルが差の要因になっているかを確認します。</value>
+  </data>
+  <data name="SalesPerformancePage.ApiNotes" xml:space="preserve">
+    <value>両方のフィルターがすべてのグラフに適用されます。折れ線グラフでは純売上高を計画と比較します。積み上げ棒グラフは各地域が月ごとの予実差にどれだけプラスまたはマイナスに寄与したかを示します。ヒートマップには全注文に占める返品注文の割合が表示され、まだ開設されていないチャネルは空白になります。</value>
+  </data>
+  <data name="SalesPerformanceRevenueExample.Header" xml:space="preserve">
+    <value>純売上高と計画の比較</value>
+  </data>
+  <data name="SalesPerformanceVarianceExample.Header" xml:space="preserve">
+    <value>地域別の月次予実差</value>
+  </data>
+  <data name="SalesPerformanceReturnsExample.Header" xml:space="preserve">
+    <value>チャネル別の返品率</value>
+  </data>
+  <data name="SankeyChartPage.Title" xml:space="preserve">
+    <value>サンキー図</value>
+  </data>
+  <data name="SankeyChartPage.Description" xml:space="preserve">
+    <value>集客チャネルからランディング ページを経て最終結果に至るまでの訪問者の流れをたどります。</value>
+  </data>
+  <data name="SankeyChartPage.ApiNotes" xml:space="preserve">
+    <value>一意のノード キーと重み付きリンクを持つ SankeyChartData をバインドします。重みが正のリンクは有向非巡回グラフを構成する必要があります。ノードやリボンにポインターを合わせるか、方向キーを使って流れを確認します。</value>
+  </data>
+  <data name="SankeyChartFlowExample.Header" xml:space="preserve">
+    <value>Web サイトの集客経路</value>
+  </data>
+  <data name="ScatterChartPage.Title" xml:space="preserve">
+    <value>散布図</value>
+  </data>
+  <data name="ScatterChartPage.Description" xml:space="preserve">
+    <value>対になった測定値を比較し、リクエスト サイズと待機時間の関係を調べます。</value>
+  </data>
+  <data name="ScatterChartPage.ApiNotes" xml:space="preserve">
+    <value>ScatterChartData のスナップショットをバインドします。点の X 値と Y 値には有限の数値を使い、点は任意の順序で指定できます。点にポインターを合わせるか、グラフにフォーカスを移して方向キーを使い、点の詳細を確認します。</value>
+  </data>
+  <data name="ScatterChartRequestExample.Header" xml:space="preserve">
+    <value>リクエスト サイズと待機時間の関係</value>
+  </data>
+  <data name="ScatterChartSubtleExample.Header" xml:space="preserve">
+    <value>軸を控えめに表示した散布図</value>
+  </data>
+  <data name="ScatterChartSubtleExample.Description" xml:space="preserve">
+    <value>薄い軸ラベルと小さなマーカーを使い、目盛線を省いたコンパクトな表示です。</value>
+  </data>
+  <data name="SpiderChartPage.Title" xml:space="preserve">
+    <value>レーダー チャート</value>
+  </data>
+  <data name="SpiderChartPage.Description" xml:space="preserve">
+    <value>2 種類のノート PC 構成の強みを 6 つの観点から比較します。</value>
+  </data>
+  <data name="SpiderChartPage.ApiNotes" xml:space="preserve">
+    <value>3 本以上の軸を持つ SpiderChartData のスナップショットをバインドします。各軸にはそれぞれ数値範囲があります。軸にポインターを合わせるか、方向キーを使うと、その軸上の全系列の値を確認できます。</value>
+  </data>
+  <data name="SpiderChartComparisonExample.Header" xml:space="preserve">
+    <value>ノート PC の比較</value>
+  </data>
+  <data name="SunburstChartPage.Title" xml:space="preserve">
+    <value>サンバースト</value>
+  </data>
+  <data name="SunburstChartPage.Description" xml:space="preserve">
+    <value>中心のワークスペースから外側のリングのファイルまで、フォルダー サイズを階層ごとに確認します。セグメントにポインターを合わせると詳細が表示され、選択するとそのフォルダーにズームします。</value>
+  </data>
+  <data name="SunburstChartPage.ApiNotes" xml:space="preserve">
+    <value>HierarchyChartData のスナップショットをバインドします。MaxDepth でリング数の上限を、StartAngle で最初のセグメントの回転角を指定します。方向キーで確認し、Enter キーで下の階層に移動します。</value>
+  </data>
+  <data name="SunburstChartFolderExample.Header" xml:space="preserve">
+    <value>ワークスペース内のフォルダー サイズ</value>
+  </data>
+  <data name="SystemMonitorPage.Title" xml:space="preserve">
+    <value>システム モニター</value>
+  </data>
+  <data name="SystemMonitorPage.Description" xml:space="preserve">
+    <value>この PC の CPU 負荷と物理メモリの使用状況を監視します。ネットワーク スループットの項目を展開すると転送速度が表示されます。</value>
+  </data>
+  <data name="SystemMonitorPage.ApiNotes" xml:space="preserve">
+    <value>ページがサンプリングを管理し、両方のグラフを同時に一時停止します。ネットワーク速度は、使用中のアダプターの連続するカウンター値の差から算出します。グラフは選択した期間の履歴を表示し、直近のピークに合わせて目盛りを調整します。</value>
+  </data>
+  <data name="SystemMonitorMonitorExample.Header" xml:space="preserve">
+    <value>CPU と物理メモリ</value>
+  </data>
+  <data name="TreemapChartPage.Title" xml:space="preserve">
+    <value>ツリーマップ</value>
+  </data>
+  <data name="TreemapChartPage.Description" xml:space="preserve">
+    <value>タイルを選ぶとフォルダーに移動し、右クリックするとフォルダーのコマンドが表示されます。方向キーで確認し、Enter キーで開きます。Shift+F10 でメニューを表示できます。パス内のフォルダーを選ぶと上位の表示に戻ります。</value>
+  </data>
+  <data name="TreemapChartPage.ApiNotes" xml:space="preserve">
+    <value>Layout には組み込みのレイアウト方式または ITreemapLayout の実装を指定します。HierarchyChartData のスナップショットをバインドし、遅延読み込みする枝には子項目が利用可能になるまで既知の合計値を指定します。</value>
+  </data>
+  <data name="TreemapChartFolderExample.Header" xml:space="preserve">
+    <value>ワークスペース内のフォルダー サイズ</value>
+  </data>
+  <data name="VerticalUsageBarPage.Title" xml:space="preserve">
+    <value>使用量バー</value>
+  </data>
+  <data name="VerticalUsageBarPage.Description" xml:space="preserve">
+    <value>リソースの使用量や、複数の項目が容量をどのように分け合っているかを表示します。メーターの各区分にポインターを合わせると値を確認できます。</value>
+  </data>
+  <data name="VerticalUsageBarPage.ApiNotes" xml:space="preserve">
+    <value>IsCompact を使うとダッシュボードに収まる塗りつぶしのバーになります。SegmentGap は各項目と、残りの容量を示す中間色の区分の間に隙間を設けます。ShowLegend で項目名と値を追加します。メインの表示値は Value と ValueText で個別に指定できます。</value>
+  </data>
+  <data name="VerticalUsageBarSegmentedExample.Header" xml:space="preserve">
+    <value>コンパクトな容量メーター</value>
+  </data>
+  <data name="VerticalUsageBarSingleExample.Header" xml:space="preserve">
+    <value>単一の値と省略可能なフッター</value>
+  </data>
+  <data name="VerticalUsageBarStackedExample.Header" xml:space="preserve">
+    <value>ストレージ使用量の積み上げ表示</value>
+  </data>
+  <data name="WebAnalyticsPage.Title" xml:space="preserve">
+    <value>Web 分析</value>
+  </data>
+  <data name="WebAnalyticsPage.Description" xml:space="preserve">
+    <value>Northline Outfitters  /  デモ プロパティ</value>
+  </data>
+  <data name="WebAnalyticsPage.ApiNotes" xml:space="preserve">
+    <value>日付ピッカーとチャネル セレクターで全レポートを絞り込みます。傾向には LineChart、時間帯別のアクティビティには HeatmapChart、購入手続きの各段階には FunnelChart を使います。</value>
+  </data>
+  <data name="Styling" xml:space="preserve">
+    <value>スタイルの設定</value>
+  </data>
+  <data name="StylingTitle" xml:space="preserve">
+    <value>{0} のスタイル設定</value>
+    <comment>{0} is the chart control type name.</comment>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="GoToPreview" xml:space="preserve">
+    <value>プレビューに移動</value>
+  </data>
+  <data name="StyleExample" xml:space="preserve">
+    <value>XAML スタイルの使用例</value>
+  </data>
+  <data name="StyleHeading" xml:space="preserve">
+    <value>XAML スタイル</value>
+  </data>
+  <data name="SharedStyling" xml:space="preserve">
+    <value>共通のスタイル設定</value>
+  </data>
+  <data name="CopyXaml" xml:space="preserve">
+    <value>XAML をコピー</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>コピーしました</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>コピーできませんでした</value>
+  </data>
+</root>
