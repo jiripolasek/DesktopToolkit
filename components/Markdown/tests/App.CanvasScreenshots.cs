@@ -1062,10 +1062,8 @@ public partial class App
     {
         var surface = (Grid)VisualTreeHelper.GetChild(editor, 0);
         var toolbar = (DropDownButton)page.FindName("ParagraphStyles");
-        var source = (TextBox)page.FindName("SourceEditor");
         var open = Visuals<AppBarButton>(page)
             .Single(b => Microsoft.UI.Xaml.Automation.AutomationProperties.GetAutomationId(b) == "CanvasEditSource");
-        var close = (AppBarButton)page.FindName("CloseSourceButton");
         var host = (Grid)editor.Parent;
         editor.Width = editor.Height = double.NaN;
         host.Height = 255;
@@ -1090,6 +1088,7 @@ public partial class App
             await save($"editor-focused-{theme}.png");
             var focused = (SolidColorBrush)surface.Background;
             Invoke(open);
+            var source = (TextBox)page.FindName("SourceEditor");
             await WaitFor(
                 () => source.FocusState != FocusState.Unfocused && surface.Background is null,
                 () => "Focus did not move to the source TextBox.");
@@ -1098,7 +1097,7 @@ public partial class App
                 () => border.Background is SolidColorBrush native && native.Color == focused.Color && native.Opacity == focused.Opacity,
                 () => $"Focused {theme} editor fill {focused.Color}, native TextBox fill {(border.Background as SolidColorBrush)?.Color}.");
             await save($"textbox-focused-{theme}.png");
-            Invoke(close);
+            Invoke((AppBarButton)page.FindName("CloseSourceButton"));
             await WaitFor(
                 () => editor.Input.FocusState != FocusState.Unfocused && surface.Background is SolidColorBrush,
                 () => "The focus fill did not return.");
