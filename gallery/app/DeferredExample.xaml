@@ -1,0 +1,36 @@
+<UserControl
+    x:Class="JPSoftworks.DesktopToolkit.Gallery.DeferredExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    HorizontalContentAlignment="Stretch"
+    VerticalContentAlignment="Stretch"
+    IsTabStop="False"
+    SizeChanged="OnSizeChanged">
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
+        <TextBlock
+            AutomationProperties.HeadingLevel="Level2"
+            Style="{ThemeResource SubtitleTextBlockStyle}"
+            Text="{x:Bind Example.Title, Mode=OneTime}"
+            TextWrapping="Wrap" />
+        <TextBlock
+            Grid.Row="1"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Text="{x:Bind Example.Description, Mode=OneTime}"
+            TextWrapping="Wrap" />
+        <Border
+            Grid.Row="2"
+            MinHeight="80"
+            Margin="0,4,0,0"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8">
+            <Button
+                x:Name="LoadButton"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Click="OnClick"
+                Content="Load example" />
+        </Border>
+    </Grid>
+</UserControl>
