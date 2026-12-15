@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="../../../eng/ControlTestTrace.cs" Link="ControlTestTrace.cs" />
     <Compile Include="../../../shared/WinUI.Navigation/ControlTestHelpers.cs" Link="Shared/ControlTestHelpers.cs" />
     <Compile Include="../../../shared/WinUI.Lifetime/ElementLifetime.cs" Link="Shared/ElementLifetime.cs" />
   </ItemGroup>

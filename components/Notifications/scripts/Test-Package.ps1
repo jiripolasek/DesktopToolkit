@@ -85,26 +85,29 @@ foreach ($mode in ($Flavor | Select-Object -Unique)) {
         Write-Host "Published $mode for $Architecture. Run on matching hardware to check the UI."
         continue
     }
-    $process = Start-Process -FilePath "$output/PackageConsumer.exe" -WorkingDirectory $output -WindowStyle Hidden -PassThru `
-        -RedirectStandardOutput "$app/results.log" -RedirectStandardError "$app/errors.log"
-    if ($CheckAnnouncements) {
-        $listener = Start-Process -FilePath "$work/CheckAnnouncements.exe" -ArgumentList $process.Id -WindowStyle Hidden -PassThru `
-            -RedirectStandardOutput "$app/announcements.log"
-    }
-    if (!$process.WaitForExit(90000)) {
-        $process.Kill()
-        throw "$mode consumer timed out. See $app."
-    }
-    Get-Content -LiteralPath "$app/results.log"
-    if ($process.ExitCode -ne 0 -or !(Select-String -Quiet -LiteralPath "$app/results.log" -Pattern '^PASS All [1-9][0-9]* notification tests$')) {
-        throw "$mode consumer failed ($($process.ExitCode)). $(Get-Content -Raw -LiteralPath "$app/errors.log")"
-    }
-    if ($CheckAnnouncements) {
-        if (!$listener.WaitForExit(10000)) {
-            $listener.Kill()
-            throw "$mode UI Automation listener timed out."
+    & "$root/eng/Invoke-ControlTest.ps1" -Slug notifications -Framework (@($assets.project.frameworks.Keys)[0]) -Architecture $Architecture `
+        -AssetsPath "$app/obj/project.assets.json" -OutputLog "$app/results.log" -ErrorLog "$app/errors.log" -Run {
+        $process = Start-Process -FilePath "$output/PackageConsumer.exe" -WorkingDirectory $output -WindowStyle Hidden -PassThru `
+            -RedirectStandardOutput "$app/results.log" -RedirectStandardError "$app/errors.log"
+        if ($CheckAnnouncements) {
+            $listener = Start-Process -FilePath "$work/CheckAnnouncements.exe" -ArgumentList $process.Id -WindowStyle Hidden -PassThru `
+                -RedirectStandardOutput "$app/announcements.log"
         }
-        Get-Content -LiteralPath "$app/announcements.log"
-        if ($listener.ExitCode) { throw "$mode announcement check failed." }
+        if (!$process.WaitForExit(90000)) {
+            $process.Kill()
+            throw "$mode consumer timed out. See $app."
+        }
+        Get-Content -LiteralPath "$app/results.log"
+        if ($process.ExitCode -ne 0 -or !(Select-String -Quiet -LiteralPath "$app/results.log" -Pattern '^PASS All [1-9][0-9]* notification tests$')) {
+            throw "$mode consumer failed ($($process.ExitCode)). $(Get-Content -Raw -LiteralPath "$app/errors.log")"
+        }
+        if ($CheckAnnouncements) {
+            if (!$listener.WaitForExit(10000)) {
+                $listener.Kill()
+                throw "$mode UI Automation listener timed out."
+            }
+            Get-Content -LiteralPath "$app/announcements.log"
+            if ($listener.ExitCode) { throw "$mode announcement check failed." }
+        }
     }
 }

@@ -33,7 +33,7 @@ try {
     }
     foreach ($component in ($components | Sort-Object -Stable { $_.slug -ne 'core' }, { $_.slug -eq 'controls' })) {
         if ($component.testProject) {
-            $settings = & dotnet msbuild $component.testProject '-getProperty:IsTestProject,TargetFrameworks'
+            $settings = & dotnet msbuild $component.testProject '-getProperty:IsTestProject,TargetFrameworks,MSBuildProjectExtensionsPath'
             if ($LASTEXITCODE -ne 0) { throw "Cannot resolve test targets for $($component.slug)." }
             $properties = ($settings | Out-String | ConvertFrom-Json).Properties
             if ($properties.IsTestProject -eq 'true') {
@@ -41,7 +41,20 @@ try {
             } else {
                 if (!$properties.TargetFrameworks) { throw "Missing test frameworks for $($component.slug)." }
                 foreach ($framework in ($properties.TargetFrameworks -split ';')) {
-                    Invoke-Dotnet @('run', '--project', $component.testProject, '-f', $framework, '-c', 'Release', "-p:Platform=$Platform", '--no-build')
+                    $testArgs = @('run', '--project', $component.testProject, '-f', $framework, '-c', 'Release', "-p:Platform=$Platform", '--no-build')
+                    if ($component.slug -notin 'dialogs', 'omnibox', 'notifications') {
+                        Invoke-Dotnet $testArgs
+                        continue
+                    }
+                    $assets = Join-Path $properties.MSBuildProjectExtensionsPath 'project.assets.json'
+                    & "$PSScriptRoot/Invoke-ControlTest.ps1" -Slug $component.slug -Framework $framework -Architecture $Platform -AssetsPath $assets -Run {
+                        param($stdout, $stderr)
+                        & dotnet @testArgs 1> $stdout 2> $stderr
+                        $code = $LASTEXITCODE
+                        Get-Content -LiteralPath $stdout
+                        Get-Content -LiteralPath $stderr | ForEach-Object { [Console]::Error.WriteLine($_) }
+                        if ($code -ne 0) { throw "$($component.slug) $framework failed with exit code $code." }
+                    }
                 }
             }
         }

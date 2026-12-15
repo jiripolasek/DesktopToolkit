@@ -117,16 +117,19 @@ if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -ine
 }
 $stdout = Join-Path $work 'consumer.log'
 $stderr = Join-Path $work 'consumer-error.log'
-$process = Start-Process -FilePath $executable -WorkingDirectory $publish -WindowStyle Hidden -PassThru `
-    -RedirectStandardOutput $stdout -RedirectStandardError $stderr
-if (!$process.WaitForExit(60000)) {
-    $process.Kill()
-    throw "The native consumer timed out. See $work."
-}
-Get-Content -LiteralPath $stdout
-if ($process.ExitCode -ne 0) {
-    throw "The native consumer failed ($($process.ExitCode)). $(Get-Content -Raw -LiteralPath $stderr)"
-}
-foreach ($check in $ExpectedChecks) {
-    if (!(Select-String -LiteralPath $stdout -SimpleMatch $check -Quiet)) { throw "The native consumer did not complete '$check'." }
+& "$root/eng/Invoke-ControlTest.ps1" -Slug $ComponentSlug -Framework $TargetFramework -Architecture $Architecture `
+    -AssetsPath "$consumer/obj/project.assets.json" -OutputLog $stdout -ErrorLog $stderr -Run {
+    $process = Start-Process -FilePath $executable -WorkingDirectory $publish -WindowStyle Hidden -PassThru `
+        -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    if (!$process.WaitForExit(60000)) {
+        $process.Kill()
+        throw "The native consumer timed out. See $work."
+    }
+    Get-Content -LiteralPath $stdout
+    if ($process.ExitCode -ne 0) {
+        throw "The native consumer failed ($($process.ExitCode)). $(Get-Content -Raw -LiteralPath $stderr)"
+    }
+    foreach ($check in $ExpectedChecks) {
+        if (!(Select-String -LiteralPath $stdout -SimpleMatch $check -Quiet)) { throw "The native consumer did not complete '$check'." }
+    }
 }
