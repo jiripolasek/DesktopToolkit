@@ -26,6 +26,30 @@ function Assert-ConsumerSetup($Metadata, $TestProject, $App) {
     }
 }
 
+function Assert-DialogsPackageSetup([string]$App) {
+    $component = "$root/components/Dialogs"
+    $metadata = ([xml](Get-Content -Raw -LiteralPath "$component/component.props")).Project.PropertyGroup
+    & "$component/$($metadata.ComponentPackageCheck)" -SetupDirectory $App
+    foreach ($file in 'App.xaml', 'App.xaml.cs', 'app.manifest', 'DialogsPackageConsumer.csproj') {
+        if (!(Test-Path -LiteralPath "$App/$file" -PathType Leaf)) { throw "dialogs is missing '$file'." }
+    }
+
+    $project = [xml](Get-Content -Raw -LiteralPath "$App/DialogsPackageConsumer.csproj")
+    $references = @($project.SelectNodes('//PackageReference') | Where-Object Include -like 'JPSoftworks.DesktopToolkit.*')
+    if ($references.Count -ne 1 -or $references[0].Include -cne $metadata.PackageId -or
+        $references[0].Version -cne '$(DialogsVersion)' -or $project.SelectSingleNode('//ProjectReference | //Compile[@Include]')) {
+        throw 'dialogs must consume only the Dialogs package and get Core transitively.'
+    }
+    $library = [xml](Get-Content -Raw -LiteralPath "$component/src/$($metadata.PackageId).csproj")
+    $assembly = $project.Project.PropertyGroup.AssemblyName
+    if (!$assembly -or $assembly -in $library.SelectNodes('//InternalsVisibleTo').Include) {
+        throw "dialogs must not grant internal access to '$assembly'."
+    }
+    if (Select-String -Quiet -LiteralPath "$App/App.xaml" -SimpleMatch 'JPSoftworks.DesktopToolkit') {
+        throw 'dialogs must start without optional Toolkit dictionaries.'
+    }
+}
+
 $folder = [IO.Directory]::CreateTempSubdirectory('toolkit-consumers-')
 try {
     foreach ($name in 'BreadcrumbsBar', 'Omnibox', 'Notifications') {
@@ -52,7 +76,8 @@ try {
             if ($_.Exception.Message -cne "notifications is missing linked test source 'ControlTestHelpers.cs'.") { throw }
         }
     }
-    Write-Host 'Passed package consumer setup for control tests.'
+    Assert-DialogsPackageSetup $folder.CreateSubdirectory('dialogs').FullName
+    Write-Host 'Passed control test and standalone Dialogs package setup.'
 } finally {
     if ($folder.Parent.FullName -eq [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath())) { $folder.Delete($true) }
 }

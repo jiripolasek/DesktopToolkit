@@ -2,6 +2,7 @@
   <Import Project="../../../eng/WinUI.ControlTests.props" />
 
   <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);PackageConsumer/**</DefaultItemExcludes>
     <RootNamespace>JPSoftworks.DesktopToolkit.Controls.Dialogs.ControlTests</RootNamespace>
   </PropertyGroup>
 

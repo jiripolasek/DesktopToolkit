@@ -23,3 +23,22 @@ dotnet publish components/Dialogs/tests/JPSoftworks.DesktopToolkit.Controls.Dial
     -p:UseArtifactsOutput=true "-p:ArtifactsPath=$artifacts/build" -warnaserror -o "$artifacts/control-tests"
 & "$artifacts/control-tests/JPSoftworks.DesktopToolkit.Controls.Dialogs.ControlTests.exe"
 ```
+
+## Verify the NuGet package
+
+From the repository root, build the local packages as described in the
+[installation guide](src/README.md#installation). Then run the standalone
+WinUI app against the Dialogs archive and its matching Core dependency.
+
+```powershell
+$dialogs = ./eng/Get-Components.ps1 | Where-Object slug -eq 'dialogs'
+$package = "artifacts/packages/$($dialogs.packageId).$($dialogs.version).nupkg"
+./components/Dialogs/scripts/Test-Package.ps1 -PackagePath $package -ColdRestore -Flavor Jit,Trimmed,Aot
+```
+
+The app uses the public API to check delayed selection in an in-app dialog
+and validation and owner focus in a modal window. It tests the optional
+button style and localization overrides after both default presentations.
+
+Routine PRs check the project setup without publishing it. Full CI runs
+the x64 Native AOT consumer through the package dispatcher.
