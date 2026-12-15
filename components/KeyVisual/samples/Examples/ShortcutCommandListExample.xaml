@@ -9,7 +9,7 @@
                 <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.KeyVisual/Themes/KeyVisualStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <Style
-                x:Key="CommandKeyStyle"
+                x:Key="CommandKeyVisualStyle"
                 BasedOn="{StaticResource SmallKeyVisualStyle}"
                 TargetType="keys:KeyVisual">
                 <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -36,7 +36,7 @@
                     Grid.Column="2"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Center"
-                    KeycapStyle="{StaticResource CommandKeyStyle}"
+                    KeycapStyle="{StaticResource CommandKeyVisualStyle}"
                     Shortcut="{x:Bind NewDocumentShortcut}" />
             </Grid>
         </ListViewItem>
@@ -55,7 +55,7 @@
                     Grid.Column="2"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Center"
-                    KeycapStyle="{StaticResource CommandKeyStyle}"
+                    KeycapStyle="{StaticResource CommandKeyVisualStyle}"
                     Shortcut="{x:Bind OpenProjectShortcut}" />
             </Grid>
         </ListViewItem>
@@ -74,7 +74,7 @@
                     Grid.Column="2"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Center"
-                    KeycapStyle="{StaticResource CommandKeyStyle}"
+                    KeycapStyle="{StaticResource CommandKeyVisualStyle}"
                     Shortcut="{x:Bind FindInFilesShortcut}" />
             </Grid>
         </ListViewItem>

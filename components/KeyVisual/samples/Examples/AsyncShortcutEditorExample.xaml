@@ -9,13 +9,19 @@
             <toolkit:SettingsCard.HeaderIcon>
                 <FontIcon Glyph="&#xE756;" />
             </toolkit:SettingsCard.HeaderIcon>
-            <keys:ShortcutEditor x:Name="LauncherEditor" AllowClear="True" />
+            <keys:ShortcutEditor
+                x:Name="LauncherEditor"
+                AllowClear="True"
+                AutomationProperties.Name="Change launcher shortcut" />
         </toolkit:SettingsCard>
         <toolkit:SettingsCard Header="Open search">
             <toolkit:SettingsCard.HeaderIcon>
                 <FontIcon Glyph="&#xE721;" />
             </toolkit:SettingsCard.HeaderIcon>
-            <keys:ShortcutEditor x:Name="SearchEditor" AllowClear="True" />
+            <keys:ShortcutEditor
+                x:Name="SearchEditor"
+                AllowClear="True"
+                AutomationProperties.Name="Change search shortcut" />
         </toolkit:SettingsCard>
     </StackPanel>
 </Page>

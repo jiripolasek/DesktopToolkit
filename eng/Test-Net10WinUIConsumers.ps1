@@ -46,11 +46,17 @@ $cases = [ordered]@{
 <charts:LineChart />
 <controls:CalendarDateRangePicker />
 <controls:SearchableDropDown />
+<controls:ShortcutEditor Shortcut="{x:Bind Shortcut}" />
+<controls:ShortcutPresenter Shortcut="{x:Bind Shortcut}" />
 <controls:Omnibox IsDisplayModeEnabled="True">
   <controls:Omnibox.DisplayContent>
     <controls:BreadcrumbsBar />
   </controls:Omnibox.DisplayContent>
 </controls:Omnibox>
+'@
+        WindowMembers = @'
+    public JPSoftworks.DesktopToolkit.Controls.KeyboardShortcut Shortcut { get; } =
+        new(Windows.System.VirtualKey.K, Windows.System.VirtualKeyModifiers.Control);
 '@
     }
 }
@@ -112,7 +118,7 @@ $($packageReferences -join [Environment]::NewLine)
   <StackPanel>$($case.Value.Controls)</StackPanel>
 </Window>
 "@ | Set-Content -LiteralPath (Join-Path $consumer 'MainWindow.xaml') -Encoding utf8
-        @'
+        @"
 using Microsoft.UI.Xaml;
 
 namespace WinUIConsumer;
@@ -133,8 +139,9 @@ public partial class App : Application
 public sealed partial class MainWindow : Window
 {
     public MainWindow() => this.InitializeComponent();
+$($case.Value.WindowMembers)
 }
-'@ | Set-Content -LiteralPath (Join-Path $consumer 'App.xaml.cs') -Encoding utf8
+"@ | Set-Content -LiteralPath (Join-Path $consumer 'App.xaml.cs') -Encoding utf8
 
         Push-Location -LiteralPath $consumer
         try {
@@ -146,7 +153,7 @@ public sealed partial class MainWindow : Window
         } finally { Pop-Location }
 
         $assets = Get-Content -LiteralPath (Join-Path $consumer 'obj/project.assets.json') -Raw | ConvertFrom-Json -AsHashtable
-        $expected = if ($case.Key -eq 'Combined') { $catalog | Where-Object slug -in 'controls', 'charts', 'date-time', 'breadcrumbs-bar', 'omnibox', 'searchable-flyouts' }
+        $expected = if ($case.Key -eq 'Combined') { $catalog | Where-Object slug -in 'controls', 'charts', 'date-time', 'breadcrumbs-bar', 'key-visual', 'omnibox', 'searchable-flyouts' }
             else { $references }
         foreach ($reference in $expected) {
             $identity = "$($reference.packageId)/$($reference.version)"

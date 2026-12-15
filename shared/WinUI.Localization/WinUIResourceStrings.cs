@@ -25,6 +25,8 @@ internal static class WinUIResourceStrings
     private static readonly ConditionalWeakTable<string, CompositeFormat?> CompositeFormats = new();
     private static readonly ConcurrentDictionary<string, bool> DateFormatValidity = new(StringComparer.Ordinal);
     private static readonly ConditionalWeakTable<FrameworkElement, Binding> DefaultNameBindings = new();
+    private static readonly ConditionalWeakTable<FrameworkElement, Binding> DefaultHelpTextBindings = new();
+    private static readonly ConditionalWeakTable<FrameworkElement, Binding> DefaultLabelBindings = new();
 
     private static Catalog? _catalog;
     private static ResourceCache? _cache;
@@ -92,35 +94,54 @@ internal static class WinUIResourceStrings
 
     public static void SetDefaultAutomationName(FrameworkElement element, string? name)
     {
-        var property = AutomationProperties.NameProperty;
+        SetDefaultAutomationValue(element, AutomationProperties.NameProperty, name, DefaultNameBindings,
+            !string.IsNullOrWhiteSpace(AutomationProperties.GetName(element)) || AutomationProperties.GetLabeledBy(element) is not null);
+    }
+
+    public static void SetDefaultAutomationHelpText(FrameworkElement element, string? helpText)
+    {
+        SetDefaultAutomationValue(element, AutomationProperties.HelpTextProperty, helpText, DefaultHelpTextBindings,
+            !string.IsNullOrWhiteSpace(AutomationProperties.GetHelpText(element)));
+    }
+
+    public static void SetDefaultAutomationLabel(FrameworkElement element, UIElement? label)
+    {
+        SetDefaultAutomationValue(element, AutomationProperties.LabeledByProperty, label, DefaultLabelBindings,
+            AutomationProperties.GetLabeledBy(element) is not null);
+    }
+
+    private static void SetDefaultAutomationValue(
+        FrameworkElement element,
+        DependencyProperty property,
+        object? value,
+        ConditionalWeakTable<FrameworkElement, Binding> bindings,
+        bool hasOverride)
+    {
         var binding = element.GetBindingExpression(property)?.ParentBinding;
-        if (DefaultNameBindings.TryGetValue(element, out var previous) && binding == previous)
+        if (bindings.TryGetValue(element, out var previous) && binding == previous)
         {
-            if (name is null)
+            if (value is null)
             {
                 element.ClearValue(property);
-                DefaultNameBindings.Remove(element);
+                bindings.Remove(element);
                 return;
             }
 
-            if (Equals(previous.Source, name))
+            if (Equals(previous.Source, value))
             {
                 return;
             }
         }
-        else if (name is null
-                 || binding is not null
-                 || element.ReadLocalValue(property) != DependencyProperty.UnsetValue
-                 || !string.IsNullOrWhiteSpace(AutomationProperties.GetName(element))
-                 || AutomationProperties.GetLabeledBy(element) is not null)
+        else if (value is null || hasOverride || binding is not null
+                 || element.ReadLocalValue(property) != DependencyProperty.UnsetValue)
         {
             return;
         }
 
-        // Replacing our binding with a local name gives the template or app ownership.
-        var next = new Binding { Source = name, Mode = BindingMode.OneTime };
+        // A replacement binding or local value belongs to the template or app.
+        var next = new Binding { Source = value, Mode = BindingMode.OneTime };
         element.SetBinding(property, next);
-        DefaultNameBindings.AddOrUpdate(element, next);
+        bindings.AddOrUpdate(element, next);
     }
 
     public static string FormatDefault(string name, params object[] args)

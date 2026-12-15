@@ -16,7 +16,10 @@
             <toolkit:SettingsCard.HeaderIcon>
                 <FontIcon Glyph="&#xE756;" />
             </toolkit:SettingsCard.HeaderIcon>
-            <keys:ShortcutEditor x:Name="LauncherEditor" AllowClear="{x:Bind ClearSwitch.IsOn, Mode=OneWay}" />
+            <keys:ShortcutEditor
+                x:Name="LauncherEditor"
+                AllowClear="{x:Bind ClearSwitch.IsOn, Mode=OneWay}"
+                AutomationProperties.Name="Change launcher shortcut" />
         </toolkit:SettingsCard>
         <toolkit:SettingsCard Header="Open search">
             <toolkit:SettingsCard.HeaderIcon>
@@ -25,6 +28,8 @@
             <keys:ShortcutEditor
                 x:Name="SearchEditor"
                 AllowClear="{x:Bind ClearSwitch.IsOn, Mode=OneWay}"
+                AutomationProperties.Name="Change search shortcut"
+                EditButtonStyle="{StaticResource DefaultButtonStyle}"
                 PreviewKeycapStyle="{StaticResource DefaultKeyVisualStyle}" />
         </toolkit:SettingsCard>
         <StackPanel x:Name="SampleOptions">

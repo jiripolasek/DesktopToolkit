@@ -22,7 +22,7 @@ component pages for their examples and development notes.
 
 See the [toolkit development guide](../../eng/README.md) for build prerequisites and shared commands.
 
-Run the Native AOT consumer from the repository root. The app references only Controls, edits and undoes a property change, checks both dialog layouts, and verifies menu cancellation and keyboard focus when BreadcrumbsBar is hosted by Omnibox.
+Run the Native AOT consumer from the repository root. The app references only Controls, edits and undoes a property change, checks both dialog layouts, and verifies menu cancellation and keyboard focus when BreadcrumbsBar is hosted by Omnibox. It also checks the shortcut editor's button style and keycaps as the shortcut changes.
 
 ```powershell
 $bundle = ./eng/Get-Components.ps1 | Where-Object slug -eq 'controls'

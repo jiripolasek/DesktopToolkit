@@ -83,8 +83,12 @@ The presenter orders the modifiers and primary key, and UI Automation reads them
                         KeycapStyle="{StaticResource SmallKeyVisualStyle}" />
 ```
 
-`KeycapStyle` applies to every keycap and defaults to the standard style when unset. A null shortcut clears
+`KeycapStyle` applies to every keycap. The toolkit's default is `DefaultKeyVisualStyle`. A null shortcut clears
 the display. Use `KeyVisual` for a standalone key such as an unmodified arrow.
+
+In the local preview after `0.1.0-preview.5`, set `KeySpacing` to adjust the gap between
+keycaps in device-independent pixels. The default is 4. For a compact hint, use
+`<keys:ShortcutPresenter Shortcut="{x:Bind ViewModel.OpenShortcut}" KeySpacing="2" />`.
 
 ## Edit a shortcut
 
@@ -175,3 +179,73 @@ The editor ignores late responses and rechecks the current combination on submis
 a replacement, the editor holds the confirmed draft until the callback reports the transaction's outcome.
 
 The gallery's **Async shortcut checks** sample uses simulated IPC delays.
+
+## Shortcut control templates
+
+In the local preview after `0.1.0-preview.5`, `ShortcutPresenter` and `ShortcutEditor` derive
+from WinUI `Control`. **Rebuild every app and library that uses these controls**, including
+consumers of the Controls bundle. Previously compiled `x:Bind` code can call `UserControl`
+members and throw when a shortcut changes if you replace only the runtime assemblies.
+
+The XAML tags, shortcut properties and `EditAsync()` stay the same. Change references
+such as `UserControl view = new ShortcutEditor();` to `Control view = new ShortcutEditor();`.
+For custom content, replace uses of inherited `UserControl.Content` with a `ControlTemplate`.
+Remove direct calls to the generated `InitializeComponent`, `Connect` and `GetBindingConnector`
+methods. WinUI loads the default templates automatically.
+
+Use `EditButtonStyle` to style the button that opens the dialog. Supply a WinUI `Style`
+targeting `Button`. Set it to `null` to restore `SubtleButtonStyle`. In the default template,
+set `Background`, `Foreground`, `BorderBrush`, `BorderThickness` and `CornerRadius` on that button
+style. The editor passes through padding, minimum height and alignment. The dialog actions keep
+their own styles.
+
+For example, show a standard WinUI button with neutral keycaps. Merge `KeyVisualStyles.xaml`
+as shown above for `DefaultKeyVisualStyle`. WinUI supplies `DefaultButtonStyle`.
+
+```xml
+<keys:ShortcutEditor Shortcut="{x:Bind ViewModel.ActivationShortcut, Mode=TwoWay}"
+                     EditButtonStyle="{StaticResource DefaultButtonStyle}"
+                     PreviewKeycapStyle="{StaticResource DefaultKeyVisualStyle}"
+                     AutomationProperties.Name="Change launcher shortcut" />
+```
+
+The controls no longer merge `KeyVisualStyles.xaml` into each instance's `Resources`. If you
+looked up a named style there, merge the dictionary into the page or app as shown above and
+look up the style in those resources.
+
+A null `ShortcutPresenter.KeycapStyle` now uses the implicit `KeyVisual` style in scope, including
+an app-wide override. Set `KeycapStyle="{StaticResource DefaultKeyVisualStyle}"` to pin the toolkit style.
+
+The editor forwards `AutomationProperties.LabeledBy`, `Name` and `HelpText` to the edit button
+unless the template supplies its own values. Use `LabeledBy` to associate a visible label with the
+button or give the editor a distinct name such as "Change launcher shortcut". A label takes precedence
+over the generated action name. Leave the help text unset to announce the current chord.
+
+After changing the language or the app's resource loader data, call
+`ToolkitLocalization.InvalidateStringResources()`. Open dialogs refresh their labels and
+feedback while preserving the draft and pending operations. Explicit strings and messages
+returned by the app's validator stay as supplied. Assigning a different `Strings` object
+affects the next dialog.
+
+For a vertical arrangement, replace the presenter's template and bind the panel's spacing
+to `KeySpacing`.
+
+```xml
+<keys:ShortcutPresenter Shortcut="{x:Bind ViewModel.OpenShortcut}" KeySpacing="8">
+    <keys:ShortcutPresenter.Template>
+        <ControlTemplate TargetType="keys:ShortcutPresenter">
+            <StackPanel x:Name="PART_Keys" Orientation="Vertical" Spacing="{TemplateBinding KeySpacing}" />
+        </ControlTemplate>
+    </keys:ShortcutPresenter.Template>
+</keys:ShortcutPresenter>
+```
+
+- The presenter fills an empty `Panel` named `PART_Keys`. Without it the presenter has no visible keycaps.
+- The editor opens its dialog from a `ButtonBase` named `PART_EditButton`. Keep the button in the tab
+  order. In a custom template, bind the button's `Style` to `EditButtonStyle` and provide an
+  appropriate fallback for a null style. If you omit the button, call `EditAsync()` from your
+  own action. The optional `PART_AssignText` (`TextBlock`) receives the localized assignment prompt.
+- The editor switches between `Assigned` and `Unassigned` in the `AssignmentStates` group. To show
+  the saved chord, bind a nested presenter's `Shortcut` and `KeycapStyle` to the editor's
+  `Shortcut` and `PreviewKeycapStyle` using `TemplateBinding`. The default template scopes the
+  accent keycap style to that preview.

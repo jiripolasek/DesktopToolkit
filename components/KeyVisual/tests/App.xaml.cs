@@ -6,6 +6,7 @@ using JPSoftworks.DesktopToolkit.Localization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Windows.System;
@@ -49,7 +50,14 @@ public sealed partial class App : Application
             this.NamedStylesUseValidationAndDisabledStates,
             this.ExposesKeyLabel,
             this.ShortcutPresenterUpdatesItsChordAndStyle,
+            this.ShortcutPresenterReappliesCurrentKeys,
+            this.ShortcutPresenterReusesKeycaps,
+            this.ShortcutEditorForwardsAutomationOverrides,
+            this.ShortcutEditorForwardsLabels,
+            this.ShortcutEditorReplacesItsAction,
+            this.ShortcutEditorStylesOnlyItsEditButton,
             this.VisibleShortcutLabelsFollowLanguageChanges,
+            this.OpenShortcutDialogFollowsLanguageChanges,
             this.DispatchedListenerFailureDoesNotInterruptShortcutRefresh,
             this.ShortcutEditorPreviewsHeldModifiersAndValidation,
             this.ShortcutEditorSavesValidDraftAndCancels,
@@ -120,10 +128,7 @@ public sealed partial class App : Application
     [WinRT.DynamicWindowsRuntimeCast(typeof(TextBlock))]
     private async Task KeycapStylesKeepLettersAndSymbolsSquare()
     {
-        var styles = new ResourceDictionary
-        {
-            Source = new Uri("ms-appx:///JPSoftworks.DesktopToolkit.Controls.KeyVisual/Themes/KeyVisualStyles.xaml"),
-        };
+        var styles = LoadKeycapStyles();
         (string Name, double Size)[] sizes = [("SmallKeyVisualStyle", 22), ("DefaultKeyVisualStyle", 26), ("LargeKeyVisualStyle", 48)];
         foreach (var (name, size) in sizes)
         {
@@ -150,10 +155,7 @@ public sealed partial class App : Application
 
     private async Task NamedStylesUseValidationAndDisabledStates()
     {
-        var styles = new ResourceDictionary
-        {
-            Source = new Uri("ms-appx:///JPSoftworks.DesktopToolkit.Controls.KeyVisual/Themes/KeyVisualStyles.xaml"),
-        };
+        var styles = LoadKeycapStyles();
         foreach (var name in new[] { "DefaultKeyVisualStyle", "SubtleKeyVisualStyle", "AccentKeyVisualStyle" })
         {
             var key = new KeyVisual { Content = "Tab", Style = (Style)styles[name], State = KeyVisualState.Warning };
@@ -196,13 +198,13 @@ public sealed partial class App : Application
         var presenter = new ShortcutPresenter { Shortcut = shortcut };
         await this.LoadElement(presenter);
 
-        var keys = (StackPanel)presenter.FindName("Keys");
-        var standard = (Style)presenter.Resources["DefaultKeyVisualStyle"];
-        var compact = (Style)presenter.Resources["SmallKeyVisualStyle"];
+        var keys = (StackPanel)VisualTreeHelper.GetChild(presenter, 0);
+        var styles = LoadKeycapStyles();
+        var compact = (Style)styles["SmallKeyVisualStyle"];
         object[] expected = [VirtualKey.LeftWindows, VirtualKey.Control, VirtualKey.Menu, VirtualKey.Shift, VirtualKey.Up];
         Check(
             keys.Children.OfType<KeyVisual>().Select(key => key.Content).SequenceEqual(expected)
-            && keys.Children.OfType<KeyVisual>().All(key => key.Style == standard),
+            && keys.Children.OfType<KeyVisual>().All(key => key.MinHeight == 26 && key.BackgroundSizing == BackgroundSizing.InnerBorderEdge),
             "The presenter did not render all keys in order with the default style.");
 
         var peer = FrameworkElementAutomationPeer.CreatePeerForElement(presenter);
@@ -218,10 +220,241 @@ public sealed partial class App : Application
             keys.Children.Count == 2 && keys.Children.OfType<KeyVisual>().All(key => key.Style == compact) && peer.GetName() == "Ctrl + N",
             "The presenter did not update the chord, style, and accessible name.");
         presenter.KeycapStyle = null;
-        Check(keys.Children.OfType<KeyVisual>().All(key => key.Style == standard), "Clearing the style did not restore the default.");
+        Check(
+            keys.Children.Count == 2 && keys.Children.OfType<KeyVisual>().All(key => key.MinHeight == 26),
+            "Clearing the style did not restore the default.");
 
         presenter.Shortcut = null;
         Check(keys.Children.Count == 0 && peer.GetName().Length == 0, "Clearing the shortcut left visible or accessible keys.");
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(StackPanel))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
+    private async Task ShortcutPresenterReappliesCurrentKeys()
+    {
+        var shortcut = new KeyboardShortcut(VirtualKey.K, VirtualKeyModifiers.Control);
+        var presenter = new ShortcutPresenter { Shortcut = shortcut };
+        await this.LoadElement(presenter);
+        var original = (StackPanel)VisualTreeHelper.GetChild(presenter, 0);
+        Check(original.Spacing == 4 && original.Children.Count == 2, "The default chord layout is incorrect.");
+
+        presenter.Template = (ControlTemplate)this.Resources["EmptyPresenter"];
+        presenter.ApplyTemplate();
+        presenter.Shortcut = new KeyboardShortcut(VirtualKey.P, VirtualKeyModifiers.Menu | VirtualKeyModifiers.Shift);
+        var peer = FrameworkElementAutomationPeer.CreatePeerForElement(presenter);
+        Check(peer.GetName() == "Alt + Shift + P", "A template without a panel lost the accessible chord.");
+
+        presenter.Template = (ControlTemplate)this.Resources["AlternatePresenter"];
+        var keys = (StackPanel)ApplyTemplate(presenter).FindName("PART_Keys");
+        Check(keys.Spacing == 12 && keys.Children.Count == 3, "The replacement panel did not receive the current chord.");
+        var first = (KeyVisual)keys.Children[0];
+        Check(first.MinHeight == 36, "A null keycap style ignored the implicit style in scope.");
+        presenter.KeycapStyle = (Style)LoadKeycapStyles()["DefaultKeyVisualStyle"];
+        Check(first.MinHeight == 26, "An explicit keycap style did not override the implicit style.");
+        presenter.ClearValue(ShortcutPresenter.KeycapStyleProperty);
+        Check(first.MinHeight == 36, "Clearing the keycap style did not restore the implicit style.");
+        presenter.Shortcut = null;
+        Check(keys.Children.Count == 0 && original.Children.Count == 2, "The presenter updated a detached panel.");
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(StackPanel))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
+    private async Task ShortcutPresenterReusesKeycaps()
+    {
+        var presenter = new ShortcutPresenter
+        {
+            Shortcut = new KeyboardShortcut(VirtualKey.P, VirtualKeyModifiers.Control),
+            KeySpacing = 8,
+        };
+        await this.LoadElement(presenter);
+        var keys = (StackPanel)VisualTreeHelper.GetChild(presenter, 0);
+        var modifier = (KeyVisual)keys.Children[0];
+        var primary = (KeyVisual)keys.Children[1];
+        Check(keys.Spacing == 8, "Initial key spacing was ignored.");
+
+        presenter.KeySpacing = 0;
+        presenter.Shortcut = new KeyboardShortcut(VirtualKey.K, VirtualKeyModifiers.Control);
+        Check(
+            keys.Spacing == 0 && keys.Children[0] == modifier && keys.Children[1] == primary
+            && Equals(primary.Content, VirtualKey.K),
+            "Changing a chord replaced existing keycaps or ignored the new spacing.");
+
+        presenter.KeycapStyle = (Style)LoadKeycapStyles()["SmallKeyVisualStyle"];
+        presenter.ClearValue(ShortcutPresenter.KeySpacingProperty);
+        presenter.Shortcut = new KeyboardShortcut(VirtualKey.K, VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift);
+        Check(
+            keys.Spacing == 4 && keys.Children.Count == 3 && keys.Children[0] == modifier
+            && keys.Children.OfType<KeyVisual>().All(key => key.MinHeight == 22),
+            "Adding a modifier lost the compact style or the default spacing.");
+
+        presenter.Shortcut = new KeyboardShortcut(VirtualKey.P, VirtualKeyModifiers.Control);
+        presenter.KeycapStyle = null;
+        Check(
+            keys.Children.Count == 2 && keys.Children[0] == modifier && keys.Children[1] == primary
+            && Equals(primary.Content, VirtualKey.P) && primary.MinHeight == 26,
+            "Removing a modifier left a stale keycap or style.");
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+    private async Task ShortcutEditorForwardsAutomationOverrides()
+    {
+        var editor = new ShortcutEditor();
+        AutomationProperties.SetName(editor, "Change print shortcut");
+        await this.LoadElement(editor);
+        var button = (Button)ApplyTemplate(editor).FindName("PART_EditButton");
+        var peer = FrameworkElementAutomationPeer.CreatePeerForElement(button);
+        Check(peer.GetName() == "Change print shortcut", "The action ignored the editor's accessible name.");
+
+        AutomationProperties.SetName(editor, "Print PDF");
+        AutomationProperties.SetHelpText(editor, "Choose a shortcut");
+        editor.Shortcut = new KeyboardShortcut(VirtualKey.P, VirtualKeyModifiers.Control);
+        ToolkitLocalization.InvalidateStringResources();
+        Check(peer.GetName() == "Print PDF" && peer.GetHelpText() == "Choose a shortcut",
+            "The action lost the editor's overrides on refresh.");
+
+        editor.ClearValue(AutomationProperties.NameProperty);
+        editor.ClearValue(AutomationProperties.HelpTextProperty);
+        Check(peer.GetName() == "Edit shortcut" && peer.GetHelpText() == "Ctrl + P",
+            "Clearing the editor's overrides did not restore the current action and chord.");
+
+        AutomationProperties.SetHelpText(button, "Ctrl + P");
+        editor.Shortcut = null;
+        Check(peer.GetHelpText() == "Ctrl + P", "A local help override matching the old chord was overwritten.");
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+    private async Task ShortcutEditorForwardsLabels()
+    {
+        var label = new TextBlock { Text = "Print" };
+        var editor = new ShortcutEditor();
+        AutomationProperties.SetLabeledBy(editor, label);
+        await this.LoadElement(editor);
+        var button = (Button)ApplyTemplate(editor).FindName("PART_EditButton");
+        Check(AutomationProperties.GetLabeledBy(button) == label && string.IsNullOrEmpty(AutomationProperties.GetName(button)),
+            "The default action name masked the initial label.");
+
+        var replacement = new TextBlock { Text = "Print PDF" };
+        AutomationProperties.SetLabeledBy(editor, replacement);
+        editor.Shortcut = new KeyboardShortcut(VirtualKey.P, VirtualKeyModifiers.Control);
+        ToolkitLocalization.InvalidateStringResources();
+        Check(AutomationProperties.GetLabeledBy(button) == replacement && string.IsNullOrEmpty(AutomationProperties.GetName(button))
+              && AutomationProperties.GetHelpText(button) == "Ctrl + P",
+            "A shortcut or language change lost the label or chord.");
+
+        editor.ClearValue(AutomationProperties.LabeledByProperty);
+        Check(AutomationProperties.GetLabeledBy(button) is null && AutomationProperties.GetName(button) == "Edit shortcut",
+            "Clearing the editor label did not restore the action name.");
+        AutomationProperties.SetLabeledBy(editor, label);
+        Check(string.IsNullOrEmpty(AutomationProperties.GetName(button)), "The previous action name masked a new label.");
+        AutomationProperties.SetLabeledBy(button, label);
+        AutomationProperties.SetLabeledBy(editor, replacement);
+        Check(AutomationProperties.GetLabeledBy(button) == label, "A local label matching the previous label was overwritten.");
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
+    private async Task ShortcutEditorReplacesItsAction()
+    {
+        var editor = new ShortcutEditor();
+        await this.LoadElement(editor);
+        var root = ApplyTemplate(editor);
+        var original = (Button)root.FindName("PART_EditButton");
+        Check(!editor.IsTabStop && original.IsTabStop, "The edit button should be the only tab stop.");
+        Check(
+            VisualStateManager.GetVisualStateGroups(root).Single().CurrentState.Name == "Unassigned",
+            "The empty editor did not show the assignment prompt.");
+
+        AutomationProperties.SetName(editor, "Open launcher");
+        AutomationProperties.SetHelpText(editor, "Launcher binding");
+        editor.Template = (ControlTemplate)this.Resources["AlternateEditor"];
+        var button = (Button)ApplyTemplate(editor).FindName("PART_EditButton");
+        editor.Shortcut = new KeyboardShortcut(VirtualKey.J, VirtualKeyModifiers.Control);
+        ToolkitLocalization.InvalidateStringResources();
+        Check(
+            AutomationProperties.GetName(button) == "Record binding"
+            && AutomationProperties.GetHelpText(button) == "Choose a new shortcut",
+            "Refreshing the shortcut replaced template-owned automation text.");
+
+        var oldClick = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        original.Click += (_, _) => oldClick.TrySetResult();
+        Invoke(original);
+        await oldClick.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Check(editor.ActiveDialog is null, "The detached button still opened the editor.");
+
+        Invoke(button);
+        await WaitUntil(() => editor.ActiveDialog?.Content is ShortcutCaptureView { IsLoaded: true });
+        var dialog = editor.ActiveDialog!;
+        try
+        {
+            editor.ClearValue(Control.TemplateProperty);
+            root = ApplyTemplate(editor);
+            Check(
+                editor.ActiveDialog == dialog && VisualStateManager.GetVisualStateGroups(root).Single().CurrentState.Name == "Assigned",
+                "Restoring the default template lost the dialog or the saved shortcut.");
+        }
+        finally
+        {
+            dialog.Hide();
+            await WaitUntil(() => editor.ActiveDialog is null);
+        }
+
+        static void Invoke(Button button)
+        {
+            var peer = FrameworkElementAutomationPeer.CreatePeerForElement(button);
+            ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
+        }
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
+    private async Task ShortcutEditorStylesOnlyItsEditButton()
+    {
+        var accent = (Style)this.Resources["AccentButtonStyle"];
+        var subtle = (Style)this.Resources["SubtleButtonStyle"];
+        var editor = new ShortcutEditor { EditButtonStyle = accent, AllowClear = true };
+        var other = new ShortcutEditor();
+        await this.LoadElement(editor);
+        await this.LoadElement(other);
+
+        var button = (Button)ApplyTemplate(editor).FindName("PART_EditButton");
+        var otherButton = (Button)ApplyTemplate(other).FindName("PART_EditButton");
+        Check(button.Style == accent, "The initial edit button style was ignored.");
+        Check(otherButton.Style == subtle, "The style affected another editor or the default is not subtle.");
+        editor.Shortcut = new KeyboardShortcut(VirtualKey.P, VirtualKeyModifiers.Control);
+        Check(button.Style == accent && AutomationProperties.GetHelpText(button) == "Ctrl + P",
+            "Assigning a shortcut changed the edit button style or lost the accessible chord.");
+
+        editor.EditButtonStyle = (Style)this.Resources["RoundedEditButtonStyle"];
+        Check(button.CornerRadius.TopLeft == 12, "The template masked the corner radius from the edit button style.");
+        editor.EditButtonStyle = null;
+        Check(button.Style == subtle, "Null did not restore the subtle button template.");
+        editor.EditButtonStyle = accent;
+        Check(button.Style == accent, "The button did not pick up a new style.");
+
+        editor.Template = (ControlTemplate)this.Resources["AlternateEditor"];
+        var customButton = (Button)ApplyTemplate(editor).FindName("PART_EditButton");
+        Check(customButton.Style != accent, "The editor overrode the custom template's button style.");
+        editor.ClearValue(Control.TemplateProperty);
+        button = (Button)ApplyTemplate(editor).FindName("PART_EditButton");
+        Check(button.Style == accent, "Restoring the default template lost the edit button style.");
+
+        var edit = editor.EditAsync();
+        var (dialog, capture) = await GetDialog(editor);
+        try
+        {
+            var clear = (Button)capture.FindName("ClearButton");
+            Check(clear.Style == subtle, "The edit button style leaked into the capture dialog.");
+            editor.ClearValue(ShortcutEditor.EditButtonStyleProperty);
+            Check(button.Style == subtle && editor.ActiveDialog == dialog,
+                "Clearing the button style changed the dialog or lost the default template.");
+        }
+        finally
+        {
+            dialog.Hide();
+            await edit.WaitAsync(TimeSpan.FromSeconds(5));
+        }
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
@@ -239,15 +472,15 @@ public sealed partial class App : Application
             await this.LoadElement(assigned);
             await this.LoadElement(unassigned);
 
-            var preview = (ShortcutPresenter)assigned.FindName("AssignedPreview");
-            var keys = (StackPanel)preview.FindName("Keys");
+            var preview = (ShortcutPresenter)ApplyTemplate(assigned).FindName("AssignedPreview");
+            var keys = (StackPanel)VisualTreeHelper.GetChild(preview, 0);
             var controlKey = keys.Children.OfType<KeyVisual>().First();
             var keyPresenter = (KeyCharPresenter)ApplyTemplate(controlKey).Children.Single();
             var keyText = (TextBlock)ApplyTemplate(keyPresenter).FindName("KeyText");
-            var assignText = (TextBlock)unassigned.FindName("AssignText");
+            var assignText = (TextBlock)ApplyTemplate(unassigned).FindName("PART_AssignText");
             var chordPeer = FrameworkElementAutomationPeer.CreatePeerForElement(preview);
-            var editPeer = FrameworkElementAutomationPeer.CreatePeerForElement((Button)assigned.FindName("EditButton"));
-            var assignPeer = FrameworkElementAutomationPeer.CreatePeerForElement((Button)unassigned.FindName("EditButton"));
+            var editPeer = FrameworkElementAutomationPeer.CreatePeerForElement((Button)ApplyTemplate(assigned).FindName("PART_EditButton"));
+            var assignPeer = FrameworkElementAutomationPeer.CreatePeerForElement((Button)ApplyTemplate(unassigned).FindName("PART_EditButton"));
             Check(
                 keyText.Text == "Ctrl" && chordPeer.GetName() == "Ctrl + P" && assignText.Text == "Assign shortcut",
                 "The shortcut labels did not start with the built-in text.");
@@ -263,6 +496,105 @@ public sealed partial class App : Application
             Check(
                 assignPeer.GetName() == assignText.Text && assignPeer.GetHelpText() == "No binding",
                 "The unassigned button did not refresh its name and preserve its explicit help text.");
+        }
+        finally
+        {
+            ToolkitLocalization.StringResourceLoader = previousLoader;
+        }
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(TextBlock))]
+    private async Task OpenShortcutDialogFollowsLanguageChanges()
+    {
+        var previousLoader = ToolkitLocalization.StringResourceLoader;
+        var labels = new Dictionary<string, string>();
+        var lookup = new TaskCompletionSource<ShortcutConflict?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var replacement = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var checks = 0;
+        var attempts = 0;
+        var editor = new ShortcutEditor
+        {
+            AllowClear = true,
+            DefaultShortcut = new KeyboardShortcut(VirtualKey.P, VirtualKeyModifiers.Control),
+            Strings = new ShortcutEditorStrings { CancelButtonText = "Discard" },
+            FindConflictAsync = (_, _) =>
+            {
+                checks++;
+                return lookup.Task;
+            },
+        };
+        await this.LoadElement(editor);
+
+        try
+        {
+            ToolkitLocalization.StringResourceLoader = new ShortcutLabelLoader(labels);
+            var edit = editor.EditAsync();
+            var (dialog, capture) = await GetDialog(editor);
+            try
+            {
+                var instructions = (TextBlock)capture.FindName("CaptureInstructions");
+                var reset = (Button)capture.FindName("ResetButton");
+                var clear = (Button)capture.FindName("ClearButton");
+                var surface = (ShortcutCaptureSurface)capture.FindName("CaptureSurface");
+                capture.CaptureKey(VirtualKey.K, VirtualKeyModifiers.Control);
+                var draft = capture.Draft;
+                labels["DialogTitle"] = "New title";
+                labels["SaveButtonText"] = "New save";
+                labels["CancelButtonText"] = "New cancel";
+                labels["ClearButtonText"] = "New clear";
+                labels["UseDefaultButtonText"] = "New reset";
+                labels["CaptureInstructions"] = "New instructions";
+                labels["CaptureName"] = "New input";
+                labels["CheckingMessage"] = "New check";
+                labels["KeyCtrl"] = "Strg";
+                await Task.Run(ToolkitLocalization.InvalidateStringResources);
+                await WaitUntil(() => Equals(dialog.Title, "New title"));
+                Check(
+                    dialog.PrimaryButtonText == "New save" && dialog.CloseButtonText == "Discard"
+                    && Equals(clear.Content, "New clear") && Equals(reset.Content, "New reset")
+                    && instructions.Text == "New instructions" && AutomationProperties.GetName(surface) == "New input"
+                    && AutomationProperties.GetHelpText(surface) == "Strg + K" && Feedback(capture) == "New check"
+                    && checks == 1 && !dialog.IsPrimaryButtonEnabled && capture.Draft == draft,
+                    "The open dialog lost its draft or did not refresh its labels and pending check.");
+
+                lookup.SetResult(new ShortcutConflict("search", "Search")
+                {
+                    TryReplaceAsync = () =>
+                    {
+                        attempts++;
+                        return replacement.Task;
+                    },
+                });
+                await WaitUntil(() => dialog.IsPrimaryButtonEnabled);
+                labels["ReplaceButtonText"] = "Confirm";
+                labels["ReplaceableConflictMessageFormat"] = "{1} for {0}";
+                ToolkitLocalization.InvalidateStringResources();
+                Check(
+                    dialog.PrimaryButtonText == "Confirm" && Feedback(capture) == "Confirm for Search" && checks == 1,
+                    "Refreshing the conflict prompt changed the offer or repeated the lookup.");
+
+                var submission = editor.TrySubmitDraftAsync(capture);
+                labels["ReplacingMessageFormat"] = "Moving {0}";
+                ToolkitLocalization.InvalidateStringResources();
+                Check(
+                    Feedback(capture) == "Moving Search" && !capture.IsEnabled && !dialog.IsPrimaryButtonEnabled,
+                    "Refreshing replacement progress interrupted the operation.");
+                replacement.SetResult(false);
+                Check(!await submission.WaitAsync(TimeSpan.FromSeconds(5)), "A failed replacement saved the shortcut.");
+                labels["ReplacementFailedMessageFormat"] = "Failed for {0}";
+                ToolkitLocalization.InvalidateStringResources();
+                Check(
+                    Feedback(capture) == "Failed for Search" && checks == 2 && attempts == 1
+                    && capture.Draft == draft && editor.Shortcut is null && dialog.IsPrimaryButtonEnabled,
+                    "Refreshing a failed replacement changed the draft or repeated an operation.");
+            }
+            finally
+            {
+                replacement.TrySetResult(false);
+                dialog.Hide();
+                await edit.WaitAsync(TimeSpan.FromSeconds(5));
+            }
         }
         finally
         {
@@ -295,7 +627,7 @@ public sealed partial class App : Application
             ToolkitLocalization.StringResourceLoader = new ShortcutLabelLoader(labels);
             var editor = new ShortcutEditor();
             await this.LoadElement(editor);
-            var label = (TextBlock)editor.FindName("AssignText");
+            var label = (TextBlock)ApplyTemplate(editor).FindName("PART_AssignText");
             Check(label.Text == "First", "The shortcut did not start with the initial label.");
 
             WinUIResourceStrings.ObserveChanges(
@@ -379,9 +711,9 @@ public sealed partial class App : Application
         };
         await this.LoadElement(editor);
 
-        var editButton = (Button)editor.FindName("EditButton");
+        var editButton = (Button)ApplyTemplate(editor).FindName("PART_EditButton");
         Check(
-            ((TextBlock)editor.FindName("AssignText")).Text == "Record binding"
+            ((TextBlock)ApplyTemplate(editor).FindName("PART_AssignText")).Text == "Record binding"
             && AutomationProperties.GetName(editButton) == "Record binding", "The assign label was not applied.");
         editor.Shortcut = shortcut;
         Check(AutomationProperties.GetName(editButton) == "Edit binding", "The edit label was not applied.");
@@ -467,7 +799,8 @@ public sealed partial class App : Application
         try
         {
             var presenter = (ShortcutPresenter)capture.FindName("CapturePreview");
-            var keys = (StackPanel)presenter.FindName("Keys");
+            await WaitUntil(() => presenter.IsLoaded);
+            var keys = (StackPanel)VisualTreeHelper.GetChild(presenter, 0);
             var surface = (ShortcutCaptureSurface)capture.FindName("CaptureSurface");
             var feedback = (TextBlock)capture.FindName("ValidationMessage");
             Check(
@@ -545,15 +878,16 @@ public sealed partial class App : Application
         };
         await this.LoadElement(editor);
 
-        var accent = (Style)editor.Resources["AccentKeyVisualStyle"];
-        var neutral = (Style)editor.Resources["DefaultKeyVisualStyle"];
-        var preview = (ShortcutPresenter)editor.FindName("AssignedPreview");
-        var previewKeys = (StackPanel)preview.FindName("Keys");
+        var styles = LoadKeycapStyles();
+        var neutral = (Style)styles["DefaultKeyVisualStyle"];
+        var preview = (ShortcutPresenter)ApplyTemplate(editor).FindName("AssignedPreview");
+        var previewKeys = (StackPanel)VisualTreeHelper.GetChild(preview, 0);
         Check(
             preview.Shortcut == original && AutomationProperties.GetAccessibilityView(preview) == AccessibilityView.Raw,
             "The editor did not give its presenter the assigned shortcut or keep the button's accessible label.");
         Check(
-            previewKeys.Children.Count == 2 && previewKeys.Children.OfType<KeyVisual>().All(key => key.Style == accent),
+            previewKeys.Children.Count == 2
+            && previewKeys.Children.OfType<KeyVisual>().All(key => key.BackgroundSizing == BackgroundSizing.OuterBorderEdge),
             "The assigned shortcut did not use accent keycaps by default.");
         editor.PreviewKeycapStyle = neutral;
         Check(
@@ -561,7 +895,8 @@ public sealed partial class App : Application
             "The assigned shortcut did not use the selected preview style.");
         editor.PreviewKeycapStyle = null;
         Check(
-            previewKeys.Children.OfType<KeyVisual>().All(key => key.Style == accent),
+            previewKeys.Children.Count == 2
+            && previewKeys.Children.OfType<KeyVisual>().All(key => key.BackgroundSizing == BackgroundSizing.OuterBorderEdge),
             "Clearing the preview style did not restore the accent style.");
         editor.PreviewKeycapStyle = neutral;
 
@@ -901,6 +1236,14 @@ public sealed partial class App : Application
         {
             opened.TrySetResult();
         }
+    }
+
+    private static ResourceDictionary LoadKeycapStyles()
+    {
+        return new ResourceDictionary
+        {
+            Source = new Uri("ms-appx:///JPSoftworks.DesktopToolkit.Controls.KeyVisual/Themes/KeyVisualStyles.xaml"),
+        };
     }
 
     private async Task<Grid> LoadKey(KeyVisual key)

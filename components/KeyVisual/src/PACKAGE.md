@@ -14,6 +14,13 @@ The package includes named keycap styles for compact hints and shortcut capture.
     - `ShortcutEditor` captures and edits shortcuts.
     - `KeyboardShortcut` represents a key and its modifiers.
 
+## Upgrading from 0.1.0-preview.5 or earlier
+
+`ShortcutEditor` and `ShortcutPresenter` now derive from WinUI `Control`. Rebuild all apps and
+libraries that use them, including compiled XAML bindings. Replacing only the runtime assemblies
+can cause an exception when a shortcut changes. Use `Control` for shared references and
+`ControlTemplate` for custom visuals.
+
 ## Documentation
 
 See the full guide for requirements, installation, and usage examples. [KeyVisual guide](https://desktoptoolkit.jiripolasek.com/components/key-visual/)
