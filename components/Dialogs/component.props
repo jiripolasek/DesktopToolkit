@@ -8,5 +8,6 @@
     <ComponentSlug>dialogs</ComponentSlug>
     <ComponentStage>preview</ComponentStage>
     <ComponentTestProject>tests/JPSoftworks.DesktopToolkit.Controls.Dialogs.ControlTests.csproj</ComponentTestProject>
+    <ComponentPackageCheck>scripts/Test-Package.ps1</ComponentPackageCheck>
   </PropertyGroup>
 </Project>
