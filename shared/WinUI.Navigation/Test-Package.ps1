@@ -66,37 +66,7 @@ if ($DotNetSdkVersion) {
     Copy-Item -LiteralPath "$root/global.json" -Destination $work
 }
 
-[xml]$config = @'
-<configuration>
-  <packageSources><clear /></packageSources>
-  <packageSourceMapping><clear /></packageSourceMapping>
-  <fallbackPackageFolders><clear /></fallbackPackageFolders>
-</configuration>
-'@
-function Add-PackageSource([string]$Name, [string]$Path, [string]$Pattern) {
-    $source = $config.CreateElement('add')
-    $source.SetAttribute('key', $Name)
-    $source.SetAttribute('value', $Path)
-    [void]$config.configuration.packageSources.AppendChild($source)
-    $mapping = $config.CreateElement('packageSource')
-    $mapping.SetAttribute('key', $Name)
-    $entry = $config.CreateElement('package')
-    $entry.SetAttribute('pattern', $Pattern)
-    [void]$mapping.AppendChild($entry)
-    [void]$config.configuration.packageSourceMapping.AppendChild($mapping)
-}
-
-Add-PackageSource 'packed' $package.DirectoryName 'JPSoftworks.DesktopToolkit.*'
-$cache = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE '.nuget/packages' }
-if (Test-Path -LiteralPath $cache -PathType Container) {
-    Add-PackageSource 'cached' (Resolve-Path -LiteralPath $cache).ProviderPath '*'
-}
-if (!$Offline) {
-    Add-PackageSource 'nuget.org' 'https://api.nuget.org/v3/index.json' '*'
-}
-$configPath = Join-Path $work 'NuGet.Config'
-$config.Save($configPath)
-
+. "$root/eng/PackageConsumer.ps1"
 $versions = ([xml](Get-Content -Raw -LiteralPath "$root/Directory.Packages.props")).Project.ItemGroup.PackageVersion
 $buildTools = ($versions | Where-Object Include -eq 'Microsoft.Windows.SDK.BuildTools').Version
 $analyzer = ($versions | Where-Object Include -eq 'Microsoft.Windows.SDK.BuildTools.WinUIAnalyzer').Version
@@ -104,13 +74,8 @@ $runtime = 'win-' + $Architecture.ToLowerInvariant()
 $publishArgs = @('publish', 'PackageConsumer.csproj', '-c', 'Release', '-r', $runtime, '-o', $publish, '-warnaserror',
     "-p:ConsumerTargetFramework=$TargetFramework", "-p:Platform=$Architecture", "-p:ControlPackageId=$($control.packageId)", "-p:ControlPackageVersion=$($control.version)",
     "-p:ConsumerWindowsAppSdkVersion=$WindowsAppSdkVersion", "-p:ConsumerBuildToolsVersion=$buildTools",
-    "-p:ConsumerAnalyzerVersion=$analyzer", "-p:RestoreConfigFile=$configPath", "-bl:$work/publish.binlog")
-if ($ColdRestore -or $Offline) {
-    $publishArgs += "-p:RestorePackagesPath=$work/n"
-}
-if ($Offline) {
-    $publishArgs += '-p:NuGetAudit=false'
-}
+    "-p:ConsumerAnalyzerVersion=$analyzer", "-bl:$work/publish.binlog")
+$publishArgs += New-ConsumerRestoreArguments $work $package.DirectoryName -ColdRestore:$ColdRestore -UseCachedSource -Offline:$Offline
 Push-Location $consumer
 try {
     & dotnet.exe @publishArgs
@@ -124,22 +89,10 @@ $expectedPackages = $packages | ForEach-Object { "$($_.packageId)/$($_.version)"
 $actualPackages = $assets.libraries.Keys | Where-Object { $_ -like 'JPSoftworks.DesktopToolkit.*' }
 $extra = $actualPackages | Where-Object { $_ -notin $expectedPackages }
 if ($extra) { throw "Unexpected toolkit dependencies in the $ComponentSlug consumer: $extra" }
-foreach ($reference in $packages) {
-    $identity = "$($reference.packageId)/$($reference.version)"
-    $archive = if ($reference.slug -eq $ComponentSlug) { $package.FullName }
-        else { Join-Path $package.DirectoryName "$($reference.packageId).$($reference.version).nupkg" }
-    $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA512).Hash
-    $expected = [Convert]::ToBase64String([Convert]::FromHexString($hash))
-    if ($assets.libraries[$identity].sha512 -cne $expected) {
-        throw "The restored $identity differs from the local package. Use -ColdRestore."
-    }
-}
-
 $required = @('App.xbf', 'PackageConsumer.pri', "$($control.packageId)/Themes/Generic.xbf")
 if ($ComponentSlug -eq 'omnibox') { $required += "$($control.packageId)/Themes/OmniboxEditorResources.xbf" }
-foreach ($path in $required) {
-    if (!(Test-Path -LiteralPath "$publish/$path" -PathType Leaf)) { throw "Missing $path in the published consumer." }
-}
+Assert-ConsumerPackages $assets $package.DirectoryName $expectedPackages $Flavor `
+    -Runtime $runtime -OutputDirectory $publish -Resources $required
 if ((Test-Path -LiteralPath "$publish/coreclr.dll") -or (Test-Path -LiteralPath "$publish/PackageConsumer.dll")) {
     throw 'The published consumer contains the managed app or CoreCLR.'
 }

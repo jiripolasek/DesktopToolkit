@@ -115,4 +115,18 @@ See [Add a Desktop Toolkit component](ADDING-A-COMPONENT.md) for the package, Ga
 
 The catalog lists each package and its version. The metadata check opens the packed NuGet archives and verifies their identity, metadata, and embedded assets. Pass a toolkit tag such as `-Tag v0.1.0-preview.4` to check the release set, or a component selector such as `-Tag charts/v0.1.0-preview.4` to check one package locally. Use `-PackageDirectory` to inspect a different output folder.
 
+For a standalone package consumer, follow the [PropertyGrid check](../components/PropertyGrid/scripts/Test-Package.ps1).
+Use a fresh project and publish directory for each configuration. Dot-source
+[PackageConsumer.ps1](PackageConsumer.ps1) and pass the arguments from
+`New-ConsumerRestoreArguments` to the existing build or publish. Use `-ColdRestore`
+to isolate the package cache.
+
+Pass the restored assets, required package versions and expected resources to
+`Assert-ConsumerPackages` before removing the cache. It verifies every Toolkit
+package in the target graph, including transitive dependencies. It compares
+the deployed JIT assemblies or the inputs recorded by
+[PackageConsumer.targets](PackageConsumer.targets) for trimming and Native AOT.
+Keep runtime checks in the component script. Run
+`./eng/tests/PackageConsumer.Tests.ps1` to exercise the verifier without a build.
+
 See the [release guide](RELEASING.md) for tagging and publishing the toolkit.

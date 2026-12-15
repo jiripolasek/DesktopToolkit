@@ -54,26 +54,9 @@ $gallerySdk = ($centralVersions | Where-Object Identity -eq 'Microsoft.WindowsAp
 $buildTools = ($centralVersions | Where-Object Identity -eq 'Microsoft.Windows.SDK.BuildTools').Version
 if (!$gallerySdk -or !$buildTools) { throw 'Missing Windows App SDK or Build Tools version.' }
 
-$config = Join-Path $validation 'NuGet.Config'
-$escaped = [Security.SecurityElement]::Escape($feed)
-@"
-<configuration>
-  <packageSources>
-    <clear />
-    <add key="charts" value="$escaped" />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="charts"><package pattern="$id" /><package pattern="$coreId" /></packageSource>
-    <packageSource key="nuget.org"><package pattern="*" /></packageSource>
-  </packageSourceMapping>
-</configuration>
-"@ | Set-Content -LiteralPath $config
-
-$restoreArgs = @("-p:RestoreConfigFile=$config")
-if ($ColdRestore) {
-    $restoreArgs += "-p:RestorePackagesPath=$validation/packages"
-}
+. "$root/eng/PackageConsumer.ps1"
+$restoreArgs = New-ConsumerRestoreArguments $validation $feed -ColdRestore:$ColdRestore
+$runtime = "win-$($Architecture.ToLowerInvariant())"
 
 function Invoke-Dotnet([string[]]$Arguments) {
     & dotnet @Arguments
@@ -88,29 +71,6 @@ function Invoke-Check([string]$Exe, [string[]]$Arguments, [int]$TimeoutSeconds =
         throw "Charts check timed out after $TimeoutSeconds seconds. See $validation."
     }
     if ($process.ExitCode -ne 0) { throw "Charts check failed with exit $($process.ExitCode). See $validation." }
-}
-
-function Assert-RestoredPackage([string]$AssetsPath, [string]$ExpectedFramework) {
-    $assets = Get-Content -LiteralPath $AssetsPath -Raw | ConvertFrom-Json
-    $library = $assets.libraries."$id/$version"
-    if ($library.type -ne 'package') { throw "Missing Charts package reference in $AssetsPath." }
-    $name = [IO.Path]::GetFileName($package)
-    $restored = $assets.packageFolders.PSObject.Properties.Name | ForEach-Object {
-        Join-Path $_ "$($library.path)/$($name.ToLowerInvariant())"
-    } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
-    if (!$restored -or (Get-FileHash -LiteralPath $restored).Hash -ne (Get-FileHash -LiteralPath $package).Hash) {
-        throw "The restored Charts artifact does not match $package."
-    }
-    if ($ExpectedFramework) {
-        $runtime = "win-$($Architecture.ToLowerInvariant())"
-        $target = $assets.targets.PSObject.Properties | Where-Object Name -like "$ExpectedFramework-windows*/$runtime"
-        $selected = $target.Value."$id/$version"
-        $expectedAsset = "lib/$ExpectedFramework-windows10.0.19041/$id.dll"
-        if ($expectedAsset -notin $selected.compile.PSObject.Properties.Name -or
-            $expectedAsset -notin $selected.runtime.PSObject.Properties.Name) {
-            throw "NuGet did not select $expectedAsset in $AssetsPath."
-        }
-    }
 }
 
 function Test-Standalone([string]$Framework, [bool]$Aot, [string]$WindowsAppSdkVersion) {
@@ -170,9 +130,17 @@ $sdkReference
     }
 
     $assetsPath = Join-Path $consumer 'obj/project.assets.json'
-    Assert-RestoredPackage $assetsPath $frameworkVersion
+    $assets = Get-Content -LiteralPath $assetsPath -Raw | ConvertFrom-Json -AsHashtable
+    $publishMode = if ($Aot) { 'Aot' } else { 'Jit' }
+    Assert-ConsumerPackages $assets $feed @("$id/$version", "$coreId/$($coreVersion[0])") $publishMode `
+        -Runtime $runtime -OutputDirectory (Split-Path -Parent $exe) -Resources App.xbf, ChartPage.xbf, ChartsPackageConsumer.pri
+    $target = $assets.targets.Keys -like "$frameworkVersion-windows*/$runtime" | Select-Object -First 1
+    $selected = $assets.targets[$target]["$id/$version"]
+    $expectedAsset = "lib/$frameworkVersion-windows10.0.19041/$id.dll"
+    if ($expectedAsset -notin $selected.compile.Keys -or $expectedAsset -notin $selected.runtime.Keys) {
+        throw "NuGet did not select $expectedAsset in $assetsPath."
+    }
     if (!$WindowsAppSdkVersion) {
-        $assets = Get-Content -LiteralPath $assetsPath -Raw | ConvertFrom-Json -AsHashtable
         if ($assets.libraries.Keys -like 'Microsoft.WindowsAppSDK/*') {
             throw "The $mode consumer restored the full Windows App SDK. See $assetsPath."
         }
@@ -191,10 +159,13 @@ $devOutput = Join-Path $validation 'dev'
 Invoke-Dotnet (@('build', $dev, '-c', 'Release', "-p:Platform=$Architecture", '-p:EnableSmokeTests=true',
     '-p:UseChartsPackage=true', "-p:ChartsPackageVersion=$version", '-p:UseArtifactsOutput=true',
     "-p:ArtifactsPath=$devOutput", "-bl:$validation/dev.binlog") + $restoreArgs)
-Assert-RestoredPackage (Join-Path $devOutput "obj/JPSoftworks.DesktopToolkit.Controls.Charts.DevApp/project.assets.json")
 $devExe = Get-ChildItem -LiteralPath (Join-Path $devOutput 'bin') -Filter 'JPSoftworks.DesktopToolkit.Controls.Charts.DevApp.exe' -Recurse -File |
     Select-Object -First 1
 if (!$devExe) { throw "The package smoke host was not built. See $validation." }
+$assetsPath = Join-Path $devOutput 'obj/JPSoftworks.DesktopToolkit.Controls.Charts.DevApp/project.assets.json'
+$assets = Get-Content -LiteralPath $assetsPath -Raw | ConvertFrom-Json -AsHashtable
+Assert-ConsumerPackages $assets $feed "$id/$version" Jit -Runtime $runtime -OutputDirectory $devExe.DirectoryName `
+    -Resources App.xbf, MainWindow.xbf, "$($devExe.BaseName).pri"
 $report = Join-Path $validation 'smoke-results.json'
 Invoke-Check $devExe.FullName @('--smoke-test', ('"' + $report + '"')) -TimeoutSeconds 180
 $results = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json

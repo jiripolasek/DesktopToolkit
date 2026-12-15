@@ -13,23 +13,7 @@ $buildTools = ($versions | Where-Object Include -eq 'Microsoft.Windows.SDK.Build
 $validation = [IO.Directory]::CreateTempSubdirectory('dt10-').FullName
 Write-Host "Validating .NET 10 WinUI consumers in $validation"
 
-[xml]$config = @'
-<configuration>
-  <packageSources>
-    <clear />
-    <add key="local-validation" value="" />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="local-validation"><package pattern="JPSoftworks.DesktopToolkit.*" /></packageSource>
-    <packageSource key="nuget.org"><package pattern="*" /></packageSource>
-  </packageSourceMapping>
-  <fallbackPackageFolders><clear /></fallbackPackageFolders>
-</configuration>
-'@
-$config.configuration.packageSources.add[0].SetAttribute('value', $packages)
-$configPath = Join-Path $validation 'NuGet.Config'
-$config.Save($configPath)
+. "$PSScriptRoot/PackageConsumer.ps1"
 @{ sdk = @{ version = $DotNetSdkVersion; rollForward = 'disable' } } | ConvertTo-Json |
     Set-Content -LiteralPath (Join-Path $validation 'global.json') -Encoding utf8
 foreach ($name in 'Directory.Build.props', 'Directory.Build.targets', 'Directory.Packages.props') {
@@ -100,6 +84,13 @@ $projectionSetting
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="$buildTools" PrivateAssets="all" />
 $($packageReferences -join [Environment]::NewLine)
   </ItemGroup>
+  <Target Name="PublishConsumerResources" BeforeTargets="ComputeResolvedFilesToPublishList" DependsOnTargets="`$(GenerateProjectPriFile)">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="`$(TargetDir)App.xbf" RelativePath="App.xbf" CopyToPublishDirectory="PreserveNewest" />
+      <ResolvedFileToPublish Include="`$(TargetDir)MainWindow.xbf" RelativePath="MainWindow.xbf" CopyToPublishDirectory="PreserveNewest" />
+      <ResolvedFileToPublish Include="`$(ProjectPriFullPath)" RelativePath="`$(ProjectPriFileName)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 </Project>
 "@ | Set-Content -LiteralPath (Join-Path $consumer 'WinUIConsumer.csproj') -Encoding utf8
         @'
@@ -143,24 +134,22 @@ $($case.Value.WindowMembers)
 }
 "@ | Set-Content -LiteralPath (Join-Path $consumer 'App.xaml.cs') -Encoding utf8
 
+        $restoreArgs = New-ConsumerRestoreArguments $consumer $packages -ColdRestore -CachePath $cache
         Push-Location -LiteralPath $consumer
         try {
             $sdk = & dotnet.exe --version
             if ($LASTEXITCODE -ne 0 -or $sdk -ne $DotNetSdkVersion) { throw "Expected SDK $DotNetSdkVersion, found $sdk." }
             & dotnet.exe publish WinUIConsumer.csproj -c Release -r win-x64 -p:Platform=x64 -o $publish -warnaserror -nr:false `
-                "-p:RestoreConfigFile=$configPath" "-p:RestorePackagesPath=$cache" "-bl:$consumer/publish.binlog"
+                @restoreArgs "-bl:$consumer/publish.binlog"
             if ($LASTEXITCODE -ne 0) { throw "The $($case.Key) $mode publish failed. See $consumer." }
         } finally { Pop-Location }
 
         $assets = Get-Content -LiteralPath (Join-Path $consumer 'obj/project.assets.json') -Raw | ConvertFrom-Json -AsHashtable
         $expected = if ($case.Key -eq 'Combined') { $catalog | Where-Object slug -in 'controls', 'charts', 'date-time', 'breadcrumbs-bar', 'key-visual', 'omnibox', 'searchable-flyouts' }
             else { $references }
-        foreach ($reference in $expected) {
-            $identity = "$($reference.packageId)/$($reference.version)"
-            $archive = Join-Path $packages "$($reference.packageId).$($reference.version).nupkg"
-            $hash = [Convert]::ToBase64String([Convert]::FromHexString((Get-FileHash -LiteralPath $archive -Algorithm SHA512).Hash))
-            if ($assets.libraries[$identity].sha512 -cne $hash) { throw "The consumer did not restore the local $identity archive." }
-        }
+        $required = $expected | ForEach-Object { "$($_.packageId)/$($_.version)" }
+        Assert-ConsumerPackages $assets $packages $required $mode -Runtime win-x64 -OutputDirectory $publish `
+            -Resources App.xbf, MainWindow.xbf, WinUIConsumer.pri
         if (!(Test-Path -LiteralPath (Join-Path $publish 'WinUIConsumer.exe'))) { throw "Missing $mode app in $publish." }
         $coreClr = Test-Path -LiteralPath (Join-Path $publish 'coreclr.dll')
         $managed = Test-Path -LiteralPath (Join-Path $publish 'WinUIConsumer.dll')

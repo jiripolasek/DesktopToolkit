@@ -28,6 +28,7 @@ try {
         $manifest.Load($stream)
     } finally { $stream.Dispose() }
     $version = $manifest.package.metadata.version
+    if ($package.Name -ne "$id.$version.nupkg") { throw "Expected the $id package." }
     foreach ($target in 'net8.0', 'net10.0', 'net11.0') {
         $tfm = "$target-windows10.0.19041"
         $group = $manifest.package.metadata.dependencies.group | Where-Object targetFramework -eq $tfm
@@ -46,28 +47,14 @@ try {
 $work = [IO.Directory]::CreateTempSubdirectory('dt-notices-').FullName
 Write-Host "Checking $id $version in $work"
 $localPattern = if ($UsePublishedCore) { $id } else { 'JPSoftworks.DesktopToolkit.*' }
-$feed = [Security.SecurityElement]::Escape($package.DirectoryName)
-@"
-<configuration>
-  <packageSources>
-    <clear />
-    <add key="local" value="$feed" />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="local"><package pattern="$localPattern" /></packageSource>
-    <packageSource key="nuget.org"><package pattern="*" /></packageSource>
-  </packageSourceMapping>
-  <fallbackPackageFolders><clear /></fallbackPackageFolders>
-</configuration>
-"@ | Set-Content -LiteralPath "$work/NuGet.Config"
+. "$root/eng/PackageConsumer.ps1"
 foreach ($file in 'Directory.Build.props', 'Directory.Build.targets', 'Directory.Packages.props') {
     Set-Content -LiteralPath "$work/$file" -Value '<Project />'
 }
 
-$settings = @("-p:NotificationsVersion=$version", "-p:BuildToolsVersion=$tools", "-p:Platform=$Architecture",
-    "-p:RestoreConfigFile=$work/NuGet.Config")
-if ($ColdRestore -or $UsePublishedCore) { $settings += "-p:RestorePackagesPath=$work/packages" }
+$settings = @("-p:NotificationsVersion=$version", "-p:BuildToolsVersion=$tools", "-p:Platform=$Architecture")
+$settings += New-ConsumerRestoreArguments $work $package.DirectoryName -LocalPattern $localPattern `
+    -ColdRestore:($ColdRestore -or $UsePublishedCore)
 $rid = 'win-' + $Architecture.ToLowerInvariant()
 $canRun = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -ieq $Architecture
 if ($CheckAnnouncements -and $canRun) {
@@ -75,7 +62,7 @@ if ($CheckAnnouncements -and $canRun) {
         "/Fe$work/CheckAnnouncements.exe" /link user32.lib ole32.lib oleaut32.lib
     if ($LASTEXITCODE) { throw 'Could not build the UI Automation listener.' }
 }
-foreach ($mode in $Flavor) {
+foreach ($mode in ($Flavor | Select-Object -Unique)) {
     # Run the control suite as an independent app, without project references or Gallery resources.
     $app = [IO.Directory]::CreateDirectory("$work/$mode").FullName
     Copy-Item -LiteralPath "$component/tests/PackageConsumer/PackageConsumer.csproj", "$component/tests/App.xaml" -Destination $app
@@ -92,18 +79,8 @@ foreach ($mode in $Flavor) {
     if ($LASTEXITCODE) { throw "$mode publish failed." }
 
     $assets = Get-Content -Raw -LiteralPath "$app/obj/project.assets.json" | ConvertFrom-Json -AsHashtable
-    foreach ($name in $id, $core) {
-        if ($name -eq $core -and $UsePublishedCore) {
-            if (!$assets.libraries.ContainsKey("$core/$version")) { throw "Expected $core $version from NuGet.org." }
-            Write-Host "Using $core $version from NuGet.org."
-            continue
-        }
-        $file = if ($name -eq $id) { $package.FullName } else { Join-Path $package.DirectoryName "$core.$version.nupkg" }
-        $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA512).Hash
-        if ($assets.libraries["$name/$version"].sha512 -cne [Convert]::ToBase64String([Convert]::FromHexString($hash))) {
-            throw "Restored $name differs from $file. Use -ColdRestore."
-        }
-    }
+    Assert-ConsumerPackages $assets $package.DirectoryName @("$id/$version", "$core/$version") $mode `
+        -Runtime $rid -OutputDirectory $output -Resources resources.pri -UsePublishedCore:$UsePublishedCore
     if ((Test-Path -LiteralPath "$output/coreclr.dll") -eq $aot) { throw "Unexpected runtime for $mode." }
     foreach ($template in $templates) {
         if (!(Test-Path -LiteralPath "$output/$id/$template")) { throw "Missing published $template." }
