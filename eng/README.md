@@ -72,6 +72,13 @@ Open [the solution](../JPSoftworks.DesktopToolkit.slnx), select x64 or ARM64, an
 winapp run ./gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj --arch x64 --detach
 ```
 
+To build the Gallery as an unsigned MSIX, run the following command from the repository root.
+The Release package uses Native AOT and includes the Windows App Runtime. Sign it before distribution.
+
+```powershell
+winapp package ./gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj --arch x64 -c Release --no-sign
+```
+
 ## Format code
 
 Run the formatter from the repository root. It restores the repository's pinned ReSharper and XAML Styler tools.
