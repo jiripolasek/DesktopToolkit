@@ -23,7 +23,6 @@ $package = Get-Item -LiteralPath $PackagePath
 $catalog = & "$root/eng/Get-Components.ps1"
 $control = $catalog | Where-Object slug -eq $ComponentSlug
 if ($package.Name -ne "$($control.packageId).$($control.version).nupkg") { throw "Expected the $ComponentSlug package." }
-$component = Split-Path -Parent (Split-Path -Parent (Join-Path $root $control.project))
 $packages = $catalog | Where-Object { $_.slug -eq $ComponentSlug -or $_.slug -in $Dependencies }
 
 # A feed containing only new packages can mask an outdated dependency floor.
@@ -53,9 +52,8 @@ $consumer = [IO.Directory]::CreateDirectory((Join-Path $work 'consumer')).FullNa
 $publish = Join-Path $work 'publish'
 Write-Host "Validating the $Architecture $TargetFramework Native AOT consumer in $work"
 
-Copy-Item -LiteralPath "$component/tests/App.xaml", "$component/tests/App.xaml.cs",
-    "$PSScriptRoot/ControlTestHelpers.cs", "$PSScriptRoot/PackageConsumer/PackageConsumer.csproj" -Destination $consumer
-Copy-Item -LiteralPath "$root/eng/WinUI.ControlTests.manifest" -Destination "$consumer/app.manifest"
+& "$root/eng/Copy-ControlTestConsumer.ps1" -TestProject "$root/$($control.testProject)" `
+    -PackageProject "$PSScriptRoot/PackageConsumer/PackageConsumer.csproj" -Destination $consumer
 foreach ($file in 'Directory.Build.props', 'Directory.Build.targets', 'Directory.Packages.props') {
     Set-Content -LiteralPath "$work/$file" -Value '<Project />'
 }

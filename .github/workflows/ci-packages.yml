@@ -1,5 +1,11 @@
 name: Packages
 on:
+  workflow_dispatch:
+    inputs:
+      consumers:
+        description: Native AOT consumer slugs on the selected branch, separated by commas (e.g. notifications,omnibox).
+        required: true
+        type: string
   workflow_call:
     inputs:
       full:
@@ -10,6 +16,9 @@ on:
         description: Verify the Flyouts archive without publishing unrelated consumers on PRs.
         type: boolean
         default: false
+
+permissions:
+  contents: read
 
 env:
   NET8_CONSUMER_SDK: '8.0.428'
@@ -26,6 +35,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check the requested Native AOT consumers
+        if: inputs.consumers
+        env:
+          CONSUMERS: ${{ inputs.consumers }}
+        run: ./eng/Get-PackageConsumers.ps1 -Slugs $env:CONSUMERS | Format-Table slug, packageId
       - uses: ./.github/actions/setup-winui
         with:
           dotnet-version: |
@@ -47,6 +61,13 @@ jobs:
           key: markdown-lexilla-${{ hashFiles('components/Markdown.Lexilla/native/Build-Lexilla.ps1') }}
       - name: Build, test and pack the toolkit
         run: ./eng/Build.ps1
+      - name: Verify the selected Native AOT consumers
+        if: inputs.consumers
+        env:
+          CONSUMERS: ${{ inputs.consumers }}
+        run: |
+          $selected = ./eng/Get-PackageConsumers.ps1 -Slugs $env:CONSUMERS
+          ./eng/Invoke-ComponentCheck.ps1 Package -Components $selected -Parameters @{ Architecture = 'x64' }
       - name: Verify component package consumers
         env:
           ARCHIVE_ONLY: ${{ !inputs.full && inputs.archive-only }}
@@ -54,7 +75,7 @@ jobs:
           $sdks = @{ Net8SdkVersion = $env:NET8_CONSUMER_SDK; Net10SdkVersion = $env:NET10_CONSUMER_SDK }
           if ($env:ARCHIVE_ONLY -eq 'true') { $sdks = @{ ArchiveOnly = $true } }
           ./eng/Invoke-ComponentCheck.ps1 PackageCompatibility -Parameters $sdks
-        if: ${{ !inputs.full }}
+        if: ${{ !inputs.full && !inputs.consumers }}
       - name: Save packages for full validation
         if: inputs.full
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
