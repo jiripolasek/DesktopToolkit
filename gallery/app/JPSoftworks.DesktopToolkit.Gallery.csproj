@@ -4,6 +4,7 @@
   <PropertyGroup>
     <Version>0.1.0-preview.6</Version>
     <RestoreEnablePackagePruning>true</RestoreEnablePackagePruning>
+    <WindowsAppSDKSelfContained Condition="'$(PublishAot)' == 'true' or '$(PublishPortableGallery)' == 'true'">true</WindowsAppSDKSelfContained>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(PublishPortableGallery)' != 'true' and '$(PublishAot)' == 'true'">
@@ -11,9 +12,19 @@
     <IncludeDebugSymbolsProjectOutputGroup>false</IncludeDebugSymbolsProjectOutputGroup>
   </PropertyGroup>
 
+  <!-- Keep copy-local resources for PRI generation, then package binaries from the native publish. -->
+  <Target Name="FilterGalleryNativePackage" BeforeTargets="_ComputeAppxPackagePayload"
+          Condition="'$(PublishAot)' == 'true' and '$(IncludePublishItemsOutputGroup)' == 'true'">
+    <ItemGroup>
+      <_GalleryBuildOutputs Include="@(PackagingOutputs)"
+                            Condition="'%(PackagingOutputs.OutputGroup)' == 'CopyLocalFilesOutputGroup' or '%(PackagingOutputs.OutputGroup)' == 'BuiltProjectOutputGroup'" />
+      <PackagingOutputs Remove="@(_GalleryBuildOutputs)" MatchOnMetadata="OutputGroup" />
+      <PackagingOutputs Remove="$(ProjectDepsFilePath);$(ProjectRuntimeConfigFilePath)" />
+    </ItemGroup>
+  </Target>
+
   <PropertyGroup Condition="'$(PublishPortableGallery)' == 'true'">
     <WindowsPackageType>None</WindowsPackageType>
-    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <SelfContained>true</SelfContained>
     <ProjectPriFileName>resources.pri</ProjectPriFileName>
   </PropertyGroup>
@@ -50,10 +61,9 @@
     <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.Extensions.Logging" />
-    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Condition="'$(PublishPortableGallery)' != 'true'" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Condition="'$(WindowsAppSDKSelfContained)' != 'true'" />
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
     <!-- SettingsControls brings in the SDK metapackage. The Gallery prunes it in both publish modes. -->
-    <!-- WinUI supplies the UI assets. Runtime adds the Windows App Runtime dependency for MSIX. -->
     <PrunePackageReference Include="Microsoft.WindowsAppSDK" Version="$(DesktopToolkitWindowsAppSDKVersion)" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.Extensions.Logging" />
