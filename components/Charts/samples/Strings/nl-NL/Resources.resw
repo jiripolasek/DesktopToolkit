@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="BarChartPage.Title" xml:space="preserve">
+    <value>Staafdiagram</value>
+  </data>
+  <data name="BarChartPage.Description" xml:space="preserve">
+    <value>Vergelijk gegroepeerde staven, gestapelde totalen of percentages. Wijs een staaf aan of zet de focus op het diagram en gebruik de pijltoetsen om een waarde te bekijken.</value>
+  </data>
+  <data name="BarChartPage.ApiNotes" xml:space="preserve">
+    <value>Bind een momentopname van het type BarChartData en kies in beide richtingen uit Grouped, Stacked en Stacked100. SegmentCornerRadius rondt de uiteinden van stapels af en SegmentRounding kan elk segment afronden. Gebruik ChartPalette.Colors voor de reekskleuren en InspectionMode om staven, categorieën of reeksen te vergelijken.</value>
+  </data>
+  <data name="BarChartCpuExample.Header" xml:space="preserve">
+    <value>CPU-gebruik per logische processor</value>
+  </data>
+  <data name="BarChartCpuExample.Description" xml:space="preserve">
+    <value>De onderbroken lijn markeert de drempel van 85%. Met 'Horizontal labels only' blijven de labels in beide richtingen onderaan staan.</value>
+  </data>
+  <data name="BarChartCompactCpuExample.Header" xml:space="preserve">
+    <value>Compacte CPU-vergelijking</value>
+  </data>
+  <data name="BarChartCompactCpuExample.Description" xml:space="preserve">
+    <value>Dezelfde CPU-gegevens met afgeronde staven, verborgen assen en een verticale legenda.</value>
+  </data>
+  <data name="BarChartStorageExample.Header" xml:space="preserve">
+    <value>Wekelijkse wijzigingen in opslaggebruik</value>
+  </data>
+  <data name="BarChartSignedStackExample.Header" xml:space="preserve">
+    <value>Omzet en inhoudingen per maand</value>
+  </data>
+  <data name="BarChartPercentStackExample.Header" xml:space="preserve">
+    <value>Aanmeldingen per platform</value>
+  </data>
+  <data name="ChartLegendsPage.Title" xml:space="preserve">
+    <value>Grafieklegenda's</value>
+  </data>
+  <data name="ChartLegendsPage.Description" xml:space="preserve">
+    <value>Probeer in een ingebouwde of losse legenda de items over meerdere regels te verdelen of in één kolom te zetten. Wijs een item aan om de bijbehorende reeks of sector te markeren.</value>
+  </data>
+  <data name="ChartLegendsPage.ApiNotes" xml:space="preserve">
+    <value>Stel ChartLegend.Layout in op de grafiek om de items te rangschikken. ChartLegend.Placement bepaalt de positie van een ingebouwde legenda. Bind voor een losse legenda ChartLegendView.Chart aan de brongrafiek en stel ShowLegend op die grafiek in op False.</value>
+  </data>
+  <data name="ChartLegendsBuiltInExample.Header" xml:space="preserve">
+    <value>Ingebouwde legenda</value>
+  </data>
+  <data name="ChartLegendsDetachedExample.Header" xml:space="preserve">
+    <value>Losse legenda</value>
+  </data>
+  <data name="ChartLegendsDetachedExample.Description" xml:space="preserve">
+    <value>Wijzig de opslagwaarden om de grafiek en de losse legenda tegelijk bij te werken.</value>
+  </data>
+  <data name="DashboardWidgetsPage.Title" xml:space="preserve">
+    <value>Dashboardwidgets</value>
+  </data>
+  <data name="DashboardWidgetsPage.Description" xml:space="preserve">
+    <value>Toon de huidige meetwaarde in één oogopslag en gebruik het detailvenster van de grafiek voor meer informatie.</value>
+  </data>
+  <data name="DashboardWidgetsPage.ApiNotes" xml:space="preserve">
+    <value>Vereenvoudig de hele grafiek met ChartAxisAppearance.Presentation. Met ChartAxisOptions kun je nog steeds de numerieke grenzen instellen en de dekking van de labels op één as verlagen. BarSpacing bepaalt de ruimte tussen de kolommen en laat de eerste en laatste kolom tot de rand van het tekengebied reiken.</value>
+  </data>
+  <data name="DashboardWidgetsWidgetExample.Header" xml:space="preserve">
+    <value>Meetwaarden voor geheugen en services</value>
+  </data>
+  <data name="DoughnutGraphPage.Title" xml:space="preserve">
+    <value>Ring- en cirkeldiagram</value>
+  </data>
+  <data name="DoughnutGraphPage.Description" xml:space="preserve">
+    <value>Vergelijk delen van een geheel in een ring of gevulde cirkel. Wijs een sector aan om de waarde en het aandeel te zien of zet de focus op het diagram en gebruik de pijltoetsen.</value>
+  </data>
+  <data name="DoughnutGraphPage.ApiNotes" xml:space="preserve">
+    <value>Bind een momentopname van het type DoughnutGraphData met reekskleuren en eindige, niet-negatieve waarden. ShowLegend past zich aan de beschikbare breedte aan. ValueFormat bepaalt de opmaak van de bekeken waarde. Gebruik Mode=Pie voor gevulde sectoren of CenterValue en CenterLabel voor een ring.</value>
+  </data>
+  <data name="DoughnutGraphValuesExample.Header" xml:space="preserve">
+    <value>Verdeling van de opslag in een ringdiagram</value>
+  </data>
+  <data name="DoughnutGraphPieExample.Header" xml:space="preserve">
+    <value>Verdeling van de opslag in een cirkeldiagram</value>
+  </data>
+  <data name="DoughnutGraphShapeExample.Header" xml:space="preserve">
+    <value>Ringdikte en ruimte tussen sectoren aanpassen</value>
+  </data>
+  <data name="FunnelChartPage.Title" xml:space="preserve">
+    <value>Trechterdiagram</value>
+  </data>
+  <data name="FunnelChartPage.Description" xml:space="preserve">
+    <value>Vergelijk de totalen per fase of volg de groepen waaruit elke fase bestaat.</value>
+  </data>
+  <data name="FunnelChartPage.ApiNotes" xml:space="preserve">
+    <value>Lijn de banden van de fasen uit met StageAlignment. Gebruik FunnelChartData.FromSeries en Presentation=Flow om cohorten als linten weer te geven. Het detailvenster toont de aantallen en de conversie ten opzichte van de eerste en de vorige fase.</value>
+  </data>
+  <data name="FunnelChartFlowExample.Header" xml:space="preserve">
+    <value>Van proefversie naar betaald abonnement</value>
+  </data>
+  <data name="FunnelChartCohortExample.Header" xml:space="preserve">
+    <value>Ondersteuningsverzoeken per kanaal</value>
+  </data>
+  <data name="FunnelChartCohortExample.Description" xml:space="preserve">
+    <value>Bekijk hoeveel verzoeken per kanaal in elke ondersteuningsfase overblijven.</value>
+  </data>
+  <data name="HeatmapChartPage.Title" xml:space="preserve">
+    <value>Warmtekaart</value>
+  </data>
+  <data name="HeatmapChartPage.Description" xml:space="preserve">
+    <value>Ontdek patronen in twee categorieën of volg de dagelijkse activiteit in de loop van de tijd.</value>
+  </data>
+  <data name="HeatmapChartPage.ApiNotes" xml:space="preserve">
+    <value>Bind een matrix van het type HeatmapChartData. Een cel met de waarde null blijft leeg en nul telt als meetwaarde. Gebruik de pijltoetsen om door rijen en kolommen te navigeren.</value>
+  </data>
+  <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
+    <value>Dagelijkse bijdragen</value>
+  </data>
+  <data name="HeatmapChartMatrixExample.Header" xml:space="preserve">
+    <value>Reactietijd van aanvragen per regio</value>
+  </data>
+  <data name="HeatmapChartTilesExample.Header" xml:space="preserve">
+    <value>Tegels met reactietijden</value>
+  </data>
+  <data name="HeatmapChartTilesExample.Description" xml:space="preserve">
+    <value>Afgeronde cellen met verborgen aslabels en een zichtbare kleurenschaal.</value>
+  </data>
+  <data name="IcicleChartPage.Title" xml:space="preserve">
+    <value>IJspegeldiagram</value>
+  </data>
+  <data name="IcicleChartPage.Description" xml:space="preserve">
+    <value>Selecteer een tegel om de map te openen of gebruik de pijltoetsen om de tegels te bekijken en Enter om een map te openen. Selecteer een map in het pad om weer uit te zoomen.</value>
+  </data>
+  <data name="IcicleChartPage.ApiNotes" xml:space="preserve">
+    <value>Bind dezelfde HierarchyChartData als voor het boomstructuurdiagram. Wissel van richting voor de niveaus of laad de tak 'Packages' om de onderliggende items op het volgende niveau te tonen.</value>
+  </data>
+  <data name="IcicleChartFolderExample.Header" xml:space="preserve">
+    <value>Mapgroottes in de werkruimte</value>
+  </data>
+  <data name="LineChartPage.Title" xml:space="preserve">
+    <value>Lijndiagram</value>
+  </data>
+  <data name="LineChartPage.Description" xml:space="preserve">
+    <value>Zet de opgegeven metingen uit tegen numerieke coördinaten of tijdstempels. De meetpunten kunnen per reeks op andere posities liggen.</value>
+  </data>
+  <data name="LineChartPage.ApiNotes" xml:space="preserve">
+    <value>Bind Data aan een momentopname van het type LineChartData. Geef per reeks de X-waarden in oplopende volgorde op. Een Y-waarde van null onderbreekt de lijn en de opvulling. Sleep in het voorbeeld met reactietijden om een bereik te selecteren. Verplaats het bereik of sleep een van de randen om de grootte te wijzigen.</value>
+  </data>
+  <data name="LineChartNumericExample.Header" xml:space="preserve">
+    <value>Reactietijd per aanvraagfrequentie</value>
+  </data>
+  <data name="LineChartNumericExample.Description" xml:space="preserve">
+    <value>Schakel 'Y-axis labels' uit. De horizontale labels, het raster en de onderbroken lijn voor de grens van 80 ms blijven zichtbaar.</value>
+  </data>
+  <data name="LineChartCompactLatencyExample.Header" xml:space="preserve">
+    <value>Compact overzicht van reactietijden</value>
+  </data>
+  <data name="LineChartCompactLatencyExample.Description" xml:space="preserve">
+    <value>Vloeiende lijnen en opgevulde vlakken met de reactietijdlimiet als enige hulplijn.</value>
+  </data>
+  <data name="LineChartTimeExample.Header" xml:space="preserve">
+    <value>Sensortemperaturen in de tijd (UTC)</value>
+  </data>
+  <data name="LineChartTimeExample.Description" xml:space="preserve">
+    <value>Ruiten markeren onderhoudsmomenten.</value>
+  </data>
+  <data name="LineChartStackedExample.Header" xml:space="preserve">
+    <value>Aanvragen per uur per service (UTC)</value>
+  </data>
+  <data name="LiveAreaGraphPage.Title" xml:space="preserve">
+    <value>Vlakgrafiek in realtime</value>
+  </data>
+  <data name="LiveAreaGraphPage.Description" xml:space="preserve">
+    <value>Toon doorlopend verschuivende tijdreeksen met vloeiende overgangen. Wijs de grafiek aan om waarden te bekijken of zet de focus erop en gebruik de pijltoetsen.</value>
+  </data>
+  <data name="LiveAreaGraphPage.ApiNotes" xml:space="preserve">
+    <value>Bind SeriesSource of voeg op de UI-thread reeksen toe voordat je meetwaarden verstuurt. Je kunt AppendSample aanroepen vanuit de thread die de meetwaarden produceert. Geef de waarden door in de ingestelde volgorde van de reeksen. Bind HistoryDuration, ValueRange en GridMode om de weergave aan te passen. Clear wist de geschiedenis en behoudt de reeksen.</value>
+  </data>
+  <data name="LiveAreaGraphLiveExample.Header" xml:space="preserve">
+    <value>Een doorlopend verschuivende grafiek</value>
+  </data>
+  <data name="LiveAreaGraphEdgeExample.Header" xml:space="preserve">
+    <value>Reeksen met een doorgetrokken lijn, een onderbroken lijn of alleen opvulling</value>
+  </data>
+  <data name="LiveAreaGraphSparklineExample.Header" xml:space="preserve">
+    <value>CPU-tegel voor het dashboard</value>
+  </data>
+  <data name="MemoryAnalysisPage.Title" xml:space="preserve">
+    <value>Geheugenanalyse</value>
+  </data>
+  <data name="MemoryAnalysisPage.Description" xml:space="preserve">
+    <value>Volg het importeren van foto's, vergelijk de grootte van de heap op twee momenten en bekijk welke buffers overblijven.</value>
+  </data>
+  <data name="MemoryAnalysisPage.ApiNotes" xml:space="preserve">
+    <value>LineChartViewportGroup synchroniseert het tijdvenster en, als IsSelectionSynchronized is ingeschakeld, ook het geselecteerde bereik. Sleep het venster in het overzicht om het te verschuiven of sleep een van de grepen om het formaat te wijzigen. Zoom op beide tijdlijnen of in het overzicht met Ctrl en het muiswiel of met een knijpbeweging. Het gekozen interval bepaalt de heapvergelijking en het zonnestraaldiagram.</value>
+  </data>
+  <data name="MemoryAnalysisTimelineExample.Header" xml:space="preserve">
+    <value>Geheugengebruik in de tijd</value>
+  </data>
+  <data name="MemoryAnalysisDeltaExample.Header" xml:space="preserve">
+    <value>Wijziging in de heapgrootte tijdens het geselecteerde interval</value>
+  </data>
+  <data name="MemoryAnalysisPayloadExample.Header" xml:space="preserve">
+    <value>Buffers van de werklast die aan het einde van het interval overblijven</value>
+  </data>
+  <data name="RadialGaugePage.Title" xml:space="preserve">
+    <value>Radiale meter</value>
+  </data>
+  <data name="RadialGaugePage.Description" xml:space="preserve">
+    <value>Toon een actuele waarde en de bijbehorende status. Wijs de meter aan om het bereik te zien of wijs een drempelband aan om de grenzen af te lezen.</value>
+  </data>
+  <data name="RadialGaugePage.ApiNotes" xml:space="preserve">
+    <value>StartAngle bepaalt waar de boog begint, met de klok mee vanaf rechts. SweepAngle bepaalt de hoek in graden. IsDirectionReversed verwisselt de posities van het minimum en het maximum. Bind BandsSource voor drempelwaarden en schakel UseActiveBandColor in om de opvulling te kleuren.</value>
+  </data>
+  <data name="RadialGaugeBatteryExample.Header" xml:space="preserve">
+    <value>Acculading</value>
+  </data>
+  <data name="SalesPerformancePage.Title" xml:space="preserve">
+    <value>Verkoopresultaten</value>
+  </data>
+  <data name="SalesPerformancePage.Description" xml:space="preserve">
+    <value>Vergelijk de winkelomzet met de begroting en bekijk welke markten en verkoopkanalen het verschil verklaren.</value>
+  </data>
+  <data name="SalesPerformancePage.ApiNotes" xml:space="preserve">
+    <value>Beide filters gelden voor alle grafieken. Het lijndiagram vergelijkt de netto-omzet met de begrote omzet. De gestapelde staven tonen de positieve of negatieve bijdrage van elke regio aan de maandelijkse afwijking. De warmtekaart toont het aandeel geretourneerde bestellingen in alle bestellingen. Voor kanalen die nog niet actief waren, blijven de cellen leeg.</value>
+  </data>
+  <data name="SalesPerformanceRevenueExample.Header" xml:space="preserve">
+    <value>Netto-omzet ten opzichte van de begroting</value>
+  </data>
+  <data name="SalesPerformanceVarianceExample.Header" xml:space="preserve">
+    <value>Maandelijkse afwijking per regio</value>
+  </data>
+  <data name="SalesPerformanceReturnsExample.Header" xml:space="preserve">
+    <value>Retourpercentage per kanaal</value>
+  </data>
+  <data name="SankeyChartPage.Title" xml:space="preserve">
+    <value>Sankeydiagram</value>
+  </data>
+  <data name="SankeyChartPage.Description" xml:space="preserve">
+    <value>Volg bezoekers van de acquisitiekanalen via de landingspagina's tot aan het resultaat.</value>
+  </data>
+  <data name="SankeyChartPage.ApiNotes" xml:space="preserve">
+    <value>Bind SankeyChartData met unieke sleutels voor knooppunten en gewogen verbindingen. Verbindingen met een positief gewicht moeten een gericht netwerk zonder cycli vormen. Wijs een knooppunt of lint aan of gebruik de pijltoetsen om de stroom te bekijken.</value>
+  </data>
+  <data name="SankeyChartFlowExample.Header" xml:space="preserve">
+    <value>Bezoekersroutes op de website</value>
+  </data>
+  <data name="ScatterChartPage.Title" xml:space="preserve">
+    <value>Spreidingsdiagram</value>
+  </data>
+  <data name="ScatterChartPage.Description" xml:space="preserve">
+    <value>Vergelijk meetparen om te zien hoe de grootte van een aanvraag samenhangt met de reactietijd.</value>
+  </data>
+  <data name="ScatterChartPage.ApiNotes" xml:space="preserve">
+    <value>Bind een momentopname van het type ScatterChartData. Geef punten met eindige numerieke X- en Y-waarden in willekeurige volgorde op. Wijs een punt aan of gebruik de pijltoetsen wanneer het diagram de focus heeft om het punt te bekijken.</value>
+  </data>
+  <data name="ScatterChartRequestExample.Header" xml:space="preserve">
+    <value>Aanvraaggrootte en reactietijd</value>
+  </data>
+  <data name="ScatterChartSubtleExample.Header" xml:space="preserve">
+    <value>Spreidingsdiagram met subtiele assen</value>
+  </data>
+  <data name="ScatterChartSubtleExample.Description" xml:space="preserve">
+    <value>Een compacte weergave met minder opvallende aslabels, kleinere markeringen en zonder rasterlijnen.</value>
+  </data>
+  <data name="SpiderChartPage.Title" xml:space="preserve">
+    <value>Radardiagram</value>
+  </data>
+  <data name="SpiderChartPage.Description" xml:space="preserve">
+    <value>Vergelijk de sterke punten van twee laptopconfiguraties op zes kenmerken.</value>
+  </data>
+  <data name="SpiderChartPage.ApiNotes" xml:space="preserve">
+    <value>Bind een momentopname van het type SpiderChartData met ten minste drie assen. Elke as heeft een eigen numeriek bereik. Wijs een spaak aan of gebruik de pijltoetsen om alle reeksen op die spaak te bekijken.</value>
+  </data>
+  <data name="SpiderChartComparisonExample.Header" xml:space="preserve">
+    <value>Laptops vergelijken</value>
+  </data>
+  <data name="SunburstChartPage.Title" xml:space="preserve">
+    <value>Zonnestraaldiagram</value>
+  </data>
+  <data name="SunburstChartPage.Description" xml:space="preserve">
+    <value>Verken de mapgroottes vanaf de werkruimte in het midden tot de bestanden in de buitenste ringen. Wijs een segment aan voor details of selecteer het om in te zoomen op de map.</value>
+  </data>
+  <data name="SunburstChartPage.ApiNotes" xml:space="preserve">
+    <value>Bind een momentopname van het type HierarchyChartData. MaxDepth beperkt het aantal ringen en StartAngle draait het eerste segment. Gebruik de pijltoetsen om de segmenten te bekijken en Enter om een niveau dieper te gaan.</value>
+  </data>
+  <data name="SunburstChartFolderExample.Header" xml:space="preserve">
+    <value>Mapgroottes in de werkruimte</value>
+  </data>
+  <data name="SystemMonitorPage.Title" xml:space="preserve">
+    <value>Systeemmonitor</value>
+  </data>
+  <data name="SystemMonitorPage.Description" xml:space="preserve">
+    <value>Volg de CPU-belasting en het fysieke geheugengebruik op deze pc. Vouw 'Network throughput' uit om de overdrachtssnelheden te bekijken.</value>
+  </data>
+  <data name="SystemMonitorPage.ApiNotes" xml:space="preserve">
+    <value>De pagina verzamelt de meetwaarden en pauzeert beide grafieken tegelijk. De netwerksnelheden worden berekend uit opeenvolgende tellerstanden van actieve adapters. De grafiek toont de gekozen periode en past de schaal aan de recente piekwaarde aan.</value>
+  </data>
+  <data name="SystemMonitorMonitorExample.Header" xml:space="preserve">
+    <value>CPU en fysiek geheugen</value>
+  </data>
+  <data name="TreemapChartPage.Title" xml:space="preserve">
+    <value>Boomstructuurdiagram</value>
+  </data>
+  <data name="TreemapChartPage.Description" xml:space="preserve">
+    <value>Selecteer een tegel om de map te openen of klik er met de rechtermuisknop op voor mapopdrachten. Gebruik de pijltoetsen om de tegels te bekijken, Enter om een map te openen en Shift+F10 voor het menu. Selecteer een map in het pad om weer uit te zoomen.</value>
+  </data>
+  <data name="TreemapChartPage.ApiNotes" xml:space="preserve">
+    <value>Stel Layout in op een ingebouwde strategie of een implementatie van ITreemapLayout. Bind een momentopname van het type HierarchyChartData en geef takken die later worden geladen een bekend totaal totdat de onderliggende items beschikbaar zijn.</value>
+  </data>
+  <data name="TreemapChartFolderExample.Header" xml:space="preserve">
+    <value>Mapgroottes in de werkruimte</value>
+  </data>
+  <data name="VerticalUsageBarPage.Title" xml:space="preserve">
+    <value>Gebruiksbalk</value>
+  </data>
+  <data name="VerticalUsageBarPage.Description" xml:space="preserve">
+    <value>Toon het gebruik van een resource of de verdeling van de capaciteit over meerdere onderdelen. Wijs een segment van de meter aan om de waarde te bekijken.</value>
+  </data>
+  <data name="VerticalUsageBarPage.ApiNotes" xml:space="preserve">
+    <value>Gebruik IsCompact voor een doorlopende balk die op een dashboard past. SegmentGap scheidt de onderdelen en het neutrale segment voor de resterende capaciteit. ShowLegend voegt de namen en waarden van de onderdelen toe. Met Value en ValueText stel je de hoofdwaarde afzonderlijk in.</value>
+  </data>
+  <data name="VerticalUsageBarSegmentedExample.Header" xml:space="preserve">
+    <value>Compacte capaciteitsmeters</value>
+  </data>
+  <data name="VerticalUsageBarSingleExample.Header" xml:space="preserve">
+    <value>Eén waarde, met of zonder voettekst</value>
+  </data>
+  <data name="VerticalUsageBarStackedExample.Header" xml:space="preserve">
+    <value>Gestapeld opslaggebruik</value>
+  </data>
+  <data name="WebAnalyticsPage.Title" xml:space="preserve">
+    <value>Webanalyse</value>
+  </data>
+  <data name="WebAnalyticsPage.Description" xml:space="preserve">
+    <value>Northline Outfitters  /  Demowebsite</value>
+  </data>
+  <data name="WebAnalyticsPage.ApiNotes" xml:space="preserve">
+    <value>Filter alle rapporten met de datum- en kanaalkiezer. Gebruik LineChart voor trends, HeatmapChart voor activiteit per uur en FunnelChart voor de stappen van het afrekenproces.</value>
+  </data>
+  <data name="Styling" xml:space="preserve">
+    <value>Vormgeving</value>
+  </data>
+  <data name="StylingTitle" xml:space="preserve">
+    <value>Vormgeving van {0}</value>
+    <comment>{0} is the chart control type name.</comment>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="GoToPreview" xml:space="preserve">
+    <value>Naar voorbeeld</value>
+  </data>
+  <data name="StyleExample" xml:space="preserve">
+    <value>Voorbeeld van een XAML-stijl</value>
+  </data>
+  <data name="StyleHeading" xml:space="preserve">
+    <value>XAML-stijl</value>
+  </data>
+  <data name="SharedStyling" xml:space="preserve">
+    <value>Gedeelde vormgeving</value>
+  </data>
+  <data name="CopyXaml" xml:space="preserve">
+    <value>XAML kopiëren</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Gekopieerd</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>Kopiëren mislukt</value>
+  </data>
+</root>

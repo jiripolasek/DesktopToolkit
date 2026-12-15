@@ -32,10 +32,10 @@ public sealed partial class ControlPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs args)
     {
         base.OnNavigatedTo(args);
-        this.Component = GalleryCatalog.Components.Single(component => component.Id == (string)args.Parameter);
-        this.PageHeader.Title = this.Component.Title;
+        this.Component = GalleryCatalog.Current.Components.Single(component => component.Id == (string)args.Parameter);
+        this.PageHeader.Title = this.Component.Destination.Title;
         this.PageHeader.IsExperimental = this.Component.IsExperimental;
-        this.PageHeader.Description = this.Component.Description;
+        this.PageHeader.Description = this.Component.Destination.Description;
         this.PageHeader.Glyph = this.Component.Glyph;
         this.PageHeader.ApiNamespace = this.Component.ApiNamespace;
         this.PageHeader.ApiNotes = this.Component.ApiNotes;

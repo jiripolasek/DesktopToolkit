@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Experimental" xml:space="preserve">
+    <value>Funkcja eksperymentalna</value>
+  </data>
+  <data name="AlternateSampleTheme" xml:space="preserve">
+    <value>Alternatywny motyw przykładów</value>
+  </data>
+  <data name="PreviewThemeTooltip" xml:space="preserve">
+    <value>Wyświetl przykłady w przeciwnym motywie</value>
+  </data>
+  <data name="ApiInformation" xml:space="preserve">
+    <value>Informacje o interfejsie API</value>
+  </data>
+  <data name="NamespaceLabel" xml:space="preserve">
+    <value>Przestrzeń nazw</value>
+  </data>
+  <data name="Documentation" xml:space="preserve">
+    <value>Dokumentacja</value>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>Źródło</value>
+  </data>
+  <data name="PackageId" xml:space="preserve">
+    <value>Identyfikator pakietu</value>
+  </data>
+  <data name="ViewPackage" xml:space="preserve">
+    <value>Wyświetl w witrynie NuGet.org</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Kopiuj</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Skopiowano</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>Kopiowanie nie powiodło się</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Opcje</value>
+  </data>
+  <data name="OptionsName" xml:space="preserve">
+    <value>Opcje elementu {0}</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SourceCode" xml:space="preserve">
+    <value>Kod źródłowy</value>
+  </data>
+  <data name="SourceName" xml:space="preserve">
+    <value>Kod źródłowy elementu {0}</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SourceLanguage" xml:space="preserve">
+    <value>Język kodu źródłowego</value>
+  </data>
+  <data name="CopySource" xml:space="preserve">
+    <value>Kopiuj kod źródłowy</value>
+  </data>
+  <data name="SampleSource" xml:space="preserve">
+    <value>Kod źródłowy przykładu</value>
+  </data>
+  <data name="SourceUnavailable" xml:space="preserve">
+    <value>Kod źródłowy jest niedostępny.</value>
+  </data>
+</root>

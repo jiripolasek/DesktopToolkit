@@ -16,14 +16,12 @@
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
-                Title="Funnel chart"
-                ApiNotes="Use StageAlignment to align stage bands. Use FunnelChartData.FromSeries and Presentation=Flow to display cohort ribbons. The inspector shows counts and conversion from the first and previous stages."
-                Description="Compare stage totals or follow the groups that make up each stage."
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/FunnelChartPage"
                 StylingControl="FunnelChart"
                 StylingExample="FlowExample" />
             <sample:ExampleCard
                 x:Name="FlowExample"
-                Header="Trial to paid subscription"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/FunnelChartFlowExample"
                 PreviewVerticalAlignment="Top">
                 <charts:FunnelChart
                     x:Name="Diagram"
@@ -73,8 +71,7 @@
             </sample:ExampleCard>
             <sample:ExampleCard
                 x:Name="CohortExample"
-                Description="See how many requests from each channel remain at every support stage."
-                Header="Support requests by channel">
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/FunnelChartCohortExample">
                 <charts:FunnelChart
                     x:Name="CohortFlow"
                     Height="290"

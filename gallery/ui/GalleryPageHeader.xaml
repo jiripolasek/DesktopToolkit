@@ -52,7 +52,7 @@
                         Foreground="{ThemeResource ExperimentalBadgeForegroundBrush}"
                         LineHeight="14"
                         Style="{ThemeResource CaptionTextBlockStyle}"
-                        Text="Experimental" />
+                        Text="{x:Bind local:GalleryStrings.Shared.Get('Experimental'), Mode=OneTime}" />
                 </Border>
             </Grid>
             <ToggleButton
@@ -62,9 +62,9 @@
                 Height="36"
                 Padding="0"
                 VerticalAlignment="Center"
-                AutomationProperties.Name="Alternate sample theme"
+                AutomationProperties.Name="{x:Bind local:GalleryStrings.Shared.Get('AlternateSampleTheme'), Mode=OneTime}"
                 Checked="OnPreviewThemeToggled"
-                ToolTipService.ToolTip="Preview samples in the opposite theme"
+                ToolTipService.ToolTip="{x:Bind local:GalleryStrings.Shared.Get('PreviewThemeTooltip'), Mode=OneTime}"
                 Unchecked="OnPreviewThemeToggled"
                 Visibility="{x:Bind PreviewThemeToggleVisibility, Mode=OneWay}">
                 <FontIcon FontSize="16" Glyph="&#xE706;" />
@@ -77,8 +77,8 @@
         <local:ResourceButtonPanel x:Name="ResourceLinks">
             <Button
                 x:Name="ApiInformationButton"
-                AutomationProperties.Name="API information"
-                ToolTipService.ToolTip="API information">
+                AutomationProperties.Name="{x:Bind local:GalleryStrings.Shared.Get('ApiInformation'), Mode=OneTime}"
+                ToolTipService.ToolTip="{x:Bind local:GalleryStrings.Shared.Get('ApiInformation'), Mode=OneTime}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <FontIcon
                         AutomationProperties.AccessibilityView="Raw"
@@ -89,7 +89,7 @@
                 <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedLeft">
                         <StackPanel MaxWidth="420" Spacing="8">
-                            <TextBlock FontWeight="SemiBold" Text="Namespace" />
+                            <TextBlock FontWeight="SemiBold" Text="{x:Bind local:GalleryStrings.Shared.Get('NamespaceLabel'), Mode=OneTime}" />
                             <TextBlock
                                 FontFamily="Consolas"
                                 IsTextSelectionEnabled="True"

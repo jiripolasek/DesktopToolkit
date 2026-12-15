@@ -31,6 +31,15 @@ public partial class App : Application
         TaskScheduler.UnobservedTaskException += this.OnUnobservedTaskException;
         this._logger.LogInformation("Gallery starting. Version {Version}", typeof(App).Assembly.GetName().Version);
 
+        try
+        {
+            GalleryPreferences.InitializeLanguage();
+        }
+        catch (Exception exception)
+        {
+            this._logger.LogWarning(exception, "Could not apply the Gallery language");
+        }
+
         this.InitializeComponent();
     }
 

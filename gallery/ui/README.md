@@ -11,3 +11,32 @@ Those pages use the shared controls, and the main Gallery also uses them directl
 
 The separate project prevents a circular reference. The Gallery already references `Charts.Samples`, so putting
 the shared controls in the Gallery app would require `Charts.Samples` to reference the Gallery in return.
+
+## Localization
+
+The Gallery follows the Windows language preference by default and falls back to English.
+Choose **Settings > Appearance > App language** to override it. The list shows the translated
+and native language names when they differ. Changing the selection updates the Gallery immediately.
+The portable app stores this choice under
+`%LOCALAPPDATA%\JPSoftworks\DesktopToolkit.Gallery\language.txt`.
+The [app resources](../app/Strings/en-US/Resources.resw) contain navigation, settings, search and
+the titles, instructions and API notes registered in `GalleryCatalog`. The [shared UI resources](Strings/en-US/Resources.resw)
+supply page headers, example cards and their accessible names in both hosts. Each host reads these
+strings from its compiled Windows resource index.
+
+The [Styles](../../components/Styles/samples/Strings/en-US/Resources.resw) and
+[Charts](../../components/Charts/samples/Strings/en-US/Resources.resw) pages define their own
+headers and example cards. Use an assembly-qualified `x:Uid` on each header and card to localize
+the title, instructions and API notes in the sample library. Keep preview content and source
+snippets in English. Controls inside the preview use their own localization.
+
+The [language picker](../app/GalleryPreferences.cs) supports English (the default), Czech,
+German, Spanish, French, Italian, Japanese, Korean, Dutch, Polish, Brazilian Portuguese,
+European Portuguese, Simplified Chinese and Traditional Chinese.
+
+For each language, keep the same keys in `Strings/<language>/Resources.resw` in all four projects.
+When adding a language, register its tag in `GalleryPreferences.Languages` and add a
+`Language_<tag>` entry to each app catalog. Use the translated name followed by the native
+name, separated by ` - `. Show identical names only once.
+Preserve placeholders such as `{0}` and keep instructions consistent with the literal values shown in the sample.
+Run `./eng/tests/GalleryLocalization.Tests.ps1` from the repository root to check all four catalogs.

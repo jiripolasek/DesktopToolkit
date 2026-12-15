@@ -16,15 +16,12 @@
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
-                Title="Bar chart"
-                ApiNotes="Bind a BarChartData snapshot and choose Grouped, Stacked, or Stacked100 in either orientation. SegmentCornerRadius rounds stack ends, and SegmentRounding can round every segment. Use ChartPalette.Colors for series colors and InspectionMode to compare a bar, category, or series."
-                Description="Compare grouped bars, stacked totals, or percentage shares. Hover a bar or focus the chart and use the arrow keys to inspect a value."
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/BarChartPage"
                 StylingControl="BarChart"
                 StylingExample="PercentStackExample" />
             <sample:ExampleCard
                 x:Name="CpuExample"
-                Description="The dashed line marks an 85% threshold. Use Horizontal labels only to keep labels along the bottom in either orientation."
-                Header="CPU usage by logical processor"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/BarChartCpuExample"
                 PreviewVerticalAlignment="Top">
                 <charts:BarChart
                     x:Name="CpuChart"
@@ -72,8 +69,7 @@
             </sample:ExampleCard>
             <sample:ExampleCard
                 x:Name="CompactCpuExample"
-                Description="Rounded bars, hidden axes, and a vertical legend for the same CPU data."
-                Header="Compact CPU comparison">
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/BarChartCompactCpuExample">
                 <charts:BarChart
                     x:Name="CompactCpuChart"
                     Height="128"
@@ -88,7 +84,7 @@
                     <demo:ChartSampleOptions Target="{x:Bind CompactCpuChart}" />
                 </sample:ExampleCard.Options>
             </sample:ExampleCard>
-            <sample:ExampleCard x:Name="StorageExample" Header="Weekly storage changes">
+            <sample:ExampleCard x:Name="StorageExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/BarChartStorageExample">
                 <charts:BarChart
                     x:Name="StorageChart"
                     Height="245"
@@ -98,7 +94,7 @@
             </sample:ExampleCard>
             <sample:ExampleCard
                 x:Name="SignedStackExample"
-                Header="Revenue and deductions by month"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/BarChartSignedStackExample"
                 PreviewVerticalAlignment="Top">
                 <charts:BarChart
                     x:Name="SignedStackChart"
@@ -123,7 +119,7 @@
             </sample:ExampleCard>
             <sample:ExampleCard
                 x:Name="PercentStackExample"
-                Header="Sign-ups by platform"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/BarChartPercentStackExample"
                 PreviewVerticalAlignment="Top">
                 <charts:BarChart
                     x:Name="PercentStackChart"

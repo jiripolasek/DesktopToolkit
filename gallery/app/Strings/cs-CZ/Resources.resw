@@ -1,0 +1,951 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Back" xml:space="preserve">
+    <value>Zpět</value>
+  </data>
+  <data name="ToggleNavigation" xml:space="preserve">
+    <value>Zobrazit nebo skrýt navigaci</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Hledat ovládací prvky a ukázky</value>
+  </data>
+  <data name="SearchTooltip" xml:space="preserve">
+    <value>Hledat ovládací prvky a ukázky (Ctrl+K)</value>
+  </data>
+  <data name="Home.Content" xml:space="preserve">
+    <value>Domů</value>
+  </data>
+  <data name="HomeIntroduction.Text" xml:space="preserve">
+    <value>Vyzkoušejte si komponenty WinUI v interaktivních ukázkách.</value>
+  </data>
+  <data name="SectionControls" xml:space="preserve">
+    <value>Ovládací prvky</value>
+  </data>
+  <data name="SectionStyles" xml:space="preserve">
+    <value>Styly</value>
+  </data>
+  <data name="SectionCharts" xml:space="preserve">
+    <value>Grafy</value>
+  </data>
+  <data name="SectionScenarios" xml:space="preserve">
+    <value>Scénáře</value>
+  </data>
+  <data name="ChartsSearchTerms" xml:space="preserve">
+    <value>grafy diagramy</value>
+  </data>
+  <data name="NoMatches" xml:space="preserve">
+    <value>Žádné odpovídající ovládací prvky</value>
+  </data>
+  <data name="ExperimentalTitle" xml:space="preserve">
+    <value>{0} (experimentální)</value>
+    <comment>{0} is the name of the component.</comment>
+  </data>
+  <data name="ExperimentalBadgeText.Text" xml:space="preserve">
+    <value>Experimentální</value>
+  </data>
+  <data name="ExamplePicker.Header" xml:space="preserve">
+    <value>Ukázka</value>
+  </data>
+  <data name="LoadExample.Content" xml:space="preserve">
+    <value>Načíst ukázku</value>
+  </data>
+  <data name="LoadExampleName" xml:space="preserve">
+    <value>Načíst ukázku: {0}</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SettingsHeading.Text" xml:space="preserve">
+    <value>Nastavení</value>
+  </data>
+  <data name="AppearanceHeading.Text" xml:space="preserve">
+    <value>Vzhled</value>
+  </data>
+  <data name="ThemeSetting.Header" xml:space="preserve">
+    <value>Motiv aplikace</value>
+  </data>
+  <data name="ThemeSetting.Description" xml:space="preserve">
+    <value>Zvolte vzhled galerie.</value>
+  </data>
+  <data name="SystemTheme" xml:space="preserve">
+    <value>Podle nastavení systému</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>Světlý</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>Tmavý</value>
+  </data>
+  <data name="LanguageSetting.Header" xml:space="preserve">
+    <value>Jazyk aplikace</value>
+  </data>
+  <data name="LanguageSetting.Description" xml:space="preserve">
+    <value>Vyberte jazyk galerie. Obsah ukázek zůstane v angličtině.</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Podle nastavení systému</value>
+  </data>
+  <data name="Language_en-US" xml:space="preserve">
+    <value>Angličtina - English</value>
+  </data>
+  <data name="Language_cs-CZ" xml:space="preserve">
+    <value>Čeština</value>
+  </data>
+  <data name="Language_de-DE" xml:space="preserve">
+    <value>Němčina - Deutsch</value>
+  </data>
+  <data name="Language_es-ES" xml:space="preserve">
+    <value>Španělština - Español</value>
+  </data>
+  <data name="Language_fr" xml:space="preserve">
+    <value>Francouzština - Français</value>
+  </data>
+  <data name="Language_it-IT" xml:space="preserve">
+    <value>Italština - Italiano</value>
+  </data>
+  <data name="Language_ja-JP" xml:space="preserve">
+    <value>Japonština - 日本語</value>
+  </data>
+  <data name="Language_ko-KR" xml:space="preserve">
+    <value>Korejština - 한국어</value>
+  </data>
+  <data name="Language_nl-NL" xml:space="preserve">
+    <value>Nizozemština - Nederlands</value>
+  </data>
+  <data name="Language_pl-PL" xml:space="preserve">
+    <value>Polština - Polski</value>
+  </data>
+  <data name="Language_pt-BR" xml:space="preserve">
+    <value>Portugalština (Brazílie) - Português (Brasil)</value>
+  </data>
+  <data name="Language_pt-PT" xml:space="preserve">
+    <value>Portugalština (Portugalsko) - Português (Portugal)</value>
+  </data>
+  <data name="Language_zh-CN" xml:space="preserve">
+    <value>Čínština (zjednodušená) - 简体中文</value>
+  </data>
+  <data name="Language_zh-TW" xml:space="preserve">
+    <value>Čínština (tradiční) - 繁體中文</value>
+  </data>
+  <data name="LanguageSaveFailed" xml:space="preserve">
+    <value>Nastavení jazyka se nepodařilo uložit.</value>
+  </data>
+  <data name="DiagnosticsHeading.Text" xml:space="preserve">
+    <value>Diagnostika</value>
+  </data>
+  <data name="LogsSetting.Header" xml:space="preserve">
+    <value>Protokoly aplikace</value>
+  </data>
+  <data name="LogsSetting.Description" xml:space="preserve">
+    <value>Prohlédněte si místní soubory protokolů galerie.</value>
+  </data>
+  <data name="OpenLogFolder.Content" xml:space="preserve">
+    <value>Otevřít složku s protokoly</value>
+  </data>
+  <data name="LogFolderError.Title" xml:space="preserve">
+    <value>Složku s protokoly se nepodařilo otevřít.</value>
+  </data>
+  <data name="ErrorReportSetting.Header" xml:space="preserve">
+    <value>Hlášení o chybě</value>
+  </data>
+  <data name="ErrorReportSetting.Description" xml:space="preserve">
+    <value>Uložte protokoly galerie a zprávy o chybách do archivu ZIP.</value>
+  </data>
+  <data name="ExportLogs.Content" xml:space="preserve">
+    <value>Exportovat protokoly</value>
+  </data>
+  <data name="ReportSaved" xml:space="preserve">
+    <value>Hlášení o chybě bylo uloženo</value>
+  </data>
+  <data name="ReportSavedMessage" xml:space="preserve">
+    <value>Soubor {0} byl uložen.</value>
+    <comment>{0} is the name of the ZIP file.</comment>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Protokoly se nepodařilo exportovat</value>
+  </data>
+  <data name="ZipArchive" xml:space="preserve">
+    <value>Archiv ZIP</value>
+  </data>
+  <data name="BugReportsSetting.Header" xml:space="preserve">
+    <value>Hlášení chyb</value>
+  </data>
+  <data name="BugReportsSetting.Description" xml:space="preserve">
+    <value>Založte nové hlášení v úložišti projektu na GitHubu.</value>
+  </data>
+  <data name="ReportBug.Content" xml:space="preserve">
+    <value>Nahlásit chybu</value>
+  </data>
+  <data name="AboutHeading.Text" xml:space="preserve">
+    <value>O aplikaci</value>
+  </data>
+  <data name="HomepageSetting.Header" xml:space="preserve">
+    <value>Domovská stránka</value>
+  </data>
+  <data name="AuthorSetting.Header" xml:space="preserve">
+    <value>Autor</value>
+  </data>
+  <data name="RepositorySetting.Header" xml:space="preserve">
+    <value>Úložiště Git</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>Verze {0}</value>
+    <comment>{0} is the Gallery version.</comment>
+  </data>
+  <data name="SelectedObjectExampleTitle" xml:space="preserve">
+    <value>Úprava vlastností objektu</value>
+  </data>
+  <data name="SelectedObjectExampleDescription" xml:space="preserve">
+    <value>Změňte Text nebo Font size a sledujte popisek nad mřížkou.</value>
+  </data>
+  <data name="CategoriesExampleTitle" xml:space="preserve">
+    <value>Kategorie a filtrování</value>
+  </data>
+  <data name="CategoriesExampleDescription" xml:space="preserve">
+    <value>Vyhledejte výraz margin a najděte okraje stránky. Vypnutím seskupení zobrazíte abecední seznam.</value>
+  </data>
+  <data name="NestedPropertiesExampleTitle" xml:space="preserve">
+    <value>Vnořené vlastnosti</value>
+  </data>
+  <data name="NestedPropertiesExampleDescription" xml:space="preserve">
+    <value>V části Transform přejděte na Position. Šipkou doprava položku rozbalte a dalším stisknutím upravte X. Pak porovnejte souřadnice v modelu.</value>
+  </data>
+  <data name="MultipleSelectionExampleTitle" xml:space="preserve">
+    <value>Vícenásobný výběr a hodnota null</value>
+  </data>
+  <data name="MultipleSelectionExampleDescription" xml:space="preserve">
+    <value>Na začátku se sazby liší. Vymažte pole Rate, aby obě sazby zůstaly bez hodnoty, a pak zadejte společnou sazbu.</value>
+  </data>
+  <data name="FlagsEditorExampleTitle" xml:space="preserve">
+    <value>Editor příznaků</value>
+  </data>
+  <data name="FlagsEditorExampleDescription" xml:space="preserve">
+    <value>Ponechte zaškrtnutou položku Title a přidejte Keywords. Volbou Set to None příznaky zrušíte.</value>
+  </data>
+  <data name="CustomEditorExampleTitle" xml:space="preserve">
+    <value>Vlastní šablona editoru</value>
+  </data>
+  <data name="CustomEditorExampleDescription" xml:space="preserve">
+    <value>Posuňte jezdec Zoom. U této vlastnosti nahrazuje číselné pole datová šablona s klíčem.</value>
+  </data>
+  <data name="ConvertedValueExampleTitle" xml:space="preserve">
+    <value>Převod a ověření textu</value>
+  </data>
+  <data name="ConvertedValueExampleDescription" xml:space="preserve">
+    <value>Do pole Duration zadejte 00:02:30 a stiskněte Enter. Po rozbalení můžete upravit celkový počet sekund. Zkuste zadat neplatný text.</value>
+  </data>
+  <data name="ResetHistoryExampleTitle" xml:space="preserve">
+    <value>Obnovení hodnoty a historie změn</value>
+  </data>
+  <data name="ResetHistoryExampleDescription" xml:space="preserve">
+    <value>Obnovte výchozí hodnotu 8 u vlastnosti Indent. Pomocí Undo a Redo změnu vrátíte zpět a znovu provedete.</value>
+  </data>
+  <data name="ExternalDescriptorExampleTitle" xml:space="preserve">
+    <value>Externí popis objektu</value>
+  </data>
+  <data name="ExternalDescriptorExampleDescription" xml:space="preserve">
+    <value>Změňte text nebo velikost náhledu. Vybraným objektem je přímo prvek TextBlock z WinUI.</value>
+  </data>
+  <data name="PropertyHelpExampleTitle" xml:space="preserve">
+    <value>Kontextová nápověda</value>
+  </data>
+  <data name="PropertyHelpExampleDescription" xml:space="preserve">
+    <value>Přejděte na Quality a stiskněte F1. Skryjte panel s popisem a stiskněte F1 znovu.</value>
+  </data>
+  <data name="ViewStateExampleTitle" xml:space="preserve">
+    <value>Zapamatování stavu zobrazení</value>
+  </data>
+  <data name="ViewStateExampleDescription" xml:space="preserve">
+    <value>V zobrazení Layout vyfiltrujte width, přepněte na Output a vraťte se na Layout. Filtr se obnoví.</value>
+  </data>
+  <data name="ClassicPropertyGridExampleTitle" xml:space="preserve">
+    <value>Klasický styl WinForms</value>
+  </data>
+  <data name="ClassicPropertyGridExampleDescription" xml:space="preserve">
+    <value>Změňte Text nebo Width a sledujte náhled tlačítka. Volbou A-Z seřadíte tytéž vlastnosti abecedně.</value>
+  </data>
+  <data name="FluentPropertyGridExampleTitle" xml:space="preserve">
+    <value>Mřížka ve stylu Fluent</value>
+  </data>
+  <data name="FluentPropertyGridExampleDescription" xml:space="preserve">
+    <value>Změňte text nebo rozbalte Padding a upravte odsazení v náhledu. Zapněte Compact rows a porovnejte rozestupy.</value>
+  </data>
+  <data name="PropertyGridSampleTitle" xml:space="preserve">
+    <value>Rozšířený panel vlastností</value>
+  </data>
+  <data name="PropertyGridSampleDescription" xml:space="preserve">
+    <value>Prohlédněte si jednu nebo obě karty. Vyzkoušejte vlastní editory, vnořené hodnoty, přepínání zobrazení a vracení změn v aplikaci.</value>
+  </data>
+  <data name="BasicCalendarDateRangePickerExampleTitle" xml:space="preserve">
+    <value>Základní výběr období</value>
+  </data>
+  <data name="BasicCalendarDateRangePickerExampleDescription" xml:space="preserve">
+    <value>Zvolte počáteční a koncové datum a potvrďte výběr.</value>
+  </data>
+  <data name="CalendarDateRangePickerExampleTitle" xml:space="preserve">
+    <value>Vlastní obsah rozevíracího panelu</value>
+  </data>
+  <data name="CalendarDateRangePickerExampleDescription" xml:space="preserve">
+    <value>Přidejte záhlaví sestavy a přepínač pro srovnání s předchozím obdobím.</value>
+  </data>
+  <data name="DateRangeAvailabilityExampleTitle" xml:space="preserve">
+    <value>Meze rozsahu a nedostupná data</value>
+  </data>
+  <data name="DateRangeAvailabilityExampleDescription" xml:space="preserve">
+    <value>Vyberte období od 10. do 14. června a porovnejte, jak jednotlivá pravidla pro nedostupná data ovlivní počet započtených dnů.</value>
+  </data>
+  <data name="DateRangeCalendarStyleExampleTitle" xml:space="preserve">
+    <value>Vzhled kalendáře</value>
+  </data>
+  <data name="DateRangeCalendarStyleExampleDescription" xml:space="preserve">
+    <value>Otevřete kalendář a změňte první den týdne a počet zobrazených týdnů.</value>
+  </data>
+  <data name="ColumnListViewExampleTitle" xml:space="preserve">
+    <value>Seznam projektů</value>
+  </data>
+  <data name="ColumnListViewExampleDescription" xml:space="preserve">
+    <value>Kliknutím na záhlaví seřadíte seznam, přetažením oddělovače změníte šířku sloupce a pravým tlačítkem na záhlaví otevřete možnosti rozložení. Vyberte řádek a klávesou F2 upravte název.</value>
+  </data>
+  <data name="ColumnListViewDragDropExampleTitle" xml:space="preserve">
+    <value>Přetahování projektů</value>
+  </data>
+  <data name="ColumnListViewDragDropExampleDescription" xml:space="preserve">
+    <value>Přetáhněte název projektu nebo tým do skupiny ke kontrole. Více řádků vyberete tažením z prázdného místa. Pak přetáhněte vybranou hodnotu nebo zvolte Use selection.</value>
+  </data>
+  <data name="ColumnListViewOverlayExampleTitle" xml:space="preserve">
+    <value>Zaškrtávací políčka na ikonách složek</value>
+  </data>
+  <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
+    <value>Najeďte na řádek a zobrazí se zaškrtávací políčko. Vyberte složku a přesuňte ukazatel jinam. Políčko zůstane viditelné.</value>
+  </data>
+  <data name="DialogLayoutExampleTitle" xml:space="preserve">
+    <value>Společné rozložení dialogu</value>
+  </data>
+  <data name="DialogLayoutExampleDescription" xml:space="preserve">
+    <value>Vymažte název souboru a zvolte Export. Vyzkoušejte si ověření přímo ve formuláři v galerii nebo v modálním okně.</value>
+  </data>
+  <data name="DialogFindExampleTitle" xml:space="preserve">
+    <value>Hledání v registru</value>
+  </data>
+  <data name="DialogFindExampleDescription" xml:space="preserve">
+    <value>Otevřete nemodální okno a při úpravě filtrů dál používejte galerii. Ukázka k registru nepřistupuje.</value>
+  </data>
+  <data name="DialogSeverityExampleTitle" xml:space="preserve">
+    <value>Závažnost a nápověda</value>
+  </data>
+  <data name="DialogSeverityExampleDescription" xml:space="preserve">
+    <value>V obou variantách dialogu vyzkoušejte ikony závažnosti a tlačítko nápovědy.</value>
+  </data>
+  <data name="DialogExampleTitle" xml:space="preserve">
+    <value>Ověření ve formuláři</value>
+  </data>
+  <data name="DialogExampleDescription" xml:space="preserve">
+    <value>Vymažte název předvolby a zvolte Create. Dialog zobrazí chybu a vrátí kurzor do pole.</value>
+  </data>
+  <data name="InfoLabelExampleTitle" xml:space="preserve">
+    <value>Prostý text</value>
+  </data>
+  <data name="InfoLabelExampleDescription" xml:space="preserve">
+    <value>Najeďte na ikonu nebo na ni přejděte klávesou Tab.</value>
+  </data>
+  <data name="FormattedInfoLabelExampleTitle" xml:space="preserve">
+    <value>Formátovaný text</value>
+  </data>
+  <data name="FormattedInfoLabelExampleDescription" xml:space="preserve">
+    <value>Pomocí DescriptionContent přidejte nadpis a odstavec.</value>
+  </data>
+  <data name="KeyVisualExampleTitle" xml:space="preserve">
+    <value>Styly kláves</value>
+  </data>
+  <data name="KeyVisualExampleDescription" xml:space="preserve">
+    <value>Porovnejte velikosti kláves, popisky a stavy ověření.</value>
+  </data>
+  <data name="ShortcutEditorExampleTitle" xml:space="preserve">
+    <value>Nastavení klávesových zkratek</value>
+  </data>
+  <data name="ShortcutEditorExampleDescription" xml:space="preserve">
+    <value>Každá akce má vlastní titulek dialogu. Zadejte zkratku druhé akce a zkuste ji nahradit. Ctrl+P je vyhrazeno pro tisk.</value>
+  </data>
+  <data name="ShortcutCommandListExampleTitle" xml:space="preserve">
+    <value>Seznam příkazů</value>
+  </data>
+  <data name="ShortcutCommandListExampleDescription" xml:space="preserve">
+    <value>Zarovnejte kompaktní klávesy ke konci řádků s příkazy.</value>
+  </data>
+  <data name="ShortcutHelpExampleTitle" xml:space="preserve">
+    <value>Přehled klávesových zkratek</value>
+  </data>
+  <data name="ShortcutHelpExampleDescription" xml:space="preserve">
+    <value>Zarovnejte kompaktní klávesy v přehledu zkratek.</value>
+  </data>
+  <data name="AsyncShortcutEditorExampleTitle" xml:space="preserve">
+    <value>Asynchronní kontrola zkratek</value>
+  </data>
+  <data name="AsyncShortcutEditorExampleDescription" xml:space="preserve">
+    <value>V části Open launcher zadejte Ctrl+P pro opožděnou chybu nebo Ctrl+K pro konflikt. Během kontroly zadejte Ctrl+J a původní výsledek se zahodí.</value>
+  </data>
+  <data name="HexEditorExampleTitle" xml:space="preserve">
+    <value>Úprava bajtů v paměti</value>
+  </data>
+  <data name="HexEditorExampleDescription" xml:space="preserve">
+    <value>Zadejte bajt šestnáctkově nebo klávesou F6 přepněte do ASCII. Vyberte rozsah a změňte počet bajtů na řádek. Sledujte zalomení výběru.</value>
+  </data>
+  <data name="HexEditorHighlightsExampleTitle" xml:space="preserve">
+    <value>Zvýraznění rozsahů bajtů</value>
+  </data>
+  <data name="HexEditorHighlightsExampleDescription" xml:space="preserve">
+    <value>V souboru WAVE vyberte bajty a zvolte Highlight selection. Přejděte na jiný bajt a porovnejte zvýraznění v obou panelech.</value>
+  </data>
+  <data name="HexEditorSelectionExampleTitle" xml:space="preserve">
+    <value>Podrobnosti výběru</value>
+  </data>
+  <data name="HexEditorSelectionExampleDescription" xml:space="preserve">
+    <value>Vyberte záznam 17 a přejděte na začátek. Panel podrobností dál zobrazuje vybrané bajty. K výběru se vrátíte volbou Show selection.</value>
+  </data>
+  <data name="HexEditorHistoryExampleTitle" xml:space="preserve">
+    <value>Sdílený obsah a historie změn</value>
+  </data>
+  <data name="HexEditorHistoryExampleDescription" xml:space="preserve">
+    <value>Zvolte Set to FINAL nebo pište do prvního zobrazení. Vraťte změnu zpět a znovu ji proveďte. Obě zobrazení se aktualizují současně.</value>
+  </data>
+  <data name="MarkdownEditorExampleTitle" xml:space="preserve">
+    <value>Úprava dokumentu</value>
+  </data>
+  <data name="MarkdownEditorExampleDescription" xml:space="preserve">
+    <value>Na panelu nástrojů otevřete soubor Markdown nebo v ukázce níže zvolte Insert &gt; Mermaid diagram.</value>
+  </data>
+  <data name="MarkdownPreviewExampleTitle" xml:space="preserve">
+    <value>Živý náhled</value>
+  </data>
+  <data name="MarkdownPreviewExampleDescription" xml:space="preserve">
+    <value>Rozbalte náhled jen pro čtení a ve zdrojovém kódu Mermaid přepište Count na Photograph. Vývojový diagram se aktualizuje.</value>
+  </data>
+  <data name="MarkdownPadExampleTitle" xml:space="preserve">
+    <value>Markdown Pad</value>
+  </data>
+  <data name="MarkdownPadExampleDescription" xml:space="preserve">
+    <value>Otevřete editor souboru README ve vlastním okně ve stylu Poznámkového bloku.</value>
+  </data>
+  <data name="MarkdownViewerExampleTitle" xml:space="preserve">
+    <value>Čtení souboru README</value>
+  </data>
+  <data name="MarkdownViewerExampleDescription" xml:space="preserve">
+    <value>Prohlédněte si sekvenční diagram Mermaid nebo přejděte na některý z nadpisů v části Contents.</value>
+  </data>
+  <data name="MarkdownLinkActionsExampleTitle" xml:space="preserve">
+    <value>Ikony a akce odkazů</value>
+  </data>
+  <data name="MarkdownLinkActionsExampleDescription" xml:space="preserve">
+    <value>Najeďte na Contoso settings a zobrazte nápovědu k odkazu. Výběrem Maya Chen otevřete její profil, výběrem Logo.svg podrobnosti o souboru.</value>
+  </data>
+  <data name="MarkdownChatExampleTitle" xml:space="preserve">
+    <value>Zprávy v chatu</value>
+  </data>
+  <data name="MarkdownChatExampleDescription" xml:space="preserve">
+    <value>Napište formátovanou zprávu a odešlete ji do místní konverzace.</value>
+  </data>
+  <data name="MarkdownToolkitExampleTitle" xml:space="preserve">
+    <value>Ukázka Markdownu z Community Toolkitu</value>
+  </data>
+  <data name="MarkdownToolkitExampleDescription" xml:space="preserve">
+    <value>Přečtěte si nebo upravte původní ukázku MarkdownTextBlock a změňte nastavení velikosti obrázků.</value>
+  </data>
+  <data name="OmniboxExampleTitle" xml:space="preserve">
+    <value>Vyhledávání a příkazy</value>
+  </data>
+  <data name="OmniboxExampleDescription" xml:space="preserve">
+    <value>Zadáním design vyhledejte dokumenty. Znakem &gt; přepnete na příkazy.</value>
+  </data>
+  <data name="AddressBarExampleTitle" xml:space="preserve">
+    <value>Upravitelný adresní řádek</value>
+  </data>
+  <data name="AddressBarExampleDescription" xml:space="preserve">
+    <value>Otevřete podnabídku nebo zvolte Edit text a zadejte cestu k projektu. Klávesou Esc obnovíte aktuální umístění.</value>
+  </data>
+  <data name="BreadcrumbNavigationExampleTitle" xml:space="preserve">
+    <value>Základní navigace</value>
+  </data>
+  <data name="BreadcrumbNavigationExampleDescription" xml:space="preserve">
+    <value>Výběrem nadřazené položky přejděte výš. Klávesami Home a End se přesunete na první a poslední tlačítko.</value>
+  </data>
+  <data name="BreadcrumbOverflowExampleTitle" xml:space="preserve">
+    <value>Skryté položky</value>
+  </data>
+  <data name="BreadcrumbOverflowExampleDescription" xml:space="preserve">
+    <value>Upravte šířku a tlačítkem se třemi tečkami zobrazte skryté nadřazené položky.</value>
+  </data>
+  <data name="BreadcrumbSearchableMenuExampleTitle" xml:space="preserve">
+    <value>Nabídka s vyhledáváním</value>
+  </data>
+  <data name="BreadcrumbSearchableMenuExampleDescription" xml:space="preserve">
+    <value>Rozbalte šipku za položkou Docs a zadáním media vyfiltrujte témata.</value>
+  </data>
+  <data name="BreadcrumbStandardMenuExampleTitle" xml:space="preserve">
+    <value>Standardní nabídka</value>
+  </data>
+  <data name="BreadcrumbStandardMenuExampleDescription" xml:space="preserve">
+    <value>Rozbalte šipku za položkou Workspace. Nabídka MenuFlyout z WinUI označuje aktuální složku.</value>
+  </data>
+  <data name="BreadcrumbCustomFlyoutExampleTitle" xml:space="preserve">
+    <value>Vlastní nabídka kořenové položky</value>
+  </data>
+  <data name="BreadcrumbCustomFlyoutExampleDescription" xml:space="preserve">
+    <value>Tlačítkem složky přepínejte mezi pracovními prostory. Připnutý prostor se příště zobrazí jako první.</value>
+  </data>
+  <data name="BreadcrumbAsyncExampleTitle" xml:space="preserve">
+    <value>Asynchronní načítání</value>
+  </data>
+  <data name="BreadcrumbAsyncExampleDescription" xml:space="preserve">
+    <value>Rozbalte šipku u Projects a klávesou Esc zrušte načítání. V části Cloud zvolte Archive nebo Offline a otevřete nabídku. Vyzkoušíte si tak prázdnou složku nebo chybu.</value>
+  </data>
+  <data name="BreadcrumbsExampleTitle" xml:space="preserve">
+    <value>Rozložení navigační cesty</value>
+  </data>
+  <data name="BreadcrumbsExampleDescription" xml:space="preserve">
+    <value>Porovnejte tutéž cestu s ikonami, s textem, s obojím i s různými typy položek.</value>
+  </data>
+  <data name="BreadcrumbStylingExampleTitle" xml:space="preserve">
+    <value>Přizpůsobení vzhledu</value>
+  </data>
+  <data name="BreadcrumbStylingExampleDescription" xml:space="preserve">
+    <value>Zvýrazněnou šipkou změňte verzi dokumentace. Popisky a tlačítka nabídek mají samostatné styly.</value>
+  </data>
+  <data name="SearchableMenuFlyoutExampleTitle" xml:space="preserve">
+    <value>SearchableMenuFlyout</value>
+  </data>
+  <data name="SearchableMenuFlyoutExampleDescription" xml:space="preserve">
+    <value>Filtrujte příkazy, přepínače a vnořené nabídky. Zkuste zadat duplicate nebo bookmark.</value>
+  </data>
+  <data name="SearchableItemsFlyoutExampleTitle" xml:space="preserve">
+    <value>SearchableItemsFlyout</value>
+  </data>
+  <data name="SearchableItemsFlyoutExampleDescription" xml:space="preserve">
+    <value>Prohledejte příkazy a 10 000 nedávných dokumentů. Zadejte recent 00042 a sledujte počet výsledků.</value>
+  </data>
+  <data name="SearchableContextMenuExampleTitle" xml:space="preserve">
+    <value>Místní nabídka</value>
+  </data>
+  <data name="SearchableContextMenuExampleDescription" xml:space="preserve">
+    <value>Klikněte pravým tlačítkem na Project notes.docx a zadáním location vyhledejte příkaz Copy path.</value>
+  </data>
+  <data name="SearchableSubmenuExampleTitle" xml:space="preserve">
+    <value>Hledání v podnabídce</value>
+  </data>
+  <data name="SearchableSubmenuExampleDescription" xml:space="preserve">
+    <value>Otevřete Document formats a vyhledejte portable. Každá podnabídka má vlastní filtr.</value>
+  </data>
+  <data name="MenuFlyoutReplacementExampleTitle" xml:space="preserve">
+    <value>Nahrazení nabídky Soubor</value>
+  </data>
+  <data name="MenuFlyoutReplacementExampleDescription" xml:space="preserve">
+    <value>Porovnejte vestavěnou nabídku souboru s variantou s vyhledáváním. Obě sdílejí příkazy i stav oblíbených položek.</value>
+  </data>
+  <data name="SearchableDropDownExampleTitle" xml:space="preserve">
+    <value>SearchableDropDown</value>
+  </data>
+  <data name="SearchableDropDownExampleDescription" xml:space="preserve">
+    <value>Vyfiltrujte seznam a myší nebo klávesnicí potvrďte výběr jedné položky.</value>
+  </data>
+  <data name="SearchableDropDownIconsExampleTitle" xml:space="preserve">
+    <value>SearchableDropDown s ikonami</value>
+  </data>
+  <data name="SearchableDropDownIconsExampleDescription" xml:space="preserve">
+    <value>Filtrujte umístění pro uložení podle názvu. Vybraná položka si ponechá svou ikonu.</value>
+  </data>
+  <data name="NotificationHostExampleTitle" xml:space="preserve">
+    <value>Panel oznámení</value>
+  </data>
+  <data name="NotificationHostExampleDescription" xml:space="preserve">
+    <value>Zobrazte dočasné oznámení, zopakujte akci z trvalé výstrahy, aktualizujte průběh nebo procházejte aktuální oznámení a historii.</value>
+  </data>
+  <data name="NotificationAppearanceExampleTitle" xml:space="preserve">
+    <value>Styly a umístění</value>
+  </data>
+  <data name="NotificationAppearanceExampleDescription" xml:space="preserve">
+    <value>Zvolte styl a přesuňte oznámení v náhledu.</value>
+  </data>
+  <data name="NotificationProgressExampleTitle" xml:space="preserve">
+    <value>Export s možností zrušení</value>
+  </data>
+  <data name="NotificationProgressExampleDescription" xml:space="preserve">
+    <value>Spusťte export, skryjte jeho průběh a znovu ho zobrazte volbou Show progress. Export můžete kdykoli zrušit.</value>
+  </data>
+  <data name="ToastWindowExampleTitle" xml:space="preserve">
+    <value>Náhled oznámení</value>
+  </data>
+  <data name="ToastWindowExampleDescription" xml:space="preserve">
+    <value>V možnostech náhledu zobrazte oznámení s akcí nebo bez ní.</value>
+  </data>
+  <data name="ToastPositionSettingsExampleTitle" xml:space="preserve">
+    <value>Nastavení umístění oznámení</value>
+  </data>
+  <data name="ToastPositionSettingsExampleDescription" xml:space="preserve">
+    <value>Uložte polohu nebo ji převezměte z nastavení indikátorů na obrazovce ve Windows.</value>
+  </data>
+  <data name="PropertyGridTitle" xml:space="preserve">
+    <value>Mřížka vlastností</value>
+  </data>
+  <data name="PropertyGridDescription" xml:space="preserve">
+    <value>Prohlížejte a upravujte vlastnosti jednoho nebo více objektů.</value>
+  </data>
+  <data name="PropertyGridSearchTerms" xml:space="preserve">
+    <value>inspektor editor vnořené vlastnosti ověření zpět obnovit</value>
+  </data>
+  <data name="PropertyGridApiNotes" xml:space="preserve">
+    <value>Pro atribut [GeneratePropertySheet] a popisy vlastností importujte JPSoftworks.DesktopToolkit.PropertyEditing. Nastavte SelectedObject nebo SelectedObjects a v obsluze události PropertyEditCompleted zařaďte změnu do historie úprav.</value>
+  </data>
+  <data name="CalendarDateRangePickerTitle" xml:space="preserve">
+    <value>Výběr období</value>
+  </data>
+  <data name="CalendarDateRangePickerDescription" xml:space="preserve">
+    <value>Vyberte období včetně obou krajních dat. Využijte předvolby, omezení dat a vlastní obsah panelu.</value>
+  </data>
+  <data name="CalendarDateRangePickerSearchTerms" xml:space="preserve">
+    <value>kalendář datum data rozsah termín sestavy filtr předvolby omezení</value>
+  </data>
+  <data name="CalendarDateRangePickerApiNotes" xml:space="preserve">
+    <value>Pro předání potvrzeného období použijte obousměrnou vazbu na Selection.</value>
+  </data>
+  <data name="ColumnListViewTitle" xml:space="preserve">
+    <value>Seznam se sloupci</value>
+  </data>
+  <data name="ColumnListViewDescription" xml:space="preserve">
+    <value>Zobrazte virtualizovaný seznam s nastavitelnými sloupci a úpravami přímo v řádcích.</value>
+  </data>
+  <data name="ColumnListViewSearchTerms" xml:space="preserve">
+    <value>tabulka podrobnosti řádky řazení šířka pořadí výběr zaškrtávací políčka ikony přetažení</value>
+  </data>
+  <data name="ColumnListViewApiNotes" xml:space="preserve">
+    <value>Definujte sloupce a nastavte ItemsSource. V obsluze události SortRequested seřaďte data.</value>
+  </data>
+  <data name="DialogsTitle" xml:space="preserve">
+    <value>Dialogy</value>
+  </data>
+  <data name="DialogsDescription" xml:space="preserve">
+    <value>Zobrazte potvrzení nebo formulář přímo v aplikaci nebo v samostatném okně.</value>
+  </data>
+  <data name="DialogsSearchTerms" xml:space="preserve">
+    <value>dialogové okno potvrzení formulář modální nemodální hledání registr filtry</value>
+  </data>
+  <data name="DialogsApiNotes" xml:space="preserve">
+    <value>Pro standardní tlačítka WinUI použijte Dialog. Pro stejné záhlaví a příkazy v obou typech oken použijte DialogLayout. Obě varianty podporují ověření přímo ve formuláři.</value>
+  </data>
+  <data name="InfoLabelTitle" xml:space="preserve">
+    <value>Kontextová nápověda</value>
+  </data>
+  <data name="InfoLabelDescription" xml:space="preserve">
+    <value>Přidejte vedle popisku nebo jiného obsahu ikonu s nápovědou.</value>
+  </data>
+  <data name="InfoLabelSearchTerms" xml:space="preserve">
+    <value>informace nápověda popisek pole ikona</value>
+  </data>
+  <data name="InfoLabelApiNotes" xml:space="preserve">
+    <value>Do InfoLabel.Description zadejte text nápovědy a umístěte prvek vedle příslušného pole nebo popisku.</value>
+  </data>
+  <data name="KeyVisualTitle" xml:space="preserve">
+    <value>Klávesové zkratky</value>
+  </data>
+  <data name="KeyVisualDescription" xml:space="preserve">
+    <value>Zobrazte klávesy ve stylu aplikace a umožněte uživatelům upravovat zkratky.</value>
+  </data>
+  <data name="KeyVisualSearchTerms" xml:space="preserve">
+    <value>klávesnice klávesa klávesy zkratka modifikátor editor záznam</value>
+  </data>
+  <data name="KeyVisualApiNotes" xml:space="preserve">
+    <value>Pomocí ShortcutPresenter zobrazte zkratku a pomocí ShortcutEditor zaznamenejte a ověřte novou zkratku.</value>
+  </data>
+  <data name="HexEditorTitle" xml:space="preserve">
+    <value>Hexadecimální editor</value>
+  </data>
+  <data name="HexEditorDescription" xml:space="preserve">
+    <value>Zobrazte a upravujte bajty v datovém proudu s volným přístupem.</value>
+  </data>
+  <data name="HexEditorSearchTerms" xml:space="preserve">
+    <value>šestnáctkový binární bajty bajtů řádek zvýraznění výběr posun historie zpět</value>
+  </data>
+  <data name="HexEditorApiNotes" xml:space="preserve">
+    <value>Přiřaďte vlastnosti Document instanci HexDocument. Během úprav ponechte zdrojový datový proud otevřený.</value>
+  </data>
+  <data name="MarkdownEditorTitle" xml:space="preserve">
+    <value>Editor Markdownu</value>
+  </data>
+  <data name="MarkdownEditorDescription" xml:space="preserve">
+    <value>Upravte soubor README v nativním editoru založeném na Win2D.</value>
+  </data>
+  <data name="MarkdownEditorSearchTerms" xml:space="preserve">
+    <value>text formátování syntaxe osnova nadpisy seznamy odkazy obrázky tabulky diagram přístupnost poznámkový blok</value>
+  </data>
+  <data name="MarkdownEditorApiNotes" xml:space="preserve">
+    <value>Pro úpravy dokumentu použijte obousměrnou vazbu na MarkdownEditor.Text.</value>
+  </data>
+  <data name="MarkdownViewerTitle" xml:space="preserve">
+    <value>Prohlížeč Markdownu</value>
+  </data>
+  <data name="MarkdownViewerDescription" xml:space="preserve">
+    <value>Čtěte a vybírejte text ve formátu Markdown v nativním dokumentu WinUI.</value>
+  </data>
+  <data name="MarkdownViewerSearchTerms" xml:space="preserve">
+    <value>čtení odkazy ikony obrázky tabulky seznamy kód diagram strom osnova obsah navigace</value>
+  </data>
+  <data name="MarkdownViewerApiNotes" xml:space="preserve">
+    <value>Sdílejte MarkdownDocumentSnapshot mezi prohlížečem a prvkem TreeView navázaným na vlastnost Outline.</value>
+  </data>
+  <data name="OmniboxTitle" xml:space="preserve">
+    <value>Omnibox</value>
+  </data>
+  <data name="OmniboxDescription" xml:space="preserve">
+    <value>Vyhledávejte, spouštějte příkazy podle kontextu nebo upravte a odešlete adresu.</value>
+  </data>
+  <data name="OmniboxSearchTerms" xml:space="preserve">
+    <value>adresní řádek hledání návrhy příkazy dotaz</value>
+  </data>
+  <data name="OmniboxApiNotes" xml:space="preserve">
+    <value>Nastavte SuggestionProvider pro načítání výsledků a obslužte událost QuerySubmitted. Mimo režim úprav zobrazte adresu nebo cestu pomocí DisplayContent.</value>
+  </data>
+  <data name="BreadcrumbsBarTitle" xml:space="preserve">
+    <value>Drobečková navigace</value>
+  </data>
+  <data name="BreadcrumbsBarDescription" xml:space="preserve">
+    <value>Procházejte hierarchii pomocí rozbalovací cesty s nabídkou skrytých položek.</value>
+  </data>
+  <data name="BreadcrumbsBarSearchTerms" xml:space="preserve">
+    <value>cesta navigační lišta hierarchie kořen nadřazené podřízené položky nabídka vyhledávání</value>
+  </data>
+  <data name="BreadcrumbsBarApiNotes" xml:space="preserve">
+    <value>Nastavte ItemsSource v pořadí od kořene k aktuální položce a obslužte ItemInvoked. Pro nabídky s vyhledáváním použijte ChildrenProvider, pro vlastní nabídku obslužte MenuOpening.</value>
+  </data>
+  <data name="SearchableFlyoutsTitle" xml:space="preserve">
+    <value>Nabídky a seznamy</value>
+  </data>
+  <data name="SearchableFlyoutsDescription" xml:space="preserve">
+    <value>Přidejte hledání do nabídek příkazů a rozevíracích seznamů s jedním výběrem i pro tisíce položek.</value>
+  </data>
+  <data name="SearchableFlyoutsSearchTerms" xml:space="preserve">
+    <value>nabídka menu rozbalovací rozevírací seznam vyhledávání filtr výběr</value>
+  </data>
+  <data name="SearchableFlyoutsApiNotes" xml:space="preserve">
+    <value>Pro příkazy s vyhledáváním použijte SearchableMenuFlyout. Pro seznam s výběrem navažte data na SearchableDropDown.ItemsSource a řádky přizpůsobte pomocí ItemTemplate.</value>
+  </data>
+  <data name="NotificationsTitle" xml:space="preserve">
+    <value>Oznámení v aplikaci</value>
+  </data>
+  <data name="NotificationsDescription" xml:space="preserve">
+    <value>Zobrazte nad obsahem aplikace dočasná oznámení a trvalé výstrahy.</value>
+  </data>
+  <data name="NotificationsSearchTerms" xml:space="preserve">
+    <value>upozornění zpráva varování průběh historie</value>
+  </data>
+  <data name="NotificationsApiNotes" xml:space="preserve">
+    <value>Umístěte NotificationHost nad ohraničenou oblast obsahu a připojte NotificationSession.</value>
+  </data>
+  <data name="ToastWindowsTitle" xml:space="preserve">
+    <value>Okna oznámení</value>
+  </data>
+  <data name="ToastWindowsDescription" xml:space="preserve">
+    <value>Zobrazte oznámení s akrylovým pozadím v místě systémových indikátorů Windows.</value>
+  </data>
+  <data name="ToastWindowsSearchTerms" xml:space="preserve">
+    <value>oznámení okno umístění akryl překryv</value>
+  </data>
+  <data name="ToastWindowsApiNotes" xml:space="preserve">
+    <value>Pro okno aplikace vytvořte ToastWindow. Polohu zadejte ve vlastnosti Position nebo volbou UseSystemSettings převezměte nastavení Windows.</value>
+  </data>
+  <data name="PillSearchBoxTitle" xml:space="preserve">
+    <value>Zaoblené vyhledávání</value>
+  </data>
+  <data name="PillSearchBoxDescription" xml:space="preserve">
+    <value>Dejte vyhledávacímu poli WinUI zaoblený tvar a přidejte na začátek lupu.</value>
+  </data>
+  <data name="PillSearchBoxSearchTerms" xml:space="preserve">
+    <value>styly vyhledávací pole hledání lupa</value>
+  </data>
+  <data name="StoreNavigationViewTitle" xml:space="preserve">
+    <value>Navigace ve stylu Storu</value>
+  </data>
+  <data name="StoreNavigationViewDescription" xml:space="preserve">
+    <value>Použijte kompaktní navigační panel vlevo.</value>
+  </data>
+  <data name="StoreNavigationViewSearchTerms" xml:space="preserve">
+    <value>styly obchod levá nabídka navigace zápatí</value>
+  </data>
+  <data name="LiveAreaGraphTitle" xml:space="preserve">
+    <value>Živý plošný graf</value>
+  </data>
+  <data name="LiveAreaGraphDescription" xml:space="preserve">
+    <value>Zobrazte aktuální měření nebo kompaktní minigraf.</value>
+  </data>
+  <data name="LiveAreaGraphSearchTerms" xml:space="preserve">
+    <value>živá data průběžné měření minigraf</value>
+  </data>
+  <data name="LineChartTitle" xml:space="preserve">
+    <value>Spojnicový graf</value>
+  </data>
+  <data name="LineChartDescription" xml:space="preserve">
+    <value>Zobrazte číselné nebo časové řady s přiblížením a výběrem.</value>
+  </data>
+  <data name="LineChartSearchTerms" xml:space="preserve">
+    <value>čárový liniový časová osa řady skládaný plošný</value>
+  </data>
+  <data name="ScatterChartTitle" xml:space="preserve">
+    <value>Bodový graf</value>
+  </data>
+  <data name="ScatterChartDescription" xml:space="preserve">
+    <value>Porovnejte dvojice měření a odhalte odlehlé hodnoty.</value>
+  </data>
+  <data name="ScatterChartSearchTerms" xml:space="preserve">
+    <value>body čísla souřadnice</value>
+  </data>
+  <data name="SpiderChartTitle" xml:space="preserve">
+    <value>Paprskový graf</value>
+  </data>
+  <data name="SpiderChartDescription" xml:space="preserve">
+    <value>Porovnejte několik ukazatelů na společných paprskovitých osách.</value>
+  </data>
+  <data name="SpiderChartSearchTerms" xml:space="preserve">
+    <value>radarový pavučinový</value>
+  </data>
+  <data name="HeatmapChartTitle" xml:space="preserve">
+    <value>Teplotní mapa</value>
+  </data>
+  <data name="HeatmapChartDescription" xml:space="preserve">
+    <value>Zobrazte matici hodnot nebo kalendář aktivity.</value>
+  </data>
+  <data name="HeatmapChartSearchTerms" xml:space="preserve">
+    <value>matice kalendář příspěvky</value>
+  </data>
+  <data name="SankeyChartTitle" xml:space="preserve">
+    <value>Sankeyův diagram</value>
+  </data>
+  <data name="SankeyChartDescription" xml:space="preserve">
+    <value>Sledujte velikost toků mezi zdroji a cíli.</value>
+  </data>
+  <data name="SankeyChartSearchTerms" xml:space="preserve">
+    <value>tok síť pásy</value>
+  </data>
+  <data name="FunnelChartTitle" xml:space="preserve">
+    <value>Trychtýřový graf</value>
+  </data>
+  <data name="FunnelChartDescription" xml:space="preserve">
+    <value>Porovnejte počty a míru konverze v jednotlivých fázích procesu.</value>
+  </data>
+  <data name="FunnelChartSearchTerms" xml:space="preserve">
+    <value>konverze fáze postup</value>
+  </data>
+  <data name="TreemapTitle" xml:space="preserve">
+    <value>Stromová mapa</value>
+  </data>
+  <data name="TreemapDescription" xml:space="preserve">
+    <value>Porovnejte velikosti složek a procházejte vnořené skupiny.</value>
+  </data>
+  <data name="TreemapSearchTerms" xml:space="preserve">
+    <value>strom hierarchie složka velikost</value>
+  </data>
+  <data name="IcicleTitle" xml:space="preserve">
+    <value>Rampouchový graf</value>
+  </data>
+  <data name="IcicleDescription" xml:space="preserve">
+    <value>Prozkoumejte hierarchii ve vodorovných nebo svislých pásech.</value>
+  </data>
+  <data name="IcicleSearchTerms" xml:space="preserve">
+    <value>strom hierarchie složka velikost</value>
+  </data>
+  <data name="SunburstTitle" xml:space="preserve">
+    <value>Víceúrovňový prstenec</value>
+  </data>
+  <data name="SunburstDescription" xml:space="preserve">
+    <value>Prozkoumejte vnořené skupiny v soustředných kruzích.</value>
+  </data>
+  <data name="SunburstSearchTerms" xml:space="preserve">
+    <value>strom hierarchie radiální složka velikost</value>
+  </data>
+  <data name="BarChartTitle" xml:space="preserve">
+    <value>Pruhový graf</value>
+  </data>
+  <data name="BarChartDescription" xml:space="preserve">
+    <value>Porovnejte kategorie ve skupinových, skládaných nebo 100% skládaných pruzích.</value>
+  </data>
+  <data name="BarChartSearchTerms" xml:space="preserve">
+    <value>skládaný skupinový sloupcový sloupce</value>
+  </data>
+  <data name="UsageBarTitle" xml:space="preserve">
+    <value>Ukazatel využití</value>
+  </data>
+  <data name="UsageBarDescription" xml:space="preserve">
+    <value>Zobrazte kapacitu nebo složení na kompaktní stupnici.</value>
+  </data>
+  <data name="UsageBarSearchTerms" xml:space="preserve">
+    <value>segmenty měřidlo úložiště složení</value>
+  </data>
+  <data name="RadialGaugeTitle" xml:space="preserve">
+    <value>Kruhové měřidlo</value>
+  </data>
+  <data name="RadialGaugeDescription" xml:space="preserve">
+    <value>Zobrazte hodnotu na obloukové stupnici s vyznačenými pásmy.</value>
+  </data>
+  <data name="RadialGaugeSearchTerms" xml:space="preserve">
+    <value>ukazatel ciferník práh mezní hodnoty</value>
+  </data>
+  <data name="DoughnutTitle" xml:space="preserve">
+    <value>Prstencový a výsečový graf</value>
+  </data>
+  <data name="DoughnutDescription" xml:space="preserve">
+    <value>Zobrazte podíly na celku jako výseče prstence nebo kruhu.</value>
+  </data>
+  <data name="DoughnutSearchTerms" xml:space="preserve">
+    <value>koláčový kruhový výseče</value>
+  </data>
+  <data name="ChartLegendsTitle" xml:space="preserve">
+    <value>Legendy grafů</value>
+  </data>
+  <data name="ChartLegendsDescription" xml:space="preserve">
+    <value>Přesuňte legendu grafu nebo ji umístěte do samostatného panelu.</value>
+  </data>
+  <data name="ChartLegendsSearchTerms" xml:space="preserve">
+    <value>legenda umístění samostatný postranní panel řady</value>
+  </data>
+  <data name="DashboardWidgetsTitle" xml:space="preserve">
+    <value>Widgety na řídicím panelu</value>
+  </data>
+  <data name="DashboardWidgetsDescription" xml:space="preserve">
+    <value>Vytvořte malé dlaždice s údaji o paměti a službách.</value>
+  </data>
+  <data name="DashboardWidgetsSearchTerms" xml:space="preserve">
+    <value>dlaždice minigraf</value>
+  </data>
+  <data name="SystemMonitorTitle" xml:space="preserve">
+    <value>Sledování systému</value>
+  </data>
+  <data name="SystemMonitorDescription" xml:space="preserve">
+    <value>Sledujte aktuální vytížení procesoru, paměti a sítě.</value>
+  </data>
+  <data name="SystemMonitorSearchTerms" xml:space="preserve">
+    <value>procesor paměť výkon síť</value>
+  </data>
+  <data name="MemoryAnalysisTitle" xml:space="preserve">
+    <value>Analýza paměti</value>
+  </data>
+  <data name="MemoryAnalysisDescription" xml:space="preserve">
+    <value>Prozkoumejte propojené časové osy haldy a podrobnosti vybraného úseku.</value>
+  </data>
+  <data name="MemoryAnalysisSearchTerms" xml:space="preserve">
+    <value>halda časová osa přiblížení výběr</value>
+  </data>
+  <data name="SalesPerformanceTitle" xml:space="preserve">
+    <value>Výsledky prodeje</value>
+  </data>
+  <data name="SalesPerformanceDescription" xml:space="preserve">
+    <value>Porovnejte tržby, měsíční odchylky a podíl vráceného zboží.</value>
+  </data>
+  <data name="SalesPerformanceSearchTerms" xml:space="preserve">
+    <value>obchod tržby řídicí panel</value>
+  </data>
+  <data name="WebAnalyticsTitle" xml:space="preserve">
+    <value>Webová analytika</value>
+  </data>
+  <data name="WebAnalyticsDescription" xml:space="preserve">
+    <value>Prozkoumejte návštěvnost, zdroje návštěv a dokončení nákupů ve fiktivním obchodě.</value>
+  </data>
+  <data name="WebAnalyticsSearchTerms" xml:space="preserve">
+    <value>návštěvy internetový obchod konverze zapojení</value>
+  </data>
+</root>

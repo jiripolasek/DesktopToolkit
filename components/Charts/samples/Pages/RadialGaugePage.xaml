@@ -16,14 +16,12 @@
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
-                Title="Radial gauge"
-                ApiNotes="StartAngle sets where the arc starts, clockwise from the right. SweepAngle sets its span in degrees. IsDirectionReversed swaps the minimum and maximum endpoints. Bind BandsSource for thresholds and enable UseActiveBandColor to color the fill."
-                Description="Show a current value and its status. Hover the gauge to inspect its range, or hover a threshold band to read its limits."
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/RadialGaugePage"
                 StylingControl="RadialGauge"
                 StylingExample="BatteryExample" />
             <sample:ExampleCard
                 x:Name="BatteryExample"
-                Header="Battery charge"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/RadialGaugeBatteryExample"
                 PreviewVerticalAlignment="Top">
                 <charts:RadialGauge
                     x:Name="Gauge"

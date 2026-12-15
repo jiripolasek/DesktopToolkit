@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PillSearchBoxStylePage.Title" xml:space="preserve">
+    <value>Afgerond zoekvak</value>
+  </data>
+  <data name="PillSearchBoxStylePage.Description" xml:space="preserve">
+    <value>Een AutoSuggestBox met ronde uiteinden en een vergrootglas aan het begin.</value>
+  </data>
+  <data name="PillSearchBoxStylePage.ApiNotes" xml:space="preserve">
+    <value>Voeg de resourcewoordenlijst PillSearchBoxStyle.xaml uit JPSoftworks.DesktopToolkit.Styles toe aan de samengevoegde woordenlijsten. Pas PillSearchBoxStyle toe op een AutoSuggestBox en stel QueryIcon in op Find.</value>
+  </data>
+  <data name="PillSearchBoxStyleSearchBoxExample.Header" xml:space="preserve">
+    <value>Zoeken in instellingen</value>
+  </data>
+  <data name="PillSearchBoxStyleSearchBoxExample.Description" xml:space="preserve">
+    <value>Typ tekst om het veld en de wisknop uit te proberen.</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.Title" xml:space="preserve">
+    <value>Navigatie in Store-stijl</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.Description" xml:space="preserve">
+    <value>De navigatiebalk in de stijl van de Microsoft Store.</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.ApiNotes" xml:space="preserve">
+    <value>Pas StoreNavigationViewStyle toe op een NavigationView. Geef elke bestemming een pictogram en een kort label.</value>
+  </data>
+  <data name="StoreNavigationViewStyleNavigationExample.Header" xml:space="preserve">
+    <value>Navigatiebalk</value>
+  </data>
+  <data name="StoreNavigationViewStyleNavigationExample.Description" xml:space="preserve">
+    <value>Selecteer een bestemming om het pictogram te centreren en het label te verbergen.</value>
+  </data>
+</root>

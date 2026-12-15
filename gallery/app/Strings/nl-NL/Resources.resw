@@ -1,0 +1,951 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Back" xml:space="preserve">
+    <value>Terug</value>
+  </data>
+  <data name="ToggleNavigation" xml:space="preserve">
+    <value>Navigatie weergeven of verbergen</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Besturingselementen en voorbeelden zoeken</value>
+  </data>
+  <data name="SearchTooltip" xml:space="preserve">
+    <value>Besturingselementen en voorbeelden zoeken (Ctrl+K)</value>
+  </data>
+  <data name="Home.Content" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="HomeIntroduction.Text" xml:space="preserve">
+    <value>Ontdek herbruikbare WinUI-onderdelen aan de hand van interactieve voorbeelden.</value>
+  </data>
+  <data name="SectionControls" xml:space="preserve">
+    <value>Besturingselementen</value>
+  </data>
+  <data name="SectionStyles" xml:space="preserve">
+    <value>Stijlen</value>
+  </data>
+  <data name="SectionCharts" xml:space="preserve">
+    <value>Grafieken</value>
+  </data>
+  <data name="SectionScenarios" xml:space="preserve">
+    <value>Scenario's</value>
+  </data>
+  <data name="ChartsSearchTerms" xml:space="preserve">
+    <value>grafieken diagrammen</value>
+  </data>
+  <data name="NoMatches" xml:space="preserve">
+    <value>Geen overeenkomende besturingselementen</value>
+  </data>
+  <data name="ExperimentalTitle" xml:space="preserve">
+    <value>{0} (experimenteel)</value>
+    <comment>{0} is the name of the component.</comment>
+  </data>
+  <data name="ExperimentalBadgeText.Text" xml:space="preserve">
+    <value>Experimenteel</value>
+  </data>
+  <data name="ExamplePicker.Header" xml:space="preserve">
+    <value>Voorbeeld</value>
+  </data>
+  <data name="LoadExample.Content" xml:space="preserve">
+    <value>Voorbeeld laden</value>
+  </data>
+  <data name="LoadExampleName" xml:space="preserve">
+    <value>Voorbeeld laden: {0}</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SettingsHeading.Text" xml:space="preserve">
+    <value>Instellingen</value>
+  </data>
+  <data name="AppearanceHeading.Text" xml:space="preserve">
+    <value>Weergave</value>
+  </data>
+  <data name="ThemeSetting.Header" xml:space="preserve">
+    <value>App-thema</value>
+  </data>
+  <data name="ThemeSetting.Description" xml:space="preserve">
+    <value>Kies hoe de galerie eruitziet.</value>
+  </data>
+  <data name="SystemTheme" xml:space="preserve">
+    <value>Systeeminstelling gebruiken</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>Licht</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>Donker</value>
+  </data>
+  <data name="LanguageSetting.Header" xml:space="preserve">
+    <value>Taal van de app</value>
+  </data>
+  <data name="LanguageSetting.Description" xml:space="preserve">
+    <value>Kies de taal van de galerie. De inhoud van de voorbeelden blijft in het Engels.</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Systeeminstelling gebruiken</value>
+  </data>
+  <data name="Language_en-US" xml:space="preserve">
+    <value>Engels - English</value>
+  </data>
+  <data name="Language_cs-CZ" xml:space="preserve">
+    <value>Tsjechisch - Čeština</value>
+  </data>
+  <data name="Language_de-DE" xml:space="preserve">
+    <value>Duits - Deutsch</value>
+  </data>
+  <data name="Language_es-ES" xml:space="preserve">
+    <value>Spaans - Español</value>
+  </data>
+  <data name="Language_fr" xml:space="preserve">
+    <value>Frans - Français</value>
+  </data>
+  <data name="Language_it-IT" xml:space="preserve">
+    <value>Italiaans - Italiano</value>
+  </data>
+  <data name="Language_ja-JP" xml:space="preserve">
+    <value>Japans - 日本語</value>
+  </data>
+  <data name="Language_ko-KR" xml:space="preserve">
+    <value>Koreaans - 한국어</value>
+  </data>
+  <data name="Language_nl-NL" xml:space="preserve">
+    <value>Nederlands</value>
+  </data>
+  <data name="Language_pl-PL" xml:space="preserve">
+    <value>Pools - Polski</value>
+  </data>
+  <data name="Language_pt-BR" xml:space="preserve">
+    <value>Portugees (Brazilië) - Português (Brasil)</value>
+  </data>
+  <data name="Language_pt-PT" xml:space="preserve">
+    <value>Portugees (Portugal) - Português (Portugal)</value>
+  </data>
+  <data name="Language_zh-CN" xml:space="preserve">
+    <value>Chinees (vereenvoudigd) - 简体中文</value>
+  </data>
+  <data name="Language_zh-TW" xml:space="preserve">
+    <value>Chinees (traditioneel) - 繁體中文</value>
+  </data>
+  <data name="LanguageSaveFailed" xml:space="preserve">
+    <value>Kan de taalvoorkeur niet opslaan.</value>
+  </data>
+  <data name="DiagnosticsHeading.Text" xml:space="preserve">
+    <value>Diagnostische gegevens</value>
+  </data>
+  <data name="LogsSetting.Header" xml:space="preserve">
+    <value>Toepassingslogboeken</value>
+  </data>
+  <data name="LogsSetting.Description" xml:space="preserve">
+    <value>Bekijk de lokale logboekbestanden van de galerie.</value>
+  </data>
+  <data name="OpenLogFolder.Content" xml:space="preserve">
+    <value>Logboekmap openen</value>
+  </data>
+  <data name="LogFolderError.Title" xml:space="preserve">
+    <value>Kan de logboekmap niet openen.</value>
+  </data>
+  <data name="ErrorReportSetting.Header" xml:space="preserve">
+    <value>Foutrapport</value>
+  </data>
+  <data name="ErrorReportSetting.Description" xml:space="preserve">
+    <value>Sla de logboeken en crashrapporten van de galerie op als ZIP-bestand.</value>
+  </data>
+  <data name="ExportLogs.Content" xml:space="preserve">
+    <value>Logboeken exporteren</value>
+  </data>
+  <data name="ReportSaved" xml:space="preserve">
+    <value>Foutrapport opgeslagen</value>
+  </data>
+  <data name="ReportSavedMessage" xml:space="preserve">
+    <value>{0} is opgeslagen.</value>
+    <comment>{0} is the name of the ZIP file.</comment>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Kan de logboeken niet exporteren</value>
+  </data>
+  <data name="ZipArchive" xml:space="preserve">
+    <value>ZIP-archief</value>
+  </data>
+  <data name="BugReportsSetting.Header" xml:space="preserve">
+    <value>Foutmeldingen</value>
+  </data>
+  <data name="BugReportsSetting.Description" xml:space="preserve">
+    <value>Maak een nieuw issue aan in de GitHub-opslagplaats van het project.</value>
+  </data>
+  <data name="ReportBug.Content" xml:space="preserve">
+    <value>Een fout melden</value>
+  </data>
+  <data name="AboutHeading.Text" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="HomepageSetting.Header" xml:space="preserve">
+    <value>Projectwebsite</value>
+  </data>
+  <data name="AuthorSetting.Header" xml:space="preserve">
+    <value>Auteur</value>
+  </data>
+  <data name="RepositorySetting.Header" xml:space="preserve">
+    <value>Git-opslagplaats</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>Versie {0}</value>
+    <comment>{0} is the Gallery version.</comment>
+  </data>
+  <data name="SelectedObjectExampleTitle" xml:space="preserve">
+    <value>Een object inspecteren</value>
+  </data>
+  <data name="SelectedObjectExampleDescription" xml:space="preserve">
+    <value>Wijzig 'Text' of 'Font size' om het bijschrift boven het raster bij te werken.</value>
+  </data>
+  <data name="CategoriesExampleTitle" xml:space="preserve">
+    <value>Categorieën en filters</value>
+  </data>
+  <data name="CategoriesExampleDescription" xml:space="preserve">
+    <value>Zoek naar 'margin' om de paginamarges te vinden of schakel groeperen uit voor een alfabetische lijst.</value>
+  </data>
+  <data name="NestedPropertiesExampleTitle" xml:space="preserve">
+    <value>Geneste eigenschappen</value>
+  </data>
+  <data name="NestedPropertiesExampleDescription" xml:space="preserve">
+    <value>Zet de focus onder 'Transform' op 'Position'. Druk op de pijl-rechts om de eigenschap uit te vouwen en nogmaals om X te bewerken. Vergelijk daarna de coördinaten van het model.</value>
+  </data>
+  <data name="MultipleSelectionExampleTitle" xml:space="preserve">
+    <value>Meervoudige selectie en null</value>
+  </data>
+  <data name="MultipleSelectionExampleDescription" xml:space="preserve">
+    <value>De twee tarieven hebben aanvankelijk verschillende waarden. Wis 'Rate' om beide waarden te verwijderen en voer daarna een gemeenschappelijk tarief in.</value>
+  </data>
+  <data name="FlagsEditorExampleTitle" xml:space="preserve">
+    <value>Editor voor vlaggen</value>
+  </data>
+  <data name="FlagsEditorExampleDescription" xml:space="preserve">
+    <value>Laat 'Title' geselecteerd en voeg 'Keywords' toe. Kies 'Set to None' om alle vlaggen te wissen.</value>
+  </data>
+  <data name="CustomEditorExampleTitle" xml:space="preserve">
+    <value>Aangepaste editorsjabloon</value>
+  </data>
+  <data name="CustomEditorExampleDescription" xml:space="preserve">
+    <value>Sleep de schuifregelaar 'Zoom'. Een gegevenssjabloon met een sleutel vervangt het getalveld voor deze eigenschap.</value>
+  </data>
+  <data name="ConvertedValueExampleTitle" xml:space="preserve">
+    <value>Tekstconversie en validatie</value>
+  </data>
+  <data name="ConvertedValueExampleDescription" xml:space="preserve">
+    <value>Voer 00:02:30 in bij 'Duration' en druk op Enter of vouw het veld uit om het totale aantal seconden te bewerken. Probeer ongeldige tekst om de validatie te testen.</value>
+  </data>
+  <data name="ResetHistoryExampleTitle" xml:space="preserve">
+    <value>Opnieuw instellen, ongedaan maken en opnieuw uitvoeren</value>
+  </data>
+  <data name="ResetHistoryExampleDescription" xml:space="preserve">
+    <value>Herstel voor 'Indent' de standaardwaarde 8 van het model. Met 'Undo' en 'Redo' maak je de wijziging via de geschiedenis van het voorbeeld ongedaan en voer je die opnieuw uit.</value>
+  </data>
+  <data name="ExternalDescriptorExampleTitle" xml:space="preserve">
+    <value>Externe objectdescriptor</value>
+  </data>
+  <data name="ExternalDescriptorExampleDescription" xml:space="preserve">
+    <value>Bewerk de tekst of de grootte van het voorbeeld. Het geselecteerde object is het WinUI-element TextBlock zelf.</value>
+  </data>
+  <data name="PropertyHelpExampleTitle" xml:space="preserve">
+    <value>Contextafhankelijke hulp</value>
+  </data>
+  <data name="PropertyHelpExampleDescription" xml:space="preserve">
+    <value>Zet de focus op 'Quality' en druk op F1. Verberg het deelvenster met de beschrijving en druk nogmaals op F1.</value>
+  </data>
+  <data name="ViewStateExampleTitle" xml:space="preserve">
+    <value>Een weergave onthouden</value>
+  </data>
+  <data name="ViewStateExampleDescription" xml:space="preserve">
+    <value>Filter in 'Layout' op 'width', ga naar 'Output' en keer terug naar 'Layout'. Het filter wordt hersteld.</value>
+  </data>
+  <data name="ClassicPropertyGridExampleTitle" xml:space="preserve">
+    <value>Klassieke WinForms-stijl</value>
+  </data>
+  <data name="ClassicPropertyGridExampleDescription" xml:space="preserve">
+    <value>Wijzig 'Text' of 'Width' om het voorbeeld van de knop bij te werken. Kies 'A-Z' om dezelfde eigenschappen alfabetisch weer te geven.</value>
+  </data>
+  <data name="FluentPropertyGridExampleTitle" xml:space="preserve">
+    <value>Raster in Fluent-stijl</value>
+  </data>
+  <data name="FluentPropertyGridExampleDescription" xml:space="preserve">
+    <value>Wijzig de tekst of vouw 'Padding' uit om het voorbeeld aan te passen. Schakel 'Compact rows' in om de tussenruimte te vergelijken.</value>
+  </data>
+  <data name="PropertyGridSampleTitle" xml:space="preserve">
+    <value>Uitgebreide eigenschappencontrole</value>
+  </data>
+  <data name="PropertyGridSampleDescription" xml:space="preserve">
+    <value>Inspecteer een of beide kaarten. Combineer aangepaste editors, geneste waarden en verschillende weergaven met de functie voor ongedaan maken van de app.</value>
+  </data>
+  <data name="BasicCalendarDateRangePickerExampleTitle" xml:space="preserve">
+    <value>Eenvoudig datumbereik</value>
+  </data>
+  <data name="BasicCalendarDateRangePickerExampleDescription" xml:space="preserve">
+    <value>Kies een begin- en einddatum en pas het bereik toe.</value>
+  </data>
+  <data name="CalendarDateRangePickerExampleTitle" xml:space="preserve">
+    <value>Aangepaste inhoud van een flyout</value>
+  </data>
+  <data name="CalendarDateRangePickerExampleDescription" xml:space="preserve">
+    <value>Voeg een rapportkop en een schakelaar voor vergelijking met de vorige periode toe.</value>
+  </data>
+  <data name="DateRangeAvailabilityExampleTitle" xml:space="preserve">
+    <value>Datumgrenzen en geblokkeerde datums</value>
+  </data>
+  <data name="DateRangeAvailabilityExampleDescription" xml:space="preserve">
+    <value>Probeer voor elke regel voor geblokkeerde datums de periode van 10 tot en met 14 juni en vergelijk het aantal meegetelde dagen.</value>
+  </data>
+  <data name="DateRangeCalendarStyleExampleTitle" xml:space="preserve">
+    <value>Stijl van de kalenderweergave</value>
+  </data>
+  <data name="DateRangeCalendarStyleExampleDescription" xml:space="preserve">
+    <value>Open de datumkiezer om de eerste dag van de week en het aantal zichtbare weken te wijzigen.</value>
+  </data>
+  <data name="ColumnListViewExampleTitle" xml:space="preserve">
+    <value>Projectlijst</value>
+  </data>
+  <data name="ColumnListViewExampleDescription" xml:space="preserve">
+    <value>Klik op een kolomkop om te sorteren, sleep een scheidingslijn om de breedte te wijzigen of klik met de rechtermuisknop op een kolomkop voor indelingsopties. Selecteer een rij en druk op F2 om de naam te bewerken.</value>
+  </data>
+  <data name="ColumnListViewDragDropExampleTitle" xml:space="preserve">
+    <value>Projecten slepen en neerzetten</value>
+  </data>
+  <data name="ColumnListViewDragDropExampleDescription" xml:space="preserve">
+    <value>Sleep een projectnaam of team naar de beoordelingsgroep. Sleep vanuit een leeg gebied om meerdere rijen te selecteren. Sleep daarna een geselecteerde waarde of kies 'Use selection'.</value>
+  </data>
+  <data name="ColumnListViewOverlayExampleTitle" xml:space="preserve">
+    <value>Selectievakjes op mappictogrammen</value>
+  </data>
+  <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
+    <value>Wijs een rij aan om het selectievakje weer te geven. Selecteer de map en verplaats de aanwijzer. Het selectievakje blijft zichtbaar.</value>
+  </data>
+  <data name="DialogLayoutExampleTitle" xml:space="preserve">
+    <value>Gedeelde dialoogvensterindeling</value>
+  </data>
+  <data name="DialogLayoutExampleDescription" xml:space="preserve">
+    <value>Wis de bestandsnaam en kies 'Export' om directe invoercontrole in de galerie of in een modaal venster te testen.</value>
+  </data>
+  <data name="DialogFindExampleTitle" xml:space="preserve">
+    <value>Zoeken in het register</value>
+  </data>
+  <data name="DialogFindExampleDescription" xml:space="preserve">
+    <value>Open een niet-modaal venster om de galerie te blijven gebruiken terwijl je de filters aanpast. Dit voorbeeld leest of wijzigt het register nooit.</value>
+  </data>
+  <data name="DialogSeverityExampleTitle" xml:space="preserve">
+    <value>Ernst en hulp</value>
+  </data>
+  <data name="DialogSeverityExampleDescription" xml:space="preserve">
+    <value>Probeer de pictogrammen voor het ernstniveau en de Help-knop in beide varianten van de gedeelde indeling.</value>
+  </data>
+  <data name="DialogExampleTitle" xml:space="preserve">
+    <value>Directe invoercontrole</value>
+  </data>
+  <data name="DialogExampleDescription" xml:space="preserve">
+    <value>Wis de naam van de voorinstelling en kies 'Create'. Dialog toont een fout en zet de focus terug op het veld.</value>
+  </data>
+  <data name="InfoLabelExampleTitle" xml:space="preserve">
+    <value>Knopinfo met tekst zonder opmaak</value>
+  </data>
+  <data name="InfoLabelExampleDescription" xml:space="preserve">
+    <value>Wijs het pictogram aan of ga er met Tab naartoe.</value>
+  </data>
+  <data name="FormattedInfoLabelExampleTitle" xml:space="preserve">
+    <value>Knopinfo met opmaak</value>
+  </data>
+  <data name="FormattedInfoLabelExampleDescription" xml:space="preserve">
+    <value>Gebruik DescriptionContent om een kop en een alinea toe te voegen.</value>
+  </data>
+  <data name="KeyVisualExampleTitle" xml:space="preserve">
+    <value>Stijlen voor toetssymbolen</value>
+  </data>
+  <data name="KeyVisualExampleDescription" xml:space="preserve">
+    <value>Vergelijk de grootte, tekst en validatiestatus van de toetssymbolen.</value>
+  </data>
+  <data name="ShortcutEditorExampleTitle" xml:space="preserve">
+    <value>Sneltoetsinstellingen</value>
+  </data>
+  <data name="ShortcutEditorExampleDescription" xml:space="preserve">
+    <value>Elke actie heeft een eigen dialoogvenstertitel. Leg de sneltoets van de andere actie vast om te testen hoe je die kunt vervangen. Ctrl+P is gereserveerd voor afdrukken.</value>
+  </data>
+  <data name="ShortcutCommandListExampleTitle" xml:space="preserve">
+    <value>Opdrachtenlijst</value>
+  </data>
+  <data name="ShortcutCommandListExampleDescription" xml:space="preserve">
+    <value>Lijn compacte toetssymbolen uit aan het einde van elke opdrachtregel.</value>
+  </data>
+  <data name="ShortcutHelpExampleTitle" xml:space="preserve">
+    <value>Hulp bij sneltoetsen</value>
+  </data>
+  <data name="ShortcutHelpExampleDescription" xml:space="preserve">
+    <value>Lijn compacte toetssymbolen uit in een overzicht.</value>
+  </data>
+  <data name="AsyncShortcutEditorExampleTitle" xml:space="preserve">
+    <value>Asynchrone sneltoetscontrole</value>
+  </data>
+  <data name="AsyncShortcutEditorExampleDescription" xml:space="preserve">
+    <value>Leg bij 'Open launcher' Ctrl+P vast voor een vertraagde foutmelding of Ctrl+K voor een conflict. Schakel tijdens de controle over naar Ctrl+J om het resultaat te negeren.</value>
+  </data>
+  <data name="HexEditorExampleTitle" xml:space="preserve">
+    <value>Een bytebuffer bewerken</value>
+  </data>
+  <data name="HexEditorExampleDescription" xml:space="preserve">
+    <value>Voer een hexadecimale byte in of schakel met F6 over naar ASCII. Selecteer een bereik en wijzig het aantal bytes per rij om te zien hoe de selectie over de rijen wordt verdeeld.</value>
+  </data>
+  <data name="HexEditorHighlightsExampleTitle" xml:space="preserve">
+    <value>Bytebereiken markeren</value>
+  </data>
+  <data name="HexEditorHighlightsExampleDescription" xml:space="preserve">
+    <value>Selecteer bytes in het WAVE-bestand en kies 'Highlight selection'. Ga naar een andere byte om de markering in beide deelvensters te zien.</value>
+  </data>
+  <data name="HexEditorSelectionExampleTitle" xml:space="preserve">
+    <value>Een selectie inspecteren</value>
+  </data>
+  <data name="HexEditorSelectionExampleDescription" xml:space="preserve">
+    <value>Selecteer record 17 en schuif naar het begin. Het detailvenster blijft de geselecteerde bytes tonen. Kies 'Show selection' om terug te keren.</value>
+  </data>
+  <data name="HexEditorHistoryExampleTitle" xml:space="preserve">
+    <value>Een concept en de bijbehorende bewerkingsgeschiedenis delen</value>
+  </data>
+  <data name="HexEditorHistoryExampleDescription" xml:space="preserve">
+    <value>Kies 'Set to FINAL' of typ in de eerste weergave. Maak de bewerking ongedaan en voer deze opnieuw uit. Beide weergaven worden tegelijk bijgewerkt.</value>
+  </data>
+  <data name="MarkdownEditorExampleTitle" xml:space="preserve">
+    <value>Een document bewerken</value>
+  </data>
+  <data name="MarkdownEditorExampleDescription" xml:space="preserve">
+    <value>Open een Markdown-bestand via de werkbalk of kies 'Insert &gt; Mermaid diagram' in het onderstaande voorbeeld.</value>
+  </data>
+  <data name="MarkdownPreviewExampleTitle" xml:space="preserve">
+    <value>Livevoorbeeld</value>
+  </data>
+  <data name="MarkdownPreviewExampleDescription" xml:space="preserve">
+    <value>Vouw de alleen-lezenweergave uit en wijzig 'Count' in 'Photograph' in de Mermaid-broncode om het stroomdiagram bij te werken.</value>
+  </data>
+  <data name="MarkdownPadExampleTitle" xml:space="preserve">
+    <value>Markdown Pad</value>
+  </data>
+  <data name="MarkdownPadExampleDescription" xml:space="preserve">
+    <value>Open de README-editor in een eigen venster in de stijl van Kladblok.</value>
+  </data>
+  <data name="MarkdownViewerExampleTitle" xml:space="preserve">
+    <value>Een README lezen</value>
+  </data>
+  <data name="MarkdownViewerExampleDescription" xml:space="preserve">
+    <value>Bekijk het Mermaid-sequentiediagram of kies een kop in 'Contents' om naar een sectie te gaan.</value>
+  </data>
+  <data name="MarkdownLinkActionsExampleTitle" xml:space="preserve">
+    <value>Pictogrammen en acties voor koppelingen</value>
+  </data>
+  <data name="MarkdownLinkActionsExampleDescription" xml:space="preserve">
+    <value>Wijs 'Contoso settings' aan om de tip voor de koppeling te bekijken. Selecteer 'Maya Chen' voor haar profiel of 'Logo.svg' voor bestandsdetails.</value>
+  </data>
+  <data name="MarkdownChatExampleTitle" xml:space="preserve">
+    <value>Chatberichten</value>
+  </data>
+  <data name="MarkdownChatExampleDescription" xml:space="preserve">
+    <value>Schrijf een bericht met opmaak en stuur het naar het lokale gesprek.</value>
+  </data>
+  <data name="MarkdownToolkitExampleTitle" xml:space="preserve">
+    <value>Markdown-voorbeeld uit de Community Toolkit</value>
+  </data>
+  <data name="MarkdownToolkitExampleDescription" xml:space="preserve">
+    <value>Lees of bewerk het oorspronkelijke MarkdownTextBlock-voorbeeld en wijzig hoe de afbeeldingsgrootte wordt bepaald.</value>
+  </data>
+  <data name="OmniboxExampleTitle" xml:space="preserve">
+    <value>Zoeken en opdrachten</value>
+  </data>
+  <data name="OmniboxExampleDescription" xml:space="preserve">
+    <value>Typ 'design' om documenten te vinden of '&gt;' om over te schakelen naar opdrachten.</value>
+  </data>
+  <data name="AddressBarExampleTitle" xml:space="preserve">
+    <value>Bewerkbare adresbalk</value>
+  </data>
+  <data name="AddressBarExampleDescription" xml:space="preserve">
+    <value>Open een submenu of kies 'Edit text' en voer een projectpad in. Met Esc herstel je de huidige locatie.</value>
+  </data>
+  <data name="BreadcrumbNavigationExampleTitle" xml:space="preserve">
+    <value>Basisnavigatie</value>
+  </data>
+  <data name="BreadcrumbNavigationExampleDescription" xml:space="preserve">
+    <value>Selecteer een bovenliggend item om omhoog te gaan in het pad. Met Home en End ga je naar de eerste en laatste knop.</value>
+  </data>
+  <data name="BreadcrumbOverflowExampleTitle" xml:space="preserve">
+    <value>Overloop</value>
+  </data>
+  <data name="BreadcrumbOverflowExampleDescription" xml:space="preserve">
+    <value>Pas de breedte aan en open het menu met de drie puntjes om verborgen bovenliggende items te vinden.</value>
+  </data>
+  <data name="BreadcrumbSearchableMenuExampleTitle" xml:space="preserve">
+    <value>Doorzoekbaar menu</value>
+  </data>
+  <data name="BreadcrumbSearchableMenuExampleDescription" xml:space="preserve">
+    <value>Open het pijltje na 'Docs' en typ 'media' om de onderwerpen te filteren.</value>
+  </data>
+  <data name="BreadcrumbStandardMenuExampleTitle" xml:space="preserve">
+    <value>Standaardmenu</value>
+  </data>
+  <data name="BreadcrumbStandardMenuExampleDescription" xml:space="preserve">
+    <value>Open het pijltje na 'Workspace'. Een MenuFlyout van WinUI markeert de huidige map.</value>
+  </data>
+  <data name="BreadcrumbCustomFlyoutExampleTitle" xml:space="preserve">
+    <value>Aangepaste flyout voor de hoofdmap</value>
+  </data>
+  <data name="BreadcrumbCustomFlyoutExampleDescription" xml:space="preserve">
+    <value>Wissel van werkruimte met de mapknop. Maak een werkruimte vast om die de volgende keer als eerste te zien.</value>
+  </data>
+  <data name="BreadcrumbAsyncExampleTitle" xml:space="preserve">
+    <value>Asynchroon laden</value>
+  </data>
+  <data name="BreadcrumbAsyncExampleDescription" xml:space="preserve">
+    <value>Open het pijltje bij 'Projects' en druk op Esc om het laden te annuleren. Kies onder 'Cloud' de optie 'Archive' of 'Offline' en open het bijbehorende menu voor een lege map of een foutmelding.</value>
+  </data>
+  <data name="BreadcrumbsExampleTitle" xml:space="preserve">
+    <value>Indelingen voor broodkruimelpaden</value>
+  </data>
+  <data name="BreadcrumbsExampleDescription" xml:space="preserve">
+    <value>Vergelijk voor hetzelfde pad segmenten met alleen pictogrammen, alleen tekst, een combinatie van beide of een mix van segmenttypen.</value>
+  </data>
+  <data name="BreadcrumbStylingExampleTitle" xml:space="preserve">
+    <value>Vormgeving</value>
+  </data>
+  <data name="BreadcrumbStylingExampleDescription" xml:space="preserve">
+    <value>Wijzig de versie van de documentatie met het gekleurde pijltje. De labels en menuknoppen hebben afzonderlijke stijlen.</value>
+  </data>
+  <data name="SearchableMenuFlyoutExampleTitle" xml:space="preserve">
+    <value>SearchableMenuFlyout</value>
+  </data>
+  <data name="SearchableMenuFlyoutExampleDescription" xml:space="preserve">
+    <value>Filter standaardopdrachten, schakelaars en geneste menu's. Probeer 'duplicate' of 'bookmark'.</value>
+  </data>
+  <data name="SearchableItemsFlyoutExampleTitle" xml:space="preserve">
+    <value>SearchableItemsFlyout</value>
+  </data>
+  <data name="SearchableItemsFlyoutExampleDescription" xml:space="preserve">
+    <value>Doorzoek opdrachten en 10.000 recente documenten. Typ 'recent 00042' om te zien hoe het aantal resultaten verandert.</value>
+  </data>
+  <data name="SearchableContextMenuExampleTitle" xml:space="preserve">
+    <value>Snelmenu via de rechtermuisknop</value>
+  </data>
+  <data name="SearchableContextMenuExampleDescription" xml:space="preserve">
+    <value>Klik met de rechtermuisknop op 'Project notes.docx' en zoek naar 'location' om 'Copy path' te vinden.</value>
+  </data>
+  <data name="SearchableSubmenuExampleTitle" xml:space="preserve">
+    <value>Een submenu doorzoeken</value>
+  </data>
+  <data name="SearchableSubmenuExampleDescription" xml:space="preserve">
+    <value>Open 'Document formats' en zoek naar 'portable'. Elk submenu heeft een eigen filter.</value>
+  </data>
+  <data name="MenuFlyoutReplacementExampleTitle" xml:space="preserve">
+    <value>Een bestandsmenu vervangen</value>
+  </data>
+  <data name="MenuFlyoutReplacementExampleDescription" xml:space="preserve">
+    <value>Vergelijk de ingebouwde en doorzoekbare versie van hetzelfde bestandsmenu. Beide delen dezelfde opdrachten en markeringen voor favorieten.</value>
+  </data>
+  <data name="SearchableDropDownExampleTitle" xml:space="preserve">
+    <value>SearchableDropDown</value>
+  </data>
+  <data name="SearchableDropDownExampleDescription" xml:space="preserve">
+    <value>Filter een lijst en bevestig de keuze van één item met het toetsenbord of de aanwijzer.</value>
+  </data>
+  <data name="SearchableDropDownIconsExampleTitle" xml:space="preserve">
+    <value>SearchableDropDown met pictogrammen</value>
+  </data>
+  <data name="SearchableDropDownIconsExampleDescription" xml:space="preserve">
+    <value>Filter opslaglocaties op naam. De geselecteerde locatie behoudt het pictogram.</value>
+  </data>
+  <data name="NotificationHostExampleTitle" xml:space="preserve">
+    <value>Meldingenpaneel</value>
+  </data>
+  <data name="NotificationHostExampleDescription" xml:space="preserve">
+    <value>Toon een tijdelijke melding, probeer een actie opnieuw vanuit een blijvende waarschuwing, werk de voortgang bij of bekijk de stapel en de geschiedenis.</value>
+  </data>
+  <data name="NotificationAppearanceExampleTitle" xml:space="preserve">
+    <value>Stijlen en plaatsing</value>
+  </data>
+  <data name="NotificationAppearanceExampleDescription" xml:space="preserve">
+    <value>Kies een stijl en verplaats de melding binnen het voorbeeld.</value>
+  </data>
+  <data name="NotificationProgressExampleTitle" xml:space="preserve">
+    <value>Export die je kunt annuleren</value>
+  </data>
+  <data name="NotificationProgressExampleDescription" xml:space="preserve">
+    <value>Start een export, verberg de voortgang en kies 'Show progress' om die weer te geven. Je kunt de export op elk moment annuleren.</value>
+  </data>
+  <data name="ToastWindowExampleTitle" xml:space="preserve">
+    <value>Voorbeeld van een pop-upmelding</value>
+  </data>
+  <data name="ToastWindowExampleDescription" xml:space="preserve">
+    <value>Toon via de voorbeeldopties een pop-upmelding met of zonder actie.</value>
+  </data>
+  <data name="ToastPositionSettingsExampleTitle" xml:space="preserve">
+    <value>Positie van pop-upmeldingen</value>
+  </data>
+  <data name="ToastPositionSettingsExampleDescription" xml:space="preserve">
+    <value>Sla een positie op of volg de Windows-instelling voor schermindicatoren.</value>
+  </data>
+  <data name="PropertyGridTitle" xml:space="preserve">
+    <value>Eigenschappenraster</value>
+  </data>
+  <data name="PropertyGridDescription" xml:space="preserve">
+    <value>Bekijk en bewerk de eigenschappen van een of meer objecten.</value>
+  </data>
+  <data name="PropertyGridSearchTerms" xml:space="preserve">
+    <value>PropertyGrid inspectie geneste eigenschappen editor validatie ongedaan maken herstellen</value>
+  </data>
+  <data name="PropertyGridApiNotes" xml:space="preserve">
+    <value>Importeer JPSoftworks.DesktopToolkit.PropertyEditing voor [GeneratePropertySheet] en eigenschapsdescriptors. Stel SelectedObject of SelectedObjects in en verwerk PropertyEditCompleted om wijzigingen in de bewerkingsgeschiedenis op te nemen.</value>
+  </data>
+  <data name="CalendarDateRangePickerTitle" xml:space="preserve">
+    <value>Datumbereik kiezen in de kalender</value>
+  </data>
+  <data name="CalendarDateRangePickerDescription" xml:space="preserve">
+    <value>Kies een periode inclusief begin- en einddatum met voorinstellingen, datumgrenzen en aangepaste flyoutinhoud.</value>
+  </data>
+  <data name="CalendarDateRangePickerSearchTerms" xml:space="preserve">
+    <value>CalendarDateRangePicker kalender datum bereik perioden rapportage filter voorinstellingen grenzen geblokkeerde datums</value>
+  </data>
+  <data name="CalendarDateRangePickerApiNotes" xml:space="preserve">
+    <value>Gebruik een tweerichtingsbinding voor Selection om het bevestigde bereik te ontvangen.</value>
+  </data>
+  <data name="ColumnListViewTitle" xml:space="preserve">
+    <value>Lijstweergave met kolommen</value>
+  </data>
+  <data name="ColumnListViewDescription" xml:space="preserve">
+    <value>Toon een gevirtualiseerde lijst met instelbare kolommen waarin je gegevens direct kunt bewerken.</value>
+  </data>
+  <data name="ColumnListViewSearchTerms" xml:space="preserve">
+    <value>ColumnListView details tabel rijen sorteren formaat wijzigen volgorde aanpassen automatisch passend maken selectie selectievakjes overlappende pictogrammen LeadingColumn SelectionCheckBoxes slepen en neerzetten drag &amp; drop drag-and-drop IsDragHandle PrepareItemDrag</value>
+  </data>
+  <data name="ColumnListViewApiNotes" xml:space="preserve">
+    <value>Declareer de kolommen en stel ItemsSource in. Verwerk SortRequested om de sortering op je gegevens toe te passen.</value>
+  </data>
+  <data name="DialogsTitle" xml:space="preserve">
+    <value>Dialoogvensters</value>
+  </data>
+  <data name="DialogsDescription" xml:space="preserve">
+    <value>Toon een bevestiging of formulier in de app of in een apart venster.</value>
+  </data>
+  <data name="DialogsSearchTerms" xml:space="preserve">
+    <value>Dialog DialogLayout DialogPresenter inhoud bevestiging formulier modaal niet-modaal venster zoeken register filters</value>
+  </data>
+  <data name="DialogsApiNotes" xml:space="preserve">
+    <value>Gebruik Dialog voor standaardknoppen van WinUI of DialogLayout voor dezelfde kop en opdrachten op beide locaties. Beide ondersteunen directe invoercontrole.</value>
+  </data>
+  <data name="InfoLabelTitle" xml:space="preserve">
+    <value>Knopinfo met hulptekst</value>
+  </data>
+  <data name="InfoLabelDescription" xml:space="preserve">
+    <value>Voeg een pictogram met knopinfo toe naast een label of andere inhoud.</value>
+  </data>
+  <data name="InfoLabelSearchTerms" xml:space="preserve">
+    <value>InfoLabel info label informatie hulp knopinfo bijschrift veld</value>
+  </data>
+  <data name="InfoLabelApiNotes" xml:space="preserve">
+    <value>Stel InfoLabel.Description in op de hulptekst en plaats het besturingselement naast het bijbehorende veld of label.</value>
+  </data>
+  <data name="KeyVisualTitle" xml:space="preserve">
+    <value>Sneltoetsen</value>
+  </data>
+  <data name="KeyVisualDescription" xml:space="preserve">
+    <value>Toon toetssymbolen in de stijl van het thema en laat gebruikers sneltoetsen bewerken.</value>
+  </data>
+  <data name="KeyVisualSearchTerms" xml:space="preserve">
+    <value>KeyVisual toetsenbord toets toetssymbool sneltoets symbool wijzigingstoets editor vastleggen</value>
+  </data>
+  <data name="KeyVisualApiNotes" xml:space="preserve">
+    <value>Gebruik ShortcutPresenter om een sneltoets te tonen en ShortcutEditor om een nieuwe vast te leggen en te valideren.</value>
+  </data>
+  <data name="HexEditorTitle" xml:space="preserve">
+    <value>Hex-editor</value>
+  </data>
+  <data name="HexEditorDescription" xml:space="preserve">
+    <value>Bekijk en bewerk bytes in een stream waarin je de leespositie kunt wijzigen.</value>
+  </data>
+  <data name="HexEditorSearchTerms" xml:space="preserve">
+    <value>HexEditor HexDocument HexEditorHighlight gebied markeringen hex binair bytes per rij offset ASCII editor weergave selectie ScrollToOffset BytesPerRow BytesPerRowMode ColumnBandSize ByteSeparatorInterval ongedaan maken opnieuw uitvoeren geschiedenis</value>
+  </data>
+  <data name="HexEditorApiNotes" xml:space="preserve">
+    <value>Wijs een HexDocument toe aan Document en houd de onderliggende stream open tijdens het bewerken.</value>
+  </data>
+  <data name="MarkdownEditorTitle" xml:space="preserve">
+    <value>Markdown-editor</value>
+  </data>
+  <data name="MarkdownEditorDescription" xml:space="preserve">
+    <value>Bewerk een README op een systeemeigen Win2D-documentoppervlak.</value>
+  </data>
+  <data name="MarkdownEditorSearchTerms" xml:space="preserve">
+    <value>MarkdownEditor Win2D GitHub tekst met opmaak editor syntaxis overzicht koppen lijsten koppelingen afbeeldingen tabellen Mermaid diagram stroomdiagram toegankelijkheid kladblok</value>
+  </data>
+  <data name="MarkdownEditorApiNotes" xml:space="preserve">
+    <value>Gebruik een tweerichtingsbinding voor MarkdownEditor.Text om een document te bewerken.</value>
+  </data>
+  <data name="MarkdownViewerTitle" xml:space="preserve">
+    <value>Markdown-viewer</value>
+  </data>
+  <data name="MarkdownViewerDescription" xml:space="preserve">
+    <value>Lees en selecteer Markdown in een systeemeigen WinUI-document.</value>
+  </data>
+  <data name="MarkdownViewerSearchTerms" xml:space="preserve">
+    <value>MarkdownViewer markdown readme lezer hyperlinks koppelingspictogrammen inline tokens persoonsbadge snelmenu register afbeeldingen tabellen lijsten code Mermaid diagram sequentie structuurweergave overzicht inhoudsopgave navigatie</value>
+  </data>
+  <data name="MarkdownViewerApiNotes" xml:space="preserve">
+    <value>Deel een MarkdownDocumentSnapshot tussen de viewer en een TreeView die aan de eigenschap Outline van de momentopname is gebonden.</value>
+  </data>
+  <data name="OmniboxTitle" xml:space="preserve">
+    <value>Omnibox</value>
+  </data>
+  <data name="OmniboxDescription" xml:space="preserve">
+    <value>Zoek, voer opdrachten binnen een bepaald bereik uit of bewerk en verstuur een adres.</value>
+  </data>
+  <data name="OmniboxSearchTerms" xml:space="preserve">
+    <value>adresbalk zoeken suggesties bereiken opdrachten zoekopdracht</value>
+  </data>
+  <data name="OmniboxApiNotes" xml:space="preserve">
+    <value>Stel SuggestionProvider in om resultaten te laden en verwerk QuerySubmitted. Gebruik DisplayContent om tussen bewerkingen een adres of pad weer te geven.</value>
+  </data>
+  <data name="BreadcrumbsBarTitle" xml:space="preserve">
+    <value>Broodkruimelpad</value>
+  </data>
+  <data name="BreadcrumbsBarDescription" xml:space="preserve">
+    <value>Navigeer door een hiërarchie met een uitvouwbaar pad en een overloopmenu voor bovenliggende items.</value>
+  </data>
+  <data name="BreadcrumbsBarSearchTerms" xml:space="preserve">
+    <value>BreadcrumbsBar pad navigatie hiërarchie overloop hoofdmap submenu MenuOpening MenuFlyout doorzoekbare flyout</value>
+  </data>
+  <data name="BreadcrumbsBarApiNotes" xml:space="preserve">
+    <value>Vul ItemsSource in volgorde van de hoofdmap tot het huidige item en verwerk ItemInvoked. Gebruik ChildrenProvider voor doorzoekbare menu's of verwerk MenuOpening om een flyout aan te bieden.</value>
+  </data>
+  <data name="SearchableFlyoutsTitle" xml:space="preserve">
+    <value>Menu's en vervolgkeuzelijsten</value>
+  </data>
+  <data name="SearchableFlyoutsDescription" xml:space="preserve">
+    <value>Voeg een zoekfunctie toe aan opdrachtmenu's en vervolgkeuzelijsten voor één keuze, ook bij duizenden items.</value>
+  </data>
+  <data name="SearchableFlyoutsSearchTerms" xml:space="preserve">
+    <value>SearchableMenuFlyout SearchableItemsFlyout SearchableDropDown doorzoekbare flyouts keuzelijst met invoervak filter invoer</value>
+  </data>
+  <data name="SearchableFlyoutsApiNotes" xml:space="preserve">
+    <value>Gebruik SearchableMenuFlyout voor doorzoekbare opdrachten. Bind SearchableDropDown.ItemsSource voor een keuzelijst en stel ItemTemplate in om de rijen aan te passen.</value>
+  </data>
+  <data name="NotificationsTitle" xml:space="preserve">
+    <value>Meldingen in de app</value>
+  </data>
+  <data name="NotificationsDescription" xml:space="preserve">
+    <value>Toon tijdelijke meldingen en blijvende waarschuwingen boven de inhoud van de app.</value>
+  </data>
+  <data name="NotificationsSearchTerms" xml:space="preserve">
+    <value>NotificationHost NotificationSession in de app waarschuwingen pop-up melding voortgang geschiedenis</value>
+  </data>
+  <data name="NotificationsApiNotes" xml:space="preserve">
+    <value>Plaats een NotificationHost boven een begrensd inhoudsgebied en koppel er een NotificationSession aan.</value>
+  </data>
+  <data name="ToastWindowsTitle" xml:space="preserve">
+    <value>Meldingsvensters</value>
+  </data>
+  <data name="ToastWindowsDescription" xml:space="preserve">
+    <value>Toon meldingsvensters met een acryleffect op de positie van de schermindicatoren van Windows.</value>
+  </data>
+  <data name="ToastWindowsSearchTerms" xml:space="preserve">
+    <value>Toasts ToastWindow pop-up melding positie acryl banner overlay</value>
+  </data>
+  <data name="ToastWindowsApiNotes" xml:space="preserve">
+    <value>Maak een ToastWindow voor het aanroepende venster. Kies met Position een vaste positie of gebruik UseSystemSettings om de Windows-instelling te volgen.</value>
+  </data>
+  <data name="PillSearchBoxTitle" xml:space="preserve">
+    <value>Afgerond zoekvak</value>
+  </data>
+  <data name="PillSearchBoxDescription" xml:space="preserve">
+    <value>Geef een WinUI-zoekveld ronde uiteinden en een vergrootglas aan het begin.</value>
+  </data>
+  <data name="PillSearchBoxSearchTerms" xml:space="preserve">
+    <value>stijlen PillSearchBoxStyle zoekvak AutoSuggestBox</value>
+  </data>
+  <data name="StoreNavigationViewTitle" xml:space="preserve">
+    <value>Navigatie in Store-stijl</value>
+  </data>
+  <data name="StoreNavigationViewDescription" xml:space="preserve">
+    <value>Gebruik de compacte navigatiebalk aan de linkerkant.</value>
+  </data>
+  <data name="StoreNavigationViewSearchTerms" xml:space="preserve">
+    <value>stijlen StoreNavigationViewStyle NavigationView Microsoft Store balk menu voettekst</value>
+  </data>
+  <data name="LiveAreaGraphTitle" xml:space="preserve">
+    <value>Vlakgrafiek in realtime</value>
+  </data>
+  <data name="LiveAreaGraphDescription" xml:space="preserve">
+    <value>Toon actuele meetwaarden of een compacte sparkline.</value>
+  </data>
+  <data name="LiveAreaGraphSearchTerms" xml:space="preserve">
+    <value>live gegevensstroom sparkline</value>
+  </data>
+  <data name="LineChartTitle" xml:space="preserve">
+    <value>Lijndiagram</value>
+  </data>
+  <data name="LineChartDescription" xml:space="preserve">
+    <value>Toon getallen- of tijdreeksen met zoom- en selectiemogelijkheden.</value>
+  </data>
+  <data name="LineChartSearchTerms" xml:space="preserve">
+    <value>tijdlijn tijdreeks gestapeld vlak</value>
+  </data>
+  <data name="ScatterChartTitle" xml:space="preserve">
+    <value>Spreidingsdiagram</value>
+  </data>
+  <data name="ScatterChartDescription" xml:space="preserve">
+    <value>Vergelijk meetparen en ontdek uitschieters.</value>
+  </data>
+  <data name="ScatterChartSearchTerms" xml:space="preserve">
+    <value>punten numeriek</value>
+  </data>
+  <data name="SpiderChartTitle" xml:space="preserve">
+    <value>Radardiagram</value>
+  </data>
+  <data name="SpiderChartDescription" xml:space="preserve">
+    <value>Vergelijk meerdere meetwaarden op gedeelde radiale assen.</value>
+  </data>
+  <data name="SpiderChartSearchTerms" xml:space="preserve">
+    <value>radar spinnenweb</value>
+  </data>
+  <data name="HeatmapChartTitle" xml:space="preserve">
+    <value>Warmtekaart</value>
+  </data>
+  <data name="HeatmapChartDescription" xml:space="preserve">
+    <value>Toon een matrix met waarden of een activiteitenkalender.</value>
+  </data>
+  <data name="HeatmapChartSearchTerms" xml:space="preserve">
+    <value>matrix kalender bijdragen</value>
+  </data>
+  <data name="SankeyChartTitle" xml:space="preserve">
+    <value>Sankeydiagram</value>
+  </data>
+  <data name="SankeyChartDescription" xml:space="preserve">
+    <value>Volg gewogen stromen tussen bronnen en bestemmingen.</value>
+  </data>
+  <data name="SankeyChartSearchTerms" xml:space="preserve">
+    <value>stroom netwerk linten</value>
+  </data>
+  <data name="FunnelChartTitle" xml:space="preserve">
+    <value>Trechterdiagram</value>
+  </data>
+  <data name="FunnelChartDescription" xml:space="preserve">
+    <value>Vergelijk aantallen en conversie in opeenvolgende fasen.</value>
+  </data>
+  <data name="FunnelChartSearchTerms" xml:space="preserve">
+    <value>conversie fasen pijplijn</value>
+  </data>
+  <data name="TreemapTitle" xml:space="preserve">
+    <value>Boomstructuurdiagram</value>
+  </data>
+  <data name="TreemapDescription" xml:space="preserve">
+    <value>Vergelijk mapgroottes en zoom in op geneste groepen.</value>
+  </data>
+  <data name="TreemapSearchTerms" xml:space="preserve">
+    <value>boomstructuur hiërarchie map grootte</value>
+  </data>
+  <data name="IcicleTitle" xml:space="preserve">
+    <value>IJspegeldiagram</value>
+  </data>
+  <data name="IcicleDescription" xml:space="preserve">
+    <value>Verken een hiërarchie in horizontale of verticale banden.</value>
+  </data>
+  <data name="IcicleSearchTerms" xml:space="preserve">
+    <value>boomstructuur hiërarchie map grootte</value>
+  </data>
+  <data name="SunburstTitle" xml:space="preserve">
+    <value>Zonnestraaldiagram</value>
+  </data>
+  <data name="SunburstDescription" xml:space="preserve">
+    <value>Verken geneste groepen in concentrische ringen.</value>
+  </data>
+  <data name="SunburstSearchTerms" xml:space="preserve">
+    <value>boomstructuur hiërarchie radiaal map grootte</value>
+  </data>
+  <data name="BarChartTitle" xml:space="preserve">
+    <value>Staafdiagram</value>
+  </data>
+  <data name="BarChartDescription" xml:space="preserve">
+    <value>Vergelijk categorieën met gegroepeerde, gestapelde of tot 100% gestapelde staven.</value>
+  </data>
+  <data name="BarChartSearchTerms" xml:space="preserve">
+    <value>gestapeld gegroepeerd kolommen</value>
+  </data>
+  <data name="UsageBarTitle" xml:space="preserve">
+    <value>Gebruiksbalk</value>
+  </data>
+  <data name="UsageBarDescription" xml:space="preserve">
+    <value>Toon capaciteit of samenstelling met een compacte meter.</value>
+  </data>
+  <data name="UsageBarSearchTerms" xml:space="preserve">
+    <value>segmenten meter opslag samenstelling</value>
+  </data>
+  <data name="RadialGaugeTitle" xml:space="preserve">
+    <value>Radiale meter</value>
+  </data>
+  <data name="RadialGaugeDescription" xml:space="preserve">
+    <value>Toon een waarde op een boog met banden voor drempelwaarden.</value>
+  </data>
+  <data name="RadialGaugeSearchTerms" xml:space="preserve">
+    <value>meter wijzerplaat drempelwaarde</value>
+  </data>
+  <data name="DoughnutTitle" xml:space="preserve">
+    <value>Ring- en cirkeldiagram</value>
+  </data>
+  <data name="DoughnutDescription" xml:space="preserve">
+    <value>Toon delen van een geheel als ring of gevulde cirkel.</value>
+  </data>
+  <data name="DoughnutSearchTerms" xml:space="preserve">
+    <value>ring cirkel sectoren</value>
+  </data>
+  <data name="ChartLegendsTitle" xml:space="preserve">
+    <value>Grafieklegenda's</value>
+  </data>
+  <data name="ChartLegendsDescription" xml:space="preserve">
+    <value>Verplaats een grafieklegenda of plaats deze in een apart paneel.</value>
+  </data>
+  <data name="ChartLegendsSearchTerms" xml:space="preserve">
+    <value>legenda plaatsing los zijbalk reeks verklaring</value>
+  </data>
+  <data name="DashboardWidgetsTitle" xml:space="preserve">
+    <value>Dashboardwidgets</value>
+  </data>
+  <data name="DashboardWidgetsDescription" xml:space="preserve">
+    <value>Maak compacte tegels met meetwaarden voor geheugen en services.</value>
+  </data>
+  <data name="DashboardWidgetsSearchTerms" xml:space="preserve">
+    <value>tegels sparkline</value>
+  </data>
+  <data name="SystemMonitorTitle" xml:space="preserve">
+    <value>Systeemmonitor</value>
+  </data>
+  <data name="SystemMonitorDescription" xml:space="preserve">
+    <value>Breng het gebruik van CPU, geheugen en netwerk in realtime in beeld.</value>
+  </data>
+  <data name="SystemMonitorSearchTerms" xml:space="preserve">
+    <value>CPU geheugen prestaties</value>
+  </data>
+  <data name="MemoryAnalysisTitle" xml:space="preserve">
+    <value>Geheugenanalyse</value>
+  </data>
+  <data name="MemoryAnalysisDescription" xml:space="preserve">
+    <value>Verken gekoppelde tijdlijnen van de heap en inspecteer een geselecteerd bereik.</value>
+  </data>
+  <data name="MemoryAnalysisSearchTerms" xml:space="preserve">
+    <value>heap tijdlijn zoomen selectie</value>
+  </data>
+  <data name="SalesPerformanceTitle" xml:space="preserve">
+    <value>Verkoopresultaten</value>
+  </data>
+  <data name="SalesPerformanceDescription" xml:space="preserve">
+    <value>Vergelijk omzet, maandelijkse afwijkingen en retourpercentages.</value>
+  </data>
+  <data name="SalesPerformanceSearchTerms" xml:space="preserve">
+    <value>zakelijk omzet dashboard</value>
+  </data>
+  <data name="WebAnalyticsTitle" xml:space="preserve">
+    <value>Webanalyse</value>
+  </data>
+  <data name="WebAnalyticsDescription" xml:space="preserve">
+    <value>Verken het verkeer, de klantenwerving en het afrekenproces van een fictieve webshop.</value>
+  </data>
+  <data name="WebAnalyticsSearchTerms" xml:space="preserve">
+    <value>Google Analytics sessies e-commerce conversie betrokkenheid</value>
+  </data>
+</root>

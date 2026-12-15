@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PillSearchBoxStylePage.Title" xml:space="preserve">
+    <value>Zaoblené vyhledávání</value>
+  </data>
+  <data name="PillSearchBoxStylePage.Description" xml:space="preserve">
+    <value>Vyhledávací pole AutoSuggestBox se zaoblenými konci a lupou vlevo.</value>
+  </data>
+  <data name="PillSearchBoxStylePage.ApiNotes" xml:space="preserve">
+    <value>Do sloučených slovníků prostředků přidejte PillSearchBoxStyle.xaml z balíčku JPSoftworks.DesktopToolkit.Styles. Na AutoSuggestBox použijte styl PillSearchBoxStyle a nastavte QueryIcon na Find.</value>
+  </data>
+  <data name="PillSearchBoxStyleSearchBoxExample.Header" xml:space="preserve">
+    <value>Vyhledávání v nastavení</value>
+  </data>
+  <data name="PillSearchBoxStyleSearchBoxExample.Description" xml:space="preserve">
+    <value>Začněte psát a vyzkoušejte tlačítko pro vymazání textu.</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.Title" xml:space="preserve">
+    <value>Navigace ve stylu Storu</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.Description" xml:space="preserve">
+    <value>Postranní navigační panel ve stylu Microsoft Storu.</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.ApiNotes" xml:space="preserve">
+    <value>Na NavigationView použijte styl StoreNavigationViewStyle. Každé položce přiřaďte ikonu a krátký popisek.</value>
+  </data>
+  <data name="StoreNavigationViewStyleNavigationExample.Header" xml:space="preserve">
+    <value>Navigační panel</value>
+  </data>
+  <data name="StoreNavigationViewStyleNavigationExample.Description" xml:space="preserve">
+    <value>Vyberte položku. Její ikona se zarovná na střed a popisek se skryje.</value>
+  </data>
+</root>

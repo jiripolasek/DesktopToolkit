@@ -15,10 +15,8 @@
             MaxWidth="1600"
             Spacing="32">
             <demo:SamplePageHeader
-                Title="System monitor"
-                ApiNotes="The page owns sampling and pauses both graphs together. Network rates are measured from consecutive counters for active adapters. The graph uses the selected history window and scales to its recent peak."
-                Description="Watch CPU load and physical memory on this PC. Expand network throughput to see transfer rates." />
-            <sample:ExampleCard x:Name="MonitorExample" Header="CPU and physical memory">
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SystemMonitorPage" />
+            <sample:ExampleCard x:Name="MonitorExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SystemMonitorMonitorExample">
                 <StackPanel Spacing="24">
                     <charts:LiveAreaGraph
                         x:Name="History"

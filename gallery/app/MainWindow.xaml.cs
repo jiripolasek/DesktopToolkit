@@ -2,6 +2,7 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.Globalization;
 using JPSoftworks.DesktopToolkit.Gallery.UI;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
@@ -11,6 +12,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using Windows.Foundation;
 using Windows.Graphics;
@@ -47,18 +49,60 @@ public sealed partial class MainWindow : Window
         this.AppWindow.Changed += this.OnAppWindowChanged;
         this.ApplyTheme(GalleryPreferences.Theme);
         GalleryPreferences.ThemeChanged += this.ApplyTheme;
+        GalleryPreferences.LanguageChanged += this.OnLanguageChanged;
         this._colors.ColorValuesChanged += this.OnColorValuesChanged;
         this.Closed += this.OnWindowClosed;
 
-        foreach (var section in GalleryCatalog.Sections)
+        this.PopulateNavigation();
+        this.PageFrame.NavigationFailed += this.OnNavigationFailed;
+        this.Navigate(typeof(HomePage));
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(NavigationViewItem))]
+    private void OnLanguageChanged()
+    {
+        this.Bindings.Update();
+        RefreshSearch(this.GallerySearch);
+        RefreshSearch(this.CompactGallerySearch);
+        this._destinationItems.Clear();
+        while (this.Navigation.MenuItems.Count > 1)
         {
-            this.Navigation.MenuItems.Add(new NavigationViewItemHeader { Content = section.Title.ToUpperInvariant() });
+            this.Navigation.MenuItems.RemoveAt(this.Navigation.MenuItems.Count - 1);
+        }
+
+        this.PopulateNavigation();
+        if (this.Navigation.SettingsItem is NavigationViewItem settings)
+        {
+            var title = GalleryCatalog.Strings.Get("SettingsHeading.Text");
+            settings.Content = title;
+            AutomationProperties.SetName(settings, title);
+            ToolTipService.SetToolTip(settings, title);
+        }
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(TextBox))]
+    private static void RefreshSearch(AutoSuggestBox search)
+    {
+        search.ItemsSource = null;
+        // WinUI copies the accessible name to the inner edit box when applying the template.
+        if (VisualTreeHelper.GetChildrenCount(search) > 0
+            && VisualTreeHelper.GetChild(search, 0) is Grid grid
+            && grid.Children.OfType<TextBox>().FirstOrDefault(child => child.Name == "TextBox") is { } editor)
+        {
+            AutomationProperties.SetName(editor, AutomationProperties.GetName(search));
+        }
+    }
+
+    private void PopulateNavigation()
+    {
+        foreach (var section in GalleryCatalog.Current.Sections)
+        {
+            this.Navigation.MenuItems.Add(new NavigationViewItemHeader { Content = section.Title.ToUpper(CultureInfo.CurrentUICulture) });
             this.AddNavigationItems(section.Destinations);
         }
 
         this.UpdateNavigationIcons();
-        this.PageFrame.NavigationFailed += this.OnNavigationFailed;
-        this.Navigate(typeof(HomePage));
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
@@ -369,6 +413,7 @@ public sealed partial class MainWindow : Window
         this._titleBarInput = null;
         this._colors.ColorValuesChanged -= this.OnColorValuesChanged;
         GalleryPreferences.ThemeChanged -= this.ApplyTheme;
+        GalleryPreferences.LanguageChanged -= this.OnLanguageChanged;
     }
 
     private void OnSearchTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
@@ -384,7 +429,7 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        var suggestions = GalleryCatalog.Search(sender.Text).Select(destination => new GallerySuggestion(destination)).ToArray();
+        var suggestions = GalleryCatalog.Current.Search(sender.Text).Select(destination => new GallerySuggestion(destination)).ToArray();
         sender.ItemsSource = suggestions.Length == 0 ? new[] { new GallerySuggestion(null) } : suggestions;
     }
 
@@ -392,7 +437,7 @@ public sealed partial class MainWindow : Window
     {
         var destination = args.ChosenSuggestion is GallerySuggestion suggestion
             ? suggestion.Destination
-            : GalleryCatalog.Search(args.QueryText).FirstOrDefault();
+            : GalleryCatalog.Current.Search(args.QueryText).FirstOrDefault();
         if (destination is not null)
         {
             this.Navigate(destination.PageType, destination.ComponentId);

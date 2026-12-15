@@ -16,12 +16,10 @@
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
-                Title="Heatmap"
-                ApiNotes="Bind a HeatmapChartData matrix. A null cell leaves a blank space and zero is a measurement. Use the arrow keys to move in two dimensions."
-                Description="See patterns across two categories or track daily activity over time."
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/HeatmapChartPage"
                 StylingControl="HeatmapChart"
                 StylingExample="MatrixExample" />
-            <sample:ExampleCard x:Name="CalendarExample" Header="Daily contributions">
+            <sample:ExampleCard x:Name="CalendarExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/HeatmapChartCalendarExample">
                 <StackPanel Spacing="8">
                     <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="{x:Bind CalendarRange}" />
                     <charts:HeatmapChart
@@ -35,7 +33,7 @@
             </sample:ExampleCard>
             <sample:ExampleCard
                 x:Name="MatrixExample"
-                Header="Request latency by region"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/HeatmapChartMatrixExample"
                 PreviewVerticalAlignment="Top">
                 <charts:HeatmapChart
                     x:Name="Latency"
@@ -76,8 +74,7 @@
             </sample:ExampleCard>
             <sample:ExampleCard
                 x:Name="TilesExample"
-                Description="Rounded cells with hidden axis labels and a visible color scale."
-                Header="Request latency tiles">
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/HeatmapChartTilesExample">
                 <charts:HeatmapChart
                     x:Name="LatencyTiles"
                     Height="154"

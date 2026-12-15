@@ -28,15 +28,12 @@
             Spacing="24">
             <ui:GalleryPageHeader
                 x:Name="PageHeader"
-                Title="Store navigation view"
+                x:Uid="/JPSoftworks.DesktopToolkit.Styles.Samples/Resources/StoreNavigationViewStylePage"
                 ApiNamespace="Microsoft.UI.Xaml.Controls"
-                ApiNotes="Apply StoreNavigationViewStyle to a NavigationView. Give each destination an icon and a short text label."
-                Description="The Microsoft Store-style navigation rail."
                 Glyph="&#xE700;" />
             <ui:ExampleCard
                 x:Name="NavigationExample"
-                Description="Select a destination to center its icon and hide its label."
-                Header="Navigation rail">
+                x:Uid="/JPSoftworks.DesktopToolkit.Styles.Samples/Resources/StoreNavigationViewStyleNavigationExample">
                 <Grid
                     Padding="32,24,0,0"
                     Background="{ThemeResource DesktopBackground}"

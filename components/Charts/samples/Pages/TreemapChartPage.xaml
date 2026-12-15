@@ -16,14 +16,12 @@
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
-                Title="Treemap"
-                ApiNotes="Set Layout to a built-in strategy or an ITreemapLayout implementation. Bind a HierarchyChartData snapshot and give deferred branches a known total until their children are available."
-                Description="Select a tile to dive into its folder, or right-click it for folder commands. Use arrow keys to inspect, Enter to open, or Shift+F10 for the menu. Select a folder in the path to zoom back out."
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/TreemapChartPage"
                 StylingControl="TreemapChart"
                 StylingExample="FolderExample" />
             <sample:ExampleCard
                 x:Name="FolderExample"
-                Header="Workspace folder sizes"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/TreemapChartFolderExample"
                 PreviewVerticalAlignment="Top">
                 <demo:HierarchyDrillDown x:Name="FolderNavigation">
                     <charts:TreemapChart

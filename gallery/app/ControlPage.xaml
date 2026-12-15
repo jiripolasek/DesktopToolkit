@@ -2,6 +2,7 @@
     x:Class="JPSoftworks.DesktopToolkit.Gallery.ControlPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:JPSoftworks.DesktopToolkit.Gallery"
     xmlns:ui="using:JPSoftworks.DesktopToolkit.Gallery.UI">
     <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
@@ -13,7 +14,7 @@
                 x:Name="ExamplePicker"
                 HorizontalAlignment="Left"
                 AutomationProperties.AutomationId="GalleryExamplePicker"
-                Header="Example"
+                Header="{x:Bind local:GalleryCatalog.Strings.Get('ExamplePicker.Header'), Mode=OneTime}"
                 SelectionChanged="OnExampleSelected"
                 Visibility="Collapsed" />
             <StackPanel x:Name="ExampleList" Spacing="24" />

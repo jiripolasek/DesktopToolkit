@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PillSearchBoxStylePage.Title" xml:space="preserve">
+    <value>Casella di ricerca arrotondata</value>
+  </data>
+  <data name="PillSearchBoxStylePage.Description" xml:space="preserve">
+    <value>Un controllo AutoSuggestBox a forma di capsula con una lente di ingrandimento all’inizio.</value>
+  </data>
+  <data name="PillSearchBoxStylePage.ApiNotes" xml:space="preserve">
+    <value>Unisci il dizionario PillSearchBoxStyle.xaml di JPSoftworks.DesktopToolkit.Styles alle risorse dell’app. Applica PillSearchBoxStyle a un controllo AutoSuggestBox e imposta QueryIcon su Find.</value>
+  </data>
+  <data name="PillSearchBoxStyleSearchBoxExample.Header" xml:space="preserve">
+    <value>Ricerca nelle impostazioni</value>
+  </data>
+  <data name="PillSearchBoxStyleSearchBoxExample.Description" xml:space="preserve">
+    <value>Digita del testo per provare il campo e il relativo pulsante di cancellazione.</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.Title" xml:space="preserve">
+    <value>Vista di navigazione in stile Microsoft Store</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.Description" xml:space="preserve">
+    <value>Barra di navigazione laterale in stile Microsoft Store.</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.ApiNotes" xml:space="preserve">
+    <value>Applica StoreNavigationViewStyle a un controllo NavigationView. Assegna a ogni destinazione un’icona e una breve etichetta.</value>
+  </data>
+  <data name="StoreNavigationViewStyleNavigationExample.Header" xml:space="preserve">
+    <value>Barra di navigazione laterale</value>
+  </data>
+  <data name="StoreNavigationViewStyleNavigationExample.Description" xml:space="preserve">
+    <value>Seleziona una destinazione per centrare l’icona e nascondere l’etichetta.</value>
+  </data>
+</root>

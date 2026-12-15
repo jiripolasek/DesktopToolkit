@@ -15,14 +15,12 @@
             MaxWidth="1600"
             Spacing="32">
             <demo:SamplePageHeader
-                Title="Live area graph"
-                ApiNotes="Bind SeriesSource or add series on the UI thread before sending samples. AppendSample accepts producer-thread calls and values in the configured series order. Bind HistoryDuration, ValueRange, and GridMode to customize the view. Clear removes history and preserves series."
-                Description="Display continuously scrolling time series with smooth transitions. Hover to inspect values, or focus the chart and use the arrow keys."
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LiveAreaGraphPage"
                 StylingControl="LiveAreaGraph"
                 StylingExample="SparklineExample" />
             <sample:ExampleCard
                 x:Name="LiveExample"
-                Header="A continuously scrolling graph"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LiveAreaGraphLiveExample"
                 PreviewVerticalAlignment="Top">
                 <StackPanel Spacing="12">
                     <charts:LiveAreaGraph
@@ -86,7 +84,7 @@
                     <demo:ChartSampleOptions Target="{x:Bind Graph}" />
                 </sample:ExampleCard.Options>
             </sample:ExampleCard>
-            <sample:ExampleCard x:Name="EdgeExample" Header="Solid, dashed, and fill-only series">
+            <sample:ExampleCard x:Name="EdgeExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LiveAreaGraphEdgeExample">
                 <StackPanel Spacing="12">
                     <charts:LiveAreaGraph
                         x:Name="EdgeGraph"
@@ -97,7 +95,7 @@
                     <charts:ChartLegendView x:Name="EdgeLegend" Chart="{x:Bind EdgeGraph}" />
                 </StackPanel>
             </sample:ExampleCard>
-            <sample:ExampleCard x:Name="SparklineExample" Header="CPU dashboard tile">
+            <sample:ExampleCard x:Name="SparklineExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LiveAreaGraphSparklineExample">
                 <Border
                     Width="224"
                     Padding="14"

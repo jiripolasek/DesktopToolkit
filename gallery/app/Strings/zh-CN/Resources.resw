@@ -1,0 +1,951 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Back" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="ToggleNavigation" xml:space="preserve">
+    <value>展开或收起导航栏</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>搜索控件和示例</value>
+  </data>
+  <data name="SearchTooltip" xml:space="preserve">
+    <value>搜索控件和示例 (Ctrl+K)</value>
+  </data>
+  <data name="Home.Content" xml:space="preserve">
+    <value>主页</value>
+  </data>
+  <data name="HomeIntroduction.Text" xml:space="preserve">
+    <value>通过交互式示例探索可复用的 WinUI 组件。</value>
+  </data>
+  <data name="SectionControls" xml:space="preserve">
+    <value>控件</value>
+  </data>
+  <data name="SectionStyles" xml:space="preserve">
+    <value>样式</value>
+  </data>
+  <data name="SectionCharts" xml:space="preserve">
+    <value>图表</value>
+  </data>
+  <data name="SectionScenarios" xml:space="preserve">
+    <value>应用场景</value>
+  </data>
+  <data name="ChartsSearchTerms" xml:space="preserve">
+    <value>图表 图形</value>
+  </data>
+  <data name="NoMatches" xml:space="preserve">
+    <value>没有匹配的控件</value>
+  </data>
+  <data name="ExperimentalTitle" xml:space="preserve">
+    <value>{0}（实验性）</value>
+    <comment>{0} is the name of the component.</comment>
+  </data>
+  <data name="ExperimentalBadgeText.Text" xml:space="preserve">
+    <value>实验性</value>
+  </data>
+  <data name="ExamplePicker.Header" xml:space="preserve">
+    <value>示例</value>
+  </data>
+  <data name="LoadExample.Content" xml:space="preserve">
+    <value>加载示例</value>
+  </data>
+  <data name="LoadExampleName" xml:space="preserve">
+    <value>加载示例：{0}</value>
+    <comment>{0} is the example title, read by screen readers.</comment>
+  </data>
+  <data name="SettingsHeading.Text" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="AppearanceHeading.Text" xml:space="preserve">
+    <value>外观</value>
+  </data>
+  <data name="ThemeSetting.Header" xml:space="preserve">
+    <value>应用主题</value>
+  </data>
+  <data name="ThemeSetting.Description" xml:space="preserve">
+    <value>选择组件库的外观。</value>
+  </data>
+  <data name="SystemTheme" xml:space="preserve">
+    <value>使用系统设置</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="LanguageSetting.Header" xml:space="preserve">
+    <value>应用语言</value>
+  </data>
+  <data name="LanguageSetting.Description" xml:space="preserve">
+    <value>选择组件库的显示语言。示例内容将保留英文。</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>使用系统设置</value>
+  </data>
+  <data name="Language_en-US" xml:space="preserve">
+    <value>英语 - English</value>
+  </data>
+  <data name="Language_cs-CZ" xml:space="preserve">
+    <value>捷克语 - Čeština</value>
+  </data>
+  <data name="Language_de-DE" xml:space="preserve">
+    <value>德语 - Deutsch</value>
+  </data>
+  <data name="Language_es-ES" xml:space="preserve">
+    <value>西班牙语 - Español</value>
+  </data>
+  <data name="Language_fr" xml:space="preserve">
+    <value>法语 - Français</value>
+  </data>
+  <data name="Language_it-IT" xml:space="preserve">
+    <value>意大利语 - Italiano</value>
+  </data>
+  <data name="Language_ja-JP" xml:space="preserve">
+    <value>日语 - 日本語</value>
+  </data>
+  <data name="Language_ko-KR" xml:space="preserve">
+    <value>韩语 - 한국어</value>
+  </data>
+  <data name="Language_nl-NL" xml:space="preserve">
+    <value>荷兰语 - Nederlands</value>
+  </data>
+  <data name="Language_pl-PL" xml:space="preserve">
+    <value>波兰语 - Polski</value>
+  </data>
+  <data name="Language_pt-BR" xml:space="preserve">
+    <value>葡萄牙语（巴西） - Português (Brasil)</value>
+  </data>
+  <data name="Language_pt-PT" xml:space="preserve">
+    <value>葡萄牙语（葡萄牙） - Português (Portugal)</value>
+  </data>
+  <data name="Language_zh-CN" xml:space="preserve">
+    <value>简体中文</value>
+  </data>
+  <data name="Language_zh-TW" xml:space="preserve">
+    <value>繁体中文 - 繁體中文</value>
+  </data>
+  <data name="LanguageSaveFailed" xml:space="preserve">
+    <value>无法保存语言首选项。</value>
+  </data>
+  <data name="DiagnosticsHeading.Text" xml:space="preserve">
+    <value>诊断</value>
+  </data>
+  <data name="LogsSetting.Header" xml:space="preserve">
+    <value>应用日志</value>
+  </data>
+  <data name="LogsSetting.Description" xml:space="preserve">
+    <value>查看组件库的本地日志文件。</value>
+  </data>
+  <data name="OpenLogFolder.Content" xml:space="preserve">
+    <value>打开日志文件夹</value>
+  </data>
+  <data name="LogFolderError.Title" xml:space="preserve">
+    <value>无法打开日志文件夹。</value>
+  </data>
+  <data name="ErrorReportSetting.Header" xml:space="preserve">
+    <value>错误报告</value>
+  </data>
+  <data name="ErrorReportSetting.Description" xml:space="preserve">
+    <value>将组件库的日志和崩溃报告保存为 ZIP 文件。</value>
+  </data>
+  <data name="ExportLogs.Content" xml:space="preserve">
+    <value>导出日志</value>
+  </data>
+  <data name="ReportSaved" xml:space="preserve">
+    <value>已保存错误报告</value>
+  </data>
+  <data name="ReportSavedMessage" xml:space="preserve">
+    <value>已保存 {0}。</value>
+    <comment>{0} is the name of the ZIP file.</comment>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>无法导出日志</value>
+  </data>
+  <data name="ZipArchive" xml:space="preserve">
+    <value>ZIP 压缩文件</value>
+  </data>
+  <data name="BugReportsSetting.Header" xml:space="preserve">
+    <value>错误反馈</value>
+  </data>
+  <data name="BugReportsSetting.Description" xml:space="preserve">
+    <value>在项目的 GitHub 存储库中新建议题。</value>
+  </data>
+  <data name="ReportBug.Content" xml:space="preserve">
+    <value>报告错误</value>
+  </data>
+  <data name="AboutHeading.Text" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="HomepageSetting.Header" xml:space="preserve">
+    <value>项目主页</value>
+  </data>
+  <data name="AuthorSetting.Header" xml:space="preserve">
+    <value>作者</value>
+  </data>
+  <data name="RepositorySetting.Header" xml:space="preserve">
+    <value>Git 存储库</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>版本 {0}</value>
+    <comment>{0} is the Gallery version.</comment>
+  </data>
+  <data name="SelectedObjectExampleTitle" xml:space="preserve">
+    <value>检查对象</value>
+  </data>
+  <data name="SelectedObjectExampleDescription" xml:space="preserve">
+    <value>编辑“Text”或“Font size”以更新网格上方的标题。</value>
+  </data>
+  <data name="CategoriesExampleTitle" xml:space="preserve">
+    <value>分类和筛选</value>
+  </data>
+  <data name="CategoriesExampleDescription" xml:space="preserve">
+    <value>搜索“margin”可找到页边距。关闭分组可按字母顺序查看列表。</value>
+  </data>
+  <data name="NestedPropertiesExampleTitle" xml:space="preserve">
+    <value>嵌套属性</value>
+  </data>
+  <data name="NestedPropertiesExampleDescription" xml:space="preserve">
+    <value>将焦点移到“Transform”下的“Position”。按向右键展开，再按一次编辑 X，然后与模型中的坐标进行比较。</value>
+  </data>
+  <data name="MultipleSelectionExampleTitle" xml:space="preserve">
+    <value>多选和 null 值</value>
+  </data>
+  <data name="MultipleSelectionExampleDescription" xml:space="preserve">
+    <value>两项费率的初始值不同。清空“Rate”可将两项都设为未设置状态，然后输入相同的费率。</value>
+  </data>
+  <data name="FlagsEditorExampleTitle" xml:space="preserve">
+    <value>标志编辑器</value>
+  </data>
+  <data name="FlagsEditorExampleDescription" xml:space="preserve">
+    <value>保持选中“Title”，再选中“Keywords”。选择“Set to None”可清除所有标志。</value>
+  </data>
+  <data name="CustomEditorExampleTitle" xml:space="preserve">
+    <value>自定义编辑器模板</value>
+  </data>
+  <data name="CustomEditorExampleDescription" xml:space="preserve">
+    <value>拖动“Zoom”滑块。此属性使用带键的数据模板来替代数字输入框。</value>
+  </data>
+  <data name="ConvertedValueExampleTitle" xml:space="preserve">
+    <value>文本转换和验证</value>
+  </data>
+  <data name="ConvertedValueExampleDescription" xml:space="preserve">
+    <value>在“Duration”中输入 00:02:30 并按 Enter，或展开此项以编辑总秒数。试着输入无效文本，查看验证效果。</value>
+  </data>
+  <data name="ResetHistoryExampleTitle" xml:space="preserve">
+    <value>重置、撤销和重做</value>
+  </data>
+  <data name="ResetHistoryExampleDescription" xml:space="preserve">
+    <value>将“Indent”重置为模型默认值 8。使用“Undo”和“Redo”可通过示例的编辑历史记录撤销和重做此次更改。</value>
+  </data>
+  <data name="ExternalDescriptorExampleTitle" xml:space="preserve">
+    <value>外部对象描述符</value>
+  </data>
+  <data name="ExternalDescriptorExampleDescription" xml:space="preserve">
+    <value>编辑预览中的文本或字号。所选对象就是 WinUI 的 TextBlock 本身。</value>
+  </data>
+  <data name="PropertyHelpExampleTitle" xml:space="preserve">
+    <value>上下文帮助</value>
+  </data>
+  <data name="PropertyHelpExampleDescription" xml:space="preserve">
+    <value>将焦点移到“Quality”并按 F1。隐藏说明窗格后，再按一次 F1。</value>
+  </data>
+  <data name="ViewStateExampleTitle" xml:space="preserve">
+    <value>记住视图设置</value>
+  </data>
+  <data name="ViewStateExampleDescription" xml:space="preserve">
+    <value>在“Layout”中输入“width”进行筛选，切换到“Output”，再返回“Layout”即可恢复之前的筛选条件。</value>
+  </data>
+  <data name="ClassicPropertyGridExampleTitle" xml:space="preserve">
+    <value>经典 WinForms 样式</value>
+  </data>
+  <data name="ClassicPropertyGridExampleDescription" xml:space="preserve">
+    <value>更改“Text”或“Width”可更新按钮预览。选择“A-Z”可按字母顺序列出这些属性。</value>
+  </data>
+  <data name="FluentPropertyGridExampleTitle" xml:space="preserve">
+    <value>Fluent 网格</value>
+  </data>
+  <data name="FluentPropertyGridExampleDescription" xml:space="preserve">
+    <value>更改文本或展开“Padding”调整预览中的内边距。打开“Compact rows”比较行间距。</value>
+  </data>
+  <data name="PropertyGridSampleTitle" xml:space="preserve">
+    <value>综合属性检查器</value>
+  </data>
+  <data name="PropertyGridSampleDescription" xml:space="preserve">
+    <value>检查一张或两张卡片。尝试结合使用自定义编辑器、嵌套值、视图切换和应用自身的撤销功能。</value>
+  </data>
+  <data name="BasicCalendarDateRangePickerExampleTitle" xml:space="preserve">
+    <value>基本日期范围</value>
+  </data>
+  <data name="BasicCalendarDateRangePickerExampleDescription" xml:space="preserve">
+    <value>选择开始和结束日期，然后应用该范围。</value>
+  </data>
+  <data name="CalendarDateRangePickerExampleTitle" xml:space="preserve">
+    <value>自定义浮出控件内容</value>
+  </data>
+  <data name="CalendarDateRangePickerExampleDescription" xml:space="preserve">
+    <value>添加报表页眉和用于与上一周期进行比较的开关。</value>
+  </data>
+  <data name="DateRangeAvailabilityExampleTitle" xml:space="preserve">
+    <value>日期限制和禁选日期</value>
+  </data>
+  <data name="DateRangeAvailabilityExampleDescription" xml:space="preserve">
+    <value>选择 6 月 10 日至 14 日，比较不同禁选策略下计入的天数。</value>
+  </data>
+  <data name="DateRangeCalendarStyleExampleTitle" xml:space="preserve">
+    <value>日历视图样式</value>
+  </data>
+  <data name="DateRangeCalendarStyleExampleDescription" xml:space="preserve">
+    <value>打开选取器，更改每周的第一天和显示的周数。</value>
+  </data>
+  <data name="ColumnListViewExampleTitle" xml:space="preserve">
+    <value>项目列表</value>
+  </data>
+  <data name="ColumnListViewExampleDescription" xml:space="preserve">
+    <value>单击列标题可排序，拖动分隔线可调整列宽，右键单击列标题可查看布局选项。选择一行并按 F2 可编辑名称。</value>
+  </data>
+  <data name="ColumnListViewDragDropExampleTitle" xml:space="preserve">
+    <value>拖放项目</value>
+  </data>
+  <data name="ColumnListViewDragDropExampleDescription" xml:space="preserve">
+    <value>将项目名称或团队拖到审核组。要选择多行，请从空白处开始拖动，然后拖动某个选定值或选择“Use selection”。</value>
+  </data>
+  <data name="ColumnListViewOverlayExampleTitle" xml:space="preserve">
+    <value>叠加在文件夹图标上的复选框</value>
+  </data>
+  <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
+    <value>将指针悬停在某一行上可显示复选框。选中文件夹后移开指针，复选框仍会显示。</value>
+  </data>
+  <data name="DialogLayoutExampleTitle" xml:space="preserve">
+    <value>共享对话框布局</value>
+  </data>
+  <data name="DialogLayoutExampleDescription" xml:space="preserve">
+    <value>清空文件名并选择“Export”，在组件库或模式窗口中体验内联验证。</value>
+  </data>
+  <data name="DialogFindExampleTitle" xml:space="preserve">
+    <value>在注册表中查找</value>
+  </data>
+  <data name="DialogFindExampleDescription" xml:space="preserve">
+    <value>打开非模式窗口，即可在调整筛选条件时继续使用组件库。此示例不会访问注册表。</value>
+  </data>
+  <data name="DialogSeverityExampleTitle" xml:space="preserve">
+    <value>严重性和帮助</value>
+  </data>
+  <data name="DialogSeverityExampleDescription" xml:space="preserve">
+    <value>在共享布局的两种显示方式中试用严重性图标和帮助按钮。</value>
+  </data>
+  <data name="DialogExampleTitle" xml:space="preserve">
+    <value>内联验证</value>
+  </data>
+  <data name="DialogExampleDescription" xml:space="preserve">
+    <value>清空预设名称并选择“Create”，查看 Dialog 如何显示错误并将焦点移回该字段。</value>
+  </data>
+  <data name="InfoLabelExampleTitle" xml:space="preserve">
+    <value>纯文本工具提示</value>
+  </data>
+  <data name="InfoLabelExampleDescription" xml:space="preserve">
+    <value>将指针悬停在图标上，或按 Tab 将焦点移到图标上。</value>
+  </data>
+  <data name="FormattedInfoLabelExampleTitle" xml:space="preserve">
+    <value>带格式的工具提示</value>
+  </data>
+  <data name="FormattedInfoLabelExampleDescription" xml:space="preserve">
+    <value>使用 DescriptionContent 添加标题和段落。</value>
+  </data>
+  <data name="KeyVisualExampleTitle" xml:space="preserve">
+    <value>键帽样式</value>
+  </data>
+  <data name="KeyVisualExampleDescription" xml:space="preserve">
+    <value>比较键帽大小、文本和验证状态。</value>
+  </data>
+  <data name="ShortcutEditorExampleTitle" xml:space="preserve">
+    <value>快捷键设置</value>
+  </data>
+  <data name="ShortcutEditorExampleDescription" xml:space="preserve">
+    <value>每个操作都有各自的对话框标题。录入另一个操作的快捷键，尝试替换它。Ctrl+P 已保留用于打印。</value>
+  </data>
+  <data name="ShortcutCommandListExampleTitle" xml:space="preserve">
+    <value>命令列表</value>
+  </data>
+  <data name="ShortcutCommandListExampleDescription" xml:space="preserve">
+    <value>将小号键帽对齐到各命令行的末尾。</value>
+  </data>
+  <data name="ShortcutHelpExampleTitle" xml:space="preserve">
+    <value>快捷键帮助</value>
+  </data>
+  <data name="ShortcutHelpExampleDescription" xml:space="preserve">
+    <value>在快捷键参考列表中对齐小号键帽。</value>
+  </data>
+  <data name="AsyncShortcutEditorExampleTitle" xml:space="preserve">
+    <value>异步检查快捷键</value>
+  </data>
+  <data name="AsyncShortcutEditorExampleDescription" xml:space="preserve">
+    <value>在“Open launcher”中录入 Ctrl+P 可查看延迟出现的错误，录入 Ctrl+K 可触发冲突。检查期间改为 Ctrl+J 可丢弃原检查结果。</value>
+  </data>
+  <data name="HexEditorExampleTitle" xml:space="preserve">
+    <value>编辑字节缓冲区</value>
+  </data>
+  <data name="HexEditorExampleDescription" xml:space="preserve">
+    <value>以十六进制输入一个字节，或按 F6 切换到 ASCII。选择一个范围，然后更改每行的字节数，观察选区如何换行。</value>
+  </data>
+  <data name="HexEditorHighlightsExampleTitle" xml:space="preserve">
+    <value>突出显示字节范围</value>
+  </data>
+  <data name="HexEditorHighlightsExampleDescription" xml:space="preserve">
+    <value>在 WAVE 文件中选中一些字节并选择“Highlight selection”。移到另一个字节，查看两个窗格中的标记。</value>
+  </data>
+  <data name="HexEditorSelectionExampleTitle" xml:space="preserve">
+    <value>检查选区</value>
+  </data>
+  <data name="HexEditorSelectionExampleDescription" xml:space="preserve">
+    <value>选择第 17 条记录，然后滚动到开头。检查器仍会显示所选字节。选择“Show selection”可返回选区。</value>
+  </data>
+  <data name="HexEditorHistoryExampleTitle" xml:space="preserve">
+    <value>共享草稿及其撤销历史记录</value>
+  </data>
+  <data name="HexEditorHistoryExampleDescription" xml:space="preserve">
+    <value>选择“Set to FINAL”或在第一个视图中输入内容。撤销和重做此次编辑，观察两个视图如何同步更新。</value>
+  </data>
+  <data name="MarkdownEditorExampleTitle" xml:space="preserve">
+    <value>编辑文档</value>
+  </data>
+  <data name="MarkdownEditorExampleDescription" xml:space="preserve">
+    <value>从工具栏打开 Markdown 文件，或在下方示例中尝试“Insert &gt; Mermaid diagram”。</value>
+  </data>
+  <data name="MarkdownPreviewExampleTitle" xml:space="preserve">
+    <value>实时预览</value>
+  </data>
+  <data name="MarkdownPreviewExampleDescription" xml:space="preserve">
+    <value>展开只读查看器，在 Mermaid 源代码中将“Count”改为“Photograph”以更新流程图。</value>
+  </data>
+  <data name="MarkdownPadExampleTitle" xml:space="preserve">
+    <value>Markdown 记事本</value>
+  </data>
+  <data name="MarkdownPadExampleDescription" xml:space="preserve">
+    <value>在单独的窗口中打开记事本风格的 README 编辑器。</value>
+  </data>
+  <data name="MarkdownViewerExampleTitle" xml:space="preserve">
+    <value>阅读 README</value>
+  </data>
+  <data name="MarkdownViewerExampleDescription" xml:space="preserve">
+    <value>查看 Mermaid 时序图，或在“Contents”中选择标题以跳转到相应章节。</value>
+  </data>
+  <data name="MarkdownLinkActionsExampleTitle" xml:space="preserve">
+    <value>链接图标和操作</value>
+  </data>
+  <data name="MarkdownLinkActionsExampleDescription" xml:space="preserve">
+    <value>将指针悬停在“Contoso settings”上可预览链接提示。选择“Maya Chen”可查看她的个人资料，选择“Logo.svg”可查看文件详细信息。</value>
+  </data>
+  <data name="MarkdownChatExampleTitle" xml:space="preserve">
+    <value>聊天消息</value>
+  </data>
+  <data name="MarkdownChatExampleDescription" xml:space="preserve">
+    <value>编写带格式的消息并发送到本地对话。</value>
+  </data>
+  <data name="MarkdownToolkitExampleTitle" xml:space="preserve">
+    <value>Community Toolkit Markdown 示例</value>
+  </data>
+  <data name="MarkdownToolkitExampleDescription" xml:space="preserve">
+    <value>阅读或编辑原始的 MarkdownTextBlock 示例，并更改图片的缩放方式。</value>
+  </data>
+  <data name="OmniboxExampleTitle" xml:space="preserve">
+    <value>搜索和命令</value>
+  </data>
+  <data name="OmniboxExampleDescription" xml:space="preserve">
+    <value>输入“design”查找文档，或输入“&gt;”切换到命令模式。</value>
+  </data>
+  <data name="AddressBarExampleTitle" xml:space="preserve">
+    <value>可编辑的地址栏</value>
+  </data>
+  <data name="AddressBarExampleDescription" xml:space="preserve">
+    <value>打开子菜单，或选择“Edit text”并输入项目路径。按 Escape 可恢复当前位置。</value>
+  </data>
+  <data name="BreadcrumbNavigationExampleTitle" xml:space="preserve">
+    <value>基本导航</value>
+  </data>
+  <data name="BreadcrumbNavigationExampleDescription" xml:space="preserve">
+    <value>选择上级项可沿路径向上导航。使用 Home 和 End 可分别移到第一个和最后一个按钮。</value>
+  </data>
+  <data name="BreadcrumbOverflowExampleTitle" xml:space="preserve">
+    <value>溢出菜单</value>
+  </data>
+  <data name="BreadcrumbOverflowExampleDescription" xml:space="preserve">
+    <value>调整宽度，然后单击省略号查看隐藏的上级项。</value>
+  </data>
+  <data name="BreadcrumbSearchableMenuExampleTitle" xml:space="preserve">
+    <value>可搜索的菜单</value>
+  </data>
+  <data name="BreadcrumbSearchableMenuExampleDescription" xml:space="preserve">
+    <value>单击“Docs”后的箭头，输入“media”筛选主题。</value>
+  </data>
+  <data name="BreadcrumbStandardMenuExampleTitle" xml:space="preserve">
+    <value>标准菜单</value>
+  </data>
+  <data name="BreadcrumbStandardMenuExampleDescription" xml:space="preserve">
+    <value>单击“Workspace”后的箭头。WinUI 的 MenuFlyout 会标出当前文件夹。</value>
+  </data>
+  <data name="BreadcrumbCustomFlyoutExampleTitle" xml:space="preserve">
+    <value>自定义根级浮出控件</value>
+  </data>
+  <data name="BreadcrumbCustomFlyoutExampleDescription" xml:space="preserve">
+    <value>单击文件夹按钮可切换工作区。固定某个工作区后，下次它会排在首位。</value>
+  </data>
+  <data name="BreadcrumbAsyncExampleTitle" xml:space="preserve">
+    <value>异步加载</value>
+  </data>
+  <data name="BreadcrumbAsyncExampleDescription" xml:space="preserve">
+    <value>单击“Projects”旁的箭头，再按 Escape 取消加载。在“Cloud”下选择“Archive”或“Offline”并打开其菜单，分别查看空文件夹或出错时的效果。</value>
+  </data>
+  <data name="BreadcrumbsExampleTitle" xml:space="preserve">
+    <value>面包屑导航布局</value>
+  </data>
+  <data name="BreadcrumbsExampleDescription" xml:space="preserve">
+    <value>比较同一路径中仅显示图标、仅显示文本、同时显示图标和文本以及混合显示的效果。</value>
+  </data>
+  <data name="BreadcrumbStylingExampleTitle" xml:space="preserve">
+    <value>样式设置</value>
+  </data>
+  <data name="BreadcrumbStylingExampleDescription" xml:space="preserve">
+    <value>使用强调色箭头切换参考文档版本。标签和菜单按钮可分别设置样式。</value>
+  </data>
+  <data name="SearchableMenuFlyoutExampleTitle" xml:space="preserve">
+    <value>SearchableMenuFlyout</value>
+  </data>
+  <data name="SearchableMenuFlyoutExampleDescription" xml:space="preserve">
+    <value>筛选原生命令、开关和嵌套菜单。试着输入“duplicate”或“bookmark”。</value>
+  </data>
+  <data name="SearchableItemsFlyoutExampleTitle" xml:space="preserve">
+    <value>SearchableItemsFlyout</value>
+  </data>
+  <data name="SearchableItemsFlyoutExampleDescription" xml:space="preserve">
+    <value>搜索命令和 10,000 个最近使用的文档。输入“recent 00042”，观察结果数量的变化。</value>
+  </data>
+  <data name="SearchableContextMenuExampleTitle" xml:space="preserve">
+    <value>右键菜单</value>
+  </data>
+  <data name="SearchableContextMenuExampleDescription" xml:space="preserve">
+    <value>右键单击“Project notes.docx”，搜索“location”以找到“Copy path”。</value>
+  </data>
+  <data name="SearchableSubmenuExampleTitle" xml:space="preserve">
+    <value>搜索子菜单</value>
+  </data>
+  <data name="SearchableSubmenuExampleDescription" xml:space="preserve">
+    <value>打开“Document formats”并搜索“portable”。每个子菜单都有自己的筛选条件。</value>
+  </data>
+  <data name="MenuFlyoutReplacementExampleTitle" xml:space="preserve">
+    <value>替换文件菜单</value>
+  </data>
+  <data name="MenuFlyoutReplacementExampleDescription" xml:space="preserve">
+    <value>比较同一文件菜单的内置版本和可搜索版本。两者共享命令和收藏状态。</value>
+  </data>
+  <data name="SearchableDropDownExampleTitle" xml:space="preserve">
+    <value>SearchableDropDown</value>
+  </data>
+  <data name="SearchableDropDownExampleDescription" xml:space="preserve">
+    <value>筛选列表，然后用键盘或指针确认选择其中一项。</value>
+  </data>
+  <data name="SearchableDropDownIconsExampleTitle" xml:space="preserve">
+    <value>带图标的 SearchableDropDown</value>
+  </data>
+  <data name="SearchableDropDownIconsExampleDescription" xml:space="preserve">
+    <value>按名称筛选保存位置。选定的位置会保留其图标。</value>
+  </data>
+  <data name="NotificationHostExampleTitle" xml:space="preserve">
+    <value>通知宿主</value>
+  </data>
+  <data name="NotificationHostExampleDescription" xml:space="preserve">
+    <value>显示定时消失的通知、从常驻警报中重试、更新进度，或查看堆叠的通知和历史记录。</value>
+  </data>
+  <data name="NotificationAppearanceExampleTitle" xml:space="preserve">
+    <value>样式和位置</value>
+  </data>
+  <data name="NotificationAppearanceExampleDescription" xml:space="preserve">
+    <value>选择样式，在预览中移动通知。</value>
+  </data>
+  <data name="NotificationProgressExampleTitle" xml:space="preserve">
+    <value>可取消的导出</value>
+  </data>
+  <data name="NotificationProgressExampleDescription" xml:space="preserve">
+    <value>开始导出并隐藏进度，然后选择“Show progress”重新显示进度。可以随时取消导出。</value>
+  </data>
+  <data name="ToastWindowExampleTitle" xml:space="preserve">
+    <value>弹出通知预览</value>
+  </data>
+  <data name="ToastWindowExampleDescription" xml:space="preserve">
+    <value>使用预览选项显示带或不带操作按钮的弹出通知。</value>
+  </data>
+  <data name="ToastPositionSettingsExampleTitle" xml:space="preserve">
+    <value>弹出通知位置设置</value>
+  </data>
+  <data name="ToastPositionSettingsExampleDescription" xml:space="preserve">
+    <value>保存位置或使用 Windows 屏幕指示器的位置设置。</value>
+  </data>
+  <data name="PropertyGridTitle" xml:space="preserve">
+    <value>属性网格</value>
+  </data>
+  <data name="PropertyGridDescription" xml:space="preserve">
+    <value>查看和编辑一个或多个对象的属性。</value>
+  </data>
+  <data name="PropertyGridSearchTerms" xml:space="preserve">
+    <value>PropertyGrid 检查器 嵌套属性 编辑器 验证 撤销 重置</value>
+  </data>
+  <data name="PropertyGridApiNotes" xml:space="preserve">
+    <value>导入 JPSoftworks.DesktopToolkit.PropertyEditing 以使用 [GeneratePropertySheet] 和属性描述符。设置 SelectedObject 或 SelectedObjects 并处理 PropertyEditCompleted 事件，将编辑操作纳入应用的撤销历史记录。</value>
+  </data>
+  <data name="CalendarDateRangePickerTitle" xml:space="preserve">
+    <value>日历日期范围选取器</value>
+  </data>
+  <data name="CalendarDateRangePickerDescription" xml:space="preserve">
+    <value>使用预设、日期限制和自定义浮出控件内容，选择包含起止日期在内的范围。</value>
+  </data>
+  <data name="CalendarDateRangePickerSearchTerms" xml:space="preserve">
+    <value>CalendarDateRangePicker 日历 日期范围 报表 筛选 预设 边界 禁选日期</value>
+  </data>
+  <data name="CalendarDateRangePickerApiNotes" xml:space="preserve">
+    <value>双向绑定 Selection 以获取已确认的范围。</value>
+  </data>
+  <data name="ColumnListViewTitle" xml:space="preserve">
+    <value>多列列表视图</value>
+  </data>
+  <data name="ColumnListViewDescription" xml:space="preserve">
+    <value>显示支持自定义列和内联编辑的虚拟化列表。</value>
+  </data>
+  <data name="ColumnListViewSearchTerms" xml:space="preserve">
+    <value>ColumnListView 详细信息 表格 行 排序 调整大小 重新排列 自动适应 选择 复选框 叠加 图标 LeadingColumn SelectionCheckBoxes 拖放 拖动 IsDragHandle PrepareItemDrag</value>
+  </data>
+  <data name="ColumnListViewApiNotes" xml:space="preserve">
+    <value>声明列并设置 ItemsSource。处理 SortRequested 事件以对数据进行排序。</value>
+  </data>
+  <data name="DialogsTitle" xml:space="preserve">
+    <value>对话框</value>
+  </data>
+  <data name="DialogsDescription" xml:space="preserve">
+    <value>在应用内或单独的窗口中显示确认提示或表单。</value>
+  </data>
+  <data name="DialogsSearchTerms" xml:space="preserve">
+    <value>Dialog DialogLayout DialogPresenter 内容 确认 表单 模式 非模式 模态 非模态 窗口 查找 注册表 筛选</value>
+  </data>
+  <data name="DialogsApiNotes" xml:space="preserve">
+    <value>使用 Dialog 可显示原生 WinUI 按钮，使用 DialogLayout 可让两种宿主显示相同的标题和命令。两者都支持内联验证。</value>
+  </data>
+  <data name="InfoLabelTitle" xml:space="preserve">
+    <value>帮助工具提示</value>
+  </data>
+  <data name="InfoLabelDescription" xml:space="preserve">
+    <value>在标签或其他内容旁添加工具提示图标。</value>
+  </data>
+  <data name="InfoLabelSearchTerms" xml:space="preserve">
+    <value>InfoLabel 信息 标签 帮助 工具提示 标题 字段</value>
+  </data>
+  <data name="InfoLabelApiNotes" xml:space="preserve">
+    <value>将 InfoLabel.Description 设置为帮助文本，并将控件放在其所描述的字段或标签旁。</value>
+  </data>
+  <data name="KeyVisualTitle" xml:space="preserve">
+    <value>键盘快捷键</value>
+  </data>
+  <data name="KeyVisualDescription" xml:space="preserve">
+    <value>显示与主题匹配的键帽，并允许用户编辑键盘快捷键。</value>
+  </data>
+  <data name="KeyVisualSearchTerms" xml:space="preserve">
+    <value>KeyVisual 键盘 键帽 快捷键 热键 字形 修饰键 编辑器 捕获</value>
+  </data>
+  <data name="KeyVisualApiNotes" xml:space="preserve">
+    <value>使用 ShortcutPresenter 显示快捷键，使用 ShortcutEditor 捕获和验证新快捷键。</value>
+  </data>
+  <data name="HexEditorTitle" xml:space="preserve">
+    <value>十六进制编辑器</value>
+  </data>
+  <data name="HexEditorDescription" xml:space="preserve">
+    <value>查看和编辑支持定位的流中的字节。</value>
+  </data>
+  <data name="HexEditorSearchTerms" xml:space="preserve">
+    <value>HexEditor HexDocument HexEditorHighlight 区域 突出显示 高亮 十六进制 二进制 每行字节数 偏移量 ASCII 编辑器 查看器 选择 ScrollToOffset BytesPerRow BytesPerRowMode ColumnBandSize ByteSeparatorInterval 撤销 重做 历史记录</value>
+  </data>
+  <data name="HexEditorApiNotes" xml:space="preserve">
+    <value>将 HexDocument 赋给 Document，并在编辑期间保持其底层流处于打开状态。</value>
+  </data>
+  <data name="MarkdownEditorTitle" xml:space="preserve">
+    <value>Markdown 编辑器</value>
+  </data>
+  <data name="MarkdownEditorDescription" xml:space="preserve">
+    <value>在原生 Win2D 文档界面中编辑 README。</value>
+  </data>
+  <data name="MarkdownEditorSearchTerms" xml:space="preserve">
+    <value>MarkdownEditor Win2D GitHub 富文本 编辑器 语法 大纲 标题 列表 链接 图片 表格 Mermaid 图表 流程图 辅助功能 记事本</value>
+  </data>
+  <data name="MarkdownEditorApiNotes" xml:space="preserve">
+    <value>双向绑定 MarkdownEditor.Text 以编辑文档。</value>
+  </data>
+  <data name="MarkdownViewerTitle" xml:space="preserve">
+    <value>Markdown 查看器</value>
+  </data>
+  <data name="MarkdownViewerDescription" xml:space="preserve">
+    <value>在原生 WinUI 文档中阅读和选择 Markdown 内容。</value>
+  </data>
+  <data name="MarkdownViewerSearchTerms" xml:space="preserve">
+    <value>MarkdownViewer Markdown README 阅读器 超链接 链接 图标 内联 标记 人员 徽章 上下文菜单 注册表 图片 表格 列表 代码 Mermaid 图表 时序图 树视图 大纲 目录 导航</value>
+  </data>
+  <data name="MarkdownViewerApiNotes" xml:space="preserve">
+    <value>让查看器和 TreeView 共享一个 MarkdownDocumentSnapshot，并将 TreeView 绑定到该快照的 Outline。</value>
+  </data>
+  <data name="OmniboxTitle" xml:space="preserve">
+    <value>多功能地址栏</value>
+  </data>
+  <data name="OmniboxDescription" xml:space="preserve">
+    <value>搜索、在指定范围内运行命令，或编辑并提交地址。</value>
+  </data>
+  <data name="OmniboxSearchTerms" xml:space="preserve">
+    <value>地址栏 搜索 建议 范围 命令 查询</value>
+  </data>
+  <data name="OmniboxApiNotes" xml:space="preserve">
+    <value>设置 SuggestionProvider 以加载结果，并处理 QuerySubmitted 事件。未编辑时，使用 DisplayContent 显示地址或路径。</value>
+  </data>
+  <data name="BreadcrumbsBarTitle" xml:space="preserve">
+    <value>面包屑导航栏</value>
+  </data>
+  <data name="BreadcrumbsBarDescription" xml:space="preserve">
+    <value>通过可展开的路径和包含上级项的溢出菜单在层次结构中导航。</value>
+  </data>
+  <data name="BreadcrumbsBarSearchTerms" xml:space="preserve">
+    <value>BreadcrumbsBar 路径 导航 层次结构 溢出 根目录 子菜单 MenuOpening MenuFlyout 可搜索 浮出控件</value>
+  </data>
+  <data name="BreadcrumbsBarApiNotes" xml:space="preserve">
+    <value>按从根项到当前项的顺序设置 ItemsSource，并处理 ItemInvoked 事件。使用 ChildrenProvider 提供可搜索的菜单，或处理 MenuOpening 事件以提供浮出控件。</value>
+  </data>
+  <data name="SearchableFlyoutsTitle" xml:space="preserve">
+    <value>菜单和下拉列表</value>
+  </data>
+  <data name="SearchableFlyoutsDescription" xml:space="preserve">
+    <value>为命令菜单和单选下拉列表添加搜索功能，支持包含数千项的列表。</value>
+  </data>
+  <data name="SearchableFlyoutsSearchTerms" xml:space="preserve">
+    <value>SearchableMenuFlyout SearchableItemsFlyout SearchableDropDown 可搜索 浮出控件 组合框 筛选 输入</value>
+  </data>
+  <data name="SearchableFlyoutsApiNotes" xml:space="preserve">
+    <value>使用 SearchableMenuFlyout 提供可搜索的命令。为选择列表绑定 SearchableDropDown.ItemsSource，并设置 ItemTemplate 来自定义行。</value>
+  </data>
+  <data name="NotificationsTitle" xml:space="preserve">
+    <value>应用内通知</value>
+  </data>
+  <data name="NotificationsDescription" xml:space="preserve">
+    <value>在应用内容上方显示定时消失的通知和常驻警报。</value>
+  </data>
+  <data name="NotificationsSearchTerms" xml:space="preserve">
+    <value>NotificationHost NotificationSession 应用内 警报 弹出通知 警告 进度 历史记录</value>
+  </data>
+  <data name="NotificationsApiNotes" xml:space="preserve">
+    <value>将 NotificationHost 放在有明确边界的内容区域上方，并附加 NotificationSession。</value>
+  </data>
+  <data name="ToastWindowsTitle" xml:space="preserve">
+    <value>弹出通知窗口</value>
+  </data>
+  <data name="ToastWindowsDescription" xml:space="preserve">
+    <value>显示采用亚克力效果的弹出通知窗口，位置跟随 Windows 屏幕指示器。</value>
+  </data>
+  <data name="ToastWindowsSearchTerms" xml:space="preserve">
+    <value>Toasts ToastWindow 弹出通知 位置 亚克力 横幅 叠加层</value>
+  </data>
+  <data name="ToastWindowsApiNotes" xml:space="preserve">
+    <value>为调用窗口创建 ToastWindow。将 Position 设置为指定位置，或设为 UseSystemSettings 以跟随 Windows 设置。</value>
+  </data>
+  <data name="PillSearchBoxTitle" xml:space="preserve">
+    <value>胶囊形搜索框</value>
+  </data>
+  <data name="PillSearchBoxDescription" xml:space="preserve">
+    <value>将 WinUI 搜索框设为胶囊形，并在开头添加放大镜图标。</value>
+  </data>
+  <data name="PillSearchBoxSearchTerms" xml:space="preserve">
+    <value>样式 PillSearchBoxStyle 搜索框 AutoSuggestBox</value>
+  </data>
+  <data name="StoreNavigationViewTitle" xml:space="preserve">
+    <value>应用商店导航视图</value>
+  </data>
+  <data name="StoreNavigationViewDescription" xml:space="preserve">
+    <value>使用紧凑的左侧导航栏。</value>
+  </data>
+  <data name="StoreNavigationViewSearchTerms" xml:space="preserve">
+    <value>样式 StoreNavigationViewStyle NavigationView Microsoft Store 导航栏 菜单 页脚</value>
+  </data>
+  <data name="LiveAreaGraphTitle" xml:space="preserve">
+    <value>实时面积图</value>
+  </data>
+  <data name="LiveAreaGraphDescription" xml:space="preserve">
+    <value>显示实时读数或紧凑的迷你图。</value>
+  </data>
+  <data name="LiveAreaGraphSearchTerms" xml:space="preserve">
+    <value>实时 流式数据 迷你图</value>
+  </data>
+  <data name="LineChartTitle" xml:space="preserve">
+    <value>折线图</value>
+  </data>
+  <data name="LineChartDescription" xml:space="preserve">
+    <value>绘制基于数值或时间的数据系列，支持缩放和选择。</value>
+  </data>
+  <data name="LineChartSearchTerms" xml:space="preserve">
+    <value>时间线 时间序列 堆积 面积图</value>
+  </data>
+  <data name="ScatterChartTitle" xml:space="preserve">
+    <value>散点图</value>
+  </data>
+  <data name="ScatterChartDescription" xml:space="preserve">
+    <value>比较成对的测量值并找出异常值。</value>
+  </data>
+  <data name="ScatterChartSearchTerms" xml:space="preserve">
+    <value>数据点 数值</value>
+  </data>
+  <data name="SpiderChartTitle" xml:space="preserve">
+    <value>雷达图</value>
+  </data>
+  <data name="SpiderChartDescription" xml:space="preserve">
+    <value>在共用的径向坐标轴上比较多项指标。</value>
+  </data>
+  <data name="SpiderChartSearchTerms" xml:space="preserve">
+    <value>雷达 蜘蛛图</value>
+  </data>
+  <data name="HeatmapChartTitle" xml:space="preserve">
+    <value>热力图</value>
+  </data>
+  <data name="HeatmapChartDescription" xml:space="preserve">
+    <value>显示数值矩阵或活动日历。</value>
+  </data>
+  <data name="HeatmapChartSearchTerms" xml:space="preserve">
+    <value>矩阵 日历 贡献</value>
+  </data>
+  <data name="SankeyChartTitle" xml:space="preserve">
+    <value>桑基图</value>
+  </data>
+  <data name="SankeyChartDescription" xml:space="preserve">
+    <value>跟踪来源和目标之间的加权流量。</value>
+  </data>
+  <data name="SankeyChartSearchTerms" xml:space="preserve">
+    <value>流量 网络 流带</value>
+  </data>
+  <data name="FunnelChartTitle" xml:space="preserve">
+    <value>漏斗图</value>
+  </data>
+  <data name="FunnelChartDescription" xml:space="preserve">
+    <value>按阶段顺序比较数量和转化率。</value>
+  </data>
+  <data name="FunnelChartSearchTerms" xml:space="preserve">
+    <value>转化 阶段 管道</value>
+  </data>
+  <data name="TreemapTitle" xml:space="preserve">
+    <value>矩形树图</value>
+  </data>
+  <data name="TreemapDescription" xml:space="preserve">
+    <value>比较文件夹大小并逐层查看嵌套分组。</value>
+  </data>
+  <data name="TreemapSearchTerms" xml:space="preserve">
+    <value>树 层次结构 文件夹 大小</value>
+  </data>
+  <data name="IcicleTitle" xml:space="preserve">
+    <value>冰柱图</value>
+  </data>
+  <data name="IcicleDescription" xml:space="preserve">
+    <value>通过水平或垂直条带探索层次结构。</value>
+  </data>
+  <data name="IcicleSearchTerms" xml:space="preserve">
+    <value>树 层次结构 文件夹 大小</value>
+  </data>
+  <data name="SunburstTitle" xml:space="preserve">
+    <value>旭日图</value>
+  </data>
+  <data name="SunburstDescription" xml:space="preserve">
+    <value>通过同心圆环探索嵌套分组。</value>
+  </data>
+  <data name="SunburstSearchTerms" xml:space="preserve">
+    <value>树 层次结构 径向 文件夹 大小</value>
+  </data>
+  <data name="BarChartTitle" xml:space="preserve">
+    <value>条形图</value>
+  </data>
+  <data name="BarChartDescription" xml:space="preserve">
+    <value>使用分组、堆积或百分比堆积条形图比较各类别。</value>
+  </data>
+  <data name="BarChartSearchTerms" xml:space="preserve">
+    <value>堆积 分组 柱形图</value>
+  </data>
+  <data name="UsageBarTitle" xml:space="preserve">
+    <value>用量条</value>
+  </data>
+  <data name="UsageBarDescription" xml:space="preserve">
+    <value>使用紧凑的指示条显示容量或构成。</value>
+  </data>
+  <data name="UsageBarSearchTerms" xml:space="preserve">
+    <value>分段 仪表 存储 构成</value>
+  </data>
+  <data name="RadialGaugeTitle" xml:space="preserve">
+    <value>径向仪表</value>
+  </data>
+  <data name="RadialGaugeDescription" xml:space="preserve">
+    <value>在带有阈值区间的圆弧上显示数值。</value>
+  </data>
+  <data name="RadialGaugeSearchTerms" xml:space="preserve">
+    <value>仪表 表盘 阈值</value>
+  </data>
+  <data name="DoughnutTitle" xml:space="preserve">
+    <value>圆环图和饼图</value>
+  </data>
+  <data name="DoughnutDescription" xml:space="preserve">
+    <value>通过圆环图或实心饼图显示各部分占整体的比例。</value>
+  </data>
+  <data name="DoughnutSearchTerms" xml:space="preserve">
+    <value>圆环 饼图 扇区</value>
+  </data>
+  <data name="ChartLegendsTitle" xml:space="preserve">
+    <value>图例</value>
+  </data>
+  <data name="ChartLegendsDescription" xml:space="preserve">
+    <value>移动图例或将其放在单独的面板中。</value>
+  </data>
+  <data name="ChartLegendsSearchTerms" xml:space="preserve">
+    <value>图例 位置 独立 侧栏 系列 图示</value>
+  </data>
+  <data name="DashboardWidgetsTitle" xml:space="preserve">
+    <value>仪表板小组件</value>
+  </data>
+  <data name="DashboardWidgetsDescription" xml:space="preserve">
+    <value>为内存和服务指标创建紧凑的磁贴。</value>
+  </data>
+  <data name="DashboardWidgetsSearchTerms" xml:space="preserve">
+    <value>磁贴 迷你图</value>
+  </data>
+  <data name="SystemMonitorTitle" xml:space="preserve">
+    <value>系统监视器</value>
+  </data>
+  <data name="SystemMonitorDescription" xml:space="preserve">
+    <value>用图表实时显示 CPU、内存和网络活动。</value>
+  </data>
+  <data name="SystemMonitorSearchTerms" xml:space="preserve">
+    <value>CPU 内存 性能</value>
+  </data>
+  <data name="MemoryAnalysisTitle" xml:space="preserve">
+    <value>内存分析</value>
+  </data>
+  <data name="MemoryAnalysisDescription" xml:space="preserve">
+    <value>浏览联动的堆内存时间线并检查所选范围。</value>
+  </data>
+  <data name="MemoryAnalysisSearchTerms" xml:space="preserve">
+    <value>堆 时间线 缩放 选择</value>
+  </data>
+  <data name="SalesPerformanceTitle" xml:space="preserve">
+    <value>销售业绩</value>
+  </data>
+  <data name="SalesPerformanceDescription" xml:space="preserve">
+    <value>比较收入、月度差额和退货率。</value>
+  </data>
+  <data name="SalesPerformanceSearchTerms" xml:space="preserve">
+    <value>业务 收入 仪表板</value>
+  </data>
+  <data name="WebAnalyticsTitle" xml:space="preserve">
+    <value>网站分析</value>
+  </data>
+  <data name="WebAnalyticsDescription" xml:space="preserve">
+    <value>探索虚构网店的流量、获客和结账情况。</value>
+  </data>
+  <data name="WebAnalyticsSearchTerms" xml:space="preserve">
+    <value>Google Analytics 会话 电子商务 转化 互动</value>
+  </data>
+</root>

@@ -25,7 +25,7 @@ internal sealed partial class DeferredExample : UserControl
         this.InitializeComponent();
         this.MinHeight = example.EstimatedHeight;
         this.LoadButton.GettingFocus += (_, args) => this.Backward = args.Direction == FocusNavigationDirection.Previous;
-        AutomationProperties.SetName(this.LoadButton, $"Load example: {example.Title}");
+        AutomationProperties.SetName(this.LoadButton, GalleryCatalog.Strings.Format("LoadExampleName", example.Title));
     }
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs args)

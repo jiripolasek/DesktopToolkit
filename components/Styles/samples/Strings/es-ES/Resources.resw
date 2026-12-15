@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PillSearchBoxStylePage.Title" xml:space="preserve">
+    <value>Cuadro de búsqueda redondeado</value>
+  </data>
+  <data name="PillSearchBoxStylePage.Description" xml:space="preserve">
+    <value>Un control AutoSuggestBox con forma de cápsula y una lupa al principio.</value>
+  </data>
+  <data name="PillSearchBoxStylePage.ApiNotes" xml:space="preserve">
+    <value>Combina el diccionario PillSearchBoxStyle.xaml de JPSoftworks.DesktopToolkit.Styles con los recursos de la aplicación. Aplica PillSearchBoxStyle a un control AutoSuggestBox y establece QueryIcon en Find.</value>
+  </data>
+  <data name="PillSearchBoxStyleSearchBoxExample.Header" xml:space="preserve">
+    <value>Búsqueda en Configuración</value>
+  </data>
+  <data name="PillSearchBoxStyleSearchBoxExample.Description" xml:space="preserve">
+    <value>Escribe para probar el campo y su botón de borrado.</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.Title" xml:space="preserve">
+    <value>Vista de navegación al estilo de Microsoft Store</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.Description" xml:space="preserve">
+    <value>Barra de navegación lateral al estilo de Microsoft Store.</value>
+  </data>
+  <data name="StoreNavigationViewStylePage.ApiNotes" xml:space="preserve">
+    <value>Aplica StoreNavigationViewStyle a un control NavigationView. Asigna un icono y una etiqueta breve a cada destino.</value>
+  </data>
+  <data name="StoreNavigationViewStyleNavigationExample.Header" xml:space="preserve">
+    <value>Barra de navegación lateral</value>
+  </data>
+  <data name="StoreNavigationViewStyleNavigationExample.Description" xml:space="preserve">
+    <value>Selecciona un destino para centrar su icono y ocultar la etiqueta.</value>
+  </data>
+</root>

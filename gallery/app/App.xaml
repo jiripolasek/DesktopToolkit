@@ -21,8 +21,10 @@
                     Padding="0"
                     AutomationProperties.AccessibilityView="Raw"
                     Background="Transparent"
-                    Foreground="{ThemeResource ExperimentalBadgeForegroundBrush}"
-                    ToolTipService.ToolTip="Experimental">
+                    Foreground="{ThemeResource ExperimentalBadgeForegroundBrush}">
+                    <ToolTipService.ToolTip>
+                        <TextBlock x:Uid="ExperimentalBadgeText" />
+                    </ToolTipService.ToolTip>
                     <InfoBadge.Template>
                         <ControlTemplate TargetType="InfoBadge">
                             <Grid Background="{TemplateBinding Background}">

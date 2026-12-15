@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="BarChartPage.Title" xml:space="preserve">
+    <value>Gráfico de barras</value>
+  </data>
+  <data name="BarChartPage.Description" xml:space="preserve">
+    <value>Compara barras agrupadas, totales apilados o porcentajes. Para consultar un valor, pasa el puntero sobre una barra o sitúa el foco en el gráfico y usa las teclas de dirección.</value>
+  </data>
+  <data name="BarChartPage.ApiNotes" xml:space="preserve">
+    <value>Enlaza una instantánea de BarChartData y elige Grouped, Stacked o Stacked100 en cualquiera de las dos orientaciones. SegmentCornerRadius redondea los extremos de las barras apiladas y SegmentRounding permite redondear cada segmento. Usa ChartPalette.Colors para los colores de las series e InspectionMode para comparar por barra, categoría o serie.</value>
+  </data>
+  <data name="BarChartCpuExample.Header" xml:space="preserve">
+    <value>Uso de la CPU por procesador lógico</value>
+  </data>
+  <data name="BarChartCpuExample.Description" xml:space="preserve">
+    <value>La línea discontinua indica el umbral del 85 %. Activa Horizontal labels only para mantener las etiquetas en la parte inferior en ambas orientaciones.</value>
+  </data>
+  <data name="BarChartCompactCpuExample.Header" xml:space="preserve">
+    <value>Comparación compacta del uso de la CPU</value>
+  </data>
+  <data name="BarChartCompactCpuExample.Description" xml:space="preserve">
+    <value>Los mismos datos de CPU con barras redondeadas, ejes ocultos y una leyenda vertical.</value>
+  </data>
+  <data name="BarChartStorageExample.Header" xml:space="preserve">
+    <value>Cambios semanales en el almacenamiento</value>
+  </data>
+  <data name="BarChartSignedStackExample.Header" xml:space="preserve">
+    <value>Ingresos y deducciones por mes</value>
+  </data>
+  <data name="BarChartPercentStackExample.Header" xml:space="preserve">
+    <value>Registros por plataforma</value>
+  </data>
+  <data name="ChartLegendsPage.Title" xml:space="preserve">
+    <value>Leyendas de gráficos</value>
+  </data>
+  <data name="ChartLegendsPage.Description" xml:space="preserve">
+    <value>Prueba a distribuir las entradas en varias filas o en una sola columna en una leyenda integrada o independiente. Pasa el puntero sobre una entrada para resaltar su serie o sector.</value>
+  </data>
+  <data name="ChartLegendsPage.ApiNotes" xml:space="preserve">
+    <value>Establece ChartLegend.Layout en el gráfico para organizar las entradas. ChartLegend.Placement determina la posición de la leyenda integrada. Para una leyenda independiente, enlaza ChartLegendView.Chart al gráfico de origen y establece ShowLegend en False en el gráfico.</value>
+  </data>
+  <data name="ChartLegendsBuiltInExample.Header" xml:space="preserve">
+    <value>Leyenda integrada</value>
+  </data>
+  <data name="ChartLegendsDetachedExample.Header" xml:space="preserve">
+    <value>Leyenda independiente</value>
+  </data>
+  <data name="ChartLegendsDetachedExample.Description" xml:space="preserve">
+    <value>Cambia los valores de almacenamiento para actualizar a la vez el gráfico y la leyenda independiente.</value>
+  </data>
+  <data name="DashboardWidgetsPage.Title" xml:space="preserve">
+    <value>Widgets de panel</value>
+  </data>
+  <data name="DashboardWidgetsPage.Description" xml:space="preserve">
+    <value>Muestra la lectura actual de un vistazo y deja que el inspector del gráfico muestre los detalles.</value>
+  </data>
+  <data name="DashboardWidgetsPage.ApiNotes" xml:space="preserve">
+    <value>Usa ChartAxisAppearance.Presentation para simplificar todo el gráfico. Con ChartAxisOptions puedes seguir definiendo los límites numéricos y reducir la opacidad de las etiquetas de un eje. BarSpacing determina la separación entre columnas y permite que la primera y la última lleguen a los bordes del área de trazado.</value>
+  </data>
+  <data name="DashboardWidgetsWidgetExample.Header" xml:space="preserve">
+    <value>Métricas de memoria y servicios</value>
+  </data>
+  <data name="DoughnutGraphPage.Title" xml:space="preserve">
+    <value>Gráficos de anillos y circulares</value>
+  </data>
+  <data name="DoughnutGraphPage.Description" xml:space="preserve">
+    <value>Compara las partes de un todo en un gráfico de anillos o circular. Para ver el valor y el porcentaje de un sector, pasa el puntero sobre él o sitúa el foco en el gráfico y usa las teclas de dirección.</value>
+  </data>
+  <data name="DoughnutGraphPage.ApiNotes" xml:space="preserve">
+    <value>Enlaza una instantánea de DoughnutGraphData con los colores de las series y valores finitos no negativos. ShowLegend adapta la leyenda al ancho disponible. ValueFormat da formato al valor inspeccionado. Usa Mode=Pie para los sectores rellenos o CenterValue y CenterLabel para el gráfico de anillos.</value>
+  </data>
+  <data name="DoughnutGraphValuesExample.Header" xml:space="preserve">
+    <value>Distribución del almacenamiento en un gráfico de anillos</value>
+  </data>
+  <data name="DoughnutGraphPieExample.Header" xml:space="preserve">
+    <value>Distribución del almacenamiento en un gráfico circular</value>
+  </data>
+  <data name="DoughnutGraphShapeExample.Header" xml:space="preserve">
+    <value>Personalizar el grosor del anillo y la separación entre sectores</value>
+  </data>
+  <data name="FunnelChartPage.Title" xml:space="preserve">
+    <value>Gráfico de embudo</value>
+  </data>
+  <data name="FunnelChartPage.Description" xml:space="preserve">
+    <value>Compara los totales por etapa o sigue la evolución de los grupos que componen cada etapa.</value>
+  </data>
+  <data name="FunnelChartPage.ApiNotes" xml:space="preserve">
+    <value>Usa StageAlignment para alinear las bandas de las etapas. Usa FunnelChartData.FromSeries y Presentation=Flow para mostrar las cintas de las cohortes. El inspector muestra los recuentos y la conversión respecto a la primera etapa y a la anterior.</value>
+  </data>
+  <data name="FunnelChartFlowExample.Header" xml:space="preserve">
+    <value>Del periodo de prueba a la suscripción de pago</value>
+  </data>
+  <data name="FunnelChartCohortExample.Header" xml:space="preserve">
+    <value>Solicitudes de soporte técnico por canal</value>
+  </data>
+  <data name="FunnelChartCohortExample.Description" xml:space="preserve">
+    <value>Comprueba cuántas solicitudes de cada canal quedan en cada etapa de soporte técnico.</value>
+  </data>
+  <data name="HeatmapChartPage.Title" xml:space="preserve">
+    <value>Mapa de calor</value>
+  </data>
+  <data name="HeatmapChartPage.Description" xml:space="preserve">
+    <value>Identifica patrones entre dos categorías o sigue la evolución de la actividad diaria.</value>
+  </data>
+  <data name="HeatmapChartPage.ApiNotes" xml:space="preserve">
+    <value>Enlaza una matriz HeatmapChartData. Una celda con valor null queda en blanco y un cero representa una medición. Usa las teclas de dirección para moverte por las filas y columnas.</value>
+  </data>
+  <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
+    <value>Contribuciones diarias</value>
+  </data>
+  <data name="HeatmapChartMatrixExample.Header" xml:space="preserve">
+    <value>Latencia de las solicitudes por región</value>
+  </data>
+  <data name="HeatmapChartTilesExample.Header" xml:space="preserve">
+    <value>Mosaicos de latencia de las solicitudes</value>
+  </data>
+  <data name="HeatmapChartTilesExample.Description" xml:space="preserve">
+    <value>Celdas redondeadas con las etiquetas de los ejes ocultas y la escala de colores visible.</value>
+  </data>
+  <data name="IcicleChartPage.Title" xml:space="preserve">
+    <value>Gráfico de carámbanos</value>
+  </data>
+  <data name="IcicleChartPage.Description" xml:space="preserve">
+    <value>Selecciona un mosaico para entrar en su carpeta o usa las teclas de dirección para inspeccionarlo y Entrar para abrirlo. Selecciona una carpeta de la ruta para volver a un nivel superior.</value>
+  </data>
+  <data name="IcicleChartPage.ApiNotes" xml:space="preserve">
+    <value>Enlaza los mismos datos HierarchyChartData que usa Treemap. Cambia la dirección de los niveles o carga la rama Packages para ver sus elementos secundarios en el nivel siguiente.</value>
+  </data>
+  <data name="IcicleChartFolderExample.Header" xml:space="preserve">
+    <value>Tamaños de las carpetas del espacio de trabajo</value>
+  </data>
+  <data name="LineChartPage.Title" xml:space="preserve">
+    <value>Gráfico de líneas</value>
+  </data>
+  <data name="LineChartPage.Description" xml:space="preserve">
+    <value>Representa las mediciones proporcionadas en función de coordenadas numéricas o marcas de tiempo. Los puntos de muestreo pueden variar de una serie a otra.</value>
+  </data>
+  <data name="LineChartPage.ApiNotes" xml:space="preserve">
+    <value>Enlaza Data a una instantánea de LineChartData. Indica los valores de X en orden ascendente en cada serie. Un valor null en Y interrumpe la línea y el relleno. En el ejemplo de latencia, arrastra para seleccionar un intervalo. Después, arrástralo para moverlo o ajusta su tamaño por cualquiera de los extremos.</value>
+  </data>
+  <data name="LineChartNumericExample.Header" xml:space="preserve">
+    <value>Latencia según la frecuencia de solicitudes</value>
+  </data>
+  <data name="LineChartNumericExample.Description" xml:space="preserve">
+    <value>Desactiva Y-axis labels para dejar visibles las etiquetas horizontales, la cuadrícula y la línea discontinua que marca el límite de 80 ms.</value>
+  </data>
+  <data name="LineChartCompactLatencyExample.Header" xml:space="preserve">
+    <value>Vista compacta de la tendencia de latencia</value>
+  </data>
+  <data name="LineChartCompactLatencyExample.Description" xml:space="preserve">
+    <value>Líneas suavizadas y áreas rellenas con el límite de latencia como única referencia.</value>
+  </data>
+  <data name="LineChartTimeExample.Header" xml:space="preserve">
+    <value>Temperaturas de los sensores a lo largo del tiempo (UTC)</value>
+  </data>
+  <data name="LineChartTimeExample.Description" xml:space="preserve">
+    <value>Los rombos indican los eventos de mantenimiento.</value>
+  </data>
+  <data name="LineChartStackedExample.Header" xml:space="preserve">
+    <value>Solicitudes por hora y servicio (UTC)</value>
+  </data>
+  <data name="LiveAreaGraphPage.Title" xml:space="preserve">
+    <value>Gráfico de áreas en tiempo real</value>
+  </data>
+  <data name="LiveAreaGraphPage.Description" xml:space="preserve">
+    <value>Muestra series temporales con desplazamiento continuo y transiciones suaves. Para consultar los valores, pasa el puntero sobre el gráfico o sitúa el foco en él y usa las teclas de dirección.</value>
+  </data>
+  <data name="LiveAreaGraphPage.ApiNotes" xml:space="preserve">
+    <value>Enlaza SeriesSource o añade las series en el subproceso de la interfaz de usuario antes de enviar muestras. AppendSample acepta llamadas desde el subproceso productor y valores en el orden de las series configuradas. Enlaza HistoryDuration, ValueRange y GridMode para personalizar la vista. Clear borra el historial y conserva las series.</value>
+  </data>
+  <data name="LiveAreaGraphLiveExample.Header" xml:space="preserve">
+    <value>Gráfico con desplazamiento continuo</value>
+  </data>
+  <data name="LiveAreaGraphEdgeExample.Header" xml:space="preserve">
+    <value>Series con línea continua, con línea discontinua y con solo relleno</value>
+  </data>
+  <data name="LiveAreaGraphSparklineExample.Header" xml:space="preserve">
+    <value>Mosaico de CPU del panel</value>
+  </data>
+  <data name="MemoryAnalysisPage.Title" xml:space="preserve">
+    <value>Análisis de memoria</value>
+  </data>
+  <data name="MemoryAnalysisPage.Description" xml:space="preserve">
+    <value>Sigue una importación de fotos, compara el tamaño del montón de memoria en dos momentos e inspecciona los búferes que se conservan.</value>
+  </data>
+  <data name="MemoryAnalysisPage.ApiNotes" xml:space="preserve">
+    <value>LineChartViewportGroup sincroniza la ventana de tiempo y, si IsSelectionSynchronized está activado, también el intervalo seleccionado. Arrastra la ventana de la vista general para desplazarte o uno de sus controles para cambiar el tamaño. Para ajustar el zoom en cualquiera de las escalas de tiempo o en la vista general, usa Ctrl y la rueda del ratón o junta y separa dos dedos. El selector de intervalo controla la comparación del montón y el gráfico Sunburst.</value>
+  </data>
+  <data name="MemoryAnalysisTimelineExample.Header" xml:space="preserve">
+    <value>Evolución del uso de memoria</value>
+  </data>
+  <data name="MemoryAnalysisDeltaExample.Header" xml:space="preserve">
+    <value>Cambio en el tamaño del montón durante el intervalo seleccionado</value>
+  </data>
+  <data name="MemoryAnalysisPayloadExample.Header" xml:space="preserve">
+    <value>Búferes de la carga de trabajo que se conservan al final del intervalo</value>
+  </data>
+  <data name="RadialGaugePage.Title" xml:space="preserve">
+    <value>Medidor radial</value>
+  </data>
+  <data name="RadialGaugePage.Description" xml:space="preserve">
+    <value>Muestra el valor actual y su estado. Pasa el puntero sobre el medidor para consultar su intervalo o sobre una banda de umbral para ver sus límites.</value>
+  </data>
+  <data name="RadialGaugePage.ApiNotes" xml:space="preserve">
+    <value>StartAngle determina el inicio del arco en el sentido de las agujas del reloj a partir de la derecha. SweepAngle establece su amplitud en grados. IsDirectionReversed intercambia los extremos mínimo y máximo. Enlaza BandsSource para definir los umbrales y activa UseActiveBandColor para aplicar el color de la banda activa al relleno.</value>
+  </data>
+  <data name="RadialGaugeBatteryExample.Header" xml:space="preserve">
+    <value>Carga de la batería</value>
+  </data>
+  <data name="SalesPerformancePage.Title" xml:space="preserve">
+    <value>Resultados de ventas</value>
+  </data>
+  <data name="SalesPerformancePage.Description" xml:space="preserve">
+    <value>Compara los ingresos minoristas con las previsiones y comprueba qué mercados y canales de venta explican la diferencia.</value>
+  </data>
+  <data name="SalesPerformancePage.ApiNotes" xml:space="preserve">
+    <value>Ambos filtros se aplican a todos los gráficos. El gráfico de líneas compara los ingresos netos con los previstos. Las barras apiladas muestran la contribución positiva o negativa de cada región a la desviación mensual. El mapa de calor divide los pedidos devueltos entre el total de pedidos y deja espacios en blanco para los canales que aún no estaban activos.</value>
+  </data>
+  <data name="SalesPerformanceRevenueExample.Header" xml:space="preserve">
+    <value>Ingresos netos frente a los previstos</value>
+  </data>
+  <data name="SalesPerformanceVarianceExample.Header" xml:space="preserve">
+    <value>Desviación mensual por región</value>
+  </data>
+  <data name="SalesPerformanceReturnsExample.Header" xml:space="preserve">
+    <value>Tasa de devolución por canal</value>
+  </data>
+  <data name="SankeyChartPage.Title" xml:space="preserve">
+    <value>Diagrama de Sankey</value>
+  </data>
+  <data name="SankeyChartPage.Description" xml:space="preserve">
+    <value>Sigue el recorrido de los visitantes desde los canales de captación hasta los resultados, pasando por las páginas de destino.</value>
+  </data>
+  <data name="SankeyChartPage.ApiNotes" xml:space="preserve">
+    <value>Enlaza una instancia de SankeyChartData con claves de nodo únicas y vínculos ponderados. Los vínculos con peso positivo deben formar una red dirigida y acíclica. Pasa el puntero sobre un nodo o una cinta o usa las teclas de dirección para inspeccionar el flujo.</value>
+  </data>
+  <data name="SankeyChartFlowExample.Header" xml:space="preserve">
+    <value>Rutas de captación del sitio web</value>
+  </data>
+  <data name="ScatterChartPage.Title" xml:space="preserve">
+    <value>Gráfico de dispersión</value>
+  </data>
+  <data name="ScatterChartPage.Description" xml:space="preserve">
+    <value>Compara pares de mediciones para ver cómo se relacionan el tamaño de las solicitudes y la latencia.</value>
+  </data>
+  <data name="ScatterChartPage.ApiNotes" xml:space="preserve">
+    <value>Enlaza una instantánea de ScatterChartData. Los puntos admiten valores numéricos finitos de X e Y en cualquier orden. Para inspeccionar un punto, pasa el puntero sobre él o usa las teclas de dirección con el foco en el gráfico.</value>
+  </data>
+  <data name="ScatterChartRequestExample.Header" xml:space="preserve">
+    <value>Tamaño de las solicitudes frente a la latencia</value>
+  </data>
+  <data name="ScatterChartSubtleExample.Header" xml:space="preserve">
+    <value>Gráfico de dispersión con ejes discretos</value>
+  </data>
+  <data name="ScatterChartSubtleExample.Description" xml:space="preserve">
+    <value>Vista compacta con etiquetas de eje atenuadas, marcadores más pequeños y sin líneas de cuadrícula.</value>
+  </data>
+  <data name="SpiderChartPage.Title" xml:space="preserve">
+    <value>Gráfico de radar</value>
+  </data>
+  <data name="SpiderChartPage.Description" xml:space="preserve">
+    <value>Compara los puntos fuertes de dos configuraciones de portátil según seis criterios.</value>
+  </data>
+  <data name="SpiderChartPage.ApiNotes" xml:space="preserve">
+    <value>Enlaza una instantánea de SpiderChartData con tres ejes como mínimo. Cada eje tiene su propio intervalo numérico. Pasa el puntero sobre un radio o usa las teclas de dirección para inspeccionar todas sus series.</value>
+  </data>
+  <data name="SpiderChartComparisonExample.Header" xml:space="preserve">
+    <value>Comparación de portátiles</value>
+  </data>
+  <data name="SunburstChartPage.Title" xml:space="preserve">
+    <value>Gráfico de proyección solar</value>
+  </data>
+  <data name="SunburstChartPage.Description" xml:space="preserve">
+    <value>Explora los tamaños de las carpetas desde el espacio de trabajo del centro hasta los archivos de los anillos exteriores. Pasa el puntero sobre un segmento para inspeccionarlo o selecciónalo para entrar en su carpeta.</value>
+  </data>
+  <data name="SunburstChartPage.ApiNotes" xml:space="preserve">
+    <value>Enlaza una instantánea de HierarchyChartData. MaxDepth limita el número de anillos y StartAngle gira el primer segmento. Usa las teclas de dirección para inspeccionar los segmentos y Entrar para bajar de nivel.</value>
+  </data>
+  <data name="SunburstChartFolderExample.Header" xml:space="preserve">
+    <value>Tamaños de las carpetas del espacio de trabajo</value>
+  </data>
+  <data name="SystemMonitorPage.Title" xml:space="preserve">
+    <value>Monitor del sistema</value>
+  </data>
+  <data name="SystemMonitorPage.Description" xml:space="preserve">
+    <value>Supervisa la carga de la CPU y la memoria física de este equipo. Expande Network throughput para ver las velocidades de transferencia.</value>
+  </data>
+  <data name="SystemMonitorPage.ApiNotes" xml:space="preserve">
+    <value>La página se encarga del muestreo y pausa ambos gráficos a la vez. Las velocidades de red se calculan a partir de lecturas consecutivas de los contadores de los adaptadores activos. El gráfico muestra el periodo seleccionado y ajusta la escala al máximo reciente.</value>
+  </data>
+  <data name="SystemMonitorMonitorExample.Header" xml:space="preserve">
+    <value>CPU y memoria física</value>
+  </data>
+  <data name="TreemapChartPage.Title" xml:space="preserve">
+    <value>Mapa de árbol</value>
+  </data>
+  <data name="TreemapChartPage.Description" xml:space="preserve">
+    <value>Selecciona un mosaico para entrar en su carpeta o haz clic con el botón derecho para ver los comandos de la carpeta. Usa las teclas de dirección para inspeccionar, Entrar para abrir o Shift+F10 para ver el menú. Selecciona una carpeta de la ruta para volver a un nivel superior.</value>
+  </data>
+  <data name="TreemapChartPage.ApiNotes" xml:space="preserve">
+    <value>Asigna a Layout una estrategia integrada o una implementación de ITreemapLayout. Enlaza una instantánea de HierarchyChartData y asigna un total conocido a las ramas de carga diferida hasta que estén disponibles sus elementos secundarios.</value>
+  </data>
+  <data name="TreemapChartFolderExample.Header" xml:space="preserve">
+    <value>Tamaños de las carpetas del espacio de trabajo</value>
+  </data>
+  <data name="VerticalUsageBarPage.Title" xml:space="preserve">
+    <value>Barra de uso</value>
+  </data>
+  <data name="VerticalUsageBarPage.Description" xml:space="preserve">
+    <value>Muestra el nivel de uso de un recurso o cómo se reparte la capacidad entre varias categorías. Pasa el puntero sobre un segmento del indicador para consultar su valor.</value>
+  </data>
+  <data name="VerticalUsageBarPage.ApiNotes" xml:space="preserve">
+    <value>Usa IsCompact para mostrar una barra continua que quepa en un panel. SegmentGap separa las categorías entre sí y del segmento neutro de capacidad restante. ShowLegend añade los nombres y valores de las categorías. Value y ValueText definen el dato principal de forma independiente.</value>
+  </data>
+  <data name="VerticalUsageBarSegmentedExample.Header" xml:space="preserve">
+    <value>Indicadores de capacidad compactos</value>
+  </data>
+  <data name="VerticalUsageBarSingleExample.Header" xml:space="preserve">
+    <value>Un solo valor con o sin pie</value>
+  </data>
+  <data name="VerticalUsageBarStackedExample.Header" xml:space="preserve">
+    <value>Uso del almacenamiento en segmentos apilados</value>
+  </data>
+  <data name="WebAnalyticsPage.Title" xml:space="preserve">
+    <value>Analítica web</value>
+  </data>
+  <data name="WebAnalyticsPage.Description" xml:space="preserve">
+    <value>Northline Outfitters  /  Propiedad de demostración</value>
+  </data>
+  <data name="WebAnalyticsPage.ApiNotes" xml:space="preserve">
+    <value>Usa los selectores de fechas y de canal para filtrar todos los informes. Usa LineChart para las tendencias, HeatmapChart para la actividad por hora y FunnelChart para las etapas del proceso de compra.</value>
+  </data>
+  <data name="Styling" xml:space="preserve">
+    <value>Personalización de estilos</value>
+  </data>
+  <data name="StylingTitle" xml:space="preserve">
+    <value>Estilo de {0}</value>
+    <comment>{0} is the chart control type name.</comment>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="GoToPreview" xml:space="preserve">
+    <value>Ir a la vista previa</value>
+  </data>
+  <data name="StyleExample" xml:space="preserve">
+    <value>Ejemplo de estilo XAML</value>
+  </data>
+  <data name="StyleHeading" xml:space="preserve">
+    <value>Estilo XAML</value>
+  </data>
+  <data name="SharedStyling" xml:space="preserve">
+    <value>Estilos compartidos</value>
+  </data>
+  <data name="CopyXaml" xml:space="preserve">
+    <value>Copiar XAML</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copiado</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>No se pudo copiar</value>
+  </data>
+</root>
