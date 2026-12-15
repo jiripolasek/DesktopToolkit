@@ -778,7 +778,8 @@ public partial class App
         var editor = (MarkdownEditor)page.FindName("Editor");
         await WaitFor(() => editor.Layout is not null, () => "The source sample did not load.");
         var edit = Visuals<AppBarButton>(page).Single(b => AutomationProperties.GetAutomationId(b) == "CanvasEditSource");
-        var sourceBox = (TextBox)page.FindName("SourceEditor");
+        Check(!Visuals<TextBox>(page).Any(box => AutomationProperties.GetAutomationId(box) == "CanvasMarkdownSource"),
+            "The sample created its source editor before opening source mode.");
         const string raw = "# One\r\n\r\nTwo\n\nThree";
         editor.Text = raw;
         var stylePicker = (DropDownButton)page.FindName("ParagraphStyles");
@@ -788,6 +789,7 @@ public partial class App
         editor.SetCaretFromSourceOffset(raw.IndexOf("Two", StringComparison.Ordinal));
         Check(Equals(stylePicker.Content, "Paragraph"), "The bound style picker missed the paragraph.");
         Invoke(edit);
+        var sourceBox = (TextBox)page.FindName("SourceEditor");
         await WaitFor(
             () => sourceBox.ActualHeight > 300 && sourceBox.Visibility == Visibility.Visible,
             () => "Source did not occupy the document area.");

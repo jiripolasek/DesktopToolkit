@@ -29,13 +29,16 @@ public partial class App
         var context = editor.ContextMenuAt(new Point(), keyboard: true)!;
         var insert = (AppBarButton)page.FindName("InsertButton");
         var insertMenu = (MenuFlyout)insert.Flyout;
+        var formats = (AppBarButton)page.FindName("TextFormats");
+        var formatsMenu = (MenuFlyout)formats.Flyout;
+        Check(insertMenu.Items.Count == 0 && formatsMenu.Items.Count == 0, "Hidden menus already have items.");
         var box = editor.Layout!.Boxes[0].Bounds;
         editor.HoverDocument(new(box.Left + 12, box.Top + 6));
         var grip = editor.Handles[0];
         foreach (var (menu, anchor) in new[]
                  {
                      (context, (FrameworkElement)surface), ((MenuFlyout)grip.Flyout, grip), ((MenuFlyout)picker.Flyout, picker),
-                     (insertMenu, insert)
+                     (insertMenu, insert), (formatsMenu, formats)
                  })
         {
             var lostFocusColor = false;
