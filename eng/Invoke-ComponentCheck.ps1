@@ -24,8 +24,12 @@ foreach ($component in $checks) {
     }
     # A PowerShell check can finish normally after a native test fails.
     $global:LASTEXITCODE = 0
-    & (Join-Path $root $component.$property) @arguments
-    if (!$? -or $global:LASTEXITCODE -ne 0) {
-        throw "$Check failed for $($component.slug) with exit code $global:LASTEXITCODE."
+    try {
+        & (Join-Path $root $component.$property) @arguments
+        if (!$? -or $global:LASTEXITCODE -ne 0) {
+            throw "$Check failed for $($component.slug) with exit code $global:LASTEXITCODE."
+        }
+    } catch [System.Management.Automation.ParameterBindingException] {
+        throw "$Check failed for $($component.slug). $($_.Exception.Message)"
     }
 }

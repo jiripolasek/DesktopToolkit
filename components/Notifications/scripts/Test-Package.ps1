@@ -78,12 +78,8 @@ if ($CheckAnnouncements -and $canRun) {
 foreach ($mode in $Flavor) {
     # Run the control suite as an independent app, without project references or Gallery resources.
     $app = [IO.Directory]::CreateDirectory("$work/$mode").FullName
-    Copy-Item -LiteralPath "$component/tests/PackageConsumer/PackageConsumer.csproj", "$component/tests/App.xaml" -Destination $app
-    Copy-Item -Path "$component/tests/App*.cs" -Destination $app
-    Copy-Item -LiteralPath "$root/shared/WinUI.Navigation/ControlTestHelpers.cs", "$root/shared/WinUI.Lifetime/ElementLifetime.cs" -Destination $app
-    Copy-Item -LiteralPath "$component/tests/ExpansionBindingPage.xaml", "$component/tests/ExpansionBindingPage.xaml.cs" -Destination $app
-    Copy-Item -LiteralPath "$component/tests/Strings" -Destination $app -Recurse
-    Copy-Item -LiteralPath "$root/eng/WinUI.ControlTests.manifest" -Destination "$app/app.manifest"
+    & "$root/eng/Copy-ControlTestConsumer.ps1" -TestProject "$component/$($metadata.ComponentTestProject)" `
+        -PackageProject "$component/tests/PackageConsumer/PackageConsumer.csproj" -Destination $app
     $output = "$app/publish"
     $aot = $mode -eq 'Aot'
     $trim = $mode -ne 'Jit'

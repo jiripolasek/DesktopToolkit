@@ -58,12 +58,32 @@ Components can register additional checks in their `component.props`. Set `Compo
 
 Set `ComponentPackageCompatibilityCheck` for component-specific checks of built packages. CI passes the consumer SDK versions (`-Net8SdkVersion` and `-Net10SdkVersion`) on pull requests and full runs.
 
+### Package checks on pull requests
+
+The script tests check package argument forwarding, dependencies and linked
+control test sources without restoring or publishing a Native AOT consumer.
+Run `./eng/tests/ComponentChecks.Tests.ps1` and
+`./eng/tests/PackageConsumerSetup.Tests.ps1` to repeat these checks locally.
+
+To run selected Native AOT consumers, choose **Actions > Packages > Run workflow**,
+select the PR branch and enter comma-separated component slugs. With GitHub CLI,
+replace `feature/my-change` with the PR branch in this repository.
+
+```powershell
+./eng/Get-Components.ps1 | Where-Object packageCheck | Select-Object -ExpandProperty slug
+gh workflow run ci-packages.yml --ref feature/my-change -f consumers=notifications,omnibox
+```
+
+The manual run validates the selection before building, packs the selected
+branch and runs only the requested x64 consumers against those packages.
+Pushes to `main` and manual runs of **CI** keep the full consumer matrix.
+
 PRs limited to known component folders or Gallery app and UI files run only the
 affected integration suites. Unrelated PRs still check the Searchable Flyouts
 archive but skip its consumer publishes. The solution build, control tests and
 package validation always run. Changes to Core, the Controls bundle, component
 manifests, shared files or unrecognized paths trigger full checks, as do missing
-diffs, main builds and manual runs. Update `Get-PrChecks.ps1` and its tests when
+diffs, main builds and manual runs of **CI**. Update `Get-PrChecks.ps1` and its tests when
 adding dependencies between components with integration checks.
 
 Open [the solution](../JPSoftworks.DesktopToolkit.slnx), select x64 or ARM64, and choose the gallery or a component's dev app as the startup project. With WinApp CLI installed, you can also run the gallery from PowerShell.
