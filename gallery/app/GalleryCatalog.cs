@@ -90,7 +90,11 @@ internal sealed record GalleryExample(
     string Title,
     string Description,
     Func<Page> CreatePreview,
-    Func<Page, FrameworkElement>? TakeSampleControls = null);
+    Func<Page, FrameworkElement>? TakeSampleControls = null,
+    double EstimatedHeight = 240)
+{
+    internal Windows.Foundation.Size? LastSize { get; set; }
+}
 
 internal static class GalleryCatalog
 {
@@ -200,7 +204,7 @@ internal static class GalleryCatalog
                 new(
                     "Checkboxes over folder icons",
                     "Hover over a row to reveal its checkbox. Select the folder and move the pointer away to keep the checkbox visible.",
-                    () => new ColumnListViewOverlayExample()),
+                    () => new ColumnListViewOverlayExample(), EstimatedHeight: 560),
             ]),
         new(
             "dialogs", "Dialogs", "Show a confirmation or form in the app or in a separate window.", "Dialogs", "\uE737",
@@ -269,15 +273,15 @@ internal static class GalleryCatalog
                 new(
                     "Highlight byte ranges",
                     "Select bytes in the WAVE file and choose Highlight selection. Move to another byte to see the mark in both panes.",
-                    () => new HexEditorHighlightsExample()),
+                    () => new HexEditorHighlightsExample(), EstimatedHeight: 390),
                 new(
                     "Inspect a selection",
                     "Select record 17, then scroll to the start. The inspector keeps showing the selected bytes. Choose Show selection to return.",
-                    () => new HexEditorSelectionExample()),
+                    () => new HexEditorSelectionExample(), EstimatedHeight: 430),
                 new(
                     "Share a draft and its undo history",
                     "Choose Set to FINAL or type in the first view. Undo and redo the edit to see both views update together.",
-                    () => new HexEditorHistoryExample()),
+                    () => new HexEditorHistoryExample(), EstimatedHeight: 440),
             ]),
         new(
             "markdown-editor", "Markdown editor", "Edit a README on a native Win2D document surface.", "MarkdownEditor", "\uE70F",
@@ -290,7 +294,7 @@ internal static class GalleryCatalog
                     () => new MarkdownEditorExample()),
                 new(
                     "Live preview", "Expand the read-only viewer and change Count to Photograph in the Mermaid source to update the flowchart.",
-                    () => new MarkdownPreviewExample()),
+                    () => new MarkdownPreviewExample(), EstimatedHeight: 770),
                 new("Markdown Pad", "Open the notepad-style README editor in its own window.", () => new MarkdownPadExample()),
             ], IsExperimental: true),
         new(
@@ -306,12 +310,12 @@ internal static class GalleryCatalog
                 new(
                     "Link icons and actions",
                     "Hover over Contoso settings to preview the link hint. Select Maya Chen to see her profile or Logo.svg for file details.",
-                    () => new MarkdownLinkActionsExample()),
-                new("Chat messages", "Write a formatted message and send it to the local conversation.", () => new MarkdownChatExample()),
+                    () => new MarkdownLinkActionsExample(), EstimatedHeight: 430),
+                new("Chat messages", "Write a formatted message and send it to the local conversation.", () => new MarkdownChatExample(), EstimatedHeight: 530),
                 new(
                     "Community Toolkit Markdown sample",
                     "Read or edit the original MarkdownTextBlock example and change how its images are sized.",
-                    () => new MarkdownToolkitExample()),
+                    () => new MarkdownToolkitExample(), EstimatedHeight: 680),
             ], IsExperimental: true),
         new(
             "omnibox", "Omnibox", "Search, run scoped commands, or edit and submit an address.", "Omnibox", "\uE721",

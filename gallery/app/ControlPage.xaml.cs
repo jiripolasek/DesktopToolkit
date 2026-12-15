@@ -3,19 +3,30 @@
 // ------------------------------------------------------------
 
 using JPSoftworks.DesktopToolkit.Gallery.UI;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using Windows.Foundation;
 
 namespace JPSoftworks.DesktopToolkit.Gallery;
 
 public sealed partial class ControlPage : Page
 {
+    private const double PreloadDistance = 300;
+    private Rect _viewport;
+    private bool _queued;
+    private int _remaining;
+
     internal GalleryComponent Component { get; private set; } = null!;
 
     public ControlPage()
     {
         this.InitializeComponent();
+        // Collapsing content can uncover an example without scrolling.
+        this.ExampleList.SizeChanged += (_, _) => this.QueueExample();
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs args)
@@ -40,7 +51,21 @@ public sealed partial class ControlPage : Page
 
         foreach (var example in this.Component.Examples)
         {
-            this.AddExample(example);
+            if (this.ExampleList.Children.Count == 0)
+            {
+                this.ExampleList.Children.Add(this.CreateCard(example));
+                continue;
+            }
+
+            this._remaining++;
+            var pending = new DeferredExample(example);
+            pending.Requested += this.OnExampleRequested;
+            this.ExampleList.Children.Add(pending);
+        }
+
+        if (this._remaining != 0)
+        {
+            this.ExampleList.EffectiveViewportChanged += this.OnViewportChanged;
         }
     }
 
@@ -58,14 +83,21 @@ public sealed partial class ControlPage : Page
         }
 
         this.ClearExamples();
-        this.AddExample(this.Component.Examples[this.ExamplePicker.SelectedIndex]);
+        this.ExampleList.Children.Add(this.CreateCard(this.Component.Examples[this.ExamplePicker.SelectedIndex]));
     }
 
     private void ClearExamples()
     {
+        this.ExampleList.EffectiveViewportChanged -= this.OnViewportChanged;
+        this._remaining = 0;
+        this._viewport = default;
         foreach (var element in this.ExampleList.Children)
         {
-            if (element is ExampleCard { Example: IDisposable previous })
+            if (element is DeferredExample pending)
+            {
+                pending.Requested -= this.OnExampleRequested;
+            }
+            else if (element is ExampleCard { Example: IDisposable previous })
             {
                 previous.Dispose();
             }
@@ -74,17 +106,129 @@ public sealed partial class ControlPage : Page
         this.ExampleList.Children.Clear();
     }
 
-    private void AddExample(GalleryExample example)
+    private void OnViewportChanged(FrameworkElement sender, EffectiveViewportChangedEventArgs args)
+    {
+        this._viewport = args.EffectiveViewport;
+        this.QueueExample();
+    }
+
+    private void QueueExample()
+    {
+        if (this._remaining != 0 && !this._queued && this._viewport.Height > 0)
+        {
+            this._queued = this.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, this.LoadNextExample);
+        }
+    }
+
+    private void LoadNextExample()
+    {
+        this._queued = false;
+        if (!this.IsLoaded || this._viewport.Height <= 0)
+        {
+            return;
+        }
+
+        // Fill the visible area first. Start looking ahead only after scrolling.
+        DeferredExample? next = null;
+        var bottom = this._viewport.Bottom;
+        foreach (var child in this.ExampleList.Children)
+        {
+            if (child is not DeferredExample pending)
+            {
+                continue;
+            }
+
+            var top = pending.ActualOffset.Y;
+            if (top + pending.ActualHeight <= this._viewport.Top)
+            {
+                continue;
+            }
+
+            if (top < bottom || (this.PageScroll.VerticalOffset > 0 && top < bottom + PreloadDistance))
+            {
+                next = pending;
+            }
+
+            break;
+        }
+
+        if (next is not null)
+        {
+            this.LoadExample(next);
+        }
+    }
+
+    private void OnExampleRequested(object? sender, EventArgs args)
+    {
+        if (sender is DeferredExample pending)
+        {
+            this.LoadExample(pending);
+        }
+    }
+
+    private void LoadExample(DeferredExample pending)
+    {
+        var index = this.ExampleList.Children.IndexOf(pending);
+        if (index < 0)
+        {
+            return;
+        }
+
+        pending.Requested -= this.OnExampleRequested;
+        if (--this._remaining == 0)
+        {
+            this.ExampleList.EffectiveViewportChanged -= this.OnViewportChanged;
+        }
+
+        var example = pending.Example;
+        var card = this.CreateCard(example);
+        var focus = pending.ButtonFocusState;
+        var backward = pending.Backward;
+        card.Loaded += OnLoaded;
+        this.ExampleList.Children[index] = card;
+
+        void OnLoaded(object sender, RoutedEventArgs args)
+        {
+            card.Loaded -= OnLoaded;
+            example.LastSize = new Size(card.ActualWidth, card.ActualHeight);
+            if (focus != FocusState.Unfocused)
+            {
+                FocusCard(card, backward, focus);
+            }
+
+            // Wait for this card's layout before deciding which one to load next.
+            this.QueueExample();
+        }
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(UIElement))]
+    private static void FocusCard(ExampleCard card, bool backward, FocusState focus)
+    {
+        var target = backward ? FocusManager.FindLastFocusableElement(card) : FocusManager.FindFirstFocusableElement(card);
+        var state = focus == FocusState.Pointer ? FocusState.Programmatic : focus;
+        if (target is UIElement element && element.Focus(state))
+        {
+            return;
+        }
+
+        AutomationProperties.SetName(card, card.Header);
+        card.IsTabStop = true;
+        card.Focus(state);
+    }
+
+    private ExampleCard CreateCard(GalleryExample example)
     {
         var preview = example.CreatePreview();
         var card = new ExampleCard
         {
+            CanBeScrollAnchor = true,
             Header = example.Title,
             Description = example.Description,
             Example = preview,
             SampleControls = example.TakeSampleControls?.Invoke(preview),
         };
+        card.SetPreviewTheme(this.PageHeader.PreviewTheme);
         card.UseEmbeddedSource(preview.GetType());
-        this.ExampleList.Children.Add(card);
+        return card;
     }
 }
