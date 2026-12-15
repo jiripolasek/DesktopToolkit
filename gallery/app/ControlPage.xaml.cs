@@ -5,6 +5,7 @@
 using JPSoftworks.DesktopToolkit.Gallery.UI;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
@@ -52,7 +53,7 @@ public sealed partial class ControlPage : Page
         {
             if (this.ExampleList.Children.Count == 0)
             {
-                this.ExampleList.Children.Add(CreateCard(example));
+                this.ExampleList.Children.Add(this.CreateCard(example));
                 continue;
             }
 
@@ -82,7 +83,7 @@ public sealed partial class ControlPage : Page
         }
 
         this.ClearExamples();
-        this.ExampleList.Children.Add(CreateCard(this.Component.Examples[this.ExamplePicker.SelectedIndex]));
+        this.ExampleList.Children.Add(this.CreateCard(this.Component.Examples[this.ExamplePicker.SelectedIndex]));
     }
 
     private void ClearExamples()
@@ -180,8 +181,8 @@ public sealed partial class ControlPage : Page
         }
 
         var example = pending.Example;
-        var card = CreateCard(example);
-        var moveFocus = pending.HasFocus;
+        var card = this.CreateCard(example);
+        var focus = pending.ButtonFocusState;
         var backward = pending.Backward;
         card.Loaded += OnLoaded;
         this.ExampleList.Children[index] = card;
@@ -190,9 +191,9 @@ public sealed partial class ControlPage : Page
         {
             card.Loaded -= OnLoaded;
             example.LastSize = new Size(card.ActualWidth, card.ActualHeight);
-            if (moveFocus)
+            if (focus != FocusState.Unfocused)
             {
-                FocusCard(card, backward);
+                FocusCard(card, backward, focus);
             }
 
             // Wait for this card's layout before deciding which one to load next.
@@ -201,25 +202,32 @@ public sealed partial class ControlPage : Page
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(UIElement))]
-    private static void FocusCard(ExampleCard card, bool backward)
+    private static void FocusCard(ExampleCard card, bool backward, FocusState focus)
     {
         var target = backward ? FocusManager.FindLastFocusableElement(card) : FocusManager.FindFirstFocusableElement(card);
-        if (target is UIElement element)
+        var state = focus == FocusState.Pointer ? FocusState.Programmatic : focus;
+        if (target is UIElement element && element.Focus(state))
         {
-            element.Focus(FocusState.Keyboard);
+            return;
         }
+
+        AutomationProperties.SetName(card, card.Header);
+        card.IsTabStop = true;
+        card.Focus(state);
     }
 
-    private static ExampleCard CreateCard(GalleryExample example)
+    private ExampleCard CreateCard(GalleryExample example)
     {
         var preview = example.CreatePreview();
         var card = new ExampleCard
         {
+            CanBeScrollAnchor = true,
             Header = example.Title,
             Description = example.Description,
             Example = preview,
             SampleControls = example.TakeSampleControls?.Invoke(preview),
         };
+        card.SetPreviewTheme(this.PageHeader.PreviewTheme);
         card.UseEmbeddedSource(preview.GetType());
         return card;
     }

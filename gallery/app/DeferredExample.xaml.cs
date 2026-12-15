@@ -13,7 +13,7 @@ internal sealed partial class DeferredExample : UserControl
 {
     internal GalleryExample Example { get; }
 
-    internal bool HasFocus => this.LoadButton.FocusState != FocusState.Unfocused;
+    internal FocusState ButtonFocusState => this.LoadButton.FocusState;
 
     internal bool Backward { get; private set; }
 
@@ -25,7 +25,7 @@ internal sealed partial class DeferredExample : UserControl
         this.InitializeComponent();
         this.MinHeight = example.EstimatedHeight;
         this.LoadButton.GettingFocus += (_, args) => this.Backward = args.Direction == FocusNavigationDirection.Previous;
-        AutomationProperties.SetName(this.LoadButton, $"Load {example.Title}");
+        AutomationProperties.SetName(this.LoadButton, $"Load example: {example.Title}");
     }
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs args)

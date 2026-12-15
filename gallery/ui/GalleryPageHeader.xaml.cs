@@ -76,6 +76,9 @@ public sealed partial class GalleryPageHeader : UserControl
         set => this.SetValue(PreviewThemeToggleVisibilityProperty, value);
     }
 
+    public ElementTheme PreviewTheme => this.PreviewThemeToggle.IsChecked != true ? ElementTheme.Default :
+        this.ActualTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
+
     public GalleryPageHeader()
     {
         this.InitializeComponent();
@@ -207,9 +210,7 @@ public sealed partial class GalleryPageHeader : UserControl
     {
         if (this.FindPage() is { } page)
         {
-            var theme = this.PreviewThemeToggle.IsChecked != true ? ElementTheme.Default :
-                this.ActualTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
-            SetExampleTheme(page, theme);
+            SetExampleTheme(page, this.PreviewTheme);
         }
     }
 
