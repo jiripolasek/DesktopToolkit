@@ -86,7 +86,7 @@ public sealed partial class MarkdownEditorExample : Page
         SvgRenderer = new SkiaSvgRenderer(),
         CodeHighlighter = new MermaidCodeHighlighter(new LexillaCodeHighlighter()),
         EmojiProvider = new GEmojiSharpProvider(),
-        BlockExtensions = new[] { MermaidBlockExtension.Create() },
+        BlockExtensions = new[] { MarkdownSamplePreview.Mermaid },
     };
 
     private MarkdownDraftSource? _sourceView;
@@ -237,18 +237,10 @@ public sealed partial class MarkdownEditorExample : Page
         SetButton(this.ItalicButton, MarkdownTextFormat.Italic);
         SetButton(this.UnderlineButton, MarkdownTextFormat.Underline);
         SetButton(this.InlineCodeButton, MarkdownTextFormat.InlineCode);
-        SetItem(this.StrikeItem, MarkdownTextFormat.Strikethrough);
-        SetItem(this.SuperscriptItem, MarkdownTextFormat.Superscript);
-        SetItem(this.SubscriptItem, MarkdownTextFormat.Subscript);
-        this.TextFormats.IsEnabled = this.StrikeItem.IsEnabled || this.SuperscriptItem.IsEnabled || this.SubscriptItem.IsEnabled;
+        const MarkdownTextFormat more = MarkdownTextFormat.Strikethrough | MarkdownTextFormat.Superscript | MarkdownTextFormat.Subscript;
+        this.TextFormats.IsEnabled = (state.AvailableFormats & more) != 0;
         this.InsertButton.IsEnabled = !this.Editor.IsReadOnly;
-        this.TableItem.IsEnabled = !this.Editor.IsReadOnly && this._configuration.CanAuthor(MarkdownFeatures.PipeTables);
-        var showMetadata = this._configuration.FrontMatterVisibility.HasFlag(MarkdownFrontMatterVisibility.Editor);
-        this.MetadataVisibilityButton.IsChecked = showMetadata;
-        this.MetadataItem.Visibility = showMetadata ? Visibility.Visible : Visibility.Collapsed;
-        this.MetadataItem.IsEnabled = !this.Editor.IsReadOnly && this._configuration.CanAuthor(MarkdownFeatures.FrontMatter);
-        this.DisclosureItem.IsEnabled = !this.Editor.IsReadOnly && this._configuration.CanAuthor(MarkdownFeatures.Html);
-        this.FootnoteButton.IsEnabled = state.CanInsertFootnote;
+        this.MetadataVisibilityButton.IsChecked = this._configuration.FrontMatterVisibility.HasFlag(MarkdownFrontMatterVisibility.Editor);
         this.UndoButton.IsEnabled = state.CanUndo;
         this.RedoButton.IsEnabled = state.CanRedo;
 
@@ -257,11 +249,58 @@ public sealed partial class MarkdownEditorExample : Page
             button.IsChecked = state.ActiveFormats.HasFlag(format);
             button.IsEnabled = state.AvailableFormats.HasFlag(format);
         }
+    }
 
-        void SetItem(ToggleMenuFlyoutItem item, MarkdownTextFormat format)
+    private void OpenTextFormats(object sender, object args)
+    {
+        var menu = (MenuFlyout)sender;
+        var state = this.Editor.Formatting;
+        menu.Items.Clear();
+        Add("Strikethrough", MarkdownTextFormat.Strikethrough, this.Strike);
+        Add("Superscript", MarkdownTextFormat.Superscript, this.Superscript);
+        Add("Subscript", MarkdownTextFormat.Subscript, this.Subscript);
+
+        void Add(string label, MarkdownTextFormat format, RoutedEventHandler click)
         {
-            item.IsChecked = state.ActiveFormats.HasFlag(format);
-            item.IsEnabled = state.AvailableFormats.HasFlag(format);
+            var item = new ToggleMenuFlyoutItem
+            {
+                Text = label,
+                IsChecked = state.ActiveFormats.HasFlag(format),
+                IsEnabled = state.AvailableFormats.HasFlag(format),
+            };
+            item.Click += click;
+            menu.Items.Add(item);
+        }
+    }
+
+    private void OpenInsert(object sender, object args)
+    {
+        var menu = (MenuFlyout)sender;
+        menu.Items.Clear();
+        var link = Add("Link", this.Link);
+        link.Icon = new SymbolIcon(Symbol.Link);
+        link.KeyboardAcceleratorTextOverride = "Ctrl+K";
+        Add("Image", this.Image).Icon = new SymbolIcon(Symbol.Pictures);
+        var table = Add("Table", this.Table);
+        table.Icon = new FontIcon { Glyph = "\uF0E2" };
+        table.IsEnabled = this._configuration.CanAuthor(MarkdownFeatures.PipeTables);
+        AutomationProperties.SetAutomationId(Add("Mermaid diagram", this.InsertMermaid), "InsertMermaid");
+        var footnote = Add("Footnote", this.InsertFootnote);
+        AutomationProperties.SetAutomationId(footnote, "InsertFootnote");
+        footnote.IsEnabled = this.Editor.Formatting.CanInsertFootnote;
+        if (this._configuration.FrontMatterVisibility.HasFlag(MarkdownFrontMatterVisibility.Editor))
+        {
+            Add("Document metadata", this.InsertMetadata).IsEnabled = this._configuration.CanAuthor(MarkdownFeatures.FrontMatter);
+        }
+
+        Add("Collapsible section", this.InsertDisclosure).IsEnabled = this._configuration.CanAuthor(MarkdownFeatures.Html);
+
+        MenuFlyoutItem Add(string label, RoutedEventHandler click)
+        {
+            var item = new MenuFlyoutItem { Text = label };
+            item.Click += click;
+            menu.Items.Add(item);
+            return item;
         }
     }
 
@@ -342,6 +381,9 @@ public sealed partial class MarkdownEditorExample : Page
 
     private void EditSource(object sender, RoutedEventArgs args)
     {
+        this.FindName(nameof(this.SourceEditor));
+        this.FindName(nameof(this.SourceTools));
+        this.UpdateSourceCommands();
         var view = new MarkdownDraftSource(this.Draft, this.Editor.Document, this.Editor.Selection.ActiveSourceOffset);
         this._sourceView = view;
         this.SourceEditor.Text = view.Text.ReplaceLineEndings("\r");
@@ -487,10 +529,19 @@ public sealed partial class MarkdownEditorExample : Page
     {
         if (this.Editor is not null)
         {
-            this.SourceEditor.IsReadOnly = this.Editor.IsReadOnly = ((ToggleSwitch)sender).IsOn;
-            this.ApplySourceButton.IsEnabled = !this.Editor.IsReadOnly;
+            this.Editor.IsReadOnly = ((ToggleSwitch)sender).IsOn;
             this.UpdateToolbar();
-            this.CloseSourceButton.Label = this.Editor.IsReadOnly ? "Back to document" : "Cancel";
+            if (this.SourceTools is not null)
+            {
+                this.UpdateSourceCommands();
+            }
         }
+    }
+
+    private void UpdateSourceCommands()
+    {
+        this.SourceEditor.IsReadOnly = this.Editor.IsReadOnly;
+        this.ApplySourceButton.IsEnabled = !this.Editor.IsReadOnly;
+        this.CloseSourceButton.Label = this.Editor.IsReadOnly ? "Back to document" : "Cancel";
     }
 }

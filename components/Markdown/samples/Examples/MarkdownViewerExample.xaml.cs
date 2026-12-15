@@ -85,7 +85,7 @@ public sealed partial class MarkdownViewerExample : Page
             SvgRenderer = new SkiaSvgRenderer(),
             CodeHighlighter = new MermaidCodeHighlighter(new LexillaCodeHighlighter()),
             EmojiProvider = new GEmojiSharpProvider(),
-            BlockExtensions = new[] { MermaidBlockExtension.Create() },
+            BlockExtensions = new[] { MarkdownSamplePreview.Mermaid },
         };
         this.Document = MarkdownDocumentSnapshot.Parse(Sample, configuration);
         this.InitializeComponent();

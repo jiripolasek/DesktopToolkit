@@ -86,7 +86,7 @@ public sealed partial class MarkdownPreviewExample : Page
     {
         return
         [
-            MermaidBlockExtension.Create(),
+            MarkdownSamplePreview.Mermaid,
             new(
                 "visit", MarkdownBlockSyntax.Container(":::visit", ":::").WithoutResources(),
                 context => new StackPanel

@@ -110,10 +110,10 @@ public partial class App
             Check(
                 saved == captured.Text.Replace(address, path) && (await File.ReadAllBytesAsync(image)).AsSpan().SequenceEqual(bytes),
                 "Export changed non-address text or image bytes.");
-            var source = (TextBox)sample.FindName("SourceEditor");
             var edit = Visuals<AppBarButton>(sample).Single(b => AutomationProperties.GetAutomationId(b) == "CanvasEditSource");
             editor.SetCaretFromSourceOffset(editor.Text.Length);
             Invoke(edit);
+            var source = (TextBox)sample.FindName("SourceEditor");
             await WaitFor(() => source.IsLoaded && source.Visibility == Microsoft.UI.Xaml.Visibility.Visible, () => "Source did not open.");
             Check(
                 source.Text == saved.ReplaceLineEndings("\r")

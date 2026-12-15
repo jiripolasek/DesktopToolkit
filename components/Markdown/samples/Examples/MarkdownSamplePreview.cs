@@ -11,6 +11,8 @@ namespace JPSoftworks.DesktopToolkit.Controls.Samples;
 
 internal static class MarkdownSamplePreview
 {
+    internal static MarkdownBlockExtension Mermaid { get; } = MermaidBlockExtension.Create();
+
     internal static void Connect(MarkdownEditor editor, Expander preview, MarkdownViewer reader)
     {
         DispatcherQueueTimer? timer = null;

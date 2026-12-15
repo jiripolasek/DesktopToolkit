@@ -132,20 +132,7 @@
                                     LabelPosition="Collapsed"
                                     ToolTipService.ToolTip="Strikethrough, superscript, and subscript">
                                     <AppBarButton.Flyout>
-                                        <MenuFlyout controls:MarkdownEditor.MenuOwner="{x:Bind Editor}">
-                                            <ToggleMenuFlyoutItem
-                                                x:Name="StrikeItem"
-                                                Click="Strike"
-                                                Text="Strikethrough" />
-                                            <ToggleMenuFlyoutItem
-                                                x:Name="SuperscriptItem"
-                                                Click="Superscript"
-                                                Text="Superscript" />
-                                            <ToggleMenuFlyoutItem
-                                                x:Name="SubscriptItem"
-                                                Click="Subscript"
-                                                Text="Subscript" />
-                                        </MenuFlyout>
+                                        <MenuFlyout controls:MarkdownEditor.MenuOwner="{x:Bind Editor}" Opening="OpenTextFormats" />
                                     </AppBarButton.Flyout>
                                 </AppBarButton>
                                 <AppBarSeparator DynamicOverflowOrder="5" />
@@ -164,42 +151,7 @@
                                     Label="Insert"
                                     ToolTipService.ToolTip="Insert a link, image, table, diagram, or other block">
                                     <AppBarButton.Flyout>
-                                        <MenuFlyout controls:MarkdownEditor.MenuOwner="{x:Bind Editor}">
-                                            <MenuFlyoutItem
-                                                Click="Link"
-                                                Icon="Link"
-                                                KeyboardAcceleratorTextOverride="Ctrl+K"
-                                                Text="Link" />
-                                            <MenuFlyoutItem
-                                                Click="Image"
-                                                Icon="Pictures"
-                                                Text="Image" />
-                                            <MenuFlyoutItem
-                                                x:Name="TableItem"
-                                                Click="Table"
-                                                Text="Table">
-                                                <MenuFlyoutItem.Icon>
-                                                    <FontIcon Glyph="&#xF0E2;" />
-                                                </MenuFlyoutItem.Icon>
-                                            </MenuFlyoutItem>
-                                            <MenuFlyoutItem
-                                                AutomationProperties.AutomationId="InsertMermaid"
-                                                Click="InsertMermaid"
-                                                Text="Mermaid diagram" />
-                                            <MenuFlyoutItem
-                                                x:Name="FootnoteButton"
-                                                AutomationProperties.AutomationId="InsertFootnote"
-                                                Click="InsertFootnote"
-                                                Text="Footnote" />
-                                            <MenuFlyoutItem
-                                                x:Name="MetadataItem"
-                                                Click="InsertMetadata"
-                                                Text="Document metadata" />
-                                            <MenuFlyoutItem
-                                                x:Name="DisclosureItem"
-                                                Click="InsertDisclosure"
-                                                Text="Collapsible section" />
-                                        </MenuFlyout>
+                                        <MenuFlyout controls:MarkdownEditor.MenuOwner="{x:Bind Editor}" Opening="OpenInsert" />
                                     </AppBarButton.Flyout>
                                 </AppBarButton>
                                 <AppBarSeparator DynamicOverflowOrder="1" />
@@ -280,6 +232,7 @@
                         </Grid>
                         <CommandBar
                             x:Name="SourceTools"
+                            x:Load="False"
                             HorizontalAlignment="Left"
                             Background="Transparent"
                             DefaultLabelPosition="Right"
@@ -306,6 +259,7 @@
                         FontSize="16" />
                     <TextBox
                         x:Name="SourceEditor"
+                        x:Load="False"
                         Padding="12"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
