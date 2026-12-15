@@ -129,6 +129,7 @@ public partial class App : Application
 #if CONTROLS_BUNDLE
             await VerifyDialogs(grid);
             await this.VerifyNavigationAsync();
+            await this.VerifyShortcutsAsync();
 #endif
         }
         catch (Exception error)
@@ -378,13 +379,13 @@ public partial class App : Application
         Console.WriteLine("PASS A custom header can omit column definitions.");
     }
 
-    private static async Task<FrameworkElement> WaitFor(PropertyGrid grid, string id, Func<FrameworkElement, bool>? ready = null)
+    private static async Task<FrameworkElement> WaitFor(FrameworkElement owner, string id, Func<FrameworkElement, bool>? ready = null)
     {
         for (var attempt = 0; attempt < 100; attempt++)
         {
             await Task.Delay(30);
-            grid.UpdateLayout();
-            if (Find(grid, id) is { IsLoaded: true } element && (ready is null || ready(element)))
+            owner.UpdateLayout();
+            if (Find(owner, id) is { IsLoaded: true } element && (ready is null || ready(element)))
                 return element;
         }
 

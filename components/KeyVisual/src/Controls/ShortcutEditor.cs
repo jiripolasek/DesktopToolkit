@@ -8,7 +8,6 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Data;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
@@ -21,7 +20,6 @@ public sealed partial class ShortcutEditor : Control
 {
     private ButtonBase? _editButton;
     private TextBlock? _assignText;
-    private Binding? _defaultHelpText;
     private EditSession? _session;
 
     internal ContentDialog? ActiveDialog => this._session?.Dialog;
@@ -69,6 +67,7 @@ public sealed partial class ShortcutEditor : Control
     }
 
     /// <summary>Gets or sets the style for the button that opens the editor. Null uses the WinUI subtle button style.</summary>
+    /// <remarks>Set the button's brushes, border and corner radius through this style.</remarks>
     public Style? EditButtonStyle
     {
         [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
@@ -126,6 +125,7 @@ public sealed partial class ShortcutEditor : Control
     {
         this.DefaultStyleKey = typeof(ShortcutEditor);
         this.RegisterPropertyChangedCallback(AutomationProperties.NameProperty, (_, _) => this.UpdateButtonAutomation());
+        this.RegisterPropertyChangedCallback(AutomationProperties.LabeledByProperty, (_, _) => this.UpdateButtonAutomation());
         this.RegisterPropertyChangedCallback(AutomationProperties.HelpTextProperty, (_, _) => this.UpdateButtonAutomation());
         WinUIResourceStrings.ObserveChanges(this, this.OnResourcesChanged);
         ElementLifetime.OnDetached(this, () => this._session?.Dismiss());
@@ -144,7 +144,6 @@ public sealed partial class ShortcutEditor : Control
         base.OnApplyTemplate();
         this._editButton = this.GetTemplateChild("PART_EditButton") as ButtonBase;
         this._assignText = this.GetTemplateChild("PART_AssignText") as TextBlock;
-        this._defaultHelpText = null;
         if (this._editButton is not null)
         {
             this._editButton.Click += this.OnEditClick;
@@ -305,33 +304,17 @@ public sealed partial class ShortcutEditor : Control
 
         var shortcut = this.Shortcut;
         var strings = this.Strings;
+        WinUIResourceStrings.SetDefaultAutomationLabel(button, AutomationProperties.GetLabeledBy(this));
         var name = AutomationProperties.GetName(this);
         if (string.IsNullOrWhiteSpace(name))
         {
             name = shortcut is null ? strings.AssignButtonText : strings.EditButtonText;
         }
 
-        WinUIResourceStrings.SetDefaultAutomationName(button, name);
-        var property = AutomationProperties.HelpTextProperty;
-        var binding = button.GetBindingExpression(property)?.ParentBinding;
-        var ownsHelp = binding is not null && binding == this._defaultHelpText;
-        if (!ownsHelp && (binding is not null || button.ReadLocalValue(property) != DependencyProperty.UnsetValue
-                          || !string.IsNullOrEmpty(AutomationProperties.GetHelpText(button))))
-        {
-            return;
-        }
-
+        WinUIResourceStrings.SetDefaultAutomationName(button, AutomationProperties.GetLabeledBy(button) is null ? name : null);
         var help = AutomationProperties.GetHelpText(this);
-        if (string.IsNullOrWhiteSpace(help))
-        {
-            help = shortcut?.ToString() ?? strings.UnassignedText;
-        }
-
-        if (!ownsHelp || !Equals(binding!.Source, help))
-        {
-            this._defaultHelpText = new Binding { Source = help, Mode = BindingMode.OneTime };
-            button.SetBinding(property, this._defaultHelpText);
-        }
+        WinUIResourceStrings.SetDefaultAutomationHelpText(button,
+            string.IsNullOrWhiteSpace(help) ? shortcut?.ToString() ?? strings.UnassignedText : help);
     }
 
     private readonly record struct DraftReview(

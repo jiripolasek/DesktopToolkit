@@ -53,6 +53,7 @@ public sealed partial class App : Application
             this.ShortcutPresenterReappliesCurrentKeys,
             this.ShortcutPresenterReusesKeycaps,
             this.ShortcutEditorForwardsAutomationOverrides,
+            this.ShortcutEditorForwardsLabels,
             this.ShortcutEditorReplacesItsAction,
             this.ShortcutEditorStylesOnlyItsEditButton,
             this.VisibleShortcutLabelsFollowLanguageChanges,
@@ -229,6 +230,7 @@ public sealed partial class App : Application
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(StackPanel))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
     private async Task ShortcutPresenterReappliesCurrentKeys()
     {
         var shortcut = new KeyboardShortcut(VirtualKey.K, VirtualKeyModifiers.Control);
@@ -246,6 +248,12 @@ public sealed partial class App : Application
         presenter.Template = (ControlTemplate)this.Resources["AlternatePresenter"];
         var keys = (StackPanel)ApplyTemplate(presenter).FindName("PART_Keys");
         Check(keys.Spacing == 12 && keys.Children.Count == 3, "The replacement panel did not receive the current chord.");
+        var first = (KeyVisual)keys.Children[0];
+        Check(first.MinHeight == 36, "A null keycap style ignored the implicit style in scope.");
+        presenter.KeycapStyle = (Style)LoadKeycapStyles()["DefaultKeyVisualStyle"];
+        Check(first.MinHeight == 26, "An explicit keycap style did not override the implicit style.");
+        presenter.ClearValue(ShortcutPresenter.KeycapStyleProperty);
+        Check(first.MinHeight == 36, "Clearing the keycap style did not restore the implicit style.");
         presenter.Shortcut = null;
         Check(keys.Children.Count == 0 && original.Children.Count == 2, "The presenter updated a detached panel.");
     }
@@ -313,6 +321,35 @@ public sealed partial class App : Application
         AutomationProperties.SetHelpText(button, "Ctrl + P");
         editor.Shortcut = null;
         Check(peer.GetHelpText() == "Ctrl + P", "A local help override matching the old chord was overwritten.");
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+    private async Task ShortcutEditorForwardsLabels()
+    {
+        var label = new TextBlock { Text = "Print" };
+        var editor = new ShortcutEditor();
+        AutomationProperties.SetLabeledBy(editor, label);
+        await this.LoadElement(editor);
+        var button = (Button)ApplyTemplate(editor).FindName("PART_EditButton");
+        Check(AutomationProperties.GetLabeledBy(button) == label && string.IsNullOrEmpty(AutomationProperties.GetName(button)),
+            "The default action name masked the initial label.");
+
+        var replacement = new TextBlock { Text = "Print PDF" };
+        AutomationProperties.SetLabeledBy(editor, replacement);
+        editor.Shortcut = new KeyboardShortcut(VirtualKey.P, VirtualKeyModifiers.Control);
+        ToolkitLocalization.InvalidateStringResources();
+        Check(AutomationProperties.GetLabeledBy(button) == replacement && string.IsNullOrEmpty(AutomationProperties.GetName(button))
+              && AutomationProperties.GetHelpText(button) == "Ctrl + P",
+            "A shortcut or language change lost the label or chord.");
+
+        editor.ClearValue(AutomationProperties.LabeledByProperty);
+        Check(AutomationProperties.GetLabeledBy(button) is null && AutomationProperties.GetName(button) == "Edit shortcut",
+            "Clearing the editor label did not restore the action name.");
+        AutomationProperties.SetLabeledBy(editor, label);
+        Check(string.IsNullOrEmpty(AutomationProperties.GetName(button)), "The previous action name masked a new label.");
+        AutomationProperties.SetLabeledBy(button, label);
+        AutomationProperties.SetLabeledBy(editor, replacement);
+        Check(AutomationProperties.GetLabeledBy(button) == label, "A local label matching the previous label was overwritten.");
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
@@ -389,6 +426,8 @@ public sealed partial class App : Application
         Check(button.Style == accent && AutomationProperties.GetHelpText(button) == "Ctrl + P",
             "Assigning a shortcut changed the edit button style or lost the accessible chord.");
 
+        editor.EditButtonStyle = (Style)this.Resources["RoundedEditButtonStyle"];
+        Check(button.CornerRadius.TopLeft == 12, "The template masked the corner radius from the edit button style.");
         editor.EditButtonStyle = null;
         Check(button.Style == subtle, "Null did not restore the subtle button template.");
         editor.EditButtonStyle = accent;

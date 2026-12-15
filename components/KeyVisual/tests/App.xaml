@@ -16,9 +16,21 @@
                     <StackPanel
                         x:Name="PART_Keys"
                         Orientation="Horizontal"
-                        Spacing="12" />
+                        Spacing="12">
+                        <StackPanel.Resources>
+                            <Style TargetType="keys:KeyVisual">
+                                <Setter Property="MinHeight" Value="36" />
+                            </Style>
+                        </StackPanel.Resources>
+                    </StackPanel>
                 </Grid>
             </ControlTemplate>
+            <Style
+                x:Key="RoundedEditButtonStyle"
+                BasedOn="{StaticResource DefaultButtonStyle}"
+                TargetType="Button">
+                <Setter Property="CornerRadius" Value="12" />
+            </Style>
             <ControlTemplate x:Key="AlternateEditor" TargetType="keys:ShortcutEditor">
                 <Grid>
                     <Button

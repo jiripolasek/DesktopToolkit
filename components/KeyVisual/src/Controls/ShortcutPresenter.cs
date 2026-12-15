@@ -43,7 +43,7 @@ public sealed partial class ShortcutPresenter : Control
         set => this.SetValue(ShortcutProperty, value);
     }
 
-    /// <summary>Gets or sets one style for all keycaps in the chord. Null uses the standard keycap style.</summary>
+    /// <summary>Gets or sets one style for all keycaps in the chord. Null uses the implicit KeyVisual style in scope.</summary>
     public Style? KeycapStyle
     {
         [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]

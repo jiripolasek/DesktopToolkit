@@ -83,7 +83,7 @@ The presenter orders the modifiers and primary key, and UI Automation reads them
                         KeycapStyle="{StaticResource SmallKeyVisualStyle}" />
 ```
 
-`KeycapStyle` applies to every keycap and defaults to the standard style when unset. A null shortcut clears
+`KeycapStyle` applies to every keycap. The toolkit's default is `DefaultKeyVisualStyle`. A null shortcut clears
 the display. Use `KeyVisual` for a standalone key such as an unmodified arrow.
 
 In the local preview after `0.1.0-preview.5`, set `KeySpacing` to adjust the gap between
@@ -194,8 +194,10 @@ Remove direct calls to the generated `InitializeComponent`, `Connect` and `GetBi
 methods. WinUI loads the default templates automatically.
 
 Use `EditButtonStyle` to style the button that opens the dialog. Supply a WinUI `Style`
-targeting `Button`. Set it to `null` to restore `SubtleButtonStyle`. The editor still controls
-padding, minimum height and alignment. The dialog actions keep their own styles.
+targeting `Button`. Set it to `null` to restore `SubtleButtonStyle`. In the default template,
+set `Background`, `Foreground`, `BorderBrush`, `BorderThickness` and `CornerRadius` on that button
+style. The editor passes through padding, minimum height and alignment. The dialog actions keep
+their own styles.
 
 For example, show a standard WinUI button with neutral keycaps. Merge `KeyVisualStyles.xaml`
 as shown above for `DefaultKeyVisualStyle`. WinUI supplies `DefaultButtonStyle`.
@@ -211,9 +213,13 @@ The controls no longer merge `KeyVisualStyles.xaml` into each instance's `Resour
 looked up a named style there, merge the dictionary into the page or app as shown above and
 look up the style in those resources.
 
-The editor passes `AutomationProperties.Name` and `AutomationProperties.HelpText` to the edit
-button unless its template supplies its own values. Give each editor a distinct name such as
-"Change launcher shortcut". Leave the help text unset to announce the current chord.
+A null `ShortcutPresenter.KeycapStyle` now uses the implicit `KeyVisual` style in scope, including
+an app-wide override. Set `KeycapStyle="{StaticResource DefaultKeyVisualStyle}"` to pin the toolkit style.
+
+The editor forwards `AutomationProperties.LabeledBy`, `Name` and `HelpText` to the edit button
+unless the template supplies its own values. Use `LabeledBy` to associate a visible label with the
+button or give the editor a distinct name such as "Change launcher shortcut". A label takes precedence
+over the generated action name. Leave the help text unset to announce the current chord.
 
 After changing the language or the app's resource loader data, call
 `ToolkitLocalization.InvalidateStringResources()`. Open dialogs refresh their labels and
