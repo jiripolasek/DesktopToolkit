@@ -190,21 +190,12 @@ $references.AppendChild($reference) | Out-Null
 $project.Project.AppendChild($references) | Out-Null
 $projectPath = Join-Path $consumer 'JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.DevApp.csproj'
 $project.Save($projectPath)
-$config = [xml]'<configuration><packageSources><add key="local-validation" value="../packages" /></packageSources></configuration>'
-if ($ColdRestore) {
-    $fallbacks = $config.CreateElement('fallbackPackageFolders')
-    $fallbacks.AppendChild($config.CreateElement('clear')) | Out-Null
-    $config.DocumentElement.AppendChild($fallbacks) | Out-Null
-}
-$config.Save((Join-Path $consumer 'NuGet.Config'))
-
+. "$repositoryRoot/eng/PackageConsumer.ps1"
 $runtime = 'win-' + $Architecture.ToLowerInvariant()
 $publishArgs = @('publish', $projectPath, '-c', 'Release', '-r', $runtime,
     "-p:Platform=$Architecture", "-bl:$validationRoot/consumer-publish.binlog", '-warnaserror', '-v:minimal', '-nr:false')
-if ($ColdRestore) {
-    $restoreCache = Join-Path $validationRoot 'n'
-    $publishArgs += "-p:RestorePackagesPath=$restoreCache"
-}
+$restoreCache = Join-Path $validationRoot 'n'
+$publishArgs += New-ConsumerRestoreArguments $validationRoot $packages -ColdRestore:$ColdRestore -CachePath $restoreCache
 if ($DotNetSdkVersion) {
     @{ sdk = @{ version = $DotNetSdkVersion; rollForward = 'disable' } } | ConvertTo-Json |
         Set-Content -LiteralPath (Join-Path $consumer 'global.json') -Encoding utf8
@@ -221,8 +212,6 @@ try {
     if ($DotNetSdkVersion) { Pop-Location }
 }
 $assets = Get-Content -LiteralPath (Join-Path $consumer 'obj/project.assets.json') -Raw | ConvertFrom-Json -AsHashtable
-$sha512 = [Convert]::ToBase64String([Convert]::FromHexString((Get-FileHash -LiteralPath $archivePath -Algorithm SHA512).Hash))
-if ($assets.libraries["$packageId/$version"].sha512 -cne $sha512) { throw 'NuGet restored different package bytes.' }
 $restoredFramework = @($assets.project.frameworks.Keys)[0]
 $selected = $assets.targets["$restoredFramework/$runtime"]["$packageId/$version"]
 $compile = @($selected.compile.Keys | Where-Object { $_ -like "lib/*/$packageId.dll" })
@@ -255,6 +244,8 @@ if ($WindowsSdkPackageMinimumRevision) {
     }
 }
 $publish = Join-Path $output 'publish'
+Assert-ConsumerPackages $assets $packages "$packageId/$version" $Flavor `
+    -Runtime $runtime -OutputDirectory $publish -Resources resources.pri
 $executable = Join-Path $publish 'JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.DevApp.exe'
 $stream = [IO.File]::OpenRead($executable)
 try {

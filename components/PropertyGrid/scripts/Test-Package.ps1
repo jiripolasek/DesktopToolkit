@@ -31,6 +31,7 @@ if ($ControlsBundle) {
         $packedVersions["JPSoftworks.DesktopToolkit.Controls.$name"] = [string]$bundle.Version
     }
 }
+if ($package.Name -ne "$directId.$($packedVersions[$directId]).nupkg") { throw "Expected the $directId package." }
 $work = [IO.Directory]::CreateTempSubdirectory('dt-pg-').FullName
 Write-Host "Validating $directId in $work"
 $consumer = Join-Path $work 'PackageConsumer'
@@ -41,23 +42,7 @@ foreach ($file in 'Directory.Build.props', 'Directory.Build.targets', 'Directory
     Set-Content -LiteralPath (Join-Path $work $file) -Value '<Project />'
 }
 
-[xml]$config = @'
-<configuration>
-  <packageSources>
-    <clear />
-    <add key="packed" value="" />
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="packed">
-      <package pattern="JPSoftworks.DesktopToolkit.*" />
-    </packageSource>
-    <packageSource key="nuget.org"><package pattern="*" /></packageSource>
-  </packageSourceMapping>
-</configuration>
-'@
-$config.configuration.packageSources.add[0].SetAttribute('value', $package.DirectoryName)
-$config.Save((Join-Path $work 'NuGet.Config'))
+. "$root/eng/PackageConsumer.ps1"
 $central = ([xml](Get-Content -Raw -LiteralPath "$root/Directory.Packages.props")).Project
 $versions = $central.ItemGroup.PackageVersion
 $sdk = $central.PropertyGroup.DesktopToolkitWindowsAppSDKVersion
@@ -68,7 +53,7 @@ $output = Join-Path $work 'publish'
 $rid = 'win-' + $Architecture.ToLowerInvariant()
 $settings = @("-p:PropertyGridPackageVersion=$version", "-p:ConsumerWindowsAppSDKVersion=$sdk",
     "-p:ConsumerBuildToolsVersion=$buildTools", "-p:ConsumerAnalyzerVersion=$analyzer", "-p:Platform=$Architecture")
-if ($ColdRestore) { $settings += "-p:RestorePackagesPath=$work/packages" }
+$settings += New-ConsumerRestoreArguments $work $package.DirectoryName -ColdRestore:$ColdRestore
 
 if ($ControlsBundle) {
     Copy-Item -LiteralPath "$root/components/Controls/tests/NavigationChecks.cs", "$root/components/Controls/tests/ShortcutChecks.cs" -Destination $consumer
@@ -79,6 +64,7 @@ if ($ControlsBundle) {
     & dotnet build "$modelConsumer/ModelConsumer.csproj" -c Release "-p:PropertyEditingPackageVersion=$($editingPackage.Version)" @settings -m:1 -warnaserror
     if ($LASTEXITCODE) { throw 'The model-only consumer failed to build.' }
     $modelAssets = Get-Content -Raw -LiteralPath "$modelConsumer/obj/project.assets.json" | ConvertFrom-Json -AsHashtable
+    Assert-ConsumerPackages $modelAssets $package.DirectoryName "$($editingPackage.PackageId)/$($editingPackage.Version)" Restore
     $uiPackages = $modelAssets.libraries.Keys | Where-Object {
         $_ -like 'Microsoft.WindowsAppSDK*' -or $_ -like 'Microsoft.Windows.CsWinRT/*' -or $_ -like "$id/*" -or $_ -like 'JPSoftworks.DesktopToolkit.Core/*'
     }
@@ -97,15 +83,9 @@ if ($ControlsBundle) {
     }
     Write-Host "PASS Only explicit package reference: $directId."
 }
-foreach ($name in $packedVersions.Keys) {
-    $packedVersion = $packedVersions[$name]
-    $file = if ($name -eq $directId) { $package.FullName } else { Join-Path $package.DirectoryName "$name.$packedVersion.nupkg" }
-    $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA512).Hash
-    $expected = [Convert]::ToBase64String([Convert]::FromHexString($hash))
-    if ($assets.libraries["$name/$packedVersion"].sha512 -cne $expected) {
-        throw "The restored $name differs from $file. Run with -ColdRestore."
-    }
-}
+$required = $packedVersions.Keys | ForEach-Object { "$_/$($packedVersions[$_])" }
+Assert-ConsumerPackages $assets $package.DirectoryName $required $Flavor `
+    -Runtime $rid -OutputDirectory $output -Resources App.xbf, PackageConsumer.pri
 if (Test-Path -LiteralPath "$output/coreclr.dll") { throw 'The published consumer contains CoreCLR.' }
 $nativeArchitecture = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
 if ($nativeArchitecture -ine $Architecture) {

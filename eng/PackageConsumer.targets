@@ -1,0 +1,12 @@
+<Project>
+  <!-- Capture the actual inputs before trimming or native compilation changes the assemblies. -->
+  <Target Name="RecordConsumerLinkInputs" BeforeTargets="_RunILLink" Condition="'$(PublishAot)' != 'true'">
+    <WriteLinesToFile File="$(MSBuildProjectExtensionsPath)Toolkit.Trimmed.inputs"
+                      Lines="@(ManagedAssemblyToLink->'%(FullPath)')" Overwrite="true" />
+  </Target>
+
+  <Target Name="RecordConsumerNativeInputs" BeforeTargets="IlcCompile">
+    <WriteLinesToFile File="$(MSBuildProjectExtensionsPath)Toolkit.Aot.inputs"
+                      Lines="@(IlcReference->'%(FullPath)');@(IlcCompileInput->'%(FullPath)')" Overwrite="true" />
+  </Target>
+</Project>
