@@ -52,6 +52,7 @@
                 Grid.Column="1"
                 HorizontalAlignment="Left"
                 VerticalAlignment="Center"
+                KeySpacing="2"
                 KeycapStyle="{StaticResource SmallKeyVisualStyle}"
                 Shortcut="{x:Bind PreviewResultShortcut}" />
             <TextBlock
@@ -64,6 +65,7 @@
                 Grid.Column="1"
                 HorizontalAlignment="Left"
                 VerticalAlignment="Center"
+                KeySpacing="2"
                 KeycapStyle="{StaticResource SmallKeyVisualStyle}"
                 Shortcut="{x:Bind ShortcutHelpShortcut}" />
         </Grid>

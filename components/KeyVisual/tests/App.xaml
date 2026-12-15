@@ -1,8 +1,33 @@
 <Application
     x:Class="JPSoftworks.DesktopToolkit.Controls.KeyVisualControlTests.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:keys="using:JPSoftworks.DesktopToolkit.Controls">
     <Application.Resources>
-        <XamlControlsResources />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources />
+            </ResourceDictionary.MergedDictionaries>
+            <ControlTemplate x:Key="EmptyPresenter" TargetType="keys:ShortcutPresenter">
+                <Grid />
+            </ControlTemplate>
+            <ControlTemplate x:Key="AlternatePresenter" TargetType="keys:ShortcutPresenter">
+                <Grid>
+                    <StackPanel
+                        x:Name="PART_Keys"
+                        Orientation="Horizontal"
+                        Spacing="12" />
+                </Grid>
+            </ControlTemplate>
+            <ControlTemplate x:Key="AlternateEditor" TargetType="keys:ShortcutEditor">
+                <Grid>
+                    <Button
+                        x:Name="PART_EditButton"
+                        AutomationProperties.HelpText="Choose a new shortcut"
+                        AutomationProperties.Name="Record binding"
+                        Content="Record" />
+                </Grid>
+            </ControlTemplate>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

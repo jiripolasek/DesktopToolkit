@@ -41,7 +41,9 @@
                         x:Name="CapturePreview"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        AutomationProperties.AccessibilityView="Raw" />
+                        AutomationProperties.AccessibilityView="Raw"
+                        KeySpacing="8"
+                        KeycapStyle="{StaticResource CaptureKeyVisualStyle}" />
                     <TextBlock
                         x:Name="EmptyLabel"
                         HorizontalAlignment="Center"

@@ -20,11 +20,10 @@ encounter them. A portable model, style or bundle only needs the relevant parts.
 - **Match WinUI and sibling controls.** Use the [styling checks](#styling)
   for defaults, interaction states and customization.
 
-Check both the declarations and the built API. Existing public
-[`ShortcutEditor`](../components/KeyVisual/src/Controls/ShortcutEditor.xaml.cs)
-and [`ShortcutPresenter`](../components/KeyVisual/src/Controls/ShortcutPresenter.xaml.cs)
-illustrate a migration gap. Changing a public base type needs a
-[compatibility plan](COMPATIBILITY.md), even if the XAML tag stays the same.
+Check both the declarations and the built API. Changing a public base type
+needs a [compatibility plan](COMPATIBILITY.md), even if the XAML tag stays
+the same. See the [KeyVisual migration](../components/KeyVisual/src/README.md#shortcut-control-templates)
+for an example.
 
 ## Choose the public surface
 

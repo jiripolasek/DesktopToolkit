@@ -32,7 +32,6 @@ internal sealed partial class ShortcutCaptureView : UserControl
 
     internal bool CanSave => this.Draft is not null || (this._allowClear && this.IsDraftEmpty);
 
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
     internal ShortcutCaptureView(
         KeyboardShortcut? shortcut,
         KeyboardShortcut? defaultShortcut,
@@ -45,18 +44,21 @@ internal sealed partial class ShortcutCaptureView : UserControl
         this._includeWindowsKey = includeWindowsKey;
         this._strings = strings;
         this.InitializeComponent();
-        AutomationProperties.SetName(this.CaptureSurface, strings.CaptureName);
-        this.EmptyLabel.Text = strings.UnassignedText;
-        this.ResetButton.Content = strings.UseDefaultButtonText;
-        this.ClearButton.Content = strings.ClearButtonText;
-        this.CapturePreview.KeycapStyle = (Style)this.Resources["CaptureKeyVisualStyle"];
-        this.CapturePreview.KeySpacing = 8;
-        this.CaptureInstructions.Text = includeWindowsKey
-            ? strings.CaptureWithWindowsKeyInstructions
-            : strings.CaptureInstructions;
+        this.RefreshStrings();
         this.ResetButton.Visibility = defaultShortcut is null ? Visibility.Collapsed : Visibility.Visible;
         this.ClearButton.Visibility = allowClear ? Visibility.Visible : Visibility.Collapsed;
         this.SetDraft(shortcut);
+    }
+
+    internal void RefreshStrings()
+    {
+        AutomationProperties.SetName(this.CaptureSurface, this._strings.CaptureName);
+        this.EmptyLabel.Text = this._strings.UnassignedText;
+        this.ResetButton.Content = this._strings.UseDefaultButtonText;
+        this.ClearButton.Content = this._strings.ClearButtonText;
+        this.CaptureInstructions.Text = this._includeWindowsKey
+            ? this._strings.CaptureWithWindowsKeyInstructions
+            : this._strings.CaptureInstructions;
     }
 
     internal void FocusCapture()

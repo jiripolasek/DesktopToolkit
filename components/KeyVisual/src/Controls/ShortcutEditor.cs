@@ -7,13 +7,21 @@ using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Data;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
 /// <summary>Displays and edits an application keyboard shortcut with a WinUI dialog.</summary>
-public sealed partial class ShortcutEditor : UserControl
+[TemplatePart(Name = "PART_EditButton", Type = typeof(ButtonBase))]
+[TemplatePart(Name = "PART_AssignText", Type = typeof(TextBlock))]
+[TemplateVisualState(Name = "Assigned", GroupName = "AssignmentStates")]
+[TemplateVisualState(Name = "Unassigned", GroupName = "AssignmentStates")]
+public sealed partial class ShortcutEditor : Control
 {
-    private readonly Style _defaultPreviewKeycapStyle;
+    private ButtonBase? _editButton;
+    private TextBlock? _assignText;
+    private Binding? _defaultHelpText;
     private EditSession? _session;
 
     internal ContentDialog? ActiveDialog => this._session?.Dialog;
@@ -26,9 +34,13 @@ public sealed partial class ShortcutEditor : UserControl
     public static DependencyProperty ShortcutProperty { get; } = DependencyProperty.Register(
         nameof(Shortcut), typeof(KeyboardShortcut), typeof(ShortcutEditor), new PropertyMetadata(null, OnPreviewChanged));
 
+    /// <summary>Identifies the <see cref="EditButtonStyle"/> dependency property.</summary>
+    public static DependencyProperty EditButtonStyleProperty { get; } = DependencyProperty.Register(
+        nameof(EditButtonStyle), typeof(Style), typeof(ShortcutEditor), new PropertyMetadata(null));
+
     /// <summary>Identifies the <see cref="PreviewKeycapStyle"/> dependency property.</summary>
     public static DependencyProperty PreviewKeycapStyleProperty { get; } = DependencyProperty.Register(
-        nameof(PreviewKeycapStyle), typeof(Style), typeof(ShortcutEditor), new PropertyMetadata(null, OnPreviewChanged));
+        nameof(PreviewKeycapStyle), typeof(Style), typeof(ShortcutEditor), new PropertyMetadata(null));
 
     /// <summary>Identifies the <see cref="DefaultShortcut"/> dependency property.</summary>
     public static DependencyProperty DefaultShortcutProperty { get; } = DependencyProperty.Register(
@@ -54,6 +66,14 @@ public sealed partial class ShortcutEditor : UserControl
     {
         get => (KeyboardShortcut?)this.GetValue(ShortcutProperty);
         set => this.SetValue(ShortcutProperty, value);
+    }
+
+    /// <summary>Gets or sets the style for the button that opens the editor. Null uses the WinUI subtle button style.</summary>
+    public Style? EditButtonStyle
+    {
+        [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
+        get => (Style?)this.GetValue(EditButtonStyleProperty);
+        set => this.SetValue(EditButtonStyleProperty, value);
     }
 
     /// <summary>Gets or sets the style for the keycaps in the edit button. Null uses the accent style.</summary>
@@ -102,14 +122,35 @@ public sealed partial class ShortcutEditor : UserControl
     public Func<KeyboardShortcut, CancellationToken, Task<ShortcutConflict?>>? FindConflictAsync { get; set; }
 
     /// <summary>Creates a keyboard shortcut editor.</summary>
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
     public ShortcutEditor()
     {
-        this.InitializeComponent();
-        this._defaultPreviewKeycapStyle = (Style)this.Resources["AccentKeyVisualStyle"];
-        WinUIResourceStrings.ObserveChanges(this, this.UpdatePreview);
-        this.UpdatePreview();
+        this.DefaultStyleKey = typeof(ShortcutEditor);
+        this.RegisterPropertyChangedCallback(AutomationProperties.NameProperty, (_, _) => this.UpdateButtonAutomation());
+        this.RegisterPropertyChangedCallback(AutomationProperties.HelpTextProperty, (_, _) => this.UpdateButtonAutomation());
+        WinUIResourceStrings.ObserveChanges(this, this.OnResourcesChanged);
         ElementLifetime.OnDetached(this, () => this._session?.Dismiss());
+    }
+
+    /// <inheritdoc />
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ButtonBase))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(TextBlock))]
+    protected override void OnApplyTemplate()
+    {
+        if (this._editButton is not null)
+        {
+            this._editButton.Click -= this.OnEditClick;
+        }
+
+        base.OnApplyTemplate();
+        this._editButton = this.GetTemplateChild("PART_EditButton") as ButtonBase;
+        this._assignText = this.GetTemplateChild("PART_AssignText") as TextBlock;
+        this._defaultHelpText = null;
+        if (this._editButton is not null)
+        {
+            this._editButton.Click += this.OnEditClick;
+        }
+
+        this.UpdatePreview();
     }
 
     /// <summary>Shows the editor dialog and returns whether the user changed the shortcut.</summary>
@@ -161,7 +202,6 @@ public sealed partial class ShortcutEditor : UserControl
 
     private async Task<DraftReview> ReviewDraftAsync(
         ShortcutCaptureView capture,
-        ShortcutEditorStrings strings,
         CancellationToken cancellationToken)
     {
         if (!capture.CanSave)
@@ -182,25 +222,28 @@ public sealed partial class ShortcutEditor : UserControl
             cancellationToken.ThrowIfCancellationRequested();
             if (!string.IsNullOrWhiteSpace(error))
             {
-                return new DraftReview(false, error);
+                return new DraftReview(false, _ => error);
             }
 
             var conflict = this.FindConflictAsync is { } findAsync
                 ? await findAsync(draft, cancellationToken).WaitAsync(cancellationToken)
                 : this.FindConflict?.Invoke(draft);
-            return conflict switch
+            if (conflict is null)
             {
-                null => new DraftReview(true),
-                { CanReplace: false } => new DraftReview(
-                    false,
-                    WinUIResourceStrings.Format(
-                        strings.ConflictMessageFormat, nameof(ShortcutEditorStrings.ConflictMessageFormat), conflict.OwnerName)),
-                _ => new DraftReview(
+                return new DraftReview(true);
+            }
+
+            var owner = conflict.OwnerName;
+            return conflict.CanReplace
+                ? new DraftReview(
                     true,
-                    WinUIResourceStrings.Format(
+                    strings => WinUIResourceStrings.Format(
                         strings.ReplaceableConflictMessageFormat, nameof(ShortcutEditorStrings.ReplaceableConflictMessageFormat),
-                        conflict.OwnerName, strings.ReplaceButtonText), conflict),
-            };
+                        owner, strings.ReplaceButtonText), conflict)
+                : new DraftReview(
+                    false,
+                    strings => WinUIResourceStrings.Format(
+                        strings.ConflictMessageFormat, nameof(ShortcutEditorStrings.ConflictMessageFormat), owner));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -209,7 +252,7 @@ public sealed partial class ShortcutEditor : UserControl
         catch (Exception error)
         {
             Trace.TraceError("Shortcut check failed: {0}", error);
-            return new DraftReview(false, strings.CheckFailedMessage);
+            return new DraftReview(false, static strings => strings.CheckFailedMessage);
         }
     }
 
@@ -236,20 +279,65 @@ public sealed partial class ShortcutEditor : UserControl
         await this.EditAsync();
     }
 
-    private void UpdatePreview()
+    private void OnResourcesChanged()
     {
-        var shortcut = this.Shortcut;
-        this.AssignedContent.Visibility = shortcut is null ? Visibility.Collapsed : Visibility.Visible;
-        this.AssignContent.Visibility = shortcut is null ? Visibility.Visible : Visibility.Collapsed;
-        var strings = this.Strings;
-        this.AssignText.Text = strings.AssignButtonText;
-        AutomationProperties.SetName(this.EditButton, shortcut is null ? strings.AssignButtonText : strings.EditButtonText);
-        AutomationProperties.SetHelpText(this.EditButton, shortcut?.ToString() ?? strings.UnassignedText);
-        this.AssignedPreview.KeycapStyle = this.PreviewKeycapStyle ?? this._defaultPreviewKeycapStyle;
-        this.AssignedPreview.Shortcut = shortcut;
+        this.UpdatePreview();
+        this._session?.RefreshStrings();
     }
 
-    private readonly record struct DraftReview(bool CanSubmit, string? Message = null, ShortcutConflict? Conflict = null)
+    private void UpdatePreview()
+    {
+        VisualStateManager.GoToState(this, this.Shortcut is null ? "Unassigned" : "Assigned", false);
+        if (this._assignText is not null)
+        {
+            this._assignText.Text = this.Strings.AssignButtonText;
+        }
+
+        this.UpdateButtonAutomation();
+    }
+
+    private void UpdateButtonAutomation()
+    {
+        if (this._editButton is not { } button)
+        {
+            return;
+        }
+
+        var shortcut = this.Shortcut;
+        var strings = this.Strings;
+        var name = AutomationProperties.GetName(this);
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            name = shortcut is null ? strings.AssignButtonText : strings.EditButtonText;
+        }
+
+        WinUIResourceStrings.SetDefaultAutomationName(button, name);
+        var property = AutomationProperties.HelpTextProperty;
+        var binding = button.GetBindingExpression(property)?.ParentBinding;
+        var ownsHelp = binding is not null && binding == this._defaultHelpText;
+        if (!ownsHelp && (binding is not null || button.ReadLocalValue(property) != DependencyProperty.UnsetValue
+                          || !string.IsNullOrEmpty(AutomationProperties.GetHelpText(button))))
+        {
+            return;
+        }
+
+        var help = AutomationProperties.GetHelpText(this);
+        if (string.IsNullOrWhiteSpace(help))
+        {
+            help = shortcut?.ToString() ?? strings.UnassignedText;
+        }
+
+        if (!ownsHelp || !Equals(binding!.Source, help))
+        {
+            this._defaultHelpText = new Binding { Source = help, Mode = BindingMode.OneTime };
+            button.SetBinding(property, this._defaultHelpText);
+        }
+    }
+
+    private readonly record struct DraftReview(
+        bool CanSubmit,
+        Func<ShortcutEditorStrings, string>? Message = null,
+        ShortcutConflict? Conflict = null)
     {
         public string? ReplaceableOwnerId => this.Conflict is { CanReplace: true } conflict ? conflict.OwnerId : null;
     }
@@ -261,6 +349,8 @@ public sealed partial class ShortcutEditor : UserControl
         private readonly ShortcutEditorStrings _strings;
         private CancellationTokenSource? _lookup;
         private string? _offeredOwnerId;
+        private Func<ShortcutEditorStrings, string>? _feedback;
+        private KeyVisualState _feedbackState;
         private bool _closing;
         private bool _replacing;
         private bool _dismissRequested;
@@ -290,6 +380,20 @@ public sealed partial class ShortcutEditor : UserControl
             this._capture.DraftChanged -= this.RefreshDraft;
         }
 
+        public void RefreshStrings()
+        {
+            if (this._closing)
+            {
+                return;
+            }
+
+            this.Dialog.Title = this._strings.DialogTitle;
+            this.Dialog.CloseButtonText = this._strings.CancelButtonText;
+            this._capture.RefreshStrings();
+            this.UpdatePrimaryButtonText();
+            this.RenderFeedback();
+        }
+
         public void RefreshDraft()
         {
             _ = this.ReviewAsync(submit: false);
@@ -311,10 +415,10 @@ public sealed partial class ShortcutEditor : UserControl
             Cancel(pending);
             try
             {
-                var reviewTask = this._editor.ReviewDraftAsync(this._capture, this._strings, lookup.Token);
+                var reviewTask = this._editor.ReviewDraftAsync(this._capture, lookup.Token);
                 if (!reviewTask.IsCompleted && this.IsCurrent(lookup))
                 {
-                    this.ShowStatus(this._strings.CheckingMessage);
+                    this.ShowStatus(static strings => strings.CheckingMessage);
                 }
 
                 var review = await reviewTask;
@@ -359,14 +463,13 @@ public sealed partial class ShortcutEditor : UserControl
             this._replacing = true;
             try
             {
+                var owner = conflict.OwnerName;
                 var replacement = TryReplaceAsync(conflict);
                 if (!replacement.IsCompleted)
                 {
                     this._capture.IsEnabled = false;
-                    this.ShowStatus(
-                        WinUIResourceStrings.Format(
-                            this._strings.ReplacingMessageFormat, nameof(ShortcutEditorStrings.ReplacingMessageFormat),
-                            conflict.OwnerName));
+                    this.ShowStatus(strings => WinUIResourceStrings.Format(
+                        strings.ReplacingMessageFormat, nameof(ShortcutEditorStrings.ReplacingMessageFormat), owner));
                 }
 
                 if (!await replacement)
@@ -374,9 +477,8 @@ public sealed partial class ShortcutEditor : UserControl
                     this.ApplyReview(
                         review with
                         {
-                            Message = WinUIResourceStrings.Format(
-                                this._strings.ReplacementFailedMessageFormat,
-                                nameof(ShortcutEditorStrings.ReplacementFailedMessageFormat), conflict.OwnerName),
+                            Message = strings => WinUIResourceStrings.Format(
+                                strings.ReplacementFailedMessageFormat, nameof(ShortcutEditorStrings.ReplacementFailedMessageFormat), owner),
                         }, KeyVisualState.Error);
                     return false;
                 }
@@ -406,23 +508,37 @@ public sealed partial class ShortcutEditor : UserControl
             return !this._closing && ReferenceEquals(this._lookup, lookup);
         }
 
-        private void ShowStatus(string message)
+        private void ShowStatus(Func<ShortcutEditorStrings, string> message)
         {
             this.Dialog.IsPrimaryButtonEnabled = false;
-            this._capture.RenderDraft(message, KeyVisualState.Normal);
+            this._feedback = message;
+            this._feedbackState = KeyVisualState.Normal;
+            this.RenderFeedback();
         }
 
         private void ApplyReview(DraftReview review, KeyVisualState? state = null)
         {
             this._offeredOwnerId = review.ReplaceableOwnerId;
-            this._capture.RenderDraft(review.Message, state ?? (review.CanSubmit ? KeyVisualState.Warning : KeyVisualState.Error));
+            this._feedback = review.Message;
+            this._feedbackState = state ?? (review.CanSubmit ? KeyVisualState.Warning : KeyVisualState.Error);
+            this.RenderFeedback();
+            this.UpdatePrimaryButtonText();
+            this.Dialog.IsPrimaryButtonEnabled = review.CanSubmit;
+        }
+
+        private void RenderFeedback()
+        {
+            // Localize the current result without restarting validation or replacement.
+            this._capture.RenderDraft(this._feedback?.Invoke(this._strings), this._feedbackState);
+        }
+
+        private void UpdatePrimaryButtonText()
+        {
             var action = this._offeredOwnerId is null ? this._strings.SaveButtonText : this._strings.ReplaceButtonText;
             if (this.Dialog.PrimaryButtonText != action)
             {
                 this.Dialog.PrimaryButtonText = action;
             }
-
-            this.Dialog.IsPrimaryButtonEnabled = review.CanSubmit;
         }
 
         private void OnOpened(ContentDialog sender, ContentDialogOpenedEventArgs args)
