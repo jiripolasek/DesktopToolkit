@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="EditText" xml:space="preserve"><value>Modifier le texte</value></data>
+  <data name="QueryInput" xml:space="preserve"><value>Requête</value></data>
+  <data name="ClearScope" xml:space="preserve"><value>Supprimer le filtre de recherche {0}</value></data>
+  <data name="ClearText" xml:space="preserve"><value>Effacer le texte</value></data>
+  <data name="ShowMore" xml:space="preserve"><value>Afficher plus</value></data>
+  <data name="ShowMoreFormat" xml:space="preserve"><value>Afficher plus de résultats de {0}</value></data>
+  <data name="MoreActions" xml:space="preserve"><value>Plus d’actions pour {0}</value></data>
+  <data name="SuggestionHint" xml:space="preserve"><value>Flèche haut ou bas : sélectionner. Entrée : valider. Échap : fermer.</value></data>
+  <data name="TabSuggestionHint" xml:space="preserve"><value>Flèche haut ou bas ou Tab : sélectionner. Entrée : valider. Échap : fermer.</value></data>
+  <data name="Suggestions" xml:space="preserve"><value>Suggestions</value></data>
+  <data name="SuggestionCountFormat" xml:space="preserve"><value>Suggestions : {0}</value></data>
+  <data name="LoadingSuggestions" xml:space="preserve"><value>Chargement des suggestions</value></data>
+  <data name="SuggestionsUnavailable" xml:space="preserve"><value>Impossible de charger les suggestions</value></data>
+  <data name="ScopeCompletionHint" xml:space="preserve"><value>Tab : compléter. Échap : fermer.</value></data>
+  <data name="DismissSuggestionsHint" xml:space="preserve"><value>Échap : fermer.</value></data>
+  <data name="CopyText" xml:space="preserve"><value>Copier le texte</value></data>
+</root>

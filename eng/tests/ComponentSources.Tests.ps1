@@ -2,10 +2,12 @@
 
 $ErrorActionPreference = 'Stop'
 $check = Join-Path $PSScriptRoot '../Test-ComponentSources.ps1'
+& $check -RequireBasicLanguages
+
 $folder = [IO.Directory]::CreateTempSubdirectory('toolkit-sources-')
 
-function Assert-SourceFailure([string]$Message, [string]$Slug = 'sample') {
-    try { & $check -SourceRoot $folder.FullName -Slug $Slug } catch {
+function Assert-SourceFailure([string]$Message, [string]$Slug = 'sample', [switch]$RequireBasicLanguages) {
+    try { & $check -SourceRoot $folder.FullName -Slug $Slug -RequireBasicLanguages:$RequireBasicLanguages } catch {
         if ($_.Exception.Message -like $Message) { return }
         throw
     }
@@ -50,7 +52,27 @@ try {
     Assert-SourceFailure "Resource 'Label' * is missing from *"
     Set-Content -LiteralPath $english -Value ('<root>' + $label + '<data name="Help"><value>Help</value></data></root>')
     & $check -SourceRoot $folder.FullName -Slug sample
-    Write-Host 'Passed guide, localization and partial translation checks.'
+    Assert-SourceFailure 'Missing cs-CZ catalog*' -RequireBasicLanguages
+    Set-Content -LiteralPath $translated -Value '<root><data name="Label"><value> </value></data></root>'
+    Assert-SourceFailure 'Blank translated resource*'
+    $count = '<data name="Count"><value>{0:N0} of {1:N0}</value></data>'
+    Set-Content -LiteralPath $english -Value "<root>$label$count</root>"
+    foreach ($bad in '{0:N0}', '{0} sur {1:N0}', '{0:N0} sur {0:N0}', '{{0:N0}} sur {1:N0}') {
+        Set-Content -LiteralPath $translated -Value ('<root>' + $count.Replace('{0:N0} of {1:N0}', $bad) + '</root>')
+        Assert-SourceFailure 'Mismatched format arguments*'
+    }
+    Set-Content -LiteralPath $translated -Value "<root>$($count.Replace(' of ', ' } '))</root>"
+    Assert-SourceFailure 'Invalid format*'
+    $reordered = $count.Replace('{0:N0} of {1:N0}', '{1:N0} / {0:N0}')
+    Set-Content -LiteralPath $translated -Value "<root>$reordered</root>"
+    foreach ($locale in 'cs-CZ', 'de-DE', 'es-ES', 'fr', 'it-IT', 'ja-JP', 'ko-KR', 'nl-NL', 'pl-PL', 'pt-BR', 'pt-PT', 'zh-CN', 'zh-TW') {
+        $path = Join-Path $folder.CreateSubdirectory("components/Sample/src/Strings/$locale").FullName $name
+        Set-Content -LiteralPath $path -Value "<root>$label$reordered</root>"
+    }
+    & $check -SourceRoot $folder.FullName -RequireBasicLanguages
+    Set-Content -LiteralPath $path -Value "<root>$label</root>"
+    Assert-SourceFailure "Missing resource 'Count'*" -RequireBasicLanguages
+    Write-Host 'Passed guide, format, partial translation and basic language checks.'
 } finally {
     if ($folder.Parent.FullName -eq [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath())) { $folder.Delete($true) }
 }

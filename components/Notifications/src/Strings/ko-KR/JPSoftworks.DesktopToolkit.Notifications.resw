@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Dismiss" xml:space="preserve">
+    <value>닫기</value>
+  </data>
+  <data name="DismissNotification" xml:space="preserve">
+    <value>알림 닫기</value>
+  </data>
+  <data name="DefaultAction" xml:space="preserve">
+    <value>기본 작업</value>
+  </data>
+  <data name="Progress" xml:space="preserve">
+    <value>작업 진행률</value>
+  </data>
+  <data name="Busy" xml:space="preserve">
+    <value>작업 진행 중</value>
+  </data>
+  <data name="ExpandStack" xml:space="preserve">
+    <value>알림 묶음 펼치기</value>
+  </data>
+  <data name="ExpandStackFormat" xml:space="preserve">
+    <value>알림 {0}개 모두 표시</value>
+    <comment>{0} is the number of active notifications in the collapsed stack.</comment>
+  </data>
+  <data name="CollapseStackFormat" xml:space="preserve">
+    <value>알림 {0}개 접기</value>
+    <comment>{0} is the number of active notifications in the expanded stack.</comment>
+  </data>
+  <data name="ExpandedStackHelp" xml:space="preserve">
+    <value>확인하는 동안 알림이 자동으로 닫히지 않습니다.</value>
+  </data>
+  <data name="CollapsedStackHelp" xml:space="preserve">
+    <value>묶음을 펼치면 모든 활성 알림을 확인할 수 있습니다.</value>
+  </data>
+  <data name="DismissAll" xml:space="preserve">
+    <value>모든 활성 알림 닫기</value>
+  </data>
+  <data name="ClearHistory" xml:space="preserve">
+    <value>기록 지우기</value>
+  </data>
+  <data name="HistoryTitleFormat" xml:space="preserve">
+    <value>알림 기록({0}개)</value>
+    <comment>{0} is the number of active and closed notifications shown in history.</comment>
+  </data>
+  <data name="HistoryOmittedFormat" xml:space="preserve">
+    <value>삭제된 이전 알림: {0}개.</value>
+    <comment>{0} is the number of older notifications removed from history.</comment>
+  </data>
+  <data name="HistoryActive" xml:space="preserve">
+    <value>활성</value>
+  </data>
+  <data name="HistoryClosed" xml:space="preserve">
+    <value>닫힘</value>
+  </data>
+  <data name="HistoryItemFormat" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>{0} is the active or closed status. {1} is the notification's display name.</comment>
+  </data>
+  <data name="NotificationNameFormat" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>{0} is the localized severity label. {1} is the app-provided title.</comment>
+  </data>
+  <data name="ProgressFormat" xml:space="preserve">
+    <value>{0:P0} 완료</value>
+    <comment>{0} is the completed fraction from 0 to 1, formatted as a percentage.</comment>
+  </data>
+  <data name="ProgressWithMessageFormat" xml:space="preserve">
+    <value>{0} · {1:P0} 완료</value>
+    <comment>{0} is the app-provided message. {1} is the completed fraction from 0 to 1, formatted as a percentage.</comment>
+  </data>
+  <data name="SeverityNeutral" xml:space="preserve">
+    <value>알림</value>
+    <comment>Generic label for a notification without a severity icon.</comment>
+  </data>
+  <data name="SeverityInformational" xml:space="preserve">
+    <value>정보</value>
+  </data>
+  <data name="SeveritySuccess" xml:space="preserve">
+    <value>성공</value>
+  </data>
+  <data name="SeverityWarning" xml:space="preserve">
+    <value>경고</value>
+  </data>
+  <data name="SeverityError" xml:space="preserve">
+    <value>오류</value>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>최근 알림이 없습니다.</value>
+  </data>
+  <data name="ActionFailedMessage" xml:space="preserve">
+    <value>작업을 완료하지 못했습니다. 다시 시도하세요.</value>
+  </data>
+</root>

@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Document" xml:space="preserve"><value>Document Markdown</value></data>
+  <data name="ParagraphStyle" xml:space="preserve"><value>Style de paragraphe</value></data>
+  <data name="Paragraph" xml:space="preserve"><value>Paragraphe</value></data>
+  <data name="HeadingFormat" xml:space="preserve"><value>Titre {0}</value></data>
+  <data name="Strike" xml:space="preserve"><value>Barré</value></data>
+  <data name="Code" xml:space="preserve"><value>Code en ligne</value></data>
+  <data name="FrontMatter" xml:space="preserve"><value>Métadonnées du document</value></data>
+  <data name="MetadataStyle" xml:space="preserve"><value>Métadonnées</value></data>
+  <data name="RemoveMetadata" xml:space="preserve"><value>Supprimer les métadonnées du document</value></data>
+  <data name="AddMetadataField" xml:space="preserve"><value>Ajouter un champ de métadonnées</value></data>
+  <data name="RemoveMetadataField" xml:space="preserve"><value>Supprimer le champ « {0} »</value></data>
+  <data name="EditMetadataSource" xml:space="preserve"><value>Modifier les métadonnées du document</value></data>
+  <data name="MetadataYaml" xml:space="preserve"><value>Champs YAML</value></data>
+  <data name="InvalidMetadata" xml:space="preserve"><value>Saisissez un mappage YAML avec des noms de champs et des valeurs.</value></data>
+  <data name="Syntax" xml:space="preserve"><value>Syntaxe Markdown</value></data>
+  <data name="Bullets" xml:space="preserve"><value>Liste à puces</value></data>
+  <data name="Numbered" xml:space="preserve"><value>Liste numérotée</value></data>
+  <data name="Undo" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Redo" xml:space="preserve"><value>Rétablir</value></data>
+  <data name="Link" xml:space="preserve"><value>Lien</value></data>
+  <data name="Image" xml:space="preserve"><value>Image</value></data>
+  <data name="CopyCode" xml:space="preserve"><value>Copier le code</value></data>
+  <data name="CopyCodeLanguage" xml:space="preserve"><value>Copier le code {0}</value></data>
+  <data name="CodeBlockMoreOptions" xml:space="preserve"><value>Plus d’options pour le bloc de code</value></data>
+  <data name="CodeWordWrap" xml:space="preserve"><value>Retour à la ligne</value></data>
+  <data name="WrapCodeLines" xml:space="preserve"><value>Renvoyer le code à la ligne dans tous les blocs de cet éditeur</value></data>
+  <data name="CodeLineNumbers" xml:space="preserve"><value>Numéros de ligne</value></data>
+  <data name="ShowCodeLineNumbers" xml:space="preserve"><value>Numéroter les lignes de chaque bloc de code hors des tableaux</value></data>
+  <data name="CodeHorizontalScroll" xml:space="preserve"><value>Faire défiler le code horizontalement</value></data>
+  <data name="CodeCopied" xml:space="preserve"><value>Copié</value></data>
+  <data name="CopyImage" xml:space="preserve"><value>Copier l’image</value></data>
+  <data name="CopyEmojiShortcode" xml:space="preserve"><value>Copier le code court de l’emoji</value></data>
+  <data name="CopyImageAsMarkdown" xml:space="preserve"><value>Copier l’image au format Markdown</value></data>
+  <data name="CopyImageAddress" xml:space="preserve"><value>Copier l’adresse de l’image</value></data>
+  <data name="CopyLinkAddress" xml:space="preserve"><value>Copier l’adresse du lien</value></data>
+  <data name="CopyAlternativeText" xml:space="preserve"><value>Copier le texte de remplacement</value></data>
+  <data name="CopyTitle" xml:space="preserve"><value>Copier le titre</value></data>
+  <data name="CopyTable" xml:space="preserve"><value>Copier le tableau</value></data>
+  <data name="CopyRow" xml:space="preserve"><value>Copier la ligne</value></data>
+  <data name="CopyColumn" xml:space="preserve"><value>Copier la colonne</value></data>
+  <data name="SelectTable" xml:space="preserve"><value>Sélectionner le tableau</value></data>
+  <data name="MoveTable" xml:space="preserve"><value>Déplacer le tableau</value></data>
+  <data name="TableEdgeHelp" xml:space="preserve"><value>Ouvrez pour afficher les commandes ou faites glisser pour réorganiser.</value></data>
+  <data name="InsertRowHere" xml:space="preserve"><value>Insérer une ligne ici</value></data>
+  <data name="InsertColumnHere" xml:space="preserve"><value>Insérer une colonne ici</value></data>
+  <data name="BlockScopeHelp" xml:space="preserve"><value>Cliquez pour sélectionner ce bloc. Faites glisser pour déplacer ou cliquez avec le bouton droit pour afficher les commandes.</value></data>
+  <data name="BlockGripHelp" xml:space="preserve"><value>Cliquez pour sélectionner, puis cliquez à nouveau pour sélectionner le bloc parent. Faites glisser pour déplacer ou cliquez avec le bouton droit pour afficher les commandes.</value></data>
+  <data name="HeaderRowActions" xml:space="preserve"><value>Actions de la ligne d’en-tête</value></data>
+  <data name="RowActions" xml:space="preserve"><value>Actions de la ligne {0}</value></data>
+  <data name="ColumnActions" xml:space="preserve"><value>Actions de la colonne {0}</value></data>
+  <data name="AddCellParagraph" xml:space="preserve"><value>Ajouter un paragraphe à la cellule</value></data>
+  <data name="ContainingTable" xml:space="preserve"><value>Tableau parent</value></data>
+  <data name="InsertRowAbove" xml:space="preserve"><value>Insérer une ligne au-dessus</value></data>
+  <data name="InsertRowBelow" xml:space="preserve"><value>Insérer une ligne en dessous</value></data>
+  <data name="InsertColumnLeft" xml:space="preserve"><value>Insérer une colonne à gauche</value></data>
+  <data name="InsertColumnRight" xml:space="preserve"><value>Insérer une colonne à droite</value></data>
+  <data name="MoveTableUp" xml:space="preserve"><value>Monter le tableau</value></data>
+  <data name="MoveTableDown" xml:space="preserve"><value>Descendre le tableau</value></data>
+  <data name="MoveRowUp" xml:space="preserve"><value>Monter la ligne</value></data>
+  <data name="MoveRowDown" xml:space="preserve"><value>Descendre la ligne</value></data>
+  <data name="MoveColumnLeft" xml:space="preserve"><value>Déplacer la colonne vers la gauche</value></data>
+  <data name="MoveColumnRight" xml:space="preserve"><value>Déplacer la colonne vers la droite</value></data>
+  <data name="Table" xml:space="preserve"><value>Tableau</value></data>
+  <data name="CellText" xml:space="preserve"><value>Texte normal</value></data>
+  <data name="ThematicBreak" xml:space="preserve"><value>Ligne horizontale</value></data>
+  <data name="TaskList" xml:space="preserve"><value>Liste de tâches</value></data>
+  <data name="Task" xml:space="preserve"><value>Tâche</value></data>
+  <data name="ToggleTask" xml:space="preserve"><value>Tâche terminée</value></data>
+  <data name="Quote" xml:space="preserve"><value>Bloc de citation</value></data>
+  <data name="CodeBlock" xml:space="preserve"><value>Bloc de code</value></data>
+  <data name="HtmlDiv" xml:space="preserve"><value>Élément div HTML</value></data>
+  <data name="Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Tip" xml:space="preserve"><value>Conseil</value></data>
+  <data name="Important" xml:space="preserve"><value>Important</value></data>
+  <data name="Warning" xml:space="preserve"><value>Avertissement</value></data>
+  <data name="Caution" xml:space="preserve"><value>Attention</value></data>
+  <data name="LinkText" xml:space="preserve"><value>Texte du lien</value></data>
+  <data name="OpenLink" xml:space="preserve"><value>Ouvrir le lien</value></data>
+  <data name="AltText" xml:space="preserve"><value>Texte de remplacement</value></data>
+  <data name="Address" xml:space="preserve"><value>Adresse ou chemin relatif</value></data>
+  <data name="ReplaceResourceAddress" xml:space="preserve"><value>Remplacer l’adresse (facultatif)</value></data>
+  <data name="KeepCurrentImage" xml:space="preserve"><value>Conserver l’image actuelle</value></data>
+  <data name="KeepCurrentLink" xml:space="preserve"><value>Conserver le lien actuel</value></data>
+  <data name="OptionalTitle" xml:space="preserve"><value>Titre (facultatif)</value></data>
+  <data name="Insert" xml:space="preserve"><value>Insérer</value></data>
+  <data name="IncreaseQuoteLevel" xml:space="preserve"><value>Augmenter le niveau de citation</value></data>
+  <data name="DecreaseQuoteLevel" xml:space="preserve"><value>Diminuer le niveau de citation</value></data>
+  <data name="WrapDiv" xml:space="preserve"><value>Encadrer par un div</value></data>
+  <data name="UnwrapDiv" xml:space="preserve"><value>Supprimer le div englobant</value></data>
+  <data name="CollapsibleSection" xml:space="preserve"><value>Section réductible</value></data>
+  <data name="OpenByDefault" xml:space="preserve"><value>Ouvrir par défaut</value></data>
+  <data name="BlockActions" xml:space="preserve"><value>Actions du bloc</value></data>
+  <data name="Apply" xml:space="preserve"><value>Appliquer</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="DeleteRow" xml:space="preserve"><value>Supprimer la ligne</value></data>
+  <data name="DeleteColumn" xml:space="preserve"><value>Supprimer la colonne</value></data>
+  <data name="ColumnFormat" xml:space="preserve"><value>Colonne {0}</value></data>
+  <data name="DefaultAlignment" xml:space="preserve"><value>Par défaut</value></data>
+  <data name="BlockAlignment" xml:space="preserve"><value>Alignement du bloc</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>Gauche</value></data>
+  <data name="AlignCenter" xml:space="preserve"><value>Centre</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>Droite</value></data>
+  <data name="HeaderCell" xml:space="preserve"><value>En-tête, colonne {0}</value></data>
+  <data name="BodyCell" xml:space="preserve"><value>Ligne {0}, colonne {1}</value></data>
+  <data name="BlockGripName" xml:space="preserve"><value>Actions pour {0}</value></data>
+  <data name="SelectBlock" xml:space="preserve"><value>Sélectionner le bloc</value></data>
+  <data name="SelectEntireList" xml:space="preserve"><value>Sélectionner toute la liste</value></data>
+  <data name="ListItem" xml:space="preserve"><value>Élément de liste</value></data>
+  <data name="DefinitionList" xml:space="preserve"><value>Liste de définitions</value></data>
+  <data name="DefinitionEntry" xml:space="preserve"><value>Entrée de définition</value></data>
+  <data name="DefinitionTerm" xml:space="preserve"><value>Terme</value></data>
+  <data name="TextFormatting" xml:space="preserve"><value>Mise en forme du texte</value></data>
+  <data name="Superscript" xml:space="preserve"><value>Exposant</value></data>
+  <data name="Subscript" xml:space="preserve"><value>Indice</value></data>
+  <data name="Underline" xml:space="preserve"><value>Souligné</value></data>
+  <data name="DefinitionDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="AddDefinitionTerm" xml:space="preserve"><value>Ajouter un autre terme</value></data>
+  <data name="AddDefinitionDescription" xml:space="preserve"><value>Ajouter une autre description</value></data>
+  <data name="AlertBlock" xml:space="preserve"><value>Alerte</value></data>
+  <data name="CodeLanguage" xml:space="preserve"><value>Langage du code</value></data>
+  <data name="ChangeCodeLanguage" xml:space="preserve"><value>Changer le langage du code, {0}</value></data>
+  <data name="CodeLanguagePlaceholder" xml:space="preserve"><value>Entrez un identifiant de langage</value></data>
+  <data name="CodePlainText" xml:space="preserve"><value>Texte brut</value></data>
+  <data name="ChangeAlertType" xml:space="preserve"><value>Changer le type d’alerte, {0}</value></data>
+  <data name="AlertType" xml:space="preserve"><value>Type d’alerte</value></data>
+  <data name="OtherBlockStyles" xml:space="preserve"><value>Autres styles de bloc</value></data>
+  <data name="HtmlBlock" xml:space="preserve"><value>Bloc HTML</value></data>
+  <data name="HorizontalRule" xml:space="preserve"><value>Ligne horizontale</value></data>
+  <data name="MoveBlockUp" xml:space="preserve"><value>Monter le bloc</value></data>
+  <data name="MoveBlockDown" xml:space="preserve"><value>Descendre le bloc</value></data>
+  <data name="CanvasOpenLink" xml:space="preserve"><value>Ouvrir le lien</value></data>
+  <data name="Footnote" xml:space="preserve"><value>Note de bas de page</value></data>
+  <data name="InsertFootnote" xml:space="preserve"><value>Insérer une note de bas de page</value></data>
+  <data name="GoToFootnote" xml:space="preserve"><value>Atteindre la note de bas de page</value></data>
+  <data name="GoToFootnoteNumber" xml:space="preserve"><value>Atteindre la note de bas de page {0}</value></data>
+  <data name="ReturnToFootnoteReference" xml:space="preserve"><value>Revenir à la note de bas de page {0}, référence {1}</value></data>
+  <data name="CanvasCopyAddress" xml:space="preserve"><value>Copier l’adresse du lien</value></data>
+  <data name="CanvasCut" xml:space="preserve"><value>Couper</value></data>
+  <data name="CanvasMove" xml:space="preserve"><value>Déplacer</value></data>
+  <data name="CanvasCopy" xml:space="preserve"><value>Copier</value></data>
+  <data name="CanvasPaste" xml:space="preserve"><value>Coller</value></data>
+  <data name="CanvasSelectAll" xml:space="preserve"><value>Tout sélectionner</value></data>
+  <data name="CanvasEditorName" xml:space="preserve"><value>Document Markdown</value></data>
+  <data name="CanvasTable" xml:space="preserve"><value>Tableau</value></data>
+  <data name="ImageProperties" xml:space="preserve"><value>Propriétés de l’image</value></data>
+  <data name="ImageWidth" xml:space="preserve"><value>Largeur (px ou %)</value></data>
+  <data name="ImageUnavailable" xml:space="preserve"><value>Image indisponible</value></data>
+  <data name="ImageHeight" xml:space="preserve"><value>Hauteur (px)</value></data>
+  <data name="AutoImageDimension" xml:space="preserve"><value>Auto</value></data>
+  <data name="ImageSizeHelp" xml:space="preserve"><value>Laissez une dimension vide pour conserver les proportions d’origine.</value></data>
+  <data name="ResizeImage" xml:space="preserve"><value>Redimensionner l’image</value></data>
+  <data name="ResizeImageHelp" xml:space="preserve"><value>Faites glisser le coin pour redimensionner l’image. Ouvrez les propriétés de l’image pour saisir des dimensions précises.</value></data>
+  <data name="ResetImageSize" xml:space="preserve"><value>Réinitialiser la taille de l’image</value></data>
+  <data name="ImageDimensionsFormat" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="ImageSizeError" xml:space="preserve"><value>Entrez un nombre entier de pixels ou laissez le champ vide. La largeur accepte aussi un pourcentage tel que 50 %.</value></data>
+  <data name="Details" xml:space="preserve"><value>Détails</value></data>
+  <data name="ExpandDetails" xml:space="preserve"><value>Développer {0}</value></data>
+  <data name="CollapseDetails" xml:space="preserve"><value>Réduire {0}</value></data>
+  <data name="RangePasteHelp" xml:space="preserve"><value>Cette plage nécessite un rectangle de cellules non fusionnées. Choisissez une autre cellule de départ, agrandissez le tableau ou utilisez Ctrl+Maj+V pour coller sous forme de texte.</value></data>
+  <data name="FindText" xml:space="preserve"><value>Rechercher dans le document</value></data>
+  <data name="ReplacementText" xml:space="preserve"><value>Remplacer par</value></data>
+  <data name="PreviousMatch" xml:space="preserve"><value>Résultat précédent (Maj+F3)</value></data>
+  <data name="NextMatch" xml:space="preserve"><value>Résultat suivant (F3)</value></data>
+  <data name="SearchOptions" xml:space="preserve"><value>Options de recherche</value></data>
+  <data name="MatchCase" xml:space="preserve"><value>Respecter la casse</value></data>
+  <data name="WholeWord" xml:space="preserve"><value>Mots entiers</value></data>
+  <data name="ShowReplacement" xml:space="preserve"><value>Afficher le remplacement</value></data>
+  <data name="CloseFind" xml:space="preserve"><value>Fermer la recherche (Échap)</value></data>
+  <data name="ReplaceMatch" xml:space="preserve"><value>Remplacer</value></data>
+  <data name="ReplaceAll" xml:space="preserve"><value>Tout remplacer</value></data>
+  <data name="MatchNumber" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="MatchCount" xml:space="preserve"><value>Résultats : {0}</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>Aucun résultat</value></data>
+  <data name="ReplacedCount" xml:space="preserve"><value>Occurrences remplacées : {0}</value></data>
+  <data name="CannotReplace" xml:space="preserve"><value>Impossible de remplacer cette occurrence.</value></data>
+  <data name="RecoverySource" xml:space="preserve"><value>Le document n’a pas pu être affiché. Le code source Markdown est affiché.</value></data>
+  <data name="RecoveryRetry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="RecoveryRejected" xml:space="preserve"><value>Impossible d’appliquer la modification. Votre document est inchangé.</value></data>
+</root>

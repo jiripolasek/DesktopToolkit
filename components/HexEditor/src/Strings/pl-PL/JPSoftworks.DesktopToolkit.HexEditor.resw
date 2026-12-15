@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="EditorName" xml:space="preserve">
+    <value>Edytor szesnastkowy</value>
+  </data>
+  <data name="EditorControlType" xml:space="preserve">
+    <value>edytor szesnastkowy</value>
+  </data>
+  <data name="ViewerControlType" xml:space="preserve">
+    <value>przeglądarka szesnastkowa</value>
+  </data>
+  <data name="KeyboardHelp" xml:space="preserve">
+    <value>Strzałki przesuwają kursor o bajt. Przytrzymaj Shift, aby zaznaczyć. F6 przełącza między widokiem szesnastkowym a ASCII. Ctrl+End przenosi na koniec. Ctrl+G przechodzi do przesunięcia. Ctrl+Shift+C kopiuje bieżące przesunięcie.</value>
+  </data>
+  <data name="GoToOffsetMenu" xml:space="preserve">
+    <value>Przejdź do przesunięcia…</value>
+  </data>
+  <data name="CopyOffset" xml:space="preserve">
+    <value>Kopiuj przesunięcie</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Cofnij</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Ponów</value>
+  </data>
+  <data name="CopyHex" xml:space="preserve">
+    <value>Kopiuj w formacie szesnastkowym</value>
+  </data>
+  <data name="CopyAscii" xml:space="preserve">
+    <value>Kopiuj jako ASCII</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Wklej</value>
+  </data>
+  <data name="PasteOverwrite" xml:space="preserve">
+    <value>Wklej z nadpisaniem</value>
+  </data>
+  <data name="CopyOffsetShortcut" xml:space="preserve">
+    <value>Ctrl+Shift+C</value>
+  </data>
+  <data name="UndoShortcut" xml:space="preserve">
+    <value>Ctrl+Z</value>
+  </data>
+  <data name="RedoShortcut" xml:space="preserve">
+    <value>Ctrl+Y</value>
+  </data>
+  <data name="PasteShortcut" xml:space="preserve">
+    <value>Ctrl+V</value>
+  </data>
+  <data name="PasteOverwriteShortcut" xml:space="preserve">
+    <value>Ctrl+Shift+V</value>
+  </data>
+  <data name="OffsetColumn" xml:space="preserve">
+    <value>Przesunięcie</value>
+  </data>
+  <data name="Ascii" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Hex" xml:space="preserve">
+    <value>Hex</value>
+  </data>
+  <data name="EmptyMessage" xml:space="preserve">
+    <value>Brak danych</value>
+  </data>
+  <data name="ScrollRows" xml:space="preserve">
+    <value>Przewiń wiersze bajtów</value>
+  </data>
+  <data name="OffsetPrompt" xml:space="preserve">
+    <value>Przejdź do przesunięcia w bajtach (szesnastkowo)</value>
+  </data>
+  <data name="SubmitOffsetName" xml:space="preserve">
+    <value>Przejdź do przesunięcia</value>
+  </data>
+  <data name="Go" xml:space="preserve">
+    <value>Przejdź</value>
+  </data>
+  <data name="CloseOffsetName" xml:space="preserve">
+    <value>Zamknij okno przejścia do przesunięcia</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Zamknij</value>
+  </data>
+  <data name="OffsetToolTip" xml:space="preserve">
+    <value>Przesunięcie {0} ({1:N0})</value>
+  </data>
+  <data name="OffsetOutOfRange" xml:space="preserve">
+    <value>Wprowadź przesunięcie szesnastkowe od 0 do {0:X}.</value>
+  </data>
+  <data name="CopyLimit" xml:space="preserve">
+    <value>Aby skopiować dane do schowka jako tekst, zaznacz maksymalnie 1 MiB.</value>
+  </data>
+  <data name="ByteReadOnly" xml:space="preserve">
+    <value>Bajt jest tylko do odczytu.</value>
+  </data>
+  <data name="EnterTwoHexDigits" xml:space="preserve">
+    <value>Wprowadź dwie cyfry szesnastkowe.</value>
+  </data>
+  <data name="StatusEndOfData" xml:space="preserve">
+    <value>{0}, koniec danych</value>
+  </data>
+  <data name="StatusByte" xml:space="preserve">
+    <value>{0}, przesunięcie {1:X}, bajt {2}</value>
+  </data>
+  <data name="StatusWithDetail" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="StatusSelectionLength" xml:space="preserve">
+    <value>Liczba zaznaczonych bajtów: {0:N0}</value>
+  </data>
+  <data name="StatusLowDigit" xml:space="preserve">
+    <value>mniej znacząca cyfra</value>
+  </data>
+  <data name="StatusHighDigit" xml:space="preserve">
+    <value>bardziej znacząca cyfra</value>
+  </data>
+  <data name="StatusReadOnly" xml:space="preserve">
+    <value>tylko do odczytu</value>
+  </data>
+  <data name="StatusFixedLength" xml:space="preserve">
+    <value>stała długość</value>
+  </data>
+  <data name="StatusMaximumLength" xml:space="preserve">
+    <value>maksymalna długość w bajtach: {0:N0}</value>
+  </data>
+  <data name="StatusAppend" xml:space="preserve">
+    <value>pisz, aby dodać na końcu</value>
+  </data>
+  <data name="PasteInvalidAscii" xml:space="preserve">
+    <value>Wklej drukowalne znaki ASCII.</value>
+  </data>
+  <data name="PasteInvalidHex" xml:space="preserve">
+    <value>Wklej pełne pary cyfr szesnastkowych.</value>
+  </data>
+  <data name="PasteBeyondEnd" xml:space="preserve">
+    <value>Wklejone bajty wykraczałyby poza koniec dokumentu.</value>
+  </data>
+  <data name="PasteMaximumLength" xml:space="preserve">
+    <value>Liczba wklejonych bajtów: {0:N0}. Maksymalna długość w bajtach: {1:N0}.</value>
+  </data>
+  <data name="PasteDecodeFailed" xml:space="preserve">
+    <value>Nie można zdekodować danych ze schowka.</value>
+  </data>
+  <data name="SampleShowHighlights" xml:space="preserve">
+    <value>Pokaż wyróżnione zakresy</value>
+    <comment>Toggle in the Hex Editor Gallery example.</comment>
+  </data>
+  <data name="SampleBytesPerRow" xml:space="preserve">
+    <value>Bajty w wierszu</value>
+  </data>
+  <data name="SampleActualBytesPerRow" xml:space="preserve">
+    <value>Bajty w wierszu ({0})</value>
+    <comment>{0} is the number of bytes that fit in a full row.</comment>
+  </data>
+  <data name="SampleFitWidth" xml:space="preserve">
+    <value>Automatycznie (dopasuj do szerokości)</value>
+  </data>
+  <data name="SamplePowerOfTwo" xml:space="preserve">
+    <value>Automatycznie (potęga 2)</value>
+  </data>
+  <data name="SampleMultipleOfEight" xml:space="preserve">
+    <value>Automatycznie (wielokrotność 8)</value>
+  </data>
+  <data name="SampleColumnBands" xml:space="preserve">
+    <value>Pasy kolumn</value>
+  </data>
+  <data name="SampleBandsOff" xml:space="preserve">
+    <value>Wyłączone</value>
+  </data>
+  <data name="SampleBandsByByte" xml:space="preserve">
+    <value>Co bajt</value>
+  </data>
+  <data name="SampleBandsByFour" xml:space="preserve">
+    <value>Grupy po cztery</value>
+  </data>
+  <data name="SampleSeparatorInterval" xml:space="preserve">
+    <value>Bajty między separatorami</value>
+  </data>
+  <data name="SampleShowCurrentPosition" xml:space="preserve">
+    <value>Wyróżnij bieżący wiersz i kolumnę</value>
+  </data>
+</root>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ColumnListSelectItem" xml:space="preserve"><value>Item selecteren</value></data>
+  <data name="ColumnListSelectNamedItem" xml:space="preserve"><value>{0} selecteren</value></data>
+  <data name="ColumnListSelectAll" xml:space="preserve"><value>Alle items selecteren</value></data>
+  <data name="ColumnListSelectAllHelp" xml:space="preserve"><value>Alle items selecteren of deselecteren</value></data>
+  <data name="ColumnListEditCell" xml:space="preserve"><value>{0} bewerken</value></data>
+  <data name="ColumnListResizeColumn" xml:space="preserve"><value>Breedte van kolom {0} wijzigen</value></data>
+  <data name="ColumnListSortedAscending" xml:space="preserve"><value>Oplopend gesorteerd</value></data>
+  <data name="ColumnListSortedDescending" xml:space="preserve"><value>Aflopend gesorteerd</value></data>
+  <data name="ColumnListUnsorted" xml:space="preserve"><value>Niet gesorteerd</value></data>
+  <data name="ColumnListMoveLeft" xml:space="preserve"><value>Kolom naar links verplaatsen</value></data>
+  <data name="ColumnListMoveRight" xml:space="preserve"><value>Kolom naar rechts verplaatsen</value></data>
+  <data name="ColumnListFitColumn" xml:space="preserve"><value>Kolombreedte aanpassen aan inhoud</value></data>
+  <data name="ColumnListFitAll" xml:space="preserve"><value>Alle kolombreedten aanpassen aan inhoud</value></data>
+  <data name="ColumnListReset" xml:space="preserve"><value>Kolommen opnieuw instellen</value></data>
+</root>

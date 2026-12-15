@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="RootLocations" xml:space="preserve"><value>Scegli una posizione radice</value></data>
+  <data name="HiddenAncestors" xml:space="preserve"><value>Mostra percorsi padre nascosti</value></data>
+  <data name="ChildrenOf" xml:space="preserve"><value>Sottopercorsi di {0}</value></data>
+  <data name="CurrentLocation" xml:space="preserve"><value>Posizione corrente</value></data>
+  <data name="LoadingLocations" xml:space="preserve"><value>Caricamento delle posizioni...</value></data>
+  <data name="NoLocations" xml:space="preserve"><value>Nessuna posizione disponibile</value></data>
+  <data name="NoMatchingLocations" xml:space="preserve"><value>Nessuna posizione corrispondente</value></data>
+  <data name="LocationsUnavailable" xml:space="preserve"><value>Impossibile caricare le posizioni</value></data>
+  <data name="FilterLocations" xml:space="preserve"><value>Filtra posizioni</value></data>
+  <data name="MatchingLocations" xml:space="preserve"><value>Posizioni corrispondenti: {0}</value></data>
+</root>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="DefaultFilterBoxAutomationName" xml:space="preserve">
+    <value>Filtruj polecenia</value>
+  </data>
+  <data name="DefaultFilterPlaceholderText" xml:space="preserve">
+    <value>Wyszukaj polecenia...</value>
+  </data>
+  <data name="DefaultNoResultsText" xml:space="preserve">
+    <value>Brak pasujących poleceń</value>
+  </data>
+  <data name="CommandsName" xml:space="preserve">
+    <value>Polecenia</value>
+  </data>
+  <data name="ChoicesName" xml:space="preserve">
+    <value>Opcje</value>
+  </data>
+  <data name="MatchingCommandCountFormat" xml:space="preserve">
+    <value>Pasujące polecenia: {0:N0}</value>
+    <comment>Used for all counts. Keep the numbered placeholder and its format specifier.</comment>
+  </data>
+  <data name="MatchingChoiceCountFormat" xml:space="preserve">
+    <value>Pasujące opcje: {0:N0}</value>
+    <comment>Used for all counts. Keep the numbered placeholder and its format specifier.</comment>
+  </data>
+  <data name="CommandCountFormat" xml:space="preserve">
+    <value>Polecenia: {0:N0} z {1:N0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ChoiceCountFormat" xml:space="preserve">
+    <value>Opcje: {0:N0} z {1:N0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="FilterSubmenuFormat" xml:space="preserve">
+    <value>Filtruj: {0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="KeyboardHelp" xml:space="preserve">
+    <value>Wpisz tekst, aby filtrować. Strzałkami w górę i w dół przechodzisz między polem wyszukiwania a wynikami. Naciśnij Enter, aby wybrać, lub Esc, aby zamknąć.</value>
+  </data>
+  <data name="DropDownDefaultPlaceholderText" xml:space="preserve">
+    <value>Wybierz element</value>
+  </data>
+  <data name="DropDownDefaultFilterPlaceholderText" xml:space="preserve">
+    <value>Wyszukaj...</value>
+  </data>
+  <data name="DropDownDefaultFilterBoxAutomationName" xml:space="preserve">
+    <value>Filtruj opcje</value>
+  </data>
+  <data name="DropDownDefaultNoResultsText" xml:space="preserve">
+    <value>Brak pasujących opcji</value>
+  </data>
+  <data name="ChooseDropDownValue" xml:space="preserve">
+    <value>Wybierz wartość z listy rozwijanej.</value>
+  </data>
+</root>

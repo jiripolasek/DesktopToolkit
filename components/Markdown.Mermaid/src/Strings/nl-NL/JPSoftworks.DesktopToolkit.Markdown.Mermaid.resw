@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="MermaidDiagram" xml:space="preserve"><value>Mermaid-diagram</value></data>
+  <data name="MermaidExpand" xml:space="preserve"><value>Diagram uitvouwen</value></data>
+  <data name="MermaidClose" xml:space="preserve"><value>Sluiten</value></data>
+  <data name="MermaidFit" xml:space="preserve"><value>Aan venster aanpassen</value></data>
+  <data name="MermaidCloseAction" xml:space="preserve"><value>Sluiten (Esc)</value></data>
+  <data name="MermaidFitAction" xml:space="preserve"><value>Aan venster aanpassen (F)</value></data>
+  <data name="MermaidZoomOutAction" xml:space="preserve"><value>Uitzoomen (-)</value></data>
+  <data name="MermaidZoomInAction" xml:space="preserve"><value>Inzoomen (+)</value></data>
+  <data name="MermaidActualSizeAction" xml:space="preserve"><value>Ware grootte (0)</value></data>
+  <data name="MermaidViewport" xml:space="preserve"><value>Diagramweergave</value></data>
+  <data name="MermaidViewportHelp" xml:space="preserve"><value>Sleep of gebruik de pijltoetsen om te verschuiven. Gebruik + of - om te zoomen. Druk op Esc om te sluiten.</value></data>
+  <data name="MermaidBelowZoom" xml:space="preserve"><value>&lt;{0:P0}</value><comment>{0} is the zoom threshold as a fractional value.</comment></data>
+  <data name="MermaidLastValidTitle" xml:space="preserve"><value>Laatste geldige diagram - {0}</value><comment>{0} is the title of the last rendered diagram.</comment></data>
+  <data name="MermaidShowingLastValid" xml:space="preserve"><value>{0} Het laatste geldige diagram wordt weergegeven.</value><comment>{0} is a complete rendering error message.</comment></data>
+  <data name="MermaidErrorCharacterLimit" xml:space="preserve"><value>Het diagram overschrijdt het maximale aantal tekens ({0:N0}).</value><comment>{0} is the maximum character count.</comment></data>
+  <data name="MermaidErrorEmpty" xml:space="preserve"><value>Voer een Mermaid-diagram in.</value></data>
+  <data name="MermaidErrorTimeout" xml:space="preserve"><value>Het weergeven duurde te lang. Probeer het diagram te vereenvoudigen.</value></data>
+  <data name="MermaidErrorMemory" xml:space="preserve"><value>Het diagram overschrijdt de geheugenlimiet voor weergave.</value></data>
+  <data name="MermaidErrorNoContent" xml:space="preserve"><value>Het diagram heeft geen zichtbare inhoud.</value></data>
+  <data name="MermaidErrorRender" xml:space="preserve"><value>Kan het diagram niet weergeven.</value></data>
+  <data name="MermaidErrorUnknownType" xml:space="preserve"><value>Onbekend diagramtype. Begin met 'flowchart LR' of 'sequenceDiagram'.</value></data>
+  <data name="MermaidErrorMindMapRoot" xml:space="preserve"><value>Een mindmap mag maar één hoofdknooppunt hebben.</value></data>
+  <data name="MermaidErrorComplexity" xml:space="preserve"><value>Het diagram overschrijdt een weergavelimiet. Probeer het te vereenvoudigen.</value></data>
+  <data name="MermaidErrorAtLine" xml:space="preserve"><value>Regel {0}. {1}</value><comment>{0} is the source line number. {1} is the rendering error message.</comment></data>
+  <data name="MermaidErrorAtColumn" xml:space="preserve"><value>Regel {0}, kolom {1}. {2}</value><comment>{0} is the source line number, {1} is the column number, and {2} is the rendering error message.</comment></data>
+  <data name="MermaidErrorUnrecognizedSyntax" xml:space="preserve"><value>Niet-herkende Mermaid-syntaxis.</value></data>
+  <data name="MermaidErrorCloseBracket" xml:space="preserve"><value>Afsluitend teken ']' verwacht.</value></data>
+  <data name="MermaidErrorCloseParen" xml:space="preserve"><value>Afsluitend teken ')' verwacht.</value></data>
+  <data name="MermaidErrorCloseBrace" xml:space="preserve"><value>Afsluitend teken '}' verwacht.</value></data>
+  <data name="MermaidErrorClosePipe" xml:space="preserve"><value>Afsluitend teken '|' verwacht.</value></data>
+  <data name="MermaidErrorCloseBlock" xml:space="preserve"><value>Voeg 'end' toe om het blok te sluiten.</value></data>
+  <data name="MermaidErrorNode" xml:space="preserve"><value>Knooppunt-id verwacht.</value></data>
+  <data name="MermaidErrorParticipant" xml:space="preserve"><value>Deelnemer verwacht.</value></data>
+  <data name="MermaidErrorArrow" xml:space="preserve"><value>Berichtpijl verwacht.</value></data>
+  <data name="MermaidErrorInvalidSyntax" xml:space="preserve"><value>Ongeldige Mermaid-syntaxis.</value></data>
+</root>

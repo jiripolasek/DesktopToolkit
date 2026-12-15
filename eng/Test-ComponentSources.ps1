@@ -3,7 +3,8 @@
 [CmdletBinding()]
 param(
     [ValidateNotNullOrEmpty()][string]$Slug,
-    [string]$SourceRoot = (Split-Path -Parent $PSScriptRoot)
+    [string]$SourceRoot = (Split-Path -Parent $PSScriptRoot),
+    [switch]$RequireBasicLanguages
 )
 
 $ErrorActionPreference = 'Stop'
@@ -14,17 +15,31 @@ if ($Slug) {
 }
 $index = [string](Get-Content -Raw -LiteralPath (Join-Path $SourceRoot 'README.md'))
 
-function Read-CatalogKeys([IO.FileInfo]$File, [switch]$Neutral) {
+$basicLanguages = 'cs-CZ', 'de-DE', 'es-ES', 'fr', 'it-IT', 'ja-JP', 'ko-KR', 'nl-NL', 'pl-PL', 'pt-BR', 'pt-PT', 'zh-CN', 'zh-TW'
+
+function Read-Catalog([IO.FileInfo]$File, [switch]$Neutral) {
     $document = [xml](Get-Content -Raw -LiteralPath $File.FullName)
-    $keys = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    $values = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
     foreach ($entry in $document.SelectNodes('/root/data')) {
         $key = $entry.GetAttribute('name')
         if ([string]::IsNullOrWhiteSpace($key)) { throw "Missing resource name in $File." }
-        if (!$keys.Add($key)) { throw "Duplicate resource '$key' in $File." }
-        if ($Neutral -and [string]::IsNullOrWhiteSpace($entry.value)) { throw "Blank English resource '$key' in $File." }
+        $value = [string]$entry.value
+        if (!$values.TryAdd($key, $value)) { throw "Duplicate resource '$key' in $File." }
+        if ([string]::IsNullOrWhiteSpace($value)) {
+            if ($Neutral) { throw "Blank English resource '$key' in $File." }
+            throw "Blank translated resource '$key' in $File."
+        }
     }
-    if (!$keys.Count) { throw "No resources in $File." }
-    return ,$keys
+    if (!$values.Count) { throw "No resources in $File." }
+    return $values
+}
+
+function Get-FormatSlots([string]$Text) {
+    if (!$Text.Contains('{')) { return '' }
+    # Compare argument numbers and format specifiers independent of word order.
+    $slots = [string[]]@([regex]::Matches($Text.Replace('{{', ''), '\{[0-9]+[^{}]*\}').Value)
+    [Array]::Sort($slots, [StringComparer]::Ordinal)
+    return $slots -join ' '
 }
 
 foreach ($component in $catalog) {
@@ -51,12 +66,31 @@ foreach ($component in $catalog) {
         if ($english.Count -ne 1) { throw "Expected one English Toolkit catalog in $src/Strings/en-US." }
         $template = "$src/Strings/en-US/$($english[0].Name)"
         if (!$index.Contains("]($template)")) { throw "Link $template from the root README.md." }
-        $keys = Read-CatalogKeys $english[0] -Neutral
+        $defaults = Read-Catalog $english[0] -Neutral
+        if ($RequireBasicLanguages) {
+            foreach ($language in $basicLanguages) {
+                if ($files.Directory.Name -cnotcontains $language) { throw "Missing $language catalog in $strings." }
+            }
+        }
         foreach ($file in $files) {
             if ($file.Directory.Name -ceq 'en-US') { continue }
             if ($file.Name -cne $english[0].Name) { throw "Use the catalog filename '$($english[0].Name)' for $file." }
-            foreach ($key in (Read-CatalogKeys $file)) {
-                if (!$keys.Contains($key)) { throw "Resource '$key' in $file is missing from $template." }
+            $translations = Read-Catalog $file
+            foreach ($key in $translations.Keys) {
+                if (!$defaults.ContainsKey($key)) { throw "Resource '$key' in $file is missing from $template." }
+                $expected = Get-FormatSlots $defaults[$key]
+                if ($expected -cne (Get-FormatSlots $translations[$key])) {
+                    throw "Mismatched format arguments for '$key' in $file. Expected '$expected'."
+                }
+                if ($expected) {
+                    try { $null = [Text.CompositeFormat]::Parse($translations[$key]) }
+                    catch { throw "Invalid format for '$key' in $file. $_" }
+                }
+            }
+            if ($RequireBasicLanguages -and $file.Directory.Name -cin $basicLanguages) {
+                foreach ($key in $defaults.Keys) {
+                    if (!$translations.ContainsKey($key)) { throw "Missing resource '$key' in $file." }
+                }
             }
         }
     }

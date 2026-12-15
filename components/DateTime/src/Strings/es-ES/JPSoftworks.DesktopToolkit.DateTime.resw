@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PickerName" xml:space="preserve">
+    <value>Intervalo de fechas</value>
+  </data>
+  <data name="PlaceholderText" xml:space="preserve">
+    <value>Seleccionar fechas</value>
+  </data>
+  <data name="PresetPlaceholderText" xml:space="preserve">
+    <value>Elegir un intervalo predefinido</value>
+  </data>
+  <data name="ApplyButtonText" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="CancelButtonText" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="StartDateLabel" xml:space="preserve">
+    <value>Fecha de inicio</value>
+  </data>
+  <data name="EndDateLabel" xml:space="preserve">
+    <value>Fecha de fin</value>
+  </data>
+  <data name="StartCalendarName" xml:space="preserve">
+    <value>Calendario de fecha de inicio</value>
+  </data>
+  <data name="EndCalendarName" xml:space="preserve">
+    <value>Calendario de fecha de fin</value>
+  </data>
+  <data name="PresetLabel" xml:space="preserve">
+    <value>Intervalo predefinido</value>
+  </data>
+  <data name="PreviousPeriodError" xml:space="preserve">
+    <value>El período anterior está fuera del calendario.</value>
+  </data>
+  <data name="MissingDatesError" xml:space="preserve">
+    <value>Elija una fecha de inicio y una de fin.</value>
+  </data>
+  <data name="ReversedDatesError" xml:space="preserve">
+    <value>La fecha de fin debe ser igual o posterior a la de inicio.</value>
+  </data>
+  <data name="OutOfBoundsError" xml:space="preserve">
+    <value>Elija fechas dentro del intervalo permitido.</value>
+  </data>
+  <data name="UnavailableEndpointError" xml:space="preserve">
+    <value>Elija fechas de inicio y fin disponibles.</value>
+  </data>
+  <data name="UnavailableDateError" xml:space="preserve">
+    <value>El intervalo incluye una fecha no disponible.</value>
+  </data>
+  <data name="UnavailableDateStatus" xml:space="preserve">
+    <value>Fecha no disponible</value>
+  </data>
+  <data name="SingleDateStatus" xml:space="preserve">
+    <value>Inicio y fin del intervalo</value>
+  </data>
+  <data name="StartDateStatus" xml:space="preserve">
+    <value>Inicio del intervalo</value>
+  </data>
+  <data name="EndDateStatus" xml:space="preserve">
+    <value>Fin del intervalo</value>
+  </data>
+  <data name="InRangeStatus" xml:space="preserve">
+    <value>En el intervalo seleccionado</value>
+  </data>
+  <data name="DateRangeFormat" xml:space="preserve">
+    <value>{0:d} - {1:d}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="DayCountFormat" xml:space="preserve">
+    <value>Días: {0:N0}</value>
+    <comment>Used for all counts. Keep the numbered placeholder and its format specifier.</comment>
+  </data>
+  <data name="SummaryFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="SummaryWithExcludedDaysFormat" xml:space="preserve">
+    <value>{0} ({1}, excluidos: {2:N0})</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+</root>

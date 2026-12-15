@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="RootLocations" xml:space="preserve"><value>루트 위치 선택</value></data>
+  <data name="HiddenAncestors" xml:space="preserve"><value>숨겨진 상위 위치 표시</value></data>
+  <data name="ChildrenOf" xml:space="preserve"><value>{0}의 하위 위치</value></data>
+  <data name="CurrentLocation" xml:space="preserve"><value>현재 위치</value></data>
+  <data name="LoadingLocations" xml:space="preserve"><value>위치 로드 중...</value></data>
+  <data name="NoLocations" xml:space="preserve"><value>사용 가능한 위치 없음</value></data>
+  <data name="NoMatchingLocations" xml:space="preserve"><value>일치하는 위치 없음</value></data>
+  <data name="LocationsUnavailable" xml:space="preserve"><value>위치를 로드할 수 없습니다</value></data>
+  <data name="FilterLocations" xml:space="preserve"><value>위치 필터링</value></data>
+  <data name="MatchingLocations" xml:space="preserve"><value>일치하는 위치 수: {0}</value></data>
+</root>

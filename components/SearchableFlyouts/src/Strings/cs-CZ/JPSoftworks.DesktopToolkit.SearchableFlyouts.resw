@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="DefaultFilterBoxAutomationName" xml:space="preserve">
+    <value>Filtrovat příkazy</value>
+  </data>
+  <data name="DefaultFilterPlaceholderText" xml:space="preserve">
+    <value>Hledat příkazy...</value>
+  </data>
+  <data name="DefaultNoResultsText" xml:space="preserve">
+    <value>Žádné odpovídající příkazy</value>
+  </data>
+  <data name="CommandsName" xml:space="preserve">
+    <value>Příkazy</value>
+  </data>
+  <data name="ChoicesName" xml:space="preserve">
+    <value>Možnosti</value>
+  </data>
+  <data name="MatchingCommandCountFormat" xml:space="preserve">
+    <value>Odpovídající příkazy: {0:N0}</value>
+    <comment>Used for all counts. Keep the numbered placeholder and its format specifier.</comment>
+  </data>
+  <data name="MatchingChoiceCountFormat" xml:space="preserve">
+    <value>Odpovídající možnosti: {0:N0}</value>
+    <comment>Used for all counts. Keep the numbered placeholder and its format specifier.</comment>
+  </data>
+  <data name="CommandCountFormat" xml:space="preserve">
+    <value>Příkazy: {0:N0} z {1:N0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ChoiceCountFormat" xml:space="preserve">
+    <value>Možnosti: {0:N0} z {1:N0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="FilterSubmenuFormat" xml:space="preserve">
+    <value>Filtrovat: {0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="KeyboardHelp" xml:space="preserve">
+    <value>Psaním filtrujete. Mezi hledáním a výsledky přejdete šipkou nahoru nebo dolů. Klávesou Enter potvrdíte výběr, klávesou Esc nabídku zavřete.</value>
+  </data>
+  <data name="DropDownDefaultPlaceholderText" xml:space="preserve">
+    <value>Vyberte položku</value>
+  </data>
+  <data name="DropDownDefaultFilterPlaceholderText" xml:space="preserve">
+    <value>Hledat...</value>
+  </data>
+  <data name="DropDownDefaultFilterBoxAutomationName" xml:space="preserve">
+    <value>Filtrovat možnosti</value>
+  </data>
+  <data name="DropDownDefaultNoResultsText" xml:space="preserve">
+    <value>Žádné odpovídající možnosti</value>
+  </data>
+  <data name="ChooseDropDownValue" xml:space="preserve">
+    <value>Vyberte hodnotu z rozevíracího seznamu.</value>
+  </data>
+</root>

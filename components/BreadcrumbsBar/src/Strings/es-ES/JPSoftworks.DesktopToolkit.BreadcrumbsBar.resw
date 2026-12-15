@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="RootLocations" xml:space="preserve"><value>Elegir una ubicación raíz</value></data>
+  <data name="HiddenAncestors" xml:space="preserve"><value>Mostrar ubicaciones superiores ocultas</value></data>
+  <data name="ChildrenOf" xml:space="preserve"><value>Ubicaciones secundarias de {0}</value></data>
+  <data name="CurrentLocation" xml:space="preserve"><value>Ubicación actual</value></data>
+  <data name="LoadingLocations" xml:space="preserve"><value>Cargando ubicaciones...</value></data>
+  <data name="NoLocations" xml:space="preserve"><value>No hay ubicaciones disponibles</value></data>
+  <data name="NoMatchingLocations" xml:space="preserve"><value>No hay ubicaciones coincidentes</value></data>
+  <data name="LocationsUnavailable" xml:space="preserve"><value>No se pudieron cargar las ubicaciones</value></data>
+  <data name="FilterLocations" xml:space="preserve"><value>Filtrar ubicaciones</value></data>
+  <data name="MatchingLocations" xml:space="preserve"><value>Ubicaciones coincidentes: {0}</value></data>
+</root>

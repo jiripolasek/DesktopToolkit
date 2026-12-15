@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="SaveButtonText" xml:space="preserve">
+    <value>저장</value>
+  </data>
+  <data name="ReplaceButtonText" xml:space="preserve">
+    <value>바꾸기</value>
+  </data>
+  <data name="DialogTitle" xml:space="preserve">
+    <value>바로 가기 키 편집</value>
+  </data>
+  <data name="AssignButtonText" xml:space="preserve">
+    <value>바로 가기 키 할당</value>
+  </data>
+  <data name="EditButtonText" xml:space="preserve">
+    <value>바로 가기 키 편집</value>
+  </data>
+  <data name="CancelButtonText" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="UseDefaultButtonText" xml:space="preserve">
+    <value>기본값 사용</value>
+  </data>
+  <data name="ClearButtonText" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="CaptureName" xml:space="preserve">
+    <value>바로 가기 키 입력</value>
+  </data>
+  <data name="UnassignedText" xml:space="preserve">
+    <value>할당된 바로 가기 키 없음</value>
+  </data>
+  <data name="CaptureInstructions" xml:space="preserve">
+    <value>Ctrl, Alt, Shift 또는 Windows 키와 함께 키를 누르세요.</value>
+  </data>
+  <data name="CaptureWithWindowsKeyInstructions" xml:space="preserve">
+    <value>키 또는 키 조합을 누르세요. Windows 키가 자동으로 포함됩니다.</value>
+  </data>
+  <data name="AltGrWarning" xml:space="preserve">
+    <value>일부 키보드 레이아웃에서는 Ctrl+Alt와 AltGr이 충돌할 수 있습니다.</value>
+  </data>
+  <data name="ConflictMessageFormat" xml:space="preserve">
+    <value>이미 '{0}'에 할당되어 있습니다.</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ReplaceableConflictMessageFormat" xml:space="preserve">
+    <value>이미 '{0}'에 할당되어 있습니다. 다시 할당하려면 '{1}'을(를) 선택하세요.</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="CheckingMessage" xml:space="preserve">
+    <value>바로 가기 키 확인 중...</value>
+  </data>
+  <data name="CheckFailedMessage" xml:space="preserve">
+    <value>바로 가기 키를 확인할 수 없습니다. 다른 키를 선택하거나 편집기를 다시 여세요.</value>
+  </data>
+  <data name="ReplacingMessageFormat" xml:space="preserve">
+    <value>'{0}'의 바로 가기 키를 바꾸는 중...</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ReplacementFailedMessageFormat" xml:space="preserve">
+    <value>'{0}'의 바로 가기 키를 바꾸지 못했습니다. 다시 시도하거나 다른 키를 선택하세요.</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="KeyAccept" xml:space="preserve">
+    <value>확인</value>
+  </data>
+  <data name="KeyAdd" xml:space="preserve">
+    <value>더하기</value>
+  </data>
+  <data name="KeyAlt" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="KeyApplication" xml:space="preserve">
+    <value>응용 프로그램</value>
+  </data>
+  <data name="KeyBackspace" xml:space="preserve">
+    <value>Backspace</value>
+  </data>
+  <data name="KeyCancel" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="KeyCapitalLock" xml:space="preserve">
+    <value>Caps Lock</value>
+  </data>
+  <data name="KeyClear" xml:space="preserve">
+    <value>지우기</value>
+  </data>
+  <data name="KeyConvert" xml:space="preserve">
+    <value>변환</value>
+  </data>
+  <data name="KeyCtrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyDecimal" xml:space="preserve">
+    <value>소수점</value>
+  </data>
+  <data name="KeyDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="KeyDivide" xml:space="preserve">
+    <value>나누기</value>
+  </data>
+  <data name="KeyDown" xml:space="preserve">
+    <value>아래쪽</value>
+  </data>
+  <data name="KeyEnd" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="KeyEnter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="KeyEscape" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="KeyExecute" xml:space="preserve">
+    <value>실행</value>
+  </data>
+  <data name="KeyFavorites" xml:space="preserve">
+    <value>즐겨찾기</value>
+  </data>
+  <data name="KeyFinal" xml:space="preserve">
+    <value>최종 확정</value>
+  </data>
+  <data name="KeyGamepadA" xml:space="preserve">
+    <value>게임패드 A</value>
+  </data>
+  <data name="KeyGamepadB" xml:space="preserve">
+    <value>게임패드 B</value>
+  </data>
+  <data name="KeyGamepadDPadDown" xml:space="preserve">
+    <value>방향 패드: 아래쪽</value>
+  </data>
+  <data name="KeyGamepadDPadLeft" xml:space="preserve">
+    <value>방향 패드: 왼쪽</value>
+  </data>
+  <data name="KeyGamepadDPadRight" xml:space="preserve">
+    <value>방향 패드: 오른쪽</value>
+  </data>
+  <data name="KeyGamepadDPadUp" xml:space="preserve">
+    <value>방향 패드: 위쪽</value>
+  </data>
+  <data name="KeyGamepadLeftShoulder" xml:space="preserve">
+    <value>왼쪽 범퍼</value>
+  </data>
+  <data name="KeyGamepadLeftThumbstickButton" xml:space="preserve">
+    <value>왼쪽 스틱 누르기</value>
+  </data>
+  <data name="KeyGamepadLeftThumbstickDown" xml:space="preserve">
+    <value>왼쪽 스틱: 아래쪽</value>
+  </data>
+  <data name="KeyGamepadLeftThumbstickLeft" xml:space="preserve">
+    <value>왼쪽 스틱: 왼쪽</value>
+  </data>
+  <data name="KeyGamepadLeftThumbstickRight" xml:space="preserve">
+    <value>왼쪽 스틱: 오른쪽</value>
+  </data>
+  <data name="KeyGamepadLeftThumbstickUp" xml:space="preserve">
+    <value>왼쪽 스틱: 위쪽</value>
+  </data>
+  <data name="KeyGamepadLeftTrigger" xml:space="preserve">
+    <value>왼쪽 트리거</value>
+  </data>
+  <data name="KeyGamepadMenu" xml:space="preserve">
+    <value>게임패드 메뉴</value>
+  </data>
+  <data name="KeyGamepadRightShoulder" xml:space="preserve">
+    <value>오른쪽 범퍼</value>
+  </data>
+  <data name="KeyGamepadRightThumbstickButton" xml:space="preserve">
+    <value>오른쪽 스틱 누르기</value>
+  </data>
+  <data name="KeyGamepadRightThumbstickDown" xml:space="preserve">
+    <value>오른쪽 스틱: 아래쪽</value>
+  </data>
+  <data name="KeyGamepadRightThumbstickLeft" xml:space="preserve">
+    <value>오른쪽 스틱: 왼쪽</value>
+  </data>
+  <data name="KeyGamepadRightThumbstickRight" xml:space="preserve">
+    <value>오른쪽 스틱: 오른쪽</value>
+  </data>
+  <data name="KeyGamepadRightThumbstickUp" xml:space="preserve">
+    <value>오른쪽 스틱: 위쪽</value>
+  </data>
+  <data name="KeyGamepadRightTrigger" xml:space="preserve">
+    <value>오른쪽 트리거</value>
+  </data>
+  <data name="KeyGamepadView" xml:space="preserve">
+    <value>게임패드 보기</value>
+  </data>
+  <data name="KeyGamepadX" xml:space="preserve">
+    <value>게임패드 X</value>
+  </data>
+  <data name="KeyGamepadY" xml:space="preserve">
+    <value>게임패드 Y</value>
+  </data>
+  <data name="KeyGoBack" xml:space="preserve">
+    <value>뒤로</value>
+  </data>
+  <data name="KeyGoForward" xml:space="preserve">
+    <value>앞으로</value>
+  </data>
+  <data name="KeyGoHome" xml:space="preserve">
+    <value>홈 페이지</value>
+  </data>
+  <data name="KeyHangul" xml:space="preserve">
+    <value>한/영</value>
+  </data>
+  <data name="KeyHanja" xml:space="preserve">
+    <value>한자</value>
+  </data>
+  <data name="KeyHelp" xml:space="preserve">
+    <value>도움말</value>
+  </data>
+  <data name="KeyHome" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="KeyInsert" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="KeyJunja" xml:space="preserve">
+    <value>준자</value>
+  </data>
+  <data name="KeyKana" xml:space="preserve">
+    <value>가나</value>
+  </data>
+  <data name="KeyKanji" xml:space="preserve">
+    <value>한자</value>
+  </data>
+  <data name="KeyLeft" xml:space="preserve">
+    <value>왼쪽</value>
+  </data>
+  <data name="KeyLeftButton" xml:space="preserve">
+    <value>마우스 왼쪽 단추</value>
+  </data>
+  <data name="KeyMiddleButton" xml:space="preserve">
+    <value>마우스 가운데 단추</value>
+  </data>
+  <data name="KeyModeChange" xml:space="preserve">
+    <value>모드 변경</value>
+  </data>
+  <data name="KeyMultiply" xml:space="preserve">
+    <value>곱하기</value>
+  </data>
+  <data name="KeyNavigationAccept" xml:space="preserve">
+    <value>탐색: 확인</value>
+  </data>
+  <data name="KeyNavigationCancel" xml:space="preserve">
+    <value>탐색: 취소</value>
+  </data>
+  <data name="KeyNavigationDown" xml:space="preserve">
+    <value>탐색: 아래쪽</value>
+  </data>
+  <data name="KeyNavigationLeft" xml:space="preserve">
+    <value>탐색: 왼쪽</value>
+  </data>
+  <data name="KeyNavigationMenu" xml:space="preserve">
+    <value>탐색: 메뉴</value>
+  </data>
+  <data name="KeyNavigationRight" xml:space="preserve">
+    <value>탐색: 오른쪽</value>
+  </data>
+  <data name="KeyNavigationUp" xml:space="preserve">
+    <value>탐색: 위쪽</value>
+  </data>
+  <data name="KeyNavigationView" xml:space="preserve">
+    <value>탐색: 보기</value>
+  </data>
+  <data name="KeyNonConvert" xml:space="preserve">
+    <value>변환 안 함</value>
+  </data>
+  <data name="KeyNone" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="KeyNumberKeyLock" xml:space="preserve">
+    <value>Num Lock</value>
+  </data>
+  <data name="KeyPageDown" xml:space="preserve">
+    <value>Page Down</value>
+  </data>
+  <data name="KeyPageUp" xml:space="preserve">
+    <value>Page Up</value>
+  </data>
+  <data name="KeyPause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="KeyPrint" xml:space="preserve">
+    <value>인쇄</value>
+  </data>
+  <data name="KeyRefresh" xml:space="preserve">
+    <value>새로 고침</value>
+  </data>
+  <data name="KeyRight" xml:space="preserve">
+    <value>오른쪽</value>
+  </data>
+  <data name="KeyRightButton" xml:space="preserve">
+    <value>마우스 오른쪽 단추</value>
+  </data>
+  <data name="KeyScroll" xml:space="preserve">
+    <value>Scroll Lock</value>
+  </data>
+  <data name="KeySearch" xml:space="preserve">
+    <value>검색</value>
+  </data>
+  <data name="KeySelect" xml:space="preserve">
+    <value>선택</value>
+  </data>
+  <data name="KeySeparator" xml:space="preserve">
+    <value>구분 기호</value>
+  </data>
+  <data name="KeyShift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="KeySleep" xml:space="preserve">
+    <value>절전</value>
+  </data>
+  <data name="KeySnapshot" xml:space="preserve">
+    <value>Print Screen</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>스페이스바</value>
+  </data>
+  <data name="KeyStop" xml:space="preserve">
+    <value>중지</value>
+  </data>
+  <data name="KeySubtract" xml:space="preserve">
+    <value>빼기</value>
+  </data>
+  <data name="KeyTab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="KeyUp" xml:space="preserve">
+    <value>위쪽</value>
+  </data>
+  <data name="KeyWindows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="KeyXButton1" xml:space="preserve">
+    <value>마우스 단추 X1</value>
+  </data>
+  <data name="KeyXButton2" xml:space="preserve">
+    <value>마우스 단추 X2</value>
+  </data>
+  <data name="NumberPadKeyFormat" xml:space="preserve">
+    <value>숫자 키패드 {0}</value>
+    <comment>{0} is the numeric keypad digit.</comment>
+  </data>
+  <data name="ShortcutSeparator" xml:space="preserve">
+    <value> + </value>
+  </data>
+</root>

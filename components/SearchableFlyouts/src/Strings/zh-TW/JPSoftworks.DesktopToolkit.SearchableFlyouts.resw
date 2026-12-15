@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="DefaultFilterBoxAutomationName" xml:space="preserve">
+    <value>篩選命令</value>
+  </data>
+  <data name="DefaultFilterPlaceholderText" xml:space="preserve">
+    <value>搜尋命令...</value>
+  </data>
+  <data name="DefaultNoResultsText" xml:space="preserve">
+    <value>沒有符合的命令</value>
+  </data>
+  <data name="CommandsName" xml:space="preserve">
+    <value>命令</value>
+  </data>
+  <data name="ChoicesName" xml:space="preserve">
+    <value>選項</value>
+  </data>
+  <data name="MatchingCommandCountFormat" xml:space="preserve">
+    <value>符合的命令數：{0:N0}</value>
+    <comment>Used for all counts. Keep the numbered placeholder and its format specifier.</comment>
+  </data>
+  <data name="MatchingChoiceCountFormat" xml:space="preserve">
+    <value>符合的選項數：{0:N0}</value>
+    <comment>Used for all counts. Keep the numbered placeholder and its format specifier.</comment>
+  </data>
+  <data name="CommandCountFormat" xml:space="preserve">
+    <value>命令：{0:N0} 項，共 {1:N0} 項</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ChoiceCountFormat" xml:space="preserve">
+    <value>選項：{0:N0} 項，共 {1:N0} 項</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="FilterSubmenuFormat" xml:space="preserve">
+    <value>篩選{0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="KeyboardHelp" xml:space="preserve">
+    <value>輸入文字以篩選。使用向上或向下鍵在搜尋方塊和結果之間切換。按 Enter 鍵選取，按 Esc 鍵關閉。</value>
+  </data>
+  <data name="DropDownDefaultPlaceholderText" xml:space="preserve">
+    <value>選取項目</value>
+  </data>
+  <data name="DropDownDefaultFilterPlaceholderText" xml:space="preserve">
+    <value>搜尋...</value>
+  </data>
+  <data name="DropDownDefaultFilterBoxAutomationName" xml:space="preserve">
+    <value>篩選選項</value>
+  </data>
+  <data name="DropDownDefaultNoResultsText" xml:space="preserve">
+    <value>沒有符合的選項</value>
+  </data>
+  <data name="ChooseDropDownValue" xml:space="preserve">
+    <value>從下拉式清單中選擇一個值。</value>
+  </data>
+</root>

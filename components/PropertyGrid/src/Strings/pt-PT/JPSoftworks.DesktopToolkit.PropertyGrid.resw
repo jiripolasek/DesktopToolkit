@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PropertyHeader" xml:space="preserve"><value>Propriedade</value></data>
+  <data name="Properties" xml:space="preserve"><value>Propriedades</value></data>
+  <data name="General" xml:space="preserve"><value>Geral</value></data>
+  <data name="ValueHeader" xml:space="preserve"><value>Valor</value></data>
+  <data name="FilterProperties" xml:space="preserve"><value>Filtrar propriedades</value></data>
+  <data name="ColumnWidth" xml:space="preserve"><value>Largura da coluna de propriedades</value></data>
+  <data name="ResizeColumn" xml:space="preserve"><value>Redimensione a coluna de propriedades. Quando o separador tiver o foco, utilize a seta para a esquerda ou para a direita.</value></data>
+  <data name="ResetToDefault" xml:space="preserve"><value>Repor predefinição</value></data>
+  <data name="ResetProperty" xml:space="preserve"><value>Repor {0}</value></data>
+  <data name="HelpTooltip" xml:space="preserve"><value>Ajuda da propriedade (F1)</value></data>
+  <data name="HelpFor" xml:space="preserve"><value>Ajuda de {0}</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>Sem propriedades correspondentes.</value></data>
+  <data name="NoDescriptor" xml:space="preserve"><value>Não está definida uma folha de propriedades para este objeto.</value></data>
+  <data name="NoProperties" xml:space="preserve"><value>Sem propriedades a apresentar.</value></data>
+  <data name="Expand" xml:space="preserve"><value>Expandir {0}</value></data>
+  <data name="Collapse" xml:space="preserve"><value>Fechar {0}</value></data>
+  <data name="ExpandedWhileFiltering" xml:space="preserve"><value>{0}, expandido durante a filtragem</value></data>
+  <data name="MultipleValues" xml:space="preserve"><value>Vários valores</value></data>
+  <data name="NotSet" xml:space="preserve"><value>Não definido</value></data>
+  <data name="True" xml:space="preserve"><value>Verdadeiro</value></data>
+  <data name="False" xml:space="preserve"><value>Falso</value></data>
+  <data name="None" xml:space="preserve"><value>Nenhum</value></data>
+  <data name="SetToValue" xml:space="preserve"><value>Definir como {0}</value></data>
+  <data name="SetToNull" xml:space="preserve"><value>Definir como null</value></data>
+  <data name="ClearValue" xml:space="preserve"><value>Definir {0} como null</value></data>
+  <data name="IncreaseValue" xml:space="preserve"><value>Aumentar {0}</value></data>
+  <data name="DecreaseValue" xml:space="preserve"><value>Diminuir {0}</value></data>
+</root>

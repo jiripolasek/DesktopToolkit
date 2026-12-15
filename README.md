@@ -111,7 +111,15 @@ For [In-App Notifications](components/Notifications/src/README.md#installation),
 
 ## Localize the controls
 
-Copy the keys you want to translate from a resource template into `Strings/<locale>/` in your app. Use the filename in the table. The same mechanism lets you customize the wording for your app's default language.
+The controls below use the app's language for built-in labels, messages, and accessibility text. English (`en-US`) is the default and embedded fallback. The libraries also include Czech (`cs-CZ`), German (`de-DE`), Spanish (`es-ES`), French (`fr`), Italian (`it-IT`), Japanese (`ja-JP`), Korean (`ko-KR`), Dutch (`nl-NL`), Polish (`pl-PL`), Brazilian Portuguese (`pt-BR`), European Portuguese (`pt-PT`), Simplified Chinese (`zh-CN`), and Traditional Chinese (`zh-TW`).
+
+To use the bundled Czech strings, for example, set the app language before loading resources or creating controls.
+
+```csharp
+Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = "cs-CZ";
+```
+
+To customize the wording or add a language, copy just the keys you want to override from an English template into `Strings/<locale>/` in your app. Use the filename in the table. Your app supplies its own content and labels.
 
 | Feature | App resource filename | English template |
 | --- | --- | --- |
@@ -132,7 +140,7 @@ Copy the keys you want to translate from a resource template into `Strings/<loca
 
 Explicit overrides on a control take precedence. An empty placeholder override hides its hint. Other blank overrides and blank resource entries use the next source. For each key, the toolkit checks the configured custom loader, the app's resource file, the library's resources, and the embedded English catalog in that order. Lookup errors and invalid formats also fall through.
 Include an app default-language entry for each translated key to avoid MakePri warning `PRI263`. If your app defaults to English, you can copy the corresponding values from the English templates.
-To choose the app's language at startup, set `Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride` before loading resources or creating controls. After changing the language at runtime, call `ToolkitLocalization.InvalidateStringResources()`. Subsequent lookups use the new language, and existing charts, column lists, date range pickers, notifications, searchable dropdowns, open searchable flyouts, shortcut keycaps, and shortcut editors (including open dialogs) refresh their built-in text. Explicit text overrides keep their values.
+After changing the language at runtime, call `ToolkitLocalization.InvalidateStringResources()` from `JPSoftworks.DesktopToolkit.Localization`. Subsequent lookups use the new language, and existing charts, column lists, date range pickers, notifications, searchable dropdowns, open searchable flyouts, shortcut keycaps, and shortcut editors (including open dialogs) refresh their built-in text. Explicit text overrides keep their values.
 
 Set `ToolkitLocalization.StringResourceLoader` to an `IStringResourceLoader` to supply strings from another source. Each assignment refreshes cached lookups. Return null for keys that should use the standard RESW lookup. The localized control packages bring in Core automatically.
 

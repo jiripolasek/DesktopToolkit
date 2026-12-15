@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PropertyHeader" xml:space="preserve"><value>プロパティ</value></data>
+  <data name="Properties" xml:space="preserve"><value>プロパティ</value></data>
+  <data name="General" xml:space="preserve"><value>全般</value></data>
+  <data name="ValueHeader" xml:space="preserve"><value>値</value></data>
+  <data name="FilterProperties" xml:space="preserve"><value>プロパティを絞り込む</value></data>
+  <data name="ColumnWidth" xml:space="preserve"><value>プロパティ列の幅</value></data>
+  <data name="ResizeColumn" xml:space="preserve"><value>プロパティ列の幅を変更します。フォーカスがあるときに左右方向キーを使います。</value></data>
+  <data name="ResetToDefault" xml:space="preserve"><value>既定値に戻す</value></data>
+  <data name="ResetProperty" xml:space="preserve"><value>{0} をリセット</value></data>
+  <data name="HelpTooltip" xml:space="preserve"><value>プロパティのヘルプ (F1)</value></data>
+  <data name="HelpFor" xml:space="preserve"><value>{0} のヘルプ</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>一致するプロパティはありません。</value></data>
+  <data name="NoDescriptor" xml:space="preserve"><value>このオブジェクトにはプロパティ シートが定義されていません。</value></data>
+  <data name="NoProperties" xml:space="preserve"><value>表示するプロパティはありません。</value></data>
+  <data name="Expand" xml:space="preserve"><value>{0} を展開</value></data>
+  <data name="Collapse" xml:space="preserve"><value>{0} を折りたたむ</value></data>
+  <data name="ExpandedWhileFiltering" xml:space="preserve"><value>{0}、絞り込み中に展開</value></data>
+  <data name="MultipleValues" xml:space="preserve"><value>複数の値</value></data>
+  <data name="NotSet" xml:space="preserve"><value>未設定</value></data>
+  <data name="True" xml:space="preserve"><value>真</value></data>
+  <data name="False" xml:space="preserve"><value>偽</value></data>
+  <data name="None" xml:space="preserve"><value>なし</value></data>
+  <data name="SetToValue" xml:space="preserve"><value>{0} に設定</value></data>
+  <data name="SetToNull" xml:space="preserve"><value>null に設定</value></data>
+  <data name="ClearValue" xml:space="preserve"><value>{0} を null に設定</value></data>
+  <data name="IncreaseValue" xml:space="preserve"><value>{0} を増やす</value></data>
+  <data name="DecreaseValue" xml:space="preserve"><value>{0} を減らす</value></data>
+</root>

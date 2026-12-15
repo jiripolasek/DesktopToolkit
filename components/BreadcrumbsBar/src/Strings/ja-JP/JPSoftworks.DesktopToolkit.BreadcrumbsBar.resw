@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="RootLocations" xml:space="preserve"><value>ルートの場所を選択</value></data>
+  <data name="HiddenAncestors" xml:space="preserve"><value>非表示の上位階層を表示</value></data>
+  <data name="ChildrenOf" xml:space="preserve"><value>{0} の下位項目</value></data>
+  <data name="CurrentLocation" xml:space="preserve"><value>現在の場所</value></data>
+  <data name="LoadingLocations" xml:space="preserve"><value>場所を読み込んでいます...</value></data>
+  <data name="NoLocations" xml:space="preserve"><value>利用できる場所はありません</value></data>
+  <data name="NoMatchingLocations" xml:space="preserve"><value>一致する場所はありません</value></data>
+  <data name="LocationsUnavailable" xml:space="preserve"><value>場所を読み込めませんでした</value></data>
+  <data name="FilterLocations" xml:space="preserve"><value>場所を絞り込む</value></data>
+  <data name="MatchingLocations" xml:space="preserve"><value>一致する場所の数: {0}</value></data>
+</root>

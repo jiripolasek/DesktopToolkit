@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="DefaultFilterBoxAutomationName" xml:space="preserve">
+    <value>명령 필터링</value>
+  </data>
+  <data name="DefaultFilterPlaceholderText" xml:space="preserve">
+    <value>명령 검색...</value>
+  </data>
+  <data name="DefaultNoResultsText" xml:space="preserve">
+    <value>일치하는 명령 없음</value>
+  </data>
+  <data name="CommandsName" xml:space="preserve">
+    <value>명령</value>
+  </data>
+  <data name="ChoicesName" xml:space="preserve">
+    <value>선택 항목</value>
+  </data>
+  <data name="MatchingCommandCountFormat" xml:space="preserve">
+    <value>일치하는 명령 수: {0:N0}</value>
+    <comment>Used for all counts. Keep the numbered placeholder and its format specifier.</comment>
+  </data>
+  <data name="MatchingChoiceCountFormat" xml:space="preserve">
+    <value>일치하는 선택 항목 수: {0:N0}</value>
+    <comment>Used for all counts. Keep the numbered placeholder and its format specifier.</comment>
+  </data>
+  <data name="CommandCountFormat" xml:space="preserve">
+    <value>명령: {1:N0}개 중 {0:N0}개</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ChoiceCountFormat" xml:space="preserve">
+    <value>선택 항목: {1:N0}개 중 {0:N0}개</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="FilterSubmenuFormat" xml:space="preserve">
+    <value>{0} 필터링</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="KeyboardHelp" xml:space="preserve">
+    <value>입력하여 필터링합니다. 위쪽 또는 아래쪽 화살표 키로 검색창과 결과 사이를 이동합니다. Enter 키로 선택하거나 Esc 키로 닫습니다.</value>
+  </data>
+  <data name="DropDownDefaultPlaceholderText" xml:space="preserve">
+    <value>항목 선택</value>
+  </data>
+  <data name="DropDownDefaultFilterPlaceholderText" xml:space="preserve">
+    <value>검색...</value>
+  </data>
+  <data name="DropDownDefaultFilterBoxAutomationName" xml:space="preserve">
+    <value>선택 항목 필터링</value>
+  </data>
+  <data name="DropDownDefaultNoResultsText" xml:space="preserve">
+    <value>일치하는 선택 항목 없음</value>
+  </data>
+  <data name="ChooseDropDownValue" xml:space="preserve">
+    <value>드롭다운 목록에서 값을 선택하세요.</value>
+  </data>
+</root>

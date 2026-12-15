@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ColumnListSelectItem" xml:space="preserve"><value>Vybrat položku</value></data>
+  <data name="ColumnListSelectNamedItem" xml:space="preserve"><value>Vybrat: {0}</value></data>
+  <data name="ColumnListSelectAll" xml:space="preserve"><value>Vybrat všechny položky</value></data>
+  <data name="ColumnListSelectAllHelp" xml:space="preserve"><value>Vybrat všechny položky nebo výběr zrušit</value></data>
+  <data name="ColumnListEditCell" xml:space="preserve"><value>Upravit: {0}</value></data>
+  <data name="ColumnListResizeColumn" xml:space="preserve"><value>Změnit šířku sloupce {0}</value></data>
+  <data name="ColumnListSortedAscending" xml:space="preserve"><value>Seřazeno vzestupně</value></data>
+  <data name="ColumnListSortedDescending" xml:space="preserve"><value>Seřazeno sestupně</value></data>
+  <data name="ColumnListUnsorted" xml:space="preserve"><value>Neseřazeno</value></data>
+  <data name="ColumnListMoveLeft" xml:space="preserve"><value>Přesunout sloupec doleva</value></data>
+  <data name="ColumnListMoveRight" xml:space="preserve"><value>Přesunout sloupec doprava</value></data>
+  <data name="ColumnListFitColumn" xml:space="preserve"><value>Přizpůsobit šířku sloupce obsahu</value></data>
+  <data name="ColumnListFitAll" xml:space="preserve"><value>Přizpůsobit šířku všech sloupců obsahu</value></data>
+  <data name="ColumnListReset" xml:space="preserve"><value>Obnovit výchozí nastavení sloupců</value></data>
+</root>

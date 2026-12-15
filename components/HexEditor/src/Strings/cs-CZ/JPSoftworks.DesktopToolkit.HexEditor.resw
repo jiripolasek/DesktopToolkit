@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="EditorName" xml:space="preserve">
+    <value>Hexadecimální editor</value>
+  </data>
+  <data name="EditorControlType" xml:space="preserve">
+    <value>hexadecimální editor</value>
+  </data>
+  <data name="ViewerControlType" xml:space="preserve">
+    <value>hexadecimální prohlížeč</value>
+  </data>
+  <data name="KeyboardHelp" xml:space="preserve">
+    <value>Šipkami se posouváte po bajtech. Podržením klávesy Shift vybíráte. F6 přepíná mezi hexadecimálním a ASCII zobrazením. Ctrl+End přejde na konec, Ctrl+G na zadaný posun. Ctrl+Shift+C zkopíruje aktuální posun.</value>
+  </data>
+  <data name="GoToOffsetMenu" xml:space="preserve">
+    <value>Přejít na posun…</value>
+  </data>
+  <data name="CopyOffset" xml:space="preserve">
+    <value>Kopírovat posun</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Zpět</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Znovu</value>
+  </data>
+  <data name="CopyHex" xml:space="preserve">
+    <value>Kopírovat hexadecimálně</value>
+  </data>
+  <data name="CopyAscii" xml:space="preserve">
+    <value>Kopírovat jako ASCII</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Vložit</value>
+  </data>
+  <data name="PasteOverwrite" xml:space="preserve">
+    <value>Vložit s přepsáním</value>
+  </data>
+  <data name="CopyOffsetShortcut" xml:space="preserve">
+    <value>Ctrl+Shift+C</value>
+  </data>
+  <data name="UndoShortcut" xml:space="preserve">
+    <value>Ctrl+Z</value>
+  </data>
+  <data name="RedoShortcut" xml:space="preserve">
+    <value>Ctrl+Y</value>
+  </data>
+  <data name="PasteShortcut" xml:space="preserve">
+    <value>Ctrl+V</value>
+  </data>
+  <data name="PasteOverwriteShortcut" xml:space="preserve">
+    <value>Ctrl+Shift+V</value>
+  </data>
+  <data name="OffsetColumn" xml:space="preserve">
+    <value>Posun</value>
+  </data>
+  <data name="Ascii" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Hex" xml:space="preserve">
+    <value>Hex</value>
+  </data>
+  <data name="EmptyMessage" xml:space="preserve">
+    <value>Žádná data</value>
+  </data>
+  <data name="ScrollRows" xml:space="preserve">
+    <value>Posouvat řádky bajtů</value>
+  </data>
+  <data name="OffsetPrompt" xml:space="preserve">
+    <value>Přejít na posun v bajtech (hexadecimálně)</value>
+  </data>
+  <data name="SubmitOffsetName" xml:space="preserve">
+    <value>Přejít na posun</value>
+  </data>
+  <data name="Go" xml:space="preserve">
+    <value>Přejít</value>
+  </data>
+  <data name="CloseOffsetName" xml:space="preserve">
+    <value>Zavřít přechod na posun</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Zavřít</value>
+  </data>
+  <data name="OffsetToolTip" xml:space="preserve">
+    <value>Posun {0} ({1:N0})</value>
+  </data>
+  <data name="OffsetOutOfRange" xml:space="preserve">
+    <value>Zadejte šestnáctkový posun od 0 do {0:X}.</value>
+  </data>
+  <data name="CopyLimit" xml:space="preserve">
+    <value>Pro kopírování do schránky jako text vyberte nejvýše 1 MiB.</value>
+  </data>
+  <data name="ByteReadOnly" xml:space="preserve">
+    <value>Bajt je jen pro čtení.</value>
+  </data>
+  <data name="EnterTwoHexDigits" xml:space="preserve">
+    <value>Zadejte dvě šestnáctkové číslice.</value>
+  </data>
+  <data name="StatusEndOfData" xml:space="preserve">
+    <value>{0}, konec dat</value>
+  </data>
+  <data name="StatusByte" xml:space="preserve">
+    <value>{0}, posun {1:X}, bajt {2}</value>
+  </data>
+  <data name="StatusWithDetail" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="StatusSelectionLength" xml:space="preserve">
+    <value>Vybráno bajtů: {0:N0}</value>
+  </data>
+  <data name="StatusLowDigit" xml:space="preserve">
+    <value>nižší číslice</value>
+  </data>
+  <data name="StatusHighDigit" xml:space="preserve">
+    <value>vyšší číslice</value>
+  </data>
+  <data name="StatusReadOnly" xml:space="preserve">
+    <value>jen pro čtení</value>
+  </data>
+  <data name="StatusFixedLength" xml:space="preserve">
+    <value>pevná délka</value>
+  </data>
+  <data name="StatusMaximumLength" xml:space="preserve">
+    <value>maximální délka v bajtech: {0:N0}</value>
+  </data>
+  <data name="StatusAppend" xml:space="preserve">
+    <value>psaním přidáte data na konec</value>
+  </data>
+  <data name="PasteInvalidAscii" xml:space="preserve">
+    <value>Vložte tisknutelné znaky ASCII.</value>
+  </data>
+  <data name="PasteInvalidHex" xml:space="preserve">
+    <value>Vložte celé dvojice šestnáctkových číslic.</value>
+  </data>
+  <data name="PasteBeyondEnd" xml:space="preserve">
+    <value>Vložené bajty by přesáhly konec dokumentu.</value>
+  </data>
+  <data name="PasteMaximumLength" xml:space="preserve">
+    <value>Počet vložených bajtů: {0:N0}. Maximální délka v bajtech: {1:N0}.</value>
+  </data>
+  <data name="PasteDecodeFailed" xml:space="preserve">
+    <value>Data ze schránky se nepodařilo dekódovat.</value>
+  </data>
+  <data name="SampleShowHighlights" xml:space="preserve">
+    <value>Zobrazit zvýrazněné rozsahy</value>
+    <comment>Toggle in the Hex Editor Gallery example.</comment>
+  </data>
+  <data name="SampleBytesPerRow" xml:space="preserve">
+    <value>Bajtů na řádek</value>
+  </data>
+  <data name="SampleActualBytesPerRow" xml:space="preserve">
+    <value>Bajtů na řádek ({0})</value>
+    <comment>{0} is the number of bytes that fit in a full row.</comment>
+  </data>
+  <data name="SampleFitWidth" xml:space="preserve">
+    <value>Automaticky (podle šířky)</value>
+  </data>
+  <data name="SamplePowerOfTwo" xml:space="preserve">
+    <value>Automaticky (mocnina 2)</value>
+  </data>
+  <data name="SampleMultipleOfEight" xml:space="preserve">
+    <value>Automaticky (násobek 8)</value>
+  </data>
+  <data name="SampleColumnBands" xml:space="preserve">
+    <value>Pruhování sloupců</value>
+  </data>
+  <data name="SampleBandsOff" xml:space="preserve">
+    <value>Vypnuto</value>
+  </data>
+  <data name="SampleBandsByByte" xml:space="preserve">
+    <value>Po bajtech</value>
+  </data>
+  <data name="SampleBandsByFour" xml:space="preserve">
+    <value>Po čtyřech</value>
+  </data>
+  <data name="SampleSeparatorInterval" xml:space="preserve">
+    <value>Bajtů mezi oddělovači</value>
+  </data>
+  <data name="SampleShowCurrentPosition" xml:space="preserve">
+    <value>Zvýraznit aktuální řádek a sloupec</value>
+  </data>
+</root>

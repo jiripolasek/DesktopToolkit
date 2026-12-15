@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ColumnListSelectItem" xml:space="preserve"><value>항목 선택</value></data>
+  <data name="ColumnListSelectNamedItem" xml:space="preserve"><value>{0} 선택</value></data>
+  <data name="ColumnListSelectAll" xml:space="preserve"><value>모든 항목 선택</value></data>
+  <data name="ColumnListSelectAllHelp" xml:space="preserve"><value>모든 항목 선택 또는 선택 해제</value></data>
+  <data name="ColumnListEditCell" xml:space="preserve"><value>{0} 편집</value></data>
+  <data name="ColumnListResizeColumn" xml:space="preserve"><value>{0} 열 너비 조정</value></data>
+  <data name="ColumnListSortedAscending" xml:space="preserve"><value>오름차순 정렬</value></data>
+  <data name="ColumnListSortedDescending" xml:space="preserve"><value>내림차순 정렬</value></data>
+  <data name="ColumnListUnsorted" xml:space="preserve"><value>정렬 안 됨</value></data>
+  <data name="ColumnListMoveLeft" xml:space="preserve"><value>열을 왼쪽으로 이동</value></data>
+  <data name="ColumnListMoveRight" xml:space="preserve"><value>열을 오른쪽으로 이동</value></data>
+  <data name="ColumnListFitColumn" xml:space="preserve"><value>내용에 맞게 열 너비 조정</value></data>
+  <data name="ColumnListFitAll" xml:space="preserve"><value>내용에 맞게 모든 열 너비 조정</value></data>
+  <data name="ColumnListReset" xml:space="preserve"><value>열 초기화</value></data>
+</root>

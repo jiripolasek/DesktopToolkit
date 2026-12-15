@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PropertyHeader" xml:space="preserve"><value>Eigenschap</value></data>
+  <data name="Properties" xml:space="preserve"><value>Eigenschappen</value></data>
+  <data name="General" xml:space="preserve"><value>Algemeen</value></data>
+  <data name="ValueHeader" xml:space="preserve"><value>Waarde</value></data>
+  <data name="FilterProperties" xml:space="preserve"><value>Eigenschappen filteren</value></data>
+  <data name="ColumnWidth" xml:space="preserve"><value>Breedte van de eigenschapskolom</value></data>
+  <data name="ResizeColumn" xml:space="preserve"><value>Pas de breedte van de eigenschapskolom aan. Gebruik de pijl-links of pijl-rechts wanneer de scheidingslijn de focus heeft.</value></data>
+  <data name="ResetToDefault" xml:space="preserve"><value>Standaardwaarde herstellen</value></data>
+  <data name="ResetProperty" xml:space="preserve"><value>{0} opnieuw instellen</value></data>
+  <data name="HelpTooltip" xml:space="preserve"><value>Help voor eigenschap (F1)</value></data>
+  <data name="HelpFor" xml:space="preserve"><value>Help voor {0}</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>Geen overeenkomende eigenschappen.</value></data>
+  <data name="NoDescriptor" xml:space="preserve"><value>Voor dit object is geen eigenschappenblad gedefinieerd.</value></data>
+  <data name="NoProperties" xml:space="preserve"><value>Geen eigenschappen om weer te geven.</value></data>
+  <data name="Expand" xml:space="preserve"><value>{0} uitvouwen</value></data>
+  <data name="Collapse" xml:space="preserve"><value>{0} samenvouwen</value></data>
+  <data name="ExpandedWhileFiltering" xml:space="preserve"><value>{0}, uitgevouwen tijdens filteren</value></data>
+  <data name="MultipleValues" xml:space="preserve"><value>Meerdere waarden</value></data>
+  <data name="NotSet" xml:space="preserve"><value>Niet ingesteld</value></data>
+  <data name="True" xml:space="preserve"><value>Waar</value></data>
+  <data name="False" xml:space="preserve"><value>Onwaar</value></data>
+  <data name="None" xml:space="preserve"><value>Geen</value></data>
+  <data name="SetToValue" xml:space="preserve"><value>Instellen op {0}</value></data>
+  <data name="SetToNull" xml:space="preserve"><value>Instellen op null</value></data>
+  <data name="ClearValue" xml:space="preserve"><value>{0} instellen op null</value></data>
+  <data name="IncreaseValue" xml:space="preserve"><value>{0} verhogen</value></data>
+  <data name="DecreaseValue" xml:space="preserve"><value>{0} verlagen</value></data>
+</root>

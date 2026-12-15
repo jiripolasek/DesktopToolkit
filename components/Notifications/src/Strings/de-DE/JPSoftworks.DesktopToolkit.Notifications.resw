@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="DismissNotification" xml:space="preserve">
+    <value>Benachrichtigung schließen</value>
+  </data>
+  <data name="DefaultAction" xml:space="preserve">
+    <value>Standardaktion</value>
+  </data>
+  <data name="Progress" xml:space="preserve">
+    <value>Vorgangsfortschritt</value>
+  </data>
+  <data name="Busy" xml:space="preserve">
+    <value>Vorgang läuft</value>
+  </data>
+  <data name="ExpandStack" xml:space="preserve">
+    <value>Benachrichtigungsstapel erweitern</value>
+  </data>
+  <data name="ExpandStackFormat" xml:space="preserve">
+    <value>Alle Benachrichtigungen anzeigen ({0})</value>
+    <comment>{0} is the number of active notifications in the collapsed stack.</comment>
+  </data>
+  <data name="CollapseStackFormat" xml:space="preserve">
+    <value>Benachrichtigungen reduzieren ({0})</value>
+    <comment>{0} is the number of active notifications in the expanded stack.</comment>
+  </data>
+  <data name="ExpandedStackHelp" xml:space="preserve">
+    <value>Während der Durchsicht werden Benachrichtigungen nicht automatisch geschlossen.</value>
+  </data>
+  <data name="CollapsedStackHelp" xml:space="preserve">
+    <value>Erweitern Sie den Stapel, um alle aktiven Benachrichtigungen anzuzeigen.</value>
+  </data>
+  <data name="DismissAll" xml:space="preserve">
+    <value>Alle aktiven Benachrichtigungen schließen</value>
+  </data>
+  <data name="ClearHistory" xml:space="preserve">
+    <value>Verlauf löschen</value>
+  </data>
+  <data name="HistoryTitleFormat" xml:space="preserve">
+    <value>Benachrichtigungsverlauf ({0})</value>
+    <comment>{0} is the number of active and closed notifications shown in history.</comment>
+  </data>
+  <data name="HistoryOmittedFormat" xml:space="preserve">
+    <value>Entfernte ältere Benachrichtigungen: {0}.</value>
+    <comment>{0} is the number of older notifications removed from history.</comment>
+  </data>
+  <data name="HistoryActive" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="HistoryClosed" xml:space="preserve">
+    <value>Geschlossen</value>
+  </data>
+  <data name="HistoryItemFormat" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>{0} is the active or closed status. {1} is the notification's display name.</comment>
+  </data>
+  <data name="NotificationNameFormat" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>{0} is the localized severity label. {1} is the app-provided title.</comment>
+  </data>
+  <data name="ProgressFormat" xml:space="preserve">
+    <value>{0:P0} abgeschlossen</value>
+    <comment>{0} is the completed fraction from 0 to 1, formatted as a percentage.</comment>
+  </data>
+  <data name="ProgressWithMessageFormat" xml:space="preserve">
+    <value>{0} · {1:P0} abgeschlossen</value>
+    <comment>{0} is the app-provided message. {1} is the completed fraction from 0 to 1, formatted as a percentage.</comment>
+  </data>
+  <data name="SeverityNeutral" xml:space="preserve">
+    <value>Benachrichtigung</value>
+    <comment>Generic label for a notification without a severity icon.</comment>
+  </data>
+  <data name="SeverityInformational" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="SeveritySuccess" xml:space="preserve">
+    <value>Erfolg</value>
+  </data>
+  <data name="SeverityWarning" xml:space="preserve">
+    <value>Warnung</value>
+  </data>
+  <data name="SeverityError" xml:space="preserve">
+    <value>Fehler</value>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>Keine aktuellen Benachrichtigungen.</value>
+  </data>
+  <data name="ActionFailedMessage" xml:space="preserve">
+    <value>Die Aktion konnte nicht abgeschlossen werden. Versuchen Sie es erneut.</value>
+  </data>
+</root>

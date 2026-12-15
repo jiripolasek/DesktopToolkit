@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="EditorName" xml:space="preserve">
+    <value>十六进制编辑器</value>
+  </data>
+  <data name="EditorControlType" xml:space="preserve">
+    <value>十六进制编辑器</value>
+  </data>
+  <data name="ViewerControlType" xml:space="preserve">
+    <value>十六进制查看器</value>
+  </data>
+  <data name="KeyboardHelp" xml:space="preserve">
+    <value>使用方向键逐字节移动。按住 Shift 键可选择。按 F6 可在十六进制和 ASCII 之间切换。按 Ctrl+End 可移至末尾。按 Ctrl+G 可转到指定偏移量。按 Ctrl+Shift+C 可复制当前偏移量。</value>
+  </data>
+  <data name="GoToOffsetMenu" xml:space="preserve">
+    <value>转到偏移量…</value>
+  </data>
+  <data name="CopyOffset" xml:space="preserve">
+    <value>复制偏移量</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>撤销</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>重做</value>
+  </data>
+  <data name="CopyHex" xml:space="preserve">
+    <value>复制为十六进制</value>
+  </data>
+  <data name="CopyAscii" xml:space="preserve">
+    <value>复制为 ASCII</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>粘贴</value>
+  </data>
+  <data name="PasteOverwrite" xml:space="preserve">
+    <value>覆盖粘贴</value>
+  </data>
+  <data name="CopyOffsetShortcut" xml:space="preserve">
+    <value>Ctrl+Shift+C</value>
+  </data>
+  <data name="UndoShortcut" xml:space="preserve">
+    <value>Ctrl+Z</value>
+  </data>
+  <data name="RedoShortcut" xml:space="preserve">
+    <value>Ctrl+Y</value>
+  </data>
+  <data name="PasteShortcut" xml:space="preserve">
+    <value>Ctrl+V</value>
+  </data>
+  <data name="PasteOverwriteShortcut" xml:space="preserve">
+    <value>Ctrl+Shift+V</value>
+  </data>
+  <data name="OffsetColumn" xml:space="preserve">
+    <value>偏移量</value>
+  </data>
+  <data name="Ascii" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Hex" xml:space="preserve">
+    <value>十六进制</value>
+  </data>
+  <data name="EmptyMessage" xml:space="preserve">
+    <value>无数据</value>
+  </data>
+  <data name="ScrollRows" xml:space="preserve">
+    <value>滚动字节行</value>
+  </data>
+  <data name="OffsetPrompt" xml:space="preserve">
+    <value>转到字节偏移量（十六进制）</value>
+  </data>
+  <data name="SubmitOffsetName" xml:space="preserve">
+    <value>转到偏移量</value>
+  </data>
+  <data name="Go" xml:space="preserve">
+    <value>转到</value>
+  </data>
+  <data name="CloseOffsetName" xml:space="preserve">
+    <value>关闭“转到偏移量”</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="OffsetToolTip" xml:space="preserve">
+    <value>偏移量 {0} ({1:N0})</value>
+  </data>
+  <data name="OffsetOutOfRange" xml:space="preserve">
+    <value>请输入 0 到 {0:X} 之间的十六进制偏移量。</value>
+  </data>
+  <data name="CopyLimit" xml:space="preserve">
+    <value>要以文本形式复制到剪贴板，请最多选择 1 MiB 的数据。</value>
+  </data>
+  <data name="ByteReadOnly" xml:space="preserve">
+    <value>该字节为只读。</value>
+  </data>
+  <data name="EnterTwoHexDigits" xml:space="preserve">
+    <value>请输入两位十六进制数。</value>
+  </data>
+  <data name="StatusEndOfData" xml:space="preserve">
+    <value>{0}，数据末尾</value>
+  </data>
+  <data name="StatusByte" xml:space="preserve">
+    <value>{0}，偏移量 {1:X}，字节 {2}</value>
+  </data>
+  <data name="StatusWithDetail" xml:space="preserve">
+    <value>{0}，{1}</value>
+  </data>
+  <data name="StatusSelectionLength" xml:space="preserve">
+    <value>已选择 {0:N0} 个字节</value>
+  </data>
+  <data name="StatusLowDigit" xml:space="preserve">
+    <value>低位数字</value>
+  </data>
+  <data name="StatusHighDigit" xml:space="preserve">
+    <value>高位数字</value>
+  </data>
+  <data name="StatusReadOnly" xml:space="preserve">
+    <value>只读</value>
+  </data>
+  <data name="StatusFixedLength" xml:space="preserve">
+    <value>固定长度</value>
+  </data>
+  <data name="StatusMaximumLength" xml:space="preserve">
+    <value>最大长度为 {0:N0} 个字节</value>
+  </data>
+  <data name="StatusAppend" xml:space="preserve">
+    <value>键入以追加</value>
+  </data>
+  <data name="PasteInvalidAscii" xml:space="preserve">
+    <value>请粘贴可打印的 ASCII 字符。</value>
+  </data>
+  <data name="PasteInvalidHex" xml:space="preserve">
+    <value>请成对粘贴十六进制数字。</value>
+  </data>
+  <data name="PasteBeyondEnd" xml:space="preserve">
+    <value>粘贴的字节将超出文档末尾。</value>
+  </data>
+  <data name="PasteMaximumLength" xml:space="preserve">
+    <value>已粘贴 {0:N0} 个字节。最大长度为 {1:N0} 个字节。</value>
+  </data>
+  <data name="PasteDecodeFailed" xml:space="preserve">
+    <value>无法解码剪贴板数据。</value>
+  </data>
+  <data name="SampleShowHighlights" xml:space="preserve">
+    <value>显示突出显示的范围</value>
+    <comment>Toggle in the Hex Editor Gallery example.</comment>
+  </data>
+  <data name="SampleBytesPerRow" xml:space="preserve">
+    <value>每行字节数</value>
+  </data>
+  <data name="SampleActualBytesPerRow" xml:space="preserve">
+    <value>每行字节数（{0}）</value>
+    <comment>{0} is the number of bytes that fit in a full row.</comment>
+  </data>
+  <data name="SampleFitWidth" xml:space="preserve">
+    <value>自动（适应宽度）</value>
+  </data>
+  <data name="SamplePowerOfTwo" xml:space="preserve">
+    <value>自动（2 的幂）</value>
+  </data>
+  <data name="SampleMultipleOfEight" xml:space="preserve">
+    <value>自动（8 的倍数）</value>
+  </data>
+  <data name="SampleColumnBands" xml:space="preserve">
+    <value>列条带</value>
+  </data>
+  <data name="SampleBandsOff" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="SampleBandsByByte" xml:space="preserve">
+    <value>每个字节</value>
+  </data>
+  <data name="SampleBandsByFour" xml:space="preserve">
+    <value>每四个字节一组</value>
+  </data>
+  <data name="SampleSeparatorInterval" xml:space="preserve">
+    <value>分隔符之间的字节数</value>
+  </data>
+  <data name="SampleShowCurrentPosition" xml:space="preserve">
+    <value>突出显示当前行和列</value>
+  </data>
+</root>
