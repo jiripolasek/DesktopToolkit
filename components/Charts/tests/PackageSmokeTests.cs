@@ -40,8 +40,9 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Diagnostics;
 internal static class PackageSmokeTests
 {
     private static readonly List<string> Checks = [];
-    private const string ChartCatalog = "JPSoftworks.DesktopToolkit.Charts";
-    private static readonly GalleryStrings ChartText = new(ChartCatalog);
+    private const string ChartCatalog = "JPSoftworks.DesktopToolkit.Controls.Charts/JPSoftworks.DesktopToolkit.Charts";
+    private static GalleryStrings? _chartText;
+    private static GalleryStrings ChartText => _chartText ??= new(ChartCatalog);
 
     internal static async Task RunAsync(MainWindow window, string resultPath)
     {
@@ -833,9 +834,10 @@ internal static class PackageSmokeTests
         var controls = resources.MainResourceMap.GetSubtree(ChartCatalog);
         var samples = resources.MainResourceMap.GetSubtree("JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources");
         Assert(controls.GetValue("NoData", czech).ValueAsString != ChartText.English("NoData")
+            && controls.GetValue("SelectionCleared", czech).ValueAsString != ChartText.English("SelectionCleared")
             && controls.GetValue("FunnelChartName", czech).ValueAsString == samples.GetValue("FunnelChartPage/Title", czech).ValueAsString
             && controls.GetValue("MinuteTickFormat", czech).ValueAsString == ChartText.English("MinuteTickFormat"),
-            "The host supplies localized controls, matches the sample names and falls back to neutral tick patterns");
+            "The Charts package localizes control and selection text, matches the sample name and preserves the tick format");
     }
 
     private static void VerifyFlowChartAutomationNames()
