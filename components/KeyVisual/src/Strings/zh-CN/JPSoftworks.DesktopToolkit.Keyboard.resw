@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="SaveButtonText" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="ReplaceButtonText" xml:space="preserve">
+    <value>替换</value>
+  </data>
+  <data name="DialogTitle" xml:space="preserve">
+    <value>编辑键盘快捷键</value>
+  </data>
+  <data name="AssignButtonText" xml:space="preserve">
+    <value>分配快捷键</value>
+  </data>
+  <data name="EditButtonText" xml:space="preserve">
+    <value>编辑快捷键</value>
+  </data>
+  <data name="CancelButtonText" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="UseDefaultButtonText" xml:space="preserve">
+    <value>使用默认值</value>
+  </data>
+  <data name="ClearButtonText" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="CaptureName" xml:space="preserve">
+    <value>快捷键输入</value>
+  </data>
+  <data name="UnassignedText" xml:space="preserve">
+    <value>未分配快捷键</value>
+  </data>
+  <data name="CaptureInstructions" xml:space="preserve">
+    <value>请同时按下一个键和 Ctrl、Alt、Shift 或 Windows 键。</value>
+  </data>
+  <data name="CaptureWithWindowsKeyInstructions" xml:space="preserve">
+    <value>请按一个键或组合键。系统会自动添加 Windows 键。</value>
+  </data>
+  <data name="AltGrWarning" xml:space="preserve">
+    <value>在某些键盘布局中，Ctrl+Alt 可能与 AltGr 冲突。</value>
+  </data>
+  <data name="ConflictMessageFormat" xml:space="preserve">
+    <value>已分配给“{0}”。</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ReplaceableConflictMessageFormat" xml:space="preserve">
+    <value>已分配给“{0}”。选择“{1}”可重新分配。</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="CheckingMessage" xml:space="preserve">
+    <value>正在检查快捷键...</value>
+  </data>
+  <data name="CheckFailedMessage" xml:space="preserve">
+    <value>无法检查此快捷键。请选择其他快捷键或重新打开编辑器。</value>
+  </data>
+  <data name="ReplacingMessageFormat" xml:space="preserve">
+    <value>正在替换“{0}”的快捷键...</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ReplacementFailedMessageFormat" xml:space="preserve">
+    <value>无法替换“{0}”的快捷键。请重试或选择其他快捷键。</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="KeyAccept" xml:space="preserve">
+    <value>接受</value>
+  </data>
+  <data name="KeyAdd" xml:space="preserve">
+    <value>加号</value>
+  </data>
+  <data name="KeyAlt" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="KeyApplication" xml:space="preserve">
+    <value>应用程序</value>
+  </data>
+  <data name="KeyBackspace" xml:space="preserve">
+    <value>退格</value>
+  </data>
+  <data name="KeyCancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="KeyCapitalLock" xml:space="preserve">
+    <value>大写锁定</value>
+  </data>
+  <data name="KeyClear" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="KeyConvert" xml:space="preserve">
+    <value>转换</value>
+  </data>
+  <data name="KeyCtrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyDecimal" xml:space="preserve">
+    <value>小数点</value>
+  </data>
+  <data name="KeyDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="KeyDivide" xml:space="preserve">
+    <value>除号</value>
+  </data>
+  <data name="KeyDown" xml:space="preserve">
+    <value>向下</value>
+  </data>
+  <data name="KeyEnd" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="KeyEnter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="KeyEscape" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="KeyExecute" xml:space="preserve">
+    <value>执行</value>
+  </data>
+  <data name="KeyFavorites" xml:space="preserve">
+    <value>收藏夹</value>
+  </data>
+  <data name="KeyFinal" xml:space="preserve">
+    <value>最终确认</value>
+  </data>
+  <data name="KeyGamepadA" xml:space="preserve">
+    <value>手柄 A</value>
+  </data>
+  <data name="KeyGamepadB" xml:space="preserve">
+    <value>手柄 B</value>
+  </data>
+  <data name="KeyGamepadDPadDown" xml:space="preserve">
+    <value>方向键：向下</value>
+  </data>
+  <data name="KeyGamepadDPadLeft" xml:space="preserve">
+    <value>方向键：向左</value>
+  </data>
+  <data name="KeyGamepadDPadRight" xml:space="preserve">
+    <value>方向键：向右</value>
+  </data>
+  <data name="KeyGamepadDPadUp" xml:space="preserve">
+    <value>方向键：向上</value>
+  </data>
+  <data name="KeyGamepadLeftShoulder" xml:space="preserve">
+    <value>左肩键</value>
+  </data>
+  <data name="KeyGamepadLeftThumbstickButton" xml:space="preserve">
+    <value>按下左摇杆</value>
+  </data>
+  <data name="KeyGamepadLeftThumbstickDown" xml:space="preserve">
+    <value>左摇杆：向下</value>
+  </data>
+  <data name="KeyGamepadLeftThumbstickLeft" xml:space="preserve">
+    <value>左摇杆：向左</value>
+  </data>
+  <data name="KeyGamepadLeftThumbstickRight" xml:space="preserve">
+    <value>左摇杆：向右</value>
+  </data>
+  <data name="KeyGamepadLeftThumbstickUp" xml:space="preserve">
+    <value>左摇杆：向上</value>
+  </data>
+  <data name="KeyGamepadLeftTrigger" xml:space="preserve">
+    <value>左扳机</value>
+  </data>
+  <data name="KeyGamepadMenu" xml:space="preserve">
+    <value>手柄 菜单</value>
+  </data>
+  <data name="KeyGamepadRightShoulder" xml:space="preserve">
+    <value>右肩键</value>
+  </data>
+  <data name="KeyGamepadRightThumbstickButton" xml:space="preserve">
+    <value>按下右摇杆</value>
+  </data>
+  <data name="KeyGamepadRightThumbstickDown" xml:space="preserve">
+    <value>右摇杆：向下</value>
+  </data>
+  <data name="KeyGamepadRightThumbstickLeft" xml:space="preserve">
+    <value>右摇杆：向左</value>
+  </data>
+  <data name="KeyGamepadRightThumbstickRight" xml:space="preserve">
+    <value>右摇杆：向右</value>
+  </data>
+  <data name="KeyGamepadRightThumbstickUp" xml:space="preserve">
+    <value>右摇杆：向上</value>
+  </data>
+  <data name="KeyGamepadRightTrigger" xml:space="preserve">
+    <value>右扳机</value>
+  </data>
+  <data name="KeyGamepadView" xml:space="preserve">
+    <value>手柄 视图</value>
+  </data>
+  <data name="KeyGamepadX" xml:space="preserve">
+    <value>手柄 X</value>
+  </data>
+  <data name="KeyGamepadY" xml:space="preserve">
+    <value>手柄 Y</value>
+  </data>
+  <data name="KeyGoBack" xml:space="preserve">
+    <value>后退</value>
+  </data>
+  <data name="KeyGoForward" xml:space="preserve">
+    <value>前进</value>
+  </data>
+  <data name="KeyGoHome" xml:space="preserve">
+    <value>主页</value>
+  </data>
+  <data name="KeyHangul" xml:space="preserve">
+    <value>韩文</value>
+  </data>
+  <data name="KeyHanja" xml:space="preserve">
+    <value>朝鲜汉字</value>
+  </data>
+  <data name="KeyHelp" xml:space="preserve">
+    <value>帮助</value>
+  </data>
+  <data name="KeyHome" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="KeyInsert" xml:space="preserve">
+    <value>插入</value>
+  </data>
+  <data name="KeyJunja" xml:space="preserve">
+    <value>全角</value>
+  </data>
+  <data name="KeyKana" xml:space="preserve">
+    <value>假名</value>
+  </data>
+  <data name="KeyKanji" xml:space="preserve">
+    <value>汉字</value>
+  </data>
+  <data name="KeyLeft" xml:space="preserve">
+    <value>向左</value>
+  </data>
+  <data name="KeyLeftButton" xml:space="preserve">
+    <value>鼠标左键</value>
+  </data>
+  <data name="KeyMiddleButton" xml:space="preserve">
+    <value>鼠标中键</value>
+  </data>
+  <data name="KeyModeChange" xml:space="preserve">
+    <value>切换模式</value>
+  </data>
+  <data name="KeyMultiply" xml:space="preserve">
+    <value>乘号</value>
+  </data>
+  <data name="KeyNavigationAccept" xml:space="preserve">
+    <value>导航：接受</value>
+  </data>
+  <data name="KeyNavigationCancel" xml:space="preserve">
+    <value>导航：取消</value>
+  </data>
+  <data name="KeyNavigationDown" xml:space="preserve">
+    <value>导航：向下</value>
+  </data>
+  <data name="KeyNavigationLeft" xml:space="preserve">
+    <value>导航：向左</value>
+  </data>
+  <data name="KeyNavigationMenu" xml:space="preserve">
+    <value>导航：菜单</value>
+  </data>
+  <data name="KeyNavigationRight" xml:space="preserve">
+    <value>导航：向右</value>
+  </data>
+  <data name="KeyNavigationUp" xml:space="preserve">
+    <value>导航：向上</value>
+  </data>
+  <data name="KeyNavigationView" xml:space="preserve">
+    <value>导航：视图</value>
+  </data>
+  <data name="KeyNonConvert" xml:space="preserve">
+    <value>不转换</value>
+  </data>
+  <data name="KeyNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="KeyNumberKeyLock" xml:space="preserve">
+    <value>数字锁定</value>
+  </data>
+  <data name="KeyPageDown" xml:space="preserve">
+    <value>向下翻页</value>
+  </data>
+  <data name="KeyPageUp" xml:space="preserve">
+    <value>向上翻页</value>
+  </data>
+  <data name="KeyPause" xml:space="preserve">
+    <value>暂停</value>
+  </data>
+  <data name="KeyPrint" xml:space="preserve">
+    <value>打印</value>
+  </data>
+  <data name="KeyRefresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="KeyRight" xml:space="preserve">
+    <value>向右</value>
+  </data>
+  <data name="KeyRightButton" xml:space="preserve">
+    <value>鼠标右键</value>
+  </data>
+  <data name="KeyScroll" xml:space="preserve">
+    <value>滚动锁定</value>
+  </data>
+  <data name="KeySearch" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="KeySelect" xml:space="preserve">
+    <value>选择</value>
+  </data>
+  <data name="KeySeparator" xml:space="preserve">
+    <value>分隔符</value>
+  </data>
+  <data name="KeyShift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="KeySleep" xml:space="preserve">
+    <value>睡眠</value>
+  </data>
+  <data name="KeySnapshot" xml:space="preserve">
+    <value>截屏</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>空格</value>
+  </data>
+  <data name="KeyStop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="KeySubtract" xml:space="preserve">
+    <value>减号</value>
+  </data>
+  <data name="KeyTab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="KeyUp" xml:space="preserve">
+    <value>向上</value>
+  </data>
+  <data name="KeyWindows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="KeyXButton1" xml:space="preserve">
+    <value>鼠标按键 X1</value>
+  </data>
+  <data name="KeyXButton2" xml:space="preserve">
+    <value>鼠标按键 X2</value>
+  </data>
+  <data name="NumberPadKeyFormat" xml:space="preserve">
+    <value>数字键盘 {0}</value>
+    <comment>{0} is the numeric keypad digit.</comment>
+  </data>
+  <data name="ShortcutSeparator" xml:space="preserve">
+    <value> + </value>
+  </data>
+</root>

@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="BarChartName" xml:space="preserve">
+    <value>Grafico a barre</value>
+  </data>
+  <data name="BarDescriptionFormat" xml:space="preserve">
+    <value>{0}, {1}: {2}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ChartLegendName" xml:space="preserve">
+    <value>Legenda del grafico</value>
+  </data>
+  <data name="ChartOverviewName" xml:space="preserve">
+    <value>Panoramica del grafico</value>
+  </data>
+  <data name="ChildDetailsPending" xml:space="preserve">
+    <value>In attesa dei dettagli degli elementi figlio</value>
+  </data>
+  <data name="FunnelChartName" xml:space="preserve">
+    <value>Grafico a imbuto</value>
+  </data>
+  <data name="FunnelFirstStageFormat" xml:space="preserve">
+    <value>{0:P1} della prima fase</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="FunnelPreviousStageFormat" xml:space="preserve">
+    <value>{0:P1} della fase precedente</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="GaugeRangeFormat" xml:space="preserve">
+    <value>Intervallo: {0} - {1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="GaugeThresholdFormat" xml:space="preserve">
+    <value>{0}: {1} - {2}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="GaugeValueFormat" xml:space="preserve">
+    <value>Valore: {0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="GaugeValueWithStatusFormat" xml:space="preserve">
+    <value>Valore: {0} ({1})</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="HeatmapColumnFormat" xml:space="preserve">
+    <value>Colonna {0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="HeatmapName" xml:space="preserve">
+    <value>Mappa di calore</value>
+  </data>
+  <data name="HeatmapRowFormat" xml:space="preserve">
+    <value>Riga {0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="HierarchyShareFormat" xml:space="preserve">
+    <value>{0} ({1:P1} di {2})</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="IcicleChartName" xml:space="preserve">
+    <value>Grafico a ghiaccioli</value>
+  </data>
+  <data name="LabelValueFormat" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="LineChartName" xml:space="preserve">
+    <value>Grafico a linee</value>
+  </data>
+  <data name="ListPairFormat" xml:space="preserve">
+    <value>{0}, {1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="LiveGraphNow" xml:space="preserve">
+    <value>Ora</value>
+  </data>
+  <data name="LiveGraphSecondsAgoFormat" xml:space="preserve">
+    <value>{0:0.0} s fa</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>Nessun dato</value>
+  </data>
+  <data name="RadialGaugeName" xml:space="preserve">
+    <value>Indicatore radiale</value>
+  </data>
+  <data name="ReadOnlyUsageBar" xml:space="preserve">
+    <value>VerticalUsageBar è un indicatore di valore di sola lettura.</value>
+  </data>
+  <data name="SankeyChartName" xml:space="preserve">
+    <value>Diagramma di Sankey</value>
+  </data>
+  <data name="SankeyInflowFormat" xml:space="preserve">
+    <value>Ingresso: {0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="SankeyLinkFormat" xml:space="preserve">
+    <value>Da {0} a {1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="SankeyOutflowFormat" xml:space="preserve">
+    <value>Uscita: {0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ScatterChartName" xml:space="preserve">
+    <value>Grafico a dispersione</value>
+  </data>
+  <data name="ScatterPointFormat" xml:space="preserve">
+    <value>{0} / {1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ScatterPointTitleFormat" xml:space="preserve">
+    <value>{0} - {1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ScatterXReadout" xml:space="preserve">
+    <value>X: {0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ScatterYReadout" xml:space="preserve">
+    <value>Y: {0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="SliceDescriptionFormat" xml:space="preserve">
+    <value>{0}: {1} ({2})</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="SliceLegendName" xml:space="preserve">
+    <value>Legenda delle sezioni</value>
+  </data>
+  <data name="SpiderChartName" xml:space="preserve">
+    <value>Grafico radar</value>
+  </data>
+  <data name="StackedAreaNeedsMatchingCoordinates" xml:space="preserve">
+    <value>Il grafico ad aree in pila richiede le stesse coordinate X in tutte le serie.</value>
+  </data>
+  <data name="SunburstChartName" xml:space="preserve">
+    <value>Grafico radiale</value>
+  </data>
+  <data name="ThresholdLabel" xml:space="preserve">
+    <value>Soglia</value>
+  </data>
+  <data name="TreemapChartName" xml:space="preserve">
+    <value>Mappa ad albero</value>
+  </data>
+  <data name="ValueLabel" xml:space="preserve">
+    <value>Valore</value>
+  </data>
+  <data name="ValueWithShareFormat" xml:space="preserve">
+    <value>{0} ({1:P1})</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ZoomBeforeScrolling" xml:space="preserve">
+    <value>Ingrandisci il grafico prima di scorrere.</value>
+  </data>
+  <data name="UtcTooltipTimeFormat" xml:space="preserve">
+    <value>yyyy-MM-dd HH:mm:ss.FFFFFFF 'UTC'</value>
+    <comment>Use .NET custom date and time format specifiers. Keep the UTC designation.</comment>
+  </data>
+  <data name="SubMillisecondTickFormat" xml:space="preserve">
+    <value>HH:mm:ss.fffffff</value>
+  </data>
+  <data name="MillisecondTickFormat" xml:space="preserve">
+    <value>HH:mm:ss.fff</value>
+  </data>
+  <data name="SecondTickFormat" xml:space="preserve">
+    <value>HH:mm:ss</value>
+  </data>
+  <data name="MinuteTickFormat" xml:space="preserve">
+    <value>HH:mm</value>
+  </data>
+  <data name="DateAndTimeTickFormat" xml:space="preserve">
+    <value>d MMM HH:mm</value>
+  </data>
+  <data name="DateTickFormat" xml:space="preserve">
+    <value>d MMM yyyy</value>
+  </data>
+  <data name="HierarchyPathSeparator" xml:space="preserve">
+    <value> / </value>
+  </data>
+</root>

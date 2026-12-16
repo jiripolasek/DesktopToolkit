@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Document" xml:space="preserve"><value>Markdown 文档</value></data>
+  <data name="ParagraphStyle" xml:space="preserve"><value>段落样式</value></data>
+  <data name="Paragraph" xml:space="preserve"><value>段落</value></data>
+  <data name="HeadingFormat" xml:space="preserve"><value>标题 {0}</value></data>
+  <data name="Strike" xml:space="preserve"><value>删除线</value></data>
+  <data name="Code" xml:space="preserve"><value>行内代码</value></data>
+  <data name="FrontMatter" xml:space="preserve"><value>文档元数据</value></data>
+  <data name="MetadataStyle" xml:space="preserve"><value>元数据</value></data>
+  <data name="RemoveMetadata" xml:space="preserve"><value>删除文档元数据</value></data>
+  <data name="AddMetadataField" xml:space="preserve"><value>添加元数据字段</value></data>
+  <data name="RemoveMetadataField" xml:space="preserve"><value>删除字段“{0}”</value></data>
+  <data name="EditMetadataSource" xml:space="preserve"><value>编辑文档元数据</value></data>
+  <data name="MetadataYaml" xml:space="preserve"><value>YAML 字段</value></data>
+  <data name="InvalidMetadata" xml:space="preserve"><value>请输入包含字段名和值的 YAML 映射。</value></data>
+  <data name="Syntax" xml:space="preserve"><value>Markdown 语法</value></data>
+  <data name="Bullets" xml:space="preserve"><value>项目符号列表</value></data>
+  <data name="Numbered" xml:space="preserve"><value>编号列表</value></data>
+  <data name="Undo" xml:space="preserve"><value>撤销</value></data>
+  <data name="Redo" xml:space="preserve"><value>重做</value></data>
+  <data name="Link" xml:space="preserve"><value>链接</value></data>
+  <data name="Image" xml:space="preserve"><value>图像</value></data>
+  <data name="CopyCode" xml:space="preserve"><value>复制代码</value></data>
+  <data name="CopyCodeLanguage" xml:space="preserve"><value>复制 {0} 代码</value></data>
+  <data name="CodeBlockMoreOptions" xml:space="preserve"><value>更多代码块选项</value></data>
+  <data name="CodeWordWrap" xml:space="preserve"><value>自动换行</value></data>
+  <data name="WrapCodeLines" xml:space="preserve"><value>在此编辑器的所有代码块中自动换行</value></data>
+  <data name="CodeLineNumbers" xml:space="preserve"><value>行号</value></data>
+  <data name="ShowCodeLineNumbers" xml:space="preserve"><value>为表格外的每个代码块显示行号</value></data>
+  <data name="CodeHorizontalScroll" xml:space="preserve"><value>水平滚动代码</value></data>
+  <data name="CodeCopied" xml:space="preserve"><value>已复制</value></data>
+  <data name="CopyImage" xml:space="preserve"><value>复制图像</value></data>
+  <data name="CopyEmojiShortcode" xml:space="preserve"><value>复制表情符号短代码</value></data>
+  <data name="CopyImageAsMarkdown" xml:space="preserve"><value>将图像复制为 Markdown</value></data>
+  <data name="CopyImageAddress" xml:space="preserve"><value>复制图像地址</value></data>
+  <data name="CopyLinkAddress" xml:space="preserve"><value>复制链接地址</value></data>
+  <data name="CopyAlternativeText" xml:space="preserve"><value>复制替代文本</value></data>
+  <data name="CopyTitle" xml:space="preserve"><value>复制标题</value></data>
+  <data name="CopyTable" xml:space="preserve"><value>复制表格</value></data>
+  <data name="CopyRow" xml:space="preserve"><value>复制行</value></data>
+  <data name="CopyColumn" xml:space="preserve"><value>复制列</value></data>
+  <data name="SelectTable" xml:space="preserve"><value>选择表格</value></data>
+  <data name="MoveTable" xml:space="preserve"><value>移动表格</value></data>
+  <data name="TableEdgeHelp" xml:space="preserve"><value>打开以查看命令，或拖动以重新排序。</value></data>
+  <data name="InsertRowHere" xml:space="preserve"><value>在此处插入行</value></data>
+  <data name="InsertColumnHere" xml:space="preserve"><value>在此处插入列</value></data>
+  <data name="BlockScopeHelp" xml:space="preserve"><value>单击以选择此块。拖动以移动，或右键单击以查看命令。</value></data>
+  <data name="BlockGripHelp" xml:space="preserve"><value>单击以选择，再次单击以选择外层块。拖动以移动，或右键单击以查看命令。</value></data>
+  <data name="HeaderRowActions" xml:space="preserve"><value>标题行操作</value></data>
+  <data name="RowActions" xml:space="preserve"><value>第 {0} 行的操作</value></data>
+  <data name="ColumnActions" xml:space="preserve"><value>第 {0} 列的操作</value></data>
+  <data name="AddCellParagraph" xml:space="preserve"><value>向单元格添加段落</value></data>
+  <data name="ContainingTable" xml:space="preserve"><value>所在表格</value></data>
+  <data name="InsertRowAbove" xml:space="preserve"><value>在上方插入行</value></data>
+  <data name="InsertRowBelow" xml:space="preserve"><value>在下方插入行</value></data>
+  <data name="InsertColumnLeft" xml:space="preserve"><value>在左侧插入列</value></data>
+  <data name="InsertColumnRight" xml:space="preserve"><value>在右侧插入列</value></data>
+  <data name="MoveTableUp" xml:space="preserve"><value>向上移动表格</value></data>
+  <data name="MoveTableDown" xml:space="preserve"><value>向下移动表格</value></data>
+  <data name="MoveRowUp" xml:space="preserve"><value>向上移动行</value></data>
+  <data name="MoveRowDown" xml:space="preserve"><value>向下移动行</value></data>
+  <data name="MoveColumnLeft" xml:space="preserve"><value>向左移动列</value></data>
+  <data name="MoveColumnRight" xml:space="preserve"><value>向右移动列</value></data>
+  <data name="Table" xml:space="preserve"><value>表格</value></data>
+  <data name="CellText" xml:space="preserve"><value>普通文本</value></data>
+  <data name="ThematicBreak" xml:space="preserve"><value>水平线</value></data>
+  <data name="TaskList" xml:space="preserve"><value>任务列表</value></data>
+  <data name="Task" xml:space="preserve"><value>任务</value></data>
+  <data name="ToggleTask" xml:space="preserve"><value>任务已完成</value></data>
+  <data name="Quote" xml:space="preserve"><value>引用块</value></data>
+  <data name="CodeBlock" xml:space="preserve"><value>代码块</value></data>
+  <data name="HtmlDiv" xml:space="preserve"><value>HTML div 元素</value></data>
+  <data name="Note" xml:space="preserve"><value>注释</value></data>
+  <data name="Tip" xml:space="preserve"><value>提示</value></data>
+  <data name="Important" xml:space="preserve"><value>重要</value></data>
+  <data name="Warning" xml:space="preserve"><value>警告</value></data>
+  <data name="Caution" xml:space="preserve"><value>注意</value></data>
+  <data name="LinkText" xml:space="preserve"><value>链接文本</value></data>
+  <data name="OpenLink" xml:space="preserve"><value>打开链接</value></data>
+  <data name="AltText" xml:space="preserve"><value>替代文本</value></data>
+  <data name="Address" xml:space="preserve"><value>地址或相对路径</value></data>
+  <data name="ReplaceResourceAddress" xml:space="preserve"><value>替换地址（可选）</value></data>
+  <data name="KeepCurrentImage" xml:space="preserve"><value>保留当前图像</value></data>
+  <data name="KeepCurrentLink" xml:space="preserve"><value>保留当前链接</value></data>
+  <data name="OptionalTitle" xml:space="preserve"><value>标题（可选）</value></data>
+  <data name="Insert" xml:space="preserve"><value>插入</value></data>
+  <data name="IncreaseQuoteLevel" xml:space="preserve"><value>提高引用级别</value></data>
+  <data name="DecreaseQuoteLevel" xml:space="preserve"><value>降低引用级别</value></data>
+  <data name="WrapDiv" xml:space="preserve"><value>用 div 包裹</value></data>
+  <data name="UnwrapDiv" xml:space="preserve"><value>移除外层 div</value></data>
+  <data name="CollapsibleSection" xml:space="preserve"><value>可折叠部分</value></data>
+  <data name="OpenByDefault" xml:space="preserve"><value>默认展开</value></data>
+  <data name="BlockActions" xml:space="preserve"><value>块操作</value></data>
+  <data name="Apply" xml:space="preserve"><value>应用</value></data>
+  <data name="Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="DeleteRow" xml:space="preserve"><value>删除行</value></data>
+  <data name="DeleteColumn" xml:space="preserve"><value>删除列</value></data>
+  <data name="ColumnFormat" xml:space="preserve"><value>第 {0} 列</value></data>
+  <data name="DefaultAlignment" xml:space="preserve"><value>默认</value></data>
+  <data name="BlockAlignment" xml:space="preserve"><value>块对齐方式</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>左对齐</value></data>
+  <data name="AlignCenter" xml:space="preserve"><value>居中</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>右对齐</value></data>
+  <data name="HeaderCell" xml:space="preserve"><value>标题行，第 {0} 列</value></data>
+  <data name="BodyCell" xml:space="preserve"><value>第 {0} 行，第 {1} 列</value></data>
+  <data name="BlockGripName" xml:space="preserve"><value>{0}的操作</value></data>
+  <data name="SelectBlock" xml:space="preserve"><value>选择块</value></data>
+  <data name="SelectEntireList" xml:space="preserve"><value>选择整个列表</value></data>
+  <data name="ListItem" xml:space="preserve"><value>列表项</value></data>
+  <data name="DefinitionList" xml:space="preserve"><value>定义列表</value></data>
+  <data name="DefinitionEntry" xml:space="preserve"><value>定义条目</value></data>
+  <data name="DefinitionTerm" xml:space="preserve"><value>术语</value></data>
+  <data name="TextFormatting" xml:space="preserve"><value>文本格式</value></data>
+  <data name="Superscript" xml:space="preserve"><value>上标</value></data>
+  <data name="Subscript" xml:space="preserve"><value>下标</value></data>
+  <data name="Underline" xml:space="preserve"><value>下划线</value></data>
+  <data name="DefinitionDescription" xml:space="preserve"><value>说明</value></data>
+  <data name="AddDefinitionTerm" xml:space="preserve"><value>添加另一个术语</value></data>
+  <data name="AddDefinitionDescription" xml:space="preserve"><value>添加另一条说明</value></data>
+  <data name="AlertBlock" xml:space="preserve"><value>提醒</value></data>
+  <data name="CodeLanguage" xml:space="preserve"><value>代码语言</value></data>
+  <data name="ChangeCodeLanguage" xml:space="preserve"><value>更改代码语言，{0}</value></data>
+  <data name="CodeLanguagePlaceholder" xml:space="preserve"><value>输入语言标识符</value></data>
+  <data name="CodePlainText" xml:space="preserve"><value>纯文本</value></data>
+  <data name="ChangeAlertType" xml:space="preserve"><value>更改提醒类型，{0}</value></data>
+  <data name="AlertType" xml:space="preserve"><value>提醒类型</value></data>
+  <data name="OtherBlockStyles" xml:space="preserve"><value>其他块样式</value></data>
+  <data name="HtmlBlock" xml:space="preserve"><value>HTML 块</value></data>
+  <data name="HorizontalRule" xml:space="preserve"><value>水平线</value></data>
+  <data name="MoveBlockUp" xml:space="preserve"><value>向上移动块</value></data>
+  <data name="MoveBlockDown" xml:space="preserve"><value>向下移动块</value></data>
+  <data name="CanvasOpenLink" xml:space="preserve"><value>打开链接</value></data>
+  <data name="Footnote" xml:space="preserve"><value>脚注</value></data>
+  <data name="InsertFootnote" xml:space="preserve"><value>插入脚注</value></data>
+  <data name="GoToFootnote" xml:space="preserve"><value>转到脚注</value></data>
+  <data name="GoToFootnoteNumber" xml:space="preserve"><value>转到脚注 {0}</value></data>
+  <data name="ReturnToFootnoteReference" xml:space="preserve"><value>返回脚注 {0} 的第 {1} 个引用</value></data>
+  <data name="CanvasCopyAddress" xml:space="preserve"><value>复制链接地址</value></data>
+  <data name="CanvasCut" xml:space="preserve"><value>剪切</value></data>
+  <data name="CanvasMove" xml:space="preserve"><value>移动</value></data>
+  <data name="CanvasCopy" xml:space="preserve"><value>复制</value></data>
+  <data name="CanvasPaste" xml:space="preserve"><value>粘贴</value></data>
+  <data name="CanvasSelectAll" xml:space="preserve"><value>全选</value></data>
+  <data name="CanvasEditorName" xml:space="preserve"><value>Markdown 文档</value></data>
+  <data name="CanvasTable" xml:space="preserve"><value>表格</value></data>
+  <data name="ImageProperties" xml:space="preserve"><value>图像属性</value></data>
+  <data name="ImageWidth" xml:space="preserve"><value>宽度（px 或 %）</value></data>
+  <data name="ImageUnavailable" xml:space="preserve"><value>图像不可用</value></data>
+  <data name="ImageHeight" xml:space="preserve"><value>高度 (px)</value></data>
+  <data name="AutoImageDimension" xml:space="preserve"><value>自动</value></data>
+  <data name="ImageSizeHelp" xml:space="preserve"><value>将其中一个尺寸留空可保持原始比例。</value></data>
+  <data name="ResizeImage" xml:space="preserve"><value>调整图像大小</value></data>
+  <data name="ResizeImageHelp" xml:space="preserve"><value>拖动边角可调整大小。打开图像属性可设置精确尺寸。</value></data>
+  <data name="ResetImageSize" xml:space="preserve"><value>重置图像大小</value></data>
+  <data name="ImageDimensionsFormat" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="ImageSizeError" xml:space="preserve"><value>请输入整数像素值或将此字段留空。宽度也可以用百分比表示，例如 50%。</value></data>
+  <data name="Details" xml:space="preserve"><value>详细信息</value></data>
+  <data name="ExpandDetails" xml:space="preserve"><value>展开{0}</value></data>
+  <data name="CollapseDetails" xml:space="preserve"><value>折叠{0}</value></data>
+  <data name="RangePasteHelp" xml:space="preserve"><value>此区域需要由未合并的单元格组成的矩形。请选择其他起始单元格、扩展表格，或按 Ctrl+Shift+V 粘贴为文本。</value></data>
+  <data name="FindText" xml:space="preserve"><value>在文档中查找</value></data>
+  <data name="ReplacementText" xml:space="preserve"><value>替换为</value></data>
+  <data name="PreviousMatch" xml:space="preserve"><value>上一个匹配项 (Shift+F3)</value></data>
+  <data name="NextMatch" xml:space="preserve"><value>下一个匹配项 (F3)</value></data>
+  <data name="SearchOptions" xml:space="preserve"><value>查找选项</value></data>
+  <data name="MatchCase" xml:space="preserve"><value>区分大小写</value></data>
+  <data name="WholeWord" xml:space="preserve"><value>全字匹配</value></data>
+  <data name="ShowReplacement" xml:space="preserve"><value>显示替换框</value></data>
+  <data name="CloseFind" xml:space="preserve"><value>关闭查找 (Esc)</value></data>
+  <data name="ReplaceMatch" xml:space="preserve"><value>替换</value></data>
+  <data name="ReplaceAll" xml:space="preserve"><value>全部替换</value></data>
+  <data name="MatchNumber" xml:space="preserve"><value>第 {0} 项，共 {1} 项</value></data>
+  <data name="MatchCount" xml:space="preserve"><value>{0} 个匹配项</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>没有匹配项</value></data>
+  <data name="ReplacedCount" xml:space="preserve"><value>已替换 {0} 个匹配项</value></data>
+  <data name="CannotReplace" xml:space="preserve"><value>无法替换此匹配项。</value></data>
+  <data name="RecoverySource" xml:space="preserve"><value>无法显示文档，正在显示 Markdown 源代码。</value></data>
+  <data name="RecoveryRetry" xml:space="preserve"><value>重试</value></data>
+  <data name="RecoveryRejected" xml:space="preserve"><value>无法应用编辑。文档未更改。</value></data>
+</root>

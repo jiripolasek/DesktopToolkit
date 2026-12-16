@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PickerName" xml:space="preserve">
+    <value>Rozsah dat</value>
+  </data>
+  <data name="PlaceholderText" xml:space="preserve">
+    <value>Vyberte data</value>
+  </data>
+  <data name="PresetPlaceholderText" xml:space="preserve">
+    <value>Vyberte předvolbu</value>
+  </data>
+  <data name="ApplyButtonText" xml:space="preserve">
+    <value>Použít</value>
+  </data>
+  <data name="CancelButtonText" xml:space="preserve">
+    <value>Zrušit</value>
+  </data>
+  <data name="StartDateLabel" xml:space="preserve">
+    <value>Počáteční datum</value>
+  </data>
+  <data name="EndDateLabel" xml:space="preserve">
+    <value>Koncové datum</value>
+  </data>
+  <data name="StartCalendarName" xml:space="preserve">
+    <value>Kalendář počátečního data</value>
+  </data>
+  <data name="EndCalendarName" xml:space="preserve">
+    <value>Kalendář koncového data</value>
+  </data>
+  <data name="PresetLabel" xml:space="preserve">
+    <value>Předvolba</value>
+  </data>
+  <data name="PreviousPeriodError" xml:space="preserve">
+    <value>Předchozí období je mimo rozsah kalendáře.</value>
+  </data>
+  <data name="MissingDatesError" xml:space="preserve">
+    <value>Vyberte počáteční a koncové datum.</value>
+  </data>
+  <data name="ReversedDatesError" xml:space="preserve">
+    <value>Koncové datum nesmí předcházet počátečnímu datu.</value>
+  </data>
+  <data name="OutOfBoundsError" xml:space="preserve">
+    <value>Vyberte data v povoleném rozsahu.</value>
+  </data>
+  <data name="UnavailableEndpointError" xml:space="preserve">
+    <value>Vyberte dostupné počáteční a koncové datum.</value>
+  </data>
+  <data name="UnavailableDateError" xml:space="preserve">
+    <value>Rozsah obsahuje nedostupné datum.</value>
+  </data>
+  <data name="UnavailableDateStatus" xml:space="preserve">
+    <value>Nedostupné datum</value>
+  </data>
+  <data name="SingleDateStatus" xml:space="preserve">
+    <value>Začátek a konec rozsahu</value>
+  </data>
+  <data name="StartDateStatus" xml:space="preserve">
+    <value>Začátek rozsahu</value>
+  </data>
+  <data name="EndDateStatus" xml:space="preserve">
+    <value>Konec rozsahu</value>
+  </data>
+  <data name="InRangeStatus" xml:space="preserve">
+    <value>Ve vybraném rozsahu</value>
+  </data>
+  <data name="DateRangeFormat" xml:space="preserve">
+    <value>{0:d} - {1:d}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="DayCountFormat" xml:space="preserve">
+    <value>Počet dnů: {0:N0}</value>
+    <comment>Used for all counts. Keep the numbered placeholder and its format specifier.</comment>
+  </data>
+  <data name="SummaryFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="SummaryWithExcludedDaysFormat" xml:space="preserve">
+    <value>{0} ({1}, vynecháno: {2:N0})</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+</root>

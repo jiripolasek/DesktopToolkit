@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="RootLocations" xml:space="preserve"><value>Stammverzeichnis auswählen</value></data>
+  <data name="HiddenAncestors" xml:space="preserve"><value>Ausgeblendete übergeordnete Orte anzeigen</value></data>
+  <data name="ChildrenOf" xml:space="preserve"><value>Untergeordnete Orte von {0}</value></data>
+  <data name="CurrentLocation" xml:space="preserve"><value>Aktueller Ort</value></data>
+  <data name="LoadingLocations" xml:space="preserve"><value>Orte werden geladen...</value></data>
+  <data name="NoLocations" xml:space="preserve"><value>Keine Orte verfügbar</value></data>
+  <data name="NoMatchingLocations" xml:space="preserve"><value>Keine passenden Orte</value></data>
+  <data name="LocationsUnavailable" xml:space="preserve"><value>Orte konnten nicht geladen werden</value></data>
+  <data name="FilterLocations" xml:space="preserve"><value>Orte filtern</value></data>
+  <data name="MatchingLocations" xml:space="preserve"><value>Passende Orte: {0}</value></data>
+</root>

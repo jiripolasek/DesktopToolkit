@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="RootLocations" xml:space="preserve"><value>选择根位置</value></data>
+  <data name="HiddenAncestors" xml:space="preserve"><value>显示隐藏的上级位置</value></data>
+  <data name="ChildrenOf" xml:space="preserve"><value>{0} 的子位置</value></data>
+  <data name="CurrentLocation" xml:space="preserve"><value>当前位置</value></data>
+  <data name="LoadingLocations" xml:space="preserve"><value>正在加载位置...</value></data>
+  <data name="NoLocations" xml:space="preserve"><value>没有可用的位置</value></data>
+  <data name="NoMatchingLocations" xml:space="preserve"><value>没有匹配的位置</value></data>
+  <data name="LocationsUnavailable" xml:space="preserve"><value>无法加载位置</value></data>
+  <data name="FilterLocations" xml:space="preserve"><value>筛选位置</value></data>
+  <data name="MatchingLocations" xml:space="preserve"><value>匹配的位置数：{0}</value></data>
+</root>

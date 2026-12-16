@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="EditText" xml:space="preserve"><value>텍스트 편집</value></data>
+  <data name="QueryInput" xml:space="preserve"><value>검색어</value></data>
+  <data name="ClearScope" xml:space="preserve"><value>{0} 검색 범위 해제</value></data>
+  <data name="ClearText" xml:space="preserve"><value>텍스트 지우기</value></data>
+  <data name="ShowMore" xml:space="preserve"><value>더 보기</value></data>
+  <data name="ShowMoreFormat" xml:space="preserve"><value>{0} 결과 더 보기</value></data>
+  <data name="MoreActions" xml:space="preserve"><value>{0}에 대한 추가 작업</value></data>
+  <data name="SuggestionHint" xml:space="preserve"><value>위쪽 또는 아래쪽 화살표 키로 선택합니다. Enter 키로 확인합니다. Esc 키로 닫습니다.</value></data>
+  <data name="TabSuggestionHint" xml:space="preserve"><value>위쪽 또는 아래쪽 화살표 키 또는 Tab 키로 선택합니다. Enter 키로 확인합니다. Esc 키로 닫습니다.</value></data>
+  <data name="Suggestions" xml:space="preserve"><value>제안</value></data>
+  <data name="SuggestionCountFormat" xml:space="preserve"><value>제안 수: {0}</value></data>
+  <data name="LoadingSuggestions" xml:space="preserve"><value>제안 로드 중</value></data>
+  <data name="SuggestionsUnavailable" xml:space="preserve"><value>제안을 로드할 수 없습니다</value></data>
+  <data name="ScopeCompletionHint" xml:space="preserve"><value>Tab 키로 완성합니다. Esc 키로 닫습니다.</value></data>
+  <data name="DismissSuggestionsHint" xml:space="preserve"><value>Esc 키로 닫습니다.</value></data>
+  <data name="CopyText" xml:space="preserve"><value>텍스트 복사</value></data>
+</root>

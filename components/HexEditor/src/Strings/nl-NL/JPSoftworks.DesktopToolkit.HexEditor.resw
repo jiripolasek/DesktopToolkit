@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="EditorName" xml:space="preserve">
+    <value>Hex-editor</value>
+  </data>
+  <data name="EditorControlType" xml:space="preserve">
+    <value>hex-editor</value>
+  </data>
+  <data name="ViewerControlType" xml:space="preserve">
+    <value>hex-viewer</value>
+  </data>
+  <data name="KeyboardHelp" xml:space="preserve">
+    <value>Gebruik de pijltoetsen om per byte te navigeren. Houd Shift ingedrukt om te selecteren. F6 wisselt tussen hex en ASCII. Ctrl+End gaat naar het einde. Ctrl+G gaat naar een offset. Ctrl+Shift+C kopieert de huidige offset.</value>
+  </data>
+  <data name="GoToOffsetMenu" xml:space="preserve">
+    <value>Ga naar offset…</value>
+  </data>
+  <data name="CopyOffset" xml:space="preserve">
+    <value>Offset kopiëren</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Ongedaan maken</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Opnieuw</value>
+  </data>
+  <data name="CopyHex" xml:space="preserve">
+    <value>Kopiëren als hex</value>
+  </data>
+  <data name="CopyAscii" xml:space="preserve">
+    <value>Kopiëren als ASCII</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Plakken</value>
+  </data>
+  <data name="PasteOverwrite" xml:space="preserve">
+    <value>Plakken en overschrijven</value>
+  </data>
+  <data name="CopyOffsetShortcut" xml:space="preserve">
+    <value>Ctrl+Shift+C</value>
+  </data>
+  <data name="UndoShortcut" xml:space="preserve">
+    <value>Ctrl+Z</value>
+  </data>
+  <data name="RedoShortcut" xml:space="preserve">
+    <value>Ctrl+Y</value>
+  </data>
+  <data name="PasteShortcut" xml:space="preserve">
+    <value>Ctrl+V</value>
+  </data>
+  <data name="PasteOverwriteShortcut" xml:space="preserve">
+    <value>Ctrl+Shift+V</value>
+  </data>
+  <data name="OffsetColumn" xml:space="preserve">
+    <value>Offset</value>
+  </data>
+  <data name="Ascii" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Hex" xml:space="preserve">
+    <value>Hex</value>
+  </data>
+  <data name="EmptyMessage" xml:space="preserve">
+    <value>Geen gegevens</value>
+  </data>
+  <data name="ScrollRows" xml:space="preserve">
+    <value>Door byterijen schuiven</value>
+  </data>
+  <data name="OffsetPrompt" xml:space="preserve">
+    <value>Naar byte-offset gaan (hexadecimaal)</value>
+  </data>
+  <data name="SubmitOffsetName" xml:space="preserve">
+    <value>Ga naar offset</value>
+  </data>
+  <data name="Go" xml:space="preserve">
+    <value>Ga</value>
+  </data>
+  <data name="CloseOffsetName" xml:space="preserve">
+    <value>Ga naar offset sluiten</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="OffsetToolTip" xml:space="preserve">
+    <value>Offset {0} ({1:N0})</value>
+  </data>
+  <data name="OffsetOutOfRange" xml:space="preserve">
+    <value>Voer een hexadecimale offset van 0 tot en met {0:X} in.</value>
+  </data>
+  <data name="CopyLimit" xml:space="preserve">
+    <value>Selecteer maximaal 1 MiB om als tekst naar het klembord te kopiëren.</value>
+  </data>
+  <data name="ByteReadOnly" xml:space="preserve">
+    <value>De byte is alleen-lezen.</value>
+  </data>
+  <data name="EnterTwoHexDigits" xml:space="preserve">
+    <value>Voer twee hexadecimale cijfers in.</value>
+  </data>
+  <data name="StatusEndOfData" xml:space="preserve">
+    <value>{0}, einde van gegevens</value>
+  </data>
+  <data name="StatusByte" xml:space="preserve">
+    <value>{0}, offset {1:X}, byte {2}</value>
+  </data>
+  <data name="StatusWithDetail" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="StatusSelectionLength" xml:space="preserve">
+    <value>Geselecteerde bytes: {0:N0}</value>
+  </data>
+  <data name="StatusLowDigit" xml:space="preserve">
+    <value>minst significante cijfer</value>
+  </data>
+  <data name="StatusHighDigit" xml:space="preserve">
+    <value>meest significante cijfer</value>
+  </data>
+  <data name="StatusReadOnly" xml:space="preserve">
+    <value>alleen-lezen</value>
+  </data>
+  <data name="StatusFixedLength" xml:space="preserve">
+    <value>vaste lengte</value>
+  </data>
+  <data name="StatusMaximumLength" xml:space="preserve">
+    <value>maximale lengte in bytes: {0:N0}</value>
+  </data>
+  <data name="StatusAppend" xml:space="preserve">
+    <value>typ om aan het einde toe te voegen</value>
+  </data>
+  <data name="PasteInvalidAscii" xml:space="preserve">
+    <value>Plak afdrukbare ASCII-tekens.</value>
+  </data>
+  <data name="PasteInvalidHex" xml:space="preserve">
+    <value>Plak volledige paren hexadecimale cijfers.</value>
+  </data>
+  <data name="PasteBeyondEnd" xml:space="preserve">
+    <value>De geplakte bytes zouden voorbij het einde van het document komen.</value>
+  </data>
+  <data name="PasteMaximumLength" xml:space="preserve">
+    <value>Geplakte bytes: {0:N0}. Maximale lengte in bytes: {1:N0}.</value>
+  </data>
+  <data name="PasteDecodeFailed" xml:space="preserve">
+    <value>Kan de gegevens op het klembord niet decoderen.</value>
+  </data>
+  <data name="SampleShowHighlights" xml:space="preserve">
+    <value>Gemarkeerde bereiken weergeven</value>
+    <comment>Toggle in the Hex Editor Gallery example.</comment>
+  </data>
+  <data name="SampleBytesPerRow" xml:space="preserve">
+    <value>Bytes per rij</value>
+  </data>
+  <data name="SampleActualBytesPerRow" xml:space="preserve">
+    <value>Bytes per rij ({0})</value>
+    <comment>{0} is the number of bytes that fit in a full row.</comment>
+  </data>
+  <data name="SampleFitWidth" xml:space="preserve">
+    <value>Automatisch (passend in breedte)</value>
+  </data>
+  <data name="SamplePowerOfTwo" xml:space="preserve">
+    <value>Automatisch (macht van 2)</value>
+  </data>
+  <data name="SampleMultipleOfEight" xml:space="preserve">
+    <value>Automatisch (veelvoud van 8)</value>
+  </data>
+  <data name="SampleColumnBands" xml:space="preserve">
+    <value>Kolomstroken</value>
+  </data>
+  <data name="SampleBandsOff" xml:space="preserve">
+    <value>Uit</value>
+  </data>
+  <data name="SampleBandsByByte" xml:space="preserve">
+    <value>Elke byte</value>
+  </data>
+  <data name="SampleBandsByFour" xml:space="preserve">
+    <value>Groepen van vier</value>
+  </data>
+  <data name="SampleSeparatorInterval" xml:space="preserve">
+    <value>Bytes tussen scheidingstekens</value>
+  </data>
+  <data name="SampleShowCurrentPosition" xml:space="preserve">
+    <value>Huidige rij en kolom markeren</value>
+  </data>
+</root>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="MermaidDiagram" xml:space="preserve"><value>Diagram Mermaid</value></data>
+  <data name="MermaidExpand" xml:space="preserve"><value>Zvětšit diagram</value></data>
+  <data name="MermaidClose" xml:space="preserve"><value>Zavřít</value></data>
+  <data name="MermaidFit" xml:space="preserve"><value>Přizpůsobit oknu</value></data>
+  <data name="MermaidCloseAction" xml:space="preserve"><value>Zavřít (Esc)</value></data>
+  <data name="MermaidFitAction" xml:space="preserve"><value>Přizpůsobit oknu (F)</value></data>
+  <data name="MermaidZoomOutAction" xml:space="preserve"><value>Oddálit (-)</value></data>
+  <data name="MermaidZoomInAction" xml:space="preserve"><value>Přiblížit (+)</value></data>
+  <data name="MermaidActualSizeAction" xml:space="preserve"><value>Skutečná velikost (0)</value></data>
+  <data name="MermaidViewport" xml:space="preserve"><value>Zobrazení diagramu</value></data>
+  <data name="MermaidViewportHelp" xml:space="preserve"><value>Diagram posunete tažením nebo šipkami. Pomocí + a - změníte měřítko. Klávesou Esc zobrazení zavřete.</value></data>
+  <data name="MermaidBelowZoom" xml:space="preserve"><value>&lt;{0:P0}</value><comment>{0} is the zoom threshold as a fractional value.</comment></data>
+  <data name="MermaidLastValidTitle" xml:space="preserve"><value>Poslední platný diagram - {0}</value><comment>{0} is the title of the last rendered diagram.</comment></data>
+  <data name="MermaidShowingLastValid" xml:space="preserve"><value>{0} Zobrazuje se poslední platný diagram.</value><comment>{0} is a complete rendering error message.</comment></data>
+  <data name="MermaidErrorCharacterLimit" xml:space="preserve"><value>Diagram překračuje maximální počet znaků ({0:N0}).</value><comment>{0} is the maximum character count.</comment></data>
+  <data name="MermaidErrorEmpty" xml:space="preserve"><value>Zadejte diagram Mermaid.</value></data>
+  <data name="MermaidErrorTimeout" xml:space="preserve"><value>Vykreslení trvalo příliš dlouho. Zkuste diagram zjednodušit.</value></data>
+  <data name="MermaidErrorMemory" xml:space="preserve"><value>Diagram překračuje limit paměti pro vykreslení.</value></data>
+  <data name="MermaidErrorNoContent" xml:space="preserve"><value>Diagram nemá žádný viditelný obsah.</value></data>
+  <data name="MermaidErrorRender" xml:space="preserve"><value>Diagram se nepodařilo vykreslit.</value></data>
+  <data name="MermaidErrorUnknownType" xml:space="preserve"><value>Neznámý typ diagramu. Začněte řádkem 'flowchart LR' nebo 'sequenceDiagram'.</value></data>
+  <data name="MermaidErrorMindMapRoot" xml:space="preserve"><value>Myšlenková mapa může mít jen jeden kořen.</value></data>
+  <data name="MermaidErrorComplexity" xml:space="preserve"><value>Diagram překračuje limit vykreslování. Zkuste ho zjednodušit.</value></data>
+  <data name="MermaidErrorAtLine" xml:space="preserve"><value>Řádek {0}. {1}</value><comment>{0} is the source line number. {1} is the rendering error message.</comment></data>
+  <data name="MermaidErrorAtColumn" xml:space="preserve"><value>Řádek {0}, sloupec {1}. {2}</value><comment>{0} is the source line number, {1} is the column number, and {2} is the rendering error message.</comment></data>
+  <data name="MermaidErrorUnrecognizedSyntax" xml:space="preserve"><value>Nerozpoznaná syntaxe Mermaid.</value></data>
+  <data name="MermaidErrorCloseBracket" xml:space="preserve"><value>Chybí uzavírací znak ']'.</value></data>
+  <data name="MermaidErrorCloseParen" xml:space="preserve"><value>Chybí uzavírací znak ')'.</value></data>
+  <data name="MermaidErrorCloseBrace" xml:space="preserve"><value>Chybí uzavírací znak '}'.</value></data>
+  <data name="MermaidErrorClosePipe" xml:space="preserve"><value>Chybí uzavírací znak '|'.</value></data>
+  <data name="MermaidErrorCloseBlock" xml:space="preserve"><value>Přidáním 'end' ukončete blok.</value></data>
+  <data name="MermaidErrorNode" xml:space="preserve"><value>Chybí identifikátor uzlu.</value></data>
+  <data name="MermaidErrorParticipant" xml:space="preserve"><value>Chybí účastník.</value></data>
+  <data name="MermaidErrorArrow" xml:space="preserve"><value>Chybí šipka zprávy.</value></data>
+  <data name="MermaidErrorInvalidSyntax" xml:space="preserve"><value>Neplatná syntaxe Mermaid.</value></data>
+</root>

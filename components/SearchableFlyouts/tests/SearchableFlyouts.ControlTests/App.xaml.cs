@@ -311,15 +311,17 @@ public partial class App : Application
         {
             ToolkitLocalization.StringResourceLoader = null;
             var strings = SearchableFlyoutStrings.Default;
-            foreach (var (language, expected) in new[]
+            foreach (var (language, help, commands) in new[]
                      {
-                         ("en-US", "Type to search the test menu."), ("fr-FR", "Saisissez du texte pour rechercher dans le menu."),
-                         ("en-US", "Type to search the test menu."),
+                         ("en-US", "Type to search the test menu.", "Commands"),
+                         ("fr-FR", "Saisissez du texte pour rechercher dans le menu.", "Commandes"),
+                         ("en-US", "Type to search the test menu.", "Commands"),
                      })
             {
                 ApplicationLanguages.PrimaryLanguageOverride = language;
                 ToolkitLocalization.InvalidateStringResources();
-                Check(strings.KeyboardHelp == expected, $"RESW lookup for {language} returned '{strings.KeyboardHelp}'.");
+                Check(strings.KeyboardHelp == help, $"App RESW lookup for {language} returned '{strings.KeyboardHelp}'.");
+                Check(strings.CommandsName == commands, $"Library RESW lookup for {language} returned '{strings.CommandsName}'.");
             }
         }
         finally

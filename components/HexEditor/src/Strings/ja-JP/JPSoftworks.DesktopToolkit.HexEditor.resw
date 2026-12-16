@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="EditorName" xml:space="preserve">
+    <value>16 進エディター</value>
+  </data>
+  <data name="EditorControlType" xml:space="preserve">
+    <value>16 進エディター</value>
+  </data>
+  <data name="ViewerControlType" xml:space="preserve">
+    <value>16 進ビューアー</value>
+  </data>
+  <data name="KeyboardHelp" xml:space="preserve">
+    <value>方向キーで 1 バイトずつ移動します。Shift キーを押しながら移動すると選択できます。F6 で 16 進数と ASCII を切り替えます。Ctrl+End で末尾に、Ctrl+G で指定のオフセットに移動します。Ctrl+Shift+C で現在のオフセットをコピーします。</value>
+  </data>
+  <data name="GoToOffsetMenu" xml:space="preserve">
+    <value>オフセットに移動…</value>
+  </data>
+  <data name="CopyOffset" xml:space="preserve">
+    <value>オフセットをコピー</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>元に戻す</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>やり直し</value>
+  </data>
+  <data name="CopyHex" xml:space="preserve">
+    <value>16 進数としてコピー</value>
+  </data>
+  <data name="CopyAscii" xml:space="preserve">
+    <value>ASCII としてコピー</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>貼り付け</value>
+  </data>
+  <data name="PasteOverwrite" xml:space="preserve">
+    <value>上書き貼り付け</value>
+  </data>
+  <data name="CopyOffsetShortcut" xml:space="preserve">
+    <value>Ctrl+Shift+C</value>
+  </data>
+  <data name="UndoShortcut" xml:space="preserve">
+    <value>Ctrl+Z</value>
+  </data>
+  <data name="RedoShortcut" xml:space="preserve">
+    <value>Ctrl+Y</value>
+  </data>
+  <data name="PasteShortcut" xml:space="preserve">
+    <value>Ctrl+V</value>
+  </data>
+  <data name="PasteOverwriteShortcut" xml:space="preserve">
+    <value>Ctrl+Shift+V</value>
+  </data>
+  <data name="OffsetColumn" xml:space="preserve">
+    <value>オフセット</value>
+  </data>
+  <data name="Ascii" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Hex" xml:space="preserve">
+    <value>16 進</value>
+  </data>
+  <data name="EmptyMessage" xml:space="preserve">
+    <value>データなし</value>
+  </data>
+  <data name="ScrollRows" xml:space="preserve">
+    <value>バイト行をスクロール</value>
+  </data>
+  <data name="OffsetPrompt" xml:space="preserve">
+    <value>バイト オフセットに移動 (16 進数)</value>
+  </data>
+  <data name="SubmitOffsetName" xml:space="preserve">
+    <value>オフセットに移動</value>
+  </data>
+  <data name="Go" xml:space="preserve">
+    <value>移動</value>
+  </data>
+  <data name="CloseOffsetName" xml:space="preserve">
+    <value>「オフセットに移動」を閉じる</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="OffsetToolTip" xml:space="preserve">
+    <value>オフセット {0} ({1:N0})</value>
+  </data>
+  <data name="OffsetOutOfRange" xml:space="preserve">
+    <value>0 から {0:X} までの 16 進数でオフセットを入力してください。</value>
+  </data>
+  <data name="CopyLimit" xml:space="preserve">
+    <value>クリップボードにテキストとしてコピーする範囲は 1 MiB 以内にしてください。</value>
+  </data>
+  <data name="ByteReadOnly" xml:space="preserve">
+    <value>このバイトは読み取り専用です。</value>
+  </data>
+  <data name="EnterTwoHexDigits" xml:space="preserve">
+    <value>2 桁の 16 進数を入力してください。</value>
+  </data>
+  <data name="StatusEndOfData" xml:space="preserve">
+    <value>{0}、データの末尾</value>
+  </data>
+  <data name="StatusByte" xml:space="preserve">
+    <value>{0}、オフセット {1:X}、バイト {2}</value>
+  </data>
+  <data name="StatusWithDetail" xml:space="preserve">
+    <value>{0}、{1}</value>
+  </data>
+  <data name="StatusSelectionLength" xml:space="preserve">
+    <value>{0:N0} バイトを選択中</value>
+  </data>
+  <data name="StatusLowDigit" xml:space="preserve">
+    <value>下位桁</value>
+  </data>
+  <data name="StatusHighDigit" xml:space="preserve">
+    <value>上位桁</value>
+  </data>
+  <data name="StatusReadOnly" xml:space="preserve">
+    <value>読み取り専用</value>
+  </data>
+  <data name="StatusFixedLength" xml:space="preserve">
+    <value>固定長</value>
+  </data>
+  <data name="StatusMaximumLength" xml:space="preserve">
+    <value>最大長 {0:N0} バイト</value>
+  </data>
+  <data name="StatusAppend" xml:space="preserve">
+    <value>入力して末尾に追加</value>
+  </data>
+  <data name="PasteInvalidAscii" xml:space="preserve">
+    <value>印刷可能な ASCII 文字を貼り付けてください。</value>
+  </data>
+  <data name="PasteInvalidHex" xml:space="preserve">
+    <value>16 進数の桁を 2 桁ずつ対にして貼り付けてください。</value>
+  </data>
+  <data name="PasteBeyondEnd" xml:space="preserve">
+    <value>貼り付けるバイトがドキュメントの末尾を超えます。</value>
+  </data>
+  <data name="PasteMaximumLength" xml:space="preserve">
+    <value>{0:N0} バイトを貼り付けました。最大長は {1:N0} バイトです。</value>
+  </data>
+  <data name="PasteDecodeFailed" xml:space="preserve">
+    <value>クリップボードのデータをデコードできませんでした。</value>
+  </data>
+  <data name="SampleShowHighlights" xml:space="preserve">
+    <value>強調表示した範囲を表示</value>
+    <comment>Toggle in the Hex Editor Gallery example.</comment>
+  </data>
+  <data name="SampleBytesPerRow" xml:space="preserve">
+    <value>行あたりのバイト数</value>
+  </data>
+  <data name="SampleActualBytesPerRow" xml:space="preserve">
+    <value>行あたりのバイト数 ({0})</value>
+    <comment>{0} is the number of bytes that fit in a full row.</comment>
+  </data>
+  <data name="SampleFitWidth" xml:space="preserve">
+    <value>自動 (幅に合わせる)</value>
+  </data>
+  <data name="SamplePowerOfTwo" xml:space="preserve">
+    <value>自動 (2 の累乗)</value>
+  </data>
+  <data name="SampleMultipleOfEight" xml:space="preserve">
+    <value>自動 (8 の倍数)</value>
+  </data>
+  <data name="SampleColumnBands" xml:space="preserve">
+    <value>列の色分け</value>
+  </data>
+  <data name="SampleBandsOff" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="SampleBandsByByte" xml:space="preserve">
+    <value>1 バイトごと</value>
+  </data>
+  <data name="SampleBandsByFour" xml:space="preserve">
+    <value>4 バイトごと</value>
+  </data>
+  <data name="SampleSeparatorInterval" xml:space="preserve">
+    <value>区切り間のバイト数</value>
+  </data>
+  <data name="SampleShowCurrentPosition" xml:space="preserve">
+    <value>現在の行と列を強調表示</value>
+  </data>
+</root>

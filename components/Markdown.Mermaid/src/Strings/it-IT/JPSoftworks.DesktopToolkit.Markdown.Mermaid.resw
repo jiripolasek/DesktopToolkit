@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="MermaidDiagram" xml:space="preserve"><value>Diagramma Mermaid</value></data>
+  <data name="MermaidExpand" xml:space="preserve"><value>Espandi diagramma</value></data>
+  <data name="MermaidClose" xml:space="preserve"><value>Chiudi</value></data>
+  <data name="MermaidFit" xml:space="preserve"><value>Adatta alla finestra</value></data>
+  <data name="MermaidCloseAction" xml:space="preserve"><value>Chiudi (Esc)</value></data>
+  <data name="MermaidFitAction" xml:space="preserve"><value>Adatta alla finestra (F)</value></data>
+  <data name="MermaidZoomOutAction" xml:space="preserve"><value>Riduci (-)</value></data>
+  <data name="MermaidZoomInAction" xml:space="preserve"><value>Ingrandisci (+)</value></data>
+  <data name="MermaidActualSizeAction" xml:space="preserve"><value>Dimensioni effettive (0)</value></data>
+  <data name="MermaidViewport" xml:space="preserve"><value>Vista diagramma</value></data>
+  <data name="MermaidViewportHelp" xml:space="preserve"><value>Trascina o usa i tasti di direzione per spostarti. Usa + o - per lo zoom. Premi Esc per chiudere.</value></data>
+  <data name="MermaidBelowZoom" xml:space="preserve"><value>&lt;{0:P0}</value><comment>{0} is the zoom threshold as a fractional value.</comment></data>
+  <data name="MermaidLastValidTitle" xml:space="preserve"><value>Ultimo diagramma valido - {0}</value><comment>{0} is the title of the last rendered diagram.</comment></data>
+  <data name="MermaidShowingLastValid" xml:space="preserve"><value>{0} È visualizzato l'ultimo diagramma valido.</value><comment>{0} is a complete rendering error message.</comment></data>
+  <data name="MermaidErrorCharacterLimit" xml:space="preserve"><value>Il diagramma supera il limite di caratteri ({0:N0}).</value><comment>{0} is the maximum character count.</comment></data>
+  <data name="MermaidErrorEmpty" xml:space="preserve"><value>Inserisci un diagramma Mermaid.</value></data>
+  <data name="MermaidErrorTimeout" xml:space="preserve"><value>Il rendering ha richiesto troppo tempo. Prova a semplificare il diagramma.</value></data>
+  <data name="MermaidErrorMemory" xml:space="preserve"><value>Il diagramma supera il limite di memoria per il rendering.</value></data>
+  <data name="MermaidErrorNoContent" xml:space="preserve"><value>Il diagramma non ha contenuti visibili.</value></data>
+  <data name="MermaidErrorRender" xml:space="preserve"><value>Impossibile eseguire il rendering del diagramma.</value></data>
+  <data name="MermaidErrorUnknownType" xml:space="preserve"><value>Tipo di diagramma sconosciuto. Inizia con 'flowchart LR' o 'sequenceDiagram'.</value></data>
+  <data name="MermaidErrorMindMapRoot" xml:space="preserve"><value>Una mappa mentale può avere una sola radice.</value></data>
+  <data name="MermaidErrorComplexity" xml:space="preserve"><value>Il diagramma supera un limite di rendering. Prova a semplificarlo.</value></data>
+  <data name="MermaidErrorAtLine" xml:space="preserve"><value>Riga {0}. {1}</value><comment>{0} is the source line number. {1} is the rendering error message.</comment></data>
+  <data name="MermaidErrorAtColumn" xml:space="preserve"><value>Riga {0}, colonna {1}. {2}</value><comment>{0} is the source line number, {1} is the column number, and {2} is the rendering error message.</comment></data>
+  <data name="MermaidErrorUnrecognizedSyntax" xml:space="preserve"><value>Sintassi Mermaid non riconosciuta.</value></data>
+  <data name="MermaidErrorCloseBracket" xml:space="preserve"><value>È previsto il carattere di chiusura ']'.</value></data>
+  <data name="MermaidErrorCloseParen" xml:space="preserve"><value>È previsto il carattere di chiusura ')'.</value></data>
+  <data name="MermaidErrorCloseBrace" xml:space="preserve"><value>È previsto il carattere di chiusura '}'.</value></data>
+  <data name="MermaidErrorClosePipe" xml:space="preserve"><value>È previsto il carattere di chiusura '|'.</value></data>
+  <data name="MermaidErrorCloseBlock" xml:space="preserve"><value>Aggiungi 'end' per chiudere il blocco.</value></data>
+  <data name="MermaidErrorNode" xml:space="preserve"><value>È previsto un identificatore di nodo.</value></data>
+  <data name="MermaidErrorParticipant" xml:space="preserve"><value>È previsto un partecipante.</value></data>
+  <data name="MermaidErrorArrow" xml:space="preserve"><value>È prevista una freccia di messaggio.</value></data>
+  <data name="MermaidErrorInvalidSyntax" xml:space="preserve"><value>Sintassi Mermaid non valida.</value></data>
+</root>

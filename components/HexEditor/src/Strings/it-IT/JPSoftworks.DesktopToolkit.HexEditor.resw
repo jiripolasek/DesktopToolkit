@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="EditorName" xml:space="preserve">
+    <value>Editor esadecimale</value>
+  </data>
+  <data name="EditorControlType" xml:space="preserve">
+    <value>editor esadecimale</value>
+  </data>
+  <data name="ViewerControlType" xml:space="preserve">
+    <value>visualizzatore esadecimale</value>
+  </data>
+  <data name="KeyboardHelp" xml:space="preserve">
+    <value>Usa le frecce per spostarti di un byte. Tieni premuto Maiusc per selezionare. F6 alterna tra esadecimale e ASCII. Ctrl+Fine va alla fine. Ctrl+G passa a un offset. Ctrl+Maiusc+C copia l'offset corrente.</value>
+  </data>
+  <data name="GoToOffsetMenu" xml:space="preserve">
+    <value>Vai all'offset…</value>
+  </data>
+  <data name="CopyOffset" xml:space="preserve">
+    <value>Copia offset</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Ripeti</value>
+  </data>
+  <data name="CopyHex" xml:space="preserve">
+    <value>Copia come esadecimale</value>
+  </data>
+  <data name="CopyAscii" xml:space="preserve">
+    <value>Copia come ASCII</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Incolla</value>
+  </data>
+  <data name="PasteOverwrite" xml:space="preserve">
+    <value>Incolla sovrascrivendo</value>
+  </data>
+  <data name="CopyOffsetShortcut" xml:space="preserve">
+    <value>Ctrl+Maiusc+C</value>
+  </data>
+  <data name="UndoShortcut" xml:space="preserve">
+    <value>Ctrl+Z</value>
+  </data>
+  <data name="RedoShortcut" xml:space="preserve">
+    <value>Ctrl+Y</value>
+  </data>
+  <data name="PasteShortcut" xml:space="preserve">
+    <value>Ctrl+V</value>
+  </data>
+  <data name="PasteOverwriteShortcut" xml:space="preserve">
+    <value>Ctrl+Maiusc+V</value>
+  </data>
+  <data name="OffsetColumn" xml:space="preserve">
+    <value>Offset</value>
+  </data>
+  <data name="Ascii" xml:space="preserve">
+    <value>ASCII</value>
+  </data>
+  <data name="Hex" xml:space="preserve">
+    <value>Hex</value>
+  </data>
+  <data name="EmptyMessage" xml:space="preserve">
+    <value>Nessun dato</value>
+  </data>
+  <data name="ScrollRows" xml:space="preserve">
+    <value>Scorri le righe di byte</value>
+  </data>
+  <data name="OffsetPrompt" xml:space="preserve">
+    <value>Vai all'offset in byte (esadecimale)</value>
+  </data>
+  <data name="SubmitOffsetName" xml:space="preserve">
+    <value>Vai all'offset</value>
+  </data>
+  <data name="Go" xml:space="preserve">
+    <value>Vai</value>
+  </data>
+  <data name="CloseOffsetName" xml:space="preserve">
+    <value>Chiudi Vai all'offset</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
+  <data name="OffsetToolTip" xml:space="preserve">
+    <value>Offset {0} ({1:N0})</value>
+  </data>
+  <data name="OffsetOutOfRange" xml:space="preserve">
+    <value>Immetti un offset esadecimale da 0 a {0:X}.</value>
+  </data>
+  <data name="CopyLimit" xml:space="preserve">
+    <value>Seleziona fino a 1 MiB da copiare negli Appunti come testo.</value>
+  </data>
+  <data name="ByteReadOnly" xml:space="preserve">
+    <value>Il byte è di sola lettura.</value>
+  </data>
+  <data name="EnterTwoHexDigits" xml:space="preserve">
+    <value>Immetti due cifre esadecimali.</value>
+  </data>
+  <data name="StatusEndOfData" xml:space="preserve">
+    <value>{0}, fine dei dati</value>
+  </data>
+  <data name="StatusByte" xml:space="preserve">
+    <value>{0}, offset {1:X}, byte {2}</value>
+  </data>
+  <data name="StatusWithDetail" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="StatusSelectionLength" xml:space="preserve">
+    <value>Byte selezionati: {0:N0}</value>
+  </data>
+  <data name="StatusLowDigit" xml:space="preserve">
+    <value>cifra meno significativa</value>
+  </data>
+  <data name="StatusHighDigit" xml:space="preserve">
+    <value>cifra più significativa</value>
+  </data>
+  <data name="StatusReadOnly" xml:space="preserve">
+    <value>sola lettura</value>
+  </data>
+  <data name="StatusFixedLength" xml:space="preserve">
+    <value>lunghezza fissa</value>
+  </data>
+  <data name="StatusMaximumLength" xml:space="preserve">
+    <value>lunghezza massima di {0:N0} byte</value>
+  </data>
+  <data name="StatusAppend" xml:space="preserve">
+    <value>digita per aggiungere in coda</value>
+  </data>
+  <data name="PasteInvalidAscii" xml:space="preserve">
+    <value>Incolla caratteri ASCII stampabili.</value>
+  </data>
+  <data name="PasteInvalidHex" xml:space="preserve">
+    <value>Incolla coppie complete di cifre esadecimali.</value>
+  </data>
+  <data name="PasteBeyondEnd" xml:space="preserve">
+    <value>I byte incollati supererebbero la fine del documento.</value>
+  </data>
+  <data name="PasteMaximumLength" xml:space="preserve">
+    <value>Byte incollati: {0:N0}. La lunghezza massima è di {1:N0} byte.</value>
+  </data>
+  <data name="PasteDecodeFailed" xml:space="preserve">
+    <value>Impossibile decodificare i dati degli Appunti.</value>
+  </data>
+  <data name="SampleShowHighlights" xml:space="preserve">
+    <value>Mostra intervalli evidenziati</value>
+    <comment>Toggle in the Hex Editor Gallery example.</comment>
+  </data>
+  <data name="SampleBytesPerRow" xml:space="preserve">
+    <value>Byte per riga</value>
+  </data>
+  <data name="SampleActualBytesPerRow" xml:space="preserve">
+    <value>Byte per riga ({0})</value>
+    <comment>{0} is the number of bytes that fit in a full row.</comment>
+  </data>
+  <data name="SampleFitWidth" xml:space="preserve">
+    <value>Auto (adatta alla larghezza)</value>
+  </data>
+  <data name="SamplePowerOfTwo" xml:space="preserve">
+    <value>Auto (potenza di 2)</value>
+  </data>
+  <data name="SampleMultipleOfEight" xml:space="preserve">
+    <value>Auto (multiplo di 8)</value>
+  </data>
+  <data name="SampleColumnBands" xml:space="preserve">
+    <value>Bande di colonne</value>
+  </data>
+  <data name="SampleBandsOff" xml:space="preserve">
+    <value>Disattivate</value>
+  </data>
+  <data name="SampleBandsByByte" xml:space="preserve">
+    <value>Ogni byte</value>
+  </data>
+  <data name="SampleBandsByFour" xml:space="preserve">
+    <value>Gruppi di quattro</value>
+  </data>
+  <data name="SampleSeparatorInterval" xml:space="preserve">
+    <value>Byte tra i separatori</value>
+  </data>
+  <data name="SampleShowCurrentPosition" xml:space="preserve">
+    <value>Evidenzia riga e colonna correnti</value>
+  </data>
+</root>

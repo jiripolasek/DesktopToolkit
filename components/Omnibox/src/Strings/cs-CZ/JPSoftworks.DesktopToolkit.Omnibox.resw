@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="EditText" xml:space="preserve"><value>Upravit text</value></data>
+  <data name="QueryInput" xml:space="preserve"><value>Dotaz</value></data>
+  <data name="ClearScope" xml:space="preserve"><value>Zrušit omezení na {0}</value></data>
+  <data name="ClearText" xml:space="preserve"><value>Vymazat text</value></data>
+  <data name="ShowMore" xml:space="preserve"><value>Zobrazit víc</value></data>
+  <data name="ShowMoreFormat" xml:space="preserve"><value>Zobrazit víc z kategorie {0}</value></data>
+  <data name="MoreActions" xml:space="preserve"><value>Další akce pro {0}</value></data>
+  <data name="SuggestionHint" xml:space="preserve"><value>Šipka nahoru nebo dolů: vybrat. Enter: potvrdit. Esc: zavřít.</value></data>
+  <data name="TabSuggestionHint" xml:space="preserve"><value>Šipka nahoru nebo dolů nebo Tab: vybrat. Enter: potvrdit. Esc: zavřít.</value></data>
+  <data name="Suggestions" xml:space="preserve"><value>Návrhy</value></data>
+  <data name="SuggestionCountFormat" xml:space="preserve"><value>Návrhy: {0}</value></data>
+  <data name="LoadingSuggestions" xml:space="preserve"><value>Načítání návrhů</value></data>
+  <data name="SuggestionsUnavailable" xml:space="preserve"><value>Návrhy se nepodařilo načíst</value></data>
+  <data name="ScopeCompletionHint" xml:space="preserve"><value>Tab: doplnit. Esc: zavřít.</value></data>
+  <data name="DismissSuggestionsHint" xml:space="preserve"><value>Esc: zavřít.</value></data>
+  <data name="CopyText" xml:space="preserve"><value>Kopírovat text</value></data>
+</root>

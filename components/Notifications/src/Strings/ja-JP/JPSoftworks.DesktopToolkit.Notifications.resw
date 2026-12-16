@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Dismiss" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="DismissNotification" xml:space="preserve">
+    <value>通知を閉じる</value>
+  </data>
+  <data name="DefaultAction" xml:space="preserve">
+    <value>既定のアクション</value>
+  </data>
+  <data name="Progress" xml:space="preserve">
+    <value>操作の進行状況</value>
+  </data>
+  <data name="Busy" xml:space="preserve">
+    <value>操作中</value>
+  </data>
+  <data name="ExpandStack" xml:space="preserve">
+    <value>通知の一覧を展開</value>
+  </data>
+  <data name="ExpandStackFormat" xml:space="preserve">
+    <value>すべての通知を表示 ({0} 件)</value>
+    <comment>{0} is the number of active notifications in the collapsed stack.</comment>
+  </data>
+  <data name="CollapseStackFormat" xml:space="preserve">
+    <value>通知を折りたたむ ({0} 件)</value>
+    <comment>{0} is the number of active notifications in the expanded stack.</comment>
+  </data>
+  <data name="ExpandedStackHelp" xml:space="preserve">
+    <value>確認中の通知は自動的に閉じません。</value>
+  </data>
+  <data name="CollapsedStackHelp" xml:space="preserve">
+    <value>一覧を展開すると、アクティブな通知をすべて確認できます。</value>
+  </data>
+  <data name="DismissAll" xml:space="preserve">
+    <value>アクティブな通知をすべて閉じる</value>
+  </data>
+  <data name="ClearHistory" xml:space="preserve">
+    <value>履歴をクリア</value>
+  </data>
+  <data name="HistoryTitleFormat" xml:space="preserve">
+    <value>通知履歴 ({0} 件)</value>
+    <comment>{0} is the number of active and closed notifications shown in history.</comment>
+  </data>
+  <data name="HistoryOmittedFormat" xml:space="preserve">
+    <value>削除された古い通知: {0} 件。</value>
+    <comment>{0} is the number of older notifications removed from history.</comment>
+  </data>
+  <data name="HistoryActive" xml:space="preserve">
+    <value>アクティブ</value>
+  </data>
+  <data name="HistoryClosed" xml:space="preserve">
+    <value>閉じた通知</value>
+  </data>
+  <data name="HistoryItemFormat" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>{0} is the active or closed status. {1} is the notification's display name.</comment>
+  </data>
+  <data name="NotificationNameFormat" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>{0} is the localized severity label. {1} is the app-provided title.</comment>
+  </data>
+  <data name="ProgressFormat" xml:space="preserve">
+    <value>{0:P0} 完了</value>
+    <comment>{0} is the completed fraction from 0 to 1, formatted as a percentage.</comment>
+  </data>
+  <data name="ProgressWithMessageFormat" xml:space="preserve">
+    <value>{0} · {1:P0} 完了</value>
+    <comment>{0} is the app-provided message. {1} is the completed fraction from 0 to 1, formatted as a percentage.</comment>
+  </data>
+  <data name="SeverityNeutral" xml:space="preserve">
+    <value>通知</value>
+    <comment>Generic label for a notification without a severity icon.</comment>
+  </data>
+  <data name="SeverityInformational" xml:space="preserve">
+    <value>情報</value>
+  </data>
+  <data name="SeveritySuccess" xml:space="preserve">
+    <value>成功</value>
+  </data>
+  <data name="SeverityWarning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="SeverityError" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>最近の通知はありません。</value>
+  </data>
+  <data name="ActionFailedMessage" xml:space="preserve">
+    <value>操作を完了できませんでした。もう一度お試しください。</value>
+  </data>
+</root>

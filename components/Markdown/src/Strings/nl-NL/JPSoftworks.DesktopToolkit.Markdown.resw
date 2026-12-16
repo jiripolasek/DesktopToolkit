@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Document" xml:space="preserve"><value>Markdown-document</value></data>
+  <data name="ParagraphStyle" xml:space="preserve"><value>Alineastijl</value></data>
+  <data name="Paragraph" xml:space="preserve"><value>Alinea</value></data>
+  <data name="HeadingFormat" xml:space="preserve"><value>Kop {0}</value></data>
+  <data name="Strike" xml:space="preserve"><value>Doorhalen</value></data>
+  <data name="Code" xml:space="preserve"><value>Inlinecode</value></data>
+  <data name="FrontMatter" xml:space="preserve"><value>Metagegevens van document</value></data>
+  <data name="MetadataStyle" xml:space="preserve"><value>Metagegevens</value></data>
+  <data name="RemoveMetadata" xml:space="preserve"><value>Metagegevens van document verwijderen</value></data>
+  <data name="AddMetadataField" xml:space="preserve"><value>Metagegevensveld toevoegen</value></data>
+  <data name="RemoveMetadataField" xml:space="preserve"><value>Veld '{0}' verwijderen</value></data>
+  <data name="EditMetadataSource" xml:space="preserve"><value>Metagegevens van document bewerken</value></data>
+  <data name="MetadataYaml" xml:space="preserve"><value>YAML-velden</value></data>
+  <data name="InvalidMetadata" xml:space="preserve"><value>Voer een YAML-toewijzing met veldnamen en waarden in.</value></data>
+  <data name="Syntax" xml:space="preserve"><value>Markdown-syntaxis</value></data>
+  <data name="Bullets" xml:space="preserve"><value>Lijst met opsommingstekens</value></data>
+  <data name="Numbered" xml:space="preserve"><value>Genummerde lijst</value></data>
+  <data name="Undo" xml:space="preserve"><value>Ongedaan maken</value></data>
+  <data name="Redo" xml:space="preserve"><value>Opnieuw</value></data>
+  <data name="Link" xml:space="preserve"><value>Koppeling</value></data>
+  <data name="Image" xml:space="preserve"><value>Afbeelding</value></data>
+  <data name="CopyCode" xml:space="preserve"><value>Code kopiëren</value></data>
+  <data name="CopyCodeLanguage" xml:space="preserve"><value>{0}-code kopiëren</value></data>
+  <data name="CodeBlockMoreOptions" xml:space="preserve"><value>Meer opties voor codeblok</value></data>
+  <data name="CodeWordWrap" xml:space="preserve"><value>Tekstterugloop</value></data>
+  <data name="WrapCodeLines" xml:space="preserve"><value>Coderegels in alle blokken in deze editor laten teruglopen</value></data>
+  <data name="CodeLineNumbers" xml:space="preserve"><value>Regelnummers</value></data>
+  <data name="ShowCodeLineNumbers" xml:space="preserve"><value>Regels in elk codeblok buiten tabellen nummeren</value></data>
+  <data name="CodeHorizontalScroll" xml:space="preserve"><value>Code horizontaal verschuiven</value></data>
+  <data name="CodeCopied" xml:space="preserve"><value>Gekopieerd</value></data>
+  <data name="CopyImage" xml:space="preserve"><value>Afbeelding kopiëren</value></data>
+  <data name="CopyEmojiShortcode" xml:space="preserve"><value>Emoji-shortcode kopiëren</value></data>
+  <data name="CopyImageAsMarkdown" xml:space="preserve"><value>Afbeelding kopiëren als Markdown</value></data>
+  <data name="CopyImageAddress" xml:space="preserve"><value>Afbeeldingsadres kopiëren</value></data>
+  <data name="CopyLinkAddress" xml:space="preserve"><value>Koppelingsadres kopiëren</value></data>
+  <data name="CopyAlternativeText" xml:space="preserve"><value>Alternatieve tekst kopiëren</value></data>
+  <data name="CopyTitle" xml:space="preserve"><value>Titel kopiëren</value></data>
+  <data name="CopyTable" xml:space="preserve"><value>Tabel kopiëren</value></data>
+  <data name="CopyRow" xml:space="preserve"><value>Rij kopiëren</value></data>
+  <data name="CopyColumn" xml:space="preserve"><value>Kolom kopiëren</value></data>
+  <data name="SelectTable" xml:space="preserve"><value>Tabel selecteren</value></data>
+  <data name="MoveTable" xml:space="preserve"><value>Tabel verplaatsen</value></data>
+  <data name="TableEdgeHelp" xml:space="preserve"><value>Open voor opdrachten of sleep om de volgorde te wijzigen.</value></data>
+  <data name="InsertRowHere" xml:space="preserve"><value>Hier rij invoegen</value></data>
+  <data name="InsertColumnHere" xml:space="preserve"><value>Hier kolom invoegen</value></data>
+  <data name="BlockScopeHelp" xml:space="preserve"><value>Klik om dit blok te selecteren. Sleep om te verplaatsen of klik met de rechtermuisknop voor opdrachten.</value></data>
+  <data name="BlockGripHelp" xml:space="preserve"><value>Klik om te selecteren en klik opnieuw om het bovenliggende blok te selecteren. Sleep om te verplaatsen of klik met de rechtermuisknop voor opdrachten.</value></data>
+  <data name="HeaderRowActions" xml:space="preserve"><value>Acties voor veldnamenrij</value></data>
+  <data name="RowActions" xml:space="preserve"><value>Acties voor rij {0}</value></data>
+  <data name="ColumnActions" xml:space="preserve"><value>Acties voor kolom {0}</value></data>
+  <data name="AddCellParagraph" xml:space="preserve"><value>Alinea aan cel toevoegen</value></data>
+  <data name="ContainingTable" xml:space="preserve"><value>Bovenliggende tabel</value></data>
+  <data name="InsertRowAbove" xml:space="preserve"><value>Rij hierboven invoegen</value></data>
+  <data name="InsertRowBelow" xml:space="preserve"><value>Rij hieronder invoegen</value></data>
+  <data name="InsertColumnLeft" xml:space="preserve"><value>Kolom links invoegen</value></data>
+  <data name="InsertColumnRight" xml:space="preserve"><value>Kolom rechts invoegen</value></data>
+  <data name="MoveTableUp" xml:space="preserve"><value>Tabel omhoog verplaatsen</value></data>
+  <data name="MoveTableDown" xml:space="preserve"><value>Tabel omlaag verplaatsen</value></data>
+  <data name="MoveRowUp" xml:space="preserve"><value>Rij omhoog verplaatsen</value></data>
+  <data name="MoveRowDown" xml:space="preserve"><value>Rij omlaag verplaatsen</value></data>
+  <data name="MoveColumnLeft" xml:space="preserve"><value>Kolom naar links verplaatsen</value></data>
+  <data name="MoveColumnRight" xml:space="preserve"><value>Kolom naar rechts verplaatsen</value></data>
+  <data name="Table" xml:space="preserve"><value>Tabel</value></data>
+  <data name="CellText" xml:space="preserve"><value>Normale tekst</value></data>
+  <data name="ThematicBreak" xml:space="preserve"><value>Horizontale lijn</value></data>
+  <data name="TaskList" xml:space="preserve"><value>Takenlijst</value></data>
+  <data name="Task" xml:space="preserve"><value>Taak</value></data>
+  <data name="ToggleTask" xml:space="preserve"><value>Taak voltooid</value></data>
+  <data name="Quote" xml:space="preserve"><value>Blokcitaat</value></data>
+  <data name="CodeBlock" xml:space="preserve"><value>Codeblok</value></data>
+  <data name="HtmlDiv" xml:space="preserve"><value>HTML-div</value></data>
+  <data name="Note" xml:space="preserve"><value>Opmerking</value></data>
+  <data name="Tip" xml:space="preserve"><value>Tip</value></data>
+  <data name="Important" xml:space="preserve"><value>Belangrijk</value></data>
+  <data name="Warning" xml:space="preserve"><value>Waarschuwing</value></data>
+  <data name="Caution" xml:space="preserve"><value>Let op</value></data>
+  <data name="LinkText" xml:space="preserve"><value>Koppelingstekst</value></data>
+  <data name="OpenLink" xml:space="preserve"><value>Koppeling openen</value></data>
+  <data name="AltText" xml:space="preserve"><value>Alternatieve tekst</value></data>
+  <data name="Address" xml:space="preserve"><value>Adres of relatief pad</value></data>
+  <data name="ReplaceResourceAddress" xml:space="preserve"><value>Adres vervangen (optioneel)</value></data>
+  <data name="KeepCurrentImage" xml:space="preserve"><value>Huidige afbeelding behouden</value></data>
+  <data name="KeepCurrentLink" xml:space="preserve"><value>Huidige koppeling behouden</value></data>
+  <data name="OptionalTitle" xml:space="preserve"><value>Titel (optioneel)</value></data>
+  <data name="Insert" xml:space="preserve"><value>Invoegen</value></data>
+  <data name="IncreaseQuoteLevel" xml:space="preserve"><value>Citaatniveau verhogen</value></data>
+  <data name="DecreaseQuoteLevel" xml:space="preserve"><value>Citaatniveau verlagen</value></data>
+  <data name="WrapDiv" xml:space="preserve"><value>In div plaatsen</value></data>
+  <data name="UnwrapDiv" xml:space="preserve"><value>Omringende div verwijderen</value></data>
+  <data name="CollapsibleSection" xml:space="preserve"><value>Samenvouwbare sectie</value></data>
+  <data name="OpenByDefault" xml:space="preserve"><value>Standaard openen</value></data>
+  <data name="BlockActions" xml:space="preserve"><value>Blokacties</value></data>
+  <data name="Apply" xml:space="preserve"><value>Toepassen</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuleren</value></data>
+  <data name="DeleteRow" xml:space="preserve"><value>Rij verwijderen</value></data>
+  <data name="DeleteColumn" xml:space="preserve"><value>Kolom verwijderen</value></data>
+  <data name="ColumnFormat" xml:space="preserve"><value>Kolom {0}</value></data>
+  <data name="DefaultAlignment" xml:space="preserve"><value>Standaard</value></data>
+  <data name="BlockAlignment" xml:space="preserve"><value>Blokuitlijning</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>Links</value></data>
+  <data name="AlignCenter" xml:space="preserve"><value>Centreren</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>Rechts</value></data>
+  <data name="HeaderCell" xml:space="preserve"><value>Koptekst, kolom {0}</value></data>
+  <data name="BodyCell" xml:space="preserve"><value>Rij {0}, kolom {1}</value></data>
+  <data name="BlockGripName" xml:space="preserve"><value>Acties voor {0}</value></data>
+  <data name="SelectBlock" xml:space="preserve"><value>Blok selecteren</value></data>
+  <data name="SelectEntireList" xml:space="preserve"><value>Hele lijst selecteren</value></data>
+  <data name="ListItem" xml:space="preserve"><value>Lijstitem</value></data>
+  <data name="DefinitionList" xml:space="preserve"><value>Definitielijst</value></data>
+  <data name="DefinitionEntry" xml:space="preserve"><value>Definitie-item</value></data>
+  <data name="DefinitionTerm" xml:space="preserve"><value>Term</value></data>
+  <data name="TextFormatting" xml:space="preserve"><value>Tekstopmaak</value></data>
+  <data name="Superscript" xml:space="preserve"><value>Superscript</value></data>
+  <data name="Subscript" xml:space="preserve"><value>Subscript</value></data>
+  <data name="Underline" xml:space="preserve"><value>Onderstrepen</value></data>
+  <data name="DefinitionDescription" xml:space="preserve"><value>Beschrijving</value></data>
+  <data name="AddDefinitionTerm" xml:space="preserve"><value>Nog een term toevoegen</value></data>
+  <data name="AddDefinitionDescription" xml:space="preserve"><value>Nog een beschrijving toevoegen</value></data>
+  <data name="AlertBlock" xml:space="preserve"><value>Waarschuwing</value></data>
+  <data name="CodeLanguage" xml:space="preserve"><value>Codetaal</value></data>
+  <data name="ChangeCodeLanguage" xml:space="preserve"><value>Codetaal wijzigen, {0}</value></data>
+  <data name="CodeLanguagePlaceholder" xml:space="preserve"><value>Voer een taal-id in</value></data>
+  <data name="CodePlainText" xml:space="preserve"><value>Tekst zonder opmaak</value></data>
+  <data name="ChangeAlertType" xml:space="preserve"><value>Waarschuwingstype wijzigen, {0}</value></data>
+  <data name="AlertType" xml:space="preserve"><value>Waarschuwingstype</value></data>
+  <data name="OtherBlockStyles" xml:space="preserve"><value>Andere blokstijlen</value></data>
+  <data name="HtmlBlock" xml:space="preserve"><value>HTML-blok</value></data>
+  <data name="HorizontalRule" xml:space="preserve"><value>Horizontale lijn</value></data>
+  <data name="MoveBlockUp" xml:space="preserve"><value>Blok omhoog verplaatsen</value></data>
+  <data name="MoveBlockDown" xml:space="preserve"><value>Blok omlaag verplaatsen</value></data>
+  <data name="CanvasOpenLink" xml:space="preserve"><value>Koppeling openen</value></data>
+  <data name="Footnote" xml:space="preserve"><value>Voetnoot</value></data>
+  <data name="InsertFootnote" xml:space="preserve"><value>Voetnoot invoegen</value></data>
+  <data name="GoToFootnote" xml:space="preserve"><value>Naar voetnoot gaan</value></data>
+  <data name="GoToFootnoteNumber" xml:space="preserve"><value>Naar voetnoot {0} gaan</value></data>
+  <data name="ReturnToFootnoteReference" xml:space="preserve"><value>Terug naar voetnoot {0}, verwijzing {1}</value></data>
+  <data name="CanvasCopyAddress" xml:space="preserve"><value>Koppelingsadres kopiëren</value></data>
+  <data name="CanvasCut" xml:space="preserve"><value>Knippen</value></data>
+  <data name="CanvasMove" xml:space="preserve"><value>Verplaatsen</value></data>
+  <data name="CanvasCopy" xml:space="preserve"><value>Kopiëren</value></data>
+  <data name="CanvasPaste" xml:space="preserve"><value>Plakken</value></data>
+  <data name="CanvasSelectAll" xml:space="preserve"><value>Alles selecteren</value></data>
+  <data name="CanvasEditorName" xml:space="preserve"><value>Markdown-document</value></data>
+  <data name="CanvasTable" xml:space="preserve"><value>Tabel</value></data>
+  <data name="ImageProperties" xml:space="preserve"><value>Afbeeldingseigenschappen</value></data>
+  <data name="ImageWidth" xml:space="preserve"><value>Breedte (px of %)</value></data>
+  <data name="ImageUnavailable" xml:space="preserve"><value>Afbeelding niet beschikbaar</value></data>
+  <data name="ImageHeight" xml:space="preserve"><value>Hoogte (px)</value></data>
+  <data name="AutoImageDimension" xml:space="preserve"><value>Automatisch</value></data>
+  <data name="ImageSizeHelp" xml:space="preserve"><value>Laat één afmeting leeg om de oorspronkelijke verhoudingen te behouden.</value></data>
+  <data name="ResizeImage" xml:space="preserve"><value>Afbeeldingsgrootte wijzigen</value></data>
+  <data name="ResizeImageHelp" xml:space="preserve"><value>Sleep de hoek om de grootte te wijzigen. Open de afbeeldingseigenschappen voor exacte afmetingen.</value></data>
+  <data name="ResetImageSize" xml:space="preserve"><value>Afbeeldingsgrootte herstellen</value></data>
+  <data name="ImageDimensionsFormat" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="ImageSizeError" xml:space="preserve"><value>Voer een geheel aantal pixels in of laat het veld leeg. Voor de breedte kunt u ook een percentage zoals 50% gebruiken.</value></data>
+  <data name="Details" xml:space="preserve"><value>Details</value></data>
+  <data name="ExpandDetails" xml:space="preserve"><value>{0} uitvouwen</value></data>
+  <data name="CollapseDetails" xml:space="preserve"><value>{0} samenvouwen</value></data>
+  <data name="RangePasteHelp" xml:space="preserve"><value>Voor dit bereik is een rechthoek van niet-samengevoegde cellen nodig. Kies een andere begincel, breid de tabel uit of gebruik Ctrl+Shift+V om als tekst te plakken.</value></data>
+  <data name="FindText" xml:space="preserve"><value>Zoeken in document</value></data>
+  <data name="ReplacementText" xml:space="preserve"><value>Vervangen door</value></data>
+  <data name="PreviousMatch" xml:space="preserve"><value>Vorige overeenkomst (Shift+F3)</value></data>
+  <data name="NextMatch" xml:space="preserve"><value>Volgende overeenkomst (F3)</value></data>
+  <data name="SearchOptions" xml:space="preserve"><value>Zoekopties</value></data>
+  <data name="MatchCase" xml:space="preserve"><value>Hoofdlettergevoelig</value></data>
+  <data name="WholeWord" xml:space="preserve"><value>Hele woorden</value></data>
+  <data name="ShowReplacement" xml:space="preserve"><value>Vervangingsveld weergeven</value></data>
+  <data name="CloseFind" xml:space="preserve"><value>Zoeken sluiten (Esc)</value></data>
+  <data name="ReplaceMatch" xml:space="preserve"><value>Vervangen</value></data>
+  <data name="ReplaceAll" xml:space="preserve"><value>Alles vervangen</value></data>
+  <data name="MatchNumber" xml:space="preserve"><value>{0} van {1}</value></data>
+  <data name="MatchCount" xml:space="preserve"><value>Overeenkomsten: {0}</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>Geen overeenkomsten</value></data>
+  <data name="ReplacedCount" xml:space="preserve"><value>Vervangen overeenkomsten: {0}</value></data>
+  <data name="CannotReplace" xml:space="preserve"><value>Kan deze overeenkomst niet vervangen.</value></data>
+  <data name="RecoverySource" xml:space="preserve"><value>De Markdown-brontekst wordt weergegeven omdat het document niet kan worden weergegeven.</value></data>
+  <data name="RecoveryRetry" xml:space="preserve"><value>Opnieuw proberen</value></data>
+  <data name="RecoveryRejected" xml:space="preserve"><value>De bewerking kan niet worden toegepast. Uw document is ongewijzigd.</value></data>
+</root>

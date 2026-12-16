@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PropertyHeader" xml:space="preserve"><value>属性</value></data>
+  <data name="Properties" xml:space="preserve"><value>属性</value></data>
+  <data name="General" xml:space="preserve"><value>常规</value></data>
+  <data name="ValueHeader" xml:space="preserve"><value>值</value></data>
+  <data name="FilterProperties" xml:space="preserve"><value>筛选属性</value></data>
+  <data name="ColumnWidth" xml:space="preserve"><value>属性列宽度</value></data>
+  <data name="ResizeColumn" xml:space="preserve"><value>调整属性列宽度。焦点位于分隔线上时，使用向左或向右键。</value></data>
+  <data name="ResetToDefault" xml:space="preserve"><value>还原默认值</value></data>
+  <data name="ResetProperty" xml:space="preserve"><value>重置{0}</value></data>
+  <data name="HelpTooltip" xml:space="preserve"><value>属性帮助 (F1)</value></data>
+  <data name="HelpFor" xml:space="preserve"><value>{0}的帮助</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>没有匹配的属性。</value></data>
+  <data name="NoDescriptor" xml:space="preserve"><value>未为此对象定义属性表。</value></data>
+  <data name="NoProperties" xml:space="preserve"><value>没有要显示的属性。</value></data>
+  <data name="Expand" xml:space="preserve"><value>展开{0}</value></data>
+  <data name="Collapse" xml:space="preserve"><value>折叠{0}</value></data>
+  <data name="ExpandedWhileFiltering" xml:space="preserve"><value>{0}，筛选时展开</value></data>
+  <data name="MultipleValues" xml:space="preserve"><value>多个值</value></data>
+  <data name="NotSet" xml:space="preserve"><value>未设置</value></data>
+  <data name="True" xml:space="preserve"><value>真</value></data>
+  <data name="False" xml:space="preserve"><value>假</value></data>
+  <data name="None" xml:space="preserve"><value>无</value></data>
+  <data name="SetToValue" xml:space="preserve"><value>设置为{0}</value></data>
+  <data name="SetToNull" xml:space="preserve"><value>设置为 null</value></data>
+  <data name="ClearValue" xml:space="preserve"><value>将{0}设置为 null</value></data>
+  <data name="IncreaseValue" xml:space="preserve"><value>增大{0}</value></data>
+  <data name="DecreaseValue" xml:space="preserve"><value>减小{0}</value></data>
+</root>

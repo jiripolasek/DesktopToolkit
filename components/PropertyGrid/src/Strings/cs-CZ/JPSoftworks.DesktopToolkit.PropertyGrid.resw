@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PropertyHeader" xml:space="preserve"><value>Vlastnost</value></data>
+  <data name="Properties" xml:space="preserve"><value>Vlastnosti</value></data>
+  <data name="General" xml:space="preserve"><value>Obecné</value></data>
+  <data name="ValueHeader" xml:space="preserve"><value>Hodnota</value></data>
+  <data name="FilterProperties" xml:space="preserve"><value>Filtrovat vlastnosti</value></data>
+  <data name="ColumnWidth" xml:space="preserve"><value>Šířka sloupce vlastností</value></data>
+  <data name="ResizeColumn" xml:space="preserve"><value>Změnit šířku sloupce vlastností. Po nastavení fokusu použijte šipku doleva nebo doprava.</value></data>
+  <data name="ResetToDefault" xml:space="preserve"><value>Obnovit výchozí hodnotu</value></data>
+  <data name="ResetProperty" xml:space="preserve"><value>Obnovit výchozí hodnotu: {0}</value></data>
+  <data name="HelpTooltip" xml:space="preserve"><value>Nápověda k vlastnosti (F1)</value></data>
+  <data name="HelpFor" xml:space="preserve"><value>Nápověda: {0}</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>Žádné odpovídající vlastnosti.</value></data>
+  <data name="NoDescriptor" xml:space="preserve"><value>Pro tento objekt není definován seznam vlastností.</value></data>
+  <data name="NoProperties" xml:space="preserve"><value>Žádné vlastnosti k zobrazení.</value></data>
+  <data name="Expand" xml:space="preserve"><value>Rozbalit: {0}</value></data>
+  <data name="Collapse" xml:space="preserve"><value>Sbalit: {0}</value></data>
+  <data name="ExpandedWhileFiltering" xml:space="preserve"><value>{0}, rozbaleno při filtrování</value></data>
+  <data name="MultipleValues" xml:space="preserve"><value>Více hodnot</value></data>
+  <data name="NotSet" xml:space="preserve"><value>Nenastaveno</value></data>
+  <data name="True" xml:space="preserve"><value>Pravda</value></data>
+  <data name="False" xml:space="preserve"><value>Nepravda</value></data>
+  <data name="None" xml:space="preserve"><value>Žádná</value></data>
+  <data name="SetToValue" xml:space="preserve"><value>Nastavit na {0}</value></data>
+  <data name="SetToNull" xml:space="preserve"><value>Nastavit na null</value></data>
+  <data name="ClearValue" xml:space="preserve"><value>Nastavit {0} na null</value></data>
+  <data name="IncreaseValue" xml:space="preserve"><value>Zvýšit: {0}</value></data>
+  <data name="DecreaseValue" xml:space="preserve"><value>Snížit: {0}</value></data>
+</root>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Zavřít</value>
+  </data>
+  <data name="DismissNotification" xml:space="preserve">
+    <value>Zavřít oznámení</value>
+  </data>
+  <data name="DefaultAction" xml:space="preserve">
+    <value>Výchozí akce</value>
+  </data>
+  <data name="Progress" xml:space="preserve">
+    <value>Průběh operace</value>
+  </data>
+  <data name="Busy" xml:space="preserve">
+    <value>Probíhá operace</value>
+  </data>
+  <data name="ExpandStack" xml:space="preserve">
+    <value>Rozbalit skupinu oznámení</value>
+  </data>
+  <data name="ExpandStackFormat" xml:space="preserve">
+    <value>Zobrazit všechna oznámení ({0})</value>
+    <comment>{0} is the number of active notifications in the collapsed stack.</comment>
+  </data>
+  <data name="CollapseStackFormat" xml:space="preserve">
+    <value>Sbalit oznámení ({0})</value>
+    <comment>{0} is the number of active notifications in the expanded stack.</comment>
+  </data>
+  <data name="ExpandedStackHelp" xml:space="preserve">
+    <value>Při prohlížení se oznámení automaticky nezavřou.</value>
+  </data>
+  <data name="CollapsedStackHelp" xml:space="preserve">
+    <value>Rozbalením skupiny zobrazíte všechna aktivní oznámení.</value>
+  </data>
+  <data name="DismissAll" xml:space="preserve">
+    <value>Zavřít všechna aktivní oznámení</value>
+  </data>
+  <data name="ClearHistory" xml:space="preserve">
+    <value>Vymazat historii</value>
+  </data>
+  <data name="HistoryTitleFormat" xml:space="preserve">
+    <value>Historie oznámení ({0})</value>
+    <comment>{0} is the number of active and closed notifications shown in history.</comment>
+  </data>
+  <data name="HistoryOmittedFormat" xml:space="preserve">
+    <value>Počet odebraných starších oznámení: {0}.</value>
+    <comment>{0} is the number of older notifications removed from history.</comment>
+  </data>
+  <data name="HistoryActive" xml:space="preserve">
+    <value>Aktivní</value>
+  </data>
+  <data name="HistoryClosed" xml:space="preserve">
+    <value>Zavřeno</value>
+  </data>
+  <data name="HistoryItemFormat" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>{0} is the active or closed status. {1} is the notification's display name.</comment>
+  </data>
+  <data name="NotificationNameFormat" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>{0} is the localized severity label. {1} is the app-provided title.</comment>
+  </data>
+  <data name="ProgressFormat" xml:space="preserve">
+    <value>Dokončeno: {0:P0}</value>
+    <comment>{0} is the completed fraction from 0 to 1, formatted as a percentage.</comment>
+  </data>
+  <data name="ProgressWithMessageFormat" xml:space="preserve">
+    <value>{0} · Dokončeno: {1:P0}</value>
+    <comment>{0} is the app-provided message. {1} is the completed fraction from 0 to 1, formatted as a percentage.</comment>
+  </data>
+  <data name="SeverityNeutral" xml:space="preserve">
+    <value>Oznámení</value>
+    <comment>Generic label for a notification without a severity icon.</comment>
+  </data>
+  <data name="SeverityInformational" xml:space="preserve">
+    <value>Informace</value>
+  </data>
+  <data name="SeveritySuccess" xml:space="preserve">
+    <value>Úspěch</value>
+  </data>
+  <data name="SeverityWarning" xml:space="preserve">
+    <value>Upozornění</value>
+  </data>
+  <data name="SeverityError" xml:space="preserve">
+    <value>Chyba</value>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>Žádná nedávná oznámení.</value>
+  </data>
+  <data name="ActionFailedMessage" xml:space="preserve">
+    <value>Akci se nepodařilo dokončit. Zkuste to znovu.</value>
+  </data>
+</root>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="PickerName" xml:space="preserve">
+    <value>日付範囲</value>
+  </data>
+  <data name="PlaceholderText" xml:space="preserve">
+    <value>日付を選択</value>
+  </data>
+  <data name="PresetPlaceholderText" xml:space="preserve">
+    <value>プリセットを選択</value>
+  </data>
+  <data name="ApplyButtonText" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="CancelButtonText" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="StartDateLabel" xml:space="preserve">
+    <value>開始日</value>
+  </data>
+  <data name="EndDateLabel" xml:space="preserve">
+    <value>終了日</value>
+  </data>
+  <data name="StartCalendarName" xml:space="preserve">
+    <value>開始日のカレンダー</value>
+  </data>
+  <data name="EndCalendarName" xml:space="preserve">
+    <value>終了日のカレンダー</value>
+  </data>
+  <data name="PresetLabel" xml:space="preserve">
+    <value>プリセット</value>
+  </data>
+  <data name="PreviousPeriodError" xml:space="preserve">
+    <value>前の期間はカレンダーの範囲外です。</value>
+  </data>
+  <data name="MissingDatesError" xml:space="preserve">
+    <value>開始日と終了日を選択してください。</value>
+  </data>
+  <data name="ReversedDatesError" xml:space="preserve">
+    <value>終了日には開始日以降の日付を指定してください。</value>
+  </data>
+  <data name="OutOfBoundsError" xml:space="preserve">
+    <value>指定可能な範囲内の日付を選択してください。</value>
+  </data>
+  <data name="UnavailableEndpointError" xml:space="preserve">
+    <value>選択可能な開始日と終了日を指定してください。</value>
+  </data>
+  <data name="UnavailableDateError" xml:space="preserve">
+    <value>範囲内に選択できない日付があります。</value>
+  </data>
+  <data name="UnavailableDateStatus" xml:space="preserve">
+    <value>選択できない日付</value>
+  </data>
+  <data name="SingleDateStatus" xml:space="preserve">
+    <value>範囲の開始日と終了日</value>
+  </data>
+  <data name="StartDateStatus" xml:space="preserve">
+    <value>範囲の開始日</value>
+  </data>
+  <data name="EndDateStatus" xml:space="preserve">
+    <value>範囲の終了日</value>
+  </data>
+  <data name="InRangeStatus" xml:space="preserve">
+    <value>選択範囲内</value>
+  </data>
+  <data name="DateRangeFormat" xml:space="preserve">
+    <value>{0:d} ～ {1:d}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="DayCountFormat" xml:space="preserve">
+    <value>{0:N0} 日</value>
+    <comment>Used for all counts. Keep the numbered placeholder and its format specifier.</comment>
+  </data>
+  <data name="SummaryFormat" xml:space="preserve">
+    <value>{0}（{1}）</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="SummaryWithExcludedDaysFormat" xml:space="preserve">
+    <value>{0}（{1}、除外: {2:N0} 日）</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+</root>

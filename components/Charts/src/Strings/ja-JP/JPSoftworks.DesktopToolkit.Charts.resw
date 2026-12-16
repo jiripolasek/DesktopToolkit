@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="BarChartName" xml:space="preserve">
+    <value>棒グラフ</value>
+  </data>
+  <data name="BarDescriptionFormat" xml:space="preserve">
+    <value>{0}、{1}: {2}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ChartLegendName" xml:space="preserve">
+    <value>グラフの凡例</value>
+  </data>
+  <data name="ChartOverviewName" xml:space="preserve">
+    <value>グラフの概要</value>
+  </data>
+  <data name="ChildDetailsPending" xml:space="preserve">
+    <value>子項目の詳細を待機中</value>
+  </data>
+  <data name="FunnelChartName" xml:space="preserve">
+    <value>じょうごグラフ</value>
+  </data>
+  <data name="FunnelFirstStageFormat" xml:space="preserve">
+    <value>最初のステージの {0:P1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="FunnelPreviousStageFormat" xml:space="preserve">
+    <value>前のステージの {0:P1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="GaugeRangeFormat" xml:space="preserve">
+    <value>範囲: {0} - {1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="GaugeThresholdFormat" xml:space="preserve">
+    <value>{0}: {1} - {2}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="GaugeValueFormat" xml:space="preserve">
+    <value>値: {0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="GaugeValueWithStatusFormat" xml:space="preserve">
+    <value>値: {0}（{1}）</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="HeatmapColumnFormat" xml:space="preserve">
+    <value>列 {0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="HeatmapName" xml:space="preserve">
+    <value>ヒートマップ</value>
+  </data>
+  <data name="HeatmapRowFormat" xml:space="preserve">
+    <value>行 {0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="HierarchyShareFormat" xml:space="preserve">
+    <value>{0}（{2} の {1:P1}）</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="IcicleChartName" xml:space="preserve">
+    <value>アイシクル チャート</value>
+  </data>
+  <data name="LabelValueFormat" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="LineChartName" xml:space="preserve">
+    <value>折れ線グラフ</value>
+  </data>
+  <data name="ListPairFormat" xml:space="preserve">
+    <value>{0}、{1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="LiveGraphNow" xml:space="preserve">
+    <value>現在</value>
+  </data>
+  <data name="LiveGraphSecondsAgoFormat" xml:space="preserve">
+    <value>{0:0.0} 秒前</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>データなし</value>
+  </data>
+  <data name="RadialGaugeName" xml:space="preserve">
+    <value>円形ゲージ</value>
+  </data>
+  <data name="ReadOnlyUsageBar" xml:space="preserve">
+    <value>VerticalUsageBar は読み取り専用の値インジケーターです。</value>
+  </data>
+  <data name="SankeyChartName" xml:space="preserve">
+    <value>サンキー図</value>
+  </data>
+  <data name="SankeyInflowFormat" xml:space="preserve">
+    <value>流入: {0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="SankeyLinkFormat" xml:space="preserve">
+    <value>{0} から {1} へ</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="SankeyOutflowFormat" xml:space="preserve">
+    <value>流出: {0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ScatterChartName" xml:space="preserve">
+    <value>散布図</value>
+  </data>
+  <data name="ScatterPointFormat" xml:space="preserve">
+    <value>{0} / {1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ScatterPointTitleFormat" xml:space="preserve">
+    <value>{0} - {1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ScatterXReadout" xml:space="preserve">
+    <value>X: {0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ScatterYReadout" xml:space="preserve">
+    <value>Y: {0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="SliceDescriptionFormat" xml:space="preserve">
+    <value>{0}: {1}（{2}）</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="SliceLegendName" xml:space="preserve">
+    <value>扇形の凡例</value>
+  </data>
+  <data name="SpiderChartName" xml:space="preserve">
+    <value>レーダー チャート</value>
+  </data>
+  <data name="StackedAreaNeedsMatchingCoordinates" xml:space="preserve">
+    <value>積み上げ面グラフでは、すべての系列で X 座標が一致している必要があります。</value>
+  </data>
+  <data name="SunburstChartName" xml:space="preserve">
+    <value>サンバースト グラフ</value>
+  </data>
+  <data name="ThresholdLabel" xml:space="preserve">
+    <value>しきい値</value>
+  </data>
+  <data name="TreemapChartName" xml:space="preserve">
+    <value>ツリーマップ</value>
+  </data>
+  <data name="ValueLabel" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="ValueWithShareFormat" xml:space="preserve">
+    <value>{0}（{1:P1}）</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ZoomBeforeScrolling" xml:space="preserve">
+    <value>スクロールする前にグラフを拡大してください。</value>
+  </data>
+  <data name="UtcTooltipTimeFormat" xml:space="preserve">
+    <value>yyyy-MM-dd HH:mm:ss.FFFFFFF 'UTC'</value>
+    <comment>Use .NET custom date and time format specifiers. Keep the UTC designation.</comment>
+  </data>
+  <data name="SubMillisecondTickFormat" xml:space="preserve">
+    <value>HH:mm:ss.fffffff</value>
+  </data>
+  <data name="MillisecondTickFormat" xml:space="preserve">
+    <value>HH:mm:ss.fff</value>
+  </data>
+  <data name="SecondTickFormat" xml:space="preserve">
+    <value>HH:mm:ss</value>
+  </data>
+  <data name="MinuteTickFormat" xml:space="preserve">
+    <value>HH:mm</value>
+  </data>
+  <data name="DateAndTimeTickFormat" xml:space="preserve">
+    <value>M月d日 HH:mm</value>
+  </data>
+  <data name="DateTickFormat" xml:space="preserve">
+    <value>yyyy年M月d日</value>
+  </data>
+  <data name="HierarchyPathSeparator" xml:space="preserve">
+    <value> / </value>
+  </data>
+</root>

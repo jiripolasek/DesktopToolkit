@@ -15,7 +15,10 @@ Run `./eng/Test-ComponentSources.ps1` from the repository root with PowerShell 7
 for a quick check before building. Use `-Slug hex-editor` to focus on one package
 after catalog discovery. It checks nonempty guide and NuGet readme files, root
 README links, the shared localization import and Toolkit catalogs. It checks
-translated keys against the English template while allowing partial translations.
+translated keys and format arguments against the English template while allowing
+partial translations. CI runs `./eng/Test-ComponentSources.ps1 -RequireBasicLanguages`
+through the script tests to check that every localized component has a complete catalog for each
+[built-in language](../README.md#localize-the-controls).
 It does not compile XAML, inspect public types or run a consumer.
 
 ## Repository skills
@@ -130,7 +133,9 @@ Use `./eng/Format-Modified.ps1` to format new and changed C# and XAML files.
 ## Localize library text
 
 Each localized library has a `JPSoftworks.DesktopToolkit.<Feature>.resw` catalog in `src/Strings/en-US/`.
-Add locale-specific files under `src/Strings/<locale>/` with the same filename and resource keys.
+Keep the same filename and resource keys under each `src/Strings/<locale>/` directory.
+When adding a key, update all built-in languages. Preserve numbered arguments and format
+specifiers such as `{0:N0}` even when the translation changes their order.
 The WinUI build includes these strings in the library's resource index and embeds the English catalog for fallback.
 Import the [WinUI localization shared project](../shared/WinUI.Localization/JPSoftworks.DesktopToolkit.WinUI.Localization.shproj) when adding localization to a library.
 Its source is compiled into each importing library. Keep the filename and shipped keys stable across package, assembly, and namespace changes. The

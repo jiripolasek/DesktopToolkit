@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ColumnListSelectItem" xml:space="preserve"><value>Element auswählen</value></data>
+  <data name="ColumnListSelectNamedItem" xml:space="preserve"><value>{0} auswählen</value></data>
+  <data name="ColumnListSelectAll" xml:space="preserve"><value>Alle Elemente auswählen</value></data>
+  <data name="ColumnListSelectAllHelp" xml:space="preserve"><value>Alle Elemente auswählen oder Auswahl aufheben</value></data>
+  <data name="ColumnListEditCell" xml:space="preserve"><value>{0} bearbeiten</value></data>
+  <data name="ColumnListResizeColumn" xml:space="preserve"><value>Breite der Spalte „{0}“ ändern</value></data>
+  <data name="ColumnListSortedAscending" xml:space="preserve"><value>Aufsteigend sortiert</value></data>
+  <data name="ColumnListSortedDescending" xml:space="preserve"><value>Absteigend sortiert</value></data>
+  <data name="ColumnListUnsorted" xml:space="preserve"><value>Nicht sortiert</value></data>
+  <data name="ColumnListMoveLeft" xml:space="preserve"><value>Spalte nach links verschieben</value></data>
+  <data name="ColumnListMoveRight" xml:space="preserve"><value>Spalte nach rechts verschieben</value></data>
+  <data name="ColumnListFitColumn" xml:space="preserve"><value>Spaltenbreite an Inhalt anpassen</value></data>
+  <data name="ColumnListFitAll" xml:space="preserve"><value>Alle Spaltenbreiten an Inhalt anpassen</value></data>
+  <data name="ColumnListReset" xml:space="preserve"><value>Spalten zurücksetzen</value></data>
+</root>

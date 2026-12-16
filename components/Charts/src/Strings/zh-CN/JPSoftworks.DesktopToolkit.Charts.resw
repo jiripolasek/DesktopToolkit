@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="BarChartName" xml:space="preserve">
+    <value>条形图</value>
+  </data>
+  <data name="BarDescriptionFormat" xml:space="preserve">
+    <value>{0}，{1}：{2}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ChartLegendName" xml:space="preserve">
+    <value>图例</value>
+  </data>
+  <data name="ChartOverviewName" xml:space="preserve">
+    <value>图表概览</value>
+  </data>
+  <data name="ChildDetailsPending" xml:space="preserve">
+    <value>正在等待子项详细信息</value>
+  </data>
+  <data name="FunnelChartName" xml:space="preserve">
+    <value>漏斗图</value>
+  </data>
+  <data name="FunnelFirstStageFormat" xml:space="preserve">
+    <value>占第一阶段的 {0:P1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="FunnelPreviousStageFormat" xml:space="preserve">
+    <value>占上一阶段的 {0:P1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="GaugeRangeFormat" xml:space="preserve">
+    <value>范围：{0} - {1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="GaugeThresholdFormat" xml:space="preserve">
+    <value>{0}：{1} - {2}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="GaugeValueFormat" xml:space="preserve">
+    <value>值：{0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="GaugeValueWithStatusFormat" xml:space="preserve">
+    <value>值：{0}（{1}）</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="HeatmapColumnFormat" xml:space="preserve">
+    <value>第 {0} 列</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="HeatmapName" xml:space="preserve">
+    <value>热力图</value>
+  </data>
+  <data name="HeatmapRowFormat" xml:space="preserve">
+    <value>第 {0} 行</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="HierarchyShareFormat" xml:space="preserve">
+    <value>{0}（占{2}的 {1:P1}）</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="IcicleChartName" xml:space="preserve">
+    <value>冰柱图</value>
+  </data>
+  <data name="LabelValueFormat" xml:space="preserve">
+    <value>{0}：{1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="LineChartName" xml:space="preserve">
+    <value>折线图</value>
+  </data>
+  <data name="ListPairFormat" xml:space="preserve">
+    <value>{0}，{1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="LiveGraphNow" xml:space="preserve">
+    <value>现在</value>
+  </data>
+  <data name="LiveGraphSecondsAgoFormat" xml:space="preserve">
+    <value>{0:0.0} 秒前</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>无数据</value>
+  </data>
+  <data name="RadialGaugeName" xml:space="preserve">
+    <value>径向仪表</value>
+  </data>
+  <data name="ReadOnlyUsageBar" xml:space="preserve">
+    <value>VerticalUsageBar 是只读数值指示器。</value>
+  </data>
+  <data name="SankeyChartName" xml:space="preserve">
+    <value>桑基图</value>
+  </data>
+  <data name="SankeyInflowFormat" xml:space="preserve">
+    <value>流入：{0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="SankeyLinkFormat" xml:space="preserve">
+    <value>从{0}到{1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="SankeyOutflowFormat" xml:space="preserve">
+    <value>流出：{0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ScatterChartName" xml:space="preserve">
+    <value>散点图</value>
+  </data>
+  <data name="ScatterPointFormat" xml:space="preserve">
+    <value>{0} / {1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ScatterPointTitleFormat" xml:space="preserve">
+    <value>{0} - {1}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ScatterXReadout" xml:space="preserve">
+    <value>X：{0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ScatterYReadout" xml:space="preserve">
+    <value>Y：{0}</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="SliceDescriptionFormat" xml:space="preserve">
+    <value>{0}：{1}（{2}）</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="SliceLegendName" xml:space="preserve">
+    <value>扇区图例</value>
+  </data>
+  <data name="SpiderChartName" xml:space="preserve">
+    <value>雷达图</value>
+  </data>
+  <data name="StackedAreaNeedsMatchingCoordinates" xml:space="preserve">
+    <value>堆积面积图要求所有系列的 X 坐标一致。</value>
+  </data>
+  <data name="SunburstChartName" xml:space="preserve">
+    <value>旭日图</value>
+  </data>
+  <data name="ThresholdLabel" xml:space="preserve">
+    <value>阈值</value>
+  </data>
+  <data name="TreemapChartName" xml:space="preserve">
+    <value>矩形树图</value>
+  </data>
+  <data name="ValueLabel" xml:space="preserve">
+    <value>值</value>
+  </data>
+  <data name="ValueWithShareFormat" xml:space="preserve">
+    <value>{0}（{1:P1}）</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ZoomBeforeScrolling" xml:space="preserve">
+    <value>请先放大图表再滚动。</value>
+  </data>
+  <data name="UtcTooltipTimeFormat" xml:space="preserve">
+    <value>yyyy-MM-dd HH:mm:ss.FFFFFFF 'UTC'</value>
+    <comment>Use .NET custom date and time format specifiers. Keep the UTC designation.</comment>
+  </data>
+  <data name="SubMillisecondTickFormat" xml:space="preserve">
+    <value>HH:mm:ss.fffffff</value>
+  </data>
+  <data name="MillisecondTickFormat" xml:space="preserve">
+    <value>HH:mm:ss.fff</value>
+  </data>
+  <data name="SecondTickFormat" xml:space="preserve">
+    <value>HH:mm:ss</value>
+  </data>
+  <data name="MinuteTickFormat" xml:space="preserve">
+    <value>HH:mm</value>
+  </data>
+  <data name="DateAndTimeTickFormat" xml:space="preserve">
+    <value>M月d日 HH:mm</value>
+  </data>
+  <data name="DateTickFormat" xml:space="preserve">
+    <value>yyyy年M月d日</value>
+  </data>
+  <data name="HierarchyPathSeparator" xml:space="preserve">
+    <value> / </value>
+  </data>
+</root>

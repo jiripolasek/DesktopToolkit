@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="EditText" xml:space="preserve"><value>编辑文本</value></data>
+  <data name="QueryInput" xml:space="preserve"><value>查询</value></data>
+  <data name="ClearScope" xml:space="preserve"><value>清除搜索范围“{0}”</value></data>
+  <data name="ClearText" xml:space="preserve"><value>清除文本</value></data>
+  <data name="ShowMore" xml:space="preserve"><value>显示更多</value></data>
+  <data name="ShowMoreFormat" xml:space="preserve"><value>显示来自“{0}”的更多结果</value></data>
+  <data name="MoreActions" xml:space="preserve"><value>“{0}”的更多操作</value></data>
+  <data name="SuggestionHint" xml:space="preserve"><value>按向上或向下键选择。按 Enter 键确认。按 Esc 键关闭。</value></data>
+  <data name="TabSuggestionHint" xml:space="preserve"><value>按向上或向下键或 Tab 键选择。按 Enter 键确认。按 Esc 键关闭。</value></data>
+  <data name="Suggestions" xml:space="preserve"><value>建议</value></data>
+  <data name="SuggestionCountFormat" xml:space="preserve"><value>建议数：{0}</value></data>
+  <data name="LoadingSuggestions" xml:space="preserve"><value>正在加载建议</value></data>
+  <data name="SuggestionsUnavailable" xml:space="preserve"><value>无法加载建议</value></data>
+  <data name="ScopeCompletionHint" xml:space="preserve"><value>按 Tab 键补全。按 Esc 键关闭。</value></data>
+  <data name="DismissSuggestionsHint" xml:space="preserve"><value>按 Esc 键关闭。</value></data>
+  <data name="CopyText" xml:space="preserve"><value>复制文本</value></data>
+</root>

@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Document" xml:space="preserve"><value>Markdown 문서</value></data>
+  <data name="ParagraphStyle" xml:space="preserve"><value>단락 스타일</value></data>
+  <data name="Paragraph" xml:space="preserve"><value>단락</value></data>
+  <data name="HeadingFormat" xml:space="preserve"><value>제목 {0}</value></data>
+  <data name="Strike" xml:space="preserve"><value>취소선</value></data>
+  <data name="Code" xml:space="preserve"><value>인라인 코드</value></data>
+  <data name="FrontMatter" xml:space="preserve"><value>문서 메타데이터</value></data>
+  <data name="MetadataStyle" xml:space="preserve"><value>메타데이터</value></data>
+  <data name="RemoveMetadata" xml:space="preserve"><value>문서 메타데이터 제거</value></data>
+  <data name="AddMetadataField" xml:space="preserve"><value>메타데이터 필드 추가</value></data>
+  <data name="RemoveMetadataField" xml:space="preserve"><value>필드 '{0}' 제거</value></data>
+  <data name="EditMetadataSource" xml:space="preserve"><value>문서 메타데이터 편집</value></data>
+  <data name="MetadataYaml" xml:space="preserve"><value>YAML 필드</value></data>
+  <data name="InvalidMetadata" xml:space="preserve"><value>필드 이름과 값이 포함된 YAML 매핑을 입력하세요.</value></data>
+  <data name="Syntax" xml:space="preserve"><value>Markdown 구문</value></data>
+  <data name="Bullets" xml:space="preserve"><value>글머리 기호 목록</value></data>
+  <data name="Numbered" xml:space="preserve"><value>번호 매기기 목록</value></data>
+  <data name="Undo" xml:space="preserve"><value>실행 취소</value></data>
+  <data name="Redo" xml:space="preserve"><value>다시 실행</value></data>
+  <data name="Link" xml:space="preserve"><value>링크</value></data>
+  <data name="Image" xml:space="preserve"><value>이미지</value></data>
+  <data name="CopyCode" xml:space="preserve"><value>코드 복사</value></data>
+  <data name="CopyCodeLanguage" xml:space="preserve"><value>{0} 코드 복사</value></data>
+  <data name="CodeBlockMoreOptions" xml:space="preserve"><value>코드 블록 추가 옵션</value></data>
+  <data name="CodeWordWrap" xml:space="preserve"><value>자동 줄 바꿈</value></data>
+  <data name="WrapCodeLines" xml:space="preserve"><value>이 편집기의 모든 블록에서 코드 줄 바꿈</value></data>
+  <data name="CodeLineNumbers" xml:space="preserve"><value>줄 번호</value></data>
+  <data name="ShowCodeLineNumbers" xml:space="preserve"><value>표 외부의 각 코드 블록에 줄 번호 표시</value></data>
+  <data name="CodeHorizontalScroll" xml:space="preserve"><value>코드 가로 스크롤</value></data>
+  <data name="CodeCopied" xml:space="preserve"><value>복사됨</value></data>
+  <data name="CopyImage" xml:space="preserve"><value>이미지 복사</value></data>
+  <data name="CopyEmojiShortcode" xml:space="preserve"><value>이모지 단축 코드 복사</value></data>
+  <data name="CopyImageAsMarkdown" xml:space="preserve"><value>이미지를 Markdown으로 복사</value></data>
+  <data name="CopyImageAddress" xml:space="preserve"><value>이미지 주소 복사</value></data>
+  <data name="CopyLinkAddress" xml:space="preserve"><value>링크 주소 복사</value></data>
+  <data name="CopyAlternativeText" xml:space="preserve"><value>대체 텍스트 복사</value></data>
+  <data name="CopyTitle" xml:space="preserve"><value>제목 복사</value></data>
+  <data name="CopyTable" xml:space="preserve"><value>표 복사</value></data>
+  <data name="CopyRow" xml:space="preserve"><value>행 복사</value></data>
+  <data name="CopyColumn" xml:space="preserve"><value>열 복사</value></data>
+  <data name="SelectTable" xml:space="preserve"><value>표 선택</value></data>
+  <data name="MoveTable" xml:space="preserve"><value>표 이동</value></data>
+  <data name="TableEdgeHelp" xml:space="preserve"><value>열어서 명령을 보거나 끌어서 순서를 변경합니다.</value></data>
+  <data name="InsertRowHere" xml:space="preserve"><value>여기에 행 삽입</value></data>
+  <data name="InsertColumnHere" xml:space="preserve"><value>여기에 열 삽입</value></data>
+  <data name="BlockScopeHelp" xml:space="preserve"><value>클릭하여 이 블록을 선택합니다. 끌어서 이동하거나 마우스 오른쪽 단추를 클릭하여 명령을 봅니다.</value></data>
+  <data name="BlockGripHelp" xml:space="preserve"><value>클릭하여 선택하고 다시 클릭하여 상위 블록을 선택합니다. 끌어서 이동하거나 마우스 오른쪽 단추를 클릭하여 명령을 봅니다.</value></data>
+  <data name="HeaderRowActions" xml:space="preserve"><value>머리글 행 작업</value></data>
+  <data name="RowActions" xml:space="preserve"><value>{0}행 작업</value></data>
+  <data name="ColumnActions" xml:space="preserve"><value>{0}열 작업</value></data>
+  <data name="AddCellParagraph" xml:space="preserve"><value>셀에 단락 추가</value></data>
+  <data name="ContainingTable" xml:space="preserve"><value>상위 표</value></data>
+  <data name="InsertRowAbove" xml:space="preserve"><value>위에 행 삽입</value></data>
+  <data name="InsertRowBelow" xml:space="preserve"><value>아래에 행 삽입</value></data>
+  <data name="InsertColumnLeft" xml:space="preserve"><value>왼쪽에 열 삽입</value></data>
+  <data name="InsertColumnRight" xml:space="preserve"><value>오른쪽에 열 삽입</value></data>
+  <data name="MoveTableUp" xml:space="preserve"><value>표를 위로 이동</value></data>
+  <data name="MoveTableDown" xml:space="preserve"><value>표를 아래로 이동</value></data>
+  <data name="MoveRowUp" xml:space="preserve"><value>행을 위로 이동</value></data>
+  <data name="MoveRowDown" xml:space="preserve"><value>행을 아래로 이동</value></data>
+  <data name="MoveColumnLeft" xml:space="preserve"><value>열을 왼쪽으로 이동</value></data>
+  <data name="MoveColumnRight" xml:space="preserve"><value>열을 오른쪽으로 이동</value></data>
+  <data name="Table" xml:space="preserve"><value>표</value></data>
+  <data name="CellText" xml:space="preserve"><value>일반 텍스트</value></data>
+  <data name="ThematicBreak" xml:space="preserve"><value>가로줄</value></data>
+  <data name="TaskList" xml:space="preserve"><value>작업 목록</value></data>
+  <data name="Task" xml:space="preserve"><value>작업</value></data>
+  <data name="ToggleTask" xml:space="preserve"><value>작업 완료</value></data>
+  <data name="Quote" xml:space="preserve"><value>블록 인용문</value></data>
+  <data name="CodeBlock" xml:space="preserve"><value>코드 블록</value></data>
+  <data name="HtmlDiv" xml:space="preserve"><value>HTML div 요소</value></data>
+  <data name="Note" xml:space="preserve"><value>참고</value></data>
+  <data name="Tip" xml:space="preserve"><value>팁</value></data>
+  <data name="Important" xml:space="preserve"><value>중요</value></data>
+  <data name="Warning" xml:space="preserve"><value>경고</value></data>
+  <data name="Caution" xml:space="preserve"><value>주의</value></data>
+  <data name="LinkText" xml:space="preserve"><value>링크 텍스트</value></data>
+  <data name="OpenLink" xml:space="preserve"><value>링크 열기</value></data>
+  <data name="AltText" xml:space="preserve"><value>대체 텍스트</value></data>
+  <data name="Address" xml:space="preserve"><value>주소 또는 상대 경로</value></data>
+  <data name="ReplaceResourceAddress" xml:space="preserve"><value>주소 바꾸기(선택 사항)</value></data>
+  <data name="KeepCurrentImage" xml:space="preserve"><value>현재 이미지 유지</value></data>
+  <data name="KeepCurrentLink" xml:space="preserve"><value>현재 링크 유지</value></data>
+  <data name="OptionalTitle" xml:space="preserve"><value>제목(선택 사항)</value></data>
+  <data name="Insert" xml:space="preserve"><value>삽입</value></data>
+  <data name="IncreaseQuoteLevel" xml:space="preserve"><value>인용 수준 높이기</value></data>
+  <data name="DecreaseQuoteLevel" xml:space="preserve"><value>인용 수준 낮추기</value></data>
+  <data name="WrapDiv" xml:space="preserve"><value>div로 감싸기</value></data>
+  <data name="UnwrapDiv" xml:space="preserve"><value>바깥쪽 div 제거</value></data>
+  <data name="CollapsibleSection" xml:space="preserve"><value>접을 수 있는 섹션</value></data>
+  <data name="OpenByDefault" xml:space="preserve"><value>기본적으로 열기</value></data>
+  <data name="BlockActions" xml:space="preserve"><value>블록 작업</value></data>
+  <data name="Apply" xml:space="preserve"><value>적용</value></data>
+  <data name="Cancel" xml:space="preserve"><value>취소</value></data>
+  <data name="DeleteRow" xml:space="preserve"><value>행 삭제</value></data>
+  <data name="DeleteColumn" xml:space="preserve"><value>열 삭제</value></data>
+  <data name="ColumnFormat" xml:space="preserve"><value>{0}열</value></data>
+  <data name="DefaultAlignment" xml:space="preserve"><value>기본값</value></data>
+  <data name="BlockAlignment" xml:space="preserve"><value>블록 맞춤</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>왼쪽</value></data>
+  <data name="AlignCenter" xml:space="preserve"><value>가운데</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>오른쪽</value></data>
+  <data name="HeaderCell" xml:space="preserve"><value>머리글, {0}열</value></data>
+  <data name="BodyCell" xml:space="preserve"><value>{0}행 {1}열</value></data>
+  <data name="BlockGripName" xml:space="preserve"><value>{0} 작업</value></data>
+  <data name="SelectBlock" xml:space="preserve"><value>블록 선택</value></data>
+  <data name="SelectEntireList" xml:space="preserve"><value>목록 전체 선택</value></data>
+  <data name="ListItem" xml:space="preserve"><value>목록 항목</value></data>
+  <data name="DefinitionList" xml:space="preserve"><value>정의 목록</value></data>
+  <data name="DefinitionEntry" xml:space="preserve"><value>정의 항목</value></data>
+  <data name="DefinitionTerm" xml:space="preserve"><value>용어</value></data>
+  <data name="TextFormatting" xml:space="preserve"><value>텍스트 서식</value></data>
+  <data name="Superscript" xml:space="preserve"><value>위 첨자</value></data>
+  <data name="Subscript" xml:space="preserve"><value>아래 첨자</value></data>
+  <data name="Underline" xml:space="preserve"><value>밑줄</value></data>
+  <data name="DefinitionDescription" xml:space="preserve"><value>설명</value></data>
+  <data name="AddDefinitionTerm" xml:space="preserve"><value>다른 용어 추가</value></data>
+  <data name="AddDefinitionDescription" xml:space="preserve"><value>다른 설명 추가</value></data>
+  <data name="AlertBlock" xml:space="preserve"><value>알림</value></data>
+  <data name="CodeLanguage" xml:space="preserve"><value>코드 언어</value></data>
+  <data name="ChangeCodeLanguage" xml:space="preserve"><value>코드 언어 변경, {0}</value></data>
+  <data name="CodeLanguagePlaceholder" xml:space="preserve"><value>언어 식별자 입력</value></data>
+  <data name="CodePlainText" xml:space="preserve"><value>일반 텍스트</value></data>
+  <data name="ChangeAlertType" xml:space="preserve"><value>알림 유형 변경, {0}</value></data>
+  <data name="AlertType" xml:space="preserve"><value>알림 유형</value></data>
+  <data name="OtherBlockStyles" xml:space="preserve"><value>기타 블록 스타일</value></data>
+  <data name="HtmlBlock" xml:space="preserve"><value>HTML 블록</value></data>
+  <data name="HorizontalRule" xml:space="preserve"><value>가로줄</value></data>
+  <data name="MoveBlockUp" xml:space="preserve"><value>블록을 위로 이동</value></data>
+  <data name="MoveBlockDown" xml:space="preserve"><value>블록을 아래로 이동</value></data>
+  <data name="CanvasOpenLink" xml:space="preserve"><value>링크 열기</value></data>
+  <data name="Footnote" xml:space="preserve"><value>각주</value></data>
+  <data name="InsertFootnote" xml:space="preserve"><value>각주 삽입</value></data>
+  <data name="GoToFootnote" xml:space="preserve"><value>각주로 이동</value></data>
+  <data name="GoToFootnoteNumber" xml:space="preserve"><value>각주 {0}(으)로 이동</value></data>
+  <data name="ReturnToFootnoteReference" xml:space="preserve"><value>각주 {0}의 참조 {1}(으)로 돌아가기</value></data>
+  <data name="CanvasCopyAddress" xml:space="preserve"><value>링크 주소 복사</value></data>
+  <data name="CanvasCut" xml:space="preserve"><value>잘라내기</value></data>
+  <data name="CanvasMove" xml:space="preserve"><value>이동</value></data>
+  <data name="CanvasCopy" xml:space="preserve"><value>복사</value></data>
+  <data name="CanvasPaste" xml:space="preserve"><value>붙여넣기</value></data>
+  <data name="CanvasSelectAll" xml:space="preserve"><value>모두 선택</value></data>
+  <data name="CanvasEditorName" xml:space="preserve"><value>Markdown 문서</value></data>
+  <data name="CanvasTable" xml:space="preserve"><value>표</value></data>
+  <data name="ImageProperties" xml:space="preserve"><value>이미지 속성</value></data>
+  <data name="ImageWidth" xml:space="preserve"><value>너비(px 또는 %)</value></data>
+  <data name="ImageUnavailable" xml:space="preserve"><value>이미지를 사용할 수 없음</value></data>
+  <data name="ImageHeight" xml:space="preserve"><value>높이 (px)</value></data>
+  <data name="AutoImageDimension" xml:space="preserve"><value>자동</value></data>
+  <data name="ImageSizeHelp" xml:space="preserve"><value>원래 비율을 유지하려면 한쪽 치수를 비워 두세요.</value></data>
+  <data name="ResizeImage" xml:space="preserve"><value>이미지 크기 조정</value></data>
+  <data name="ResizeImageHelp" xml:space="preserve"><value>모서리를 끌어 크기를 조정하세요. 정확한 치수를 지정하려면 이미지 속성을 여세요.</value></data>
+  <data name="ResetImageSize" xml:space="preserve"><value>이미지 크기 초기화</value></data>
+  <data name="ImageDimensionsFormat" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="ImageSizeError" xml:space="preserve"><value>픽셀 수를 정수로 입력하거나 필드를 비워 두세요. 너비는 50%와 같은 백분율도 허용합니다.</value></data>
+  <data name="Details" xml:space="preserve"><value>세부 정보</value></data>
+  <data name="ExpandDetails" xml:space="preserve"><value>{0} 펼치기</value></data>
+  <data name="CollapseDetails" xml:space="preserve"><value>{0} 접기</value></data>
+  <data name="RangePasteHelp" xml:space="preserve"><value>이 범위에는 병합되지 않은 셀로 이루어진 직사각형이 필요합니다. 다른 시작 셀을 선택하거나 표를 확장하거나 Ctrl+Shift+V를 사용하여 텍스트로 붙여넣으세요.</value></data>
+  <data name="FindText" xml:space="preserve"><value>문서에서 찾기</value></data>
+  <data name="ReplacementText" xml:space="preserve"><value>바꿀 내용</value></data>
+  <data name="PreviousMatch" xml:space="preserve"><value>이전 일치 항목 (Shift+F3)</value></data>
+  <data name="NextMatch" xml:space="preserve"><value>다음 일치 항목 (F3)</value></data>
+  <data name="SearchOptions" xml:space="preserve"><value>찾기 옵션</value></data>
+  <data name="MatchCase" xml:space="preserve"><value>대/소문자 구분</value></data>
+  <data name="WholeWord" xml:space="preserve"><value>단어 단위로</value></data>
+  <data name="ShowReplacement" xml:space="preserve"><value>바꾸기 표시</value></data>
+  <data name="CloseFind" xml:space="preserve"><value>찾기 닫기 (Esc)</value></data>
+  <data name="ReplaceMatch" xml:space="preserve"><value>바꾸기</value></data>
+  <data name="ReplaceAll" xml:space="preserve"><value>모두 바꾸기</value></data>
+  <data name="MatchNumber" xml:space="preserve"><value>{1}개 중 {0}번째</value></data>
+  <data name="MatchCount" xml:space="preserve"><value>일치 항목 {0}개</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>일치 항목 없음</value></data>
+  <data name="ReplacedCount" xml:space="preserve"><value>일치 항목 {0}개를 바꿨습니다</value></data>
+  <data name="CannotReplace" xml:space="preserve"><value>이 일치 항목을 바꿀 수 없습니다.</value></data>
+  <data name="RecoverySource" xml:space="preserve"><value>문서를 표시할 수 없어 Markdown 원본을 표시합니다.</value></data>
+  <data name="RecoveryRetry" xml:space="preserve"><value>다시 시도</value></data>
+  <data name="RecoveryRejected" xml:space="preserve"><value>편집 내용을 적용할 수 없습니다. 문서가 변경되지 않았습니다.</value></data>
+</root>

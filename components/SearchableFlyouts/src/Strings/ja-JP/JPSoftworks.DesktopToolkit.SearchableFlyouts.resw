@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="DefaultFilterBoxAutomationName" xml:space="preserve">
+    <value>コマンドを絞り込む</value>
+  </data>
+  <data name="DefaultFilterPlaceholderText" xml:space="preserve">
+    <value>コマンドを検索...</value>
+  </data>
+  <data name="DefaultNoResultsText" xml:space="preserve">
+    <value>一致するコマンドはありません</value>
+  </data>
+  <data name="CommandsName" xml:space="preserve">
+    <value>コマンド</value>
+  </data>
+  <data name="ChoicesName" xml:space="preserve">
+    <value>選択肢</value>
+  </data>
+  <data name="MatchingCommandCountFormat" xml:space="preserve">
+    <value>一致するコマンド数: {0:N0}</value>
+    <comment>Used for all counts. Keep the numbered placeholder and its format specifier.</comment>
+  </data>
+  <data name="MatchingChoiceCountFormat" xml:space="preserve">
+    <value>一致する選択肢の数: {0:N0}</value>
+    <comment>Used for all counts. Keep the numbered placeholder and its format specifier.</comment>
+  </data>
+  <data name="CommandCountFormat" xml:space="preserve">
+    <value>コマンド: {1:N0} 件中 {0:N0} 件</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ChoiceCountFormat" xml:space="preserve">
+    <value>選択肢: {1:N0} 件中 {0:N0} 件</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="FilterSubmenuFormat" xml:space="preserve">
+    <value>{0} を絞り込む</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="KeyboardHelp" xml:space="preserve">
+    <value>文字を入力して絞り込みます。上下方向キーで検索欄と結果の間を移動します。Enter キーで選択し、Esc キーで閉じます。</value>
+  </data>
+  <data name="DropDownDefaultPlaceholderText" xml:space="preserve">
+    <value>項目を選択</value>
+  </data>
+  <data name="DropDownDefaultFilterPlaceholderText" xml:space="preserve">
+    <value>検索...</value>
+  </data>
+  <data name="DropDownDefaultFilterBoxAutomationName" xml:space="preserve">
+    <value>選択肢を絞り込む</value>
+  </data>
+  <data name="DropDownDefaultNoResultsText" xml:space="preserve">
+    <value>一致する選択肢はありません</value>
+  </data>
+  <data name="ChooseDropDownValue" xml:space="preserve">
+    <value>ドロップダウン リストから値を選択してください。</value>
+  </data>
+</root>

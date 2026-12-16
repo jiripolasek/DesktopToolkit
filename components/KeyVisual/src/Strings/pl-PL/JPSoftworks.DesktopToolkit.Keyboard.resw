@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="SaveButtonText" xml:space="preserve">
+    <value>Zapisz</value>
+  </data>
+  <data name="ReplaceButtonText" xml:space="preserve">
+    <value>Zamień</value>
+  </data>
+  <data name="DialogTitle" xml:space="preserve">
+    <value>Edytuj skrót klawiaturowy</value>
+  </data>
+  <data name="AssignButtonText" xml:space="preserve">
+    <value>Przypisz skrót</value>
+  </data>
+  <data name="EditButtonText" xml:space="preserve">
+    <value>Edytuj skrót</value>
+  </data>
+  <data name="CancelButtonText" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="UseDefaultButtonText" xml:space="preserve">
+    <value>Użyj domyślnego</value>
+  </data>
+  <data name="ClearButtonText" xml:space="preserve">
+    <value>Brak</value>
+  </data>
+  <data name="CaptureName" xml:space="preserve">
+    <value>Wprowadzanie skrótu</value>
+  </data>
+  <data name="UnassignedText" xml:space="preserve">
+    <value>Nie przypisano skrótu</value>
+  </data>
+  <data name="CaptureInstructions" xml:space="preserve">
+    <value>Naciśnij klawisz razem z klawiszem Ctrl, Alt, Shift lub Windows.</value>
+  </data>
+  <data name="CaptureWithWindowsKeyInstructions" xml:space="preserve">
+    <value>Naciśnij klawisz lub kombinację klawiszy. Klawisz Windows zostanie dodany automatycznie.</value>
+  </data>
+  <data name="AltGrWarning" xml:space="preserve">
+    <value>W niektórych układach klawiatury kombinacja Ctrl+Alt może kolidować z AltGr.</value>
+  </data>
+  <data name="ConflictMessageFormat" xml:space="preserve">
+    <value>Skrót jest już przypisany do akcji „{0}”.</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ReplaceableConflictMessageFormat" xml:space="preserve">
+    <value>Skrót jest już przypisany do akcji „{0}”. Wybierz „{1}”, aby przypisać go ponownie.</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="CheckingMessage" xml:space="preserve">
+    <value>Sprawdzanie skrótu...</value>
+  </data>
+  <data name="CheckFailedMessage" xml:space="preserve">
+    <value>Nie udało się sprawdzić skrótu. Wybierz inny lub ponownie otwórz edytor.</value>
+  </data>
+  <data name="ReplacingMessageFormat" xml:space="preserve">
+    <value>Zastępowanie skrótu dla „{0}”...</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="ReplacementFailedMessageFormat" xml:space="preserve">
+    <value>Nie udało się zastąpić skrótu dla „{0}”. Spróbuj ponownie lub wybierz inny skrót.</value>
+    <comment>Keep the numbered placeholders and their format specifiers.</comment>
+  </data>
+  <data name="KeyAccept" xml:space="preserve">
+    <value>Akceptuj</value>
+  </data>
+  <data name="KeyAdd" xml:space="preserve">
+    <value>Plus</value>
+  </data>
+  <data name="KeyAlt" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="KeyApplication" xml:space="preserve">
+    <value>Menu kontekstowe</value>
+  </data>
+  <data name="KeyBackspace" xml:space="preserve">
+    <value>Backspace</value>
+  </data>
+  <data name="KeyCancel" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="KeyCapitalLock" xml:space="preserve">
+    <value>Caps Lock</value>
+  </data>
+  <data name="KeyClear" xml:space="preserve">
+    <value>Wyczyść</value>
+  </data>
+  <data name="KeyConvert" xml:space="preserve">
+    <value>Konwertuj</value>
+  </data>
+  <data name="KeyCtrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyDecimal" xml:space="preserve">
+    <value>Separator dziesiętny</value>
+  </data>
+  <data name="KeyDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="KeyDivide" xml:space="preserve">
+    <value>Dzielenie</value>
+  </data>
+  <data name="KeyDown" xml:space="preserve">
+    <value>W dół</value>
+  </data>
+  <data name="KeyEnd" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="KeyEnter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="KeyEscape" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="KeyExecute" xml:space="preserve">
+    <value>Wykonaj</value>
+  </data>
+  <data name="KeyFavorites" xml:space="preserve">
+    <value>Ulubione</value>
+  </data>
+  <data name="KeyFinal" xml:space="preserve">
+    <value>Koniec konwersji</value>
+  </data>
+  <data name="KeyGamepadA" xml:space="preserve">
+    <value>Kontroler A</value>
+  </data>
+  <data name="KeyGamepadB" xml:space="preserve">
+    <value>Kontroler B</value>
+  </data>
+  <data name="KeyGamepadDPadDown" xml:space="preserve">
+    <value>Krzyżak: W dół</value>
+  </data>
+  <data name="KeyGamepadDPadLeft" xml:space="preserve">
+    <value>Krzyżak: W lewo</value>
+  </data>
+  <data name="KeyGamepadDPadRight" xml:space="preserve">
+    <value>Krzyżak: W prawo</value>
+  </data>
+  <data name="KeyGamepadDPadUp" xml:space="preserve">
+    <value>Krzyżak: W górę</value>
+  </data>
+  <data name="KeyGamepadLeftShoulder" xml:space="preserve">
+    <value>Lewy przycisk górny</value>
+  </data>
+  <data name="KeyGamepadLeftThumbstickButton" xml:space="preserve">
+    <value>Naciśnięcie lewego drążka</value>
+  </data>
+  <data name="KeyGamepadLeftThumbstickDown" xml:space="preserve">
+    <value>Lewy drążek: W dół</value>
+  </data>
+  <data name="KeyGamepadLeftThumbstickLeft" xml:space="preserve">
+    <value>Lewy drążek: W lewo</value>
+  </data>
+  <data name="KeyGamepadLeftThumbstickRight" xml:space="preserve">
+    <value>Lewy drążek: W prawo</value>
+  </data>
+  <data name="KeyGamepadLeftThumbstickUp" xml:space="preserve">
+    <value>Lewy drążek: W górę</value>
+  </data>
+  <data name="KeyGamepadLeftTrigger" xml:space="preserve">
+    <value>Lewy spust</value>
+  </data>
+  <data name="KeyGamepadMenu" xml:space="preserve">
+    <value>Kontroler Menu</value>
+  </data>
+  <data name="KeyGamepadRightShoulder" xml:space="preserve">
+    <value>Prawy przycisk górny</value>
+  </data>
+  <data name="KeyGamepadRightThumbstickButton" xml:space="preserve">
+    <value>Naciśnięcie prawego drążka</value>
+  </data>
+  <data name="KeyGamepadRightThumbstickDown" xml:space="preserve">
+    <value>Prawy drążek: W dół</value>
+  </data>
+  <data name="KeyGamepadRightThumbstickLeft" xml:space="preserve">
+    <value>Prawy drążek: W lewo</value>
+  </data>
+  <data name="KeyGamepadRightThumbstickRight" xml:space="preserve">
+    <value>Prawy drążek: W prawo</value>
+  </data>
+  <data name="KeyGamepadRightThumbstickUp" xml:space="preserve">
+    <value>Prawy drążek: W górę</value>
+  </data>
+  <data name="KeyGamepadRightTrigger" xml:space="preserve">
+    <value>Prawy spust</value>
+  </data>
+  <data name="KeyGamepadView" xml:space="preserve">
+    <value>Kontroler Widok</value>
+  </data>
+  <data name="KeyGamepadX" xml:space="preserve">
+    <value>Kontroler X</value>
+  </data>
+  <data name="KeyGamepadY" xml:space="preserve">
+    <value>Kontroler Y</value>
+  </data>
+  <data name="KeyGoBack" xml:space="preserve">
+    <value>Wstecz</value>
+  </data>
+  <data name="KeyGoForward" xml:space="preserve">
+    <value>Dalej</value>
+  </data>
+  <data name="KeyGoHome" xml:space="preserve">
+    <value>Strona główna</value>
+  </data>
+  <data name="KeyHangul" xml:space="preserve">
+    <value>Hangul</value>
+  </data>
+  <data name="KeyHanja" xml:space="preserve">
+    <value>Hanja</value>
+  </data>
+  <data name="KeyHelp" xml:space="preserve">
+    <value>Pomoc</value>
+  </data>
+  <data name="KeyHome" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="KeyInsert" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="KeyJunja" xml:space="preserve">
+    <value>Junja</value>
+  </data>
+  <data name="KeyKana" xml:space="preserve">
+    <value>Kana</value>
+  </data>
+  <data name="KeyKanji" xml:space="preserve">
+    <value>Kanji</value>
+  </data>
+  <data name="KeyLeft" xml:space="preserve">
+    <value>W lewo</value>
+  </data>
+  <data name="KeyLeftButton" xml:space="preserve">
+    <value>Lewy przycisk myszy</value>
+  </data>
+  <data name="KeyMiddleButton" xml:space="preserve">
+    <value>Środkowy przycisk myszy</value>
+  </data>
+  <data name="KeyModeChange" xml:space="preserve">
+    <value>Zmień tryb</value>
+  </data>
+  <data name="KeyMultiply" xml:space="preserve">
+    <value>Mnożenie</value>
+  </data>
+  <data name="KeyNavigationAccept" xml:space="preserve">
+    <value>Nawigacja: Akceptuj</value>
+  </data>
+  <data name="KeyNavigationCancel" xml:space="preserve">
+    <value>Nawigacja: Anuluj</value>
+  </data>
+  <data name="KeyNavigationDown" xml:space="preserve">
+    <value>Nawigacja: W dół</value>
+  </data>
+  <data name="KeyNavigationLeft" xml:space="preserve">
+    <value>Nawigacja: W lewo</value>
+  </data>
+  <data name="KeyNavigationMenu" xml:space="preserve">
+    <value>Nawigacja: Menu</value>
+  </data>
+  <data name="KeyNavigationRight" xml:space="preserve">
+    <value>Nawigacja: W prawo</value>
+  </data>
+  <data name="KeyNavigationUp" xml:space="preserve">
+    <value>Nawigacja: W górę</value>
+  </data>
+  <data name="KeyNavigationView" xml:space="preserve">
+    <value>Nawigacja: Widok</value>
+  </data>
+  <data name="KeyNonConvert" xml:space="preserve">
+    <value>Bez konwersji</value>
+  </data>
+  <data name="KeyNone" xml:space="preserve">
+    <value>Brak</value>
+  </data>
+  <data name="KeyNumberKeyLock" xml:space="preserve">
+    <value>Num Lock</value>
+  </data>
+  <data name="KeyPageDown" xml:space="preserve">
+    <value>Page Down</value>
+  </data>
+  <data name="KeyPageUp" xml:space="preserve">
+    <value>Page Up</value>
+  </data>
+  <data name="KeyPause" xml:space="preserve">
+    <value>Pauza</value>
+  </data>
+  <data name="KeyPrint" xml:space="preserve">
+    <value>Drukuj</value>
+  </data>
+  <data name="KeyRefresh" xml:space="preserve">
+    <value>Odśwież</value>
+  </data>
+  <data name="KeyRight" xml:space="preserve">
+    <value>W prawo</value>
+  </data>
+  <data name="KeyRightButton" xml:space="preserve">
+    <value>Prawy przycisk myszy</value>
+  </data>
+  <data name="KeyScroll" xml:space="preserve">
+    <value>Scroll Lock</value>
+  </data>
+  <data name="KeySearch" xml:space="preserve">
+    <value>Szukaj</value>
+  </data>
+  <data name="KeySelect" xml:space="preserve">
+    <value>Wybierz</value>
+  </data>
+  <data name="KeySeparator" xml:space="preserve">
+    <value>Separator</value>
+  </data>
+  <data name="KeyShift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="KeySleep" xml:space="preserve">
+    <value>Uśpij</value>
+  </data>
+  <data name="KeySnapshot" xml:space="preserve">
+    <value>Print Screen</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Spacja</value>
+  </data>
+  <data name="KeyStop" xml:space="preserve">
+    <value>Zatrzymaj</value>
+  </data>
+  <data name="KeySubtract" xml:space="preserve">
+    <value>Minus</value>
+  </data>
+  <data name="KeyTab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="KeyUp" xml:space="preserve">
+    <value>W górę</value>
+  </data>
+  <data name="KeyWindows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="KeyXButton1" xml:space="preserve">
+    <value>Przycisk myszy X1</value>
+  </data>
+  <data name="KeyXButton2" xml:space="preserve">
+    <value>Przycisk myszy X2</value>
+  </data>
+  <data name="NumberPadKeyFormat" xml:space="preserve">
+    <value>Num {0}</value>
+    <comment>{0} is the numeric keypad digit.</comment>
+  </data>
+  <data name="ShortcutSeparator" xml:space="preserve">
+    <value> + </value>
+  </data>
+</root>
