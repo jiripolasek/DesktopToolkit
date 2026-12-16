@@ -9,6 +9,84 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Gallery.UI/ExperimentalBadgeBrushes.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!-- The overflow presenter supplies its own implicit style. -->
+            <Style BasedOn="{StaticResource DefaultAppBarButtonStyle}" TargetType="AppBarButton">
+                <Setter Property="Width" Value="Auto" />
+                <Setter Property="MinWidth" Value="40" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="AppBarButton">
+                            <Grid MinHeight="48" Background="Transparent">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="ApplicationViewStates">
+                                        <VisualState x:Name="LabelOnRight" />
+                                        <VisualState x:Name="LabelCollapsed">
+                                            <VisualState.Setters>
+                                                <Setter Target="LabelText.Visibility" Value="Collapsed" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="Surface.Background" Value="{ThemeResource AppBarButtonBackgroundPointerOver}" />
+                                                <Setter Target="Surface.BorderBrush" Value="{ThemeResource AppBarButtonBorderBrushPointerOver}" />
+                                                <Setter Target="Content.Foreground" Value="{ThemeResource AppBarButtonForegroundPointerOver}" />
+                                                <Setter Target="LabelText.Foreground" Value="{ThemeResource AppBarButtonForegroundPointerOver}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="Surface.Background" Value="{ThemeResource AppBarButtonBackgroundPressed}" />
+                                                <Setter Target="Surface.BorderBrush" Value="{ThemeResource AppBarButtonBorderBrushPressed}" />
+                                                <Setter Target="Content.Foreground" Value="{ThemeResource AppBarButtonForegroundPressed}" />
+                                                <Setter Target="LabelText.Foreground" Value="{ThemeResource AppBarButtonForegroundPressed}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="Surface.Background" Value="{ThemeResource AppBarButtonBackgroundDisabled}" />
+                                                <Setter Target="Surface.BorderBrush" Value="{ThemeResource AppBarButtonBorderBrushDisabled}" />
+                                                <Setter Target="Content.Foreground" Value="{ThemeResource AppBarButtonForegroundDisabled}" />
+                                                <Setter Target="LabelText.Foreground" Value="{ThemeResource AppBarButtonForegroundDisabled}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                                <Border
+                                    x:Name="Surface"
+                                    Margin="2,6"
+                                    Padding="9,0"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    Control.IsTemplateFocusTarget="True"
+                                    CornerRadius="{TemplateBinding CornerRadius}">
+                                    <StackPanel
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal"
+                                        Spacing="8">
+                                        <ContentPresenter
+                                            x:Name="Content"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.AccessibilityView="Raw"
+                                            Content="{TemplateBinding Icon}"
+                                            Foreground="{TemplateBinding Foreground}" />
+                                        <TextBlock
+                                            x:Name="LabelText"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.AccessibilityView="Raw"
+                                            Foreground="{TemplateBinding Foreground}"
+                                            Style="{ThemeResource CaptionTextBlockStyle}"
+                                            Text="{TemplateBinding Label}" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
             <Style
                 x:Key="NuGetFlyoutPresenterStyle"
                 BasedOn="{StaticResource DefaultFlyoutPresenterStyle}"
@@ -19,30 +97,43 @@
             </Style>
         </ResourceDictionary>
     </UserControl.Resources>
-    <StackPanel Spacing="8">
-        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-            <ContentPresenter
-                x:Name="HeaderIcon"
-                VerticalAlignment="Center"
-                AutomationProperties.AccessibilityView="Raw">
-                <FontIcon
-                    FontSize="20"
-                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                    Glyph="{x:Bind Glyph, Mode=OneWay}" />
-            </ContentPresenter>
+    <StackPanel>
+        <Grid MinHeight="48" ColumnDefinitions="Auto,*,Auto,Auto" SizeChanged="OnHeaderSizeChanged">
             <Grid
-                Grid.Column="1"
-                HorizontalAlignment="Left"
-                ColumnDefinitions="*,Auto">
+                x:Name="Heading"
+                VerticalAlignment="Center"
+                ColumnDefinitions="Auto,*,Auto,Auto"
+                RowDefinitions="Auto,Auto">
+                <Viewbox
+                    x:Name="IconBox"
+                    Width="28"
+                    Height="28"
+                    Margin="0,0,10,0"
+                    AutomationProperties.AccessibilityView="Raw">
+                    <ContentPresenter x:Name="HeaderIcon" AutomationProperties.AccessibilityView="Raw">
+                        <FontIcon
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Glyph="{x:Bind Glyph, Mode=OneWay}" />
+                    </ContentPresenter>
+                </Viewbox>
                 <TextBlock
-                    AutomationProperties.HeadingLevel="Level1"
-                    Style="{ThemeResource TitleTextBlockStyle}"
-                    Text="{x:Bind Title, Mode=OneWay}"
-                    TextWrapping="Wrap" />
-                <Border
+                    x:Name="TitleText"
                     Grid.Column="1"
+                    VerticalAlignment="Center"
+                    AutomationProperties.HeadingLevel="Level1"
+                    FontSize="24"
+                    FontWeight="SemiBold"
+                    MaxLines="2"
+                    Text="{x:Bind Title, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis"
+                    TextWrapping="Wrap"
+                    ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}" />
+                <Border
+                    x:Name="ExperimentalBadge"
+                    Grid.Column="2"
                     Margin="6,0,0,0"
                     Padding="5,1"
+                    HorizontalAlignment="Left"
                     VerticalAlignment="Center"
                     Background="{ThemeResource ExperimentalBadgeBackgroundBrush}"
                     CornerRadius="4"
@@ -52,57 +143,95 @@
                         Foreground="{ThemeResource ExperimentalBadgeForegroundBrush}"
                         LineHeight="14"
                         Style="{ThemeResource CaptionTextBlockStyle}"
-                        Text="{x:Bind local:GalleryStrings.Shared.Get('Experimental'), Mode=OneTime}" />
+                        Text="{x:Bind local:GalleryStrings.Shared.Get('Experimental'), Mode=OneTime}"
+                        TextTrimming="CharacterEllipsis" />
                 </Border>
+                <DropDownButton
+                    x:Name="ExamplesButton"
+                    Grid.Column="3"
+                    Margin="16,0,0,0"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="GalleryExamplePicker"
+                    AutomationProperties.Name="{x:Bind local:GalleryStrings.Shared.Get('Examples'), Mode=OneTime}"
+                    Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon
+                            AutomationProperties.AccessibilityView="Raw"
+                            FontSize="14"
+                            Glyph="&#xE8FD;" />
+                        <TextBlock x:Name="ExamplesLabel" Text="{x:Bind local:GalleryStrings.Shared.Get('Examples'), Mode=OneTime}" />
+                    </StackPanel>
+                </DropDownButton>
             </Grid>
-            <ToggleButton
-                x:Name="PreviewThemeToggle"
-                Grid.Column="2"
-                Width="36"
-                Height="36"
-                Padding="0"
+            <CommandBar
+                x:Name="ResourceLinks"
+                Grid.Column="1"
+                Margin="8,0"
                 VerticalAlignment="Center"
-                AutomationProperties.Name="{x:Bind local:GalleryStrings.Shared.Get('AlternateSampleTheme'), Mode=OneTime}"
+                Background="Transparent"
+                DefaultLabelPosition="Right"
+                OverflowButtonVisibility="Auto">
+                <AppBarButton
+                    x:Name="ApiInformationButton"
+                    AutomationProperties.Name="{x:Bind local:GalleryStrings.Shared.Get('ApiInformation'), Mode=OneTime}"
+                    Label="API"
+                    ToolTipService.ToolTip="{x:Bind local:GalleryStrings.Shared.Get('ApiInformation'), Mode=OneTime}">
+                    <AppBarButton.Icon>
+                        <FontIcon FontSize="16" Glyph="&#xE946;" />
+                    </AppBarButton.Icon>
+                    <AppBarButton.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight" ShouldConstrainToRootBounds="False">
+                            <StackPanel MaxWidth="420" Spacing="8">
+                                <TextBlock FontWeight="SemiBold" Text="{x:Bind local:GalleryStrings.Shared.Get('NamespaceLabel'), Mode=OneTime}" />
+                                <TextBlock
+                                    FontFamily="Consolas"
+                                    IsTextSelectionEnabled="True"
+                                    Text="{x:Bind ApiNamespace, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    IsTextSelectionEnabled="True"
+                                    Text="{x:Bind ApiNotes, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Flyout>
+                    </AppBarButton.Flyout>
+                </AppBarButton>
+            </CommandBar>
+            <Border
+                Grid.Column="2"
+                Width="1"
+                Height="20"
+                Margin="0,0,8,0"
+                VerticalAlignment="Center"
+                Background="{ThemeResource DividerStrokeColorDefaultBrush}"
+                Visibility="{x:Bind PreviewThemeToggleVisibility, Mode=OneWay}" />
+            <AppBarToggleButton
+                x:Name="PreviewThemeToggle"
+                Grid.Column="3"
+                Width="40"
+                VerticalAlignment="Center"
                 Checked="OnPreviewThemeToggled"
+                Label="{x:Bind local:GalleryStrings.Shared.Get('AlternateSampleTheme'), Mode=OneTime}"
+                LabelPosition="Collapsed"
                 ToolTipService.ToolTip="{x:Bind local:GalleryStrings.Shared.Get('PreviewThemeTooltip'), Mode=OneTime}"
                 Unchecked="OnPreviewThemeToggled"
                 Visibility="{x:Bind PreviewThemeToggleVisibility, Mode=OneWay}">
-                <FontIcon FontSize="16" Glyph="&#xE706;" />
-            </ToggleButton>
+                <AppBarToggleButton.Icon>
+                    <FontIcon FontSize="16" Glyph="&#xE706;" />
+                </AppBarToggleButton.Icon>
+            </AppBarToggleButton>
+            <Border
+                x:Name="HeaderDivider"
+                Grid.ColumnSpan="4"
+                Height="1"
+                VerticalAlignment="Bottom"
+                Background="{ThemeResource DividerStrokeColorDefaultBrush}"
+                Visibility="Collapsed" />
         </Grid>
         <TextBlock
             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
             Text="{x:Bind Description, Mode=OneWay}"
-            TextWrapping="Wrap" />
-        <local:ResourceButtonPanel x:Name="ResourceLinks">
-            <Button
-                x:Name="ApiInformationButton"
-                AutomationProperties.Name="{x:Bind local:GalleryStrings.Shared.Get('ApiInformation'), Mode=OneTime}"
-                ToolTipService.ToolTip="{x:Bind local:GalleryStrings.Shared.Get('ApiInformation'), Mode=OneTime}">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon
-                        AutomationProperties.AccessibilityView="Raw"
-                        FontSize="14"
-                        Glyph="&#xE946;" />
-                    <TextBlock Text="API" />
-                </StackPanel>
-                <Button.Flyout>
-                    <Flyout Placement="BottomEdgeAlignedLeft">
-                        <StackPanel MaxWidth="420" Spacing="8">
-                            <TextBlock FontWeight="SemiBold" Text="{x:Bind local:GalleryStrings.Shared.Get('NamespaceLabel'), Mode=OneTime}" />
-                            <TextBlock
-                                FontFamily="Consolas"
-                                IsTextSelectionEnabled="True"
-                                Text="{x:Bind ApiNamespace, Mode=OneWay}"
-                                TextWrapping="Wrap" />
-                            <TextBlock
-                                IsTextSelectionEnabled="True"
-                                Text="{x:Bind ApiNotes, Mode=OneWay}"
-                                TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Flyout>
-                </Button.Flyout>
-            </Button>
-        </local:ResourceButtonPanel>
+            TextWrapping="Wrap"
+            Visibility="{x:Bind local:GalleryPageHeader.GetDescriptionVisibility(Description), Mode=OneWay}" />
     </StackPanel>
 </UserControl>

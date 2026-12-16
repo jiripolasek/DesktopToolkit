@@ -51,9 +51,6 @@
   <data name="ExperimentalBadgeText.Text" xml:space="preserve">
     <value>試験段階</value>
   </data>
-  <data name="ExamplePicker.Header" xml:space="preserve">
-    <value>使用例</value>
-  </data>
   <data name="LoadExample.Content" xml:space="preserve">
     <value>使用例を読み込む</value>
   </data>

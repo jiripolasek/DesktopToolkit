@@ -2,6 +2,9 @@
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
+  <data name="Examples" xml:space="preserve">
+    <value>Esempi</value>
+  </data>
   <data name="Experimental" xml:space="preserve">
     <value>Sperimentale</value>
   </data>

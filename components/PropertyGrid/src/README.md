@@ -62,7 +62,7 @@ Place a `NuGet.Config` next to the consuming solution, or merge the settings bel
 
 ## Gallery examples
 
-Open **Property grid** in the Desktop Toolkit Gallery. Choose a feature in **Example**, then open **Source code** below the inspector to see the XAML and C# for that example.
+Open **Property grid** in the Desktop Toolkit Gallery. Choose a feature from **Examples** in the page header, then open **Source code** below the inspector to see the XAML and C# for that example.
 
 Examples with settings show them beside the preview in wide windows and below it in narrow windows. In **Categories and filtering**, the sidebar controls grouping and column headings independently. In **Comprehensive inspector**, use **Selection** and **View** there to change what the grid inspects.
 

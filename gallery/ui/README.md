@@ -12,6 +12,23 @@ Those pages use the shared controls, and the main Gallery also uses them directl
 The separate project prevents a circular reference. The Gallery already references `Charts.Samples`, so putting
 the shared controls in the Gallery app would require `Charts.Samples` to reference the Gallery in return.
 
+## Sample page headers
+
+`GalleryPageHeader` places the resource commands beside the title. On narrow pages the commands
+use icons and move into the overflow menu as space runs out. A page that scrolls its whole header
+with the examples can set `Description` directly.
+
+For a header that stays visible, follow [ControlPage](../app/ControlPage.xaml). Place the header
+above the scroll viewer and put the description at the start of the scrollable content.
+Call `SetCompact(true)` when the description leaves the viewport and `SetCompact(false)` when
+it returns. This keeps the example positions stable while the title and commands change size.
+
+The **Examples** menu appears for two or more examples and stays in the title row when the
+header shrinks. For a page with a `ScrollViewer` as its root, the header uses the `ExampleCard`
+children of the scroll content in display order. For deferred examples, use `SetExampleList`
+with the catalog titles and a callback that prepares the selected card before scrolling.
+Use `SetExamples` for pages such as Property grid that display one example at a time.
+
 ## Localization
 
 The Gallery follows the Windows language preference by default and falls back to English.

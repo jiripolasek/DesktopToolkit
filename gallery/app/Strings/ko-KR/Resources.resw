@@ -51,9 +51,6 @@
   <data name="ExperimentalBadgeText.Text" xml:space="preserve">
     <value>실험적 기능</value>
   </data>
-  <data name="ExamplePicker.Header" xml:space="preserve">
-    <value>예제</value>
-  </data>
   <data name="LoadExample.Content" xml:space="preserve">
     <value>예제 로드</value>
   </data>

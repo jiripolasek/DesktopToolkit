@@ -55,6 +55,11 @@ function Write-Results {
 
 function Choose([string]$Picker, [string]$Item) {
     Invoke-Ui @('invoke', $Picker)
+    if ($Picker -eq 'GalleryExamplePicker') {
+        Invoke-Ui @('wait-for', $Item, '--type', 'MenuItem', '-t', '5000')
+        Invoke-Ui @('invoke', $Item, '--type', 'MenuItem')
+        return
+    }
     Invoke-Ui @('invoke', $Item, '--type', 'ListItem', '--action', 'select')
 }
 function Element([string]$Id) {

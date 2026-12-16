@@ -2,7 +2,7 @@
 
 Use Property Grid to inspect one or more objects, edit nested values, and feed completed edits into the application's undo history. The [developer guide](src/README.md) covers typed descriptors, source generation, editors, validation, and undo.
 
-Open **Property grid** in the Desktop Toolkit Gallery and choose a feature from **Example**. Each example has its own live inspector and source code. Start with **Inspect an object** or use the [Gallery example index](src/README.md#gallery-examples) to find a specific API. **Comprehensive inspector** brings the features together in the [card editor](samples/Examples/PropertyGridSample.xaml).
+Open **Property grid** in the Desktop Toolkit Gallery and choose a feature from **Examples** in the page header. Each example has its own live inspector and source code. Start with **Inspect an object** or use the [Gallery example index](src/README.md#gallery-examples) to find a specific API. **Comprehensive inspector** brings the features together in the [card editor](samples/Examples/PropertyGridSample.xaml).
 
 Install `JPSoftworks.DesktopToolkit.Controls.PropertyGrid` for WinUI, or get it through the [Controls bundle](../Controls/src/README.md). A plain .NET library can reference [Property Editing](packages/PropertyEditing/src/README.md) to define descriptors, generate property sheets, and test edits without a window.
 

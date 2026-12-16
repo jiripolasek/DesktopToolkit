@@ -51,9 +51,6 @@
   <data name="ExperimentalBadgeText.Text" xml:space="preserve">
     <value>Experimental</value>
   </data>
-  <data name="ExamplePicker.Header" xml:space="preserve">
-    <value>Example</value>
-  </data>
   <data name="LoadExample.Content" xml:space="preserve">
     <value>Load example</value>
   </data>

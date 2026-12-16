@@ -19,6 +19,7 @@ public sealed partial class ControlPage : Page
     private Rect _viewport;
     private bool _queued;
     private int _remaining;
+    private int _selectedExample = -1;
 
     internal GalleryComponent Component { get; private set; } = null!;
 
@@ -35,17 +36,16 @@ public sealed partial class ControlPage : Page
         this.Component = GalleryCatalog.Current.Components.Single(component => component.Id == (string)args.Parameter);
         this.PageHeader.Title = this.Component.Destination.Title;
         this.PageHeader.IsExperimental = this.Component.IsExperimental;
-        this.PageHeader.Description = this.Component.Destination.Description;
+        this.Description.Text = this.Component.Destination.Description;
         this.PageHeader.Glyph = this.Component.Glyph;
         this.PageHeader.ApiNamespace = this.Component.ApiNamespace;
         this.PageHeader.ApiNotes = this.Component.ApiNotes;
         this.PageHeader.SetLinks(this.Component.Links);
-        this.ExamplePicker.ItemsSource = null;
-        this.ExamplePicker.Visibility = this.Component.UseExamplePicker ? Visibility.Visible : Visibility.Collapsed;
-        if (this.Component.UseExamplePicker)
+        var titles = this.Component.Examples.Select(example => example.Title).ToArray();
+        if (this.Component.UseExamplePicker && titles.Length > 0)
         {
-            this.ExamplePicker.ItemsSource = this.Component.Examples.Select(example => example.Title).ToArray();
-            this.ExamplePicker.SelectedIndex = 0;
+            this.PageHeader.SetExamples(titles, () => this._selectedExample, this.SelectExample);
+            this.SelectExample(0);
             return;
         }
 
@@ -67,29 +67,60 @@ public sealed partial class ControlPage : Page
         {
             this.ExampleList.EffectiveViewportChanged += this.OnViewportChanged;
         }
+
+        this.PageHeader.SetExampleList(this.PageScroll, titles, index => this.ExampleList.Children[index], this.PrepareExample);
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs args)
     {
         base.OnNavigatedFrom(args);
+        this.PageHeader.ClearExamples();
         this.ClearExamples();
     }
 
-    private void OnExampleSelected(object sender, SelectionChangedEventArgs args)
+    private void OnPageSizeChanged(object sender, SizeChangedEventArgs args)
     {
-        if (this.ExamplePicker.SelectedIndex < 0)
+        var inset = args.NewSize.Width < 640 ? 16 : 32;
+        this.PageHeader.Margin = new Thickness(inset, 8, inset, 0);
+        this.PageBody.Padding = new Thickness(inset, 0, inset, 40);
+    }
+
+    private void OnDescriptionSizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateHeader();
+
+    private void OnPageScrollChanged(object sender, ScrollViewerViewChangedEventArgs args) => this.UpdateHeader();
+
+    private void UpdateHeader()
+    {
+        this.PageHeader.SetCompact(this.PageScroll.VerticalOffset >= Math.Max(1, this.Description.ActualHeight));
+    }
+
+    private void PrepareExample(int index)
+    {
+        if (this.ExampleList.Children[index] is DeferredExample pending)
         {
-            return;
+            this.LoadExample(pending);
+            // Replace the estimated height before computing the scroll position.
+            this.ExampleList.UpdateLayout();
+        }
+    }
+
+    private void SelectExample(int index)
+    {
+        if (this._selectedExample != index)
+        {
+            this.ClearExamples();
+            this._selectedExample = index;
+            this.ExampleList.Children.Add(this.CreateCard(this.Component.Examples[index]));
         }
 
-        this.ClearExamples();
-        this.ExampleList.Children.Add(this.CreateCard(this.Component.Examples[this.ExamplePicker.SelectedIndex]));
+        this.PageScroll.ChangeView(null, 0, null, disableAnimation: true);
     }
 
     private void ClearExamples()
     {
         this.ExampleList.EffectiveViewportChanged -= this.OnViewportChanged;
         this._remaining = 0;
+        this._selectedExample = -1;
         this._viewport = default;
         foreach (var element in this.ExampleList.Children)
         {
