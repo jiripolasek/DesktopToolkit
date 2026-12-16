@@ -12,25 +12,23 @@ public sealed partial class SunburstChartPage : Page
     public SunburstChartPage()
     {
         this.InitializeComponent();
+        this.ListeningExample.UseEmbeddedSource(typeof(Examples.SunburstListeningExample));
         this.FolderExample.Xaml = """
-                                  <charts:SunburstChart x:Name="Folders" Height="400" Data="{x:Bind FolderData}"
-                                      MaxDepth="3" StartAngle="-90" ValueFormat="0.#' GB'"
-                                      NodeInvoked="OnFolderInvoked" AutomationProperties.Name="Workspace folder sizes" />
-                                  """;
+            <StackPanel Spacing="8">
+                <charts:SunburstChart x:Name="Folders" Height="400" Data="{x:Bind FolderData}"
+                    MaxDepth="3" StartAngle="-90" ValueFormat="0.#' GB'"
+                    charts:ChartHierarchy.IsDrillDownEnabled="True" AutomationProperties.Name="Workspace folder sizes" />
+                <Button Content="Back" Click="OnBack" />
+            </StackPanel>
+            """;
         this.FolderExample.CSharp = """
                                     public HierarchyChartData FolderData { get; } = new(
                                         new HierarchyChartNode("workspace", "Workspace",
                                             new("projects", "Projects", new("web", "Web app", 26), new("mobile", "Mobile app", 19)),
                                             HierarchyChartNode.CreateDeferredBranch("packages", "Packages", 40)));
 
-                                    private void OnFolderInvoked(object sender, HierarchyNodeInvokedEventArgs args)
-                                    {
-                                        if (args.Node.Children.Count > 0 && args.Node != Folders.Data?.Root)
-                                        {
-                                            args.Handled = true;
-                                            Folders.Data = new HierarchyChartData(args.Node);
-                                        }
-                                    }
+                                    private void OnBack(object sender, RoutedEventArgs args) =>
+                                        ChartHierarchy.TryNavigateBack(Folders);
                                     """;
     }
 

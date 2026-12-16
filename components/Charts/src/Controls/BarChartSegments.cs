@@ -14,8 +14,12 @@ internal sealed class BarChartSegments(IReadOnlyList<BarChartSegment> items, dou
 
     public double Maximum { get; } = maximum;
 
-    public static BarChartSegments Create(BarChartData data, BarChartMode mode)
+    public static BarChartSegments Create(BarChartData data, BarChartMode mode) =>
+        CreateVisible(data, mode, Enumerable.Range(0, data.Series.Count).ToArray());
+
+    public static BarChartSegments CreateVisible(BarChartData data, BarChartMode mode, int[] visible)
     {
+        var seriesToSum = visible.Select(index => data.Series[index]).ToArray();
         var segments = new List<BarChartSegment>();
         var minimum = 0d;
         var maximum = 0d;
@@ -25,8 +29,8 @@ internal sealed class BarChartSegments(IReadOnlyList<BarChartSegment> items, dou
         {
             var positiveEnd = 0d;
             var negativeEnd = 0d;
-            var (largest, scaledTotal) = percent ? GetPositiveTotal(data.Series, category) : default;
-            for (var series = 0; series < data.Series.Count; series++)
+            var (largest, scaledTotal) = percent ? GetPositiveTotal(seriesToSum, category) : default;
+            foreach (var series in visible)
             {
                 if (data.Series[series].Values[category] is not double value || (stacked && value == 0) || (percent && value < 0))
                 {

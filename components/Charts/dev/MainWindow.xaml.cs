@@ -2,6 +2,7 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using JPSoftworks.DesktopToolkit.Controls.Demo.Controls;
 using JPSoftworks.DesktopToolkit.Controls.Demo.Pages;
 using JPSoftworks.DesktopToolkit.Controls.Demo.Services;
 using Microsoft.UI.Windowing;
@@ -15,30 +16,32 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo;
 
 public sealed partial class MainWindow : Window
 {
-    private static readonly (string Tag, string Name, Type Page)[] Destinations =
+    private static readonly (string Tag, string TitleKey, Type Page)[] Destinations =
     [
-        ("overview", "Overview", typeof(OverviewPage)),
-        ("live", "Live area graph", typeof(LiveAreaGraphPage)),
-        ("line-chart", "Line chart", typeof(LineChartPage)),
-        ("scatter-chart", "Scatter chart", typeof(ScatterChartPage)),
-        ("spider-chart", "Spider chart", typeof(SpiderChartPage)),
-        ("heatmap", "Heatmap", typeof(HeatmapChartPage)),
-        ("sankey", "Sankey chart", typeof(SankeyChartPage)),
-        ("funnel", "Funnel chart", typeof(FunnelChartPage)),
-        ("treemap", "Treemap", typeof(TreemapChartPage)),
-        ("icicle", "Icicle", typeof(IcicleChartPage)),
-        ("sunburst", "Sunburst", typeof(SunburstChartPage)),
-        ("bar-chart", "Bar chart", typeof(BarChartPage)),
-        ("bar", "Usage bar", typeof(VerticalUsageBarPage)),
-        ("gauge", "Radial gauge", typeof(RadialGaugePage)),
-        ("doughnut", "Doughnut and pie", typeof(DoughnutGraphPage)),
-        ("legends", "Chart legends", typeof(ChartLegendsPage)),
-        ("dashboard-widgets", "Dashboard widgets", typeof(DashboardWidgetsPage)),
-        ("monitor", "System monitor", typeof(SystemMonitorPage)),
-        ("memory-analysis", "Memory analysis", typeof(MemoryAnalysisPage)),
-        ("sales-performance", "Sales performance", typeof(SalesPerformancePage)),
-        ("web-analytics", "Web analytics", typeof(WebAnalyticsPage)),
-        ("settings", "Settings", typeof(SettingsPage)),
+        ("overview", "ChartsOverviewPage.Title", typeof(ChartsOverviewPage)),
+        ("line-chart", "LineChartPage.Title", typeof(LineChartPage)),
+        ("live", "LiveAreaGraphPage.Title", typeof(LiveAreaGraphPage)),
+        ("bar-chart", "BarChartPage.Title", typeof(BarChartPage)),
+        ("scatter-chart", "ScatterChartPage.Title", typeof(ScatterChartPage)),
+        ("spider-chart", "SpiderChartPage.Title", typeof(SpiderChartPage)),
+        ("heatmap", "HeatmapChartPage.Title", typeof(HeatmapChartPage)),
+        ("doughnut", "DoughnutGraphPage.Title", typeof(DoughnutGraphPage)),
+        ("funnel", "FunnelChartPage.Title", typeof(FunnelChartPage)),
+        ("sankey", "SankeyChartPage.Title", typeof(SankeyChartPage)),
+        ("treemap", "TreemapChartPage.Title", typeof(TreemapChartPage)),
+        ("icicle", "IcicleChartPage.Title", typeof(IcicleChartPage)),
+        ("sunburst", "SunburstChartPage.Title", typeof(SunburstChartPage)),
+        ("bar", "VerticalUsageBarPage.Title", typeof(VerticalUsageBarPage)),
+        ("gauge", "RadialGaugePage.Title", typeof(RadialGaugePage)),
+        ("palettes", "ChartPalettesPage.Title", typeof(ChartPalettesPage)),
+        ("legends", "ChartLegendsPage.Title", typeof(ChartLegendsPage)),
+        ("interactions", "ChartInteractionsPage.Title", typeof(ChartInteractionsPage)),
+        ("dashboard-widgets", "DashboardWidgetsPage.Title", typeof(DashboardWidgetsPage)),
+        ("monitor", "SystemMonitorPage.Title", typeof(SystemMonitorPage)),
+        ("memory-analysis", "MemoryAnalysisPage.Title", typeof(MemoryAnalysisPage)),
+        ("sales-performance", "SalesPerformancePage.Title", typeof(SalesPerformancePage)),
+        ("web-analytics", "WebAnalyticsPage.Title", typeof(WebAnalyticsPage)),
+        ("settings", "DevSettingsHeadingText", typeof(SettingsPage)),
     ];
 
     public MainWindow()
@@ -51,7 +54,7 @@ public sealed partial class MainWindow : Window
         TitleBarHelper.ApplySystemThemeToCaptionButtons(this, this.Root.ActualTheme);
         this.AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
         this.Root.Loaded += this.OnRootLoaded;
-        this.Navigation.SelectedItem = this.Navigation.MenuItems[0];
+        this.NavigateTo("overview");
     }
 
     private void OnRootLoaded(object sender, RoutedEventArgs args)
@@ -121,28 +124,27 @@ public sealed partial class MainWindow : Window
             : this.Navigation.MenuItems.OfType<NavigationViewItem>().Single(item => (string)item.Tag == destination.Tag);
     }
 
-    private void OnContentSizeChanged(object sender, SizeChangedEventArgs args)
-    {
-        var margin = this.Navigation.ActualWidth < 720 ? new Thickness(16, 16, 16, 0) : new Thickness(36, 32, 36, 0);
-        if (this.ContentFrame.Margin != margin)
-        {
-            this.ContentFrame.Margin = margin;
-        }
-    }
-
     private void OnSearchTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
     {
         if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
         {
-            sender.ItemsSource = Destinations.Where(item => item.Name.Contains(sender.Text, StringComparison.CurrentCultureIgnoreCase))
-                .Select(item => item.Name).ToArray();
+            sender.ItemsSource = Destinations.Select(item => ChartStrings.Get(item.TitleKey))
+                .Where(title => title.Contains(sender.Text, StringComparison.CurrentCultureIgnoreCase)).ToArray();
         }
     }
 
     private void OnSearchSubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
     {
-        var query = args.ChosenSuggestion as string ?? args.QueryText;
-        var matches = Destinations.Where(item => item.Name.Equals(query, StringComparison.CurrentCultureIgnoreCase)).ToArray();
+        var query = (args.ChosenSuggestion as string ?? args.QueryText).Trim();
+        if (query.Equals(ChartStrings.Get("DevSectionCharts"), StringComparison.CurrentCultureIgnoreCase)
+            || query.Equals("Charts", StringComparison.OrdinalIgnoreCase) || query.Equals("Overview", StringComparison.OrdinalIgnoreCase))
+        {
+            this.NavigateTo("overview");
+            sender.Text = string.Empty;
+            return;
+        }
+
+        var matches = Destinations.Where(item => ChartStrings.Get(item.TitleKey).Equals(query, StringComparison.CurrentCultureIgnoreCase)).ToArray();
         if (matches.Length == 1)
         {
             this.NavigateTo(matches[0].Tag);

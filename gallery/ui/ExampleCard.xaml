@@ -16,6 +16,31 @@
             Text="{x:Bind Description, Mode=OneWay}"
             TextWrapping="Wrap"
             Visibility="{x:Bind GetTextVisibility(Description), Mode=OneWay}" />
+        <Grid
+            x:Name="SetupBlock"
+            x:Load="{x:Bind HasSetupCommand(SetupCommand), Mode=OneWay}"
+            Margin="0,4,0,0"
+            Padding="16,10"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            ColumnDefinitions="*,Auto"
+            ColumnSpacing="12"
+            CornerRadius="8">
+            <TextBlock
+                x:Name="CommandText"
+                VerticalAlignment="Center"
+                FontFamily="Consolas"
+                FontSize="13"
+                IsTextSelectionEnabled="True"
+                Text="{x:Bind SetupCommand, Mode=OneWay}"
+                TextWrapping="Wrap" />
+            <Button
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Click="OnCopyCommand"
+                Content="{x:Bind local:GalleryStrings.Shared.Get('Copy'), Mode=OneTime}" />
+        </Grid>
         <Grid Margin="0,4,0,0" RowDefinitions="Auto,Auto">
             <Border
                 x:Name="PreviewBorder"

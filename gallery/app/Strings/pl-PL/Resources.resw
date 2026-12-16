@@ -32,6 +32,12 @@
   <data name="SectionScenarios" xml:space="preserve">
     <value>Scenariusze</value>
   </data>
+  <data name="ChartsTitle" xml:space="preserve">
+    <value>Przegląd wykresów</value>
+  </data>
+  <data name="ChartsDescription" xml:space="preserve">
+    <value>Wybierz wykres do swoich danych, poznaj wspólne funkcje i skopiuj działający przykład WinUI.</value>
+  </data>
   <data name="ChartsSearchTerms" xml:space="preserve">
     <value>wykresy diagramy</value>
   </data>
@@ -893,6 +899,24 @@
   </data>
   <data name="DoughnutSearchTerms" xml:space="preserve">
     <value>pierścień koło wycinki</value>
+  </data>
+  <data name="ChartInteractionsTitle" xml:space="preserve">
+    <value>Interakcje między wykresami</value>
+  </data>
+  <data name="ChartInteractionsDescription" xml:space="preserve">
+    <value>Połącz dwa wykresy i wybierz serię lub punkt w obu widokach.</value>
+  </data>
+  <data name="ChartInteractionsSearchTerms" xml:space="preserve">
+    <value>ChartSelection ChartInteractionGroup hover selection linked Interakcje między wykresami</value>
+  </data>
+  <data name="ChartPalettesTitle" xml:space="preserve">
+    <value>Palety wykresów</value>
+  </data>
+  <data name="ChartPalettesDescription" xml:space="preserve">
+    <value>Wybierz paletę dla każdej kolumny i porównaj te same dane na różnych typach wykresów.</value>
+  </data>
+  <data name="ChartPalettesSearchTerms" xml:space="preserve">
+    <value>Sunset Papaya ChartPalette gradients colors Palety wykresów</value>
   </data>
   <data name="ChartLegendsTitle" xml:space="preserve">
     <value>Legendy wykresów</value>

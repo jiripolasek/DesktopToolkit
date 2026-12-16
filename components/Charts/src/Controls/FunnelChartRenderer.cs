@@ -69,7 +69,7 @@ internal static class FunnelChartRenderer
             presenter.AddMark(
                 geometry, new Rect(bounds.Left, top, bounds.Width, height), fill,
                 ReadStage(owner, data, index, new Point(end, middle), fill),
-                new ChartContextValue(stage.Label, stage.Value, stage, CategoryIndex: index));
+                new ChartContextValue(stage.Label, stage.Value, stage, CategoryIndex: index), series: index);
             if (showLabels)
             {
                 presenter.AddLabel(stage.Label, bounds.Left + 2, middle, labelWidth - 4, TextAlignment.Left);

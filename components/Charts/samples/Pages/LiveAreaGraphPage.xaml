@@ -5,15 +5,12 @@
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
-    <ScrollViewer
-        x:Name="PageScroll"
-        HorizontalContentAlignment="Left"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
-            Width="{Binding ViewportWidth, ElementName=PageScroll}"
-            MaxWidth="1600"
-            Spacing="32">
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
+            HorizontalAlignment="Left"
+            Spacing="24">
             <demo:SamplePageHeader
                 x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LiveAreaGraphPage"
                 StylingControl="LiveAreaGraph"
@@ -77,7 +74,8 @@
                             OffContent="Eased"
                             OnContent="Smooth"
                             Toggled="OnInterpolationToggled" />
-                        <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="Generated signals. Open System monitor for real readings." />
+                        <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="These signals are generated. Pause holds this graph while the sparkline keeps updating." />
+                        <HyperlinkButton Content="{x:Bind demo:ChartStrings.Get('OpenMonitor')}" Click="OnOpenMonitor" />
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
                 <sample:ExampleCard.Options>

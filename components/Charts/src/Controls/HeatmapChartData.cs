@@ -5,7 +5,14 @@
 namespace JPSoftworks.DesktopToolkit.Charts;
 
 /// <summary>A measurement with optional label and timestamp for inspection.</summary>
-public readonly record struct HeatmapChartCell(double Value, string? Label = null, DateTimeOffset? Timestamp = null);
+public readonly record struct HeatmapChartCell(double Value, string? Label = null, DateTimeOffset? Timestamp = null)
+{
+    /// <summary>Gets the optional cell key, unique within this grid.</summary>
+    public string? Key { get; init; }
+
+    /// <summary>Gets appearance overrides for the cell.</summary>
+    public ChartAppearance? Appearance { get; init; }
+}
 
 /// <summary>A snapshot of a rectangular matrix indexed by row and column.</summary>
 public sealed class HeatmapChartData
@@ -26,6 +33,57 @@ public sealed class HeatmapChartData
 
     /// <summary>Gets the cell at the zero-based row and column.</summary>
     public HeatmapChartCell? this[int row, int column] => this._cells[row, column];
+
+    /// <summary>Gets stable row identities when supplied.</summary>
+    public IReadOnlyList<string>? RowKeys { get; }
+
+    /// <summary>Gets stable column identities when supplied.</summary>
+    public IReadOnlyList<string>? ColumnKeys { get; }
+
+    /// <summary>Copies a labeled matrix with stable axis identities.</summary>
+    public HeatmapChartData(HeatmapChartCell?[,] cells, string?[]? rowLabels, string?[]? columnLabels, string[]? rowKeys, string[]? columnKeys)
+        : this(cells, rowLabels, columnLabels)
+    {
+        this.RowKeys = CopyKeys(rowKeys, this.RowCount, nameof(rowKeys));
+        this.ColumnKeys = CopyKeys(columnKeys, this.ColumnCount, nameof(columnKeys));
+    }
+
+    private static IReadOnlyList<string>? CopyKeys(string[]? keys, int count, string parameter)
+    {
+        if (keys is null)
+        {
+            return null;
+        }
+
+        if (keys.Length != count || Array.Exists(keys, string.IsNullOrWhiteSpace))
+        {
+            throw new ArgumentException("Supply one nonempty key per axis entry.", parameter);
+        }
+
+        ChartDataPoint.ValidateKeys(keys, static key => key, parameter);
+        return Array.AsReadOnly((string[])keys.Clone());
+    }
+
+    /// <summary>Returns a snapshot with one cell inserted, replaced or cleared.</summary>
+    public HeatmapChartData WithCell(int row, int column, HeatmapChartCell? cell)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(row);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, this.RowCount);
+        ArgumentOutOfRangeException.ThrowIfNegative(column);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(column, this.ColumnCount);
+        var cells = (HeatmapChartCell?[,])this._cells.Clone();
+        cells[row, column] = cell;
+        return new HeatmapChartData(cells, this);
+    }
+
+    private HeatmapChartData(HeatmapChartCell?[,] cells, HeatmapChartData source)
+        : this(cells, null, null, copy: false)
+    {
+        this.RowLabels = source.RowLabels;
+        this.ColumnLabels = source.ColumnLabels;
+        this.RowKeys = source.RowKeys;
+        this.ColumnKeys = source.ColumnKeys;
+    }
 
     internal int Count => this._cells.Length;
 
@@ -56,11 +114,17 @@ public sealed class HeatmapChartData
 
         var minimum = double.PositiveInfinity;
         var maximum = double.NegativeInfinity;
+        HashSet<string>? keys = null;
         foreach (var cell in this._cells)
         {
             if (cell is not { } item)
             {
                 continue;
+            }
+
+            if (item.Key is { } key && (string.IsNullOrWhiteSpace(key) || !(keys ??= new(StringComparer.Ordinal)).Add(key)))
+            {
+                throw new ArgumentException("Cell keys must be nonempty and unique within the grid.", nameof(cells));
             }
 
             if (!double.IsFinite(item.Value))

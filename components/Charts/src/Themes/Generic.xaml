@@ -32,6 +32,58 @@
         </Setter>
     </Style>
 
+    <Style x:Key="ChartLegendToggleStyle" TargetType="ToggleButton">
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="4,2" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <ContentPresenter
+                        x:Name="LegendContent"
+                        Padding="{TemplateBinding Padding}"
+                        HorizontalContentAlignment="Stretch"
+                        Background="{TemplateBinding Background}"
+                        Content="{TemplateBinding Content}"
+                        Foreground="{TemplateBinding Foreground}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver" />
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="LegendContent.Opacity" Value="0.75" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="LegendContent.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Checked" />
+                                <VisualState x:Name="CheckedPointerOver" />
+                                <VisualState x:Name="CheckedPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="LegendContent.Opacity" Value="0.75" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedDisabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="LegendContent.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </ContentPresenter>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="controls:LiveAreaGraph">
         <Setter Property="controls:ChartInspection.HoverDelay" Value="0:0:0" />
         <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
@@ -125,7 +177,11 @@
                                 x:Name="PART_Legend"
                                 Grid.Row="2"
                                 Grid.ColumnSpan="3"
-                                Margin="0,6,0,0" />
+                                Margin="0,6,0,0">
+                                <Grid.Resources>
+                                    <Style BasedOn="{StaticResource ChartLegendToggleStyle}" TargetType="ToggleButton" />
+                                </Grid.Resources>
+                            </Grid>
                             <TextBlock
                                 x:Name="PART_Details"
                                 Grid.Row="3"
@@ -189,7 +245,12 @@
                         HorizontalContentAlignment="Stretch"
                         HorizontalScrollBarVisibility="Disabled"
                         HorizontalScrollMode="Disabled"
-                        VerticalScrollBarVisibility="Auto" />
+                        IsTabStop="False"
+                        VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer.Resources>
+                            <Style BasedOn="{StaticResource ChartLegendToggleStyle}" TargetType="ToggleButton" />
+                        </ScrollViewer.Resources>
+                    </ScrollViewer>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -312,7 +373,11 @@
                             HorizontalContentAlignment="Stretch"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             IsTabStop="False"
-                            Visibility="Collapsed" />
+                            Visibility="Collapsed">
+                            <ContentControl.Resources>
+                                <Style BasedOn="{StaticResource ChartLegendToggleStyle}" TargetType="ToggleButton" />
+                            </ContentControl.Resources>
+                        </ContentControl>
                         <TextBlock
                             x:Name="PART_ValueText"
                             Grid.Row="3"
@@ -358,7 +423,6 @@
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="12" />
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
-        <Setter Property="IndicatorBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
         <Setter Property="TrackBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -379,7 +443,13 @@
                                     x:Name="GaugeFrame"
                                     Width="240"
                                     Height="128">
-                                    <Canvas x:Name="PART_Plot" Background="Transparent" />
+                                    <Canvas x:Name="PART_Plot" Background="Transparent">
+                                        <Canvas.Resources>
+                                            <Style x:Key="ChartGaugeIndicatorStyle" TargetType="Path">
+                                                <Setter Property="Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                                            </Style>
+                                        </Canvas.Resources>
+                                    </Canvas>
                                     <StackPanel
                                         x:Name="PART_Labels"
                                         Margin="64,0,64,16"
@@ -389,22 +459,30 @@
                                         <StackPanel.RenderTransform>
                                             <TranslateTransform />
                                         </StackPanel.RenderTransform>
-                                        <TextBlock
-                                            x:Name="PART_ValueLabel"
-                                            AutomationProperties.AccessibilityView="Raw"
-                                            FontSize="28"
-                                            FontWeight="SemiBold"
-                                            Foreground="{TemplateBinding Foreground}"
-                                            TextAlignment="Center"
-                                            TextTrimming="CharacterEllipsis" />
-                                        <TextBlock
-                                            x:Name="PART_StatusLabel"
-                                            AutomationProperties.AccessibilityView="Raw"
-                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                            TextAlignment="Center"
-                                            TextTrimming="CharacterEllipsis"
+                                        <ContentPresenter
+                                            x:Name="CustomCenterPresenter"
+                                            HorizontalAlignment="Center"
+                                            Content="{TemplateBinding CenterContent}"
+                                            ContentTemplate="{TemplateBinding CenterContentTemplate}"
                                             Visibility="Collapsed" />
+                                        <StackPanel x:Name="DefaultCenterLabels" Spacing="1">
+                                            <TextBlock
+                                                x:Name="PART_ValueLabel"
+                                                AutomationProperties.AccessibilityView="Raw"
+                                                FontSize="28"
+                                                FontWeight="SemiBold"
+                                                Foreground="{TemplateBinding Foreground}"
+                                                TextAlignment="Center"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                x:Name="PART_StatusLabel"
+                                                AutomationProperties.AccessibilityView="Raw"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                TextAlignment="Center"
+                                                TextTrimming="CharacterEllipsis"
+                                                Visibility="Collapsed" />
+                                        </StackPanel>
                                     </StackPanel>
                                 </Grid>
                             </Viewbox>
@@ -413,6 +491,15 @@
                             </Popup>
                         </Grid>
                         <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CenterStates">
+                                <VisualState x:Name="DefaultCenter" />
+                                <VisualState x:Name="CustomCenter">
+                                    <VisualState.Setters>
+                                        <Setter Target="CustomCenterPresenter.Visibility" Value="Visible" />
+                                        <Setter Target="DefaultCenterLabels.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
                             <VisualStateGroup x:Name="ArcStates">
                                 <VisualState x:Name="SemicircleArc" />
                                 <VisualState x:Name="CustomArc">
@@ -472,20 +559,28 @@
                                         VerticalAlignment="Center"
                                         IsHitTestVisible="False"
                                         Spacing="1">
-                                        <TextBlock
+                                        <ContentPresenter
+                                            x:Name="CustomCenterPresenter"
                                             HorizontalAlignment="Center"
-                                            FontSize="24"
-                                            FontWeight="SemiBold"
-                                            Text="{TemplateBinding CenterValue}"
-                                            TextAlignment="Center" />
-                                        <TextBlock
-                                            MaxWidth="84"
-                                            HorizontalAlignment="Center"
-                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                            Text="{TemplateBinding CenterLabel}"
-                                            TextAlignment="Center"
-                                            TextTrimming="CharacterEllipsis" />
+                                            Content="{TemplateBinding CenterContent}"
+                                            ContentTemplate="{TemplateBinding CenterContentTemplate}"
+                                            Visibility="Collapsed" />
+                                        <StackPanel x:Name="DefaultCenterLabels" Spacing="1">
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                FontSize="24"
+                                                FontWeight="SemiBold"
+                                                Text="{TemplateBinding CenterValue}"
+                                                TextAlignment="Center" />
+                                            <TextBlock
+                                                MaxWidth="84"
+                                                HorizontalAlignment="Center"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                Text="{TemplateBinding CenterLabel}"
+                                                TextAlignment="Center"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
                                     </StackPanel>
                                 </Grid>
                                 <ScrollViewer
@@ -497,9 +592,12 @@
                                     HorizontalContentAlignment="Stretch"
                                     HorizontalScrollBarVisibility="Disabled"
                                     HorizontalScrollMode="Disabled"
-                                    IsTabStop="True"
+                                    IsTabStop="False"
                                     VerticalScrollBarVisibility="Auto"
                                     Visibility="Collapsed">
+                                    <ScrollViewer.Resources>
+                                        <Style BasedOn="{StaticResource ChartLegendToggleStyle}" TargetType="ToggleButton" />
+                                    </ScrollViewer.Resources>
                                     <StackPanel />
                                 </ScrollViewer>
                             </Grid>
@@ -508,6 +606,15 @@
                             <ContentControl Style="{StaticResource ChartInspectorCardStyle}" />
                         </Popup>
                         <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CenterStates">
+                                <VisualState x:Name="DefaultCenter" />
+                                <VisualState x:Name="CustomCenter">
+                                    <VisualState.Setters>
+                                        <Setter Target="CustomCenterPresenter.Visibility" Value="Visible" />
+                                        <Setter Target="DefaultCenterLabels.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
                             <VisualStateGroup x:Name="ShapeStates">
                                 <VisualState x:Name="Doughnut" />
                                 <VisualState x:Name="Pie">

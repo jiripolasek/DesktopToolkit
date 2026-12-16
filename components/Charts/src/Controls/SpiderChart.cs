@@ -84,7 +84,7 @@ public sealed partial class SpiderChart : Control
         WinUIResourceStrings.ObserveChanges(this, () => this._presenter?.Render());
         ChartAxisAppearance.RegisterCallbacks(this, (_, _) => this._presenter?.Render());
         ChartLegend.RegisterCallbacks(this, (_, _) => this._presenter?.Render());
-        this.RegisterPropertyChangedCallback(ChartPalette.ColorsProperty, (_, _) => this._presenter?.Render());
+        ChartPalette.RegisterCallbacks(this, (_, _) => this._presenter?.Render());
         this.ActualThemeChanged += (_, _) => this._presenter?.Render();
         this.RegisterPropertyChangedCallback(ForegroundProperty, (_, _) => this._presenter?.Render());
         this.RegisterPropertyChangedCallback(BorderBrushProperty, (_, _) => this._presenter?.Render());
@@ -119,10 +119,15 @@ public sealed partial class SpiderChart : Control
 
     private static void OnChartChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
-        var presenter = ((SpiderChart)sender)._presenter;
+        var chart = (SpiderChart)sender;
+        var presenter = chart._presenter;
         if (args.Property == DataProperty)
         {
-            presenter?.ClearInspection();
+            ChartSelection.OnDataChanged(chart, args.OldValue, args.NewValue);
+            if (chart.Data is null || !ChartInteractionGroup.HasPreview(chart))
+            {
+                presenter?.ClearInspection();
+            }
         }
 
         presenter?.Render();

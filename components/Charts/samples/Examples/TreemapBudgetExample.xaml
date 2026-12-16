@@ -1,0 +1,23 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.TreemapBudgetExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
+    <charts:TreemapChart
+        x:Name="BudgetChart"
+        Height="324"
+        charts:ChartPalette.Colors="{x:Bind charts:ChartPalette.Sunset}"
+        charts:ChartSelection.Mode="Single"
+        AutomationProperties.Name="City spending by department and project in millions of dollars"
+        Data="{x:Bind Budget}"
+        charts:ChartSelection.SelectionEffect="None"
+        charts:ChartSelection.ShowOutline="True"
+        charts:ChartSelection.Unit="DataPoint"
+        BranchPadding="8"
+        Layout="{x:Bind charts:TreemapLayouts.Binary}"
+        MaxDepth="2"
+        ShowValueLabels="True"
+        TileCornerRadius="6"
+        TileSpacing="4"
+        ValueFormat="'$'0' M'" />
+</Page>

@@ -44,13 +44,23 @@ internal sealed class ChartLegendSource
 
     public ChartLegendScale? Scale { get; private set; }
 
+    public bool SupportsSelection { get; }
+
+    public ChartSeriesVisibilityModel Visibility { get; } = new();
+
+    private ChartLegendSource(Control chart) => this.SupportsSelection = ChartSelection.IsSupported(chart);
+
+    public ChartSelectionModel Selection { get; } = new();
+
+    public ChartSeriesPresenter? Interaction { get; set; }
+
     public bool HasListeners => Volatile.Read(ref this.Changed) is not null;
 
     public Action? RefreshFromChart { private get; set; }
 
     public static ChartLegendSource For(Control chart)
     {
-        return Sources.GetValue(chart, static _ => new());
+        return Sources.GetValue(chart, static owner => new(owner));
     }
 
     public void Subscribe(Action listener)
@@ -68,7 +78,7 @@ internal sealed class ChartLegendSource
     {
         if (this._hoveredIndex != -1 && (this._highlight != highlight || this.Entries.Length != entries.Length))
         {
-            this._highlight?.Invoke(-1);
+            this.Highlight(-1);
             this._hoveredPresenter = null;
             this._hoveredIndex = -1;
         }
@@ -86,6 +96,18 @@ internal sealed class ChartLegendSource
         {
             this._hoveredPresenter = index >= 0 ? presenter : null;
             this._hoveredIndex = index;
+            this.Highlight(index);
+        }
+    }
+
+    private void Highlight(int index)
+    {
+        if (this.Interaction is { } interaction && this.Scale is null)
+        {
+            interaction.HoverLegend(index);
+        }
+        else
+        {
             this._highlight?.Invoke(index);
         }
     }

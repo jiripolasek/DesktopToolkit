@@ -32,6 +32,12 @@
   <data name="SectionScenarios" xml:space="preserve">
     <value>시나리오</value>
   </data>
+  <data name="ChartsTitle" xml:space="preserve">
+    <value>차트 개요</value>
+  </data>
+  <data name="ChartsDescription" xml:space="preserve">
+    <value>데이터에 맞는 차트를 선택하고 공통 기능을 살펴본 후 작동하는 WinUI 예제를 복사하세요.</value>
+  </data>
   <data name="ChartsSearchTerms" xml:space="preserve">
     <value>차트 그래프</value>
   </data>
@@ -893,6 +899,24 @@
   </data>
   <data name="DoughnutSearchTerms" xml:space="preserve">
     <value>도넛 원형 조각</value>
+  </data>
+  <data name="ChartInteractionsTitle" xml:space="preserve">
+    <value>차트 상호 작용</value>
+  </data>
+  <data name="ChartInteractionsDescription" xml:space="preserve">
+    <value>차트 두 개를 연결하고 두 보기에서 계열이나 데이터 요소를 선택합니다.</value>
+  </data>
+  <data name="ChartInteractionsSearchTerms" xml:space="preserve">
+    <value>ChartSelection ChartInteractionGroup hover selection linked 차트 상호 작용</value>
+  </data>
+  <data name="ChartPalettesTitle" xml:space="preserve">
+    <value>차트 색상표</value>
+  </data>
+  <data name="ChartPalettesDescription" xml:space="preserve">
+    <value>각 열에 색상표를 선택하고 여러 차트 유형에서 같은 데이터를 비교하세요.</value>
+  </data>
+  <data name="ChartPalettesSearchTerms" xml:space="preserve">
+    <value>Sunset Papaya ChartPalette gradients colors 차트 색상표</value>
   </data>
   <data name="ChartLegendsTitle" xml:space="preserve">
     <value>차트 범례</value>

@@ -32,6 +32,12 @@
   <data name="SectionScenarios" xml:space="preserve">
     <value>Escenarios</value>
   </data>
+  <data name="ChartsTitle" xml:space="preserve">
+    <value>Información general de gráficos</value>
+  </data>
+  <data name="ChartsDescription" xml:space="preserve">
+    <value>Elige un gráfico para tus datos, explora las funciones comunes y copia un ejemplo funcional de WinUI.</value>
+  </data>
   <data name="ChartsSearchTerms" xml:space="preserve">
     <value>gráficos diagramas</value>
   </data>
@@ -893,6 +899,24 @@
   </data>
   <data name="DoughnutSearchTerms" xml:space="preserve">
     <value>anillo circular sectores</value>
+  </data>
+  <data name="ChartInteractionsTitle" xml:space="preserve">
+    <value>Interacciones de gráficos</value>
+  </data>
+  <data name="ChartInteractionsDescription" xml:space="preserve">
+    <value>Vincula dos gráficos y selecciona una serie o un punto en ambas vistas.</value>
+  </data>
+  <data name="ChartInteractionsSearchTerms" xml:space="preserve">
+    <value>ChartSelection ChartInteractionGroup hover selection linked Interacciones de gráficos</value>
+  </data>
+  <data name="ChartPalettesTitle" xml:space="preserve">
+    <value>Paletas de gráficos</value>
+  </data>
+  <data name="ChartPalettesDescription" xml:space="preserve">
+    <value>Elige una paleta para cada columna y compara los mismos datos en distintos tipos de gráficos.</value>
+  </data>
+  <data name="ChartPalettesSearchTerms" xml:space="preserve">
+    <value>Sunset Papaya ChartPalette gradients colors Paletas de gráficos</value>
   </data>
   <data name="ChartLegendsTitle" xml:space="preserve">
     <value>Leyendas de gráficos</value>

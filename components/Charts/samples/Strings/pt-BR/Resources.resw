@@ -11,6 +11,9 @@
   <data name="BarChartPage.ApiNotes" xml:space="preserve">
     <value>Associe um instantâneo de BarChartData e escolha Grouped, Stacked ou Stacked100 em qualquer orientação. SegmentCornerRadius arredonda as extremidades da pilha e SegmentRounding permite arredondar cada segmento. Use ChartPalette.Colors para definir as cores das séries e InspectionMode para comparar barras, categorias ou séries.</value>
   </data>
+  <data name="BarChartPaletteExample.Header" xml:space="preserve">
+    <value>Paletas de gradientes</value>
+  </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>Uso da CPU por processador lógico</value>
   </data>
@@ -31,6 +34,126 @@
   </data>
   <data name="BarChartPercentStackExample.Header" xml:space="preserve">
     <value>Cadastros por plataforma</value>
+  </data>
+  <data name="ChartsOverviewPage.Title" xml:space="preserve">
+    <value>Visão geral dos gráficos</value>
+  </data>
+  <data name="ChartsOverviewPage.Description" xml:space="preserve">
+    <value>Escolha um gráfico para os dados, explore os recursos em comum e copie um exemplo funcional do WinUI.</value>
+  </data>
+  <data name="OverviewPalettes" xml:space="preserve">
+    <value>Compare cores e gradientes em diferentes gráficos.</value>
+  </data>
+  <data name="OverviewLegends" xml:space="preserve">
+    <value>Coloque a legenda ao lado do gráfico ou em outro painel.</value>
+  </data>
+  <data name="OverviewInteractions" xml:space="preserve">
+    <value>Destaque uma série ou vincule seleções entre gráficos.</value>
+  </data>
+  <data name="ChooseChart.Text" xml:space="preserve">
+    <value>Escolha um gráfico</value>
+  </data>
+  <data name="ChartTrends" xml:space="preserve">
+    <value>Tendências ao longo do tempo</value>
+  </data>
+  <data name="ChartComparisons" xml:space="preserve">
+    <value>Comparação de categorias</value>
+  </data>
+  <data name="ChartPatterns" xml:space="preserve">
+    <value>Padrões e correlações</value>
+  </data>
+  <data name="ChartShares" xml:space="preserve">
+    <value>Partes de um todo</value>
+  </data>
+  <data name="ChartFlows" xml:space="preserve">
+    <value>Fluxos e conversão</value>
+  </data>
+  <data name="ChartHierarchies" xml:space="preserve">
+    <value>Hierarquias</value>
+  </data>
+  <data name="ChartCapacity" xml:space="preserve">
+    <value>Progresso e capacidade</value>
+  </data>
+  <data name="FirstChart.Header" xml:space="preserve">
+    <value>Crie seu primeiro gráfico</value>
+  </data>
+  <data name="FirstChart.Description" xml:space="preserve">
+    <value>Adicione o pacote Charts ao projeto WinUI. Vincule Data a um objeto BarChartData com um valor por categoria em cada série. O código-fonte inclui o namespace XAML e os dados em C#.</value>
+  </data>
+  <data name="ChartScenarios.Text" xml:space="preserve">
+    <value>Gráficos em aplicativos</value>
+  </data>
+  <data name="ChartDashboards" xml:space="preserve">
+    <value>Painéis e relatórios</value>
+  </data>
+  <data name="ChartMonitoring" xml:space="preserve">
+    <value>Monitoramento de recursos</value>
+  </data>
+  <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
+    <value>BarChart.Data, BarChartData, BarChartSeries, ChartPalette.Colors, ChartLegend.Placement, ChartSelection.Mode</value>
+  </data>
+  <data name="ChartInteractionsPage.Title" xml:space="preserve">
+    <value>Interações entre gráficos</value>
+  </data>
+  <data name="ChartInteractionsPage.Description" xml:space="preserve">
+    <value>Vincule dois gráficos e selecione uma série ou um ponto nas duas exibições.</value>
+  </data>
+  <data name="ChartInteractionsPage.ApiNotes" xml:space="preserve">
+    <value>ChartInteractionGroup.LinkInspection, ChartSelection.Mode, ChartSelection.Unit, ChartSelection.GetModel, ChartSelectionModel.SelectionChanged</value>
+  </data>
+  <data name="ChartInteractionsExample.Header" xml:space="preserve">
+    <value>Solicitações e tempo de resposta</value>
+  </data>
+  <data name="SunburstListeningExample.Header" xml:space="preserve">
+    <value>Tempo de escuta semanal (Sunset)</value>
+  </data>
+  <data name="SunburstListeningExample.Description" xml:space="preserve">
+    <value>Selecione um gênero ou artista para contornar sua parcela do tempo de escuta.</value>
+  </data>
+  <data name="IcicleScheduleExample.Header" xml:space="preserve">
+    <value>Programação da conferência (Papaya)</value>
+  </data>
+  <data name="IcicleScheduleExample.Description" xml:space="preserve">
+    <value>Selecione uma trilha para destacar suas sessões.</value>
+  </data>
+  <data name="TreemapBudgetExample.Header" xml:space="preserve">
+    <value>Orçamento municipal (Sunset)</value>
+  </data>
+  <data name="TreemapBudgetExample.Description" xml:space="preserve">
+    <value>Selecione um projeto para contornar sua parcela do orçamento de 100 milhões de dólares.</value>
+  </data>
+  <data name="SankeyEnergyExample.Header" xml:space="preserve">
+    <value>Eletricidade renovável (Papaya)</value>
+  </data>
+  <data name="SankeyEnergyExample.Description" xml:space="preserve">
+    <value>Selecione uma faixa para acompanhar as entregas da mesma fonte.</value>
+  </data>
+  <data name="SpiderBuildsExample.Header" xml:space="preserve">
+    <value>Personagens do jogo (Sunset)</value>
+  </data>
+  <data name="SpiderBuildsExample.Description" xml:space="preserve">
+    <value>Selecione um personagem na legenda para destacar seus pontos fortes.</value>
+  </data>
+  <data name="SpiderActivityExample.Header" xml:space="preserve">
+    <value>Visão geral da atividade no GitHub</value>
+  </data>
+  <data name="SpiderActivityExample.Description" xml:space="preserve">
+    <value>Os rótulos mostram a porcentagem de cada atividade em 200 contribuições de exemplo. Passe o mouse sobre um eixo para ver a contagem.</value>
+  </data>
+  <data name="RadialSavingsExample.Header" xml:space="preserve">
+    <value>Poupança mensal (Papaya)</value>
+  </data>
+  <data name="RadialSavingsExample.Description" xml:space="preserve">
+    <value>Mova o controle deslizante para ver quando você atinge a meta de 1.000 dólares.</value>
+  </data>
+  <data name="ChartPalettesPage.Title" xml:space="preserve">
+    <value>Paletas de gráficos</value>
+  </data>
+  <data name="ChartPalettesPage.Description" xml:space="preserve">
+    <value>Escolha uma paleta para cada coluna e compare os mesmos dados em diferentes tipos de gráficos.</value>
+  </data>
+  <data name="ChartPalettesPage.ApiNotes" xml:space="preserve">
+    <value>Use ChartPalette.Colors para definir as cores das séries automaticamente. Para cores explícitas, use GetColor com ActualTheme do gráfico. Os mapas de calor usam uma escala ordenada.</value>
   </data>
   <data name="ChartLegendsPage.Title" xml:space="preserve">
     <value>Legendas de gráficos</value>
@@ -107,6 +230,9 @@
   <data name="HeatmapChartPage.ApiNotes" xml:space="preserve">
     <value>Associe uma matriz HeatmapChartData. Uma célula nula deixa um espaço em branco, enquanto zero é uma medição. Use as teclas de seta para navegar nas duas dimensões.</value>
   </data>
+  <data name="HeatmapChartTemperatureExample.Header" xml:space="preserve">
+    <value>Temperatura por mês e hora</value>
+  </data>
   <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
     <value>Contribuições diárias</value>
   </data>
@@ -123,7 +249,7 @@
     <value>Gráfico de cascata hierárquica</value>
   </data>
   <data name="IcicleChartPage.Description" xml:space="preserve">
-    <value>Selecione um bloco para entrar na pasta ou use as setas para inspecionar e Enter para abrir. Selecione uma pasta no caminho para voltar a um nível superior.</value>
+    <value>Navegue pelas pastas ou selecione um nó ou uma ramificação sem alterar a exibição.</value>
   </data>
   <data name="IcicleChartPage.ApiNotes" xml:space="preserve">
     <value>Associe o mesmo HierarchyChartData usado no Treemap. Inverta a direção dos níveis ou carregue o ramo Packages para mostrar seus itens no nível seguinte.</value>
@@ -273,7 +399,7 @@
     <value>Gráfico de explosão solar</value>
   </data>
   <data name="SunburstChartPage.Description" xml:space="preserve">
-    <value>Explore os tamanhos das pastas, do espaço de trabalho no centro aos arquivos nos anéis externos. Passe o ponteiro sobre um segmento para inspecioná-lo ou selecione-o para entrar na pasta.</value>
+    <value>Navegue pelas pastas ou selecione um nó ou uma ramificação sem alterar a exibição.</value>
   </data>
   <data name="SunburstChartPage.ApiNotes" xml:space="preserve">
     <value>Associe um instantâneo de HierarchyChartData. MaxDepth limita o número de anéis e StartAngle gira o primeiro segmento. Use as setas para inspecionar e Enter para avançar um nível.</value>
@@ -297,7 +423,7 @@
     <value>Mapa de árvore</value>
   </data>
   <data name="TreemapChartPage.Description" xml:space="preserve">
-    <value>Selecione um bloco para entrar na pasta ou clique com o botão direito para ver os comandos. Use as setas para inspecionar, Enter para abrir ou Shift+F10 para ver o menu. Selecione uma pasta no caminho para voltar a um nível superior.</value>
+    <value>Navegue pelas pastas ou selecione um nó ou uma ramificação sem alterar a exibição.</value>
   </data>
   <data name="TreemapChartPage.ApiNotes" xml:space="preserve">
     <value>Defina Layout com uma estratégia interna ou uma implementação de ITreemapLayout. Associe um instantâneo de HierarchyChartData e atribua um total conhecido aos ramos de carregamento adiado até que os itens filhos estejam disponíveis.</value>
@@ -362,5 +488,596 @@
   </data>
   <data name="CopyFailed" xml:space="preserve">
     <value>Falha ao copiar</value>
+  </data>
+  <data name="OptionSections" xml:space="preserve">
+    <value>Seções de opções do gráfico</value>
+  </data>
+  <data name="OptionDisplay" xml:space="preserve">
+    <value>Exibir</value>
+  </data>
+  <data name="OptionLegend" xml:space="preserve">
+    <value>Legenda</value>
+  </data>
+  <data name="OptionSelect" xml:space="preserve">
+    <value>Seleção</value>
+  </data>
+  <data name="OptionInspect" xml:space="preserve">
+    <value>Inspeção</value>
+  </data>
+  <data name="OptionAxes" xml:space="preserve">
+    <value>Eixos</value>
+  </data>
+  <data name="OptionStandard" xml:space="preserve">
+    <value>Padrão</value>
+  </data>
+  <data name="OptionLabelsOnly" xml:space="preserve">
+    <value>Somente rótulos</value>
+  </data>
+  <data name="OptionHidden" xml:space="preserve">
+    <value>Oculto</value>
+  </data>
+  <data name="OptionGridLines" xml:space="preserve">
+    <value>Linhas de grade</value>
+  </data>
+  <data name="OptionColorPalette" xml:space="preserve">
+    <value>Paleta de cores</value>
+  </data>
+  <data name="OptionAnimations" xml:space="preserve">
+    <value>Animações</value>
+  </data>
+  <data name="OptionOutlinesOnly" xml:space="preserve">
+    <value>Somente contornos</value>
+  </data>
+  <data name="OptionSeriesHover" xml:space="preserve">
+    <value>Ao passar sobre a série</value>
+  </data>
+  <data name="OptionSelectionMode" xml:space="preserve">
+    <value>Modo de seleção</value>
+  </data>
+  <data name="OptionOff" xml:space="preserve">
+    <value>Desativado</value>
+  </data>
+  <data name="OptionSingle" xml:space="preserve">
+    <value>Única</value>
+  </data>
+  <data name="OptionMultiple" xml:space="preserve">
+    <value>Múltipla</value>
+  </data>
+  <data name="OptionExtended" xml:space="preserve">
+    <value>Estendida</value>
+  </data>
+  <data name="OptionSelectionEffect" xml:space="preserve">
+    <value>Efeito de seleção</value>
+  </data>
+  <data name="OptionOutlineSelection" xml:space="preserve">
+    <value>Contornar seleção</value>
+  </data>
+  <data name="OptionShowLegend" xml:space="preserve">
+    <value>Mostrar legenda</value>
+  </data>
+  <data name="OptionTapHide" xml:space="preserve">
+    <value>Tocar para ocultar a série</value>
+  </data>
+  <data name="OptionLayout" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="OptionAuto" xml:space="preserve">
+    <value>Automático</value>
+  </data>
+  <data name="OptionWrap" xml:space="preserve">
+    <value>Quebra de linhas</value>
+  </data>
+  <data name="OptionColumn" xml:space="preserve">
+    <value>Coluna</value>
+  </data>
+  <data name="OptionAlignment" xml:space="preserve">
+    <value>Alinhamento</value>
+  </data>
+  <data name="OptionLeft" xml:space="preserve">
+    <value>Esquerda</value>
+  </data>
+  <data name="OptionCenter" xml:space="preserve">
+    <value>Centro</value>
+  </data>
+  <data name="OptionRight" xml:space="preserve">
+    <value>Direita</value>
+  </data>
+  <data name="OptionSpacing" xml:space="preserve">
+    <value>Espaço entre itens</value>
+  </data>
+  <data name="OptionValues" xml:space="preserve">
+    <value>Valores</value>
+  </data>
+  <data name="OptionDefault" xml:space="preserve">
+    <value>Padrão</value>
+  </data>
+  <data name="OptionShowValue" xml:space="preserve">
+    <value>Mostrar valor</value>
+  </data>
+  <data name="OptionHover" xml:space="preserve">
+    <value>Realçar ao passar o ponteiro</value>
+  </data>
+  <data name="OptionInspector" xml:space="preserve">
+    <value>Inspetor de dados</value>
+  </data>
+  <data name="OptionHoverDelay" xml:space="preserve">
+    <value>Atraso ao passar o ponteiro (ms)</value>
+  </data>
+  <data name="OptionSlideDuration" xml:space="preserve">
+    <value>Duração do deslizamento (ms)</value>
+  </data>
+  <data name="OptionNone" xml:space="preserve">
+    <value>Nenhum</value>
+  </data>
+  <data name="OptionDim" xml:space="preserve">
+    <value>Atenuar os demais</value>
+  </data>
+  <data name="OptionEmphasize" xml:space="preserve">
+    <value>Realçar</value>
+  </data>
+  <data name="OptionBothEffects" xml:space="preserve">
+    <value>Realçar e atenuar</value>
+  </data>
+  <data name="OptionSeries" xml:space="preserve">
+    <value>Série</value>
+  </data>
+  <data name="OptionBar" xml:space="preserve">
+    <value>Barra</value>
+  </data>
+  <data name="OptionCategory" xml:space="preserve">
+    <value>Categoria</value>
+  </data>
+  <data name="OptionRow" xml:space="preserve">
+    <value>Linha</value>
+  </data>
+  <data name="OptionCell" xml:space="preserve">
+    <value>Célula</value>
+  </data>
+  <data name="OptionPoint" xml:space="preserve">
+    <value>Ponto</value>
+  </data>
+  <data name="OptionBranch" xml:space="preserve">
+    <value>Ramo</value>
+  </data>
+  <data name="OptionNode" xml:space="preserve">
+    <value>Nó</value>
+  </data>
+  <data name="OptionCircle" xml:space="preserve">
+    <value>Círculo</value>
+  </data>
+  <data name="OptionSquare" xml:space="preserve">
+    <value>Quadrado</value>
+  </data>
+  <data name="OptionDiamond" xml:space="preserve">
+    <value>Losango</value>
+  </data>
+  <data name="OptionTriangle" xml:space="preserve">
+    <value>Triângulo</value>
+  </data>
+  <data name="OptionIndigo" xml:space="preserve">
+    <value>Gerada a partir do índigo</value>
+  </data>
+  <data name="OptionIndigoGradient" xml:space="preserve">
+    <value>Gradiente de índigo</value>
+  </data>
+  <data name="OptionCustomGradient" xml:space="preserve">
+    <value>Gradiente personalizado</value>
+  </data>
+  <data name="OptionFirstPalette" xml:space="preserve">
+    <value>Primeira paleta do gráfico</value>
+  </data>
+  <data name="OptionSecondPalette" xml:space="preserve">
+    <value>Segunda paleta do gráfico</value>
+  </data>
+  <data name="OptionGenerateFirst" xml:space="preserve">
+    <value>Gerar a primeira paleta a partir de uma cor</value>
+  </data>
+  <data name="OptionGenerateSecond" xml:space="preserve">
+    <value>Gerar a segunda paleta a partir de uma cor</value>
+  </data>
+  <data name="OptionFromColor" xml:space="preserve">
+    <value>Gerar gradientes a partir de uma cor</value>
+  </data>
+  <data name="OptionJumpTo" xml:space="preserve">
+    <value>Ir para o gráfico</value>
+  </data>
+  <data name="OptionJump" xml:space="preserve">
+    <value>Ir para</value>
+  </data>
+  <data name="OptionBothPalettes" xml:space="preserve">
+    <value>Ambas as paletas</value>
+  </data>
+  <data name="OptionMarkers" xml:space="preserve">
+    <value>Marcadores de linhas e de dispersão</value>
+  </data>
+  <data name="OptionContrast" xml:space="preserve">
+    <value>Adicionar bordas contrastantes</value>
+  </data>
+  <data name="OptionDataLabels" xml:space="preserve">
+    <value>Mostrar rótulos de dados</value>
+  </data>
+  <data name="OptionThresholds" xml:space="preserve">
+    <value>Mostrar limites na escala do medidor</value>
+  </data>
+  <data name="OptionDisableMotion" xml:space="preserve">
+    <value>Desativar animações</value>
+  </data>
+  <data name="OptionOptionalOutlines" xml:space="preserve">
+    <value>Contornos opcionais</value>
+  </data>
+  <data name="OptionMixFills" xml:space="preserve">
+    <value>Combinar preenchimentos e contornos</value>
+  </data>
+  <data name="OptionMixTip" xml:space="preserve">
+    <value>Inverter o estilo da série do meio em gráficos de barras, dispersão, pizza e rosca.</value>
+  </data>
+  <data name="OptionPreviewInteractions" xml:space="preserve">
+    <value>Testar interações</value>
+  </data>
+  <data name="OptionPreview" xml:space="preserve">
+    <value>Visualização</value>
+  </data>
+  <data name="OptionHoverEffect" xml:space="preserve">
+    <value>Efeito ao passar o ponteiro</value>
+  </data>
+  <data name="OptionAllowSelection" xml:space="preserve">
+    <value>Permitir seleção</value>
+  </data>
+  <data name="OptionMode" xml:space="preserve">
+    <value>Modo</value>
+  </data>
+  <data name="OptionScatterDrag" xml:space="preserve">
+    <value>Arrastar no gráfico de dispersão</value>
+  </data>
+  <data name="OptionZoom" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="OptionSelectPoints" xml:space="preserve">
+    <value>Selecionar pontos</value>
+  </data>
+  <data name="OptionIndividual" xml:space="preserve">
+    <value>Selecionar pontos individuais</value>
+  </data>
+  <data name="OptionSelectTip" xml:space="preserve">
+    <value>Selecionar pontos, barras, células e nós da hierarquia em gráficos compatíveis</value>
+  </data>
+  <data name="OptionOutlineMarks" xml:space="preserve">
+    <value>Contornar marcas selecionadas</value>
+  </data>
+  <data name="OptionTapItems" xml:space="preserve">
+    <value>Tocar nos itens da legenda para ocultar séries</value>
+  </data>
+  <data name="OptionResetZoom" xml:space="preserve">
+    <value>Redefinir zoom e mostrar todas as séries</value>
+  </data>
+  <data name="OptionExplore" xml:space="preserve">
+    <value>Explorar gráficos vinculados</value>
+  </data>
+  <data name="OptionCode" xml:space="preserve">
+    <value>Código da paleta</value>
+  </data>
+  <data name="OptionGetCode" xml:space="preserve">
+    <value>Obter código da paleta</value>
+  </data>
+  <data name="OptionTwoCharts" xml:space="preserve">
+    <value>Cores da paleta para dois gráficos</value>
+  </data>
+  <data name="OptionCopyCode" xml:space="preserve">
+    <value>Copiar C#</value>
+  </data>
+  <data name="OptionResetComparison" xml:space="preserve">
+    <value>Redefinir comparação</value>
+  </data>
+  <data name="OptionClearSelection" xml:space="preserve">
+    <value>Limpar seleção</value>
+  </data>
+  <data name="OptionOutlines" xml:space="preserve">
+    <value>Contornos</value>
+  </data>
+  <data name="OptionMixed" xml:space="preserve">
+    <value>Preenchimentos mistos</value>
+  </data>
+  <data name="OptionBorders" xml:space="preserve">
+    <value>Bordas</value>
+  </data>
+  <data name="OptionLabels" xml:space="preserve">
+    <value>Rótulos</value>
+  </data>
+  <data name="OptionShape" xml:space="preserve">
+    <value>Marcadores ({0})</value>
+  </data>
+  <data name="OptionBands" xml:space="preserve">
+    <value>Faixas na escala</value>
+  </data>
+  <data name="OptionNoMotion" xml:space="preserve">
+    <value>Sem movimento</value>
+  </data>
+  <data name="OptionNoSelection" xml:space="preserve">
+    <value>Seleção desativada</value>
+  </data>
+  <data name="OptionChooseColor" xml:space="preserve">
+    <value>Escolha uma amostra de cor para gerar um gradiente personalizado.</value>
+  </data>
+  <data name="OptionGenerate" xml:space="preserve">
+    <value>Gerar gradientes</value>
+  </data>
+  <data name="OptionFirst" xml:space="preserve">
+    <value>Primeira - {0}</value>
+  </data>
+  <data name="OptionSecond" xml:space="preserve">
+    <value>Segunda - {0}</value>
+  </data>
+  <data name="OptionColumnNumber" xml:space="preserve">
+    <value>Coluna {0}</value>
+  </data>
+  <data name="OptionCount" xml:space="preserve">
+    <value>Seleção: {0}</value>
+  </data>
+  <data name="OptionTotal" xml:space="preserve">
+    <value>Total {0}</value>
+  </data>
+  <data name="OptionPeak" xml:space="preserve">
+    <value>Pico {0}</value>
+  </data>
+  <data name="OptionSamples" xml:space="preserve">
+    <value>Amostras: {0}</value>
+  </data>
+  <data name="OptionAverage" xml:space="preserve">
+    <value>Média {0}</value>
+  </data>
+  <data name="OptionDays" xml:space="preserve">
+    <value>Dias: {0}</value>
+  </data>
+  <data name="OptionFolders" xml:space="preserve">
+    <value>Pastas: {0}</value>
+  </data>
+  <data name="OptionRequests" xml:space="preserve">
+    <value>Solicitações (milhares)</value>
+  </data>
+  <data name="OptionRequestsName" xml:space="preserve">
+    <value>Solicitações em milhares por dispositivo e dia da semana</value>
+  </data>
+  <data name="OptionResponse" xml:space="preserve">
+    <value>Tempo de resposta (ms)</value>
+  </data>
+  <data name="OptionResponseName" xml:space="preserve">
+    <value>Tempo de resposta em milissegundos por dispositivo e dia da semana</value>
+  </data>
+  <data name="OptionRestore" xml:space="preserve">
+    <value>Restaurar por chave</value>
+  </data>
+  <data name="OptionClear" xml:space="preserve">
+    <value>Limpar</value>
+  </data>
+  <data name="OptionInteractionTip" xml:space="preserve">
+    <value>Os gráficos usam as mesmas chaves de dispositivo e dia da semana. Escolha Série para testar os efeitos ao passar o ponteiro e selecionar. Os contornos funcionam em ambos.</value>
+  </data>
+  <data name="OptionLink" xml:space="preserve">
+    <value>Vincular os dois gráficos</value>
+  </data>
+  <data name="OptionReset" xml:space="preserve">
+    <value>Redefinir</value>
+  </data>
+  <data name="OptionCompare" xml:space="preserve">
+    <value>Selecione uma barra ou linha para comparar as duas medidas.</value>
+  </data>
+  <data name="OptionRequestCount" xml:space="preserve">
+    <value>{0} mil solicitações</value>
+  </data>
+  <data name="OptionThroughput" xml:space="preserve">
+    <value>Taxa de transferência por serviço</value>
+  </data>
+  <data name="OptionPlacement" xml:space="preserve">
+    <value>Posição da legenda</value>
+  </data>
+  <data name="OptionTop" xml:space="preserve">
+    <value>Superior</value>
+  </data>
+  <data name="OptionBottom" xml:space="preserve">
+    <value>Inferior</value>
+  </data>
+  <data name="OptionStart" xml:space="preserve">
+    <value>Início</value>
+  </data>
+  <data name="OptionEnd" xml:space="preserve">
+    <value>Fim</value>
+  </data>
+  <data name="OptionLegendLayout" xml:space="preserve">
+    <value>Layout da legenda</value>
+  </data>
+  <data name="OptionTapItem" xml:space="preserve">
+    <value>Ao tocar na legenda</value>
+  </data>
+  <data name="OptionToggle" xml:space="preserve">
+    <value>Ocultar ou mostrar</value>
+  </data>
+  <data name="OptionSelectSeries" xml:space="preserve">
+    <value>Selecionar série</value>
+  </data>
+  <data name="OptionShowAll" xml:space="preserve">
+    <value>Mostrar tudo</value>
+  </data>
+  <data name="OptionStorage" xml:space="preserve">
+    <value>Uso do armazenamento</value>
+  </data>
+  <data name="OptionStorageBreakdown" xml:space="preserve">
+    <value>Divisão do armazenamento</value>
+  </data>
+  <data name="OptionPanel" xml:space="preserve">
+    <value>Posição do painel</value>
+  </data>
+  <data name="OptionBelow" xml:space="preserve">
+    <value>Abaixo</value>
+  </data>
+  <data name="OptionChangeStorage" xml:space="preserve">
+    <value>Alterar valores de armazenamento</value>
+  </data>
+  <data name="OptionFolderInteraction" xml:space="preserve">
+    <value>Interação com pastas</value>
+  </data>
+  <data name="OptionBrowse" xml:space="preserve">
+    <value>Procurar pastas</value>
+  </data>
+  <data name="OptionSelectNode" xml:space="preserve">
+    <value>Selecionar nó</value>
+  </data>
+  <data name="OptionSelectBranch" xml:space="preserve">
+    <value>Selecionar ramo</value>
+  </data>
+  <data name="OptionPath" xml:space="preserve">
+    <value>Caminho da pasta</value>
+  </data>
+  <data name="OptionShare" xml:space="preserve">
+    <value>{0} desta exibição</value>
+  </data>
+  <data name="OptionKeepPath" xml:space="preserve">
+    <value>Selecione uma pasta para manter o caminho e o tamanho visíveis. As cores das outras pastas não mudam.</value>
+  </data>
+  <data name="OptionOutlineBranch" xml:space="preserve">
+    <value>Selecione um ramo de nível superior para contornar seu conteúdo.</value>
+  </data>
+  <data name="OptionOpenFolder" xml:space="preserve">
+    <value>Abra uma pasta com um clique ou com Enter. Use o caminho para voltar.</value>
+  </data>
+  <data name="OptionLibrary" xml:space="preserve">
+    <value>Biblioteca</value>
+  </data>
+  <data name="OptionLicense" xml:space="preserve">
+    <value>Licença</value>
+  </data>
+  <data name="OptionReadLicense" xml:space="preserve">
+    <value>Ler a licença</value>
+  </data>
+  <data name="OptionCredits" xml:space="preserve">
+    <value>Agradecimentos</value>
+  </data>
+  <data name="OptionCreditText" xml:space="preserve">
+    <value>WinUI Gallery e Windows Community Toolkit são usados sob a licença MIT.</value>
+  </data>
+  <data name="DevSearch" xml:space="preserve">
+    <value>Pesquisar controles e exemplos</value>
+  </data>
+  <data name="DevSectionScenarios" xml:space="preserve">
+    <value>Cenários</value>
+  </data>
+  <data name="DevSectionCharts" xml:space="preserve">
+    <value>Gráficos</value>
+  </data>
+  <data name="DevSettingsHeadingText" xml:space="preserve">
+    <value>Configurações</value>
+  </data>
+  <data name="DevAppearanceHeadingText" xml:space="preserve">
+    <value>Aparência</value>
+  </data>
+  <data name="DevThemeSettingHeader" xml:space="preserve">
+    <value>Tema do aplicativo</value>
+  </data>
+  <data name="DevThemeSettingDescription" xml:space="preserve">
+    <value>Escolha a aparência da galeria.</value>
+  </data>
+  <data name="DevSystemTheme" xml:space="preserve">
+    <value>Usar configuração do sistema</value>
+  </data>
+  <data name="DevLightTheme" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="DevDarkTheme" xml:space="preserve">
+    <value>Escuro</value>
+  </data>
+  <data name="DevAboutHeadingText" xml:space="preserve">
+    <value>Sobre</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>Abrir pasta</value>
+  </data>
+  <data name="CopyFolder" xml:space="preserve">
+    <value>Copiar nome da pasta</value>
+  </data>
+  <data name="CopyDetails" xml:space="preserve">
+    <value>Copiar detalhes da inspeção</value>
+  </data>
+  <data name="TilesHint" xml:space="preserve">
+    <value>Os títulos e totais substituem eixos e legendas. Inspecione uma marca para ver o valor exato.</value>
+  </data>
+  <data name="LineLink" xml:space="preserve">
+    <value>Memória, latência e solicitações no gráfico de linhas</value>
+  </data>
+  <data name="BarLink" xml:space="preserve">
+    <value>Composição da memória e tarefas no gráfico de barras</value>
+  </data>
+  <data name="Synchronized" xml:space="preserve">
+    <value>Zoom sincronizado</value>
+  </data>
+  <data name="OpenMonitor" xml:space="preserve">
+    <value>Abrir monitor do sistema</value>
+  </data>
+  <data name="RangeLink" xml:space="preserve">
+    <value>Explorar seleção de intervalo no gráfico de linhas</value>
+  </data>
+  <data name="StackLink" xml:space="preserve">
+    <value>Explorar barras empilhadas positivas e negativas</value>
+  </data>
+  <data name="SignalLink" xml:space="preserve">
+    <value>Testar sinais gerados</value>
+  </data>
+  <data name="FunnelLink" xml:space="preserve">
+    <value>Explorar o gráfico de funil</value>
+  </data>
+  <data name="StyleColors" xml:space="preserve">
+    <value>Cores e rótulos</value>
+  </data>
+  <data name="StyleParts" xml:space="preserve">
+    <value>Partes e estados do modelo</value>
+  </data>
+  <data name="StyleUse" xml:space="preserve">
+    <value>Aplique um Style com chave à página ou ao aplicativo. Teste os recursos de tema nos temas claro, escuro e de contraste.</value>
+  </data>
+  <data name="StyleKeep" xml:space="preserve">
+    <value>Comece com Themes/Generic.xaml. Preserve nomes, tipos, estados visuais, associações e foco do teclado.</value>
+  </data>
+  <data name="StyleTryBarChart" xml:space="preserve">
+    <value>Combine barras preenchidas e contornadas. Ajuste o espaço e o raio dos cantos.</value>
+  </data>
+  <data name="StyleTryLineChart" xml:space="preserve">
+    <value>Compare as duas tendências e altere o preenchimento e a interpolação.</value>
+  </data>
+  <data name="StyleTryLineChartOverview" xml:space="preserve">
+    <value>Use as alças acima dos gráficos vinculados para ajustar o zoom.</value>
+  </data>
+  <data name="StyleTryScatterChart" xml:space="preserve">
+    <value>Arraste para selecionar ou ampliar. Compare os tamanhos dos marcadores e os estilos dos eixos.</value>
+  </data>
+  <data name="StyleTrySpiderChart" xml:space="preserve">
+    <value>Alterne o preenchimento e compare eixos e paletas.</value>
+  </data>
+  <data name="StyleTryHeatmapChart" xml:space="preserve">
+    <value>Selecione uma célula e compare a escala de temperatura com as cores das contribuições.</value>
+  </data>
+  <data name="StyleTrySankeyChart" xml:space="preserve">
+    <value>Ajuste largura dos nós, espaçamento e rótulos para visualizar melhor o fluxo.</value>
+  </data>
+  <data name="StyleTryFunnelChart" xml:space="preserve">
+    <value>Compare as etapas da assinatura com solicitações de suporte por canal.</value>
+  </data>
+  <data name="StyleTryTreemapChart" xml:space="preserve">
+    <value>Experimente layouts, profundidades, espaços entre blocos e rótulos.</value>
+  </data>
+  <data name="StyleTryIcicleChart" xml:space="preserve">
+    <value>Altere a direção, o número de níveis e a paleta.</value>
+  </data>
+  <data name="StyleTrySunburstChart" xml:space="preserve">
+    <value>Gire o gráfico e reduza os níveis visíveis antes de escolher uma paleta.</value>
+  </data>
+  <data name="StyleTryLiveAreaGraph" xml:space="preserve">
+    <value>Compare linhas e preenchimentos com o minigráfico da CPU.</value>
+  </data>
+  <data name="StyleTryVerticalUsageBar" xml:space="preserve">
+    <value>Ajuste a espessura da faixa de 4 a 30 DIP.</value>
+  </data>
+  <data name="StyleTryRadialGauge" xml:space="preserve">
+    <value>Altere o arco, o rótulo central, as faixas de limite e a cor do indicador.</value>
+  </data>
+  <data name="StyleTryDoughnutGraph" xml:space="preserve">
+    <value>Selecione uma fatia para movê-la para fora. Contorne o espaço livre e ajuste o deslocamento.</value>
   </data>
 </root>

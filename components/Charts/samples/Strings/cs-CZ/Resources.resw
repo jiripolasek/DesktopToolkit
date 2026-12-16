@@ -11,6 +11,9 @@
   <data name="BarChartPage.ApiNotes" xml:space="preserve">
     <value>Vytvořte vazbu na BarChartData a pro svislou nebo vodorovnou orientaci zvolte Grouped, Stacked nebo Stacked100. SegmentCornerRadius zaoblí konce skládaného pruhu. Pomocí SegmentRounding můžete zaoblit každý segment. Barvy řad nastavíte pomocí ChartPalette.Colors. Volbou InspectionMode určíte, zda chcete porovnat pruhy, kategorie nebo řady.</value>
   </data>
+  <data name="BarChartPaletteExample.Header" xml:space="preserve">
+    <value>Palety s barevnými přechody</value>
+  </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>Vytížení jednotlivých logických procesorů</value>
   </data>
@@ -31,6 +34,126 @@
   </data>
   <data name="BarChartPercentStackExample.Header" xml:space="preserve">
     <value>Registrace podle platformy</value>
+  </data>
+  <data name="ChartsOverviewPage.Title" xml:space="preserve">
+    <value>Přehled grafů</value>
+  </data>
+  <data name="ChartsOverviewPage.Description" xml:space="preserve">
+    <value>Vyberte graf pro svá data, prozkoumejte společné funkce a zkopírujte si funkční příklad pro WinUI.</value>
+  </data>
+  <data name="OverviewPalettes" xml:space="preserve">
+    <value>Porovnejte barvy a přechody u různých typů grafů.</value>
+  </data>
+  <data name="OverviewLegends" xml:space="preserve">
+    <value>Umístěte legendu vedle grafu nebo do samostatného panelu.</value>
+  </data>
+  <data name="OverviewInteractions" xml:space="preserve">
+    <value>Zvýrazněte řadu nebo propojte výběr ve více grafech.</value>
+  </data>
+  <data name="ChooseChart.Text" xml:space="preserve">
+    <value>Výběr grafu</value>
+  </data>
+  <data name="ChartTrends" xml:space="preserve">
+    <value>Vývoj v čase</value>
+  </data>
+  <data name="ChartComparisons" xml:space="preserve">
+    <value>Porovnání kategorií</value>
+  </data>
+  <data name="ChartPatterns" xml:space="preserve">
+    <value>Vzorce a souvislosti</value>
+  </data>
+  <data name="ChartShares" xml:space="preserve">
+    <value>Části celku</value>
+  </data>
+  <data name="ChartFlows" xml:space="preserve">
+    <value>Toky a konverze</value>
+  </data>
+  <data name="ChartHierarchies" xml:space="preserve">
+    <value>Hierarchie</value>
+  </data>
+  <data name="ChartCapacity" xml:space="preserve">
+    <value>Průběh a kapacita</value>
+  </data>
+  <data name="FirstChart.Header" xml:space="preserve">
+    <value>Vytvořte první graf</value>
+  </data>
+  <data name="FirstChart.Description" xml:space="preserve">
+    <value>Přidejte do projektu WinUI balíček Charts. Vlastnost Data propojte s objektem BarChartData, ve kterém má každá řada jednu hodnotu pro každou kategorii. Zdrojový kód obsahuje jmenný prostor XAML a data v C#.</value>
+  </data>
+  <data name="ChartScenarios.Text" xml:space="preserve">
+    <value>Grafy v aplikacích</value>
+  </data>
+  <data name="ChartDashboards" xml:space="preserve">
+    <value>Přehledy a sestavy</value>
+  </data>
+  <data name="ChartMonitoring" xml:space="preserve">
+    <value>Sledování prostředků</value>
+  </data>
+  <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
+    <value>BarChart.Data, BarChartData, BarChartSeries, ChartPalette.Colors, ChartLegend.Placement, ChartSelection.Mode</value>
+  </data>
+  <data name="ChartInteractionsPage.Title" xml:space="preserve">
+    <value>Interakce s grafy</value>
+  </data>
+  <data name="ChartInteractionsPage.Description" xml:space="preserve">
+    <value>Propojte dva grafy a vyberte řadu nebo bod v obou zobrazeních.</value>
+  </data>
+  <data name="ChartInteractionsPage.ApiNotes" xml:space="preserve">
+    <value>ChartInteractionGroup.LinkInspection, ChartSelection.Mode, ChartSelection.Unit, ChartSelection.GetModel, ChartSelectionModel.SelectionChanged</value>
+  </data>
+  <data name="ChartInteractionsExample.Header" xml:space="preserve">
+    <value>Požadavky a doba odezvy</value>
+  </data>
+  <data name="SunburstListeningExample.Header" xml:space="preserve">
+    <value>Poslech za týden (Sunset)</value>
+  </data>
+  <data name="SunburstListeningExample.Description" xml:space="preserve">
+    <value>Vyberte žánr nebo interpreta a zvýrazněte obrysem jeho podíl na době poslechu.</value>
+  </data>
+  <data name="IcicleScheduleExample.Header" xml:space="preserve">
+    <value>Program konference (Papaya)</value>
+  </data>
+  <data name="IcicleScheduleExample.Description" xml:space="preserve">
+    <value>Výběrem tematického bloku zvýrazníte jeho přednášky.</value>
+  </data>
+  <data name="TreemapBudgetExample.Header" xml:space="preserve">
+    <value>Rozpočet města (Sunset)</value>
+  </data>
+  <data name="TreemapBudgetExample.Description" xml:space="preserve">
+    <value>Výběrem projektu zvýrazníte obrysem jeho podíl na rozpočtu 100 milionů dolarů.</value>
+  </data>
+  <data name="SankeyEnergyExample.Header" xml:space="preserve">
+    <value>Elektřina z obnovitelných zdrojů (Papaya)</value>
+  </data>
+  <data name="SankeyEnergyExample.Description" xml:space="preserve">
+    <value>Výběrem pásu zvýrazníte dodávky ze stejného zdroje.</value>
+  </data>
+  <data name="SpiderBuildsExample.Header" xml:space="preserve">
+    <value>Herní postavy (Sunset)</value>
+  </data>
+  <data name="SpiderBuildsExample.Description" xml:space="preserve">
+    <value>Vyberte postavu v legendě a zvýrazněte její silné stránky.</value>
+  </data>
+  <data name="SpiderActivityExample.Header" xml:space="preserve">
+    <value>Přehled aktivity na GitHubu</value>
+  </data>
+  <data name="SpiderActivityExample.Description" xml:space="preserve">
+    <value>Popisky ukazují podíl jednotlivých aktivit na 200 ukázkových příspěvcích. Počet zobrazíte najetím na osu.</value>
+  </data>
+  <data name="RadialSavingsExample.Header" xml:space="preserve">
+    <value>Měsíční úspory (Papaya)</value>
+  </data>
+  <data name="RadialSavingsExample.Description" xml:space="preserve">
+    <value>Posuvníkem si vyzkoušejte, kdy dosáhnete cíle 1 000 dolarů.</value>
+  </data>
+  <data name="ChartPalettesPage.Title" xml:space="preserve">
+    <value>Palety grafů</value>
+  </data>
+  <data name="ChartPalettesPage.Description" xml:space="preserve">
+    <value>Vyberte paletu pro každý sloupec a porovnejte stejná data v různých typech grafů.</value>
+  </data>
+  <data name="ChartPalettesPage.ApiNotes" xml:space="preserve">
+    <value>Pro automatické barvy řad použijte ChartPalette.Colors. Pro vlastní barvy použijte GetColor s hodnotou ActualTheme grafu. Teplotní mapy používají seřazenou škálu.</value>
   </data>
   <data name="ChartLegendsPage.Title" xml:space="preserve">
     <value>Legendy grafů</value>
@@ -107,6 +230,9 @@
   <data name="HeatmapChartPage.ApiNotes" xml:space="preserve">
     <value>Vytvořte vazbu na matici HeatmapChartData. Hodnota null ponechá buňku prázdnou, zatímco nula představuje naměřenou hodnotu. Mezi řádky a sloupci se můžete pohybovat šipkami.</value>
   </data>
+  <data name="HeatmapChartTemperatureExample.Header" xml:space="preserve">
+    <value>Teplota podle měsíce a hodiny</value>
+  </data>
   <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
     <value>Příspěvky po dnech</value>
   </data>
@@ -123,7 +249,7 @@
     <value>Rampouchový graf</value>
   </data>
   <data name="IcicleChartPage.Description" xml:space="preserve">
-    <value>Výběrem dlaždice otevřete složku. Klávesami se šipkami můžete dlaždice procházet a klávesou Enter je otevřít. Zpět se vrátíte výběrem složky v cestě.</value>
+    <value>Procházejte složky nebo vyberte uzel či větev bez změny zobrazení.</value>
   </data>
   <data name="IcicleChartPage.ApiNotes" xml:space="preserve">
     <value>Použijte stejná data HierarchyChartData jako u grafu Treemap. Změňte směr vykreslování úrovní nebo načtěte větev Packages a prohlédněte si její obsah na další úrovni.</value>
@@ -273,7 +399,7 @@
     <value>Víceúrovňový prstenec</value>
   </data>
   <data name="SunburstChartPage.Description" xml:space="preserve">
-    <value>Prozkoumejte velikosti složek od pracovního prostoru uprostřed po soubory ve vnějších prstencích. Najetím na výseč zobrazíte podrobnosti a jejím výběrem přejdete do složky.</value>
+    <value>Procházejte složky nebo vyberte uzel či větev bez změny zobrazení.</value>
   </data>
   <data name="SunburstChartPage.ApiNotes" xml:space="preserve">
     <value>Vytvořte vazbu na HierarchyChartData. MaxDepth omezuje počet prstenců a StartAngle určuje natočení první výseče. Výseče můžete procházet šipkami a klávesou Enter přejít o úroveň níž.</value>
@@ -297,7 +423,7 @@
     <value>Stromová mapa</value>
   </data>
   <data name="TreemapChartPage.Description" xml:space="preserve">
-    <value>Výběrem dlaždice otevřete složku, pravým tlačítkem zobrazíte její nabídku. Dlaždice procházejte šipkami, složku otevřete klávesou Enter a nabídku zkratkou Shift+F10. Zpět se vrátíte výběrem složky v cestě.</value>
+    <value>Procházejte složky nebo vyberte uzel či větev bez změny zobrazení.</value>
   </data>
   <data name="TreemapChartPage.ApiNotes" xml:space="preserve">
     <value>Vlastnosti Layout přiřaďte vestavěný způsob rozložení nebo vlastní implementaci ITreemapLayout. Vytvořte vazbu na HierarchyChartData. U větví s odloženým načítáním zadejte známý součet, dokud nebudou dostupné jejich podřízené položky.</value>
@@ -362,5 +488,596 @@
   </data>
   <data name="CopyFailed" xml:space="preserve">
     <value>Kopírování se nezdařilo</value>
+  </data>
+  <data name="OptionSections" xml:space="preserve">
+    <value>Sekce nastavení grafu</value>
+  </data>
+  <data name="OptionDisplay" xml:space="preserve">
+    <value>Zobrazení</value>
+  </data>
+  <data name="OptionLegend" xml:space="preserve">
+    <value>Legenda</value>
+  </data>
+  <data name="OptionSelect" xml:space="preserve">
+    <value>Výběr</value>
+  </data>
+  <data name="OptionInspect" xml:space="preserve">
+    <value>Detaily</value>
+  </data>
+  <data name="OptionAxes" xml:space="preserve">
+    <value>Osy</value>
+  </data>
+  <data name="OptionStandard" xml:space="preserve">
+    <value>Standardní</value>
+  </data>
+  <data name="OptionLabelsOnly" xml:space="preserve">
+    <value>Pouze popisky</value>
+  </data>
+  <data name="OptionHidden" xml:space="preserve">
+    <value>Skryté</value>
+  </data>
+  <data name="OptionGridLines" xml:space="preserve">
+    <value>Mřížka</value>
+  </data>
+  <data name="OptionColorPalette" xml:space="preserve">
+    <value>Paleta barev</value>
+  </data>
+  <data name="OptionAnimations" xml:space="preserve">
+    <value>Animace</value>
+  </data>
+  <data name="OptionOutlinesOnly" xml:space="preserve">
+    <value>Pouze obrysy</value>
+  </data>
+  <data name="OptionSeriesHover" xml:space="preserve">
+    <value>Při najetí na řadu</value>
+  </data>
+  <data name="OptionSelectionMode" xml:space="preserve">
+    <value>Režim výběru</value>
+  </data>
+  <data name="OptionOff" xml:space="preserve">
+    <value>Vypnuto</value>
+  </data>
+  <data name="OptionSingle" xml:space="preserve">
+    <value>Jednoduchý</value>
+  </data>
+  <data name="OptionMultiple" xml:space="preserve">
+    <value>Vícenásobný</value>
+  </data>
+  <data name="OptionExtended" xml:space="preserve">
+    <value>Rozšířený</value>
+  </data>
+  <data name="OptionSelectionEffect" xml:space="preserve">
+    <value>Efekt výběru</value>
+  </data>
+  <data name="OptionOutlineSelection" xml:space="preserve">
+    <value>Orámovat výběr</value>
+  </data>
+  <data name="OptionShowLegend" xml:space="preserve">
+    <value>Zobrazit legendu</value>
+  </data>
+  <data name="OptionTapHide" xml:space="preserve">
+    <value>Klepnutím skrýt řadu</value>
+  </data>
+  <data name="OptionLayout" xml:space="preserve">
+    <value>Rozložení</value>
+  </data>
+  <data name="OptionAuto" xml:space="preserve">
+    <value>Automaticky</value>
+  </data>
+  <data name="OptionWrap" xml:space="preserve">
+    <value>Zalamovat řádky</value>
+  </data>
+  <data name="OptionColumn" xml:space="preserve">
+    <value>Sloupec</value>
+  </data>
+  <data name="OptionAlignment" xml:space="preserve">
+    <value>Zarovnání</value>
+  </data>
+  <data name="OptionLeft" xml:space="preserve">
+    <value>Vlevo</value>
+  </data>
+  <data name="OptionCenter" xml:space="preserve">
+    <value>Na střed</value>
+  </data>
+  <data name="OptionRight" xml:space="preserve">
+    <value>Vpravo</value>
+  </data>
+  <data name="OptionSpacing" xml:space="preserve">
+    <value>Rozestup položek</value>
+  </data>
+  <data name="OptionValues" xml:space="preserve">
+    <value>Hodnoty</value>
+  </data>
+  <data name="OptionDefault" xml:space="preserve">
+    <value>Výchozí</value>
+  </data>
+  <data name="OptionShowValue" xml:space="preserve">
+    <value>Zobrazit hodnotu</value>
+  </data>
+  <data name="OptionHover" xml:space="preserve">
+    <value>Zvýraznit při najetí</value>
+  </data>
+  <data name="OptionInspector" xml:space="preserve">
+    <value>Podrobnosti o datech</value>
+  </data>
+  <data name="OptionHoverDelay" xml:space="preserve">
+    <value>Prodleva při najetí (ms)</value>
+  </data>
+  <data name="OptionSlideDuration" xml:space="preserve">
+    <value>Doba posunu (ms)</value>
+  </data>
+  <data name="OptionNone" xml:space="preserve">
+    <value>Žádný</value>
+  </data>
+  <data name="OptionDim" xml:space="preserve">
+    <value>Ztlumit ostatní</value>
+  </data>
+  <data name="OptionEmphasize" xml:space="preserve">
+    <value>Zvýraznit</value>
+  </data>
+  <data name="OptionBothEffects" xml:space="preserve">
+    <value>Zvýraznit a ztlumit ostatní</value>
+  </data>
+  <data name="OptionSeries" xml:space="preserve">
+    <value>Řada</value>
+  </data>
+  <data name="OptionBar" xml:space="preserve">
+    <value>Sloupec grafu</value>
+  </data>
+  <data name="OptionCategory" xml:space="preserve">
+    <value>Kategorie</value>
+  </data>
+  <data name="OptionRow" xml:space="preserve">
+    <value>Řádek</value>
+  </data>
+  <data name="OptionCell" xml:space="preserve">
+    <value>Buňka</value>
+  </data>
+  <data name="OptionPoint" xml:space="preserve">
+    <value>Bod</value>
+  </data>
+  <data name="OptionBranch" xml:space="preserve">
+    <value>Větev</value>
+  </data>
+  <data name="OptionNode" xml:space="preserve">
+    <value>Uzel</value>
+  </data>
+  <data name="OptionCircle" xml:space="preserve">
+    <value>Kruh</value>
+  </data>
+  <data name="OptionSquare" xml:space="preserve">
+    <value>Čtverec</value>
+  </data>
+  <data name="OptionDiamond" xml:space="preserve">
+    <value>Kosočtverec</value>
+  </data>
+  <data name="OptionTriangle" xml:space="preserve">
+    <value>Trojúhelník</value>
+  </data>
+  <data name="OptionIndigo" xml:space="preserve">
+    <value>Odvozená z indiga</value>
+  </data>
+  <data name="OptionIndigoGradient" xml:space="preserve">
+    <value>Přechod z indiga</value>
+  </data>
+  <data name="OptionCustomGradient" xml:space="preserve">
+    <value>Vlastní přechod</value>
+  </data>
+  <data name="OptionFirstPalette" xml:space="preserve">
+    <value>První paleta grafu</value>
+  </data>
+  <data name="OptionSecondPalette" xml:space="preserve">
+    <value>Druhá paleta grafu</value>
+  </data>
+  <data name="OptionGenerateFirst" xml:space="preserve">
+    <value>Vytvořit první paletu z barvy</value>
+  </data>
+  <data name="OptionGenerateSecond" xml:space="preserve">
+    <value>Vytvořit druhou paletu z barvy</value>
+  </data>
+  <data name="OptionFromColor" xml:space="preserve">
+    <value>Vytvořit přechody z barvy</value>
+  </data>
+  <data name="OptionJumpTo" xml:space="preserve">
+    <value>Přejít na graf</value>
+  </data>
+  <data name="OptionJump" xml:space="preserve">
+    <value>Přejít</value>
+  </data>
+  <data name="OptionBothPalettes" xml:space="preserve">
+    <value>Obě palety</value>
+  </data>
+  <data name="OptionMarkers" xml:space="preserve">
+    <value>Značky spojnicových a bodových grafů</value>
+  </data>
+  <data name="OptionContrast" xml:space="preserve">
+    <value>Přidat kontrastní okraje</value>
+  </data>
+  <data name="OptionDataLabels" xml:space="preserve">
+    <value>Zobrazit popisky dat</value>
+  </data>
+  <data name="OptionThresholds" xml:space="preserve">
+    <value>Zobrazit prahy na stupnici měřidla</value>
+  </data>
+  <data name="OptionDisableMotion" xml:space="preserve">
+    <value>Vypnout animace</value>
+  </data>
+  <data name="OptionOptionalOutlines" xml:space="preserve">
+    <value>Volitelné obrysy</value>
+  </data>
+  <data name="OptionMixFills" xml:space="preserve">
+    <value>Kombinovat výplně a obrysy</value>
+  </data>
+  <data name="OptionMixTip" xml:space="preserve">
+    <value>U sloupcových, bodových, výsečových a prstencových grafů použít pro prostřední řadu opačný styl.</value>
+  </data>
+  <data name="OptionPreviewInteractions" xml:space="preserve">
+    <value>Náhled interakcí</value>
+  </data>
+  <data name="OptionPreview" xml:space="preserve">
+    <value>Náhled</value>
+  </data>
+  <data name="OptionHoverEffect" xml:space="preserve">
+    <value>Efekt při najetí</value>
+  </data>
+  <data name="OptionAllowSelection" xml:space="preserve">
+    <value>Povolit výběr</value>
+  </data>
+  <data name="OptionMode" xml:space="preserve">
+    <value>Režim</value>
+  </data>
+  <data name="OptionScatterDrag" xml:space="preserve">
+    <value>Tažení v bodovém grafu</value>
+  </data>
+  <data name="OptionZoom" xml:space="preserve">
+    <value>Přiblížení</value>
+  </data>
+  <data name="OptionSelectPoints" xml:space="preserve">
+    <value>Vybrat body</value>
+  </data>
+  <data name="OptionIndividual" xml:space="preserve">
+    <value>Vybírat jednotlivé body</value>
+  </data>
+  <data name="OptionSelectTip" xml:space="preserve">
+    <value>V podporovaných grafech lze vybírat body, sloupce, buňky a uzly hierarchie</value>
+  </data>
+  <data name="OptionOutlineMarks" xml:space="preserve">
+    <value>Orámovat vybrané značky</value>
+  </data>
+  <data name="OptionTapItems" xml:space="preserve">
+    <value>Klepnutím na položku legendy skrýt řadu</value>
+  </data>
+  <data name="OptionResetZoom" xml:space="preserve">
+    <value>Obnovit přiblížení a zobrazit všechny řady</value>
+  </data>
+  <data name="OptionExplore" xml:space="preserve">
+    <value>Prozkoumat propojené grafy</value>
+  </data>
+  <data name="OptionCode" xml:space="preserve">
+    <value>Kód palety</value>
+  </data>
+  <data name="OptionGetCode" xml:space="preserve">
+    <value>Získat kód palety</value>
+  </data>
+  <data name="OptionTwoCharts" xml:space="preserve">
+    <value>Barvy palet pro dva grafy</value>
+  </data>
+  <data name="OptionCopyCode" xml:space="preserve">
+    <value>Kopírovat C#</value>
+  </data>
+  <data name="OptionResetComparison" xml:space="preserve">
+    <value>Obnovit porovnání</value>
+  </data>
+  <data name="OptionClearSelection" xml:space="preserve">
+    <value>Zrušit výběr</value>
+  </data>
+  <data name="OptionOutlines" xml:space="preserve">
+    <value>Obrysy</value>
+  </data>
+  <data name="OptionMixed" xml:space="preserve">
+    <value>Smíšené výplně</value>
+  </data>
+  <data name="OptionBorders" xml:space="preserve">
+    <value>Okraje</value>
+  </data>
+  <data name="OptionLabels" xml:space="preserve">
+    <value>Popisky</value>
+  </data>
+  <data name="OptionShape" xml:space="preserve">
+    <value>Značky ({0})</value>
+  </data>
+  <data name="OptionBands" xml:space="preserve">
+    <value>Pásma na stupnici</value>
+  </data>
+  <data name="OptionNoMotion" xml:space="preserve">
+    <value>Bez pohybu</value>
+  </data>
+  <data name="OptionNoSelection" xml:space="preserve">
+    <value>Výběr vypnut</value>
+  </data>
+  <data name="OptionChooseColor" xml:space="preserve">
+    <value>Výběrem vzorku barvy vytvoříte vlastní přechod.</value>
+  </data>
+  <data name="OptionGenerate" xml:space="preserve">
+    <value>Vytvořit přechody</value>
+  </data>
+  <data name="OptionFirst" xml:space="preserve">
+    <value>První - {0}</value>
+  </data>
+  <data name="OptionSecond" xml:space="preserve">
+    <value>Druhá - {0}</value>
+  </data>
+  <data name="OptionColumnNumber" xml:space="preserve">
+    <value>Sloupec {0}</value>
+  </data>
+  <data name="OptionCount" xml:space="preserve">
+    <value>Vybráno: {0}</value>
+  </data>
+  <data name="OptionTotal" xml:space="preserve">
+    <value>Celkem {0}</value>
+  </data>
+  <data name="OptionPeak" xml:space="preserve">
+    <value>Maximum {0}</value>
+  </data>
+  <data name="OptionSamples" xml:space="preserve">
+    <value>Vzorky: {0}</value>
+  </data>
+  <data name="OptionAverage" xml:space="preserve">
+    <value>Průměr {0}</value>
+  </data>
+  <data name="OptionDays" xml:space="preserve">
+    <value>Dny: {0}</value>
+  </data>
+  <data name="OptionFolders" xml:space="preserve">
+    <value>Složky: {0}</value>
+  </data>
+  <data name="OptionRequests" xml:space="preserve">
+    <value>Požadavky (tisíce)</value>
+  </data>
+  <data name="OptionRequestsName" xml:space="preserve">
+    <value>Požadavky v tisících podle zařízení a dne v týdnu</value>
+  </data>
+  <data name="OptionResponse" xml:space="preserve">
+    <value>Doba odezvy (ms)</value>
+  </data>
+  <data name="OptionResponseName" xml:space="preserve">
+    <value>Doba odezvy v milisekundách podle zařízení a dne v týdnu</value>
+  </data>
+  <data name="OptionRestore" xml:space="preserve">
+    <value>Obnovit podle klíče</value>
+  </data>
+  <data name="OptionClear" xml:space="preserve">
+    <value>Vymazat</value>
+  </data>
+  <data name="OptionInteractionTip" xml:space="preserve">
+    <value>Oba grafy propojují data podle klíčů zařízení a dne v týdnu. Vyberte možnost Řada a vyzkoušejte efekty při najetí a výběru. Obrysy fungují v obou grafech.</value>
+  </data>
+  <data name="OptionLink" xml:space="preserve">
+    <value>Propojit oba grafy</value>
+  </data>
+  <data name="OptionReset" xml:space="preserve">
+    <value>Obnovit</value>
+  </data>
+  <data name="OptionCompare" xml:space="preserve">
+    <value>Vyberte sloupec nebo spojnici a porovnejte obě hodnoty.</value>
+  </data>
+  <data name="OptionRequestCount" xml:space="preserve">
+    <value>{0} tis. požadavků</value>
+  </data>
+  <data name="OptionThroughput" xml:space="preserve">
+    <value>Propustnost podle služby</value>
+  </data>
+  <data name="OptionPlacement" xml:space="preserve">
+    <value>Umístění legendy</value>
+  </data>
+  <data name="OptionTop" xml:space="preserve">
+    <value>Nahoře</value>
+  </data>
+  <data name="OptionBottom" xml:space="preserve">
+    <value>Dole</value>
+  </data>
+  <data name="OptionStart" xml:space="preserve">
+    <value>Na začátku</value>
+  </data>
+  <data name="OptionEnd" xml:space="preserve">
+    <value>Na konci</value>
+  </data>
+  <data name="OptionLegendLayout" xml:space="preserve">
+    <value>Rozložení legendy</value>
+  </data>
+  <data name="OptionTapItem" xml:space="preserve">
+    <value>Klepnutí na položku legendy</value>
+  </data>
+  <data name="OptionToggle" xml:space="preserve">
+    <value>Skrýt nebo zobrazit</value>
+  </data>
+  <data name="OptionSelectSeries" xml:space="preserve">
+    <value>Vybrat řadu</value>
+  </data>
+  <data name="OptionShowAll" xml:space="preserve">
+    <value>Zobrazit vše</value>
+  </data>
+  <data name="OptionStorage" xml:space="preserve">
+    <value>Využití úložiště</value>
+  </data>
+  <data name="OptionStorageBreakdown" xml:space="preserve">
+    <value>Rozdělení úložiště</value>
+  </data>
+  <data name="OptionPanel" xml:space="preserve">
+    <value>Umístění panelu</value>
+  </data>
+  <data name="OptionBelow" xml:space="preserve">
+    <value>Pod grafem</value>
+  </data>
+  <data name="OptionChangeStorage" xml:space="preserve">
+    <value>Změnit hodnoty úložiště</value>
+  </data>
+  <data name="OptionFolderInteraction" xml:space="preserve">
+    <value>Práce se složkami</value>
+  </data>
+  <data name="OptionBrowse" xml:space="preserve">
+    <value>Procházet složky</value>
+  </data>
+  <data name="OptionSelectNode" xml:space="preserve">
+    <value>Vybrat uzel</value>
+  </data>
+  <data name="OptionSelectBranch" xml:space="preserve">
+    <value>Vybrat větev</value>
+  </data>
+  <data name="OptionPath" xml:space="preserve">
+    <value>Cesta ke složce</value>
+  </data>
+  <data name="OptionShare" xml:space="preserve">
+    <value>{0} z tohoto zobrazení</value>
+  </data>
+  <data name="OptionKeepPath" xml:space="preserve">
+    <value>Vyberte složku, aby její cesta a velikost zůstaly viditelné. Barvy ostatních složek se nezmění.</value>
+  </data>
+  <data name="OptionOutlineBranch" xml:space="preserve">
+    <value>Výběrem větve nejvyšší úrovně zvýrazníte obrys jejího obsahu.</value>
+  </data>
+  <data name="OptionOpenFolder" xml:space="preserve">
+    <value>Složku otevřete kliknutím nebo klávesou Enter. Zpět se vrátíte pomocí cesty.</value>
+  </data>
+  <data name="OptionLibrary" xml:space="preserve">
+    <value>Knihovna</value>
+  </data>
+  <data name="OptionLicense" xml:space="preserve">
+    <value>Licence</value>
+  </data>
+  <data name="OptionReadLicense" xml:space="preserve">
+    <value>Přečíst licenci</value>
+  </data>
+  <data name="OptionCredits" xml:space="preserve">
+    <value>Poděkování</value>
+  </data>
+  <data name="OptionCreditText" xml:space="preserve">
+    <value>WinUI Gallery a Windows Community Toolkit se používají na základě licence MIT.</value>
+  </data>
+  <data name="DevSearch" xml:space="preserve">
+    <value>Hledat ovládací prvky a ukázky</value>
+  </data>
+  <data name="DevSectionScenarios" xml:space="preserve">
+    <value>Scénáře</value>
+  </data>
+  <data name="DevSectionCharts" xml:space="preserve">
+    <value>Grafy</value>
+  </data>
+  <data name="DevSettingsHeadingText" xml:space="preserve">
+    <value>Nastavení</value>
+  </data>
+  <data name="DevAppearanceHeadingText" xml:space="preserve">
+    <value>Vzhled</value>
+  </data>
+  <data name="DevThemeSettingHeader" xml:space="preserve">
+    <value>Motiv aplikace</value>
+  </data>
+  <data name="DevThemeSettingDescription" xml:space="preserve">
+    <value>Zvolte vzhled galerie.</value>
+  </data>
+  <data name="DevSystemTheme" xml:space="preserve">
+    <value>Podle nastavení systému</value>
+  </data>
+  <data name="DevLightTheme" xml:space="preserve">
+    <value>Světlý</value>
+  </data>
+  <data name="DevDarkTheme" xml:space="preserve">
+    <value>Tmavý</value>
+  </data>
+  <data name="DevAboutHeadingText" xml:space="preserve">
+    <value>O aplikaci</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>Otevřít složku</value>
+  </data>
+  <data name="CopyFolder" xml:space="preserve">
+    <value>Kopírovat název složky</value>
+  </data>
+  <data name="CopyDetails" xml:space="preserve">
+    <value>Kopírovat podrobnosti</value>
+  </data>
+  <data name="TilesHint" xml:space="preserve">
+    <value>Názvy a součty na dlaždicích nahrazují osy a legendy. Přesnou hodnotu zjistíte prozkoumáním značky.</value>
+  </data>
+  <data name="LineLink" xml:space="preserve">
+    <value>Paměť, latence a požadavky ve spojnicovém grafu</value>
+  </data>
+  <data name="BarLink" xml:space="preserve">
+    <value>Složení paměti a úlohy v pruhovém grafu</value>
+  </data>
+  <data name="Synchronized" xml:space="preserve">
+    <value>Synchronizované přiblížení</value>
+  </data>
+  <data name="OpenMonitor" xml:space="preserve">
+    <value>Otevřít Sledování systému</value>
+  </data>
+  <data name="RangeLink" xml:space="preserve">
+    <value>Vyzkoušet výběr rozsahu ve spojnicovém grafu</value>
+  </data>
+  <data name="StackLink" xml:space="preserve">
+    <value>Vyzkoušet kladné a záporné hodnoty ve skládaném pruhovém grafu</value>
+  </data>
+  <data name="SignalLink" xml:space="preserve">
+    <value>Vyzkoušet generované signály</value>
+  </data>
+  <data name="FunnelLink" xml:space="preserve">
+    <value>Prozkoumat trychtýřový graf</value>
+  </data>
+  <data name="StyleColors" xml:space="preserve">
+    <value>Barvy a popisky</value>
+  </data>
+  <data name="StyleParts" xml:space="preserve">
+    <value>Části a stavy šablony</value>
+  </data>
+  <data name="StyleUse" xml:space="preserve">
+    <value>Použijte pojmenovaný styl Style na úrovni stránky nebo aplikace. Používejte prostředky motivu a ověřte světlý, tmavý i kontrastní motiv.</value>
+  </data>
+  <data name="StyleKeep" xml:space="preserve">
+    <value>Vyjděte z Themes/Generic.xaml. Zachovejte názvy a typy částí, vizuální stavy, vazby a zvýraznění fokusu klávesnice.</value>
+  </data>
+  <data name="StyleTryBarChart" xml:space="preserve">
+    <value>Kombinujte výplně a obrysy pruhů. Změňte mezery a poloměr rohů.</value>
+  </data>
+  <data name="StyleTryLineChart" xml:space="preserve">
+    <value>Porovnejte běžný a kompaktní graf a změňte výplň plochy a interpolaci.</value>
+  </data>
+  <data name="StyleTryLineChartOverview" xml:space="preserve">
+    <value>Přibližte propojené grafy pomocí úchytů nad nimi.</value>
+  </data>
+  <data name="StyleTryScatterChart" xml:space="preserve">
+    <value>Tažením vyberte body nebo přibližte graf. Porovnejte velikosti značek a styly os.</value>
+  </data>
+  <data name="StyleTrySpiderChart" xml:space="preserve">
+    <value>Přepněte výplň plochy a porovnejte osy a palety.</value>
+  </data>
+  <data name="StyleTryHeatmapChart" xml:space="preserve">
+    <value>Vyberte buňku a porovnejte teplotní stupnici s barvami příspěvků.</value>
+  </data>
+  <data name="StyleTrySankeyChart" xml:space="preserve">
+    <value>Upravte šířku uzlů, mezery a popisky, aby byl tok přehlednější.</value>
+  </data>
+  <data name="StyleTryFunnelChart" xml:space="preserve">
+    <value>Porovnejte fáze předplatného s požadavky na podporu podle kanálu.</value>
+  </data>
+  <data name="StyleTryTreemapChart" xml:space="preserve">
+    <value>Vyzkoušejte různá rozložení, hloubky, mezery mezi dlaždicemi a popisky.</value>
+  </data>
+  <data name="StyleTryIcicleChart" xml:space="preserve">
+    <value>Změňte směr úrovní, jejich počet a paletu.</value>
+  </data>
+  <data name="StyleTrySunburstChart" xml:space="preserve">
+    <value>Otočte graf a před výběrem palety omezte počet viditelných úrovní.</value>
+  </data>
+  <data name="StyleTryLiveAreaGraph" xml:space="preserve">
+    <value>Porovnejte styly čar a výplní s minigrafem využití procesoru.</value>
+  </data>
+  <data name="StyleTryVerticalUsageBar" xml:space="preserve">
+    <value>Upravte tloušťku stupnice od 4 do 30 DIP.</value>
+  </data>
+  <data name="StyleTryRadialGauge" xml:space="preserve">
+    <value>Změňte oblouk, středový popisek, prahová pásma a barvu ukazatele.</value>
+  </data>
+  <data name="StyleTryDoughnutGraph" xml:space="preserve">
+    <value>Vyberte výseč a vysuňte ji. Ohraničte volné místo a upravte odsazení výseče.</value>
   </data>
 </root>

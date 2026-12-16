@@ -348,7 +348,7 @@ public sealed partial class MainWindow : Window
     private void UpdatePageMargin(double width)
     {
         var sampleMargin = width < CompactTitleBarWidth ? new Thickness(16, 16, 16, 0) : new Thickness(32, 20, 32, 0);
-        var margin = this.Navigation.SelectedItem is NavigationViewItem { Tag: GalleryDestination { ComponentId: null } }
+        var margin = this.Navigation.SelectedItem is NavigationViewItem { Tag: GalleryDestination { UseFrameMargin: true } }
             ? sampleMargin
             : default;
         if (this.PageFrame.Margin != margin)

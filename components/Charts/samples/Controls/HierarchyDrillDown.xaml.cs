@@ -32,6 +32,7 @@ public sealed partial class HierarchyDrillDown : UserControl
             this.FinishNavigation();
             if (this.Chart is { } previous)
             {
+                ChartSelection.GetModel(previous).SelectionChanged -= this.OnSelectionChanged;
                 ChartContextMenu.SetProvider(previous, null);
             }
 
@@ -64,18 +65,68 @@ public sealed partial class HierarchyDrillDown : UserControl
 
             if (value is not null)
             {
+                ChartSelection.GetModel(value).SelectionChanged += this.OnSelectionChanged;
                 ChartContextMenu.SetProvider(
-                    value, new ChartDetailsMenuProvider(node => node.Key == this._path[^1] ? null : () => this.OpenFolder(node)));
+                    value, new ChartDetailsMenuProvider(node => this.FolderMode.SelectedIndex != 0 || node.Key == this._path[^1] ? null : () => this.OpenFolder(node)));
             }
 
             this.UpdateChart();
+            this.SetMode();
         }
     }
 
     public HierarchyDrillDown()
     {
         this.InitializeComponent();
+        this.FolderMode.SelectedIndex = 0;
+        this.FolderMode.SelectionChanged += (_, _) => this.SetMode();
         this.UpdateTrail();
+    }
+
+    private void SetMode()
+    {
+        if (this.Chart is not { } chart)
+        {
+            return;
+        }
+
+        this.FinishNavigation();
+        var browse = this.FolderMode.SelectedIndex == 0;
+        ChartSelection.Clear(chart);
+        ChartSelection.SetUnit(chart, this.FolderMode.SelectedIndex == 1 ? ChartSelectionUnit.DataPoint : ChartSelectionUnit.Series);
+        ChartSelection.SetMode(chart, browse ? ListViewSelectionMode.None : ListViewSelectionMode.Single);
+        ChartSelection.SetSelectionEffect(chart, ChartHighlightEffect.None);
+        ChartSelection.SetShowOutline(chart, !browse);
+        this.UpdateHint();
+    }
+
+    private void OnSelectionChanged(object? sender, ChartSelectionChangedEventArgs args) => this.UpdateHint();
+
+    private void UpdateHint()
+    {
+        if (this.Chart is not { } chart)
+        {
+            return;
+        }
+
+        var root = this._data.FindNode(this._path[^1])!;
+        var item = ChartSelection.GetSelectedItem(chart);
+        var node = item?.Point?.Key is { } key ? this._data.FindNode(key)
+            : item?.SeriesIndex is int index ? root.Children.ElementAtOrDefault(index) : null;
+        var path = new List<string> { this._data.Root.Key };
+        if (node is not null && FindRoute(this._data.Root, node.Key, path))
+        {
+            var labels = path.Select(part => this._data.FindNode(part)!.Label);
+            this.FolderHint.Text = $"{string.Join(" / ", labels)}  -  {node.Value:0.#} GB  ({ChartStrings.Format("OptionShare", (node.Value / root.Value).ToString("P0"))})";
+            return;
+        }
+
+        this.FolderHint.Text = this.FolderMode.SelectedIndex switch
+        {
+            1 => ChartStrings.Get("OptionKeepPath"),
+            2 => ChartStrings.Get("OptionOutlineBranch"),
+            _ => ChartStrings.Get("OptionOpenFolder"),
+        };
     }
 
     internal void LoadPackages()
@@ -87,7 +138,7 @@ public sealed partial class HierarchyDrillDown : UserControl
 
     private void OnNodeInvoked(object? sender, HierarchyNodeInvokedEventArgs args)
     {
-        args.Handled = this.OpenFolder(args.Node);
+        args.Handled = this.FolderMode.SelectedIndex == 0 && this.OpenFolder(args.Node);
     }
 
     private bool OpenFolder(HierarchyChartNode node)
@@ -251,6 +302,11 @@ public sealed partial class HierarchyDrillDown : UserControl
 
     private void UpdateChart()
     {
+        if (this.Chart is { } chart)
+        {
+            ChartSelection.Clear(chart);
+        }
+
         var snapshot = this._path.Length == 1 ? this._data : new HierarchyChartData(this._data.FindNode(this._path[^1])!);
         if (this.Chart is TreemapChart treemap)
         {
@@ -264,6 +320,8 @@ public sealed partial class HierarchyDrillDown : UserControl
         {
             sunburst.Data = snapshot;
         }
+
+        this.UpdateHint();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs args)

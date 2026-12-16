@@ -2,6 +2,7 @@
 
 ## 0.1.0-preview.6
 
+- **Charts** changes the default value of `RadialGauge.IndicatorBrush` to null. The default template still draws an accent arc. A copied preview.5 template falls back to `Foreground` when no color is supplied. [Set the brush explicitly or update the template](components/Charts/src/README.md#migrating-from-preview5).
 - **Breaking for custom templates and resource overrides.** Update [part names, styles, and resource keys](eng/STYLING-MIGRATION.md) when upgrading to preview.6. Click-only parts accept `ButtonBase` and chart legend panels accept `Panel`.
 - Custom PropertyGrid headers can omit columns. Notification history preserves app-supplied children, and Omnibox keeps its native clear button when a windowed template omits the replacement.
 - Store navigation honors foreground overrides. Markdown selection, Find, Mermaid overlays, and calendar range markers follow theme and contrast changes.

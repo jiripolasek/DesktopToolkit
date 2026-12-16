@@ -13,12 +13,17 @@ public sealed partial class IcicleChartPage : Page
     public IcicleChartPage()
     {
         this.InitializeComponent();
+        this.ScheduleExample.UseEmbeddedSource(typeof(Examples.IcicleScheduleExample));
+        this.Loaded += this.OnFirstLoad;
         this.FolderExample.Xaml = """
-                                  <charts:IcicleChart x:Name="Folders" Height="360" Data="{x:Bind FolderData}"
-                                      Orientation="Vertical" MaxDepth="3" ShowValueLabels="True" ValueFormat="0.#' GB'"
-                                      NodeInvoked="OnFolderInvoked"
-                                      AutomationProperties.Name="Workspace folder sizes by hierarchy level" />
-                                  """;
+            <StackPanel Spacing="8">
+                <charts:IcicleChart x:Name="Folders" Height="360" Data="{x:Bind FolderData}"
+                    Orientation="Vertical" MaxDepth="3" ShowValueLabels="True" ValueFormat="0.#' GB'"
+                    charts:ChartHierarchy.IsDrillDownEnabled="True"
+                    AutomationProperties.Name="Workspace folder sizes by hierarchy level" />
+                <Button Content="Back" Click="OnBack" />
+            </StackPanel>
+            """;
         this.FolderExample.CSharp = """
                                     public HierarchyChartData FolderData { get; } = new(
                                         new HierarchyChartNode("workspace", "Workspace",
@@ -26,16 +31,18 @@ public sealed partial class IcicleChartPage : Page
                                             HierarchyChartNode.CreateDeferredBranch("packages", "Packages", 40),
                                             new("tools", "Tools", 8)));
 
-                                    private void OnFolderInvoked(object sender, HierarchyNodeInvokedEventArgs args)
-                                    {
-                                        if (args.Node.Children.Count > 0 && args.Node != Folders.Data?.Root)
-                                        {
-                                            // Animate toward TryGetTileBounds before swapping the snapshot.
-                                            args.Handled = true;
-                                            Folders.Data = new HierarchyChartData(args.Node);
-                                        }
-                                    }
+                                    private void OnBack(object sender, RoutedEventArgs args) =>
+                                        ChartHierarchy.TryNavigateBack(Folders);
                                     """;
+    }
+
+    private void OnFirstLoad(object sender, RoutedEventArgs args)
+    {
+        this.Loaded -= this.OnFirstLoad;
+        if (this.ActualWidth is > 0 and < 600)
+        {
+            this.LevelsBox.SelectedIndex = 1;
+        }
     }
 
     private void OnOrientationToggled(object sender, RoutedEventArgs args)

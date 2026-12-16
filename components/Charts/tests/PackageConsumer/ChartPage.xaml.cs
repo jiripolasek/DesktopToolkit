@@ -50,6 +50,34 @@ public sealed partial class ChartPage : Page
             element => element.Content is ChartLegendItem { Name: "Used" }
                        && FindDescendant<TextBlock>(element, label => label.Text == "Used") is not null) is not null);
         await VerifyLegendAfterMoveAsync();
+        if (!ChartSelection.GetHighlightOnHover(Bars) || ChartSelection.GetMode(Bars) != ListViewSelectionMode.Single)
+        {
+            throw new InvalidOperationException("The series interaction properties were not applied.");
+        }
+
+        ChartSelection.SetSelectedIndex(Bars, 1);
+        await WaitForAsync(() => FindDescendant<Border>(Bars, mark => mark.Opacity is > 0.34 and < 0.36) is not null);
+        var selectionBrush = new SolidColorBrush(SeriesColor);
+        ChartSelection.SetOutlineBrush(Bars, selectionBrush);
+        ChartSelection.SetShowOutline(Bars, true);
+        await WaitForAsync(() => FindDescendant<Border>(Bars, mark => mark.BorderBrush == selectionBrush) is not null);
+        ChartSelection.SetShowOutline(Bars, false);
+        if (ChartSelection.GetSelectedIndex(Bars) != 1 || FindDescendant<Border>(Bars, mark => mark.BorderBrush == selectionBrush) is not null)
+        {
+            throw new InvalidOperationException("The selection and its outline must be independent.");
+        }
+
+        ChartSelection.SetSelectedIndex(Bars, -1);
+        await VerifyGradientPalettesAsync();
+        await VerifyInteractionContractsAsync();
+        var generated = ChartPalette.CreateGradientFromAccent(SeriesColor, 3);
+        ChartPalette.SetColors(Doughnut, generated);
+        ChartPalette.SetColors(Timeline, generated);
+        ChartPalette.SetIsOutlineOnly(Doughnut, true);
+        var outline = new SolidColorBrush(SeriesColor);
+        ChartPalette.SetOutlineBrush(Doughnut, outline);
+        ChartPalette.SetOutlineBrush(Timeline, outline);
+        ChartPalette.SetOutlineThickness(Timeline, 1.5);
         VerifyLocalizedAutomationNames();
         VerifyLocalizedDateTicks();
         var doughnut = FindDescendant<CanvasControl>(Doughnut)
@@ -74,6 +102,113 @@ public sealed partial class ChartPage : Page
             doughnut.Draw -= OnDoughnutDraw;
             timeline.Draw -= OnTimelineDraw;
         }
+    }
+
+    private async Task VerifyInteractionContractsAsync()
+    {
+        await WaitForAsync(() => FindDescendant<TextBlock>(Doughnut, label => label.Text == "Capacity") is not null);
+        if (ChartMotion.GetIsEnabled(Line) || ChartSelection.GetMode(Line) != ListViewSelectionMode.Extended
+            || ChartSelection.GetUnit(Line) != ChartSelectionUnit.DataPoint)
+        {
+            throw new InvalidOperationException("The XAML interaction and reduced motion options did not apply.");
+        }
+
+        var old = Line.Data;
+        var trace = new LineChartSeries("Samples",
+            [new LineChartPoint(0, 42) { Key = "begin" }, new LineChartPoint(1, null), new LineChartPoint(2, 50) { Key = "end" }])
+        {
+            Key = "series",
+            Appearance = new ChartAppearance { MarkerShape = ChartMarkerShape.Diamond, MarkerSize = 10 },
+        };
+        Line.Data = new LineChartData([trace]);
+        var model = ChartSelection.GetModel(Line);
+        var count = 0;
+        void Changed(object? sender, ChartSelectionChangedEventArgs args) => count += args.AddedItems.Count == 2 ? 1 : 100;
+        model.SelectionChanged += Changed;
+        if (!ChartSelection.TrySelectPointsByIndex(Line, [(0, 0), (0, 2), (0, 2)]) || count != 1
+            || ChartSelection.GetSelectedPoint(Line) is not { Key: "end", Index: 2, Context.Value: 50 }
+            || ChartSelection.TrySelectPointsByIndex(Line, [(0, 1)]) || model.SelectedItems.Count != 2 || ChartSelection.GetSelectedIndex(Line) != -1)
+        {
+            throw new InvalidOperationException("Keyed point selection must skip gaps and commit atomically.");
+        }
+
+        model.SelectionChanged -= Changed;
+        if (!ChartSelection.TrySelectPoint(Line, "series", "end")
+            || !ChartSelection.TrySelectPointsByKey(Line, ("series", "begin"), ("series", "end"))
+            || !ChartSelection.TrySelectSeriesByKey(Line, "series") || ChartSelection.GetUnit(Line) != ChartSelectionUnit.DataPoint)
+        {
+            throw new InvalidOperationException("Restoring by key changed the configured input unit.");
+        }
+
+        var gauge = new RadialGauge { BandsSource = [new(0, 100, SeriesColor, null, new() { Key = "normal", Appearance = new() })] };
+        if (!ChartSelection.TrySelectSeriesByKey(gauge, "normal") || ChartSelection.GetSelectedIndex(gauge) != 1)
+        {
+            throw new InvalidOperationException("Gauge band metadata did not survive the XAML build.");
+        }
+
+        ChartSelection.Clear(Line);
+        Line.Data = old;
+        ChartPalette.SetAppearanceSelector(Bars, point => point.Value > 30
+            ? new ChartAppearance { FillColor = SeriesColor, FillOpacity = 0.6, StrokeMode = ChartStrokeMode.Contrast } : null);
+        await WaitForAsync(() => FindDescendant<Border>(Bars, mark => mark.Background is SolidColorBrush brush
+            && brush.Color == SeriesColor && Math.Abs(brush.Opacity - 0.6) < 0.01 && mark.BorderBrush is not null) is not null);
+        ChartPalette.SetAppearanceSelector(Bars, null);
+        if (!ChartSeriesVisibility.SetVisible(Bars, 1, false) || ChartSeriesVisibility.IsVisible(Bars, 1)
+            || !ChartSeriesVisibility.SetVisible(Bars, 1, true))
+        {
+            throw new InvalidOperationException("Series visibility did not round-trip.");
+        }
+    }
+
+    private async Task VerifyGradientPalettesAsync()
+    {
+        var originalTheme = Bars.RequestedTheme;
+        var originalPalette = ChartPalette.GetColors(Bars);
+        var originalLinePalette = ChartPalette.GetColors(Line);
+        var originalAreaFill = Line.ShowAreaFill;
+        try
+        {
+            Line.ShowAreaFill = true;
+            ChartPalette.SetOutlineBrush(Bars, new SolidColorBrush(SeriesColor));
+            ChartPalette.SetOutlineThickness(Bars, 2);
+            ChartPalette.SetColors(Line, ChartPalette.Papaya);
+            await WaitForAsync(() => FindDescendant<Microsoft.UI.Xaml.Shapes.Path>(Line,
+                path => path.Fill is LinearGradientBrush fill && fill.GradientStops.Count == 2
+                    && fill.GradientStops[0].Color.A > fill.GradientStops[1].Color.A) is not null);
+            ChartPalette.SetColors(Bars, ChartPalette.Sunset);
+            await CheckAsync(ElementTheme.Light, 0xE66E21, 0xC04A13);
+            await CheckAsync(ElementTheme.Dark, 0xFFB66B, 0xF37A32);
+            ChartPalette.SetColors(Bars, ChartPalette.Papaya);
+            await CheckAsync(ElementTheme.Dark, 0xFF9892, 0xF7537A);
+            await CheckAsync(ElementTheme.Light, 0xF25B67, 0xCE305D);
+            ChartPalette.SetIsOutlineOnly(Bars, true);
+            await WaitForAsync(() => FindDescendant<Border>(
+                Bars, bar => bar.Background is null && bar.BorderBrush is LinearGradientBrush && bar.BorderThickness.Left == 2) is not null);
+        }
+        finally
+        {
+            ChartPalette.SetColors(Line, originalLinePalette);
+            Line.ShowAreaFill = originalAreaFill;
+            ChartPalette.SetColors(Bars, originalPalette);
+            ChartPalette.SetIsOutlineOnly(Bars, false);
+            ChartPalette.SetOutlineBrush(Bars, null);
+            ChartPalette.SetOutlineThickness(Bars, 1);
+            Bars.RequestedTheme = originalTheme;
+        }
+
+        Task CheckAsync(ElementTheme theme, uint start, uint end)
+        {
+            Bars.RequestedTheme = theme;
+            return WaitForAsync(() => Bars.ActualTheme == theme && FindDescendant<Border>(
+                Bars, bar => bar.Background is LinearGradientBrush brush
+                              && bar.BorderBrush is SolidColorBrush outline && outline.Color == SeriesColor
+                              && bar.BorderThickness.Left == 2
+                             && brush.GradientStops.Count == 2
+                             && brush.GradientStops[0].Color == Rgb(start)
+                             && brush.GradientStops[1].Color == Rgb(end)) is not null);
+        }
+
+        static Color Rgb(uint rgb) => Color.FromArgb(255, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
     }
 
     private async Task VerifyLegendAfterMoveAsync()

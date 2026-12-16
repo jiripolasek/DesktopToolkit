@@ -9,6 +9,9 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Defines a named series with one value per category. Null values leave a gap.</summary>
 public sealed class BarChartSeries
 {
+    /// <summary>Gets the optional appearance overrides for this series.</summary>
+    public ChartAppearance? Appearance { get; init; }
+
     /// <summary>Gets the label used in the legend and when inspecting a bar.</summary>
     public string Name { get; }
 
@@ -23,11 +26,16 @@ public sealed class BarChartSeries
 
     /// <summary>Creates a series and takes a snapshot of its values.</summary>
     public BarChartSeries(string name, double?[] values, Brush? brush = null)
+        : this(name, values, brush, copy: true)
+    {
+    }
+
+    internal BarChartSeries(string name, double?[] values, Brush? brush, bool copy)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(values);
 
-        var snapshot = (double?[])values.Clone();
+        var snapshot = copy ? (double?[])values.Clone() : values;
         if (Array.Exists(snapshot, value => value.HasValue && !double.IsFinite(value.Value)))
         {
             throw new ArgumentException("Series values must be finite or null.", nameof(values));

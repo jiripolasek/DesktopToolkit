@@ -4,15 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
+    xmlns:examples="using:JPSoftworks.DesktopToolkit.Controls.Demo.Examples"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
-    <ScrollViewer
-        x:Name="PageScroll"
-        HorizontalContentAlignment="Left"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
-            Width="{Binding ViewportWidth, ElementName=PageScroll}"
-            Padding="0,0,0,40"
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
@@ -32,6 +29,9 @@
                     ShowAreaFill="{x:Bind FillToggle.IsOn, Mode=OneWay}" />
                 <sample:ExampleCard.SampleControls>
                     <StackPanel Spacing="12">
+                        <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="Each spoke has its own maximum. Compare the two machines on one spoke at a time." />
+                        <ComboBox x:Name="Spoke" Header="Compare" HorizontalAlignment="Stretch" />
+                        <TextBlock x:Name="SpokeDetails" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                         <ToggleSwitch
                             x:Name="FillToggle"
                             Header="Area fill"
@@ -47,6 +47,16 @@
                 <sample:ExampleCard.Options>
                     <demo:ChartSampleOptions Target="{x:Bind ComparisonChart}" />
                 </sample:ExampleCard.Options>
+            </sample:ExampleCard>
+            <sample:ExampleCard
+                x:Name="BuildsExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SpiderBuildsExample">
+                <examples:SpiderBuildsExample />
+            </sample:ExampleCard>
+            <sample:ExampleCard
+                x:Name="ActivityExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SpiderActivityExample">
+                <examples:SpiderActivityExample />
             </sample:ExampleCard>
         </StackPanel>
     </ScrollViewer>

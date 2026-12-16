@@ -30,6 +30,11 @@ headers and example cards. Use an assembly-qualified `x:Uid` on each header and 
 the title, instructions and API notes in the sample library. Keep preview content and source
 snippets in English. Controls inside the preview use their own localization.
 
+For Charts, put guide text, shared options, context menu commands and links between pages in
+[`Charts/samples/Strings`](../../components/Charts/samples/Strings). Keep palette identifiers
+in generated C# independent of their display names. Built-in labels and accessibility
+announcements come from the [Charts library](../../components/Charts/src/Strings).
+
 The [language picker](../app/GalleryPreferences.cs) supports English (the default), Czech,
 German, Spanish, French, Italian, Japanese, Korean, Dutch, Polish, Brazilian Portuguese,
 European Portuguese, Simplified Chinese and Traditional Chinese.

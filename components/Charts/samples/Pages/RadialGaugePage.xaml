@@ -4,15 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
+    xmlns:examples="using:JPSoftworks.DesktopToolkit.Controls.Demo.Examples"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
-    <ScrollViewer
-        x:Name="PageScroll"
-        HorizontalContentAlignment="Left"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
-            Width="{Binding ViewportWidth, ElementName=PageScroll}"
-            Padding="0,0,0,40"
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
@@ -29,7 +26,8 @@
                     MaxWidth="360"
                     ArcThickness="{x:Bind ArcThicknessSlider.Value, Mode=OneWay}"
                     AutomationProperties.Name="Battery charge"
-                    BandsSource="{x:Bind GetBatteryBands(ThresholdsSwitch.IsOn), Mode=OneWay}"
+                    BandPlacement="{x:Bind GetBandPlacement(BandLocation.SelectedIndex), Mode=OneWay}"
+                    BandsSource="{x:Bind GetBatteryBands(BandLocation.SelectedIndex), Mode=OneWay}"
                     IsDirectionReversed="{x:Bind ReverseDirectionSwitch.IsOn, Mode=OneWay}"
                     IsValueLabelCentered="{x:Bind CenterLabelSwitch.IsOn, Mode=OneWay}"
                     Maximum="100"
@@ -39,41 +37,62 @@
                     ValueFormat="0'%'"
                     Value="{x:Bind ChargeSlider.Value, Mode=OneWay}" />
                 <sample:ExampleCard.SampleControls>
-                    <StackPanel Spacing="16">
+                    <StackPanel Spacing="12">
+                        <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="Match the threshold color, then try 30% and 10% charge." />
                         <Slider
                             x:Name="ChargeSlider"
                             Header="Charge (%)"
                             Maximum="100"
                             Value="68" />
-                        <Slider
-                            x:Name="StartAngleSlider"
-                            Header="Start angle (degrees)"
-                            Maximum="360"
-                            Minimum="0"
-                            Value="180" />
-                        <Slider
-                            x:Name="SweepAngleSlider"
-                            Header="Sweep angle (degrees)"
-                            Maximum="360"
-                            Minimum="1"
-                            Value="180" />
-                        <Slider
-                            x:Name="ArcThicknessSlider"
-                            Header="Arc thickness (0 = automatic)"
-                            Maximum="40"
-                            Minimum="0" />
-                        <ToggleSwitch x:Name="ReverseDirectionSwitch" Header="Reverse direction" />
-                        <ToggleSwitch x:Name="CenterLabelSwitch" Header="Center value and status" />
-                        <ToggleSwitch
-                            x:Name="ThresholdsSwitch"
-                            Header="Threshold bands"
-                            IsOn="True" />
-                        <ToggleSwitch x:Name="BandColorSwitch" Header="Match threshold color" />
+                        <ComboBox x:Name="BandLocation" HorizontalAlignment="Stretch" Header="Threshold bands" SelectedIndex="1">
+                            <ComboBoxItem Content="Off" />
+                            <ComboBoxItem Content="Inner" />
+                            <ComboBoxItem Content="On track" />
+                        </ComboBox>
+                        <ToggleSwitch x:Name="BandColorSwitch" Header="Match threshold color"
+                                      IsEnabled="{x:Bind HasBands(BandLocation.SelectedIndex), Mode=OneWay}" />
+                        <Expander x:Name="GaugeAppearance" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Header="Appearance">
+                            <StackPanel Spacing="12">
+                                <Slider
+                                    x:Name="StartAngleSlider"
+                                    Header="Start angle (degrees)"
+                                    Maximum="360"
+                                    Minimum="0"
+                                    Value="180" />
+                                <Slider
+                                    x:Name="SweepAngleSlider"
+                                    Header="Sweep angle (degrees)"
+                                    Maximum="360"
+                                    Minimum="1"
+                                    Value="180" />
+                                <Slider
+                                    x:Name="ArcThicknessSlider"
+                                    Header="Arc thickness (0 = automatic)"
+                                    Maximum="40"
+                                    Minimum="0" />
+                                <ToggleSwitch x:Name="ReverseDirectionSwitch" Header="Reverse direction" />
+                                <ToggleSwitch x:Name="CenterLabelSwitch" Header="Center value and status" />
+                            </StackPanel>
+                        </Expander>
+                        <Button Content="Reset gauge" Click="OnReset" />
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
                 <sample:ExampleCard.Options>
                     <demo:ChartSampleOptions Target="{x:Bind Gauge}" />
                 </sample:ExampleCard.Options>
+            </sample:ExampleCard>
+            <sample:ExampleCard
+                x:Name="SavingsExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/RadialSavingsExample">
+                <examples:RadialSavingsExample x:Name="SavingsPreview" />
+                <sample:ExampleCard.SampleControls>
+                    <Slider
+                        x:Name="Saved"
+                        Header="Monthly savings (USD)"
+                        Maximum="1200"
+                        StepFrequency="25"
+                        Value="{x:Bind SavingsPreview.SavingsChart.Value, Mode=TwoWay}" />
+                </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>
         </StackPanel>
     </ScrollViewer>

@@ -32,6 +32,12 @@
   <data name="SectionScenarios" xml:space="preserve">
     <value>Szenarien</value>
   </data>
+  <data name="ChartsTitle" xml:space="preserve">
+    <value>Diagrammübersicht</value>
+  </data>
+  <data name="ChartsDescription" xml:space="preserve">
+    <value>Wählen Sie ein Diagramm für Ihre Daten, erkunden Sie gemeinsame Funktionen und kopieren Sie ein funktionierendes WinUI-Beispiel.</value>
+  </data>
   <data name="ChartsSearchTerms" xml:space="preserve">
     <value>Diagramme Grafiken</value>
   </data>
@@ -893,6 +899,24 @@
   </data>
   <data name="DoughnutSearchTerms" xml:space="preserve">
     <value>Ring Kreis Segmente</value>
+  </data>
+  <data name="ChartInteractionsTitle" xml:space="preserve">
+    <value>Diagramminteraktionen</value>
+  </data>
+  <data name="ChartInteractionsDescription" xml:space="preserve">
+    <value>Verbinden Sie zwei Diagramme und wählen Sie in beiden Ansichten eine Reihe oder einen Punkt aus.</value>
+  </data>
+  <data name="ChartInteractionsSearchTerms" xml:space="preserve">
+    <value>ChartSelection ChartInteractionGroup hover selection linked Diagramminteraktionen</value>
+  </data>
+  <data name="ChartPalettesTitle" xml:space="preserve">
+    <value>Diagrammpaletten</value>
+  </data>
+  <data name="ChartPalettesDescription" xml:space="preserve">
+    <value>Wählen Sie für jede Spalte eine Palette und vergleichen Sie dieselben Daten in verschiedenen Diagrammtypen.</value>
+  </data>
+  <data name="ChartPalettesSearchTerms" xml:space="preserve">
+    <value>Sunset Papaya ChartPalette gradients colors Diagrammpaletten</value>
   </data>
   <data name="ChartLegendsTitle" xml:space="preserve">
     <value>Diagrammlegenden</value>

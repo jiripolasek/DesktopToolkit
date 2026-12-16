@@ -24,9 +24,10 @@ public sealed partial class LineChartViewportGroup : DependencyObject
     private bool _hasRequest;
     private bool _isRefreshing;
     private bool _refreshPending;
+    private bool _visibilityChanged;
 
     /// <summary>Gets or sets whether compatible member charts share drag previews and the selected X range.</summary>
-    /// <remarks>Defaults to false. When enabled, a viewport change clears the shared range.</remarks>
+    /// <remarks>Defaults to false. Series visibility changes keep a shared range that still fits.</remarks>
     public bool IsSelectionSynchronized
     {
         get => (bool)this.GetValue(IsSelectionSynchronizedProperty);
@@ -104,8 +105,9 @@ public sealed partial class LineChartViewportGroup : DependencyObject
         this.Refresh();
     }
 
-    internal void Refresh()
+    internal void Refresh(bool visibilityChanged = false)
     {
+        this._visibilityChanged |= visibilityChanged;
         this._refreshPending = true;
         if (this._isRefreshing)
         {
@@ -137,7 +139,7 @@ public sealed partial class LineChartViewportGroup : DependencyObject
             if (member.TryGetTarget(out var chart))
             {
                 charts.Add(chart);
-                if (chart.Data?.Extent is { } bounds)
+                if (chart.VisibleExtent is { } bounds)
                 {
                     extent = extent is null ? bounds : extent.Union(bounds);
                 }
@@ -159,11 +161,25 @@ public sealed partial class LineChartViewportGroup : DependencyObject
             }
         }
 
+        if (this._visibilityChanged && this._requestedViewport is { } window && !window.FitsWithin(extent)
+            && !charts.Any(chart => chart.Viewport == window))
+        {
+            this._requestedViewport = null;
+        }
+
+        var visibilityChanged = this._visibilityChanged;
+        this._visibilityChanged = false;
         var viewport = this._requestedViewport?.IsTimeBased == extent?.IsTimeBased ? this._requestedViewport : null;
-        if (this._effectiveViewport != (viewport ?? extent))
+        var viewportChanged = this._effectiveViewport != (viewport ?? extent);
+        if (this._selection is { } range && (visibilityChanged ? !range.FitsWithin(extent, viewport) : viewportChanged))
+        {
+            this._selection = null;
+        }
+
+        if (viewportChanged)
         {
             this._effectiveViewport = viewport ?? extent;
-            this._selection = this._preview = null;
+            this._preview = null;
             this._previewOwner = null;
         }
 
@@ -176,7 +192,7 @@ public sealed partial class LineChartViewportGroup : DependencyObject
 
             if (chart.ViewportGroup == this)
             {
-                chart.SetSharedViewport(extent, viewport);
+                chart.SetSharedViewport(extent, viewport, visibilityChanged);
                 if (!this._refreshPending && chart.SharesSelection)
                 {
                     chart.ApplySelectedRange(this._selection);

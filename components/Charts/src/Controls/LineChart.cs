@@ -264,7 +264,43 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
 
     internal bool AnimationsEnabled => this._motion.AnimationsEnabled;
 
-    internal LineChartViewport? NavigationExtent => this._sharedExtent ?? this.Data?.Extent;
+    internal LineChartViewport? VisibleExtent { get; private set; }
+
+    internal LineChartViewport? NavigationExtent => this._sharedExtent ?? this.VisibleExtent;
+
+    private void MeasureVisibleSeries()
+    {
+        var data = this.Data;
+        this.VisibleExtent = data is null || ChartSeriesVisibility.GetModel(this).Hidden.Count == 0
+            ? data?.Extent
+            : LineChartData.Measure(data.Series.Where((_, i) => ChartSeriesVisibility.IsNotHidden(this, i))).Extent;
+    }
+
+    internal void OnSeriesVisibilityChanged()
+    {
+        var previous = this.VisibleExtent;
+        this.MeasureVisibleSeries();
+        if (previous == this.VisibleExtent && previous is not null)
+        {
+            return;
+        }
+
+        this.ViewportGroup?.Refresh(visibilityChanged: true);
+        if (this._sharedExtent is null)
+        {
+            this._presenter?.CancelGesture();
+            var viewport = this.VisibleViewport;
+            if (viewport is not null && viewport != this.Viewport && !viewport.FitsWithin(this.VisibleExtent))
+            {
+                viewport = null;
+            }
+
+            this.ApplyViewport(viewport, visibilityChanged: true);
+            this.NavigationExtentChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    internal bool HasViewportGesture => this._presenter?.HasViewportGesture == true;
 
     internal bool SharesSelection =>
         this.IsSelectionEnabled && this._sharedExtent is not null && this.ViewportGroup?.IsSelectionSynchronized == true;
@@ -275,7 +311,7 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
         this._motion = new ChartMotionPreference(this, () => this._presenter?.FinishGuideTransition());
         this.DefaultStyleKey = typeof(LineChart);
         WinUIResourceStrings.ObserveChanges(this, () => this._presenter?.Render());
-        this.RegisterPropertyChangedCallback(ChartPalette.ColorsProperty, this.OnAppearanceChanged);
+        ChartPalette.RegisterCallbacks(this, this.OnAppearanceChanged);
         ChartAxisAppearance.RegisterCallbacks(this, this.OnAppearanceChanged);
         ChartLegend.RegisterCallbacks(this, this.OnAppearanceChanged);
         this.ActualThemeChanged += (_, _) => this._presenter?.Render();
@@ -396,12 +432,13 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
         previous?.Dispose();
     }
 
-    internal void SetSharedViewport(LineChartViewport? extent, LineChartViewport? viewport)
+    internal void SetSharedViewport(LineChartViewport? extent, LineChartViewport? viewport, bool visibilityChanged = false)
     {
         var previous = this._sharedExtent;
         this._sharedExtent = extent?.IsTimeBased == this.Data?.IsTimeBased ? extent : null;
         this.ApplyViewport(
-            this._sharedExtent is null ? previous is null ? this.VisibleViewport : this.Viewport : viewport ?? this._sharedExtent);
+            this._sharedExtent is null ? previous is null ? this.VisibleViewport : this.Viewport : viewport ?? this._sharedExtent,
+            visibilityChanged);
         if (previous != this._sharedExtent)
         {
             this.NavigationExtentChanged?.Invoke(this, EventArgs.Empty);
@@ -540,23 +577,38 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
         }
     }
 
-    private void ApplyViewport(LineChartViewport? viewport)
+    private void ApplyViewport(LineChartViewport? viewport, bool visibilityChanged = false)
     {
         if (viewport?.IsTimeBased != this.Data?.IsTimeBased)
         {
             viewport = null;
         }
 
-        if (this._visibleViewport == viewport)
+        var changed = this._visibleViewport != viewport;
+        this._visibleViewport = viewport;
+        if (changed)
+        {
+            this._presenter?.CancelSelectionDrag();
+        }
+
+        if (this.SelectedRange is { } range && (visibilityChanged
+            ? !range.FitsWithin(this.SharesSelection ? this._sharedExtent : this.VisibleExtent, viewport)
+            : changed))
+        {
+            this.ApplySelectedRange(null);
+        }
+
+        if (!changed)
         {
             return;
         }
 
-        this._visibleViewport = viewport;
-        this._presenter?.CancelSelectionDrag();
-        this.ApplySelectedRange(null);
         this.ApplySelectionPreview(null);
-        this._presenter?.ClearInspection();
+        if (!ChartInteractionGroup.HasPreview(this))
+        {
+            this._presenter?.ClearInspection();
+        }
+
         this._presenter?.QueueViewportRender();
         this.PropertyChanged?.Invoke(this, VisibleViewportChangedArgs);
         this.ViewportChanged?.Invoke(this, EventArgs.Empty);
@@ -564,6 +616,12 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
 
     private static void OnChartPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
+        if (args.Property == DataProperty)
+        {
+            ((LineChart)sender).MeasureVisibleSeries();
+            ChartSelection.OnDataChanged((LineChart)sender, args.OldValue, args.NewValue);
+        }
+
         var chart = (LineChart)sender;
         var presenter = chart._presenter;
         if (args.Property == DataProperty
@@ -571,7 +629,11 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
             || args.Property == XAxisProperty
             || args.Property == YAxisProperty)
         {
-            presenter?.ClearInspection();
+            if (args.Property != DataProperty || !ChartInteractionGroup.HasPreview(chart))
+            {
+                presenter?.ClearInspection();
+            }
+
             presenter?.CancelGesture();
         }
 
@@ -591,6 +653,8 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
 
         presenter?.Render();
     }
+
+    internal void RefreshPointSelection() => this._presenter?.RefreshPointSelection();
 
     private void OnAppearanceChanged(DependencyObject sender, DependencyProperty property)
     {

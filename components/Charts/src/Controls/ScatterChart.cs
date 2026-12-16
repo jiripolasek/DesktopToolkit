@@ -130,7 +130,7 @@ public sealed partial class ScatterChart : Control
     {
         this.DefaultStyleKey = typeof(ScatterChart);
         WinUIResourceStrings.ObserveChanges(this, () => this._presenter?.Render());
-        this.RegisterPropertyChangedCallback(ChartPalette.ColorsProperty, this.OnAppearanceChanged);
+        ChartPalette.RegisterCallbacks(this, this.OnAppearanceChanged);
         ChartAxisAppearance.RegisterCallbacks(this, this.OnAppearanceChanged);
         ChartLegend.RegisterCallbacks(this, this.OnAppearanceChanged);
         this.ActualThemeChanged += (_, _) => this._presenter?.Render();
@@ -168,14 +168,23 @@ public sealed partial class ScatterChart : Control
 
     private static void OnChartPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
-        var presenter = ((ScatterChart)sender)._presenter;
-        if (args.Property == DataProperty || args.Property == XAxisProperty || args.Property == YAxisProperty)
+        var chart = (ScatterChart)sender;
+        if (args.Property == DataProperty)
+        {
+            ChartSelection.OnDataChanged(chart, args.OldValue, args.NewValue);
+        }
+
+        var presenter = chart._presenter;
+        if (args.Property == XAxisProperty || args.Property == YAxisProperty
+            || args.Property == DataProperty && !ChartInteractionGroup.HasPreview(chart))
         {
             presenter?.ClearInspection();
         }
 
         presenter?.Render();
     }
+
+    internal void RefreshPointSelection() => this._presenter?.RefreshPointSelection();
 
     private void OnAppearanceChanged(DependencyObject sender, DependencyProperty property)
     {

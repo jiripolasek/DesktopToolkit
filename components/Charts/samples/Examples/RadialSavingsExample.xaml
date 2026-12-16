@@ -1,0 +1,23 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.RadialSavingsExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
+    <charts:RadialGauge
+        x:Name="SavingsChart"
+        x:FieldModifier="internal"
+        Height="260"
+        MaxWidth="400"
+        charts:ChartPalette.Colors="{x:Bind charts:ChartPalette.Papaya}"
+        ArcThickness="20"
+        AutomationProperties.Name="Savings toward a monthly goal of 1,000 dollars"
+        BandPlacement="Track"
+        BandsSource="{x:Bind Goals}"
+        IndicatorMode="Needle"
+        IsValueLabelCentered="True"
+        Maximum="1200"
+        StartAngle="135"
+        SweepAngle="270"
+        ValueFormat="'$'#,0"
+        Value="750" />
+</Page>

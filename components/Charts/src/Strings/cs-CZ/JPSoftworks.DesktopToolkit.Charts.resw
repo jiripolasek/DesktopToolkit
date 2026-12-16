@@ -181,4 +181,19 @@
   <data name="HierarchyPathSeparator" xml:space="preserve">
     <value> / </value>
   </data>
+  <data name="LegendVisibilityFormat" xml:space="preserve">
+    <value>Zobrazit {0}</value>
+  </data>
+  <data name="LegendSelectFormat" xml:space="preserve">
+    <value>Vybrat {0}</value>
+  </data>
+  <data name="SelectionCleared" xml:space="preserve">
+    <value>Výběr zrušen</value>
+  </data>
+  <data name="ItemSelectedFormat" xml:space="preserve">
+    <value>Vybráno: {0}</value>
+  </data>
+  <data name="ItemsSelectedFormat" xml:space="preserve">
+    <value>Počet vybraných položek: {0}</value>
+  </data>
 </root>

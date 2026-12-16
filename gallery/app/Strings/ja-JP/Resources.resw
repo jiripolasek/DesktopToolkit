@@ -32,6 +32,12 @@
   <data name="SectionScenarios" xml:space="preserve">
     <value>シナリオ</value>
   </data>
+  <data name="ChartsTitle" xml:space="preserve">
+    <value>グラフの概要</value>
+  </data>
+  <data name="ChartsDescription" xml:space="preserve">
+    <value>データに合うグラフを選び、共通の機能を確認して、動作する WinUI のサンプルをコピーできます。</value>
+  </data>
   <data name="ChartsSearchTerms" xml:space="preserve">
     <value>グラフ チャート</value>
   </data>
@@ -893,6 +899,24 @@
   </data>
   <data name="DoughnutSearchTerms" xml:space="preserve">
     <value>ドーナツ 円 扇形</value>
+  </data>
+  <data name="ChartInteractionsTitle" xml:space="preserve">
+    <value>グラフの連動</value>
+  </data>
+  <data name="ChartInteractionsDescription" xml:space="preserve">
+    <value>2 つのグラフを連動させ、両方のビューで系列またはデータ ポイントを選択します。</value>
+  </data>
+  <data name="ChartInteractionsSearchTerms" xml:space="preserve">
+    <value>ChartSelection ChartInteractionGroup hover selection linked グラフの連動</value>
+  </data>
+  <data name="ChartPalettesTitle" xml:space="preserve">
+    <value>グラフのパレット</value>
+  </data>
+  <data name="ChartPalettesDescription" xml:space="preserve">
+    <value>列ごとにパレットを選び、さまざまなグラフで同じデータを比較します。</value>
+  </data>
+  <data name="ChartPalettesSearchTerms" xml:space="preserve">
+    <value>Sunset Papaya ChartPalette gradients colors グラフのパレット</value>
   </data>
   <data name="ChartLegendsTitle" xml:space="preserve">
     <value>グラフの凡例</value>

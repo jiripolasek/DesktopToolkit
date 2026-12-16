@@ -1,15 +1,17 @@
 ﻿<UserControl
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Controls.ChartSampleOptions"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel Spacing="8">
         <SelectorBar
             x:Name="Sections"
-            AutomationProperties.Name="Chart options sections"
+            AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionSections')}"
             SelectionChanged="OnSectionChanged">
-            <SelectorBarItem x:Name="DisplayItem" Text="Display" />
-            <SelectorBarItem x:Name="LegendItem" Text="Legend" />
-            <SelectorBarItem x:Name="InspectorItem" Text="Inspector" />
+            <SelectorBarItem x:Name="DisplayItem" Text="{x:Bind demo:ChartStrings.Get('OptionDisplay')}" />
+            <SelectorBarItem x:Name="LegendItem" Text="{x:Bind demo:ChartStrings.Get('OptionLegend')}" />
+            <SelectorBarItem x:Name="SelectionItem" Text="{x:Bind demo:ChartStrings.Get('OptionSelect')}" />
+            <SelectorBarItem x:Name="InspectorItem" Text="{x:Bind demo:ChartStrings.Get('OptionInspect')}" />
         </SelectorBar>
         <StackPanel
             x:Name="DisplaySection"
@@ -18,29 +20,68 @@
             <ComboBox
                 x:Name="AxesBox"
                 HorizontalAlignment="Stretch"
-                Header="Axes"
+                Header="{x:Bind demo:ChartStrings.Get('OptionAxes')}"
                 SelectionChanged="OnAxesChanged">
-                <ComboBoxItem Content="Standard" />
-                <ComboBoxItem x:Name="SubtleAxesItem" Content="Labels only" />
-                <ComboBoxItem Content="Hidden" />
+                <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionStandard')}" />
+                <ComboBoxItem x:Name="SubtleAxesItem" Content="{x:Bind demo:ChartStrings.Get('OptionLabelsOnly')}" />
+                <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionHidden')}" />
             </ComboBox>
             <ToggleSwitch
                 x:Name="GridSwitch"
-                AutomationProperties.Name="Grid lines"
-                OffContent="Grid lines"
-                OnContent="Grid lines"
+                AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionGridLines')}"
+                OffContent="{x:Bind demo:ChartStrings.Get('OptionGridLines')}"
+                OnContent="{x:Bind demo:ChartStrings.Get('OptionGridLines')}"
                 Toggled="OnGridToggled" />
             <ComboBox
                 x:Name="PaletteBox"
                 HorizontalAlignment="Stretch"
-                Header="Color palette"
-                SelectionChanged="OnPaletteChanged">
-                <x:String>Default</x:String>
-                <x:String>Vivid</x:String>
-                <x:String>Soft</x:String>
-                <x:String>Earth</x:String>
-                <x:String>Generated from indigo</x:String>
+                Header="{x:Bind demo:ChartStrings.Get('OptionColorPalette')}"
+                SelectionChanged="OnPaletteChanged" />
+            <ToggleSwitch
+                x:Name="MotionSwitch"
+                AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionAnimations')}"
+                OffContent="{x:Bind demo:ChartStrings.Get('OptionAnimations')}"
+                OnContent="{x:Bind demo:ChartStrings.Get('OptionAnimations')}"
+                Toggled="OnMotionToggled" />
+            <ToggleSwitch
+                x:Name="OutlineSwitch"
+                AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionOutlinesOnly')}"
+                OffContent="{x:Bind demo:ChartStrings.Get('OptionOutlinesOnly')}"
+                OnContent="{x:Bind demo:ChartStrings.Get('OptionOutlinesOnly')}"
+                Toggled="OnOutlineToggled" />
+        </StackPanel>
+        <StackPanel x:Name="SelectionSection" Spacing="12" Visibility="Collapsed">
+            <ComboBox
+                x:Name="HoverEffectBox"
+                HorizontalAlignment="Stretch"
+                Header="{x:Bind demo:ChartStrings.Get('OptionSeriesHover')}"
+                SelectionChanged="OnHoverEffectChanged" />
+            <ComboBox
+                x:Name="SelectionModeBox"
+                HorizontalAlignment="Stretch"
+                Header="{x:Bind demo:ChartStrings.Get('OptionSelectionMode')}"
+                SelectionChanged="OnSelectionModeChanged">
+                <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionOff')}" />
+                <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionSingle')}" />
+                <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionMultiple')}" />
+                <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionExtended')}" />
             </ComboBox>
+            <ComboBox
+                x:Name="SelectionUnitBox"
+                HorizontalAlignment="Stretch"
+                Header="{x:Bind demo:ChartStrings.Get('OptionSelect')}"
+                SelectionChanged="OnSelectionUnitChanged" />
+            <ComboBox
+                x:Name="SelectionEffectBox"
+                HorizontalAlignment="Stretch"
+                Header="{x:Bind demo:ChartStrings.Get('OptionSelectionEffect')}"
+                SelectionChanged="OnSelectionEffectChanged" />
+            <ToggleSwitch
+                x:Name="SelectionOutlineSwitch"
+                AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionOutlineSelection')}"
+                OffContent="{x:Bind demo:ChartStrings.Get('OptionOutlineSelection')}"
+                OnContent="{x:Bind demo:ChartStrings.Get('OptionOutlineSelection')}"
+                Toggled="OnSelectionOutlineToggled" />
         </StackPanel>
         <StackPanel
             x:Name="LegendSection"
@@ -48,10 +89,17 @@
             Visibility="Collapsed">
             <ToggleSwitch
                 x:Name="LegendSwitch"
-                AutomationProperties.Name="Show legend"
-                OffContent="Show legend"
-                OnContent="Show legend"
+                AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionShowLegend')}"
+                OffContent="{x:Bind demo:ChartStrings.Get('OptionShowLegend')}"
+                OnContent="{x:Bind demo:ChartStrings.Get('OptionShowLegend')}"
                 Toggled="OnLegendToggled" />
+            <ToggleSwitch
+                x:Name="LegendToggleSwitch"
+                AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionTapHide')}"
+                IsEnabled="{x:Bind LegendSwitch.IsOn, Mode=OneWay}"
+                OffContent="{x:Bind demo:ChartStrings.Get('OptionTapHide')}"
+                OnContent="{x:Bind demo:ChartStrings.Get('OptionTapHide')}"
+                Toggled="OnLegendToggleChanged" />
             <ContentControl
                 x:Name="LegendOptions"
                 HorizontalContentAlignment="Stretch"
@@ -60,40 +108,40 @@
                     <ComboBox
                         x:Name="LegendLayoutBox"
                         HorizontalAlignment="Stretch"
-                        Header="Layout"
+                        Header="{x:Bind demo:ChartStrings.Get('OptionLayout')}"
                         SelectionChanged="OnLegendLayoutChanged">
-                        <x:String>Automatic</x:String>
-                        <x:String>Wrapping rows</x:String>
-                        <x:String>Column</x:String>
+                        <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionAuto')}" />
+                        <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionWrap')}" />
+                        <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionColumn')}" />
                     </ComboBox>
                     <ComboBox
                         x:Name="LegendAlignmentBox"
                         HorizontalAlignment="Stretch"
-                        Header="Alignment"
+                        Header="{x:Bind demo:ChartStrings.Get('OptionAlignment')}"
                         SelectionChanged="OnLegendAlignmentChanged">
-                        <x:String>Left</x:String>
-                        <x:String>Center</x:String>
-                        <x:String>Right</x:String>
+                        <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionLeft')}" />
+                        <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionCenter')}" />
+                        <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionRight')}" />
                     </ComboBox>
                     <Slider
                         x:Name="LegendSpacingSlider"
-                        Header="Item spacing"
+                        Header="{x:Bind demo:ChartStrings.Get('OptionSpacing')}"
                         Maximum="32"
                         ValueChanged="OnLegendSpacingChanged" />
                     <ComboBox
                         x:Name="LegendValueBox"
                         HorizontalAlignment="Stretch"
-                        Header="Values"
+                        Header="{x:Bind demo:ChartStrings.Get('OptionValues')}"
                         SelectionChanged="OnLegendValueChanged">
-                        <x:String>Default</x:String>
-                        <x:String>Hidden</x:String>
-                        <x:String>Show value</x:String>
+                        <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionDefault')}" />
+                        <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionHidden')}" />
+                        <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionShowValue')}" />
                     </ComboBox>
                     <ToggleSwitch
                         x:Name="LegendHighlightSwitch"
-                        AutomationProperties.Name="Highlight on hover"
-                        OffContent="Highlight on hover"
-                        OnContent="Highlight on hover"
+                        AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionHover')}"
+                        OffContent="{x:Bind demo:ChartStrings.Get('OptionHover')}"
+                        OnContent="{x:Bind demo:ChartStrings.Get('OptionHover')}"
                         Toggled="OnLegendHighlightToggled" />
                 </StackPanel>
             </ContentControl>
@@ -104,20 +152,20 @@
             Visibility="Collapsed">
             <ToggleSwitch
                 x:Name="InspectorSwitch"
-                AutomationProperties.Name="Data inspector"
-                OffContent="Data inspector"
-                OnContent="Data inspector"
+                AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionInspector')}"
+                OffContent="{x:Bind demo:ChartStrings.Get('OptionInspector')}"
+                OnContent="{x:Bind demo:ChartStrings.Get('OptionInspector')}"
                 Toggled="OnInspectorToggled" />
             <Slider
                 x:Name="HoverDelaySlider"
-                Header="Hover delay (ms)"
+                Header="{x:Bind demo:ChartStrings.Get('OptionHoverDelay')}"
                 IsEnabled="{x:Bind InspectorSwitch.IsOn, Mode=OneWay}"
                 Maximum="600"
                 StepFrequency="50"
                 ValueChanged="OnHoverDelayChanged" />
             <Slider
                 x:Name="SlideDurationSlider"
-                Header="Slide duration (ms)"
+                Header="{x:Bind demo:ChartStrings.Get('OptionSlideDuration')}"
                 IsEnabled="{x:Bind InspectorSwitch.IsOn, Mode=OneWay}"
                 Maximum="250"
                 StepFrequency="10"

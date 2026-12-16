@@ -5,14 +5,10 @@
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
-    <ScrollViewer
-        x:Name="PageScroll"
-        HorizontalContentAlignment="Left"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
-            Width="{Binding ViewportWidth, ElementName=PageScroll}"
-            Padding="0,0,0,40"
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
@@ -67,6 +63,10 @@
                     ValueFormat="0.#' k USD'"
                     XValueFormat="MMM" />
             </sample:ExampleCard>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock x:Name="MonthDetails" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
+                <Button x:Name="ClearMonth" Grid.Column="1" Content="Clear month" Click="OnClearMonth" />
+            </Grid>
             <sample:ExampleCard x:Name="VarianceExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SalesPerformanceVarianceExample">
                 <charts:BarChart
                     x:Name="RegionalVariance"
@@ -82,6 +82,7 @@
                     AutomationProperties.Name="Percentage of orders returned by sales channel and month"
                     ValueFormat="0.#'%'" />
             </sample:ExampleCard>
+            <HyperlinkButton Content="{x:Bind demo:ChartStrings.Get('StackLink')}" Click="OnOpenBar" />
         </StackPanel>
     </ScrollViewer>
 </Page>

@@ -17,7 +17,11 @@ internal sealed class DoughnutLegendPresenter
     private readonly ChartLegendSource _source;
     private readonly Action<int> _highlight;
     private DoughnutGraphSeries[] _series = [];
-    private SolidColorBrush[] _brushes = [];
+    private ChartColorSet? _palette;
+    private ChartAppearance? _appearance;
+    private (bool Hollow, double Thickness) _outline;
+    private ElementTheme _theme;
+    private Brush[] _brushes = [];
 
     public DoughnutLegendPresenter(DoughnutGraph owner, ScrollViewer? view, Action<int> highlight)
     {
@@ -34,10 +38,18 @@ internal sealed class DoughnutLegendPresenter
 
     public void Update(DoughnutGraphSeries[] series, double[] shares, double[] values)
     {
-        if (this._series != series)
+        var palette = this._owner.Palette;
+        var theme = this._owner.ActualTheme;
+        var appearance = ChartPalette.GetAppearance(this._owner);
+        var outline = (ChartPalette.GetIsOutlineOnly(this._owner), ChartPalette.GetOutlineThickness(this._owner));
+        if (this._series != series || this._palette != palette || this._theme != theme || this._appearance != appearance || this._outline != outline)
         {
+            this._outline = outline;
+            this._appearance = appearance;
             this._series = series;
-            this._brushes = series.Select(static slice => new SolidColorBrush(slice.Color)).ToArray();
+            this._theme = theme;
+            this._palette = palette;
+            this._brushes = series.Select(this._owner.SliceBrush).ToArray();
         }
 
         var entries = new ChartLegendEntry[series.Length];

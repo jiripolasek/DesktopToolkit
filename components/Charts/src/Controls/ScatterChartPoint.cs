@@ -7,6 +7,12 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>A scatter point with finite numeric coordinates and an optional label.</summary>
 public readonly record struct ScatterChartPoint
 {
+    /// <summary>Gets the optional appearance overrides for this point.</summary>
+    public ChartAppearance? Appearance { get; init; }
+
+    /// <summary>Gets the optional point key, unique within this series.</summary>
+    public string? Key { get; init; }
+
     /// <summary>Gets the X coordinate.</summary>
     public double X { get; }
 

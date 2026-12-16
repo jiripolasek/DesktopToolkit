@@ -3,6 +3,9 @@
 // ------------------------------------------------------------
 
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
 using Windows.UI;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
@@ -10,9 +13,45 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Provides predefined and generated color sets for charts.</summary>
 public static class ChartPalette
 {
+    /// <summary>Identifies the optional rule for measurement appearance.</summary>
+    public static readonly DependencyProperty AppearanceSelectorProperty = DependencyProperty.RegisterAttached(
+        "AppearanceSelector", typeof(ChartAppearanceSelector), typeof(ChartPalette), new PropertyMetadata(null));
+
+    /// <summary>Gets the conditional appearance rule.</summary>
+    public static ChartAppearanceSelector? GetAppearanceSelector(DependencyObject chart) =>
+        (ChartAppearanceSelector?)chart.GetValue(AppearanceSelectorProperty);
+
+    /// <summary>Sets a rule evaluated between series defaults and explicit mark settings.</summary>
+    public static void SetAppearanceSelector(DependencyObject chart, ChartAppearanceSelector? selector) =>
+        chart.SetValue(AppearanceSelectorProperty, selector);
+
+    /// <summary>Identifies the Appearance attached property.</summary>
+    public static readonly DependencyProperty AppearanceProperty = DependencyProperty.RegisterAttached(
+        "Appearance", typeof(ChartAppearance), typeof(ChartPalette), new PropertyMetadata(null));
+
+    /// <summary>Gets the default appearance for marks that support per-item overrides.</summary>
+    public static ChartAppearance? GetAppearance(DependencyObject chart) => (ChartAppearance?)chart.GetValue(AppearanceProperty);
+
+    /// <summary>Sets the default appearance. Null restores the chart's palette settings.</summary>
+    public static void SetAppearance(DependencyObject chart, ChartAppearance? value) => chart.SetValue(AppearanceProperty, value);
+
+    internal static ChartAppearance Resolve(DependencyObject chart, ChartAppearance? local) => ChartAppearance.Resolve(GetAppearance(chart), local);
+
     /// <summary>Identifies the Colors attached property.</summary>
     public static readonly DependencyProperty ColorsProperty = DependencyProperty.RegisterAttached(
         "Colors", typeof(ChartColorSet), typeof(ChartPalette), new PropertyMetadata(null));
+
+    /// <summary>Identifies the IsOutlineOnly attached property.</summary>
+    public static readonly DependencyProperty IsOutlineOnlyProperty = DependencyProperty.RegisterAttached(
+        "IsOutlineOnly", typeof(bool), typeof(ChartPalette), new PropertyMetadata(false));
+
+    /// <summary>Identifies the OutlineBrush attached property.</summary>
+    public static readonly DependencyProperty OutlineBrushProperty = DependencyProperty.RegisterAttached(
+        "OutlineBrush", typeof(SolidColorBrush), typeof(ChartPalette), new PropertyMetadata(null));
+
+    /// <summary>Identifies the OutlineThickness attached property.</summary>
+    public static readonly DependencyProperty OutlineThicknessProperty = DependencyProperty.RegisterAttached(
+        "OutlineThickness", typeof(double), typeof(ChartPalette), new PropertyMetadata(1d));
 
     /// <summary>Gets the standard chart colors.</summary>
     public static ChartColorSet Default { get; } = Create(
@@ -30,22 +69,51 @@ public static class ChartPalette
     public static ChartColorSet Earth { get; } = Create(
         [0x32664A, 0xAC553D, 0x2F6E91, 0x8E691D, 0x755568, 0x4D6683], [0x82BD9B, 0xF2A58D, 0x80BDE4, 0xDABC6C, 0xC99EB5, 0xA2B2C9]);
 
+    /// <summary>Gets orange, rose, and violet gradients.</summary>
+    public static ChartColorSet Sunset { get; } = new(
+        start: Create([0xE66E21, 0xDF5881, 0x9D73D7], [0xFFB66B, 0xFF96AD, 0xCBA3F7]),
+        end: Create([0xC04A13, 0xB32561, 0x7042AB], [0xF37A32, 0xDF5083, 0x9967D1]));
+
+    /// <summary>Gets coral, tangerine, and teal gradients.</summary>
+    public static ChartColorSet Papaya { get; } = new(
+        start: Create([0xF25B67, 0xDE7423, 0x23A094], [0xFF9892, 0xFFCA73, 0x74DECA]),
+        end: Create([0xCE305D, 0xC35B12, 0x05777A], [0xF7537A, 0xF89039, 0x22AAAD]));
+
     /// <summary>Gets five ordered activity colors, starting with a neutral color for zero.</summary>
     public static ChartColorSet ActivityGreen { get; } = new(
         [Color.FromArgb(50, 120, 128, 136), Rgb(0xADE7C2), Rgb(0x6ECC98), Rgb(0x2B9C66), Rgb(0x176D47)],
         [Color.FromArgb(50, 120, 128, 136), Rgb(0x246B4E), Rgb(0x21955F), Rgb(0x3FBD78), Rgb(0x70DF99)]);
 
-    /// <summary>Gets the override for a chart's automatic colors, or null to use Default.</summary>
+    /// <summary>Gets the chart palette, or null to use the control defaults.</summary>
     public static ChartColorSet? GetColors(DependencyObject chart)
     {
         return (ChartColorSet?)chart.GetValue(ColorsProperty);
     }
 
-    /// <summary>Sets automatic colors for a bar, line, scatter, spider, treemap, icicle, or sunburst chart.</summary>
+    /// <summary>Sets the palette for automatic chart colors. Pass null to restore the control defaults.</summary>
     public static void SetColors(DependencyObject chart, ChartColorSet? colors)
     {
         chart.SetValue(ColorsProperty, colors);
     }
+
+    /// <summary>Gets whether chart marks have a colored outline and a transparent interior.</summary>
+    public static bool GetIsOutlineOnly(DependencyObject chart) => (bool)chart.GetValue(IsOutlineOnlyProperty);
+
+    /// <summary>Uses the series brush for the outline and leaves the interior empty. The default is false.</summary>
+    public static void SetIsOutlineOnly(DependencyObject chart, bool value) => chart.SetValue(IsOutlineOnlyProperty, value);
+
+    /// <summary>Gets the optional outline for filled chart marks.</summary>
+    [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
+    public static SolidColorBrush? GetOutlineBrush(DependencyObject chart) => (SolidColorBrush?)chart.GetValue(OutlineBrushProperty);
+
+    /// <summary>Sets the mark outline. Pass null to restore the control defaults.</summary>
+    public static void SetOutlineBrush(DependencyObject chart, SolidColorBrush? brush) => chart.SetValue(OutlineBrushProperty, brush);
+
+    /// <summary>Gets the requested mark outline width in effective pixels. The default is 1.</summary>
+    public static double GetOutlineThickness(DependencyObject chart) => (double)chart.GetValue(OutlineThicknessProperty);
+
+    /// <summary>Sets the width of the optional mark outline. Nonpositive or nonfinite values disable it.</summary>
+    public static void SetOutlineThickness(DependencyObject chart, double thickness) => chart.SetValue(OutlineThicknessProperty, thickness);
 
     /// <summary>Generates opaque categorical colors using the accent hue as a starting point.</summary>
     /// <remarks>The accent's lightness is adapted to each theme. Neutral accents start at the standard blue hue.</remarks>
@@ -54,15 +122,111 @@ public static class ChartPalette
         return ChartColorGenerator.CreateCategorical(accent, count);
     }
 
+    /// <summary>Pairs the theme colors of two equally sized sets as gradient starts and ends.</summary>
+    public static ChartColorSet CreateGradient(ChartColorSet start, ChartColorSet end) => new(start, end);
+
+    /// <summary>Generates categorical gradients from an accent hue, with separate stops for light and dark themes.</summary>
+    public static ChartColorSet CreateGradientFromAccent(Color accent, int count)
+    {
+        return new(
+            ChartColorGenerator.CreateCategorical(accent, count, 0.65, 0.86),
+            ChartColorGenerator.CreateCategorical(accent, count, 0.50, 0.70));
+    }
+
     /// <summary>Generates an ordered lightness ramp in the accent hue, from low to high intensity.</summary>
     public static ChartColorSet CreateRamp(Color accent, int count)
     {
         return ChartColorGenerator.CreateRamp(accent, count);
     }
 
+    internal static void RegisterCallbacks(DependencyObject chart, DependencyPropertyChangedCallback redraw)
+    {
+        chart.RegisterPropertyChangedCallback(ColorsProperty, redraw);
+        chart.RegisterPropertyChangedCallback(AppearanceProperty, redraw);
+        chart.RegisterPropertyChangedCallback(AppearanceSelectorProperty, redraw);
+        chart.RegisterPropertyChangedCallback(ChartSelection.UnitProperty, redraw);
+        chart.RegisterPropertyChangedCallback(IsOutlineOnlyProperty, redraw);
+        chart.RegisterPropertyChangedCallback(OutlineBrushProperty, redraw);
+        chart.RegisterPropertyChangedCallback(OutlineThicknessProperty, redraw);
+        chart.RegisterPropertyChangedCallback(ChartSelection.RevisionProperty, redraw);
+        chart.RegisterPropertyChangedCallback(ChartSelection.SelectionEffectProperty, redraw);
+        chart.RegisterPropertyChangedCallback(ChartSelection.ShowOutlineProperty, redraw);
+        chart.RegisterPropertyChangedCallback(ChartSelection.OutlineBrushProperty, redraw);
+        if (chart is not LineChart)
+        {
+            var pending = false;
+            chart.RegisterPropertyChangedCallback(ChartSelection.EmphasizedIndexProperty, (sender, property) =>
+            {
+                if (!pending)
+                {
+                    pending = sender.DispatcherQueue.TryEnqueue(() =>
+                    {
+                        pending = false;
+                        redraw(sender, property);
+                    });
+                }
+            });
+        }
+    }
+
+    internal static double GetHollowWidth(DependencyObject chart, bool highContrast)
+    {
+        var style = GetAppearance(chart);
+        var width = !highContrast && (style?.IsOutlineOnly ?? GetIsOutlineOnly(chart))
+            ? style?.StrokeThickness ?? GetOutlineThickness(chart) : 0;
+        return width is > 0 and <= float.MaxValue ? width : 0;
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Control))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
+    internal static (SolidColorBrush? Brush, double Width) GetOutline(DependencyObject chart, bool highContrast)
+    {
+        if (highContrast || GetHollowWidth(chart, false) > 0)
+        {
+            return default;
+        }
+
+        var style = GetAppearance(chart);
+        var brush = GetOutlineBrush(chart);
+        if (chart is Control owner && style is not null)
+        {
+            brush = style.StrokeMode switch
+            {
+                ChartStrokeMode.None => null,
+                ChartStrokeMode.Contrast => new SolidColorBrush(owner.ActualTheme == ElementTheme.Dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black),
+                ChartStrokeMode.Background => owner.Background as SolidColorBrush ?? new SolidColorBrush(HierarchyChartPalette.Surface(owner.ActualTheme)),
+                _ => style.StrokeColor is { } color ? new SolidColorBrush(color) : brush,
+            };
+        }
+
+        var width = style?.StrokeThickness ?? GetOutlineThickness(chart);
+        return brush is not null && width is > 0 and <= float.MaxValue ? (brush, width) : default;
+    }
+
+    internal static (Color Color, float Width, float HollowWidth) GetCanvasOutline(DependencyObject chart, bool highContrast)
+    {
+        var (brush, width) = GetOutline(chart, highContrast);
+        return brush is null ? (default, 0, (float)GetHollowWidth(chart, highContrast))
+            : (ChartColorSet.Fade(brush.Color, brush.Opacity), (float)width, 0);
+    }
+
+    internal static void ApplyOutline(DependencyObject chart, Shape shape, bool highContrast)
+    {
+        var hollow = GetHollowWidth(chart, highContrast);
+        if (hollow > 0)
+        {
+            shape.Stroke = shape.Fill;
+            shape.StrokeThickness = hollow;
+            shape.Fill = null;
+            return;
+        }
+
+        (shape.Stroke, shape.StrokeThickness) = GetOutline(chart, highContrast);
+    }
+
     internal static ChartColorSet GetEffectiveColors(DependencyObject chart)
     {
-        return GetColors(chart) ?? Default;
+        return GetAppearance(chart)?.Palette ?? GetColors(chart) ?? Default;
     }
 
     private static ChartColorSet Create(uint[] light, uint[] dark)

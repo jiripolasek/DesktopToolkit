@@ -20,6 +20,8 @@ public sealed partial class LiveAreaGraphPage : Page
         new("CPU (solid)", SamplePalette.Blue, SamplePalette.BlueFill, 2.5f),
         new("Memory (dashed)", SamplePalette.Purple, SamplePalette.PurpleFill, 2f, LiveGraphEdgeLineStyle.Dashed));
 
+    private void OnOpenMonitor(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => this.Frame?.Navigate(typeof(SystemMonitorPage));
+
     public LiveAreaGraphPage()
     {
         this.InitializeComponent();
@@ -55,8 +57,37 @@ public sealed partial class LiveAreaGraphPage : Page
                                           Color.FromArgb(42, 156, 93, 216),
                                           edgeLineStyle: LiveGraphEdgeLineStyle.Dashed));
 
-                                  // Safe from a producer thread after SeriesSource is bound.
-                                  Graph.AppendSample(42, 68);
+                                  private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
+                                  private int _tick;
+
+                                  public LiveAreaGraphPage()
+                                  {
+                                      InitializeComponent();
+                                      _timer.Tick += (_, _) =>
+                                      {
+                                          if (!Graph.IsPaused)
+                                          {
+                                              Append(DateTimeOffset.Now);
+                                          }
+                                      };
+                                      Loaded += (_, _) =>
+                                      {
+                                          var now = DateTimeOffset.Now;
+                                          if (_tick == 0)
+                                          {
+                                              for (var i = 60; i > 0; i--) Append(now.AddSeconds(-i));
+                                          }
+
+                                          _timer.Start();
+                                      };
+                                      Unloaded += (_, _) => _timer.Stop();
+                                  }
+
+                                  private void Append(DateTimeOffset time)
+                                  {
+                                      _tick++;
+                                      Graph.AppendSample(time, 45 + 24 * Math.Sin(_tick * .3), 68 + 7 * Math.Cos(_tick * .12));
+                                  }
                                   """;
         this.EdgeGraph.AddSeries("Solid", SamplePalette.Blue, SamplePalette.BlueFill, 2.5f);
         this.EdgeGraph.AddSeries("Dashed", SamplePalette.Purple, SamplePalette.PurpleFill, 2f, LiveGraphEdgeLineStyle.Dashed);

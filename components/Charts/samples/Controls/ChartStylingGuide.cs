@@ -28,7 +28,7 @@ internal static class ChartStylingGuide
         return Sections.Value.GetValueOrDefault(key);
     }
 
-    public static ScrollViewer CreateView(Section guide)
+    public static ScrollViewer CreateView(Section guide, string apiNotes)
     {
         var content = new StackPanel { Spacing = 12 };
         if (guide.Xaml is { } example)
@@ -60,14 +60,77 @@ internal static class ChartStylingGuide
             content.Children.Add(code);
         }
 
-        AddEntries(content, guide);
+        var hintKey = "StyleTry" + guide.Name;
+        var hint = Strings.Get(hintKey);
+        var localized = hint != Strings.English(hintKey);
+        if (localized)
+        {
+            AddText(content, apiNotes);
+            foreach (var entry in guide.Entries)
+            {
+                var heading = entry.Split("**", 3).ElementAtOrDefault(1) switch
+                {
+                    "Appearance" => "DevAppearanceHeadingText",
+                    "Colors and labels" => "StyleColors",
+                    "Template parts" => "StyleParts",
+                    _ => null,
+                };
+                if (heading is not null)
+                {
+                    AddText(content, Strings.Get(heading), heading: true);
+                    AddText(content, FormatMembers(entry));
+                }
+            }
+
+            AddText(content, hint);
+        }
+        else
+        {
+            AddEntries(content, guide);
+        }
+
         if (Get("Shared styling") is { } shared)
         {
-            content.Children.Add(new TextBlock { Text = Strings.Get("SharedStyling"), FontWeight = FontWeights.SemiBold });
-            AddEntries(content, shared);
+            AddText(content, Strings.Get("SharedStyling"), heading: true);
+            if (localized)
+            {
+                AddText(content, Strings.Get("StyleUse"));
+                AddText(content, Strings.Get("StyleKeep"));
+            }
+            else
+            {
+                AddEntries(content, shared);
+            }
         }
 
         return new ScrollViewer { Content = content, MaxHeight = 440 };
+    }
+
+    private static string FormatMembers(string entry)
+    {
+        var parts = entry.Split('`');
+        var members = new List<string>();
+        for (var i = 1; i < parts.Length; i += 2)
+        {
+            var name = parts[i];
+            if (i + 2 < parts.Length && parts[i + 1] == " (")
+            {
+                name += $" ({parts[i + 2]})";
+                i += 2;
+            }
+
+            members.Add(name);
+        }
+
+        return string.Join(", ", members.Distinct());
+    }
+
+    private static void AddText(StackPanel content, string value, bool heading = false)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return;
+        var text = new TextBlock { Text = value, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
+        if (heading) text.FontWeight = FontWeights.SemiBold;
+        content.Children.Add(text);
     }
 
     private static void AddEntries(StackPanel content, Section guide)
@@ -146,11 +209,12 @@ internal static class ChartStylingGuide
                 example = codeEnd >= 0 ? block[codeStart..codeEnd] : null;
             }
 
-            sections.Add(block[..titleEnd], new Section(entries, example));
+            var name = block[..titleEnd];
+            sections.Add(name, new Section(name, entries, example));
         }
 
         return sections;
     }
 
-    internal sealed record Section(string[] Entries, string? Xaml);
+    internal sealed record Section(string Name, string[] Entries, string? Xaml);
 }

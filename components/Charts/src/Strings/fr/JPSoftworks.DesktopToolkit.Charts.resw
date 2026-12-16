@@ -181,4 +181,19 @@
   <data name="HierarchyPathSeparator" xml:space="preserve">
     <value> / </value>
   </data>
+  <data name="LegendVisibilityFormat" xml:space="preserve">
+    <value>Afficher {0}</value>
+  </data>
+  <data name="LegendSelectFormat" xml:space="preserve">
+    <value>Sélectionner {0}</value>
+  </data>
+  <data name="SelectionCleared" xml:space="preserve">
+    <value>Sélection effacée</value>
+  </data>
+  <data name="ItemSelectedFormat" xml:space="preserve">
+    <value>Sélection : {0}</value>
+  </data>
+  <data name="ItemsSelectedFormat" xml:space="preserve">
+    <value>Éléments sélectionnés : {0}</value>
+  </data>
 </root>

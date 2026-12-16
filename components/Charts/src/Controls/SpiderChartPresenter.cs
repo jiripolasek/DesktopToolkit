@@ -35,7 +35,8 @@ internal sealed class SpiderChartPresenter
         this._cartesian = new CartesianPlotPresenter(owner, plot, legend);
         this._inspector = new ChartInspectorPresenter(
             owner, plot, popup, () => this._spokes.Length, this.HitTest, this.ReadAxis, this.Highlight, details,
-            readContext: this.ReadContext);
+            readContext: this.ReadContext,
+            series: new(owner, () => owner.Data?.Series.Count ?? 0, this._cartesian.HighlightSeries, this.SeriesAt));
         plot.SizeChanged += this.OnSizeChanged;
     }
 
@@ -70,9 +71,10 @@ internal sealed class SpiderChartPresenter
         for (var index = 0; index < data.Series.Count; index++)
         {
             var series = data.Series[index];
+            var appearance = ChartPalette.Resolve(this._owner, series.Appearance);
             var color = highContrast
                 ? this._settings.UIElementColor(index % 2 == 0 ? UIElementType.WindowText : UIElementType.Highlight)
-                : series.LineColor ?? palette.GetColor(index, theme);
+                : series.LineColor ?? (appearance.Palette ?? palette).GetColor(appearance.PaletteIndex ?? index, theme);
             brushes[index] = new SolidColorBrush(color);
             names[index] = series.Name;
         }
@@ -184,7 +186,9 @@ internal sealed class SpiderChartPresenter
         }
 
         var geometry = new PathGeometry { FillRule = FillRule.Nonzero };
-        var fill = this._owner.ShowAreaFill && complete && !highContrast;
+        var appearance = ChartPalette.Resolve(this._owner, series.Appearance);
+        var hollow = appearance.HollowWidth(this._owner, highContrast);
+        var fill = this._owner.ShowAreaFill && complete && !highContrast && hollow == 0;
         if (complete)
         {
             geometry.Figures.Add(Polygon(Array.ConvertAll(vertices, static point => point!.Value), fill));
@@ -200,15 +204,16 @@ internal sealed class SpiderChartPresenter
             }
         }
 
-        var color = brush.Color;
         var path = new Path
         {
             Data = geometry,
-            Stroke = brush,
-            StrokeThickness = 2,
+            Stroke = hollow > 0 && series.LineColor is null
+                ? (appearance.Palette ?? ChartPalette.GetEffectiveColors(this._owner)).CreateBrush(appearance.PaletteIndex ?? index, this._owner.ActualTheme)
+                : brush,
+            StrokeThickness = hollow > 0 ? hollow : 2,
             Stretch = Stretch.None,
             IsHitTestVisible = false,
-            Fill = fill ? new SolidColorBrush(series.FillColor ?? Color.FromArgb(42, color.R, color.G, color.B)) : null,
+            Fill = fill ? appearance.Fade(this.GetAreaBrush(series, index, brush.Color, appearance)) : null,
             HighContrastAdjustment = highContrast ? ElementHighContrastAdjustment.None : ElementHighContrastAdjustment.Application,
         };
         if (highContrast && index % 2 != 0)
@@ -226,8 +231,30 @@ internal sealed class SpiderChartPresenter
             IsHitTestVisible = false,
             HighContrastAdjustment = path.HighContrastAdjustment,
         };
+        if (!highContrast)
+        {
+            (markerPath.Fill, markerPath.Stroke, markerPath.StrokeThickness) = appearance.Paint(this._owner, brush);
+        }
+        ChartSelection.ApplyOutline(this._owner, markerPath, index, highContrast);
         this._plot.Children.Add(markerPath);
         this._cartesian.TrackSeriesVisual(markerPath, index);
+    }
+
+    private Brush GetAreaBrush(SpiderChartSeries series, int index, Color color, ChartAppearance appearance)
+    {
+        if (series.FillBrush is { } fill)
+        {
+            return fill;
+        }
+
+        if (series.LineColor is null && series.FillColor is null && appearance.FillColor is null
+            && (appearance.Palette ?? ChartPalette.GetEffectiveColors(this._owner)).GetAreaGradient(
+                appearance.PaletteIndex ?? index, this._owner.ActualTheme) is { } gradient)
+        {
+            return ChartColorSet.CreateGradient(gradient.Start, gradient.End, horizontal: false);
+        }
+
+        return new SolidColorBrush(series.FillColor ?? appearance.FillColor ?? Color.FromArgb(42, color.R, color.G, color.B));
     }
 
     private void DrawLabels(SpiderChartData data, double labelWidth, double height, double width, double opacity)
@@ -255,6 +282,31 @@ internal sealed class SpiderChartPresenter
             Canvas.SetTop(label, Math.Clamp(y, 0, Math.Max(0, height - size.Height)));
             this._plot.Children.Add(label);
         }
+    }
+
+    private int SeriesAt(int axis, Point pointer)
+    {
+        var data = this._owner.Data!;
+        var dimension = data.Axes[axis];
+        var dx = pointer.X - this._center.X;
+        var dy = pointer.Y - this._center.Y;
+        var radius = Math.Sqrt(dx * dx + dy * dy);
+        var closest = -1;
+        var distance = double.PositiveInfinity;
+        for (var index = 0; index < data.Series.Count; index++)
+        {
+            if (data.Series[index].Values[axis] is double value)
+            {
+                var delta = Math.Abs(this._radius * ChartScale.Normalize(value, dimension.Minimum, dimension.Maximum) - radius);
+                if (delta < distance)
+                {
+                    distance = delta;
+                    closest = index;
+                }
+            }
+        }
+
+        return closest;
     }
 
     private int HitTest(Point pointer)

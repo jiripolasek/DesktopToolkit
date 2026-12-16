@@ -103,10 +103,15 @@ public sealed partial class SankeyChart : Control
 
     private static void OnChartChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
-        var presenter = ((SankeyChart)sender)._presenter;
+        var chart = (SankeyChart)sender;
+        var presenter = chart._presenter;
         if (args.Property == DataProperty)
         {
-            presenter?.ClearInspection();
+            ChartSelection.OnDataChanged(chart, args.OldValue, args.NewValue);
+            if (!ChartInteractionGroup.HasPreview(chart))
+            {
+                presenter?.ClearInspection();
+            }
         }
 
         presenter?.Render();

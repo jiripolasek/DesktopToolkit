@@ -24,6 +24,9 @@ public sealed partial class ExampleCard : UserControl
     public static readonly DependencyProperty DescriptionProperty = DependencyProperty.Register(
         nameof(Description), typeof(string), typeof(ExampleCard), new PropertyMetadata(string.Empty));
 
+    public static readonly DependencyProperty SetupCommandProperty = DependencyProperty.Register(
+        nameof(SetupCommand), typeof(string), typeof(ExampleCard), new PropertyMetadata(string.Empty));
+
     public static readonly DependencyProperty ExampleProperty = DependencyProperty.Register(
         nameof(Example), typeof(object), typeof(ExampleCard), new PropertyMetadata(null));
 
@@ -53,6 +56,12 @@ public sealed partial class ExampleCard : UserControl
     {
         get => (string?)this.GetValue(DescriptionProperty) ?? string.Empty;
         set => this.SetValue(DescriptionProperty, value);
+    }
+
+    public string SetupCommand
+    {
+        get => (string?)this.GetValue(SetupCommandProperty) ?? string.Empty;
+        set => this.SetValue(SetupCommandProperty, value);
     }
 
     public object? Example { get => this.GetValue(ExampleProperty); set => this.SetValue(ExampleProperty, value); }
@@ -119,6 +128,8 @@ public sealed partial class ExampleCard : UserControl
     {
         return string.IsNullOrWhiteSpace(text) ? Visibility.Collapsed : Visibility.Visible;
     }
+
+    private bool HasSetupCommand(string text) => !string.IsNullOrWhiteSpace(text);
 
     private static void OnSidebarContentChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
@@ -229,21 +240,26 @@ public sealed partial class ExampleCard : UserControl
 
     private void OnCopySource(object sender, RoutedEventArgs args)
     {
-        if (this.SelectedSource is not { } source)
+        if (this.SelectedSource is { } source)
         {
-            return;
+            CopyText(source, this.CopySource);
         }
+    }
 
+    private void OnCopyCommand(object sender, RoutedEventArgs args) => CopyText(this.SetupCommand, (Button)sender);
+
+    private static void CopyText(string text, Button button)
+    {
         var data = new DataPackage();
-        data.SetText(source);
+        data.SetText(text);
         try
         {
             Clipboard.SetContent(data);
-            this.CopySource.Content = GalleryStrings.Shared.Get("Copied");
+            button.Content = GalleryStrings.Shared.Get("Copied");
         }
         catch (COMException)
         {
-            this.CopySource.Content = GalleryStrings.Shared.Get("CopyFailed");
+            button.Content = GalleryStrings.Shared.Get("CopyFailed");
         }
     }
 }

@@ -1,0 +1,50 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.SpiderActivityExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
+    <Grid
+        MaxWidth="412"
+        Padding="0,8"
+        ColumnDefinitions="76,*,76"
+        RowDefinitions="Auto,Auto,Auto">
+        <TextBlock
+            Grid.ColumnSpan="3"
+            Text="{x:Bind Labels[0]}"
+            TextAlignment="Center"
+            TextWrapping="Wrap" />
+        <TextBlock
+            Grid.Row="1"
+            Grid.Column="2"
+            VerticalAlignment="Center"
+            Text="{x:Bind Labels[1]}"
+            TextWrapping="Wrap" />
+        <TextBlock
+            Grid.Row="2"
+            Grid.ColumnSpan="3"
+            Text="{x:Bind Labels[2]}"
+            TextAlignment="Center"
+            TextWrapping="Wrap" />
+        <TextBlock
+            Grid.Row="1"
+            VerticalAlignment="Center"
+            Text="{x:Bind Labels[3]}"
+            TextAlignment="Right"
+            TextWrapping="Wrap" />
+        <Viewbox Grid.Row="1" Grid.Column="1">
+            <charts:SpiderChart
+                x:Name="ActivityChart"
+                Width="240"
+                Height="240"
+                Padding="0"
+                charts:ChartAxisAppearance.LineBrush="#A62DA44E"
+                AutomationProperties.Name="Contributions by activity type"
+                AxisOptions="{x:Bind Spokes}"
+                Background="Transparent"
+                BorderThickness="0"
+                Data="{x:Bind Activity}"
+                ShowAreaFill="True"
+                ShowLegend="False" />
+        </Viewbox>
+    </Grid>
+</Page>

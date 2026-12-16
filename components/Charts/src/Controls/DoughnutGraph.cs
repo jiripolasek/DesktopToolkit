@@ -27,8 +27,39 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 [TemplateVisualState(Name = "LegendBeside", GroupName = "LegendStates")]
 [TemplateVisualState(Name = "LegendAbove", GroupName = "LegendStates")]
 [TemplateVisualState(Name = "LegendStart", GroupName = "LegendStates")]
+[TemplateVisualState(Name = "DefaultCenter", GroupName = "CenterStates")]
+[TemplateVisualState(Name = "CustomCenter", GroupName = "CenterStates")]
 public sealed partial class DoughnutGraph : Control
 {
+    /// <summary>Identifies custom content for the center of the chart.</summary>
+    public static readonly DependencyProperty CenterContentProperty = DependencyProperty.Register(
+        nameof(CenterContent), typeof(object), typeof(DoughnutGraph), new PropertyMetadata(null, OnCenterChanged));
+
+    /// <summary>Identifies the data template for custom center content.</summary>
+    public static readonly DependencyProperty CenterContentTemplateProperty = DependencyProperty.Register(
+        nameof(CenterContentTemplate), typeof(DataTemplate), typeof(DoughnutGraph), new PropertyMetadata(null, OnCenterChanged));
+
+    /// <summary>Gets or sets content displayed in place of the default labels.</summary>
+    public object? CenterContent
+    {
+        get => this.GetValue(CenterContentProperty);
+        set => this.SetValue(CenterContentProperty, value);
+    }
+
+    /// <summary>Gets or sets the noninteractive center presentation.</summary>
+    public DataTemplate? CenterContentTemplate
+    {
+        [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
+        get => (DataTemplate?)this.GetValue(CenterContentTemplateProperty);
+        set => this.SetValue(CenterContentTemplateProperty, value);
+    }
+
+    private static void OnCenterChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
+        ((DoughnutGraph)sender).UpdateCenter();
+
+    private void UpdateCenter() => VisualStateManager.GoToState(
+        this, this.CenterContent is null && this.CenterContentTemplate is null ? "DefaultCenter" : "CustomCenter", false);
+
     private const string CanvasHostPartName = "PART_CanvasHost";
     private const string LegendPartName = "PART_Legend";
     private static readonly TimeSpan RenderInterval = TimeSpan.FromMilliseconds(1000d / 30d);
@@ -63,6 +94,18 @@ public sealed partial class DoughnutGraph : Control
     public static readonly DependencyProperty DataProperty = DependencyProperty.Register(
         nameof(Data), typeof(DoughnutGraphData), typeof(DoughnutGraph), new PropertyMetadata(null, OnDataChanged));
 
+    /// <summary>Identifies the SelectedOffset dependency property.</summary>
+    public static readonly DependencyProperty SelectedOffsetProperty = DependencyProperty.Register(
+        nameof(SelectedOffset), typeof(double), typeof(DoughnutGraph),
+        new PropertyMetadata(0d, static (sender, _) => ((DoughnutGraph)sender)._canvas?.Invalidate()));
+
+    /// <summary>Gets or sets the outward distance of a selected slice in effective pixels. The default is zero.</summary>
+    public double SelectedOffset
+    {
+        get => (double)this.GetValue(SelectedOffsetProperty);
+        set => this.SetValue(SelectedOffsetProperty, value);
+    }
+
     /// <summary>Identifies the <see cref="RingThickness"/> dependency property.</summary>
     public static readonly DependencyProperty RingThicknessProperty = DependencyProperty.Register(
         nameof(RingThickness), typeof(double), typeof(DoughnutGraph),
@@ -88,10 +131,14 @@ public sealed partial class DoughnutGraph : Control
     private readonly MonotonicClock _clock;
     private Grid? _canvasHost;
     private CanvasControl? _canvas;
+    private readonly Windows.UI.ViewManagement.AccessibilitySettings _accessibility = new();
+    private int _highlightedSeries = -1;
     private DoughnutSliceRenderer? _renderer;
     private DoughnutLegendPresenter? _legend;
     private ChartInspectorPresenter? _inspector;
     private DoughnutGraphSeries[] _seriesSnapshot = [];
+
+    internal int SeriesCount => this._seriesSnapshot.Length;
     private double[] _renderedValues = [];
     private double[] _rawValues = [];
     private double[] _displayedValues = [];
@@ -226,6 +273,14 @@ public sealed partial class DoughnutGraph : Control
         this.DefaultStyleKey = typeof(DoughnutGraph);
         WinUIResourceStrings.ObserveChanges(this, this.UpdateStrings);
         ChartLegend.RegisterCallbacks(this, static (sender, _) => ((DoughnutGraph)sender).RefreshLegend());
+        ChartPalette.RegisterCallbacks(this, (_, _) => this.RefreshColors());
+        this.RegisterPropertyChangedCallback(ChartSelection.SelectedIndexProperty, (_, _) =>
+        {
+            if (this.SelectedOffset > 0)
+            {
+                this._canvas?.Invalidate();
+            }
+        });
 
         this._animationTimer = new DispatcherTimer { Interval = RenderInterval, };
         this._animationTimer.Tick += this.OnAnimationTick;
@@ -401,7 +456,8 @@ public sealed partial class DoughnutGraph : Control
             }
         }
 
-        if (seriesChanged)
+        ChartSelection.OnDataChanged(chart, args.OldValue, data);
+        if (seriesChanged && (series.Count == 0 || !ChartInteractionGroup.HasPreview(chart)))
         {
             chart._inspector?.Clear();
         }
@@ -426,13 +482,15 @@ public sealed partial class DoughnutGraph : Control
         this.DestroyCanvas();
 
         base.OnApplyTemplate();
+        this.UpdateCenter();
 
         this._canvasHost = this.GetTemplateChild(CanvasHostPartName) as Grid;
         if (this._canvasHost is not null)
         {
             this._inspector = new ChartInspectorPresenter(
                 this, this._canvasHost, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup, () => this._renderedValues.Length,
-                this.HitTestSlice, this.ReadSlice, readContext: this.ReadContext);
+                this.HitTestSlice, this.ReadSlice, readContext: this.ReadContext,
+                series: new(this, () => this._seriesSnapshot.Length, this.HighlightLegendSeries));
         }
 
         var legend = this.GetTemplateChild(LegendPartName) as ScrollViewer;
@@ -497,6 +555,7 @@ public sealed partial class DoughnutGraph : Control
 
     private void HighlightLegendSeries(int index)
     {
+        this._highlightedSeries = index;
         if (this._renderer is not null)
         {
             this._renderer.HighlightedSeries = index;
@@ -621,35 +680,46 @@ public sealed partial class DoughnutGraph : Control
             trackColor = this._effectiveTrackColor;
         }
 
+        if (this._renderer is not null)
+        {
+            this._renderer.Selection = ChartSelection.CanvasSelection(this, this._accessibility.HighContrast);
+            this._renderer.SelectedIndex = ChartSelection.GetSelectedIndex(this);
+            this._renderer.SelectedOffset = this.SelectedOffset;
+            this._renderer.HighContrast = this._accessibility.HighContrast;
+            this._renderer.Appearance = ChartPalette.GetAppearance(this);
+            this._renderer.IsOutlineOnly = ChartPalette.GetIsOutlineOnly(this);
+            this._renderer.OutlineThickness = ChartPalette.GetOutlineThickness(this);
+        }
+
         this._renderer?.Draw(
             sender, args.DrawingSession, new Vector2((float)sender.ActualWidth, (float)sender.ActualHeight), this.Mode, series, values,
-            ringThickness, gapAngle, trackColor);
+            ringThickness, gapAngle, trackColor, this.Palette, this.ActualTheme, ChartPalette.GetCanvasOutline(this, this._accessibility.HighContrast));
         this._renderedValues = values;
         this._inspector?.Refresh();
     }
 
     private int HitTestSlice(Point point)
     {
-        return DoughnutSliceRenderer.HitTest(
+        return this._renderer?.HitTest(
             new Vector2((float)point.X, (float)point.Y), this.GetPlotSize(), this.Mode, this._renderedValues, this.RingThickness,
-            this.GapAngle);
+            this.GapAngle) ?? -1;
     }
 
     private ChartInspectionItem? ReadSlice(int index)
     {
-        var anchor = DoughnutSliceRenderer.GetAnchor(index, this.GetPlotSize(), this.Mode, this._renderedValues, this.RingThickness);
+        var anchor = this._renderer?.GetAnchor(index, this.GetPlotSize(), this.Mode, this._renderedValues, this.RingThickness);
         if (anchor is not Vector2 position || index >= this._rawValues.Length)
         {
             return null;
         }
 
         string name;
-        Color color;
+        DoughnutGraphSeries slice;
         double share;
         lock (this._syncRoot)
         {
             name = this._series[index].Name;
-            color = this._series[index].Color;
+            slice = this._series[index];
             share = this._animationTargetValues[index];
         }
 
@@ -662,7 +732,7 @@ public sealed partial class DoughnutGraph : Control
         var percent = share.ToString("P1", CultureInfo.CurrentCulture);
         return new ChartInspectionItem(
                 new Point(position.X, position.Y), WinUIResourceStrings.FormatDefault("SliceDescriptionFormat", name, raw, percent))
-            .WithSwatch(new SolidColorBrush(color));
+            .WithSwatch(this.SliceBrush(slice, index));
     }
 
     private ChartContextValue[] ReadContext(int index)
@@ -756,7 +826,7 @@ public sealed partial class DoughnutGraph : Control
         };
         canvas.Draw += this.OnCanvasDraw;
 
-        this._renderer = new DoughnutSliceRenderer();
+        this._renderer = new DoughnutSliceRenderer { HighlightedSeries = this._highlightedSeries };
         this._canvas = canvas;
         this._canvasHost.Children.Insert(0, canvas);
         canvas.Invalidate();
@@ -783,6 +853,22 @@ public sealed partial class DoughnutGraph : Control
     private void OnActualThemeChanged(FrameworkElement sender, object args)
     {
         this.UpdateEffectiveTrackColor();
+        this.RefreshColors();
+    }
+
+    internal ChartColorSet? Palette => this._accessibility.HighContrast ? null : ChartPalette.GetAppearance(this)?.Palette ?? ChartPalette.GetColors(this);
+
+    internal Brush SliceBrush(DoughnutGraphSeries slice, int index)
+    {
+        var style = this._accessibility.HighContrast ? ChartAppearance.Empty : ChartPalette.Resolve(this, slice.Appearance);
+        var brush = style.FillColor is { } color ? new SolidColorBrush(color)
+            : (style.Palette ?? this.Palette)?.CreateBrush(style.PaletteIndex ?? index, this.ActualTheme) ?? new SolidColorBrush(slice.Color);
+        return style.FillOpacity is null || style.HollowWidth(this, this._accessibility.HighContrast) > 0 ? brush : style.Fade(brush);
+    }
+
+    private void RefreshColors()
+    {
+        this.RefreshLegend();
         this._canvas?.Invalidate();
     }
 

@@ -35,7 +35,8 @@ internal sealed record GalleryDestination(
     Type PageType,
     string? Glyph = null,
     string? ComponentId = null,
-    bool IsExperimental = false)
+    bool IsExperimental = false,
+    bool UseFrameMargin = false)
 {
     public string Id => this.ComponentId ?? this.PageType.Name;
 
@@ -291,27 +292,30 @@ internal sealed class GalleryCatalog
 
     private GalleryDestination[] Styles { get; } =
     [
-        new("PillSearchBox", typeof(PillSearchBoxStylePage), "\uE721"),
-        new("StoreNavigationView", typeof(StoreNavigationViewStylePage), "\uE700"),
+        new("PillSearchBox", typeof(PillSearchBoxStylePage), "\uE721", UseFrameMargin: true),
+        new("StoreNavigationView", typeof(StoreNavigationViewStylePage), "\uE700", UseFrameMargin: true),
     ];
 
     private GalleryDestination[] Charts { get; } =
     [
-        new("LiveAreaGraph", typeof(LiveAreaGraphPage)),
+        new("Charts", typeof(ChartsOverviewPage), "\uE9D9"),
         new("LineChart", typeof(LineChartPage)),
+        new("LiveAreaGraph", typeof(LiveAreaGraphPage)),
+        new("BarChart", typeof(BarChartPage)),
         new("ScatterChart", typeof(ScatterChartPage)),
         new("SpiderChart", typeof(SpiderChartPage)),
         new("HeatmapChart", typeof(HeatmapChartPage)),
-        new("SankeyChart", typeof(SankeyChartPage)),
+        new("Doughnut", typeof(DoughnutGraphPage)),
         new("FunnelChart", typeof(FunnelChartPage)),
+        new("SankeyChart", typeof(SankeyChartPage)),
         new("Treemap", typeof(TreemapChartPage)),
         new("Icicle", typeof(IcicleChartPage)),
         new("Sunburst", typeof(SunburstChartPage)),
-        new("BarChart", typeof(BarChartPage)),
         new("UsageBar", typeof(VerticalUsageBarPage)),
         new("RadialGauge", typeof(RadialGaugePage)),
-        new("Doughnut", typeof(DoughnutGraphPage)),
+        new("ChartPalettes", typeof(ChartPalettesPage), "\uE790"),
         new("ChartLegends", typeof(ChartLegendsPage), "\uE8FD"),
+        new("ChartInteractions", typeof(ChartInteractionsPage), "\uE962"),
     ];
 
     private GalleryDestination[] Scenarios { get; } =
@@ -342,12 +346,6 @@ internal sealed class GalleryCatalog
         [
             .. controls,
             .. this.Styles,
-            this.Charts.Single(chart => chart.PageType == typeof(LineChartPage)) with
-            {
-                Title = Strings.Get("SectionCharts"),
-                EnglishTitle = Strings.English("SectionCharts"),
-                SearchTerms = Strings.Get("ChartsSearchTerms") + " " + Strings.English("ChartsSearchTerms"),
-            },
             .. this.Charts,
             .. this.Scenarios,
         ];
@@ -361,13 +359,18 @@ internal sealed class GalleryCatalog
             return [];
         }
 
+        var term = query.Trim();
         return this.SearchDestinations
             .Where(destination => words.All(word =>
                 destination.DisplayTitle.Contains(word, StringComparison.OrdinalIgnoreCase)
                 || destination.EnglishTitle.Contains(word, StringComparison.OrdinalIgnoreCase)
-                || destination.SearchTerms.Contains(word, StringComparison.OrdinalIgnoreCase))).OrderByDescending(destination =>
-                destination.Title.Equals(query.Trim(), StringComparison.OrdinalIgnoreCase)
-                || destination.EnglishTitle.Equals(query.Trim(), StringComparison.OrdinalIgnoreCase)
-                || destination.DisplayTitle.Equals(query.Trim(), StringComparison.OrdinalIgnoreCase));
+                || destination.SearchTerms.Contains(word, StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(destination =>
+                destination.Title.Equals(term, StringComparison.OrdinalIgnoreCase)
+                || destination.EnglishTitle.Equals(term, StringComparison.OrdinalIgnoreCase)
+                || destination.DisplayTitle.Equals(term, StringComparison.OrdinalIgnoreCase)
+                || (destination.PageType == typeof(ChartsOverviewPage)
+                    && (Strings.Get("SectionCharts").Equals(term, StringComparison.OrdinalIgnoreCase)
+                        || Strings.English("SectionCharts").Equals(term, StringComparison.OrdinalIgnoreCase))));
     }
 }

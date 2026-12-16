@@ -16,9 +16,32 @@ public sealed partial class LineChartPage : Page
 
     public LineChartData NumericData { get; } = new(
     [
-        new LineChartSeries("Before tuning", [new(0, 32), new(10, 39), new(40, null), new(70, 92), new(100, 110)]),
+        new LineChartSeries("Before tuning", [new(0, 32), new(10, 39), new(40, 66), new(70, 92), new(100, 110)]),
         new LineChartSeries("After tuning", [new(0, 21), new(20, 29), new(50, 41), new(80, 64), new(100, 76)]),
     ]);
+
+    private bool ZoomEnabled(bool? enabled) => enabled == true;
+
+    private LineChartData GetNumericData(bool? missing)
+    {
+        if (missing != true)
+        {
+            return this.NumericData;
+        }
+
+        return new LineChartData([
+            new LineChartSeries("Before tuning", [new(0, 32), new(10, 39), new(40, null), new(70, 92), new(100, 110)]),
+            this.NumericData.Series[1],
+        ]);
+    }
+
+    private void OnFit(object sender, RoutedEventArgs args)
+    {
+        this.NumericChart.ClearSelection();
+        this.NumericChart.ResetViewport();
+    }
+
+    private void OnOpenMemory(object sender, RoutedEventArgs args) => this.Frame?.Navigate(typeof(MemoryAnalysisPage));
 
     public LineChartData TemperatureData { get; } = CreateTemperatureData();
 
@@ -30,6 +53,10 @@ public sealed partial class LineChartPage : Page
 
     public LineChartData RequestData { get; } = CreateRequestData();
 
+    public ChartColorSet StackedColors { get; } = ChartPalette.Papaya;
+
+    public ChartColorSet TemperatureColors { get; } = ChartPalette.Sunset;
+
     public LineChartPage()
     {
         this.InitializeComponent();
@@ -38,9 +65,27 @@ public sealed partial class LineChartPage : Page
         ChartContextMenu.SetProvider(this.TemperatureChart, ChartDetailsMenuProvider.Instance);
         this.NumericExample.Xaml = """
                                    <StackPanel Spacing="12">
+                                       <StackPanel.Resources>
+                                           <DataTemplate x:Key="LatencyLegendTemplate" x:DataType="charts:ChartLegendItem">
+                                               <StackPanel Orientation="Horizontal" Spacing="6">
+                                                   <Border
+                                                       Width="8"
+                                                       Height="8"
+                                                       VerticalAlignment="Center"
+                                                       Background="{x:Bind Fill, Mode=OneWay}"
+                                                       CornerRadius="4" />
+                                                   <TextBlock Text="{x:Bind Name, Mode=OneWay}" />
+                                               </StackPanel>
+                                           </DataTemplate>
+                                           <DataTemplate x:Key="LatencyInspectorTemplate" x:DataType="charts:ChartInspectionContent">
+                                               <TextBlock Text="{x:Bind Text, Mode=OneWay}" TextWrapping="Wrap" />
+                                           </DataTemplate>
+                                       </StackPanel.Resources>
                                        <charts:LineChart Height="250" Data="{x:Bind NumericData}"
                                            YAxis="{x:Bind GetLatencyAxis(LatencyBudgetSwitch.IsOn, YAxisLabelsSwitch.IsOn), Mode=OneWay}"
-                                           IsViewportInteractionEnabled="True" IsSelectionEnabled="True"
+                                           IsViewportInteractionEnabled="True" IsSelectionEnabled="True" IsZoomEnabled="True"
+                                           charts:ChartLegend.ItemTemplate="{StaticResource LatencyLegendTemplate}"
+                                           charts:ChartInspection.ContentTemplate="{StaticResource LatencyInspectorTemplate}"
                                            XValueFormat="0' r/s'" ValueFormat="0' ms'"
                                            AutomationProperties.Name="Latency by request rate" />
                                        <ToggleSwitch x:Name="LatencyBudgetSwitch" Header="Latency budget" IsOn="True" />
@@ -56,7 +101,7 @@ public sealed partial class LineChartPage : Page
                                      public LineChartData NumericData { get; } = new(
                                      [
                                          new LineChartSeries("Before tuning",
-                                             [new(0, 32), new(10, 39), new(40, null), new(70, 92), new(100, 110)]),
+                                             [new(0, 32), new(10, 39), new(40, 66), new(70, 92), new(100, 110)]),
                                          new LineChartSeries("After tuning",
                                              [new(0, 21), new(20, 29), new(50, 41), new(80, 64), new(100, 76)]),
                                      ]);
@@ -91,6 +136,8 @@ public sealed partial class LineChartPage : Page
                                     <charts:LineChart x:Name="TemperatureChart" Height="250" Data="{x:Bind TemperatureData}"
                                         Milestones="{x:Bind TemperatureMilestones}"
                                         charts:ChartLegend.ValueMode="Value" charts:ChartLegend.HighlightOnHover="True"
+                                        charts:ChartPalette.Colors="{x:Bind TemperatureColors}"
+                                        charts:ChartSelection.HighlightOnHover="True" charts:ChartSelection.HoverEffect="Emphasize"
                                         XValueFormat="HH:mm" ValueFormat="0.#' C'" ShowAreaFill="True"
                                         AutomationProperties.Name="Sensor temperatures over one hour in UTC" />
                                     <ToggleSwitch Header="Interpolation" OffContent="Straight" OnContent="Monotone"
@@ -98,6 +145,8 @@ public sealed partial class LineChartPage : Page
                                 </StackPanel>
                                 """;
         this.TimeExample.CSharp = """
+                                  public ChartColorSet TemperatureColors { get; } = ChartPalette.Sunset;
+
                                   private static readonly DateTimeOffset TemperatureStart = new(2026, 1, 12, 9, 0, 0, TimeSpan.Zero);
 
                                   public LineChartData TemperatureData { get; } = CreateTemperatureData();
@@ -129,10 +178,12 @@ public sealed partial class LineChartPage : Page
                                   """;
         this.StackedExample.Xaml = """
                                    <charts:LineChart Height="250" Mode="StackedArea" Interpolation="Monotone"
+                                       charts:ChartPalette.Colors="{x:Bind StackedColors}"
                                        Data="{x:Bind RequestData}" XValueFormat="HH:mm" ValueFormat="0"
                                        AutomationProperties.Name="Stacked hourly requests by service in UTC" />
                                    """;
         this.StackedExample.CSharp = """
+                                     public ChartColorSet StackedColors { get; } = ChartPalette.Papaya;
                                      public LineChartData RequestData { get; } = CreateRequestData();
 
                                      private static LineChartData CreateRequestData()
@@ -209,7 +260,7 @@ public sealed partial class LineChartPage : Page
         this.TemperatureChart.ShowAreaFill = ((CheckBox)sender).IsChecked == true;
     }
 
-    private static LineChartData CreateRequestData()
+    internal static LineChartData CreateRequestData(bool includeGaps = true)
     {
         var start = new DateTimeOffset(2026, 1, 12, 8, 0, 0, TimeSpan.Zero);
 
@@ -221,8 +272,8 @@ public sealed partial class LineChartPage : Page
         return new LineChartData(
         [
             Hours("Static assets", [28, 32, 30, 34, 36, 33, 39, 42, 38]),
-            Hours("API", [13, 18, 20, null, 17, 22, 23, 19, 22]),
-            Hours("Media", [8, 12, 10, 14, 12, 9, null, 14, 11]),
+            Hours("API", [13, 18, 20, includeGaps ? null : 19, 17, 22, 23, 19, 22]),
+            Hours("Media", [8, 12, 10, 14, 12, 9, includeGaps ? null : 11, 14, 11]),
         ]);
     }
 

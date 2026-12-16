@@ -203,7 +203,7 @@ public sealed partial class BarChart : Control
     {
         this.DefaultStyleKey = typeof(BarChart);
         WinUIResourceStrings.ObserveChanges(this, () => this._presenter?.Render());
-        this.RegisterPropertyChangedCallback(ChartPalette.ColorsProperty, this.OnAppearanceChanged);
+        ChartPalette.RegisterCallbacks(this, this.OnAppearanceChanged);
         ChartAxisAppearance.RegisterCallbacks(this, this.OnAppearanceChanged);
         ChartLegend.RegisterCallbacks(this, this.OnAppearanceChanged);
         this.ActualThemeChanged += (_, _) => this._presenter?.Render();
@@ -241,6 +241,11 @@ public sealed partial class BarChart : Control
 
     private static void OnPlotPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
+        if (args.Property == DataProperty)
+        {
+            ChartSelection.OnDataChanged((BarChart)sender, args.OldValue, args.NewValue);
+        }
+
         var presenter = ((BarChart)sender)._presenter;
         if (args.Property == ModeProperty)
         {

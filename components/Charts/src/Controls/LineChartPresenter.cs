@@ -21,14 +21,19 @@ internal sealed class LineChartPresenter
 {
     private readonly LineChart _owner;
     private readonly Canvas _plot;
+    private readonly ChartMark _markLabels;
     private readonly CartesianPlotPresenter _cartesian;
     private readonly TextBlock? _details;
     private readonly ChartInspectorPresenter _inspector;
     private readonly LineChartViewportInput _viewportInput;
     private readonly AccessibilitySettings _accessibility = new();
     private readonly UISettings _settings = new();
+    private int[] _visibleSeries = [];
     private readonly List<PlottedPoint> _points = [];
+    private Path? _pointSelection;
+    private readonly List<TraceSegment> _segments = [];
     private readonly List<int> _columns = [];
+    private readonly List<(int Series, Path Trace, double Thickness)> _traces = [];
 
     private readonly Line _guide = new()
     {
@@ -63,6 +68,7 @@ internal sealed class LineChartPresenter
     {
         this._owner = owner;
         this._plot = plot;
+        this._markLabels = new ChartMark(plot, owner);
         this._cartesian = new CartesianPlotPresenter(owner, plot, legend);
         this._details = details;
         this._guide.RenderTransform = this._guideOffset;
@@ -75,17 +81,18 @@ internal sealed class LineChartPresenter
         this._selectionFence.Children.Add(this._selectionEnd);
         this._selectionFence.Children.Add(this._startGrip);
         this._selectionFence.Children.Add(this._endGrip);
-        this._guideTimer = owner.DispatcherQueue.CreateTimer();
+        this._guideTimer = ChartTimer.Create(owner.DispatcherQueue, this, static (presenter, timer, args) => presenter.OnGuideTick(timer, args));
         this._guideTimer.Interval = TimeSpan.FromMilliseconds(16);
         this._guideTimer.IsRepeating = true;
-        this._guideTimer.Tick += this.OnGuideTick;
         plot.SizeChanged += this.OnSizeChanged;
         this._viewportInput = new LineChartViewportInput(
             owner, plot, () => this._plotBounds, this.ClearInspection, this.GetRangeBetween,
             () => this.GetSelectionBounds(this._owner.SelectedRange), owner.SetSelectionPreview);
         this._inspector = new ChartInspectorPresenter(
             owner, plot, popup, () => this._columns.Count, this.HitTest, this.ReadColumn, this.HighlightColumn, details,
-            readContext: this.ReadContext);
+            readContext: this.ReadContext,
+            series: new(owner, () => owner.Data?.Series.Count ?? 0, this._cartesian.HighlightSeries,
+                pointAt: this.PointAt, emphasize: this.Emphasize, traceHitTest: this.SeriesAt), linkedIndex: this.LinkedColumn);
     }
 
     public void Detach()
@@ -95,7 +102,6 @@ internal sealed class LineChartPresenter
         this._plot.SizeChanged -= this.OnSizeChanged;
         this._inspector.Detach();
         this.HideGuide();
-        this._guideTimer.Tick -= this.OnGuideTick;
     }
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs e)
@@ -107,6 +113,8 @@ internal sealed class LineChartPresenter
     {
         this._viewportInput.CancelGesture();
     }
+
+    internal bool HasViewportGesture => this._viewportInput.IsInteracting || this._owner.SelectedRange is not null;
 
     public void CancelSelectionDrag()
     {
@@ -142,17 +150,25 @@ internal sealed class LineChartPresenter
         this._renderedXAxis = null;
         this._viewportInput.RefreshCursor();
         this.HideGuide();
+        this._markLabels.Reset();
         this._plot.Children.Clear();
+        this._pointSelection = null;
         this._cartesian.ClearSeriesVisuals();
+        var focus = this._inspector.FocusedIndex;
+        var previous = (uint)focus < (uint)this._columns.Count ? this._points[this._columns[focus]] : (PlottedPoint?)null;
+        this._segments.Clear();
         this._points.Clear();
         this._columns.Clear();
+        this._traces.Clear();
         this._markers.Children.Clear();
         this._plotMessage = null;
         var data = this._owner.Data;
-        if (this._boundsData != data)
+        var visible = ChartSeriesVisibility.VisibleIndices(this._owner, data?.Series.Count ?? 0);
+        if (this._boundsData != data || !this._visibleSeries.SequenceEqual(visible))
         {
+            this._visibleSeries = visible;
             this._boundsData = data;
-            this._dataBounds = data is null ? default : GetBounds(data);
+            this._dataBounds = data is null ? default : GetBounds(data, visible);
         }
 
         var width = this._plot.ActualWidth;
@@ -170,9 +186,10 @@ internal sealed class LineChartPresenter
         var brushes = new SolidColorBrush[data.Series.Count];
         for (var index = 0; index < brushes.Length; index++)
         {
+            var appearance = ChartPalette.Resolve(this._owner, data.Series[index].Appearance);
             var color = highContrast
                 ? this._settings.UIElementColor(index % 2 == 0 ? UIElementType.WindowText : UIElementType.Highlight)
-                : data.Series[index].LineColor ?? palette.GetColor(index, theme);
+                : data.Series[index].LineColor ?? (appearance.Palette ?? palette).GetColor(appearance.PaletteIndex ?? index, theme);
             brushes[index] = new SolidColorBrush(color);
         }
 
@@ -191,8 +208,10 @@ internal sealed class LineChartPresenter
 
         this._plot.Clip = new RectangleGeometry { Rect = new Rect(0, 0, width, height) };
         var stacked = this._owner.Mode == LineChartMode.StackedArea;
-        var stack = stacked ? data.Stack : null;
-        if (stacked && stack is null)
+        var stack = stacked && visible.Length != 0
+            ? visible.Length == data.Series.Count ? data.Stack : LineChartStack.CreateVisible(data, visible)
+            : null;
+        if (stacked && stack is null && visible.Length != 0)
         {
             this._plotMessage = WinUIResourceStrings.Get("StackedAreaNeedsMatchingCoordinates");
             this.ClearInspection();
@@ -221,14 +240,12 @@ internal sealed class LineChartPresenter
         }
         else
         {
-            xScale = data.IsTimeBased ? ChartScale.ForTime(xMax, xIntervals) : ChartScale.ForAxis(xMin, xMax, xIntervals, xOptions);
+            xScale = data.IsTimeBased ? ChartScale.ForTime(xMin, xMax, xIntervals) : ChartScale.ForAxis(xMin, xMax, xIntervals, xOptions);
         }
 
         var yScale = ChartScale.ForAxis(stack?.Minimum ?? yMin, stack?.Maximum ?? yMax, yIntervals, yOptions);
-        var labelMinimum = this._hasViewport ? xScale.Minimum : 0;
-        var labelMaximum = this._hasViewport ? xScale.Maximum : xMax;
         if (this._cartesian.DrawAxes(
-                xScale, yScale, x => this.FormatAxisX(data, x, labelMinimum, labelMaximum),
+                xScale, yScale, x => this.FormatAxisX(data, x, xScale.Minimum, xScale.Maximum),
                 y => FormatNumber(y, yOptions?.TickLabelFormat ?? this._owner.ValueFormat), this._owner.ShowGrid, xOptions, yOptions) is not
             { } layout)
         {
@@ -237,16 +254,20 @@ internal sealed class LineChartPresenter
         }
 
         this._plotBounds = layout.Bounds;
+        ChartReferenceBand.Draw(this._plot, this._owner, layout.Bounds, xScale, xOptions, true, highContrast, yScale,
+            data.IsTimeBased ? data.TimeOriginTicks : null);
+        ChartReferenceBand.Draw(this._plot, this._owner, layout.Bounds, yScale, yOptions, false, highContrast, data.IsTimeBased ? null : xScale);
         this._renderedXAxis = layout.X;
-        for (var index = 0; index < data.Series.Count; index++)
+        for (var slot = 0; slot < visible.Length; slot++)
         {
+            var index = visible[slot];
             if (stack is null)
             {
                 this.DrawSeries(data, index, brushes[index], layout, highContrast);
             }
             else
             {
-                this.DrawStackedSeries(data.Series[index], stack.Layers[index], index, brushes[index], layout, highContrast);
+                this.DrawStackedSeries(data.Series[index], stack.Layers[slot], index, brushes[index], layout, highContrast);
             }
         }
 
@@ -259,11 +280,13 @@ internal sealed class LineChartPresenter
             var order = left.Source.X is double x
                 ? x.CompareTo(right.Source.X!.Value)
                 : left.Source.Timestamp!.Value.CompareTo(right.Source.Timestamp!.Value);
-            return order != 0 ? order : left.Series.CompareTo(right.Series);
+            return order != 0 ? order : left.Series != right.Series
+                ? left.Series.CompareTo(right.Series) : left.SourceIndex.CompareTo(right.SourceIndex);
         });
+        var individual = ChartSelection.GetUnit(this._owner) == ChartSelectionUnit.DataPoint;
         for (var index = 0; index < this._points.Count; index++)
         {
-            if (index == 0
+            if (individual || index == 0
                 || this._points[index].Source.X != this._points[index - 1].Source.X
                 || this._points[index].Source.Timestamp != this._points[index - 1].Source.Timestamp)
             {
@@ -271,6 +294,37 @@ internal sealed class LineChartPresenter
             }
         }
 
+        var selector = highContrast ? null : ChartPalette.GetAppearanceSelector(this._owner);
+        var styles = data.Series.Select(item => ChartPalette.Resolve(this._owner, item.Appearance)).ToArray();
+        for (var i = 0; i < this._points.Count; i++)
+        {
+            var point = this._points[i];
+            var rule = selector?.Invoke(ChartDataPoint.At(this._owner, point.Series, point.SourceIndex)!.Context);
+            var style = ChartAppearance.Resolve(ChartAppearance.Resolve(styles[point.Series], rule), point.Source.Appearance);
+            var radius = (style.MarkerSize ?? 6) / 2;
+            this._points[i] = point with { Radius = radius, Shape = style.MarkerShape };
+            if (style.MarkerShape.HasValue || style.MarkerSize.HasValue || rule is not null || point.Source.Appearance is not null)
+            {
+                Brush fill = !highContrast && (style.FillColor.HasValue || style.Palette is not null || style.PaletteIndex.HasValue)
+                    ? style.CreateBrush(palette, point.Series, theme) : point.Brush;
+                var marker = new Path { Data = ChartMark.Geometry(point.Coordinate, radius, style.MarkerShape), Fill = fill, IsHitTestVisible = false };
+                if (!highContrast)
+                {
+                    (marker.Fill, marker.Stroke, marker.StrokeThickness) = style.Paint(this._owner, fill);
+                }
+
+                this._plot.Children.Add(marker);
+                this._cartesian.TrackSeriesVisual(marker, point.Series);
+            }
+
+            if (style.LabelPosition is > ChartLabelPosition.None)
+            {
+                this._markLabels.Label(style.LabelPosition, new Rect(point.Coordinate.X - radius, point.Coordinate.Y - radius, 2 * radius, 2 * radius),
+                    layout.Bounds, FormatNumber(point.Source.Y!.Value, this._owner.ValueFormat));
+            }
+        }
+
+        this.RefreshPointSelection();
         this._guide.Y1 = this._plotBounds.Top;
         this._guide.Y2 = this._plotBounds.Bottom;
         this._guide.Stroke = this._owner.Foreground;
@@ -278,7 +332,7 @@ internal sealed class LineChartPresenter
         this._plot.Children.Add(this._markers);
         this.RefreshSelection();
         this.UpdateDetails(null);
-        this._inspector.Refresh();
+        this._inspector.Refresh(previous is { } item ? this.FindColumn(item.Source, item.Series, item.SourceIndex) : -1);
     }
 
     private LineChartViewport? GetRangeBetween(double firstX, double lastX)
@@ -355,6 +409,20 @@ internal sealed class LineChartPresenter
             grip.Height = Math.Min(22, bounds.Height);
             Canvas.SetLeft(grip, x - grip.Width / 2);
             Canvas.SetTop(grip, (bounds.Height - grip.Height) / 2);
+        }
+    }
+
+    internal void RefreshPointSelection() =>
+        ChartSelection.UpdateMarkers(this._owner, this._plot, ref this._pointSelection, this._accessibility.HighContrast, this.SelectedMarkers);
+
+    private IEnumerable<(Point Center, double Radius)> SelectedMarkers(ChartSelectionModel model)
+    {
+        foreach (var point in this._points)
+        {
+            if (model.Contains(point.Series, point.SourceIndex))
+            {
+                yield return (point.Coordinate, point.Radius + 3);
+            }
         }
     }
 
@@ -501,6 +569,151 @@ internal sealed class LineChartPresenter
         this._guide.Visibility = Visibility.Collapsed;
     }
 
+    private void Emphasize(int series)
+    {
+        foreach (var (index, trace, width) in this._traces)
+        {
+            trace.StrokeThickness = width + (ChartSelection.IsEmphasized(this._owner, index) ? 1.5 : 0);
+        }
+    }
+
+    private int LinkedColumn(ChartDataPoint point) => point.Context.Item is LineChartPoint sample
+        && point.SeriesIndex is int series && point.Index is int index ? this.FindColumn(sample, series, index) : -1;
+
+    private int FindColumn(LineChartPoint sample, int series, int sourceIndex)
+    {
+        // Columns are ordered by X. Equal X values can occupy separate columns in point mode.
+        var low = 0;
+        var high = this._columns.Count;
+        while (low < high)
+        {
+            var middle = low + (high - low) / 2;
+            var other = this._points[this._columns[middle]].Source;
+            if (other.X < sample.X || other.Timestamp < sample.Timestamp)
+            {
+                low = middle + 1;
+            }
+            else
+            {
+                high = middle;
+            }
+        }
+
+        for (var column = low; column < this._columns.Count; column++)
+        {
+            for (var i = this._columns[column]; i < this.GetEnd(column); i++)
+            {
+                var match = this._points[i];
+                if (match.Source.X != sample.X || match.Source.Timestamp != sample.Timestamp)
+                {
+                    return -1;
+                }
+
+                if (match.Series == series && match.SourceIndex == sourceIndex)
+                {
+                    return column;
+                }
+            }
+        }
+
+        return -1;
+    }
+
+    private ChartDataPoint? PointAt(int column, Point? pointer)
+    {
+        var hit = this._columns[column];
+        var point = this._points[hit];
+        if (pointer is { } position)
+        {
+            for (var index = hit + 1; index < this.GetEnd(column); index++)
+            {
+                if (Math.Abs(position.Y - this._points[index].Coordinate.Y) < Math.Abs(position.Y - point.Coordinate.Y))
+                {
+                    point = this._points[index];
+                }
+            }
+
+            var x = point.Coordinate.X - position.X;
+            var y = point.Coordinate.Y - position.Y;
+            if (ChartMark.HitRadius(point.Radius, point.Shape, -x, -y) > 9)
+            {
+                return null;
+            }
+        }
+
+        return ChartDataPoint.At(this._owner, point.Series, point.SourceIndex);
+    }
+
+    private readonly record struct TraceSegment(Point Start, Point End, double? From, double? To, int Series,
+        (double First, double Second)? Controls);
+
+    private int SeriesAt(Point position)
+    {
+        if (this._viewportInput.IsInteracting || !this._plotBounds.Contains(position))
+        {
+            return -1;
+        }
+
+        var closest = -1;
+        var distance = double.PositiveInfinity;
+        var filled = -1;
+        foreach (var (start, end, from, to, series, controls) in this._segments)
+        {
+            if (position.X < start.X - 8 || position.X > end.X + 8)
+            {
+                continue;
+            }
+
+            var span = end.X - start.X;
+            var t = span == 0 ? 0d : Math.Clamp((position.X - start.X) / span, 0, 1);
+            var u = 1 - t;
+            // Both cubic renderers place the X controls at one and two thirds.
+            var y = span == 0 ? Math.Clamp(position.Y, Math.Min(start.Y, end.Y), Math.Max(start.Y, end.Y))
+                : controls is { } curve
+                    ? u * u * u * start.Y + 3 * u * t * (u * curve.First + t * curve.Second) + t * t * t * end.Y
+                    : start.Y + t * (end.Y - start.Y);
+            var dx = position.X - (start.X + t * span);
+            var dy = position.Y - y;
+            var delta = dx * dx + dy * dy;
+            if (delta <= 64 && delta < distance)
+            {
+                closest = series;
+                distance = delta;
+            }
+
+            if (span > 0 && from is double first && to is double last && position.X >= start.X && position.X <= end.X)
+            {
+                var fraction = controls.HasValue ? t * t * (3 - 2 * t) : t;
+                var baseline = first + fraction * (last - first);
+                if (position.Y >= Math.Min(y, baseline) && position.Y <= Math.Max(y, baseline))
+                {
+                    filled = series;
+                }
+            }
+        }
+
+        return distance <= 4 || filled < 0 ? closest : filled;
+    }
+
+    private void TrackRun(List<Point> run, int series, List<Point>? baseline = null, double? zero = null, MonotoneSegment[]? curve = null)
+    {
+        var smoothStack = baseline is not null && this._owner.Interpolation == LineChartInterpolation.Monotone;
+        if (ChartPalette.Resolve(this._owner, this._owner.Data!.Series[series].Appearance)
+            .HollowWidth(this._owner, this._accessibility.HighContrast) > 0)
+        {
+            baseline = null;
+            zero = null;
+        }
+
+        for (var i = 0; i < (run.Count == 1 ? 1 : run.Count - 1); i++)
+        {
+            var next = Math.Min(i + 1, run.Count - 1);
+            (double, double)? controls = smoothStack ? (run[i].Y, run[next].Y)
+                : curve is not null ? (curve[i].Control1.Y, curve[i].Control2.Y) : null;
+            this._segments.Add(new(run[i], run[next], baseline?[i].Y ?? zero, baseline?[next].Y ?? zero, series, controls));
+        }
+    }
+
     private int HitTest(Point position)
     {
         if (this._viewportInput.IsInteracting || this._columns.Count == 0 || !this._plotBounds.Contains(position))
@@ -523,17 +736,47 @@ internal sealed class LineChartPresenter
             }
         }
 
-        return low > 0
+        var column = low > 0
                && position.X - this._points[this._columns[low - 1]].Coordinate.X
                < this._points[this._columns[low]].Coordinate.X - position.X
             ? low - 1
             : low;
+        if (ChartSelection.GetUnit(this._owner) == ChartSelectionUnit.DataPoint)
+        {
+            var first = column;
+            while (first > 0 && this._points[first - 1].Coordinate.X >= position.X - 33)
+            {
+                first--;
+            }
+
+            var distance = double.PositiveInfinity;
+            for (var i = first; i < this._points.Count && this._points[i].Coordinate.X <= position.X + 33; i++)
+            {
+                var dx = position.X - this._points[i].Coordinate.X;
+                var dy = position.Y - this._points[i].Coordinate.Y;
+                if (ChartMark.HitRadius(this._points[i].Radius, this._points[i].Shape, -dx, -dy) > 9)
+                {
+                    continue;
+                }
+
+                var delta = dx * dx + dy * dy;
+                if (delta < distance)
+                {
+                    column = i;
+                    distance = delta;
+                }
+            }
+        }
+
+        return column;
     }
 
     private void DrawSeries(LineChartData data, int seriesIndex, SolidColorBrush brush, CartesianPlotLayout layout, bool highContrast)
     {
         var series = data.Series[seriesIndex];
         var line = new PathGeometry();
+        var selection = ChartSelection.Outline(this._owner, seriesIndex, highContrast);
+        var outline = selection is null ? null : new PathGeometry();
         var fill = (series.ShowAreaFill ?? this._owner.ShowAreaFill) ? new PathGeometry() : null;
         var isolated = new GeometryGroup();
         var run = new List<Point>();
@@ -558,17 +801,18 @@ internal sealed class LineChartPresenter
             run.Add(coordinate);
             if (layout.X.Contains(x) && layout.Y.Contains(y))
             {
-                this._points.Add(new PlottedPoint(coordinate, point, seriesIndex, brush));
+                this._points.Add(new PlottedPoint(coordinate, point, seriesIndex, brush, index));
             }
         }
 
         FinishRun();
-        this.AddSeriesVisuals(series, seriesIndex, brush, line, fill, isolated, highContrast, stacked: false);
+        this.AddSeriesVisuals(series, seriesIndex, brush, line, fill, isolated, selection, outline, highContrast, stacked: false);
 
         void FinishRun()
         {
             if (run.Count == 1)
             {
+                this.TrackRun(run, seriesIndex);
                 isolated.Children.Add(new EllipseGeometry { Center = run[0], RadiusX = 2.5, RadiusY = 2.5 });
             }
             else if (run.Count > 1)
@@ -576,7 +820,14 @@ internal sealed class LineChartPresenter
                 var curve = this._owner.Interpolation == LineChartInterpolation.Monotone && run.Count > 2
                     ? MonotoneCurve.CreateSegments(run)
                     : null;
+                this.TrackRun(run, seriesIndex, zero: fill is null ? null : layout.Bounds.Bottom - layout.Y.Normalize(0) * layout.Bounds.Height,
+                    curve: curve);
                 AddRun(line, run, curve, baseline: null);
+                if (outline is not null)
+                {
+                    AddRun(outline, run, curve, baseline: null);
+                }
+
                 if (fill is not null)
                 {
                     var zero = layout.Bounds.Bottom - layout.Y.Normalize(0) * layout.Bounds.Height;
@@ -597,6 +848,8 @@ internal sealed class LineChartPresenter
         bool highContrast)
     {
         var line = new PathGeometry();
+        var selection = ChartSelection.Outline(this._owner, seriesIndex, highContrast);
+        var outline = selection is null ? null : new PathGeometry();
         var fill = new PathGeometry();
         var isolated = new GeometryGroup();
         var smooth = this._owner.Interpolation == LineChartInterpolation.Monotone;
@@ -618,10 +871,17 @@ internal sealed class LineChartPresenter
                 baseline.Add(new Point(x, layout.MapY(point.Baseline)));
             }
 
-            var edge = new PathFigure { StartPoint = boundary[0], IsFilled = false };
-            AddStackedBoundary(edge, boundary, smooth);
-            line.Figures.Add(edge);
+            line.Figures.Add(CreateEdge());
+            outline?.Figures.Add(CreateEdge());
 
+            PathFigure CreateEdge()
+            {
+                var edge = new PathFigure { StartPoint = boundary[0], IsFilled = false };
+                AddStackedBoundary(edge, boundary, smooth);
+                return edge;
+            }
+
+            this.TrackRun(boundary, seriesIndex, baseline);
             var band = new PathFigure { StartPoint = boundary[0], IsClosed = true, IsFilled = true };
             AddStackedBoundary(band, boundary, smooth);
             baseline.Reverse();
@@ -642,14 +902,15 @@ internal sealed class LineChartPresenter
             }
 
             var coordinate = new Point(layout.MapX(sample.X), layout.MapY(sample.Top));
-            this._points.Add(new PlottedPoint(coordinate, sample.Source, seriesIndex, brush));
+            this._points.Add(new PlottedPoint(coordinate, sample.Source, seriesIndex, brush, sample.SourceIndex));
             if (sample.IsIsolated)
             {
+                this._segments.Add(new(coordinate, coordinate, null, null, seriesIndex, null));
                 isolated.Children.Add(new EllipseGeometry { Center = coordinate, RadiusX = 2.5, RadiusY = 2.5 });
             }
         }
 
-        this.AddSeriesVisuals(series, seriesIndex, brush, line, fill, isolated, highContrast, stacked: true);
+        this.AddSeriesVisuals(series, seriesIndex, brush, line, fill, isolated, selection, outline, highContrast, stacked: true);
     }
 
     private static (int First, int End) FindVisibleRange<T>(IReadOnlyList<T> points, Func<T, double> getX, ChartScale axis, int neighbors)
@@ -714,6 +975,34 @@ internal sealed class LineChartPresenter
         return highContrast ? index % 2 == 1 : series.IsStrokeDashed;
     }
 
+    private Brush GetAreaBrush(LineChartSeries series, int index, Color line, bool highContrast, bool stacked)
+    {
+        if (highContrast)
+        {
+            return new SolidColorBrush(Color.FromArgb(45, line.R, line.G, line.B));
+        }
+
+        if (series.FillBrush is { } brush)
+        {
+            return brush;
+        }
+
+        var appearance = ChartPalette.Resolve(this._owner, series.Appearance);
+        if ((series.FillColor ?? appearance.FillColor) is { } color)
+        {
+            return new SolidColorBrush(color);
+        }
+
+        if (series.LineColor is null
+            && (appearance.Palette ?? ChartPalette.GetEffectiveColors(this._owner)).GetAreaGradient(
+                appearance.PaletteIndex ?? index, this._owner.ActualTheme, stacked) is { } gradient)
+        {
+            return ChartColorSet.CreateGradient(gradient.Start, gradient.End, horizontal: false);
+        }
+
+        return new SolidColorBrush(ChartColorSet.Fade(line, stacked ? 0.55 : 0.22));
+    }
+
     private void AddSeriesVisuals(
         LineChartSeries series,
         int seriesIndex,
@@ -721,40 +1010,76 @@ internal sealed class LineChartPresenter
         PathGeometry line,
         PathGeometry? fill,
         GeometryGroup isolated,
+        SolidColorBrush? selection,
+        PathGeometry? outline,
         bool highContrast,
         bool stacked)
     {
-        if (fill is not null && fill.Figures.Count > 0)
+        var appearance = ChartPalette.Resolve(this._owner, series.Appearance);
+        var hollow = appearance.HollowWidth(this._owner, highContrast);
+        if (hollow == 0 && fill is not null && fill.Figures.Count > 0)
         {
-            var color = brush.Color;
-            var opacity = stacked ? 0.55 : 0.22;
-            var fillColor = highContrast
-                ? Color.FromArgb(45, color.R, color.G, color.B)
-                : series.FillColor ?? Color.FromArgb((byte)(color.A * opacity), color.R, color.G, color.B);
-            this.AddSeriesPath(new Path { Data = fill, Fill = new SolidColorBrush(fillColor) }, 1, highContrast, seriesIndex);
+            var area = this.GetAreaBrush(series, seriesIndex, brush.Color, highContrast, stacked);
+            var areaPath = new Path { Data = fill, Fill = area };
+            if (!highContrast)
+            {
+                (areaPath.Fill, areaPath.Stroke, areaPath.StrokeThickness) = appearance.Paint(this._owner, area);
+            }
+            this.AddSeriesPath(areaPath, 1, highContrast, seriesIndex);
         }
 
         if (line.Figures.Count > 0)
         {
             var stroke = new Path
             {
-                Data = line, Stroke = brush, StrokeThickness = series.StrokeThickness, StrokeLineJoin = PenLineJoin.Round
+                Data = line,
+                Stroke = hollow > 0 && series.LineColor is null
+                    ? (appearance.Palette ?? ChartPalette.GetEffectiveColors(this._owner)).CreateBrush(
+                        appearance.PaletteIndex ?? seriesIndex, this._owner.ActualTheme, horizontal: true)
+                    : brush,
+                StrokeThickness = hollow > 0 ? hollow : series.StrokeThickness,
+                StrokeLineJoin = PenLineJoin.Round,
             };
             if (IsStrokeDashed(series, seriesIndex, highContrast))
             {
                 stroke.StrokeDashArray = ChartLegendDashes.Standard.ToCollection();
             }
 
-            this.AddSeriesPath(stroke, 2, highContrast, seriesIndex);
+            if (outline is not null)
+            {
+                this.AddSeriesPath(new Path
+                {
+                    Data = outline,
+                    Stroke = selection,
+                    StrokeThickness = stroke.StrokeThickness + 3,
+                    StrokeLineJoin = PenLineJoin.Round,
+                }, 3, highContrast, seriesIndex, trackHighlight: false);
+            }
+
+            this._traces.Add((seriesIndex, stroke, stroke.StrokeThickness));
+            if (ChartSelection.IsEmphasized(this._owner, seriesIndex))
+            {
+                stroke.StrokeThickness += 1.5;
+            }
+
+            this.AddSeriesPath(stroke, outline is null ? 2 : 3, highContrast, seriesIndex);
         }
 
         if (isolated.Children.Count > 0)
         {
-            this.AddSeriesPath(new Path { Data = isolated, Fill = brush }, 2, highContrast, seriesIndex);
+            var points = new Path { Data = isolated, Fill = brush };
+            ChartPalette.ApplyOutline(this._owner, points, highContrast);
+            if (selection is not null)
+            {
+                points.Stroke = selection;
+                points.StrokeThickness = 1.5;
+            }
+
+            this.AddSeriesPath(points, 2, highContrast, seriesIndex);
         }
     }
 
-    private void AddSeriesPath(Path path, int layer, bool highContrast, int seriesIndex)
+    private void AddSeriesPath(Path path, int layer, bool highContrast, int seriesIndex, bool trackHighlight = true)
     {
         path.Stretch = Stretch.None;
         path.IsHitTestVisible = false;
@@ -774,7 +1099,10 @@ internal sealed class LineChartPresenter
 
         Canvas.SetZIndex(path, layer);
         this._plot.Children.Add(path);
-        this._cartesian.TrackSeriesVisual(path, seriesIndex);
+        if (trackHighlight)
+        {
+            this._cartesian.TrackSeriesVisual(path, seriesIndex);
+        }
     }
 
     private static void AddRun(PathGeometry geometry, List<Point> run, MonotoneSegment[]? curve, double? baseline)
@@ -886,14 +1214,15 @@ internal sealed class LineChartPresenter
         }
     }
 
-    private static (double XMin, double XMax, double YMin, double YMax) GetBounds(LineChartData data)
+    private static (double XMin, double XMax, double YMin, double YMax) GetBounds(LineChartData data, int[] visible)
     {
         var xMin = double.PositiveInfinity;
         var xMax = double.NegativeInfinity;
         var yMin = double.PositiveInfinity;
         var yMax = double.NegativeInfinity;
-        foreach (var series in data.Series)
+        foreach (var sourceIndex in visible)
         {
+            var series = data.Series[sourceIndex];
             if (series.Points.Count == 0)
             {
                 continue;
@@ -914,5 +1243,5 @@ internal sealed class LineChartPresenter
         return double.IsFinite(yMin) ? (xMin, xMax, yMin, yMax) : (xMin, xMax, 0, 1);
     }
 
-    private readonly record struct PlottedPoint(Point Coordinate, LineChartPoint Source, int Series, Brush Brush);
+    private readonly record struct PlottedPoint(Point Coordinate, LineChartPoint Source, int Series, Brush Brush, int SourceIndex, double Radius = 3, ChartMarkerShape? Shape = null);
 }

@@ -122,7 +122,10 @@ public sealed partial class VerticalUsageBar : RangeBase
 
     private readonly object _syncRoot = new();
     private readonly ChartValueDispatcher _valueDispatcher;
+    internal int SeriesCount => Math.Max(1, this._series.Count);
+
     private readonly List<VerticalUsageBarSeries> _series = [];
+    private readonly Windows.UI.ViewManagement.AccessibilitySettings _accessibility = new();
     private readonly List<(Grid Root, Border Fill)> _seriesVisuals = [];
     private readonly DispatcherTimer _animationTimer;
     private readonly ChartMotionPreference _motion;
@@ -380,6 +383,14 @@ public sealed partial class VerticalUsageBar : RangeBase
             CornerRadiusProperty, static (sender, _) => ((VerticalUsageBar)sender).UpdateTrackCornerRadius());
         this.RegisterPropertyChangedCallback(ForegroundProperty, static (sender, _) => ((VerticalUsageBar)sender).UpdateLegend());
         ChartLegend.RegisterCallbacks(this, static (sender, _) => ((VerticalUsageBar)sender).UpdateLegend());
+        ChartPalette.RegisterCallbacks(this, (_, _) => this.RefreshPalette());
+        this.ActualThemeChanged += (_, _) =>
+        {
+            if (ChartPalette.GetColors(this) is not null || ChartSelection.GetSelectedIndex(this) >= 0)
+            {
+                this.RefreshPalette();
+            }
+        };
 
         this._animationTimer = new DispatcherTimer { Interval = RenderInterval, };
         this._animationTimer.Tick += this.OnAnimationTick;
@@ -487,7 +498,11 @@ public sealed partial class VerticalUsageBar : RangeBase
 
         if (seriesChanged)
         {
-            chart._inspector?.Clear();
+            if (series.Count == 0 || !ChartInteractionGroup.HasPreview(chart))
+            {
+                chart._inspector?.Clear();
+            }
+
             chart._animationStartValues = chart._displayedValues;
             chart._animationTargetValues = chart._displayedValues;
             if (series.Count == 0)
@@ -499,6 +514,7 @@ public sealed partial class VerticalUsageBar : RangeBase
             chart.UpdateLegend();
         }
 
+        ChartSelection.OnDataChanged(chart, args.OldValue, data);
         chart.SetValuesCore(series.Count == 0 ? [chart.Value] : data!.ValueArray);
     }
 
@@ -555,7 +571,8 @@ public sealed partial class VerticalUsageBar : RangeBase
             this._track.SizeChanged += this.OnTrackSizeChanged;
             this._inspector = new ChartInspectorPresenter(
                 this, this._track, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup, () => this._seriesVisuals.Count,
-                this.HitTestSegment, this.ReadSegment, this.HighlightSegment, readContext: this.ReadContext);
+                this.HitTestSegment, this.ReadSegment, this.HighlightSegment, readContext: this.ReadContext,
+                series: new(this, () => Math.Max(1, this._series.Count), this.HighlightLegendSeries));
         }
 
         if (this._trackFrame is not null)
@@ -606,6 +623,7 @@ public sealed partial class VerticalUsageBar : RangeBase
         if (args.Property != TrackThicknessProperty)
         {
             bar.RebuildSeriesVisuals();
+            bar.UpdateLegend();
             bar.RebuildGrid();
         }
     }
@@ -657,6 +675,7 @@ public sealed partial class VerticalUsageBar : RangeBase
         if (!this._trackFrame.CornerRadius.Equals(radius))
         {
             this._trackFrame.CornerRadius = radius;
+            this.LayoutSeries(this._displayedValues);
         }
     }
 
@@ -709,7 +728,7 @@ public sealed partial class VerticalUsageBar : RangeBase
         this._highlightedLegendSeries = index;
         for (var series = 0; series < this._seriesVisuals.Count; series++)
         {
-            this._seriesVisuals[series].Root.Opacity = ChartLegendHighlight.OpacityFor(series, index);
+            this._seriesVisuals[series].Root.Opacity = ChartSelection.Opacity(this, series, index);
         }
     }
 
@@ -836,6 +855,7 @@ public sealed partial class VerticalUsageBar : RangeBase
         return values;
     }
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Border))]
     private void LayoutSeries(double[] values)
     {
         if (this._track is null || this._indicatorHost is null || this._track.ActualHeight <= 0 || this._track.ActualWidth <= 0)
@@ -936,17 +956,33 @@ public sealed partial class VerticalUsageBar : RangeBase
 
             var segmentLength = limit - offset;
             var (visual, fill) = this._seriesVisuals[index];
-            if (stacked && !this.IsCompact && segmentLength > MinimumVisibleSegmentLength)
+            if (segmentLength > MinimumVisibleSegmentLength)
             {
-                var radius = Math.Min(DefaultSegmentCornerRadius, Math.Min(segmentLength, crossSize) / 2);
+                var maxRadius = Math.Min(segmentLength, crossSize) / 2;
+                var radius = this.IsCompact ? 0 : Math.Min(DefaultSegmentCornerRadius, maxRadius);
                 var startRadius = startsStack ? radius : 0;
                 var endRadius = endsStack ? radius : 0;
                 var corners = horizontal
                     ? new CornerRadius(startRadius, endRadius, endRadius, startRadius)
                     : new CornerRadius(startRadius, startRadius, endRadius, endRadius);
+                var selection = visual.Children.Count > (this.IsCompact ? 1 : 2) ? visual.Children[^1] as Border : null;
+                if (fill.BorderThickness.Left > 0 || selection is not null)
+                {
+                    corners = this.AlignTrackCorners(corners, horizontal, offset <= MinimumVisibleSegmentLength,
+                        limit >= length - MinimumVisibleSegmentLength, maxRadius);
+                }
+
                 if (!fill.CornerRadius.Equals(corners))
                 {
                     fill.CornerRadius = corners;
+                }
+
+                if (selection is not null)
+                {
+                    var inset = selection.Margin.Left;
+                    selection.CornerRadius = new CornerRadius(
+                        Math.Max(0, corners.TopLeft - inset), Math.Max(0, corners.TopRight - inset),
+                        Math.Max(0, corners.BottomRight - inset), Math.Max(0, corners.BottomLeft - inset));
                 }
             }
 
@@ -976,6 +1012,26 @@ public sealed partial class VerticalUsageBar : RangeBase
         {
             return snapToPixels && coordinate < length ? Math.Min(length, ChartPixelSnap.Round(coordinate, scale)) : coordinate;
         }
+    }
+
+    private CornerRadius AlignTrackCorners(CornerRadius corners, bool horizontal, bool start, bool end, double maxRadius)
+    {
+        if (this._trackFrame is not { } frame || (!start && !end))
+        {
+            return corners;
+        }
+
+        // Follow the rounded frame clip only at the ends that touch it.
+        var radius = frame.CornerRadius;
+        var border = frame.BorderThickness;
+        return new CornerRadius(
+            start ? Cap(corners.TopLeft, radius.TopLeft, border.Top, border.Left) : corners.TopLeft,
+            (horizontal ? end : start) ? Cap(corners.TopRight, radius.TopRight, border.Top, border.Right) : corners.TopRight,
+            end ? Cap(corners.BottomRight, radius.BottomRight, border.Bottom, border.Right) : corners.BottomRight,
+            (horizontal ? start : end) ? Cap(corners.BottomLeft, radius.BottomLeft, border.Bottom, border.Left) : corners.BottomLeft);
+
+        double Cap(double segment, double outer, double x, double y) =>
+            Math.Clamp(outer - Math.Min(x, y) / 2, segment, maxRadius);
     }
 
     private void LayoutInactiveSegment(double width, double height, bool horizontal, double usedEdge, double separator)
@@ -1032,7 +1088,7 @@ public sealed partial class VerticalUsageBar : RangeBase
                 ? ChartInspectorPresenter.FormatValue(this.Value, this.ValueFormat)
                 : this.ValueText;
             return new ChartInspectionItem(new Point(track.ActualWidth / 2, track.ActualHeight / 2), text).WithSwatch(
-                this.IndicatorBrush ?? this.Foreground);
+                this.GetSeriesBrush(0));
         }
 
         if (this.GetSegmentBounds(index) is not Rect bounds || this._animationTargetValues[index] <= 0)
@@ -1044,7 +1100,7 @@ public sealed partial class VerticalUsageBar : RangeBase
         return new ChartInspectionItem(
                 new Point(bounds.Right, bounds.Top + bounds.Height / 2),
                 WinUIResourceStrings.FormatDefault("LabelValueFormat", this._series[index].Name, value))
-            .WithSwatch(this._series[index].IndicatorBrush);
+            .WithSwatch(this.GetSeriesBrush(index));
     }
 
     private ChartContextValue[] ReadContext(int index)
@@ -1093,6 +1149,85 @@ public sealed partial class VerticalUsageBar : RangeBase
         this._isAnimating = false;
     }
 
+    internal Brush? GetSeriesBrush(int index)
+    {
+        return index < this._seriesVisuals.Count
+            ? this._seriesVisuals[index].Fill.Background ?? this._seriesVisuals[index].Fill.BorderBrush
+            : this.ResolveBrush(index);
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Border))]
+    private void RefreshPalette()
+    {
+        if (this._series.Count > 0 && this._seriesVisuals.Count != this._series.Count)
+        {
+            return;
+        }
+
+        for (var index = 0; index < this._seriesVisuals.Count; index++)
+        {
+            var (root, fill) = this._seriesVisuals[index];
+            this.ApplyBrush(fill, this.ResolveBrush(index));
+            if (!this.IsCompact && root.Children.Count > 1 && root.Children[1] is Border edge)
+            {
+                edge.Background = fill.Background;
+            }
+
+            this.ApplySelection(root, index);
+        }
+
+        this.UpdateLegend();
+        this.LayoutSeries(this._displayedValues);
+    }
+
+    private void ApplySelection(Grid root, int index)
+    {
+        var count = this.IsCompact ? 1 : 2;
+        if (root.Children.Count > count)
+        {
+            root.Children.RemoveAt(count);
+        }
+
+        if (ChartSelection.Outline(this, index, this._accessibility.HighContrast) is { } selected)
+        {
+            root.Children.Add(new Border
+            {
+                BorderBrush = selected, BorderThickness = new Thickness(2),
+                Margin = new Thickness(ChartPalette.GetHollowWidth(this, this._accessibility.HighContrast)),
+            });
+        }
+    }
+
+    private void ApplyBrush(Border fill, Brush? brush)
+    {
+        var highContrast = this._accessibility.HighContrast;
+        var hollow = ChartPalette.GetHollowWidth(this, highContrast);
+        var outline = ChartPalette.GetOutline(this, highContrast);
+        fill.Background = hollow > 0 ? null : brush;
+        fill.BorderBrush = hollow > 0 ? brush : outline.Brush;
+        fill.BorderThickness = new Thickness(hollow > 0 ? hollow : outline.Width);
+        fill.Opacity = hollow > 0 || this.IsCompact ? 1 : this.FillOpacity;
+    }
+
+    private Brush? ResolveBrush(int index)
+    {
+        var single = this._series.Count == 0;
+        var brush = single ? this.IndicatorBrush ?? this.Foreground : this._series[index].IndicatorBrush;
+        if (this._accessibility.HighContrast)
+        {
+            return brush;
+        }
+
+        var style = ChartPalette.Resolve(this, single ? null : this._series[index].Appearance);
+        if ((style.Palette is not null || style.FillColor is not null || ChartPalette.GetColors(this) is not null)
+            && (!single || this.ReadLocalValue(IndicatorBrushProperty) == DependencyProperty.UnsetValue))
+        {
+            brush = style.CreateBrush(ChartPalette.GetEffectiveColors(this), index, this.ActualTheme, this.Orientation == Orientation.Horizontal);
+        }
+
+        return brush is null ? null : style.Fade(brush);
+    }
+
     private void RebuildSeriesVisuals()
     {
         if (this._indicatorHost is null)
@@ -1103,16 +1238,9 @@ public sealed partial class VerticalUsageBar : RangeBase
         this._indicatorHost.Children.Clear();
         this._seriesVisuals.Clear();
 
-        if (this._series.Count == 0)
+        for (var index = 0; index < Math.Max(1, this._series.Count); index++)
         {
-            this.AddSeriesVisual(this.IndicatorBrush ?? this.Foreground);
-        }
-        else
-        {
-            foreach (var series in this._series)
-            {
-                this.AddSeriesVisual(series.IndicatorBrush);
-            }
+            this.AddSeriesVisual(this.ResolveBrush(index));
         }
 
         this.LayoutSeries(this.GetDisplayedValues(this._clock.Now));
@@ -1124,14 +1252,13 @@ public sealed partial class VerticalUsageBar : RangeBase
         var visual = new Grid
         {
             IsHitTestVisible = false,
-            Opacity = ChartLegendHighlight.OpacityFor(this._seriesVisuals.Count, this._highlightedLegendSeries),
+            Opacity = ChartSelection.Opacity(this, this._seriesVisuals.Count, this._highlightedLegendSeries),
         };
         var fill = new Border
         {
-            Background = brush,
             CornerRadius = new CornerRadius(this.IsCompact ? 0 : DefaultSegmentCornerRadius),
-            Opacity = this.IsCompact ? 1 : this.FillOpacity,
         };
+        this.ApplyBrush(fill, brush);
         visual.Children.Add(fill);
         if (!this.IsCompact)
         {
@@ -1142,11 +1269,12 @@ public sealed partial class VerticalUsageBar : RangeBase
                     Height = horizontal ? double.NaN : this.EdgeLineThickness,
                     HorizontalAlignment = horizontal ? HorizontalAlignment.Right : HorizontalAlignment.Stretch,
                     VerticalAlignment = horizontal ? VerticalAlignment.Stretch : VerticalAlignment.Top,
-                    Background = brush,
+                    Background = fill.Background,
                     CornerRadius = new CornerRadius(1),
                 });
         }
 
+        this.ApplySelection(visual, this._seriesVisuals.Count);
         this._seriesVisuals.Add((visual, fill));
         this._indicatorHost?.Children.Add(visual);
     }

@@ -32,6 +32,12 @@
   <data name="SectionScenarios" xml:space="preserve">
     <value>Scénarios</value>
   </data>
+  <data name="ChartsTitle" xml:space="preserve">
+    <value>Vue d’ensemble des graphiques</value>
+  </data>
+  <data name="ChartsDescription" xml:space="preserve">
+    <value>Choisissez un graphique pour vos données, explorez les fonctionnalités communes et copiez un exemple WinUI fonctionnel.</value>
+  </data>
   <data name="ChartsSearchTerms" xml:space="preserve">
     <value>graphiques diagrammes</value>
   </data>
@@ -893,6 +899,24 @@
   </data>
   <data name="DoughnutSearchTerms" xml:space="preserve">
     <value>anneau circulaire secteurs camembert</value>
+  </data>
+  <data name="ChartInteractionsTitle" xml:space="preserve">
+    <value>Interactions entre graphiques</value>
+  </data>
+  <data name="ChartInteractionsDescription" xml:space="preserve">
+    <value>Liez deux graphiques et sélectionnez une série ou un point dans les deux vues.</value>
+  </data>
+  <data name="ChartInteractionsSearchTerms" xml:space="preserve">
+    <value>ChartSelection ChartInteractionGroup hover selection linked Interactions entre graphiques</value>
+  </data>
+  <data name="ChartPalettesTitle" xml:space="preserve">
+    <value>Palettes de graphiques</value>
+  </data>
+  <data name="ChartPalettesDescription" xml:space="preserve">
+    <value>Choisissez une palette par colonne pour comparer les mêmes données dans différents types de graphiques.</value>
+  </data>
+  <data name="ChartPalettesSearchTerms" xml:space="preserve">
+    <value>Sunset Papaya ChartPalette gradients colors Palettes de graphiques</value>
   </data>
   <data name="ChartLegendsTitle" xml:space="preserve">
     <value>Légendes de graphiques</value>

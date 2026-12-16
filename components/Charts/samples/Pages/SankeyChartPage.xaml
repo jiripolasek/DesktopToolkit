@@ -4,15 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
+    xmlns:examples="using:JPSoftworks.DesktopToolkit.Controls.Demo.Examples"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
-    <ScrollViewer
-        x:Name="PageScroll"
-        HorizontalContentAlignment="Left"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
-            Width="{Binding ViewportWidth, ElementName=PageScroll}"
-            Padding="0,0,0,40"
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
@@ -25,6 +22,7 @@
                 PreviewVerticalAlignment="Top">
                 <charts:SankeyChart
                     x:Name="Diagram"
+                    charts:ChartSelection.Mode="Single"
                     Height="356"
                     AutomationProperties.Name="Visitors by channel, landing page, and outcome"
                     Data="{x:Bind Acquisition}"
@@ -34,6 +32,8 @@
                     ValueFormat="N0" />
                 <sample:ExampleCard.SampleControls>
                     <StackPanel Spacing="12">
+                        <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="Follow a ribbon to its destination. Select it to compare all routes from that source." />
+                        <TextBlock x:Name="RouteDetails" Text="Search brought 640 visitors. Where did they go?" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                         <Slider
                             x:Name="NodeWidthSlider"
                             Header="Node width"
@@ -54,6 +54,11 @@
                 <sample:ExampleCard.Options>
                     <demo:ChartSampleOptions Target="{x:Bind Diagram}" />
                 </sample:ExampleCard.Options>
+            </sample:ExampleCard>
+            <sample:ExampleCard
+                x:Name="EnergyExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyEnergyExample">
+                <examples:SankeyEnergyExample />
             </sample:ExampleCard>
         </StackPanel>
     </ScrollViewer>

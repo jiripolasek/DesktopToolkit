@@ -15,8 +15,10 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
     private readonly Control _owner = owner;
     private readonly Canvas _plot = plot;
     private readonly Panel? _legend = legend;
-    private readonly ChartLegendHighlight _highlight = new();
+    private readonly ChartLegendHighlight _highlight = new() { Owner = owner };
     private ChartLegendHost? _legendHost;
+
+    public void HighlightSeries(int index) => this._highlight.Select(index);
 
     public void ClearSeriesVisuals()
     {
@@ -44,10 +46,10 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
         var showLines = presentation == ChartAxisPresentation.Standard;
         var xLabels = !showLabels || xOptions?.ShowLabels == false
             ? []
-            : xScale.Ticks.Select(x => this.MeasureLabel(formatX(x), xOptions)).ToArray();
+            : xScale.Ticks.Select(x => this.MeasureLabel(xOptions?.TickFormatter?.Invoke(x) ?? formatX(x), xOptions)).ToArray();
         var yLabels = !showLabels || yOptions?.ShowLabels == false
             ? []
-            : yScale.Ticks.Select(y => this.MeasureLabel(formatY(y), yOptions)).ToArray();
+            : yScale.Ticks.Select(y => this.MeasureLabel(yOptions?.TickFormatter?.Invoke(y) ?? formatY(y), yOptions)).ToArray();
         var showXGrid = showLines && (xOptions?.ShowGridLines ?? showGrid);
         var showYGrid = showLines && (yOptions?.ShowGridLines ?? showGrid);
         var showXAxis = showLines && xOptions?.ShowAxisLine != false;
@@ -189,7 +191,7 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
 
     public void RebuildLegend(
         string[]? names,
-        SolidColorBrush[] brushes,
+        Brush[] brushes,
         bool showLegend,
         Func<int, string?>? value = null,
         Func<int, bool>? isStrokeDashed = null)

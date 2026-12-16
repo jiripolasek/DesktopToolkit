@@ -11,6 +11,9 @@
   <data name="BarChartPage.ApiNotes" xml:space="preserve">
     <value>BarChartData 스냅샷을 바인딩하고 가로 또는 세로 방향에서 Grouped, Stacked, Stacked100 중 하나를 선택합니다. SegmentCornerRadius는 누적 막대의 끝을 둥글게 만들고 SegmentRounding은 각 구간의 모서리까지 둥글게 만들 수 있습니다. ChartPalette.Colors로 계열 색을 지정하고 InspectionMode로 막대, 범주 또는 계열 단위의 비교 방식을 선택합니다.</value>
   </data>
+  <data name="BarChartPaletteExample.Header" xml:space="preserve">
+    <value>그라데이션 팔레트</value>
+  </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>논리 프로세서별 CPU 사용률</value>
   </data>
@@ -31,6 +34,126 @@
   </data>
   <data name="BarChartPercentStackExample.Header" xml:space="preserve">
     <value>플랫폼별 가입 수</value>
+  </data>
+  <data name="ChartsOverviewPage.Title" xml:space="preserve">
+    <value>차트 개요</value>
+  </data>
+  <data name="ChartsOverviewPage.Description" xml:space="preserve">
+    <value>데이터에 맞는 차트를 선택하고 공통 기능을 살펴본 후 작동하는 WinUI 예제를 복사하세요.</value>
+  </data>
+  <data name="OverviewPalettes" xml:space="preserve">
+    <value>차트 유형별로 색과 그라데이션을 비교하세요.</value>
+  </data>
+  <data name="OverviewLegends" xml:space="preserve">
+    <value>범례를 차트 옆이나 별도 패널에 배치하세요.</value>
+  </data>
+  <data name="OverviewInteractions" xml:space="preserve">
+    <value>계열을 강조하거나 여러 차트의 선택 항목을 연결하세요.</value>
+  </data>
+  <data name="ChooseChart.Text" xml:space="preserve">
+    <value>차트 선택</value>
+  </data>
+  <data name="ChartTrends" xml:space="preserve">
+    <value>시간에 따른 추세</value>
+  </data>
+  <data name="ChartComparisons" xml:space="preserve">
+    <value>범주 비교</value>
+  </data>
+  <data name="ChartPatterns" xml:space="preserve">
+    <value>패턴 및 상관관계</value>
+  </data>
+  <data name="ChartShares" xml:space="preserve">
+    <value>전체에서 차지하는 비율</value>
+  </data>
+  <data name="ChartFlows" xml:space="preserve">
+    <value>흐름 및 전환</value>
+  </data>
+  <data name="ChartHierarchies" xml:space="preserve">
+    <value>계층 구조</value>
+  </data>
+  <data name="ChartCapacity" xml:space="preserve">
+    <value>진행률 및 용량</value>
+  </data>
+  <data name="FirstChart.Header" xml:space="preserve">
+    <value>첫 번째 차트 만들기</value>
+  </data>
+  <data name="FirstChart.Description" xml:space="preserve">
+    <value>WinUI 프로젝트에 Charts 패키지를 추가하세요. 각 계열의 범주마다 값이 하나씩 있는 BarChartData 개체에 Data를 바인딩하세요. 소스 코드에서 XAML 네임스페이스와 C# 데이터를 확인할 수 있습니다.</value>
+  </data>
+  <data name="ChartScenarios.Text" xml:space="preserve">
+    <value>앱의 차트</value>
+  </data>
+  <data name="ChartDashboards" xml:space="preserve">
+    <value>대시보드 및 보고서</value>
+  </data>
+  <data name="ChartMonitoring" xml:space="preserve">
+    <value>리소스 모니터링</value>
+  </data>
+  <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
+    <value>BarChart.Data, BarChartData, BarChartSeries, ChartPalette.Colors, ChartLegend.Placement, ChartSelection.Mode</value>
+  </data>
+  <data name="ChartInteractionsPage.Title" xml:space="preserve">
+    <value>차트 상호 작용</value>
+  </data>
+  <data name="ChartInteractionsPage.Description" xml:space="preserve">
+    <value>차트 두 개를 연결하고 두 보기에서 계열이나 데이터 요소를 선택합니다.</value>
+  </data>
+  <data name="ChartInteractionsPage.ApiNotes" xml:space="preserve">
+    <value>ChartInteractionGroup.LinkInspection, ChartSelection.Mode, ChartSelection.Unit, ChartSelection.GetModel, ChartSelectionModel.SelectionChanged</value>
+  </data>
+  <data name="ChartInteractionsExample.Header" xml:space="preserve">
+    <value>요청 수 및 응답 시간</value>
+  </data>
+  <data name="SunburstListeningExample.Header" xml:space="preserve">
+    <value>주간 청취 시간 (Sunset)</value>
+  </data>
+  <data name="SunburstListeningExample.Description" xml:space="preserve">
+    <value>장르나 아티스트를 선택하여 청취 시간 비중을 윤곽선으로 표시하세요.</value>
+  </data>
+  <data name="IcicleScheduleExample.Header" xml:space="preserve">
+    <value>콘퍼런스 일정 (Papaya)</value>
+  </data>
+  <data name="IcicleScheduleExample.Description" xml:space="preserve">
+    <value>트랙을 선택하여 해당 세션을 강조하세요.</value>
+  </data>
+  <data name="TreemapBudgetExample.Header" xml:space="preserve">
+    <value>도시 예산 (Sunset)</value>
+  </data>
+  <data name="TreemapBudgetExample.Description" xml:space="preserve">
+    <value>프로젝트를 선택하여 1억 달러 예산에서 차지하는 비중을 윤곽선으로 표시하세요.</value>
+  </data>
+  <data name="SankeyEnergyExample.Header" xml:space="preserve">
+    <value>재생 에너지 전력 (Papaya)</value>
+  </data>
+  <data name="SankeyEnergyExample.Description" xml:space="preserve">
+    <value>띠를 선택하여 같은 공급원의 전력 흐름을 확인하세요.</value>
+  </data>
+  <data name="SpiderBuildsExample.Header" xml:space="preserve">
+    <value>캐릭터 능력치 (Sunset)</value>
+  </data>
+  <data name="SpiderBuildsExample.Description" xml:space="preserve">
+    <value>범례에서 캐릭터를 선택하여 강점을 강조하세요.</value>
+  </data>
+  <data name="SpiderActivityExample.Header" xml:space="preserve">
+    <value>GitHub 활동 개요</value>
+  </data>
+  <data name="SpiderActivityExample.Description" xml:space="preserve">
+    <value>레이블은 예시 기여 200건 중 각 활동의 비율을 표시합니다. 축 위에 포인터를 올려 건수를 확인하세요.</value>
+  </data>
+  <data name="RadialSavingsExample.Header" xml:space="preserve">
+    <value>월간 저축 (Papaya)</value>
+  </data>
+  <data name="RadialSavingsExample.Description" xml:space="preserve">
+    <value>슬라이더를 움직여 목표인 1,000달러에 언제 도달하는지 확인하세요.</value>
+  </data>
+  <data name="ChartPalettesPage.Title" xml:space="preserve">
+    <value>차트 색상표</value>
+  </data>
+  <data name="ChartPalettesPage.Description" xml:space="preserve">
+    <value>각 열에 색상표를 선택하고 여러 차트 유형에서 같은 데이터를 비교하세요.</value>
+  </data>
+  <data name="ChartPalettesPage.ApiNotes" xml:space="preserve">
+    <value>계열 색을 자동으로 지정하려면 ChartPalette.Colors를 사용합니다. 색을 직접 지정하려면 차트의 ActualTheme을 GetColor에 전달합니다. 열 지도에는 순차적인 색상 척도가 사용됩니다.</value>
   </data>
   <data name="ChartLegendsPage.Title" xml:space="preserve">
     <value>차트 범례</value>
@@ -107,6 +230,9 @@
   <data name="HeatmapChartPage.ApiNotes" xml:space="preserve">
     <value>HeatmapChartData 행렬을 바인딩합니다. 값이 null인 셀은 빈칸으로 남고 0은 측정값으로 처리됩니다. 화살표 키로 상하좌우로 이동합니다.</value>
   </data>
+  <data name="HeatmapChartTemperatureExample.Header" xml:space="preserve">
+    <value>월별 및 시간대별 기온</value>
+  </data>
   <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
     <value>일별 기여도</value>
   </data>
@@ -123,7 +249,7 @@
     <value>아이시클 차트</value>
   </data>
   <data name="IcicleChartPage.Description" xml:space="preserve">
-    <value>타일을 선택하여 해당 폴더로 들어가거나 화살표 키로 살펴보고 Enter 키로 엽니다. 경로에서 폴더를 선택하면 상위 보기로 돌아갑니다.</value>
+    <value>폴더를 탐색하거나 현재 보기를 유지한 채 노드 또는 분기를 선택합니다.</value>
   </data>
   <data name="IcicleChartPage.ApiNotes" xml:space="preserve">
     <value>트리맵과 같은 HierarchyChartData를 바인딩합니다. 계층 방향을 바꾸거나 'Packages' 분기를 로드하여 다음 수준의 하위 항목을 살펴봅니다.</value>
@@ -273,7 +399,7 @@
     <value>선버스트 차트</value>
   </data>
   <data name="SunburstChartPage.Description" xml:space="preserve">
-    <value>가운데 작업 영역에서 바깥쪽 고리의 파일까지 폴더 크기를 살펴봅니다. 구간 위에 포인터를 올리면 세부 정보가 표시되고 구간을 선택하면 해당 폴더가 확대됩니다.</value>
+    <value>폴더를 탐색하거나 현재 보기를 유지한 채 노드 또는 분기를 선택합니다.</value>
   </data>
   <data name="SunburstChartPage.ApiNotes" xml:space="preserve">
     <value>HierarchyChartData 스냅샷을 바인딩합니다. MaxDepth는 최대 고리 수를 지정하고 StartAngle은 첫 구간을 회전합니다. 화살표 키로 살펴보고 Enter 키로 하위 수준에 들어갑니다.</value>
@@ -297,7 +423,7 @@
     <value>트리맵</value>
   </data>
   <data name="TreemapChartPage.Description" xml:space="preserve">
-    <value>타일을 선택하면 폴더로 들어가고 마우스 오른쪽 단추로 클릭하면 폴더 명령이 표시됩니다. 화살표 키로 살펴보고 Enter 키로 열거나 Shift+F10으로 메뉴를 표시합니다. 경로에서 폴더를 선택하면 상위 보기로 돌아갑니다.</value>
+    <value>폴더를 탐색하거나 현재 보기를 유지한 채 노드 또는 분기를 선택합니다.</value>
   </data>
   <data name="TreemapChartPage.ApiNotes" xml:space="preserve">
     <value>Layout을 기본 제공 레이아웃 방식이나 ITreemapLayout 구현으로 설정합니다. HierarchyChartData 스냅샷을 바인딩하고 지연 로드되는 분기에는 하위 항목이 준비될 때까지 알려진 합계를 지정합니다.</value>
@@ -362,5 +488,596 @@
   </data>
   <data name="CopyFailed" xml:space="preserve">
     <value>복사 실패</value>
+  </data>
+  <data name="OptionSections" xml:space="preserve">
+    <value>차트 옵션 섹션</value>
+  </data>
+  <data name="OptionDisplay" xml:space="preserve">
+    <value>표시</value>
+  </data>
+  <data name="OptionLegend" xml:space="preserve">
+    <value>범례</value>
+  </data>
+  <data name="OptionSelect" xml:space="preserve">
+    <value>선택</value>
+  </data>
+  <data name="OptionInspect" xml:space="preserve">
+    <value>검사</value>
+  </data>
+  <data name="OptionAxes" xml:space="preserve">
+    <value>축</value>
+  </data>
+  <data name="OptionStandard" xml:space="preserve">
+    <value>표준</value>
+  </data>
+  <data name="OptionLabelsOnly" xml:space="preserve">
+    <value>레이블만</value>
+  </data>
+  <data name="OptionHidden" xml:space="preserve">
+    <value>숨김</value>
+  </data>
+  <data name="OptionGridLines" xml:space="preserve">
+    <value>눈금선</value>
+  </data>
+  <data name="OptionColorPalette" xml:space="preserve">
+    <value>색상표</value>
+  </data>
+  <data name="OptionAnimations" xml:space="preserve">
+    <value>애니메이션</value>
+  </data>
+  <data name="OptionOutlinesOnly" xml:space="preserve">
+    <value>윤곽선만</value>
+  </data>
+  <data name="OptionSeriesHover" xml:space="preserve">
+    <value>계열에 마우스를 올릴 때</value>
+  </data>
+  <data name="OptionSelectionMode" xml:space="preserve">
+    <value>선택 모드</value>
+  </data>
+  <data name="OptionOff" xml:space="preserve">
+    <value>끔</value>
+  </data>
+  <data name="OptionSingle" xml:space="preserve">
+    <value>단일</value>
+  </data>
+  <data name="OptionMultiple" xml:space="preserve">
+    <value>다중</value>
+  </data>
+  <data name="OptionExtended" xml:space="preserve">
+    <value>확장</value>
+  </data>
+  <data name="OptionSelectionEffect" xml:space="preserve">
+    <value>선택 효과</value>
+  </data>
+  <data name="OptionOutlineSelection" xml:space="preserve">
+    <value>선택 항목 테두리</value>
+  </data>
+  <data name="OptionShowLegend" xml:space="preserve">
+    <value>범례 표시</value>
+  </data>
+  <data name="OptionTapHide" xml:space="preserve">
+    <value>탭하여 계열 숨기기</value>
+  </data>
+  <data name="OptionLayout" xml:space="preserve">
+    <value>레이아웃</value>
+  </data>
+  <data name="OptionAuto" xml:space="preserve">
+    <value>자동</value>
+  </data>
+  <data name="OptionWrap" xml:space="preserve">
+    <value>줄 바꿈</value>
+  </data>
+  <data name="OptionColumn" xml:space="preserve">
+    <value>열</value>
+  </data>
+  <data name="OptionAlignment" xml:space="preserve">
+    <value>맞춤</value>
+  </data>
+  <data name="OptionLeft" xml:space="preserve">
+    <value>왼쪽</value>
+  </data>
+  <data name="OptionCenter" xml:space="preserve">
+    <value>가운데</value>
+  </data>
+  <data name="OptionRight" xml:space="preserve">
+    <value>오른쪽</value>
+  </data>
+  <data name="OptionSpacing" xml:space="preserve">
+    <value>항목 간격</value>
+  </data>
+  <data name="OptionValues" xml:space="preserve">
+    <value>값</value>
+  </data>
+  <data name="OptionDefault" xml:space="preserve">
+    <value>기본값</value>
+  </data>
+  <data name="OptionShowValue" xml:space="preserve">
+    <value>값 표시</value>
+  </data>
+  <data name="OptionHover" xml:space="preserve">
+    <value>마우스를 올리면 강조</value>
+  </data>
+  <data name="OptionInspector" xml:space="preserve">
+    <value>데이터 검사기</value>
+  </data>
+  <data name="OptionHoverDelay" xml:space="preserve">
+    <value>마우스 오버 지연(ms)</value>
+  </data>
+  <data name="OptionSlideDuration" xml:space="preserve">
+    <value>슬라이드 시간(ms)</value>
+  </data>
+  <data name="OptionNone" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="OptionDim" xml:space="preserve">
+    <value>나머지 흐리게</value>
+  </data>
+  <data name="OptionEmphasize" xml:space="preserve">
+    <value>강조</value>
+  </data>
+  <data name="OptionBothEffects" xml:space="preserve">
+    <value>강조하고 나머지 흐리게</value>
+  </data>
+  <data name="OptionSeries" xml:space="preserve">
+    <value>계열</value>
+  </data>
+  <data name="OptionBar" xml:space="preserve">
+    <value>막대</value>
+  </data>
+  <data name="OptionCategory" xml:space="preserve">
+    <value>범주</value>
+  </data>
+  <data name="OptionRow" xml:space="preserve">
+    <value>행</value>
+  </data>
+  <data name="OptionCell" xml:space="preserve">
+    <value>셀</value>
+  </data>
+  <data name="OptionPoint" xml:space="preserve">
+    <value>점</value>
+  </data>
+  <data name="OptionBranch" xml:space="preserve">
+    <value>분기</value>
+  </data>
+  <data name="OptionNode" xml:space="preserve">
+    <value>노드</value>
+  </data>
+  <data name="OptionCircle" xml:space="preserve">
+    <value>원</value>
+  </data>
+  <data name="OptionSquare" xml:space="preserve">
+    <value>정사각형</value>
+  </data>
+  <data name="OptionDiamond" xml:space="preserve">
+    <value>마름모</value>
+  </data>
+  <data name="OptionTriangle" xml:space="preserve">
+    <value>삼각형</value>
+  </data>
+  <data name="OptionIndigo" xml:space="preserve">
+    <value>남색으로 생성</value>
+  </data>
+  <data name="OptionIndigoGradient" xml:space="preserve">
+    <value>남색 그라데이션</value>
+  </data>
+  <data name="OptionCustomGradient" xml:space="preserve">
+    <value>사용자 지정 그라데이션</value>
+  </data>
+  <data name="OptionFirstPalette" xml:space="preserve">
+    <value>첫 번째 차트 색상표</value>
+  </data>
+  <data name="OptionSecondPalette" xml:space="preserve">
+    <value>두 번째 차트 색상표</value>
+  </data>
+  <data name="OptionGenerateFirst" xml:space="preserve">
+    <value>색으로 첫 번째 색상표 생성</value>
+  </data>
+  <data name="OptionGenerateSecond" xml:space="preserve">
+    <value>색으로 두 번째 색상표 생성</value>
+  </data>
+  <data name="OptionFromColor" xml:space="preserve">
+    <value>색으로 그라데이션 생성</value>
+  </data>
+  <data name="OptionJumpTo" xml:space="preserve">
+    <value>차트로 이동</value>
+  </data>
+  <data name="OptionJump" xml:space="preserve">
+    <value>이동</value>
+  </data>
+  <data name="OptionBothPalettes" xml:space="preserve">
+    <value>두 색상표 모두</value>
+  </data>
+  <data name="OptionMarkers" xml:space="preserve">
+    <value>꺾은선형 및 분산형 차트 표식</value>
+  </data>
+  <data name="OptionContrast" xml:space="preserve">
+    <value>대비되는 테두리 추가</value>
+  </data>
+  <data name="OptionDataLabels" xml:space="preserve">
+    <value>데이터 레이블 표시</value>
+  </data>
+  <data name="OptionThresholds" xml:space="preserve">
+    <value>게이지 눈금에 임계값 표시</value>
+  </data>
+  <data name="OptionDisableMotion" xml:space="preserve">
+    <value>애니메이션 끄기</value>
+  </data>
+  <data name="OptionOptionalOutlines" xml:space="preserve">
+    <value>선택적 윤곽선</value>
+  </data>
+  <data name="OptionMixFills" xml:space="preserve">
+    <value>채우기와 윤곽선 조합</value>
+  </data>
+  <data name="OptionMixTip" xml:space="preserve">
+    <value>막대형, 분산형, 원형 및 도넛형 차트의 가운데 계열에 반대 스타일을 적용합니다.</value>
+  </data>
+  <data name="OptionPreviewInteractions" xml:space="preserve">
+    <value>상호 작용 미리 보기</value>
+  </data>
+  <data name="OptionPreview" xml:space="preserve">
+    <value>미리 보기</value>
+  </data>
+  <data name="OptionHoverEffect" xml:space="preserve">
+    <value>마우스 오버 효과</value>
+  </data>
+  <data name="OptionAllowSelection" xml:space="preserve">
+    <value>선택 허용</value>
+  </data>
+  <data name="OptionMode" xml:space="preserve">
+    <value>모드</value>
+  </data>
+  <data name="OptionScatterDrag" xml:space="preserve">
+    <value>분산형 차트에서 끌기</value>
+  </data>
+  <data name="OptionZoom" xml:space="preserve">
+    <value>확대/축소</value>
+  </data>
+  <data name="OptionSelectPoints" xml:space="preserve">
+    <value>점 선택</value>
+  </data>
+  <data name="OptionIndividual" xml:space="preserve">
+    <value>개별 점 선택</value>
+  </data>
+  <data name="OptionSelectTip" xml:space="preserve">
+    <value>지원하는 차트에서 점, 막대, 셀 및 계층 노드 선택</value>
+  </data>
+  <data name="OptionOutlineMarks" xml:space="preserve">
+    <value>선택한 표식에 윤곽선 표시</value>
+  </data>
+  <data name="OptionTapItems" xml:space="preserve">
+    <value>범례 항목을 탭하여 계열 숨기기</value>
+  </data>
+  <data name="OptionResetZoom" xml:space="preserve">
+    <value>확대/축소 초기화 및 모든 계열 표시</value>
+  </data>
+  <data name="OptionExplore" xml:space="preserve">
+    <value>연결된 차트 살펴보기</value>
+  </data>
+  <data name="OptionCode" xml:space="preserve">
+    <value>색상표 코드</value>
+  </data>
+  <data name="OptionGetCode" xml:space="preserve">
+    <value>색상표 코드 가져오기</value>
+  </data>
+  <data name="OptionTwoCharts" xml:space="preserve">
+    <value>두 차트의 색상표 색</value>
+  </data>
+  <data name="OptionCopyCode" xml:space="preserve">
+    <value>C# 복사</value>
+  </data>
+  <data name="OptionResetComparison" xml:space="preserve">
+    <value>비교 초기화</value>
+  </data>
+  <data name="OptionClearSelection" xml:space="preserve">
+    <value>선택 지우기</value>
+  </data>
+  <data name="OptionOutlines" xml:space="preserve">
+    <value>윤곽선</value>
+  </data>
+  <data name="OptionMixed" xml:space="preserve">
+    <value>혼합 채우기</value>
+  </data>
+  <data name="OptionBorders" xml:space="preserve">
+    <value>테두리</value>
+  </data>
+  <data name="OptionLabels" xml:space="preserve">
+    <value>레이블</value>
+  </data>
+  <data name="OptionShape" xml:space="preserve">
+    <value>표식({0})</value>
+  </data>
+  <data name="OptionBands" xml:space="preserve">
+    <value>눈금 구간</value>
+  </data>
+  <data name="OptionNoMotion" xml:space="preserve">
+    <value>동작 끔</value>
+  </data>
+  <data name="OptionNoSelection" xml:space="preserve">
+    <value>선택 끔</value>
+  </data>
+  <data name="OptionChooseColor" xml:space="preserve">
+    <value>색 견본을 선택하여 사용자 지정 그라데이션을 생성하세요.</value>
+  </data>
+  <data name="OptionGenerate" xml:space="preserve">
+    <value>그라데이션 생성</value>
+  </data>
+  <data name="OptionFirst" xml:space="preserve">
+    <value>첫 번째 - {0}</value>
+  </data>
+  <data name="OptionSecond" xml:space="preserve">
+    <value>두 번째 - {0}</value>
+  </data>
+  <data name="OptionColumnNumber" xml:space="preserve">
+    <value>{0}열</value>
+  </data>
+  <data name="OptionCount" xml:space="preserve">
+    <value>{0}개 선택됨</value>
+  </data>
+  <data name="OptionTotal" xml:space="preserve">
+    <value>합계 {0}</value>
+  </data>
+  <data name="OptionPeak" xml:space="preserve">
+    <value>최댓값 {0}</value>
+  </data>
+  <data name="OptionSamples" xml:space="preserve">
+    <value>샘플 수: {0}</value>
+  </data>
+  <data name="OptionAverage" xml:space="preserve">
+    <value>평균 {0}</value>
+  </data>
+  <data name="OptionDays" xml:space="preserve">
+    <value>일수: {0}</value>
+  </data>
+  <data name="OptionFolders" xml:space="preserve">
+    <value>폴더 수: {0}</value>
+  </data>
+  <data name="OptionRequests" xml:space="preserve">
+    <value>요청 수(천 건)</value>
+  </data>
+  <data name="OptionRequestsName" xml:space="preserve">
+    <value>기기 및 요일별 요청 수(천 건)</value>
+  </data>
+  <data name="OptionResponse" xml:space="preserve">
+    <value>응답 시간(ms)</value>
+  </data>
+  <data name="OptionResponseName" xml:space="preserve">
+    <value>기기 및 요일별 응답 시간(밀리초)</value>
+  </data>
+  <data name="OptionRestore" xml:space="preserve">
+    <value>키로 복원</value>
+  </data>
+  <data name="OptionClear" xml:space="preserve">
+    <value>지우기</value>
+  </data>
+  <data name="OptionInteractionTip" xml:space="preserve">
+    <value>두 차트는 기기와 요일 키로 연결됩니다. 계열을 선택하여 마우스 오버 및 선택 효과를 사용해 보세요. 윤곽선은 두 차트 모두에서 작동합니다.</value>
+  </data>
+  <data name="OptionLink" xml:space="preserve">
+    <value>두 차트 연결</value>
+  </data>
+  <data name="OptionReset" xml:space="preserve">
+    <value>초기화</value>
+  </data>
+  <data name="OptionCompare" xml:space="preserve">
+    <value>막대 또는 선을 선택하여 두 측정값을 비교하세요.</value>
+  </data>
+  <data name="OptionRequestCount" xml:space="preserve">
+    <value>요청 {0}천 건</value>
+  </data>
+  <data name="OptionThroughput" xml:space="preserve">
+    <value>서비스별 처리량</value>
+  </data>
+  <data name="OptionPlacement" xml:space="preserve">
+    <value>범례 위치</value>
+  </data>
+  <data name="OptionTop" xml:space="preserve">
+    <value>위쪽</value>
+  </data>
+  <data name="OptionBottom" xml:space="preserve">
+    <value>아래쪽</value>
+  </data>
+  <data name="OptionStart" xml:space="preserve">
+    <value>시작</value>
+  </data>
+  <data name="OptionEnd" xml:space="preserve">
+    <value>끝</value>
+  </data>
+  <data name="OptionLegendLayout" xml:space="preserve">
+    <value>범례 레이아웃</value>
+  </data>
+  <data name="OptionTapItem" xml:space="preserve">
+    <value>범례 항목을 탭할 때</value>
+  </data>
+  <data name="OptionToggle" xml:space="preserve">
+    <value>숨기기 또는 표시</value>
+  </data>
+  <data name="OptionSelectSeries" xml:space="preserve">
+    <value>계열 선택</value>
+  </data>
+  <data name="OptionShowAll" xml:space="preserve">
+    <value>모두 표시</value>
+  </data>
+  <data name="OptionStorage" xml:space="preserve">
+    <value>저장소 사용량</value>
+  </data>
+  <data name="OptionStorageBreakdown" xml:space="preserve">
+    <value>저장소 구성</value>
+  </data>
+  <data name="OptionPanel" xml:space="preserve">
+    <value>패널 위치</value>
+  </data>
+  <data name="OptionBelow" xml:space="preserve">
+    <value>아래</value>
+  </data>
+  <data name="OptionChangeStorage" xml:space="preserve">
+    <value>저장소 값 변경</value>
+  </data>
+  <data name="OptionFolderInteraction" xml:space="preserve">
+    <value>폴더 작업</value>
+  </data>
+  <data name="OptionBrowse" xml:space="preserve">
+    <value>폴더 찾아보기</value>
+  </data>
+  <data name="OptionSelectNode" xml:space="preserve">
+    <value>노드 선택</value>
+  </data>
+  <data name="OptionSelectBranch" xml:space="preserve">
+    <value>분기 선택</value>
+  </data>
+  <data name="OptionPath" xml:space="preserve">
+    <value>폴더 경로</value>
+  </data>
+  <data name="OptionShare" xml:space="preserve">
+    <value>현재 보기의 {0}</value>
+  </data>
+  <data name="OptionKeepPath" xml:space="preserve">
+    <value>폴더를 선택하면 경로와 크기가 계속 표시됩니다. 다른 폴더의 색은 유지됩니다.</value>
+  </data>
+  <data name="OptionOutlineBranch" xml:space="preserve">
+    <value>최상위 분기를 선택하면 내용에 윤곽선이 표시됩니다.</value>
+  </data>
+  <data name="OptionOpenFolder" xml:space="preserve">
+    <value>클릭하거나 Enter 키를 눌러 폴더를 여세요. 경로를 사용하여 돌아가세요.</value>
+  </data>
+  <data name="OptionLibrary" xml:space="preserve">
+    <value>라이브러리</value>
+  </data>
+  <data name="OptionLicense" xml:space="preserve">
+    <value>라이선스</value>
+  </data>
+  <data name="OptionReadLicense" xml:space="preserve">
+    <value>라이선스 읽기</value>
+  </data>
+  <data name="OptionCredits" xml:space="preserve">
+    <value>감사의 글</value>
+  </data>
+  <data name="OptionCreditText" xml:space="preserve">
+    <value>WinUI Gallery 및 Windows Community Toolkit은 MIT 라이선스에 따라 사용됩니다.</value>
+  </data>
+  <data name="DevSearch" xml:space="preserve">
+    <value>컨트롤 및 샘플 검색</value>
+  </data>
+  <data name="DevSectionScenarios" xml:space="preserve">
+    <value>시나리오</value>
+  </data>
+  <data name="DevSectionCharts" xml:space="preserve">
+    <value>차트</value>
+  </data>
+  <data name="DevSettingsHeadingText" xml:space="preserve">
+    <value>설정</value>
+  </data>
+  <data name="DevAppearanceHeadingText" xml:space="preserve">
+    <value>모양</value>
+  </data>
+  <data name="DevThemeSettingHeader" xml:space="preserve">
+    <value>앱 테마</value>
+  </data>
+  <data name="DevThemeSettingDescription" xml:space="preserve">
+    <value>갤러리의 모양을 선택합니다.</value>
+  </data>
+  <data name="DevSystemTheme" xml:space="preserve">
+    <value>시스템 설정 사용</value>
+  </data>
+  <data name="DevLightTheme" xml:space="preserve">
+    <value>밝게</value>
+  </data>
+  <data name="DevDarkTheme" xml:space="preserve">
+    <value>어둡게</value>
+  </data>
+  <data name="DevAboutHeadingText" xml:space="preserve">
+    <value>정보</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>폴더 열기</value>
+  </data>
+  <data name="CopyFolder" xml:space="preserve">
+    <value>폴더 이름 복사</value>
+  </data>
+  <data name="CopyDetails" xml:space="preserve">
+    <value>검사 세부 정보 복사</value>
+  </data>
+  <data name="TilesHint" xml:space="preserve">
+    <value>타일 제목과 합계가 축과 범례를 대신합니다. 표식을 검사하여 정확한 값을 확인하세요.</value>
+  </data>
+  <data name="LineLink" xml:space="preserve">
+    <value>꺾은선형 차트의 메모리, 대기 시간 및 요청</value>
+  </data>
+  <data name="BarLink" xml:space="preserve">
+    <value>막대형 차트의 메모리 구성 및 작업</value>
+  </data>
+  <data name="Synchronized" xml:space="preserve">
+    <value>확대/축소 동기화</value>
+  </data>
+  <data name="OpenMonitor" xml:space="preserve">
+    <value>시스템 모니터 열기</value>
+  </data>
+  <data name="RangeLink" xml:space="preserve">
+    <value>꺾은선형 차트에서 범위 선택 살펴보기</value>
+  </data>
+  <data name="StackLink" xml:space="preserve">
+    <value>양수 및 음수 누적 막대 살펴보기</value>
+  </data>
+  <data name="SignalLink" xml:space="preserve">
+    <value>생성된 신호 사용해 보기</value>
+  </data>
+  <data name="FunnelLink" xml:space="preserve">
+    <value>깔때기형 차트 살펴보기</value>
+  </data>
+  <data name="StyleColors" xml:space="preserve">
+    <value>색 및 레이블</value>
+  </data>
+  <data name="StyleParts" xml:space="preserve">
+    <value>템플릿 부분 및 상태</value>
+  </data>
+  <data name="StyleUse" xml:space="preserve">
+    <value>페이지 또는 앱에 키가 있는 Style을 적용하세요. 테마 리소스를 사용하고 밝은 테마, 어두운 테마, 대비 테마를 확인하세요.</value>
+  </data>
+  <data name="StyleKeep" xml:space="preserve">
+    <value>Themes/Generic.xaml을 기준으로 이름, 형식, 시각적 상태, 바인딩, 키보드 포커스를 유지하세요.</value>
+  </data>
+  <data name="StyleTryBarChart" xml:space="preserve">
+    <value>채운 막대와 윤곽선 막대를 조합하고 간격과 모서리 반경을 변경하세요.</value>
+  </data>
+  <data name="StyleTryLineChart" xml:space="preserve">
+    <value>기본 추세와 간략한 추세를 비교하고 영역 채우기와 보간을 변경하세요.</value>
+  </data>
+  <data name="StyleTryLineChartOverview" xml:space="preserve">
+    <value>연결된 차트 위의 핸들로 확대하거나 축소하세요.</value>
+  </data>
+  <data name="StyleTryScatterChart" xml:space="preserve">
+    <value>끌어서 선택하거나 확대하고 표식 크기와 축 스타일을 비교하세요.</value>
+  </data>
+  <data name="StyleTrySpiderChart" xml:space="preserve">
+    <value>영역 채우기를 전환하고 축과 색상표를 비교하세요.</value>
+  </data>
+  <data name="StyleTryHeatmapChart" xml:space="preserve">
+    <value>셀을 선택하고 온도 눈금과 기여도 색을 비교하세요.</value>
+  </data>
+  <data name="StyleTrySankeyChart" xml:space="preserve">
+    <value>노드 너비, 간격 및 레이블을 조정하여 흐름을 명확히 표시하세요.</value>
+  </data>
+  <data name="StyleTryFunnelChart" xml:space="preserve">
+    <value>구독 단계와 채널별 지원 요청을 비교하세요.</value>
+  </data>
+  <data name="StyleTryTreemapChart" xml:space="preserve">
+    <value>레이아웃, 깊이, 타일 간격 및 레이블을 변경하세요.</value>
+  </data>
+  <data name="StyleTryIcicleChart" xml:space="preserve">
+    <value>수준 방향, 수준 수 및 색상표를 변경하세요.</value>
+  </data>
+  <data name="StyleTrySunburstChart" xml:space="preserve">
+    <value>차트를 회전하고 표시할 수준을 줄인 후 색상표를 선택하세요.</value>
+  </data>
+  <data name="StyleTryLiveAreaGraph" xml:space="preserve">
+    <value>선과 채우기 스타일을 CPU 스파크라인과 비교하세요.</value>
+  </data>
+  <data name="StyleTryVerticalUsageBar" xml:space="preserve">
+    <value>트랙 두께를 4~30 DIP로 조정하세요.</value>
+  </data>
+  <data name="StyleTryRadialGauge" xml:space="preserve">
+    <value>호, 중앙 레이블, 임계값 구간 및 표시기 색을 변경하세요.</value>
+  </data>
+  <data name="StyleTryDoughnutGraph" xml:space="preserve">
+    <value>조각을 선택하여 바깥쪽으로 이동하고 여유 공간에 윤곽선을 표시한 후 간격을 조정하세요.</value>
   </data>
 </root>

@@ -181,4 +181,23 @@
   <data name="HierarchyPathSeparator" xml:space="preserve">
     <value> / </value>
   </data>
+  <data name="LegendVisibilityFormat" xml:space="preserve">
+    <value>Show {0}</value>
+    <comment>{0} is the series name in a visibility toggle.</comment>
+  </data>
+  <data name="LegendSelectFormat" xml:space="preserve">
+    <value>Select {0}</value>
+    <comment>{0} is the series name in a selection toggle.</comment>
+  </data>
+  <data name="SelectionCleared" xml:space="preserve">
+    <value>Selection cleared</value>
+  </data>
+  <data name="ItemSelectedFormat" xml:space="preserve">
+    <value>Selected {0}</value>
+    <comment>{0} is a chart item label or formatted measurement.</comment>
+  </data>
+  <data name="ItemsSelectedFormat" xml:space="preserve">
+    <value>{0} items selected</value>
+    <comment>{0} is the number of selected chart items, at least two.</comment>
+  </data>
 </root>

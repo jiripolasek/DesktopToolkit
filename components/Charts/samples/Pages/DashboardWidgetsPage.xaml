@@ -15,14 +15,11 @@
             <Setter Property="VerticalAlignment" Value="Top" />
         </Style>
     </Page.Resources>
-    <ScrollViewer
-        x:Name="PageScroll"
-        HorizontalContentAlignment="Left"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
-            Width="{Binding ViewportWidth, ElementName=PageScroll}"
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
             MaxWidth="1050"
+            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
@@ -94,6 +91,7 @@
                                 AutomationProperties.Name="Installed memory split"
                                 Background="Transparent"
                                 BorderThickness="0"
+                                CornerRadius="4"
                                 Data="{x:Bind MemoryComposition}"
                                 InspectionMode="Category"
                                 Mode="Stacked100"
@@ -229,6 +227,11 @@
                     </StackPanel>
                 </Grid>
             </sample:ExampleCard>
+            <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="{x:Bind demo:ChartStrings.Get('TilesHint')}" />
+            <StackPanel>
+                <HyperlinkButton Content="{x:Bind demo:ChartStrings.Get('LineLink')}" Click="OnOpenLine" />
+                <HyperlinkButton Content="{x:Bind demo:ChartStrings.Get('BarLink')}" Click="OnOpenBar" />
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </Page>

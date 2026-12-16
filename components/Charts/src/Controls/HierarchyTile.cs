@@ -12,4 +12,5 @@ internal readonly record struct HierarchyTile(
     int Parent,
     int Branch,
     int Depth,
-    bool IsExpanded = false);
+    bool IsExpanded = false,
+    int? ColorIndex = null);

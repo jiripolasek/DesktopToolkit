@@ -3,6 +3,7 @@
 // ------------------------------------------------------------
 
 using JPSoftworks.DesktopToolkit.Charts;
+using JPSoftworks.DesktopToolkit.Controls.Demo.Controls;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Windows.ApplicationModel.DataTransfer;
@@ -20,15 +21,15 @@ internal sealed class ChartDetailsMenuProvider(Func<HierarchyChartNode, Action?>
         {
             if ((node.Children.Count > 0 || node.IsDeferred) && getOpenFolder?.Invoke(node) is { } openFolder)
             {
-                var open = new MenuFlyoutItem { Text = "Open folder" };
+                var open = new MenuFlyoutItem { Text = ChartStrings.Get("OpenFolder") };
                 open.Click += (_, _) => openFolder();
                 menu.Items.Add(open);
             }
 
-            AddCopyItem("Copy folder name", node.Label);
+            AddCopyItem(ChartStrings.Get("CopyFolder"), node.Label);
         }
 
-        AddCopyItem("Copy inspection details", request.Description);
+        AddCopyItem(ChartStrings.Get("CopyDetails"), request.Description);
         return menu;
 
         void AddCopyItem(string label, string text)

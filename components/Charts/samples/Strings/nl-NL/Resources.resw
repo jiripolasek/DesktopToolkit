@@ -11,6 +11,9 @@
   <data name="BarChartPage.ApiNotes" xml:space="preserve">
     <value>Bind een momentopname van het type BarChartData en kies in beide richtingen uit Grouped, Stacked en Stacked100. SegmentCornerRadius rondt de uiteinden van stapels af en SegmentRounding kan elk segment afronden. Gebruik ChartPalette.Colors voor de reekskleuren en InspectionMode om staven, categorieën of reeksen te vergelijken.</value>
   </data>
+  <data name="BarChartPaletteExample.Header" xml:space="preserve">
+    <value>Paletten met kleurverlopen</value>
+  </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>CPU-gebruik per logische processor</value>
   </data>
@@ -31,6 +34,126 @@
   </data>
   <data name="BarChartPercentStackExample.Header" xml:space="preserve">
     <value>Aanmeldingen per platform</value>
+  </data>
+  <data name="ChartsOverviewPage.Title" xml:space="preserve">
+    <value>Overzicht van grafieken</value>
+  </data>
+  <data name="ChartsOverviewPage.Description" xml:space="preserve">
+    <value>Kies een grafiek voor je gegevens, bekijk de gedeelde functies en kopieer een werkend WinUI-voorbeeld.</value>
+  </data>
+  <data name="OverviewPalettes" xml:space="preserve">
+    <value>Vergelijk kleuren en kleurverlopen in verschillende grafieken.</value>
+  </data>
+  <data name="OverviewLegends" xml:space="preserve">
+    <value>Plaats de legenda naast de grafiek of in een apart paneel.</value>
+  </data>
+  <data name="OverviewInteractions" xml:space="preserve">
+    <value>Markeer een reeks of koppel selecties tussen grafieken.</value>
+  </data>
+  <data name="ChooseChart.Text" xml:space="preserve">
+    <value>Een grafiek kiezen</value>
+  </data>
+  <data name="ChartTrends" xml:space="preserve">
+    <value>Trends in de tijd</value>
+  </data>
+  <data name="ChartComparisons" xml:space="preserve">
+    <value>Categorieën vergelijken</value>
+  </data>
+  <data name="ChartPatterns" xml:space="preserve">
+    <value>Patronen en correlaties</value>
+  </data>
+  <data name="ChartShares" xml:space="preserve">
+    <value>Delen van een geheel</value>
+  </data>
+  <data name="ChartFlows" xml:space="preserve">
+    <value>Stromen en conversie</value>
+  </data>
+  <data name="ChartHierarchies" xml:space="preserve">
+    <value>Hiërarchieën</value>
+  </data>
+  <data name="ChartCapacity" xml:space="preserve">
+    <value>Voortgang en capaciteit</value>
+  </data>
+  <data name="FirstChart.Header" xml:space="preserve">
+    <value>Je eerste grafiek maken</value>
+  </data>
+  <data name="FirstChart.Description" xml:space="preserve">
+    <value>Voeg het pakket Charts toe aan je WinUI-project. Koppel Data aan een BarChartData-object met in elke reeks één waarde per categorie. In de broncode vind je de XAML-naamruimte en de C#-gegevens.</value>
+  </data>
+  <data name="ChartScenarios.Text" xml:space="preserve">
+    <value>Grafieken in apps</value>
+  </data>
+  <data name="ChartDashboards" xml:space="preserve">
+    <value>Dashboards en rapporten</value>
+  </data>
+  <data name="ChartMonitoring" xml:space="preserve">
+    <value>Bronnen bewaken</value>
+  </data>
+  <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
+    <value>BarChart.Data, BarChartData, BarChartSeries, ChartPalette.Colors, ChartLegend.Placement, ChartSelection.Mode</value>
+  </data>
+  <data name="ChartInteractionsPage.Title" xml:space="preserve">
+    <value>Grafiekinteracties</value>
+  </data>
+  <data name="ChartInteractionsPage.Description" xml:space="preserve">
+    <value>Koppel twee grafieken en selecteer een reeks of punt in beide weergaven.</value>
+  </data>
+  <data name="ChartInteractionsPage.ApiNotes" xml:space="preserve">
+    <value>ChartInteractionGroup.LinkInspection, ChartSelection.Mode, ChartSelection.Unit, ChartSelection.GetModel, ChartSelectionModel.SelectionChanged</value>
+  </data>
+  <data name="ChartInteractionsExample.Header" xml:space="preserve">
+    <value>Verzoeken en responstijd</value>
+  </data>
+  <data name="SunburstListeningExample.Header" xml:space="preserve">
+    <value>Wekelijkse luistertijd (Sunset)</value>
+  </data>
+  <data name="SunburstListeningExample.Description" xml:space="preserve">
+    <value>Selecteer een genre of artiest om het aandeel in de luistertijd te omlijnen.</value>
+  </data>
+  <data name="IcicleScheduleExample.Header" xml:space="preserve">
+    <value>Conferentieprogramma (Papaya)</value>
+  </data>
+  <data name="IcicleScheduleExample.Description" xml:space="preserve">
+    <value>Selecteer een thema om de bijbehorende sessies te markeren.</value>
+  </data>
+  <data name="TreemapBudgetExample.Header" xml:space="preserve">
+    <value>Stadsbegroting (Sunset)</value>
+  </data>
+  <data name="TreemapBudgetExample.Description" xml:space="preserve">
+    <value>Selecteer een project om het aandeel in de begroting van 100 miljoen dollar te omlijnen.</value>
+  </data>
+  <data name="SankeyEnergyExample.Header" xml:space="preserve">
+    <value>Hernieuwbare elektriciteit (Papaya)</value>
+  </data>
+  <data name="SankeyEnergyExample.Description" xml:space="preserve">
+    <value>Selecteer een stroom om de leveringen uit dezelfde bron te volgen.</value>
+  </data>
+  <data name="SpiderBuildsExample.Header" xml:space="preserve">
+    <value>Spelpersonages (Sunset)</value>
+  </data>
+  <data name="SpiderBuildsExample.Description" xml:space="preserve">
+    <value>Selecteer een personage in de legenda om de sterke punten te benadrukken.</value>
+  </data>
+  <data name="SpiderActivityExample.Header" xml:space="preserve">
+    <value>Activiteitenoverzicht van GitHub</value>
+  </data>
+  <data name="SpiderActivityExample.Description" xml:space="preserve">
+    <value>De labels tonen het aandeel van elke activiteit in 200 voorbeeldbijdragen. Wijs een as aan om het aantal te zien.</value>
+  </data>
+  <data name="RadialSavingsExample.Header" xml:space="preserve">
+    <value>Maandelijks sparen (Papaya)</value>
+  </data>
+  <data name="RadialSavingsExample.Description" xml:space="preserve">
+    <value>Verplaats de schuifregelaar om te zien wanneer je het doel van 1.000 dollar bereikt.</value>
+  </data>
+  <data name="ChartPalettesPage.Title" xml:space="preserve">
+    <value>Grafiekpaletten</value>
+  </data>
+  <data name="ChartPalettesPage.Description" xml:space="preserve">
+    <value>Kies een palet per kolom en vergelijk dezelfde gegevens in verschillende grafiektypen.</value>
+  </data>
+  <data name="ChartPalettesPage.ApiNotes" xml:space="preserve">
+    <value>Gebruik ChartPalette.Colors voor automatische reekskleuren. Gebruik GetColor met ActualTheme van de grafiek voor expliciete kleuren. Heatmaps gebruiken een geordende kleurenschaal.</value>
   </data>
   <data name="ChartLegendsPage.Title" xml:space="preserve">
     <value>Grafieklegenda's</value>
@@ -107,6 +230,9 @@
   <data name="HeatmapChartPage.ApiNotes" xml:space="preserve">
     <value>Bind een matrix van het type HeatmapChartData. Een cel met de waarde null blijft leeg en nul telt als meetwaarde. Gebruik de pijltoetsen om door rijen en kolommen te navigeren.</value>
   </data>
+  <data name="HeatmapChartTemperatureExample.Header" xml:space="preserve">
+    <value>Temperatuur per maand en uur</value>
+  </data>
   <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
     <value>Dagelijkse bijdragen</value>
   </data>
@@ -123,7 +249,7 @@
     <value>IJspegeldiagram</value>
   </data>
   <data name="IcicleChartPage.Description" xml:space="preserve">
-    <value>Selecteer een tegel om de map te openen of gebruik de pijltoetsen om de tegels te bekijken en Enter om een map te openen. Selecteer een map in het pad om weer uit te zoomen.</value>
+    <value>Blader door mappen of selecteer een knooppunt of tak zonder de weergave te wijzigen.</value>
   </data>
   <data name="IcicleChartPage.ApiNotes" xml:space="preserve">
     <value>Bind dezelfde HierarchyChartData als voor het boomstructuurdiagram. Wissel van richting voor de niveaus of laad de tak 'Packages' om de onderliggende items op het volgende niveau te tonen.</value>
@@ -273,7 +399,7 @@
     <value>Zonnestraaldiagram</value>
   </data>
   <data name="SunburstChartPage.Description" xml:space="preserve">
-    <value>Verken de mapgroottes vanaf de werkruimte in het midden tot de bestanden in de buitenste ringen. Wijs een segment aan voor details of selecteer het om in te zoomen op de map.</value>
+    <value>Blader door mappen of selecteer een knooppunt of tak zonder de weergave te wijzigen.</value>
   </data>
   <data name="SunburstChartPage.ApiNotes" xml:space="preserve">
     <value>Bind een momentopname van het type HierarchyChartData. MaxDepth beperkt het aantal ringen en StartAngle draait het eerste segment. Gebruik de pijltoetsen om de segmenten te bekijken en Enter om een niveau dieper te gaan.</value>
@@ -297,7 +423,7 @@
     <value>Boomstructuurdiagram</value>
   </data>
   <data name="TreemapChartPage.Description" xml:space="preserve">
-    <value>Selecteer een tegel om de map te openen of klik er met de rechtermuisknop op voor mapopdrachten. Gebruik de pijltoetsen om de tegels te bekijken, Enter om een map te openen en Shift+F10 voor het menu. Selecteer een map in het pad om weer uit te zoomen.</value>
+    <value>Blader door mappen of selecteer een knooppunt of tak zonder de weergave te wijzigen.</value>
   </data>
   <data name="TreemapChartPage.ApiNotes" xml:space="preserve">
     <value>Stel Layout in op een ingebouwde strategie of een implementatie van ITreemapLayout. Bind een momentopname van het type HierarchyChartData en geef takken die later worden geladen een bekend totaal totdat de onderliggende items beschikbaar zijn.</value>
@@ -362,5 +488,596 @@
   </data>
   <data name="CopyFailed" xml:space="preserve">
     <value>Kopiëren mislukt</value>
+  </data>
+  <data name="OptionSections" xml:space="preserve">
+    <value>Onderdelen van grafiekopties</value>
+  </data>
+  <data name="OptionDisplay" xml:space="preserve">
+    <value>Weergave</value>
+  </data>
+  <data name="OptionLegend" xml:space="preserve">
+    <value>Legenda</value>
+  </data>
+  <data name="OptionSelect" xml:space="preserve">
+    <value>Selectie</value>
+  </data>
+  <data name="OptionInspect" xml:space="preserve">
+    <value>Inspectie</value>
+  </data>
+  <data name="OptionAxes" xml:space="preserve">
+    <value>Assen</value>
+  </data>
+  <data name="OptionStandard" xml:space="preserve">
+    <value>Standaard</value>
+  </data>
+  <data name="OptionLabelsOnly" xml:space="preserve">
+    <value>Alleen labels</value>
+  </data>
+  <data name="OptionHidden" xml:space="preserve">
+    <value>Verborgen</value>
+  </data>
+  <data name="OptionGridLines" xml:space="preserve">
+    <value>Rasterlijnen</value>
+  </data>
+  <data name="OptionColorPalette" xml:space="preserve">
+    <value>Kleurenpalet</value>
+  </data>
+  <data name="OptionAnimations" xml:space="preserve">
+    <value>Animaties</value>
+  </data>
+  <data name="OptionOutlinesOnly" xml:space="preserve">
+    <value>Alleen contouren</value>
+  </data>
+  <data name="OptionSeriesHover" xml:space="preserve">
+    <value>Aanwijzen van reeks</value>
+  </data>
+  <data name="OptionSelectionMode" xml:space="preserve">
+    <value>Selectiemodus</value>
+  </data>
+  <data name="OptionOff" xml:space="preserve">
+    <value>Uit</value>
+  </data>
+  <data name="OptionSingle" xml:space="preserve">
+    <value>Enkel</value>
+  </data>
+  <data name="OptionMultiple" xml:space="preserve">
+    <value>Meervoudig</value>
+  </data>
+  <data name="OptionExtended" xml:space="preserve">
+    <value>Uitgebreid</value>
+  </data>
+  <data name="OptionSelectionEffect" xml:space="preserve">
+    <value>Selectie-effect</value>
+  </data>
+  <data name="OptionOutlineSelection" xml:space="preserve">
+    <value>Selectie omlijnen</value>
+  </data>
+  <data name="OptionShowLegend" xml:space="preserve">
+    <value>Legenda tonen</value>
+  </data>
+  <data name="OptionTapHide" xml:space="preserve">
+    <value>Tik om reeks te verbergen</value>
+  </data>
+  <data name="OptionLayout" xml:space="preserve">
+    <value>Indeling</value>
+  </data>
+  <data name="OptionAuto" xml:space="preserve">
+    <value>Automatisch</value>
+  </data>
+  <data name="OptionWrap" xml:space="preserve">
+    <value>Rijen met terugloop</value>
+  </data>
+  <data name="OptionColumn" xml:space="preserve">
+    <value>Kolom</value>
+  </data>
+  <data name="OptionAlignment" xml:space="preserve">
+    <value>Uitlijning</value>
+  </data>
+  <data name="OptionLeft" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="OptionCenter" xml:space="preserve">
+    <value>Midden</value>
+  </data>
+  <data name="OptionRight" xml:space="preserve">
+    <value>Rechts</value>
+  </data>
+  <data name="OptionSpacing" xml:space="preserve">
+    <value>Afstand tussen items</value>
+  </data>
+  <data name="OptionValues" xml:space="preserve">
+    <value>Waarden</value>
+  </data>
+  <data name="OptionDefault" xml:space="preserve">
+    <value>Standaard</value>
+  </data>
+  <data name="OptionShowValue" xml:space="preserve">
+    <value>Waarde tonen</value>
+  </data>
+  <data name="OptionHover" xml:space="preserve">
+    <value>Markeren bij aanwijzen</value>
+  </data>
+  <data name="OptionInspector" xml:space="preserve">
+    <value>Gegevensinspectie</value>
+  </data>
+  <data name="OptionHoverDelay" xml:space="preserve">
+    <value>Aanwijsvertraging (ms)</value>
+  </data>
+  <data name="OptionSlideDuration" xml:space="preserve">
+    <value>Schuifduur (ms)</value>
+  </data>
+  <data name="OptionNone" xml:space="preserve">
+    <value>Geen</value>
+  </data>
+  <data name="OptionDim" xml:space="preserve">
+    <value>Andere dimmen</value>
+  </data>
+  <data name="OptionEmphasize" xml:space="preserve">
+    <value>Benadrukken</value>
+  </data>
+  <data name="OptionBothEffects" xml:space="preserve">
+    <value>Benadrukken en dimmen</value>
+  </data>
+  <data name="OptionSeries" xml:space="preserve">
+    <value>Reeks</value>
+  </data>
+  <data name="OptionBar" xml:space="preserve">
+    <value>Balk</value>
+  </data>
+  <data name="OptionCategory" xml:space="preserve">
+    <value>Categorie</value>
+  </data>
+  <data name="OptionRow" xml:space="preserve">
+    <value>Rij</value>
+  </data>
+  <data name="OptionCell" xml:space="preserve">
+    <value>Cel</value>
+  </data>
+  <data name="OptionPoint" xml:space="preserve">
+    <value>Punt</value>
+  </data>
+  <data name="OptionBranch" xml:space="preserve">
+    <value>Tak</value>
+  </data>
+  <data name="OptionNode" xml:space="preserve">
+    <value>Knooppunt</value>
+  </data>
+  <data name="OptionCircle" xml:space="preserve">
+    <value>Cirkel</value>
+  </data>
+  <data name="OptionSquare" xml:space="preserve">
+    <value>Vierkant</value>
+  </data>
+  <data name="OptionDiamond" xml:space="preserve">
+    <value>Ruit</value>
+  </data>
+  <data name="OptionTriangle" xml:space="preserve">
+    <value>Driehoek</value>
+  </data>
+  <data name="OptionIndigo" xml:space="preserve">
+    <value>Gemaakt van indigo</value>
+  </data>
+  <data name="OptionIndigoGradient" xml:space="preserve">
+    <value>Indigoverloop</value>
+  </data>
+  <data name="OptionCustomGradient" xml:space="preserve">
+    <value>Aangepast verloop</value>
+  </data>
+  <data name="OptionFirstPalette" xml:space="preserve">
+    <value>Eerste grafiekpalet</value>
+  </data>
+  <data name="OptionSecondPalette" xml:space="preserve">
+    <value>Tweede grafiekpalet</value>
+  </data>
+  <data name="OptionGenerateFirst" xml:space="preserve">
+    <value>Eerste palet maken van een kleur</value>
+  </data>
+  <data name="OptionGenerateSecond" xml:space="preserve">
+    <value>Tweede palet maken van een kleur</value>
+  </data>
+  <data name="OptionFromColor" xml:space="preserve">
+    <value>Kleurverlopen maken van een kleur</value>
+  </data>
+  <data name="OptionJumpTo" xml:space="preserve">
+    <value>Naar grafiek</value>
+  </data>
+  <data name="OptionJump" xml:space="preserve">
+    <value>Ga naar</value>
+  </data>
+  <data name="OptionBothPalettes" xml:space="preserve">
+    <value>Beide paletten</value>
+  </data>
+  <data name="OptionMarkers" xml:space="preserve">
+    <value>Markeringen voor lijn- en spreidingsdiagrammen</value>
+  </data>
+  <data name="OptionContrast" xml:space="preserve">
+    <value>Contrasterende randen toevoegen</value>
+  </data>
+  <data name="OptionDataLabels" xml:space="preserve">
+    <value>Gegevenslabels tonen</value>
+  </data>
+  <data name="OptionThresholds" xml:space="preserve">
+    <value>Drempels op de meterschaal tonen</value>
+  </data>
+  <data name="OptionDisableMotion" xml:space="preserve">
+    <value>Animaties uitschakelen</value>
+  </data>
+  <data name="OptionOptionalOutlines" xml:space="preserve">
+    <value>Optionele contouren</value>
+  </data>
+  <data name="OptionMixFills" xml:space="preserve">
+    <value>Vullingen en contouren combineren</value>
+  </data>
+  <data name="OptionMixTip" xml:space="preserve">
+    <value>Gebruik de omgekeerde stijl voor de middelste reeks in staaf-, spreidings-, cirkel- en ringdiagrammen.</value>
+  </data>
+  <data name="OptionPreviewInteractions" xml:space="preserve">
+    <value>Interacties testen</value>
+  </data>
+  <data name="OptionPreview" xml:space="preserve">
+    <value>Voorbeeld</value>
+  </data>
+  <data name="OptionHoverEffect" xml:space="preserve">
+    <value>Aanwijseffect</value>
+  </data>
+  <data name="OptionAllowSelection" xml:space="preserve">
+    <value>Selectie toestaan</value>
+  </data>
+  <data name="OptionMode" xml:space="preserve">
+    <value>Modus</value>
+  </data>
+  <data name="OptionScatterDrag" xml:space="preserve">
+    <value>Slepen in spreidingsdiagram</value>
+  </data>
+  <data name="OptionZoom" xml:space="preserve">
+    <value>Zoomen</value>
+  </data>
+  <data name="OptionSelectPoints" xml:space="preserve">
+    <value>Punten selecteren</value>
+  </data>
+  <data name="OptionIndividual" xml:space="preserve">
+    <value>Afzonderlijke punten selecteren</value>
+  </data>
+  <data name="OptionSelectTip" xml:space="preserve">
+    <value>Punten, balken, cellen en hiërarchieknooppunten selecteren in ondersteunde grafieken</value>
+  </data>
+  <data name="OptionOutlineMarks" xml:space="preserve">
+    <value>Geselecteerde markeringen omlijnen</value>
+  </data>
+  <data name="OptionTapItems" xml:space="preserve">
+    <value>Tik op legenda-items om reeksen te verbergen</value>
+  </data>
+  <data name="OptionResetZoom" xml:space="preserve">
+    <value>Zoom herstellen en alle reeksen tonen</value>
+  </data>
+  <data name="OptionExplore" xml:space="preserve">
+    <value>Gekoppelde grafieken verkennen</value>
+  </data>
+  <data name="OptionCode" xml:space="preserve">
+    <value>Paletcode</value>
+  </data>
+  <data name="OptionGetCode" xml:space="preserve">
+    <value>Paletcode ophalen</value>
+  </data>
+  <data name="OptionTwoCharts" xml:space="preserve">
+    <value>Paletkleuren voor twee grafieken</value>
+  </data>
+  <data name="OptionCopyCode" xml:space="preserve">
+    <value>C# kopiëren</value>
+  </data>
+  <data name="OptionResetComparison" xml:space="preserve">
+    <value>Vergelijking herstellen</value>
+  </data>
+  <data name="OptionClearSelection" xml:space="preserve">
+    <value>Selectie wissen</value>
+  </data>
+  <data name="OptionOutlines" xml:space="preserve">
+    <value>Contouren</value>
+  </data>
+  <data name="OptionMixed" xml:space="preserve">
+    <value>Gemengde vullingen</value>
+  </data>
+  <data name="OptionBorders" xml:space="preserve">
+    <value>Randen</value>
+  </data>
+  <data name="OptionLabels" xml:space="preserve">
+    <value>Labels</value>
+  </data>
+  <data name="OptionShape" xml:space="preserve">
+    <value>Markeringen ({0})</value>
+  </data>
+  <data name="OptionBands" xml:space="preserve">
+    <value>Schaalbanden</value>
+  </data>
+  <data name="OptionNoMotion" xml:space="preserve">
+    <value>Beweging uit</value>
+  </data>
+  <data name="OptionNoSelection" xml:space="preserve">
+    <value>Selectie uit</value>
+  </data>
+  <data name="OptionChooseColor" xml:space="preserve">
+    <value>Kies een kleurstaal om een aangepast verloop te maken.</value>
+  </data>
+  <data name="OptionGenerate" xml:space="preserve">
+    <value>Verlopen maken</value>
+  </data>
+  <data name="OptionFirst" xml:space="preserve">
+    <value>Eerste - {0}</value>
+  </data>
+  <data name="OptionSecond" xml:space="preserve">
+    <value>Tweede - {0}</value>
+  </data>
+  <data name="OptionColumnNumber" xml:space="preserve">
+    <value>Kolom {0}</value>
+  </data>
+  <data name="OptionCount" xml:space="preserve">
+    <value>{0} geselecteerd</value>
+  </data>
+  <data name="OptionTotal" xml:space="preserve">
+    <value>Totaal {0}</value>
+  </data>
+  <data name="OptionPeak" xml:space="preserve">
+    <value>Piek {0}</value>
+  </data>
+  <data name="OptionSamples" xml:space="preserve">
+    <value>Metingen: {0}</value>
+  </data>
+  <data name="OptionAverage" xml:space="preserve">
+    <value>Gemiddeld {0}</value>
+  </data>
+  <data name="OptionDays" xml:space="preserve">
+    <value>Dagen: {0}</value>
+  </data>
+  <data name="OptionFolders" xml:space="preserve">
+    <value>Mappen: {0}</value>
+  </data>
+  <data name="OptionRequests" xml:space="preserve">
+    <value>Aanvragen (duizenden)</value>
+  </data>
+  <data name="OptionRequestsName" xml:space="preserve">
+    <value>Aanvragen in duizenden per apparaat en weekdag</value>
+  </data>
+  <data name="OptionResponse" xml:space="preserve">
+    <value>Reactietijd (ms)</value>
+  </data>
+  <data name="OptionResponseName" xml:space="preserve">
+    <value>Reactietijd in milliseconden per apparaat en weekdag</value>
+  </data>
+  <data name="OptionRestore" xml:space="preserve">
+    <value>Herstellen op sleutel</value>
+  </data>
+  <data name="OptionClear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="OptionInteractionTip" xml:space="preserve">
+    <value>Beide grafieken gebruiken dezelfde sleutels voor apparaat en weekdag. Kies Reeks om aanwijs- en selectie-effecten te testen. Contouren werken in beide grafieken.</value>
+  </data>
+  <data name="OptionLink" xml:space="preserve">
+    <value>Beide grafieken koppelen</value>
+  </data>
+  <data name="OptionReset" xml:space="preserve">
+    <value>Herstellen</value>
+  </data>
+  <data name="OptionCompare" xml:space="preserve">
+    <value>Selecteer een balk of lijn om beide metingen te vergelijken.</value>
+  </data>
+  <data name="OptionRequestCount" xml:space="preserve">
+    <value>{0} duizend aanvragen</value>
+  </data>
+  <data name="OptionThroughput" xml:space="preserve">
+    <value>Doorvoer per service</value>
+  </data>
+  <data name="OptionPlacement" xml:space="preserve">
+    <value>Positie van legenda</value>
+  </data>
+  <data name="OptionTop" xml:space="preserve">
+    <value>Boven</value>
+  </data>
+  <data name="OptionBottom" xml:space="preserve">
+    <value>Onder</value>
+  </data>
+  <data name="OptionStart" xml:space="preserve">
+    <value>Begin</value>
+  </data>
+  <data name="OptionEnd" xml:space="preserve">
+    <value>Einde</value>
+  </data>
+  <data name="OptionLegendLayout" xml:space="preserve">
+    <value>Legenda-indeling</value>
+  </data>
+  <data name="OptionTapItem" xml:space="preserve">
+    <value>Tik op legenda-item</value>
+  </data>
+  <data name="OptionToggle" xml:space="preserve">
+    <value>Verbergen of tonen</value>
+  </data>
+  <data name="OptionSelectSeries" xml:space="preserve">
+    <value>Reeks selecteren</value>
+  </data>
+  <data name="OptionShowAll" xml:space="preserve">
+    <value>Alles tonen</value>
+  </data>
+  <data name="OptionStorage" xml:space="preserve">
+    <value>Opslaggebruik</value>
+  </data>
+  <data name="OptionStorageBreakdown" xml:space="preserve">
+    <value>Opslagverdeling</value>
+  </data>
+  <data name="OptionPanel" xml:space="preserve">
+    <value>Paneelpositie</value>
+  </data>
+  <data name="OptionBelow" xml:space="preserve">
+    <value>Eronder</value>
+  </data>
+  <data name="OptionChangeStorage" xml:space="preserve">
+    <value>Opslagwaarden wijzigen</value>
+  </data>
+  <data name="OptionFolderInteraction" xml:space="preserve">
+    <value>Mapacties</value>
+  </data>
+  <data name="OptionBrowse" xml:space="preserve">
+    <value>Mappen doorzoeken</value>
+  </data>
+  <data name="OptionSelectNode" xml:space="preserve">
+    <value>Knooppunt selecteren</value>
+  </data>
+  <data name="OptionSelectBranch" xml:space="preserve">
+    <value>Tak selecteren</value>
+  </data>
+  <data name="OptionPath" xml:space="preserve">
+    <value>Mappad</value>
+  </data>
+  <data name="OptionShare" xml:space="preserve">
+    <value>{0} van deze weergave</value>
+  </data>
+  <data name="OptionKeepPath" xml:space="preserve">
+    <value>Selecteer een map om het pad en de grootte zichtbaar te houden. De kleuren van andere mappen blijven gelijk.</value>
+  </data>
+  <data name="OptionOutlineBranch" xml:space="preserve">
+    <value>Selecteer een tak op het hoogste niveau om de inhoud te omlijnen.</value>
+  </data>
+  <data name="OptionOpenFolder" xml:space="preserve">
+    <value>Open een map met een klik of Enter. Gebruik het pad om terug te gaan.</value>
+  </data>
+  <data name="OptionLibrary" xml:space="preserve">
+    <value>Bibliotheek</value>
+  </data>
+  <data name="OptionLicense" xml:space="preserve">
+    <value>Licentie</value>
+  </data>
+  <data name="OptionReadLicense" xml:space="preserve">
+    <value>Licentie lezen</value>
+  </data>
+  <data name="OptionCredits" xml:space="preserve">
+    <value>Dankbetuigingen</value>
+  </data>
+  <data name="OptionCreditText" xml:space="preserve">
+    <value>WinUI Gallery en Windows Community Toolkit worden gebruikt onder de MIT-licentie.</value>
+  </data>
+  <data name="DevSearch" xml:space="preserve">
+    <value>Besturingselementen en voorbeelden zoeken</value>
+  </data>
+  <data name="DevSectionScenarios" xml:space="preserve">
+    <value>Scenario's</value>
+  </data>
+  <data name="DevSectionCharts" xml:space="preserve">
+    <value>Grafieken</value>
+  </data>
+  <data name="DevSettingsHeadingText" xml:space="preserve">
+    <value>Instellingen</value>
+  </data>
+  <data name="DevAppearanceHeadingText" xml:space="preserve">
+    <value>Weergave</value>
+  </data>
+  <data name="DevThemeSettingHeader" xml:space="preserve">
+    <value>App-thema</value>
+  </data>
+  <data name="DevThemeSettingDescription" xml:space="preserve">
+    <value>Kies hoe de galerie eruitziet.</value>
+  </data>
+  <data name="DevSystemTheme" xml:space="preserve">
+    <value>Systeeminstelling gebruiken</value>
+  </data>
+  <data name="DevLightTheme" xml:space="preserve">
+    <value>Licht</value>
+  </data>
+  <data name="DevDarkTheme" xml:space="preserve">
+    <value>Donker</value>
+  </data>
+  <data name="DevAboutHeadingText" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>Map openen</value>
+  </data>
+  <data name="CopyFolder" xml:space="preserve">
+    <value>Mapnaam kopiëren</value>
+  </data>
+  <data name="CopyDetails" xml:space="preserve">
+    <value>Inspectiedetails kopiëren</value>
+  </data>
+  <data name="TilesHint" xml:space="preserve">
+    <value>Tegeltitels en totalen vervangen assen en legenda’s. Inspecteer een markering voor de exacte waarde.</value>
+  </data>
+  <data name="LineLink" xml:space="preserve">
+    <value>Geheugen, latentie en aanvragen in het lijndiagram</value>
+  </data>
+  <data name="BarLink" xml:space="preserve">
+    <value>Geheugenindeling en taken in het staafdiagram</value>
+  </data>
+  <data name="Synchronized" xml:space="preserve">
+    <value>Gesynchroniseerd zoomen</value>
+  </data>
+  <data name="OpenMonitor" xml:space="preserve">
+    <value>Systeemmonitor openen</value>
+  </data>
+  <data name="RangeLink" xml:space="preserve">
+    <value>Bereikselectie in het lijndiagram verkennen</value>
+  </data>
+  <data name="StackLink" xml:space="preserve">
+    <value>Positieve en negatieve gestapelde balken verkennen</value>
+  </data>
+  <data name="SignalLink" xml:space="preserve">
+    <value>Gegenereerde signalen proberen</value>
+  </data>
+  <data name="FunnelLink" xml:space="preserve">
+    <value>Trechterdiagram verkennen</value>
+  </data>
+  <data name="StyleColors" xml:space="preserve">
+    <value>Kleuren en labels</value>
+  </data>
+  <data name="StyleParts" xml:space="preserve">
+    <value>Sjabloononderdelen en statussen</value>
+  </data>
+  <data name="StyleUse" xml:space="preserve">
+    <value>Pas een Style met sleutel toe op de pagina of app. Test themabronnen met lichte, donkere en contrastthema’s.</value>
+  </data>
+  <data name="StyleKeep" xml:space="preserve">
+    <value>Begin met Themes/Generic.xaml. Behoud namen, typen, visuele statussen, bindingen en toetsenbordfocus.</value>
+  </data>
+  <data name="StyleTryBarChart" xml:space="preserve">
+    <value>Combineer gevulde en omlijnde balken. Wijzig de afstand en hoekstraal.</value>
+  </data>
+  <data name="StyleTryLineChart" xml:space="preserve">
+    <value>Vergelijk beide trends en wijzig de vulling en interpolatie.</value>
+  </data>
+  <data name="StyleTryLineChartOverview" xml:space="preserve">
+    <value>Zoom met de grepen boven de gekoppelde grafieken.</value>
+  </data>
+  <data name="StyleTryScatterChart" xml:space="preserve">
+    <value>Sleep om te selecteren of zoomen. Vergelijk markeringsgroottes en asstijlen.</value>
+  </data>
+  <data name="StyleTrySpiderChart" xml:space="preserve">
+    <value>Schakel de vulling in en uit en vergelijk assen en paletten.</value>
+  </data>
+  <data name="StyleTryHeatmapChart" xml:space="preserve">
+    <value>Selecteer een cel en vergelijk de temperatuurschaal met de kleuren van bijdragen.</value>
+  </data>
+  <data name="StyleTrySankeyChart" xml:space="preserve">
+    <value>Pas knoopbreedte, afstand en labels aan voor een duidelijkere stroom.</value>
+  </data>
+  <data name="StyleTryFunnelChart" xml:space="preserve">
+    <value>Vergelijk abonnementsfasen met ondersteuningsaanvragen per kanaal.</value>
+  </data>
+  <data name="StyleTryTreemapChart" xml:space="preserve">
+    <value>Probeer indelingen, diepten, tegelafstanden en labels.</value>
+  </data>
+  <data name="StyleTryIcicleChart" xml:space="preserve">
+    <value>Wijzig de richting, het aantal niveaus en het palet.</value>
+  </data>
+  <data name="StyleTrySunburstChart" xml:space="preserve">
+    <value>Draai de grafiek en toon minder niveaus voordat u een palet kiest.</value>
+  </data>
+  <data name="StyleTryLiveAreaGraph" xml:space="preserve">
+    <value>Vergelijk lijnen en vullingen met de CPU-sparkline.</value>
+  </data>
+  <data name="StyleTryVerticalUsageBar" xml:space="preserve">
+    <value>Stel de spoordikte in op 4 tot 30 DIP.</value>
+  </data>
+  <data name="StyleTryRadialGauge" xml:space="preserve">
+    <value>Wijzig de boog, het middenlabel, de drempelbanden en de indicatorkleur.</value>
+  </data>
+  <data name="StyleTryDoughnutGraph" xml:space="preserve">
+    <value>Selecteer een segment om het te verplaatsen. Omlijn de vrije ruimte en pas de afstand aan.</value>
   </data>
 </root>

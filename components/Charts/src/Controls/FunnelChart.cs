@@ -191,7 +191,11 @@ public sealed partial class FunnelChart : Control
         var chart = (FunnelChart)sender;
         if (args.Property == DataProperty || args.Property == PresentationProperty)
         {
-            chart._presenter?.ClearInspection();
+            ChartSelection.OnDataChanged(chart, args.OldValue, args.NewValue);
+            if (args.Property == PresentationProperty || !ChartInteractionGroup.HasPreview(chart))
+            {
+                chart._presenter?.ClearInspection();
+            }
         }
 
         chart.Render();

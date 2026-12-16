@@ -83,7 +83,7 @@ public sealed partial class IcicleChart : Control
     {
         this.DefaultStyleKey = typeof(IcicleChart);
         WinUIResourceStrings.ObserveChanges(this, () => this._presenter?.Render());
-        this.RegisterPropertyChangedCallback(ChartPalette.ColorsProperty, this.OnAppearanceChanged);
+        ChartPalette.RegisterCallbacks(this, this.OnAppearanceChanged);
         this.ActualThemeChanged += (_, _) => this._presenter?.Render();
         this.RegisterPropertyChangedCallback(ForegroundProperty, this.OnAppearanceChanged);
         this.RegisterPropertyChangedCallback(FontFamilyProperty, this.OnAppearanceChanged);
@@ -125,6 +125,12 @@ public sealed partial class IcicleChart : Control
 
     private static void OnChartPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
+        if (args.Property == DataProperty)
+        {
+            ChartHierarchy.Refresh((IcicleChart)sender, (HierarchyChartData?)args.NewValue);
+            ChartSelection.OnDataChanged((IcicleChart)sender, args.OldValue, args.NewValue);
+        }
+
         ((IcicleChart)sender)._presenter?.Render();
     }
 
@@ -135,14 +141,9 @@ public sealed partial class IcicleChart : Control
 
     private bool InvokeNode(HierarchyChartNode node)
     {
-        if (this.NodeInvoked is not { } handler)
-        {
-            return false;
-        }
-
         var args = new HierarchyNodeInvokedEventArgs(node);
-        handler(this, args);
-        return args.Handled;
+        this.NodeInvoked?.Invoke(this, args);
+        return args.Handled || ChartHierarchy.GetIsDrillDownEnabled(this) && ChartHierarchy.TryNavigateTo(this, node.Key);
     }
 
     private sealed partial class IcicleChartAutomationPeer(IcicleChart owner) : FrameworkElementAutomationPeer(owner)

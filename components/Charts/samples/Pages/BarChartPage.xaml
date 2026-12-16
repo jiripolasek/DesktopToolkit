@@ -5,14 +5,10 @@
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
-    <ScrollViewer
-        x:Name="PageScroll"
-        HorizontalContentAlignment="Left"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
-            Width="{Binding ViewportWidth, ElementName=PageScroll}"
-            Padding="0,0,0,40"
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
@@ -36,6 +32,7 @@
                     ValueFormat="0'%'" />
                 <sample:ExampleCard.SampleControls>
                     <StackPanel Spacing="12">
+                        <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="Use Stacked to spot CPU usage over 85%. Use 100% stacked to compare user and kernel shares." />
                         <ComboBox
                             x:Name="ModeBox"
                             HorizontalAlignment="Stretch"
@@ -65,6 +62,63 @@
                 </sample:ExampleCard.SampleControls>
                 <sample:ExampleCard.Options>
                     <demo:ChartSampleOptions Target="{x:Bind CpuChart}" />
+                </sample:ExampleCard.Options>
+            </sample:ExampleCard>
+            <sample:ExampleCard
+                x:Name="PercentStackExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/BarChartPercentStackExample"
+                PreviewVerticalAlignment="Top">
+                <charts:BarChart
+                    x:Name="PercentStackChart"
+                    Height="245"
+                    AutomationProperties.Name="Share of sign-ups by platform and month"
+                    Mode="Stacked100"
+                    Orientation="Horizontal"
+                    SegmentCornerRadius="{x:Bind PercentRadiusSlider.Value, Mode=OneWay}"
+                    SegmentGap="{x:Bind PercentGapSlider.Value, Mode=OneWay}"
+                    SegmentRounding="{x:Bind GetSegmentRounding(PercentRoundingBox.SelectedIndex), Mode=OneWay}"
+                    ValueFormat="0" />
+                <sample:ExampleCard.SampleControls>
+                    <StackPanel Spacing="12">
+                        <ToggleSwitch
+                            x:Name="PercentOrientationSwitch"
+                            Header="Orientation"
+                            IsOn="True"
+                            OffContent="Vertical"
+                            OnContent="Horizontal"
+                            Toggled="OnPercentOrientationChanged" />
+                        <ComboBox
+                            x:Name="OutlinedSegment"
+                            HorizontalAlignment="Stretch"
+                            Header="Outline a segment"
+                            SelectedIndex="0">
+                            <x:String>None</x:String>
+                            <x:String>Web</x:String>
+                            <x:String>Desktop</x:String>
+                            <x:String>Mobile</x:String>
+                        </ComboBox>
+                        <Slider
+                            x:Name="PercentGapSlider"
+                            Header="Segment gap"
+                            Maximum="12"
+                            Value="0" />
+                        <Slider
+                            x:Name="PercentRadiusSlider"
+                            Header="Segment corner radius"
+                            Maximum="16"
+                            Value="4" />
+                        <ComboBox
+                            x:Name="PercentRoundingBox"
+                            HorizontalAlignment="Stretch"
+                            Header="Round corners"
+                            SelectedIndex="0">
+                            <x:String>Stack ends</x:String>
+                            <x:String>Every segment</x:String>
+                        </ComboBox>
+                    </StackPanel>
+                </sample:ExampleCard.SampleControls>
+                <sample:ExampleCard.Options>
+                    <demo:ChartSampleOptions Target="{x:Bind PercentStackChart}" />
                 </sample:ExampleCard.Options>
             </sample:ExampleCard>
             <sample:ExampleCard
@@ -118,51 +172,35 @@
                 </sample:ExampleCard.Options>
             </sample:ExampleCard>
             <sample:ExampleCard
-                x:Name="PercentStackExample"
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/BarChartPercentStackExample"
-                PreviewVerticalAlignment="Top">
-                <charts:BarChart
-                    x:Name="PercentStackChart"
-                    Height="245"
-                    AutomationProperties.Name="Share of sign-ups by platform and month"
-                    Mode="Stacked100"
-                    Orientation="Horizontal"
-                    SegmentCornerRadius="{x:Bind PercentRadiusSlider.Value, Mode=OneWay}"
-                    SegmentGap="{x:Bind PercentGapSlider.Value, Mode=OneWay}"
-                    SegmentRounding="{x:Bind GetSegmentRounding(PercentRoundingBox.SelectedIndex), Mode=OneWay}"
-                    ValueFormat="0" />
-                <sample:ExampleCard.SampleControls>
-                    <StackPanel Spacing="12">
-                        <ToggleSwitch
-                            x:Name="PercentOrientationSwitch"
-                            Header="Orientation"
-                            IsOn="True"
-                            OffContent="Vertical"
-                            OnContent="Horizontal"
-                            Toggled="OnPercentOrientationChanged" />
-                        <Slider
-                            x:Name="PercentGapSlider"
-                            Header="Segment gap"
-                            Maximum="12"
-                            Value="0" />
-                        <Slider
-                            x:Name="PercentRadiusSlider"
-                            Header="Segment corner radius"
-                            Maximum="16"
-                            Value="4" />
-                        <ComboBox
-                            x:Name="PercentRoundingBox"
-                            HorizontalAlignment="Stretch"
-                            Header="Round corners"
-                            SelectedIndex="0">
-                            <x:String>Stack ends</x:String>
-                            <x:String>Every segment</x:String>
-                        </ComboBox>
+                x:Name="PaletteExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/BarChartPaletteExample">
+                <Grid
+                    ColumnDefinitions="*,*"
+                    ColumnSpacing="20"
+                    RowDefinitions="Auto,Auto"
+                    SizeChanged="OnPaletteLayoutChanged">
+                    <StackPanel x:Name="SunsetPanel" Spacing="8">
+                        <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Sunset" />
+                        <charts:BarChart
+                            x:Name="SunsetChart"
+                            Height="220"
+                            AutomationProperties.Name="Daily visitors by device with Sunset"
+                            Data="{x:Bind Visitors}"
+                            Maximum="100" />
                     </StackPanel>
-                </sample:ExampleCard.SampleControls>
-                <sample:ExampleCard.Options>
-                    <demo:ChartSampleOptions Target="{x:Bind PercentStackChart}" />
-                </sample:ExampleCard.Options>
+                    <StackPanel
+                        x:Name="PapayaPanel"
+                        Grid.Column="1"
+                        Spacing="8">
+                        <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Papaya" />
+                        <charts:BarChart
+                            x:Name="PapayaChart"
+                            Height="220"
+                            AutomationProperties.Name="Daily visitors by device with Papaya"
+                            Data="{x:Bind Visitors}"
+                            Maximum="100" />
+                    </StackPanel>
+                </Grid>
             </sample:ExampleCard>
         </StackPanel>
     </ScrollViewer>

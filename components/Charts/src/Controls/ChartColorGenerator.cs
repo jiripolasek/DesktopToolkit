@@ -10,7 +10,7 @@ internal static class ChartColorGenerator
 {
     private static readonly double HueStep = Math.PI * (3 - Math.Sqrt(5));
 
-    public static ChartColorSet CreateCategorical(Color accent, int count)
+    public static ChartColorSet CreateCategorical(Color accent, int count, double lightness = 0.56, double darkLightness = 0.81)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
         var (hue, chroma) = ToHueChroma(accent);
@@ -26,8 +26,8 @@ internal static class ChartColorGenerator
         {
             var angle = hue + index * HueStep;
             var variation = index % 2 == 0 ? 0 : 0.075;
-            light[index] = FromOklch(0.56 + variation, chroma, angle);
-            dark[index] = FromOklch(0.81 - variation, chroma, angle);
+            light[index] = FromOklch(lightness + variation, chroma, angle);
+            dark[index] = FromOklch(darkLightness - variation, chroma, angle);
         }
 
         return new ChartColorSet(light, dark);
@@ -49,6 +49,8 @@ internal static class ChartColorGenerator
 
         return new ChartColorSet(light, dark);
     }
+
+    internal static double Luminance(Color color) => 0.2126 * ToLinear(color.R) + 0.7152 * ToLinear(color.G) + 0.0722 * ToLinear(color.B);
 
     // Oklab conversion matrices from https://bottosson.github.io/posts/oklab/.
     private static (double Hue, double Chroma) ToHueChroma(Color color)

@@ -2,6 +2,7 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
@@ -39,6 +40,12 @@ public sealed class SpiderChartAxis
 /// <summary>Measurements for one polygon in axis order.</summary>
 public sealed class SpiderChartSeries
 {
+    /// <summary>Gets the optional appearance overrides for this series.</summary>
+    public ChartAppearance? Appearance { get; init; }
+
+    /// <summary>Gets the stable series identity across snapshots.</summary>
+    public string? Key { get; init; }
+
     /// <summary>Gets the series label.</summary>
     public string Name { get; }
 
@@ -50,6 +57,9 @@ public sealed class SpiderChartSeries
 
     /// <summary>Gets the optional area color.</summary>
     public Color? FillColor { get; }
+
+    /// <summary>Gets or sets the area brush, which takes precedence over FillColor and the palette.</summary>
+    public Brush? FillBrush { get; init; }
 
     /// <summary>Copies finite measurements. Null indicates a missing value.</summary>
     public SpiderChartSeries(string name, double?[] values, Color? lineColor = null, Color? fillColor = null)
@@ -98,6 +108,7 @@ public sealed class SpiderChartData
         }
 
         this.Axes = Array.AsReadOnly(axisSnapshot);
+        ChartDataPoint.ValidateKeys(seriesSnapshot, static item => item.Key, nameof(series));
         this.Series = Array.AsReadOnly(seriesSnapshot);
     }
 }

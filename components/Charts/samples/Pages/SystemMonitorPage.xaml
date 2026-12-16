@@ -5,15 +5,12 @@
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
-    <ScrollViewer
-        x:Name="PageScroll"
-        HorizontalContentAlignment="Left"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
-            Width="{Binding ViewportWidth, ElementName=PageScroll}"
-            MaxWidth="1600"
-            Spacing="32">
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
+            HorizontalAlignment="Left"
+            Spacing="24">
             <demo:SamplePageHeader
                 x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SystemMonitorPage" />
             <sample:ExampleCard x:Name="MonitorExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SystemMonitorMonitorExample">
@@ -84,6 +81,8 @@
                             x:Name="SamplingStatus"
                             Style="{StaticResource ChartsDescriptionStyle}"
                             Text="Sampling every 500 ms" />
+                        <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="Pause freezes all readings. Expand Network throughput to start sampling adapters." />
+                        <HyperlinkButton Content="{x:Bind demo:ChartStrings.Get('SignalLink')}" Click="OnOpenLive" />
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>

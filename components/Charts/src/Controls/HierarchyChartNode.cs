@@ -7,6 +7,9 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>A weighted item or branch in a hierarchy.</summary>
 public sealed class HierarchyChartNode
 {
+    /// <summary>Gets the optional appearance overrides for this node and its descendants.</summary>
+    public ChartAppearance? Appearance { get; init; }
+
     /// <summary>Gets the stable, case-sensitive identifier for the node.</summary>
     public string Key { get; }
 

@@ -18,6 +18,8 @@ public sealed partial class ChartLegendsPage : Page
         new("API", [new(0, 38), new(1, 51), new(2, 47), new(3, 66), new(4, 72)]),
         new("Worker", [new(0, 24), new(1, 32), new(2, 40), new(3, 38), new(4, 52)]),
         new("Cache", [new(0, 15), new(1, 22), new(2, 19), new(3, 29), new(4, 34)]),
+        new("Search", [new(0, 26), new(1, 21), new(2, 33), new(3, 21), new(4, 17)]),
+        new("Notifications", [new(0, 9), new(1, 15), new(2, 11), new(3, 8), new(4, 12)]),
     ]);
 
     public ChartLegendsPage()
@@ -33,6 +35,7 @@ public sealed partial class ChartLegendsPage : Page
                                        charts:ChartLegend.Placement="Bottom"
                                        charts:ChartLegend.Layout="Horizontal"
                                        charts:ChartLegend.ValueMode="Value"
+                                       charts:ChartSeriesVisibility.ToggleOnLegendTap="True"
                                        charts:ChartLegend.HighlightOnHover="True" />
                                    """;
         this.BuiltInExample.CSharp = """
@@ -41,7 +44,11 @@ public sealed partial class ChartLegendsPage : Page
                                          new("API", [new(0, 38), new(1, 51), new(2, 47), new(3, 66), new(4, 72)]),
                                          new("Worker", [new(0, 24), new(1, 32), new(2, 40), new(3, 38), new(4, 52)]),
                                          new("Cache", [new(0, 15), new(1, 22), new(2, 19), new(3, 29), new(4, 34)]),
+                                         new("Search", [new(0, 26), new(1, 21), new(2, 33), new(3, 21), new(4, 17)]),
+                                         new("Notifications", [new(0, 9), new(1, 15), new(2, 11), new(3, 8), new(4, 12)]),
                                      ]);
+
+                                     private void ShowAll() => ChartSeriesVisibility.ShowAll(ThroughputChart);
 
                                      private void SetVerticalLegend() =>
                                          ChartLegend.SetLayout(ThroughputChart, ChartLegendLayout.Vertical);
@@ -63,6 +70,24 @@ public sealed partial class ChartLegendsPage : Page
                                       StorageChart.AddSeries("Available", Windows.UI.Color.FromArgb(255, 100, 116, 139));
                                       StorageChart.SetValues(42, 26, 32);
                                       """;
+    }
+
+    private void OnLegendAction(object sender, SelectionChangedEventArgs args)
+    {
+        if (this.ThroughputChart is { } chart)
+        {
+            var select = ((ComboBox)sender).SelectedIndex == 1;
+            this.OnShowAll(sender, args);
+            ChartSeriesVisibility.SetToggleOnLegendTap(chart, !select);
+            ChartSelection.SetMode(chart, select ? ListViewSelectionMode.Single : ListViewSelectionMode.None);
+            ChartSelection.SetSelectionEffect(chart, ChartHighlightEffect.Emphasize);
+        }
+    }
+
+    private void OnShowAll(object sender, RoutedEventArgs args)
+    {
+        ChartSelection.Clear(this.ThroughputChart);
+        ChartSeriesVisibility.ShowAll(this.ThroughputChart);
     }
 
     private ChartLegendLayout GetLegendLayout(int index)

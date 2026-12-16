@@ -24,6 +24,7 @@ public sealed class DoughnutGraphData
         var items = (DoughnutGraphSeries[])series.Clone();
         this._values = ChartValueSnapshot.Copy(values, items.Length);
         ChartValueSnapshot.ValidateNames(items, static item => item.Name);
+        ChartDataPoint.ValidateKeys(items, static item => item.Key, nameof(series));
         this.Series = Array.AsReadOnly(items);
         this.Values = Array.AsReadOnly(this._values);
     }

@@ -75,11 +75,15 @@ public sealed partial class DashboardWidgetsPage : Page
 
     private string RequestsLabel => LatestRequests.ToString("N0", CultureInfo.CurrentCulture);
 
+    private void OnOpenLine(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => this.Frame?.Navigate(typeof(LineChartPage));
+
+    private void OnOpenBar(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => this.Frame?.Navigate(typeof(BarChartPage));
+
     public DashboardWidgetsPage()
     {
         this.InitializeComponent();
         this.WidgetExample.Xaml = """
-                                  <charts:BarChart Height="48" MinHeight="0" Padding="0" BorderThickness="0"
+                                  <charts:BarChart Height="48" MinHeight="0" Padding="0" BorderThickness="0" CornerRadius="4"
                                       Background="Transparent" Orientation="Horizontal" Mode="Stacked100"
                                       InspectionMode="Category" SegmentGap="3" SegmentCornerRadius="4"
                                       charts:ChartAxisAppearance.Presentation="Hidden"

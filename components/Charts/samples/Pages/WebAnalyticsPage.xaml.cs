@@ -35,6 +35,8 @@ public sealed partial class WebAnalyticsPage : Page
 
     private int SelectedReport => this.ReportTabs.Items.IndexOf(this.ReportTabs.SelectedItem);
 
+    private void OnOpenFunnel(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => this.Frame?.Navigate(typeof(FunnelChartPage));
+
     public WebAnalyticsPage()
     {
         this.InitializeComponent();
@@ -163,6 +165,7 @@ public sealed partial class WebAnalyticsPage : Page
 
         var device = this.AnalyticsDeviceBox.SelectedIndex - 1;
         var channel = this.AnalyticsChannelBox.SelectedIndex - 1;
+        this.ShowFilters.Content = $"Filters  /  {this.AnalyticsDeviceBox.SelectedItem}  /  {this.AnalyticsChannelBox.SelectedItem}";
         this._current = CreatePeriod(selection.Range.StartDate, selection.Range.EndDate, device, channel);
         this._previous = selection.ComparisonRange is { } range ? CreatePeriod(range.StartDate, range.EndDate, device, channel) : null;
         this.PresentReport();
@@ -482,15 +485,27 @@ public sealed partial class WebAnalyticsPage : Page
         this.UpdateLayout(args.NewSize.Width);
     }
 
+    private void OnShowFilters(object sender, RoutedEventArgs args) => this.UpdateFilterVisibility();
+
+    private void UpdateFilterVisibility()
+    {
+        this.Filters.Visibility = this._compact && this.ShowFilters.IsChecked != true
+            ? Visibility.Collapsed
+            : Visibility.Visible;
+    }
+
     private void UpdateLayout(double width)
     {
-        var compact = width < 690;
+        var padding = ChartSampleLayout.PagePadding(width);
+        var compact = width - padding.Left - padding.Right < 690;
         if (!this._ready || width <= 0 || compact == this._compact)
         {
             return;
         }
 
         this._compact = compact;
+        this.ShowFilters.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
+        this.UpdateFilterVisibility();
         ArrangeColumns(this.MetricGrid, compact ? [1, 1] : [1, 1, 1, 1]);
         ArrangeColumns(this.Filters, compact ? [1.2, 1] : [1.25, 1, 1]);
         Grid.SetColumn(this.DeviceSurface, compact ? 0 : 1);

@@ -6,7 +6,7 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 
 internal readonly record struct StackedAreaPoint(double X, double Baseline, double Boundary);
 
-internal readonly record struct StackedAreaSample(LineChartPoint Source, double X, double Top, bool IsIsolated);
+internal readonly record struct StackedAreaSample(LineChartPoint Source, double X, double Top, bool IsIsolated, int SourceIndex);
 
 internal sealed class StackedAreaLayer
 {
@@ -43,9 +43,13 @@ internal sealed class LineChartStack(StackedAreaLayer[] layers, double minimum, 
 
     public double Maximum { get; } = maximum;
 
-    public static LineChartStack? Create(LineChartData data)
+    public static LineChartStack? Create(LineChartData data) => CreateCore(data, data.Series);
+
+    internal static LineChartStack? CreateVisible(LineChartData data, int[] visible) =>
+        CreateCore(data, visible.Select(index => data.Series[index]).ToArray());
+
+    private static LineChartStack? CreateCore(LineChartData data, IReadOnlyList<LineChartSeries> series)
     {
-        var series = data.Series;
         var reference = series[0].Points;
         foreach (var item in series)
         {
@@ -93,7 +97,7 @@ internal sealed class LineChartStack(StackedAreaLayer[] layers, double minimum, 
                 var top = Accumulate(sample.Y!.Value, ref positive, ref negative);
                 var hasPrevious = column > 0 && available[column - 1] > index;
                 var hasNext = column + 1 < positions.Length && available[column + 1] > index;
-                layers[index].Samples.Add(new StackedAreaSample(sample, positions[column], top, !hasPrevious && !hasNext));
+                layers[index].Samples.Add(new StackedAreaSample(sample, positions[column], top, !hasPrevious && !hasNext, column));
             }
 
             minimum = Math.Min(minimum, negative);

@@ -3,7 +3,9 @@
 // ------------------------------------------------------------
 
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 
@@ -66,6 +68,15 @@ internal sealed class ChartLegendPresenter
 
         if (!visible)
         {
+            if (this._source.Entries.Length == 0)
+            {
+                this.SetCount(0);
+                if (this.Root != this._panel)
+                {
+                    this.Root.Children.Clear();
+                }
+            }
+
             return false;
         }
 
@@ -122,7 +133,7 @@ internal sealed class ChartLegendPresenter
             var index = this._entries.Count;
             var entry = this.CreateEntry(index, this._source.Entries[index].Swatch ?? this._source.Swatch);
             this._entries.Add(entry);
-            this._panel.Children.Add(entry.Row);
+            this._panel.Children.Add(entry.Root);
         }
     }
 
@@ -131,7 +142,7 @@ internal sealed class ChartLegendPresenter
     {
         var entry = this._entries[index];
         var swatch = data.Swatch ?? this._source.Swatch;
-        if (entry.Swatch != swatch)
+        if (entry.Swatch != swatch || (entry.Toggle is not null) != this.IsInteractive)
         {
             if (this._hovered == index)
             {
@@ -140,9 +151,12 @@ internal sealed class ChartLegendPresenter
 
             entry = this.CreateEntry(index, swatch);
             this._entries[index] = entry;
-            this._panel.Children[index] = entry.Row;
+            this._panel.Children[index] = entry.Root;
         }
 
+        var hidden = this._source.Interaction is { } interaction && !ChartSeriesVisibility.IsNotHidden(interaction.Owner, index);
+        entry.Row.Opacity = hidden ? 0.65 : 1;
+        entry.Name.TextDecorations = hidden ? Windows.UI.Text.TextDecorations.Strikethrough : Windows.UI.Text.TextDecorations.None;
         entry.Mark.Fill = data.Fill;
         if (entry.Mark is Line line)
         {
@@ -163,12 +177,19 @@ internal sealed class ChartLegendPresenter
         }
 
         entry.Name.Text = data.Name;
-        entry.Name.Foreground = this._owner.Foreground;
+        this.UpdateToggle(entry, index, hidden);
+        if (entry.Toggle is { } toggle)
+        {
+            toggle.Foreground = this._owner.Foreground;
+        }
+        else
+        {
+            entry.Name.Foreground = entry.Value.Foreground = this._owner.Foreground;
+        }
         entry.Name.FontFamily = entry.Value.FontFamily = this._owner.FontFamily;
         entry.Name.FontSize = entry.Value.FontSize = this._owner.FontSize;
         // Center the swatch on the visible lettering within the text line box.
         entry.Mark.Translation = new(0, (float)(this._owner.FontSize / 12), 0);
-        entry.Value.Foreground = this._owner.Foreground;
         this.SetValue(index, data.Value);
     }
 
@@ -188,6 +209,55 @@ internal sealed class ChartLegendPresenter
         {
             ToolTipService.SetToolTip(entry.Row, tooltip);
         }
+    }
+
+    private bool TogglesVisibility(Control owner) =>
+        ChartSeriesVisibility.SupportsVisibility(owner) && ChartSeriesVisibility.GetToggleOnLegendTap(owner);
+
+    private bool IsInteractive => this._source.Scale is null && this._source.Interaction is { } interaction
+        && (this.TogglesVisibility(interaction.Owner)
+            || !interaction.SelectsPoints && ChartSelection.GetMode(interaction.Owner) != ListViewSelectionMode.None);
+
+    private void UpdateToggle(Entry entry, int index, bool hidden)
+    {
+        if (entry.Toggle is not { } toggle || this._source.Interaction is not { } interaction)
+        {
+            return;
+        }
+
+        var visibility = this.TogglesVisibility(interaction.Owner);
+        toggle.IsEnabled = interaction.Owner.IsEnabled && (visibility || !hidden);
+        toggle.IsChecked = visibility ? !hidden : this._source.Selection.Contains(index);
+        var action = visibility ? "LegendVisibilityFormat" : "LegendSelectFormat";
+        AutomationProperties.SetName(toggle, WinUIResourceStrings.FormatDefault(action, entry.Name.Text));
+    }
+
+    private ToggleButton CreateToggle(Grid row, int index)
+    {
+        var toggle = new ToggleButton { Content = row };
+        toggle.Click += (_, _) =>
+        {
+            if (this._source.Interaction is not { } interaction || !interaction.Owner.IsEnabled)
+            {
+                return;
+            }
+
+            var chart = interaction.Owner;
+            if (this.TogglesVisibility(chart))
+            {
+                ChartSeriesVisibility.SetVisible(chart, index, !ChartSeriesVisibility.IsNotHidden(chart, index));
+            }
+            else
+            {
+                interaction.SelectSeries(index, focusChart: false);
+            }
+
+            if (index < this._entries.Count)
+            {
+                this.UpdateToggle(this._entries[index], index, !ChartSeriesVisibility.IsNotHidden(chart, index));
+            }
+        };
+        return toggle;
     }
 
     private Entry CreateEntry(int index, ChartLegendSwatch swatch)
@@ -241,7 +311,10 @@ internal sealed class ChartLegendPresenter
                     this.SetHovered(-1);
                 }
             });
-        var entry = new Entry(row, mark, name, value, swatch);
+        var entry = new Entry(row, mark, name, value, swatch)
+        {
+            Toggle = this.IsInteractive ? this.CreateToggle(row, index) : null,
+        };
         if (this._itemTemplate is not null)
         {
             this.ApplyItemTemplate(entry);
@@ -353,6 +426,9 @@ internal sealed class ChartLegendPresenter
 
     private sealed record Entry(Grid Row, Shape Mark, TextBlock Name, TextBlock Value, ChartLegendSwatch Swatch)
     {
+        public ToggleButton? Toggle { get; init; }
+        public FrameworkElement Root => (FrameworkElement?)this.Toggle ?? this.Row;
+
         public Brush? Outline
         {
             [WinRT.DynamicWindowsRuntimeCast(typeof(Line))]
