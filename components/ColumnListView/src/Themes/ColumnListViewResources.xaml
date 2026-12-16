@@ -19,11 +19,12 @@
         <Setter Property="Padding" Value="0,4" />
         <Setter Property="MinHeight" Value="28" />
     </Style>
+    <Thickness x:Key="ColumnListViewRowPadding">8,0</Thickness>
     <Style x:Key="ColumnListViewItemContainerStyle" TargetType="ListViewItem">
         <Setter Property="FocusVisualPrimaryThickness" Value="1" />
         <Setter Property="FocusVisualSecondaryThickness" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="Padding" Value="{StaticResource ColumnListViewRowPadding}" />
         <Setter Property="MinHeight" Value="28" />
     </Style>
     <Style x:Key="ColumnListViewCellTextStyle" TargetType="TextBlock">
@@ -73,7 +74,7 @@
         </Grid>
     </DataTemplate>
     <Style x:Key="ColumnListViewHeaderRowStyle" TargetType="local:ColumnHeaderRow">
-        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Padding" Value="{StaticResource ColumnListViewRowPadding}" />
         <Setter Property="BorderBrush" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="TabFocusNavigation" Value="Local" />
