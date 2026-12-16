@@ -69,6 +69,7 @@ public partial class App : Application
             await this.VerifyScrollViewerReplacement(list);
             await this.VerifyInlineEditorLayout(roomy: false);
             await this.VerifyInlineEditorLayout(roomy: true);
+            await this.VerifyHeaderAlignment();
         }
         catch (Exception error)
         {
@@ -1101,6 +1102,61 @@ public partial class App : Application
         list.CancelEdit();
         CheckLayout();
         Console.WriteLine(roomy ? "PASS CustomInlineEditorPreservesRowLayout" : "PASS InlineEditorPreservesRowLayout");
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ListViewItem))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(CheckBox))]
+    private async Task VerifyHeaderAlignment()
+    {
+        var list = new ColumnListView { Height = 220, Width = 320, SelectionCheckBoxes = SelectionCheckBoxMode.Inline };
+        var project = new ListColumn { Id = "name", Header = "Project", CellText = item => item as string };
+        list.Columns.Add(project);
+
+        // Realize the rows below the viewport, then reveal them without resizing them.
+        var native = list.ListView;
+        native.Header = new Border { Height = list.Height };
+        list.ItemsSource = new[] { "Project 001", "Project 002" };
+        this._window.Content = list;
+        await WaitFor(() => native.ContainerFromIndex(0) is ListViewItem { ContentTemplateRoot: ColumnRow first }
+                            && first.Children.OfType<CheckBox>().Any(box => box.IsLoaded && box.ActualWidth > 0));
+        Check(list.VisibleItems.Count == 0, "The first row should start below the viewport.");
+
+        var row = (ColumnRow)((ListViewItem)native.ContainerFromIndex(0)).ContentTemplateRoot;
+        var itemBox = row.Children.OfType<CheckBox>().Single();
+        var header = list.HeaderRow.LabelFor(project)!;
+        var cell = row.CellFor(project)!;
+
+        double X(FrameworkElement element) => element.TransformToVisual(list).TransformPoint(default).X;
+        Task WaitForAlignment() => WaitFor(
+            () => Math.Abs(X(list.SelectAllBox) - X(itemBox)) < 0.5 && Math.Abs(X(header) - X(cell)) < 0.5,
+            () => $"Checkbox positions were {X(list.SelectAllBox)} and {X(itemBox)}, column positions were {X(header)} and {X(cell)}.");
+
+        await WaitForAlignment();
+        var start = X(itemBox);
+        var width = list.CurrentWidth(project.Id);
+        var end = X(header) + header.ActualWidth;
+        async Task CheckPadding(double left, double right)
+        {
+            native.Padding = new Thickness(left, 0, right, 0);
+            await WaitFor(
+                () => Math.Abs(X(itemBox) - start - left) < 0.5
+                      && Math.Abs(list.CurrentWidth(project.Id) - (width - left - right)) < 0.5
+                      && Math.Abs(X(header) + header.ActualWidth - (end - right)) < 0.5,
+                () => $"Expected fill width {width - left - right} and end {end - right}, " +
+                      $"got {list.CurrentWidth(project.Id)} and {X(header) + header.ActualWidth}.");
+            await WaitForAlignment();
+        }
+
+        const double padding = 12;
+        await CheckPadding(padding, 0);
+        native.Header = null;
+        await WaitFor(() => list.VisibleItems.Contains("Project 001"));
+        await WaitForAlignment();
+
+        // Move the same amount of padding to the other edge without changing the row width.
+        await CheckPadding(0, padding);
+        await CheckPadding(0, 0);
+        Console.WriteLine("PASS HeaderTracksRealizedRowsAndPadding");
     }
 
     private static async Task WaitFor(Func<bool> condition, Func<string>? describeFailure = null)

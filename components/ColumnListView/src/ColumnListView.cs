@@ -7,6 +7,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -128,7 +129,7 @@ public sealed partial class ColumnListView : Control
     private bool _publishing;
 
     // Horizontal space the list takes around each row (item margins, padding, scroll bar), refined from a real row.
-    private double _rowInset = 40;
+    private double _rowInset;
     private ColumnSpec[] _specs = [];
     private bool _syncingSelection;
     private EventHandler? _visibleItemsChanged;
@@ -343,6 +344,7 @@ public sealed partial class ColumnListView : Control
                 Source = new Uri("ms-appx:///JPSoftworks.DesktopToolkit.Controls.ColumnListView/Themes/ColumnListViewResources.xaml"),
             });
         this.Header.Style = this.GetDefaultStyle("ColumnListViewHeaderRowStyle");
+        this._rowInset = this.Header.Padding.Left + this.Header.Padding.Right;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(this.SelectAllBox, "SelectAllItems");
         this.SelectAllBox.Checked += this.SelectAllToggled;
         this.SelectAllBox.Unchecked += this.SelectAllToggled;
@@ -380,14 +382,15 @@ public sealed partial class ColumnListView : Control
             this.Items.TabFocusNavigation = this.Items.Items.Count == 0 ? KeyboardNavigationMode.Local : KeyboardNavigationMode.Once;
         };
         this.Items.ItemTemplate = this.RowTemplate;
-        this.Items.RegisterPropertyChangedCallback(ListView.ItemContainerStyleProperty, (_, _) => this.InvalidateChrome());
+        this.Items.RegisterPropertyChangedCallback(ListView.ItemContainerStyleProperty, this.InvalidateChrome);
+        this.Items.RegisterPropertyChangedCallback(ListView.PaddingProperty, this.InvalidateChrome);
         this.Loaded += (_, _) =>
         {
             this.ObserveColumnLabels(true);
             this.RefreshColumnLabels();
             this.ObserveSelection();
             this.PushSelection();
-            this.InvalidateChrome();
+            this.QueueChromeMeasure();
             this.QueueVisibleChanged();
         };
         ElementLifetime.OnDetached(
@@ -395,6 +398,7 @@ public sealed partial class ColumnListView : Control
             {
                 this.CompleteColumnResize();
                 this.StopSlowClick();
+                this.Items.LayoutUpdated -= this.ChromeLayoutUpdated;
                 this.StopPendingEdit();
                 this.ObserveColumnLabels(false);
                 this.DetachSelectionObserver();
@@ -792,16 +796,26 @@ public sealed partial class ColumnListView : Control
         }
 
         this.Arrange();
-        this.InvalidateChrome();
+        this.QueueChromeMeasure();
         this.QueueVisibleChanged();
     }
 
-    private void InvalidateChrome()
+    private void InvalidateChrome(DependencyObject sender, DependencyProperty property)
     {
+        // Padding can move a row without changing its size.
+        if (this.IsLoaded && this.ShowColumns)
+        {
+            this.Items.LayoutUpdated -= this.ChromeLayoutUpdated;
+            this.Items.LayoutUpdated += this.ChromeLayoutUpdated;
+        }
+    }
+
+    private void ChromeLayoutUpdated(object? sender, object args)
+    {
+        this.Items.LayoutUpdated -= this.ChromeLayoutUpdated;
         this.QueueChromeMeasure();
     }
 
-    // Aligns the header with the first laid-out row and learns how much width the list chrome takes per row.
     private void MeasureChrome(object sender, SizeChangedEventArgs args)
     {
         this.QueueChromeMeasure();
@@ -814,13 +828,24 @@ public sealed partial class ColumnListView : Control
             return;
         }
 
-        this._chromeQueued = this.DispatcherQueue.TryEnqueue(() =>
+        this._chromeQueued = this.DispatcherQueue.TryEnqueue(this.AlignHeader);
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ItemsPresenter))]
+    private void AlignHeader()
+    {
+        this._chromeQueued = false;
+        if (!this.ShowColumns || this._itemsScroll?.Content is not ItemsPresenter { ActualWidth: > 0 } presenter)
         {
-            this._chromeQueued = false;
-            var row = this._rows.FirstOrDefault(candidate => this.ViewportTop(candidate) is not null);
-            if (row is null || this._itemsScroll?.Content is not ItemsPresenter { ActualWidth: > 0 } presenter || !this.ShowColumns)
+            return;
+        }
+
+        // A realized row can enter the viewport without another size change.
+        foreach (var row in this._rows)
+        {
+            if (!row.IsLoaded || row.ActualWidth <= 0)
             {
-                return;
+                continue;
             }
 
             double left;
@@ -830,13 +855,15 @@ public sealed partial class ColumnListView : Control
             }
             catch (ArgumentException)
             {
-                return;
+                continue;
             }
 
-            var inset = presenter.ActualWidth - row.ActualWidth;
-            if (left < 0 || inset < 0)
+            // A fill column can keep the row wider than its slot after padding increases.
+            var width = Math.Min(row.ActualWidth, LayoutInformation.GetLayoutSlot(row).Width);
+            var inset = presenter.ActualWidth - width;
+            if (left < 0 || width <= 0 || inset < 0)
             {
-                return;
+                continue;
             }
 
             this.Header.Padding = new Thickness(left, 0, Math.Max(0, inset - left), 0);
@@ -845,7 +872,9 @@ public sealed partial class ColumnListView : Control
                 this._rowInset = inset;
                 this.Arrange();
             }
-        });
+
+            break;
+        }
     }
 
     private void RowDataContextChanged(FrameworkElement sender, DataContextChangedEventArgs args)
