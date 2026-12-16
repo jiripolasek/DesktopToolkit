@@ -11,6 +11,9 @@
   <data name="BarChartPage.ApiNotes" xml:space="preserve">
     <value>绑定 BarChartData 快照，在任一方向下均可选择 Grouped、Stacked 或 Stacked100。SegmentCornerRadius 可让堆积条形的末端呈圆角，SegmentRounding 可为每一段设置圆角。使用 ChartPalette.Colors 设置系列颜色，使用 InspectionMode 选择按条形、类别或系列进行比较。</value>
   </data>
+  <data name="BarChartPaletteExample.Header" xml:space="preserve">
+    <value>渐变色板</value>
+  </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>各逻辑处理器的 CPU 使用率</value>
   </data>
@@ -31,6 +34,126 @@
   </data>
   <data name="BarChartPercentStackExample.Header" xml:space="preserve">
     <value>各平台注册人数</value>
+  </data>
+  <data name="ChartsOverviewPage.Title" xml:space="preserve">
+    <value>图表概述</value>
+  </data>
+  <data name="ChartsOverviewPage.Description" xml:space="preserve">
+    <value>根据数据选择图表，了解通用功能并复制可运行的 WinUI 示例。</value>
+  </data>
+  <data name="OverviewPalettes" xml:space="preserve">
+    <value>比较不同图表类型中的颜色和渐变。</value>
+  </data>
+  <data name="OverviewLegends" xml:space="preserve">
+    <value>将图例放在图表旁或单独的面板中。</value>
+  </data>
+  <data name="OverviewInteractions" xml:space="preserve">
+    <value>突出显示系列或在多个图表间联动选择。</value>
+  </data>
+  <data name="ChooseChart.Text" xml:space="preserve">
+    <value>选择图表</value>
+  </data>
+  <data name="ChartTrends" xml:space="preserve">
+    <value>随时间变化的趋势</value>
+  </data>
+  <data name="ChartComparisons" xml:space="preserve">
+    <value>类别比较</value>
+  </data>
+  <data name="ChartPatterns" xml:space="preserve">
+    <value>模式与相关性</value>
+  </data>
+  <data name="ChartShares" xml:space="preserve">
+    <value>整体中的占比</value>
+  </data>
+  <data name="ChartFlows" xml:space="preserve">
+    <value>流向与转化</value>
+  </data>
+  <data name="ChartHierarchies" xml:space="preserve">
+    <value>层次结构</value>
+  </data>
+  <data name="ChartCapacity" xml:space="preserve">
+    <value>进度与容量</value>
+  </data>
+  <data name="FirstChart.Header" xml:space="preserve">
+    <value>创建第一个图表</value>
+  </data>
+  <data name="FirstChart.Description" xml:space="preserve">
+    <value>将 Charts 包添加到 WinUI 项目。将 Data 绑定到 BarChartData 对象，每个系列中的每个类别都有一个值。打开源代码，查看 XAML 命名空间和 C# 数据。</value>
+  </data>
+  <data name="ChartScenarios.Text" xml:space="preserve">
+    <value>应用中的图表</value>
+  </data>
+  <data name="ChartDashboards" xml:space="preserve">
+    <value>仪表板与报表</value>
+  </data>
+  <data name="ChartMonitoring" xml:space="preserve">
+    <value>资源监视</value>
+  </data>
+  <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
+    <value>BarChart.Data, BarChartData, BarChartSeries, ChartPalette.Colors, ChartLegend.Placement, ChartSelection.Mode</value>
+  </data>
+  <data name="ChartInteractionsPage.Title" xml:space="preserve">
+    <value>图表交互</value>
+  </data>
+  <data name="ChartInteractionsPage.Description" xml:space="preserve">
+    <value>关联两个图表，在两个视图中同时选择一个系列或数据点。</value>
+  </data>
+  <data name="ChartInteractionsPage.ApiNotes" xml:space="preserve">
+    <value>ChartInteractionGroup.LinkInspection, ChartSelection.Mode, ChartSelection.Unit, ChartSelection.GetModel, ChartSelectionModel.SelectionChanged</value>
+  </data>
+  <data name="ChartInteractionsExample.Header" xml:space="preserve">
+    <value>请求数和响应时间</value>
+  </data>
+  <data name="SunburstListeningExample.Header" xml:space="preserve">
+    <value>每周收听时长 (Sunset)</value>
+  </data>
+  <data name="SunburstListeningExample.Description" xml:space="preserve">
+    <value>选择流派或艺人，用轮廓线标出其收听时长占比。</value>
+  </data>
+  <data name="IcicleScheduleExample.Header" xml:space="preserve">
+    <value>会议日程 (Papaya)</value>
+  </data>
+  <data name="IcicleScheduleExample.Description" xml:space="preserve">
+    <value>选择一个主题，突出显示相关场次。</value>
+  </data>
+  <data name="TreemapBudgetExample.Header" xml:space="preserve">
+    <value>城市预算 (Sunset)</value>
+  </data>
+  <data name="TreemapBudgetExample.Description" xml:space="preserve">
+    <value>选择项目，用轮廓线标出其在 1 亿美元预算中的占比。</value>
+  </data>
+  <data name="SankeyEnergyExample.Header" xml:space="preserve">
+    <value>可再生电力 (Papaya)</value>
+  </data>
+  <data name="SankeyEnergyExample.Description" xml:space="preserve">
+    <value>选择一条流带，查看同一来源的供电去向。</value>
+  </data>
+  <data name="SpiderBuildsExample.Header" xml:space="preserve">
+    <value>角色属性 (Sunset)</value>
+  </data>
+  <data name="SpiderBuildsExample.Description" xml:space="preserve">
+    <value>在图例中选择角色，突出显示其优势。</value>
+  </data>
+  <data name="SpiderActivityExample.Header" xml:space="preserve">
+    <value>GitHub 活动概览</value>
+  </data>
+  <data name="SpiderActivityExample.Description" xml:space="preserve">
+    <value>标签显示每类活动在 200 次示例贡献中的占比。将指针悬停在轴上可查看次数。</value>
+  </data>
+  <data name="RadialSavingsExample.Header" xml:space="preserve">
+    <value>每月储蓄 (Papaya)</value>
+  </data>
+  <data name="RadialSavingsExample.Description" xml:space="preserve">
+    <value>移动滑块，查看何时达到 1,000 美元的目标。</value>
+  </data>
+  <data name="ChartPalettesPage.Title" xml:space="preserve">
+    <value>图表调色板</value>
+  </data>
+  <data name="ChartPalettesPage.Description" xml:space="preserve">
+    <value>为每列选择一个调色板，比较相同数据在不同类型图表中的显示效果。</value>
+  </data>
+  <data name="ChartPalettesPage.ApiNotes" xml:space="preserve">
+    <value>使用 ChartPalette.Colors 自动设置系列颜色。要指定颜色，请将图表的 ActualTheme 传递给 GetColor。热力图使用有序色阶。</value>
   </data>
   <data name="ChartLegendsPage.Title" xml:space="preserve">
     <value>图例</value>
@@ -107,6 +230,9 @@
   <data name="HeatmapChartPage.ApiNotes" xml:space="preserve">
     <value>绑定 HeatmapChartData 矩阵。值为 null 的单元格显示为空白，零则表示实际测量值。使用方向键可上下左右移动。</value>
   </data>
+  <data name="HeatmapChartTemperatureExample.Header" xml:space="preserve">
+    <value>按月份和小时显示气温</value>
+  </data>
   <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
     <value>每日贡献</value>
   </data>
@@ -123,7 +249,7 @@
     <value>冰柱图</value>
   </data>
   <data name="IcicleChartPage.Description" xml:space="preserve">
-    <value>选择矩形块可进入对应的文件夹，也可使用方向键浏览并按 Enter 打开。选择路径中的文件夹可返回上级视图。</value>
+    <value>浏览文件夹，或在保持当前视图的同时选择节点或分支。</value>
   </data>
   <data name="IcicleChartPage.ApiNotes" xml:space="preserve">
     <value>绑定与矩形树图相同的 HierarchyChartData。切换层级方向，或加载“Packages”分支以显示下一层的子项。</value>
@@ -273,7 +399,7 @@
     <value>旭日图</value>
   </data>
   <data name="SunburstChartPage.Description" xml:space="preserve">
-    <value>从中心的工作区到外环的文件，逐层查看文件夹大小。将指针悬停在扇区上可查看详细信息，选择扇区可进入对应的文件夹。</value>
+    <value>浏览文件夹，或在保持当前视图的同时选择节点或分支。</value>
   </data>
   <data name="SunburstChartPage.ApiNotes" xml:space="preserve">
     <value>绑定 HierarchyChartData 快照。MaxDepth 限制圆环数量，StartAngle 设置第一个扇区的旋转角度。使用方向键浏览，按 Enter 进入下一层。</value>
@@ -297,7 +423,7 @@
     <value>矩形树图</value>
   </data>
   <data name="TreemapChartPage.Description" xml:space="preserve">
-    <value>选择矩形块可进入对应的文件夹，右键单击可查看文件夹命令。使用方向键浏览，按 Enter 打开，或按 Shift+F10 显示菜单。选择路径中的文件夹可返回上级视图。</value>
+    <value>浏览文件夹，或在保持当前视图的同时选择节点或分支。</value>
   </data>
   <data name="TreemapChartPage.ApiNotes" xml:space="preserve">
     <value>将 Layout 设为内置布局策略或 ITreemapLayout 的实现。绑定 HierarchyChartData 快照。对于延迟加载的分支，请在子项可用之前提供已知的总量。</value>
@@ -362,5 +488,596 @@
   </data>
   <data name="CopyFailed" xml:space="preserve">
     <value>复制失败</value>
+  </data>
+  <data name="OptionSections" xml:space="preserve">
+    <value>图表选项分区</value>
+  </data>
+  <data name="OptionDisplay" xml:space="preserve">
+    <value>显示</value>
+  </data>
+  <data name="OptionLegend" xml:space="preserve">
+    <value>图例</value>
+  </data>
+  <data name="OptionSelect" xml:space="preserve">
+    <value>选择</value>
+  </data>
+  <data name="OptionInspect" xml:space="preserve">
+    <value>检查</value>
+  </data>
+  <data name="OptionAxes" xml:space="preserve">
+    <value>坐标轴</value>
+  </data>
+  <data name="OptionStandard" xml:space="preserve">
+    <value>标准</value>
+  </data>
+  <data name="OptionLabelsOnly" xml:space="preserve">
+    <value>仅标签</value>
+  </data>
+  <data name="OptionHidden" xml:space="preserve">
+    <value>隐藏</value>
+  </data>
+  <data name="OptionGridLines" xml:space="preserve">
+    <value>网格线</value>
+  </data>
+  <data name="OptionColorPalette" xml:space="preserve">
+    <value>调色板</value>
+  </data>
+  <data name="OptionAnimations" xml:space="preserve">
+    <value>动画</value>
+  </data>
+  <data name="OptionOutlinesOnly" xml:space="preserve">
+    <value>仅轮廓</value>
+  </data>
+  <data name="OptionSeriesHover" xml:space="preserve">
+    <value>悬停在系列上</value>
+  </data>
+  <data name="OptionSelectionMode" xml:space="preserve">
+    <value>选择模式</value>
+  </data>
+  <data name="OptionOff" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="OptionSingle" xml:space="preserve">
+    <value>单选</value>
+  </data>
+  <data name="OptionMultiple" xml:space="preserve">
+    <value>多选</value>
+  </data>
+  <data name="OptionExtended" xml:space="preserve">
+    <value>扩展</value>
+  </data>
+  <data name="OptionSelectionEffect" xml:space="preserve">
+    <value>选择效果</value>
+  </data>
+  <data name="OptionOutlineSelection" xml:space="preserve">
+    <value>勾勒所选内容</value>
+  </data>
+  <data name="OptionShowLegend" xml:space="preserve">
+    <value>显示图例</value>
+  </data>
+  <data name="OptionTapHide" xml:space="preserve">
+    <value>点击隐藏系列</value>
+  </data>
+  <data name="OptionLayout" xml:space="preserve">
+    <value>布局</value>
+  </data>
+  <data name="OptionAuto" xml:space="preserve">
+    <value>自动</value>
+  </data>
+  <data name="OptionWrap" xml:space="preserve">
+    <value>自动换行</value>
+  </data>
+  <data name="OptionColumn" xml:space="preserve">
+    <value>列</value>
+  </data>
+  <data name="OptionAlignment" xml:space="preserve">
+    <value>对齐方式</value>
+  </data>
+  <data name="OptionLeft" xml:space="preserve">
+    <value>居左</value>
+  </data>
+  <data name="OptionCenter" xml:space="preserve">
+    <value>居中</value>
+  </data>
+  <data name="OptionRight" xml:space="preserve">
+    <value>居右</value>
+  </data>
+  <data name="OptionSpacing" xml:space="preserve">
+    <value>项目间距</value>
+  </data>
+  <data name="OptionValues" xml:space="preserve">
+    <value>数值</value>
+  </data>
+  <data name="OptionDefault" xml:space="preserve">
+    <value>默认</value>
+  </data>
+  <data name="OptionShowValue" xml:space="preserve">
+    <value>显示值</value>
+  </data>
+  <data name="OptionHover" xml:space="preserve">
+    <value>悬停时突出显示</value>
+  </data>
+  <data name="OptionInspector" xml:space="preserve">
+    <value>数据检查器</value>
+  </data>
+  <data name="OptionHoverDelay" xml:space="preserve">
+    <value>悬停延迟（毫秒）</value>
+  </data>
+  <data name="OptionSlideDuration" xml:space="preserve">
+    <value>滑动时长（毫秒）</value>
+  </data>
+  <data name="OptionNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="OptionDim" xml:space="preserve">
+    <value>淡化其他项</value>
+  </data>
+  <data name="OptionEmphasize" xml:space="preserve">
+    <value>强调</value>
+  </data>
+  <data name="OptionBothEffects" xml:space="preserve">
+    <value>强调并淡化其他项</value>
+  </data>
+  <data name="OptionSeries" xml:space="preserve">
+    <value>系列</value>
+  </data>
+  <data name="OptionBar" xml:space="preserve">
+    <value>条形</value>
+  </data>
+  <data name="OptionCategory" xml:space="preserve">
+    <value>类别</value>
+  </data>
+  <data name="OptionRow" xml:space="preserve">
+    <value>行</value>
+  </data>
+  <data name="OptionCell" xml:space="preserve">
+    <value>单元格</value>
+  </data>
+  <data name="OptionPoint" xml:space="preserve">
+    <value>点</value>
+  </data>
+  <data name="OptionBranch" xml:space="preserve">
+    <value>分支</value>
+  </data>
+  <data name="OptionNode" xml:space="preserve">
+    <value>节点</value>
+  </data>
+  <data name="OptionCircle" xml:space="preserve">
+    <value>圆形</value>
+  </data>
+  <data name="OptionSquare" xml:space="preserve">
+    <value>正方形</value>
+  </data>
+  <data name="OptionDiamond" xml:space="preserve">
+    <value>菱形</value>
+  </data>
+  <data name="OptionTriangle" xml:space="preserve">
+    <value>三角形</value>
+  </data>
+  <data name="OptionIndigo" xml:space="preserve">
+    <value>由靛蓝色生成</value>
+  </data>
+  <data name="OptionIndigoGradient" xml:space="preserve">
+    <value>靛蓝色渐变</value>
+  </data>
+  <data name="OptionCustomGradient" xml:space="preserve">
+    <value>自定义渐变</value>
+  </data>
+  <data name="OptionFirstPalette" xml:space="preserve">
+    <value>第一个图表调色板</value>
+  </data>
+  <data name="OptionSecondPalette" xml:space="preserve">
+    <value>第二个图表调色板</value>
+  </data>
+  <data name="OptionGenerateFirst" xml:space="preserve">
+    <value>从颜色生成第一个调色板</value>
+  </data>
+  <data name="OptionGenerateSecond" xml:space="preserve">
+    <value>从颜色生成第二个调色板</value>
+  </data>
+  <data name="OptionFromColor" xml:space="preserve">
+    <value>从颜色生成渐变</value>
+  </data>
+  <data name="OptionJumpTo" xml:space="preserve">
+    <value>跳转到图表</value>
+  </data>
+  <data name="OptionJump" xml:space="preserve">
+    <value>跳转</value>
+  </data>
+  <data name="OptionBothPalettes" xml:space="preserve">
+    <value>两个调色板</value>
+  </data>
+  <data name="OptionMarkers" xml:space="preserve">
+    <value>折线图和散点图标记</value>
+  </data>
+  <data name="OptionContrast" xml:space="preserve">
+    <value>添加对比边框</value>
+  </data>
+  <data name="OptionDataLabels" xml:space="preserve">
+    <value>显示数据标签</value>
+  </data>
+  <data name="OptionThresholds" xml:space="preserve">
+    <value>在仪表刻度上显示阈值</value>
+  </data>
+  <data name="OptionDisableMotion" xml:space="preserve">
+    <value>禁用动画</value>
+  </data>
+  <data name="OptionOptionalOutlines" xml:space="preserve">
+    <value>可选轮廓</value>
+  </data>
+  <data name="OptionMixFills" xml:space="preserve">
+    <value>混合填充和轮廓</value>
+  </data>
+  <data name="OptionMixTip" xml:space="preserve">
+    <value>将条形图、散点图、饼图和圆环图的中间系列切换为相反的样式。</value>
+  </data>
+  <data name="OptionPreviewInteractions" xml:space="preserve">
+    <value>预览交互</value>
+  </data>
+  <data name="OptionPreview" xml:space="preserve">
+    <value>预览</value>
+  </data>
+  <data name="OptionHoverEffect" xml:space="preserve">
+    <value>悬停效果</value>
+  </data>
+  <data name="OptionAllowSelection" xml:space="preserve">
+    <value>允许选择</value>
+  </data>
+  <data name="OptionMode" xml:space="preserve">
+    <value>模式</value>
+  </data>
+  <data name="OptionScatterDrag" xml:space="preserve">
+    <value>散点图拖动</value>
+  </data>
+  <data name="OptionZoom" xml:space="preserve">
+    <value>缩放</value>
+  </data>
+  <data name="OptionSelectPoints" xml:space="preserve">
+    <value>选择点</value>
+  </data>
+  <data name="OptionIndividual" xml:space="preserve">
+    <value>选择单个点</value>
+  </data>
+  <data name="OptionSelectTip" xml:space="preserve">
+    <value>在支持的图表中选择点、条形、单元格和层次结构节点</value>
+  </data>
+  <data name="OptionOutlineMarks" xml:space="preserve">
+    <value>勾勒所选标记</value>
+  </data>
+  <data name="OptionTapItems" xml:space="preserve">
+    <value>点击图例项以隐藏系列</value>
+  </data>
+  <data name="OptionResetZoom" xml:space="preserve">
+    <value>重置缩放并显示所有系列</value>
+  </data>
+  <data name="OptionExplore" xml:space="preserve">
+    <value>探索联动图表</value>
+  </data>
+  <data name="OptionCode" xml:space="preserve">
+    <value>调色板代码</value>
+  </data>
+  <data name="OptionGetCode" xml:space="preserve">
+    <value>获取调色板代码</value>
+  </data>
+  <data name="OptionTwoCharts" xml:space="preserve">
+    <value>两个图表的调色板颜色</value>
+  </data>
+  <data name="OptionCopyCode" xml:space="preserve">
+    <value>复制 C#</value>
+  </data>
+  <data name="OptionResetComparison" xml:space="preserve">
+    <value>重置比较</value>
+  </data>
+  <data name="OptionClearSelection" xml:space="preserve">
+    <value>清除选择</value>
+  </data>
+  <data name="OptionOutlines" xml:space="preserve">
+    <value>轮廓</value>
+  </data>
+  <data name="OptionMixed" xml:space="preserve">
+    <value>混合填充</value>
+  </data>
+  <data name="OptionBorders" xml:space="preserve">
+    <value>边框</value>
+  </data>
+  <data name="OptionLabels" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="OptionShape" xml:space="preserve">
+    <value>标记（{0}）</value>
+  </data>
+  <data name="OptionBands" xml:space="preserve">
+    <value>刻度色带</value>
+  </data>
+  <data name="OptionNoMotion" xml:space="preserve">
+    <value>无动态效果</value>
+  </data>
+  <data name="OptionNoSelection" xml:space="preserve">
+    <value>已关闭选择</value>
+  </data>
+  <data name="OptionChooseColor" xml:space="preserve">
+    <value>选择色样以生成自定义渐变。</value>
+  </data>
+  <data name="OptionGenerate" xml:space="preserve">
+    <value>生成渐变</value>
+  </data>
+  <data name="OptionFirst" xml:space="preserve">
+    <value>第一个 - {0}</value>
+  </data>
+  <data name="OptionSecond" xml:space="preserve">
+    <value>第二个 - {0}</value>
+  </data>
+  <data name="OptionColumnNumber" xml:space="preserve">
+    <value>第 {0} 列</value>
+  </data>
+  <data name="OptionCount" xml:space="preserve">
+    <value>已选择 {0} 项</value>
+  </data>
+  <data name="OptionTotal" xml:space="preserve">
+    <value>总计 {0}</value>
+  </data>
+  <data name="OptionPeak" xml:space="preserve">
+    <value>峰值 {0}</value>
+  </data>
+  <data name="OptionSamples" xml:space="preserve">
+    <value>样本数：{0}</value>
+  </data>
+  <data name="OptionAverage" xml:space="preserve">
+    <value>平均值 {0}</value>
+  </data>
+  <data name="OptionDays" xml:space="preserve">
+    <value>天数：{0}</value>
+  </data>
+  <data name="OptionFolders" xml:space="preserve">
+    <value>文件夹数：{0}</value>
+  </data>
+  <data name="OptionRequests" xml:space="preserve">
+    <value>请求数（千次）</value>
+  </data>
+  <data name="OptionRequestsName" xml:space="preserve">
+    <value>按设备和星期几统计的请求数（千次）</value>
+  </data>
+  <data name="OptionResponse" xml:space="preserve">
+    <value>响应时间（毫秒）</value>
+  </data>
+  <data name="OptionResponseName" xml:space="preserve">
+    <value>按设备和星期几统计的响应时间（毫秒）</value>
+  </data>
+  <data name="OptionRestore" xml:space="preserve">
+    <value>按键还原</value>
+  </data>
+  <data name="OptionClear" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="OptionInteractionTip" xml:space="preserve">
+    <value>两个图表通过设备和星期几的键匹配。选择“系列”以尝试悬停和选择效果。两个图表都支持轮廓。</value>
+  </data>
+  <data name="OptionLink" xml:space="preserve">
+    <value>联动两个图表</value>
+  </data>
+  <data name="OptionReset" xml:space="preserve">
+    <value>重置</value>
+  </data>
+  <data name="OptionCompare" xml:space="preserve">
+    <value>选择条形或折线以比较两项指标。</value>
+  </data>
+  <data name="OptionRequestCount" xml:space="preserve">
+    <value>{0} 千次请求</value>
+  </data>
+  <data name="OptionThroughput" xml:space="preserve">
+    <value>各服务的吞吐量</value>
+  </data>
+  <data name="OptionPlacement" xml:space="preserve">
+    <value>图例位置</value>
+  </data>
+  <data name="OptionTop" xml:space="preserve">
+    <value>顶部</value>
+  </data>
+  <data name="OptionBottom" xml:space="preserve">
+    <value>底部</value>
+  </data>
+  <data name="OptionStart" xml:space="preserve">
+    <value>起始端</value>
+  </data>
+  <data name="OptionEnd" xml:space="preserve">
+    <value>末端</value>
+  </data>
+  <data name="OptionLegendLayout" xml:space="preserve">
+    <value>图例布局</value>
+  </data>
+  <data name="OptionTapItem" xml:space="preserve">
+    <value>点击图例项时</value>
+  </data>
+  <data name="OptionToggle" xml:space="preserve">
+    <value>隐藏或显示</value>
+  </data>
+  <data name="OptionSelectSeries" xml:space="preserve">
+    <value>选择系列</value>
+  </data>
+  <data name="OptionShowAll" xml:space="preserve">
+    <value>全部显示</value>
+  </data>
+  <data name="OptionStorage" xml:space="preserve">
+    <value>存储使用量</value>
+  </data>
+  <data name="OptionStorageBreakdown" xml:space="preserve">
+    <value>存储明细</value>
+  </data>
+  <data name="OptionPanel" xml:space="preserve">
+    <value>面板位置</value>
+  </data>
+  <data name="OptionBelow" xml:space="preserve">
+    <value>下方</value>
+  </data>
+  <data name="OptionChangeStorage" xml:space="preserve">
+    <value>更改存储值</value>
+  </data>
+  <data name="OptionFolderInteraction" xml:space="preserve">
+    <value>文件夹交互</value>
+  </data>
+  <data name="OptionBrowse" xml:space="preserve">
+    <value>浏览文件夹</value>
+  </data>
+  <data name="OptionSelectNode" xml:space="preserve">
+    <value>选择节点</value>
+  </data>
+  <data name="OptionSelectBranch" xml:space="preserve">
+    <value>选择分支</value>
+  </data>
+  <data name="OptionPath" xml:space="preserve">
+    <value>文件夹路径</value>
+  </data>
+  <data name="OptionShare" xml:space="preserve">
+    <value>占当前视图的 {0}</value>
+  </data>
+  <data name="OptionKeepPath" xml:space="preserve">
+    <value>选择文件夹以保持显示其路径和大小。其他文件夹的颜色保持不变。</value>
+  </data>
+  <data name="OptionOutlineBranch" xml:space="preserve">
+    <value>选择顶层分支以勾勒其内容。</value>
+  </data>
+  <data name="OptionOpenFolder" xml:space="preserve">
+    <value>单击或按 Enter 打开文件夹。使用路径返回。</value>
+  </data>
+  <data name="OptionLibrary" xml:space="preserve">
+    <value>库</value>
+  </data>
+  <data name="OptionLicense" xml:space="preserve">
+    <value>许可证</value>
+  </data>
+  <data name="OptionReadLicense" xml:space="preserve">
+    <value>阅读许可证</value>
+  </data>
+  <data name="OptionCredits" xml:space="preserve">
+    <value>致谢</value>
+  </data>
+  <data name="OptionCreditText" xml:space="preserve">
+    <value>WinUI Gallery 和 Windows Community Toolkit 按 MIT 许可证使用。</value>
+  </data>
+  <data name="DevSearch" xml:space="preserve">
+    <value>搜索控件和示例</value>
+  </data>
+  <data name="DevSectionScenarios" xml:space="preserve">
+    <value>应用场景</value>
+  </data>
+  <data name="DevSectionCharts" xml:space="preserve">
+    <value>图表</value>
+  </data>
+  <data name="DevSettingsHeadingText" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="DevAppearanceHeadingText" xml:space="preserve">
+    <value>外观</value>
+  </data>
+  <data name="DevThemeSettingHeader" xml:space="preserve">
+    <value>应用主题</value>
+  </data>
+  <data name="DevThemeSettingDescription" xml:space="preserve">
+    <value>选择组件库的外观。</value>
+  </data>
+  <data name="DevSystemTheme" xml:space="preserve">
+    <value>使用系统设置</value>
+  </data>
+  <data name="DevLightTheme" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="DevDarkTheme" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="DevAboutHeadingText" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>打开文件夹</value>
+  </data>
+  <data name="CopyFolder" xml:space="preserve">
+    <value>复制文件夹名称</value>
+  </data>
+  <data name="CopyDetails" xml:space="preserve">
+    <value>复制检查详情</value>
+  </data>
+  <data name="TilesHint" xml:space="preserve">
+    <value>磁贴标题和总计取代坐标轴和图例。检查标记即可查看准确值。</value>
+  </data>
+  <data name="LineLink" xml:space="preserve">
+    <value>在折线图中查看内存、延迟和请求</value>
+  </data>
+  <data name="BarLink" xml:space="preserve">
+    <value>在条形图中查看内存组成和作业</value>
+  </data>
+  <data name="Synchronized" xml:space="preserve">
+    <value>同步缩放</value>
+  </data>
+  <data name="OpenMonitor" xml:space="preserve">
+    <value>打开系统监视器</value>
+  </data>
+  <data name="RangeLink" xml:space="preserve">
+    <value>在折线图中尝试范围选择</value>
+  </data>
+  <data name="StackLink" xml:space="preserve">
+    <value>在条形图中查看正负值堆积</value>
+  </data>
+  <data name="SignalLink" xml:space="preserve">
+    <value>试用生成的信号</value>
+  </data>
+  <data name="FunnelLink" xml:space="preserve">
+    <value>探索漏斗图</value>
+  </data>
+  <data name="StyleColors" xml:space="preserve">
+    <value>颜色和标签</value>
+  </data>
+  <data name="StyleParts" xml:space="preserve">
+    <value>模板部件和状态</value>
+  </data>
+  <data name="StyleUse" xml:space="preserve">
+    <value>在页面或应用级别应用带键的 Style。使用主题资源并检查浅色、深色和对比度主题。</value>
+  </data>
+  <data name="StyleKeep" xml:space="preserve">
+    <value>从 Themes/Generic.xaml 开始。保留部件名称、类型、视觉状态、绑定和键盘焦点。</value>
+  </data>
+  <data name="StyleTryBarChart" xml:space="preserve">
+    <value>混合实心和空心条形，调整间距和圆角半径。</value>
+  </data>
+  <data name="StyleTryLineChart" xml:space="preserve">
+    <value>比较完整和紧凑趋势图，然后更改区域填充和插值。</value>
+  </data>
+  <data name="StyleTryLineChartOverview" xml:space="preserve">
+    <value>使用联动图表上方的手柄缩放。</value>
+  </data>
+  <data name="StyleTryScatterChart" xml:space="preserve">
+    <value>拖动以选择或缩放，比较标记大小和坐标轴样式。</value>
+  </data>
+  <data name="StyleTrySpiderChart" xml:space="preserve">
+    <value>切换区域填充并比较坐标轴和调色板。</value>
+  </data>
+  <data name="StyleTryHeatmapChart" xml:space="preserve">
+    <value>选择单元格，比较温度色阶和贡献次数的颜色。</value>
+  </data>
+  <data name="StyleTrySankeyChart" xml:space="preserve">
+    <value>调整节点宽度、间距和标签，使流向更清晰。</value>
+  </data>
+  <data name="StyleTryFunnelChart" xml:space="preserve">
+    <value>比较订阅阶段和各渠道的支持请求。</value>
+  </data>
+  <data name="StyleTryTreemapChart" xml:space="preserve">
+    <value>尝试不同的布局、深度、磁贴间距和标签。</value>
+  </data>
+  <data name="StyleTryIcicleChart" xml:space="preserve">
+    <value>更改层级方向、层数和调色板。</value>
+  </data>
+  <data name="StyleTrySunburstChart" xml:space="preserve">
+    <value>旋转图表并减少可见层数，然后选择调色板。</value>
+  </data>
+  <data name="StyleTryLiveAreaGraph" xml:space="preserve">
+    <value>将线条和填充样式与 CPU 迷你图进行比较。</value>
+  </data>
+  <data name="StyleTryVerticalUsageBar" xml:space="preserve">
+    <value>将轨道厚度调至 4 到 30 DIP。</value>
+  </data>
+  <data name="StyleTryRadialGauge" xml:space="preserve">
+    <value>更改圆弧、中心标签、阈值色带和指示器颜色。</value>
+  </data>
+  <data name="StyleTryDoughnutGraph" xml:space="preserve">
+    <value>选择扇区将其向外移动。为可用空间添加轮廓并调整扇区偏移量。</value>
   </data>
 </root>

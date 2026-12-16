@@ -2,39 +2,37 @@
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
     xmlns:toolkit="using:CommunityToolkit.WinUI.Controls">
-    <ScrollViewer
-        x:Name="PageScroll"
-        HorizontalContentAlignment="Left"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
-            Width="{Binding ViewportWidth, ElementName=PageScroll}"
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
             MaxWidth="1064"
+            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
             HorizontalAlignment="Left"
             Spacing="24">
             <TextBlock
                 AutomationProperties.HeadingLevel="Level1"
                 Style="{ThemeResource TitleTextBlockStyle}"
-                Text="Settings" />
+                Text="{x:Bind demo:ChartStrings.Get('DevSettingsHeadingText')}" />
             <StackPanel Spacing="8">
                 <TextBlock
                     AutomationProperties.HeadingLevel="Level2"
                     Style="{ThemeResource BodyStrongTextBlockStyle}"
-                    Text="Appearance" />
-                <toolkit:SettingsCard Description="Choose the appearance of the gallery and its controls." Header="Application theme">
+                    Text="{x:Bind demo:ChartStrings.Get('DevAppearanceHeadingText')}" />
+                <toolkit:SettingsCard Description="{x:Bind demo:ChartStrings.Get('DevThemeSettingDescription')}" Header="{x:Bind demo:ChartStrings.Get('DevThemeSettingHeader')}">
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE790;" />
                     </toolkit:SettingsCard.HeaderIcon>
                     <ComboBox
                         x:Name="ThemeBox"
                         MinWidth="200"
-                        AutomationProperties.Name="Application theme"
+                        AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('DevThemeSettingHeader')}"
                         SelectedIndex="0"
                         SelectionChanged="OnThemeChanged">
-                        <x:String>Use system setting</x:String>
-                        <x:String>Light</x:String>
-                        <x:String>Dark</x:String>
+                        <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('DevSystemTheme')}" />
+                        <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('DevLightTheme')}" />
+                        <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('DevDarkTheme')}" />
                     </ComboBox>
                 </toolkit:SettingsCard>
             </StackPanel>
@@ -42,20 +40,20 @@
                 <TextBlock
                     AutomationProperties.HeadingLevel="Level2"
                     Style="{ThemeResource BodyStrongTextBlockStyle}"
-                    Text="About" />
+                    Text="{x:Bind demo:ChartStrings.Get('DevAboutHeadingText')}" />
                 <toolkit:SettingsExpander
                     x:Name="AboutExpander"
-                    Description="Interactive examples for the JPSoftworks chart controls."
+                    Description="{x:Bind demo:ChartStrings.Get('ChartsOverviewPage.Description')}"
                     Header="JPSoftworks Desktop Toolkit Gallery">
                     <toolkit:SettingsExpander.HeaderIcon>
                         <FontIcon Glyph="&#xE946;" />
                     </toolkit:SettingsExpander.HeaderIcon>
                     <toolkit:SettingsExpander.Items>
-                        <toolkit:SettingsCard Description="JPSoftworks.DesktopToolkit.Controls.Charts" Header="Library" />
-                        <toolkit:SettingsCard Description="Apache License 2.0" Header="License">
-                            <HyperlinkButton Content="Read the license" NavigateUri="https://www.apache.org/licenses/LICENSE-2.0" />
+                        <toolkit:SettingsCard Description="JPSoftworks.DesktopToolkit.Controls.Charts" Header="{x:Bind demo:ChartStrings.Get('OptionLibrary')}" />
+                        <toolkit:SettingsCard Description="Apache License 2.0" Header="{x:Bind demo:ChartStrings.Get('OptionLicense')}">
+                            <HyperlinkButton Content="{x:Bind demo:ChartStrings.Get('OptionReadLicense')}" NavigateUri="https://www.apache.org/licenses/LICENSE-2.0" />
                         </toolkit:SettingsCard>
-                        <toolkit:SettingsCard Description="WinUI Gallery and Windows Community Toolkit are used under the MIT license." Header="Acknowledgments" />
+                        <toolkit:SettingsCard Description="{x:Bind demo:ChartStrings.Get('OptionCreditText')}" Header="{x:Bind demo:ChartStrings.Get('OptionCredits')}" />
                     </toolkit:SettingsExpander.Items>
                 </toolkit:SettingsExpander>
             </StackPanel>

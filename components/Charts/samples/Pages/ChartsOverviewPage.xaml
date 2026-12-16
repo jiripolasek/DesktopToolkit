@@ -1,0 +1,120 @@
+﻿<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.ChartsOverviewPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
+    xmlns:examples="using:JPSoftworks.DesktopToolkit.Controls.Demo.Examples"
+    xmlns:pages="using:JPSoftworks.DesktopToolkit.Controls.Demo.Pages"
+    xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
+    <Page.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Styles/GalleryMonochromeIcons.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Default">
+                    <x:Double x:Key="GuideTintOpacity">0.13</x:Double>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <x:Double x:Key="GuideTintOpacity">0</x:Double>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <DataTemplate x:Key="GuideContent" x:DataType="pages:ChartGuide">
+                <StackPanel>
+                    <Grid
+                        Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="0,0,0,1"
+                        CornerRadius="7,7,0,0">
+                        <Border Background="{x:Bind Tint}" Opacity="{ThemeResource GuideTintOpacity}" />
+                        <ContentPresenter
+                            Margin="16,12"
+                            HorizontalContentAlignment="Stretch"
+                            Content="{x:Bind Preview}" />
+                    </Grid>
+                    <StackPanel Padding="16" Spacing="10">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <ImageIcon
+                                Width="32"
+                                Height="32"
+                                AutomationProperties.AccessibilityView="Raw"
+                                Source="{x:Bind Icon}" />
+                            <TextBlock
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                Text="{x:Bind Title}"
+                                TextWrapping="Wrap" />
+                            <FontIcon
+                                Grid.Column="2"
+                                VerticalAlignment="Center"
+                                AutomationProperties.AccessibilityView="Raw"
+                                FontSize="10"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Glyph="&#xE76C;"
+                                MirroredWhenRightToLeft="True" />
+                        </Grid>
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{ThemeResource CaptionTextBlockStyle}"
+                            Text="{x:Bind Description}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </DataTemplate>
+            <Style x:Key="GuideStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="VerticalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Top" />
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="ContentTemplate" Value="{StaticResource GuideContent}" />
+            </Style>
+            <Style x:Key="IndexStyle" TargetType="StackPanel">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="16,8" />
+                <Setter Property="Spacing" Value="4" />
+            </Style>
+        </ResourceDictionary>
+    </Page.Resources>
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
+        <StackPanel
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            MaxWidth="1200"
+            Padding="{x:Bind controls:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
+            HorizontalAlignment="Left"
+            SizeChanged="OnBodySizeChanged"
+            Spacing="24">
+            <controls:SamplePageHeader x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartsOverviewPage" />
+            <Grid x:Name="Guides" ColumnSpacing="12" RowSpacing="12" />
+            <StackPanel Spacing="12">
+                <TextBlock
+                    x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChooseChart"
+                    AutomationProperties.HeadingLevel="Level2"
+                    Style="{ThemeResource SubtitleTextBlockStyle}"
+                    TextWrapping="Wrap" />
+                <StackPanel x:Name="ChartIndex" Style="{StaticResource IndexStyle}" />
+            </StackPanel>
+            <sample:ExampleCard
+                x:Name="FirstChart"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/FirstChart"
+                SetupCommand="dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --prerelease">
+                <examples:FirstChartExample />
+            </sample:ExampleCard>
+            <StackPanel Spacing="12">
+                <TextBlock
+                    x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartScenarios"
+                    AutomationProperties.HeadingLevel="Level2"
+                    Style="{ThemeResource SubtitleTextBlockStyle}"
+                    TextWrapping="Wrap" />
+                <StackPanel x:Name="ScenarioIndex" Style="{StaticResource IndexStyle}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

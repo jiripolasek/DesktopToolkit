@@ -47,6 +47,13 @@ public sealed partial record LineChartViewport
         this.End = end.ToUniversalTime();
     }
 
+    internal bool FitsWithin(LineChartViewport? extent) => extent is not null && (this.IsTimeBased
+        ? this.Start >= extent.Start && this.End <= extent.End
+        : this.Minimum >= extent.Minimum && this.Maximum <= extent.Maximum);
+
+    internal bool FitsWithin(LineChartViewport? extent, LineChartViewport? viewport) =>
+        this.FitsWithin(extent) && (viewport is null || this.FitsWithin(viewport));
+
     internal LineChartViewport Union(LineChartViewport other)
     {
         if (this.IsTimeBased != other.IsTimeBased)

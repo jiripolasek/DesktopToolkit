@@ -26,6 +26,7 @@ public sealed class LiveGraphSeriesCollection
             }
         }
 
+        ChartDataPoint.ValidateKeys(this.Snapshot, static item => item.Key, nameof(series));
         this.Series = Array.AsReadOnly(this.Snapshot);
     }
 }

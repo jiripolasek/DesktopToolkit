@@ -31,14 +31,10 @@
             <TextBlock Text="{x:Bind Text, Mode=OneWay}" TextWrapping="Wrap" />
         </DataTemplate>
     </Page.Resources>
-    <ScrollViewer
-        x:Name="PageScroll"
-        HorizontalContentAlignment="Left"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
-            Width="{Binding ViewportWidth, ElementName=PageScroll}"
-            Padding="0,0,0,40"
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
@@ -49,38 +45,56 @@
                 x:Name="NumericExample"
                 x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LineChartNumericExample"
                 PreviewVerticalAlignment="Top">
-                <charts:LineChart
-                    x:Name="NumericChart"
-                    Height="250"
-                    AutomationProperties.Name="Latency in milliseconds by requests per second"
-                    Data="{x:Bind NumericData}"
-                    IsSelectionEnabled="{x:Bind RangeSelectionSwitch.IsOn, Mode=OneWay}"
-                    IsViewportInteractionEnabled="True"
-                    ValueFormat="0' ms'"
-                    XValueFormat="0' r/s'"
-                    YAxis="{x:Bind GetLatencyAxis(LatencyBudgetSwitch.IsOn, YAxisLabelsSwitch.IsOn), Mode=OneWay}" />
-                <sample:ExampleCard.SampleControls>
-                    <StackPanel Spacing="12">
-                        <ToggleSwitch
-                            x:Name="LatencyBudgetSwitch"
-                            Header="Latency budget"
-                            IsOn="True" />
-                        <ToggleSwitch
-                            x:Name="YAxisLabelsSwitch"
-                            Header="Y-axis labels"
-                            IsOn="True" />
-                        <ToggleSwitch
-                            x:Name="RangeSelectionSwitch"
-                            Header="Range selection"
-                            IsOn="True" />
-                        <ToggleSwitch
-                            x:Name="CustomReadoutsSwitch"
-                            Header="Custom legend and inspector"
-                            Toggled="OnCustomReadoutsToggled" />
+                <StackPanel Spacing="8">
+                    <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="Drag across the plot to select a range. Enable zoom to use Ctrl + wheel or pinch." />
+                    <charts:LineChart
+                        x:Name="NumericChart"
+                        Height="250"
+                        AutomationProperties.Name="Latency in milliseconds by requests per second"
+                        Data="{x:Bind GetNumericData(GapsSwitch.IsChecked), Mode=OneWay}"
+                        IsZoomEnabled="{x:Bind ZoomEnabled(ZoomSwitch.IsChecked), Mode=OneWay}"
+                        IsSelectionEnabled="{x:Bind RangeSelectionSwitch.IsOn, Mode=OneWay}"
+                        IsViewportInteractionEnabled="True"
+                        ValueFormat="0' ms'"
+                        XValueFormat="0' r/s'"
+                        YAxis="{x:Bind GetLatencyAxis(LatencyBudgetSwitch.IsOn, YAxisLabelsSwitch.IsOn), Mode=OneWay}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <TextBlock
                             x:Name="ViewportSummary"
                             Text="{x:Bind GetViewportSummary(NumericChart.VisibleViewport, NumericChart.SelectedRange), Mode=OneWay}"
                             TextWrapping="Wrap" />
+                        <Button Grid.Column="1" Content="Clear range and fit" Click="OnFit" />
+                    </Grid>
+                </StackPanel>
+                <sample:ExampleCard.SampleControls>
+                    <StackPanel Spacing="6">
+                        <ToggleSwitch
+                            x:Name="LatencyBudgetSwitch"
+                            AutomationProperties.Name="Latency budget"
+                            OffContent="Latency budget"
+                            OnContent="Latency budget"
+                            IsOn="True" />
+                        <ToggleSwitch
+                            x:Name="YAxisLabelsSwitch"
+                            AutomationProperties.Name="Y-axis labels"
+                            OffContent="Y-axis labels"
+                            OnContent="Y-axis labels"
+                            IsOn="True" />
+                        <ToggleSwitch
+                            x:Name="RangeSelectionSwitch"
+                            AutomationProperties.Name="Range selection"
+                            OffContent="Range selection"
+                            OnContent="Range selection"
+                            IsOn="True" />
+                        <ToggleSwitch
+                            x:Name="CustomReadoutsSwitch"
+                            AutomationProperties.Name="Custom readouts"
+                            OffContent="Custom readouts"
+                            OnContent="Custom readouts"
+                            Toggled="OnCustomReadoutsToggled" />
+                        <CheckBox x:Name="ZoomSwitch" Content="Enable zoom" />
+                        <CheckBox x:Name="GapsSwitch" Content="Missing measurement" />
+                        <HyperlinkButton Content="{x:Bind demo:ChartStrings.Get('Synchronized')}" Click="OnOpenMemory" />
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
                 <sample:ExampleCard.Options>
@@ -112,6 +126,9 @@
                     Height="250"
                     charts:ChartLegend.HighlightOnHover="True"
                     charts:ChartLegend.ValueMode="Value"
+                    charts:ChartPalette.Colors="{x:Bind TemperatureColors}"
+                    charts:ChartSelection.HighlightOnHover="True"
+                    charts:ChartSelection.HoverEffect="Emphasize"
                     AutomationProperties.Name="Sensor temperatures in Celsius over one hour in UTC"
                     Data="{x:Bind TemperatureData}"
                     Milestones="{x:Bind GetTemperatureMilestones(MilestoneSwitch.IsOn), Mode=OneWay}"
@@ -143,7 +160,9 @@
             <sample:ExampleCard x:Name="StackedExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LineChartStackedExample">
                 <StackPanel Spacing="8">
                     <charts:LineChart
+                        x:Name="StackedChart"
                         Height="250"
+                        charts:ChartPalette.Colors="{x:Bind StackedColors}"
                         AutomationProperties.Name="Stacked hourly requests by service in UTC"
                         Data="{x:Bind RequestData}"
                         Interpolation="Monotone"
@@ -152,6 +171,9 @@
                         XValueFormat="HH:mm" />
                     <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="The gap in API measurements also breaks the Media band above it." />
                 </StackPanel>
+                <sample:ExampleCard.Options>
+                    <demo:ChartSampleOptions Target="{x:Bind StackedChart}" />
+                </sample:ExampleCard.Options>
             </sample:ExampleCard>
         </StackPanel>
     </ScrollViewer>

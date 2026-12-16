@@ -4,15 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
+    xmlns:examples="using:JPSoftworks.DesktopToolkit.Controls.Demo.Examples"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
-    <ScrollViewer
-        x:Name="PageScroll"
-        HorizontalContentAlignment="Left"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
-            Width="{Binding ViewportWidth, ElementName=PageScroll}"
-            Padding="0,0,0,40"
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
@@ -53,6 +50,7 @@
                             x:Name="ValueLabelsSwitch"
                             Header="Show values in tiles"
                             IsOn="True" />
+                        <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="Packages shows its total until you load its subfolders." />
                         <Button
                             x:Name="LoadPackageFoldersButton"
                             Click="OnLoadPackageFolders"
@@ -62,6 +60,11 @@
                 <sample:ExampleCard.Options>
                     <demo:ChartSampleOptions Target="{x:Bind Folders}" />
                 </sample:ExampleCard.Options>
+            </sample:ExampleCard>
+            <sample:ExampleCard
+                x:Name="ScheduleExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/IcicleScheduleExample">
+                <examples:IcicleScheduleExample />
             </sample:ExampleCard>
         </StackPanel>
     </ScrollViewer>

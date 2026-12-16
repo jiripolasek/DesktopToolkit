@@ -5,15 +5,12 @@
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
-    <ScrollViewer
-        x:Name="PageScroll"
-        HorizontalContentAlignment="Left"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
-            Width="{Binding ViewportWidth, ElementName=PageScroll}"
-            MaxWidth="1600"
-            Spacing="32">
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
+            HorizontalAlignment="Left"
+            Spacing="24">
             <demo:SamplePageHeader
                 x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartLegendsPage" />
 
@@ -21,11 +18,12 @@
                 <charts:LineChart
                     x:Name="ThroughputChart"
                     Height="245"
+                    charts:ChartSeriesVisibility.ToggleOnLegendTap="True"
                     charts:ChartLegend.HighlightOnHover="True"
                     charts:ChartLegend.Layout="{x:Bind GetLegendLayout(BuiltInLayout.SelectedIndex), Mode=OneWay}"
                     charts:ChartLegend.Placement="Bottom"
                     charts:ChartLegend.ValueMode="Value"
-                    AutomationProperties.Name="Throughput by service"
+                    AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionThroughput')}"
                     Data="{x:Bind ThroughputData}"
                     ShowLegend="True"
                     ValueFormat="0' req/s'" />
@@ -34,26 +32,32 @@
                         <ComboBox
                             x:Name="BuiltInPlacement"
                             HorizontalAlignment="Stretch"
-                            AutomationProperties.Name="Built-in legend placement"
-                            Header="Legend placement"
+                            AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionPlacement')}"
+                            Header="{x:Bind demo:ChartStrings.Get('OptionPlacement')}"
                             SelectedIndex="2"
                             SelectionChanged="OnPlacementChanged">
-                            <ComboBoxItem Content="Automatic" />
-                            <ComboBoxItem Content="Top" />
-                            <ComboBoxItem Content="Bottom" />
-                            <ComboBoxItem Content="Start" />
-                            <ComboBoxItem Content="End" />
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionAuto')}" />
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionTop')}" />
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionBottom')}" />
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionStart')}" />
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionEnd')}" />
                         </ComboBox>
                         <ComboBox
                             x:Name="BuiltInLayout"
                             HorizontalAlignment="Stretch"
-                            AutomationProperties.Name="Built-in legend layout"
-                            Header="Legend layout"
+                            AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionLegendLayout')}"
+                            Header="{x:Bind demo:ChartStrings.Get('OptionLegendLayout')}"
                             SelectedIndex="1">
-                            <x:String>Automatic</x:String>
-                            <x:String>Wrapping rows</x:String>
-                            <x:String>Column</x:String>
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionAuto')}" />
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionWrap')}" />
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionColumn')}" />
                         </ComboBox>
+                        <ComboBox x:Name="LegendAction" Header="{x:Bind demo:ChartStrings.Get('OptionTapItem')}" SelectedIndex="0"
+                                  HorizontalAlignment="Stretch" SelectionChanged="OnLegendAction">
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionToggle')}" />
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionSelectSeries')}" />
+                        </ComboBox>
+                        <Button Content="{x:Bind demo:ChartStrings.Get('OptionShowAll')}" Click="OnShowAll" />
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>
@@ -73,7 +77,7 @@
                         charts:ChartLegend.HighlightOnHover="True"
                         charts:ChartLegend.Layout="{x:Bind GetLegendLayout(DetachedLayout.SelectedIndex), Mode=OneWay}"
                         charts:ChartLegend.ValueMode="Value"
-                        AutomationProperties.Name="Storage usage"
+                        AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionStorage')}"
                         ShowLegend="False"
                         ValueFormat="0' GB'" />
                     <Border
@@ -87,7 +91,7 @@
                         BorderThickness="1"
                         CornerRadius="8">
                         <StackPanel Spacing="8">
-                            <TextBlock FontWeight="SemiBold" Text="Storage breakdown" />
+                            <TextBlock FontWeight="SemiBold" Text="{x:Bind demo:ChartStrings.Get('OptionStorageBreakdown')}" />
                             <charts:ChartLegendView MaxHeight="145" Chart="{x:Bind StorageChart}" />
                         </StackPanel>
                     </Border>
@@ -97,25 +101,25 @@
                         <ComboBox
                             x:Name="DetachedPlacement"
                             HorizontalAlignment="Stretch"
-                            AutomationProperties.Name="Detached legend placement"
-                            Header="Panel placement"
+                            AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionPanel')}"
+                            Header="{x:Bind demo:ChartStrings.Get('OptionPanel')}"
                             SelectedIndex="1"
                             SelectionChanged="OnDetachedPlacementChanged">
-                            <ComboBoxItem Content="Start" />
-                            <ComboBoxItem Content="End" />
-                            <ComboBoxItem Content="Below" />
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionStart')}" />
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionEnd')}" />
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionBelow')}" />
                         </ComboBox>
                         <ComboBox
                             x:Name="DetachedLayout"
                             HorizontalAlignment="Stretch"
-                            AutomationProperties.Name="Detached legend layout"
-                            Header="Legend layout"
+                            AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionLegendLayout')}"
+                            Header="{x:Bind demo:ChartStrings.Get('OptionLegendLayout')}"
                             SelectedIndex="2">
-                            <x:String>Automatic</x:String>
-                            <x:String>Wrapping rows</x:String>
-                            <x:String>Column</x:String>
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionAuto')}" />
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionWrap')}" />
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionColumn')}" />
                         </ComboBox>
-                        <Button Click="OnChangeValues" Content="Change storage values" />
+                        <Button Click="OnChangeValues" Content="{x:Bind demo:ChartStrings.Get('OptionChangeStorage')}" />
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>

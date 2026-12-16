@@ -147,7 +147,7 @@ public sealed partial class TreemapChart : Control
     {
         this.DefaultStyleKey = typeof(TreemapChart);
         WinUIResourceStrings.ObserveChanges(this, () => this._presenter?.Render());
-        this.RegisterPropertyChangedCallback(ChartPalette.ColorsProperty, this.OnAppearanceChanged);
+        ChartPalette.RegisterCallbacks(this, this.OnAppearanceChanged);
         this.ActualThemeChanged += (_, _) => this._presenter?.Render();
         this.RegisterPropertyChangedCallback(ForegroundProperty, this.OnAppearanceChanged);
         this.RegisterPropertyChangedCallback(FontFamilyProperty, this.OnAppearanceChanged);
@@ -211,6 +211,12 @@ public sealed partial class TreemapChart : Control
 
     private static void OnChartPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
+        if (args.Property == DataProperty)
+        {
+            ChartHierarchy.Refresh((TreemapChart)sender, (HierarchyChartData?)args.NewValue);
+            ChartSelection.OnDataChanged((TreemapChart)sender, args.OldValue, args.NewValue);
+        }
+
         ((TreemapChart)sender)._presenter?.Render();
     }
 
@@ -221,14 +227,9 @@ public sealed partial class TreemapChart : Control
 
     private bool InvokeNode(HierarchyChartNode node)
     {
-        if (this.NodeInvoked is not { } handler)
-        {
-            return false;
-        }
-
         var args = new HierarchyNodeInvokedEventArgs(node);
-        handler(this, args);
-        return args.Handled;
+        this.NodeInvoked?.Invoke(this, args);
+        return args.Handled || ChartHierarchy.GetIsDrillDownEnabled(this) && ChartHierarchy.TryNavigateTo(this, node.Key);
     }
 
     private sealed partial class TreemapChartAutomationPeer(TreemapChart owner) : FrameworkElementAutomationPeer(owner)

@@ -9,6 +9,12 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Measurements for one cohort across the ordered stages of a funnel.</summary>
 public sealed class FunnelChartSeries
 {
+    /// <summary>Gets the optional appearance overrides for this series.</summary>
+    public ChartAppearance? Appearance { get; init; }
+
+    /// <summary>Gets the stable series identity across snapshots.</summary>
+    public string? Key { get; init; }
+
     /// <summary>Gets the cohort label.</summary>
     public string Label { get; }
 

@@ -20,8 +20,16 @@ internal static class LineChartOverviewTrace
             return;
         }
 
-        var stack = target.Mode == LineChartMode.StackedArea ? data.Stack : null;
-        var (minimumY, maximumY) = stack is null ? GetYBounds(data) : (stack.Minimum, stack.Maximum);
+        var visible = ChartSeriesVisibility.VisibleIndices(target, data.Series.Count);
+        if (visible.Length == 0)
+        {
+            return;
+        }
+
+        var stack = target.Mode == LineChartMode.StackedArea
+            ? visible.Length == data.Series.Count ? data.Stack : LineChartStack.CreateVisible(data, visible)
+            : null;
+        var (minimumY, maximumY) = stack is null ? GetYBounds(data, visible) : (stack.Minimum, stack.Maximum);
         if (minimumY > maximumY)
         {
             return;
@@ -30,8 +38,9 @@ internal static class LineChartOverviewTrace
         var (minimumX, maximumX) = extent.GetBounds(data.TimeOriginTicks);
         var palette = ChartPalette.GetEffectiveColors(target);
         var columns = (int)Math.Ceiling(track.ActualWidth);
-        for (var index = 0; index < data.Series.Count; index++)
+        for (var slot = 0; slot < visible.Length; slot++)
         {
+            var index = visible[slot];
             var trace = new TraceBuilder(columns);
             if (stack is null)
             {
@@ -49,7 +58,7 @@ internal static class LineChartOverviewTrace
             }
             else
             {
-                foreach (var run in stack.Layers[index].Runs)
+                foreach (var run in stack.Layers[slot].Runs)
                 {
                     trace.Break();
                     foreach (var point in run)
@@ -58,7 +67,7 @@ internal static class LineChartOverviewTrace
                     }
                 }
 
-                foreach (var sample in stack.Layers[index].Samples)
+                foreach (var sample in stack.Layers[slot].Samples)
                 {
                     if (sample.IsIsolated)
                     {
@@ -68,9 +77,10 @@ internal static class LineChartOverviewTrace
                 }
             }
 
+            var appearance = ChartPalette.Resolve(target, data.Series[index].Appearance);
             var color = highContrast
                 ? settings.UIElementColor(index % 2 == 0 ? UIElementType.WindowText : UIElementType.Highlight)
-                : data.Series[index].LineColor ?? palette.GetColor(index, target.ActualTheme);
+                : data.Series[index].LineColor ?? (appearance.Palette ?? palette).GetColor(appearance.PaletteIndex ?? index, target.ActualTheme);
             track.Children.Add(
                 new Path
                 {
@@ -95,13 +105,13 @@ internal static class LineChartOverviewTrace
         }
     }
 
-    private static (double Minimum, double Maximum) GetYBounds(LineChartData data)
+    private static (double Minimum, double Maximum) GetYBounds(LineChartData data, int[] visible)
     {
         var minimum = double.PositiveInfinity;
         var maximum = double.NegativeInfinity;
-        foreach (var series in data.Series)
+        foreach (var index in visible)
         {
-            foreach (var point in series.Points)
+            foreach (var point in data.Series[index].Points)
             {
                 if (point.Y is double y)
                 {

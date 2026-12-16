@@ -5,10 +5,4 @@
         <Setter Property="MaxWidth" Value="850" />
         <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
-    <Style x:Key="ChartsCodeStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="Consolas" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="IsTextSelectionEnabled" Value="True" />
-    </Style>
 </ResourceDictionary>

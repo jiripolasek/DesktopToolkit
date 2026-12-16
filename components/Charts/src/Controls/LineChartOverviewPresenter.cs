@@ -23,7 +23,7 @@ internal sealed class LineChartOverviewPresenter
 {
     private static readonly DependencyProperty[] PreviewProperties =
     [
-        LineChart.DataProperty, LineChart.ModeProperty, ChartPalette.ColorsProperty,
+        LineChart.DataProperty, LineChart.ModeProperty, ChartPalette.ColorsProperty, ChartPalette.AppearanceProperty, ChartSelection.RevisionProperty,
     ];
 
     private readonly LineChartOverview _owner;

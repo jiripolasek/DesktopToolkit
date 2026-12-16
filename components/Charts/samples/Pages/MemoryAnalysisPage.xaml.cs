@@ -17,6 +17,8 @@ public sealed partial class MemoryAnalysisPage : Page
     private bool _ready;
     private bool _captured;
 
+    private void OnOpenLine(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => this.Frame?.Navigate(typeof(LineChartPage));
+
     public MemoryAnalysisPage()
     {
         this.InitializeComponent();

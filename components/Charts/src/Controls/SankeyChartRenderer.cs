@@ -36,7 +36,7 @@ internal static class SankeyChartRenderer
             var value = ChartInspectorPresenter.FormatValue(edge.Link.Value, owner.ValueFormat);
             presenter.AddMark(
                 CreateRibbon(ribbon), ribbon.Bounds, fill, new ChartInspectionItem(ribbon.Anchor, WinUIResourceStrings.FormatDefault("LabelValueFormat", label, value)).WithSwatch(fill),
-                new ChartContextValue(label, edge.Link.Value, edge.Link), 0.46, ribbon.Contains);
+                new ChartContextValue(label, edge.Link.Value, edge.Link), 0.46, ribbon.Contains, edge.Source);
         }
 
         for (var layerIndex = 0; layerIndex < data.Layers.Length; layerIndex++)
@@ -68,7 +68,7 @@ internal static class SankeyChartRenderer
 
                 presenter.AddMark(
                     new RectangleGeometry { Rect = rect }, rect, fill, new ChartInspectionItem(new Point(rect.Right, middle), rows),
-                    new ChartContextValue(node.Label, value, node));
+                    new ChartContextValue(node.Label, value, node), series: index);
                 if (labelWidth > 0 && rect.Height >= owner.FontSize * 1.4)
                 {
                     if (layerIndex == 0)

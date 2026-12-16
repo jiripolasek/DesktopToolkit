@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][string]$PackagePath,
     [ValidateSet('x64', 'ARM64', 'x86')][string]$Architecture = 'x64',
     [ValidateSet('Aot', 'Jit')][string]$Flavor = 'Aot',
+    [string]$PreviousPackagePath,
     [switch]$ColdRestore
 )
 
@@ -71,6 +72,73 @@ function Invoke-Check([string]$Exe, [string[]]$Arguments, [int]$TimeoutSeconds =
         throw "Charts check timed out after $TimeoutSeconds seconds. See $validation."
     }
     if ($process.ExitCode -ne 0) { throw "Charts check failed with exit $($process.ExitCode). See $validation." }
+}
+
+function Test-PreviousConsumer([string]$CandidateExe, [string]$Project) {
+    $previous = (Get-Item -LiteralPath $PreviousPackagePath).FullName
+    $name = [IO.Path]::GetFileNameWithoutExtension($previous)
+    if (!$name.StartsWith("$id.", [StringComparison]::OrdinalIgnoreCase)) { throw "Expected a $id package." }
+    $baseline = $name.Substring($id.Length + 1)
+    if ($baseline -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' -or $baseline -eq $version) {
+        throw "Expected a different released package version, got $baseline."
+    }
+
+    $oldCore = Join-Path (Split-Path -Parent $previous) "$coreId.$baseline.nupkg"
+    Copy-Item -LiteralPath $previous, $oldCore -Destination $feed
+    $sources = Join-Path $validation 'previous.zip'
+    $folder = Join-Path $validation 'previous'
+    $probe = 'components/Charts/tests/PackageConsumer'
+    & git -C $root archive --format=zip -o $sources "v$baseline" -- $probe
+    if ($LASTEXITCODE) { throw "Fetch tag v$baseline to run the Charts upgrade test." }
+    [IO.Compression.ZipFile]::ExtractToDirectory($sources, $folder)
+    $consumer = Join-Path $folder $probe
+    $oldProject = Join-Path $consumer 'ChartsPackageConsumer.csproj'
+    (Get-Content -LiteralPath $Project -Raw).Replace("Include=`"$id`" Version=`"$version`"", "Include=`"$id`" Version=`"[$baseline]`"") |
+        Set-Content -LiteralPath $oldProject
+    Invoke-Dotnet (@('build', $oldProject, '-c', 'Release', '-warnaserror') + $restoreArgs)
+    $exe = Get-ChildItem -LiteralPath (Join-Path $consumer 'bin') -Recurse -Filter 'ChartsPackageConsumer.exe' |
+        Select-Object -First 1
+    $installed = Join-Path $exe.DirectoryName "$id.dll"
+    $archive = [IO.Compression.ZipFile]::OpenRead($previous)
+    try {
+        $stream = $archive.GetEntry("lib/net8.0-windows10.0.19041/$id.dll").Open()
+        try { $expected = (Get-FileHash -InputStream $stream).Hash } finally { $stream.Dispose() }
+    } finally { $archive.Dispose() }
+    if ((Get-FileHash -LiteralPath $installed).Hash -ne $expected) { throw 'Baseline DLL mismatch.' }
+    $report = Join-Path $consumer 'baseline.txt'
+    Invoke-Check $exe.FullName @('"' + $report + '"')
+    if ((Get-Content -LiteralPath $report -Raw) -ne 'Passed') { throw "Baseline failed. See $report." }
+
+    # Keep the original app assembly and compiled XAML. Replace only the Toolkit runtime assets.
+    $candidate = Split-Path -Parent $CandidateExe
+    $app = Join-Path $exe.DirectoryName 'ChartsPackageConsumer.dll'
+    $original = (Get-FileHash -LiteralPath $app).Hash
+    Get-ChildItem -LiteralPath $candidate | Where-Object { $_.Name -like "$id*" -or $_.Name -like "$coreId*" } |
+        Copy-Item -Destination $exe.DirectoryName -Recurse -Force
+    if ((Get-FileHash -LiteralPath $app).Hash -ne $original -or
+        (Get-FileHash -LiteralPath $installed).Hash -ne (Get-FileHash -LiteralPath (Join-Path $candidate "$id.dll")).Hash) {
+        throw 'The upgrade must preserve the consumer and use the exact candidate DLL.'
+    }
+    $report = Join-Path $consumer 'upgrade.txt'
+    Invoke-Check $exe.FullName @('"' + $report + '"')
+    if ((Get-Content -LiteralPath $report -Raw) -ne 'Passed') { throw "Upgrade failed. See $report." }
+    Write-Host "The unchanged $baseline JIT consumer loaded $version and passed."
+
+    $rebuild = Join-Path $validation 'rebuild'
+    [IO.Compression.ZipFile]::ExtractToDirectory($sources, $rebuild)
+    $sourceDir = Join-Path $rebuild $probe
+    Copy-Item -LiteralPath $Project -Destination $sourceDir
+    $sourceProject = Join-Path $sourceDir 'ChartsPackageConsumer.csproj'
+    Invoke-Dotnet (@('build', $sourceProject, '-c', 'Release', '-warnaserror') + $restoreArgs)
+    $rebuilt = Get-ChildItem -LiteralPath (Join-Path $sourceDir 'bin') -Recurse -Filter 'ChartsPackageConsumer.exe' |
+        Select-Object -First 1
+    $assets = Get-Content -LiteralPath (Join-Path $sourceDir 'obj/project.assets.json') -Raw | ConvertFrom-Json -AsHashtable
+    Assert-ConsumerPackages $assets $feed @("$id/$version", "$coreId/$($coreVersion[0])") Jit `
+        -Runtime $runtime -OutputDirectory $rebuilt.DirectoryName -Resources App.xbf, ChartPage.xbf, ChartsPackageConsumer.pri
+    $report = Join-Path $sourceDir 'rebuilt.txt'
+    Invoke-Check $rebuilt.FullName @('"' + $report + '"')
+    if ((Get-Content -LiteralPath $report -Raw) -ne 'Passed') { throw "Source upgrade failed. See $report." }
+    Write-Host "The $baseline sources rebuilt and passed against $version."
 }
 
 function Test-Standalone([string]$Framework, [bool]$Aot, [string]$WindowsAppSdkVersion) {
@@ -151,6 +219,7 @@ $sdkReference
         throw "Standalone $mode rendering did not pass. See $report."
     }
     Write-Host "The $mode package consumer loaded chart templates and drew Win2D surfaces twice."
+    if (!$Aot -and $PreviousPackagePath) { Test-PreviousConsumer $exe $project }
 }
 
 Write-Host "Validating $id $version at $validation"

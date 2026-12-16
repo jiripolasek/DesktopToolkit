@@ -12,6 +12,29 @@ using Microsoft.UI.Xaml.Media;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
+/// <summary>Presentation of the measured gauge value.</summary>
+public enum RadialGaugeIndicatorMode
+{
+    /// <summary>Use a needle and a progress arc unless bands occupy the track.</summary>
+    Auto,
+    /// <summary>Use only a needle.</summary>
+    Needle,
+    /// <summary>Use only a progress arc.</summary>
+    Progress,
+    /// <summary>Use both a progress arc and a needle.</summary>
+    Both,
+}
+
+/// <summary>Where the gauge displays threshold bands.</summary>
+public enum RadialGaugeBandPlacement
+{
+    /// <summary>Use a separate inner arc alongside the value arc.</summary>
+    Inner,
+
+    /// <summary>Color the track by threshold and indicate the value with the needle.</summary>
+    Track,
+}
+
 /// <summary>Displays a range value on an arc with optional threshold bands.</summary>
 [TemplatePart(Name = PlotPartName, Type = typeof(Canvas))]
 [TemplatePart(Name = ValueLabelPartName, Type = typeof(TextBlock))]
@@ -21,8 +44,39 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 [TemplateVisualState(Name = "SemicircleArc", GroupName = "ArcStates")]
 [TemplateVisualState(Name = "CustomArc", GroupName = "ArcStates")]
 [TemplateVisualState(Name = "CenteredArc", GroupName = "ArcStates")]
+[TemplateVisualState(Name = "DefaultCenter", GroupName = "CenterStates")]
+[TemplateVisualState(Name = "CustomCenter", GroupName = "CenterStates")]
 public sealed partial class RadialGauge : RangeBase
 {
+    /// <summary>Identifies custom content for the center of the chart.</summary>
+    public static readonly DependencyProperty CenterContentProperty = DependencyProperty.Register(
+        nameof(CenterContent), typeof(object), typeof(RadialGauge), new PropertyMetadata(null, OnCenterChanged));
+
+    /// <summary>Identifies the data template for custom center content.</summary>
+    public static readonly DependencyProperty CenterContentTemplateProperty = DependencyProperty.Register(
+        nameof(CenterContentTemplate), typeof(DataTemplate), typeof(RadialGauge), new PropertyMetadata(null, OnCenterChanged));
+
+    /// <summary>Gets or sets content displayed in place of the default labels.</summary>
+    public object? CenterContent
+    {
+        get => this.GetValue(CenterContentProperty);
+        set => this.SetValue(CenterContentProperty, value);
+    }
+
+    /// <summary>Gets or sets the noninteractive center presentation.</summary>
+    public DataTemplate? CenterContentTemplate
+    {
+        [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
+        get => (DataTemplate?)this.GetValue(CenterContentTemplateProperty);
+        set => this.SetValue(CenterContentTemplateProperty, value);
+    }
+
+    private static void OnCenterChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
+        ((RadialGauge)sender).UpdateCenter();
+
+    private void UpdateCenter() => VisualStateManager.GoToState(
+        this, this.CenterContent is null && this.CenterContentTemplate is null ? "DefaultCenter" : "CustomCenter", false);
+
     private const string PlotPartName = "PART_Plot";
     private const string ValueLabelPartName = "PART_ValueLabel";
     private const string StatusLabelPartName = "PART_StatusLabel";
@@ -47,6 +101,23 @@ public sealed partial class RadialGauge : RangeBase
     /// <summary>Identifies the <see cref="TrackBrush"/> dependency property.</summary>
     public static readonly DependencyProperty TrackBrushProperty = DependencyProperty.Register(
         nameof(TrackBrush), typeof(Brush), typeof(RadialGauge), new PropertyMetadata(null, OnAppearanceChanged));
+
+    /// <summary>Identifies the IndicatorMode dependency property.</summary>
+    public static readonly DependencyProperty IndicatorModeProperty = DependencyProperty.Register(
+        nameof(IndicatorMode), typeof(RadialGaugeIndicatorMode), typeof(RadialGauge),
+        new PropertyMetadata(RadialGaugeIndicatorMode.Auto, OnAppearanceChanged));
+
+    /// <summary>Gets or sets the presentation of the current value.</summary>
+    public RadialGaugeIndicatorMode IndicatorMode
+    {
+        get => (RadialGaugeIndicatorMode)this.GetValue(IndicatorModeProperty);
+        set => this.SetValue(IndicatorModeProperty, value);
+    }
+
+    /// <summary>Identifies the BandPlacement dependency property.</summary>
+    public static readonly DependencyProperty BandPlacementProperty = DependencyProperty.Register(
+        nameof(BandPlacement), typeof(RadialGaugeBandPlacement), typeof(RadialGauge),
+        new PropertyMetadata(RadialGaugeBandPlacement.Inner, OnAppearanceChanged));
 
     /// <summary>Identifies the <see cref="UseActiveBandColor"/> dependency property.</summary>
     public static readonly DependencyProperty UseActiveBandColorProperty = DependencyProperty.Register(
@@ -98,6 +169,7 @@ public sealed partial class RadialGauge : RangeBase
     }
 
     /// <summary>Gets or sets the brush for the arc that indicates the current value.</summary>
+    /// <remarks>Null uses the chart palette or the template's accent brush.</remarks>
     public Brush? IndicatorBrush
     {
         [WinRT.DynamicWindowsRuntimeCast(typeof(Brush))]
@@ -111,6 +183,13 @@ public sealed partial class RadialGauge : RangeBase
         [WinRT.DynamicWindowsRuntimeCast(typeof(Brush))]
         get => (Brush?)this.GetValue(TrackBrushProperty);
         set => this.SetValue(TrackBrushProperty, value);
+    }
+
+    /// <summary>Gets or sets the band placement. The default is Inner.</summary>
+    public RadialGaugeBandPlacement BandPlacement
+    {
+        get => (RadialGaugeBandPlacement)this.GetValue(BandPlacementProperty);
+        set => this.SetValue(BandPlacementProperty, value);
     }
 
     /// <summary>Gets or sets whether the current value arc uses the matching threshold band's color.</summary>
@@ -193,6 +272,7 @@ public sealed partial class RadialGauge : RangeBase
         this.DefaultStyleKey = typeof(RadialGauge);
         WinUIResourceStrings.ObserveChanges(this, this.UpdateLabels);
         this.ActualThemeChanged += (_, _) => this._presenter?.Render();
+        ChartPalette.RegisterCallbacks(this, (_, _) => this._presenter?.Render());
         this.RegisterPropertyChangedCallback(ForegroundProperty, (_, _) => this._presenter?.Render());
     }
 
@@ -228,7 +308,10 @@ public sealed partial class RadialGauge : RangeBase
             }
         }
 
+        ChartDataPoint.ValidateKeys(snapshot, static item => item.Key, nameof(bands));
+        var previous = this._bands;
         this._bands = Array.AsReadOnly(snapshot);
+        ChartSelection.OnDataChanged(this, previous, this._bands);
         this._presenter?.Render();
         this.UpdateLabels();
     }
@@ -243,6 +326,7 @@ public sealed partial class RadialGauge : RangeBase
         this._presenter?.Detach();
         this._presenter = null;
         base.OnApplyTemplate();
+        this.UpdateCenter();
         this.UpdateArcState();
 
         if (this.GetTemplateChild(PlotPartName) is Canvas plot)
@@ -308,6 +392,31 @@ public sealed partial class RadialGauge : RangeBase
                 && value >= item.Minimum
                 && (value < item.Maximum || (value == maximum && value == item.Maximum)))
             : null;
+    }
+
+    internal bool IsBandVisible(RadialGaugeBand band) => band.Minimum < this.Maximum && band.Maximum > this.Minimum;
+
+    internal string? DescribeIndicatorOrBand(int index)
+    {
+        if (index == 0)
+        {
+            var value = this.FormatValue(this.Value);
+            var status = this.GetActiveBand()?.Label;
+            return string.IsNullOrWhiteSpace(status)
+                ? WinUIResourceStrings.FormatDefault("GaugeValueFormat", value)
+                : WinUIResourceStrings.FormatDefault("GaugeValueWithStatusFormat", value, status);
+        }
+
+        if (this.Bands.ElementAtOrDefault(index - 1) is not { } band)
+        {
+            return null;
+        }
+
+        var label = string.IsNullOrWhiteSpace(band.Label) ? WinUIResourceStrings.Get("ThresholdLabel") : band.Label;
+        var visible = this.IsBandVisible(band);
+        return WinUIResourceStrings.FormatDefault("GaugeThresholdFormat", label,
+            this.FormatValue(visible ? Math.Max(this.Minimum, band.Minimum) : band.Minimum),
+            this.FormatValue(visible ? Math.Min(this.Maximum, band.Maximum) : band.Maximum));
     }
 
     private void UpdateLabels()

@@ -32,6 +32,12 @@
   <data name="SectionScenarios" xml:space="preserve">
     <value>Scenario's</value>
   </data>
+  <data name="ChartsTitle" xml:space="preserve">
+    <value>Overzicht van grafieken</value>
+  </data>
+  <data name="ChartsDescription" xml:space="preserve">
+    <value>Kies een grafiek voor je gegevens, bekijk de gedeelde functies en kopieer een werkend WinUI-voorbeeld.</value>
+  </data>
   <data name="ChartsSearchTerms" xml:space="preserve">
     <value>grafieken diagrammen</value>
   </data>
@@ -893,6 +899,24 @@
   </data>
   <data name="DoughnutSearchTerms" xml:space="preserve">
     <value>ring cirkel sectoren</value>
+  </data>
+  <data name="ChartInteractionsTitle" xml:space="preserve">
+    <value>Grafiekinteracties</value>
+  </data>
+  <data name="ChartInteractionsDescription" xml:space="preserve">
+    <value>Koppel twee grafieken en selecteer een reeks of punt in beide weergaven.</value>
+  </data>
+  <data name="ChartInteractionsSearchTerms" xml:space="preserve">
+    <value>ChartSelection ChartInteractionGroup hover selection linked Grafiekinteracties</value>
+  </data>
+  <data name="ChartPalettesTitle" xml:space="preserve">
+    <value>Grafiekpaletten</value>
+  </data>
+  <data name="ChartPalettesDescription" xml:space="preserve">
+    <value>Kies een palet per kolom en vergelijk dezelfde gegevens in verschillende grafiektypen.</value>
+  </data>
+  <data name="ChartPalettesSearchTerms" xml:space="preserve">
+    <value>Sunset Papaya ChartPalette gradients colors Grafiekpaletten</value>
   </data>
   <data name="ChartLegendsTitle" xml:space="preserve">
     <value>Grafieklegenda's</value>

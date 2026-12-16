@@ -79,6 +79,9 @@ public sealed partial class GalleryPageHeader : UserControl
     public ElementTheme PreviewTheme => this.PreviewThemeToggle.IsChecked != true ? ElementTheme.Default :
         this.ActualTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
 
+    // Pages without example cards can provide a single preview surface.
+    public FrameworkElement? PreviewThemeTarget { get; set; }
+
     public GalleryPageHeader()
     {
         this.InitializeComponent();
@@ -208,7 +211,11 @@ public sealed partial class GalleryPageHeader : UserControl
 
     private void UpdatePreviewTheme()
     {
-        if (this.FindPage() is { } page)
+        if (this.PreviewThemeTarget is { } target)
+        {
+            target.RequestedTheme = this.PreviewTheme;
+        }
+        else if (this.FindPage() is { } page)
         {
             SetExampleTheme(page, this.PreviewTheme);
         }

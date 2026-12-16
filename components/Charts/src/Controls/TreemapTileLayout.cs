@@ -48,7 +48,8 @@ internal static class TreemapTileLayout
                 }
 
                 var node = siblings[index];
-                var colorBranch = parent < 0 ? branchColors[index] : branch;
+                var sourceBranch = parent < 0 ? index : branch;
+                var colorBranch = branchColors[sourceBranch];
                 var tileIndex = tiles.Count;
                 var contentWidth = tile.Width - 2 * branchPadding;
                 var contentHeight = tile.Height - headerHeight - branchPadding;
@@ -57,11 +58,11 @@ internal static class TreemapTileLayout
                               && contentHeight >= 6
                               && tile.Width >= 48
                               && node.Children.Any(child => child.Value > 0);
-                tiles.Add(new HierarchyTile(node, tile, parent, colorBranch, depth, expands));
+                tiles.Add(new HierarchyTile(node, tile, parent, sourceBranch, depth, expands, colorBranch));
                 if (expands)
                 {
                     var content = new Rect(tile.X + branchPadding, tile.Y + headerHeight, contentWidth, contentHeight);
-                    Append(node.Children, content, tileIndex, colorBranch, depth + 1);
+                    Append(node.Children, content, tileIndex, sourceBranch, depth + 1);
                 }
             }
         }

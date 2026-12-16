@@ -11,6 +11,9 @@
   <data name="BarChartPage.ApiNotes" xml:space="preserve">
     <value>BarChartData のスナップショットをバインドし、縦横いずれの向きでも Grouped、Stacked、Stacked100 から選びます。SegmentCornerRadius は積み上げた棒の端を丸め、SegmentRounding では各セグメントの角も丸められます。ChartPalette.Colors で系列の色を設定し、InspectionMode で棒、カテゴリ、系列のどの単位で比較するかを選びます。</value>
   </data>
+  <data name="BarChartPaletteExample.Header" xml:space="preserve">
+    <value>グラデーション パレット</value>
+  </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>論理プロセッサ別の CPU 使用率</value>
   </data>
@@ -31,6 +34,126 @@
   </data>
   <data name="BarChartPercentStackExample.Header" xml:space="preserve">
     <value>プラットフォーム別の登録数</value>
+  </data>
+  <data name="ChartsOverviewPage.Title" xml:space="preserve">
+    <value>グラフの概要</value>
+  </data>
+  <data name="ChartsOverviewPage.Description" xml:space="preserve">
+    <value>データに合うグラフを選び、共通の機能を確認して、動作する WinUI のサンプルをコピーできます。</value>
+  </data>
+  <data name="OverviewPalettes" xml:space="preserve">
+    <value>グラフの種類ごとに色やグラデーションを比較します。</value>
+  </data>
+  <data name="OverviewLegends" xml:space="preserve">
+    <value>グラフの横や別のパネルに凡例を配置します。</value>
+  </data>
+  <data name="OverviewInteractions" xml:space="preserve">
+    <value>系列を強調表示したり、複数のグラフで選択を連動させたりします。</value>
+  </data>
+  <data name="ChooseChart.Text" xml:space="preserve">
+    <value>グラフを選ぶ</value>
+  </data>
+  <data name="ChartTrends" xml:space="preserve">
+    <value>時系列の変化</value>
+  </data>
+  <data name="ChartComparisons" xml:space="preserve">
+    <value>カテゴリの比較</value>
+  </data>
+  <data name="ChartPatterns" xml:space="preserve">
+    <value>パターンと相関</value>
+  </data>
+  <data name="ChartShares" xml:space="preserve">
+    <value>全体に占める割合</value>
+  </data>
+  <data name="ChartFlows" xml:space="preserve">
+    <value>流れとコンバージョン</value>
+  </data>
+  <data name="ChartHierarchies" xml:space="preserve">
+    <value>階層構造</value>
+  </data>
+  <data name="ChartCapacity" xml:space="preserve">
+    <value>進捗と容量</value>
+  </data>
+  <data name="FirstChart.Header" xml:space="preserve">
+    <value>初めてのグラフを作る</value>
+  </data>
+  <data name="FirstChart.Description" xml:space="preserve">
+    <value>WinUI プロジェクトに Charts パッケージを追加します。各系列のカテゴリごとに 1 つの値を持つ BarChartData オブジェクトに Data をバインドします。XAML 名前空間と C# のデータはソース コードで確認できます。</value>
+  </data>
+  <data name="ChartScenarios.Text" xml:space="preserve">
+    <value>アプリでの使用例</value>
+  </data>
+  <data name="ChartDashboards" xml:space="preserve">
+    <value>ダッシュボードとレポート</value>
+  </data>
+  <data name="ChartMonitoring" xml:space="preserve">
+    <value>リソースの監視</value>
+  </data>
+  <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
+    <value>BarChart.Data, BarChartData, BarChartSeries, ChartPalette.Colors, ChartLegend.Placement, ChartSelection.Mode</value>
+  </data>
+  <data name="ChartInteractionsPage.Title" xml:space="preserve">
+    <value>グラフの連動</value>
+  </data>
+  <data name="ChartInteractionsPage.Description" xml:space="preserve">
+    <value>2 つのグラフを連動させ、両方のビューで系列またはデータ ポイントを選択します。</value>
+  </data>
+  <data name="ChartInteractionsPage.ApiNotes" xml:space="preserve">
+    <value>ChartInteractionGroup.LinkInspection, ChartSelection.Mode, ChartSelection.Unit, ChartSelection.GetModel, ChartSelectionModel.SelectionChanged</value>
+  </data>
+  <data name="ChartInteractionsExample.Header" xml:space="preserve">
+    <value>リクエスト数と応答時間</value>
+  </data>
+  <data name="SunburstListeningExample.Header" xml:space="preserve">
+    <value>週間再生時間 (Sunset)</value>
+  </data>
+  <data name="SunburstListeningExample.Description" xml:space="preserve">
+    <value>ジャンルまたはアーティストを選んで、再生時間の割合を枠線で示します。</value>
+  </data>
+  <data name="IcicleScheduleExample.Header" xml:space="preserve">
+    <value>カンファレンスの日程 (Papaya)</value>
+  </data>
+  <data name="IcicleScheduleExample.Description" xml:space="preserve">
+    <value>トラックを選んで、関連するセッションを強調表示します。</value>
+  </data>
+  <data name="TreemapBudgetExample.Header" xml:space="preserve">
+    <value>市の予算 (Sunset)</value>
+  </data>
+  <data name="TreemapBudgetExample.Description" xml:space="preserve">
+    <value>事業を選んで、1 億ドルの予算に占める割合を枠線で示します。</value>
+  </data>
+  <data name="SankeyEnergyExample.Header" xml:space="preserve">
+    <value>再生可能エネルギーによる電力 (Papaya)</value>
+  </data>
+  <data name="SankeyEnergyExample.Description" xml:space="preserve">
+    <value>帯を選んで、同じ電源からの供給先を確認します。</value>
+  </data>
+  <data name="SpiderBuildsExample.Header" xml:space="preserve">
+    <value>キャラクターの能力 (Sunset)</value>
+  </data>
+  <data name="SpiderBuildsExample.Description" xml:space="preserve">
+    <value>凡例でキャラクターを選んで、得意な能力を強調表示します。</value>
+  </data>
+  <data name="SpiderActivityExample.Header" xml:space="preserve">
+    <value>GitHub のアクティビティ概要</value>
+  </data>
+  <data name="SpiderActivityExample.Description" xml:space="preserve">
+    <value>サンプルの 200 件のコントリビューションに占める各活動の割合を表示します。軸にポインターを合わせると件数を確認できます。</value>
+  </data>
+  <data name="RadialSavingsExample.Header" xml:space="preserve">
+    <value>毎月の貯蓄 (Papaya)</value>
+  </data>
+  <data name="RadialSavingsExample.Description" xml:space="preserve">
+    <value>スライダーを動かして、目標の 1,000 ドルに達するタイミングを確認します。</value>
+  </data>
+  <data name="ChartPalettesPage.Title" xml:space="preserve">
+    <value>グラフのパレット</value>
+  </data>
+  <data name="ChartPalettesPage.Description" xml:space="preserve">
+    <value>列ごとにパレットを選び、さまざまなグラフで同じデータを比較します。</value>
+  </data>
+  <data name="ChartPalettesPage.ApiNotes" xml:space="preserve">
+    <value>系列の色を自動で設定するには ChartPalette.Colors を使用します。色を指定するにはグラフの ActualTheme を GetColor に渡します。ヒートマップには段階的な色のスケールを使用します。</value>
   </data>
   <data name="ChartLegendsPage.Title" xml:space="preserve">
     <value>グラフの凡例</value>
@@ -107,6 +230,9 @@
   <data name="HeatmapChartPage.ApiNotes" xml:space="preserve">
     <value>HeatmapChartData の行列をバインドします。null のセルは空白になり、0 は測定値として扱われます。方向キーで上下左右に移動できます。</value>
   </data>
+  <data name="HeatmapChartTemperatureExample.Header" xml:space="preserve">
+    <value>月別・時間帯別の気温</value>
+  </data>
   <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
     <value>日別のコントリビューション</value>
   </data>
@@ -123,7 +249,7 @@
     <value>アイシクル チャート</value>
   </data>
   <data name="IcicleChartPage.Description" xml:space="preserve">
-    <value>タイルを選ぶとそのフォルダーに移動します。方向キーでタイルを確認し、Enter キーで開くこともできます。パス内のフォルダーを選ぶと上位の表示に戻ります。</value>
+    <value>フォルダーを移動するか、現在の表示を維持したままノードや枝を選択します。</value>
   </data>
   <data name="IcicleChartPage.ApiNotes" xml:space="preserve">
     <value>ツリーマップと同じ HierarchyChartData をバインドします。階層の向きを切り替えるか、[Packages] の枝を読み込んで次の階層に子項目を表示します。</value>
@@ -273,7 +399,7 @@
     <value>サンバースト</value>
   </data>
   <data name="SunburstChartPage.Description" xml:space="preserve">
-    <value>中心のワークスペースから外側のリングのファイルまで、フォルダー サイズを階層ごとに確認します。セグメントにポインターを合わせると詳細が表示され、選択するとそのフォルダーにズームします。</value>
+    <value>フォルダーを移動するか、現在の表示を維持したままノードや枝を選択します。</value>
   </data>
   <data name="SunburstChartPage.ApiNotes" xml:space="preserve">
     <value>HierarchyChartData のスナップショットをバインドします。MaxDepth でリング数の上限を、StartAngle で最初のセグメントの回転角を指定します。方向キーで確認し、Enter キーで下の階層に移動します。</value>
@@ -297,7 +423,7 @@
     <value>ツリーマップ</value>
   </data>
   <data name="TreemapChartPage.Description" xml:space="preserve">
-    <value>タイルを選ぶとフォルダーに移動し、右クリックするとフォルダーのコマンドが表示されます。方向キーで確認し、Enter キーで開きます。Shift+F10 でメニューを表示できます。パス内のフォルダーを選ぶと上位の表示に戻ります。</value>
+    <value>フォルダーを移動するか、現在の表示を維持したままノードや枝を選択します。</value>
   </data>
   <data name="TreemapChartPage.ApiNotes" xml:space="preserve">
     <value>Layout には組み込みのレイアウト方式または ITreemapLayout の実装を指定します。HierarchyChartData のスナップショットをバインドし、遅延読み込みする枝には子項目が利用可能になるまで既知の合計値を指定します。</value>
@@ -362,5 +488,596 @@
   </data>
   <data name="CopyFailed" xml:space="preserve">
     <value>コピーできませんでした</value>
+  </data>
+  <data name="OptionSections" xml:space="preserve">
+    <value>グラフの設定項目</value>
+  </data>
+  <data name="OptionDisplay" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="OptionLegend" xml:space="preserve">
+    <value>凡例</value>
+  </data>
+  <data name="OptionSelect" xml:space="preserve">
+    <value>選択</value>
+  </data>
+  <data name="OptionInspect" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="OptionAxes" xml:space="preserve">
+    <value>軸</value>
+  </data>
+  <data name="OptionStandard" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="OptionLabelsOnly" xml:space="preserve">
+    <value>ラベルのみ</value>
+  </data>
+  <data name="OptionHidden" xml:space="preserve">
+    <value>非表示</value>
+  </data>
+  <data name="OptionGridLines" xml:space="preserve">
+    <value>目盛線</value>
+  </data>
+  <data name="OptionColorPalette" xml:space="preserve">
+    <value>カラーパレット</value>
+  </data>
+  <data name="OptionAnimations" xml:space="preserve">
+    <value>アニメーション</value>
+  </data>
+  <data name="OptionOutlinesOnly" xml:space="preserve">
+    <value>輪郭のみ</value>
+  </data>
+  <data name="OptionSeriesHover" xml:space="preserve">
+    <value>系列にカーソルを合わせたとき</value>
+  </data>
+  <data name="OptionSelectionMode" xml:space="preserve">
+    <value>選択モード</value>
+  </data>
+  <data name="OptionOff" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="OptionSingle" xml:space="preserve">
+    <value>単一</value>
+  </data>
+  <data name="OptionMultiple" xml:space="preserve">
+    <value>複数</value>
+  </data>
+  <data name="OptionExtended" xml:space="preserve">
+    <value>拡張</value>
+  </data>
+  <data name="OptionSelectionEffect" xml:space="preserve">
+    <value>選択時の効果</value>
+  </data>
+  <data name="OptionOutlineSelection" xml:space="preserve">
+    <value>選択範囲を囲む</value>
+  </data>
+  <data name="OptionShowLegend" xml:space="preserve">
+    <value>凡例を表示</value>
+  </data>
+  <data name="OptionTapHide" xml:space="preserve">
+    <value>タップで系列を非表示</value>
+  </data>
+  <data name="OptionLayout" xml:space="preserve">
+    <value>レイアウト</value>
+  </data>
+  <data name="OptionAuto" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="OptionWrap" xml:space="preserve">
+    <value>行を折り返す</value>
+  </data>
+  <data name="OptionColumn" xml:space="preserve">
+    <value>列</value>
+  </data>
+  <data name="OptionAlignment" xml:space="preserve">
+    <value>配置</value>
+  </data>
+  <data name="OptionLeft" xml:space="preserve">
+    <value>左</value>
+  </data>
+  <data name="OptionCenter" xml:space="preserve">
+    <value>中央</value>
+  </data>
+  <data name="OptionRight" xml:space="preserve">
+    <value>右</value>
+  </data>
+  <data name="OptionSpacing" xml:space="preserve">
+    <value>項目の間隔</value>
+  </data>
+  <data name="OptionValues" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="OptionDefault" xml:space="preserve">
+    <value>既定</value>
+  </data>
+  <data name="OptionShowValue" xml:space="preserve">
+    <value>値を表示</value>
+  </data>
+  <data name="OptionHover" xml:space="preserve">
+    <value>ホバー時に強調</value>
+  </data>
+  <data name="OptionInspector" xml:space="preserve">
+    <value>データの詳細</value>
+  </data>
+  <data name="OptionHoverDelay" xml:space="preserve">
+    <value>ホバーの遅延 (ミリ秒)</value>
+  </data>
+  <data name="OptionSlideDuration" xml:space="preserve">
+    <value>スライド時間 (ミリ秒)</value>
+  </data>
+  <data name="OptionNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="OptionDim" xml:space="preserve">
+    <value>他を薄くする</value>
+  </data>
+  <data name="OptionEmphasize" xml:space="preserve">
+    <value>強調する</value>
+  </data>
+  <data name="OptionBothEffects" xml:space="preserve">
+    <value>強調して他を薄くする</value>
+  </data>
+  <data name="OptionSeries" xml:space="preserve">
+    <value>系列</value>
+  </data>
+  <data name="OptionBar" xml:space="preserve">
+    <value>棒</value>
+  </data>
+  <data name="OptionCategory" xml:space="preserve">
+    <value>カテゴリ</value>
+  </data>
+  <data name="OptionRow" xml:space="preserve">
+    <value>行</value>
+  </data>
+  <data name="OptionCell" xml:space="preserve">
+    <value>セル</value>
+  </data>
+  <data name="OptionPoint" xml:space="preserve">
+    <value>点</value>
+  </data>
+  <data name="OptionBranch" xml:space="preserve">
+    <value>枝</value>
+  </data>
+  <data name="OptionNode" xml:space="preserve">
+    <value>ノード</value>
+  </data>
+  <data name="OptionCircle" xml:space="preserve">
+    <value>円</value>
+  </data>
+  <data name="OptionSquare" xml:space="preserve">
+    <value>正方形</value>
+  </data>
+  <data name="OptionDiamond" xml:space="preserve">
+    <value>ひし形</value>
+  </data>
+  <data name="OptionTriangle" xml:space="preserve">
+    <value>三角形</value>
+  </data>
+  <data name="OptionIndigo" xml:space="preserve">
+    <value>藍色から生成</value>
+  </data>
+  <data name="OptionIndigoGradient" xml:space="preserve">
+    <value>藍色のグラデーション</value>
+  </data>
+  <data name="OptionCustomGradient" xml:space="preserve">
+    <value>カスタムグラデーション</value>
+  </data>
+  <data name="OptionFirstPalette" xml:space="preserve">
+    <value>最初のグラフパレット</value>
+  </data>
+  <data name="OptionSecondPalette" xml:space="preserve">
+    <value>2 番目のグラフパレット</value>
+  </data>
+  <data name="OptionGenerateFirst" xml:space="preserve">
+    <value>色から最初のパレットを生成</value>
+  </data>
+  <data name="OptionGenerateSecond" xml:space="preserve">
+    <value>色から 2 番目のパレットを生成</value>
+  </data>
+  <data name="OptionFromColor" xml:space="preserve">
+    <value>色からグラデーションを生成</value>
+  </data>
+  <data name="OptionJumpTo" xml:space="preserve">
+    <value>グラフへ移動</value>
+  </data>
+  <data name="OptionJump" xml:space="preserve">
+    <value>移動</value>
+  </data>
+  <data name="OptionBothPalettes" xml:space="preserve">
+    <value>両方のパレット</value>
+  </data>
+  <data name="OptionMarkers" xml:space="preserve">
+    <value>折れ線グラフと散布図のマーカー</value>
+  </data>
+  <data name="OptionContrast" xml:space="preserve">
+    <value>コントラストの高い枠線を追加</value>
+  </data>
+  <data name="OptionDataLabels" xml:space="preserve">
+    <value>データラベルを表示</value>
+  </data>
+  <data name="OptionThresholds" xml:space="preserve">
+    <value>ゲージの目盛にしきい値を表示</value>
+  </data>
+  <data name="OptionDisableMotion" xml:space="preserve">
+    <value>アニメーションを無効にする</value>
+  </data>
+  <data name="OptionOptionalOutlines" xml:space="preserve">
+    <value>輪郭の設定</value>
+  </data>
+  <data name="OptionMixFills" xml:space="preserve">
+    <value>塗りつぶしと輪郭を組み合わせる</value>
+  </data>
+  <data name="OptionMixTip" xml:space="preserve">
+    <value>棒グラフ、散布図、円グラフ、ドーナツグラフの中央の系列に逆のスタイルを使います。</value>
+  </data>
+  <data name="OptionPreviewInteractions" xml:space="preserve">
+    <value>操作をプレビュー</value>
+  </data>
+  <data name="OptionPreview" xml:space="preserve">
+    <value>プレビュー</value>
+  </data>
+  <data name="OptionHoverEffect" xml:space="preserve">
+    <value>ホバー効果</value>
+  </data>
+  <data name="OptionAllowSelection" xml:space="preserve">
+    <value>選択を許可</value>
+  </data>
+  <data name="OptionMode" xml:space="preserve">
+    <value>モード</value>
+  </data>
+  <data name="OptionScatterDrag" xml:space="preserve">
+    <value>散布図のドラッグ</value>
+  </data>
+  <data name="OptionZoom" xml:space="preserve">
+    <value>ズーム</value>
+  </data>
+  <data name="OptionSelectPoints" xml:space="preserve">
+    <value>点を選択</value>
+  </data>
+  <data name="OptionIndividual" xml:space="preserve">
+    <value>点を個別に選択</value>
+  </data>
+  <data name="OptionSelectTip" xml:space="preserve">
+    <value>対応するグラフで点、棒、セル、階層ノードを選択</value>
+  </data>
+  <data name="OptionOutlineMarks" xml:space="preserve">
+    <value>選択したマークを囲む</value>
+  </data>
+  <data name="OptionTapItems" xml:space="preserve">
+    <value>凡例をタップして系列を非表示</value>
+  </data>
+  <data name="OptionResetZoom" xml:space="preserve">
+    <value>ズームをリセットして全系列を表示</value>
+  </data>
+  <data name="OptionExplore" xml:space="preserve">
+    <value>連動するグラフを確認</value>
+  </data>
+  <data name="OptionCode" xml:space="preserve">
+    <value>パレットのコード</value>
+  </data>
+  <data name="OptionGetCode" xml:space="preserve">
+    <value>パレットのコードを取得</value>
+  </data>
+  <data name="OptionTwoCharts" xml:space="preserve">
+    <value>2 つのグラフのパレット色</value>
+  </data>
+  <data name="OptionCopyCode" xml:space="preserve">
+    <value>C# をコピー</value>
+  </data>
+  <data name="OptionResetComparison" xml:space="preserve">
+    <value>比較をリセット</value>
+  </data>
+  <data name="OptionClearSelection" xml:space="preserve">
+    <value>選択を解除</value>
+  </data>
+  <data name="OptionOutlines" xml:space="preserve">
+    <value>輪郭</value>
+  </data>
+  <data name="OptionMixed" xml:space="preserve">
+    <value>塗り分け</value>
+  </data>
+  <data name="OptionBorders" xml:space="preserve">
+    <value>枠線</value>
+  </data>
+  <data name="OptionLabels" xml:space="preserve">
+    <value>ラベル</value>
+  </data>
+  <data name="OptionShape" xml:space="preserve">
+    <value>マーカー ({0})</value>
+  </data>
+  <data name="OptionBands" xml:space="preserve">
+    <value>目盛の帯</value>
+  </data>
+  <data name="OptionNoMotion" xml:space="preserve">
+    <value>動きなし</value>
+  </data>
+  <data name="OptionNoSelection" xml:space="preserve">
+    <value>選択オフ</value>
+  </data>
+  <data name="OptionChooseColor" xml:space="preserve">
+    <value>色見本を選択してカスタムグラデーションを生成します。</value>
+  </data>
+  <data name="OptionGenerate" xml:space="preserve">
+    <value>グラデーションを生成</value>
+  </data>
+  <data name="OptionFirst" xml:space="preserve">
+    <value>1 番目 - {0}</value>
+  </data>
+  <data name="OptionSecond" xml:space="preserve">
+    <value>2 番目 - {0}</value>
+  </data>
+  <data name="OptionColumnNumber" xml:space="preserve">
+    <value>列 {0}</value>
+  </data>
+  <data name="OptionCount" xml:space="preserve">
+    <value>選択数: {0}</value>
+  </data>
+  <data name="OptionTotal" xml:space="preserve">
+    <value>合計 {0}</value>
+  </data>
+  <data name="OptionPeak" xml:space="preserve">
+    <value>最大 {0}</value>
+  </data>
+  <data name="OptionSamples" xml:space="preserve">
+    <value>サンプル数: {0}</value>
+  </data>
+  <data name="OptionAverage" xml:space="preserve">
+    <value>平均 {0}</value>
+  </data>
+  <data name="OptionDays" xml:space="preserve">
+    <value>日数: {0}</value>
+  </data>
+  <data name="OptionFolders" xml:space="preserve">
+    <value>フォルダー数: {0}</value>
+  </data>
+  <data name="OptionRequests" xml:space="preserve">
+    <value>要求数 (千件)</value>
+  </data>
+  <data name="OptionRequestsName" xml:space="preserve">
+    <value>デバイスと曜日別の要求数 (千件)</value>
+  </data>
+  <data name="OptionResponse" xml:space="preserve">
+    <value>応答時間 (ミリ秒)</value>
+  </data>
+  <data name="OptionResponseName" xml:space="preserve">
+    <value>デバイスと曜日別の応答時間 (ミリ秒)</value>
+  </data>
+  <data name="OptionRestore" xml:space="preserve">
+    <value>キーで復元</value>
+  </data>
+  <data name="OptionClear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="OptionInteractionTip" xml:space="preserve">
+    <value>両グラフはデバイスと曜日のキーで連動します。系列を選択してホバーと選択の効果を試してください。輪郭はどちらでも使えます。</value>
+  </data>
+  <data name="OptionLink" xml:space="preserve">
+    <value>両グラフを連動</value>
+  </data>
+  <data name="OptionReset" xml:space="preserve">
+    <value>リセット</value>
+  </data>
+  <data name="OptionCompare" xml:space="preserve">
+    <value>棒または線を選択して 2 つの指標を比較します。</value>
+  </data>
+  <data name="OptionRequestCount" xml:space="preserve">
+    <value>要求 {0} 千件</value>
+  </data>
+  <data name="OptionThroughput" xml:space="preserve">
+    <value>サービス別のスループット</value>
+  </data>
+  <data name="OptionPlacement" xml:space="preserve">
+    <value>凡例の位置</value>
+  </data>
+  <data name="OptionTop" xml:space="preserve">
+    <value>上</value>
+  </data>
+  <data name="OptionBottom" xml:space="preserve">
+    <value>下</value>
+  </data>
+  <data name="OptionStart" xml:space="preserve">
+    <value>先頭</value>
+  </data>
+  <data name="OptionEnd" xml:space="preserve">
+    <value>末尾</value>
+  </data>
+  <data name="OptionLegendLayout" xml:space="preserve">
+    <value>凡例のレイアウト</value>
+  </data>
+  <data name="OptionTapItem" xml:space="preserve">
+    <value>凡例のタップ時</value>
+  </data>
+  <data name="OptionToggle" xml:space="preserve">
+    <value>表示と非表示を切り替え</value>
+  </data>
+  <data name="OptionSelectSeries" xml:space="preserve">
+    <value>系列を選択</value>
+  </data>
+  <data name="OptionShowAll" xml:space="preserve">
+    <value>すべて表示</value>
+  </data>
+  <data name="OptionStorage" xml:space="preserve">
+    <value>ストレージ使用量</value>
+  </data>
+  <data name="OptionStorageBreakdown" xml:space="preserve">
+    <value>ストレージの内訳</value>
+  </data>
+  <data name="OptionPanel" xml:space="preserve">
+    <value>パネルの位置</value>
+  </data>
+  <data name="OptionBelow" xml:space="preserve">
+    <value>下に配置</value>
+  </data>
+  <data name="OptionChangeStorage" xml:space="preserve">
+    <value>ストレージの値を変更</value>
+  </data>
+  <data name="OptionFolderInteraction" xml:space="preserve">
+    <value>フォルダー操作</value>
+  </data>
+  <data name="OptionBrowse" xml:space="preserve">
+    <value>フォルダーを参照</value>
+  </data>
+  <data name="OptionSelectNode" xml:space="preserve">
+    <value>ノードを選択</value>
+  </data>
+  <data name="OptionSelectBranch" xml:space="preserve">
+    <value>枝を選択</value>
+  </data>
+  <data name="OptionPath" xml:space="preserve">
+    <value>フォルダーのパス</value>
+  </data>
+  <data name="OptionShare" xml:space="preserve">
+    <value>このビューの {0}</value>
+  </data>
+  <data name="OptionKeepPath" xml:space="preserve">
+    <value>フォルダーを選択するとパスとサイズが表示されたままになります。他のフォルダーの色は変わりません。</value>
+  </data>
+  <data name="OptionOutlineBranch" xml:space="preserve">
+    <value>最上位の枝を選択すると内容が枠で囲まれます。</value>
+  </data>
+  <data name="OptionOpenFolder" xml:space="preserve">
+    <value>クリックまたは Enter キーでフォルダーを開きます。戻るにはパスを使います。</value>
+  </data>
+  <data name="OptionLibrary" xml:space="preserve">
+    <value>ライブラリ</value>
+  </data>
+  <data name="OptionLicense" xml:space="preserve">
+    <value>ライセンス</value>
+  </data>
+  <data name="OptionReadLicense" xml:space="preserve">
+    <value>ライセンスを読む</value>
+  </data>
+  <data name="OptionCredits" xml:space="preserve">
+    <value>謝辞</value>
+  </data>
+  <data name="OptionCreditText" xml:space="preserve">
+    <value>WinUI Gallery と Windows Community Toolkit は MIT ライセンスに基づいて使用しています。</value>
+  </data>
+  <data name="DevSearch" xml:space="preserve">
+    <value>コントロールとサンプルを検索</value>
+  </data>
+  <data name="DevSectionScenarios" xml:space="preserve">
+    <value>シナリオ</value>
+  </data>
+  <data name="DevSectionCharts" xml:space="preserve">
+    <value>グラフ</value>
+  </data>
+  <data name="DevSettingsHeadingText" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="DevAppearanceHeadingText" xml:space="preserve">
+    <value>外観</value>
+  </data>
+  <data name="DevThemeSettingHeader" xml:space="preserve">
+    <value>アプリのテーマ</value>
+  </data>
+  <data name="DevThemeSettingDescription" xml:space="preserve">
+    <value>ギャラリーの外観を選択します。</value>
+  </data>
+  <data name="DevSystemTheme" xml:space="preserve">
+    <value>システム設定を使用する</value>
+  </data>
+  <data name="DevLightTheme" xml:space="preserve">
+    <value>ライト</value>
+  </data>
+  <data name="DevDarkTheme" xml:space="preserve">
+    <value>ダーク</value>
+  </data>
+  <data name="DevAboutHeadingText" xml:space="preserve">
+    <value>バージョン情報</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>フォルダーを開く</value>
+  </data>
+  <data name="CopyFolder" xml:space="preserve">
+    <value>フォルダー名をコピー</value>
+  </data>
+  <data name="CopyDetails" xml:space="preserve">
+    <value>検査の詳細をコピー</value>
+  </data>
+  <data name="TilesHint" xml:space="preserve">
+    <value>タイルのタイトルと合計が軸と凡例の代わりになります。マークを調べると正確な値がわかります。</value>
+  </data>
+  <data name="LineLink" xml:space="preserve">
+    <value>折れ線グラフでメモリ、待機時間、要求を確認</value>
+  </data>
+  <data name="BarLink" xml:space="preserve">
+    <value>棒グラフでメモリ構成とジョブを確認</value>
+  </data>
+  <data name="Synchronized" xml:space="preserve">
+    <value>ズームの同期</value>
+  </data>
+  <data name="OpenMonitor" xml:space="preserve">
+    <value>システムモニターを開く</value>
+  </data>
+  <data name="RangeLink" xml:space="preserve">
+    <value>折れ線グラフで範囲選択を試す</value>
+  </data>
+  <data name="StackLink" xml:space="preserve">
+    <value>棒グラフで正負の積み上げを確認</value>
+  </data>
+  <data name="SignalLink" xml:space="preserve">
+    <value>生成された信号を試す</value>
+  </data>
+  <data name="FunnelLink" xml:space="preserve">
+    <value>じょうごグラフを確認</value>
+  </data>
+  <data name="StyleColors" xml:space="preserve">
+    <value>色とラベル</value>
+  </data>
+  <data name="StyleParts" xml:space="preserve">
+    <value>テンプレートの各部と状態</value>
+  </data>
+  <data name="StyleUse" xml:space="preserve">
+    <value>ページまたはアプリにキー付きの Style を適用します。テーマリソースを使い、ライト、ダーク、コントラストテーマを確認します。</value>
+  </data>
+  <data name="StyleKeep" xml:space="preserve">
+    <value>Themes/Generic.xaml を基に、各部の名前、型、表示状態、バインド、キーボードフォーカスを保持します。</value>
+  </data>
+  <data name="StyleTryBarChart" xml:space="preserve">
+    <value>塗りつぶしと輪郭の棒を組み合わせ、間隔と角の半径を変えます。</value>
+  </data>
+  <data name="StyleTryLineChart" xml:space="preserve">
+    <value>通常と簡易表示を比較し、塗りつぶしと補間を変更します。</value>
+  </data>
+  <data name="StyleTryLineChartOverview" xml:space="preserve">
+    <value>連動グラフの上のハンドルでズームします。</value>
+  </data>
+  <data name="StyleTryScatterChart" xml:space="preserve">
+    <value>ドラッグで選択やズームを行い、マーカーのサイズと軸のスタイルを比べます。</value>
+  </data>
+  <data name="StyleTrySpiderChart" xml:space="preserve">
+    <value>塗りつぶしを切り替えて軸やパレットを比較します。</value>
+  </data>
+  <data name="StyleTryHeatmapChart" xml:space="preserve">
+    <value>セルを選び、温度の色と投稿数の色を比べます。</value>
+  </data>
+  <data name="StyleTrySankeyChart" xml:space="preserve">
+    <value>ノードの幅、間隔、ラベルを調整し、流れを読みやすくします。</value>
+  </data>
+  <data name="StyleTryFunnelChart" xml:space="preserve">
+    <value>購読の段階とチャネル別のサポート要求を比較します。</value>
+  </data>
+  <data name="StyleTryTreemapChart" xml:space="preserve">
+    <value>レイアウト、深さ、タイル間隔、ラベルを変えます。</value>
+  </data>
+  <data name="StyleTryIcicleChart" xml:space="preserve">
+    <value>階層の向き、数、パレットを変更します。</value>
+  </data>
+  <data name="StyleTrySunburstChart" xml:space="preserve">
+    <value>グラフを回転し、表示する階層を減らしてからパレットを選びます。</value>
+  </data>
+  <data name="StyleTryLiveAreaGraph" xml:space="preserve">
+    <value>線と塗りつぶしを CPU のスパークラインと比較します。</value>
+  </data>
+  <data name="StyleTryVerticalUsageBar" xml:space="preserve">
+    <value>トラックの太さを 4～30 DIP に調整します。</value>
+  </data>
+  <data name="StyleTryRadialGauge" xml:space="preserve">
+    <value>円弧、中央ラベル、しきい値の帯、インジケーターの色を変えます。</value>
+  </data>
+  <data name="StyleTryDoughnutGraph" xml:space="preserve">
+    <value>扇形を選ぶと外側に移動します。空き領域を囲み、移動量を調整します。</value>
   </data>
 </root>

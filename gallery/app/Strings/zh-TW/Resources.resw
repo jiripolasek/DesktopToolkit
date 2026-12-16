@@ -32,6 +32,12 @@
   <data name="SectionScenarios" xml:space="preserve">
     <value>使用情境</value>
   </data>
+  <data name="ChartsTitle" xml:space="preserve">
+    <value>圖表概觀</value>
+  </data>
+  <data name="ChartsDescription" xml:space="preserve">
+    <value>依據資料選擇圖表，探索共用功能，並複製可執行的 WinUI 範例。</value>
+  </data>
   <data name="ChartsSearchTerms" xml:space="preserve">
     <value>圖表 圖形</value>
   </data>
@@ -893,6 +899,24 @@
   </data>
   <data name="DoughnutSearchTerms" xml:space="preserve">
     <value>圓環 圓形圖 扇區</value>
+  </data>
+  <data name="ChartInteractionsTitle" xml:space="preserve">
+    <value>圖表互動</value>
+  </data>
+  <data name="ChartInteractionsDescription" xml:space="preserve">
+    <value>連結兩個圖表，在兩個檢視中同時選取一個數列或資料點。</value>
+  </data>
+  <data name="ChartInteractionsSearchTerms" xml:space="preserve">
+    <value>ChartSelection ChartInteractionGroup hover selection linked 圖表互動</value>
+  </data>
+  <data name="ChartPalettesTitle" xml:space="preserve">
+    <value>圖表調色盤</value>
+  </data>
+  <data name="ChartPalettesDescription" xml:space="preserve">
+    <value>為每一欄選取調色盤，比較相同資料在不同圖表類型中的呈現效果。</value>
+  </data>
+  <data name="ChartPalettesSearchTerms" xml:space="preserve">
+    <value>Sunset Papaya ChartPalette gradients colors 圖表調色盤</value>
   </data>
   <data name="ChartLegendsTitle" xml:space="preserve">
     <value>圖例</value>

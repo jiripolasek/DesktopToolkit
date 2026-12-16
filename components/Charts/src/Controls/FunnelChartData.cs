@@ -10,7 +10,11 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <param name="Label">The display label.</param>
 /// <param name="Value">The finite, non-negative measurement for this stage.</param>
 /// <param name="Brush">An optional fill that overrides the chart palette.</param>
-public sealed record FunnelChartStage(string Label, double Value, Brush? Brush = null);
+public sealed record FunnelChartStage(string Label, double Value, Brush? Brush = null)
+{
+    /// <summary>Gets the stable stage identity.</summary>
+    public string? Key { get; init; }
+}
 
 /// <summary>Holds the ordered stages of a funnel chart.</summary>
 public sealed class FunnelChartData
@@ -34,6 +38,7 @@ public sealed class FunnelChartData
             throw new ArgumentException("Each stage needs a label and a finite, non-negative value.", nameof(stages));
         }
 
+        ChartDataPoint.ValidateKeys(snapshot, static stage => stage.Key, nameof(stages));
         this.Stages = Array.AsReadOnly(snapshot);
     }
 
@@ -66,6 +71,7 @@ public sealed class FunnelChartData
             stages[index] = new FunnelChartStage(stageLabels[index], total);
         }
 
+        ChartDataPoint.ValidateKeys(snapshot, static item => item.Key, nameof(series));
         return new FunnelChartData(stages) { Series = Array.AsReadOnly(snapshot) };
     }
 }

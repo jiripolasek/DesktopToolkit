@@ -16,6 +16,28 @@ public sealed class BarChartData
     /// <summary>Gets the series in group and legend order.</summary>
     public IReadOnlyList<BarChartSeries> Series { get; }
 
+    /// <summary>Returns a snapshot with a single changed value. Null creates a gap.</summary>
+    public BarChartData WithValue(int seriesIndex, int categoryIndex, double? value)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(seriesIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(seriesIndex, this.Series.Count);
+        ArgumentOutOfRangeException.ThrowIfNegative(categoryIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(categoryIndex, this.Categories.Count);
+        var series = this.Series.ToArray();
+        var item = series[seriesIndex];
+        var values = item.Values.ToArray();
+        values[categoryIndex] = value;
+        series[seriesIndex] = new BarChartSeries(item.Name, values, item.Brush, copy: false) { Key = item.Key, Appearance = item.Appearance };
+        return new BarChartData(this, series);
+    }
+
+    private BarChartData(BarChartData source, BarChartSeries[] series)
+    {
+        this.Categories = source.Categories;
+        this.CategoryKeys = source.CategoryKeys;
+        this.Series = Array.AsReadOnly(series);
+    }
+
     /// <summary>Creates a snapshot. Every series must have one value per category.</summary>
     public BarChartData(string[] categories, BarChartSeries[] series)
         : this(categories, series, null)

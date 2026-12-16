@@ -27,17 +27,16 @@ internal sealed class ChartInspectorMotion
     {
         this._owner = owner;
         this._applyPosition = applyPosition;
-        this._timer = owner.DispatcherQueue.CreateTimer();
+        this._timer = ChartTimer.Create(owner.DispatcherQueue, this, static (motion, timer, args) => motion.OnTick(timer, args));
         this._timer.Interval = TimeSpan.FromMilliseconds(16);
         this._timer.IsRepeating = true;
-        this._timer.Tick += this.OnTick;
     }
 
     public void MoveTo(Point destination, Rect limits, bool opensRight)
     {
         var target = Clamp(destination, limits);
         var duration = ChartInspection.GetTransitionDuration(this._owner);
-        if (duration <= TimeSpan.Zero || !this._settings.AnimationsEnabled)
+        if (duration <= TimeSpan.Zero || !this._settings.AnimationsEnabled || !ChartMotion.GetIsEnabled(this._owner))
         {
             this._target = target;
             this.Finish();
@@ -81,7 +80,7 @@ internal sealed class ChartInspectorMotion
         }
 
         var remaining = 1 - Stopwatch.GetElapsedTime(this._startedAt) / this._duration;
-        if (remaining <= 0 || ChartInspection.GetTransitionDuration(this._owner) <= TimeSpan.Zero || !this._settings.AnimationsEnabled)
+        if (remaining <= 0 || ChartInspection.GetTransitionDuration(this._owner) <= TimeSpan.Zero || !this._settings.AnimationsEnabled || !ChartMotion.GetIsEnabled(this._owner))
         {
             this.Finish();
             return;

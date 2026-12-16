@@ -3,6 +3,7 @@
 // ------------------------------------------------------------
 
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Windows.Foundation;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
@@ -12,6 +13,12 @@ internal sealed partial class ChartLegendPanel : Panel
     private readonly List<Rect> _itemBounds = [];
     private Orientation _orientation;
     private double _spacing;
+
+    public ChartLegendPanel()
+    {
+        this.TabFocusNavigation = KeyboardNavigationMode.Once;
+        this.XYFocusKeyboardNavigation = XYFocusKeyboardNavigationMode.Enabled;
+    }
 
     public void SetLayout(Orientation orientation, double spacing)
     {

@@ -19,6 +19,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="JPSoftworks.DesktopToolkit.Controls.Charts.DevApp" />
     <EmbeddedResource Include="../src/README.md" LogicalName="ChartsGuide.md" />
+    <EmbeddedResource Include="Examples/*.xaml;Examples/*.xaml.cs"
+                      LogicalName="ExampleSource.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

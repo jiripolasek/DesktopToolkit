@@ -3,6 +3,8 @@
 // ------------------------------------------------------------
 
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
@@ -12,6 +14,48 @@ internal static class HierarchyChartPalette
     public static Color Surface(ElementTheme theme)
     {
         return theme == ElementTheme.Light ? Color.FromArgb(255, 250, 250, 250) : Color.FromArgb(255, 32, 32, 32);
+    }
+
+    public static Brush CreateFill(ChartColorSet palette, int branch, ElementTheme theme, Color surface, double tint, bool horizontal)
+    {
+        if (palette.GetGradient(branch, theme) is not { } gradient)
+        {
+            return new SolidColorBrush(Blend(surface, palette.GetColor(branch, theme), tint));
+        }
+
+        // Vary depth with a white tint so warm gradients stay bright on dark surfaces.
+        var weight = Math.Min(1, 0.55 + tint);
+        var start = TintForLabel(gradient.Start, theme == ElementTheme.Light ? 0.68 * weight : weight);
+        var end = TintForLabel(gradient.End, weight);
+        return ChartColorSet.CreateGradient(start, end, horizontal);
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(LinearGradientBrush))]
+    public static Brush? LabelBrush(Control owner, Brush? foreground, Brush? fill)
+    {
+        if (fill is null || owner.ReadLocalValue(Control.ForegroundProperty) != DependencyProperty.UnsetValue)
+        {
+            return foreground;
+        }
+
+        var surface = Surface(owner.ActualTheme);
+        var color = fill is SolidColorBrush solid ? solid.Color : ((LinearGradientBrush)fill).GradientStops[1].Color;
+        var background = Blend(surface, color, fill.Opacity * color.A / 255);
+        return new SolidColorBrush(ChartColorGenerator.Luminance(background) > 0.18 ? Microsoft.UI.Colors.Black : Microsoft.UI.Colors.White);
+    }
+
+    private static Color TintForLabel(Color color, double weight)
+    {
+        var result = Blend(Microsoft.UI.Colors.White, color, weight);
+        // Leave contrast for secondary labels rendered at reduced opacity.
+        while (ChartColorGenerator.Luminance(result) < 0.26)
+        {
+            weight -= 0.05;
+            result = Blend(Microsoft.UI.Colors.White, color, weight);
+        }
+
+        return result;
     }
 
     public static Color Blend(Color surface, Color accent, double weight)

@@ -5,20 +5,39 @@
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
-    <ScrollViewer
-        x:Name="PageScroll"
-        HorizontalContentAlignment="Left"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
-            Width="{Binding ViewportWidth, ElementName=PageScroll}"
-            Padding="0,0,0,40"
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
                 x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/HeatmapChartPage"
                 StylingControl="HeatmapChart"
                 StylingExample="MatrixExample" />
+            <sample:ExampleCard x:Name="TemperatureExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/HeatmapChartTemperatureExample">
+                <StackPanel Spacing="8">
+                    <charts:HeatmapChart
+                        x:Name="Temperature"
+                        Height="300"
+                        charts:ChartSelection.Mode="Single"
+                        charts:ChartSelection.SelectionEffect="None"
+                        charts:ChartSelection.ShowOutline="True"
+                        charts:ChartSelection.Unit="DataPoint"
+                        AutomationProperties.Name="Hourly temperatures by month in degrees Celsius"
+                        CellCornerRadius="4"
+                        CellSpacing="3"
+                        ColorScale="{x:Bind TemperatureScale}"
+                        Data="{x:Bind Temperatures}"
+                        ValueFormat="0' &#xB0;C'" />
+                    <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="Blue at -12 &#xB0;C, pale green at 12 &#xB0;C, red at 36 &#xB0;C." />
+                    <TextBlock
+                        x:Name="TemperatureDetails"
+                        AutomationProperties.LiveSetting="Polite"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="Select a cell to see the temperature." />
+                </StackPanel>
+            </sample:ExampleCard>
             <sample:ExampleCard x:Name="CalendarExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/HeatmapChartCalendarExample">
                 <StackPanel Spacing="8">
                     <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="{x:Bind CalendarRange}" />
@@ -37,6 +56,10 @@
                 PreviewVerticalAlignment="Top">
                 <charts:HeatmapChart
                     x:Name="Latency"
+                    charts:ChartSelection.Mode="Single"
+                    charts:ChartSelection.Unit="DataPoint"
+                    charts:ChartSelection.ShowOutline="True"
+                    charts:ChartSelection.SelectionEffect="None"
                     Height="230"
                     AutomationProperties.Name="Median request latency by region and period"
                     CellCornerRadius="{x:Bind CellRadiusSlider.Value, Mode=OneWay}"
@@ -55,6 +78,11 @@
                             <x:String>Automatic</x:String>
                             <x:String>Latency bands</x:String>
                         </ComboBox>
+                        <ComboBox x:Name="MatrixUnit" Header="Select" HorizontalAlignment="Stretch">
+                            <ComboBoxItem Content="Region (row)" />
+                            <ComboBoxItem Content="Cell" />
+                            <ComboBoxItem Content="Period (column)" />
+                        </ComboBox>
                         <ToggleSwitch x:Name="SquareCellsSwitch" Header="Square cells" />
                         <Slider
                             x:Name="CellSpacingSlider"
@@ -69,7 +97,7 @@
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
                 <sample:ExampleCard.Options>
-                    <demo:ChartSampleOptions Target="{x:Bind Latency}" />
+                    <demo:ChartSampleOptions x:Name="LatencyOptions" Target="{x:Bind Latency}" />
                 </sample:ExampleCard.Options>
             </sample:ExampleCard>
             <sample:ExampleCard

@@ -50,6 +50,8 @@ public sealed partial class SamplePageHeader : UserControl
 
     public string? StylingExample { get; set; }
 
+    internal void SetPreviewThemeTarget(FrameworkElement target) => this.PageHeader.PreviewThemeTarget = target;
+
     public SamplePageHeader()
     {
         this.InitializeComponent();
@@ -87,7 +89,7 @@ public sealed partial class SamplePageHeader : UserControl
             {
                 XamlRoot = this.XamlRoot,
                 Title = ChartStylingGuide.Strings.Format("StylingTitle", control),
-                Content = ChartStylingGuide.CreateView(guide),
+                Content = ChartStylingGuide.CreateView(guide, this.ApiNotes),
                 CloseButtonText = ChartStylingGuide.Strings.Get("Close"),
                 PrimaryButtonText = preview is null ? string.Empty : ChartStylingGuide.Strings.Get("GoToPreview"),
             };

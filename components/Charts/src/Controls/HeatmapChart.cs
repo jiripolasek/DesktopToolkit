@@ -126,6 +126,7 @@ public sealed partial class HeatmapChart : Control
     {
         this.DefaultStyleKey = typeof(HeatmapChart);
         WinUIResourceStrings.ObserveChanges(this, this.RefreshLayout);
+        ChartPalette.RegisterCallbacks(this, (_, _) => this._presenter?.UpdateAppearance());
         ChartAxisAppearance.RegisterCallbacks(this, (_, _) => this.RefreshLayout());
         this.RegisterPropertyChangedCallback(ChartLegend.AlignmentProperty, (_, _) => this._presenter?.RefreshLegend());
         this.RegisterPropertyChangedCallback(ChartLegend.ItemTemplateProperty, (_, _) => this._presenter?.RefreshLegend());
@@ -162,13 +163,17 @@ public sealed partial class HeatmapChart : Control
 
     private static void OnLayoutChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
-        var presenter = ((HeatmapChart)sender)._presenter;
+        var chart = (HeatmapChart)sender;
         if (args.Property == DataProperty)
         {
-            presenter?.ClearInspection();
+            ChartSelection.OnDataChanged(chart, args.OldValue, args.NewValue);
+            if (!ChartInteractionGroup.HasPreview(chart))
+            {
+                chart._presenter?.ClearInspection();
+            }
         }
 
-        ((HeatmapChart)sender).RefreshLayout();
+        chart.RefreshLayout();
     }
 
     private void RefreshLayout()

@@ -5,15 +5,12 @@
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
-    <ScrollViewer
-        x:Name="PageScroll"
-        HorizontalContentAlignment="Left"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
-            Width="{Binding ViewportWidth, ElementName=PageScroll}"
-            MaxWidth="1600"
-            Spacing="32">
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
+            HorizontalAlignment="Left"
+            Spacing="24">
             <demo:SamplePageHeader
                 x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/DoughnutGraphPage"
                 StylingControl="DoughnutGraph"
@@ -27,12 +24,15 @@
                     Width="240"
                     Height="285"
                     HorizontalAlignment="Center"
+                    charts:ChartSelection.Mode="Single"
                     AutomationProperties.Name="Storage composition doughnut"
                     CenterLabel="used"
+                    SelectedOffset="8"
                     ShowLegend="True"
                     ValueFormat="0.#' GB'" />
                 <sample:ExampleCard.SampleControls>
                     <StackPanel Spacing="16">
+                        <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="Select a slice to move it outward. These values also update the pie below." />
                         <NumberBox
                             x:Name="AppsValue"
                             Header="Applications (GB)"
@@ -57,6 +57,8 @@
                             SpinButtonPlacementMode="Compact"
                             ValueChanged="OnValuesChanged"
                             Value="32" />
+                        <CheckBox x:Name="OutlineAvailable" Content="Outline available space" Checked="OnStorageStyleChanged" Unchecked="OnStorageStyleChanged" />
+                        <Button x:Name="ResetStorage" Content="Reset storage" Click="OnResetStorage" />
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
                 <sample:ExampleCard.Options>
@@ -68,10 +70,27 @@
                     x:Name="PieGraph"
                     Height="270"
                     MaxWidth="540"
+                    charts:ChartSelection.Mode="Single"
                     AutomationProperties.Name="Storage composition pie"
                     Mode="Pie"
+                    TransitionDuration="0:0:0"
+                    SelectedOffset="{x:Bind SliceOffset.Value, Mode=OneWay}"
                     ShowLegend="True"
                     ValueFormat="0.#' GB'" />
+                <sample:ExampleCard.SampleControls>
+                    <StackPanel Spacing="8">
+                        <Slider
+                            x:Name="SliceOffset"
+                            Header="Selected slice offset"
+                            Maximum="24"
+                            Value="12" />
+                        <CheckBox x:Name="OffsetAvailable" Content="Always offset available space" Checked="OnStorageStyleChanged" Unchecked="OnStorageStyleChanged" />
+                        <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="Keep Available 10 pixels out, then select another slice. For a selected slice, the larger offset applies." />
+                    </StackPanel>
+                </sample:ExampleCard.SampleControls>
+                <sample:ExampleCard.Options>
+                    <demo:ChartSampleOptions Target="{x:Bind PieGraph}" />
+                </sample:ExampleCard.Options>
             </sample:ExampleCard>
             <sample:ExampleCard
                 x:Name="ShapeExample"

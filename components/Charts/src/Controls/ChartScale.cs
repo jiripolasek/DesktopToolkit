@@ -88,9 +88,15 @@ internal sealed class ChartScale
 
     public static ChartScale ForAxis(double minimum, double maximum, int intervals, ChartAxisOptions? options)
     {
+        if (options?.ScaleMode == ChartScaleMode.IncludeZero)
+        {
+            minimum = Math.Min(0, minimum);
+            maximum = Math.Max(0, maximum);
+        }
+
         if (options?.Minimum is null && options?.Maximum is null)
         {
-            return ForLine(minimum, maximum, intervals);
+            return ForLine(minimum, maximum, intervals, options?.ScaleMode != ChartScaleMode.Exact);
         }
 
         var lower = options.Minimum ?? minimum;
@@ -107,7 +113,8 @@ internal sealed class ChartScale
             }
         }
 
-        return Create(lower, upper, intervals, options.Minimum is null, options.Maximum is null);
+        return Create(lower, upper, intervals, options.Minimum is null && options.ScaleMode != ChartScaleMode.Exact,
+            options.Maximum is null && options.ScaleMode != ChartScaleMode.Exact);
     }
 
     public static ChartScale ForTime(double duration, int intervals)

@@ -22,18 +22,42 @@ public sealed class LineChartData
 
     internal LineChartStack? Stack => this._stack.Value;
 
+    /// <summary>Returns a snapshot with more samples in one trace. All other traces are shared.</summary>
+    public LineChartData AppendPoints(int seriesIndex, params LineChartPoint[] points)
+    {
+        ArgumentNullException.ThrowIfNull(points);
+        ArgumentOutOfRangeException.ThrowIfNegative(seriesIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(seriesIndex, this.Series.Count);
+        var series = this.Series.ToArray();
+        var trace = series[seriesIndex];
+        series[seriesIndex] = new LineChartSeries(trace.Name, [.. trace.Points, .. points], trace.LineColor, trace.FillColor, copy: false)
+        {
+            Key = trace.Key, Appearance = trace.Appearance, StrokeThickness = trace.StrokeThickness,
+            FillBrush = trace.FillBrush, ShowAreaFill = trace.ShowAreaFill, IsStrokeDashed = trace.IsStrokeDashed,
+        };
+        return new LineChartData(series);
+    }
+
     /// <summary>Takes a snapshot of the series. Each series can have its own X coordinates.</summary>
     public LineChartData(LineChartSeries[] series)
     {
         ArgumentNullException.ThrowIfNull(series);
 
         var snapshot = (LineChartSeries[])series.Clone();
+        (this.Extent, this.IsTimeBased, this.TimeOriginTicks) = Measure(snapshot);
+        ChartDataPoint.ValidateKeys(snapshot, static item => item.Key, nameof(series));
+        this.Series = Array.AsReadOnly(snapshot);
+        this._stack = new Lazy<LineChartStack?>(() => this.Series.Count == 0 ? null : LineChartStack.Create(this));
+    }
+
+    internal static (LineChartViewport? Extent, bool IsTimeBased, long Origin) Measure(IEnumerable<LineChartSeries> series)
+    {
         bool? timeBased = null;
         var origin = long.MaxValue;
         var last = long.MinValue;
         var minimum = double.PositiveInfinity;
         var maximum = double.NegativeInfinity;
-        foreach (var item in snapshot)
+        foreach (var item in series)
         {
             if (item is null)
             {
@@ -64,16 +88,13 @@ public sealed class LineChartData
             }
         }
 
-        this.Series = Array.AsReadOnly(snapshot);
-        this.IsTimeBased = timeBased == true;
-        this.TimeOriginTicks = this.IsTimeBased ? origin : 0;
-        this.Extent = this.IsTimeBased
-            ?
-            origin < last ? new LineChartViewport(new DateTimeOffset(origin, TimeSpan.Zero), new DateTimeOffset(last, TimeSpan.Zero)) : null
-            : minimum < maximum
-                ? new LineChartViewport(minimum, maximum)
-                : null;
-        this._stack = new Lazy<LineChartStack?>(() => this.Series.Count == 0 ? null : LineChartStack.Create(this));
+        if (timeBased == true)
+        {
+            var extent = origin < last ? new LineChartViewport(new DateTimeOffset(origin, TimeSpan.Zero), new DateTimeOffset(last, TimeSpan.Zero)) : null;
+            return (extent, true, origin);
+        }
+
+        return (minimum < maximum ? new LineChartViewport(minimum, maximum) : null, false, 0);
     }
 
     internal double GetX(LineChartPoint point)

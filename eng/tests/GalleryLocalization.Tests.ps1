@@ -44,7 +44,9 @@ foreach ($project in 'app', 'ui', 'Charts', 'Styles') {
     }
 
     $folders = @($root)
-    if ($project -eq 'Charts') { $folders += "$root/Controls", "$root/Pages" }
+    if ($project -eq 'Charts') {
+        $folders += "$root/Controls", "$root/Pages", "$root/Services", "$root/../dev", "$root/../dev/Pages"
+    }
     $source = (Get-ChildItem -LiteralPath $folders -File -Include '*.cs','*.xaml' | Get-Content -Raw) -join "`n"
     foreach ($lookup in [regex]::Matches($source, '(?:Strings|Shared)\.(?:Get|Format|English)\(\s*["'']([^"'']+)')) {
         $key = $lookup.Groups[1].Value.Replace('/', '.')
@@ -58,6 +60,10 @@ foreach ($project in 'app', 'ui', 'Charts', 'Styles') {
             $markup = [xml](Get-Content -Raw -LiteralPath $page.FullName)
             $headers = $markup.SelectNodes("//*[local-name()='GalleryPageHeader' or local-name()='SamplePageHeader']")
             if ($headers.Count -ne 1) { throw "Expected a page header in $page." }
+            $control = $headers[0].GetAttribute('StylingControl')
+            if ($project -eq 'Charts' -and $control -and !$english.ContainsKey("StyleTry$control")) {
+                throw "Missing styling instructions for $control."
+            }
             foreach ($element in @($headers) + @($markup.SelectNodes("//*[local-name()='ExampleCard']"))) {
                 $uid = $element.GetAttribute('x:Uid')
                 if (!$uid.StartsWith($prefix, [StringComparison]::Ordinal)) { throw "Invalid resource path '$uid' in $page." }

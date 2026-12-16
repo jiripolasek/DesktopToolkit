@@ -1,0 +1,18 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.IcicleScheduleExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
+    <charts:IcicleChart
+        x:Name="ScheduleChart"
+        Height="344"
+        charts:ChartPalette.Colors="{x:Bind charts:ChartPalette.Papaya}"
+        charts:ChartSelection.Mode="Single"
+        AutomationProperties.Name="Conference minutes by track and session"
+        Data="{x:Bind Schedule}"
+        charts:ChartSelection.HighlightOnHover="True"
+        MaxDepth="2"
+        Orientation="Horizontal"
+        ShowValueLabels="True"
+        ValueFormat="0' min'" />
+</Page>

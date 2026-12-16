@@ -41,9 +41,14 @@ internal sealed class ChartInspectorPresenter
     private readonly TextBlock? _fallback;
     private readonly Func<int> _count;
     private readonly Func<Point, int> _hitTest;
+    private readonly Func<Point, int>? _markHitTest;
     private readonly Func<int, ChartInspectionItem?> _read;
     private readonly Func<int, ChartContextValue[]>? _readContext;
+    private readonly Func<ChartDataPoint, int>? _linkedIndex;
+    private ChartDataPoint? _linked;
+    private bool _refreshLinked;
     private readonly Action<int>? _highlight;
+    private readonly ChartSeriesPresenter? _series;
     private readonly Func<int, bool>? _invoke;
     private readonly Func<int, VirtualKey, int>? _move;
     private readonly long _enabledToken;
@@ -61,7 +66,7 @@ internal sealed class ChartInspectorPresenter
     private int _selected = -1;
     private bool _isReadoutVisible;
 
-    public int FocusedIndex => this._pointer is null ? this._selected : -1;
+    public int FocusedIndex => this._pointer is null && this._linked is null ? this._selected : -1;
 
     private bool CanInspect => this._owner.IsEnabled && this._contextMenu?.IsOpen != true && ChartInspection.GetIsEnabled(this._owner);
 
@@ -77,7 +82,10 @@ internal sealed class ChartInspectorPresenter
         TextBlock? fallback = null,
         Func<int, bool>? invoke = null,
         Func<int, ChartContextValue[]>? readContext = null,
-        Func<int, VirtualKey, int>? move = null)
+        Func<int, VirtualKey, int>? move = null,
+        ChartSeriesPresenter? series = null,
+        Func<ChartDataPoint, int>? linkedIndex = null,
+        Func<Point, int>? markHitTest = null)
     {
         this._owner = owner;
         this._plot = plot;
@@ -86,11 +94,23 @@ internal sealed class ChartInspectorPresenter
         this._fallback = fallback;
         this._count = count;
         this._hitTest = hitTest;
+        this._markHitTest = markHitTest;
         this._read = read;
         this._readContext = readContext;
+        this._linkedIndex = linkedIndex;
         this._highlight = highlight;
         this._invoke = invoke;
         this._move = move;
+        this._series = series;
+        if (series is not null)
+        {
+            series.Inspector = this;
+            if (ChartInteractionGroup.GetGroup(owner) is not null)
+            {
+                plot.Loaded += this.OnPlotLoaded;
+            }
+        }
+
         if (readContext is not null)
         {
             this._contextMenu = new ChartContextMenuPresenter(
@@ -103,9 +123,8 @@ internal sealed class ChartInspectorPresenter
                 }, this.Clear);
         }
 
-        this._hoverTimer = owner.DispatcherQueue.CreateTimer();
+        this._hoverTimer = ChartTimer.Create(owner.DispatcherQueue, this, static (presenter, timer, args) => presenter.OnHoverDelayElapsed(timer, args));
         this._hoverTimer.IsRepeating = false;
-        this._hoverTimer.Tick += this.OnHoverDelayElapsed;
         this._enabledToken = owner.RegisterPropertyChangedCallback(ChartInspection.IsEnabledProperty, (_, _) => this.Clear());
         this._contentTemplateToken = owner.RegisterPropertyChangedCallback(
             ChartInspection.ContentTemplateProperty, (_, _) =>
@@ -128,26 +147,76 @@ internal sealed class ChartInspectorPresenter
 
     public void Detach()
     {
+        this._series?.Detach();
         this._contextMenu?.Detach();
         this.Clear();
-        this._hoverTimer.Tick -= this.OnHoverDelayElapsed;
         this._owner.UnregisterPropertyChangedCallback(ChartInspection.IsEnabledProperty, this._enabledToken);
         this._owner.UnregisterPropertyChangedCallback(ChartInspection.ContentTemplateProperty, this._contentTemplateToken);
         this._owner.Unloaded -= this.OnUnloaded;
         this._owner.LostFocus -= this.OnClear;
         this._owner.IsEnabledChanged -= this.OnOwnerEnabledChanged;
         this._owner.KeyDown -= this.OnKeyDown;
+        this._plot.Loaded -= this.OnPlotLoaded;
         this._plot.PointerEntered -= this.OnPointer;
         this._plot.PointerMoved -= this.OnPointer;
         this._plot.PointerExited -= this.OnPointerExited;
         this._plot.Tapped -= this.OnTapped;
     }
 
+    private void OnPlotLoaded(object sender, RoutedEventArgs args)
+    {
+        this._plot.Loaded -= this.OnPlotLoaded;
+        if (ChartInteractionGroup.GetGroup(this._owner) is { } group && ChartInteractionGroup.SourcePreview(this._owner) is null)
+        {
+            group.RefreshPreview(this._owner);
+            if (this._refreshLinked)
+            {
+                this.Refresh();
+                if (this._refreshLinked)
+                {
+                    // A replacement plot can load before its owner.
+                    this._owner.DispatcherQueue.TryEnqueue(this.RefreshPendingPreview);
+                }
+            }
+        }
+    }
+
+    private void RefreshPendingPreview()
+    {
+        if (this._refreshLinked && this._owner.IsLoaded && this._plot.IsLoaded
+            && ChartLegendSource.For(this._owner).Interaction == this._series)
+        {
+            this.Refresh();
+        }
+    }
+
     public void Refresh(int? focusedIndex = null)
     {
+        this._series?.Refresh();
+        if (this._refreshLinked)
+        {
+            this._refreshLinked = false;
+            if (this._pointer is null && this.FocusedIndex < 0)
+            {
+                // Only the rebuilt plot can map a source key to a mark or an X column.
+                var point = ChartInteractionGroup.GetGroup(this._owner) is { LinkInspection: true } group
+                    ? group.ResolveInspection(this._owner) : null;
+                this.PreviewLinked(point, refresh: true);
+                return;
+            }
+        }
+
         if (this._pointer is Point position)
         {
             this.InspectPointer(position, refresh: true);
+        }
+        else if (this._linked is { } point)
+        {
+            // A change of selection unit can regroup the same measurements into new columns.
+            if (this._linkedIndex is null || !this.TryShow(this._linkedIndex(point), out _, refresh: true))
+            {
+                this.Hide();
+            }
         }
         else if (this._selected >= 0 && !this.TryShow(focusedIndex ?? this._selected, out _, refresh: true))
         {
@@ -159,10 +228,48 @@ internal sealed class ChartInspectorPresenter
     {
         this._pointer = null;
         this.Hide();
+        this._series?.ClearHover();
+        this._series?.Refresh();
+    }
+
+    internal bool HasLinkedInspection => this._linked is not null;
+
+    internal void InvalidateLinkedInspection() => this._refreshLinked = this._pointer is null && this.FocusedIndex < 0;
+
+    internal void PreviewLinked(ChartDataPoint? point, bool refresh = false)
+    {
+        this._refreshLinked = false;
+        if (this._pointer is not null || this.FocusedIndex >= 0 || this._series is null)
+        {
+            return;
+        }
+
+        if (point is not null && this.CanInspect && this._linkedIndex is not null)
+        {
+            if (!this._owner.IsLoaded || this._plot.ActualWidth <= 0 || this._plot.ActualHeight <= 0)
+            {
+                this.Hide();
+                this._refreshLinked = true;
+                return;
+            }
+
+            var index = this._linkedIndex(point);
+            if (index >= 0 && this.TryShow(index, out _, refresh: refresh || this._linked is null))
+            {
+                this._linked = point;
+                return;
+            }
+        }
+
+        if (this._linked is not null)
+        {
+            this.Hide();
+        }
     }
 
     private void Hide()
     {
+        this._linked = null;
         this._hoverTimer.Stop();
         this._cardMotion?.Reset();
         this._isReadoutVisible = false;
@@ -203,9 +310,21 @@ internal sealed class ChartInspectorPresenter
 
     private void OnPointer(object sender, PointerRoutedEventArgs e)
     {
-        if (this.CanInspect && e.Pointer.PointerDeviceType != PointerDeviceType.Touch)
+        if (e.Pointer.PointerDeviceType == PointerDeviceType.Touch || this._contextMenu?.IsOpen == true)
+        {
+            return;
+        }
+
+        var preview = this._series is { CanHover: true, SelectsPoints: true }
+            && ChartSelection.GetHoverEffect(this._owner) != ChartHighlightEffect.None;
+        if (this.CanInspect || preview)
         {
             this.InspectPointer(e.GetCurrentPoint(this._plot).Position);
+        }
+        else if (this._series?.CanHover == true || ChartInteractionGroup.GetGroup(this._owner) is not null)
+        {
+            var point = e.GetCurrentPoint(this._plot).Position;
+            this._series?.Hover((this._markHitTest ?? this._hitTest)(point), point);
         }
     }
 
@@ -215,21 +334,33 @@ internal sealed class ChartInspectorPresenter
         {
             this.Clear();
         }
+        else
+        {
+            this._series?.ClearHover();
+        }
     }
 
     private void OnTapped(object sender, TappedRoutedEventArgs e)
     {
-        if (e.Handled || (!this.CanInspect && this._invoke is null))
+        if (e.Handled || this._contextMenu?.IsOpen == true)
         {
             return;
         }
 
         var inspect = this.CanInspect && e.PointerDeviceType == PointerDeviceType.Touch;
-        if (inspect || this._invoke is not null)
+        if (inspect || this._invoke is not null || this._series?.CanSelect == true)
         {
-            var index = this._hitTest(e.GetPosition(this._plot));
+            var position = e.GetPosition(this._plot);
+            var index = this._hitTest(position);
+            if (this._series?.Tap(this._markHitTest?.Invoke(position) ?? index, position) == true)
+            {
+                e.Handled = true;
+                return;
+            }
+
             if (inspect)
             {
+                this._linked = null;
                 if ((index == this._selected && this._isReadoutVisible) || !this.TryShow(index, out _, refresh: true))
                 {
                     this.Clear();
@@ -247,8 +378,32 @@ internal sealed class ChartInspectorPresenter
 
     private void InspectPointer(Point position, bool refresh = false)
     {
+        this._linked = null;
         this._pointer = position;
-        if (!this.TryShow(this._hitTest(position), out _, refresh, waitForHover: true))
+        var preview = refresh ? ChartInteractionGroup.SourcePreview(this._owner) : null;
+        if (this._linkedIndex is not null && preview?.ResolveInspection(this._owner) is { } source)
+        {
+            if (!this.TryShow(this._linkedIndex(source), out _, refresh: true))
+            {
+                this.Clear();
+            }
+
+            return;
+        }
+
+        var index = this._hitTest(position);
+        var mark = this._markHitTest?.Invoke(position) ?? index;
+        if (preview is null)
+        {
+            this._series?.Hover(mark, position);
+        }
+        else if (this._series?.RefreshHover(mark, position, preview.PreviewSeriesKey) == false)
+        {
+            this.Hide();
+            return;
+        }
+
+        if (!this.TryShow(index, out _, refresh, waitForHover: true))
         {
             this.Hide();
         }
@@ -273,8 +428,24 @@ internal sealed class ChartInspectorPresenter
 
     private void OnKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (e.Handled || !this.CanInspect || this._owner.FocusState == FocusState.Unfocused)
+        if (!e.Handled && e.Key == VirtualKey.Back && ChartHierarchy.GetIsDrillDownEnabled(this._owner)
+            && ChartHierarchy.TryNavigateBack(this._owner))
         {
+            e.Handled = true;
+            return;
+        }
+
+        var pointSelection = this._series is { CanSelect: true } && (this._series.SelectsPoints || this._owner is HeatmapChart);
+        var navigation = this._invoke is not null && this._owner.IsEnabled && this._contextMenu?.IsOpen != true
+            && ChartHierarchy.GetIsDrillDownEnabled(this._owner);
+        if (e.Handled || (!this.CanInspect && !pointSelection && !navigation) || this._owner.FocusState == FocusState.Unfocused)
+        {
+            return;
+        }
+
+        if (pointSelection && e.Key is VirtualKey.Space or VirtualKey.Enter && this._series!.TogglePoint(this.FocusedIndex, null))
+        {
+            e.Handled = true;
             return;
         }
 
@@ -327,6 +498,7 @@ internal sealed class ChartInspectorPresenter
             return false;
         }
 
+        this._linked = null;
         this._pointer = null;
         FrameworkElementAutomationPeer.FromElement(this._owner)?.RaiseNotificationEvent(
             AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.MostRecent, description, "ChartInspection");
@@ -366,6 +538,11 @@ internal sealed class ChartInspectorPresenter
         var selectionChanged = this._selected != index;
         this._selected = index;
         this._highlight?.Invoke(index);
+        if (!this.CanInspect)
+        {
+            return true;
+        }
+
         var delay = ChartInspection.GetHoverDelay(this._owner);
         if (waitForHover && !this._isReadoutVisible && delay > TimeSpan.Zero)
         {

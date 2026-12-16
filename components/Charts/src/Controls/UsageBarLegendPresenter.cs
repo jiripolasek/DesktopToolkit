@@ -57,7 +57,7 @@ internal sealed class UsageBarLegendPresenter
             var value = showValues
                 ? ChartInspectorPresenter.FormatValue(index < values.Length ? values[index] : 0, this._owner.ValueFormat)
                 : null;
-            entries[index] = new(series[index].Name, series[index].IndicatorBrush, value);
+            entries[index] = new(series[index].Name, this._owner.GetSeriesBrush(index) ?? series[index].IndicatorBrush, value);
         }
 
         this._source.Update(ChartLegendSwatch.Dot, entries, this._highlight);

@@ -31,11 +31,12 @@ internal static class FunnelFlowRenderer
         }
 
         var series = data.Series;
+        presenter.SetRibbonHitTest(RibbonAt);
         var fills = new Brush[Math.Max(1, series.Count)];
         for (var index = 0; index < fills.Length; index++)
         {
             var cohort = series.Count > 0 ? series[index] : null;
-            fills[index] = presenter.Fill(index, cohort is null ? stages[0].Brush : cohort.Brush);
+            fills[index] = presenter.Fill(index, cohort is null ? stages[0].Brush : cohort.Brush, cohort?.Appearance);
             for (var stage = 0; stage < count; stage++)
             {
                 upper[stage] = lower[stage];
@@ -65,6 +66,33 @@ internal static class FunnelFlowRenderer
                     ChartInspectorPresenter.FormatValue(stage.Value, owner.ValueFormat), x - width / 2, bottom + owner.FontSize * 2.3 + 3,
                     width, TextAlignment.Center);
             }
+        }
+
+        int RibbonAt(Point point)
+        {
+            var x = Math.Clamp((point.X - columns[0]) / slot, 0, count - 1);
+            var left = (int)x;
+            var right = Math.Min(left + 1, count - 1);
+            var t = x - left;
+            var fraction = t * t * (3 - 2 * t);
+            var height = Scale(stages[left].Value * (1 - fraction) + stages[right].Value * fraction);
+            var y = point.Y - middle + height / 2;
+            if (y < 0 || y > height || height <= 0)
+            {
+                return -1;
+            }
+
+            for (var index = 0; index < series.Count; index++)
+            {
+                var values = series[index].Values;
+                y -= Scale(values[left] * (1 - fraction) + values[right] * fraction);
+                if (y <= 0)
+                {
+                    return index;
+                }
+            }
+
+            return series.Count == 0 ? 0 : -1;
         }
 
         double Scale(double value)

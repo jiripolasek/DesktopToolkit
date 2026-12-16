@@ -29,7 +29,7 @@ internal sealed class LineChartViewportInput
 
     public bool IsInteracting => this._activePointer is not null || this._pinch.IsPinching;
 
-    private bool CanNavigate => this._owner.IsEnabled && this._owner.IsViewportInteractionEnabled && this._owner.Data?.Extent is not null;
+    private bool CanNavigate => this._owner.IsEnabled && this._owner.IsViewportInteractionEnabled && this._owner.NavigationExtent is not null;
 
     public LineChartViewportInput(
         LineChart owner,

@@ -7,9 +7,17 @@
         <DataTemplate x:Key="LegendEntry" x:DataType="charts:ChartLegendItem">
             <TextBlock Text="{x:Bind Name, Mode=OneWay}" />
         </DataTemplate>
+        <DataTemplate x:Key="CenterTemplate">
+            <TextBlock Text="Capacity" />
+        </DataTemplate>
     </Page.Resources>
     <StackPanel Width="360" Spacing="12">
-        <charts:DoughnutGraph x:Name="Doughnut" Height="140" />
+        <charts:DoughnutGraph
+            x:Name="Doughnut"
+            Height="140"
+            CenterContent="Used"
+            CenterContentTemplate="{StaticResource CenterTemplate}"
+            SelectedOffset="8" />
         <charts:LiveAreaGraph
             x:Name="Timeline"
             Height="140"
@@ -18,10 +26,18 @@
             x:Name="Bars"
             Height="140"
             charts:ChartLegend.ItemTemplate="{StaticResource LegendEntry}"
+            charts:ChartSelection.HighlightOnHover="True"
+            charts:ChartSelection.Mode="Single"
             Mode="Stacked"
             SegmentCornerRadius="4" />
         <charts:ChartLegendView x:Name="DetachedLegend" Chart="{x:Bind Bars}" />
-        <charts:LineChart x:Name="Line" Height="140" />
+        <charts:LineChart
+            x:Name="Line"
+            Height="140"
+            charts:ChartMotion.IsEnabled="False"
+            charts:ChartSelection.Mode="Extended"
+            charts:ChartSelection.SelectionEffect="Emphasize"
+            charts:ChartSelection.Unit="DataPoint" />
         <ContentControl x:Name="ViewportReadout" Content="{x:Bind Line.VisibleViewport, Mode=OneWay}" />
     </StackPanel>
 </Page>

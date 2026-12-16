@@ -4,9 +4,45 @@
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
+/// <summary>Controls automatic numeric bounds.</summary>
+public enum ChartScaleMode
+{
+    /// <summary>Round automatic bounds to readable ticks.</summary>
+    Automatic,
+    /// <summary>Include zero in automatic bounds.</summary>
+    IncludeZero,
+    /// <summary>Use the exact data extent without rounding.</summary>
+    Exact,
+}
+
 /// <summary>Optional settings for a Cartesian axis.</summary>
 public sealed class ChartAxisOptions
 {
+    /// <summary>Gets an optional numeric tick formatter, independent of readouts.</summary>
+    public Func<double, string>? TickFormatter { get; init; }
+
+    /// <summary>Gets the scale strategy used on numeric axes.</summary>
+    public ChartScaleMode ScaleMode { get; init; }
+
+    private readonly IReadOnlyList<ChartReferenceBand> _bands = Array.Empty<ChartReferenceBand>();
+
+    /// <summary>Gets reference bands or rectangular regions. They never affect the axis extent.</summary>
+    public IReadOnlyList<ChartReferenceBand> ReferenceBands
+    {
+        get => this._bands;
+        init
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            var items = value.ToArray();
+            if (Array.Exists(items, static item => item is null))
+            {
+                throw new ArgumentException("Supply non-null reference bands.", nameof(value));
+            }
+
+            this._bands = Array.AsReadOnly(items);
+        }
+    }
+
     private readonly double _labelOpacity = 1;
     private readonly IReadOnlyList<ChartReferenceLine> _referenceLines = [];
 

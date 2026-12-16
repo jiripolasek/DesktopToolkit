@@ -30,8 +30,8 @@
                     MaxWidth="580"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Center"
-                    AutomationProperties.Name="Search controls and samples"
-                    PlaceholderText="Search controls and samples..."
+                    AutomationProperties.Name="{x:Bind controls:ChartStrings.Get('DevSearch')}"
+                    PlaceholderText="{x:Bind controls:ChartStrings.Get('DevSearch')}"
                     QueryIcon="Find"
                     QuerySubmitted="OnSearchSubmitted"
                     TextChanged="OnSearchTextChanged">
@@ -59,99 +59,105 @@
                 <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Styles/GalleryMonochromeIcons.xaml" />
             </NavigationView.Resources>
             <NavigationView.MenuItems>
+                <NavigationViewItemHeader Content="{x:Bind controls:ChartStrings.Get('DevSectionCharts')}" />
                 <NavigationViewItem
-                    Content="Overview"
+                    Content="{x:Bind controls:ChartStrings.Get('ChartsOverviewPage.Title')}"
                     Icon="Home"
                     Tag="overview" />
-                <NavigationViewItemHeader Content="Charts" />
-                <NavigationViewItem
-                    controls:GalleryIcon.Template="{StaticResource LiveAreaGraphIcon}"
-                    Content="Live area graph"
-                    Tag="live" />
                 <NavigationViewItem
                     controls:GalleryIcon.Template="{StaticResource LineChartIcon}"
-                    Content="Line chart"
+                    Content="{x:Bind controls:ChartStrings.Get('LineChartPage.Title')}"
                     Tag="line-chart" />
                 <NavigationViewItem
+                    controls:GalleryIcon.Template="{StaticResource LiveAreaGraphIcon}"
+                    Content="{x:Bind controls:ChartStrings.Get('LiveAreaGraphPage.Title')}"
+                    Tag="live" />
+                <NavigationViewItem
+                    controls:GalleryIcon.Template="{StaticResource BarChartIcon}"
+                    Content="{x:Bind controls:ChartStrings.Get('BarChartPage.Title')}"
+                    Tag="bar-chart" />
+                <NavigationViewItem
                     controls:GalleryIcon.Template="{StaticResource ScatterChartIcon}"
-                    Content="Scatter chart"
+                    Content="{x:Bind controls:ChartStrings.Get('ScatterChartPage.Title')}"
                     Tag="scatter-chart" />
                 <NavigationViewItem
                     controls:GalleryIcon.Template="{StaticResource SpiderChartIcon}"
-                    Content="Spider chart"
+                    Content="{x:Bind controls:ChartStrings.Get('SpiderChartPage.Title')}"
                     Tag="spider-chart" />
                 <NavigationViewItem
                     controls:GalleryIcon.Template="{StaticResource HeatmapChartIcon}"
-                    Content="Heatmap"
+                    Content="{x:Bind controls:ChartStrings.Get('HeatmapChartPage.Title')}"
                     Tag="heatmap" />
                 <NavigationViewItem
-                    controls:GalleryIcon.Template="{StaticResource SankeyChartIcon}"
-                    Content="Sankey chart"
-                    Tag="sankey" />
+                    controls:GalleryIcon.Template="{StaticResource DoughnutIcon}"
+                    Content="{x:Bind controls:ChartStrings.Get('DoughnutGraphPage.Title')}"
+                    Tag="doughnut" />
                 <NavigationViewItem
                     controls:GalleryIcon.Template="{StaticResource FunnelChartIcon}"
-                    Content="Funnel chart"
+                    Content="{x:Bind controls:ChartStrings.Get('FunnelChartPage.Title')}"
                     Tag="funnel" />
                 <NavigationViewItem
+                    controls:GalleryIcon.Template="{StaticResource SankeyChartIcon}"
+                    Content="{x:Bind controls:ChartStrings.Get('SankeyChartPage.Title')}"
+                    Tag="sankey" />
+                <NavigationViewItem
                     controls:GalleryIcon.Template="{StaticResource TreemapIcon}"
-                    Content="Treemap"
+                    Content="{x:Bind controls:ChartStrings.Get('TreemapChartPage.Title')}"
                     Tag="treemap" />
                 <NavigationViewItem
                     controls:GalleryIcon.Template="{StaticResource IcicleIcon}"
-                    Content="Icicle"
+                    Content="{x:Bind controls:ChartStrings.Get('IcicleChartPage.Title')}"
                     Tag="icicle" />
                 <NavigationViewItem
                     controls:GalleryIcon.Template="{StaticResource SunburstIcon}"
-                    Content="Sunburst"
+                    Content="{x:Bind controls:ChartStrings.Get('SunburstChartPage.Title')}"
                     Tag="sunburst" />
                 <NavigationViewItem
-                    controls:GalleryIcon.Template="{StaticResource BarChartIcon}"
-                    Content="Bar chart"
-                    Tag="bar-chart" />
-                <NavigationViewItem
                     controls:GalleryIcon.Template="{StaticResource UsageBarIcon}"
-                    Content="Usage bar"
+                    Content="{x:Bind controls:ChartStrings.Get('VerticalUsageBarPage.Title')}"
                     Tag="bar" />
                 <NavigationViewItem
                     controls:GalleryIcon.Template="{StaticResource RadialGaugeIcon}"
-                    Content="Radial gauge"
+                    Content="{x:Bind controls:ChartStrings.Get('RadialGaugePage.Title')}"
                     Tag="gauge" />
-                <NavigationViewItem
-                    controls:GalleryIcon.Template="{StaticResource DoughnutIcon}"
-                    Content="Doughnut and pie"
-                    Tag="doughnut" />
-                <NavigationViewItem Content="Chart legends" Tag="legends">
+                <NavigationViewItem Content="{x:Bind controls:ChartStrings.Get('ChartPalettesPage.Title')}" Tag="palettes">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE790;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="{x:Bind controls:ChartStrings.Get('ChartLegendsPage.Title')}" Tag="legends">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8FD;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItemHeader Content="Scenarios" />
+                <NavigationViewItem Content="{x:Bind controls:ChartStrings.Get('ChartInteractionsPage.Title')}" Tag="interactions">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE962;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItemHeader Content="{x:Bind controls:ChartStrings.Get('DevSectionScenarios')}" />
                 <NavigationViewItem
-                    Content="Dashboard widgets"
+                    Content="{x:Bind controls:ChartStrings.Get('DashboardWidgetsPage.Title')}"
                     Icon="ViewAll"
                     Tag="dashboard-widgets" />
                 <NavigationViewItem
                     controls:GalleryIcon.Template="{StaticResource SystemMonitorIcon}"
-                    Content="System monitor"
+                    Content="{x:Bind controls:ChartStrings.Get('SystemMonitorPage.Title')}"
                     Tag="monitor" />
                 <NavigationViewItem
                     controls:GalleryIcon.Template="{StaticResource MemoryAnalysisIcon}"
-                    Content="Memory analysis"
+                    Content="{x:Bind controls:ChartStrings.Get('MemoryAnalysisPage.Title')}"
                     Tag="memory-analysis" />
                 <NavigationViewItem
                     controls:GalleryIcon.Template="{StaticResource SalesPerformanceIcon}"
-                    Content="Sales performance"
+                    Content="{x:Bind controls:ChartStrings.Get('SalesPerformancePage.Title')}"
                     Tag="sales-performance" />
                 <NavigationViewItem
                     controls:GalleryIcon.Template="{StaticResource LineChartIcon}"
-                    Content="Web analytics"
+                    Content="{x:Bind controls:ChartStrings.Get('WebAnalyticsPage.Title')}"
                     Tag="web-analytics" />
             </NavigationView.MenuItems>
-            <Frame
-                x:Name="ContentFrame"
-                Margin="36,32,36,0"
-                Navigated="OnNavigated"
-                SizeChanged="OnContentSizeChanged" />
+            <Frame x:Name="ContentFrame" Navigated="OnNavigated" />
         </NavigationView>
     </Grid>
 </Window>

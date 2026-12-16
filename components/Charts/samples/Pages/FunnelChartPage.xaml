@@ -5,14 +5,10 @@
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
-    <ScrollViewer
-        x:Name="PageScroll"
-        HorizontalContentAlignment="Left"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
-            Width="{Binding ViewportWidth, ElementName=PageScroll}"
-            Padding="0,0,0,40"
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
@@ -25,6 +21,7 @@
                 PreviewVerticalAlignment="Top">
                 <charts:FunnelChart
                     x:Name="Diagram"
+                    charts:ChartSelection.Mode="Single"
                     Height="318"
                     AutomationProperties.Name="Trial to paid subscription conversion stages"
                     Data="{x:Bind Conversion}"
@@ -36,6 +33,9 @@
                     ValueFormat="N0" />
                 <sample:ExampleCard.SampleControls>
                     <StackPanel Spacing="12">
+                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="3% of visits become paid subscriptions" TextWrapping="Wrap" />
+                        <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="The largest drop is before the trial. Of 24,000 visitors, 7,200 started one. Select a stage to see its conversion rate." />
+                        <TextBlock x:Name="StageDetails" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
                         <ComboBox
                             x:Name="AlignmentBox"
                             HorizontalAlignment="Stretch"
@@ -76,6 +76,7 @@
                     x:Name="CohortFlow"
                     Height="290"
                     charts:ChartLegend.HighlightOnHover="True"
+                    charts:ChartPalette.Colors="{x:Bind SupportColors}"
                     AutomationProperties.Name="Support requests by channel and stage"
                     Data="{x:Bind SupportRequests}"
                     Presentation="Flow"

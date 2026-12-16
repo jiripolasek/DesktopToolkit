@@ -7,6 +7,12 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>A numeric or timestamped point. A null Y value marks a gap.</summary>
 public readonly record struct LineChartPoint
 {
+    /// <summary>Gets the optional point key, unique within this series.</summary>
+    public string? Key { get; init; }
+
+    /// <summary>Gets appearance overrides for the marker at this sample.</summary>
+    public ChartAppearance? Appearance { get; init; }
+
     /// <summary>Gets the numeric coordinate, or null for a timestamped point.</summary>
     public double? X { get; }
 

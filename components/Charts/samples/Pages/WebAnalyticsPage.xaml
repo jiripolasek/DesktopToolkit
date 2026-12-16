@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:dates="using:JPSoftworks.DesktopToolkit.Controls"
+    xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
     xmlns:reports="using:JPSoftworks.DesktopToolkit.Controls.Demo.Pages"
     xmlns:ui="using:JPSoftworks.DesktopToolkit.Gallery.UI">
     <Page.Resources>
@@ -25,6 +26,7 @@
             x:Key="MetricName"
             BasedOn="{StaticResource BodyStrongTextBlockStyle}"
             TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
         <Style
@@ -109,111 +111,118 @@
 
     <Grid
         x:Name="Workspace"
-        MaxWidth="1450"
+        RowDefinitions="Auto,*"
         SizeChanged="OnWorkspaceSizeChanged">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-
-        <ui:GalleryPageHeader
-            x:Name="PageHeader"
-            x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/WebAnalyticsPage"
-            ApiNamespace="JPSoftworks.DesktopToolkit.Charts"
-            Glyph="&#xE9D9;"
-            PreviewThemeToggleVisibility="Collapsed" />
-
         <Grid
-            x:Name="Filters"
-            Grid.Row="1"
-            Margin="0,16,0,8"
-            ColumnSpacing="10"
-            RowSpacing="8">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.25*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <dates:CalendarDateRangePicker
-                x:Name="ReportDates"
-                VerticalAlignment="Bottom"
-                DraftRangeChanged="OnReportDateDraftRangeChanged"
-                DraftReset="OnReportDateDraftReset"
-                Header="Date range"
-                SelectionApplying="OnReportDatesApplying"
-                SelectionChanged="OnReportDatesChanged">
-                <dates:CalendarDateRangePicker.FlyoutFooter>
-                    <StackPanel Spacing="4">
-                        <ToggleSwitch
-                            x:Name="ComparePreviousPeriod"
-                            Header="Compare with previous period"
-                            Toggled="OnComparePreviousPeriodToggled" />
-                        <TextBlock
-                            x:Name="PreviousPeriodSummary"
-                            AutomationProperties.LiveSetting="Polite"
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            TextWrapping="Wrap"
-                            Visibility="Collapsed" />
-                    </StackPanel>
-                </dates:CalendarDateRangePicker.FlyoutFooter>
-            </dates:CalendarDateRangePicker>
-            <ComboBox
-                x:Name="AnalyticsDeviceBox"
-                Grid.Column="1"
-                MinWidth="0"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Bottom"
-                Header="Device"
-                SelectedIndex="0"
-                SelectionChanged="OnFilterChanged">
-                <x:String>All devices</x:String>
-                <x:String>Mobile</x:String>
-                <x:String>Desktop</x:String>
-            </ComboBox>
-            <ComboBox
-                x:Name="AnalyticsChannelBox"
-                Grid.Column="2"
-                MinWidth="0"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Bottom"
-                Header="Channel"
-                SelectionChanged="OnFilterChanged" />
+            MaxWidth="1450"
+            Padding="{x:Bind demo:ChartSampleLayout.HeaderPadding(ReportScroll.ViewportWidth), Mode=OneWay}"
+            RowDefinitions="Auto,Auto,Auto,Auto">
+            <ui:GalleryPageHeader
+                x:Name="PageHeader"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/WebAnalyticsPage"
+                ApiNamespace="JPSoftworks.DesktopToolkit.Charts"
+                Glyph="&#xE9D9;"
+                PreviewThemeToggleVisibility="Collapsed" />
+
+            <ToggleButton
+                x:Name="ShowFilters"
+                Grid.Row="1"
+                Margin="0,10,0,0"
+                Click="OnShowFilters"
+                Content="Filters"
+                Visibility="Collapsed" />
+            <Grid
+                x:Name="Filters"
+                Grid.Row="2"
+                Margin="0,16,0,8"
+                ColumnSpacing="10"
+                RowSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.25*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <dates:CalendarDateRangePicker
+                    x:Name="ReportDates"
+                    VerticalAlignment="Bottom"
+                    DraftRangeChanged="OnReportDateDraftRangeChanged"
+                    DraftReset="OnReportDateDraftReset"
+                    Header="Date range"
+                    SelectionApplying="OnReportDatesApplying"
+                    SelectionChanged="OnReportDatesChanged">
+                    <dates:CalendarDateRangePicker.FlyoutFooter>
+                        <StackPanel Spacing="4">
+                            <ToggleSwitch
+                                x:Name="ComparePreviousPeriod"
+                                Header="Compare with previous period"
+                                Toggled="OnComparePreviousPeriodToggled" />
+                            <TextBlock
+                                x:Name="PreviousPeriodSummary"
+                                AutomationProperties.LiveSetting="Polite"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+                        </StackPanel>
+                    </dates:CalendarDateRangePicker.FlyoutFooter>
+                </dates:CalendarDateRangePicker>
+                <ComboBox
+                    x:Name="AnalyticsDeviceBox"
+                    Grid.Column="1"
+                    MinWidth="0"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Bottom"
+                    Header="Device"
+                    SelectedIndex="0"
+                    SelectionChanged="OnFilterChanged">
+                    <x:String>All devices</x:String>
+                    <x:String>Mobile</x:String>
+                    <x:String>Desktop</x:String>
+                </ComboBox>
+                <ComboBox
+                    x:Name="AnalyticsChannelBox"
+                    Grid.Column="2"
+                    MinWidth="0"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Bottom"
+                    Header="Channel"
+                    SelectionChanged="OnFilterChanged" />
+            </Grid>
+
+            <Border
+                Grid.Row="3"
+                Margin="0,2,0,6"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="0,0,0,1">
+                <ScrollViewer
+                    HorizontalScrollBarVisibility="Auto"
+                    HorizontalScrollMode="Enabled"
+                    VerticalScrollBarVisibility="Disabled"
+                    VerticalScrollMode="Disabled">
+                    <SelectorBar
+                        x:Name="ReportTabs"
+                        AutomationProperties.Name="Analytics reports"
+                        SelectionChanged="OnReportChanged">
+                        <SelectorBarItem x:Name="OverviewTab" Text="Overview" />
+                        <SelectorBarItem x:Name="AcquisitionTab" Text="Acquisition" />
+                        <SelectorBarItem x:Name="EngagementTab" Text="Engagement" />
+                        <SelectorBarItem x:Name="PurchaseTab" Text="Purchase journey" />
+                    </SelectorBar>
+                </ScrollViewer>
+            </Border>
         </Grid>
-
-        <Border
-            Grid.Row="2"
-            Margin="0,2,0,6"
-            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-            BorderThickness="0,0,0,1">
-            <ScrollViewer
-                HorizontalScrollBarVisibility="Auto"
-                HorizontalScrollMode="Enabled"
-                VerticalScrollBarVisibility="Disabled"
-                VerticalScrollMode="Disabled">
-                <SelectorBar
-                    x:Name="ReportTabs"
-                    AutomationProperties.Name="Analytics reports"
-                    SelectionChanged="OnReportChanged">
-                    <SelectorBarItem x:Name="OverviewTab" Text="Overview" />
-                    <SelectorBarItem x:Name="AcquisitionTab" Text="Acquisition" />
-                    <SelectorBarItem x:Name="EngagementTab" Text="Engagement" />
-                    <SelectorBarItem x:Name="PurchaseTab" Text="Purchase journey" />
-                </SelectorBar>
-            </ScrollViewer>
-        </Border>
-
         <ScrollViewer
             x:Name="ReportScroll"
-            Grid.Row="3"
+            Grid.Row="1"
             HorizontalScrollBarVisibility="Disabled"
             VerticalScrollBarVisibility="Auto">
-            <Grid Width="{Binding ViewportWidth, ElementName=ReportScroll}" Padding="0,12,0,28">
+            <Grid
+                Width="{x:Bind ReportScroll.ViewportWidth, Mode=OneWay}"
+                MaxWidth="1450"
+                Padding="{x:Bind demo:ChartSampleLayout.BodyPadding(ReportScroll.ViewportWidth), Mode=OneWay}">
                 <StackPanel x:Name="OverviewReport" Spacing="14">
                     <Grid
                         x:Name="MetricGrid"
@@ -259,7 +268,7 @@
                                 </Grid.RowDefinitions>
                                 <StackPanel Margin="14,12,14,8" Spacing="4">
                                     <TextBlock Style="{StaticResource MetricName}" Text="Sessions" />
-                                    <TextBlock x:Name="SessionsValue" Style="{StaticResource TitleTextBlockStyle}" />
+                                    <TextBlock x:Name="SessionsValue" Foreground="{ThemeResource TextFillColorPrimaryBrush}" Style="{StaticResource TitleTextBlockStyle}" />
                                     <TextBlock x:Name="SessionsDelta" Style="{StaticResource ReportCaption}" />
                                 </StackPanel>
                                 <charts:LineChart
@@ -282,7 +291,7 @@
                                 </Grid.RowDefinitions>
                                 <StackPanel Margin="14,12,14,8" Spacing="4">
                                     <TextBlock Style="{StaticResource MetricName}" Text="Engagement rate" />
-                                    <TextBlock x:Name="EngagementValue" Style="{StaticResource TitleTextBlockStyle}" />
+                                    <TextBlock x:Name="EngagementValue" Foreground="{ThemeResource TextFillColorPrimaryBrush}" Style="{StaticResource TitleTextBlockStyle}" />
                                     <TextBlock x:Name="EngagementDelta" Style="{StaticResource ReportCaption}" />
                                 </StackPanel>
                                 <charts:LineChart
@@ -305,7 +314,7 @@
                                 </Grid.RowDefinitions>
                                 <StackPanel Margin="14,12,14,8" Spacing="4">
                                     <TextBlock Style="{StaticResource MetricName}" Text="Purchases" />
-                                    <TextBlock x:Name="PurchasesValue" Style="{StaticResource TitleTextBlockStyle}" />
+                                    <TextBlock x:Name="PurchasesValue" Foreground="{ThemeResource TextFillColorPrimaryBrush}" Style="{StaticResource TitleTextBlockStyle}" />
                                     <TextBlock x:Name="PurchasesDelta" Style="{StaticResource ReportCaption}" />
                                 </StackPanel>
                                 <charts:LineChart
@@ -328,7 +337,7 @@
                                 </Grid.RowDefinitions>
                                 <StackPanel Margin="14,12,14,8" Spacing="4">
                                     <TextBlock Style="{StaticResource MetricName}" Text="Purchase rate" />
-                                    <TextBlock x:Name="PurchaseRateValue" Style="{StaticResource TitleTextBlockStyle}" />
+                                    <TextBlock x:Name="PurchaseRateValue" Foreground="{ThemeResource TextFillColorPrimaryBrush}" Style="{StaticResource TitleTextBlockStyle}" />
                                     <TextBlock x:Name="PurchaseRateDelta" Style="{StaticResource ReportCaption}" />
                                 </StackPanel>
                                 <charts:LineChart
@@ -640,6 +649,7 @@
                                 BorderThickness="0"
                                 Presentation="Flow"
                                 ValueFormat="N0" />
+                            <HyperlinkButton Content="{x:Bind demo:ChartStrings.Get('FunnelLink')}" Click="OnOpenFunnel" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource ReportSurface}">

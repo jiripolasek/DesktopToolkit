@@ -11,6 +11,12 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// </summary>
 public sealed class LiveGraphSeries
 {
+    /// <summary>Gets the optional appearance overrides for this series.</summary>
+    public ChartAppearance? Appearance { get; init; }
+
+    /// <summary>Gets the stable series identity across snapshots.</summary>
+    public string? Key { get; init; }
+
     /// <summary>Gets the unique name displayed in the legend and inspection tooltip.</summary>
     public string Name { get; }
 
@@ -21,6 +27,8 @@ public sealed class LiveGraphSeries
 
     /// <summary>Gets the color, including opacity, used to fill the area.</summary>
     public Color FillColor { get; }
+
+    internal Color? FillEndColor { get; init; }
 
     /// <summary>
     /// Gets the upper-edge thickness in effective pixels.

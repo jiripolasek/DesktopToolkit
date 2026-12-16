@@ -13,14 +13,18 @@ public sealed partial class TreemapChartPage : Page
     public TreemapChartPage()
     {
         this.InitializeComponent();
+        this.BudgetExample.UseEmbeddedSource(typeof(Examples.TreemapBudgetExample));
         this.FolderExample.Xaml = """
-                                  <charts:TreemapChart x:Name="Folders" Height="360" Data="{x:Bind FolderData}"
-                                      ValueFormat="0.#' GB'" MaxDepth="3"
-                                      TileSpacing="4" BranchPadding="10" TileCornerRadius="5"
-                                      ShowValueLabels="True" ValueLabelOpacity="0.83"
-                                      NodeInvoked="OnFolderInvoked"
-                                      AutomationProperties.Name="Workspace folder sizes in gigabytes" />
-                                  """;
+            <StackPanel Spacing="8">
+                <charts:TreemapChart x:Name="Folders" Height="360" Data="{x:Bind FolderData}"
+                    ValueFormat="0.#' GB'" MaxDepth="3"
+                    TileSpacing="4" BranchPadding="10" TileCornerRadius="5"
+                    ShowValueLabels="True" ValueLabelOpacity="0.83"
+                    charts:ChartHierarchy.IsDrillDownEnabled="True"
+                    AutomationProperties.Name="Workspace folder sizes in gigabytes" />
+                <Button Content="Back" Click="OnBack" />
+            </StackPanel>
+            """;
         this.FolderExample.CSharp = """
                                     public HierarchyChartData FolderData { get; } = new(
                                         new HierarchyChartNode("workspace", "Workspace",
@@ -28,15 +32,8 @@ public sealed partial class TreemapChartPage : Page
                                             HierarchyChartNode.CreateDeferredBranch("packages", "Packages", 40),
                                             new("tools", "Tools", 8)));
 
-                                    private void OnFolderInvoked(object sender, HierarchyNodeInvokedEventArgs args)
-                                    {
-                                        if (args.Node.Children.Count > 0 && args.Node != Folders.Data?.Root)
-                                        {
-                                            // Animate toward TryGetTileBounds before swapping the snapshot.
-                                            args.Handled = true;
-                                            Folders.Data = new HierarchyChartData(args.Node);
-                                        }
-                                    }
+                                    private void OnBack(object sender, RoutedEventArgs args) =>
+                                        ChartHierarchy.TryNavigateBack(Folders);
                                     """;
     }
 

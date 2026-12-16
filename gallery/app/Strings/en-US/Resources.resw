@@ -32,6 +32,12 @@
   <data name="SectionScenarios" xml:space="preserve">
     <value>Scenarios</value>
   </data>
+  <data name="ChartsTitle" xml:space="preserve">
+    <value>Charts overview</value>
+  </data>
+  <data name="ChartsDescription" xml:space="preserve">
+    <value>Choose a chart for your data, explore shared features, and copy a working WinUI example.</value>
+  </data>
   <data name="ChartsSearchTerms" xml:space="preserve">
     <value>charts graphs</value>
   </data>
@@ -893,6 +899,24 @@
   </data>
   <data name="DoughnutSearchTerms" xml:space="preserve">
     <value>donut pie slices</value>
+  </data>
+  <data name="ChartInteractionsTitle" xml:space="preserve">
+    <value>Chart interactions</value>
+  </data>
+  <data name="ChartInteractionsDescription" xml:space="preserve">
+    <value>Link two charts and select a series or a point across both views.</value>
+  </data>
+  <data name="ChartInteractionsSearchTerms" xml:space="preserve">
+    <value>ChartSelection ChartInteractionGroup hover selection linked Chart interactions</value>
+  </data>
+  <data name="ChartPalettesTitle" xml:space="preserve">
+    <value>Chart palettes</value>
+  </data>
+  <data name="ChartPalettesDescription" xml:space="preserve">
+    <value>Choose a palette for each column to compare the same data across chart types.</value>
+  </data>
+  <data name="ChartPalettesSearchTerms" xml:space="preserve">
+    <value>Sunset Papaya ChartPalette gradients colors Chart palettes</value>
   </data>
   <data name="ChartLegendsTitle" xml:space="preserve">
     <value>Chart legends</value>

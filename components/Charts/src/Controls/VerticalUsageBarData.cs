@@ -29,6 +29,7 @@ public sealed class VerticalUsageBarData
             throw new ArgumentException("Every series needs a brush.", nameof(series));
         }
 
+        ChartDataPoint.ValidateKeys(items, static item => item.Key, nameof(series));
         this.Series = Array.AsReadOnly(items);
         this.Values = Array.AsReadOnly(this._values);
     }

@@ -8,14 +8,10 @@
     <Page.Resources>
         <charts:LineChartViewportGroup x:Key="MemoryTimeline" IsSelectionSynchronized="True" />
     </Page.Resources>
-    <ScrollViewer
-        x:Name="PageScroll"
-        HorizontalContentAlignment="Left"
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
         <StackPanel
-            Width="{Binding ViewportWidth, ElementName=PageScroll}"
-            Padding="0,0,0,40"
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
             HorizontalAlignment="Left"
             Spacing="24">
             <demo:SamplePageHeader
@@ -44,6 +40,12 @@
             </StackPanel>
             <sample:ExampleCard x:Name="TimelineExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/MemoryAnalysisTimelineExample">
                 <StackPanel Spacing="8">
+                    <TextBlock
+                        x:Name="SelectionHint"
+                        AutomationProperties.LiveSetting="Polite"
+                        Style="{StaticResource ChartsDescriptionStyle}"
+                        Text="Drag either plot to select a range. Zoom with Ctrl+wheel or pinch."
+                        TextWrapping="Wrap" />
                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Managed heap by generation" />
                     <charts:LineChart
                         x:Name="HeapHistory"
@@ -100,12 +102,6 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ChartsDescriptionStyle}" />
                     </StackPanel>
-                    <TextBlock
-                        x:Name="SelectionHint"
-                        AutomationProperties.LiveSetting="Polite"
-                        Style="{StaticResource ChartsDescriptionStyle}"
-                        Text="Drag either plot to select a range. Zoom with Ctrl+wheel or pinch."
-                        TextWrapping="Wrap" />
                     <TextBlock x:Name="IntervalSummary" TextWrapping="Wrap" />
                 </StackPanel>
                 <sample:ExampleCard.SampleControls>
@@ -121,6 +117,7 @@
                     </ComboBox>
                 </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>
+            <HyperlinkButton Content="{x:Bind demo:ChartStrings.Get('RangeLink')}" Click="OnOpenLine" />
             <sample:ExampleCard x:Name="DeltaExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/MemoryAnalysisDeltaExample">
                 <charts:BarChart
                     x:Name="HeapDelta"
