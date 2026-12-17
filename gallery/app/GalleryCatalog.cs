@@ -171,6 +171,8 @@ internal sealed class GalleryCatalog
             ], [
                 new("DialogLayoutExample", () => new DialogLayoutExample(),
                     preview => ((DialogLayoutExample)preview).TakeSampleControls()),
+                new("DialogSubjectExample", () => new DialogSubjectExample(),
+                    preview => ((DialogSubjectExample)preview).TakeSampleControls()),
                 new("DialogFindExample", () => new DialogFindExample(),
                     preview => ((DialogFindExample)preview).TakeSampleControls(), EstimatedHeight: 300),
                 new("DialogSeverityExample", () => new DialogSeverityExample(),

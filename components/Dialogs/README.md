@@ -4,6 +4,7 @@ Show native content dialogs and reuse a common layout in an in-app dialog or an 
 
 Open **Dialogs > Dialog builder** in the Desktop Toolkit Gallery or run the [standalone tester](dev/). The [builder](samples/Examples/DialogBuilderExample.xaml.cs) lets you compare the same content, severity and buttons in a native dialog, an in-app layout, a modal window and a modeless window. Choose **Reset** to restore the initial settings.
 
+- Try **Review** as the title and **quarterly report** as the subject, as in the [Title and subject sample](samples/Examples/DialogSubjectExample.xaml.cs). The in-app layout and both window modes show the subject in regular weight. Clear it to show the title alone. The native dialog uses only the title.
 - Set **Preferred width** to **Auto** for content-sized messages, 428-DIP Export forms and 484-DIP Find forms. Choose a width preset to compare the same layout across hosts.
 - Choose **Buttons**, then edit the labels independently of the title. Clear a label to use its suggested text. **Default button** controls the Enter action. **Initial focus** defaults to **Automatic**, which tries the content first, then the default button, then the first available action. Choose **First input** or **Default button** to override it.
 - Open several **Modeless window** previews to compare settings. The builder tracks how many remain open.

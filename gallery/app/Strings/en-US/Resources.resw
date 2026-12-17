@@ -333,6 +333,12 @@
   <data name="DialogLayoutExampleDescription" xml:space="preserve">
     <value>Clear the file name and choose Export to try inline validation in the Gallery or a modal window.</value>
   </data>
+  <data name="DialogSubjectExampleTitle" xml:space="preserve">
+    <value>Title and subject</value>
+  </data>
+  <data name="DialogSubjectExampleDescription" xml:space="preserve">
+    <value>Open the dialog to see the item name in regular weight next to the title. Clear Subject and open it again to compare.</value>
+  </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>Find in registry</value>
   </data>
@@ -634,7 +640,7 @@
     <value>Show a confirmation or form in the app or in a separate window.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter content confirmation form modal modeless non-modal window find registry filters builder DialogBuilderExample tester</value>
+    <value>Dialog DialogLayout DialogPresenter content confirmation form modal modeless non-modal window find registry filters builder DialogBuilderExample tester Title and subject DialogLayout.Subject DialogSubjectExample</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>Use Dialog for native WinUI buttons or DialogLayout for the same heading and commands in both hosts. Both support inline validation.</value>

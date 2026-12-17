@@ -333,6 +333,12 @@
   <data name="DialogLayoutExampleDescription" xml:space="preserve">
     <value>Vymažte název souboru a zvolte Export. Vyzkoušejte si ověření přímo ve formuláři v galerii nebo v modálním okně.</value>
   </data>
+  <data name="DialogSubjectExampleTitle" xml:space="preserve">
+    <value>Nadpis a předmět</value>
+  </data>
+  <data name="DialogSubjectExampleDescription" xml:space="preserve">
+    <value>Otevřete dialog. Vedle nadpisu uvidíte název položky běžným písmem. Pro srovnání vymažte obsah pole Subject a dialog znovu otevřete.</value>
+  </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>Hledání v registru</value>
   </data>
@@ -634,7 +640,7 @@
     <value>Zobrazte potvrzení nebo formulář přímo v aplikaci nebo v samostatném okně.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>dialogové okno potvrzení formulář modální nemodální hledání registr filtry Návrhář dialogů</value>
+    <value>dialogové okno potvrzení formulář modální nemodální hledání registr filtry Návrhář dialogů Nadpis a předmět</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>Pro standardní tlačítka WinUI použijte Dialog. Pro stejné záhlaví a příkazy v obou typech oken použijte DialogLayout. Obě varianty podporují ověření přímo ve formuláři.</value>

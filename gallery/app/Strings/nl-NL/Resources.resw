@@ -333,6 +333,12 @@
   <data name="DialogLayoutExampleDescription" xml:space="preserve">
     <value>Wis de bestandsnaam en kies 'Export' om directe invoercontrole in de galerie of in een modaal venster te testen.</value>
   </data>
+  <data name="DialogSubjectExampleTitle" xml:space="preserve">
+    <value>Titel en onderwerp</value>
+  </data>
+  <data name="DialogSubjectExampleDescription" xml:space="preserve">
+    <value>Open het dialoogvenster. De naam van het item staat in normale letterdikte naast de titel. Maak het veld Subject leeg en open het dialoogvenster opnieuw om het verschil te zien.</value>
+  </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>Zoeken in het register</value>
   </data>
@@ -634,7 +640,7 @@
     <value>Toon een bevestiging of formulier in de app of in een apart venster.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter inhoud bevestiging formulier modaal niet-modaal venster zoeken register filters Dialoogvensterontwerper</value>
+    <value>Dialog DialogLayout DialogPresenter inhoud bevestiging formulier modaal niet-modaal venster zoeken register filters Dialoogvensterontwerper Titel en onderwerp</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>Gebruik Dialog voor standaardknoppen van WinUI of DialogLayout voor dezelfde kop en opdrachten op beide locaties. Beide ondersteunen directe invoercontrole.</value>

@@ -27,7 +27,16 @@
                 HorizontalAlignment="Stretch"
                 Header="Severity" />
         </Grid>
-        <TextBox x:Name="TitleInput" Header="Title" />
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12" SizeChanged="Fields_SizeChanged">
+            <TextBox x:Name="TitleInput" Header="Title" />
+            <TextBox
+                x:Name="SubjectInput"
+                Grid.Column="1"
+                AutomationProperties.AutomationId="BuilderSubjectInput"
+                Header="Subject (layout only)"
+                PlaceholderText="Optional"
+                ToolTipService.ToolTip="The native dialog uses only the title." />
+        </Grid>
         <TextBox
             x:Name="MessageInput"
             MinHeight="76"
