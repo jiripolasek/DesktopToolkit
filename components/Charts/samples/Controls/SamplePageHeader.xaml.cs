@@ -9,7 +9,7 @@ using Microsoft.UI.Xaml.Media;
 
 namespace JPSoftworks.DesktopToolkit.Controls.Demo.Controls;
 
-public sealed partial class SamplePageHeader : UserControl
+public sealed partial class SamplePageHeader : UserControl, IGalleryPageHeaderProvider
 {
     internal static GalleryLink Documentation => GalleryLink.ForComponentDocumentation("charts");
     internal static GalleryLink Source => GalleryLink.ForComponentSource("Charts");
@@ -50,7 +50,7 @@ public sealed partial class SamplePageHeader : UserControl
 
     public string? StylingExample { get; set; }
 
-    internal void SetPreviewThemeTarget(FrameworkElement target) => this.PageHeader.PreviewThemeTarget = target;
+    GalleryPageHeader IGalleryPageHeaderProvider.PageHeader => this.PageHeader;
 
     public SamplePageHeader()
     {

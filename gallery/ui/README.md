@@ -14,19 +14,18 @@ the shared controls in the Gallery app would require `Charts.Samples` to referen
 
 ## Sample page headers
 
-`GalleryPageHeader` places the resource commands beside the title. On narrow pages the commands
-use icons and move into the overflow menu as space runs out. A page that scrolls its whole header
-with the examples can set `Description` directly.
-
-For a header that stays visible, follow [ControlPage](../app/ControlPage.xaml). Place the header
-above the scroll viewer and put the description at the start of the scrollable content.
-Call `SetCompact(true)` when the description leaves the viewport and `SetCompact(false)` when
-it returns. This keeps the example positions stable while the title and commands change size.
+Use [GalleryPageLayout](GalleryPageLayout.xaml) as the root of each sample page, as in
+[ControlPage](../app/ControlPage.xaml). Supply a `GalleryPageHeader` in `Header` and put the
+examples in a panel in `Body`. The layout owns the full-width scroll viewer, page insets and
+description. It pins the title and commands, switching to a smaller title and icon commands
+when the description scrolls out of view. Use `Toolbar` for controls that must stay visible,
+such as the Web analytics filters. Set `ContentMaxWidth` to limit the content without moving
+the scrollbar away from the edge.
 
 The **Examples** menu appears for two or more examples and stays in the title row when the
-header shrinks. For a page with a `ScrollViewer` as its root, the header uses the `ExampleCard`
-children of the scroll content in display order. For deferred examples, use `SetExampleList`
-with the catalog titles and a callback that prepares the selected card before scrolling.
+header shrinks. The layout lists direct `ExampleCard` children of the body in display order.
+For custom or deferred examples, call `SetExampleList` with the layout's `Scroll`, titles,
+targets and an optional callback to prepare the selected card before scrolling.
 Use `SetExamples` for pages such as Property grid that display one example at a time.
 
 ## Localization

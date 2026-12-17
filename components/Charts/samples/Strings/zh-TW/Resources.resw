@@ -678,12 +678,6 @@
   <data name="OptionFromColor" xml:space="preserve">
     <value>從色彩產生漸層</value>
   </data>
-  <data name="OptionJumpTo" xml:space="preserve">
-    <value>跳至圖表</value>
-  </data>
-  <data name="OptionJump" xml:space="preserve">
-    <value>跳至</value>
-  </data>
   <data name="OptionBothPalettes" xml:space="preserve">
     <value>兩個調色盤</value>
   </data>

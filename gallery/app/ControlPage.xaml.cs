@@ -36,7 +36,7 @@ public sealed partial class ControlPage : Page
         this.Component = GalleryCatalog.Current.Components.Single(component => component.Id == (string)args.Parameter);
         this.PageHeader.Title = this.Component.Destination.Title;
         this.PageHeader.IsExperimental = this.Component.IsExperimental;
-        this.Description.Text = this.Component.Destination.Description;
+        this.PageHeader.Description = this.Component.Destination.Description;
         this.PageHeader.Glyph = this.Component.Glyph;
         this.PageHeader.ApiNamespace = this.Component.ApiNamespace;
         this.PageHeader.ApiNotes = this.Component.ApiNotes;
@@ -68,7 +68,7 @@ public sealed partial class ControlPage : Page
             this.ExampleList.EffectiveViewportChanged += this.OnViewportChanged;
         }
 
-        this.PageHeader.SetExampleList(this.PageScroll, titles, index => this.ExampleList.Children[index], this.PrepareExample);
+        this.PageHeader.SetExampleList(this.SampleLayout.Scroll, titles, index => this.ExampleList.Children[index], this.PrepareExample);
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs args)
@@ -76,22 +76,6 @@ public sealed partial class ControlPage : Page
         base.OnNavigatedFrom(args);
         this.PageHeader.ClearExamples();
         this.ClearExamples();
-    }
-
-    private void OnPageSizeChanged(object sender, SizeChangedEventArgs args)
-    {
-        var inset = args.NewSize.Width < 640 ? 16 : 32;
-        this.PageHeader.Margin = new Thickness(inset, 8, inset, 0);
-        this.PageBody.Padding = new Thickness(inset, 0, inset, 40);
-    }
-
-    private void OnDescriptionSizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateHeader();
-
-    private void OnPageScrollChanged(object sender, ScrollViewerViewChangedEventArgs args) => this.UpdateHeader();
-
-    private void UpdateHeader()
-    {
-        this.PageHeader.SetCompact(this.PageScroll.VerticalOffset >= Math.Max(1, this.Description.ActualHeight));
     }
 
     private void PrepareExample(int index)
@@ -113,7 +97,7 @@ public sealed partial class ControlPage : Page
             this.ExampleList.Children.Add(this.CreateCard(this.Component.Examples[index]));
         }
 
-        this.PageScroll.ChangeView(null, 0, null, disableAnimation: true);
+        this.SampleLayout.Scroll.ChangeView(null, 0, null, disableAnimation: true);
     }
 
     private void ClearExamples()
@@ -175,7 +159,7 @@ public sealed partial class ControlPage : Page
                 continue;
             }
 
-            if (top < bottom || (this.PageScroll.VerticalOffset > 0 && top < bottom + PreloadDistance))
+            if (top < bottom || (this.SampleLayout.Scroll.VerticalOffset > 0 && top < bottom + PreloadDistance))
             {
                 next = pending;
             }

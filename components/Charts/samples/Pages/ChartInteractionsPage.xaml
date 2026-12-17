@@ -5,14 +5,12 @@
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
-    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
-        <StackPanel
-            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
-            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
-            HorizontalAlignment="Left"
-            Spacing="24">
+    <sample:GalleryPageLayout>
+        <sample:GalleryPageLayout.Header>
             <demo:SamplePageHeader
                 x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInteractionsPage" />
+        </sample:GalleryPageLayout.Header>
+        <StackPanel Spacing="24">
             <sample:ExampleCard
                 x:Name="LinkedExample"
                 x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInteractionsExample">
@@ -51,5 +49,5 @@
                 </StackPanel>
             </sample:ExampleCard>
         </StackPanel>
-    </ScrollViewer>
+    </sample:GalleryPageLayout>
 </Page>

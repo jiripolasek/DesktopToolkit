@@ -678,12 +678,6 @@
   <data name="OptionFromColor" xml:space="preserve">
     <value>Vytvořit přechody z barvy</value>
   </data>
-  <data name="OptionJumpTo" xml:space="preserve">
-    <value>Přejít na graf</value>
-  </data>
-  <data name="OptionJump" xml:space="preserve">
-    <value>Přejít</value>
-  </data>
   <data name="OptionBothPalettes" xml:space="preserve">
     <value>Obě palety</value>
   </data>

@@ -35,8 +35,7 @@ internal sealed record GalleryDestination(
     Type PageType,
     string? Glyph = null,
     string? ComponentId = null,
-    bool IsExperimental = false,
-    bool UseFrameMargin = false)
+    bool IsExperimental = false)
 {
     public string Id => this.ComponentId ?? this.PageType.Name;
 
@@ -292,8 +291,8 @@ internal sealed class GalleryCatalog
 
     private GalleryDestination[] Styles { get; } =
     [
-        new("PillSearchBox", typeof(PillSearchBoxStylePage), "\uE721", UseFrameMargin: true),
-        new("StoreNavigationView", typeof(StoreNavigationViewStylePage), "\uE700", UseFrameMargin: true),
+        new("PillSearchBox", typeof(PillSearchBoxStylePage), "\uE721"),
+        new("StoreNavigationView", typeof(StoreNavigationViewStylePage), "\uE700"),
     ];
 
     private GalleryDestination[] Charts { get; } =

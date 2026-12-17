@@ -10,6 +10,8 @@ namespace JPSoftworks.DesktopToolkit.Gallery.UI;
 
 public sealed partial class GalleryPageHeader
 {
+    internal bool HasExamples => this.ExamplesButton.Flyout is not null;
+
     public void ClearExamples()
     {
         this.ExamplesButton.Flyout?.Hide();

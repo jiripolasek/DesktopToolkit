@@ -153,7 +153,6 @@ public sealed partial class MainWindow : Window
 
     private void OnShellSizeChanged(object sender, SizeChangedEventArgs args)
     {
-        this.UpdatePageMargin(args.NewSize.Width);
         var useCompactRow = args.NewSize.Width < CompactTitleBarWidth;
         if (useCompactRow)
         {
@@ -335,25 +334,12 @@ public sealed partial class MainWindow : Window
             GalleryPageHeader.SetPageIcon(page, new DestinationIcon { Width = 32, Height = 32, Destination = destination });
         }
 
-        this.UpdatePageMargin(this.RootLayout.ActualWidth);
         this.TitleBarBackButton.Visibility = this.PageFrame.CanGoBack ? Visibility.Visible : Visibility.Collapsed;
         this.QueueTitleBarInputUpdate();
 
         if (this.Navigation.IsLoaded && this.Navigation.DisplayMode != NavigationViewDisplayMode.Expanded)
         {
             this.Navigation.IsPaneOpen = false;
-        }
-    }
-
-    private void UpdatePageMargin(double width)
-    {
-        var sampleMargin = width < CompactTitleBarWidth ? new Thickness(16, 16, 16, 0) : new Thickness(32, 20, 32, 0);
-        var margin = this.Navigation.SelectedItem is NavigationViewItem { Tag: GalleryDestination { UseFrameMargin: true } }
-            ? sampleMargin
-            : default;
-        if (this.PageFrame.Margin != margin)
-        {
-            this.PageFrame.Margin = margin;
         }
     }
 

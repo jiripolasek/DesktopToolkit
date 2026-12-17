@@ -678,12 +678,6 @@
   <data name="OptionFromColor" xml:space="preserve">
     <value>Kleurverlopen maken van een kleur</value>
   </data>
-  <data name="OptionJumpTo" xml:space="preserve">
-    <value>Naar grafiek</value>
-  </data>
-  <data name="OptionJump" xml:space="preserve">
-    <value>Ga naar</value>
-  </data>
   <data name="OptionBothPalettes" xml:space="preserve">
     <value>Beide paletten</value>
   </data>

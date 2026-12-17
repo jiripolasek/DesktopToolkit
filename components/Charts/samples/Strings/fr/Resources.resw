@@ -678,12 +678,6 @@
   <data name="OptionFromColor" xml:space="preserve">
     <value>Générer des dégradés à partir d’une couleur</value>
   </data>
-  <data name="OptionJumpTo" xml:space="preserve">
-    <value>Accéder au graphique</value>
-  </data>
-  <data name="OptionJump" xml:space="preserve">
-    <value>Aller à</value>
-  </data>
   <data name="OptionBothPalettes" xml:space="preserve">
     <value>Les deux palettes</value>
   </data>

@@ -678,12 +678,6 @@
   <data name="OptionFromColor" xml:space="preserve">
     <value>Utwórz gradienty z koloru</value>
   </data>
-  <data name="OptionJumpTo" xml:space="preserve">
-    <value>Przejdź do wykresu</value>
-  </data>
-  <data name="OptionJump" xml:space="preserve">
-    <value>Przejdź</value>
-  </data>
   <data name="OptionBothPalettes" xml:space="preserve">
     <value>Obie palety</value>
   </data>

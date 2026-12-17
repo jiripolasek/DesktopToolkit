@@ -678,12 +678,6 @@
   <data name="OptionFromColor" xml:space="preserve">
     <value>Genera sfumature da un colore</value>
   </data>
-  <data name="OptionJumpTo" xml:space="preserve">
-    <value>Vai al grafico</value>
-  </data>
-  <data name="OptionJump" xml:space="preserve">
-    <value>Vai a</value>
-  </data>
   <data name="OptionBothPalettes" xml:space="preserve">
     <value>Entrambe le tavolozze</value>
   </data>

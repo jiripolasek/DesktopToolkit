@@ -108,17 +108,7 @@ public sealed partial class GalleryPageHeader : UserControl
         {
             this.HeaderIcon.Content = icon;
         }
-
-        // Standalone sample pages declare their cards directly in the scroll content.
-        if (page?.Content is ScrollViewer { Content: Panel panel } scroll)
-        {
-            var cards = panel.Children.OfType<ExampleCard>().ToArray();
-            this.SetExampleList(scroll, cards.Select(card => card.Header).ToArray(), index => cards[index]);
-        }
     }
-
-    private static Visibility GetDescriptionVisibility(string description) =>
-        string.IsNullOrWhiteSpace(description) ? Visibility.Collapsed : Visibility.Visible;
 
     private void OnHeaderSizeChanged(object sender, SizeChangedEventArgs args)
     {
@@ -140,7 +130,7 @@ public sealed partial class GalleryPageHeader : UserControl
         this.UpdatePresentation();
     }
 
-    public void SetCompact(bool compact)
+    internal void SetCompact(bool compact)
     {
         if (this._compact == compact)
         {

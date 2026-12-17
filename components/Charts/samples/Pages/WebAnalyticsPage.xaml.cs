@@ -7,6 +7,7 @@ using JPSoftworks.DesktopToolkit.Charts;
 using JPSoftworks.DesktopToolkit.Controls;
 using JPSoftworks.DesktopToolkit.Controls.Demo.Controls;
 using JPSoftworks.DesktopToolkit.Controls.Demo.Services;
+using JPSoftworks.DesktopToolkit.Gallery.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -90,7 +91,7 @@ public sealed partial class WebAnalyticsPage : Page
         }
 
         this.PresentReport();
-        this.ReportScroll.ChangeView(null, 0, null, disableAnimation: true);
+        this.Workspace.Scroll.ChangeView(null, 0, null, disableAnimation: true);
     }
 
     private void OnOpenAcquisitionClick(object sender, RoutedEventArgs args)
@@ -496,8 +497,7 @@ public sealed partial class WebAnalyticsPage : Page
 
     private void UpdateLayout(double width)
     {
-        var padding = ChartSampleLayout.PagePadding(width);
-        var compact = width - padding.Left - padding.Right < 690;
+        var compact = width - (2 * GalleryPageLayout.GetInset(width)) < 690;
         if (!this._ready || width <= 0 || compact == this._compact)
         {
             return;
