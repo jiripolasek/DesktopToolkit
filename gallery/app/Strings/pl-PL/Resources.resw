@@ -321,6 +321,12 @@
   <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
     <value>Wskaż wiersz, aby wyświetlić pole wyboru. Zaznacz folder i przesuń wskaźnik w inne miejsce. Pole wyboru pozostanie widoczne.</value>
   </data>
+  <data name="DialogBuilderExampleTitle" xml:space="preserve">
+    <value>Kreator okien dialogowych</value>
+  </data>
+  <data name="DialogBuilderExampleDescription" xml:space="preserve">
+    <value>Wybierz treść, poziom ważności i przyciski. Porównaj to samo okno dialogowe w aplikacji oraz w oknach modalnych i niemodalnych.</value>
+  </data>
   <data name="DialogLayoutExampleTitle" xml:space="preserve">
     <value>Wspólny układ okna dialogowego</value>
   </data>
@@ -628,7 +634,7 @@
     <value>Wyświetl potwierdzenie lub formularz w aplikacji albo w osobnym oknie.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter zawartość potwierdzenie formularz modalne niemodalne okno wyszukiwanie rejestr filtry</value>
+    <value>Dialog DialogLayout DialogPresenter zawartość potwierdzenie formularz modalne niemodalne okno wyszukiwanie rejestr filtry Kreator okien dialogowych</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>Użyj kontrolki Dialog do wyświetlania natywnych przycisków WinUI lub DialogLayout, aby uzyskać ten sam nagłówek i polecenia w obu miejscach. Obie kontrolki obsługują sprawdzanie poprawności w formularzu.</value>

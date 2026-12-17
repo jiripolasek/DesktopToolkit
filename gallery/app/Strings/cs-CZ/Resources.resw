@@ -321,6 +321,12 @@
   <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
     <value>Najeďte na řádek a zobrazí se zaškrtávací políčko. Vyberte složku a přesuňte ukazatel jinam. Políčko zůstane viditelné.</value>
   </data>
+  <data name="DialogBuilderExampleTitle" xml:space="preserve">
+    <value>Návrhář dialogů</value>
+  </data>
+  <data name="DialogBuilderExampleDescription" xml:space="preserve">
+    <value>Vyberte obsah, závažnost a tlačítka. Porovnejte stejný dialog v aplikaci, v modálním okně a v nemodálním okně.</value>
+  </data>
   <data name="DialogLayoutExampleTitle" xml:space="preserve">
     <value>Společné rozložení dialogu</value>
   </data>
@@ -628,7 +634,7 @@
     <value>Zobrazte potvrzení nebo formulář přímo v aplikaci nebo v samostatném okně.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>dialogové okno potvrzení formulář modální nemodální hledání registr filtry</value>
+    <value>dialogové okno potvrzení formulář modální nemodální hledání registr filtry Návrhář dialogů</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>Pro standardní tlačítka WinUI použijte Dialog. Pro stejné záhlaví a příkazy v obou typech oken použijte DialogLayout. Obě varianty podporují ověření přímo ve formuláři.</value>

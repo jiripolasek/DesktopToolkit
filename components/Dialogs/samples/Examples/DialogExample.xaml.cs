@@ -17,6 +17,14 @@ public sealed partial class DialogExample : Page
     public DialogExample()
     {
         this.InitializeComponent();
+        this.PresetSummary.Text = this._presetName;
+        this.ResultText.Text = "The preset covers last month.";
+    }
+
+    public FrameworkElement TakeSampleControls()
+    {
+        this.SampleLayout.Children.Remove(this.SampleOptions);
+        return this.SampleOptions;
     }
 
     private async void ShowDialog_Click(object sender, RoutedEventArgs args)
@@ -30,7 +38,7 @@ public sealed partial class DialogExample : Page
             Items = { "Last month", "Last quarter", "Year to date" },
             SelectedIndex = this._periodIndex
         };
-        var form = new StackPanel { Width = 280, Spacing = 16, Children = { name, period } };
+        var form = new StackPanel { MaxWidth = 280, Spacing = 16, Children = { name, period } };
         var help = new XamlUICommand();
         help.ExecuteRequested += (_, _) => new Flyout
         {
@@ -43,10 +51,16 @@ public sealed partial class DialogExample : Page
         }.ShowAt(period);
         var dialog = new Dialog("Create report preset", form, "Create")
         {
+            StretchButtons = this.RightAlignButtons.IsChecked != true,
             HelpButtonCommand = help,
             InitialFocusElement = name,
             SelectAllOnOpen = true
         };
+        if (this.CompactButtonPadding.IsChecked == true)
+        {
+            dialog.FooterPadding = new Thickness(24, 12, 24, 12);
+        }
+
         dialog.PrimaryButtonClick += (_, click) =>
         {
             if (string.IsNullOrWhiteSpace(name.Text))
@@ -61,7 +75,12 @@ public sealed partial class DialogExample : Page
         {
             this._presetName = name.Text.Trim();
             this._periodIndex = period.SelectedIndex;
-            this.ResultText.Text = $"Created {this._presetName} ({period.SelectedItem}).";
+            this.PresetSummary.Text = this._presetName;
+            this.ResultText.Text = $"Created preset for {((string)period.SelectedItem).ToLowerInvariant()}.";
+        }
+        else
+        {
+            this.ResultText.Text = "Preset creation canceled.";
         }
     }
 }

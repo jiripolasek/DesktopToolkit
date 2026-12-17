@@ -321,6 +321,12 @@
   <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
     <value>Zeigen Sie auf eine Zeile, um das Kontrollkästchen einzublenden. Wählen Sie den Ordner aus und bewegen Sie den Zeiger weg. Das Kästchen bleibt sichtbar.</value>
   </data>
+  <data name="DialogBuilderExampleTitle" xml:space="preserve">
+    <value>Dialog-Designer</value>
+  </data>
+  <data name="DialogBuilderExampleDescription" xml:space="preserve">
+    <value>Wählen Sie Inhalt, Schweregrad und Schaltflächen aus. Vergleichen Sie denselben Dialog in der App und in modalen oder nicht modalen Fenstern.</value>
+  </data>
   <data name="DialogLayoutExampleTitle" xml:space="preserve">
     <value>Gemeinsames Dialoglayout</value>
   </data>
@@ -628,7 +634,7 @@
     <value>Zeigen Sie eine Bestätigung oder ein Formular in der App oder in einem eigenen Fenster an.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter Inhalt Bestätigung Formular modal nicht modal nichtmodal Fenster Suche Registrierung Filter</value>
+    <value>Dialog DialogLayout DialogPresenter Inhalt Bestätigung Formular modal nicht modal nichtmodal Fenster Suche Registrierung Filter Dialog-Designer</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>Verwenden Sie Dialog für native WinUI-Schaltflächen oder DialogLayout für einheitliche Überschriften und Befehle in beiden Umgebungen. Beide unterstützen die direkte Eingabeprüfung.</value>

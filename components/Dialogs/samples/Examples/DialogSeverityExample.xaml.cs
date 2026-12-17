@@ -13,9 +13,19 @@ namespace JPSoftworks.DesktopToolkit.Controls.Samples;
 
 public sealed partial class DialogSeverityExample : Page
 {
+    private const string HelpHint = "Use the ? button to see help for this message.";
+
     public DialogSeverityExample()
     {
         this.InitializeComponent();
+        this.SeverityPicker.SelectionChanged += (_, _) => this.ResultText.Text = HelpHint;
+        this.ResultText.Text = HelpHint;
+    }
+
+    public FrameworkElement TakeSampleControls()
+    {
+        this.SampleLayout.Children.Remove(this.SampleOptions);
+        return this.SampleOptions;
     }
 
     private async void ShowInApp_Click(object sender, RoutedEventArgs args)
@@ -78,7 +88,18 @@ public sealed partial class DialogSeverityExample : Page
             },
         };
         layout.DefaultButton = ContentDialogButton.Close;
+        layout.StretchButtons = this.RightAlignButtons.IsChecked != true;
+        if (this.CompactButtonPadding.IsChecked == true)
+        {
+            layout.FooterPadding = new Thickness(24, 12, 24, 12);
+        }
+
         layout.WindowTitle = "Desktop Toolkit Gallery";
+        layout.WindowIconSource = windowed && this.ShowAppIcon.IsChecked == true
+            ? new BitmapIconSource { UriSource = new Uri("ms-appx:///Assets/Square44x44Logo.png"), ShowAsMonochrome = false }
+            : null;
+        layout.AutoSizeWindowHeight = true;
+        layout.AutoSizeWindowWidth = true;
         var help = new XamlUICommand();
         help.ExecuteRequested += (_, request) => new Flyout
         {
@@ -95,8 +116,8 @@ public sealed partial class DialogSeverityExample : Page
         try
         {
             var result = windowed
-                ? await presenter.ShowWindowAsync(layout, new Size(420, 196))
-                : await presenter.ShowAsync(layout, maxWidth: 420);
+                ? await presenter.ShowWindowAsync(layout, new Size(428, 320))
+                : await presenter.ShowAsync(layout, maxWidth: 428);
             this.ResultText.Text = result switch
             {
                 ContentDialogResult.Primary => $"You chose {layout.PrimaryButtonText}.",

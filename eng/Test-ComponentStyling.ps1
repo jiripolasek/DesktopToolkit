@@ -11,7 +11,7 @@ $resources = 0
 $families = @{
     Charts = '(?:CartesianChart|HierarchyChart|Chart)'
     DateTime = 'CalendarDateRangePicker'
-    Dialogs = '(?:StretchedButtons)?Dialog'
+    Dialogs = '(?:Compact|StretchedButtons)?Dialog'
     HexEditor = '(?:Default|Plain)?HexEditor'
     KeyVisual = '(?:Capture|Default|Subtle|Accent|Small|Large|TextOnly)?KeyVisual'
     Notifications = '(?:Default|Fluent2|AccentRail|Compact|Native|Minimal|Acrylic)?Notification'
@@ -111,7 +111,7 @@ function Resolve-PartName([string]$Expression, $Constants) {
 # Match the repository's typed as/is lookups across partials, including HexEditor's FindPart helper.
 $declaration = '\[TemplatePart\(\s*Name\s*=\s*([^,]+),\s*Type\s*=\s*typeof\((\w+)\)\s*\)\]'
 $lookup = '\b(GetTemplateChild|FindPart)\((nameof\(\w+\)|[^()]+)\)\s+(?:as|is(?:\s+not)?)\s+(\w+)'
-$nativeParts = 'Dialog.Title', 'ColumnListView.ScrollViewer', 'NotificationInfoBar.CloseButton'
+$nativeParts = 'Dialog.Title', 'Dialog.CommandSpace', 'ColumnListView.ScrollViewer', 'NotificationInfoBar.CloseButton'
 $alternativeParts = 'CalendarDateRangePicker.PART_StartDate', 'CalendarDateRangePicker.PART_EndDate',
     'Dialog.PART_SeverityIconHost', 'Dialog.PART_HeaderHelpButton', 'Dialog.PART_DismissButton'
 

@@ -321,6 +321,12 @@
   <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
     <value>Passe o ponteiro sobre uma linha para mostrar a caixa de verificação. Selecione a pasta e afaste o ponteiro para manter a caixa visível.</value>
   </data>
+  <data name="DialogBuilderExampleTitle" xml:space="preserve">
+    <value>Criador de caixas de diálogo</value>
+  </data>
+  <data name="DialogBuilderExampleDescription" xml:space="preserve">
+    <value>Escolha o conteúdo, a gravidade e os botões. Compare a mesma caixa de diálogo na aplicação e em janelas modais ou não modais.</value>
+  </data>
   <data name="DialogLayoutExampleTitle" xml:space="preserve">
     <value>Esquema de diálogo partilhado</value>
   </data>
@@ -628,7 +634,7 @@
     <value>Apresente uma confirmação ou um formulário na aplicação ou numa janela separada.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter conteúdo confirmação formulário modal não modal janela localizar registo filtros</value>
+    <value>Dialog DialogLayout DialogPresenter conteúdo confirmação formulário modal não modal janela localizar registo filtros Criador de caixas de diálogo</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>Utilize Dialog para obter botões nativos do WinUI ou DialogLayout para manter o título e os comandos nas duas apresentações. Ambos permitem validar os dados no próprio campo.</value>

@@ -321,6 +321,12 @@
   <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
     <value>Passa il puntatore su una riga per visualizzare la casella di controllo. Seleziona la cartella e allontana il puntatore per mantenere visibile la casella.</value>
   </data>
+  <data name="DialogBuilderExampleTitle" xml:space="preserve">
+    <value>Creazione di finestre di dialogo</value>
+  </data>
+  <data name="DialogBuilderExampleDescription" xml:space="preserve">
+    <value>Scegli il contenuto, il livello di gravità e i pulsanti. Confronta la stessa finestra di dialogo nell’app e in finestre modali o non modali.</value>
+  </data>
   <data name="DialogLayoutExampleTitle" xml:space="preserve">
     <value>Layout condiviso delle finestre di dialogo</value>
   </data>
@@ -628,7 +634,7 @@
     <value>Mostra una conferma o un modulo nell’app o in una finestra separata.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter contenuto conferma modulo modale non modale finestra ricerca registro filtri</value>
+    <value>Dialog DialogLayout DialogPresenter contenuto conferma modulo modale non modale finestra ricerca registro filtri Creazione di finestre di dialogo</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>Usa Dialog per i pulsanti nativi di WinUI oppure DialogLayout per condividere l’intestazione e i comandi tra i due contenitori. Entrambi supportano la convalida nel modulo.</value>

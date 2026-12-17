@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../../eng/WinUI.PackagedApp.props" />
+  <PropertyGroup>
+    <RootNamespace>JPSoftworks.DesktopToolkit.Controls.DialogsDevApp</RootNamespace>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <ApplicationIcon>../../../gallery/app/Assets/AppIcon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+    <ProjectReference Include="../samples/JPSoftworks.DesktopToolkit.Controls.Dialogs.Samples.csproj" />
+    <Content Include="../../../gallery/app/Assets/Square44x44Logo.targetsize-32_altform-unplated.png"
+             Link="Assets/Square44x44Logo.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

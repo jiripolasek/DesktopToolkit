@@ -4,6 +4,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:JPSoftworks.DesktopToolkit.Controls.Samples">
     <Page.Resources>
+        <DataTemplate x:Key="FilterLabel">
+            <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+        </DataTemplate>
         <DataTemplate x:Key="FindForm" x:DataType="local:DialogFindOptions">
             <StackPanel Spacing="12">
                 <StackPanel Spacing="8">
@@ -16,14 +19,13 @@
                     <ComboBox
                         HorizontalAlignment="Stretch"
                         Header="Search in"
+                        ItemTemplate="{StaticResource FilterLabel}"
                         SelectedIndex="{x:Bind ScopeIndex, Mode=TwoWay}">
                         <x:String>Current key and subkeys</x:String>
                         <x:String>All hives on this computer</x:String>
                     </ComboBox>
                 </StackPanel>
-                <!-- Let the divider request the preferred width so the fields can still shrink. -->
                 <Border
-                    MinWidth="420"
                     Height="1"
                     Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
                 <StackPanel>
@@ -51,7 +53,7 @@
                             IsChecked="{x:Bind Notes, Mode=TwoWay}" />
                         <CheckBox
                             Grid.Row="2"
-                            Content="Match whole string"
+                            Content="Whole string"
                             IsChecked="{x:Bind WholeString, Mode=TwoWay}" />
                         <CheckBox
                             Grid.Row="2"
@@ -64,18 +66,24 @@
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Stretch"
                     Header="More filters"
-                    IsExpanded="True">
+                    IsExpanded="False">
                     <StackPanel Spacing="8">
                         <TextBox
                             Header="Value types (blank for all)"
                             PlaceholderText="REG_SZ, REG_DWORD, 99"
                             Text="{x:Bind ValueTypes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Grid
+                            ColumnDefinitions="*,*"
+                            ColumnSpacing="12"
+                            RowDefinitions="Auto,Auto"
+                            SizeChanged="Filters_SizeChanged">
                             <ComboBox
                                 HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch"
                                 Header="My activity"
+                                ItemTemplate="{StaticResource FilterLabel}"
                                 SelectedIndex="{x:Bind ActivityIndex, Mode=TwoWay}">
-                                <x:String>No activity filter</x:String>
+                                <x:String>Any</x:String>
                                 <x:String>Edited</x:String>
                                 <x:String>Inspected</x:String>
                                 <x:String>Edited or inspected</x:String>
@@ -83,7 +91,9 @@
                             <ComboBox
                                 Grid.Column="1"
                                 HorizontalAlignment="Stretch"
-                                Header="Key last modified"
+                                VerticalAlignment="Stretch"
+                                Header="Last modified"
+                                ItemTemplate="{StaticResource FilterLabel}"
                                 SelectedIndex="{x:Bind ModifiedIndex, Mode=TwoWay}">
                                 <x:String>Any time</x:String>
                                 <x:String>Last hour</x:String>
@@ -97,29 +107,60 @@
             </StackPanel>
         </DataTemplate>
     </Page.Resources>
-    <StackPanel Spacing="8">
-        <StackPanel Orientation="Horizontal" Spacing="8">
+    <StackPanel x:Name="SampleLayout" Spacing="12">
+        <TextBlock
+            x:Name="ScopeSummary"
+            Style="{ThemeResource BodyStrongTextBlockStyle}"
+            TextWrapping="Wrap" />
+        <StackPanel
+            x:Name="LaunchButtons"
+            Orientation="Horizontal"
+            SizeChanged="LaunchButtons_SizeChanged"
+            Spacing="8">
             <Button
+                HorizontalAlignment="Stretch"
                 AutomationProperties.AutomationId="ShowFindDialogButton"
+                AutomationProperties.Name="In-app dialog, find in registry"
                 Click="ShowInApp_Click"
-                Content="Show in Gallery" />
+                Content="In-app dialog" />
             <Button
+                HorizontalAlignment="Stretch"
                 AutomationProperties.AutomationId="ShowWindowedFindDialogButton"
+                AutomationProperties.Name="Modal window, find in registry"
                 Click="ShowWindow_Click"
-                Content="Show modal window" />
+                Content="Modal window" />
             <Button
+                HorizontalAlignment="Stretch"
                 AutomationProperties.AutomationId="ShowModelessFindDialogButton"
+                AutomationProperties.Name="Modeless window, find in registry"
                 Click="ShowModelessWindow_Click"
-                Content="Show non-modal window" />
+                Content="Modeless window" />
         </StackPanel>
-        <CheckBox
-            x:Name="DimOwner"
-            AutomationProperties.AutomationId="FindSmokeOverlayCheckBox"
-            Content="Dim the Gallery behind the modal window"
-            IsChecked="True" />
         <TextBlock
             x:Name="ResultText"
+            AutomationProperties.AutomationId="DialogFindExampleResult"
             AutomationProperties.LiveSetting="Polite"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
             TextWrapping="Wrap" />
+        <StackPanel x:Name="SampleOptions">
+            <CheckBox
+                x:Name="RightAlignButtons"
+                AutomationProperties.AutomationId="FindRightAlignButtonsCheckBox"
+                Content="Right-align buttons" />
+            <CheckBox
+                x:Name="CompactButtonPadding"
+                AutomationProperties.AutomationId="FindCompactButtonPaddingCheckBox"
+                Content="Compact button padding"
+                ToolTipService.ToolTip="Use 12 DIPs above and below the buttons and keep 24 DIPs at the sides." />
+            <CheckBox
+                x:Name="ShowAppIcon"
+                AutomationProperties.AutomationId="FindShowAppIconCheckBox"
+                Content="Show app icon in caption" />
+            <CheckBox
+                x:Name="DimOwner"
+                AutomationProperties.AutomationId="FindSmokeOverlayCheckBox"
+                Content="Dim owner when modal"
+                IsChecked="True" />
+        </StackPanel>
     </StackPanel>
 </Page>

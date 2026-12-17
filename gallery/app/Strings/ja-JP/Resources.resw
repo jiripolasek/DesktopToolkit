@@ -321,6 +321,12 @@
   <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
     <value>行にポインターを合わせるとチェック ボックスが表示されます。フォルダーを選ぶと、ポインターを離してもチェック ボックスが表示されたままになります。</value>
   </data>
+  <data name="DialogBuilderExampleTitle" xml:space="preserve">
+    <value>ダイアログ ビルダー</value>
+  </data>
+  <data name="DialogBuilderExampleDescription" xml:space="preserve">
+    <value>内容、重大度、ボタンを選択し、同じダイアログをアプリ内、モーダル ウィンドウ、モードレス ウィンドウで比較します。</value>
+  </data>
   <data name="DialogLayoutExampleTitle" xml:space="preserve">
     <value>共通のダイアログ レイアウト</value>
   </data>
@@ -628,7 +634,7 @@
     <value>アプリ内または別のウィンドウに確認メッセージやフォームを表示します。</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter コンテンツ 確認 フォーム モーダル モードレス 非モーダル ウィンドウ 検索 レジストリ フィルター</value>
+    <value>Dialog DialogLayout DialogPresenter コンテンツ 確認 フォーム モーダル モードレス 非モーダル ウィンドウ 検索 レジストリ フィルター ダイアログ ビルダー</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>WinUI 標準のボタンを使う場合は Dialog を、両方のホストで見出しとコマンドを共通にする場合は DialogLayout を使います。いずれもインライン検証に対応しています。</value>

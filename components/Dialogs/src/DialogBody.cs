@@ -7,17 +7,32 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Documents;
+using Microsoft.UI.Xaml.Input;
 using WinRT;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
 internal static class DialogBody
 {
+    internal static bool TryFocusFirst(FrameworkElement? scope, bool selectAll = false)
+    {
+        return scope is { Visibility: Visibility.Visible }
+            && TryFocus(FocusManager.FindFirstFocusableElement(scope), selectAll);
+    }
+
+    [DynamicWindowsRuntimeCast(typeof(UIElement))]
+    [DynamicWindowsRuntimeCast(typeof(Hyperlink))]
     [DynamicWindowsRuntimeCast(typeof(TextBox))]
     [DynamicWindowsRuntimeCast(typeof(PasswordBox))]
-    internal static bool TryFocus(Control? field, bool selectAll)
+    internal static bool TryFocus(DependencyObject? target, bool selectAll = false)
     {
-        if (field is null || (field.FocusState == FocusState.Unfocused && !field.Focus(FocusState.Programmatic)))
+        if (target is Hyperlink link)
+        {
+            return link.Focus(FocusState.Programmatic);
+        }
+
+        if (target is not UIElement field || (field.FocusState == FocusState.Unfocused && !field.Focus(FocusState.Programmatic)))
         {
             return false;
         }

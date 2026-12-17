@@ -15,12 +15,49 @@ internal static partial class DialogWindowNative
     private const uint GrayedByCommand = 0x0001;
     private const int CbtHook = 5;
     private const int DestroyWindowNotification = 4;
+    private const uint EnterSizeMove = 0x0231;
+    private const uint ExitSizeMove = 0x0232;
+    private const uint DestroyNonClient = 0x0082;
+
+    [ThreadStatic]
+    private static Dictionary<nint, Action<bool>>? _moveSizeHandlers;
 
     [ThreadStatic]
     private static Dictionary<nint, HashSet<nint>>? _ownedDialogs;
 
     [ThreadStatic]
     private static nint _ownerDestroyHook;
+
+    internal static unsafe void WatchMoveSize(nint window, Action<bool> handler)
+    {
+        if (SetWindowSubclass(window, &OnWindowMessage, 0, 0) != 0)
+        {
+            (_moveSizeHandlers ??= new())[window] = handler;
+        }
+    }
+
+    internal static unsafe void UnwatchMoveSize(nint window)
+    {
+        if (_moveSizeHandlers?.Remove(window) == true)
+        {
+            _ = RemoveWindowSubclass(window, &OnWindowMessage, 0);
+        }
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static nint OnWindowMessage(nint window, uint message, nuint wParam, nint lParam, nuint id, nuint data)
+    {
+        if (message is EnterSizeMove or ExitSizeMove && _moveSizeHandlers?.TryGetValue(window, out var handler) == true)
+        {
+            handler(message == EnterSizeMove);
+        }
+        else if (message == DestroyNonClient)
+        {
+            UnwatchMoveSize(window);
+        }
+
+        return DefSubclassProc(window, message, wParam, lParam);
+    }
 
     internal static void SetOwner(nint window, nint owner)
     {
@@ -139,6 +176,17 @@ internal static partial class DialogWindowNative
     {
         SetActiveWindow(window);
     }
+
+    [LibraryImport("comctl32.dll")]
+    private static unsafe partial int SetWindowSubclass(
+        nint window, delegate* unmanaged[Stdcall]<nint, uint, nuint, nint, nuint, nuint, nint> procedure, nuint id, nuint data);
+
+    [LibraryImport("comctl32.dll")]
+    private static unsafe partial int RemoveWindowSubclass(
+        nint window, delegate* unmanaged[Stdcall]<nint, uint, nuint, nint, nuint, nuint, nint> procedure, nuint id);
+
+    [LibraryImport("comctl32.dll")]
+    private static partial nint DefSubclassProc(nint window, uint message, nuint wParam, nint lParam);
 
     [LibraryImport("dwmapi.dll")]
     private static partial int DwmSetWindowAttribute(nint window, uint attribute, in int value, uint size);

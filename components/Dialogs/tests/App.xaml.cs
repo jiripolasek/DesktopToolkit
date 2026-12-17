@@ -63,12 +63,22 @@ public partial class App : Application
             Console.WriteLine("PASS LocalizedDefaultsRefreshWithoutReplacingOverrides");
             await this.XamlContentAndStylesApply(root);
             Console.WriteLine("PASS XamlContentAndStylesApply");
+            this.CustomDialogKeepsTemplateSpacing(root);
+            Console.WriteLine("PASS CustomDialogKeepsTemplateSpacing");
             await DialogSurfacesFollowTheme(root);
             Console.WriteLine("PASS DialogSurfacesFollowTheme");
             await HeaderFollowsContentAndTitle(root);
             Console.WriteLine("PASS HeaderFollowsContentAndTitle");
+            this.LegacyHeaderClearsDivider(root);
+            Console.WriteLine("PASS LegacyHeaderClearsDivider");
             await ShortMessagesKeepHeadingAndIconTogether(root);
             Console.WriteLine("PASS ShortMessagesKeepHeadingAndIconTogether");
+            await this.LayoutWidthAcrossHosts(root);
+            Console.WriteLine("PASS LayoutWidthAcrossHosts");
+            await WindowHeightFollowsContent(root);
+            Console.WriteLine("PASS WindowHeightFollowsContent");
+            await WindowHeightFollowsWorkArea();
+            Console.WriteLine("PASS WindowHeightFollowsWorkArea");
             await HeaderDecorationsPreserveNativeTitle(root);
             Console.WriteLine("PASS HeaderDecorationsPreserveNativeTitle");
             await DefaultLayoutAdaptsToNarrowWidths(root);
@@ -79,6 +89,8 @@ public partial class App : Application
             Console.WriteLine("PASS ContentDialogOpensAndDisplaysValidation");
             await InitialFocusWaitsForField(root);
             Console.WriteLine("PASS InitialFocusWaitsForField");
+            await LayoutFollowsContentDialogFocusOrder(root);
+            Console.WriteLine("PASS LayoutFollowsContentDialogFocusOrder");
             await LayoutValidationPreservesInput(root);
             Console.WriteLine("PASS LayoutValidationPreservesInput");
             await ValidatorFaultReachesCaller(root);
@@ -87,9 +99,9 @@ public partial class App : Application
             Console.WriteLine("PASS LayoutCanMoveBetweenPresentationModes");
             MissingWindowOwnerIsRejected();
             Console.WriteLine("PASS MissingWindowOwnerIsRejected");
-            await WindowWaitsForFirstFrame(root, DialogWindowMode.Modal);
-            await WindowWaitsForFirstFrame(root, DialogWindowMode.Modeless);
-            Console.WriteLine("PASS WindowWaitsForFirstFrame");
+            await WindowVisibilityFollowsContent(root, DialogWindowMode.Modal);
+            await WindowVisibilityFollowsContent(root, DialogWindowMode.Modeless);
+            Console.WriteLine("PASS WindowVisibilityFollowsContent");
             await this.WindowRevealFailureReleasesOwner(root, DialogWindowMode.Modal);
             await this.WindowRevealFailureReleasesOwner(root, DialogWindowMode.Modeless);
             Console.WriteLine("PASS WindowRevealFailureReleasesOwner");
@@ -187,8 +199,8 @@ public partial class App : Application
             var headingLeft = heading.TransformToVisual(layout).TransformPoint(new Point()).X;
             var fieldLeft = field.TransformToVisual(layout).TransformPoint(new Point()).X;
             Check(Math.Abs(headingLeft - fieldLeft) < 1, "The heading did not align with the body in the default layout.");
-            Check(!layout.StretchButtons && actions.HorizontalAlignment == HorizontalAlignment.Right && primary.ActualWidth <= 160
-                && close.TransformToVisual(primary).TransformPoint(default).X > 0, "Wide dialogs did not group the actions at the trailing edge.");
+            Check(layout.StretchButtons && actions.HorizontalAlignment == HorizontalAlignment.Stretch
+                && Math.Abs(close.ActualWidth - primary.ActualWidth) < 1, "The default actions did not share the row equally.");
             layout.Width = 280;
             await UntilAsync(() => close.TransformToVisual(primary).TransformPoint(default).Y > primary.ActualHeight && actions.ActualWidth <= 232);
             Check(actions.HorizontalAlignment == HorizontalAlignment.Stretch, "Narrow dialogs did not stack their actions.");
@@ -196,14 +208,14 @@ public partial class App : Application
             layout.Width = 380;
             await UntilAsync(() => close.TransformToVisual(primary).TransformPoint(default).X > 0);
 
-            layout.StretchButtons = true;
-            await UntilAsync(() => Math.Abs(close.ActualWidth - primary.ActualWidth) < 1);
+            layout.StretchButtons = false;
+            await UntilAsync(() => actions.HorizontalAlignment == HorizontalAlignment.Right && primary.ActualWidth <= 160);
             layout.Width = 280;
             await UntilAsync(() => close.TransformToVisual(primary).TransformPoint(default).Y > primary.ActualHeight
                 && Math.Abs(close.ActualWidth - 232) < 1 && Math.Abs(primary.ActualWidth - 232) < 1);
             layout.Width = 440;
-            await UntilAsync(() => close.TransformToVisual(primary).TransformPoint(default).X > 0
-                && Math.Abs(close.ActualWidth - primary.ActualWidth) < 1);
+            await UntilAsync(() => actions.HorizontalAlignment == HorizontalAlignment.Right
+                && close.TransformToVisual(primary).TransformPoint(default).X > 0);
         }
         finally
         {
@@ -213,12 +225,12 @@ public partial class App : Application
 
     [DynamicWindowsRuntimeCast(typeof(Style))]
     [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+    [DynamicWindowsRuntimeCast(typeof(Border))]
     private async Task StretchedButtonsFollowVisibleActions(Grid root)
     {
         ControlTestTrace.Begin();
         var layout = new DialogLayout
         {
-            Style = (Style)this.Resources["StretchedButtonsDialogLayoutStyle"],
             Title = "Export",
             Content = new Border { Width = 420, Height = 32 },
             PrimaryButtonText = "Export"
@@ -236,8 +248,10 @@ public partial class App : Application
                 var close = GetButton(layout, "PART_CloseButton");
                 var visual = (FrameworkElement)VisualTreeHelper.GetChild(layout, 0);
                 var area = (FrameworkElement)visual.FindName("PART_ActionsLayout");
-                Check(layout.StretchButtons && primary.Style == layout.DefaultButtonStyle, "The style lost the default action.");
+                Check(layout.StretchButtons && primary.Style == layout.DefaultButtonStyle, "The layout lost the default action.");
                 await UntilAsync(() => primary.ActualWidth > 160 && FillsRow(primary, close));
+                var footer = (Border)visual.FindName("PART_Footer");
+                Check(footer.Padding == new Thickness(24), "Stretched form buttons lost the standard footer padding.");
 
                 layout.SecondaryButtonText = "Export a copy";
                 await UntilAsync(() => FillsRow(primary, secondary, close));
@@ -250,10 +264,16 @@ public partial class App : Application
                 layout.HelpButtonCommand = new XamlUICommand();
                 await UntilAsync(() => FillsRow(primary, close));
                 layout.HelpButtonCommand = null;
-                layout.StretchButtons = false;
+                layout.Style = (Style)this.Resources["CompactDialogLayoutStyle"];
                 await UntilAsync(() => primary.ActualWidth <= 160 && Left(primary) > 0);
-                layout.ClearValue(DialogLayout.StretchButtonsProperty);
+                Check(footer.Padding == new Thickness(24, 12, 24, 12), "The compact style did not reduce vertical padding.");
+                layout.StretchButtons = true;
                 await UntilAsync(() => FillsRow(primary, close));
+                Check(footer.Padding == new Thickness(24, 12, 24, 12), "Stretching buttons changed the compact padding.");
+                layout.ClearValue(DialogLayout.StretchButtonsProperty);
+                await UntilAsync(() => Left(primary) > 0);
+                layout.ClearValue(FrameworkElement.StyleProperty);
+                await UntilAsync(() => footer.Padding == new Thickness(24) && FillsRow(primary, close));
 
                 double Left(Button button) => button.TransformToVisual(area).TransformPoint(default).X;
 
@@ -294,7 +314,7 @@ public partial class App : Application
         throw new InvalidOperationException("A missing desktop owner was accepted.");
     }
 
-    private static async Task WindowWaitsForFirstFrame(Grid root, DialogWindowMode mode)
+    private static async Task WindowVisibilityFollowsContent(Grid root, DialogWindowMode mode)
     {
         ControlTestTrace.Begin();
         var layout = new DialogLayout { Title = "First frame", Content = new TextBox { Header = "Filter" } };
@@ -311,6 +331,27 @@ public partial class App : Application
             await WaitForOpenAsync(opened, result);
             Check(hiddenAtLoad, "The dialog frame was visible while its layout loaded.");
             Check(visibleAtOpen, "Opened must follow the first render and the window reveal.");
+
+            var hiddenBeforeTeardown = false;
+            var window = AppWindow.GetFromWindowId(Win32Interop.GetWindowIdFromWindow(handle));
+            window.Changed += (sender, args) =>
+            {
+                if (args.DidVisibilityChange && !sender.IsVisible)
+                {
+                    hiddenBeforeTeardown = layout.IsLoaded && !IsCloaked(handle);
+                }
+            };
+            if (mode == DialogWindowMode.Modal)
+            {
+                InvokeButton(layout, "PART_CloseButton");
+            }
+            else
+            {
+                Check(PostMessage(handle, 0x0010, 0, 0) != 0, "Could not request a native close.");
+            }
+
+            await result.WaitAsync(TimeSpan.FromSeconds(10));
+            Check(hiddenBeforeTeardown, "The window did not hide with its content intact for the closing animation.");
         }
         finally
         {
@@ -338,13 +379,13 @@ public partial class App : Application
         }
 
         void OnOpened(object? sender, EventArgs args) => visibleAtOpen = rendered && !IsCloaked(handle);
+    }
 
-        static bool IsCloaked(nint window)
-        {
-            const uint cloaked = 14;
-            const uint cloakedByApp = 1;
-            return DwmGetWindowAttribute(window, cloaked, out var flags, sizeof(uint)) >= 0 && (flags & cloakedByApp) != 0;
-        }
+    private static bool IsCloaked(nint window)
+    {
+        const uint cloaked = 14;
+        const uint cloakedByApp = 1;
+        return DwmGetWindowAttribute(window, cloaked, out var flags, sizeof(uint)) >= 0 && (flags & cloakedByApp) != 0;
     }
 
     private async Task WindowRevealFailureReleasesOwner(Grid root, DialogWindowMode mode)
@@ -467,6 +508,7 @@ public partial class App : Application
         Check(!result.IsCompleted && IsWindowEnabled(ownerHandle) == 0, "A veto released the modal window or re-enabled its owner.");
         Check(VisualTreeHelper.GetOpenPopupsForXamlRoot(root.XamlRoot).Count == 1, "A veto removed the smoke overlay.");
         Check(DialogWindowNative.IsActive(dialogHandle), "A vetoed close activated a different window.");
+        Check(appWindow.IsVisible && !IsCloaked(dialogHandle), "A vetoed close hid the dialog.");
         InvokeButton(layout, "PART_PrimaryButton");
         Check(await result.WaitAsync(TimeSpan.FromSeconds(10)) == ContentDialogResult.Primary,
             "The footer stopped working after the native close was vetoed.");
@@ -802,8 +844,8 @@ public partial class App : Application
             Check(requests is ["reports"] && !result.IsCompleted, "Native Help failed to invoke its command once or closed the dialog.");
             dialog.HelpButtonText = "Report help";
             Check(AutomationProperties.GetName(help!) == "Report help", "The native Help label did not update.");
-            Check(FindVisual(dialog, element => element is FontIcon { Glyph: "\uEA39", Visibility: Visibility.Visible }) is not null,
-                "The native heading did not show the built-in error icon.");
+            Check(FindVisual(dialog, element => element is FontIcon { Glyph: "\uEA39", FontSize: 40, Visibility: Visibility.Visible }) is not null,
+                "The native heading did not show the 40 DIP error icon.");
             dialog.Severity = DialogSeverity.Success;
             Check(FindVisual(dialog, element => element is FontIcon { Glyph: "\uE930", Visibility: Visibility.Visible }) is not null
                   && AutomationProperties.GetName(dialog) == "Second success: Report unavailable",
@@ -887,6 +929,53 @@ public partial class App : Application
         return null;
     }
 
+    [DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
+    [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+    [DynamicWindowsRuntimeCast(typeof(Grid))]
+    private void CustomDialogKeepsTemplateSpacing(Grid root)
+    {
+        ControlTestTrace.Begin();
+        var dialog = new Dialog
+        {
+            Title = "Edit",
+            Body = "Ready",
+            Padding = new Thickness(11),
+            BorderThickness = new Thickness(7),
+        };
+        root.Children.Add(dialog);
+        try
+        {
+            dialog.ApplyTemplate();
+            var stock = dialog.Template;
+            var custom = (ControlTemplate)this.Resources["CustomDialogTemplate"];
+            dialog.Template = custom;
+            dialog.ApplyTemplate();
+            var visual = (FrameworkElement)VisualTreeHelper.GetChild(dialog, 0);
+            var surface = (Grid)visual.FindName("Surface");
+            var commands = (Grid)visual.FindName("CommandSpace");
+            Check(surface.Padding == dialog.Padding && commands.Padding == dialog.BorderThickness
+                && commands.HorizontalAlignment == HorizontalAlignment.Center, "Dialog overwrote the custom template spacing.");
+
+            dialog.Body = new TextBox();
+            dialog.FooterPadding = new Thickness(12);
+            dialog.StretchButtons = false;
+            dialog.Padding = new Thickness(15);
+            dialog.BorderThickness = new Thickness(9);
+            Check(surface.Padding == dialog.Padding && commands.Padding == dialog.BorderThickness
+                && commands.HorizontalAlignment == HorizontalAlignment.Center, "The custom template lost its bindings or alignment.");
+
+            dialog.Template = stock;
+            dialog.ApplyTemplate();
+            var footer = (Grid)FindVisual(dialog, element => element.Name == "CommandSpace")!;
+            Check(footer.Padding == dialog.FooterPadding && footer.HorizontalAlignment == HorizontalAlignment.Right,
+                "Restoring the stock template did not restore the dialog footer settings.");
+        }
+        finally
+        {
+            root.Children.Remove(dialog);
+        }
+    }
+
     [DynamicWindowsRuntimeCast(typeof(DataTemplate))]
     [DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
     [DynamicWindowsRuntimeCast(typeof(TextBlock))]
@@ -953,6 +1042,7 @@ public partial class App : Application
     }
 
     [DynamicWindowsRuntimeCast(typeof(Grid))]
+    [DynamicWindowsRuntimeCast(typeof(Style))]
     [DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
     private static async Task DialogSurfacesFollowTheme(Grid root)
     {
@@ -970,6 +1060,30 @@ public partial class App : Application
             await UntilAsync(() => FindVisual(dialog, element => element.Name == "Title") is { IsLoaded: true });
             var title = FindVisual(dialog, element => element.Name == "Title");
             var surface = (Grid)VisualTreeHelper.GetParent(title!);
+            var commandSpace = (Grid)FindVisual(dialog, element => element.Name == "CommandSpace")!;
+            Check(surface.Padding == new Thickness(24, 32, 24, 24),
+                $"Unexpected native form padding {surface.Padding}, commands {commandSpace.Padding}.");
+            Check(commandSpace.Padding == new Thickness(24) && commandSpace.HorizontalAlignment == HorizontalAlignment.Stretch,
+                "The native form footer did not use the standard layout.");
+            dialog.StretchButtons = false;
+            Check(commandSpace.HorizontalAlignment == HorizontalAlignment.Right && commandSpace.Padding == new Thickness(24),
+                "Moving the native actions to the trailing edge changed the padding.");
+            dialog.ClearValue(Dialog.StretchButtonsProperty);
+            dialog.Body = "Ready";
+            Check(commandSpace.Padding == new Thickness(24) && commandSpace.HorizontalAlignment == HorizontalAlignment.Stretch,
+                "The native message footer did not use the standard layout.");
+            dialog.Style = (Style)Application.Current.Resources["CompactDialogStyle"];
+            Check(commandSpace.Padding == new Thickness(24, 12, 24, 12) && commandSpace.HorizontalAlignment == HorizontalAlignment.Right,
+                "The compact style did not apply to the native message.");
+            dialog.BodyTemplate = new DataTemplate();
+            Check(commandSpace.Padding == new Thickness(24, 12, 24, 12) && surface.Padding == new Thickness(24, 32, 24, 24),
+                "The native form did not keep its independent body and footer padding.");
+            dialog.ClearValue(FrameworkElement.StyleProperty);
+            Check(commandSpace.Padding == new Thickness(24) && commandSpace.HorizontalAlignment == HorizontalAlignment.Stretch,
+                "Clearing the native style did not restore the defaults.");
+            dialog.BodyTemplate = null;
+            Check(commandSpace.Padding == new Thickness(24) && surface.Padding == new Thickness(24, 12, 24, 12),
+                "Clearing the body template did not restore the message padding.");
             foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
             {
                 root.RequestedTheme = theme;
@@ -1008,19 +1122,59 @@ public partial class App : Application
             layout.ApplyTemplate();
             var visual = (FrameworkElement)VisualTreeHelper.GetChild(layout, 0);
             var header = (Border)visual.FindName("PART_Header");
+            var footer = (Border)visual.FindName("PART_Footer");
             await UntilAsync(() => header.ActualHeight > 0);
             Check(header.BorderThickness.Bottom == 1 && header.BorderBrush == layout.SeparatorBrush,
                 "A form needs a divider below its heading.");
+            Check(header.Padding == new Thickness(24, 16, 24, 12), "The form heading lost its outer padding.");
             layout.Title = null;
             Check(header.BorderThickness.Bottom == 0, "A missing heading left an orphaned divider.");
+            Check(footer.Padding == new Thickness(24), "An untitled form used compact footer padding.");
             layout.Subtitle = "Edit settings";
             Check(header.BorderThickness.Bottom == 1, "The subtitle did not restore the divider.");
             layout.Content = "Ready";
             Check(header.BorderThickness.Bottom == 0, "A plain message retained the form divider.");
+            Check(footer.Padding == new Thickness(24), "A plain message lost standard footer padding.");
+            layout.FooterPadding = new Thickness(24, 12, 24, 12);
+            Check(footer.Padding == layout.FooterPadding && layout.StretchButtons && header.BorderThickness.Bottom == 0,
+                "A custom footer changed the message heading or button alignment.");
             layout.ContentTemplate = new DataTemplate();
             Check(header.BorderThickness.Bottom == 1, "Templated content was treated as a plain message.");
+            Check(footer.Padding == new Thickness(24, 12, 24, 12), "Templated content lost the custom padding.");
+            layout.ClearValue(DialogLayout.FooterPaddingProperty);
+            Check(footer.Padding == new Thickness(24), "Clearing footer padding did not restore the default.");
             layout.Content = null;
             Check(header.BorderThickness.Bottom == 0, "An empty body retained the divider.");
+        }
+        finally
+        {
+            root.Children.Remove(layout);
+        }
+    }
+
+    [DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
+    [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+    [DynamicWindowsRuntimeCast(typeof(Border))]
+    private void LegacyHeaderClearsDivider(Grid root)
+    {
+        ControlTestTrace.Begin();
+        var layout = new DialogLayout
+        {
+            Template = (ControlTemplate)this.Resources["LegacyHeaderTemplate"],
+            Title = "Edit",
+            Content = new TextBox()
+        };
+        root.Children.Add(layout);
+        try
+        {
+            layout.ApplyTemplate();
+            var visual = (FrameworkElement)VisualTreeHelper.GetChild(layout, 0);
+            var header = (Border)visual.FindName("PART_Header");
+            Check(header.BorderThickness.Bottom == 1, "The legacy form never entered SeparatedHeader.");
+            layout.Title = null;
+            Check(header.BorderThickness.Bottom == 0, "A two-state template kept its divider after the title was cleared.");
+            layout.Title = "Edit again";
+            Check(header.BorderThickness.Bottom == 1, "The legacy divider did not return with the title.");
         }
         finally
         {
@@ -1055,14 +1209,19 @@ public partial class App : Application
                 var message = (FrameworkElement)viewport.FindName("PART_Message");
                 var footer = (FrameworkElement)viewport.FindName("PART_Footer");
                 await UntilAsync(() => icon.ActualHeight > 0 && message.ActualHeight > 0);
-                var center = icon.TransformToVisual(heading).TransformPoint(new Point(0, icon.ActualHeight / 2));
-                Check(Math.Abs(center.Y - 16) < 1, "The custom icon moved off the first heading line.");
+                var iconView = (FrameworkElement)VisualTreeHelper.GetChild(icon, 0);
+                Check(iconView.ActualWidth == 40 && iconView.ActualHeight == 40, "The custom icon lost its 40 DIP size.");
+                var iconTop = iconView.TransformToVisual(heading).TransformPoint(default).Y;
+                Check(iconTop is >= 0 and <= 8, "The icon did not align with the title above the message.");
                 var position = message.TransformToVisual(heading).TransformPoint(default);
                 Check(Math.Abs(position.X) < 1, "The message did not line up with the heading.");
                 var gap = position.Y - heading.ActualHeight;
                 Check(gap is >= 0 and <= 16, "The heading and its message were separated.");
                 var remaining = footer.TransformToVisual(message).TransformPoint(default).Y - message.ActualHeight;
                 Check(remaining <= 32, "A short message left an empty band above the commands.");
+                layout.Content = string.Empty;
+                await UntilAsync(() => Math.Abs(iconView.TransformToVisual(heading).TransformPoint(new Point(0, 20)).Y - 16) < 1);
+                layout.Content = "Reconnect to resume.";
                 if (!windowed)
                 {
                     var help = (FrameworkElement)viewport.FindName("PART_HeaderHelpButton");
@@ -1137,6 +1296,63 @@ public partial class App : Application
 
         Check(await presentation.WaitAsync(TimeSpan.FromSeconds(10)) == ContentDialogResult.None,
             "Dismissing Dialog returned the wrong result.");
+    }
+
+    private static async Task LayoutFollowsContentDialogFocusOrder(Grid root)
+    {
+        ControlTestTrace.Begin();
+        var presenter = new DialogPresenter(root);
+        foreach (var windowed in new[] { false, true })
+        {
+            var first = new TextBox { Header = "First" };
+            var second = new TextBox { Header = "Second", Text = "Selected" };
+            var layout = new DialogLayout
+            {
+                Title = "Edit",
+                Content = new StackPanel { Children = { new Button { IsEnabled = false }, first, second } },
+                PrimaryButtonText = "Save",
+                SecondaryButtonText = "More",
+                CloseButtonText = "Cancel",
+                DefaultButton = ContentDialogButton.Secondary,
+                ShowDismissButton = true,
+                HelpButtonCommand = new XamlUICommand(),
+            };
+
+            await VerifyFocusAsync(() => first);
+            layout.InitialFocusElement = second;
+            layout.SelectAllOnOpen = true;
+            await VerifyFocusAsync(() => second);
+            layout.InitialFocusElement = null;
+            layout.Content = new Border();
+            await VerifyFocusAsync(() => GetButton(layout, "PART_SecondaryButton"));
+            layout.IsSecondaryButtonEnabled = false;
+            await VerifyFocusAsync(() => GetButton(layout, "PART_PrimaryButton"));
+            layout.DefaultButton = ContentDialogButton.None;
+            layout.IsPrimaryButtonEnabled = false;
+            await VerifyFocusAsync(() => GetButton(layout, "PART_CloseButton"));
+
+            async Task VerifyFocusAsync(Func<Control> expected)
+            {
+                var ready = NextOpen(layout);
+                var result = windowed ? presenter.ShowWindowAsync(layout, new Size(420, 400)) : presenter.ShowAsync(layout);
+                await WaitForOpenAsync(ready, result);
+                try
+                {
+                    var target = expected();
+                    Check(target.FocusState != FocusState.Unfocused,
+                        $"Expected initial focus on {target.Name} {target} (windowed: {windowed}).");
+                    if (target == second)
+                    {
+                        Check(second.SelectedText == second.Text, "The explicit field lost its initial selection.");
+                    }
+                }
+                finally
+                {
+                    InvokeButton(layout, "PART_CloseButton");
+                    await result.WaitAsync(TimeSpan.FromSeconds(10));
+                }
+            }
+        }
     }
 
     private static async Task InitialFocusWaitsForField(Grid root)
@@ -1319,6 +1535,10 @@ public partial class App : Application
             var closeLeft = caption!.ActualWidth - titleBar.RightInset / dialogRoot.RasterizationScale;
             Check(Math.Abs(closeLeft - bounds.Right) < 1, "The caption help did not sit immediately to the left of close.");
             Check(Math.Abs(bounds.Top + bounds.Height / 2 - 16) < 1, "The caption help did not align vertically with close.");
+            Check(caption.IconSource is null, "The severity icon appeared in the window caption.");
+            var appIcon = new SymbolIconSource { Symbol = Symbol.Home };
+            layout.WindowIconSource = appIcon;
+            Check(caption.IconSource == appIcon, "The caption did not pick up the app icon.");
             layout.WindowTitle = "A long document title that should be trimmed before the Help and Close caption buttons " +
                                  "even when it contains a long localized application name";
             caption.UpdateLayout();
@@ -1326,6 +1546,8 @@ public partial class App : Application
             Check(title is { IsTextTrimmed: true, ActualWidth: > 0 }, "A long caption was not trimmed.");
             var helpRight = captionHelp.TransformToVisual(caption).TransformPoint(new Point(captionHelp.ActualWidth, 0)).X;
             Check(Math.Abs(closeLeft - helpRight) < 1, "A long title pushed Help away from Close.");
+            layout.WindowIconSource = null;
+            Check(caption.IconSource is null, "The caption kept the previous app icon.");
             var clientPoint = captionHelp.TransformToVisual(null).TransformPoint(
                 new Point(captionHelp.ActualWidth / 2, captionHelp.ActualHeight / 2));
             var x = (int)Math.Round(clientPoint.X * dialogRoot.RasterizationScale);
@@ -1993,6 +2215,45 @@ public partial class App : Application
         }
     }
 
+    private async Task LayoutWidthAcrossHosts(Grid root)
+    {
+        ControlTestTrace.Begin();
+        var presenter = new DialogPresenter(root);
+        var originalSize = this._window.AppWindow.Size;
+        var scale = root.XamlRoot.RasterizationScale;
+        var form = new DialogLayout { Title = "Find", Content = new TextBox(), PreferredWidth = 484, AutoSizeWindowHeight = true };
+        var message = new DialogLayout { Title = "Saved", Content = "Done.", AutoSizeWindowWidth = true, AutoSizeWindowHeight = true };
+        try
+        {
+            this._window.AppWindow.Resize(new SizeInt32((int)(640 * scale), (int)(480 * scale)));
+            await UntilAsync(() => root.XamlRoot.Size.Width > 540);
+            foreach (var mode in new DialogWindowMode?[] { null, DialogWindowMode.Modal, DialogWindowMode.Modeless })
+            {
+                var width = await MeasureWidthAsync(form, mode);
+                Check(Math.Abs(width - 484) <= 1, $"Expected a 484 DIP form, got {width} in {mode?.ToString() ?? "overlay"}.");
+                var compact = await MeasureWidthAsync(message, mode);
+                Check(Math.Abs(compact - 320) <= 1, $"A short message used {compact} DIPs in {mode?.ToString() ?? "overlay"}.");
+            }
+        }
+        finally
+        {
+            this._window.AppWindow.Resize(originalSize);
+        }
+
+        async Task<double> MeasureWidthAsync(DialogLayout layout, DialogWindowMode? mode)
+        {
+            var opened = NextOpen(layout);
+            var result = mode.HasValue
+                ? presenter.ShowWindowAsync(layout, new Size(520, 400), mode.Value)
+                : presenter.ShowAsync(layout, maxWidth: 520);
+            await WaitForOpenAsync(opened, result);
+            var width = layout.ActualWidth;
+            InvokeButton(layout, "PART_CloseButton");
+            await result.WaitAsync(TimeSpan.FromSeconds(10));
+            return width;
+        }
+    }
+
     private async Task OverlayResizesWithOwner(Grid root)
     {
         ControlTestTrace.Begin();
@@ -2063,7 +2324,10 @@ public partial class App : Application
                     var viewport = (ScrollViewer)VisualTreeHelper.GetChild(layout, 0);
                     var body = (ScrollViewer)viewport.FindName("PART_Body");
                     var close = GetButton(layout, "PART_CloseButton");
-                    await UntilAsync(() => viewport.ScrollableHeight > 0 && viewport.VerticalOffset == 0);
+                    var primary = GetButton(layout, "PART_PrimaryButton");
+                    await UntilAsync(() => viewport.ScrollableHeight > 0 && primary.FocusState != FocusState.Unfocused
+                        && primary.TransformToVisual(viewport).TransformPoint(default).Y >= -1
+                        && primary.TransformToVisual(viewport).TransformPoint(new Point(0, primary.ActualHeight)).Y <= viewport.ActualHeight + 1);
                     foreach (var (width, height) in new[] { (320, 320), (300, 280) })
                     {
                         window.Resize(new SizeInt32((int)(width * scale), (int)(height * scale)));
@@ -2111,7 +2375,141 @@ public partial class App : Application
         }
     }
 
+    [DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
+    [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+    private static async Task WindowHeightFollowsWorkArea()
+    {
+        ControlTestTrace.Begin();
+        var filters = new Expander { Header = "More filters", Content = new Border { Height = 220 } };
+        var layout = new DialogLayout { Title = "Find", Content = filters, PrimaryButtonText = "Find" };
+        var body = new Border { Child = layout };
+        var row = new RowDefinition();
+        var host = new Grid { RowDefinitions = { row }, Children = { body } };
+        var window = new Window { Content = host };
+        var appWindow = window.AppWindow;
+        appWindow.IsShownInSwitchers = false;
+        try
+        {
+            window.Activate();
+            await UntilAsync(() => body.IsLoaded && body.ActualHeight > 0);
+            var scale = body.XamlRoot.RasterizationScale;
+            var display = DisplayArea.GetFromWindowId(appWindow.Id, DisplayAreaFallback.Nearest);
+            var work = display.WorkArea;
+            work.Y += display.OuterBounds.Y;
+            // Simulate two work areas at the same DPI, using real window move notifications.
+            work.Height = (int)(600 * scale);
+            using var sizing = new DialogWindowHeight(appWindow, row, body, 600, 0, _ => work);
+            await UntilAsync(() => appWindow.Size.Height < 320 * scale);
+            var viewport = (FrameworkElement)VisualTreeHelper.GetChild(layout, 0);
+            var scroll = (ScrollViewer)viewport.FindName("PART_Body");
+            var footer = (FrameworkElement)viewport.FindName("PART_Footer");
+            var position = appWindow.Position;
+            work.Height = (int)(340 * scale);
+            appWindow.Move(new PointInt32(position.X + 8, position.Y));
+            await UntilAsync(() => body.MaxHeight < 340);
+            filters.IsExpanded = true;
+            await UntilAsync(() => appWindow.Size.Height == work.Height && scroll.ScrollableHeight > 0);
+            var bottom = footer.TransformToVisual(host).TransformPoint(new Point(0, footer.ActualHeight)).Y;
+            Check(footer.ActualHeight > 0 && bottom <= host.ActualHeight + 1, "The footer was clipped on a shorter display.");
+
+            work.Height = (int)(600 * scale);
+            appWindow.Move(position);
+            await UntilAsync(() => appWindow.Size.Height > 340 * scale && scroll.ScrollableHeight == 0);
+            Check(body.XamlRoot.RasterizationScale == scale, "The test relied on a DPI change.");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
+    private static async Task WindowHeightFollowsContent(Grid root)
+    {
+        ControlTestTrace.Begin();
+        var extra = new Border { Height = 96 };
+        var filters = new Expander { Header = "More filters", Content = extra };
+        var layout = new DialogLayout { Title = "Find", Content = filters, PrimaryButtonText = "Find" };
+        Check(!layout.AutoSizeWindowHeight, "An owned window must keep its requested height by default.");
+        layout.AutoSizeWindowHeight = true;
+        var heightAtReveal = 0;
+        var presenter = new DialogPresenter(root, (handle, cloak) =>
+        {
+            if (!cloak)
+            {
+                heightAtReveal = AppWindow.GetFromWindowId(Win32Interop.GetWindowIdFromWindow(handle)).Size.Height;
+            }
+
+            return DialogWindowNative.SetCloaked(handle, cloak);
+        });
+        foreach (var mode in new[] { DialogWindowMode.Modal, DialogWindowMode.Modeless })
+        {
+            filters.IsExpanded = false;
+            heightAtReveal = 0;
+            var opened = NextOpen(layout);
+            var result = presenter.ShowWindowAsync(layout, new Size(440, 480), mode);
+            await WaitForOpenAsync(opened, result);
+            try
+            {
+                var window = AppWindow.GetFromWindowId(layout.XamlRoot.ContentIslandEnvironment.AppWindowId);
+                var scale = layout.XamlRoot.RasterizationScale;
+                var viewport = (ScrollViewer)VisualTreeHelper.GetChild(layout, 0);
+                var body = (ScrollViewer)viewport.FindName("PART_Body");
+                var work = DisplayArea.GetFromWindowId(window.Id, DisplayAreaFallback.Nearest).WorkArea;
+                var limit = Math.Min((int)Math.Ceiling(480 * scale), work.Height);
+                await UntilAsync(() => filters.ActualHeight > 0 && window.Size.Height < limit);
+                var collapsed = window.Size;
+                Check(heightAtReveal == collapsed.Height,
+                    $"The collapsed window appeared at {heightAtReveal} pixels before settling at {collapsed.Height}.");
+                filters.IsExpanded = true;
+                await UntilAsync(() => window.Size.Height >= collapsed.Height + 90 * scale && body.ScrollableHeight == 0);
+                var expanded = window.Size;
+                filters.IsExpanded = false;
+                await UntilAsync(() => window.Size.Height == collapsed.Height);
+                Check(window.Size.Width == expanded.Width, "Collapsing filters changed the window width.");
+                filters.IsExpanded = true;
+                await UntilAsync(() => window.Size.Height == expanded.Height && body.ScrollableHeight == 0);
+
+                // The native sizing loop retains its original height across width changes.
+                var handle = Win32Interop.GetWindowFromWindowId(window.Id);
+                const uint enterSizeMove = 0x0231;
+                const uint exitSizeMove = 0x0232;
+                SendMessage(handle, enterSizeMove, 0, 0);
+                var narrower = expanded.Width - (int)(32 * scale);
+                window.Resize(new SizeInt32(narrower, expanded.Height));
+                extra.Height = 140;
+                await UntilAsync(() => extra.ActualHeight == 140 && window.Size.Width == narrower);
+                Check(window.Size.Height == expanded.Height, "The dialog resized during a width drag.");
+                window.Resize(new SizeInt32(narrower - 1, expanded.Height));
+                SendMessage(handle, exitSizeMove, 0, 0);
+                await UntilAsync(() => window.Size.Height > expanded.Height);
+                extra.Height = 96;
+                window.Resize(new SizeInt32(expanded.Width, window.Size.Height));
+                await UntilAsync(() => window.Size.Height == expanded.Height);
+
+                extra.Height = 1000;
+                await UntilAsync(() => window.Size.Height == limit && body.ScrollableHeight > 0);
+                extra.Height = 96;
+                await UntilAsync(() => window.Size.Height == expanded.Height && body.ScrollableHeight == 0);
+                var previous = layout.ActualHeight;
+                var manual = expanded.Height + (int)(24 * scale);
+                window.Resize(new SizeInt32(expanded.Width, manual));
+                await UntilAsync(() => layout.ActualHeight > previous + 20);
+                filters.IsExpanded = false;
+                await UntilAsync(() => filters.ActualHeight < 90);
+                Check(window.Size.Height == manual && layout.ActualHeight > previous + 20,
+                    "Content changes overrode a manual height adjustment.");
+            }
+            finally
+            {
+                InvokeButton(layout, "PART_CloseButton");
+                await result.WaitAsync(TimeSpan.FromSeconds(10));
+            }
+        }
+    }
+
     [DynamicWindowsRuntimeCast(typeof(ResourceDictionary))]
+    [DynamicWindowsRuntimeCast(typeof(Grid))]
     private async Task ImplicitDialogStyleCanHideCancel(Grid root)
     {
         ControlTestTrace.Begin();
@@ -2122,6 +2520,7 @@ public partial class App : Application
         try
         {
             var dialog = new Dialog("Styled", "Message", "OK");
+            dialog.Resources["ContentDialogPadding"] = new Thickness(18);
             var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             dialog.Opened += (_, _) => opened.TrySetResult();
             var result = new DialogPresenter(root).ShowAsync(dialog);
@@ -2129,6 +2528,13 @@ public partial class App : Application
             try
             {
                 Check(dialog.CloseButtonText == string.Empty, "Cancel overrode the implicit application style.");
+                var commandSpace = (Grid)FindVisual(dialog, element => element.Name == "CommandSpace")!;
+                dialog.Body = new TextBox();
+                Check(commandSpace.Padding == new Thickness(18), "Switching to a form replaced the app's custom padding.");
+                dialog.FooterPadding = new Thickness(24, 12, 24, 12);
+                Check(commandSpace.Padding == dialog.FooterPadding, "Explicit button padding did not take precedence.");
+                dialog.ClearValue(Dialog.FooterPaddingProperty);
+                Check(commandSpace.Padding == new Thickness(18), "Clearing the override lost the app's custom padding.");
                 dialog.CloseButtonText = "Back";
                 Check(dialog.CloseButtonText == "Back", "The implicit style overrode an explicit label.");
                 dialog.ClearValue(ContentDialog.CloseButtonTextProperty);
@@ -2332,6 +2738,9 @@ public partial class App : Application
 
     [LibraryImport("user32.dll", EntryPoint = "PostMessageW")]
     private static partial int PostMessage(nint window, uint message, nuint wParam, nint lParam);
+
+    [LibraryImport("user32.dll", EntryPoint = "SendMessageW")]
+    private static partial nint SendMessage(nint window, uint message, nuint wParam, nint lParam);
 
     private sealed class TestStrings : IStringResourceLoader
     {

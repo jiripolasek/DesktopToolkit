@@ -2,11 +2,31 @@
     x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.DialogExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <StackPanel Spacing="8">
+    <StackPanel x:Name="SampleLayout" Spacing="12">
+        <TextBlock
+            x:Name="PresetSummary"
+            Style="{ThemeResource BodyStrongTextBlockStyle}"
+            TextWrapping="Wrap" />
         <Button
             AutomationProperties.AutomationId="ShowAppDialogButton"
             Click="ShowDialog_Click"
             Content="Create preset" />
-        <TextBlock x:Name="ResultText" AutomationProperties.LiveSetting="Polite" />
+        <TextBlock
+            x:Name="ResultText"
+            AutomationProperties.AutomationId="DialogExampleResult"
+            AutomationProperties.LiveSetting="Polite"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            TextWrapping="Wrap" />
+        <StackPanel x:Name="SampleOptions">
+            <CheckBox
+                x:Name="RightAlignButtons"
+                AutomationProperties.AutomationId="PresetRightAlignButtonsCheckBox"
+                Content="Right-align buttons" />
+            <CheckBox
+                x:Name="CompactButtonPadding"
+                AutomationProperties.AutomationId="PresetCompactButtonPaddingCheckBox"
+                Content="Compact button padding"
+                ToolTipService.ToolTip="Use 12 DIPs above and below the buttons and keep 24 DIPs at the sides." />
+        </StackPanel>
     </StackPanel>
 </Page>

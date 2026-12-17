@@ -39,6 +39,7 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 [TemplatePart(Name = "PART_Actions", Type = typeof(Grid))]
 [TemplateVisualState(Name = "CompactHeader", GroupName = "HeaderStates")]
 [TemplateVisualState(Name = "SeparatedHeader", GroupName = "HeaderStates")]
+[TemplateVisualState(Name = "UntitledForm", GroupName = "HeaderStates")]
 public sealed partial class DialogLayout : ContentControl
 {
     /// <summary>Identifies the <see cref="Title"/> dependency property.</summary>
@@ -142,6 +143,18 @@ public sealed partial class DialogLayout : ContentControl
     public static readonly DependencyProperty ErrorForegroundProperty = DependencyProperty.Register(
         nameof(ErrorForeground), typeof(Brush), typeof(DialogLayout), new PropertyMetadata(null));
 
+    /// <summary>Identifies the <see cref="AutoSizeWindowHeight"/> dependency property.</summary>
+    public static readonly DependencyProperty AutoSizeWindowHeightProperty = DependencyProperty.Register(
+        nameof(AutoSizeWindowHeight), typeof(bool), typeof(DialogLayout), new PropertyMetadata(false, OnPresentationChanged));
+
+    /// <summary>Identifies the <see cref="AutoSizeWindowWidth"/> dependency property.</summary>
+    public static readonly DependencyProperty AutoSizeWindowWidthProperty = DependencyProperty.Register(
+        nameof(AutoSizeWindowWidth), typeof(bool), typeof(DialogLayout), new PropertyMetadata(false));
+
+    /// <summary>Identifies the <see cref="PreferredWidth"/> dependency property.</summary>
+    public static readonly DependencyProperty PreferredWidthProperty = DependencyProperty.Register(
+        nameof(PreferredWidth), typeof(double), typeof(DialogLayout), new PropertyMetadata(double.NaN));
+
     /// <summary>Identifies the <see cref="WindowTitle"/> dependency property.</summary>
     public static readonly DependencyProperty WindowTitleProperty = DependencyProperty.Register(
         nameof(WindowTitle), typeof(string), typeof(DialogLayout), new PropertyMetadata(null, OnPresentationChanged));
@@ -176,7 +189,11 @@ public sealed partial class DialogLayout : ContentControl
 
     /// <summary>Identifies the <see cref="StretchButtons"/> dependency property.</summary>
     public static readonly DependencyProperty StretchButtonsProperty = DependencyProperty.Register(
-        nameof(StretchButtons), typeof(bool), typeof(DialogLayout), new PropertyMetadata(false, OnButtonLayoutChanged));
+        nameof(StretchButtons), typeof(bool), typeof(DialogLayout), new PropertyMetadata(true, OnButtonLayoutChanged));
+
+    /// <summary>Identifies the <see cref="FooterPadding"/> dependency property.</summary>
+    public static readonly DependencyProperty FooterPaddingProperty = DependencyProperty.Register(
+        nameof(FooterPadding), typeof(Thickness), typeof(DialogLayout), new PropertyMetadata(new Thickness(24)));
 
     /// <summary>Identifies the <see cref="DefaultButtonStyle"/> dependency property.</summary>
     public static readonly DependencyProperty DefaultButtonStyleProperty = DependencyProperty.Register(
@@ -386,7 +403,8 @@ public sealed partial class DialogLayout : ContentControl
         set => this.SetValue(IsHorizontalScrollEnabledProperty, value);
     }
 
-    /// <summary>Gets or sets the field to focus when the dialog opens.</summary>
+    /// <summary>Gets or sets the control to focus when the dialog opens.</summary>
+    /// <remarks>By default, focus goes to the first focusable content, the default button, or the first available action, in that order.</remarks>
     public Control? InitialFocusElement
     {
         [DynamicWindowsRuntimeCast(typeof(Control))]
@@ -414,6 +432,30 @@ public sealed partial class DialogLayout : ContentControl
         [DynamicWindowsRuntimeCast(typeof(Brush))]
         get => (Brush?)this.GetValue(ErrorForegroundProperty);
         set => this.SetValue(ErrorForegroundProperty, value);
+    }
+
+    /// <summary>Gets or sets whether an owned window fits its height to the dialog content. Defaults to false.</summary>
+    /// <remarks>The requested height is the maximum. Manually changing the height stops automatic sizing for this opening.</remarks>
+    public bool AutoSizeWindowHeight
+    {
+        get => (bool)this.GetValue(AutoSizeWindowHeightProperty);
+        set => this.SetValue(AutoSizeWindowHeightProperty, value);
+    }
+
+    /// <summary>Gets or sets whether to fit an owned window to its content width when it opens.</summary>
+    /// <remarks>The requested width is the maximum. A positive <see cref="PreferredWidth"/> takes precedence.</remarks>
+    public bool AutoSizeWindowWidth
+    {
+        get => (bool)this.GetValue(AutoSizeWindowWidthProperty);
+        set => this.SetValue(AutoSizeWindowWidthProperty, value);
+    }
+
+    /// <summary>Gets or sets the preferred layout width in DIPs for both presentations.</summary>
+    /// <remarks>Set before showing the dialog. The presenter limits the width to the available space and requested maximum. Defaults to NaN.</remarks>
+    public double PreferredWidth
+    {
+        get => (double)this.GetValue(PreferredWidthProperty);
+        set => this.SetValue(PreferredWidthProperty, value);
     }
 
     /// <summary>Gets or sets the native window caption. Null uses the formatted heading.</summary>
@@ -477,12 +519,19 @@ public sealed partial class DialogLayout : ContentControl
         set => this.SetValue(BodyPaddingProperty, value);
     }
 
-    /// <summary>Gets or sets whether footer buttons use equal-width columns like a WinUI content dialog.</summary>
+    /// <summary>Gets or sets whether footer buttons use equal-width columns. Defaults to true.</summary>
     /// <remarks>A single button occupies the trailing half. Narrow layouts stack the buttons.</remarks>
     public bool StretchButtons
     {
         get => (bool)this.GetValue(StretchButtonsProperty);
         set => this.SetValue(StretchButtonsProperty, value);
+    }
+
+    /// <summary>Gets or sets the space around the button row. Defaults to 24 DIPs on all sides.</summary>
+    public Thickness FooterPadding
+    {
+        get => (Thickness)this.GetValue(FooterPaddingProperty);
+        set => this.SetValue(FooterPaddingProperty, value);
     }
 
     /// <summary>Gets or sets the style applied to the default action.</summary>
@@ -610,6 +659,7 @@ public sealed partial class DialogLayout : ContentControl
     protected override Size ArrangeOverride(Size finalSize)
     {
         var arranged = base.ArrangeOverride(finalSize);
+        this._severityIcon?.Align(this._heading, this._subtitle, this._message);
         this.UpdateVerticalScrolling();
         return arranged;
     }
@@ -670,18 +720,24 @@ public sealed partial class DialogLayout : ContentControl
         }
     }
 
+    [DynamicWindowsRuntimeCast(typeof(UIElement))]
     internal void NotifyOpened()
     {
-        if (!DialogBody.TryFocus(this.InitialFocusElement, this.SelectAllOnOpen))
+        // Follow ContentDialog's focus order after any explicit override.
+        var focused = DialogBody.TryFocus(this.InitialFocusElement, this.SelectAllOnOpen)
+            || DialogBody.TryFocusFirst(this._bodyContent ?? this._content, this.SelectAllOnOpen)
+            || DialogBody.TryFocus(this.GetDefaultButton())
+            || DialogBody.TryFocusFirst(this._actions ?? this._footer);
+        if (this._layoutViewport is { ScrollableHeight: > 0 } viewport)
         {
-            if (this._layoutViewport is { ScrollableHeight: > 0 } viewport)
+            if (!focused)
             {
                 viewport.Focus(FocusState.Programmatic);
                 viewport.ChangeView(null, 0, null, true);
             }
-            else
+            else if (FocusManager.GetFocusedElement(this.XamlRoot) is UIElement target)
             {
-                this.GetDefaultButton()?.Focus(FocusState.Programmatic);
+                target.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
             }
         }
 
@@ -904,7 +960,12 @@ public sealed partial class DialogLayout : ContentControl
         if (this._header is not null)
         {
             var hasHeading = this._heading?.Visibility == Visibility.Visible || this._subtitle?.Visibility == Visibility.Visible;
-            VisualStateManager.GoToState(this, showContent && hasHeading ? "SeparatedHeader" : "CompactHeader", false);
+            var state = !showContent ? "CompactHeader" : hasHeading ? "SeparatedHeader" : "UntitledForm";
+            if (!VisualStateManager.GoToState(this, state, false) && state == "UntitledForm")
+            {
+                // Older templates only define CompactHeader and SeparatedHeader.
+                VisualStateManager.GoToState(this, "CompactHeader", false);
+            }
         }
     }
 

@@ -76,7 +76,7 @@ public sealed class DialogPresenter
     }
 
     /// <summary>Shows the standardized layout in an owned modal window. The requested size is in DIPs.</summary>
-    /// <remarks>The owner HWND must belong to the caller's UI thread.</remarks>
+    /// <remarks>The owner HWND must belong to the caller's UI thread. With <see cref="DialogLayout.AutoSizeWindowHeight"/>, the height is a maximum.</remarks>
     /// <exception cref="InvalidOperationException">The owner has no desktop window or the dialog cannot be revealed.</exception>
     public Task<ContentDialogResult> ShowWindowAsync(DialogLayout layout, Size initialSize)
     {
@@ -85,7 +85,7 @@ public sealed class DialogPresenter
 
     /// <summary>Shows the layout in an owned window and returns its result when the window closes.</summary>
     /// <param name="layout">A detached layout to present.</param>
-    /// <param name="initialSize">The requested window size in DIPs.</param>
+    /// <param name="initialSize">The requested window size in DIPs. With <see cref="DialogLayout.AutoSizeWindowHeight"/>, the height is a maximum.</param>
     /// <param name="mode">Whether the dialog blocks input to its owner.</param>
     /// <remarks>Each open window needs its own layout. The window closes when its owner closes in either mode.</remarks>
     /// <exception cref="InvalidOperationException">The owner has no desktop window or the dialog cannot be revealed.</exception>
@@ -319,6 +319,7 @@ public sealed class DialogPresenter
     private async Task<ContentDialogResult> ShowLayoutAsync(DialogLayout layout, XamlRoot root, double maxWidth)
     {
         var host = new Border { Child = layout };
+        var preferredWidth = layout.PreferredWidth is > 0 and < double.PositiveInfinity ? layout.PreferredWidth : (double?)null;
         var dialog = new ContentDialog { Content = host };
         dialog.Resources["ContentDialogPadding"] = new Thickness(0);
         dialog.Resources["ContentDialogSeparatorThickness"] = new Thickness(0);
@@ -341,8 +342,8 @@ public sealed class DialogPresenter
         {
             host.MaxHeight = Math.Max(0, sender.Size.Height - 32);
             var width = Math.Min(maxWidth, Math.Max(0, sender.Size.Width - 32));
-            host.MinWidth = Math.Min(320, width);
-            host.MaxWidth = width;
+            host.MaxWidth = Math.Min(preferredWidth ?? width, width);
+            host.MinWidth = Math.Min(preferredWidth ?? 320, width);
         }
 
         void UpdateName()
@@ -666,6 +667,7 @@ public sealed class DialogPresenter
         XamlRoot? captionRoot = null;
         InputNonClientPointerSource? captionInput = null;
         var window = new Window();
+        DialogWindowHeight? autoHeight = null;
         DialogSmokeOverlay? smokeOverlay = null;
         Action? stopFollowingTheme = null;
         var dismissShortcut = new KeyboardAccelerator { Key = VirtualKey.Escape };
@@ -731,6 +733,8 @@ public sealed class DialogPresenter
         {
             closing = true;
             ReturnToOwner();
+            // Start the Windows transition while the last XAML frame is still intact.
+            window.AppWindow.Hide();
         }
 
         void ReturnToOwner()
@@ -765,6 +769,20 @@ public sealed class DialogPresenter
             }
         }
 
+        void UpdateAutoHeight()
+        {
+            if (layout.AutoSizeWindowHeight && layout.IsLoaded)
+            {
+                autoHeight ??= new DialogWindowHeight(window.AppWindow, host.RowDefinitions[1], bodyHost,
+                    initialSize.Height, caption?.Height ?? 0);
+            }
+            else
+            {
+                autoHeight?.Dispose();
+                autoHeight = null;
+            }
+        }
+
         void UpdateWindow()
         {
             if (closing || closed)
@@ -773,6 +791,7 @@ public sealed class DialogPresenter
             }
 
             UpdateSmokeOverlay();
+            UpdateAutoHeight();
             window.Title = layout.WindowTitle ?? layout.FormattedTitle;
             if (caption is not null)
             {
@@ -905,6 +924,7 @@ public sealed class DialogPresenter
         {
             closing = true;
             closed = true;
+            autoHeight?.Dispose();
             RestoreOwnerInput();
             completion.TrySetResult(result);
         }
@@ -918,6 +938,8 @@ public sealed class DialogPresenter
             }
 
             UpdateSmokeOverlay();
+            FitWindowWidth(window.AppWindow, owner, layout, initialSize);
+            UpdateAutoHeight();
             if (revealTimeout is not null)
             {
                 // Rendered is shared by the UI thread, so wait until this layout has loaded.
@@ -942,6 +964,12 @@ public sealed class DialogPresenter
         void RevealWindow(object? sender, object args)
         {
             if (revealTimeout is null || closing || closed)
+            {
+                return;
+            }
+
+            // Wait for the resized frame without delaying the fallback timer.
+            if (!ReferenceEquals(sender, revealTimeout) && autoHeight?.FitContent() == true)
             {
                 return;
             }
@@ -1053,6 +1081,7 @@ public sealed class DialogPresenter
         finally
         {
             StopWaitingForFrame();
+            autoHeight?.Dispose();
             layout.Completed -= Complete;
             layout.PresentationFailed -= Fail;
             layout.PresentationChanged -= UpdateWindow;
@@ -1123,6 +1152,26 @@ public sealed class DialogPresenter
                 Grid.SetColumnSpan(title, Grid.GetColumn(presenter) - Grid.GetColumn(title));
             }
         }
+    }
+
+    private static void FitWindowWidth(AppWindow window, AppWindow owner, DialogLayout layout, Size initialSize)
+    {
+        var width = layout.PreferredWidth;
+        if (width is not (> 0 and < double.PositiveInfinity))
+        {
+            if (!layout.AutoSizeWindowWidth)
+            {
+                return;
+            }
+
+            layout.Measure(new Size(initialSize.Width, double.PositiveInfinity));
+            width = Math.Max(320, layout.DesiredSize.Width);
+        }
+
+        // The layout occupies the client area, while MoveAndResize includes the window frame.
+        var scale = layout.XamlRoot.RasterizationScale;
+        var frame = window.Size.Width - window.ClientSize.Width;
+        PositionWindow(window, owner, scale, new Size(Math.Min(width, initialSize.Width) + frame / scale, initialSize.Height));
     }
 
     private static void PositionWindow(AppWindow window, AppWindow owner, double scale, Size initialSize)

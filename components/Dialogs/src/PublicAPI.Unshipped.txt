@@ -13,6 +13,8 @@ JPSoftworks.DesktopToolkit.Controls.Dialog.ErrorForeground.get -> Microsoft.UI.X
 JPSoftworks.DesktopToolkit.Controls.Dialog.ErrorForeground.set -> void
 JPSoftworks.DesktopToolkit.Controls.Dialog.ErrorMessage.get -> string?
 JPSoftworks.DesktopToolkit.Controls.Dialog.ErrorMessage.set -> void
+JPSoftworks.DesktopToolkit.Controls.Dialog.FooterPadding.get -> Microsoft.UI.Xaml.Thickness
+JPSoftworks.DesktopToolkit.Controls.Dialog.FooterPadding.set -> void
 JPSoftworks.DesktopToolkit.Controls.Dialog.HeaderIconSource.get -> Microsoft.UI.Xaml.Controls.IconSource?
 JPSoftworks.DesktopToolkit.Controls.Dialog.HeaderIconSource.set -> void
 JPSoftworks.DesktopToolkit.Controls.Dialog.HelpButtonCommand.get -> System.Windows.Input.ICommand?
@@ -39,7 +41,13 @@ JPSoftworks.DesktopToolkit.Controls.Dialog.SeverityLabel.set -> void
 JPSoftworks.DesktopToolkit.Controls.Dialog.ShowDismissButton.get -> bool
 JPSoftworks.DesktopToolkit.Controls.Dialog.ShowDismissButton.set -> void
 JPSoftworks.DesktopToolkit.Controls.Dialog.ShowError(string? message) -> void
+JPSoftworks.DesktopToolkit.Controls.Dialog.StretchButtons.get -> bool
+JPSoftworks.DesktopToolkit.Controls.Dialog.StretchButtons.set -> void
 JPSoftworks.DesktopToolkit.Controls.DialogLayout
+JPSoftworks.DesktopToolkit.Controls.DialogLayout.AutoSizeWindowHeight.get -> bool
+JPSoftworks.DesktopToolkit.Controls.DialogLayout.AutoSizeWindowHeight.set -> void
+JPSoftworks.DesktopToolkit.Controls.DialogLayout.AutoSizeWindowWidth.get -> bool
+JPSoftworks.DesktopToolkit.Controls.DialogLayout.AutoSizeWindowWidth.set -> void
 JPSoftworks.DesktopToolkit.Controls.DialogLayout.BodyPadding.get -> Microsoft.UI.Xaml.Thickness
 JPSoftworks.DesktopToolkit.Controls.DialogLayout.BodyPadding.set -> void
 JPSoftworks.DesktopToolkit.Controls.DialogLayout.CanDismiss.get -> bool
@@ -59,6 +67,8 @@ JPSoftworks.DesktopToolkit.Controls.DialogLayout.ErrorMessage.get -> string?
 JPSoftworks.DesktopToolkit.Controls.DialogLayout.ErrorMessage.set -> void
 JPSoftworks.DesktopToolkit.Controls.DialogLayout.FooterBackground.get -> Microsoft.UI.Xaml.Media.Brush?
 JPSoftworks.DesktopToolkit.Controls.DialogLayout.FooterBackground.set -> void
+JPSoftworks.DesktopToolkit.Controls.DialogLayout.FooterPadding.get -> Microsoft.UI.Xaml.Thickness
+JPSoftworks.DesktopToolkit.Controls.DialogLayout.FooterPadding.set -> void
 JPSoftworks.DesktopToolkit.Controls.DialogLayout.HeaderBackground.get -> Microsoft.UI.Xaml.Media.Brush?
 JPSoftworks.DesktopToolkit.Controls.DialogLayout.HeaderBackground.set -> void
 JPSoftworks.DesktopToolkit.Controls.DialogLayout.HeaderIconSource.get -> Microsoft.UI.Xaml.Controls.IconSource?
@@ -80,6 +90,8 @@ JPSoftworks.DesktopToolkit.Controls.DialogLayout.IsPrimaryButtonEnabled.set -> v
 JPSoftworks.DesktopToolkit.Controls.DialogLayout.IsSecondaryButtonEnabled.get -> bool
 JPSoftworks.DesktopToolkit.Controls.DialogLayout.IsSecondaryButtonEnabled.set -> void
 JPSoftworks.DesktopToolkit.Controls.DialogLayout.Opened -> System.EventHandler?
+JPSoftworks.DesktopToolkit.Controls.DialogLayout.PreferredWidth.get -> double
+JPSoftworks.DesktopToolkit.Controls.DialogLayout.PreferredWidth.set -> void
 JPSoftworks.DesktopToolkit.Controls.DialogLayout.PrimaryButtonText.get -> string?
 JPSoftworks.DesktopToolkit.Controls.DialogLayout.PrimaryButtonText.set -> void
 JPSoftworks.DesktopToolkit.Controls.DialogLayout.SecondaryButtonText.get -> string?
@@ -138,6 +150,7 @@ static readonly JPSoftworks.DesktopToolkit.Controls.Dialog.BodyProperty -> Micro
 static readonly JPSoftworks.DesktopToolkit.Controls.Dialog.BodyTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.Dialog.ErrorForegroundProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.Dialog.ErrorMessageProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.Dialog.FooterPaddingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.Dialog.HeaderIconSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.Dialog.HelpButtonCommandParameterProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.Dialog.HelpButtonCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -150,6 +163,9 @@ static readonly JPSoftworks.DesktopToolkit.Controls.Dialog.SeverityForegroundPro
 static readonly JPSoftworks.DesktopToolkit.Controls.Dialog.SeverityLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.Dialog.SeverityProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.Dialog.ShowDismissButtonProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.Dialog.StretchButtonsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.AutoSizeWindowHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.AutoSizeWindowWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.BodyPaddingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.CanDismissProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.CloseButtonTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -159,6 +175,7 @@ static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.DismissButtonTe
 static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.ErrorForegroundProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.ErrorMessageProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.FooterBackgroundProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.FooterPaddingProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.HeaderBackgroundProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.HeaderIconSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.HelpButtonCommandParameterProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -169,6 +186,7 @@ static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.IsBodyScrollEna
 static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.IsHorizontalScrollEnabledProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.IsPrimaryButtonEnabledProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.IsSecondaryButtonEnabledProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.PreferredWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.PrimaryButtonTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.SecondaryButtonTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.DialogLayout.SelectAllOnOpenProperty -> Microsoft.UI.Xaml.DependencyProperty!
