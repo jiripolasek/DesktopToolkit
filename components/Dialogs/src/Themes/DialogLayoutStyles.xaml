@@ -5,4 +5,12 @@
     <Style x:Key="StretchedButtonsDialogLayoutStyle" TargetType="local:DialogLayout">
         <Setter Property="StretchButtons" Value="True" />
     </Style>
+    <Style x:Key="CompactDialogStyle" TargetType="local:Dialog">
+        <Setter Property="StretchButtons" Value="False" />
+        <Setter Property="FooterPadding" Value="24,12" />
+    </Style>
+    <Style x:Key="CompactDialogLayoutStyle" TargetType="local:DialogLayout">
+        <Setter Property="StretchButtons" Value="False" />
+        <Setter Property="FooterPadding" Value="24,12" />
+    </Style>
 </ResourceDictionary>

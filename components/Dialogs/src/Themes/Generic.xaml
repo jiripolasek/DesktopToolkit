@@ -50,9 +50,15 @@
                                 <VisualState x:Name="CompactHeader" />
                                 <VisualState x:Name="SeparatedHeader">
                                     <VisualState.Setters>
-                                        <Setter Target="PART_Header.Padding" Value="24,14,16,12" />
+                                        <Setter Target="PART_Header.Padding" Value="24,16,24,12" />
                                         <Setter Target="PART_Header.BorderThickness" Value="0,0,0,1" />
                                         <Setter Target="PART_Header.Margin" Value="0,0,0,8" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="UntitledForm">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_Header.Padding" Value="24,0,24,0" />
+                                        <Setter Target="PART_Header.MinHeight" Value="28" />
                                     </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
@@ -138,6 +144,7 @@
                                         Visibility="Collapsed" />
                                     <ContentPresenter
                                         x:Name="PART_Content"
+                                        Margin="0,0,0,4"
                                         HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                         VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                                         Content="{TemplateBinding Content}"
@@ -157,14 +164,13 @@
                             <Border
                                 x:Name="PART_Footer"
                                 Grid.Row="3"
-                                Padding="24,12"
+                                Padding="{TemplateBinding FooterPadding}"
                                 Background="{TemplateBinding FooterBackground}"
                                 BorderBrush="{TemplateBinding SeparatorBrush}"
                                 BorderThickness="0,1,0,0">
                                 <Grid x:Name="PART_ActionsLayout">
                                     <Grid
                                         x:Name="PART_Actions"
-                                        HorizontalAlignment="Right"
                                         ColumnSpacing="8"
                                         RowSpacing="8">
                                         <Button

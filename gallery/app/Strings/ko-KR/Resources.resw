@@ -321,6 +321,12 @@
   <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
     <value>행 위에 포인터를 올리면 확인란이 표시됩니다. 폴더를 선택하면 포인터를 다른 곳으로 옮겨도 확인란이 계속 표시됩니다.</value>
   </data>
+  <data name="DialogBuilderExampleTitle" xml:space="preserve">
+    <value>대화 상자 빌더</value>
+  </data>
+  <data name="DialogBuilderExampleDescription" xml:space="preserve">
+    <value>내용, 심각도 및 단추를 선택한 다음 앱 내부와 모달 또는 모달리스 창에서 같은 대화 상자를 비교하세요.</value>
+  </data>
   <data name="DialogLayoutExampleTitle" xml:space="preserve">
     <value>공유 대화 상자 레이아웃</value>
   </data>
@@ -628,7 +634,7 @@
     <value>앱 내부 또는 별도 창에 확인 메시지나 양식을 표시합니다.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter 콘텐츠 확인 양식 모달 모달리스 비모달 창 찾기 레지스트리 필터</value>
+    <value>Dialog DialogLayout DialogPresenter 콘텐츠 확인 양식 모달 모달리스 비모달 창 찾기 레지스트리 필터 대화 상자 빌더</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>WinUI 기본 단추를 사용하려면 Dialog를, 두 호스트에서 같은 제목과 명령을 사용하려면 DialogLayout을 사용합니다. 둘 다 인라인 유효성 검사를 지원합니다.</value>

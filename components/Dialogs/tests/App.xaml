@@ -29,6 +29,31 @@
             <Style x:Key="TestHiddenCancelLayoutStyle" TargetType="controls:DialogLayout">
                 <Setter Property="CloseButtonText" Value="" />
             </Style>
+            <ControlTemplate x:Key="CustomDialogTemplate" TargetType="controls:Dialog">
+                <Grid>
+                    <Grid x:Name="Surface" Padding="{TemplateBinding Padding}">
+                        <ContentControl x:Name="Title" Content="{TemplateBinding Title}" />
+                    </Grid>
+                    <Grid x:Name="CommandSpace" HorizontalAlignment="Center" Padding="{TemplateBinding BorderThickness}" />
+                </Grid>
+            </ControlTemplate>
+            <ControlTemplate x:Key="LegacyHeaderTemplate" TargetType="controls:DialogLayout">
+                <Grid>
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroup x:Name="HeaderStates">
+                            <VisualState x:Name="CompactHeader" />
+                            <VisualState x:Name="SeparatedHeader">
+                                <VisualState.Setters>
+                                    <Setter Target="PART_Header.BorderThickness" Value="0,0,0,1" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateManager.VisualStateGroups>
+                    <Border x:Name="PART_Header">
+                        <TextBlock x:Name="PART_Heading" />
+                    </Border>
+                </Grid>
+            </ControlTemplate>
             <ControlTemplate x:Key="ErrorOnlyTemplate" TargetType="controls:DialogLayout">
                 <TextBlock
                     x:Name="PART_ErrorText"

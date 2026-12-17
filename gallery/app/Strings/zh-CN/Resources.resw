@@ -321,6 +321,12 @@
   <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
     <value>将指针悬停在某一行上可显示复选框。选中文件夹后移开指针，复选框仍会显示。</value>
   </data>
+  <data name="DialogBuilderExampleTitle" xml:space="preserve">
+    <value>对话框生成器</value>
+  </data>
+  <data name="DialogBuilderExampleDescription" xml:space="preserve">
+    <value>选择内容、严重性和按钮，然后比较同一对话框在应用内、模态窗口和非模态窗口中的显示效果。</value>
+  </data>
   <data name="DialogLayoutExampleTitle" xml:space="preserve">
     <value>共享对话框布局</value>
   </data>
@@ -628,7 +634,7 @@
     <value>在应用内或单独的窗口中显示确认提示或表单。</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter 内容 确认 表单 模式 非模式 模态 非模态 窗口 查找 注册表 筛选</value>
+    <value>Dialog DialogLayout DialogPresenter 内容 确认 表单 模式 非模式 模态 非模态 窗口 查找 注册表 筛选 对话框生成器</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>使用 Dialog 可显示原生 WinUI 按钮，使用 DialogLayout 可让两种宿主显示相同的标题和命令。两者都支持内联验证。</value>

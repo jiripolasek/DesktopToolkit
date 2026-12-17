@@ -62,7 +62,7 @@ async Task<string?> PromptForNameAsync(FrameworkElement owner)
 
 The two-argument constructor shows a localized Cancel button and makes it the default. Supplying a primary label makes that action the default. Pass an explicit `ContentDialogButton` as the fifth argument or set `DefaultButton` to choose another action. For asynchronous work in `PrimaryButtonClick`, call `args.GetDeferral()` before awaiting and complete the deferral in a `finally` block.
 
-On either control, set `InitialFocusElement` to the field that should receive focus. Set `SelectAllOnOpen` to `true` to select the contents of a `TextBox` or `PasswordBox` when it receives initial focus. Selection is off by default.
+Focus follows WinUI's `ContentDialog` order. The first focusable element in the content takes priority, followed by the default button and then the first available action. Set `InitialFocusElement` on either control to focus a specific field instead. Set `SelectAllOnOpen` to `true` to select the contents of a `TextBox` or `PasswordBox` when it receives initial focus. Selection is off by default.
 
 ## Shared layout
 
@@ -82,6 +82,7 @@ async Task<ContentDialogResult> ShowReviewAsync(FrameworkElement owner, bool use
         Subject = "quarterly report",
         Subtitle = "PDF document",
         Content = "Check the summary before continuing.",
+        AutoSizeWindowWidth = true,
         PrimaryButtonText = "Continue",
         SecondaryButtonText = "Review later",
         WindowTitle = "Reports",
@@ -96,7 +97,13 @@ async Task<ContentDialogResult> ShowReviewAsync(FrameworkElement owner, bool use
 
 Handle `Opened` for setup after initial focus. `DefaultButton` controls the action invoked by Enter. Use `IsPrimaryButtonEnabled` or `IsSecondaryButtonEnabled` to reflect the current form state.
 
+Set `WindowIconSource` to show an app icon next to `WindowTitle` in the custom window caption. For a full-color logo, use a `BitmapIconSource` with `ShowAsMonochrome` set to `false`. This leaves the severity icon in the heading unchanged.
+
 `ShowAsync(layout)` limits the whole in-app dialog to 548 DIPs wide. Use `ShowAsync(layout, maxWidth: 640)` to change that limit. On `Dialog`, `MaxBodyWidth` and `MaxBodyHeight` limit only the scrolling body and default to 480 and 520 DIPs.
+
+For a form, set `layout.PreferredWidth` before opening it to request the same usable width in both presentations. The layout shrinks to fit the in-app host or the monitor's work area. The presenter treats `maxWidth` or `initialSize.Width` as a limit and adds the native window frame outside the requested layout width.
+
+For a message, leave `PreferredWidth` unset. In-app messages size to their content. Set `AutoSizeWindowWidth` to `true` to measure an owned window's content when it opens, from 320 DIPs up to the requested width. The user can still resize the window.
 
 ### Keeping a form open for correction
 
@@ -148,11 +155,17 @@ layout.ShowSmokeOverlay = true;
 var result = await presenter.ShowWindowAsync(layout, new Size(520, 360));
 ```
 
-For a non-modal Find window, use the same presenter with a separate layout.
+For a non-modal Find window, use the same presenter with a separate layout. Set `AutoSizeWindowHeight` to let the window shrink when you collapse **More filters** and grow when you expand it.
 
 ```csharp
-var result = await presenter.ShowWindowAsync(findLayout, new Size(484, 680), DialogWindowMode.Modeless);
+findLayout.PreferredWidth = 484;
+findLayout.AutoSizeWindowHeight = true;
+var result = await presenter.ShowWindowAsync(findLayout, new Size(484, 736), DialogWindowMode.Modeless);
 ```
+
+An in-app dialog follows its content automatically. An owned window keeps its requested size by default. With `AutoSizeWindowHeight` enabled, both modal and non-modal windows fit the content up to the requested height or the monitor's work area, whichever is smaller. Longer content scrolls.
+
+If **More filters** starts collapsed, the window opens at the smaller height. Pass a height large enough for the expanded form so the window can grow on the first expansion. The width stays the same. Resizing the window vertically by hand stops automatic sizing until the next opening.
 
 Call the presenter on the owner's UI thread after the owner has joined a XAML root. Each root supports one modal presentation at a time, including in-app dialogs. Only one modal window can block an owner, even if it hosts multiple roots. Multiple non-modal windows can stay open alongside a modal presentation. Give each open dialog its own detached layout and await its result before reusing that layout.
 
@@ -227,11 +240,17 @@ For `Dialog`, the native template uses `ContentDialogTopOverlay` for the content
 
 For `DialogLayout`, `Background` covers the content, heading, and window caption. Set `HeaderBackground` to give the heading and caption a separate fill. Use `FooterBackground`, `SeparatorBrush`, `BodyPadding`, and `DefaultButtonStyle` in either host.
 
+Forms and templated content have 24 DIPs of padding on the sides and bottom. The native `Dialog` has 32 DIPs of top padding. A `DialogLayout` form with a heading has 16 DIPs above the heading, both in-app and below a window caption.
+
 ### Button layout
 
-By default, `DialogLayout` groups compact buttons at the trailing edge. Set `layout.StretchButtons = true` to match WinUI's `ContentDialog` layout. Two or three buttons share the row equally. A single button takes the trailing half. Both layouts stack the buttons when space is tight.
+Both `Dialog` and `DialogLayout` stretch the buttons and leave 24 DIPs around the row by default. This applies to messages and forms. In `DialogLayout`, two or three buttons share the row equally, a single button takes the trailing half, and buttons stack in narrow layouts.
 
-To use the packaged style, add this dictionary to `ResourceDictionary.MergedDictionaries` in your page or app.
+Override either setting independently on a dialog or in a style. Set `StretchButtons="False"` to group the buttons at the trailing edge. Set `FooterPadding="24,12"` to keep 24 DIPs at the sides and use 12 DIPs above and below the buttons. The body padding stays the same.
+
+If you replace the native `Dialog` control template, your template controls the spacing and button alignment. Use `{TemplateBinding FooterPadding}` on the button container to honor the dialog's padding setting.
+
+To apply both overrides together, merge this dictionary into your page or app resources.
 
 ```xml
 <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.Dialogs/Themes/DialogLayoutStyles.xaml" />
@@ -241,18 +260,18 @@ To use the packaged style, add this dictionary to `ResourceDictionary.MergedDict
 <controls:DialogLayout
     Title="Export report"
     PrimaryButtonText="Export"
-    Style="{StaticResource StretchedButtonsDialogLayoutStyle}" />
+    Style="{StaticResource CompactDialogLayoutStyle}" />
 ```
 
-You can also set `StretchButtons` in your own style.
+Use `CompactDialogStyle` for the native `Dialog`. To keep stretched buttons with less vertical padding, use just the padding setter in your own style.
 
 ```xml
 <Style x:Key="ReviewDialogStyle" TargetType="controls:DialogLayout">
-    <Setter Property="StretchButtons" Value="True" />
-    <Setter Property="HeaderBackground" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
-    <Setter Property="BodyPadding" Value="32,20" />
+    <Setter Property="FooterPadding" Value="24,12" />
 </Style>
 ```
+
+When upgrading from a preview that grouped `DialogLayout` buttons by default, set `StretchButtons="False"` to keep that alignment. Existing references to `StretchedButtonsDialogLayoutStyle` still work. In a custom template, bind the footer's `Padding` to `{TemplateBinding FooterPadding}` to support the new setter.
 
 Declare `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"` on the containing XAML element. To replace the standard layout, base your template on [Themes/Generic.xaml](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Dialogs/src/Themes/Generic.xaml) and retain the action, dismiss, and body template parts for the behaviors you use. Keep the layout's content in `PART_Content` with bindings to `Content`, `ContentTemplate`, and `ContentTemplateSelector`. For the optional heading controls, use a `Border` named `PART_SeverityIconHost` and two `ButtonBase` elements named `PART_HeaderHelpButton` and `PART_DismissButton`. Keep `Button` for primary, secondary, and close actions so the layout can apply its button styles. The adaptive layout uses the grids `PART_LayoutRoot`, `PART_ActionsLayout`, and `PART_Actions` and the element `PART_BodyContent`.
 

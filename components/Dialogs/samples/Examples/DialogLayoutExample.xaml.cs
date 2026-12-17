@@ -21,6 +21,21 @@ public sealed partial class DialogLayoutExample : Page
     public DialogLayoutExample()
     {
         this.InitializeComponent();
+        this.UpdateSummary(confirmed: false);
+    }
+
+    private void UpdateSummary(bool confirmed)
+    {
+        var extension = this._formatIndex == 1 ? "xlsx" : "pdf";
+        this.FileSummary.Text = $"{this._fileName}.{extension}";
+        var notes = this._includeNotes ? "Report notes included." : "Report notes excluded.";
+        this.ResultText.Text = confirmed ? $"Ready to export. {notes}" : notes;
+    }
+
+    public FrameworkElement TakeSampleControls()
+    {
+        this.SampleLayout.Children.Remove(this.SampleOptions);
+        return this.SampleOptions;
     }
 
     private async void ShowInApp_Click(object sender, RoutedEventArgs args)
@@ -57,22 +72,29 @@ public sealed partial class DialogLayoutExample : Page
                 MaxWidth = 240
             }
         }.ShowAt(field);
+        var size = new Size(428, 480);
         var layout = new DialogLayout
         {
             Title = "Export report",
+            PreferredWidth = size.Width,
             Subtitle = this._fileName,
             Content = form,
             PrimaryButtonText = "Export",
             WindowTitle = "Desktop Toolkit Gallery",
+            WindowIconSource = windowed && this.ShowAppIcon.IsChecked == true
+                ? new BitmapIconSource { UriSource = new Uri("ms-appx:///Assets/Square44x44Logo.png"), ShowAsMonochrome = false }
+                : null,
+            AutoSizeWindowHeight = true,
             HelpButtonCommand = help,
             InitialFocusElement = field,
             SelectAllOnOpen = true
         };
-        if (this.StretchButtons.IsChecked == true)
+        if (this.CompactButtonPadding.IsChecked == true)
         {
-            layout.Style = (Style)this.Resources["StretchedButtonsDialogLayoutStyle"];
+            layout.Style = (Style)this.Resources["CompactDialogLayoutStyle"];
         }
 
+        layout.StretchButtons = this.RightAlignButtons.IsChecked != true;
         field.TextChanged += (_, _) => layout.ShowError(null);
         layout.ValidatePrimaryAsync = _ =>
         {
@@ -91,8 +113,8 @@ public sealed partial class DialogLayoutExample : Page
         try
         {
             result = windowed
-                ? await presenter.ShowWindowAsync(layout, new Size(420, 416))
-                : await presenter.ShowAsync(layout, maxWidth: 420);
+                ? await presenter.ShowWindowAsync(layout, size)
+                : await presenter.ShowAsync(layout, size.Width);
         }
         catch (InvalidOperationException error)
         {
@@ -105,9 +127,7 @@ public sealed partial class DialogLayoutExample : Page
             this._fileName = field.Text.Trim();
             this._formatIndex = format.SelectedIndex;
             this._includeNotes = notes.IsChecked == true;
-            var extension = this._formatIndex == 1 ? "xlsx" : "pdf";
-            var options = this._includeNotes ? "including notes" : "without notes";
-            this.ResultText.Text = $"Ready to export {this._fileName}.{extension} {options}.";
+            this.UpdateSummary(confirmed: true);
         }
         else
         {

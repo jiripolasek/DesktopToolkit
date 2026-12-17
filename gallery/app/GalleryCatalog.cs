@@ -169,10 +169,16 @@ internal sealed class GalleryCatalog
                 GalleryLink.ForComponentSource("Dialogs"),
                 GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.Dialogs"),
             ], [
-                new("DialogLayoutExample", () => new DialogLayoutExample()),
-                new("DialogFindExample", () => new DialogFindExample()),
-                new("DialogSeverityExample", () => new DialogSeverityExample()),
-                new("DialogExample", () => new DialogExample()),
+                new("DialogLayoutExample", () => new DialogLayoutExample(),
+                    preview => ((DialogLayoutExample)preview).TakeSampleControls()),
+                new("DialogFindExample", () => new DialogFindExample(),
+                    preview => ((DialogFindExample)preview).TakeSampleControls(), EstimatedHeight: 300),
+                new("DialogSeverityExample", () => new DialogSeverityExample(),
+                    preview => ((DialogSeverityExample)preview).TakeSampleControls()),
+                new("DialogExample", () => new DialogExample(),
+                    preview => ((DialogExample)preview).TakeSampleControls()),
+                new("DialogBuilderExample", () => new DialogBuilderExample(),
+                    preview => ((DialogBuilderExample)preview).TakeSampleControls(), EstimatedHeight: 560),
             ]),
         new(
             "info-label", "InfoLabel", "\uE946", "JPSoftworks.DesktopToolkit.Controls", [

@@ -86,6 +86,16 @@ public sealed partial class Dialog : ContentDialog
     public static readonly DependencyProperty MaxBodyHeightProperty = DependencyProperty.Register(
         nameof(MaxBodyHeight), typeof(double), typeof(Dialog), new PropertyMetadata(520d));
 
+    /// <summary>Identifies the <see cref="StretchButtons"/> dependency property.</summary>
+    public static readonly DependencyProperty StretchButtonsProperty = DependencyProperty.Register(
+        nameof(StretchButtons), typeof(bool), typeof(Dialog), new PropertyMetadata(true, OnStretchButtonsChanged));
+
+    /// <summary>Identifies the <see cref="FooterPadding"/> dependency property.</summary>
+    public static readonly DependencyProperty FooterPaddingProperty = DependencyProperty.Register(
+        nameof(FooterPadding), typeof(Thickness), typeof(Dialog), new PropertyMetadata(new Thickness(24), OnFooterPaddingChanged));
+
+    private static readonly Thickness CompactPadding = new(24, 12, 24, 12);
+
     private Binding? _defaultCloseBinding;
     private bool _updatingCloseButton;
     private ContentControl? _nativeTitle;
@@ -93,6 +103,7 @@ public sealed partial class Dialog : ContentDialog
     private long _titleTextToken;
     private ContentPresenter? _nativeContent;
     private Grid? _nativeHeadingGrid;
+    private Grid? _nativeCommands;
     private Border? _severityIconHost;
     private DialogSeverityIcon? _severityIcon;
     private ButtonBase? _headerHelp;
@@ -155,6 +166,20 @@ public sealed partial class Dialog : ContentDialog
     {
         get => (bool)this.GetValue(ShowDismissButtonProperty);
         set => this.SetValue(ShowDismissButtonProperty, value);
+    }
+
+    /// <summary>Gets or sets whether to stretch the native buttons across the footer. Defaults to true.</summary>
+    public bool StretchButtons
+    {
+        get => (bool)this.GetValue(StretchButtonsProperty);
+        set => this.SetValue(StretchButtonsProperty, value);
+    }
+
+    /// <summary>Gets or sets the space around the button row. Defaults to 24 DIPs on all sides.</summary>
+    public Thickness FooterPadding
+    {
+        get => (Thickness)this.GetValue(FooterPaddingProperty);
+        set => this.SetValue(FooterPaddingProperty, value);
     }
 
     /// <summary>Gets or sets the dialog body. Use a string for selectable, wrapping message text.</summary>
@@ -222,7 +247,11 @@ public sealed partial class Dialog : ContentDialog
         this.DefaultStyleKey = typeof(Dialog);
         this.InitializeComponent();
         this.BodyHost.BringIntoViewRequested += DialogBody.IncludeFocusVisual;
-        this.Loaded += (_, _) => this.RefreshHeader();
+        this.Loaded += (_, _) =>
+        {
+            this.RefreshHeader();
+            this.UpdatePadding();
+        };
         ElementLifetime.OnDetached(this, () => this.ObserveTitle(null));
         this.Opened += this.OnOpened;
         this.RegisterPropertyChangedCallback(CloseButtonTextProperty, (_, _) => this.RefreshCloseButton());
@@ -282,8 +311,10 @@ public sealed partial class Dialog : ContentDialog
 
     /// <inheritdoc/>
     [DynamicWindowsRuntimeCast(typeof(ContentControl))]
+    [DynamicWindowsRuntimeCast(typeof(Grid))]
     [DynamicWindowsRuntimeCast(typeof(Border))]
     [DynamicWindowsRuntimeCast(typeof(ButtonBase))]
+    [DynamicWindowsRuntimeCast(typeof(Style))]
     protected override void OnApplyTemplate()
     {
         if (this._headerDismiss is not null)
@@ -296,6 +327,12 @@ public sealed partial class Dialog : ContentDialog
         this._severityIcon = null;
         base.OnApplyTemplate();
         this._nativeTitle = this.GetTemplateChild("Title") as ContentControl;
+        // A custom template can reuse WinUI part names while owning its spacing and bindings.
+        var stockTemplate = Application.Current.Resources.TryGetValue("DefaultContentDialogStyle", out var resource)
+            && resource is Style style && ReferenceEquals(this.Template, DialogStyles.FindSetter(style, TemplateProperty)?.Value);
+        this._nativeCommands = stockTemplate ? this.GetTemplateChild("CommandSpace") as Grid : null;
+        this.UpdatePadding();
+        this.UpdateButtonAlignment();
         this._nativeContent = null;
         this._severityIconHost = this.GetTemplateChild("PART_SeverityIconHost") as Border;
         this._headerHelp = this.GetTemplateChild("PART_HeaderHelpButton") as ButtonBase;
@@ -456,15 +493,60 @@ public sealed partial class Dialog : ContentDialog
         }
     }
 
+    private string? Message => this.BodyTemplate is null ? this.Body as string : null;
+
+    private static void OnStretchButtonsChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        ((Dialog)sender).UpdateButtonAlignment();
+    }
+
+    private void UpdateButtonAlignment()
+    {
+        if (this._nativeCommands is { } commands)
+        {
+            commands.HorizontalAlignment = this.StretchButtons ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
+        }
+    }
+
+    private static void OnFooterPaddingChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        ((Dialog)sender).UpdatePadding();
+    }
+
+    [DynamicWindowsRuntimeCast(typeof(Grid))]
+    private void UpdatePadding()
+    {
+        if (this._nativeCommands is not { } commands)
+        {
+            return;
+        }
+
+        // Preserve an app's native padding override unless it specifies footer padding separately.
+        if (this.Resources.TryGetValue("ContentDialogPadding", out var value) && value is Thickness padding && padding != CompactPadding)
+        {
+            commands.Padding = this.ReadLocalValue(FooterPaddingProperty) == DependencyProperty.UnsetValue
+                && DialogStyles.FindSetter(this, FooterPaddingProperty) is null ? padding : this.FooterPadding;
+            return;
+        }
+
+        commands.Padding = this.FooterPadding;
+        var form = this.Message is null && this.Body is not null;
+        if (this._nativeTitle is { } title && VisualTreeHelper.GetParent(title) is Grid surface)
+        {
+            surface.Padding = form ? new Thickness(24, 32, 24, 24) : CompactPadding;
+        }
+    }
+
     private static void OnBodyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var dialog = (Dialog)sender;
-        var message = dialog.BodyTemplate is null ? dialog.Body as string : null;
+        var message = dialog.Message;
         var content = message is null ? dialog.Body : null;
         dialog.MessageText.Text = message ?? string.Empty;
         dialog.MessageText.Visibility = string.IsNullOrEmpty(message) ? Visibility.Collapsed : Visibility.Visible;
         dialog.BodyHost.Content = content;
         dialog.BodyHost.Visibility = content is null ? Visibility.Collapsed : Visibility.Visible;
+        dialog.UpdatePadding();
     }
 
     private static void OnErrorChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -521,6 +603,7 @@ public sealed partial class Dialog : ContentDialog
     {
         this.RefreshCloseButton(recheckStyle: true);
         this.RefreshHeader();
+        this.UpdatePadding();
         if (this.InitialFocusElement is not { } field)
         {
             return;

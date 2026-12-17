@@ -3,6 +3,7 @@
 // ------------------------------------------------------------
 
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -28,26 +29,66 @@ public sealed record DialogFindOptions
 
 public sealed partial class DialogFindExample : Page
 {
-    private readonly DialogLayout _layout;
+    private DialogLayout? _activeLayout;
     private DialogFindOptions _options = new();
 
-    [DynamicWindowsRuntimeCast(typeof(DataTemplate))]
     public DialogFindExample()
     {
         this.InitializeComponent();
-        this._layout = new DialogLayout
-        {
-            Title = "Find in registry",
-            PrimaryButtonText = "Find",
-            WindowTitle = "Desktop Toolkit Gallery",
-            ContentTemplate = (DataTemplate)this.Resources["FindForm"],
-        };
+        this.UpdateScope();
+        this.ResultText.Text = "Expand More filters to try automatic window sizing.";
     }
 
     [DynamicWindowsRuntimeCast(typeof(TextBox))]
     private void Query_Loaded(object sender, RoutedEventArgs args)
     {
-        this._layout.InitialFocusElement = (TextBox)sender;
+        if (this._activeLayout is { } layout)
+        {
+            layout.InitialFocusElement = (TextBox)sender;
+        }
+    }
+
+    public FrameworkElement TakeSampleControls()
+    {
+        this.SampleLayout.Children.Remove(this.SampleOptions);
+        return this.SampleOptions;
+    }
+
+    private void LaunchButtons_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        this.LaunchButtons.Orientation = args.NewSize.Width < 400 ? Orientation.Vertical : Orientation.Horizontal;
+    }
+
+    [DynamicWindowsRuntimeCast(typeof(Grid))]
+    [DynamicWindowsRuntimeCast(typeof(ComboBox))]
+    private void Filters_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        var grid = (Grid)sender;
+        var stacked = args.NewSize.Width < 320;
+        var activity = (ComboBox)grid.Children[0];
+        var modified = (ComboBox)grid.Children[1];
+        Grid.SetColumnSpan(activity, stacked ? 2 : 1);
+        Grid.SetColumnSpan(modified, stacked ? 2 : 1);
+        Grid.SetRow(modified, stacked ? 1 : 0);
+        Grid.SetColumn(modified, stacked ? 0 : 1);
+        grid.RowSpacing = stacked ? 8 : 0;
+    }
+
+    private void UpdateScope()
+    {
+        var scope = this._options.ScopeIndex == 0 ? "Current key and subkeys" : "All hives on this computer";
+        this.ScopeSummary.Text = string.IsNullOrWhiteSpace(this._options.Query)
+            ? scope
+            : $"{scope} - {this._options.Query.Trim()}";
+    }
+
+    private void SetControlsEnabled(bool enabled)
+    {
+        this.IsEnabled = enabled;
+        foreach (var option in this.SampleOptions.Children.OfType<CheckBox>())
+        {
+            option.IsEnabled = enabled;
+        }
     }
 
     private async void ShowInApp_Click(object sender, RoutedEventArgs args)
@@ -62,43 +103,69 @@ public sealed partial class DialogFindExample : Page
 
     private async void ShowModelessWindow_Click(object sender, RoutedEventArgs args)
     {
-        // Only this example needs to wait before reusing its layout.
-        this.IsEnabled = false;
+        // Keep the rest of the Gallery available while editing this search.
+        this.SetControlsEnabled(false);
+        this.ResultText.Text = "Close the modeless window to start another search.";
         try
         {
             await this.ShowAsync(DialogWindowMode.Modeless);
         }
         finally
         {
-            this.IsEnabled = true;
+            this.SetControlsEnabled(true);
         }
     }
 
+    [DynamicWindowsRuntimeCast(typeof(DataTemplate))]
     private async Task ShowAsync(DialogWindowMode? windowMode)
     {
         var draft = this._options with { };
-        this._layout.Content = draft;
-        this._layout.ShowSmokeOverlay = this.DimOwner.IsChecked == true;
+        var size = new Size(484, 736);
+        // Give each host its own controls and automation peers.
+        var layout = new DialogLayout
+        {
+            Title = "Find in registry",
+            PreferredWidth = size.Width,
+            PrimaryButtonText = "Find",
+            WindowTitle = "Desktop Toolkit Gallery",
+            AutoSizeWindowHeight = true,
+            ContentTemplate = (DataTemplate)this.Resources["FindForm"],
+            Content = draft,
+            StretchButtons = this.RightAlignButtons.IsChecked != true,
+            WindowIconSource = windowMode.HasValue && this.ShowAppIcon.IsChecked == true
+                ? new BitmapIconSource { UriSource = new Uri("ms-appx:///Assets/Square44x44Logo.png"), ShowAsMonochrome = false }
+                : null,
+            ShowSmokeOverlay = this.DimOwner.IsChecked == true
+        };
+        if (this.CompactButtonPadding.IsChecked == true)
+        {
+            layout.FooterPadding = new Thickness(24, 12, 24, 12);
+        }
+
         var presenter = new DialogPresenter(this);
         ContentDialogResult result;
+        this._activeLayout = layout;
         try
         {
             result = windowMode is { } mode
-                ? await presenter.ShowWindowAsync(this._layout, new Size(484, 680), mode)
-                : await presenter.ShowAsync(this._layout);
+                ? await presenter.ShowWindowAsync(layout, size, mode)
+                : await presenter.ShowAsync(layout, size.Width);
         }
         catch (InvalidOperationException error)
         {
             this.ResultText.Text = error.Message;
             return;
         }
+        finally
+        {
+            this._activeLayout = null;
+        }
 
         if (result == ContentDialogResult.Primary)
         {
             this._options = draft;
-            var scope = draft.ScopeIndex == 0 ? "the current key and subkeys" : "all hives";
-            var query = string.IsNullOrWhiteSpace(draft.Query) ? "filters only" : draft.Query.Trim();
-            this.ResultText.Text = $"Search configured for {scope} ({query}).";
+            this.UpdateScope();
+            this.ResultText.Text = "Search settings applied to the preview.";
         }
         else
         {

@@ -321,6 +321,12 @@
   <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
     <value>Wijs een rij aan om het selectievakje weer te geven. Selecteer de map en verplaats de aanwijzer. Het selectievakje blijft zichtbaar.</value>
   </data>
+  <data name="DialogBuilderExampleTitle" xml:space="preserve">
+    <value>Dialoogvensterontwerper</value>
+  </data>
+  <data name="DialogBuilderExampleDescription" xml:space="preserve">
+    <value>Kies de inhoud, de ernst en de knoppen. Vergelijk hetzelfde dialoogvenster in de app en in modale of niet-modale vensters.</value>
+  </data>
   <data name="DialogLayoutExampleTitle" xml:space="preserve">
     <value>Gedeelde dialoogvensterindeling</value>
   </data>
@@ -628,7 +634,7 @@
     <value>Toon een bevestiging of formulier in de app of in een apart venster.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter inhoud bevestiging formulier modaal niet-modaal venster zoeken register filters</value>
+    <value>Dialog DialogLayout DialogPresenter inhoud bevestiging formulier modaal niet-modaal venster zoeken register filters Dialoogvensterontwerper</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>Gebruik Dialog voor standaardknoppen van WinUI of DialogLayout voor dezelfde kop en opdrachten op beide locaties. Beide ondersteunen directe invoercontrole.</value>

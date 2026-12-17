@@ -13,9 +13,11 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 internal sealed class DialogSeverityIcon
 {
-    private const double IconSize = 20;
-    private const double IconSpacing = 8;
+    private const double IconSize = 40;
+    private const double HeadingHeight = 32;
+    private const double IconSpacing = 16;
 
+    private readonly TranslateTransform _offset = new();
     private readonly FontIcon _informationIcon;
     private readonly FontIcon _successIcon;
     private readonly FontIcon _warningIcon;
@@ -33,12 +35,13 @@ internal sealed class DialogSeverityIcon
         this._successIcon = new FontIcon { Glyph = "\uE930", FontSize = IconSize, Style = (Style)resources["DialogSuccessIconStyle"] };
         this._warningIcon = new FontIcon { Glyph = "\uE7BA", FontSize = IconSize, Style = (Style)resources["DialogWarningIconStyle"] };
         this._errorIcon = new FontIcon { Glyph = "\uEA39", FontSize = IconSize, Style = (Style)resources["DialogErrorIconStyle"] };
+        var inset = (HeadingHeight - IconSize) / 2;
         this.View = new Grid
         {
             Width = IconSize,
-            Margin = new Thickness(0, 0, IconSpacing, 0),
-            // Center on the visible text of the first heading line, including wrapped titles.
-            Height = 32,
+            Height = IconSize,
+            Margin = new Thickness(0, inset, IconSpacing, inset),
+            RenderTransform = this._offset,
             VerticalAlignment = VerticalAlignment.Top,
             Children =
             {
@@ -46,7 +49,7 @@ internal sealed class DialogSeverityIcon
                 this._successIcon,
                 this._warningIcon,
                 this._errorIcon,
-                new Viewbox { MaxWidth = IconSize, MaxHeight = IconSize, Child = this._customIcon },
+                new Viewbox { Child = this._customIcon },
             },
         };
         this.View.Resources.MergedDictionaries.Add(resources);
@@ -56,6 +59,23 @@ internal sealed class DialogSeverityIcon
     internal Grid View { get; }
 
     internal static Thickness MessageIndent => new(IconSize + IconSpacing, 0, 0, 0);
+
+    internal void Align(TextBlock? title, TextBlock? subtitle, TextBlock? message)
+    {
+        if (title is not { Visibility: Visibility.Visible, ActualHeight: > 0 })
+        {
+            this._offset.Y = 0;
+            return;
+        }
+
+        var last = message is { Visibility: Visibility.Visible } ? message
+            : subtitle is { Visibility: Visibility.Visible } ? subtitle : title;
+        var height = last.TransformToVisual(title).TransformPoint(default).Y + last.ActualHeight;
+        // Approximate the cap height of the title for this preview.
+        this._offset.Y = height > IconSize
+            ? (IconSize - title.FontSize) / 2
+            : (height - title.ActualHeight) / 2;
+    }
 
     internal static bool HasIcon(DialogSeverity severity, IconSource? source)
     {

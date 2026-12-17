@@ -19,6 +19,7 @@
   <Folder Name="/components/Dialogs/">
     <Project Path="components/Dialogs/src/JPSoftworks.DesktopToolkit.Controls.Dialogs.csproj"><Platform Project="*" /></Project>
     <Project Path="components/Dialogs/samples/JPSoftworks.DesktopToolkit.Controls.Dialogs.Samples.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/Dialogs/dev/JPSoftworks.DesktopToolkit.Controls.Dialogs.DevApp.csproj"><Platform Project="*" /></Project>
     <Project Path="components/Dialogs/tests/JPSoftworks.DesktopToolkit.Controls.Dialogs.ControlTests.csproj"><Platform Project="*" /></Project>
   </Folder>
   <Folder Name="/components/HexEditor/">

@@ -321,6 +321,12 @@
   <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
     <value>Survolez une ligne pour afficher sa case à cocher. Sélectionnez le dossier, puis éloignez le pointeur pour que la case reste visible.</value>
   </data>
+  <data name="DialogBuilderExampleTitle" xml:space="preserve">
+    <value>Créateur de boîtes de dialogue</value>
+  </data>
+  <data name="DialogBuilderExampleDescription" xml:space="preserve">
+    <value>Choisissez le contenu, le niveau de gravité et les boutons. Comparez la même boîte de dialogue dans l’application et dans des fenêtres modales ou non modales.</value>
+  </data>
   <data name="DialogLayoutExampleTitle" xml:space="preserve">
     <value>Disposition commune des boîtes de dialogue</value>
   </data>
@@ -628,7 +634,7 @@
     <value>Affichez une confirmation ou un formulaire dans l’application ou dans une fenêtre distincte.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter contenu confirmation formulaire modal non modal fenêtre recherche registre filtres</value>
+    <value>Dialog DialogLayout DialogPresenter contenu confirmation formulaire modal non modal fenêtre recherche registre filtres Créateur de boîtes de dialogue</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>Utilisez Dialog pour les boutons natifs de WinUI ou DialogLayout pour afficher le même titre et les mêmes commandes dans les deux hôtes. Les deux prennent en charge la validation dans le formulaire.</value>

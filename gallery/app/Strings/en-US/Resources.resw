@@ -321,6 +321,12 @@
   <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
     <value>Hover over a row to reveal its checkbox. Select the folder and move the pointer away to keep the checkbox visible.</value>
   </data>
+  <data name="DialogBuilderExampleTitle" xml:space="preserve">
+    <value>Dialog builder</value>
+  </data>
+  <data name="DialogBuilderExampleDescription" xml:space="preserve">
+    <value>Choose the content, severity and buttons, then compare the same dialog in the app and in modal or modeless windows.</value>
+  </data>
   <data name="DialogLayoutExampleTitle" xml:space="preserve">
     <value>Shared dialog layout</value>
   </data>
@@ -628,7 +634,7 @@
     <value>Show a confirmation or form in the app or in a separate window.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter content confirmation form modal modeless non-modal window find registry filters</value>
+    <value>Dialog DialogLayout DialogPresenter content confirmation form modal modeless non-modal window find registry filters builder DialogBuilderExample tester</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>Use Dialog for native WinUI buttons or DialogLayout for the same heading and commands in both hosts. Both support inline validation.</value>

@@ -321,6 +321,12 @@
   <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
     <value>Pasa el puntero por encima de una fila para ver su casilla. Selecciona la carpeta y aparta el puntero para que la casilla siga visible.</value>
   </data>
+  <data name="DialogBuilderExampleTitle" xml:space="preserve">
+    <value>Diseñador de diálogos</value>
+  </data>
+  <data name="DialogBuilderExampleDescription" xml:space="preserve">
+    <value>Elige el contenido, la gravedad y los botones. Compara el mismo diálogo en la aplicación y en ventanas modales o no modales.</value>
+  </data>
   <data name="DialogLayoutExampleTitle" xml:space="preserve">
     <value>Diseño compartido de cuadros de diálogo</value>
   </data>
@@ -628,7 +634,7 @@
     <value>Muestra una confirmación o un formulario en la aplicación o en una ventana independiente.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter contenido confirmación formulario modal no modal ventana buscar registro filtros</value>
+    <value>Dialog DialogLayout DialogPresenter contenido confirmación formulario modal no modal ventana buscar registro filtros Diseñador de diálogos</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>Usa Dialog para los botones nativos de WinUI o DialogLayout para compartir el encabezado y los comandos entre ambos contenedores. Los dos admiten la validación en el formulario.</value>

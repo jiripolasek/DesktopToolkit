@@ -7,6 +7,7 @@ using JPSoftworks.DesktopToolkit.Controls;
 using JPSoftworks.DesktopToolkit.Localization;
 using Microsoft.UI;
 using Microsoft.UI.Dispatching;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
@@ -100,6 +101,7 @@ public partial class App : Application
         var layout = new DialogLayout
         {
             Title = "Export",
+            AutoSizeWindowHeight = true,
             Content = field,
             InitialFocusElement = field,
             PrimaryButtonText = "Save"
@@ -118,12 +120,16 @@ public partial class App : Application
 
         var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         layout.Opened += (_, _) => opened.TrySetResult();
-        var result = presenter.ShowWindowAsync(layout, new Size(460, 360));
+        var result = presenter.ShowWindowAsync(layout, new Size(460, 480));
         await WaitForOpenAsync(opened.Task, result);
         var child = Win32Interop.GetWindowFromWindowId(layout.XamlRoot.ContentIslandEnvironment.AppWindowId);
+        var window = AppWindow.GetFromWindowId(layout.XamlRoot.ContentIslandEnvironment.AppWindowId);
+        await UntilAsync(() => window.Size.Height < 480 * layout.XamlRoot.RasterizationScale,
+            "The dialog did not fit the initial field.");
+        var initialHeight = window.Size.Height;
         const uint GwOwner = 4;
         Require(GetWindow(child, GwOwner) == owner && IsWindowEnabled(owner) == 0, "Expected an owned modal window.");
-        Require(!layout.StretchButtons, "The default layout unexpectedly stretched the buttons.");
+        Require(layout.StretchButtons && layout.FooterPadding == new Thickness(24), "The default footer layout changed.");
         Require(FindElement(layout, "CloseButton") is Button { Content: "Cancel", Visibility: Visibility.Visible },
             "The default layout did not show the localized Cancel action.");
         var save = FindElement(layout, "PrimaryButton") as Button ?? throw new InvalidOperationException("Missing Save action.");
@@ -133,6 +139,7 @@ public partial class App : Application
             "The failed validation did not show an error and re-enable Save.");
         Require(!result.IsCompleted && layout.IsLoaded && field.Text == "Draft" && IsWindowEnabled(owner) == 0,
             "The rejected draft closed the window or released the owner.");
+        await UntilAsync(() => window.Size.Height > initialHeight, "The dialog did not grow for the error.");
 
         field.Text = "Report";
         Invoke(save);
@@ -150,10 +157,17 @@ public partial class App : Application
             Source = new Uri("ms-appx:///JPSoftworks.DesktopToolkit.Controls.Dialogs/Themes/DialogLayoutStyles.xaml")
         };
         root.Resources.MergedDictionaries.Add(styles);
-        var layout = new DialogLayout { Style = (Style)root.Resources["StretchedButtonsDialogLayoutStyle"] };
+        var dialog = new Dialog { Style = (Style)root.Resources["CompactDialogStyle"] };
+        dialog.ApplyTemplate();
+        Require(!dialog.StretchButtons && dialog.FooterPadding == new Thickness(24, 12, 24, 12),
+            "The native compact style did not group the buttons and reduce vertical padding.");
+        var layout = new DialogLayout { Style = (Style)root.Resources["CompactDialogLayoutStyle"] };
         root.Children.Add(layout);
         layout.ApplyTemplate();
-        Require(layout.StretchButtons, "The documented style did not stretch the buttons.");
+        Require(!layout.StretchButtons && layout.FooterPadding == new Thickness(24, 12, 24, 12),
+            "The compact layout style did not group the buttons and reduce vertical padding.");
+        layout.Style = (Style)root.Resources["StretchedButtonsDialogLayoutStyle"];
+        Require(layout.StretchButtons && layout.FooterPadding == new Thickness(24), "The stretched layout style did not restore the defaults.");
         root.Children.Remove(layout);
         root.Resources.MergedDictionaries.Remove(styles);
     }

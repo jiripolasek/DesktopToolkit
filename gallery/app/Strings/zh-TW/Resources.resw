@@ -321,6 +321,12 @@
   <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
     <value>將指標移至某一列上方可顯示核取方塊。選取資料夾後移開指標，核取方塊仍會顯示。</value>
   </data>
+  <data name="DialogBuilderExampleTitle" xml:space="preserve">
+    <value>對話方塊產生器</value>
+  </data>
+  <data name="DialogBuilderExampleDescription" xml:space="preserve">
+    <value>選擇內容、嚴重性和按鈕，然後比較同一個對話方塊在應用程式內、強制回應視窗和非強制回應視窗中的顯示效果。</value>
+  </data>
   <data name="DialogLayoutExampleTitle" xml:space="preserve">
     <value>共用對話方塊版面配置</value>
   </data>
@@ -628,7 +634,7 @@
     <value>在應用程式內或獨立的視窗中顯示確認提示或表單。</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter 內容 確認 表單 強制回應 非強制回應 視窗 尋找 登錄 篩選</value>
+    <value>Dialog DialogLayout DialogPresenter 內容 確認 表單 強制回應 非強制回應 視窗 尋找 登錄 篩選 對話方塊產生器</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>使用 Dialog 可顯示原生 WinUI 按鈕，使用 DialogLayout 可讓兩種呈現方式共用相同的標題和命令。兩者都支援內嵌驗證。</value>

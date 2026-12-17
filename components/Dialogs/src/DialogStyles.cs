@@ -10,7 +10,6 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 internal static class DialogStyles
 {
-    [DynamicWindowsRuntimeCast(typeof(Setter))]
     [DynamicWindowsRuntimeCast(typeof(Style))]
     internal static Setter? FindSetter(Control control, DependencyProperty property)
     {
@@ -20,6 +19,12 @@ internal static class DialogStyles
             appliedStyle = resource as Style;
         }
 
+        return FindSetter(appliedStyle, property);
+    }
+
+    [DynamicWindowsRuntimeCast(typeof(Setter))]
+    internal static Setter? FindSetter(Style? appliedStyle, DependencyProperty property)
+    {
         for (var style = appliedStyle; style is not null; style = style.BasedOn)
         {
             foreach (var setter in style.Setters)

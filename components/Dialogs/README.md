@@ -2,13 +2,19 @@
 
 Show native content dialogs and reuse a common layout in an in-app dialog or an owned modal or non-modal window.
 
-Open **Dialogs** in the Desktop Toolkit Gallery to try inline validation, severity and help, and the shared layout. The [Find in registry sample](samples/Examples/DialogFindExample.xaml) shows a larger form with expandable filters. Compare the [modal and non-modal calls](samples/Examples/DialogFindExample.xaml.cs) to see how to keep the Gallery interactive.
+Open **Dialogs > Dialog builder** in the Desktop Toolkit Gallery or run the [standalone tester](dev/). The [builder](samples/Examples/DialogBuilderExample.xaml.cs) lets you compare the same content, severity and buttons in a native dialog, an in-app layout, a modal window and a modeless window. Choose **Reset** to restore the initial settings.
+
+- Set **Preferred width** to **Auto** for content-sized messages, 428-DIP Export forms and 484-DIP Find forms. Choose a width preset to compare the same layout across hosts.
+- Choose **Buttons**, then edit the labels independently of the title. Clear a label to use its suggested text. **Default button** controls the Enter action. **Initial focus** defaults to **Automatic**, which tries the content first, then the default button, then the first available action. Choose **First input** or **Default button** to override it.
+- Open several **Modeless window** previews to compare settings. The builder tracks how many remain open.
+
+In the [Find in registry sample](samples/Examples/DialogFindExample.xaml), toggle **More filters** to see how `AutoSizeWindowHeight` adjusts the height of both [modal and non-modal windows](samples/Examples/DialogFindExample.xaml.cs).
 
 The [Export report sample](samples/Examples/DialogLayoutExample.xaml.cs) uses the same form and validation in both hosts.
 
 | In-app dialog | Owned window |
 | --- | --- |
-| <img src="art/export-report-in-app.png" width="320" alt="The Export report dialog selects the file name on open and places Help and Close beside the heading."> | <img src="art/export-report-window.png" width="409" alt="The same form in a separate window keeps the file name selected and moves Help and Close to the title bar."> |
+| <img src="art/export-report-in-app.png" width="400" alt="The Export report dialog selects the file name on open and places Help and Close beside the heading."> | <img src="art/export-report-window.png" width="400" alt="The same form in a separate window keeps the file name selected and moves Help and Close to the title bar."> |
 
 See the [package guide](src/README.md) for installation and usage, and the [toolkit development guide](../../eng/README.md) for build prerequisites.
 

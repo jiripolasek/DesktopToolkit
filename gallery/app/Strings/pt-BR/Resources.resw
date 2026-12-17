@@ -321,6 +321,12 @@
   <data name="ColumnListViewOverlayExampleDescription" xml:space="preserve">
     <value>Passe o ponteiro sobre uma linha para revelar a caixa de seleção. Selecione a pasta e afaste o ponteiro para manter a caixa visível.</value>
   </data>
+  <data name="DialogBuilderExampleTitle" xml:space="preserve">
+    <value>Criador de caixas de diálogo</value>
+  </data>
+  <data name="DialogBuilderExampleDescription" xml:space="preserve">
+    <value>Escolha o conteúdo, a gravidade e os botões. Compare a mesma caixa de diálogo no aplicativo e em janelas modais ou não modais.</value>
+  </data>
   <data name="DialogLayoutExampleTitle" xml:space="preserve">
     <value>Layout de diálogo compartilhado</value>
   </data>
@@ -628,7 +634,7 @@
     <value>Exiba uma confirmação ou um formulário no aplicativo ou em uma janela separada.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter conteúdo confirmação formulário modal não modal janela localizar registro filtros</value>
+    <value>Dialog DialogLayout DialogPresenter conteúdo confirmação formulário modal não modal janela localizar registro filtros Criador de caixas de diálogo</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>Use Dialog para obter botões nativos do WinUI ou DialogLayout para usar o mesmo título e os mesmos comandos nos dois hosts. Ambos permitem validar os dados no próprio campo.</value>
