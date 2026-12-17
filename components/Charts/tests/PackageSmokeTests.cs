@@ -894,6 +894,7 @@ internal static class PackageSmokeTests
         VerifyTreemapLayouts();
         VerifyRadialGaugeBandContracts();
         VerifyLiveSmoothing();
+        VerifyLiveSmoothing(disableMotion: true);
         VerifyLiveHistoryBoundaries();
         var blue = Color.FromArgb(255, 0, 120, 212);
         var values = new double?[] { 12, -6, null };
@@ -2768,9 +2769,15 @@ internal static class PackageSmokeTests
             (DateTimeOffset)inspect.Invoke(null, [1d, 1d, end, TimeSpan.MaxValue])! == end, "Inspection reaches the exact latest instant");
     }
 
-    private static void VerifyLiveSmoothing()
+    private static void VerifyLiveSmoothing(bool disableMotion = false)
     {
         var graph = new LiveAreaGraph { Interpolation = LiveGraphInterpolation.Smooth };
+        if (disableMotion)
+        {
+            ChartMotion.SetIsEnabled(graph, false);
+        }
+
+        var animationsEnabled = !disableMotion && new Windows.UI.ViewManagement.UISettings().AnimationsEnabled;
         var color = Color.FromArgb(255, 0, 120, 212);
         graph.AddSeries("Signal", color, color);
         var read = typeof(LiveAreaGraph).GetMethod(
@@ -2791,17 +2798,32 @@ internal static class PackageSmokeTests
         var current = At(1000);
         graph.AppendSample(origin.AddMilliseconds(1000), 60);
         var next = At(1001);
-        Assert(At(900) == history && At(1000) == current, "Retargeting the smoothed live plot preserves earlier values and the join");
-        Assert(
-            next > current && current > previous && Math.Abs((next - current) - (current - previous)) < 0.001,
-            "The smoothed live plot carries its slope into a continuing trend");
+        if (animationsEnabled)
+        {
+            Assert(At(900) == history && At(1000) == current, "Retargeting the smoothed live plot preserves earlier values and the join");
+            Assert(
+                next > current && current > previous && Math.Abs((next - current) - (current - previous)) < 0.001,
+                "The smoothed live plot carries its slope into a continuing trend");
+        }
+        else
+        {
+            Assert(history == 30 && At(900) == history && previous == 30 && current == 30 && At(1000) == 60 && next == 60,
+                "Reduced motion preserves history and applies the new sample immediately");
+        }
 
         var reversal = At(1150);
         graph.AppendSample(origin.AddMilliseconds(1150), 10);
-        Assert(
-            At(1150) == reversal
-            && Enumerable.Range(0, 10).All(index => At(1150 + index * 50) >= 10 && At(1150 + index * 50) <= reversal)
-            && At(1600) == 10, "A reversed trend stays between the plotted value and the new target");
+        if (animationsEnabled)
+        {
+            Assert(
+                At(1150) == reversal
+                && Enumerable.Range(0, 10).All(index => At(1150 + index * 50) >= 10 && At(1150 + index * 50) <= reversal)
+                && At(1600) == 10, "A reversed trend stays between the plotted value and the new target");
+        }
+        else
+        {
+            Assert(At(1149) == 60 && At(1150) == 10 && At(1600) == 10, "Reduced motion applies a reversed trend immediately");
+        }
 
         graph.Interpolation = LiveGraphInterpolation.Eased;
         Assert(At(950) == 30, "Changing the interpolation mode redraws retained samples");

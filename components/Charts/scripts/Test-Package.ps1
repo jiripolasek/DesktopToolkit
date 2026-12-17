@@ -236,10 +236,19 @@ $assets = Get-Content -LiteralPath $assetsPath -Raw | ConvertFrom-Json -AsHashta
 Assert-ConsumerPackages $assets $feed "$id/$version" Jit -Runtime $runtime -OutputDirectory $devExe.DirectoryName `
     -Resources App.xbf, MainWindow.xbf, "$($devExe.BaseName).pri"
 $report = Join-Path $validation 'smoke-results.json'
-Invoke-Check $devExe.FullName @('--smoke-test', ('"' + $report + '"')) -TimeoutSeconds 180
-$results = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
-if (!$results.Passed -or !$results.Checks.Count) { throw "The package smoke checks failed. See $report." }
-Write-Host "Passed $($results.Checks.Count) chart smoke checks."
+& "$root/eng/Invoke-ControlTest.ps1" -Slug charts -Framework (@($assets.project.frameworks.Keys)[0]) -Architecture $Architecture `
+    -AssetsPath $assetsPath -OutputLog $report -Run {
+    param($report)
+    try {
+        Invoke-Check $devExe.FullName @('--smoke-test', ('"' + $report + '"')) -TimeoutSeconds 180
+        $results = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+        if (!$results.Passed -or !$results.Checks.Count) { throw "The package smoke checks failed. See $report." }
+        Write-Host "Passed $($results.Checks.Count) chart smoke checks."
+    } catch {
+        Get-Content -LiteralPath $report -Tail 6 -ErrorAction SilentlyContinue | Write-Host
+        throw
+    }
+}
 Test-Standalone 'net8.0-windows10.0.26100.0' $false
 if ($Flavor -eq 'Aot') {
     Test-Standalone 'net10.0-windows10.0.26100.0' $true
