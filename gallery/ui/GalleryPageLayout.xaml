@@ -1,0 +1,46 @@
+<UserControl
+    x:Class="JPSoftworks.DesktopToolkit.Gallery.UI.GalleryPageLayout"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False"
+    Loaded="OnLoaded"
+    SizeChanged="OnPageSizeChanged">
+    <Grid RowDefinitions="Auto,*">
+        <StackPanel
+            x:Name="PageHeading"
+            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+            MaxWidth="{x:Bind ContentMaxWidth}"
+            Padding="32,8,32,0"
+            HorizontalAlignment="{x:Bind ContentAlignment}">
+            <ContentPresenter HorizontalContentAlignment="Stretch" Content="{x:Bind Header}" />
+            <ContentPresenter HorizontalContentAlignment="Stretch" Content="{x:Bind Toolbar}" />
+        </StackPanel>
+        <Grid x:Name="Viewport" Grid.Row="1">
+            <Border
+                x:Name="AlternateThemeSurface"
+                Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+                IsHitTestVisible="False"
+                Visibility="{x:Bind SurfaceVisibility(Viewport.RequestedTheme), Mode=OneWay}" />
+            <ScrollViewer
+                x:Name="PageScroll"
+                HorizontalScrollMode="Disabled"
+                ViewChanged="OnPageScrollChanged">
+                <StackPanel
+                    x:Name="PageBody"
+                    Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
+                    MaxWidth="{x:Bind ContentMaxWidth}"
+                    Padding="32,0,32,40"
+                    HorizontalAlignment="{x:Bind ContentAlignment}"
+                    Spacing="20">
+                    <TextBlock
+                        x:Name="Description"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        SizeChanged="OnDescriptionSizeChanged"
+                        Text="{x:Bind PageHeader.Description, Mode=OneWay}"
+                        TextWrapping="Wrap" />
+                    <ContentPresenter HorizontalContentAlignment="Stretch" Content="{x:Bind Body}" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

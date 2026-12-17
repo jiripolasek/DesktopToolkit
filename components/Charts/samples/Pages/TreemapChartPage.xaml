@@ -6,16 +6,14 @@
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
     xmlns:examples="using:JPSoftworks.DesktopToolkit.Controls.Demo.Examples"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
-    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
-        <StackPanel
-            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
-            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
-            HorizontalAlignment="Left"
-            Spacing="24">
+    <sample:GalleryPageLayout>
+        <sample:GalleryPageLayout.Header>
             <demo:SamplePageHeader
                 x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/TreemapChartPage"
                 StylingControl="TreemapChart"
                 StylingExample="FolderExample" />
+        </sample:GalleryPageLayout.Header>
+        <StackPanel Spacing="24">
             <sample:ExampleCard
                 x:Name="FolderExample"
                 x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/TreemapChartFolderExample"
@@ -100,5 +98,5 @@
                 <examples:TreemapBudgetExample />
             </sample:ExampleCard>
         </StackPanel>
-    </ScrollViewer>
+    </sample:GalleryPageLayout>
 </Page>

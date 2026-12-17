@@ -30,7 +30,7 @@ public sealed partial class ChartPalettesPage : Page
     public ChartPalettesPage()
     {
         this.InitializeComponent();
-        this.Header.SetPreviewThemeTarget(this.PreviewArea);
+        this.SampleLayout.PageHeader.PreviewThemeTarget = this.SampleLayout.PreviewArea;
         this.FirstPalette.ItemsSource = this.SecondPalette.ItemsSource = ChartSampleOptions.PaletteNames;
         this.FirstPalette.SelectedItem = nameof(ChartPalette.Sunset);
         this.SecondPalette.SelectedItem = nameof(ChartPalette.Papaya);
@@ -40,7 +40,8 @@ public sealed partial class ChartPalettesPage : Page
         this.MarkerShapeBox.ItemsSource = ChartSampleOptions.Names("OptionDefault", "OptionCircle", "OptionSquare", "OptionDiamond", "OptionTriangle");
         this.SelectionModeBox.SelectedIndex = this.MarkerShapeBox.SelectedIndex = this.ScatterDrag.SelectedIndex = 0;
         this.CreateExamples();
-        this.JumpTo.ItemsSource = this._first.Select(item => item.Title).ToArray();
+        this.SampleLayout.PageHeader.SetExampleList(
+            this.SampleLayout.Scroll, this._first.Select(item => item.Title).ToArray(), index => this.Examples.Children[index]);
         this.UpdateInteractions();
         foreach (var picker in new[] { this.HoverEffect, this.SelectionEffect, this.SelectionModeBox, this.ScatterDrag, this.MarkerShapeBox })
         {
@@ -60,15 +61,12 @@ public sealed partial class ChartPalettesPage : Page
         this.Loaded += (_, _) => this.UpdatePalettes();
         this.FirstPalette.SelectionChanged += (_, _) => this.ApplyPalette(this.FirstPalette, this.FirstColors, this._first);
         this.SecondPalette.SelectionChanged += (_, _) => this.ApplyPalette(this.SecondPalette, this.SecondColors, this._second);
-        this.PreviewArea.ActualThemeChanged += (_, _) =>
+        this.SampleLayout.PreviewArea.ActualThemeChanged += (_, _) =>
         {
             this.UpdateSwatches(this.FirstColors, ChartPalette.GetColors(this._first[0].Chart)!);
             this.UpdateSwatches(this.SecondColors, ChartPalette.GetColors(this._second[0].Chart)!);
         };
     }
-
-    private Visibility SurfaceVisibility(ElementTheme theme) =>
-        theme == ElementTheme.Default ? Visibility.Collapsed : Visibility.Visible;
 
     private void CreateExamples()
     {
@@ -231,14 +229,12 @@ public sealed partial class ChartPalettesPage : Page
         var width = args.NewSize.Width;
         var stacked = width < 680;
         this.AppearanceLabel.Visibility = this.InteractionLabel.Visibility = width < 640 ? Visibility.Collapsed : Visibility.Visible;
-        this.JumpTo.PlaceholderText = width < 380 ? ChartStrings.Get("OptionJump") : ChartStrings.Get("OptionJumpTo");
         var narrow = width < 600;
         this.PalettePickers.RowSpacing = narrow ? 8 : 0;
         Grid.SetColumnSpan(this.FirstPicker, narrow ? 2 : 1);
         Grid.SetColumnSpan(this.SecondPicker, narrow ? 2 : 1);
         Grid.SetColumn(this.SecondPicker, narrow ? 0 : 1);
         Grid.SetRow(this.SecondPicker, narrow ? 1 : 0);
-        this.Header.Visibility = args.NewSize.Height < 420 ? Visibility.Collapsed : Visibility.Visible;
         if (this._stacked == stacked)
         {
             return;
@@ -297,18 +293,6 @@ public sealed partial class ChartPalettesPage : Page
     }
 
     private void OnOpenInteractions(object sender, RoutedEventArgs args) => this.Frame?.Navigate(typeof(ChartInteractionsPage));
-
-    private void OnJump(object sender, SelectionChangedEventArgs args)
-    {
-        var index = this.JumpTo.SelectedIndex;
-        if (index >= 0)
-        {
-            var row = this.Examples.Children[index];
-            var y = row.TransformToVisual(this.Examples).TransformPoint(default).Y;
-            this.PageScroll.ChangeView(null, Math.Max(0, y - 8), null, true);
-            this.JumpTo.SelectedIndex = -1;
-        }
-    }
 
     private void OnShowCode(object sender, RoutedEventArgs args)
     {
@@ -632,7 +616,7 @@ public sealed partial class ChartPalettesPage : Page
         {
             swatches.Children.Add(new Border
             {
-                Width = 18, Height = 18, CornerRadius = new CornerRadius(5), Background = palette.CreateBrush(index, this.PreviewArea.ActualTheme),
+                Width = 18, Height = 18, CornerRadius = new CornerRadius(5), Background = palette.CreateBrush(index, this.SampleLayout.PreviewArea.ActualTheme),
             });
         }
     }

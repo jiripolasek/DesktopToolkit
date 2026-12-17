@@ -83,15 +83,11 @@
             </Style>
         </ResourceDictionary>
     </Page.Resources>
-    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
-        <StackPanel
-            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
-            MaxWidth="1200"
-            Padding="{x:Bind controls:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
-            HorizontalAlignment="Left"
-            SizeChanged="OnBodySizeChanged"
-            Spacing="24">
+    <sample:GalleryPageLayout ContentMaxWidth="1200" ContentAlignment="Left" SizeChanged="OnBodySizeChanged">
+        <sample:GalleryPageLayout.Header>
             <controls:SamplePageHeader x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartsOverviewPage" />
+        </sample:GalleryPageLayout.Header>
+        <StackPanel Spacing="24">
             <Grid x:Name="Guides" ColumnSpacing="12" RowSpacing="12" />
             <StackPanel Spacing="12">
                 <TextBlock
@@ -116,5 +112,5 @@
                 <StackPanel x:Name="ScenarioIndex" Style="{StaticResource IndexStyle}" />
             </StackPanel>
         </StackPanel>
-    </ScrollViewer>
+    </sample:GalleryPageLayout>
 </Page>

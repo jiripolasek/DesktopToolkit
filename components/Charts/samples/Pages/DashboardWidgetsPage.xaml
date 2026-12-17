@@ -15,15 +15,12 @@
             <Setter Property="VerticalAlignment" Value="Top" />
         </Style>
     </Page.Resources>
-    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
-        <StackPanel
-            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
-            MaxWidth="1050"
-            Padding="{x:Bind demo:ChartSampleLayout.PagePadding(PageScroll.ViewportWidth), Mode=OneWay}"
-            HorizontalAlignment="Left"
-            Spacing="24">
+    <sample:GalleryPageLayout ContentMaxWidth="1050" ContentAlignment="Left">
+        <sample:GalleryPageLayout.Header>
             <demo:SamplePageHeader
                 x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/DashboardWidgetsPage" />
+        </sample:GalleryPageLayout.Header>
+        <StackPanel Spacing="24">
             <sample:ExampleCard x:Name="WidgetExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/DashboardWidgetsWidgetExample">
                 <Grid
                     x:Name="Tiles"
@@ -233,5 +230,5 @@
                 <HyperlinkButton Content="{x:Bind demo:ChartStrings.Get('BarLink')}" Click="OnOpenBar" />
             </StackPanel>
         </StackPanel>
-    </ScrollViewer>
+    </sample:GalleryPageLayout>
 </Page>

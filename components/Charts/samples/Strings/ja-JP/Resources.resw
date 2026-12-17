@@ -678,12 +678,6 @@
   <data name="OptionFromColor" xml:space="preserve">
     <value>色からグラデーションを生成</value>
   </data>
-  <data name="OptionJumpTo" xml:space="preserve">
-    <value>グラフへ移動</value>
-  </data>
-  <data name="OptionJump" xml:space="preserve">
-    <value>移動</value>
-  </data>
   <data name="OptionBothPalettes" xml:space="preserve">
     <value>両方のパレット</value>
   </data>

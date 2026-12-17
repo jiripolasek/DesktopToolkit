@@ -678,12 +678,6 @@
   <data name="OptionFromColor" xml:space="preserve">
     <value>Verläufe aus einer Farbe erzeugen</value>
   </data>
-  <data name="OptionJumpTo" xml:space="preserve">
-    <value>Zum Diagramm</value>
-  </data>
-  <data name="OptionJump" xml:space="preserve">
-    <value>Gehe zu</value>
-  </data>
   <data name="OptionBothPalettes" xml:space="preserve">
     <value>Beide Paletten</value>
   </data>

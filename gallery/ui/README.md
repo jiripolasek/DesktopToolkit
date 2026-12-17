@@ -12,6 +12,22 @@ Those pages use the shared controls, and the main Gallery also uses them directl
 The separate project prevents a circular reference. The Gallery already references `Charts.Samples`, so putting
 the shared controls in the Gallery app would require `Charts.Samples` to reference the Gallery in return.
 
+## Sample page headers
+
+Use [GalleryPageLayout](GalleryPageLayout.xaml) as the root of each sample page, as in
+[ControlPage](../app/ControlPage.xaml). Supply a `GalleryPageHeader` in `Header` and put the
+examples in a panel in `Body`. The layout owns the full-width scroll viewer, page insets and
+description. It pins the title and commands, switching to a smaller title and icon commands
+when the description scrolls out of view. Use `Toolbar` for controls that must stay visible,
+such as the Web analytics filters. Set `ContentMaxWidth` to limit the content without moving
+the scrollbar away from the edge.
+
+The **Examples** menu appears for two or more examples and stays in the title row when the
+header shrinks. The layout lists direct `ExampleCard` children of the body in display order.
+For custom or deferred examples, call `SetExampleList` with the layout's `Scroll`, titles,
+targets and an optional callback to prepare the selected card before scrolling.
+Use `SetExamples` for pages such as Property grid that display one example at a time.
+
 ## Localization
 
 The Gallery follows the Windows language preference by default and falls back to English.

@@ -678,12 +678,6 @@
   <data name="OptionFromColor" xml:space="preserve">
     <value>从颜色生成渐变</value>
   </data>
-  <data name="OptionJumpTo" xml:space="preserve">
-    <value>跳转到图表</value>
-  </data>
-  <data name="OptionJump" xml:space="preserve">
-    <value>跳转</value>
-  </data>
   <data name="OptionBothPalettes" xml:space="preserve">
     <value>两个调色板</value>
   </data>

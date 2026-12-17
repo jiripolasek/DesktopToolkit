@@ -2,22 +2,11 @@
     x:Class="JPSoftworks.DesktopToolkit.Gallery.ControlPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:JPSoftworks.DesktopToolkit.Gallery"
     xmlns:ui="using:JPSoftworks.DesktopToolkit.Gallery.UI">
-    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
-        <StackPanel
-            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
-            Padding="32,20,32,40"
-            Spacing="24">
+    <ui:GalleryPageLayout x:Name="SampleLayout">
+        <ui:GalleryPageLayout.Header>
             <ui:GalleryPageHeader x:Name="PageHeader" />
-            <ComboBox
-                x:Name="ExamplePicker"
-                HorizontalAlignment="Left"
-                AutomationProperties.AutomationId="GalleryExamplePicker"
-                Header="{x:Bind local:GalleryCatalog.Strings.Get('ExamplePicker.Header'), Mode=OneTime}"
-                SelectionChanged="OnExampleSelected"
-                Visibility="Collapsed" />
-            <StackPanel x:Name="ExampleList" Spacing="24" />
-        </StackPanel>
-    </ScrollViewer>
+        </ui:GalleryPageLayout.Header>
+        <StackPanel x:Name="ExampleList" Spacing="24" />
+    </ui:GalleryPageLayout>
 </Page>

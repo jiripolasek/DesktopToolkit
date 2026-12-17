@@ -6,7 +6,6 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
-using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
@@ -17,7 +16,9 @@ namespace JPSoftworks.DesktopToolkit.Gallery.UI;
 
 public sealed partial class GalleryPageHeader : UserControl
 {
+    private const double NarrowWidth = 520;
     private static readonly ConditionalWeakTable<Page, FrameworkElement> PageIcons = new();
+    private bool _compact;
 
     public event Action<GalleryLinkKind>? LocalLinkInvoked;
 
@@ -102,26 +103,69 @@ public sealed partial class GalleryPageHeader : UserControl
 
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
-        if (this.FindPage() is { } page && PageIcons.TryGetValue(page, out var icon))
+        var page = this.FindPage();
+        if (page is not null && PageIcons.TryGetValue(page, out var icon))
         {
             this.HeaderIcon.Content = icon;
         }
     }
 
+    private void OnHeaderSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        // Reserve room for overflow and the theme switch even with a long title.
+        var width = args.NewSize.Width;
+        this.Heading.MaxWidth = Math.Max(0, width - 120);
+        this.IconBox.Visibility = width < 350 ? Visibility.Collapsed : Visibility.Visible;
+
+        var narrow = width < NarrowWidth;
+        this.ExamplesLabel.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
+        ToolTipService.SetToolTip(this.ExamplesButton, narrow ? this.ExamplesLabel.Text : null);
+
+        var rows = narrow && this.IsExperimental ? 2 : 1;
+        Grid.SetRowSpan(this.IconBox, rows);
+        Grid.SetRowSpan(this.ExamplesButton, rows);
+        Grid.SetRow(this.ExperimentalBadge, narrow ? 1 : 0);
+        Grid.SetColumn(this.ExperimentalBadge, narrow ? 1 : 2);
+        this.ExperimentalBadge.Margin = narrow ? new Thickness(0, 0, 0, 4) : new Thickness(6, 0, 0, 0);
+        this.UpdatePresentation();
+    }
+
+    internal void SetCompact(bool compact)
+    {
+        if (this._compact == compact)
+        {
+            return;
+        }
+
+        this._compact = compact;
+        this.HeaderDivider.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
+        this.UpdatePresentation();
+    }
+
+    private void UpdatePresentation()
+    {
+        var smallTitle = this._compact || this.ActualWidth < NarrowWidth;
+        this.TitleText.FontSize = smallTitle ? 18 : 24;
+        this.IconBox.Width = this.IconBox.Height = smallTitle ? 22 : 28;
+        this.ResourceLinks.DefaultLabelPosition = this._compact || this.ActualWidth < 840
+            ? CommandBarDefaultLabelPosition.Collapsed
+            : CommandBarDefaultLabelPosition.Right;
+    }
+
     public void SetLinks(GalleryLink[] links)
     {
-        var buttons = this.ResourceLinks.Children;
+        var buttons = this.ResourceLinks.PrimaryCommands;
         buttons.Clear();
         var apiIndex = 0;
         foreach (var link in links)
         {
-            var icon = new FontIcon { Glyph = GetLinkGlyph(link.Kind), FontSize = 14 };
-            AutomationProperties.SetAccessibilityView(icon, AccessibilityView.Raw);
-            var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-            content.Children.Add(icon);
-            content.Children.Add(new TextBlock { Text = link.Label });
-            var button = new Button { Content = content };
+            var button = new AppBarButton
+            {
+                Icon = new FontIcon { Glyph = GetLinkGlyph(link.Kind), FontSize = 16 },
+                Label = link.Label,
+            };
             AutomationProperties.SetName(button, link.Label);
+            ToolTipService.SetToolTip(button, link.Label);
             if (link.PackageId is { } packageId && link.Uri is { } packageUri)
             {
                 button.Flyout = this.CreateNuGetFlyout(packageId, packageUri);
@@ -184,7 +228,8 @@ public sealed partial class GalleryPageHeader : UserControl
 
         var flyout = new Flyout
         {
-            Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft,
+            Placement = FlyoutPlacementMode.BottomEdgeAlignedRight,
+            ShouldConstrainToRootBounds = false,
             FlyoutPresenterStyle = (Style)this.Resources["NuGetFlyoutPresenterStyle"],
             Content = content,
         };

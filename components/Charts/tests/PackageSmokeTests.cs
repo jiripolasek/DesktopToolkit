@@ -118,9 +118,16 @@ internal static class PackageSmokeTests
 
                     await Task.Delay(200);
                     Assert(page.IsLoaded && ReferenceEquals(frame.Content, page), $"{theme}: {tag} page loaded");
-                    var viewport = (ScrollViewer)page.FindName(tag == "web-analytics" ? "ReportScroll" : "PageScroll");
+                    var viewport = tag == "settings"
+                        ? (ScrollViewer)page.FindName("PageScroll")
+                        : ((GalleryPageLayout)page.Content).Scroll;
                     Assert(frame.Margin.Right == 0 && viewport.ActualWidth > 0 && Math.Abs(viewport.ActualWidth - frame.ActualWidth) <= 1,
                         $"{theme}: {tag} uses the full width of the frame for scrolling");
+                    if (tag != "settings")
+                    {
+                        await VerifySampleLayoutAsync((GalleryPageLayout)page.Content, tag);
+                    }
+
                     var controls = GetSampleControls((DependencyObject)frame.Content);
                     if (theme == ElementTheme.Light)
                     {
@@ -244,8 +251,7 @@ internal static class PackageSmokeTests
                     else if (tag == "web-analytics")
                     {
                         await VerifyWebAnalyticsAsync((Page)frame.Content);
-                        var reportScroll = (ScrollViewer)((Page)frame.Content).FindName("ReportScroll");
-                        var reportBottom = reportScroll.TransformToVisual(root).TransformPoint(new Point(0, reportScroll.ActualHeight)).Y;
+                        var reportBottom = viewport.TransformToVisual(root).TransformPoint(new Point(0, viewport.ActualHeight)).Y;
                         Assert(
                             frame.Margin.Bottom == 0 && Math.Abs(reportBottom - root.ActualHeight) <= 1,
                             "The Web analytics scrolling viewport reaches the bottom of the gallery");
@@ -369,7 +375,7 @@ internal static class PackageSmokeTests
             await WaitForAsync(() => frame.Content is ChartsOverviewPage { IsLoaded: true, ActualWidth: > 0 });
             var home = (ChartsOverviewPage)frame.Content;
             var guides = (Grid)home.FindName("Guides");
-            Assert(((ScrollViewer)home.FindName("PageScroll")).ScrollableWidth == 0
+            Assert(((GalleryPageLayout)home.Content).Scroll.ScrollableWidth == 0
                 && (home.ActualWidth >= 780 || guides.RowDefinitions.Count == 3), "Overview guides stack at narrow widths");
             var legends = Descendants(guides).OfType<Button>().Single(item => AutomationProperties.GetAutomationId(item) == nameof(ChartLegendsPage));
             var open = (IInvokeProvider)FrameworkElementAutomationPeer.CreatePeerForElement(legends)!.GetPattern(PatternInterface.Invoke)!;
@@ -383,7 +389,7 @@ internal static class PackageSmokeTests
             await WaitForAsync(() => frame.Content is ChartPalettesPage { IsLoaded: true } palettes
                 && Descendants(palettes).OfType<BarChart>().Count(chart => chart.ActualWidth > 0) == 2);
             var comparison = (Page)frame.Content;
-            var scroll = (ScrollViewer)comparison.FindName("PageScroll");
+            var scroll = ((GalleryPageLayout)comparison.Content).Scroll;
             var pair = GetSampleControls(comparison).OfType<BarChart>().ToArray();
             Assert(scroll.ScrollableWidth == 0 && Math.Abs(scroll.ActualWidth - frame.ActualWidth) <= 1
                 && (comparison.ActualWidth >= 680 || Grid.GetRow(pair[1]) > Grid.GetRow(pair[0])),
@@ -449,6 +455,36 @@ internal static class PackageSmokeTests
             Environment.ExitCode = 1;
             Application.Current.Exit();
         }
+    }
+
+    private static async Task VerifySampleLayoutAsync(GalleryPageLayout layout, string tag)
+    {
+        var header = layout.PageHeader;
+        var scroll = layout.Scroll;
+        var description = (TextBlock)layout.FindName("Description");
+        var divider = (Border)header.FindName("HeaderDivider");
+        var picker = (DropDownButton)header.FindName("ExamplesButton");
+        var hasExamples = tag == "palettes" || layout.Body.Children.OfType<ExampleCard>().Count() > 1;
+        var expected = hasExamples ? Visibility.Visible : Visibility.Collapsed;
+        Assert(Math.Abs(header.ActualWidth - layout.Body.ActualWidth) <= 1,
+            $"{tag} keeps the header as wide as the examples");
+        Assert(description.ActualHeight > 0 && description.Text == header.Description && picker.Visibility == expected
+            && divider.Visibility == Visibility.Collapsed, $"{tag} opens with its description and matching example menu");
+
+        if (scroll.ScrollableHeight <= description.ActualHeight + 1)
+        {
+            return;
+        }
+
+        var top = header.TransformToVisual(layout).TransformPoint(default).Y;
+        scroll.ChangeView(null, description.ActualHeight + 1, null, disableAnimation: true);
+        await WaitForAsync(() => divider.Visibility == Visibility.Visible);
+        Assert(Math.Abs(header.TransformToVisual(layout).TransformPoint(default).Y - top) <= 1
+            && picker.Visibility == expected && description.TransformToVisual(scroll).TransformPoint(new Point(0, description.ActualHeight)).Y <= 1,
+            $"{tag} pins the compact header and scrolls the description away");
+        scroll.ChangeView(null, 0, null, disableAnimation: true);
+        await WaitForAsync(() => divider.Visibility == Visibility.Collapsed);
+        Assert(scroll.VerticalOffset == 0 && picker.Visibility == expected, $"{tag} restores the expanded header at the top");
     }
 
     private static void VerifySharedSampleHeader(Page page)
@@ -1433,7 +1469,7 @@ internal static class PackageSmokeTests
         Assert(
             metricGrid.Children.OfType<ToggleButton>().Select(item => (Grid.GetRow(item), Grid.GetColumn(item))).Distinct().Count() == 4,
             "Each overview metric occupies its own grid cell");
-        var workspace = Part<Grid>("Workspace");
+        var workspace = Part<GalleryPageLayout>("Workspace");
         workspace.Width = 610;
         await WaitForAsync(() => Grid.GetRow(Part<Border>("DeviceSurface")) == 1);
         Assert(
@@ -4616,7 +4652,8 @@ internal static class PackageSmokeTests
         {
             var header = controls.OfType<GalleryPageHeader>().Single();
             var themeToggle = (ToggleButton)header.FindName("PreviewThemeToggle");
-            var surface = (Border)page.FindName("AlternateThemeSurface");
+            var layout = (GalleryPageLayout)page.Content;
+            var surface = (Border)layout.FindName("AlternateThemeSurface");
             var comparisons = controls.Where(chart => ChartPalette.GetColors(chart) is not null).ToArray();
             var borders = (CheckBox)page.FindName("ContrastBorders");
             var swatches = (StackPanel)page.FindName("SecondColors");
@@ -4635,7 +4672,7 @@ internal static class PackageSmokeTests
             await WaitForThemeAsync(alternate);
             themeToggle.IsChecked = false;
             await WaitForThemeAsync(theme);
-            Assert(((Grid)page.FindName("PreviewArea")).RequestedTheme == ElementTheme.Default
+            Assert(layout.PreviewArea.RequestedTheme == ElementTheme.Default
                 && first.SelectedItem is "Vivid" && second.SelectedItem is "Sunset" && ChartSelection.GetSelectedIndex(bars) == 1,
                 "Leaving the preview restores the inherited theme and preserves the palette choices and selected series");
             borders.IsChecked = false;

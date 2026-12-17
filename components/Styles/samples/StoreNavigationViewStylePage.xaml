@@ -21,16 +21,15 @@
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </Page.Resources>
-    <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled">
-        <StackPanel
-            Width="{x:Bind PageScroll.ViewportWidth, Mode=OneWay}"
-            Padding="0,0,0,40"
-            Spacing="24">
+    <ui:GalleryPageLayout>
+        <ui:GalleryPageLayout.Header>
             <ui:GalleryPageHeader
                 x:Name="PageHeader"
                 x:Uid="/JPSoftworks.DesktopToolkit.Styles.Samples/Resources/StoreNavigationViewStylePage"
                 ApiNamespace="Microsoft.UI.Xaml.Controls"
                 Glyph="&#xE700;" />
+        </ui:GalleryPageLayout.Header>
+        <StackPanel Spacing="24">
             <ui:ExampleCard
                 x:Name="NavigationExample"
                 x:Uid="/JPSoftworks.DesktopToolkit.Styles.Samples/Resources/StoreNavigationViewStyleNavigationExample">
@@ -91,5 +90,5 @@
                 </Grid>
             </ui:ExampleCard>
         </StackPanel>
-    </ScrollViewer>
+    </ui:GalleryPageLayout>
 </Page>
