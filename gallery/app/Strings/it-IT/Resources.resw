@@ -333,6 +333,12 @@
   <data name="DialogLayoutExampleDescription" xml:space="preserve">
     <value>Cancella il nome del file e scegli Export per provare la convalida direttamente nel modulo, nella raccolta o in una finestra modale.</value>
   </data>
+  <data name="DialogSubjectExampleTitle" xml:space="preserve">
+    <value>Titolo e oggetto</value>
+  </data>
+  <data name="DialogSubjectExampleDescription" xml:space="preserve">
+    <value>Apri la finestra di dialogo per vedere il nome dell’elemento in carattere normale accanto al titolo. Svuota il campo Subject e riapri la finestra per confrontare i risultati.</value>
+  </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>Ricerca nel Registro di sistema</value>
   </data>
@@ -634,7 +640,7 @@
     <value>Mostra una conferma o un modulo nell’app o in una finestra separata.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter contenuto conferma modulo modale non modale finestra ricerca registro filtri Creazione di finestre di dialogo</value>
+    <value>Dialog DialogLayout DialogPresenter contenuto conferma modulo modale non modale finestra ricerca registro filtri Creazione di finestre di dialogo Titolo e oggetto</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>Usa Dialog per i pulsanti nativi di WinUI oppure DialogLayout per condividere l’intestazione e i comandi tra i due contenitori. Entrambi supportano la convalida nel modulo.</value>

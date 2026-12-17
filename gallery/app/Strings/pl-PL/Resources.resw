@@ -333,6 +333,12 @@
   <data name="DialogLayoutExampleDescription" xml:space="preserve">
     <value>Wyczyść nazwę pliku i wybierz „Export”, aby wypróbować sprawdzanie poprawności bezpośrednio w formularzu w galerii lub w oknie modalnym.</value>
   </data>
+  <data name="DialogSubjectExampleTitle" xml:space="preserve">
+    <value>Tytuł i temat</value>
+  </data>
+  <data name="DialogSubjectExampleDescription" xml:space="preserve">
+    <value>Otwórz okno dialogowe. Obok tytułu zobaczysz nazwę elementu zapisaną zwykłą czcionką. Dla porównania wyczyść pole Subject i ponownie otwórz okno.</value>
+  </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>Wyszukiwanie w rejestrze</value>
   </data>
@@ -634,7 +640,7 @@
     <value>Wyświetl potwierdzenie lub formularz w aplikacji albo w osobnym oknie.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter zawartość potwierdzenie formularz modalne niemodalne okno wyszukiwanie rejestr filtry Kreator okien dialogowych</value>
+    <value>Dialog DialogLayout DialogPresenter zawartość potwierdzenie formularz modalne niemodalne okno wyszukiwanie rejestr filtry Kreator okien dialogowych Tytuł i temat</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>Użyj kontrolki Dialog do wyświetlania natywnych przycisków WinUI lub DialogLayout, aby uzyskać ten sam nagłówek i polecenia w obu miejscach. Obie kontrolki obsługują sprawdzanie poprawności w formularzu.</value>

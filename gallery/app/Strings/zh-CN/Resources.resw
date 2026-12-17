@@ -333,6 +333,12 @@
   <data name="DialogLayoutExampleDescription" xml:space="preserve">
     <value>清空文件名并选择“Export”，在组件库或模式窗口中体验内联验证。</value>
   </data>
+  <data name="DialogSubjectExampleTitle" xml:space="preserve">
+    <value>标题和主题</value>
+  </data>
+  <data name="DialogSubjectExampleDescription" xml:space="preserve">
+    <value>打开对话框，查看标题旁以常规字重显示的项目名称。清空 Subject 字段后重新打开对话框，比较两者的区别。</value>
+  </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>在注册表中查找</value>
   </data>
@@ -634,7 +640,7 @@
     <value>在应用内或单独的窗口中显示确认提示或表单。</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter 内容 确认 表单 模式 非模式 模态 非模态 窗口 查找 注册表 筛选 对话框生成器</value>
+    <value>Dialog DialogLayout DialogPresenter 内容 确认 表单 模式 非模式 模态 非模态 窗口 查找 注册表 筛选 对话框生成器 标题和主题</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>使用 Dialog 可显示原生 WinUI 按钮，使用 DialogLayout 可让两种宿主显示相同的标题和命令。两者都支持内联验证。</value>

@@ -89,6 +89,7 @@ public sealed partial class DialogBuilderExample : Page
         this.CloseLabel.Text = string.Empty;
         this.UpdateActions();
         this.TitleInput.Text = DefaultTitle;
+        this.SubjectInput.Text = string.Empty;
         this.MessageInput.Text = "Replacing the preset discards its previous settings.";
         this.RightAlignButtons.IsChecked = false;
         this.CompactButtonPadding.IsChecked = false;
@@ -283,6 +284,7 @@ public sealed partial class DialogBuilderExample : Page
         var layout = new DialogLayout
         {
             Title = this.TitleInput.Text,
+            Subject = this.SubjectInput.Text.Trim(),
             Content = body,
             PreferredWidth = autoWidth ? double.NaN : width,
             AutoSizeWindowWidth = autoWidth,

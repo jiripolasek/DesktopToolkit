@@ -333,6 +333,12 @@
   <data name="DialogLayoutExampleDescription" xml:space="preserve">
     <value>清空檔名並選取「Export」，在元件庫或強制回應視窗中體驗內嵌驗證。</value>
   </data>
+  <data name="DialogSubjectExampleTitle" xml:space="preserve">
+    <value>標題與主旨</value>
+  </data>
+  <data name="DialogSubjectExampleDescription" xml:space="preserve">
+    <value>開啟對話方塊，查看標題旁以一般字重顯示的項目名稱。清空 Subject 欄位後重新開啟對話方塊，比較兩者的差異。</value>
+  </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>在登錄中尋找</value>
   </data>
@@ -634,7 +640,7 @@
     <value>在應用程式內或獨立的視窗中顯示確認提示或表單。</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter 內容 確認 表單 強制回應 非強制回應 視窗 尋找 登錄 篩選 對話方塊產生器</value>
+    <value>Dialog DialogLayout DialogPresenter 內容 確認 表單 強制回應 非強制回應 視窗 尋找 登錄 篩選 對話方塊產生器 標題與主旨</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>使用 Dialog 可顯示原生 WinUI 按鈕，使用 DialogLayout 可讓兩種呈現方式共用相同的標題和命令。兩者都支援內嵌驗證。</value>

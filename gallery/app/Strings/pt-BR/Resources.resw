@@ -333,6 +333,12 @@
   <data name="DialogLayoutExampleDescription" xml:space="preserve">
     <value>Limpe o nome do arquivo e escolha Export para testar a validação no próprio campo, na galeria ou em uma janela modal.</value>
   </data>
+  <data name="DialogSubjectExampleTitle" xml:space="preserve">
+    <value>Título e assunto</value>
+  </data>
+  <data name="DialogSubjectExampleDescription" xml:space="preserve">
+    <value>Abra a caixa de diálogo para ver o nome do item em fonte normal ao lado do título. Limpe o campo Subject e abra a caixa de diálogo novamente para comparar.</value>
+  </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>Localizar no Registro</value>
   </data>
@@ -634,7 +640,7 @@
     <value>Exiba uma confirmação ou um formulário no aplicativo ou em uma janela separada.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter conteúdo confirmação formulário modal não modal janela localizar registro filtros Criador de caixas de diálogo</value>
+    <value>Dialog DialogLayout DialogPresenter conteúdo confirmação formulário modal não modal janela localizar registro filtros Criador de caixas de diálogo Título e assunto</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
     <value>Use Dialog para obter botões nativos do WinUI ou DialogLayout para usar o mesmo título e os mesmos comandos nos dois hosts. Ambos permitem validar os dados no próprio campo.</value>
