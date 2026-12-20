@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -85,6 +85,7 @@
     </Style>
 
     <Style TargetType="controls:LiveAreaGraph">
+        <Setter Property="InspectionHoverDelay" Value="0:0:0" />
         <Setter Property="controls:ChartInspection.HoverDelay" Value="0:0:0" />
         <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
@@ -233,8 +234,14 @@
         </Setter>
     </Style>
 
-    <Style BasedOn="{StaticResource CartesianChartStyle}" TargetType="controls:BarChart" />
-    <Style BasedOn="{StaticResource CartesianChartStyle}" TargetType="controls:LineChart" />
+    <Style BasedOn="{StaticResource CartesianChartStyle}" TargetType="controls:BarChart">
+        <Setter Property="AxisLabelBrush" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="AxisLineBrush" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+    </Style>
+    <Style BasedOn="{StaticResource CartesianChartStyle}" TargetType="controls:LineChart">
+        <Setter Property="AxisLabelBrush" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="AxisLineBrush" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+    </Style>
     <Style TargetType="controls:ChartLegendView">
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Template">
@@ -281,9 +288,17 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <Style BasedOn="{StaticResource CartesianChartStyle}" TargetType="controls:ScatterChart" />
-    <Style BasedOn="{StaticResource CartesianChartStyle}" TargetType="controls:HeatmapChart" />
-    <Style BasedOn="{StaticResource CartesianChartStyle}" TargetType="controls:SpiderChart" />
+    <Style BasedOn="{StaticResource CartesianChartStyle}" TargetType="controls:ScatterChart">
+        <Setter Property="AxisLabelBrush" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="AxisLineBrush" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+    </Style>
+    <Style BasedOn="{StaticResource CartesianChartStyle}" TargetType="controls:HeatmapChart">
+        <Setter Property="AxisLabelBrush" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+    </Style>
+    <Style BasedOn="{StaticResource CartesianChartStyle}" TargetType="controls:SpiderChart">
+        <Setter Property="AxisLabelBrush" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="AxisLineBrush" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+    </Style>
 
     <Style
         x:Key="HierarchyChartStyle"
@@ -313,7 +328,11 @@
     <Style BasedOn="{StaticResource HierarchyChartStyle}" TargetType="controls:TreemapChart" />
     <Style BasedOn="{StaticResource HierarchyChartStyle}" TargetType="controls:IcicleChart" />
     <Style BasedOn="{StaticResource HierarchyChartStyle}" TargetType="controls:SunburstChart" />
-    <Style BasedOn="{StaticResource HierarchyChartStyle}" TargetType="controls:SankeyChart" />
+    <Style BasedOn="{StaticResource HierarchyChartStyle}" TargetType="controls:SankeyChart">
+        <!-- ClearValue must restore the same style default on either property. -->
+        <Setter Property="SelectionUnit" Value="DataPoint" />
+        <Setter Property="controls:ChartSelection.Unit" Value="DataPoint" />
+    </Style>
     <Style BasedOn="{StaticResource CartesianChartStyle}" TargetType="controls:FunnelChart" />
 
     <Style TargetType="controls:VerticalUsageBar">
@@ -480,8 +499,7 @@
                                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                 Style="{StaticResource CaptionTextBlockStyle}"
                                                 TextAlignment="Center"
-                                                TextTrimming="CharacterEllipsis"
-                                                Visibility="Collapsed" />
+                                                TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Grid>

@@ -1,0 +1,40 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.InlineBarsExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
+    <charts:BarChart
+        x:Name="OrdersChart"
+        Height="280"
+        LegendHoverEffect="DimOthers"
+        LegendTapAction="ToggleVisibility"
+        AutomationProperties.Name="Weekday orders by sales channel"
+        Maximum="100"
+        ShowLegend="True">
+        <charts:BarSeries Title="Online" Key="online" LabelPosition="Above">
+            <charts:BarSeries.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Offset="0" Color="#41B9C1" />
+                    <GradientStop Offset="1" Color="#137C91" />
+                </LinearGradientBrush>
+            </charts:BarSeries.Fill>
+            <charts:BarItem Key="mon" Label="Mon" Value="38" />
+            <charts:BarItem Key="tue" Label="Tue" Value="62" />
+            <charts:BarItem Key="wed" Label="Wed" Value="54" />
+            <charts:BarItem Key="thu" Label="Thu" Value="73" />
+            <charts:BarItem Key="fri" Label="Fri" Value="{x:Bind FridayOrders, Mode=OneWay}" />
+        </charts:BarSeries>
+        <charts:BarSeries
+            Title="In store"
+            Key="store"
+            Fill="#9673DA"
+            FillMode="{x:Bind StoreMode(OutlineStore), Mode=OneWay}"
+            StrokeThickness="2">
+            <charts:BarItem Value="54" />
+            <charts:BarItem Value="45" />
+            <charts:BarItem Value="68" />
+            <charts:BarItem Value="51" />
+            <charts:BarItem Value="66" />
+        </charts:BarSeries>
+    </charts:BarChart>
+</Page>

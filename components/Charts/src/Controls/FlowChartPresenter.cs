@@ -18,6 +18,7 @@ internal sealed class FlowChartPresenter
 {
     private readonly Control _owner;
     private readonly Canvas _plot;
+    private readonly ChartMark _labels;
     private readonly Action<FlowChartPresenter, Rect> _draw;
     private readonly ChartInspectorPresenter _inspector;
     private readonly AccessibilitySettings _accessibility = new();
@@ -32,11 +33,14 @@ internal sealed class FlowChartPresenter
         this._owner = owner;
         this._seriesHighlight.Owner = owner;
         this._plot = plot;
+        this._labels = new ChartMark(plot, owner);
         this._draw = draw;
         this._inspector = new(
             owner, plot, popup, () => this._marks.Count, this.HitTest, index => this._marks[index].Inspection, this.Highlight,
-            readContext: index => [this._marks[index].Value],
-            series: new(owner, this.SeriesCount, this.HighlightSeries, (hit, point) => this._ribbonAt?.Invoke(point) ?? this._marks[hit].Series));
+            readContext: index => [this.ReadPoint(index)],
+            series: new(owner, this.SeriesCount, this.HighlightSeries, (hit, point) => this._ribbonAt?.Invoke(point) ?? this._marks[hit].Series,
+                pointAt: owner is SankeyChart ? (hit, _) => this.PointAt(hit) : null),
+            linkedIndex: owner is SankeyChart ? this.FindMark : null);
         this._plot.SizeChanged += this.OnSizeChanged;
     }
 
@@ -66,10 +70,33 @@ internal sealed class FlowChartPresenter
         this._inspector.Clear();
     }
 
+    private ChartDataPoint ReadPoint(int index)
+    {
+        var mark = this._marks[index];
+        return mark.Point ?? StagePoint(mark.Value);
+    }
+
+    private static ChartDataPoint StagePoint(ChartContextValue value) =>
+        new(ChartDataPointKind.FunnelStage, value, value.CategoryIndex, null, (value.Item as FunnelChartStage)?.Key);
+
+    private ChartDataPoint? PointAt(int index) =>
+        (uint)index < (uint)this._marks.Count ? this._marks[index].Point : null;
+
+    private int FindMark(ChartDataPoint point)
+    {
+        // Node and link keys have separate namespaces. Unkeyed links retain their source index.
+        return this._marks.FindIndex(mark => mark.Point is { } candidate
+            && candidate.Kind == point.Kind
+            && (point.Key is null ? candidate.Index == point.Index
+                : candidate.Key == point.Key && candidate.SourceKey == point.SourceKey));
+    }
+
     public void Render()
     {
+        var focused = this.PointAt(this._inspector.FocusedIndex);
         this._plot.Children.Clear();
         this._marks.Clear();
+        this._labels.Reset();
         this._seriesHighlight.ClearMarks();
         this._ribbonAt = null;
         this._highlighted = -1;
@@ -87,11 +114,13 @@ internal sealed class FlowChartPresenter
         }
         else
         {
-            this._inspector.Refresh();
+            this._inspector.Refresh(focused is null ? null : this.FindMark(focused));
         }
     }
 
-    public Brush Fill(int index, Brush? brush, ChartAppearance? appearance = null)
+    public bool HighContrast => this._accessibility.HighContrast;
+
+    public Brush Fill(int index, ChartBrush? fill, Brush? brush, ChartAppearance? appearance = null)
     {
         if (this._accessibility.HighContrast)
         {
@@ -99,7 +128,30 @@ internal sealed class FlowChartPresenter
         }
 
         var style = ChartPalette.Resolve(this._owner, appearance);
-        return style.Fade(brush ?? style.CreateBrush(ChartPalette.GetEffectiveColors(this._owner), index, this._owner.ActualTheme, horizontal: true));
+        var palette = style.Palette ?? ChartPalette.GetEffectiveColors(this._owner);
+        var theme = this._owner.ActualTheme;
+        return fill?.CreateBrush(palette, theme) ?? brush ?? style.CreateBrush(palette, index, theme, horizontal: true);
+    }
+
+    private Interior? AddInterior(Path path, int series, ChartAppearance? appearance = null)
+    {
+        var multiplier = ChartPalette.Resolve(this._owner, appearance).FillOpacity;
+        if (path.Fill is null || this._accessibility.HighContrast || multiplier is not < 1)
+        {
+            return null;
+        }
+
+        var interior = new Path
+        {
+            Data = ChartGeometry.Copy(path.Data),
+            Fill = path.Fill,
+            Opacity = path.Opacity * multiplier.Value,
+            IsHitTestVisible = false,
+        };
+        path.Fill = null;
+        this._seriesHighlight.Add(interior, series);
+        this._plot.Children.Add(interior);
+        return new Interior(interior, multiplier.Value);
     }
 
     public void AddMark(
@@ -110,18 +162,43 @@ internal sealed class FlowChartPresenter
         ChartContextValue value,
         double opacity = 1,
         Func<Point, bool>? contains = null,
-        int series = -1)
+        int series = -1,
+        Brush? fadedFill = null,
+        ChartDataPoint? point = null,
+        bool? selected = null)
     {
         var path = new Path { Data = geometry, Fill = fill, Opacity = opacity };
+        var hollow = false;
+        Interior? interior = null;
         if (series >= 0)
         {
             ChartPalette.ApplyOutline(this._owner, path, this._accessibility.HighContrast);
             ChartSelection.ApplyOutline(this._owner, path, series, this._accessibility.HighContrast);
+            hollow = path.Fill is null;
+            if (!hollow && fadedFill is not null)
+            {
+                path.Fill = fadedFill;
+                path.Opacity = opacity = 1;
+            }
+
+            var effect = ChartSelection.GetSelectionEffect(this._owner);
+            if (selected == true && (effect & (ChartSelectionEffect.Emphasize | ChartSelectionEffect.Outline)) != 0)
+            {
+                ChartSelection.ApplyStroke(this._owner, path, ChartSelection.SelectionBrush(this._owner, this.HighContrast), 2, this.HighContrast);
+            }
+            else if (selected == false && (effect & ChartSelectionEffect.DimOthers) != 0)
+            {
+                path.Opacity = opacity *= 0.35;
+            }
+
+            interior = this.AddInterior(path, series);
             this._seriesHighlight.Add(path, series);
         }
 
-        AutomationProperties.SetName(path, inspection.Text);
-        this._marks.Add(new Mark(path, bounds, inspection, value, opacity, contains, series, path.Stroke, path.StrokeThickness));
+        var description = ChartFormatting.Automation(this._owner)?.Invoke(point ?? StagePoint(value), inspection.Text);
+        AutomationProperties.SetName(path, description ?? inspection.Text);
+        this._marks.Add(new Mark(path, bounds, inspection, value, opacity, contains, series, hollow, path.Stroke, path.StrokeThickness,
+            interior, point));
         this._plot.Children.Add(path);
     }
 
@@ -134,25 +211,34 @@ internal sealed class FlowChartPresenter
 
     private int SeriesCount() => this._owner switch
     {
-        SankeyChart { Data: { } data } => data.Nodes.Count,
-        FunnelChart { Data: { } data, Presentation: FunnelChartPresentation.Flow } => Math.Max(1, data.Series.Count),
-        FunnelChart { Data: { } data } => data.Stages.Count,
+        SankeyChart { EffectiveData: { } data } => data.Nodes.Count,
+        FunnelChart { EffectiveData: { } data, Presentation: FunnelChartPresentation.Flow } => Math.Max(1, data.Series.Count),
+        FunnelChart { EffectiveData: { } data } => data.Stages.Count,
         _ => 0,
     };
 
-    public void AddSeriesShape(Geometry geometry, Brush fill, int index)
+    public void AddSeriesShape(Geometry geometry, Brush fill, int index, ChartAppearance? appearance)
     {
         var path = new Path { Data = geometry, Fill = fill, IsHitTestVisible = false };
         ChartPalette.ApplyOutline(this._owner, path, this._accessibility.HighContrast);
         ChartSelection.ApplyOutline(this._owner, path, index, this._accessibility.HighContrast);
         AutomationProperties.SetAccessibilityView(path, AccessibilityView.Raw);
+        this.AddInterior(path, index, appearance);
         this._seriesHighlight.Add(path, index);
         this._plot.Children.Add(path);
     }
 
-    public void AddLabel(string text, double left, double centerY, double width, TextAlignment alignment)
+    public void AddDataLabel(ChartLabel labels, Rect mark, Rect bounds, string? text, Brush? fill,
+        ChartLabelPosition preferred = ChartLabelPosition.Center, bool inside = false)
     {
-        if (width <= 0)
+        this._labels.Label(labels, mark, bounds, text, preferred: preferred, inside: inside,
+            fill: this.HighContrast || ChartPalette.GetHollowWidth(this._owner, false) > 0 ? null : fill);
+    }
+
+    public void AddLabel(string text, double left, double centerY, double width, TextAlignment alignment, double fontSize,
+        int lines = 1, bool backdrop = false, double availableHeight = double.PositiveInfinity, ChartLabel? options = null)
+    {
+        if (width <= 0 || (backdrop && width < fontSize + 8))
         {
             return;
         }
@@ -160,19 +246,52 @@ internal sealed class FlowChartPresenter
         var label = new TextBlock
         {
             Text = text,
-            Width = width,
+            MaxWidth = width,
             TextAlignment = alignment,
+            Padding = backdrop ? new Thickness(4, 1, 4, 2) : default,
             TextTrimming = TextTrimming.CharacterEllipsis,
-            MaxLines = 1,
-            Foreground = this._owner.Foreground,
+            MaxLines = lines,
+            Foreground = !this.HighContrast && options?.TextColor is { } color ? new SolidColorBrush(color) : this._owner.Foreground,
             FontFamily = this._owner.FontFamily,
-            FontSize = this._owner.FontSize,
+            FontSize = fontSize,
             IsHitTestVisible = false,
         };
         AutomationProperties.SetAccessibilityView(label, AccessibilityView.Raw);
         label.Measure(new Size(width, double.PositiveInfinity));
-        Canvas.SetLeft(label, left);
-        Canvas.SetTop(label, centerY - label.DesiredSize.Height / 2);
+        var size = label.DesiredSize;
+        if (size.Height > availableHeight)
+        {
+            return;
+        }
+
+        var x = alignment switch
+        {
+            TextAlignment.Right => left + width - size.Width,
+            TextAlignment.Center => left + (width - size.Width) / 2,
+            _ => left,
+        };
+        var top = centerY - size.Height / 2;
+        if (backdrop)
+        {
+            var surface = new Border
+            {
+                Background = this.HighContrast
+                    ? new SolidColorBrush(this._settings.UIElementColor(UIElementType.Window))
+                    : new SolidColorBrush(HierarchyChartPalette.Surface(this._owner.ActualTheme)) { Opacity = 0.82 },
+                Width = size.Width,
+                Height = size.Height,
+                CornerRadius = new CornerRadius(3),
+                IsHitTestVisible = false,
+            };
+            AutomationProperties.SetAccessibilityView(surface, AccessibilityView.Raw);
+            Canvas.SetLeft(surface, x);
+            Canvas.SetTop(surface, top);
+            this._plot.Children.Add(surface);
+        }
+
+        Canvas.SetLeft(label, x);
+        Canvas.SetTop(label, top);
+        this._labels.Reserve(new Rect(x, top, size.Width, size.Height));
         this._plot.Children.Add(label);
     }
 
@@ -202,18 +321,20 @@ internal sealed class FlowChartPresenter
             var previous = this._marks[this._highlighted];
             previous.Path.Stroke = previous.Stroke;
             previous.Path.StrokeThickness = previous.StrokeThickness;
-            previous.Path.Opacity = previous.Opacity * (previous.Series < 0 ? 1 : this._seriesHighlight.GetOpacity(previous.Series));
+            previous.SetHighlight(false, previous.Series < 0 ? 1 : this._seriesHighlight.GetOpacity(previous.Series));
         }
 
         this._highlighted = (uint)index < (uint)this._marks.Count ? index : -1;
         if (this._highlighted >= 0)
         {
             var mark = this._marks[this._highlighted];
-            mark.Path.Stroke = mark.Path.Fill is null ? mark.Stroke : this._owner.Foreground;
-            mark.Path.StrokeThickness = mark.Path.Fill is null ? mark.StrokeThickness + 1 : 1.5;
-            mark.Path.Opacity = 1;
+            mark.Path.Stroke = mark.Hollow ? mark.Stroke : this._owner.Foreground;
+            mark.Path.StrokeThickness = mark.Hollow ? mark.StrokeThickness + 1 : 1.5;
+            mark.SetHighlight(true, 1);
         }
     }
+
+    private readonly record struct Interior(Path Path, double Opacity);
 
     private sealed record Mark(
         Path Path,
@@ -223,8 +344,21 @@ internal sealed class FlowChartPresenter
         double Opacity,
         Func<Point, bool>? Contains,
         int Series,
+        bool Hollow,
         Brush? Stroke,
-        double StrokeThickness);
+        double StrokeThickness,
+        Interior? Interior,
+        ChartDataPoint? Point)
+    {
+        public void SetHighlight(bool active, double multiplier)
+        {
+            this.Path.Opacity = active && this.Point is null ? 1 : this.Opacity * multiplier;
+            if (this.Interior is { } interior)
+            {
+                interior.Path.Opacity = this.Path.Opacity * interior.Opacity;
+            }
+        }
+    }
 }
 
 internal sealed partial class FlowChartAutomationPeer(Control owner, string className, string nameResourceKey)
@@ -242,6 +376,7 @@ internal sealed partial class FlowChartAutomationPeer(Control owner, string clas
 
     protected override string GetNameCore()
     {
-        return base.GetNameCore() is { Length: > 0 } label ? label : WinUIResourceStrings.Get(nameResourceKey);
+        var label = base.GetNameCore();
+        return string.IsNullOrWhiteSpace(label) ? WinUIResourceStrings.Get(nameResourceKey) : label;
     }
 }

@@ -9,10 +9,16 @@
     <value>Vergelijk gegroepeerde staven, gestapelde totalen of percentages. Wijs een staaf aan of zet de focus op het diagram en gebruik de pijltoetsen om een waarde te bekijken.</value>
   </data>
   <data name="BarChartPage.ApiNotes" xml:space="preserve">
-    <value>Bind een momentopname van het type BarChartData en kies in beide richtingen uit Grouped, Stacked en Stacked100. SegmentCornerRadius rondt de uiteinden van stapels af en SegmentRounding kan elk segment afronden. Gebruik ChartPalette.Colors voor de reekskleuren en InspectionMode om staven, categorieën of reeksen te vergelijken.</value>
+    <value>Declareer balken met BarSeries en BarItem in XAML of bind een momentopname van het type BarChartData. Kies in beide richtingen uit Grouped, Stacked en Stacked100. SegmentCornerRadius rondt de uiteinden van stapels af en SegmentRounding kan elk segment afronden. Gebruik Palette voor de reekskleuren en InspectionMode om staven, categorieën of reeksen te vergelijken.</value>
   </data>
   <data name="BarChartPaletteExample.Header" xml:space="preserve">
     <value>Paletten met kleurverlopen</value>
+  </data>
+  <data name="BarChartInlineExample.Header" xml:space="preserve">
+    <value>Balken declareren in XAML</value>
+  </data>
+  <data name="BarChartInlineExample.Description" xml:space="preserve">
+    <value>Wijzig met de schuifregelaar het aantal online bestellingen op vrijdag. Gebruik de schakelaar om de winkelbalken te omlijnen. Beide instellingen gebruiken eenrichtingsbindingen.</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>CPU-gebruik per logische processor</value>
@@ -78,7 +84,37 @@
     <value>Je eerste grafiek maken</value>
   </data>
   <data name="FirstChart.Description" xml:space="preserve">
-    <value>Voeg het pakket Charts toe aan je WinUI-project. Koppel Data aan een BarChartData-object met in elke reeks één waarde per categorie. In de broncode vind je de XAML-naamruimte en de C#-gegevens.</value>
+    <value>Voeg het pakket Charts toe aan uw WinUI-project. Open de broncode om te zien hoe u deze grafiek volledig in XAML maakt.</value>
+  </data>
+  <data name="ChartApproaches.Text" xml:space="preserve">
+    <value>Gegevens aanleveren</value>
+  </data>
+  <data name="ApproachInline" xml:space="preserve">
+    <value>Direct in XAML</value>
+  </data>
+  <data name="ChartInlineExample.Header" xml:space="preserve">
+    <value>Grafiekelementen declareren in XAML</value>
+  </data>
+  <data name="ChartInlineExample.Description" xml:space="preserve">
+    <value>Verplaats de schuifregelaar om de grafiek bij te werken. Open de broncode om te zien hoe de gegevens en stijlen zijn gedeclareerd.</value>
+  </data>
+  <data name="ApproachInlineDescription" xml:space="preserve">
+    <value>Declareer grafiekelementen in XAML, van losse punten tot geneste takken. Bind waarden en stijlen met x:Bind.</value>
+  </data>
+  <data name="InlineSource" xml:space="preserve">
+    <value>XAML bekijken</value>
+  </data>
+  <data name="ApproachSnapshot" xml:space="preserve">
+    <value>C# en gegevensbinding</value>
+  </data>
+  <data name="ApproachSnapshotDescription" xml:space="preserve">
+    <value>Maak in C# een momentopname met BarChartData. Wijs deze toe aan Data of bind Data aan een eigenschap van het weergavemodel.</value>
+  </data>
+  <data name="ApproachLive" xml:space="preserve">
+    <value>Livegegevens</value>
+  </data>
+  <data name="ApproachLiveDescription" xml:space="preserve">
+    <value>Roep bij elke nieuwe meting AppendSample aan op LiveAreaGraph om een doorlopende geschiedenis te tonen.</value>
   </data>
   <data name="ChartScenarios.Text" xml:space="preserve">
     <value>Grafieken in apps</value>
@@ -90,7 +126,7 @@
     <value>Bronnen bewaken</value>
   </data>
   <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
-    <value>BarChart.Data, BarChartData, BarChartSeries, ChartPalette.Colors, ChartLegend.Placement, ChartSelection.Mode</value>
+    <value>BarChart.Series, BarSeries, BarItem, LineChart.Series, LineSeries, LinePoint, ScatterChart.Series, ScatterSeries, ScatterPoint, BarChart.Data, BarChartData, BarChartSeries, Palette, LegendPlacement, SelectionMode</value>
   </data>
   <data name="ChartInteractionsPage.Title" xml:space="preserve">
     <value>Grafiekinteracties</value>
@@ -99,7 +135,7 @@
     <value>Koppel twee grafieken en selecteer een reeks of punt in beide weergaven.</value>
   </data>
   <data name="ChartInteractionsPage.ApiNotes" xml:space="preserve">
-    <value>ChartInteractionGroup.LinkInspection, ChartSelection.Mode, ChartSelection.Unit, ChartSelection.GetModel, ChartSelectionModel.SelectionChanged</value>
+    <value>ChartInteractionGroup.LinkInspection, SelectionMode, SelectionUnit, SelectedItems, ChartBase.SelectionChanged</value>
   </data>
   <data name="ChartInteractionsExample.Header" xml:space="preserve">
     <value>Verzoeken en responstijd</value>
@@ -121,6 +157,18 @@
   </data>
   <data name="TreemapBudgetExample.Description" xml:space="preserve">
     <value>Selecteer een project om het aandeel in de begroting van 100 miljoen dollar te omlijnen.</value>
+  </data>
+  <data name="SankeyFeedbackExample.Header" xml:space="preserve">
+    <value>Herhaalde artikelcontroles</value>
+  </data>
+  <data name="SankeyFeedbackExample.Description" xml:space="preserve">
+    <value>Selecteer een lint om te zien hoeveel artikelen teruggaan naar de conceptfase voor wijzigingen of opnieuw worden gecontroleerd.</value>
+  </data>
+  <data name="SankeyFeedbackPlacementBox.Header" xml:space="preserve">
+    <value>Positie van retourstromen</value>
+  </data>
+  <data name="SankeyReturnedSlider.Header" xml:space="preserve">
+    <value>Teruggestuurd voor wijzigingen</value>
   </data>
   <data name="SankeyEnergyExample.Header" xml:space="preserve">
     <value>Hernieuwbare elektriciteit (Papaya)</value>
@@ -153,7 +201,7 @@
     <value>Kies een palet per kolom en vergelijk dezelfde gegevens in verschillende grafiektypen.</value>
   </data>
   <data name="ChartPalettesPage.ApiNotes" xml:space="preserve">
-    <value>Gebruik ChartPalette.Colors voor automatische reekskleuren. Gebruik GetColor met ActualTheme van de grafiek voor expliciete kleuren. Heatmaps gebruiken een geordende kleurenschaal.</value>
+    <value>Gebruik Palette voor automatische reekskleuren. Gebruik GetColor met ActualTheme van de grafiek voor expliciete kleuren. Heatmaps gebruiken een geordende kleurenschaal.</value>
   </data>
   <data name="ChartLegendsPage.Title" xml:space="preserve">
     <value>Grafieklegenda's</value>
@@ -162,7 +210,7 @@
     <value>Probeer in een ingebouwde of losse legenda de items over meerdere regels te verdelen of in één kolom te zetten. Wijs een item aan om de bijbehorende reeks of sector te markeren.</value>
   </data>
   <data name="ChartLegendsPage.ApiNotes" xml:space="preserve">
-    <value>Stel ChartLegend.Layout in op de grafiek om de items te rangschikken. ChartLegend.Placement bepaalt de positie van een ingebouwde legenda. Bind voor een losse legenda ChartLegendView.Chart aan de brongrafiek en stel ShowLegend op die grafiek in op False.</value>
+    <value>Stel LegendLayout in op de grafiek om de items te rangschikken. LegendPlacement bepaalt de positie van een ingebouwde legenda. Bind voor een losse legenda ChartLegendView.Chart aan de brongrafiek en stel ShowLegend op die grafiek in op False.</value>
   </data>
   <data name="ChartLegendsBuiltInExample.Header" xml:space="preserve">
     <value>Ingebouwde legenda</value>
@@ -180,7 +228,7 @@
     <value>Toon de huidige meetwaarde in één oogopslag en gebruik het detailvenster van de grafiek voor meer informatie.</value>
   </data>
   <data name="DashboardWidgetsPage.ApiNotes" xml:space="preserve">
-    <value>Vereenvoudig de hele grafiek met ChartAxisAppearance.Presentation. Met ChartAxisOptions kun je nog steeds de numerieke grenzen instellen en de dekking van de labels op één as verlagen. BarSpacing bepaalt de ruimte tussen de kolommen en laat de eerste en laatste kolom tot de rand van het tekengebied reiken.</value>
+    <value>Vereenvoudig de hele grafiek met AxisPresentation. Met ChartAxisOptions kun je nog steeds de numerieke grenzen instellen en de dekking van de labels op één as verlagen. BarSpacing bepaalt de ruimte tussen de kolommen en laat de eerste en laatste kolom tot de rand van het tekengebied reiken.</value>
   </data>
   <data name="DashboardWidgetsWidgetExample.Header" xml:space="preserve">
     <value>Meetwaarden voor geheugen en services</value>
@@ -233,6 +281,18 @@
   <data name="HeatmapChartTemperatureExample.Header" xml:space="preserve">
     <value>Temperatuur per maand en uur</value>
   </data>
+  <data name="HeatmapChartLabelsExample.Header" xml:space="preserve">
+    <value>Cellabels in de heatmap</value>
+  </data>
+  <data name="HeatmapChartLabelsExample.Description" xml:space="preserve">
+    <value>Vergelijk het CPU-gebruik in drie serverracks. Toon server-ID's, percentages of beide.</value>
+  </data>
+  <data name="HeatmapCellLabelsBox.Header" xml:space="preserve">
+    <value>Cellabels</value>
+  </data>
+  <data name="OptionLabelsAndValues" xml:space="preserve">
+    <value>Labels en waarden</value>
+  </data>
   <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
     <value>Dagelijkse bijdragen</value>
   </data>
@@ -264,13 +324,37 @@
     <value>Zet de opgegeven metingen uit tegen numerieke coördinaten of tijdstempels. De meetpunten kunnen per reeks op andere posities liggen.</value>
   </data>
   <data name="LineChartPage.ApiNotes" xml:space="preserve">
-    <value>Bind Data aan een momentopname van het type LineChartData. Geef per reeks de X-waarden in oplopende volgorde op. Een Y-waarde van null onderbreekt de lijn en de opvulling. Sleep in het voorbeeld met reactietijden om een bereik te selecteren. Verplaats het bereik of sleep een van de randen om de grootte te wijzigen.</value>
+    <value>Declareer LineSeries en LinePoint in XAML of bind Data aan een momentopname van het type LineChartData. Geef per reeks de X-waarden in oplopende volgorde op. Een Y-waarde van null onderbreekt de lijn en de opvulling. Sleep in het voorbeeld met reactietijden om een bereik te selecteren. Verplaats het bereik of sleep een van de randen om de grootte te wijzigen.</value>
   </data>
   <data name="LineChartNumericExample.Header" xml:space="preserve">
     <value>Reactietijd per aanvraagfrequentie</value>
   </data>
   <data name="LineChartNumericExample.Description" xml:space="preserve">
     <value>Schakel 'Y-axis labels' uit. De horizontale labels, het raster en de onderbroken lijn voor de grens van 80 ms blijven zichtbaar.</value>
+  </data>
+  <data name="LineChartInlineExample.Header" xml:space="preserve">
+    <value>Lijnen declareren in XAML</value>
+  </data>
+  <data name="LineChartInlineExample.Description" xml:space="preserve">
+    <value>Wijzig het laatste bezoekersaantal met de schuifregelaar. Schakel de opvulling in of uit en vergelijk de lijn met de gestreepte doellijn.</value>
+  </data>
+  <data name="LineChartStylesExample.Header" xml:space="preserve">
+    <value>Lijnstijlen met ChartPen</value>
+  </data>
+  <data name="LineChartStylesExample.Description" xml:space="preserve">
+    <value>Pas de lijndikte aan en vergelijk vijf standaardstijlen van ChartDashStyle met een eigen patroon. Selecteer een legenda-item om de lijn te verbergen of weer te geven.</value>
+  </data>
+  <data name="LineChartMarkersExample.Header" xml:space="preserve">
+    <value>Markeringsstijlen met ChartMarker</value>
+  </data>
+  <data name="LineChartMarkersExample.Description" xml:space="preserve">
+    <value>Pas de grootte van de cirkels, vierkanten, ruiten en driehoeken aan. Selecteer een legenda-item om de reeks te verbergen of weer te geven.</value>
+  </data>
+  <data name="LineChartFillsExample.Header" xml:space="preserve">
+    <value>Vlakken vullen met ChartBrush</value>
+  </data>
+  <data name="LineChartFillsExample.Description" xml:space="preserve">
+    <value>Vergelijk een effen kleur, een lineair verloop, aangepaste kleurstops en een paletkleur. Pas de dekking van de vulling aan zonder de lijnen te wijzigen.</value>
   </data>
   <data name="LineChartCompactLatencyExample.Header" xml:space="preserve">
     <value>Compact overzicht van reactietijden</value>
@@ -312,7 +396,7 @@
     <value>Volg het importeren van foto's, vergelijk de grootte van de heap op twee momenten en bekijk welke buffers overblijven.</value>
   </data>
   <data name="MemoryAnalysisPage.ApiNotes" xml:space="preserve">
-    <value>LineChartViewportGroup synchroniseert het tijdvenster en, als IsSelectionSynchronized is ingeschakeld, ook het geselecteerde bereik. Sleep het venster in het overzicht om het te verschuiven of sleep een van de grepen om het formaat te wijzigen. Zoom op beide tijdlijnen of in het overzicht met Ctrl en het muiswiel of met een knijpbeweging. Het gekozen interval bepaalt de heapvergelijking en het zonnestraaldiagram.</value>
+    <value>LineChartViewportGroup synchroniseert het tijdvenster en, als IsRangeSelectionSynchronized is ingeschakeld, ook het geselecteerde bereik. Sleep het venster in het overzicht om het te verschuiven of sleep een van de grepen om het formaat te wijzigen. Zoom op beide tijdlijnen of in het overzicht met Ctrl en het muiswiel of met een knijpbeweging. Het gekozen interval bepaalt de heapvergelijking en het zonnestraaldiagram.</value>
   </data>
   <data name="MemoryAnalysisTimelineExample.Header" xml:space="preserve">
     <value>Geheugengebruik in de tijd</value>
@@ -330,7 +414,7 @@
     <value>Toon een actuele waarde en de bijbehorende status. Wijs de meter aan om het bereik te zien of wijs een drempelband aan om de grenzen af te lezen.</value>
   </data>
   <data name="RadialGaugePage.ApiNotes" xml:space="preserve">
-    <value>StartAngle bepaalt waar de boog begint, met de klok mee vanaf rechts. SweepAngle bepaalt de hoek in graden. IsDirectionReversed verwisselt de posities van het minimum en het maximum. Bind BandsSource voor drempelwaarden en schakel UseActiveBandColor in om de opvulling te kleuren.</value>
+    <value>StartAngle bepaalt waar de boog begint, met de klok mee vanaf rechts. SweepAngle bepaalt de hoek in graden. IsDirectionReversed verwisselt de posities van het minimum en het maximum. Bind BandsSource voor drempelwaarden en schakel IndicatorColorMode=ActiveBand in om de opvulling te kleuren.</value>
   </data>
   <data name="RadialGaugeBatteryExample.Header" xml:space="preserve">
     <value>Acculading</value>
@@ -360,7 +444,64 @@
     <value>Volg bezoekers van de acquisitiekanalen via de landingspagina's tot aan het resultaat.</value>
   </data>
   <data name="SankeyChartPage.ApiNotes" xml:space="preserve">
-    <value>Bind SankeyChartData met unieke sleutels voor knooppunten en gewogen verbindingen. Verbindingen met een positief gewicht moeten een gericht netwerk zonder cycli vormen. Wijs een knooppunt of lint aan of gebruik de pijltoetsen om de stroom te bekijken.</value>
+    <value>Bind SankeyChartData met unieke sleutels voor knooppunten en gewogen verbindingen. De grafiek detecteert lussen automatisch. Gebruik FeedbackLinkPlacement om de terugkerende verbindingen te plaatsen. Wijs een knooppunt of lint aan of gebruik de pijltoetsen om de stroom te bekijken.</value>
+  </data>
+  <data name="SankeyLinkFillBox.Header" xml:space="preserve">
+    <value>Opvulling van koppelingen</value>
+  </data>
+  <data name="SankeyLinkOpacityModeBox.Header" xml:space="preserve">
+    <value>Dekkingsmodus</value>
+  </data>
+  <data name="SankeyLinkOpacitySlider.Header" xml:space="preserve">
+    <value>Dekking van koppelingen</value>
+  </data>
+  <data name="OptionSourceNode" xml:space="preserve">
+    <value>Bronknooppunt (Series)</value>
+  </data>
+  <data name="OptionNodeOrLink" xml:space="preserve">
+    <value>Knooppunt of verbinding (DataPoint)</value>
+  </data>
+  <data name="SankeyRouteHint.Text" xml:space="preserve">
+    <value>Selecteer een knooppunt om routes te vergelijken. Selecteer in de modus DataPoint een lint om het aandeel in het verkeer van de bron te zien.</value>
+  </data>
+  <data name="OptionSource" xml:space="preserve">
+    <value>Bron</value>
+  </data>
+  <data name="OptionTarget" xml:space="preserve">
+    <value>Doel</value>
+  </data>
+  <data name="OptionGradient" xml:space="preserve">
+    <value>Kleurverloop</value>
+  </data>
+  <data name="OptionUniform" xml:space="preserve">
+    <value>Gelijkmatig</value>
+  </data>
+  <data name="OptionFadeMiddle" xml:space="preserve">
+    <value>Midden vervagen</value>
+  </data>
+  <data name="SankeyEndpointSlider.Header" xml:space="preserve">
+    <value>Dekking aan de uiteinden</value>
+  </data>
+  <data name="SankeyPlacementBox.Header" xml:space="preserve">
+    <value>Positie van knooppuntlabels</value>
+  </data>
+  <data name="OptionOutsidePlot" xml:space="preserve">
+    <value>Buiten de grafiek</value>
+  </data>
+  <data name="OptionBetweenNodes" xml:space="preserve">
+    <value>Tussen knooppunten</value>
+  </data>
+  <data name="OptionInNode" xml:space="preserve">
+    <value>In het knooppunt</value>
+  </data>
+  <data name="OptionIsolateSeries" xml:space="preserve">
+    <value>Reeks isoleren</value>
+  </data>
+  <data name="SankeyNodeLabelsSwitch.Header" xml:space="preserve">
+    <value>Knooppuntlabels</value>
+  </data>
+  <data name="SankeyLinkLabelsSwitch.Header" xml:space="preserve">
+    <value>Verbindingswaarden</value>
   </data>
   <data name="SankeyChartFlowExample.Header" xml:space="preserve">
     <value>Bezoekersroutes op de website</value>
@@ -372,10 +513,34 @@
     <value>Vergelijk meetparen om te zien hoe de grootte van een aanvraag samenhangt met de reactietijd.</value>
   </data>
   <data name="ScatterChartPage.ApiNotes" xml:space="preserve">
-    <value>Bind een momentopname van het type ScatterChartData. Geef punten met eindige numerieke X- en Y-waarden in willekeurige volgorde op. Wijs een punt aan of gebruik de pijltoetsen wanneer het diagram de focus heeft om het punt te bekijken.</value>
+    <value>Declareer ScatterSeries en ScatterPoint in XAML of bind een momentopname van het type ScatterChartData. Geef punten met eindige numerieke X- en Y-waarden in willekeurige volgorde op. Wijs een punt aan of gebruik de pijltoetsen wanneer het diagram de focus heeft om het punt te bekijken.</value>
   </data>
   <data name="ScatterChartRequestExample.Header" xml:space="preserve">
     <value>Aanvraaggrootte en reactietijd</value>
+  </data>
+  <data name="ScatterChartInlineExample.Header" xml:space="preserve">
+    <value>Punten declareren in XAML</value>
+  </data>
+  <data name="ScatterChartInlineExample.Description" xml:space="preserve">
+    <value>Verplaats het punt van de nieuwe poging en wijzig de grootte van de markeringen voor aanvragen uit de cache. Elke schuifregelaar gebruikt een eenrichtingsbinding.</value>
+  </data>
+  <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
+    <value>Gegevenslabels met ChartLabel</value>
+  </data>
+  <data name="ScatterChartLabelsExample.Description" xml:space="preserve">
+    <value>Vergelijk de latentie op vijf locaties. Kies de inhoud en de positie van de labels bij de punten.</value>
+  </data>
+  <data name="ChartLabelModeBox.Header" xml:space="preserve">
+    <value>Labelinhoud</value>
+  </data>
+  <data name="ChartLatencyLimit.Header" xml:space="preserve">
+    <value>Maximum Y-as (ms)</value>
+  </data>
+  <data name="ChartLabelPositionBox.Header" xml:space="preserve">
+    <value>Labelpositie</value>
+  </data>
+  <data name="OptionAbove" xml:space="preserve">
+    <value>Boven</value>
   </data>
   <data name="ScatterChartSubtleExample.Header" xml:space="preserve">
     <value>Spreidingsdiagram met subtiele assen</value>
@@ -438,7 +603,7 @@
     <value>Toon het gebruik van een resource of de verdeling van de capaciteit over meerdere onderdelen. Wijs een segment van de meter aan om de waarde te bekijken.</value>
   </data>
   <data name="VerticalUsageBarPage.ApiNotes" xml:space="preserve">
-    <value>Gebruik IsCompact voor een doorlopende balk die op een dashboard past. SegmentGap scheidt de onderdelen en het neutrale segment voor de resterende capaciteit. ShowLegend voegt de namen en waarden van de onderdelen toe. Met Value en ValueText stel je de hoofdwaarde afzonderlijk in.</value>
+    <value>Gebruik Presentation=Compact voor een doorlopende balk die op een dashboard past. SegmentGap scheidt de onderdelen en het neutrale segment voor de resterende capaciteit. ShowLegend voegt de namen en waarden van de onderdelen toe. Met Value en ValueText stel je de hoofdwaarde afzonderlijk in.</value>
   </data>
   <data name="VerticalUsageBarSegmentedExample.Header" xml:space="preserve">
     <value>Compacte capaciteitsmeters</value>
@@ -521,6 +686,18 @@
   </data>
   <data name="OptionColorPalette" xml:space="preserve">
     <value>Kleurenpalet</value>
+  </data>
+  <data name="OptionVisible" xml:space="preserve">
+    <value>Zichtbaar</value>
+  </data>
+  <data name="OptionSystem" xml:space="preserve">
+    <value>Systeeminstelling gebruiken</value>
+  </data>
+  <data name="OptionAlways" xml:space="preserve">
+    <value>Altijd</value>
+  </data>
+  <data name="OptionNever" xml:space="preserve">
+    <value>Nooit</value>
   </data>
   <data name="OptionAnimations" xml:space="preserve">
     <value>Animaties</value>

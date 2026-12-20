@@ -12,6 +12,9 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <param name="Brush">An optional fill that overrides the chart palette.</param>
 public sealed record FunnelChartStage(string Label, double Value, Brush? Brush = null)
 {
+    /// <summary>Gets the fill that takes precedence over the existing brush or color.</summary>
+    public ChartBrush? Fill { get; init; }
+
     /// <summary>Gets the stable stage identity.</summary>
     public string? Key { get; init; }
 }
@@ -40,6 +43,12 @@ public sealed class FunnelChartData
 
         ChartDataPoint.ValidateKeys(snapshot, static stage => stage.Key, nameof(stages));
         this.Stages = Array.AsReadOnly(snapshot);
+    }
+
+    internal FunnelChartData WithStageStyles(IReadOnlyList<FunnelStage> stages)
+    {
+        var items = this.Stages.Select((stage, index) => stage with { Key = stages[index].Key, Brush = stages[index].Fill });
+        return new FunnelChartData(items.ToArray()) { Series = this.Series };
     }
 
     /// <summary>Creates a funnel whose stage totals are the sums of the supplied cohorts.</summary>

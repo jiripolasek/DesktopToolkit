@@ -16,8 +16,8 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Pages;
 
 public sealed partial class ChartPalettesPage : Page
 {
-    private static readonly ChartAppearance Hollow = new() { IsOutlineOnly = true, StrokeThickness = 2 };
-    private static readonly ChartAppearance Filled = new() { IsOutlineOnly = false };
+    private static readonly ChartAppearance Hollow = new() { FillMode = ChartFillMode.OutlineOnly, StrokeThickness = 2 };
+    private static readonly ChartAppearance Filled = new() { FillMode = ChartFillMode.Filled };
     private static readonly ChartAppearance Contrast = new() { StrokeMode = ChartStrokeMode.Contrast };
     private readonly List<(Grid Panel, Control Second, TextBlock FirstName, TextBlock SecondName)> _pairs = [];
     private readonly List<(Control Chart, string Title)> _first = [];
@@ -83,7 +83,7 @@ public sealed partial class ChartPalettesPage : Page
             new(name, values.Select((value, i) => new LineChartPoint(i + 1, value) { Key = visitors.CategoryKeys![i] }).ToArray()) { Key = key };
         this.AddPair("LineChartPage.Title", 200, () => new LineChart
         {
-            Data = trends, ShowAreaFill = true, Interpolation = LineChartInterpolation.Monotone,
+            Data = trends, AreaFillMode = ChartAreaFillMode.Zero, Interpolation = LineChartInterpolation.Monotone,
             XAxis = new ChartAxisOptions(1, 5)
             {
                 TickFormatter = value => value == (int)value && value is >= 1 and <= 5 ? visitors.Categories[(int)value - 1] : string.Empty,
@@ -144,7 +144,7 @@ public sealed partial class ChartPalettesPage : Page
         this.AddPair("RadialGaugePage.Title", 194, () => new RadialGauge
         {
             Maximum = 100, Value = 76, StartAngle = 135, SweepAngle = 270, ArcThickness = 16,
-            IsValueLabelCentered = true, UseActiveBandColor = true, ValueFormat = "0'%'",
+            CenterContentPosition = ChartLabelPosition.Center, IndicatorColorMode = GaugeIndicatorColorMode.ActiveBand, ValueFormat = "0'%'",
             BandsSource = [new(0, 35, SamplePalette.Blue, "Low"), new(35, 65, SamplePalette.Purple, "Medium"),
                 new(65, 100, SamplePalette.Teal, "High")],
         });
@@ -303,8 +303,8 @@ public sealed partial class ChartPalettesPage : Page
 
     internal string GetPaletteCode()
     {
-        return $"ChartPalette.SetColors(firstChart, {Expression(this.FirstPalette, 0)});\n"
-            + $"ChartPalette.SetColors(secondChart, {Expression(this.SecondPalette, 1)});";
+        return $"firstChart.Palette = {Expression(this.FirstPalette, 0)};\n"
+            + $"secondChart.Palette = {Expression(this.SecondPalette, 1)};";
 
         string Expression(ComboBox picker, int column)
         {
@@ -354,7 +354,11 @@ public sealed partial class ChartPalettesPage : Page
     {
         foreach (var (chart, _) in this._first.Concat(this._second))
         {
-            ChartSeriesVisibility.ShowAll(chart);
+            if (chart is CartesianChartBase cartesian)
+            {
+                cartesian.ShowAllSeries();
+            }
+
             (chart as ScatterChart)?.ResetViewport();
         }
     }
@@ -386,8 +390,12 @@ public sealed partial class ChartPalettesPage : Page
                 2 => ListViewSelectionMode.Extended,
                 _ => ListViewSelectionMode.Single,
             };
-            ChartMotion.SetIsEnabled(chart, this.ReduceMotion.IsChecked != true);
-            ChartSeriesVisibility.SetToggleOnLegendTap(chart, this.ToggleVisibility.IsChecked == true);
+            ChartMotion.SetMode(chart, this.ReduceMotion.IsChecked == true ? ChartAnimationMode.Never : ChartAnimationMode.System);
+            if (chart is CartesianChartBase cartesian)
+            {
+                cartesian.LegendTapAction = this.ToggleVisibility.IsChecked == true ? ChartLegendTapAction.ToggleVisibility : ChartLegendTapAction.Auto;
+            }
+
             if (chart is ScatterChart scatter)
             {
                 scatter.DragMode = dragSelect ? ScatterChartDragMode.Select :
@@ -410,13 +418,13 @@ public sealed partial class ChartPalettesPage : Page
             {
                 ChartSelection.SetUnit(chart, unit);
             }
-            ChartSelection.SetHoverEffect(chart, (ChartHighlightEffect)this.HoverEffect.SelectedIndex);
-            ChartSelection.SetSelectionEffect(chart, points ? ChartHighlightEffect.None : (ChartHighlightEffect)this.SelectionEffect.SelectedIndex);
-            ChartPalette.SetOutlineThickness(chart, borders && !ChartPalette.GetIsOutlineOnly(chart) ? 1 : 2);
-            ChartSelection.SetHighlightOnHover(chart, hover);
-            ChartLegend.SetHighlightOnHover(chart, hover);
+            var preview = hover ? (ChartHighlightEffect)this.HoverEffect.SelectedIndex : ChartHighlightEffect.None;
+            ChartSelection.SetHoverEffect(chart, preview);
+            ChartLegend.SetHoverEffect(chart, preview);
+            var effect = points ? ChartSelectionEffect.None : (ChartSelectionEffect)this.SelectionEffect.SelectedIndex;
+            ChartSelection.SetSelectionEffect(chart, this.OutlineSelection.IsChecked == true ? effect | ChartSelectionEffect.Outline : effect);
+            ChartPalette.SetOutlineThickness(chart, borders && ChartPalette.GetFillMode(chart) != ChartFillMode.OutlineOnly ? 1 : 2);
             ChartSelection.SetMode(chart, select ? mode : ListViewSelectionMode.None);
-            ChartSelection.SetShowOutline(chart, this.OutlineSelection.IsChecked == true);
         }
 
         if (!select && this._selectedChart is { } chartToClear)
@@ -558,10 +566,10 @@ public sealed partial class ChartPalettesPage : Page
                 ring.Data = CreateStorage(middle);
             }
 
-            if (ChartPalette.GetIsOutlineOnly(chart) != hollow)
+            if ((ChartPalette.GetFillMode(chart) == ChartFillMode.OutlineOnly) != hollow)
             {
                 ChartPalette.SetOutlineThickness(chart, !hollow && this.ContrastBorders.IsChecked == true ? 1 : 2);
-                ChartPalette.SetIsOutlineOnly(chart, hollow);
+                ChartPalette.SetFillMode(chart, hollow ? ChartFillMode.OutlineOnly : ChartFillMode.Filled);
             }
         }
     }

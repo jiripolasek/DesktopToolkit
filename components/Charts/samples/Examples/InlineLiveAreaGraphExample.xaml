@@ -1,0 +1,14 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.InlineLiveAreaGraphExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
+    <charts:LiveAreaGraph
+        x:Name="InlineChart"
+        Height="180"
+        AutomationProperties.Name="Processor utilization over time"
+        MarkerPlacement="Last"
+        HistoryDuration="00:00:20">
+        <charts:LiveSeries Title="CPU" Key="cpu" Color="#138779" FillColor="#40138779" />
+    </charts:LiveAreaGraph>
+</Page>

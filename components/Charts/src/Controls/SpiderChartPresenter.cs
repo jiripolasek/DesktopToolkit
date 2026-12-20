@@ -18,6 +18,7 @@ internal sealed class SpiderChartPresenter
 {
     private readonly SpiderChart _owner;
     private readonly Canvas _plot;
+    private readonly ChartMark _markLabels;
     private readonly CartesianPlotPresenter _cartesian;
     private readonly ChartInspectorPresenter _inspector;
     private readonly AccessibilitySettings _accessibility = new();
@@ -25,18 +26,19 @@ internal sealed class SpiderChartPresenter
     private readonly Line _selection = new() { IsHitTestVisible = false, StrokeThickness = 2 };
     private Point _center;
     private Point[] _spokes = [];
-    private SolidColorBrush[] _seriesBrushes = [];
+    private Brush[] _seriesBrushes = [];
     private double _radius;
 
     public SpiderChartPresenter(SpiderChart owner, Canvas plot, Panel? legend, Popup? popup, TextBlock? details)
     {
         this._owner = owner;
         this._plot = plot;
+        this._markLabels = new ChartMark(plot, owner);
         this._cartesian = new CartesianPlotPresenter(owner, plot, legend);
         this._inspector = new ChartInspectorPresenter(
             owner, plot, popup, () => this._spokes.Length, this.HitTest, this.ReadAxis, this.Highlight, details,
             readContext: this.ReadContext,
-            series: new(owner, () => owner.Data?.Series.Count ?? 0, this._cartesian.HighlightSeries, this.SeriesAt));
+            series: new(owner, () => owner.EffectiveData?.Series.Count ?? 0, this._cartesian.HighlightSeries, this.SeriesAt));
         plot.SizeChanged += this.OnSizeChanged;
     }
 
@@ -54,9 +56,10 @@ internal sealed class SpiderChartPresenter
     public void Render()
     {
         this._plot.Children.Clear();
+        this._markLabels.Reset();
         this._cartesian.ClearSeriesVisuals();
         this._spokes = [];
-        if (this._owner.Data is not { } data)
+        if (this._owner.EffectiveData is not { } data)
         {
             this._seriesBrushes = [];
             this._cartesian.RebuildLegend(null, [], false);
@@ -66,23 +69,30 @@ internal sealed class SpiderChartPresenter
         var highContrast = this._accessibility.HighContrast;
         var palette = ChartPalette.GetEffectiveColors(this._owner);
         var theme = this._owner.ActualTheme;
-        var brushes = this._seriesBrushes = new SolidColorBrush[data.Series.Count];
+        var brushes = this._seriesBrushes = new Brush[data.Series.Count];
         var names = new string[data.Series.Count];
+        var styles = data.Series.Select(item => ChartAppearance.MarkerStyle(this._owner, item.Appearance, item.Marker)).ToArray();
+        var pens = new ChartPen[data.Series.Count];
         for (var index = 0; index < data.Series.Count; index++)
         {
             var series = data.Series[index];
             var appearance = ChartPalette.Resolve(this._owner, series.Appearance);
+            var resolvedPen = highContrast ? series.Pen : series.Pen?.ResolveBrush(appearance.Palette ?? palette, theme);
+            var paint = highContrast ? null : resolvedPen?.Brush;
             var color = highContrast
                 ? this._settings.UIElementColor(index % 2 == 0 ? UIElementType.WindowText : UIElementType.Highlight)
-                : series.LineColor ?? (appearance.Palette ?? palette).GetColor(appearance.PaletteIndex ?? index, theme);
-            brushes[index] = new SolidColorBrush(color);
+                : paint?.RepresentativeColor ?? series.Pen?.Color ?? series.LineColor ?? (appearance.Palette ?? palette).GetColor(appearance.PaletteIndex ?? index, theme);
+            brushes[index] = paint?.CreateBrush() ?? new SolidColorBrush(color);
             names[index] = series.Name;
+            var hollow = appearance.HollowWidth(this._owner, highContrast);
+            pens[index] = ChartPen.ResolveLine(resolvedPen, color, series.Pen?.Thickness ?? (hollow > 0 ? hollow : 2),
+                ChartDashStyle.Solid, PenLineJoin.Miter, highContrast, index);
         }
 
-        this._cartesian.RebuildLegend(names, brushes, this._owner.ShowLegend && names.Length > 0);
+        this._cartesian.RebuildLegend(names, brushes, this._owner.ShowLegend && names.Length > 0, pens: pens, markerStyles: styles, highContrast: highContrast);
         var width = this._plot.ActualWidth;
         var height = this._plot.ActualHeight;
-        var axis = this._owner.AxisOptions;
+        var axis = this._owner.EffectiveAxisOptions;
         var presentation = ChartAxisAppearance.GetPresentation(this._owner);
         var showLabels = presentation != ChartAxisPresentation.Hidden && axis?.ShowLabels != false;
         var labelWidth = showLabels ? Math.Min(width * 0.21, 140) : 0;
@@ -112,7 +122,7 @@ internal sealed class SpiderChartPresenter
 
         for (var index = 0; index < data.Series.Count; index++)
         {
-            this.DrawSeries(data, index, brushes[index], highContrast);
+            this.DrawSeries(data, index, brushes[index], pens[index], styles[index], highContrast);
         }
 
         if (showLabels)
@@ -120,7 +130,8 @@ internal sealed class SpiderChartPresenter
             this.DrawLabels(data, labelWidth, height, width, axis?.LabelOpacity ?? 1);
         }
 
-        this._selection.Stroke = this._owner.Foreground;
+        var crosshair = highContrast ? null : ChartInspection.GetCrosshairPen(this._owner);
+        (crosshair ?? ChartPen.Default).Apply(this._selection, this._owner, this._owner.Foreground, 2);
         this.Highlight(-1);
         this._plot.Children.Add(this._selection);
         this._inspector.Refresh();
@@ -128,6 +139,15 @@ internal sealed class SpiderChartPresenter
 
     private void DrawGrid(bool highContrast, bool showRings, bool showSpokes)
     {
+        var linePen = highContrast ? null : ChartAxisAppearance.GetLinePen(this._owner);
+        var gridPen = highContrast ? null : ChartAxisAppearance.GetGridLinePen(this._owner);
+        if (showRings && showSpokes && gridPen != linePen)
+        {
+            this.DrawGrid(highContrast, true, false);
+            this.DrawGrid(highContrast, false, true);
+            return;
+        }
+
         var geometry = new PathGeometry();
         if (showRings)
         {
@@ -153,18 +173,19 @@ internal sealed class SpiderChartPresenter
         }
 
         var lineBrush = highContrast ? this._owner.Foreground : ChartAxisAppearance.GetLineBrush(this._owner);
-        this._plot.Children.Add(
-            new Path
-            {
-                Data = geometry,
-                Stroke = lineBrush ?? this._owner.Foreground,
-                Opacity = lineBrush is null ? 0.23 : 1,
-                Stretch = Stretch.None,
-                IsHitTestVisible = false,
-            });
+        var pen = showRings ? gridPen : linePen;
+        var guide = new Path
+        {
+            Data = geometry,
+            Opacity = lineBrush is null && pen?.Color is null && pen?.Brush is null ? 0.23 : 1,
+            Stretch = Stretch.None,
+            IsHitTestVisible = false,
+        };
+        (pen ?? ChartPen.Default).Apply(guide, this._owner, lineBrush ?? this._owner.Foreground, 1);
+        this._plot.Children.Add(guide);
     }
 
-    private void DrawSeries(SpiderChartData data, int index, SolidColorBrush brush, bool highContrast)
+    private void DrawSeries(SpiderChartData data, int index, Brush brush, ChartPen pen, ChartAppearance markerStyle, bool highContrast)
     {
         var series = data.Series[index];
         var vertices = new Point?[data.Axes.Count];
@@ -182,13 +203,25 @@ internal sealed class SpiderChartPresenter
             var fraction = ChartScale.Normalize(value, dimension.Minimum, dimension.Maximum);
             var point = this.Position(axis, this._radius * fraction);
             vertices[axis] = point;
-            markers.Children.Add(new EllipseGeometry { Center = point, RadiusX = 3, RadiusY = 3 });
+            if (this._owner.DataLabel is { Visible: true } labels)
+            {
+                var radius = (markerStyle.MarkerSize ?? 6) / 2;
+                var bounds = new Rect(0, 0, this._plot.ActualWidth, this._plot.ActualHeight);
+                this._markLabels.Label(labels, new Rect(point.X - radius, point.Y - radius, 2 * radius, 2 * radius),
+                    bounds, labels.Format(dimension.Name, value, dimension.ValueFormat,
+                        labels.Formatter is null ? null : ReadPoint(data, axis, index)), markerStyle.LabelPosition, ChartLabelPosition.Above);
+            }
+
+            if (markerStyle.Marker?.IsVisible != false)
+            {
+                markers.Children.Add(ChartMark.Geometry(point, (markerStyle.MarkerSize ?? 6) / 2, markerStyle.MarkerShape));
+            }
         }
 
         var geometry = new PathGeometry { FillRule = FillRule.Nonzero };
         var appearance = ChartPalette.Resolve(this._owner, series.Appearance);
         var hollow = appearance.HollowWidth(this._owner, highContrast);
-        var fill = this._owner.ShowAreaFill && complete && !highContrast && hollow == 0;
+        var fill = complete && !highContrast && hollow == 0;
         if (complete)
         {
             geometry.Figures.Add(Polygon(Array.ConvertAll(vertices, static point => point!.Value), fill));
@@ -204,25 +237,48 @@ internal sealed class SpiderChartPresenter
             }
         }
 
+        var color = pen.Color!.Value;
         var path = new Path
         {
             Data = geometry,
-            Stroke = hollow > 0 && series.LineColor is null
+            Stroke = hollow > 0 && series.Pen?.Brush is null && series.Pen?.Color is null && series.LineColor is null
                 ? (appearance.Palette ?? ChartPalette.GetEffectiveColors(this._owner)).CreateBrush(appearance.PaletteIndex ?? index, this._owner.ActualTheme)
                 : brush,
-            StrokeThickness = hollow > 0 ? hollow : 2,
+            StrokeThickness = pen.Thickness!.Value,
             Stretch = Stretch.None,
             IsHitTestVisible = false,
-            Fill = fill ? appearance.Fade(this.GetAreaBrush(series, index, brush.Color, appearance)) : null,
+            Fill = fill ? appearance.GetAreaBrush(this._owner, index, series.Fill, series.FillBrush,
+                series.FillColor, series.Pen, series.LineColor, 42d / 255) ?? new SolidColorBrush(Color.FromArgb(42, color.R, color.G, color.B)) : null,
             HighContrastAdjustment = highContrast ? ElementHighContrastAdjustment.None : ElementHighContrastAdjustment.Application,
         };
-        if (highContrast && index % 2 != 0)
+        pen.ApplyPattern(path);
+
+        if (markers.Children.Count == 0 && geometry.Figures.Count > 0
+            && ChartSelection.Outline(this._owner, index, highContrast) is { } selection)
         {
-            path.StrokeDashArray = [3, 2];
+            var halo = new Path { Stroke = selection, Stretch = Stretch.None, IsHitTestVisible = false };
+            ChartStrokeOutline.Apply(halo, ChartGeometry.Copy(geometry), path.StrokeThickness, ChartSelection.Pen(this._owner, highContrast), 1.5);
+            this._plot.Children.Add(halo);
+        }
+
+        if (path.Fill is not null && appearance.FillOpacity is < 1)
+        {
+            var interior = new Path
+            {
+                Data = ChartGeometry.Copy(geometry), Fill = path.Fill, Opacity = appearance.FillOpacity.Value, IsHitTestVisible = false,
+            };
+            path.Fill = null;
+            this._plot.Children.Add(interior);
+            this._cartesian.TrackSeriesVisual(interior, index);
         }
 
         this._plot.Children.Add(path);
         this._cartesian.TrackSeriesVisual(path, index);
+        if (markers.Children.Count == 0)
+        {
+            return;
+        }
+
         var markerPath = new Path
         {
             Data = markers,
@@ -233,28 +289,13 @@ internal sealed class SpiderChartPresenter
         };
         if (!highContrast)
         {
-            (markerPath.Fill, markerPath.Stroke, markerPath.StrokeThickness) = appearance.Paint(this._owner, brush);
+            var fillBrush = markerStyle.Marker is not null && markerStyle.Fill is { } paint
+                ? paint.CreateBrush(markerStyle.Palette ?? ChartPalette.GetEffectiveColors(this._owner), this._owner.ActualTheme) : brush;
+            markerStyle.PaintShape(this._owner, markerPath, fillBrush);
         }
         ChartSelection.ApplyOutline(this._owner, markerPath, index, highContrast);
         this._plot.Children.Add(markerPath);
         this._cartesian.TrackSeriesVisual(markerPath, index);
-    }
-
-    private Brush GetAreaBrush(SpiderChartSeries series, int index, Color color, ChartAppearance appearance)
-    {
-        if (series.FillBrush is { } fill)
-        {
-            return fill;
-        }
-
-        if (series.LineColor is null && series.FillColor is null && appearance.FillColor is null
-            && (appearance.Palette ?? ChartPalette.GetEffectiveColors(this._owner)).GetAreaGradient(
-                appearance.PaletteIndex ?? index, this._owner.ActualTheme) is { } gradient)
-        {
-            return ChartColorSet.CreateGradient(gradient.Start, gradient.End, horizontal: false);
-        }
-
-        return new SolidColorBrush(series.FillColor ?? appearance.FillColor ?? Color.FromArgb(42, color.R, color.G, color.B));
     }
 
     private void DrawLabels(SpiderChartData data, double labelWidth, double height, double width, double opacity)
@@ -286,7 +327,7 @@ internal sealed class SpiderChartPresenter
 
     private int SeriesAt(int axis, Point pointer)
     {
-        var data = this._owner.Data!;
+        var data = this._owner.EffectiveData!;
         var dimension = data.Axes[axis];
         var dx = pointer.X - this._center.X;
         var dy = pointer.Y - this._center.Y;
@@ -323,7 +364,7 @@ internal sealed class SpiderChartPresenter
 
     private ChartInspectionItem? ReadAxis(int index)
     {
-        if (index < 0 || index >= this._spokes.Length || this._owner.Data is not { } data)
+        if (index < 0 || index >= this._spokes.Length || this._owner.EffectiveData is not { } data)
         {
             return null;
         }
@@ -341,11 +382,18 @@ internal sealed class SpiderChartPresenter
         return new ChartInspectionItem(this.Position(index, this._radius), rows);
     }
 
-    private ChartContextValue[] ReadContext(int index)
+    private ChartDataPoint[] ReadContext(int index)
     {
-        var data = this._owner.Data!;
-        return data.Series.Select((series, seriesIndex) => new ChartContextValue(
-            series.Name, series.Values[index], series, seriesIndex, index, Category: data.Axes[index].Name)).ToArray();
+        var data = this._owner.EffectiveData!;
+        return data.Series.Select((_, seriesIndex) => ReadPoint(data, index, seriesIndex)).ToArray();
+    }
+
+    private static ChartDataPoint ReadPoint(SpiderChartData data, int index, int seriesIndex)
+    {
+        var series = data.Series[seriesIndex];
+        return new ChartDataPoint(ChartDataPointKind.SpiderValue,
+            new ChartContextValue(series.Name, series.Values[index], series, seriesIndex, index, Category: data.Axes[index].Name),
+            index, series.Key, null);
     }
 
     private void Highlight(int index)

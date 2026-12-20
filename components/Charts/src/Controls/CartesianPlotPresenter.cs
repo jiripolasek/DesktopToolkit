@@ -37,7 +37,8 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
         Func<double, string> formatY,
         bool showGrid,
         ChartAxisOptions? xOptions,
-        ChartAxisOptions? yOptions)
+        ChartAxisOptions? yOptions,
+        bool highContrast)
     {
         var width = this._plot.ActualWidth;
         var height = this._plot.ActualHeight;
@@ -46,7 +47,7 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
         var showLines = presentation == ChartAxisPresentation.Standard;
         var xLabels = !showLabels || xOptions?.ShowLabels == false
             ? []
-            : xScale.Ticks.Select(x => this.MeasureLabel(xOptions?.TickFormatter?.Invoke(x) ?? formatX(x), xOptions)).ToArray();
+            : xScale.Ticks.Select(x => this.MeasureLabel(formatX(x), xOptions)).ToArray();
         var yLabels = !showLabels || yOptions?.ShowLabels == false
             ? []
             : yScale.Ticks.Select(y => this.MeasureLabel(yOptions?.TickFormatter?.Invoke(y) ?? formatY(y), yOptions)).ToArray();
@@ -72,7 +73,7 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
         }
 
         var layout = new CartesianPlotLayout(new Rect(left, top, right - left, bottom - top), xScale, yScale);
-        this.DrawAxes(layout, xLabels, yLabels, xLabelWidth, yLabelWidth, labelHeight, showXGrid, showYGrid, showXAxis, showYAxis);
+        this.DrawAxes(layout, xLabels, yLabels, xLabelWidth, yLabelWidth, labelHeight, showXGrid, showYGrid, showXAxis, showYAxis, highContrast);
         return layout;
     }
 
@@ -101,16 +102,20 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
         bool showXGrid,
         bool showYGrid,
         bool showXAxis,
-        bool showYAxis)
+        bool showYAxis,
+        bool highContrast)
     {
         var bounds = layout.Bounds;
         var gridBrush = ChartAxisAppearance.GetGridLineBrush(this._owner) ?? this._owner.BorderBrush;
+        var gridPen = highContrast ? null : ChartAxisAppearance.GetGridLinePen(this._owner);
+        var axisPen = highContrast ? null : ChartAxisAppearance.GetLinePen(this._owner);
+        gridBrush = gridPen?.GetBrush(this._owner, gridBrush) ?? gridBrush;
         if (showXGrid)
         {
             foreach (var x in layout.X.Ticks)
             {
                 var coordinate = layout.MapX(x);
-                this.AddGuide(coordinate, bounds.Top, coordinate, bounds.Bottom, gridBrush);
+                this.AddGuide(coordinate, bounds.Top, coordinate, bounds.Bottom, gridBrush, gridPen);
             }
         }
 
@@ -119,19 +124,20 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
             foreach (var y in layout.Y.Ticks)
             {
                 var coordinate = layout.MapY(y);
-                this.AddGuide(bounds.Left, coordinate, bounds.Right, coordinate, gridBrush);
+                this.AddGuide(bounds.Left, coordinate, bounds.Right, coordinate, gridBrush, gridPen);
             }
         }
 
         var axisBrush = ChartAxisAppearance.GetLineBrush(this._owner) ?? this._owner.Foreground;
+        axisBrush = axisPen?.GetBrush(this._owner, axisBrush) ?? axisBrush;
         if (showYAxis)
         {
-            this.AddGuide(bounds.Left, bounds.Top, bounds.Left, bounds.Bottom, axisBrush);
+            this.AddGuide(bounds.Left, bounds.Top, bounds.Left, bounds.Bottom, axisBrush, axisPen);
         }
 
         if (showXAxis)
         {
-            this.AddGuide(bounds.Left, bounds.Bottom, bounds.Right, bounds.Bottom, axisBrush);
+            this.AddGuide(bounds.Left, bounds.Bottom, bounds.Right, bounds.Bottom, axisBrush, axisPen);
         }
 
         var lastX = double.NegativeInfinity;
@@ -159,19 +165,21 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
         }
     }
 
-    private void AddGuide(double x1, double y1, double x2, double y2, Brush brush)
+    private void AddGuide(double x1, double y1, double x2, double y2, Brush brush, ChartPen? pen)
     {
-        this._plot.Children.Add(
-            new Line
-            {
-                X1 = x1,
-                Y1 = y1,
-                X2 = x2,
-                Y2 = y2,
-                Stroke = brush,
-                Opacity = 0.65,
-                IsHitTestVisible = false,
-            });
+        var guide = new Line
+        {
+            X1 = x1,
+            Y1 = y1,
+            X2 = x2,
+            Y2 = y2,
+            Stroke = brush,
+            StrokeThickness = pen?.Thickness ?? 1,
+            Opacity = pen?.Brush is null && pen?.Color is null ? 0.65 : 1,
+            IsHitTestVisible = false,
+        };
+        pen?.ApplyPattern(guide);
+        this._plot.Children.Add(guide);
     }
 
     public void DrawReferenceLines(
@@ -183,9 +191,9 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
     {
         var foreground = this._owner.Foreground;
         ChartReferenceLineRenderer.Draw(
-            this._plot, layout.Bounds, layout.Y, yOptions?.ReferenceLines, false, foreground, this._owner.FontFamily, highContrast);
+            this._owner, this._plot, layout.Bounds, layout.Y, yOptions?.ReferenceLines, false, foreground, this._owner.FontFamily, highContrast);
         ChartReferenceLineRenderer.Draw(
-            this._plot, layout.Bounds, layout.X, xOptions?.ReferenceLines, true, foreground, this._owner.FontFamily, highContrast,
+            this._owner, this._plot, layout.Bounds, layout.X, xOptions?.ReferenceLines, true, foreground, this._owner.FontFamily, highContrast,
             timeOriginTicks);
     }
 
@@ -194,14 +202,22 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
         Brush[] brushes,
         bool showLegend,
         Func<int, string?>? value = null,
-        Func<int, bool>? isStrokeDashed = null)
+        ChartPen[]? pens = null,
+        ChartAppearance[]? markerStyles = null,
+        bool highContrast = false,
+        Func<int, Brush?>? markerStroke = null)
     {
         var entries = new ChartLegendEntry[names?.Length ?? 0];
         for (var index = 0; index < entries.Length; index++)
         {
             entries[index] = new(
                 names![index], brushes[index], value?.Invoke(index),
-                Dashes: isStrokeDashed?.Invoke(index) == true ? ChartLegendDashes.Standard : null);
+                Pen: pens?[index],
+                Marker: markerStyles?[index].GetMarker(ChartPalette.GetEffectiveColors(this._owner), this._owner.ActualTheme, highContrast));
+            if (!highContrast && markerStroke is not null && markerStyles is not null)
+            {
+                entries[index] = entries[index].WithPaint(this._owner, markerStyles[index], markerStroke(index));
+            }
         }
 
         ChartLegendSource.For(this._owner).Update(swatch, entries, this._highlight.Select);

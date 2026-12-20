@@ -33,7 +33,8 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 [TemplatePart(Name = TooltipValuesPartName, Type = typeof(StackPanel))]
 [TemplateVisualState(Name = "Standard", GroupName = "PresentationStates")]
 [TemplateVisualState(Name = "Sparkline", GroupName = "PresentationStates")]
-public sealed partial class LiveAreaGraph : Control
+[Microsoft.UI.Xaml.Markup.ContentProperty(Name = nameof(Traces))]
+public sealed partial class LiveAreaGraph : ChartBase
 {
     private const string CanvasHostPartName = "PART_CanvasHost";
     private const string TooltipPartName = "PART_Tooltip";
@@ -46,10 +47,6 @@ public sealed partial class LiveAreaGraph : Control
     private static readonly TimeSpan RenderInterval = TimeSpan.FromMilliseconds(1000d / 30d);
     private static readonly TimeSpan InspectionInterval = TimeSpan.FromMilliseconds(100);
 
-    /// <summary>Identifies the <see cref="IsTooltipEnabled"/> dependency property.</summary>
-    public static readonly DependencyProperty IsTooltipEnabledProperty = DependencyProperty.Register(
-        nameof(IsTooltipEnabled), typeof(bool), typeof(LiveAreaGraph), new PropertyMetadata(true, OnTooltipEnabledChanged));
-
     /// <summary>Identifies the <see cref="TooltipValueFormat"/> dependency property.</summary>
     public static readonly DependencyProperty TooltipValueFormatProperty = DependencyProperty.Register(
         nameof(TooltipValueFormat), typeof(string), typeof(LiveAreaGraph),
@@ -60,17 +57,28 @@ public sealed partial class LiveAreaGraph : Control
         nameof(TooltipValueSuffix), typeof(string), typeof(LiveAreaGraph),
         new PropertyMetadata(string.Empty, OnTooltipPresentationChanged));
 
-    /// <summary>Identifies the <see cref="IsSparkline"/> dependency property.</summary>
-    public static readonly DependencyProperty IsSparklineProperty = DependencyProperty.Register(
-        nameof(IsSparkline), typeof(bool), typeof(LiveAreaGraph), new PropertyMetadata(false, OnPlotPresentationChanged));
+    /// <summary>Identifies the <see cref="Presentation"/> dependency property.</summary>
+    public static readonly DependencyProperty PresentationProperty = DependencyProperty.Register(
+        nameof(Presentation), typeof(LiveGraphPresentation), typeof(LiveAreaGraph), new PropertyMetadata(LiveGraphPresentation.Standard, OnPlotPresentationChanged));
 
-    /// <summary>Identifies the <see cref="ShowAreaFill"/> dependency property.</summary>
-    public static readonly DependencyProperty ShowAreaFillProperty = DependencyProperty.Register(
-        nameof(ShowAreaFill), typeof(bool), typeof(LiveAreaGraph), new PropertyMetadata(true, OnPlotPresentationChanged));
+    /// <summary>Identifies the <see cref="AreaFillBaseline"/> dependency property.</summary>
+    public static readonly DependencyProperty AreaFillBaselineProperty = DependencyProperty.Register(
+        nameof(AreaFillBaseline), typeof(double), typeof(LiveAreaGraph), new PropertyMetadata(0d, OnPlotPresentationChanged));
 
-    /// <summary>Identifies the <see cref="ShowLatestValueMarker"/> dependency property.</summary>
-    public static readonly DependencyProperty ShowLatestValueMarkerProperty = DependencyProperty.Register(
-        nameof(ShowLatestValueMarker), typeof(bool), typeof(LiveAreaGraph), new PropertyMetadata(false, OnPlotPresentationChanged));
+    /// <summary>Gets or sets the Y value for Baseline fills. Nonfinite values fall back to zero.</summary>
+    public double AreaFillBaseline
+    {
+        get => (double)this.GetValue(AreaFillBaselineProperty);
+        set => this.SetValue(AreaFillBaselineProperty, value);
+    }
+
+    /// <summary>Identifies the <see cref="AreaFillMode"/> dependency property.</summary>
+    public static readonly DependencyProperty AreaFillModeProperty = DependencyProperty.Register(
+        nameof(AreaFillMode), typeof(ChartAreaFillMode), typeof(LiveAreaGraph), new PropertyMetadata(ChartAreaFillMode.Minimum, OnPlotPresentationChanged));
+
+    /// <summary>Identifies the <see cref="MarkerPlacement"/> dependency property.</summary>
+    public static readonly DependencyProperty MarkerPlacementProperty = DependencyProperty.Register(
+        nameof(MarkerPlacement), typeof(ChartMarkerPlacement), typeof(LiveAreaGraph), new PropertyMetadata(ChartMarkerPlacement.None, OnPlotPresentationChanged));
 
     /// <summary>Identifies the <see cref="Interpolation"/> dependency property.</summary>
     public static readonly DependencyProperty InterpolationProperty = DependencyProperty.Register(
@@ -115,7 +123,7 @@ public sealed partial class LiveAreaGraph : Control
     public static readonly DependencyProperty SeriesSourceProperty = DependencyProperty.Register(
         nameof(SeriesSource), typeof(LiveGraphSeriesCollection), typeof(LiveAreaGraph),
         new PropertyMetadata(
-            null, static (sender, args) => ((LiveAreaGraph)sender).ApplySeriesSource((LiveGraphSeriesCollection?)args.NewValue)));
+            null, static (sender, _) => ((LiveAreaGraph)sender).UpdateSource()));
 
     private readonly object _syncRoot = new();
     private readonly MonotonicClock _clock;
@@ -126,18 +134,25 @@ public sealed partial class LiveAreaGraph : Control
     private readonly DispatcherQueue _uiDispatcher;
     private LiveGraphSeries[]? _legendSeries;
     private volatile bool _legendShowsValues;
+    private volatile bool _hasLabelFormatter;
     private int _legendUpdateQueued;
     private LiveGraphSeries[] _seriesSnapshot = [];
     private readonly Windows.UI.ViewManagement.AccessibilitySettings _accessibility = new();
+    private readonly Windows.UI.ViewManagement.UISettings _labelSettings = new();
+    private ChartCanvasLabelStyle? _labelStyle;
     private ChartColorSet? _palette;
     private ChartAppearance? _appearance;
     private bool _useSystemColors;
     private ElementTheme _paletteTheme;
     private (Color Color, float Width, float HollowWidth) _outline;
+    private ChartPen? _gridPen;
+    private ChartPen? _crosshairPen;
+    private ChartPen? _selectionPen;
     private (HashSet<int> Outlined, HashSet<int> Selected, Color Color) _selection = ([], [], default);
     private readonly ChartSeriesPresenter _interaction;
     private int _highlightedSeries = -1;
     private IReadOnlyList<LiveGraphSeries> _seriesView = Array.Empty<LiveGraphSeries>();
+    private readonly int _ownerThread = Environment.CurrentManagedThreadId;
     private bool _usesSeriesSource;
     private Brush[] _tooltipSwatches = [];
     private LiveGraphSeries[]? _tooltipSeries;
@@ -152,15 +167,20 @@ public sealed partial class LiveAreaGraph : Control
     private Border? _tooltipBorder;
     private TextBlock? _tooltipTimeText;
     private StackPanel? _tooltipValuesPanel;
-    private CanvasStrokeStyle? _dashedEdgeLineStyle;
+    private LiveGraphSeries[]? _strokeSeries;
+    private readonly object _strokeStyleLock = new();
+    private CanvasStrokeStyle?[] _edgeStyles = [];
+    private CanvasStrokeStyle?[] _outlineStyles = [];
     private TimeSpan _historyDuration = TimeSpan.FromSeconds(60);
     private readonly ChartMotionPreference _motion;
     private TimeSpan _transitionDuration = TimeSpan.FromMilliseconds(420);
     private LiveGraphInterpolation _interpolation;
     private LiveGraphGridMode _gridMode = LiveGraphGridMode.Cross;
     private bool _isSparkline;
-    private bool _showAreaFill = true;
-    private bool _showLatestValueMarker;
+    private ChartAreaFillMode _areaFillMode = ChartAreaFillMode.Minimum;
+    private double _areaFillBaseline;
+    private double _outlineThickness = 1;
+    private ChartMarkerPlacement _markerPlacement;
     private double _gridSpacing = 32;
     private double _minimum = 0;
     private double _maximum = DefaultMaximum;
@@ -171,7 +191,7 @@ public sealed partial class LiveAreaGraph : Control
     private DateTimeOffset _pausedAt;
     private bool _isInspectionVisible;
     private bool _isPointerOver;
-    private bool _isKeyboardInspecting;
+    private bool _isInspectionPinned;
     private double _inspectionX;
     private double _inspectionY;
 
@@ -188,15 +208,6 @@ public sealed partial class LiveAreaGraph : Control
                 return this._seriesView;
             }
         }
-    }
-
-    /// <summary>
-    /// Gets or sets whether pointer and keyboard inspection is available.
-    /// </summary>
-    public bool IsTooltipEnabled
-    {
-        get => (bool)this.GetValue(IsTooltipEnabledProperty);
-        set => this.SetValue(IsTooltipEnabledProperty, value);
     }
 
     /// <summary>
@@ -225,25 +236,25 @@ public sealed partial class LiveAreaGraph : Control
         }
     }
 
-    /// <summary>Gets or sets whether the graph uses compact sizing and hides the grid.</summary>
-    public bool IsSparkline
+    /// <summary>Gets or sets the graph layout. Defaults to Standard.</summary>
+    public LiveGraphPresentation Presentation
     {
-        get => (bool)this.GetValue(IsSparklineProperty);
-        set => this.SetValue(IsSparklineProperty, value);
+        get => (LiveGraphPresentation)this.GetValue(PresentationProperty);
+        set => this.SetValue(PresentationProperty, value);
     }
 
-    /// <summary>Gets or sets whether to fill the area beneath each series. Defaults to true.</summary>
-    public bool ShowAreaFill
+    /// <summary>Gets or sets the fill boundary for live series. Defaults to Minimum.</summary>
+    public ChartAreaFillMode AreaFillMode
     {
-        get => (bool)this.GetValue(ShowAreaFillProperty);
-        set => this.SetValue(ShowAreaFillProperty, value);
+        get => (ChartAreaFillMode)this.GetValue(AreaFillModeProperty);
+        set => this.SetValue(AreaFillModeProperty, value);
     }
 
-    /// <summary>Gets or sets whether to mark each series' current rendered value at the right edge.</summary>
-    public bool ShowLatestValueMarker
+    /// <summary>Gets or sets the placement of endpoint markers. Defaults to None.</summary>
+    public ChartMarkerPlacement MarkerPlacement
     {
-        get => (bool)this.GetValue(ShowLatestValueMarkerProperty);
-        set => this.SetValue(ShowLatestValueMarkerProperty, value);
+        get => (ChartMarkerPlacement)this.GetValue(MarkerPlacementProperty);
+        set => this.SetValue(MarkerPlacementProperty, value);
     }
 
     /// <summary>Gets or sets how incoming values change the curve. Changing the mode redraws retained history.</summary>
@@ -383,7 +394,7 @@ public sealed partial class LiveAreaGraph : Control
     /// <summary>Gets or sets the bindable series configuration.</summary>
     /// <remarks>
     /// The order defines the sample columns. Replacing only their appearance retains history.
-    /// Changing the names or order clears history. Null clears the graph and restores imperative setup.
+    /// Changing names, keys or order clears history. Null clears the graph and restores imperative setup.
     /// </remarks>
     public LiveGraphSeriesCollection? SeriesSource
     {
@@ -399,7 +410,7 @@ public sealed partial class LiveAreaGraph : Control
     }
 
     private bool CanInspect =>
-        this.IsEnabled && this.IsTooltipEnabled && this._contextMenu?.IsOpen != true && ChartInspection.GetIsEnabled(this);
+        this.IsEnabled && this._contextMenu?.IsOpen != true && ChartInspection.GetIsEnabled(this);
 
     /// <summary>Initializes a new instance with the default theme and animation settings.</summary>
     public LiveAreaGraph()
@@ -425,6 +436,8 @@ public sealed partial class LiveAreaGraph : Control
         this.RegisterPropertyChangedCallback(ForegroundProperty, OnLegendAppearanceChanged);
         this.RegisterPropertyChangedCallback(FontSizeProperty, OnLegendAppearanceChanged);
         this.RegisterPropertyChangedCallback(FontFamilyProperty, OnLegendAppearanceChanged);
+        this.RegisterPropertyChangedCallback(LanguageProperty, OnLegendAppearanceChanged);
+        this.RegisterPropertyChangedCallback(FlowDirectionProperty, OnLegendAppearanceChanged);
         this.DefaultStyleKey = typeof(LiveAreaGraph);
         this.IsTabStop = true;
         this.UseSystemFocusVisuals = true;
@@ -434,7 +447,8 @@ public sealed partial class LiveAreaGraph : Control
 
         ElementLifetime.Observe(this, this.OnLoaded, this.OnUnloaded);
         this.ActualThemeChanged += this.OnActualThemeChanged;
-        ChartPalette.RegisterCallbacks(this, (_, _) => this.RefreshPalette());
+        ChartPalette.RegisterCallbacks(this, (_, _) => this.RefreshPalette(), (_, _) => this.RefreshLabels());
+        this.RegisterPropertyChangedCallback(ChartAxisAppearance.GridLinePenProperty, (_, _) => this.RefreshPalette());
         this.PointerEntered += this.OnPointerEnteredOrMoved;
         this.PointerMoved += this.OnPointerEnteredOrMoved;
         this.PointerExited += this.OnPointerExited;
@@ -481,16 +495,18 @@ public sealed partial class LiveAreaGraph : Control
         this._canvas?.Invalidate();
     }
 
-    private void ApplySeriesSource(LiveGraphSeriesCollection? source)
+    private void ApplySeriesSource(LiveGraphSeriesCollection? source, InlineChange change = InlineChange.Structure)
     {
         var previous = this._seriesView;
         var next = source?.Snapshot ?? Array.Empty<LiveGraphSeries>();
         lock (this._syncRoot)
         {
-            var sameColumns = this._seriesSnapshot.Length == next.Length;
+            var sameColumns = this._seriesSnapshot.Length == next.Length
+                && !(source is not null && source == this._inlineData && change == InlineChange.Structure);
             for (var index = 0; sameColumns && index < next.Length; index++)
             {
-                sameColumns = string.Equals(this._seriesSnapshot[index].Name, next[index].Name, StringComparison.Ordinal);
+                sameColumns = previous[index].Key == next[index].Key
+                    && string.Equals(previous[index].Name, next[index].Name, StringComparison.Ordinal);
             }
 
             if (!sameColumns)
@@ -503,11 +519,19 @@ public sealed partial class LiveAreaGraph : Control
             this._usesSeriesSource = source is not null;
         }
 
-        ChartSelection.OnDataChanged(this, previous, this._seriesView);
+        if (change != InlineChange.Appearance)
+        {
+            ChartSelection.OnDataChanged(this, previous, this._seriesView);
+        }
+
         this._interaction.Refresh();
         this.HideInspection();
         this.ResetTooltipRows();
         this.RefreshLegend();
+        if (this._hasLabelFormatter)
+        {
+            this.RefreshLabels();
+        }
     }
 
     private void ApplyValueRange(LiveGraphRange? range)
@@ -590,12 +614,22 @@ public sealed partial class LiveAreaGraph : Control
             {
                 this._pausedAt = this._clock.Now;
             }
-            else
+            else if (this._samples.Count > 0)
             {
-                var pausedDuration = this._clock.Now - this._pausedAt;
+                // Limit the whole shift so even the last instant fits and sample spacing is preserved.
+                var elapsed = this._clock.Now - this._pausedAt;
+                var remaining = DateTimeOffset.MaxValue - this._samples[^1].Timestamp;
+                var shift = elapsed < remaining ? elapsed : remaining;
                 for (var index = 0; index < this._samples.Count; index++)
                 {
-                    this._samples[index] = this._samples[index] with { Timestamp = this._samples[index].Timestamp + pausedDuration, };
+                    var sample = this._samples[index];
+                    var time = sample.Timestamp;
+                    if (time.Ticks > DateTimeOffset.MaxValue.Ticks - shift.Ticks)
+                    {
+                        time = time.ToUniversalTime();
+                    }
+
+                    this._samples[index] = sample with { Timestamp = time + shift };
                 }
             }
 
@@ -619,8 +653,17 @@ public sealed partial class LiveAreaGraph : Control
         Color fillColor,
         float edgeLineThickness = 2f,
         LiveGraphEdgeLineStyle edgeLineStyle = LiveGraphEdgeLineStyle.Solid)
+        => this.AddSeriesCore(new LiveGraphSeries(name, edgeLineColor, fillColor, edgeLineThickness, edgeLineStyle), nameof(name));
+
+    /// <summary>Adds a configured series before the first sample and returns the same descriptor.</summary>
+    public LiveGraphSeries AddSeries(LiveGraphSeries series)
     {
-        var added = new LiveGraphSeries(name, edgeLineColor, fillColor, edgeLineThickness, edgeLineStyle);
+        ArgumentNullException.ThrowIfNull(series);
+        return this.AddSeriesCore(series, nameof(series));
+    }
+
+    private LiveGraphSeries AddSeriesCore(LiveGraphSeries series, string parameter)
+    {
         lock (this._syncRoot)
         {
             if (this._usesSeriesSource)
@@ -633,18 +676,19 @@ public sealed partial class LiveAreaGraph : Control
                 throw new InvalidOperationException("All graph series must be configured before the first sample is appended.");
             }
 
-            if (this._seriesSnapshot.Any(series => string.Equals(series.Name, name, StringComparison.Ordinal)))
+            if (this._seriesSnapshot.Any(existing => string.Equals(existing.Name, series.Name, StringComparison.Ordinal)))
             {
-                throw new ArgumentException($"A graph series named '{name}' already exists.", nameof(name));
+                throw new ArgumentException($"A graph series named '{series.Name}' already exists.", parameter);
             }
 
-            LiveGraphSeries[] next = [.. this._seriesView, added];
+            LiveGraphSeries[] next = [.. this._seriesView, series];
+            ChartDataPoint.ValidateKeys(next, static item => item.Key, parameter);
             this._seriesView = Array.AsReadOnly(next);
             this._seriesSnapshot = this.ResolveSeries(next);
         }
 
         this.QueueLegendUpdate();
-        return added;
+        return series;
     }
 
     /// <summary>
@@ -662,6 +706,10 @@ public sealed partial class LiveAreaGraph : Control
     public void AppendSample(DateTimeOffset timestamp, params double[] values)
     {
         ArgumentNullException.ThrowIfNull(values);
+        if (Environment.CurrentManagedThreadId == this._ownerThread)
+        {
+            this._inline?.FlushColumns();
+        }
 
         lock (this._syncRoot)
         {
@@ -696,7 +744,7 @@ public sealed partial class LiveAreaGraph : Control
             this.TrimSamplesCore(timestamp);
         }
 
-        if (this._legendShowsValues)
+        if (this._legendShowsValues || this._hasLabelFormatter)
         {
             this.QueueLegendUpdate();
         }
@@ -708,15 +756,30 @@ public sealed partial class LiveAreaGraph : Control
         lock (this._syncRoot)
         {
             this._samples.Clear();
+            this._isInspectionVisible = false;
         }
 
         this.QueueLegendUpdate();
-        this._canvas?.Invalidate();
+        if (Environment.CurrentManagedThreadId == this._ownerThread)
+        {
+            this.HideInspection();
+        }
+        else
+        {
+            this._uiDispatcher.TryEnqueue(() =>
+            {
+                // A new inspection may have started since the producer cleared the samples.
+                if (!this._isInspectionVisible)
+                {
+                    this.HideInspection();
+                }
+            });
+        }
     }
 
     private void QueueLegendUpdate()
     {
-        if (!this._legendSource.HasListeners || Interlocked.Exchange(ref this._legendUpdateQueued, 1) != 0)
+        if ((!this._hasLabelFormatter && !this._legendSource.HasListeners) || Interlocked.Exchange(ref this._legendUpdateQueued, 1) != 0)
         {
             return;
         }
@@ -725,6 +788,10 @@ public sealed partial class LiveAreaGraph : Control
             {
                 Volatile.Write(ref this._legendUpdateQueued, 0);
                 this.RefreshLegend();
+                if (this._hasLabelFormatter)
+                {
+                    this.RefreshLabels();
+                }
             }))
         {
             Volatile.Write(ref this._legendUpdateQueued, 0);
@@ -733,7 +800,67 @@ public sealed partial class LiveAreaGraph : Control
 
     private static void OnLegendAppearanceChanged(DependencyObject sender, DependencyProperty property)
     {
-        ((LiveAreaGraph)sender).RefreshLegend();
+        var graph = (LiveAreaGraph)sender;
+        graph.RefreshLegend();
+        if (graph.DataLabel is not null)
+        {
+            graph.RefreshLabels();
+        }
+    }
+
+    private static ChartDataPoint SamplePoint(LiveGraphSeries series, int index, double value, DateTimeOffset timestamp) =>
+        new(ChartDataPointKind.LiveSample, new ChartContextValue(series.Name, value, series, index, Timestamp: timestamp), null, series.Key, null);
+
+    private string FormatSample(InspectionSnapshot snapshot, int index)
+    {
+        var text = this.FormatTooltipValue(snapshot.Values[index]);
+        return this.InspectionFormatter?.Invoke(SamplePoint(snapshot.Source[index], index, snapshot.Values[index], snapshot.Timestamp), text) ?? text;
+    }
+
+    private ChartCanvasLabelStyle? CaptureLabels(bool highContrast)
+    {
+        var style = ChartCanvasLabelStyle.Capture(this, this._labelSettings, highContrast, this.TooltipValueFormat, this.TooltipValueSuffix);
+        var formatter = this.DataLabel?.Formatter;
+        this._hasLabelFormatter = style is not null && formatter is not null;
+        if (style is null || formatter is null)
+        {
+            return style;
+        }
+
+        // Capture the latest submitted values on the UI thread, outside the render lock.
+        IReadOnlyList<LiveGraphSeries> source;
+        GraphSample sample;
+        lock (this._syncRoot)
+        {
+            if (this._samples.Count == 0)
+            {
+                return style;
+            }
+
+            source = this._seriesView;
+            sample = this._samples[^1];
+        }
+
+        var captions = new string?[source.Count];
+        for (var index = 0; index < source.Count; index++)
+        {
+            var value = sample.TargetValues[index];
+            captions[index] = formatter(SamplePoint(source[index], index, value, sample.Timestamp),
+                style.Caption(source[index].Name, value) ?? string.Empty);
+        }
+
+        return style with { Captions = captions };
+    }
+
+    private void RefreshLabels()
+    {
+        var style = this.CaptureLabels(this._accessibility.HighContrast);
+        lock (this._syncRoot)
+        {
+            this._labelStyle = style;
+        }
+
+        this._canvas?.Invalidate();
     }
 
     private void RefreshLegend()
@@ -746,8 +873,12 @@ public sealed partial class LiveAreaGraph : Control
         this._legendShowsValues = ChartLegend.GetValueMode(this) == ChartLegendValueMode.Value;
         LiveGraphSeries[] series;
         double[]? values;
+        IReadOnlyList<LiveGraphSeries> source;
+        DateTimeOffset timestamp;
         lock (this._syncRoot)
         {
+            source = this._seriesView;
+            timestamp = this._samples.Count > 0 ? this._samples[^1].Timestamp : default;
             series = this._seriesSnapshot;
             values = this._legendShowsValues && this._samples.Count > 0 ? this._samples[^1].TargetValues : null;
         }
@@ -760,20 +891,27 @@ public sealed partial class LiveAreaGraph : Control
             for (var index = 0; index < series.Length; index++)
             {
                 var item = series[index];
-                var fillOnly = item.EdgeLineStyle == LiveGraphEdgeLineStyle.None;
-                // Square caps on the Win2D stroke produce a three-to-one dash pattern.
+                var fillOnly = item.EdgeLineStyle == LiveGraphEdgeLineStyle.None && item.HollowWidth == 0;
+                // The original Win2D Dash style uses square caps.
+                var pattern = item.EdgeLineStyle == LiveGraphEdgeLineStyle.Dashed ? ChartDashStyle.LiveEdge : ChartDashStyle.Solid;
+                var width = item.Pen?.Thickness ?? (item.HollowWidth > 0 ? item.HollowWidth : item.EdgeLineThickness);
                 entries[index] = new(
-                    item.Name, fillOnly && item.FillEndColor is { } end
-                        ? ChartColorSet.CreateGradient(item.FillColor, end, horizontal: false)
-                        : new SolidColorBrush(fillOnly ? item.FillColor : item.EdgeLineColor),
-                    Dashes: item.EdgeLineStyle == LiveGraphEdgeLineStyle.Dashed ? new ChartLegendDashes(3, 1) : null,
-                    Swatch: fillOnly ? ChartLegendSwatch.Box : ChartLegendSwatch.Line, LineThickness: item.EdgeLineThickness);
+                    item.Name, CreateSwatch(item),
+                    Pen: fillOnly ? null : ChartPen.ResolveLine(item.Pen, item.EdgeLineColor, width, pattern, PenLineJoin.Miter),
+                    Swatch: fillOnly ? ChartLegendSwatch.Box : ChartLegendSwatch.Line,
+                    Marker: this.MarkerPlacement != ChartMarkerPlacement.None ? item.Marker : null);
             }
         }
 
         for (var index = 0; index < entries.Length; index++)
         {
-            entries[index] = entries[index] with { Value = values is null ? null : this.FormatTooltipValue(values[index]) };
+            var text = values is null ? null : this.FormatTooltipValue(values[index]);
+            if (text is not null && this.LegendValueFormatter is { } formatter)
+            {
+                text = formatter.Apply(SamplePoint(source[index], index, values![index], timestamp), text);
+            }
+
+            entries[index] = entries[index] with { Value = text };
         }
 
         this._legendSource.Update(ChartLegendSwatch.Line, entries);
@@ -813,6 +951,7 @@ public sealed partial class LiveAreaGraph : Control
     private void OnLoaded()
     {
         this._interaction.Refresh();
+        this.RefreshPalette();
         this.UpdateEffectiveGridColor();
         this.CreateCanvas();
 
@@ -870,15 +1009,61 @@ public sealed partial class LiveAreaGraph : Control
             return;
         }
 
-        this._canvas = null;
+        lock (this._strokeStyleLock)
+        {
+            this._canvas = null;
+            this.ReleaseStrokeStyles();
+        }
+
         canvas.Draw -= this.OnCanvasDraw;
         canvas.SizeChanged -= OnCanvasSizeChanged;
         canvas.Paused = true;
         this._canvasHost?.Children.Remove(canvas);
         canvas.RemoveFromVisualTree();
+    }
 
-        this._dashedEdgeLineStyle?.Dispose();
-        this._dashedEdgeLineStyle = null;
+    private void ReleaseStrokeStyles()
+    {
+        foreach (var style in this._edgeStyles)
+        {
+            style?.Dispose();
+        }
+
+        this._edgeStyles = [];
+        this._strokeSeries = null;
+        foreach (var style in this._outlineStyles)
+        {
+            style?.Dispose();
+        }
+
+        this._outlineStyles = [];
+    }
+
+    private void PrepareStrokeStyles(LiveGraphSeries[] series)
+    {
+        if (this._strokeSeries == series)
+        {
+            return;
+        }
+
+        this.ReleaseStrokeStyles();
+        this._edgeStyles = new CanvasStrokeStyle?[series.Length];
+        this._outlineStyles = new CanvasStrokeStyle?[series.Length];
+        for (var index = 0; index < series.Length; index++)
+        {
+            var item = series[index];
+            this._outlineStyles[index] = item.Appearance?.OutlinePen?.CreateCanvasStyle();
+            if (item.Pen is { } pen)
+            {
+                this._edgeStyles[index] = pen.CreateCanvasStyle();
+            }
+            else if (item.EdgeLineStyle == LiveGraphEdgeLineStyle.Dashed)
+            {
+                this._edgeStyles[index] = new CanvasStrokeStyle { DashStyle = CanvasDashStyle.Dash };
+            }
+        }
+
+        this._strokeSeries = series;
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(CanvasAnimatedControl))]
@@ -897,15 +1082,24 @@ public sealed partial class LiveAreaGraph : Control
     private void RefreshPalette()
     {
         var highContrast = this._accessibility.HighContrast;
+        var labelStyle = this.CaptureLabels(highContrast);
         var appearance = ChartPalette.GetAppearance(this);
         var palette = highContrast ? null : appearance?.Palette ?? ChartPalette.GetColors(this);
         var theme = this.ActualTheme;
         var outline = ChartPalette.GetCanvasOutline(this, highContrast);
         var selection = ChartSelection.CanvasSelection(this, highContrast);
+        var selectionPen = ChartSelection.CanvasPen(this, highContrast);
+        var gridPen = highContrast ? null : ChartAxisAppearance.GetGridLinePen(this)?.ResolveBrush(palette, theme);
+        var crosshairPen = highContrast ? null : ChartInspection.GetCrosshairPen(this)?.ResolveBrush(palette, theme);
         lock (this._syncRoot)
         {
             this._outline = outline;
+            this._outlineThickness = ChartPalette.GetOutlineThickness(this);
+            this._labelStyle = labelStyle;
             this._selection = selection;
+            this._gridPen = gridPen;
+            this._crosshairPen = crosshairPen;
+            this._selectionPen = selectionPen;
             this._palette = palette;
             this._appearance = appearance;
             this._useSystemColors = highContrast;
@@ -918,10 +1112,28 @@ public sealed partial class LiveAreaGraph : Control
         this._canvas?.Invalidate();
     }
 
-    // Called under the series lock, including from producer threads. Keep XAML objects out of the snapshot.
+    private static Brush CreateSwatch(LiveGraphSeries item)
+    {
+        if (item.EdgeLineStyle != LiveGraphEdgeLineStyle.None)
+        {
+            return item.Pen?.Brush?.CreateBrush() ?? new SolidColorBrush(item.EdgeLineColor);
+        }
+
+        if (item.HollowWidth > 0 && item.Fill is null)
+        {
+            return new SolidColorBrush(Color.FromArgb(255, item.FillColor.R, item.FillColor.G, item.FillColor.B));
+        }
+
+        return item.Fill?.CreateBrush() ?? (item.FillEndColor is { } end
+            ? ChartColorSet.CreateGradient(item.FillColor, end, horizontal: false)
+            : new SolidColorBrush(item.FillColor));
+    }
+
+    // Producer threads share this snapshot. Keep it free of XAML objects.
     private LiveGraphSeries[] ResolveSeries(LiveGraphSeries[] source)
     {
-        if (this._useSystemColors || (this._palette is null && this._appearance is null && Array.TrueForAll(source, static item => item.Appearance is null)))
+        if (this._outline.HollowWidth == 0 && this._palette is null && this._appearance is null
+            && Array.TrueForAll(source, static item => item.Appearance is null && item.Pen is null && item.Fill is null && item.Marker is null))
         {
             return source;
         }
@@ -930,16 +1142,38 @@ public sealed partial class LiveAreaGraph : Control
         for (var index = 0; index < source.Length; index++)
         {
             var item = source[index];
-            var style = ChartAppearance.Resolve(this._appearance, item.Appearance);
+            var style = this._useSystemColors ? ChartAppearance.Empty : ChartAppearance.Resolve(this._appearance, item.Appearance);
             var palette = style.Palette ?? this._palette;
             var slot = style.PaletteIndex ?? index;
-            var edge = palette?.GetColor(slot, this._paletteTheme) ?? item.EdgeLineColor;
-            var fill = style.FillColor is null ? palette?.GetAreaGradient(slot, this._paletteTheme) : null;
-            var opacity = style.FillOpacity ?? 1;
-            var start = style.FillColor ?? fill?.Start ?? (palette is null ? item.FillColor : ChartColorSet.Fade(edge, 0.22));
-            resolved[index] = new LiveGraphSeries(
-                item.Name, edge, ChartColorSet.Fade(start, opacity), item.EdgeLineThickness, item.EdgeLineStyle)
+            var pen = this._useSystemColors && item.Pen is not null
+                ? item.Pen with { Brush = null, Color = null } : item.Pen?.ResolveBrush(palette, this._paletteTheme);
+            if (style.OutlinePen?.Brush is not null)
             {
+                style = style with { OutlinePen = style.OutlinePen.ResolveBrush(palette, this._paletteTheme) };
+            }
+
+            var markerStyle = ChartAppearance.Resolve(ChartAppearance.ForMarkers(this._appearance),
+                ChartAppearance.ForMarkers(item.Appearance, item.Marker));
+            var marker = markerStyle.GetMarker(palette, this._paletteTheme, this._useSystemColors);
+            var paint = this._useSystemColors ? null : (item.Fill ?? style.Fill)?.Resolve(palette, this._paletteTheme);
+            var edge = pen?.Brush?.RepresentativeColor ?? pen?.Color ?? palette?.GetColor(slot, this._paletteTheme) ?? item.EdgeLineColor;
+            var edgeStyle = pen is not null && item.EdgeLineStyle == LiveGraphEdgeLineStyle.None
+                ? LiveGraphEdgeLineStyle.Solid : item.EdgeLineStyle;
+            var fill = paint is null && style.FillColor is null ? palette?.GetAreaGradient(slot, this._paletteTheme) : null;
+            var width = style.OutlineWidth ?? (this._outline.HollowWidth > 0 ? this._outline.HollowWidth : this._outlineThickness);
+            var hollow = style.FillMode is { } mode ? mode == ChartFillMode.OutlineOnly : this._outline.HollowWidth > 0;
+            var hollowWidth = !this._useSystemColors && hollow && width is > 0 and <= float.MaxValue ? (float)width : 0;
+            var opacity = hollowWidth > 0 ? 1 : style.FillOpacity ?? 1;
+            var start = paint?.RepresentativeColor ?? style.FillColor ?? fill?.Start ?? (palette is null ? item.FillColor : ChartColorSet.Fade(edge, 0.22));
+            resolved[index] = new LiveGraphSeries(
+                item.Name, edge, ChartColorSet.Fade(start, opacity), item.EdgeLineThickness, edgeStyle)
+            {
+                Marker = marker,
+                Pen = pen is { DashStyle: null } && edgeStyle == LiveGraphEdgeLineStyle.Dashed
+                    ? pen with { DashStyle = ChartDashStyle.LiveEdge } : pen,
+                Appearance = style,
+                HollowWidth = hollowWidth,
+                Fill = paint is null || opacity == 1 ? paint : paint with { Opacity = paint.Opacity * opacity },
                 FillEndColor = fill is { } gradient ? ChartColorSet.Fade(gradient.End, opacity) : null,
             };
         }
@@ -968,20 +1202,12 @@ public sealed partial class LiveAreaGraph : Control
         return new LiveAreaGraphAutomationPeer(this);
     }
 
-    private static void OnTooltipEnabledChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
-    {
-        var graph = (LiveAreaGraph)sender;
-        if (!(bool)args.NewValue)
-        {
-            graph.HideInspection();
-        }
-    }
-
     private static void OnTooltipPresentationChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var graph = (LiveAreaGraph)sender;
         graph.UpdateInspectionTooltip();
         graph.RefreshLegend();
+        graph.RefreshLabels();
     }
 
     private static void OnPlotPresentationChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -989,17 +1215,20 @@ public sealed partial class LiveAreaGraph : Control
         var graph = (LiveAreaGraph)sender;
         lock (graph._syncRoot)
         {
-            graph._isSparkline = graph.IsSparkline;
-            graph._showAreaFill = graph.ShowAreaFill;
-            graph._showLatestValueMarker = graph.ShowLatestValueMarker;
+            graph._isSparkline = graph.Presentation == LiveGraphPresentation.Sparkline;
+            graph._areaFillMode = graph.AreaFillMode;
+            graph._areaFillBaseline = graph.AreaFillBaseline;
+            graph._markerPlacement = graph.MarkerPlacement;
         }
 
-        if (args.Property == IsSparklineProperty)
+        if (args.Property == PresentationProperty)
         {
             graph.UpdatePresentationState();
         }
-        else if (args.Property == ShowLatestValueMarkerProperty)
+        else if (args.Property == MarkerPlacementProperty)
         {
+            graph._legendSeries = null;
+            graph.RefreshLegend();
             graph.UpdateInspectionTooltip();
         }
 
@@ -1008,7 +1237,7 @@ public sealed partial class LiveAreaGraph : Control
 
     private void UpdatePresentationState()
     {
-        VisualStateManager.GoToState(this, this.IsSparkline ? "Sparkline" : "Standard", false);
+        VisualStateManager.GoToState(this, this.Presentation == LiveGraphPresentation.Sparkline ? "Sparkline" : "Standard", false);
     }
 
     private static void OnInterpolationChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -1058,8 +1287,26 @@ public sealed partial class LiveAreaGraph : Control
             return -1;
         }
 
-        var inset = GetPlotInset(canvas.ActualWidth, canvas.ActualHeight, this.ShowLatestValueMarker);
+        var inset = GetPlotInset(canvas.ActualWidth, canvas.ActualHeight, this.MarkerPlacement, snapshot.Series);
         var height = canvas.ActualHeight - 2 * inset;
+        var first = this.MarkerPlacement == ChartMarkerPlacement.First
+            || this.MarkerPlacement == ChartMarkerPlacement.Endpoints && point.X < canvas.ActualWidth / 2;
+        var dx = point.X - (first ? inset : canvas.ActualWidth - inset);
+        if (this.MarkerPlacement != ChartMarkerPlacement.None && Math.Abs(dx) <= 24
+            && this.ReadInspectionSnapshot(first ? 0 : canvas.ActualWidth, point.Y, canvas.ActualWidth, canvas.ActualHeight) is { } latest)
+        {
+            for (var i = latest.Values.Length - 1; i >= 0; i--)
+            {
+                var marker = latest.Series[i].Marker;
+                var radius = marker is null ? Math.Min(PointOutlineRadius, inset) : (marker.Size ?? 7) / 2;
+                var y = inset + height * (1 - ChartScale.Normalize(latest.Values[i], this._minimum, this._maximum));
+                if (marker?.IsVisible != false && ChartMark.HitRadius(radius, marker?.Shape, dx, point.Y - y) <= 0)
+                {
+                    return i;
+                }
+            }
+        }
+
         var closest = -1;
         var distance = double.PositiveInfinity;
         for (var index = 0; index < snapshot.Values.Length; index++)
@@ -1067,7 +1314,11 @@ public sealed partial class LiveAreaGraph : Control
             var value = ChartScale.Normalize(snapshot.Values[index], this._minimum, this._maximum);
             var boundary = inset + height * (1 - value);
             var delta = Math.Abs(point.Y - boundary);
-            var inside = point.Y >= boundary && snapshot.Series[index].FillColor.A > 0 && this._outline.HollowWidth == 0;
+            var baseline = inset + height * (1 - ChartScale.FillFraction(this.AreaFillMode, this.AreaFillBaseline, this._minimum, this._maximum));
+            var inside = this.AreaFillMode != ChartAreaFillMode.None && snapshot.Series[index].HollowWidth == 0
+                && point.Y >= Math.Min(boundary, baseline) && point.Y <= Math.Max(boundary, baseline)
+                && (snapshot.Series[index].Fill?.IsVisible
+                    ?? (snapshot.Series[index].FillColor.A > 0 || snapshot.Series[index].FillEndColor?.A > 0));
             if (delta < distance && (inside || delta <= 8))
             {
                 closest = index;
@@ -1080,16 +1331,44 @@ public sealed partial class LiveAreaGraph : Control
 
     private void OnTapped(object sender, TappedRoutedEventArgs e)
     {
-        if (!e.Handled && this._interaction.CanSelect && this._canvas is { } canvas)
+        if (e.Handled || this._canvas is not { } canvas || this._contextMenu?.IsOpen == true)
         {
-            e.Handled = this._interaction.Toggle(this.SeriesAt(e.GetPosition(canvas)));
+            return;
         }
+
+        var position = e.GetPosition(canvas);
+        if (this._interaction.CanSelect && this._interaction.Toggle(this.SeriesAt(position)))
+        {
+            e.Handled = true;
+        }
+        else if (e.PointerDeviceType == Microsoft.UI.Input.PointerDeviceType.Touch && this.CanInspect)
+        {
+            this.InspectTouch(position);
+            e.Handled = true;
+        }
+    }
+
+    private void InspectTouch(Point position)
+    {
+        if (this._isInspectionPinned && this._isInspectionVisible && Math.Abs(position.X - this._inspectionX) < 4)
+        {
+            this.HideInspection();
+            return;
+        }
+
+        this.Focus(FocusState.Pointer);
+        this._isInspectionPinned = true;
+        this.ShowInspection(position.X, position.Y);
     }
 
     private void OnPointerEnteredOrMoved(object sender, PointerRoutedEventArgs e)
     {
-        if (this._interaction.CanHover && this._canvas is { } canvas
-            && e.Pointer.PointerDeviceType != Microsoft.UI.Input.PointerDeviceType.Touch)
+        if (e.Pointer.PointerDeviceType == Microsoft.UI.Input.PointerDeviceType.Touch)
+        {
+            return;
+        }
+
+        if (this._interaction.CanHover && this._canvas is { } canvas)
         {
             var position = e.GetCurrentPoint(canvas).Position;
             this._interaction.Hover(this.SeriesAt(position), position);
@@ -1141,7 +1420,7 @@ public sealed partial class LiveAreaGraph : Control
         this._interaction.Hover(-1, default);
         this._hoverTimer?.Stop();
         this._isPointerOver = false;
-        if (!this._isKeyboardInspecting)
+        if (!this._isInspectionPinned)
         {
             this.HideInspection();
         }
@@ -1149,21 +1428,21 @@ public sealed partial class LiveAreaGraph : Control
 
     private void OnGotFocus(object sender, RoutedEventArgs e)
     {
-        if (!this.CanInspect || this._canvas is null)
+        if (this.FocusState == FocusState.Pointer || !this.CanInspect || this._canvas is null)
         {
             return;
         }
 
-        this._isKeyboardInspecting = true;
+        this._isInspectionPinned = true;
         if (!this._isPointerOver)
         {
-            this.ShowInspection(this._canvas.ActualWidth, this._canvas.ActualHeight / 2);
+            this.ShowInspectionCore(this._canvas.ActualWidth, this._canvas.ActualHeight / 2, this.FocusState == FocusState.Keyboard);
         }
     }
 
     private void OnLostFocus(object sender, RoutedEventArgs e)
     {
-        this._isKeyboardInspecting = false;
+        this._isInspectionPinned = false;
         if (!this._isPointerOver)
         {
             this.HideInspection();
@@ -1179,7 +1458,7 @@ public sealed partial class LiveAreaGraph : Control
 
         var width = this._canvas.ActualWidth;
         var height = this._canvas.ActualHeight;
-        var inset = GetPlotInset(width, height, this.ShowLatestValueMarker);
+        var inset = GetPlotInset(width, height, this.MarkerPlacement, this._seriesSnapshot);
         double seconds;
         lock (this._syncRoot)
         {
@@ -1189,7 +1468,7 @@ public sealed partial class LiveAreaGraph : Control
         var step = Math.Max(4, (width - 2 * inset) / Math.Max(1, seconds));
         var handled = true;
 
-        switch (e.Key)
+        switch (ChartInspection.NavigationKey(this, e.Key))
         {
             case VirtualKey.Left:
                 this._inspectionX -= step;
@@ -1204,7 +1483,7 @@ public sealed partial class LiveAreaGraph : Control
                 this._inspectionX = width - inset;
                 break;
             case VirtualKey.Escape:
-                this._isKeyboardInspecting = false;
+                this._isInspectionPinned = false;
                 this.HideInspection();
                 e.Handled = true;
                 return;
@@ -1218,12 +1497,14 @@ public sealed partial class LiveAreaGraph : Control
             return;
         }
 
-        this._isKeyboardInspecting = true;
-        this.ShowInspection(Math.Clamp(this._inspectionX, inset, width - inset), Math.Clamp(this._inspectionY, 0, height));
+        this._isInspectionPinned = true;
+        this.ShowInspectionCore(Math.Clamp(this._inspectionX, inset, width - inset), Math.Clamp(this._inspectionY, 0, height), announce: true);
         e.Handled = true;
     }
 
-    private void ShowInspection(double x, double y)
+    private void ShowInspection(double x, double y) => this.ShowInspectionCore(x, y, announce: false);
+
+    private void ShowInspectionCore(double x, double y, bool announce)
     {
         this._hoverTimer?.Stop();
         if (this._canvas is null)
@@ -1239,12 +1520,13 @@ public sealed partial class LiveAreaGraph : Control
         }
 
         this._inspectionTimer.Start();
-        this.UpdateInspectionTooltip();
+        this.UpdateInspectionTooltip(announce);
         this._canvas.Invalidate();
     }
 
     private void HideInspection()
     {
+        this._isInspectionPinned = false;
         this._hoverTimer?.Stop();
         lock (this._syncRoot)
         {
@@ -1277,7 +1559,7 @@ public sealed partial class LiveAreaGraph : Control
         this._canvas?.Invalidate();
     }
 
-    private void UpdateInspectionTooltip()
+    private void UpdateInspectionTooltip(bool announce = false)
     {
         if (this._tooltipBorder is not { } tooltip
             || this._tooltipTimeText is null
@@ -1297,6 +1579,12 @@ public sealed partial class LiveAreaGraph : Control
             return;
         }
 
+        if (announce && FrameworkElementAutomationPeer.FromElement(this) is { } peer)
+        {
+            peer.RaiseNotificationEvent(AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.MostRecent,
+                this.DescribeInspection(snapshot, this.AutomationFormatter ?? this.InspectionFormatter), "ChartInspection");
+        }
+
         if (this._tooltipSeries != snapshot.Series)
         {
             this.RebuildTooltipRows(snapshot.Series);
@@ -1313,7 +1601,7 @@ public sealed partial class LiveAreaGraph : Control
             for (var index = 0; index < values.Length; index++)
             {
                 var line = WinUIResourceStrings.FormatDefault(
-                    "LabelValueFormat", snapshot.Series[index].Name, this.FormatTooltipValue(snapshot.Values[index]));
+                    "LabelValueFormat", snapshot.Series[index].Name, this.FormatSample(snapshot, index));
                 rows[index + 1] = new ChartInspectionRow(line, this._tooltipSwatches[index]);
                 text.AppendLine().Append(line);
             }
@@ -1329,7 +1617,7 @@ public sealed partial class LiveAreaGraph : Control
             this._tooltipTimeText.Text = FormatAge(snapshot.Age);
             for (var index = 0; index < snapshot.Values.Length && index < this._tooltipValueTexts.Count; index++)
             {
-                this._tooltipValueTexts[index].Text = this.FormatTooltipValue(snapshot.Values[index]);
+                this._tooltipValueTexts[index].Text = this.FormatSample(snapshot, index);
             }
         }
 
@@ -1357,7 +1645,7 @@ public sealed partial class LiveAreaGraph : Control
     {
         if (this._canvas is not { } canvas
             || this._canvasHost is not { } host
-            || (position is null && !(this._isKeyboardInspecting && this._isInspectionVisible)))
+            || (position is null && !(this._isInspectionPinned && this._isInspectionVisible)))
         {
             return null;
         }
@@ -1370,26 +1658,32 @@ public sealed partial class LiveAreaGraph : Control
             return null;
         }
 
-        var values = ReadInspectionValues(snapshot);
-        var text = new StringBuilder(FormatAge(snapshot.Age));
-        for (var index = 0; index < values.Length; index++)
-        {
-            text.AppendLine().Append(
-                WinUIResourceStrings.FormatDefault(
-                    "LabelValueFormat", snapshot.Series[index].Name, this.FormatTooltipValue(snapshot.Values[index])));
-        }
-
         var anchor = canvas.TransformToVisual(host).TransformPoint(new Point(snapshot.X, snapshot.Y));
-        return new ChartContextTarget(new ChartInspectionItem(anchor, text.ToString()), values);
+        var description = this.DescribeInspection(snapshot, this.InspectionFormatter);
+        return new ChartContextTarget(new ChartInspectionItem(anchor, description), ReadInspectionValues(snapshot));
     }
 
-    private static ChartContextValue[] ReadInspectionValues(InspectionSnapshot snapshot)
+    private string DescribeInspection(InspectionSnapshot snapshot, ChartValueFormatter? formatter)
     {
-        var values = new ChartContextValue[snapshot.Values.Length];
+        var text = new StringBuilder(FormatAge(snapshot.Age));
+        for (var index = 0; index < snapshot.Values.Length; index++)
+        {
+            var value = this.FormatTooltipValue(snapshot.Values[index]);
+            var sample = SamplePoint(snapshot.Source[index], index, snapshot.Values[index], snapshot.Timestamp);
+            text.AppendLine().Append(WinUIResourceStrings.FormatDefault(
+                "LabelValueFormat", snapshot.Series[index].Name, formatter?.Invoke(sample, value) ?? value));
+        }
+
+        return text.ToString();
+    }
+
+    private static ChartDataPoint[] ReadInspectionValues(InspectionSnapshot snapshot)
+    {
+        var values = new ChartDataPoint[snapshot.Values.Length];
         for (var index = 0; index < values.Length; index++)
         {
             var series = snapshot.Source[index];
-            values[index] = new ChartContextValue(series.Name, snapshot.Values[index], series, index, Timestamp: snapshot.Timestamp);
+            values[index] = SamplePoint(series, index, snapshot.Values[index], snapshot.Timestamp);
         }
 
         return values;
@@ -1406,7 +1700,7 @@ public sealed partial class LiveAreaGraph : Control
 
             var graphTime = this._isPaused ? this._pausedAt : this._clock.Now;
             x = Math.Clamp(x, 0, width);
-            var inset = GetPlotInset(width, height, this._showLatestValueMarker);
+            var inset = GetPlotInset(width, height, this._markerPlacement, this._seriesSnapshot);
             var timestamp = GetInspectionTimestampCore(x - inset, width - 2 * inset, graphTime, this._historyDuration);
             return this.TryGetValuesAtTimeCore(timestamp, out var values)
                 ? new InspectionSnapshot(graphTime - timestamp, x, Math.Clamp(y, 0, height), this._seriesSnapshot, this._seriesView, values, timestamp)
@@ -1448,7 +1742,7 @@ public sealed partial class LiveAreaGraph : Control
 
         if (template is not null)
         {
-            this._tooltipSwatches = series.Select(graphSeries => (Brush)new SolidColorBrush(graphSeries.EdgeLineColor)).ToArray();
+            this._tooltipSwatches = series.Select(CreateSwatch).ToArray();
             this._customTooltipPresenter = new ContentPresenter { ContentTemplate = template };
             this._tooltipValuesPanel.Children.Add(this._customTooltipPresenter);
             return;
@@ -1466,7 +1760,7 @@ public sealed partial class LiveAreaGraph : Control
                 Width = 8,
                 Height = 8,
                 VerticalAlignment = VerticalAlignment.Center,
-                Fill = new SolidColorBrush(graphSeries.EdgeLineColor),
+                Fill = CreateSwatch(graphSeries),
             };
             var nameText = new TextBlock
             {
@@ -1539,7 +1833,7 @@ public sealed partial class LiveAreaGraph : Control
 
         var snapshot = this.CaptureRenderSnapshot(out var rentedSamples);
         var drawingSession = args.DrawingSession;
-        var inset = (float)GetPlotInset(width, height, snapshot.ShowLatestValueMarker);
+        var inset = (float)GetPlotInset(width, height, snapshot.MarkerPlacement, snapshot.Series);
         var originalTransform = inset > 0 ? drawingSession.Transform : Matrix3x2.Identity;
         try
         {
@@ -1551,7 +1845,17 @@ public sealed partial class LiveAreaGraph : Control
             }
 
             this.DrawGrid(drawingSession, width, height, snapshot);
-            this.DrawSeries(drawingSession, sender.Device, width, height, inset, snapshot);
+            var device = sender.Device;
+            lock (this._strokeStyleLock)
+            {
+                if (!ReferenceEquals(sender, this._canvas))
+                {
+                    return;
+                }
+
+                this.DrawSeries(drawingSession, device, width, height, inset, snapshot);
+            }
+
             this.DrawInspection(drawingSession, width, height, inset, snapshot);
         }
         finally
@@ -1568,9 +1872,24 @@ public sealed partial class LiveAreaGraph : Control
         }
     }
 
-    private static double GetPlotInset(double width, double height, bool showLatestValueMarker)
+    private static double GetPlotInset(double width, double height, ChartMarkerPlacement placement, LiveGraphSeries[] series)
     {
-        return showLatestValueMarker ? Math.Min(PointOutlineRadius + 0.75, Math.Min(width, height) / 4) : 0;
+        if (placement == ChartMarkerPlacement.None)
+        {
+            return 0;
+        }
+
+        double radius = 0;
+        foreach (var item in series)
+        {
+            if (item.Marker?.IsVisible != false)
+            {
+                var extent = item.Marker is { } marker ? (marker.Size ?? 7) / 2 + (marker.OutlinePen?.Thickness ?? 1.5) / 2 : PointOutlineRadius;
+                radius = Math.Max(radius, extent + 0.75);
+            }
+        }
+
+        return Math.Min(radius, Math.Min(width, height) / 4);
     }
 
     private RenderSnapshot CaptureRenderSnapshot(out GraphSample[]? rentedSamples)
@@ -1611,8 +1930,10 @@ public sealed partial class LiveAreaGraph : Control
             return new RenderSnapshot(
                 graphTime, this._historyDuration, this._isSparkline ? LiveGraphGridMode.None : this._gridMode, this._gridSpacing,
                 this._minimum, this._maximum, this._effectiveGridColor, this._effectiveInspectionLineColor,
-                this._effectiveInspectionPointOutlineColor, this._showAreaFill, this._showLatestValueMarker, this._isInspectionVisible,
-                this._inspectionX, this._outline, this._selection, this._highlightedSeries, this._seriesSnapshot, samples, sampleCount);
+                this._effectiveInspectionPointOutlineColor, this._areaFillMode, this._areaFillBaseline,
+                this._markerPlacement, this._isInspectionVisible,
+                this._inspectionX, this._outline, this._selection, this._selectionPen, this._gridPen, this._crosshairPen,
+                this._highlightedSeries, this._seriesSnapshot, samples, sampleCount, this._labelStyle);
         }
     }
 
@@ -1629,21 +1950,50 @@ public sealed partial class LiveAreaGraph : Control
         var phase = (float)((elapsedSeconds * pixelsPerSecond) % spacing);
         var rightmostX = width - phase;
 
+        var pen = snapshot.GridLinePen;
+        using var brush = pen?.CreateCanvasBrush(drawingSession, new Rect(0, 0, width, height), snapshot.GridColor);
+        using var pattern = pen?.CreateCanvasStyle();
+        var thickness = (float)(pen?.Thickness ?? 1);
+        var radius = (float)(pen?.Thickness / 2 ?? 1.15);
+        void DrawLine(float x1, float y1, float x2, float y2)
+        {
+            if (brush is null)
+            {
+                drawingSession.DrawLine(x1, y1, x2, y2, snapshot.GridColor, 1);
+            }
+            else
+            {
+                drawingSession.DrawLine(x1, y1, x2, y2, brush, thickness, pattern);
+            }
+        }
+
+        void DrawDot(float x, float y)
+        {
+            if (brush is null)
+            {
+                drawingSession.FillCircle(x, y, radius, snapshot.GridColor);
+            }
+            else
+            {
+                drawingSession.FillCircle(x, y, radius, brush);
+            }
+        }
+
         if (snapshot.GridMode == LiveGraphGridMode.Cross)
         {
             for (var x = rightmostX; x >= 0; x -= spacing)
             {
-                drawingSession.DrawLine(x, 0, x, height, snapshot.GridColor, 1);
+                DrawLine(x, 0, x, height);
             }
 
             for (var x = rightmostX + spacing; x <= width; x += spacing)
             {
-                drawingSession.DrawLine(x, 0, x, height, snapshot.GridColor, 1);
+                DrawLine(x, 0, x, height);
             }
 
             for (var y = height; y >= 0; y -= spacing)
             {
-                drawingSession.DrawLine(0, y, width, y, snapshot.GridColor, 1);
+                DrawLine(0, y, width, y);
             }
 
             return;
@@ -1653,12 +2003,12 @@ public sealed partial class LiveAreaGraph : Control
         {
             for (var x = rightmostX; x >= 0; x -= spacing)
             {
-                drawingSession.FillCircle(x, y, 1.15f, snapshot.GridColor);
+                DrawDot(x, y);
             }
 
             for (var x = rightmostX + spacing; x <= width; x += spacing)
             {
-                drawingSession.FillCircle(x, y, 1.15f, snapshot.GridColor);
+                DrawDot(x, y);
             }
         }
     }
@@ -1676,6 +2026,8 @@ public sealed partial class LiveAreaGraph : Control
             return;
         }
 
+        this.PrepareStrokeStyles(snapshot.Series);
+        var bounds = new Rect(0, 0, width, height);
         var geometries = new List<SeriesGeometry>(snapshot.Series.Length);
 
         try
@@ -1691,7 +2043,12 @@ public sealed partial class LiveAreaGraph : Control
                 {
                     var series = snapshot.Series[index];
                     var opacity = snapshot.Selection.Selected.Contains(index) ? 1 : ChartLegendHighlight.OpacityFor(index, snapshot.HighlightedSeries);
-                    if (series.FillEndColor is { } end)
+                    if (series.Fill is { } paint)
+                    {
+                        using var brush = paint.CreateCanvasBrush(device, bounds, opacity);
+                        drawingSession.FillGeometry(fill, brush);
+                    }
+                    else if (series.FillEndColor is { } end)
                     {
                         using var brush = new CanvasLinearGradientBrush(device, series.FillColor, end)
                         {
@@ -1705,9 +2062,20 @@ public sealed partial class LiveAreaGraph : Control
                         drawingSession.FillGeometry(fill, ChartColorSet.Fade(series.FillColor, opacity));
                     }
 
-                    if (snapshot.Outline.Width > 0)
+                    var pen = series.Appearance?.OutlinePen;
+                    if (snapshot.Outline.Width > 0 || pen is not null)
                     {
-                        drawingSession.DrawGeometry(fill, ChartColorSet.Fade(snapshot.Outline.Color, opacity), snapshot.Outline.Width);
+                        var color = pen?.Color ?? (snapshot.Outline.Width > 0 ? snapshot.Outline.Color : series.EdgeLineColor);
+                        var borderWidth = (float)(pen?.Thickness ?? (snapshot.Outline.Width > 0 ? snapshot.Outline.Width : 1));
+                        using var border = pen?.Brush?.CreateCanvasBrush(device, bounds, opacity);
+                        if (border is not null)
+                        {
+                            drawingSession.DrawGeometry(fill, border, borderWidth, this._outlineStyles[index]);
+                        }
+                        else
+                        {
+                            drawingSession.DrawGeometry(fill, ChartColorSet.Fade(color, opacity), borderWidth, this._outlineStyles[index]);
+                        }
                     }
                 }
             }
@@ -1715,7 +2083,7 @@ public sealed partial class LiveAreaGraph : Control
             for (var index = 0; index < geometries.Count; index++)
             {
                 var series = snapshot.Series[index];
-                var hollow = snapshot.Outline.HollowWidth;
+                var hollow = series.HollowWidth;
                 if (series.EdgeLineStyle == LiveGraphEdgeLineStyle.None && hollow == 0 && !snapshot.Selection.Outlined.Contains(index))
                 {
                     continue;
@@ -1724,34 +2092,60 @@ public sealed partial class LiveAreaGraph : Control
                 var color = series.EdgeLineStyle == LiveGraphEdgeLineStyle.None
                     ? Color.FromArgb(255, series.FillColor.R, series.FillColor.G, series.FillColor.B)
                     : series.EdgeLineColor;
-                var edge = ChartColorSet.Fade(color, snapshot.Selection.Selected.Contains(index) ? 1 : ChartLegendHighlight.OpacityFor(index, snapshot.HighlightedSeries));
-                var thickness = hollow > 0 ? hollow : series.EdgeLineThickness;
+                var opacity = snapshot.Selection.Selected.Contains(index) ? 1 : ChartLegendHighlight.OpacityFor(index, snapshot.HighlightedSeries);
+                var thickness = (float)(series.Pen?.Thickness ?? (hollow > 0 ? hollow : series.EdgeLineThickness));
                 if (snapshot.Selection.Outlined.Contains(index))
                 {
-                    drawingSession.DrawGeometry(geometries[index].Stroke, snapshot.Selection.Color, thickness + 3);
+                    var selected = snapshot.SelectionPen;
+                    using var halo = selected?.CreateCanvasBrush(device, bounds, snapshot.Selection.Color);
+                    using var pattern = selected?.CreateCanvasStyle();
+                    if (halo is null)
+                    {
+                        drawingSession.DrawGeometry(geometries[index].Stroke, snapshot.Selection.Color, thickness + 3);
+                    }
+                    else
+                    {
+                        ChartStrokeOutline.Draw(drawingSession, geometries[index].Stroke, thickness, halo, selected!, pattern);
+                    }
                 }
 
-                if (series.EdgeLineStyle == LiveGraphEdgeLineStyle.Dashed)
+                var paint = series.Pen?.Brush ?? (series.EdgeLineStyle == LiveGraphEdgeLineStyle.None ? series.Fill : null);
+                using var edge = paint?.CreateCanvasBrush(device, bounds, opacity);
+                if (edge is not null)
                 {
-                    this._dashedEdgeLineStyle ??= new CanvasStrokeStyle { DashStyle = CanvasDashStyle.Dash, };
-
-                    drawingSession.DrawGeometry(
-                        geometries[index].Stroke, edge, thickness, this._dashedEdgeLineStyle);
+                    drawingSession.DrawGeometry(geometries[index].Stroke, edge, thickness, this._edgeStyles[index]);
                 }
                 else
                 {
-                    drawingSession.DrawGeometry(geometries[index].Stroke, edge, thickness);
+                    drawingSession.DrawGeometry(geometries[index].Stroke, ChartColorSet.Fade(color, opacity), thickness, this._edgeStyles[index]);
                 }
             }
 
-            if (snapshot.ShowLatestValueMarker)
+            if (snapshot.MarkerPlacement != ChartMarkerPlacement.None)
+        {
+            var radius = Math.Min(PointOutlineRadius, inset);
+            for (var index = 0; index < geometries.Count; index++)
             {
-                var radius = Math.Min(PointOutlineRadius, inset);
+                if (snapshot.MarkerPlacement is ChartMarkerPlacement.First or ChartMarkerPlacement.Endpoints)
+                {
+                    DrawPointMarker(drawingSession, geometries[index].StartPoint, radius, snapshot.InspectionPointOutlineColor, snapshot.Series[index]);
+                }
+
+                if (snapshot.MarkerPlacement is ChartMarkerPlacement.Last or ChartMarkerPlacement.Endpoints)
+                {
+                    DrawPointMarker(drawingSession, geometries[index].EndPoint, radius, snapshot.InspectionPointOutlineColor, snapshot.Series[index]);
+                }
+                }
+            }
+
+            if (snapshot.LabelStyle is { } style && TryGetValuesAtTimeCore(snapshot.Samples, snapshot.SampleCount,
+                snapshot.Series.Length, snapshot.GraphTime, out var values))
+            {
+                using var labels = new ChartCanvasLabels(style, bounds);
                 for (var index = 0; index < geometries.Count; index++)
                 {
-                    DrawPointMarker(
-                        drawingSession, geometries[index].EndPoint, radius, snapshot.InspectionPointOutlineColor,
-                        snapshot.Series[index].EdgeLineColor);
+                    labels.Draw(drawingSession, geometries[index].EndPoint, snapshot.Series[index].Name, values[index], ChartLabelPosition.Left,
+                    style.Captions is { } captions && index < captions.Length ? captions[index] : null);
                 }
             }
         }
@@ -1772,7 +2166,16 @@ public sealed partial class LiveAreaGraph : Control
         }
 
         var x = (float)Math.Clamp(snapshot.InspectionX - inset, 0, width);
-        drawingSession.DrawLine(x, 0, x, height, snapshot.InspectionLineColor, 1.25f);
+        if (snapshot.CrosshairPen is { } pen)
+        {
+            using var brush = pen.CreateCanvasBrush(drawingSession, new Rect(0, 0, width, height), snapshot.InspectionLineColor);
+            using var pattern = pen.CreateCanvasStyle();
+            drawingSession.DrawLine(x, 0, x, height, brush, (float)(pen.Thickness ?? 1.25), pattern);
+        }
+        else
+        {
+            drawingSession.DrawLine(x, 0, x, height, snapshot.InspectionLineColor, 1.25f);
+        }
 
         var timestamp = GetInspectionTimestampCore(x, width, snapshot.GraphTime, snapshot.HistoryDuration);
         if (!TryGetValuesAtTimeCore(snapshot.Samples, snapshot.SampleCount, snapshot.Series.Length, timestamp, out var values))
@@ -1786,26 +2189,54 @@ public sealed partial class LiveAreaGraph : Control
             var y = height - ((float)normalized * height);
 
             DrawPointMarker(
-                drawingSession, new Vector2(x, y), PointOutlineRadius, snapshot.InspectionPointOutlineColor,
-                snapshot.Series[index].EdgeLineColor);
+                drawingSession, new Vector2(x, y), PointOutlineRadius, snapshot.InspectionPointOutlineColor, snapshot.Series[index]);
         }
     }
 
-    private static void DrawPointMarker(CanvasDrawingSession drawingSession, Vector2 center, float radius, Color outline, Color fill)
+    private static void DrawPointMarker(CanvasDrawingSession session, Vector2 center, float radius, Color outline, LiveGraphSeries series)
     {
-        drawingSession.FillCircle(center.X, center.Y, radius, outline);
-        drawingSession.FillCircle(center.X, center.Y, radius * (PointFillRadius / PointOutlineRadius), fill);
+        if (series.Marker is not { } marker)
+        {
+            session.FillCircle(center.X, center.Y, radius, outline);
+            session.FillCircle(center.X, center.Y, radius * (PointFillRadius / PointOutlineRadius), series.EdgeLineColor);
+            return;
+        }
+
+        if (!marker.IsVisible)
+        {
+            return;
+        }
+
+        var r = (float)(marker.Size ?? 7) / 2;
+        var bounds = new Rect(center.X - r, center.Y - r, 2 * r, 2 * r);
+        using var geometry = marker.Shape switch
+        {
+            ChartMarkerShape.Square => CanvasGeometry.CreateRectangle(session, bounds),
+            ChartMarkerShape.Diamond => CanvasGeometry.CreatePolygon(session,
+                [center - new Vector2(0, r), center + new Vector2(r, 0), center + new Vector2(0, r), center - new Vector2(r, 0)]),
+            ChartMarkerShape.Triangle => CanvasGeometry.CreatePolygon(session,
+                [center - new Vector2(0, r), center + new Vector2(r, r), center + new Vector2(-r, r)]),
+            _ => CanvasGeometry.CreateCircle(session, center, r),
+        };
+        using var fill = marker.Fill?.CreateCanvasBrush(session, bounds) ?? new CanvasSolidColorBrush(session, series.EdgeLineColor);
+        session.FillGeometry(geometry, fill);
+        var pen = marker.OutlinePen ?? ChartPen.Default;
+        using var edge = pen.CreateCanvasBrush(session, bounds, outline);
+        using var style = pen.CreateCanvasStyle();
+        session.DrawGeometry(geometry, edge, (float)(pen.Thickness ?? 1.5), style);
     }
 
     private SeriesGeometry CreateSeriesGeometry(CanvasDevice device, int seriesIndex, float width, float height, RenderSnapshot snapshot)
     {
-        using var fillBuilder = snapshot.ShowAreaFill && snapshot.Outline.HollowWidth == 0 ? new CanvasPathBuilder(device) : null;
+        var baseline = height * (float)(1 - ChartScale.FillFraction(snapshot.AreaFillMode, snapshot.AreaFillBaseline, snapshot.Minimum, snapshot.Maximum));
+        using var fillBuilder = snapshot.AreaFillMode != ChartAreaFillMode.None && snapshot.Series[seriesIndex].HollowWidth == 0
+            ? new CanvasPathBuilder(device) : null;
         using var strokeBuilder = new CanvasPathBuilder(device);
 
         var points = this.CreateSeriesPoints(seriesIndex, width, height, snapshot);
 
         var firstPoint = points[0];
-        fillBuilder?.BeginFigure(new Vector2(firstPoint.X, height));
+        fillBuilder?.BeginFigure(new Vector2(firstPoint.X, baseline));
         fillBuilder?.AddLine(firstPoint);
         strokeBuilder.BeginFigure(firstPoint);
 
@@ -1817,12 +2248,12 @@ public sealed partial class LiveAreaGraph : Control
             strokeBuilder.AddLine(lastPoint);
         }
 
-        fillBuilder?.AddLine(new Vector2(lastPoint.X, height));
+        fillBuilder?.AddLine(new Vector2(lastPoint.X, baseline));
         fillBuilder?.EndFigure(CanvasFigureLoop.Closed);
         strokeBuilder.EndFigure(CanvasFigureLoop.Open);
 
         return new SeriesGeometry(
-            fillBuilder is null ? null : CanvasGeometry.CreatePath(fillBuilder), CanvasGeometry.CreatePath(strokeBuilder), lastPoint);
+            fillBuilder is null ? null : CanvasGeometry.CreatePath(fillBuilder), CanvasGeometry.CreatePath(strokeBuilder), firstPoint, lastPoint);
     }
 
     private List<Vector2> CreateSeriesPoints(int seriesIndex, float width, float height, RenderSnapshot snapshot)
@@ -2069,16 +2500,21 @@ public sealed partial class LiveAreaGraph : Control
         Color GridColor,
         Color InspectionLineColor,
         Color InspectionPointOutlineColor,
-        bool ShowAreaFill,
-        bool ShowLatestValueMarker,
+        ChartAreaFillMode AreaFillMode,
+        double AreaFillBaseline,
+        ChartMarkerPlacement MarkerPlacement,
         bool IsInspectionVisible,
         double InspectionX,
         (Color Color, float Width, float HollowWidth) Outline,
         (HashSet<int> Outlined, HashSet<int> Selected, Color Color) Selection,
+        ChartPen? SelectionPen,
+        ChartPen? GridLinePen,
+        ChartPen? CrosshairPen,
         int HighlightedSeries,
         LiveGraphSeries[] Series,
         GraphSample[] Samples,
-        int SampleCount);
+        int SampleCount,
+        ChartCanvasLabelStyle? LabelStyle);
 
     private sealed record GraphSample(
         DateTimeOffset Timestamp,
@@ -2104,17 +2540,25 @@ public sealed partial class LiveAreaGraph : Control
             return nameof(LiveAreaGraph);
         }
 
+        protected override string GetNameCore()
+        {
+            var name = base.GetNameCore();
+            return string.IsNullOrWhiteSpace(name) ? WinUIResourceStrings.Get("LiveAreaGraphName") : name;
+        }
+
         protected override AutomationControlType GetAutomationControlTypeCore()
         {
             return AutomationControlType.Group;
         }
     }
 
-    private sealed partial class SeriesGeometry(CanvasGeometry? fill, CanvasGeometry stroke, Vector2 endPoint) : IDisposable
+    private sealed partial class SeriesGeometry(CanvasGeometry? fill, CanvasGeometry stroke, Vector2 startPoint, Vector2 endPoint) : IDisposable
     {
         public CanvasGeometry? Fill { get; } = fill;
 
         public CanvasGeometry Stroke { get; } = stroke;
+
+        public Vector2 StartPoint { get; } = startPoint;
 
         public Vector2 EndPoint { get; } = endPoint;
 

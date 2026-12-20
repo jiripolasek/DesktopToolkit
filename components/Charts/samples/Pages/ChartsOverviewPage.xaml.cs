@@ -48,7 +48,7 @@ public sealed partial class ChartsOverviewPage : Page
             Maximum = 100,
             SegmentCornerRadius = 3,
         };
-        ChartPalette.SetColors(bars, ChartPalette.Sunset);
+        bars.Palette = ChartPalette.Sunset;
         this.AddGuide(typeof(ChartPalettesPage), bars, "OverviewPalettes", "ChartPalettes", 0);
 
         var trend = new LineChart
@@ -59,12 +59,12 @@ public sealed partial class ChartsOverviewPage : Page
             ]),
             XAxis = new ChartAxisOptions(0, 5),
             YAxis = new ChartAxisOptions(0, 100),
-            ShowGrid = false,
+            GridLineVisibility = ChartGridLineVisibility.Collapsed,
             Interpolation = LineChartInterpolation.Monotone,
-            ShowAreaFill = true,
+            AreaFillMode = ChartAreaFillMode.Zero,
             ShowLegend = true,
         };
-        ChartPalette.SetColors(trend, ChartPalette.Papaya);
+        trend.Palette = ChartPalette.Papaya;
         this.AddGuide(typeof(ChartLegendsPage), trend, "OverviewLegends", "ChartLegends", 1);
 
         var points = new ScatterChart
@@ -76,27 +76,26 @@ public sealed partial class ChartsOverviewPage : Page
             XAxis = new ChartAxisOptions(0, 70),
             YAxis = new ChartAxisOptions(0, 100),
             MarkerSize = 10,
-            ShowGrid = false,
+            GridLineVisibility = ChartGridLineVisibility.Collapsed,
             ShowLegend = false,
         };
-        ChartPalette.SetColors(points, ChartPalette.Papaya);
-        ChartSelection.SetMode(points, ListViewSelectionMode.Single);
-        ChartSelection.SetUnit(points, ChartSelectionUnit.DataPoint);
-        ChartSelection.SetShowOutline(points, true);
-        ChartSelection.SetSelectionEffect(points, ChartHighlightEffect.None);
-        ChartSelection.TrySelectPoint(points, 0, 4);
+        points.Palette = ChartPalette.Papaya;
+        points.SelectionMode = ListViewSelectionMode.Single;
+        points.SelectionUnit = ChartSelectionUnit.DataPoint;
+        points.SelectionEffect = ChartSelectionEffect.Outline;
+        points.TrySelectPoint(0, 4);
         this.AddGuide(typeof(ChartInteractionsPage), points, "OverviewInteractions", "ChartInteractions", 2);
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
-    private void AddGuide(Type page, Control preview, string descriptionKey, string iconName, int tintIndex)
+    private void AddGuide(Type page, CartesianChartBase preview, string descriptionKey, string iconName, int tintIndex)
     {
         var title = ChartStylingGuide.Strings.Get(page.Name + ".Title");
         var description = ChartStylingGuide.Strings.Get(descriptionKey);
         var icon = new SvgImageSource(new Uri($"ms-appx:///Assets/Icons/{iconName}.svg"));
         var tint = ChartPalette.Sunset.CreateBrush(tintIndex, ElementTheme.Dark, horizontal: true);
 
-        ChartAxisAppearance.SetPresentation(preview, ChartAxisPresentation.Hidden);
+        preview.AxisPresentation = ChartAxisPresentation.Hidden;
         preview.IsHitTestVisible = false;
         preview.IsTabStop = false;
         preview.Background = null;
@@ -160,6 +159,12 @@ public sealed partial class ChartsOverviewPage : Page
         link.Click += (_, _) => this.Frame.Navigate(page);
     }
 
+    private void OnInlineSourceClick(object sender, RoutedEventArgs args) => this.FirstChart.ShowSource();
+
+    private void OnSnapshotClick(object sender, RoutedEventArgs args) => this.Frame.Navigate(typeof(BarChartPage));
+
+    private void OnLiveClick(object sender, RoutedEventArgs args) => this.Frame.Navigate(typeof(LiveAreaGraphPage));
+
     private void OnBodySizeChanged(object sender, SizeChangedEventArgs args)
     {
         var columns = args.NewSize.Width >= 780 ? 4 : args.NewSize.Width >= 440 ? 2 : 1;
@@ -170,6 +175,7 @@ public sealed partial class ChartsOverviewPage : Page
 
         this._columns = columns;
         Arrange(this.Guides, columns == 4 ? 3 : 1, false);
+        Arrange(this.Approaches, columns == 4 ? 3 : 1, false);
         foreach (var row in this.ChartIndex.Children.Concat(this.ScenarioIndex.Children).OfType<Grid>())
         {
             Arrange(row, columns, columns < 4);

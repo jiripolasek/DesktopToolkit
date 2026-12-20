@@ -32,11 +32,11 @@ public sealed partial class ChartLegendsPage : Page
 
         this.BuiltInExample.Xaml = """
                                    <charts:LineChart x:Name="ThroughputChart" Data="{x:Bind ThroughputData}" ShowLegend="True"
-                                       charts:ChartLegend.Placement="Bottom"
-                                       charts:ChartLegend.Layout="Horizontal"
-                                       charts:ChartLegend.ValueMode="Value"
-                                       charts:ChartSeriesVisibility.ToggleOnLegendTap="True"
-                                       charts:ChartLegend.HighlightOnHover="True" />
+                                       LegendPlacement="Bottom"
+                                       LegendLayout="Horizontal"
+                                       LegendValueMode="Value"
+                                       LegendTapAction="ToggleVisibility"
+                                       LegendHoverEffect="DimOthers" />
                                    """;
         this.BuiltInExample.CSharp = """
                                      public LineChartData ThroughputData { get; } = new(
@@ -48,17 +48,17 @@ public sealed partial class ChartLegendsPage : Page
                                          new("Notifications", [new(0, 9), new(1, 15), new(2, 11), new(3, 8), new(4, 12)]),
                                      ]);
 
-                                     private void ShowAll() => ChartSeriesVisibility.ShowAll(ThroughputChart);
+                                     private void ShowAll() => ThroughputChart.ShowAllSeries();
 
                                      private void SetVerticalLegend() =>
-                                         ChartLegend.SetLayout(ThroughputChart, ChartLegendLayout.Vertical);
+                                         ThroughputChart.LegendLayout = ChartLegendLayout.Vertical;
                                      """;
         this.DetachedExample.Xaml = """
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                         <charts:DoughnutGraph x:Name="StorageChart" ShowLegend="False"
-                                            ValueFormat="0' GB'" charts:ChartLegend.ValueMode="Value"
-                                            charts:ChartLegend.Layout="Vertical"
-                                            charts:ChartLegend.HighlightOnHover="True" />
+                                            ValueFormat="0' GB'" LegendValueMode="Value"
+                                            LegendLayout="Vertical"
+                                            LegendHoverEffect="DimOthers" />
                                         <charts:ChartLegendView Grid.Column="1" Chart="{x:Bind StorageChart}"
                                             MaxHeight="145" VerticalAlignment="Center" />
                                     </Grid>
@@ -78,16 +78,22 @@ public sealed partial class ChartLegendsPage : Page
         {
             var select = ((ComboBox)sender).SelectedIndex == 1;
             this.OnShowAll(sender, args);
-            ChartSeriesVisibility.SetToggleOnLegendTap(chart, !select);
-            ChartSelection.SetMode(chart, select ? ListViewSelectionMode.Single : ListViewSelectionMode.None);
-            ChartSelection.SetSelectionEffect(chart, ChartHighlightEffect.Emphasize);
+            chart.LegendTapAction = ((ComboBox)sender).SelectedIndex switch
+            {
+                1 => ChartLegendTapAction.Select,
+                2 => ChartLegendTapAction.Isolate,
+                3 => ChartLegendTapAction.None,
+                _ => ChartLegendTapAction.ToggleVisibility,
+            };
+            chart.SelectionMode = select ? ListViewSelectionMode.Single : ListViewSelectionMode.None;
+            chart.SelectionEffect = ChartSelectionEffect.Emphasize;
         }
     }
 
     private void OnShowAll(object sender, RoutedEventArgs args)
     {
-        ChartSelection.Clear(this.ThroughputChart);
-        ChartSeriesVisibility.ShowAll(this.ThroughputChart);
+        this.ThroughputChart.ClearSelection();
+        this.ThroughputChart.ShowAllSeries();
     }
 
     private ChartLegendLayout GetLegendLayout(int index)
@@ -99,7 +105,7 @@ public sealed partial class ChartLegendsPage : Page
     {
         if (this.ThroughputChart is not null && sender is ComboBox { SelectedIndex: >= 0 } placement)
         {
-            ChartLegend.SetPlacement(this.ThroughputChart, (ChartLegendPlacement)placement.SelectedIndex);
+            this.ThroughputChart.LegendPlacement = (ChartLegendPlacement)placement.SelectedIndex;
         }
     }
 

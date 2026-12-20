@@ -5,7 +5,9 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
 using Windows.UI;
+using Path = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
@@ -31,6 +33,9 @@ public enum ChartStrokeMode
 /// <summary>Optional appearance overrides. An unset property inherits its enclosing value.</summary>
 public sealed record ChartAppearance
 {
+    /// <summary>Gets marker overrides. Use ChartMarker.None to hide the symbols.</summary>
+    public ChartMarker? Marker { get; init; }
+
     /// <summary>Gets the shape of the data marker. Lines show markers only when configured.</summary>
     public ChartMarkerShape? MarkerShape { get; init; }
 
@@ -59,6 +64,9 @@ public sealed record ChartAppearance
         init => this._paletteIndex = value is < 0 ? throw new ArgumentOutOfRangeException(nameof(value)) : value;
     }
 
+    /// <summary>Gets the fill brush. Takes precedence over FillColor.</summary>
+    public ChartBrush? Fill { get; init; }
+
     /// <summary>Gets a solid fill override.</summary>
     public Color? FillColor { get; init; }
 
@@ -68,6 +76,9 @@ public sealed record ChartAppearance
         get => this._fillOpacity;
         init => this._fillOpacity = value is null or (>= 0 and <= 1) ? value : throw new ArgumentOutOfRangeException(nameof(value));
     }
+
+    /// <summary>Gets stroke overrides for mark outlines. Unset values follow the enclosing appearance.</summary>
+    public ChartPen? OutlinePen { get; init; }
 
     /// <summary>Gets the edge treatment for filled marks.</summary>
     public ChartStrokeMode? StrokeMode { get; init; }
@@ -82,10 +93,68 @@ public sealed record ChartAppearance
         init => this._strokeThickness = value is null or (>= 0 and <= float.MaxValue) ? value : throw new ArgumentOutOfRangeException(nameof(value));
     }
 
-    /// <summary>Gets whether to use the series brush for a hollow mark.</summary>
-    public bool? IsOutlineOnly { get; init; }
+    /// <summary>Gets the interior treatment. Null inherits the chart setting.</summary>
+    public ChartFillMode? FillMode { get; init; }
+
+    internal double? OutlineWidth => this.OutlinePen?.Thickness ?? this.StrokeThickness;
+
+    internal Color? OutlineColor => this.OutlinePen?.Color ?? this.StrokeColor;
+
+    internal ChartStrokeMode? OutlineMode => this.OutlinePen?.Brush is null && this.OutlinePen?.Color is null ? this.StrokeMode : ChartStrokeMode.Custom;
 
     internal static ChartAppearance Empty { get; } = new();
+
+    // Expand each layer separately so point overrides take priority over series markers.
+    internal static ChartAppearance? ForMarkers(ChartAppearance? style, ChartMarker? marker = null)
+    {
+        var result = Expand(style, style?.Marker);
+        return Expand(result, marker);
+
+        static ChartAppearance? Expand(ChartAppearance? parent, ChartMarker? value) =>
+            value is null ? parent : Resolve(parent, new ChartAppearance
+            {
+                Marker = value,
+                MarkerShape = value.Shape,
+                MarkerSize = value.Size,
+                Fill = value.Fill,
+                OutlinePen = value.OutlinePen,
+            });
+    }
+
+    // The marker was already expanded. Keep visibility without applying its properties a second time.
+    internal ChartAppearance WithInlineMarker(ChartMarkerShape? shape, double size) => this with
+    {
+        Marker = this.Marker is null ? null : this.Marker.IsVisible ? ChartMarker.Visible : ChartMarker.None,
+        MarkerShape = shape is { } value && Enum.IsDefined(value) ? value : this.MarkerShape,
+        MarkerSize = size is > 0 and <= 48 ? size : this.MarkerSize,
+    };
+
+    internal ChartAppearance WithSeriesStroke(Brush? stroke) => stroke is null ? this : this with
+    {
+        OutlinePen = this.OutlinePen is null ? null : this.OutlinePen with { Brush = null, Color = null },
+        StrokeMode = null,
+        StrokeColor = null,
+    };
+
+    internal static ChartAppearance MarkerStyle(Control owner, ChartAppearance? series, ChartMarker? marker) =>
+        Resolve(ForMarkers(ChartPalette.GetAppearance(owner)), ForMarkers(series, marker));
+
+    internal ChartMarker? GetMarker(ChartColorSet? palette, ElementTheme theme, bool highContrast)
+    {
+        if (this.Marker is null && this.MarkerShape is null && this.MarkerSize is null)
+        {
+            return null;
+        }
+
+        return new ChartMarker
+        {
+            IsVisible = this.Marker?.IsVisible ?? true,
+            Shape = this.MarkerShape,
+            Size = this.MarkerSize,
+            Fill = highContrast ? null : this.Fill,
+            OutlinePen = highContrast ? null : this.OutlinePen,
+        }.Resolve(this.Palette ?? palette, theme);
+    }
 
     internal static ChartAppearance Resolve(ChartAppearance? parent, ChartAppearance? local)
     {
@@ -101,64 +170,164 @@ public sealed record ChartAppearance
 
         return new ChartAppearance
         {
+            Marker = local.Marker ?? parent.Marker,
             MarkerShape = local.MarkerShape ?? parent.MarkerShape,
             MarkerSize = local.MarkerSize ?? parent.MarkerSize,
             LabelPosition = local.LabelPosition ?? parent.LabelPosition,
             Palette = local.Palette ?? parent.Palette,
             PaletteIndex = local.PaletteIndex ?? parent.PaletteIndex,
-            FillColor = local.FillColor ?? (local.Palette is null && local.PaletteIndex is null ? parent.FillColor : null),
+            Fill = local.Fill ?? (local.FillColor is null && local.Palette is null && local.PaletteIndex is null ? parent.Fill : null),
+            FillColor = local.FillColor ?? (local.Fill is null && local.Palette is null && local.PaletteIndex is null ? parent.FillColor : null),
             FillOpacity = local.FillOpacity ?? parent.FillOpacity,
+            OutlinePen = ResolveOutline(parent.OutlinePen, local),
             StrokeMode = local.StrokeMode ?? (local.StrokeColor is null ? parent.StrokeMode : ChartStrokeMode.Custom),
             StrokeColor = local.StrokeColor ?? parent.StrokeColor,
             StrokeThickness = local.StrokeThickness ?? parent.StrokeThickness,
-            IsOutlineOnly = local.IsOutlineOnly ?? parent.IsOutlineOnly,
+            FillMode = local.FillMode ?? parent.FillMode,
+        };
+    }
+
+    private static ChartPen? ResolveOutline(ChartPen? parent, ChartAppearance local)
+    {
+        if (parent is null)
+        {
+            return local.OutlinePen;
+        }
+
+        var pen = local.OutlinePen;
+        if (pen is null && local.StrokeMode is null && local.StrokeColor is null && local.StrokeThickness is null)
+        {
+            return parent;
+        }
+
+        return new ChartPen
+        {
+            Brush = pen?.Brush ?? (pen?.Color is null && local.StrokeMode is null && local.StrokeColor is null ? parent.Brush : null),
+            Color = pen?.Color ?? (pen?.Brush is null && local.StrokeMode is null && local.StrokeColor is null ? parent.Color : null),
+            Thickness = pen?.Thickness ?? (local.StrokeThickness is null ? parent.Thickness : null),
+            DashStyle = pen?.DashStyle ?? parent.DashStyle,
+            DashCap = pen?.DashCap ?? parent.DashCap,
+            DashOffset = pen?.DashOffset ?? parent.DashOffset,
+            LineJoin = pen?.LineJoin ?? parent.LineJoin,
         };
     }
 
     internal Brush CreateBrush(ChartColorSet fallback, int index, ElementTheme theme, bool horizontal = false) =>
-        this.FillColor is { } color ? new SolidColorBrush(color)
-            : (this.Palette ?? fallback).CreateBrush(this.PaletteIndex ?? index, theme, horizontal);
+        this.Fill?.CreateBrush(this.Palette ?? fallback, theme) ?? (this.FillColor is { } color ? new SolidColorBrush(color)
+            : (this.Palette ?? fallback).CreateBrush(this.PaletteIndex ?? index, theme, horizontal));
+
+    internal Brush? GetAreaBrush(Control owner, int index, ChartBrush? fill, Brush? native, Color? color,
+        ChartPen? pen, Color? lineColor, double strokeOpacity, bool stacked = false, Brush? nativeStroke = null)
+    {
+        var palette = this.Palette ?? ChartPalette.GetEffectiveColors(owner);
+        var theme = owner.ActualTheme;
+        if (fill is not null || native is not null)
+        {
+            return fill?.CreateBrush(palette, theme) ?? native;
+        }
+
+        if (color is not null || this.Fill is not null || this.FillColor is not null)
+        {
+            return color is { } solid ? new SolidColorBrush(solid) : this.CreateBrush(palette, index, theme);
+        }
+
+        if (nativeStroke is not null)
+        {
+            return nativeStroke;
+        }
+
+        if (pen?.Brush is { } stroke)
+        {
+            var area = stroke.CreateBrush(palette, theme);
+            area.Opacity *= strokeOpacity;
+            return area;
+        }
+
+        return pen?.Color is null && lineColor is null && palette.GetAreaGradient(this.PaletteIndex ?? index, theme, stacked) is { } gradient
+            ? ChartColorSet.CreateGradient(gradient.Start, gradient.End, horizontal: false) : null;
+    }
 
     internal double HollowWidth(Control owner, bool highContrast)
     {
-        if (highContrast || !(this.IsOutlineOnly ?? ChartPalette.GetIsOutlineOnly(owner)))
+        if (highContrast || (this.FillMode ?? ChartPalette.GetFillMode(owner)) != ChartFillMode.OutlineOnly)
         {
             return 0;
         }
 
-        var width = this.StrokeThickness ?? ChartPalette.GetOutlineThickness(owner);
+        var width = this.OutlineWidth ?? ChartPalette.GetOutlineThickness(owner);
         return width is > 0 and <= float.MaxValue ? width : 0;
     }
 
-    internal (Brush? Fill, Brush? Stroke, double Width) Paint(Control owner, Brush fill, Brush? defaultStroke = null, double defaultWidth = 0)
+    internal (Brush? Fill, Brush? Stroke, double Width) Paint(
+        Control owner, Brush fill, Brush? defaultStroke = null, double defaultWidth = 0, Brush? seriesStroke = null)
     {
+        var edgeBrush = this.OutlinePen?.Brush?.CreateBrush(this.Palette ?? ChartPalette.GetEffectiveColors(owner), owner.ActualTheme);
         var hollow = this.HollowWidth(owner, false);
         if (hollow > 0)
         {
-            return (null, fill, hollow);
+            return (null, edgeBrush ?? (this.OutlinePen?.Color is { } edge ? new SolidColorBrush(edge) : seriesStroke ?? fill), hollow);
         }
 
-        var stroke = this.StrokeMode switch
+        var stroke = edgeBrush ?? this.OutlineMode switch
         {
             ChartStrokeMode.None => null,
             ChartStrokeMode.Contrast => new SolidColorBrush(owner.ActualTheme == ElementTheme.Dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black),
             ChartStrokeMode.SeriesColor => fill,
             ChartStrokeMode.Background => owner.Background ?? new SolidColorBrush(HierarchyChartPalette.Surface(owner.ActualTheme)),
-            ChartStrokeMode.Custom => this.StrokeColor is { } custom ? new SolidColorBrush(custom) : null,
-            _ => this.StrokeColor is { } color ? new SolidColorBrush(color) : ChartPalette.GetOutlineBrush(owner) ?? defaultStroke,
+            ChartStrokeMode.Custom => this.OutlineColor is { } custom ? new SolidColorBrush(custom) : null,
+            _ => this.OutlineColor is { } color ? new SolidColorBrush(color) : seriesStroke ?? ChartPalette.GetOutlineBrush(owner) ?? defaultStroke
+                ?? (this.OutlinePen is null ? null : owner.Foreground),
         };
-        var width = this.StrokeThickness ?? (defaultStroke is not null && stroke == defaultStroke ? defaultWidth : ChartPalette.GetOutlineThickness(owner));
+        var width = this.OutlineWidth ?? (defaultStroke is not null && stroke == defaultStroke ? defaultWidth : ChartPalette.GetOutlineThickness(owner));
         var visible = stroke is not null && width is > 0 and <= float.MaxValue;
         return (this.Fade(fill), visible ? stroke : null, visible ? width : 0);
     }
 
+    internal void PaintShape(Control owner, Shape shape, Brush fill, Brush? seriesStroke = null)
+    {
+        (shape.Fill, shape.Stroke, shape.StrokeThickness) = this.Paint(owner, fill, seriesStroke: seriesStroke);
+        this.OutlinePen?.ApplyPattern(shape);
+    }
+
+    // Fade the visual so a caller-owned brush stays live. Only a separate edge needs a second path.
+    internal Path? PaintPath(Control owner, Path path, Brush fill, Brush? seriesStroke = null)
+    {
+        if (this.FillOpacity is not < 1)
+        {
+            this.PaintShape(owner, path, fill, seriesStroke);
+            return null;
+        }
+
+        (this with { FillOpacity = null }).PaintShape(owner, path, fill, seriesStroke);
+        if (path.Fill is null)
+        {
+            return null;
+        }
+
+        if (path.Stroke is null)
+        {
+            path.Opacity = this.FillOpacity.Value;
+            return null;
+        }
+
+        path.Fill = null;
+        return new Path { Data = ChartGeometry.Copy(path.Data), Fill = fill, Opacity = this.FillOpacity.Value, IsHitTestVisible = false };
+    }
+
+    internal Brush Fade(Brush brush) => Fade(brush, this.FillOpacity ?? 1);
+
     [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(LinearGradientBrush))]
-    internal Brush Fade(Brush brush)
+    private static Brush Fade(Brush brush, double opacity)
     {
-        if (this.FillOpacity is not double opacity || opacity == 1)
+        if (opacity == 1)
         {
             return brush;
+        }
+
+        if (opacity == 0)
+        {
+            return new SolidColorBrush(Microsoft.UI.Colors.Transparent);
         }
 
         // Do not change a caller's brush or a brush shared with the outline.

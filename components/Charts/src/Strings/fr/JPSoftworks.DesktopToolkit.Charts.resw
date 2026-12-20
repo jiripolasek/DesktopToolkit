@@ -181,6 +181,10 @@
   <data name="HierarchyPathSeparator" xml:space="preserve">
     <value> / </value>
   </data>
+  <data name="LegendIsolateFormat" xml:space="preserve">
+    <value>Afficher uniquement {0}</value>
+    <comment>{0} is the series to show in isolation.</comment>
+  </data>
   <data name="LegendVisibilityFormat" xml:space="preserve">
     <value>Afficher {0}</value>
   </data>
@@ -195,5 +199,17 @@
   </data>
   <data name="ItemsSelectedFormat" xml:space="preserve">
     <value>Éléments sélectionnés : {0}</value>
+  </data>
+  <data name="DoughnutGraphName" xml:space="preserve">
+    <value>Graphique en anneau</value>
+  </data>
+  <data name="PieChartName" xml:space="preserve">
+    <value>Graphique en secteurs</value>
+  </data>
+  <data name="LiveAreaGraphName" xml:space="preserve">
+    <value>Graphique en aires en temps réel</value>
+  </data>
+  <data name="UsageBarName" xml:space="preserve">
+    <value>Indicateur d’utilisation</value>
   </data>
 </root>

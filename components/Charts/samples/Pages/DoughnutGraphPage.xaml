@@ -1,9 +1,10 @@
-﻿<Page
+<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.DoughnutGraphPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
+    xmlns:examples="using:JPSoftworks.DesktopToolkit.Controls.Demo.Examples"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
     <sample:GalleryPageLayout>
         <sample:GalleryPageLayout.Header>
@@ -22,7 +23,7 @@
                     Width="240"
                     Height="285"
                     HorizontalAlignment="Center"
-                    charts:ChartSelection.Mode="Single"
+                    SelectionMode="Single"
                     AutomationProperties.Name="Storage composition doughnut"
                     CenterLabel="used"
                     SelectedOffset="8"
@@ -68,7 +69,7 @@
                     x:Name="PieGraph"
                     Height="270"
                     MaxWidth="540"
-                    charts:ChartSelection.Mode="Single"
+                    SelectionMode="Single"
                     AutomationProperties.Name="Storage composition pie"
                     Mode="Pie"
                     TransitionDuration="0:0:0"
@@ -133,6 +134,19 @@
                 <sample:ExampleCard.Options>
                     <demo:ChartSampleOptions Target="{x:Bind ShapeGraph}" />
                 </sample:ExampleCard.Options>
+            </sample:ExampleCard>
+            <sample:ExampleCard
+                x:Name="InlineExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInlineExample">
+                <examples:InlineDoughnutGraphExample SuccessCount="{x:Bind Input.Value, Mode=OneWay}" />
+                <sample:ExampleCard.SampleControls>
+                    <Slider
+                        x:Name="Input"
+                        Header="Successful responses"
+                        Maximum="100"
+                        Minimum="10"
+                        Value="68" />
+                </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>
         </StackPanel>
     </sample:GalleryPageLayout>

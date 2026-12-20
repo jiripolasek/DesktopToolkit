@@ -10,6 +10,10 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Pages;
 
 public sealed partial class RadialGaugePage : Page
 {
+    private ChartLabelPosition CenterPosition(bool center) => center ? ChartLabelPosition.Center : ChartLabelPosition.Auto;
+
+    private GaugeIndicatorColorMode IndicatorMode(bool band) => band ? GaugeIndicatorColorMode.ActiveBand : GaugeIndicatorColorMode.Fixed;
+
     private readonly RadialGaugeBand[] _batteryBands =
     [
         new(0, 20, Color.FromArgb(255, 212, 68, 78), "Low"),
@@ -20,6 +24,7 @@ public sealed partial class RadialGaugePage : Page
     public RadialGaugePage()
     {
         this.InitializeComponent();
+        this.InlineExample.UseEmbeddedSource(typeof(Examples.InlineRadialGaugeExample));
         this.SavingsExample.UseEmbeddedSource(typeof(Examples.RadialSavingsExample));
         this.BatteryExample.Xaml = """
                                    <StackPanel Spacing="12">

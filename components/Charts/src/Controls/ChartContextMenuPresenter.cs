@@ -10,7 +10,7 @@ using Windows.Foundation;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
-internal readonly record struct ChartContextTarget(ChartInspectionItem Inspection, ChartContextValue[] Values);
+internal readonly record struct ChartContextTarget(ChartInspectionItem Inspection, ChartDataPoint[] Points);
 
 internal sealed class ChartContextMenuPresenter
 {
@@ -60,13 +60,13 @@ internal sealed class ChartContextMenuPresenter
             return;
         }
 
-        if (this._read(isPointer ? point : null) is not { } target || target.Values.Length == 0)
+        if (this._read(isPointer ? point : null) is not { } target || target.Points.Length == 0)
         {
             return;
         }
 
         var position = this._plot.TransformToVisual(this._owner).TransformPoint(isPointer ? point : target.Inspection.Anchor);
-        var request = new ChartContextMenuRequest(this._owner, position, isPointer, target.Inspection.Text, target.Values);
+        var request = new ChartContextMenuRequest(this._owner, position, isPointer, target.Inspection.Text, target.Points);
         if (provider.CreateFlyout(request) is not { } flyout || !this._owner.IsLoaded)
         {
             return;

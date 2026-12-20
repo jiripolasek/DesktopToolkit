@@ -13,7 +13,8 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Displays a weighted hierarchy as a set of nested rectangles.</summary>
 [TemplatePart(Name = PlotPartName, Type = typeof(Canvas))]
 [TemplatePart(Name = ChartInspectorPresenter.PartName, Type = typeof(Popup))]
-public sealed partial class TreemapChart : Control
+[Microsoft.UI.Xaml.Markup.ContentProperty(Name = nameof(Nodes))]
+public sealed partial class TreemapChart : HierarchyChartBase
 {
     /// <summary>Occurs when a tile is tapped or its keyboard inspection selection is activated with Enter.</summary>
     public event EventHandler<HierarchyNodeInvokedEventArgs>? NodeInvoked;
@@ -46,10 +47,6 @@ public sealed partial class TreemapChart : Control
     /// <summary>Identifies the <see cref="TileCornerRadius"/> dependency property.</summary>
     public static readonly DependencyProperty TileCornerRadiusProperty = DependencyProperty.Register(
         nameof(TileCornerRadius), typeof(double), typeof(TreemapChart), new PropertyMetadata(double.NaN, OnChartPropertyChanged));
-
-    /// <summary>Identifies the <see cref="ShowValueLabels"/> dependency property.</summary>
-    public static readonly DependencyProperty ShowValueLabelsProperty = DependencyProperty.Register(
-        nameof(ShowValueLabels), typeof(bool), typeof(TreemapChart), new PropertyMetadata(true, OnChartPropertyChanged));
 
     /// <summary>Identifies the <see cref="ValueLabelOpacity"/> dependency property.</summary>
     public static readonly DependencyProperty ValueLabelOpacityProperty = DependencyProperty.Register(
@@ -108,13 +105,6 @@ public sealed partial class TreemapChart : Control
         set => this.SetDimension(TileCornerRadiusProperty, value, allowAuto: true);
     }
 
-    /// <summary>Gets or sets whether tiles display their sizes. The inspector still reports each value.</summary>
-    public bool ShowValueLabels
-    {
-        get => (bool)this.GetValue(ShowValueLabelsProperty);
-        set => this.SetValue(ShowValueLabelsProperty, value);
-    }
-
     /// <summary>Gets or sets the size label opacity from 0 to 1. Defaults to 0.83. Contrast themes use full opacity.</summary>
     public double ValueLabelOpacity
     {
@@ -146,7 +136,11 @@ public sealed partial class TreemapChart : Control
     public TreemapChart()
     {
         this.DefaultStyleKey = typeof(TreemapChart);
-        WinUIResourceStrings.ObserveChanges(this, () => this._presenter?.Render());
+        WinUIResourceStrings.ObserveChanges(this, () =>
+        {
+            this._inline?.RefreshLabel();
+            this._presenter?.Render();
+        });
         ChartPalette.RegisterCallbacks(this, this.OnAppearanceChanged);
         this.ActualThemeChanged += (_, _) => this._presenter?.Render();
         this.RegisterPropertyChangedCallback(ForegroundProperty, this.OnAppearanceChanged);
@@ -174,7 +168,7 @@ public sealed partial class TreemapChart : Control
         if (this.GetTemplateChild(PlotPartName) is Canvas plot)
         {
             this._presenter = new HierarchyChartPresenter(
-                this, plot, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup, () => this.Data, () => this.ValueFormat,
+                this, plot, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup, () => this.EffectiveData, () => this.ValueFormat,
                 (root, bounds, labelHeight) => TreemapTileLayout.Create(
                     root, bounds, Math.Clamp(this.MaxDepth, 1, 32), labelHeight + TreemapTileLayout.HeaderSpacing,
                     ResolveDimension(this.TileSpacing, DefaultTileSpacing), this.EffectiveBranchPadding,
@@ -213,8 +207,7 @@ public sealed partial class TreemapChart : Control
     {
         if (args.Property == DataProperty)
         {
-            ChartHierarchy.Refresh((TreemapChart)sender, (HierarchyChartData?)args.NewValue);
-            ChartSelection.OnDataChanged((TreemapChart)sender, args.OldValue, args.NewValue);
+            ((TreemapChart)sender).UpdateSource((HierarchyChartData?)args.OldValue);
         }
 
         ((TreemapChart)sender)._presenter?.Render();

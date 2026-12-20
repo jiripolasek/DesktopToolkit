@@ -28,6 +28,9 @@ public sealed partial class ChartInspectionContent : INotifyPropertyChanged
     /// <summary>Gets the original values and associated data items, when supplied by the chart.</summary>
     public IReadOnlyList<ChartContextValue> Values { get; private set; } = Array.Empty<ChartContextValue>();
 
+    /// <summary>Gets the typed source points in the same order as <see cref="Values"/>.</summary>
+    public IReadOnlyList<ChartDataPoint> Points { get; private set; } = Array.Empty<ChartDataPoint>();
+
     internal ChartInspectionContent()
     {
     }
@@ -35,11 +38,19 @@ public sealed partial class ChartInspectionContent : INotifyPropertyChanged
     /// <summary>Occurs when the inspector content changes.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    internal void Update(string text, IReadOnlyList<ChartInspectionRow>? rows, ChartContextValue[]? values)
+    internal void Update(string text, IReadOnlyList<ChartInspectionRow>? rows, ChartDataPoint[]? points)
     {
-        values ??= Array.Empty<ChartContextValue>();
+        points ??= [];
+        var samePoints = points.Length == this.Points.Count;
+        for (var i = 0; samePoints && i < points.Length; i++)
+        {
+            var previous = this.Points[i];
+            samePoints = points[i].Context == previous.Context && points[i].GetIdentity() == previous.GetIdentity()
+                && points[i].SeriesKey == previous.SeriesKey;
+        }
+
         var sameRows = rows is null ? this.Rows.Count == 1 && this.Rows[0] == new ChartInspectionRow(text) : rows.SequenceEqual(this.Rows);
-        if (this.Text == text && sameRows && values.SequenceEqual(this.Values))
+        if (this.Text == text && sameRows && samePoints)
         {
             return;
         }
@@ -50,9 +61,10 @@ public sealed partial class ChartInspectionContent : INotifyPropertyChanged
             this.Rows = Array.AsReadOnly(rows?.ToArray() ?? [new ChartInspectionRow(text)]);
         }
 
-        if (values.Length != 0 || this.Values.Count != 0)
+        if (!samePoints)
         {
-            this.Values = Array.AsReadOnly(values);
+            this.Points = Array.AsReadOnly(points);
+            this.Values = Array.AsReadOnly(Array.ConvertAll(points, static point => point.Context));
         }
 
         this.PropertyChanged?.Invoke(this, AllPropertiesChanged);

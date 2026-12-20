@@ -9,6 +9,7 @@ using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
@@ -46,7 +47,8 @@ public enum RadialGaugeBandPlacement
 [TemplateVisualState(Name = "CenteredArc", GroupName = "ArcStates")]
 [TemplateVisualState(Name = "DefaultCenter", GroupName = "CenterStates")]
 [TemplateVisualState(Name = "CustomCenter", GroupName = "CenterStates")]
-public sealed partial class RadialGauge : RangeBase
+[Microsoft.UI.Xaml.Markup.ContentProperty(Name = nameof(Thresholds))]
+public sealed partial class RadialGauge : ChartRangeBase
 {
     /// <summary>Identifies custom content for the center of the chart.</summary>
     public static readonly DependencyProperty CenterContentProperty = DependencyProperty.Register(
@@ -71,8 +73,13 @@ public sealed partial class RadialGauge : RangeBase
         set => this.SetValue(CenterContentTemplateProperty, value);
     }
 
-    private static void OnCenterChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
-        ((RadialGauge)sender).UpdateCenter();
+    private static void OnCenterChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        var gauge = (RadialGauge)sender;
+        gauge.UpdateCenter();
+        gauge.UpdateArcState();
+        gauge._presenter?.Render();
+    }
 
     private void UpdateCenter() => VisualStateManager.GoToState(
         this, this.CenterContent is null && this.CenterContentTemplate is null ? "DefaultCenter" : "CustomCenter", false);
@@ -88,7 +95,7 @@ public sealed partial class RadialGauge : RangeBase
     /// <summary>Identifies the <see cref="BandsSource"/> dependency property.</summary>
     public static readonly DependencyProperty BandsSourceProperty = DependencyProperty.Register(
         nameof(BandsSource), typeof(RadialGaugeBand[]), typeof(RadialGauge),
-        new PropertyMetadata(null, static (sender, args) => ((RadialGauge)sender).ApplyBands((RadialGaugeBand[]?)args.NewValue ?? [])));
+        new PropertyMetadata(null, static (sender, _) => ((RadialGauge)sender).UpdateSource()));
 
     /// <summary>Identifies the <see cref="IndicatorBrush"/> dependency property.</summary>
     public static readonly DependencyProperty IndicatorBrushProperty = DependencyProperty.Register(
@@ -119,9 +126,9 @@ public sealed partial class RadialGauge : RangeBase
         nameof(BandPlacement), typeof(RadialGaugeBandPlacement), typeof(RadialGauge),
         new PropertyMetadata(RadialGaugeBandPlacement.Inner, OnAppearanceChanged));
 
-    /// <summary>Identifies the <see cref="UseActiveBandColor"/> dependency property.</summary>
-    public static readonly DependencyProperty UseActiveBandColorProperty = DependencyProperty.Register(
-        nameof(UseActiveBandColor), typeof(bool), typeof(RadialGauge), new PropertyMetadata(false, OnAppearanceChanged));
+    /// <summary>Identifies the <see cref="IndicatorColorMode"/> dependency property.</summary>
+    public static readonly DependencyProperty IndicatorColorModeProperty = DependencyProperty.Register(
+        nameof(IndicatorColorMode), typeof(GaugeIndicatorColorMode), typeof(RadialGauge), new PropertyMetadata(GaugeIndicatorColorMode.Fixed, OnAppearanceChanged));
 
     /// <summary>Identifies the <see cref="IsMirrored"/> dependency property.</summary>
     public static readonly DependencyProperty IsMirroredProperty = DependencyProperty.Register(
@@ -139,9 +146,9 @@ public sealed partial class RadialGauge : RangeBase
     public static readonly DependencyProperty SweepAngleProperty = DependencyProperty.Register(
         nameof(SweepAngle), typeof(double), typeof(RadialGauge), new PropertyMetadata(DefaultSweepAngle, OnArcChanged));
 
-    /// <summary>Identifies the <see cref="IsValueLabelCentered"/> dependency property.</summary>
-    public static readonly DependencyProperty IsValueLabelCenteredProperty = DependencyProperty.Register(
-        nameof(IsValueLabelCentered), typeof(bool), typeof(RadialGauge), new PropertyMetadata(false, OnArcChanged));
+    /// <summary>Identifies the <see cref="CenterContentPosition"/> dependency property.</summary>
+    public static readonly DependencyProperty CenterContentPositionProperty = DependencyProperty.Register(
+        nameof(CenterContentPosition), typeof(ChartLabelPosition), typeof(RadialGauge), new PropertyMetadata(ChartLabelPosition.Auto, OnArcChanged));
 
     /// <summary>Identifies the <see cref="ValueFormat"/> dependency property.</summary>
     public static readonly DependencyProperty ValueFormatProperty = DependencyProperty.Register(
@@ -150,7 +157,9 @@ public sealed partial class RadialGauge : RangeBase
     private IReadOnlyList<RadialGaugeBand> _bands = [];
     private RadialGaugePresenter? _presenter;
     private TextBlock? _valueLabel;
+    private LabelOverride? _valueLabelOverride;
     private TextBlock? _statusLabel;
+    private LabelOverride? _statusLabelOverride;
     private string _itemStatus = "0";
 
     /// <summary>Gets or sets threshold bands. Replace the array to update the chart.</summary>
@@ -192,11 +201,11 @@ public sealed partial class RadialGauge : RangeBase
         set => this.SetValue(BandPlacementProperty, value);
     }
 
-    /// <summary>Gets or sets whether the current value arc uses the matching threshold band's color.</summary>
-    public bool UseActiveBandColor
+    /// <summary>Gets or sets the indicator color source. Defaults to Fixed.</summary>
+    public GaugeIndicatorColorMode IndicatorColorMode
     {
-        get => (bool)this.GetValue(UseActiveBandColorProperty);
-        set => this.SetValue(UseActiveBandColorProperty, value);
+        get => (GaugeIndicatorColorMode)this.GetValue(IndicatorColorModeProperty);
+        set => this.SetValue(IndicatorColorModeProperty, value);
     }
 
     /// <summary>Gets or sets whether to reflect the arc horizontally after applying its angles.</summary>
@@ -243,11 +252,11 @@ public sealed partial class RadialGauge : RangeBase
         }
     }
 
-    /// <summary>Gets or sets whether to place the value and status labels at the geometric center of the arc.</summary>
-    public bool IsValueLabelCentered
+    /// <summary>Gets or sets the position of center content. Explicit DataLabel placement overrides it for default content.</summary>
+    public ChartLabelPosition CenterContentPosition
     {
-        get => (bool)this.GetValue(IsValueLabelCenteredProperty);
-        set => this.SetValue(IsValueLabelCenteredProperty, value);
+        get => (ChartLabelPosition)this.GetValue(CenterContentPositionProperty);
+        set => this.SetValue(CenterContentPositionProperty, value);
     }
 
     /// <summary>Gets or sets the numeric format of the displayed and accessible value label.</summary>
@@ -272,7 +281,13 @@ public sealed partial class RadialGauge : RangeBase
         this.DefaultStyleKey = typeof(RadialGauge);
         WinUIResourceStrings.ObserveChanges(this, this.UpdateLabels);
         this.ActualThemeChanged += (_, _) => this._presenter?.Render();
-        ChartPalette.RegisterCallbacks(this, (_, _) => this._presenter?.Render());
+        ChartPalette.RegisterCallbacks(this, (_, _) => this._presenter?.Render(), (_, _) =>
+        {
+            this.UpdateLabels();
+            this.UpdateArcState();
+            this._presenter?.Render();
+        });
+        this.RegisterPropertyChangedCallback(FontSizeProperty, (_, _) => this.UpdateLabels());
         this.RegisterPropertyChangedCallback(ForegroundProperty, (_, _) => this._presenter?.Render());
     }
 
@@ -291,7 +306,7 @@ public sealed partial class RadialGauge : RangeBase
         this.BandsSource = (RadialGaugeBand[])bands.Clone();
     }
 
-    private void ApplyBands(RadialGaugeBand[] bands)
+    private void ApplyBands(RadialGaugeBand[] bands, InlineChange change = InlineChange.Structure)
     {
         var snapshot = (RadialGaugeBand[])bands.Clone();
         if (Array.Exists(snapshot, band => band is null))
@@ -311,7 +326,11 @@ public sealed partial class RadialGauge : RangeBase
         ChartDataPoint.ValidateKeys(snapshot, static item => item.Key, nameof(bands));
         var previous = this._bands;
         this._bands = Array.AsReadOnly(snapshot);
-        ChartSelection.OnDataChanged(this, previous, this._bands);
+        if (change != InlineChange.Appearance)
+        {
+            ChartSelection.OnDataChanged(this, previous, this._bands);
+        }
+
         this._presenter?.Render();
         this.UpdateLabels();
     }
@@ -323,6 +342,11 @@ public sealed partial class RadialGauge : RangeBase
     [WinRT.DynamicWindowsRuntimeCast(typeof(TextBlock))]
     protected override void OnApplyTemplate()
     {
+        this.ClearValueLabelOverride();
+        this._valueLabel = null;
+        this._statusLabelOverride?.Stop();
+        this._statusLabelOverride = null;
+        this._statusLabel = null;
         this._presenter?.Detach();
         this._presenter = null;
         base.OnApplyTemplate();
@@ -419,25 +443,50 @@ public sealed partial class RadialGauge : RangeBase
             this.FormatValue(visible ? Math.Min(this.Maximum, band.Maximum) : band.Maximum));
     }
 
+    internal ChartDataPoint ValuePoint() => new(ChartDataPointKind.GaugeValue,
+        new ChartContextValue(WinUIResourceStrings.Get("ValueLabel"), this.Value), null, null, null);
+
     private void UpdateLabels()
     {
         var formatted = this.FormatValue(this.Value);
         var status = this.GetActiveBand()?.Label;
+        var labels = this.DataLabel;
         if (this._valueLabel is not null)
         {
-            this._valueLabel.Text = formatted;
+            var text = labels is null ? formatted : labels.Visible
+                ? labels.Format(status, this.Value, this.ValueFormat ?? DefaultValueFormat,
+                    labels.Formatter is null ? null : this.ValuePoint()) : null;
+            this._valueLabel.Text = text ?? string.Empty;
+            if (labels is null)
+            {
+                this.ClearValueLabelOverride();
+            }
+            else
+            {
+                this.ApplyValueLabelOverride(this._valueLabel, labels.Size(this),
+                    string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible);
+            }
         }
 
         if (this._statusLabel is not null)
         {
             this._statusLabel.Text = status ?? string.Empty;
-            this._statusLabel.Visibility = string.IsNullOrWhiteSpace(status) ? Visibility.Collapsed : Visibility.Visible;
+            if (labels is null && !string.IsNullOrWhiteSpace(status))
+            {
+                this._statusLabelOverride?.Stop();
+                this._statusLabelOverride = null;
+            }
+            else
+            {
+                this._statusLabelOverride ??= new LabelOverride(this._statusLabel, Visibility.Collapsed);
+            }
         }
 
         var previous = this._itemStatus;
         this._itemStatus = string.IsNullOrWhiteSpace(status)
             ? formatted
             : WinUIResourceStrings.FormatDefault("ListPairFormat", formatted, status);
+        this._itemStatus = this.AutomationFormatter?.Invoke(this.ValuePoint(), this._itemStatus) ?? this._itemStatus;
         if (previous != this._itemStatus && string.IsNullOrEmpty(AutomationProperties.GetItemStatus(this)))
         {
             this.NotifyAutomation(AutomationElementIdentifiers.ItemStatusProperty, previous, this._itemStatus);
@@ -446,11 +495,97 @@ public sealed partial class RadialGauge : RangeBase
         this._presenter?.RefreshInspection();
     }
 
-    private void NotifyAutomation(AutomationProperty property, object oldValue, object newValue)
+    private void ClearValueLabelOverride()
     {
-        if (FrameworkElementAutomationPeer.FromElement(this) is { } peer)
+        this._valueLabelOverride?.Stop();
+        this._valueLabelOverride = null;
+    }
+
+    private void ApplyValueLabelOverride(TextBlock label, double size, Visibility visibility)
+    {
+        if (this._valueLabelOverride is not null && label.FontSize == size && label.Visibility == visibility)
         {
-            peer.RaisePropertyChangedEvent(property, oldValue, newValue);
+            return;
+        }
+
+        // A zero-duration storyboard overrides the template without replacing its bindings or theme resources.
+        this.ClearValueLabelOverride();
+        this._valueLabelOverride = new LabelOverride(label, visibility, size);
+    }
+
+    // WinUI can replace a held animation value when a template binding updates.
+    private sealed class LabelOverride
+    {
+        private readonly TextBlock _label;
+        private readonly Storyboard _storyboard = new();
+        private readonly Visibility _visibility;
+        private readonly double? _size;
+        private readonly long _visibilityToken;
+        private readonly long? _fontToken;
+        private bool _applying;
+
+        internal LabelOverride(TextBlock label, Visibility visibility, double? size = null)
+        {
+            this._label = label;
+            this._visibility = visibility;
+            this._size = size;
+            if (size is double fontSize)
+            {
+                var font = new DoubleAnimation { To = fontSize, Duration = TimeSpan.Zero, EnableDependentAnimation = true };
+                Storyboard.SetTarget(font, label);
+                Storyboard.SetTargetProperty(font, nameof(TextBlock.FontSize));
+                this._storyboard.Children.Add(font);
+            }
+
+            var display = new ObjectAnimationUsingKeyFrames { Duration = TimeSpan.Zero, EnableDependentAnimation = true };
+            display.KeyFrames.Add(new DiscreteObjectKeyFrame { KeyTime = TimeSpan.Zero, Value = visibility });
+            Storyboard.SetTarget(display, label);
+            Storyboard.SetTargetProperty(display, nameof(TextBlock.Visibility));
+            this._storyboard.Children.Add(display);
+            this.Apply();
+
+            var weak = new WeakReference<LabelOverride>(this);
+            void Restore(DependencyObject sender, DependencyProperty property)
+            {
+                if (weak.TryGetTarget(out var current) && !current._applying && !current.IsApplied())
+                {
+                    current.Apply();
+                }
+            }
+
+            this._visibilityToken = label.RegisterPropertyChangedCallback(VisibilityProperty, Restore);
+            if (size.HasValue)
+            {
+                this._fontToken = label.RegisterPropertyChangedCallback(TextBlock.FontSizeProperty, Restore);
+            }
+        }
+
+        private bool IsApplied() => this._label.Visibility == this._visibility
+            && (!this._size.HasValue || this._label.FontSize == this._size);
+
+        private void Apply()
+        {
+            this._applying = true;
+            try
+            {
+                this._storyboard.Begin();
+                this._storyboard.SeekAlignedToLastTick(TimeSpan.Zero);
+            }
+            finally
+            {
+                this._applying = false;
+            }
+        }
+
+        internal void Stop()
+        {
+            this._label.UnregisterPropertyChangedCallback(VisibilityProperty, this._visibilityToken);
+            if (this._fontToken is long token)
+            {
+                this._label.UnregisterPropertyChangedCallback(TextBlock.FontSizeProperty, token);
+            }
+
+            this._storyboard.Stop();
         }
     }
 
@@ -466,10 +601,16 @@ public sealed partial class RadialGauge : RangeBase
         gauge._presenter?.Render();
     }
 
+    internal ChartLabelPosition LabelPosition => this.CenterContent is null && this.CenterContentTemplate is null
+        && this.DataLabel is { Visible: true, Position: not ChartLabelPosition.Auto } labels ? labels.Position
+        : this.CenterContentPosition == ChartLabelPosition.None ? ChartLabelPosition.Auto : this.CenterContentPosition;
+
+    internal bool CenterLabels => this.LabelPosition != ChartLabelPosition.Auto;
+
     private void UpdateArcState()
     {
         VisualStateManager.GoToState(
-            this, this.IsValueLabelCentered ? "CenteredArc" : this.UsesSemicircleLayout ? "SemicircleArc" : "CustomArc", false);
+            this, this.CenterLabels ? "CenteredArc" : this.UsesSemicircleLayout ? "SemicircleArc" : "CustomArc", false);
     }
 
     private static void OnFormatChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)

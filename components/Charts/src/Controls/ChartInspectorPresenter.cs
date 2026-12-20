@@ -43,7 +43,7 @@ internal sealed class ChartInspectorPresenter
     private readonly Func<Point, int> _hitTest;
     private readonly Func<Point, int>? _markHitTest;
     private readonly Func<int, ChartInspectionItem?> _read;
-    private readonly Func<int, ChartContextValue[]>? _readContext;
+    private readonly Func<int, ChartDataPoint[]>? _readContext;
     private readonly Func<ChartDataPoint, int>? _linkedIndex;
     private ChartDataPoint? _linked;
     private bool _refreshLinked;
@@ -81,7 +81,7 @@ internal sealed class ChartInspectorPresenter
         Action<int>? highlight = null,
         TextBlock? fallback = null,
         Func<int, bool>? invoke = null,
-        Func<int, ChartContextValue[]>? readContext = null,
+        Func<int, ChartDataPoint[]>? readContext = null,
         Func<int, VirtualKey, int>? move = null,
         ChartSeriesPresenter? series = null,
         Func<ChartDataPoint, int>? linkedIndex = null,
@@ -118,7 +118,7 @@ internal sealed class ChartInspectorPresenter
                 {
                     var index = point is Point position ? this._hitTest(position) : this.FocusedIndex;
                     return index >= 0 && index < this._count() && this._read(index) is { } item
-                        ? new ChartContextTarget(item, readContext(index))
+                        ? this.ReadTarget(item, readContext(index))
                         : null;
                 }, this.Clear);
         }
@@ -315,8 +315,7 @@ internal sealed class ChartInspectorPresenter
             return;
         }
 
-        var preview = this._series is { CanHover: true, SelectsPoints: true }
-            && ChartSelection.GetHoverEffect(this._owner) != ChartHighlightEffect.None;
+        var preview = this._series is { CanHover: true, SelectsPoints: true };
         if (this.CanInspect || preview)
         {
             this.InspectPointer(e.GetCurrentPoint(this._plot).Position);
@@ -428,7 +427,12 @@ internal sealed class ChartInspectorPresenter
 
     private void OnKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (!e.Handled && e.Key == VirtualKey.Back && ChartHierarchy.GetIsDrillDownEnabled(this._owner)
+        if (e.Handled || !this._owner.IsEnabled || this._owner.FocusState == FocusState.Unfocused || this._contextMenu?.IsOpen == true)
+        {
+            return;
+        }
+
+        if (e.Key == VirtualKey.Back && ChartHierarchy.GetIsDrillDownEnabled(this._owner)
             && ChartHierarchy.TryNavigateBack(this._owner))
         {
             e.Handled = true;
@@ -436,9 +440,8 @@ internal sealed class ChartInspectorPresenter
         }
 
         var pointSelection = this._series is { CanSelect: true } && (this._series.SelectsPoints || this._owner is HeatmapChart);
-        var navigation = this._invoke is not null && this._owner.IsEnabled && this._contextMenu?.IsOpen != true
-            && ChartHierarchy.GetIsDrillDownEnabled(this._owner);
-        if (e.Handled || (!this.CanInspect && !pointSelection && !navigation) || this._owner.FocusState == FocusState.Unfocused)
+        var navigation = this._invoke is not null && ChartHierarchy.GetIsDrillDownEnabled(this._owner);
+        if (!this.CanInspect && !pointSelection && !navigation)
         {
             return;
         }
@@ -462,16 +465,17 @@ internal sealed class ChartInspectorPresenter
             return;
         }
 
-        var isArrow = e.Key is VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down;
+        var key = ChartInspection.NavigationKey(this._owner, e.Key);
+        var isArrow = key is VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down;
         if (isArrow && this._move is not null)
         {
-            e.Handled = this.TrySelectFromKeyboard(this._move(this._selected, e.Key)) || this._selected >= 0;
+            e.Handled = this.TrySelectFromKeyboard(this._move(this._selected, key)) || this._selected >= 0;
             return;
         }
 
         var count = this._count();
-        var step = e.Key is VirtualKey.Left or VirtualKey.Up or VirtualKey.End ? -1 : 1;
-        var start = e.Key switch
+        var step = key is VirtualKey.Left or VirtualKey.Up or VirtualKey.End ? -1 : 1;
+        var start = key switch
         {
             VirtualKey.Home => 0,
             VirtualKey.End => count - 1,
@@ -491,9 +495,15 @@ internal sealed class ChartInspectorPresenter
         e.Handled = this._selected >= 0 && isArrow;
     }
 
+    private ChartContextTarget ReadTarget(ChartInspectionItem item, ChartDataPoint[] points)
+    {
+        var formatter = ChartFormatting.Inspection(this._owner);
+        return new ChartContextTarget(formatter is null ? item : item.Format(formatter, points), points);
+    }
+
     private bool TrySelectFromKeyboard(int index)
     {
-        if (!this.TryShow(index, out var description, refresh: true))
+        if (!this.TryShowCore(index, out var description, refresh: true, waitForHover: false, announce: true))
         {
             return false;
         }
@@ -516,7 +526,10 @@ internal sealed class ChartInspectorPresenter
         return true;
     }
 
-    private bool TryShow(int index, out string description, bool refresh = false, bool waitForHover = false)
+    private bool TryShow(int index, out string description, bool refresh = false, bool waitForHover = false) =>
+        this.TryShowCore(index, out description, refresh, waitForHover, announce: false);
+
+    private bool TryShowCore(int index, out string description, bool refresh, bool waitForHover, bool announce)
     {
         description = string.Empty;
         if (index < 0 || index >= this._count())
@@ -534,7 +547,19 @@ internal sealed class ChartInspectorPresenter
             return false;
         }
 
-        description = item.Text;
+        var inspector = ChartFormatting.Inspection(this._owner);
+        var automation = announce ? ChartFormatting.Automation(this._owner) : null;
+        if (this._readContext is not null && (inspector is not null || automation is not null))
+        {
+            var points = this._readContext(index);
+            item = inspector is null ? item : item.Format(inspector, points);
+            description = automation is null ? item.Text : item.Format(automation, points).Text;
+        }
+        else
+        {
+            description = item.Text;
+        }
+
         var selectionChanged = this._selected != index;
         this._selected = index;
         this._highlight?.Invoke(index);
@@ -564,7 +589,7 @@ internal sealed class ChartInspectorPresenter
         }
         else if (this._fallback is not null)
         {
-            this._fallback.Text = description;
+            this._fallback.Text = item.Text;
             this._fallback.Visibility = Visibility.Visible;
         }
 

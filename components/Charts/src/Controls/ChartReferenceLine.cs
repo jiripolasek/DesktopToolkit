@@ -20,11 +20,11 @@ public sealed class ChartReferenceLine
     /// <summary>Gets the optional text displayed alongside the line.</summary>
     public string? Label { get; }
 
+    /// <summary>Gets the line pen. Specified values override Stroke and StrokeThickness.</summary>
+    public ChartPen? Pen { get; init; }
+
     /// <summary>Gets the stroke brush. Null uses the chart foreground.</summary>
     public Brush? Stroke { get; init; }
-
-    /// <summary>Gets whether the stroke is dashed. Defaults to true.</summary>
-    public bool IsStrokeDashed { get; init; } = true;
 
     /// <summary>Gets the stroke thickness in DIPs. Defaults to one.</summary>
     public double StrokeThickness

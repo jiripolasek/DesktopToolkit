@@ -25,6 +25,7 @@ public sealed partial class LiveAreaGraphPage : Page
     public LiveAreaGraphPage()
     {
         this.InitializeComponent();
+        this.InlineExample.UseEmbeddedSource(typeof(Examples.InlineLiveAreaGraphExample));
         this.Bindings.Update();
         this.SparklineGraph.AddSeries("CPU", SamplePalette.Blue, SamplePalette.BlueFill);
         var now = DateTimeOffset.UtcNow;
@@ -41,7 +42,7 @@ public sealed partial class LiveAreaGraphPage : Page
                                 <StackPanel Spacing="12">
                                     <charts:LiveAreaGraph x:Name="Graph" Height="260"
                                         SeriesSource="{x:Bind LiveSeries}" Interpolation="Smooth" TooltipValueFormat="0.0" TooltipValueSuffix="%"
-                                        charts:ChartLegend.Layout="Horizontal" charts:ChartLegend.ValueMode="Value"
+                                        LegendLayout="Horizontal" LegendValueMode="Value"
                                         AutomationProperties.Name="CPU and memory history" />
                                     <charts:ChartLegendView Chart="{x:Bind Graph}" />
                                 </StackPanel>
@@ -112,9 +113,9 @@ public sealed partial class LiveAreaGraphPage : Page
                                   """;
         this.SparklineExample.Xaml = """
                                      <charts:LiveAreaGraph x:Name="Sparkline" Height="56"
-                                         IsSparkline="True" Interpolation="Smooth" ShowAreaFill="True" ShowLatestValueMarker="True"
+                                         Presentation="Sparkline" Interpolation="Smooth" AreaFillMode="Minimum" MarkerPlacement="Last"
                                          Background="Transparent" BorderThickness="0"
-                                         IsTooltipEnabled="False" IsTabStop="False"
+                                         IsInspectionEnabled="False" IsTabStop="False"
                                          AutomationProperties.Name="CPU usage over the last 60 seconds" />
                                      """;
         this.SparklineExample.CSharp = """
@@ -181,12 +182,12 @@ public sealed partial class LiveAreaGraphPage : Page
 
     private void OnSparklineFillClick(object sender, RoutedEventArgs e)
     {
-        this.SparklineGraph.ShowAreaFill = this.SparklineFillBox.IsChecked == true;
+        this.SparklineGraph.AreaFillMode = this.SparklineFillBox.IsChecked == true ? ChartAreaFillMode.Minimum : ChartAreaFillMode.None;
     }
 
     private void OnSparklineMarkerClick(object sender, RoutedEventArgs e)
     {
-        this.SparklineGraph.ShowLatestValueMarker = this.SparklineMarkerBox.IsChecked == true;
+        this.SparklineGraph.MarkerPlacement = this.SparklineMarkerBox.IsChecked == true ? ChartMarkerPlacement.Last : ChartMarkerPlacement.None;
     }
 
     private void OnGridChanged(object sender, SelectionChangedEventArgs e)

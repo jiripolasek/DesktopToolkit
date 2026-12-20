@@ -86,21 +86,21 @@ public sealed partial class DashboardWidgetsPage : Page
                                   <charts:BarChart Height="48" MinHeight="0" Padding="0" BorderThickness="0" CornerRadius="4"
                                       Background="Transparent" Orientation="Horizontal" Mode="Stacked100"
                                       InspectionMode="Category" SegmentGap="3" SegmentCornerRadius="4"
-                                      charts:ChartAxisAppearance.Presentation="Hidden"
+                                      AxisPresentation="Hidden"
                                       Data="{x:Bind MemoryComposition}"
                                       ValueFormat="0.#' GB'" />
                                   <charts:LineChart Height="74" MinHeight="0" Padding="0" BorderThickness="0"
-                                      Background="Transparent" ShowLegend="False" ShowAreaFill="True"
-                                      charts:ChartAxisAppearance.Presentation="Subtle"
+                                      Background="Transparent" ShowLegend="False" AreaFillMode="Zero"
+                                      AxisPresentation="Subtle"
                                       XAxis="{x:Bind SubtleTimeAxis}" YAxis="{x:Bind UnlabeledAxis}"
                                       Data="{x:Bind LatencySamples}" ValueFormat="0' ms'" />
                                   <charts:LineChart Height="78" MinHeight="0" Padding="0" BorderThickness="0" CornerRadius="0,0,11,11"
-                                      Background="Transparent" ShowLegend="False" ShowAreaFill="True"
-                                      charts:ChartAxisAppearance.Presentation="Hidden" XAxis="{x:Bind ElapsedAxis}"
+                                      Background="Transparent" ShowLegend="False" AreaFillMode="Zero"
+                                      AxisPresentation="Hidden" XAxis="{x:Bind ElapsedAxis}"
                                       Data="{x:Bind RequestsSamples}" />
                                   <charts:BarChart Height="80" MinHeight="0" Padding="0" BorderThickness="0"
                                       CornerRadius="0,0,11,11" Background="Transparent" BarSpacing="2" ShowLegend="False"
-                                      charts:ChartAxisAppearance.Presentation="Hidden" Data="{x:Bind WeeklyJobCounts}"
+                                      AxisPresentation="Hidden" Data="{x:Bind WeeklyJobCounts}"
                                       ValueFormat="N0" AutomationProperties.Name="Completed jobs by day over the last seven days" />
                                   """;
         this.WidgetExample.CSharp = """
@@ -120,12 +120,12 @@ public sealed partial class DashboardWidgetsPage : Page
                                         ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
                                         [new("Completed jobs", [76, 118, 95, 143, 122, 183, 137])]);
                                     """;
-        ChartContextMenu.SetProvider(this.MemoryHistory, ChartDetailsMenuProvider.Instance);
-        ChartContextMenu.SetProvider(this.MemorySplit, ChartDetailsMenuProvider.Instance);
-        ChartContextMenu.SetProvider(this.LatencyHistory, ChartDetailsMenuProvider.Instance);
-        ChartContextMenu.SetProvider(this.RequestsHistory, ChartDetailsMenuProvider.Instance);
-        ChartContextMenu.SetProvider(this.WeeklyJobs, ChartDetailsMenuProvider.Instance);
-        ChartPalette.SetColors(this.RequestsHistory, ChartPalette.Earth);
+        this.MemoryHistory.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.MemorySplit.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.LatencyHistory.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.RequestsHistory.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.WeeklyJobs.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.RequestsHistory.Palette = ChartPalette.Earth;
     }
 
     private void OnTilesSizeChanged(object sender, SizeChangedEventArgs args)

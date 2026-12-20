@@ -1,4 +1,4 @@
-﻿<Page
+<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.TreemapChartPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -24,11 +24,14 @@
                         Height="360"
                         AutomationProperties.Name="Workspace folder sizes in gigabytes"
                         BranchPadding="{x:Bind BranchPaddingSlider.Value, Mode=OneWay}"
-                        ShowValueLabels="{x:Bind ShowValueLabelsSwitch.IsOn, Mode=OneWay}"
                         TileCornerRadius="{x:Bind CornerRadiusBox.Value, Mode=OneWay}"
                         TileSpacing="{x:Bind TileSpacingSlider.Value, Mode=OneWay}"
                         ValueFormat="0.#' GB'"
-                        ValueLabelOpacity="{x:Bind ValueLabelOpacitySlider.Value, Mode=OneWay}" />
+                        ValueLabelOpacity="{x:Bind ValueLabelOpacitySlider.Value, Mode=OneWay}">
+                        <charts:TreemapChart.DataLabel>
+                            <charts:ChartLabel Mode="{x:Bind GetLabelMode(ShowValueLabelsSwitch.IsOn), Mode=OneWay}" />
+                        </charts:TreemapChart.DataLabel>
+                    </charts:TreemapChart>
                 </demo:HierarchyDrillDown>
                 <sample:ExampleCard.SampleControls>
                     <StackPanel Spacing="12">
@@ -96,6 +99,19 @@
                 x:Name="BudgetExample"
                 x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/TreemapBudgetExample">
                 <examples:TreemapBudgetExample />
+            </sample:ExampleCard>
+            <sample:ExampleCard
+                x:Name="InlineExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInlineExample">
+                <examples:InlineTreemapChartExample VideoSize="{x:Bind Input.Value, Mode=OneWay}" />
+                <sample:ExampleCard.SampleControls>
+                    <Slider
+                        x:Name="Input"
+                        Header="Video size (GB)"
+                        Maximum="100"
+                        Minimum="10"
+                        Value="68" />
+                </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>
         </StackPanel>
     </sample:GalleryPageLayout>

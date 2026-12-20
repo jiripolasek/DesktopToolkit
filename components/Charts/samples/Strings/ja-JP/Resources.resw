@@ -9,10 +9,16 @@
     <value>集合棒の値、積み上げの合計、各項目の割合を比較します。棒にポインターを合わせるか、グラフにフォーカスを移して方向キーを使うと、値を確認できます。</value>
   </data>
   <data name="BarChartPage.ApiNotes" xml:space="preserve">
-    <value>BarChartData のスナップショットをバインドし、縦横いずれの向きでも Grouped、Stacked、Stacked100 から選びます。SegmentCornerRadius は積み上げた棒の端を丸め、SegmentRounding では各セグメントの角も丸められます。ChartPalette.Colors で系列の色を設定し、InspectionMode で棒、カテゴリ、系列のどの単位で比較するかを選びます。</value>
+    <value>XAML で BarSeries と BarItem を使って棒を宣言するか、BarChartData のスナップショットをバインドします。縦横いずれの向きでも Grouped、Stacked、Stacked100 から選びます。SegmentCornerRadius は積み上げた棒の端を丸め、SegmentRounding では各セグメントの角も丸められます。Palette で系列の色を設定し、InspectionMode で棒、カテゴリ、系列のどの単位で比較するかを選びます。</value>
   </data>
   <data name="BarChartPaletteExample.Header" xml:space="preserve">
     <value>グラデーション パレット</value>
+  </data>
+  <data name="BarChartInlineExample.Header" xml:space="preserve">
+    <value>XAML で棒を宣言する</value>
+  </data>
+  <data name="BarChartInlineExample.Description" xml:space="preserve">
+    <value>スライダーで金曜日のオンライン注文数を変更し、スイッチで店頭注文の棒を枠線表示に切り替えます。どちらの設定も一方向バインディングを使用します。</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>論理プロセッサ別の CPU 使用率</value>
@@ -78,7 +84,37 @@
     <value>初めてのグラフを作る</value>
   </data>
   <data name="FirstChart.Description" xml:space="preserve">
-    <value>WinUI プロジェクトに Charts パッケージを追加します。各系列のカテゴリごとに 1 つの値を持つ BarChartData オブジェクトに Data をバインドします。XAML 名前空間と C# のデータはソース コードで確認できます。</value>
+    <value>WinUI プロジェクトに Charts パッケージを追加します。ソース コードを開くと、このグラフを XAML だけで作成する方法を確認できます。</value>
+  </data>
+  <data name="ChartApproaches.Text" xml:space="preserve">
+    <value>データの指定方法</value>
+  </data>
+  <data name="ApproachInline" xml:space="preserve">
+    <value>XAML で直接指定</value>
+  </data>
+  <data name="ChartInlineExample.Header" xml:space="preserve">
+    <value>XAML でグラフの要素を宣言する</value>
+  </data>
+  <data name="ChartInlineExample.Description" xml:space="preserve">
+    <value>スライダーを動かすとグラフが更新されます。ソース コードを展開するとデータとスタイルの宣言を確認できます。</value>
+  </data>
+  <data name="ApproachInlineDescription" xml:space="preserve">
+    <value>個々の点から入れ子の枝まで、グラフの要素を XAML で宣言します。値とスタイルは x:Bind でバインドします。</value>
+  </data>
+  <data name="InlineSource" xml:space="preserve">
+    <value>XAML を表示</value>
+  </data>
+  <data name="ApproachSnapshot" xml:space="preserve">
+    <value>C# とデータ バインディング</value>
+  </data>
+  <data name="ApproachSnapshotDescription" xml:space="preserve">
+    <value>C# で BarChartData スナップショットを作成して Data に代入するか、Data をビュー モデルのプロパティにバインドします。</value>
+  </data>
+  <data name="ApproachLive" xml:space="preserve">
+    <value>リアルタイム データ</value>
+  </data>
+  <data name="ApproachLiveDescription" xml:space="preserve">
+    <value>履歴をスクロール表示するには、新しい測定値を受け取るたびに LiveAreaGraph の AppendSample を呼び出します。</value>
   </data>
   <data name="ChartScenarios.Text" xml:space="preserve">
     <value>アプリでの使用例</value>
@@ -90,7 +126,7 @@
     <value>リソースの監視</value>
   </data>
   <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
-    <value>BarChart.Data, BarChartData, BarChartSeries, ChartPalette.Colors, ChartLegend.Placement, ChartSelection.Mode</value>
+    <value>BarChart.Series, BarSeries, BarItem, LineChart.Series, LineSeries, LinePoint, ScatterChart.Series, ScatterSeries, ScatterPoint, BarChart.Data, BarChartData, BarChartSeries, Palette, LegendPlacement, SelectionMode</value>
   </data>
   <data name="ChartInteractionsPage.Title" xml:space="preserve">
     <value>グラフの連動</value>
@@ -99,7 +135,7 @@
     <value>2 つのグラフを連動させ、両方のビューで系列またはデータ ポイントを選択します。</value>
   </data>
   <data name="ChartInteractionsPage.ApiNotes" xml:space="preserve">
-    <value>ChartInteractionGroup.LinkInspection, ChartSelection.Mode, ChartSelection.Unit, ChartSelection.GetModel, ChartSelectionModel.SelectionChanged</value>
+    <value>ChartInteractionGroup.LinkInspection, SelectionMode, SelectionUnit, SelectedItems, ChartBase.SelectionChanged</value>
   </data>
   <data name="ChartInteractionsExample.Header" xml:space="preserve">
     <value>リクエスト数と応答時間</value>
@@ -121,6 +157,18 @@
   </data>
   <data name="TreemapBudgetExample.Description" xml:space="preserve">
     <value>事業を選んで、1 億ドルの予算に占める割合を枠線で示します。</value>
+  </data>
+  <data name="SankeyFeedbackExample.Header" xml:space="preserve">
+    <value>記事の再確認</value>
+  </data>
+  <data name="SankeyFeedbackExample.Description" xml:space="preserve">
+    <value>リボンを選択すると、修正のため下書きに戻った記事や再確認が必要な記事の数がわかります。</value>
+  </data>
+  <data name="SankeyFeedbackPlacementBox.Header" xml:space="preserve">
+    <value>戻りリンクの位置</value>
+  </data>
+  <data name="SankeyReturnedSlider.Header" xml:space="preserve">
+    <value>修正のため差し戻した件数</value>
   </data>
   <data name="SankeyEnergyExample.Header" xml:space="preserve">
     <value>再生可能エネルギーによる電力 (Papaya)</value>
@@ -153,7 +201,7 @@
     <value>列ごとにパレットを選び、さまざまなグラフで同じデータを比較します。</value>
   </data>
   <data name="ChartPalettesPage.ApiNotes" xml:space="preserve">
-    <value>系列の色を自動で設定するには ChartPalette.Colors を使用します。色を指定するにはグラフの ActualTheme を GetColor に渡します。ヒートマップには段階的な色のスケールを使用します。</value>
+    <value>系列の色を自動で設定するには Palette を使用します。色を指定するにはグラフの ActualTheme を GetColor に渡します。ヒートマップには段階的な色のスケールを使用します。</value>
   </data>
   <data name="ChartLegendsPage.Title" xml:space="preserve">
     <value>グラフの凡例</value>
@@ -162,7 +210,7 @@
     <value>組み込みの凡例と独立した凡例で、行の折り返しと 1 列のレイアウトを試します。項目にポインターを合わせると、対応する系列や扇形が強調表示されます。</value>
   </data>
   <data name="ChartLegendsPage.ApiNotes" xml:space="preserve">
-    <value>グラフの ChartLegend.Layout で項目の並べ方を設定します。ChartLegend.Placement は組み込みの凡例の位置を決めます。独立した凡例を使う場合は、ChartLegendView.Chart を元のグラフにバインドし、グラフの ShowLegend を False に設定します。</value>
+    <value>グラフの LegendLayout で項目の並べ方を設定します。LegendPlacement は組み込みの凡例の位置を決めます。独立した凡例を使う場合は、ChartLegendView.Chart を元のグラフにバインドし、グラフの ShowLegend を False に設定します。</value>
   </data>
   <data name="ChartLegendsBuiltInExample.Header" xml:space="preserve">
     <value>組み込みの凡例</value>
@@ -180,7 +228,7 @@
     <value>現在の測定値がひと目でわかります。詳細はグラフのインスペクターで確認できます。</value>
   </data>
   <data name="DashboardWidgetsPage.ApiNotes" xml:space="preserve">
-    <value>ChartAxisAppearance.Presentation でグラフ全体の表示を簡略化します。個々の軸では引き続き ChartAxisOptions で数値の上下限を設定したり、ラベルの不透明度を下げたりできます。BarSpacing は棒の間隔を設定し、両端の棒をプロット領域の端まで表示できるようにします。</value>
+    <value>AxisPresentation でグラフ全体の表示を簡略化します。個々の軸では引き続き ChartAxisOptions で数値の上下限を設定したり、ラベルの不透明度を下げたりできます。BarSpacing は棒の間隔を設定し、両端の棒をプロット領域の端まで表示できるようにします。</value>
   </data>
   <data name="DashboardWidgetsWidgetExample.Header" xml:space="preserve">
     <value>メモリとサービスの指標</value>
@@ -233,6 +281,18 @@
   <data name="HeatmapChartTemperatureExample.Header" xml:space="preserve">
     <value>月別・時間帯別の気温</value>
   </data>
+  <data name="HeatmapChartLabelsExample.Header" xml:space="preserve">
+    <value>ヒートマップのセルのラベル</value>
+  </data>
+  <data name="HeatmapChartLabelsExample.Description" xml:space="preserve">
+    <value>3 台のサーバーラックの CPU 使用率を比較します。サーバー ID、使用率、またはその両方を表示できます。</value>
+  </data>
+  <data name="HeatmapCellLabelsBox.Header" xml:space="preserve">
+    <value>セルのラベル</value>
+  </data>
+  <data name="OptionLabelsAndValues" xml:space="preserve">
+    <value>ラベルと値</value>
+  </data>
   <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
     <value>日別のコントリビューション</value>
   </data>
@@ -264,13 +324,37 @@
     <value>数値座標またはタイムスタンプに沿って測定値をプロットします。サンプリング位置は系列ごとに異なっていてもかまいません。</value>
   </data>
   <data name="LineChartPage.ApiNotes" xml:space="preserve">
-    <value>Data を LineChartData のスナップショットにバインドします。各系列の X 値は昇順で指定します。Y 値が null の位置では線と塗りつぶしが途切れます。待機時間の例では、ドラッグして範囲を選び、選択範囲をドラッグして移動するか、左右の境界をドラッグして幅を調整します。</value>
+    <value>XAML で LineSeries と LinePoint を宣言するか、Data を LineChartData のスナップショットにバインドします。各系列の X 値は昇順で指定します。Y 値が null の位置では線と塗りつぶしが途切れます。待機時間の例では、ドラッグして範囲を選び、選択範囲をドラッグして移動するか、左右の境界をドラッグして幅を調整します。</value>
   </data>
   <data name="LineChartNumericExample.Header" xml:space="preserve">
     <value>リクエスト頻度別の待機時間</value>
   </data>
   <data name="LineChartNumericExample.Description" xml:space="preserve">
     <value>[Y-axis labels] をオフにすると、横軸のラベル、グリッド、待機時間の許容値 80 ミリ秒を示す破線が残ります。</value>
+  </data>
+  <data name="LineChartInlineExample.Header" xml:space="preserve">
+    <value>XAML で折れ線を宣言</value>
+  </data>
+  <data name="LineChartInlineExample.Description" xml:space="preserve">
+    <value>スライダーで直近の訪問者数を変更します。塗りつぶしを切り替えて、破線で示した目標と比較できます。</value>
+  </data>
+  <data name="LineChartStylesExample.Header" xml:space="preserve">
+    <value>ChartPen による線のスタイル</value>
+  </data>
+  <data name="LineChartStylesExample.Description" xml:space="preserve">
+    <value>線の太さを調整して、ChartDashStyle の 5 種類のプリセットとカスタム パターンを比較します。凡例の項目を選択すると、線の表示と非表示が切り替わります。</value>
+  </data>
+  <data name="LineChartMarkersExample.Header" xml:space="preserve">
+    <value>ChartMarker によるマーカーのスタイル</value>
+  </data>
+  <data name="LineChartMarkersExample.Description" xml:space="preserve">
+    <value>円、四角形、ひし形、三角形のサイズを調整します。凡例の項目を選択すると、その系列の表示と非表示が切り替わります。</value>
+  </data>
+  <data name="LineChartFillsExample.Header" xml:space="preserve">
+    <value>ChartBrush による領域の塗りつぶし</value>
+  </data>
+  <data name="LineChartFillsExample.Description" xml:space="preserve">
+    <value>単色、線形グラデーション、カスタム分岐点、パレットの色を比較します。線は不透明なまま、塗りつぶしの不透明度を調整できます。</value>
   </data>
   <data name="LineChartCompactLatencyExample.Header" xml:space="preserve">
     <value>待機時間の推移をコンパクトに表示</value>
@@ -312,7 +396,7 @@
     <value>写真のインポートを追跡し、2 つの時点のヒープ サイズを比較して、残っているバッファーを調べます。</value>
   </data>
   <data name="MemoryAnalysisPage.ApiNotes" xml:space="preserve">
-    <value>LineChartViewportGroup は表示期間を共有し、IsSelectionSynchronized が有効な場合は選択範囲も同期します。概要内の表示枠をドラッグして移動し、左右のハンドルで幅を変更します。どちらのタイムラインでも概要でも、Ctrl キーを押しながらマウス ホイールを回すか、ピンチ操作でズームできます。期間ピッカーの選択はヒープの比較とサンバーストに反映されます。</value>
+    <value>LineChartViewportGroup は表示期間を共有し、IsRangeSelectionSynchronized が有効な場合は選択範囲も同期します。概要内の表示枠をドラッグして移動し、左右のハンドルで幅を変更します。どちらのタイムラインでも概要でも、Ctrl キーを押しながらマウス ホイールを回すか、ピンチ操作でズームできます。期間ピッカーの選択はヒープの比較とサンバーストに反映されます。</value>
   </data>
   <data name="MemoryAnalysisTimelineExample.Header" xml:space="preserve">
     <value>メモリのタイムライン</value>
@@ -330,7 +414,7 @@
     <value>現在の値と状態を表示します。ゲージにポインターを合わせると表示範囲が、しきい値の帯に合わせると上下限が表示されます。</value>
   </data>
   <data name="RadialGaugePage.ApiNotes" xml:space="preserve">
-    <value>StartAngle は右方向を基準に時計回りで円弧の始点を指定します。SweepAngle は円弧の広がりを度単位で指定します。IsDirectionReversed で最小値と最大値の位置を入れ替えます。BandsSource をバインドしてしきい値を設定し、UseActiveBandColor を有効にして現在の帯の色で塗りつぶします。</value>
+    <value>StartAngle は右方向を基準に時計回りで円弧の始点を指定します。SweepAngle は円弧の広がりを度単位で指定します。IsDirectionReversed で最小値と最大値の位置を入れ替えます。BandsSource をバインドしてしきい値を設定し、IndicatorColorMode=ActiveBand を有効にして現在の帯の色で塗りつぶします。</value>
   </data>
   <data name="RadialGaugeBatteryExample.Header" xml:space="preserve">
     <value>バッテリー残量</value>
@@ -360,7 +444,64 @@
     <value>集客チャネルからランディング ページを経て最終結果に至るまでの訪問者の流れをたどります。</value>
   </data>
   <data name="SankeyChartPage.ApiNotes" xml:space="preserve">
-    <value>一意のノード キーと重み付きリンクを持つ SankeyChartData をバインドします。重みが正のリンクは有向非巡回グラフを構成する必要があります。ノードやリボンにポインターを合わせるか、方向キーを使って流れを確認します。</value>
+    <value>一意のノード キーと重み付きリンクを持つ SankeyChartData をバインドします。ループは自動的に検出されます。戻りリンクの位置は FeedbackLinkPlacement で指定します。ノードやリボンにポインターを合わせるか、方向キーを使って流れを確認します。</value>
+  </data>
+  <data name="SankeyLinkFillBox.Header" xml:space="preserve">
+    <value>リンクの塗りつぶし</value>
+  </data>
+  <data name="SankeyLinkOpacityModeBox.Header" xml:space="preserve">
+    <value>不透明度モード</value>
+  </data>
+  <data name="SankeyLinkOpacitySlider.Header" xml:space="preserve">
+    <value>リンクの不透明度</value>
+  </data>
+  <data name="OptionSourceNode" xml:space="preserve">
+    <value>リンク元のノード (Series)</value>
+  </data>
+  <data name="OptionNodeOrLink" xml:space="preserve">
+    <value>ノードまたはリンク (DataPoint)</value>
+  </data>
+  <data name="SankeyRouteHint.Text" xml:space="preserve">
+    <value>ノードを選択して経路を比較します。DataPoint モードでリボンを選択すると、リンク元のトラフィックに占める割合が表示されます。</value>
+  </data>
+  <data name="OptionSource" xml:space="preserve">
+    <value>始点</value>
+  </data>
+  <data name="OptionTarget" xml:space="preserve">
+    <value>終点</value>
+  </data>
+  <data name="OptionGradient" xml:space="preserve">
+    <value>グラデーション</value>
+  </data>
+  <data name="OptionUniform" xml:space="preserve">
+    <value>均一</value>
+  </data>
+  <data name="OptionFadeMiddle" xml:space="preserve">
+    <value>中央を薄くする</value>
+  </data>
+  <data name="SankeyEndpointSlider.Header" xml:space="preserve">
+    <value>両端の不透明度</value>
+  </data>
+  <data name="SankeyPlacementBox.Header" xml:space="preserve">
+    <value>ノードラベルの位置</value>
+  </data>
+  <data name="OptionOutsidePlot" xml:space="preserve">
+    <value>プロットの外側</value>
+  </data>
+  <data name="OptionBetweenNodes" xml:space="preserve">
+    <value>ノード間</value>
+  </data>
+  <data name="OptionInNode" xml:space="preserve">
+    <value>ノード内</value>
+  </data>
+  <data name="OptionIsolateSeries" xml:space="preserve">
+    <value>系列を単独表示</value>
+  </data>
+  <data name="SankeyNodeLabelsSwitch.Header" xml:space="preserve">
+    <value>ノード ラベル</value>
+  </data>
+  <data name="SankeyLinkLabelsSwitch.Header" xml:space="preserve">
+    <value>リンクの値</value>
   </data>
   <data name="SankeyChartFlowExample.Header" xml:space="preserve">
     <value>Web サイトの集客経路</value>
@@ -372,10 +513,34 @@
     <value>対になった測定値を比較し、リクエスト サイズと待機時間の関係を調べます。</value>
   </data>
   <data name="ScatterChartPage.ApiNotes" xml:space="preserve">
-    <value>ScatterChartData のスナップショットをバインドします。点の X 値と Y 値には有限の数値を使い、点は任意の順序で指定できます。点にポインターを合わせるか、グラフにフォーカスを移して方向キーを使い、点の詳細を確認します。</value>
+    <value>XAML で ScatterSeries と ScatterPoint を宣言するか、ScatterChartData のスナップショットをバインドします。点の X 値と Y 値には有限の数値を使い、点は任意の順序で指定できます。点にポインターを合わせるか、グラフにフォーカスを移して方向キーを使い、点の詳細を確認します。</value>
   </data>
   <data name="ScatterChartRequestExample.Header" xml:space="preserve">
     <value>リクエスト サイズと待機時間の関係</value>
+  </data>
+  <data name="ScatterChartInlineExample.Header" xml:space="preserve">
+    <value>XAML で点を宣言する</value>
+  </data>
+  <data name="ScatterChartInlineExample.Description" xml:space="preserve">
+    <value>再試行の点を移動し、キャッシュされた要求のマーカーのサイズを変更します。各スライダーは一方向バインディングを使用します。</value>
+  </data>
+  <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
+    <value>ChartLabel によるデータ ラベル</value>
+  </data>
+  <data name="ScatterChartLabelsExample.Description" xml:space="preserve">
+    <value>5 か所の待ち時間を比較します。各点のラベルの内容と位置を選択します。</value>
+  </data>
+  <data name="ChartLabelModeBox.Header" xml:space="preserve">
+    <value>ラベルの内容</value>
+  </data>
+  <data name="ChartLatencyLimit.Header" xml:space="preserve">
+    <value>Y 軸の最大値 (ms)</value>
+  </data>
+  <data name="ChartLabelPositionBox.Header" xml:space="preserve">
+    <value>ラベルの位置</value>
+  </data>
+  <data name="OptionAbove" xml:space="preserve">
+    <value>上</value>
   </data>
   <data name="ScatterChartSubtleExample.Header" xml:space="preserve">
     <value>軸を控えめに表示した散布図</value>
@@ -438,7 +603,7 @@
     <value>リソースの使用量や、複数の項目が容量をどのように分け合っているかを表示します。メーターの各区分にポインターを合わせると値を確認できます。</value>
   </data>
   <data name="VerticalUsageBarPage.ApiNotes" xml:space="preserve">
-    <value>IsCompact を使うとダッシュボードに収まる塗りつぶしのバーになります。SegmentGap は各項目と、残りの容量を示す中間色の区分の間に隙間を設けます。ShowLegend で項目名と値を追加します。メインの表示値は Value と ValueText で個別に指定できます。</value>
+    <value>Presentation=Compact を使うとダッシュボードに収まる塗りつぶしのバーになります。SegmentGap は各項目と、残りの容量を示す中間色の区分の間に隙間を設けます。ShowLegend で項目名と値を追加します。メインの表示値は Value と ValueText で個別に指定できます。</value>
   </data>
   <data name="VerticalUsageBarSegmentedExample.Header" xml:space="preserve">
     <value>コンパクトな容量メーター</value>
@@ -521,6 +686,18 @@
   </data>
   <data name="OptionColorPalette" xml:space="preserve">
     <value>カラーパレット</value>
+  </data>
+  <data name="OptionVisible" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="OptionSystem" xml:space="preserve">
+    <value>システム設定に従う</value>
+  </data>
+  <data name="OptionAlways" xml:space="preserve">
+    <value>常に有効</value>
+  </data>
+  <data name="OptionNever" xml:space="preserve">
+    <value>常に無効</value>
   </data>
   <data name="OptionAnimations" xml:space="preserve">
     <value>アニメーション</value>

@@ -181,6 +181,10 @@
   <data name="HierarchyPathSeparator" xml:space="preserve">
     <value> / </value>
   </data>
+  <data name="LegendIsolateFormat" xml:space="preserve">
+    <value>Show only {0}</value>
+    <comment>{0} is the series to show in isolation.</comment>
+  </data>
   <data name="LegendVisibilityFormat" xml:space="preserve">
     <value>Show {0}</value>
     <comment>{0} is the series name in a visibility toggle.</comment>
@@ -199,5 +203,17 @@
   <data name="ItemsSelectedFormat" xml:space="preserve">
     <value>{0} items selected</value>
     <comment>{0} is the number of selected chart items, at least two.</comment>
+  </data>
+  <data name="DoughnutGraphName" xml:space="preserve">
+    <value>Doughnut chart</value>
+  </data>
+  <data name="PieChartName" xml:space="preserve">
+    <value>Pie chart</value>
+  </data>
+  <data name="LiveAreaGraphName" xml:space="preserve">
+    <value>Live area chart</value>
+  </data>
+  <data name="UsageBarName" xml:space="preserve">
+    <value>Usage meter</value>
   </data>
 </root>

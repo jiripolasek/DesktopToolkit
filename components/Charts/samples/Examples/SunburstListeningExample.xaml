@@ -6,13 +6,12 @@
     <charts:SunburstChart
         x:Name="ListeningChart"
         Height="380"
-        charts:ChartPalette.Colors="{x:Bind charts:ChartPalette.Sunset}"
-        charts:ChartSelection.Mode="Single"
+        Palette="{x:Bind charts:ChartPalette.Sunset}"
+        SelectionMode="Single"
         AutomationProperties.Name="Listening minutes by genre and artist"
         Data="{x:Bind Listening}"
-        charts:ChartSelection.SelectionEffect="None"
-        charts:ChartSelection.ShowOutline="True"
-        charts:ChartSelection.Unit="DataPoint"
+        SelectionEffect="Outline"
+        SelectionUnit="DataPoint"
         MaxDepth="2"
         StartAngle="-120"
         ValueFormat="0' min'" />

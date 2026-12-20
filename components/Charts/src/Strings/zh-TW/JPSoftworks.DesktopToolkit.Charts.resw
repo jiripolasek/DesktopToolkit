@@ -181,6 +181,10 @@
   <data name="HierarchyPathSeparator" xml:space="preserve">
     <value> /</value>
   </data>
+  <data name="LegendIsolateFormat" xml:space="preserve">
+    <value>只顯示 {0}</value>
+    <comment>{0} is the series to show in isolation.</comment>
+  </data>
   <data name="LegendVisibilityFormat" xml:space="preserve">
     <value>顯示 {0}</value>
   </data>
@@ -195,5 +199,17 @@
   </data>
   <data name="ItemsSelectedFormat" xml:space="preserve">
     <value>已選取 {0} 個項目</value>
+  </data>
+  <data name="DoughnutGraphName" xml:space="preserve">
+    <value>環圈圖</value>
+  </data>
+  <data name="PieChartName" xml:space="preserve">
+    <value>圓形圖</value>
+  </data>
+  <data name="LiveAreaGraphName" xml:space="preserve">
+    <value>即時區域圖</value>
+  </data>
+  <data name="UsageBarName" xml:space="preserve">
+    <value>使用量計量表</value>
   </data>
 </root>

@@ -194,7 +194,8 @@ public sealed partial class LineChartOverview : Control
 
         protected override string GetNameCore()
         {
-            return base.GetNameCore() is { Length: > 0 } name ? name : WinUIResourceStrings.Get("ChartOverviewName");
+            var name = base.GetNameCore();
+            return string.IsNullOrWhiteSpace(name) ? WinUIResourceStrings.Get("ChartOverviewName") : name;
         }
 
         protected override object? GetPatternCore(PatternInterface patternInterface)

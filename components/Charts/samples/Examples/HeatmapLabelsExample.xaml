@@ -1,0 +1,37 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.HeatmapLabelsExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
+    <charts:HeatmapChart
+        x:Name="ServerLoad"
+        Height="260"
+        AutomationProperties.Name="CPU usage by server, in percent"
+        AxisPresentation="Hidden"
+        CellCornerRadius="6"
+        CellSpacing="5"
+        FontSize="14"
+        ValueFormat="0'%'">
+        <charts:HeatmapChart.DataLabel>
+            <charts:ChartLabel Mode="{x:Bind LabelMode, Mode=OneWay}" />
+        </charts:HeatmapChart.DataLabel>
+        <charts:HeatmapRow Label="A">
+            <charts:HeatmapCell Label="A01" Value="14" />
+            <charts:HeatmapCell Label="A02" Value="36" />
+            <charts:HeatmapCell Label="A03" Value="92" />
+            <charts:HeatmapCell Label="A04" Value="58" />
+        </charts:HeatmapRow>
+        <charts:HeatmapRow Label="B">
+            <charts:HeatmapCell Label="B01" Value="47" />
+            <charts:HeatmapCell Label="B02" Value="81" />
+            <charts:HeatmapCell Label="B03" Value="63" />
+            <charts:HeatmapCell Label="B04" Value="22" />
+        </charts:HeatmapRow>
+        <charts:HeatmapRow Label="C">
+            <charts:HeatmapCell Label="C01" Value="75" />
+            <charts:HeatmapCell Label="C02" Value="54" />
+            <charts:HeatmapCell Label="C03" Value="29" />
+            <charts:HeatmapCell Label="C04" Value="0" />
+        </charts:HeatmapRow>
+    </charts:HeatmapChart>
+</Page>

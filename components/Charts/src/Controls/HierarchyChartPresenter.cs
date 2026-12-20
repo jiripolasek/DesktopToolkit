@@ -17,7 +17,7 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 internal sealed class HierarchyChartPresenter
 {
     private readonly List<(Brush? Fill, Brush? Outline)> _swatches = [];
-    private readonly Control _owner;
+    private readonly HierarchyChartBase _owner;
     private readonly Canvas _plot;
     private readonly Func<HierarchyChartData?> _data;
     private readonly Func<string?> _valueFormat;
@@ -32,7 +32,7 @@ internal sealed class HierarchyChartPresenter
     private List<HierarchyTile> _tiles = [];
 
     public HierarchyChartPresenter(
-        Control owner,
+        HierarchyChartBase owner,
         Canvas plot,
         Popup? popup,
         Func<HierarchyChartData?> data,
@@ -52,7 +52,7 @@ internal sealed class HierarchyChartPresenter
             invoke: index => invoke(this._tiles[index].Node), readContext: index =>
             {
                 var node = this._tiles[index].Node;
-                return [new ChartContextValue(node.Label, node.Value, node)];
+                return [ChartDataPoint.Node(node)];
             }, series: new(owner, () => ChartHierarchy.Root(owner, data())?.Children.Count ?? 0,
                 this._branches.Select, (hit, _) => this._tiles[hit].Branch,
                 (hit, _) => ChartDataPoint.Node(this._tiles[hit].Node)),
@@ -107,15 +107,18 @@ internal sealed class HierarchyChartPresenter
         var chartPalette = ChartPalette.GetEffectiveColors(this._owner);
         var theme = this._owner.ActualTheme;
         var text = highContrast ? this.SystemBrush(UIElementType.WindowText) : this._owner.Foreground;
-        var selection = ChartSelection.ContrastBrush(this._owner, highContrast);
+        var selection = ChartSelection.SelectionBrush(this._owner, highContrast);
         var valueOpacity = highContrast ? 1 : this._treemap?.EffectiveValueLabelOpacity ?? 1;
-        var showValues = (this._owner is IcicleChart icicle ? icicle.ShowValueLabels : this._treemap?.ShowValueLabels ?? true)
-                         && valueOpacity > 0;
+        var labels = this._owner.DataLabel;
+        var mode = ChartLabel.AutomaticMode(labels, ChartLabelMode.LabelAndValue);
+        var showValues = mode == ChartLabelMode.LabelAndValue && valueOpacity > 0;
         var surface = highContrast ? this.SystemBrush(UIElementType.Window) : new SolidColorBrush(HierarchyChartPalette.Surface(theme));
         var brushes = new Dictionary<(int Branch, int Depth, bool Expanded, ChartAppearance Style), (Brush? Fill, Brush? Stroke, double Width, Brush? Text)>();
         var bounds = new Rect(0, 0, width, height);
         this._plot.Clip = new RectangleGeometry { Rect = bounds };
-        var labelHeight = this._owner.FontSize * 1.5;
+        var marks = labels is { Visible: true, Position: not ChartLabelPosition.Auto } or { Visible: true, Formatter: not null }
+            ? new ChartMark(this._plot, this._owner) : null;
+        var labelHeight = (labels?.Size(this._owner) ?? this._owner.FontSize) * 1.5;
         this._tiles = this._layout(root, bounds, labelHeight);
         foreach (var tile in this._tiles)
         {
@@ -133,7 +136,7 @@ internal sealed class HierarchyChartPresenter
                 }
                 else
                 {
-                    if (style.FillColor is not null || hollow > 0)
+                    if (style.Fill is not null || style.FillColor is not null || hollow > 0)
                     {
                         fill = style.CreateBrush(palette, slot, theme, this._owner is IcicleChart { Orientation: Orientation.Horizontal });
                     }
@@ -160,19 +163,37 @@ internal sealed class HierarchyChartPresenter
                 IsHitTestVisible = false,
             };
             var firstVisual = this._plot.Children.Count;
+            style.OutlinePen?.ApplyPattern(block);
             this.Place(block, tile.Bounds);
-            var labelBrush = tileBrushes.Text;
-            if (this._treemap is { } treemap && tile.IsExpanded)
+            var labelBrush = labels is { ContrastMode: not ChartLabelContrastMode.Auto } ? text : tileBrushes.Text;
+            if (marks is not null && labels is not null)
             {
-                this.DrawBranchHeader(tile, labelHeight, labelBrush, treemap.EffectiveBranchPadding, showValues, valueOpacity);
-            }
-            else if (tile.Bounds.Width >= 43 && tile.Bounds.Height >= labelHeight + 8)
-            {
-                this.DrawLabel(tile.Node.Label, labelBrush, tile, 4, labelHeight, strong: true);
-                if (showValues && !tile.IsExpanded && tile.Bounds.Height >= 2 * labelHeight + 10)
+                var area = tile.Bounds;
+                var caption = labels.Format(tile.Node.Label, tile.Node.Value, this._valueFormat(),
+                    labels.Formatter is null ? null : ChartDataPoint.Node(tile.Node));
+                if (this._treemap is not null && tile.IsExpanded)
                 {
-                    this.DrawLabel(
-                        this.Format(tile.Node.Value), labelBrush, tile, labelHeight + 5, labelHeight, strong: false, opacity: valueOpacity);
+                    area.Height = Math.Min(area.Height, labelHeight + 8);
+                    caption = caption?.ReplaceLineEndings("  ");
+                }
+
+                marks.Label(labels, area, bounds, caption, inside: true, foreground: labelBrush);
+            }
+            else if (mode != ChartLabelMode.None)
+            {
+                var primary = mode == ChartLabelMode.Value ? this.Format(tile.Node.Value) : tile.Node.Label;
+                if (this._treemap is { } treemap && tile.IsExpanded)
+                {
+                    this.DrawBranchHeader(tile, primary, labelHeight, labelBrush, treemap.EffectiveBranchPadding, showValues, valueOpacity);
+                }
+                else if (tile.Bounds.Width >= 43 && tile.Bounds.Height >= labelHeight + 8)
+                {
+                    this.DrawLabel(primary, labelBrush, tile, 4, labelHeight, strong: true);
+                    if (showValues && !tile.IsExpanded && tile.Bounds.Height >= 2 * labelHeight + 10)
+                    {
+                        this.DrawLabel(
+                            this.Format(tile.Node.Value), labelBrush, tile, labelHeight + 5, labelHeight, strong: false, opacity: valueOpacity);
+                    }
                 }
             }
 
@@ -189,8 +210,9 @@ internal sealed class HierarchyChartPresenter
             {
                 var border = new Rectangle
                 {
-                    Stroke = selection, StrokeThickness = 2, RadiusX = radius, RadiusY = radius, IsHitTestVisible = false,
+                    RadiusX = radius, RadiusY = radius, IsHitTestVisible = false,
                 };
+                ChartSelection.ApplyStroke(this._owner, border, selection, 2, highContrast);
                 this.Place(border, tile.Bounds);
             }
         }
@@ -244,13 +266,13 @@ internal sealed class HierarchyChartPresenter
         return Math.Min(treemap.GetTileCornerRadius(tile.IsExpanded), limit);
     }
 
-    private void DrawBranchHeader(HierarchyTile tile, double labelHeight, Brush? text, double padding, bool showValues, double valueOpacity)
+    private void DrawBranchHeader(HierarchyTile tile, string primary, double labelHeight, Brush? text, double padding, bool showValues, double valueOpacity)
     {
         var bounds = tile.Bounds;
         var width = bounds.Width - 2 * padding;
         var row = new Grid { ColumnSpacing = 6, IsHitTestVisible = false };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        row.Children.Add(this.CreateLabel(tile.Node.Label, text, strong: true));
+        row.Children.Add(this.CreateLabel(primary, text, strong: true));
         if (showValues)
         {
             var value = this.CreateLabel(this.Format(tile.Node.Value), text, strong: false, opacity: valueOpacity);
@@ -280,7 +302,7 @@ internal sealed class HierarchyChartPresenter
         {
             Text = value,
             FontFamily = this._owner.FontFamily,
-            FontSize = this._owner.FontSize,
+            FontSize = this._owner.DataLabel?.Size(this._owner) ?? this._owner.FontSize,
             FontWeight = strong ? FontWeights.SemiBold : FontWeights.Normal,
             Foreground = brush,
             Opacity = opacity,
@@ -340,7 +362,7 @@ internal sealed class HierarchyChartPresenter
 
     private string Format(double value)
     {
-        return ChartInspectorPresenter.FormatValue(value, this._valueFormat());
+        return ChartInspectorPresenter.FormatValue(value, this._owner.DataLabel?.ValueFormat ?? this._valueFormat());
     }
 
     private SolidColorBrush SystemBrush(UIElementType element)

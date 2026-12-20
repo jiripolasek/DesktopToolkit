@@ -10,9 +10,9 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <remarks>Assign one instance to the charts' <see cref="LineChart.ViewportGroup"/> properties on the UI thread.</remarks>
 public sealed partial class LineChartViewportGroup : DependencyObject
 {
-    /// <summary>Identifies the <see cref="IsSelectionSynchronized"/> dependency property.</summary>
-    public static readonly DependencyProperty IsSelectionSynchronizedProperty = DependencyProperty.Register(
-        nameof(IsSelectionSynchronized), typeof(bool), typeof(LineChartViewportGroup),
+    /// <summary>Identifies the <see cref="IsRangeSelectionSynchronized"/> dependency property.</summary>
+    public static readonly DependencyProperty IsRangeSelectionSynchronizedProperty = DependencyProperty.Register(
+        nameof(IsRangeSelectionSynchronized), typeof(bool), typeof(LineChartViewportGroup),
         new PropertyMetadata(false, static (sender, _) => ((LineChartViewportGroup)sender).OnSelectionSyncChanged()));
 
     private readonly List<WeakReference<LineChart>> _members = [];
@@ -28,10 +28,10 @@ public sealed partial class LineChartViewportGroup : DependencyObject
 
     /// <summary>Gets or sets whether compatible member charts share drag previews and the selected X range.</summary>
     /// <remarks>Defaults to false. Series visibility changes keep a shared range that still fits.</remarks>
-    public bool IsSelectionSynchronized
+    public bool IsRangeSelectionSynchronized
     {
-        get => (bool)this.GetValue(IsSelectionSynchronizedProperty);
-        set => this.SetValue(IsSelectionSynchronizedProperty, value);
+        get => (bool)this.GetValue(IsRangeSelectionSynchronizedProperty);
+        set => this.SetValue(IsRangeSelectionSynchronizedProperty, value);
     }
 
     /// <summary>Creates a group that fits its members' data until a viewport is requested.</summary>
@@ -150,7 +150,7 @@ public sealed partial class LineChartViewportGroup : DependencyObject
         {
             foreach (var chart in charts)
             {
-                if (chart.Data?.IsTimeBased == extent.IsTimeBased
+                if (chart.EffectiveData?.IsTimeBased == extent.IsTimeBased
                     && chart.Viewport is { } request
                     && request.IsTimeBased == extent.IsTimeBased)
                 {

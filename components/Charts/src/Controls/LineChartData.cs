@@ -32,8 +32,9 @@ public sealed class LineChartData
         var trace = series[seriesIndex];
         series[seriesIndex] = new LineChartSeries(trace.Name, [.. trace.Points, .. points], trace.LineColor, trace.FillColor, copy: false)
         {
-            Key = trace.Key, Appearance = trace.Appearance, StrokeThickness = trace.StrokeThickness,
-            FillBrush = trace.FillBrush, ShowAreaFill = trace.ShowAreaFill, IsStrokeDashed = trace.IsStrokeDashed,
+            Key = trace.Key, StrokeBrush = trace.StrokeBrush, AreaOpacity = trace.AreaOpacity,
+            Pen = trace.Pen, Marker = trace.Marker, Appearance = trace.Appearance, StrokeThickness = trace.StrokeThickness,
+            Fill = trace.Fill, FillBrush = trace.FillBrush, AreaFillMode = trace.AreaFillMode,
         };
         return new LineChartData(series);
     }

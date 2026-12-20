@@ -68,13 +68,13 @@ Graph.AppendSample(42);
 
 | Control | Contract |
 | --- | --- |
-| [`BarChart`](#barchart) | A bindable snapshot of categories and series, displayed as grouped, stacked, or 100% stacked bars in either orientation. |
-| [`LineChart`](#linechart) | Bind supplied series to a numeric or UTC time axis. Supports gaps, optional fill, stacked area, and inspection. |
+| [`BarChart`](#barchart) | Declare bars in XAML or bind a snapshot. Show grouped, stacked, or 100% stacked bars in either orientation. |
+| [`LineChart`](#linechart) | Declare lines in XAML or bind a snapshot on a numeric or UTC time axis. Supports gaps, optional fill, stacked area, and inspection. |
 | [`LineChartOverview`](#linechartoverview) | A compact navigator for panning and resizing a line chart viewport. |
-| [`ScatterChart`](#scatterchart) | Compare numeric X and Y measurements across one or more series. |
+| [`ScatterChart`](#scatterchart) | Declare points in XAML or bind a snapshot to compare numeric X and Y measurements. |
 | [`SpiderChart`](#spiderchart) | Compare profiles across labeled dimensions with independent ranges. |
 | [`HeatmapChart`](#heatmapchart) | Color a matrix of measurements or a calendar of daily activity. |
-| [`SankeyChart`](#sankeychart) | Follow weighted flows between nodes in a directed acyclic network. |
+| [`SankeyChart`](#sankeychart) | Follow weighted flows, including returns and self-loops. |
 | [`FunnelChart`](#funnelchart) | Compare counts and conversion through ordered stages. |
 | [`TreemapChart`](#treemapchart) | Compare weighted branches as nested rectangles. |
 | [`IcicleChart`](#iciclechart) | Compare weighted branches in aligned rows or columns by depth. |
@@ -89,15 +89,122 @@ See [Styling and theming](#styling-and-theming) for the style reference for each
 Bind `Data="{x:Bind ViewModel.ChartData, Mode=OneWay}"` and raise
 `INotifyPropertyChanged` when publishing a new snapshot. Snapshot constructors
 copy their data arrays. Update the view model binding on the UI thread.
+For large or frequently replaced series, build a snapshot off the UI thread
+and bind it once per refresh. Limit the displayed points to the detail users
+can see. A full-range redraw still processes every visible line point.
+
+### Declare a chart in XAML
+
+Use the default content collection for a small chart. Bind a value or a style
+with `x:Bind` and `Mode=OneWay` to update it after loading. The elements are
+dependency objects. Give a regular `Binding` an explicit source because these
+objects are outside the visual tree.
+
+Inline collections reject null entries. Use a missing value for a gap.
+Give each series a distinct key, and keep line and scatter point keys unique
+within each series. Bar category keys and heatmap column keys identify a
+whole column. Set them in one row or repeat the same key across rows.
+If bindings temporarily supply conflicting keys, the affected chart clears
+its plot and selection until the keys are valid again. Select the item again
+after the chart recovers.
+
+| Control | Default content | Data and styling |
+| --- | --- | --- |
+| `BarChart` | `Series` of `BarSeries` | Add `BarItem` children. Use `Fill`, `Stroke` and `LabelPosition`. |
+| `LineChart` | `Series` of `LineSeries` | Add `LinePoint` children. Set `Stroke`, `Fill`, `Pen` and `Marker`. |
+| `ScatterChart` | `Series` of `ScatterSeries` | Add `ScatterPoint` children with both coordinates. Override individual markers and fills. |
+| `SpiderChart` | `Series` of `SpiderSeries` | Use at least three `SpiderPoint` children. The first series defines axis labels, bounds and formats. Give each profile the same number of points. Set `LineColor`, `Fill`, `Pen` or `Marker` on each series. |
+| `HeatmapChart` | `Rows` of `HeatmapRow` | Set `ColumnLabel`, `Value`, `Timestamp` or `Color` on each `HeatmapCell`. An omitted value leaves a gap. |
+| `FunnelChart` | `Stages` of `FunnelStage` | Set `Label`, `Value` and `Fill`. For cohorts, populate `FunnelChart.Series` with `FunnelSeries` containing equal-length lists of stages. Cohorts take precedence. |
+| `SankeyChart` | `Nodes` of `SankeyNode` | Each node needs a unique `Key`. Nest outgoing `SankeyLink` elements with `TargetKey`, `Value` and optional `Fill`. Use `Direction` to override automatic routing for a link. |
+| `TreemapChart`, `IcicleChart`, `SunburstChart` | `Nodes` of `HierarchyNode` | Set `RootLabel` to name the implicit root. Leaves supply `Value`. Branches sum their children. Use `Color` or `Appearance` for styling. |
+| `DoughnutGraph` | `Slices` of `DoughnutSlice` | Set `Title`, `Value`, `Color` and `Offset`. The same slices support pie mode. |
+| `VerticalUsageBar` | `Segments` of `UsageSegment` | Set `Title`, `Value` and `Fill` for stacked contributions. Bind the control's `Value` for a single reading. |
+| `RadialGauge` | `Thresholds` of `GaugeBand` | Bind `Value` on the gauge. Give each band nonoverlapping `Minimum` and `Maximum` bounds, a `Color` and a `Label`. |
+| `LiveAreaGraph` | `Traces` of `LiveSeries` | Set `Title`, `Color`, `FillColor`, `Pen` or `Marker`. Call `AppendSample` with one value per trace in declaration order. |
+
+```xml
+<StackPanel>
+    <charts:TreemapChart Height="220" RootLabel="Storage"
+                         AutomationProperties.Name="Storage by folder">
+        <charts:HierarchyNode Key="media" Label="Media" Color="#138779">
+            <charts:HierarchyNode Key="photos" Label="Photos" Value="24" />
+            <charts:HierarchyNode Key="video" Label="Video"
+                                  Value="{x:Bind VideoSize.Value, Mode=OneWay}" />
+        </charts:HierarchyNode>
+        <charts:HierarchyNode Key="apps" Label="Apps" Value="36" />
+    </charts:TreemapChart>
+    <Slider x:Name="VideoSize" Header="Video size (GB)" Value="48" />
+</StackPanel>
+```
+
+Update inline properties and collections on the UI thread. Changes are batched
+on the dispatcher. Use stable keys for selection or drill-down across data
+replacements. A non-null `Data`, `BandsSource` or `SeriesSource` overrides the
+corresponding inline collection. Clearing the source restores the latest
+inline definitions. The public source property stays null during inline use.
+
+Use unique titles for named series. Supply nonnegative finite contributions
+for flows, slices, segments and hierarchy leaves. If bindings temporarily
+produce an invalid snapshot, such as a link with no target or overlapping
+thresholds, the chart clears that snapshot and retries on the next change.
+
+For a live graph, configure traces before starting a background producer.
+The UI thread can append immediately after `InitializeComponent`. Wait for
+the chart to load before starting a worker. Changing the inline column
+structure clears history so a sample cannot move to another trace.
+Keep using `AddSeries` and `SetValues` for programmatically configured meters
+and doughnuts. With inline content, bind each segment or slice instead.
+
+### Shared chart properties
+
+Set appearance and interaction directly on the chart. The same dependency
+properties work with inline data, bound snapshots, styles, `{Binding}` and
+`{x:Bind}`.
+
+```xml
+<charts:SpiderChart
+    x:Name="BuildsChart"
+    Height="354"
+    AutomationProperties.Name="Scout and Guardian abilities on a ten-point scale"
+    Data="{x:Bind Builds}"
+    Palette="{x:Bind charts:ChartPalette.Sunset}"
+    SelectionMode="Single"
+    SelectionEffect="Emphasize"
+    LegendHoverEffect="Emphasize"
+    RingCount="5"
+    FillMode="Filled"
+    ShowLegend="True" />
+```
+
+```csharp
+BuildsChart.SelectionChanged += (_, _) =>
+    Details.DataContext = BuildsChart.SelectedItem;
+BuildsChart.SelectedIndex = 0;
+```
+
+Use the narrowest base type that covers the controls in a shared helper.
+
+| Base class | Controls and capabilities |
+| --- | --- |
+| `ChartBase` | Charts derived from `Control` share palettes, selection, inspection, motion and context menus. |
+| `ChartRangeBase` | `VerticalUsageBar` and `RadialGauge` expose the same chart settings while retaining WinUI `RangeBase` values and events. |
+| `LegendChartBase` | Cartesian, spider, funnel and doughnut charts share legend placement, layout, templates and hover behavior. |
+| `CartesianChartBase` | Bar, line and scatter charts share axis styling, point selection and series visibility. |
+| `HierarchyChartBase` | Treemap, icicle and sunburst charts share node selection and drill-down navigation. |
+
+For a line chart, see [Selecting measurements](#selecting-measurements)
+for the distinction between item selection and the selected X range.
+Use the attached `ChartInteractionGroup.Group` property to link multiple views.
 
 ### Color palettes
 
-Set `ChartPalette.Colors` on any chart. It accepts one-way bindings and picks
+Set `Palette` on any chart. It accepts one-way bindings and picks
 the light or dark colors automatically. The solid presets are `Default`,
 `Vivid`, `Soft`, and `Earth`.
 
 ```xml
-<charts:BarChart Data="{x:Bind UsageData}" charts:ChartPalette.Colors="{x:Bind UsageColors}" />
+<charts:BarChart Data="{x:Bind UsageData}" Palette="{x:Bind UsageColors}" />
 ```
 
 ```csharp
@@ -121,7 +228,7 @@ Switch to **Series** to compare emphasis with dimming, or disable **Link both
 charts** to inspect each view independently.
 
 ```csharp
-ChartPalette.SetColors(SignUpChart, ChartPalette.Sunset);
+SignUpChart.Palette = ChartPalette.Sunset;
 ```
 
 Gradients follow the direction of bars, meters, icicle levels, funnels and
@@ -130,14 +237,13 @@ dark labels on bright fills. The root keeps its neutral background. Pie and
 doughnut slices, scatter marker groups and gauge bands also use gradient
 brushes. Line, live and spider areas fade vertically with solid edges.
 Heatmaps use a low-to-high intensity ramp from the first palette color.
-Each cell has one color so that equal values look the same everywhere.
+By default, each cell has one color so equal values look the same everywhere.
 
 Optional colors and brushes on individual series take priority, including
 `LineChartSeries.FillBrush` and `SpiderChartSeries.FillBrush`. An explicit
 `HeatmapChart.ColorScale` also takes priority. Doughnut, live, stacked usage
 and gauge band descriptors require colors or brushes. Setting a palette
-overrides those required colors for display. Pass `null` to
-`ChartPalette.SetColors` to restore them without replacing data or history.
+overrides those required colors for display. Set `Palette` to `null` to restore them without replacing data or history.
 
 Use `CreateFromAccent` for categorical solids or `CreateGradientFromAccent`
 for gradients. Both generate light and dark variants. To choose every stop,
@@ -147,28 +253,28 @@ arrays for light and dark themes. `CreateBrush` cycles through the entries.
 
 ```csharp
 var colors = ChartPalette.CreateGradientFromAccent(accentColor, count: 6);
-ChartPalette.SetColors(RevenueChart, colors);
+RevenueChart.Palette = colors;
 Preview.Background = colors.CreateBrush(0, RevenueChart.ActualTheme);
 
 var custom = ChartPalette.CreateGradient(
     new ChartColorSet([lightStart], [darkStart]),
     new ChartColorSet([lightEnd], [darkEnd]));
-ChartPalette.SetColors(TrendChart, custom);
+TrendChart.Palette = custom;
 ```
 
-Set `ChartPalette.IsOutlineOnly` to draw hollow marks. Bars, slices and tiles
+Set `FillMode="OutlineOnly"` to draw hollow marks. Bars, slices and tiles
 move their series brush, including any gradient, to the edge. Line, live
 area and spider charts keep the trace and omit the area fill. Set
-`ChartPalette.OutlineThickness` to change the width from one effective pixel.
+`OutlineThickness` to change the width from one effective pixel.
 High contrast uses the chart's system colors and filled marks.
 
 ```xml
 <charts:BarChart Data="{x:Bind UsageData}"
-    charts:ChartPalette.IsOutlineOnly="True"
-    charts:ChartPalette.OutlineThickness="2" />
+    FillMode="OutlineOnly"
+    OutlineThickness="2" />
 ```
 
-For filled marks, set `ChartPalette.OutlineBrush` to a solid brush to separate
+For filled marks, set `OutlineBrush` to a solid brush to separate
 adjacent marks. Clear the brush to restore the chart's own borders.
 
 Use `ChartPalette.CreateRamp(accentColor, count: 5)` for an ordered range of
@@ -178,15 +284,194 @@ neutral zero and includes four green intensities for contribution calendars.
 
 ```csharp
 Calendar.ColorScale = HeatmapColorScale.FromPalette(
-    ChartPalette.ActivityGreen, [0, 1, 3, 5, 8], Calendar.ActualTheme, isStepped: true);
+    ChartPalette.ActivityGreen, [0, 1, 3, 5, 8], Calendar.ActualTheme, interpolation: ChartColorInterpolationMode.Stepped);
 ```
 
 Refresh an assigned heatmap scale on `ActualThemeChanged` to pick up the
 other variant. The gallery's daily contributions example shows this pattern.
 
+### Area fills with ChartBrush
+
+In the development build, open **Line chart > Area fills with ChartBrush** in
+the Gallery. Move the opacity slider to compare the same data with a solid
+fill, a two-color gradient, custom stops, and a theme-aware palette entry.
+
+Use one immutable brush for the stroke and a translucent copy for the area.
+You can construct the brush before dispatching data to the UI thread.
+
+```csharp
+var gradient = ChartBrush.LinearGradient(
+[
+    new(0, Microsoft.UI.Colors.Teal),
+    new(0.35, Microsoft.UI.Colors.MediumSeaGreen),
+    new(1, Microsoft.UI.Colors.OrangeRed),
+]) with { EndPoint = new(1, 0) };
+
+var forecast = new LineChartSeries("Forecast", [new(0, 14), new(1, 41), new(2, 32)])
+{
+    AreaFillMode = ChartAreaFillMode.Zero,
+    Pen = new ChartPen { Brush = gradient, Thickness = 3, DashStyle = ChartDashStyle.Dashed },
+    Fill = gradient with { Opacity = 0.25 },
+};
+```
+
+| Brush | Result |
+| --- | --- |
+| `ChartBrush.Solid(Microsoft.UI.Colors.SteelBlue)` | A fixed color, including its alpha channel |
+| `ChartBrush.LinearGradient(start, end)` | A top-to-bottom gradient. Set `EndPoint = new(1, 0)` for left to right |
+| `ChartBrush.LinearGradient(stops)` | A copy of at least two ordered `ChartGradientStop` values. Offsets range from 0 to 1. Repeat an offset for a hard edge |
+| `ChartBrush.FromPalette(1)` | The second entry of the target's effective palette, updated with its theme. Indices wrap |
+| `ChartBrush.FromPalette(1, ChartPalette.Sunset)` | A theme-aware entry from a specific palette |
+
+Set `StartPoint` and `EndPoint` in coordinates relative to the painted bounds.
+The defaults are (0, 0) and (0, 1). For a diagonal, use
+`gradient with { StartPoint = new(0, 1), EndPoint = new(1, 0) }`.
+These coordinates also apply to gradients resolved from palettes.
+
+Set `Fill` on line, spider, live, bar and funnel series, funnel stages, Sankey
+nodes and links, milestones and reference bands. On a reference band, a
+`ChartBrush` in `Fill` takes precedence over a native WinUI `FillBrush`.
+Use `ChartAppearance.Fill` for chart-wide defaults
+and individual marks such as doughnut slices, heatmap cells, scatter points,
+hierarchy nodes, usage segments and gauge bands. Set `OutlinePen.Brush` for
+a separate border. This sets a theme-aware fill on every bar.
+
+```csharp
+bars.Appearance = new ChartAppearance
+{
+    Fill = ChartBrush.FromPalette(0, ChartPalette.Sunset),
+    FillOpacity = 0.6,
+    OutlinePen = new ChartPen { Brush = ChartBrush.Solid(Microsoft.UI.Colors.Maroon) },
+};
+```
+
+A pen brush takes priority over `ChartPen.Color`. For line and spider areas,
+the order is series `Fill`, native `FillBrush`, series `FillColor`, then the
+resolved appearance and automatic colors. A brush's `Opacity` multiplies
+color alpha. `ChartAppearance.FillOpacity` multiplies it again for the
+interior only. Both multipliers accept finite values from 0 to 1.
+Contrast themes can substitute system colors. WinUI brush properties remain
+available for existing callers. Use `CreateBrush` on the UI thread to obtain
+a fresh WinUI brush when a control needs one.
+
+### Line styles with ChartPen
+
+In the development build, open **Line chart > Line styles with ChartPen** in the Gallery.
+Move the thickness slider to compare the patterns. Select a legend entry to hide or restore a line.
+
+```csharp
+var pen = new ChartPen { Thickness = 2.5, DashStyle = ChartDashStyle.Dashed };
+var forecast = new LineChartSeries("Forecast", [new(0, 40), new(1, 55), new(2, 60)])
+{
+    Pen = pen,
+};
+var budget = new ChartReferenceLine(65, "Budget")
+{
+    Pen = pen with { DashStyle = ChartDashStyle.Dotted, Thickness = 1.5 },
+};
+var cpu = new LiveGraphSeries("CPU", Microsoft.UI.Colors.SteelBlue, Microsoft.UI.Colors.Transparent)
+{
+    Pen = pen with { DashStyle = ChartDashStyle.Custom(6, 2, 1, 2) },
+};
+```
+
+Reuse an immutable pen on `LineChartSeries.Pen`, `SpiderChartSeries.Pen`,
+`ChartReferenceLine.Pen`, or `LiveGraphSeries.Pen`. Pass a configured live series
+to `LiveAreaGraph.AddSeries(cpu)` before appending samples, or include it in
+`SeriesSource`. Use `ChartAppearance.OutlinePen` for mark borders, such as scatter
+markers and bar outlines. The series pen and fill are independent.
+
+Choose `Solid`, `Dashed`, `Dotted`, `DashDot`, or `DashDotDot`. The presets with
+dots use round caps. `Custom` copies alternating dash and gap lengths. An odd
+sequence repeats twice to complete the pattern. Lengths and `DashOffset` are
+multiples of `Thickness`, which is measured in effective pixels. The width must
+be positive. Custom lengths must be finite and nonnegative with at least one
+positive value. The numbers must fit in a single-precision float. Invalid
+patterns and widths throw an `ArgumentException` or a derived exception.
+Set `DashCap` to change dash ends and `LineJoin` to change corners.
+
+A specified pen value overrides the corresponding color, brush, width or pattern. Replace
+`IsStrokeDashed = true` on a line series with
+`Pen = new ChartPen { DashStyle = ChartDashStyle.Dashed }`.
+An unset pattern keeps the original default, including the longer dashes on
+reference lines. Use `Solid` to cancel dashing. Supplying an edge pen makes a
+hidden live edge visible. Clear the pen on a new snapshot to restore the
+original settings. In contrast themes line and spider charts alternate solid
+and dashed series and use system colors. The legend follows these overrides.
+
+### Marker styles with ChartMarker
+
+In the development build, open **Line chart > Marker styles with ChartMarker**
+in the Gallery. Resize the four shapes and toggle series from the legend.
+The same immutable marker works on line, stacked area, scatter, spider and
+live graph series.
+
+```csharp
+var marker = new ChartMarker
+{
+    Shape = ChartMarkerShape.Diamond,
+    Size = 12,
+    Fill = ChartBrush.FromPalette(1),
+    OutlinePen = new ChartPen { Color = Microsoft.UI.Colors.White, Thickness = 1.5 },
+};
+
+var series = new LineChartSeries("Requests",
+[
+    new(0, 12),
+    new(1, 21) { Appearance = new ChartAppearance { Marker = ChartMarker.None } },
+    new(2, 17) { Appearance = new ChartAppearance { Marker = marker with { Size = 16 } } },
+])
+{
+    Pen = new ChartPen { Brush = ChartBrush.FromPalette(1) },
+    Marker = marker,
+};
+```
+
+Choose `Circle`, `Square`, `Diamond` or `Triangle`. Size is the diameter or
+side length in effective pixels, greater than zero and at most 48. A marker
+has its own fill and outline. Setting a marker on a line shows symbols even
+when the area is hidden. `ChartMarker.None` hides the symbol and keeps the
+measurement available for inspection. An isolated line value still draws a
+small dot because it has no connecting segment.
+
+Set `ChartAppearance.Marker` for chart-wide defaults or conditional
+overrides. A series `Marker` overrides its appearance. On line and scatter
+charts, a selector can refine the style and the point appearance takes
+precedence. Unset fields inherit. Assigning a visible marker, even one
+that only sets the size, turns the symbol back on after `ChartMarker.None`.
+Existing `MarkerShape`, `MarkerSize` and
+`MarkerColor` settings still work. The legend uses a compact version of the
+series symbol. Custom templates can read `ChartLegendItem.Marker` and apply
+`ChartLegendItem.FillOpacity` to the interior independently of `Stroke`.
+
+For live graphs, set `MarkerPlacement` to `First`, `Last` or `Endpoints` to mark the start of the visible window, the current rendered value or both. Inspection uses the same symbol.
+
+### Pens for guides and selection
+
+```csharp
+var grid = new ChartPen { Thickness = 1.5, DashStyle = ChartDashStyle.Dotted };
+chart.GridLinePen = grid;
+chart.AxisLinePen = new ChartPen { Thickness = 2 };
+chart.CrosshairPen = grid with { DashStyle = ChartDashStyle.Dashed };
+chart.SelectionOutlinePen = new ChartPen { Thickness = 2, Brush = ChartBrush.FromPalette(0) };
+chart.SelectionEffect |= ChartSelectionEffect.Outline;
+```
+
+| Property | Applies to |
+| --- | --- |
+| `GridLinePen` | Cartesian grid lines, spider rings, usage bars and live grids. In live dot mode thickness is the dot diameter |
+| `AxisLinePen` | Cartesian axes, bar baselines and spider spokes |
+| `CrosshairPen` | Line and live inspection guides and the highlighted spider spoke |
+| `SelectionOutlinePen` | Selection borders and halos. For strokes with a halo, thickness is the extra width on each side |
+
+Visibility still follows the chart's grid, axis, inspection and selection
+settings. A pen can change the width or dashes and keep the existing brush.
+Set the pen to `null` to restore the previous appearance. Contrast themes
+can use system colors and patterns.
+
 ### Styling individual marks
 
-Use `ChartPalette.Colors` for the whole chart. Add a `ChartAppearance`
+Use `Palette` for the whole chart. Add a `ChartAppearance`
 when you need a different fill, border or marker. A series or branch
 inherits unset properties from the chart. Hierarchy children inherit from
 their parent. On bars, lines, scatter plots and heatmaps, a conditional
@@ -194,16 +479,16 @@ selector can override the inherited style. Explicit point and cell settings
 have the final say. Contrast themes use system colors.
 
 ```csharp
-ChartPalette.SetColors(Requests, ChartPalette.Papaya);
-ChartPalette.SetAppearance(Requests, new ChartAppearance
+Requests.Palette = ChartPalette.Papaya;
+Requests.Appearance = new ChartAppearance
 {
     FillOpacity = 0.8,
     StrokeMode = ChartStrokeMode.Contrast,
     StrokeThickness = 1,
-});
-ChartPalette.SetAppearanceSelector(Requests, value => value.Value > 100
+};
+Requests.AppearanceSelector = value => value.Value > 100
     ? new ChartAppearance { MarkerShape = ChartMarkerShape.Diamond, MarkerSize = 12 }
-    : null);
+    : null;
 ```
 
 The selector receives the same `ChartContextValue` fields as inspection.
@@ -212,7 +497,7 @@ large datasets. Set `Palette` and `PaletteIndex` for a different gradient
 or `FillColor` for a solid color. `FillOpacity` affects the interior.
 On shape-based marks, choose a permanent `StrokeMode` of `None`,
 `SeriesColor`, `Background`, `Contrast`, or `Custom` with `StrokeColor`.
-Set `IsOutlineOnly` on a series to mix filled and hollow marks. For example,
+Set `FillMode="OutlineOnly"` on a series to mix filled and hollow marks. For example,
 leave the used slices filled and outline the available space in a pie or
 doughnut. Set the property to `false` to keep one slice filled in an
 otherwise hollow chart.
@@ -220,7 +505,7 @@ otherwise hollow chart.
 ```csharp
 var available = new DoughnutGraphSeries("Available", Colors.Teal)
 {
-    Appearance = new ChartAppearance { IsOutlineOnly = true, StrokeThickness = 2 },
+    Appearance = new ChartAppearance { FillMode = ChartFillMode.OutlineOnly, StrokeThickness = 2 },
 };
 ```
 
@@ -236,35 +521,178 @@ var available = new DoughnutGraphSeries("Available", Colors.Teal)
 | Spider and funnel | Spider series and funnel cohorts, individual stage brushes |
 | Sankey | Node and link brushes |
 
-Line and scatter markers support Circle, Square, Diamond and Triangle.
-Set `MarkerShape` or `MarkerSize` to show ordinary line markers. Use
-`LabelPosition` on bars, lines and scatter plots to place labels above,
-below, left, right or in the center. Labels that overlap an earlier label
-or extend beyond the plot are skipped.
+Use [ChartMarker](#marker-styles-with-chartmarker) to style point symbols.
+
+### Bindable axes
+
+Use a `ChartAxis` when a setting needs to change independently. For example,
+bind the upper limit to a slider or view-model property on the page.
+
+```xml
+<charts:LineChart Data="{x:Bind Readings}">
+    <charts:LineChart.YAxisDefinition>
+        <charts:ChartAxis
+            Minimum="0"
+            Maximum="{x:Bind Limit, Mode=OneWay}"
+            BoundsMode="Exact"
+            LabelFormat="0'%'"
+            GridLineVisibility="Visible" />
+    </charts:LineChart.YAxisDefinition>
+</charts:LineChart>
+```
+
+| Chart | Bindable properties | Snapshot properties |
+| --- | --- | --- |
+| Line, scatter | `XAxisDefinition`, `YAxisDefinition` | `XAxis`, `YAxis` |
+| Bar | `ValueAxisDefinition`, `CategoryAxisDefinition` | `ValueAxis`, `CategoryAxis` |
+| Heatmap | `RowAxisDefinition`, `ColumnAxisDefinition` | `RowAxis`, `ColumnAxis` |
+| Spider | `AxisDefinition` | `AxisOptions` |
+
+A definition supplies the entire axis while it is assigned. Clear it to
+restore the original snapshot, including its binding. One definition can be
+shared by multiple charts on the same UI thread. Set `References` to a new
+`ChartAxisReferences` snapshot to update lines and bands together. Numeric
+limits apply to numeric axes.
+Category, heatmap and spider axes keep their existing label and grid behavior.
+A non-finite limit uses automatic bounds. Two equal or reversed limits use
+automatic bounds until both bindings describe a valid range.
+
+`GridLineVisibility` on a bar, line or scatter chart or a standard usage bar takes
+`Auto` (the default), `Visible` or `Collapsed`. The default shows the grid in the
+standard presentation. An explicit setting on a `ChartAxis` overrides the chart
+for that axis. Use `Auto` on the axis to inherit the chart setting. Hidden axes,
+labels-only presentation and compact usage bars suppress grid lines. Use
+`LabelVisibility` and `AxisLineVisibility` to hide labels or the baseline.
+`TickFormatter` receives numeric ticks. For line charts with dates,
+`TimeTickFormatter` receives absolute UTC timestamps.
+
+### Custom text and source points
+
+Each `ChartValueFormatter` gets a `ChartDataPoint` and the localized text the
+chart would otherwise display. Return null to keep that text. Keep callbacks
+short and free of side effects. They run on the UI thread during chart updates.
+The live graph formats submitted target values on the UI thread and passes
+the resulting captions to its drawing thread.
+
+```csharp
+static string? FlagSlowRequest(ChartDataPoint point, string text) =>
+    point.Context.Value > 60 ? text + " !" : null;
+
+Latency.DataLabel = new ChartLabel
+{
+    Mode = ChartLabelMode.LabelAndValue,
+    ValueFormat = "0' ms'",
+    Formatter = FlagSlowRequest,
+};
+Latency.InspectionFormatter = FlagSlowRequest;
+Latency.LegendValueMode = ChartLegendValueMode.Value;
+Latency.LegendValueFormatter = FlagSlowRequest;
+Latency.AutomationFormatter = (point, text) =>
+    point.Context.Value > 60 ? text + ", over 60 milliseconds" : null;
+```
+
+- `ChartLabel.Formatter` customizes the caption after the label mode and
+  number format have been applied. Hidden labels stay hidden.
+- `InspectionFormatter` customizes inspector rows and the context menu
+  description. Grouped readings retain their shared heading and swatches.
+- `LegendValueFormatter` formats values when the legend displays them.
+  A heatmap passes a `HeatmapScaleValue`. A funnel flow passes the final
+  value of each cohort.
+- `AutomationFormatter` customizes keyboard inspection announcements,
+  point selection announcements, bar and flow names, and gauge status.
+  An explicit automation status on the gauge takes precedence.
+
+`ChartInspectionContent.Points` and `ChartContextMenuRequest.Points` expose
+the same measurements as `Values` in the same order. Use `Kind` to identify
+the measurement. For example, read `RowIndex` and `ColumnIndex` on heatmap
+cells or `SourceKey` and `TargetKey` on Sankey links. `Index` refers to
+the source data even when a line is sorted for display. A point can describe
+a reading on a chart that only supports series selection. Use `point.Context`
+to access the original value, item, category and timestamp.
+
+### Data labels with ChartLabel
+
+Open **Scatter chart > Data labels with ChartLabel** in the Gallery. Use the
+sidebar to change the content and position without rebuilding the series.
+
+Set `DataLabel` on any chart. For example, put the category and formatted
+value inside each bar.
+
+```xml
+<charts:BarChart Height="240" Maximum="100">
+    <charts:BarChart.DataLabel>
+        <charts:ChartLabel Mode="LabelAndValue" Position="Center"
+            ValueFormat="N0" FontSize="13" ContrastMode="Auto" />
+    </charts:BarChart.DataLabel>
+    <charts:BarSeries Title="Orders">
+        <charts:BarItem Label="Mon" Value="48" />
+        <charts:BarItem Label="Tue" Value="72" />
+        <charts:BarItem Label="Wed" Value="59" />
+    </charts:BarSeries>
+</charts:BarChart>
+```
+
+All five settings are dependency properties. Bind them individually or share
+a `ChartLabel` resource across charts. Changes refresh every chart using it.
+
+| Setting | Default | Behavior |
+| --- | --- | --- |
+| `Mode` | `Value` | `None` hides data labels. `Label` shows the name when present. `LabelAndValue` shows both, falling back to the value for unnamed items. |
+| `Position` | `Auto` | Choose `Above`, `Below`, `Center`, `Left` or `Right`. The existing `None` position also hides labels. |
+| `ValueFormat` | `null` | Use the chart's format or supply a .NET numeric format for the data labels alone. |
+| `FontSize` | `NaN` | Inherit the chart font size or set a size in effective pixels. |
+| `ContrastMode` | `Auto` | Choose contrasting text or a backdrop for the rendering surface. Use `Foreground` for chart text, or `Light` or `Dark` for a fixed text color. High contrast takes precedence. |
+
+| Chart | Label and value | Placement |
+| --- | --- | --- |
+| `BarChart` | Category and bar or segment value | Auto prefers the center and tries outside if needed. |
+| `LineChart` | X coordinate or UTC timestamp and Y value | Next to each plotted point. Gaps have no label. |
+| `ScatterChart` | Point label or X coordinate and Y value | Next to the marker. |
+| `SpiderChart` | Axis name and series value | At each vertex, independently of spoke captions. |
+| `HeatmapChart` | Cell label and value | Inside the cell. Empty cells stay blank. |
+| `TreemapChart`, `IcicleChart` | Node name and value | Auto keeps the name and secondary value separate in tiles and treemap headers. |
+| `SunburstChart` | Node name and value | Auto follows the ring and centers the root. Other positions use the sector midpoint. |
+| `FunnelChart` | Stage name and total | Auto puts names and values beside bands or below columns in Flow. Other positions align inside each stage. |
+| `SankeyChart` | Node name and total, or link endpoints and flow | Beside or inside nodes and at ribbon midpoints. Nodes get priority. |
+| `DoughnutGraph` | Slice name and original value | At the middle of a slice in pie or doughnut mode. |
+| `LiveAreaGraph` | Series name and latest visible value | At the end of each trace. Auto prefers the left. |
+| `VerticalUsageBar` | Segment name and value, or `ValueText` and the single value | Inside each visible segment. |
+| `RadialGauge` | Active band name and gauge value | Around the center. Custom `CenterContent` or its template still takes precedence. |
+
+Inside a cell, tile or stage, directions align text to the corresponding edge.
+Labels may be omitted when they would overlap or do not fit. Inspection,
+automation, legends and axis labels remain independent.
+
+Leaving `DataLabel` unset or clearing it restores the chart defaults.
+Funnel, treemap and icicle charts show names and values where they fit.
+Sankey charts show node names only. Heatmaps show colors only.
+On Cartesian charts, an explicit `ChartAppearance.LabelPosition` overrides
+placement for that series or point. Use `ChartLabelMode.None` to hide the
+data labels. Axis captions are controlled by `ChartAxisOptions.ShowLabels`.
 
 ### Series highlighting and selection
 
-Set `ChartSelection.HighlightOnHover` to preview a series in the plot.
-Set `ChartLegend.HighlightOnHover` for the same behavior on a legend.
+Set `HoverEffect` for the plot and `LegendHoverEffect` for the legend.
+Each accepts `None` (the default), `DimOthers`, `Emphasize` or `EmphasizeAndDimOthers`.
 Both previews leave the selected index unchanged. Moving away restores
 the selection. These options work independently of inspection tooltips.
 
-Set `ChartSelection.Mode="Single"` to let users click or tap a mark or a
+Set `SelectionMode="Single"` to let users click or tap a mark or a
 legend entry to select it. Select the same series again or press Escape
 to clear it. Up and Down cycle through visible series. On a heatmap,
 arrows move between cells and Space selects the focused row or cell.
 Selection is off by default. In hierarchy charts, enabling selection gives a
 tap on a branch priority over invoking that node.
 
-Turn on `ChartSelection.ShowOutline` to keep a visible edge on the selected
+Add `ChartSelectionEffect.Outline` to keep a visible edge on the selected
 series while previewing another one. This option is off by default. It
 outlines every selected bar or draws a wider stroke behind the selected
 line. The outline is white in dark mode and black in light mode. Set
-`ChartSelection.OutlineBrush` to override it with a solid brush. Both the
-selection and filled-mark outlines use solid colors across XAML and Win2D. High contrast uses system text
-color. Turning the outline off keeps the selection and its details intact.
+`SelectionOutlineBrush` to override it with a solid brush or
+`SelectionOutlinePen` for gradients, widths and patterns. High contrast
+uses system text color. Turning the outline off keeps the selection and its details intact.
 
-Bind `ChartSelection.SelectedIndex` two ways or observe the attached property
+Bind `SelectedIndex` two ways or handle `SelectionChanged`
 to update a series details panel. The index is zero-based and follows the
 last selected series. A value of -1 means there is no whole series selected.
 An individual point or category may still be selected. Setting the index
@@ -272,24 +700,24 @@ from code also works when user selection is disabled.
 
 ```xml
 <charts:BarChart x:Name="Sales" Data="{x:Bind SalesData}"
-    charts:ChartSelection.HighlightOnHover="True"
-    charts:ChartLegend.HighlightOnHover="True"
-    charts:ChartSelection.Mode="Single"
-    charts:ChartSelection.ShowOutline="True" />
+    HoverEffect="Emphasize"
+    LegendHoverEffect="DimOthers"
+    SelectionMode="Single"
+    SelectionEffect="DimOthers, Outline" />
 ```
 
 ```csharp
-Sales.RegisterPropertyChangedCallback(ChartSelection.SelectedIndexProperty, (_, _) =>
+Sales.SelectionChanged += (_, _) =>
 {
-    var index = ChartSelection.GetSelectedIndex(Sales);
+    var index = Sales.SelectedIndex;
     Details.DataContext = Sales.Data is { } data && index >= 0 && index < data.Series.Count
         ? data.Series[index] : null;
-});
+};
 ```
 
 The index follows the data's series order, including doughnut slices and
 meter segments. Hierarchy charts group descendants by the root's children.
-Heatmaps use rows. Sankey links belong to their source node. Funnels use
+Heatmaps use rows. In series selection, Sankey links belong to their source node. Funnels use
 stages or, in flow mode, cohorts. A gauge uses index 0 for its indicator
 and indices starting at 1 for the sorted bands.
 
@@ -299,19 +727,24 @@ For a single point with no dimming, set the input mode, unit and effect.
 
 ```xml
 <charts:ScatterChart x:Name="Requests" Data="{x:Bind RequestData}"
-    charts:ChartSelection.Mode="Single"
-    charts:ChartSelection.Unit="DataPoint"
-    charts:ChartSelection.SelectionEffect="Emphasize" />
+    SelectionMode="Single"
+    SelectionUnit="DataPoint"
+    SelectionEffect="Emphasize" />
 ```
 
 | Unit | Supported charts | Programmatic selection |
 | --- | --- | --- |
-| Series (default) | All series, segments, branches, rows and indicators described above | `SetSelectedIndex` |
-| DataPoint | Line, scatter, bar and heatmap | `TrySelectPoint(chart, series, index)` or `TrySelectPointsByIndex` |
-| DataPoint | Treemap, icicle and sunburst | `TrySelectNode(chart, key)` |
-| Category | Bar and heatmap | `TrySelectCategory(chart, index)` |
+| Series (default except for Sankey) | All series, segments, branches, rows and indicators described above | `SelectedIndex` |
+| DataPoint | Line, scatter, bar and heatmap | `TrySelectPoint(series, index)` or `TrySelectPointsByIndex` |
+| DataPoint | Treemap, icicle and sunburst | `TrySelectNode(key)` |
+| DataPoint (Sankey default) | Sankey | `TrySelectNode(key)`, `TrySelectLink(key)` or `TrySelectLink(sourceKey, targetKey)` |
+| Category | Bar and heatmap | `TrySelectCategory(index)` |
 
-`ChartSelection.Mode` follows `ListViewSelectionMode`. None disables user
+When a shared style requests an unsupported unit, pointer, keyboard and default
+legend interactions use `Series`. The configured `SelectionUnit` stays intact.
+Explicit `TrySelect` methods still reject unsupported targets.
+
+`SelectionMode` follows `ListViewSelectionMode`. None disables user
 input and still allows programmatic selection. Single enables one item. Multiple toggles each
 item. Extended replaces on an ordinary click, toggles with Ctrl and extends
 a source-order range with Shift within a series or row. For a batch passed
@@ -321,27 +754,32 @@ should keep all items in the batch. Use arrows to
 inspect a measurement and Enter or Space to commit it. The tooltip can
 be disabled. Escape clears item selection after active viewport gestures.
 
-Set `HoverEffect` and `SelectionEffect` independently to None, DimOthers,
-Emphasize, or EmphasizeAndDimOthers. For example, Emphasize thickens the
-active trace. An individual point gets a marker, and a treemap node gets
-an edge. Set both effects to None to update a details panel silently.
-`ShowOutline` is a separate persistent edge, independent of permanent strokes.
+`SelectionEffect` defaults to `DimOthers`. Combine `ChartSelectionEffect` flags
+with commas in XAML or the bitwise OR operator in C#. `Emphasize` thickens a selected trace and
+`Outline` keeps its edge visible during a preview. Use `None` for a details panel
+without a selection mark. Individual point and category selections use a marker
+for any nonzero effect. Sankey links also support dimming and emphasis.
 
 ```csharp
-var selection = ChartSelection.GetModel(Requests);
-selection.SelectionChanged += (_, change) =>
+chart.SelectionEffect = ChartSelectionEffect.DimOthers | ChartSelectionEffect.Outline;
+chart.SelectionEffect &= ~ChartSelectionEffect.Outline;
+```
+
+```csharp
+Requests.SelectionChanged += (_, change) =>
 {
-    Details.DataContext = ChartSelection.GetSelectedPoint(Requests)?.Context.Item;
-    SelectedCount.Text = selection.SelectedItems.Count.ToString();
+    Details.DataContext = Requests.SelectedPoint?.Context.Item;
+    SelectedCount.Text = Requests.SelectedItems.Count.ToString();
 };
 ```
 
 The event describes a batch through `AddedItems` and `RemovedItems`.
-`ChartSelection.GetSelectedItem` returns the last item. Observe
+`Reason` distinguishes `UserInteraction`, `Programmatic`, `Linked`, `DataRefresh`,
+`SeriesVisibilityChanged` and `SelectionModeChanged`. A refresh can update
+selected values with both lists empty. Read the current items for the new values.
+`SelectedItem` returns the last item. Observe
 `SelectedItemProperty` for a single details panel. Hover never commits.
-`ChartSelection.Clear(chart)` clears items. The existing
-`LineChart.SelectionChanged`, `SelectedRange` and `ClearSelection()`
-continue to describe the X range.
+Use `ClearSelection()` to clear items on any chart. A line chart reports its X range through `SelectedRange` and `RangeSelectionChanged`. Use `ClearRangeSelection()` to clear only the range.
 
 Use unique nonempty keys and ordinal case-sensitive comparisons. A point
 in a line or scatter plot needs a series key and a point key to survive
@@ -355,17 +793,17 @@ without reporting a false removal and addition.
 ### Restoring a saved selection
 
 Use keys from the application model when a selection must survive sorting,
-refreshes or a change of view. The default `Unit="Series"` still controls
-the next click after a programmatic or linked point selection. Read
+refreshes or a change of view. The configured `SelectionUnit` still controls
+the next click after a programmatic or linked selection. Read
 `SelectedItem.Unit` to determine what the user or app selected.
 
 ```csharp
-ChartSelection.SetMode(Sales, ListViewSelectionMode.Multiple);
-ChartSelection.TrySelectSeriesByKey(Sales, "desktop", "mobile");
-ChartSelection.TrySelectCategory(Sales, "wed");
-ChartSelection.TrySelectPoint(Sales, "mobile", "wed");
-ChartSelection.TrySelectPointsByKey(Sales, ("mobile", "wed"), ("desktop", "fri"));
-ChartSelection.TrySelectCell(Activity, "2026-03-16");
+Sales.SelectionMode = ListViewSelectionMode.Multiple;
+Sales.TrySelectSeriesByKey("desktop", "mobile");
+Sales.TrySelectCategory("wed");
+Sales.TrySelectPoint("mobile", "wed");
+Sales.TrySelectPointsByKey(("mobile", "wed"), ("desktop", "fri"));
+Activity.TrySelectCell("2026-03-16");
 ```
 
 Each call replaces the previous selection. A failed lookup, hidden series
@@ -375,21 +813,94 @@ Use `TrySelectSeriesByIndex` or `TrySelectPointsByIndex` for positions and
 `TrySelectSeriesByKey` or `TrySelectPointsByKey` for stable keys. An empty
 batch clears the selection. Changing `SelectedIndex` to -1 clears a series
 selection. Points and categories already report -1. Use
-`ChartSelection.Clear(chart)` to clear any selection unit. This leaves the
-line chart's selected X range intact.
+`ClearSelection()` to clear any selection unit and preserve the selected X range.
 
-The command helpers accept `Control` so common code can handle different
+The static `ChartSelection` helpers accept `Control` so common code can handle different
 chart types. Check `ChartSelection.IsSupported(chart)` when the target
 comes from a generic control collection. The `Try` methods return false
 for unsupported targets. `GetModel` requires a chart and throws
 `ArgumentException` for unrelated controls.
 
+Use `ChartDataPoint.Kind` to distinguish `LinePoint`, `ScatterPoint`, `Bar`,
+`HeatmapCell`, `HierarchyNode`, `SankeyNode` and `SankeyLink`. A link exposes
+`SourceKey` and `TargetKey` separately from its own `Key`.
 `ChartDataPoint.SeriesIndex` and `Index` refer to the current source
 snapshot. For a heatmap use `RowIndex` and `ColumnIndex`. For a bar
 use `CategoryIndex`. A hierarchy node has a key and no positional
 indices. Branch selection indices count from the current drill-down root.
 
 ### Migrating from preview.5
+
+Rebuild consumers against the new base classes. Update XAML, styles, bindings,
+dependency property identifiers and calls to the attached accessors together.
+Use one spelling per setting on a chart.
+
+When updating `LiveAreaGraph.SeriesSource`, keep series keys stable as well as
+names and order. Changing a key now resets the sample history even when the
+display name stays the same.
+
+| preview.5 | Replacement |
+| --- | --- |
+| `ShowGrid` on bar, line, scatter and usage bars | `GridLineVisibility` of type `ChartGridLineVisibility`. Map true to `Visible` and false to `Collapsed`. Omit it for `Auto`. |
+| `ChartLegend.HighlightOnHover` | `LegendHoverEffect` or `ChartLegend.HoverEffect`. Map true to `DimOthers` and false to `None`. Use `ChartLegend.GetHoverEffect` and `SetHoverEffect` in code. |
+| `VerticalUsageBar.LegendPlacement` of type `UsageBarLegendPlacement` | Use `ChartLegendPlacement`. For horizontal tracks change `Start` to `Top` and `End` to `Bottom`. For vertical tracks keep `Start` and `End`. `Auto` follows the old default as the track rotates. |
+| `VerticalUsageBar.LegendOrientation` | `LegendLayout` of type `ChartLegendLayout`. Use `Horizontal` to preserve wrapping rows at the side, or `Vertical` for a column. |
+
+For builds made between previews, move `LegendPlacementOverride` to `LegendPlacement`.
+Replace `AreAnimationsEnabled` or `ChartMotion.IsEnabled` with `AnimationMode` or
+`ChartMotion.Mode`. True maps to `System`, false to `Never`. Replace `HighlightOnHover`
+and `HighlightOnLegendHover` with `HoverEffect` and `LegendHoverEffect`. Keep the
+previous `ChartHighlightEffect` on each enabled surface and use `None` on the others.
+Use `ChartSelectionEffect` for `SelectionEffect`. Replace `ShowSelectionOutline`
+or `ChartSelection.ShowOutline` with the `Outline` flag. Use `|=` to add it without
+losing the other selection effects.
+
+Existing `ChartAxisOptions` objects and bindings still work, including snapshots
+constructed off the UI thread. To migrate a single axis, assign a `ChartAxis`
+to its matching definition property and move `TickLabelFormat` to `LabelFormat`.
+Map `ShowLabels` and `ShowAxisLine` to `LabelVisibility` and `AxisLineVisibility`.
+Map a null `ShowGridLines` to `GridLineVisibility="Auto"`. Formatter callbacks
+are optional. Existing inspector templates and menu providers can keep using
+`Values` or switch to `Points` when they need source identities.
+
+Custom gauge templates should leave `PART_StatusLabel.Visibility` visible
+or bind it to the desired state. Remove a permanent `Visibility="Collapsed"`
+copied from an older template if the band text should appear. The gauge hides
+empty status text and suppresses the separate status while `DataLabel` is set,
+then restores the template's current visibility.
+
+| Previous usage | Instance usage |
+| --- | --- |
+| `charts:ChartPalette.Colors` | `Palette` |
+| `charts:ChartSelection.Mode`, `charts:ChartSelection.Unit` | `SelectionMode`, `SelectionUnit` |
+| `charts:ChartSelection.HoverEffect`, `charts:ChartLegend.HoverEffect` | `HoverEffect`, `LegendHoverEffect` |
+| `charts:ChartInspection.IsEnabled`, `charts:ChartMotion.Mode` | `IsInspectionEnabled`, `AnimationMode` |
+| `ChartSelection.GetModel(chart).SelectionChanged` | `chart.SelectionChanged` |
+| `ChartSelection.Clear(chart)` | `chart.ClearSelection()` |
+
+Update property identifiers, styles, bindings, event handlers and C# calls together. These preview changes require a rebuild. The four label replacements preserve the previous layout with `Position="Auto"`.
+
+| Preview.5 property | Replacement | When true | When false |
+| --- | --- | --- | --- |
+| `FunnelChart.ShowLabels` | `DataLabel.Mode` | `LabelAndValue` | `None` |
+| `SankeyChart.ShowLabels` | `NodeLabel.Mode` | `Label` | `None` |
+| `TreemapChart.ShowValueLabels` | `DataLabel.Mode` | `LabelAndValue` | `Label` |
+| `IcicleChart.ShowValueLabels` | `DataLabel.Mode` | `LabelAndValue` | `Label` |
+
+For example, replace `ShowValueLabels="False"` with a name-only label.
+The same configuration works on an icicle chart.
+
+```xml
+<charts:TreemapChart Height="260" Data="{x:Bind FolderData}">
+    <charts:TreemapChart.DataLabel>
+        <charts:ChartLabel Mode="Label" />
+    </charts:TreemapChart.DataLabel>
+</charts:TreemapChart>
+```
+
+If you tested the development build with `HeatmapChart.CellLabelMode`,
+move the same mode to `DataLabel` and use `ChartLabelMode` in C#.
+See [data labels](#data-labels-with-chartlabel) for the shared settings.
 
 The preview adds managed metadata to `LineChartPoint`. Replace stack
 allocation, unmanaged constraints and raw memory copies with managed
@@ -409,14 +920,51 @@ set `IndicatorBrush="{ThemeResource AccentFillColorDefaultBrush}"` on
 the gauge or in a gauge style. An explicit brush takes priority over
 the palette.
 
+The following preview settings have also changed. Update range event handlers
+even if a method group still compiles against the new item event.
+
+| Previous API | Replacement |
+| --- | --- |
+| `LineChart.InspectionTransitionDuration` | Use `InspectionGuideTransitionDuration` for the moving guide (120 ms). Rename `InspectionTransitionDurationProperty` to `InspectionGuideTransitionDurationProperty` in code. The card has its own `InspectorCardTransitionDuration` (90 ms). |
+| `LineChart.SelectionChanged`, `ClearSelection()`, `ZoomToSelection()` for X ranges | `RangeSelectionChanged`, `ClearRangeSelection()`, `ZoomToRangeSelection()` |
+| `IsSelectionEnabled`, `IsSelectionSynchronized` | `IsRangeSelectionEnabled`, `IsRangeSelectionSynchronized` |
+| `IsViewportInteractionEnabled`, `IsZoomEnabled` | `ViewportInteractions` with `Pan`, `Zoom` and/or `RangeSelection` |
+| `IsStrokeDashed` | On `LineChartSeries` and `ChartReferenceLine`, set `Pen` to a `ChartPen` with `DashStyle` set to `ChartDashStyle.Dashed` or `Solid`. Reference lines default to dashed. In a legend template, read `ChartLegendItem.Pen` and allow for a null pen or dash style. |
+| `ShowAreaFill` | `AreaFillMode` with `Zero` for lines, `Minimum` for live graphs or `None` to disable. For spider polygons use `FillMode`. |
+| `KeepCellsSquare` | `CellAspectRatio` with 1 for square cells, any positive width-to-height ratio or NaN to stretch |
+| `HeatmapColorScale.IsStepped`, `isStepped` | Read `Interpolation`. In the constructor and `HeatmapColorScale.FromPalette`, replace the boolean with `interpolation` of type `ChartColorInterpolationMode`. Map true to `Stepped` and false to `Linear` (default). Use `Nearest` to pick the closest stop. |
+| `IsTapered` | `StageShape` with `Tapered` or `Rectangle` |
+| `IsSparkline`, `IsCompact` | `Presentation` with `Sparkline` or `Compact`, respectively. Both default to `Standard`. |
+| `ShowLatestValueMarker`, `IsTooltipEnabled` | `MarkerPlacement="Last"`, `IsInspectionEnabled` |
+| `UseActiveBandColor`, `IsValueLabelCentered` | `IndicatorColorMode="ActiveBand"`, `CenterContentPosition="Center"`. Explicit `DataLabel.Position` takes priority for standard labels. |
+| `ShowLegendValues` | `LegendValueMode` with `Value` or `Hidden` |
+
+If you used an earlier development build, update these settings too.
+
+| Development API | Replacement |
+| --- | --- |
+| `ChartBrush.IsHorizontal` | Set `EndPoint = new(1, 0)` for a left-to-right gradient. The default runs from top to bottom. |
+| `IsOutlineOnly` | Use `FillMode="OutlineOnly"` for hollow marks or `Filled` for solid interiors. |
+| `ChartLabel.AutoContrast` | Use `ContrastMode="Auto"` or `Foreground`. |
+| `ToggleOnLegendTap` | Use `LegendTapAction="ToggleVisibility"` to hide or show series. |
+| `ChartInteractionGroup.LinkSelection`, `LinkHighlight`, `LinkInspection` | Combine the corresponding `ChartInteractionLinks` flags in `Links`. |
+| `ItemSelectionChanged`, `ClearItemSelection()` | Use `SelectionChanged`, `ClearSelection()` on every chart. |
+| Sankey placement `Outside`, `Inside` | Use `OutsidePlot`, `BetweenNodes` respectively. Use `InNode` for text inside a node. |
+| `SankeyChart.CycleMode`, `SankeyCycleMode` | Remove the XAML setting or the third argument to `SankeyChartData`. The chart detects cycles automatically. |
+
 ### Linking, filtering and updating data
 
 ```csharp
-var group = new ChartInteractionGroup { LinkInspection = true };
+var group = new ChartInteractionGroup { Links = ChartInteractionLinks.All };
 ChartInteractionGroup.SetGroup(Sales, group);
 ChartInteractionGroup.SetGroup(Trend, group);
-ChartSeriesVisibility.SetToggleOnLegendTap(Trend, true);
+Trend.LegendTapAction = ChartLegendTapAction.ToggleVisibility;
 ```
+
+Use `LegendTapAction` on Cartesian charts to follow series selection (`Auto`),
+disable taps (`None`), select a series (`Select`), toggle visibility
+(`ToggleVisibility`) or show just one series (`Isolate`). Tap the isolated
+series again to show all current series.
 
 Selection and highlight linking default to on. Inspection is opt-in. Assign
 the same keys to corresponding series and measurements. A cell or node
@@ -430,30 +978,29 @@ measurement by their original keys and shows the updated value. A missing
 or hidden measurement clears the linked readout. A keyed
 selection with no match clears the linked selection. Set the group to null
 to detach a chart. The group holds weak references to its members.
-For a shared details panel use `change.IsLinked` to identify mirrored
-selections. A visibility or mode change can prune items in a single view.
-These changes set `change.IsLocalChange` and stay in the affected view. Keep the initiating chart's selection count even when a
-linked view hides some series. Clear the panel when its owner loses its
-selection, including when another view initiated the clear.
+Only `UserInteraction` and `Programmatic` changes propagate. A receiving
+chart reports `Linked`. Data refreshes, visibility changes and mode changes
+can prune items in a single view. For a shared details panel, keep the
+initiating chart as the owner until a new explicit selection. Update the
+panel when that chart refreshes and clear it when its selection is lost.
 
 On bar, line and scatter charts, use
-`ChartSeriesVisibility.SetVisible(chart, index, false)` to hide a series
+`chart.SetSeriesVisible(index, false)` to hide a series
 in one view. The legend keeps its source slot. Hidden marks leave inspection,
 selection, automatic bounds, stack totals and percentage denominators.
 Fixed bounds remain fixed. A legend visibility toggle takes priority over
 selection on that legend. Tab into the legend, move between entries with
 the arrow keys and press Space to toggle an entry. A hidden series keeps
 its position and shows a struck-through label in the default template.
-`VisibilityChanged` supplies a snapshot of the hidden source indices.
+`SeriesVisibilityChanged` supplies a snapshot of the hidden source indices.
 It also fires when replacing `Data` changes these indices or when
-`ShowAll` clears remembered keys absent from the current data.
+`ShowAllSeries()` clears remembered keys absent from the current data.
 
 ```csharp
-var visibility = ChartSeriesVisibility.GetModel(Trend);
-HiddenCount.Text = ChartSeriesVisibility.GetHiddenIndices(Trend).Count.ToString();
-visibility.VisibilityChanged += (_, args) =>
+HiddenCount.Text = Trend.HiddenSeriesIndices.Count.ToString();
+Trend.SeriesVisibilityChanged += (_, args) =>
     HiddenCount.Text = args.HiddenIndices.Count.ToString();
-ChartSeriesVisibility.ShowAll(Trend);
+Trend.ShowAllSeries();
 ```
 
 ### Updating snapshots
@@ -475,10 +1022,50 @@ adding 100 points to a single 10,000-point unkeyed line allocated about
 0.73 MB in one batch and 72 MB across 100 individual calls. This measurement
 covers snapshot creation only. Build a single new matrix for many cell
 changes. For a continuous feed, use the streaming APIs below.
-Set `ChartMotion.IsEnabled="False"` to disable chart transitions.
-Windows reduced motion also disables animations.
+`AnimationMode` defaults to `System` and follows the Windows animation setting.
+`Never` finishes an active transition immediately. `Always` opts into motion even
+when Windows animations are off. Prefer `System` to respect reduced motion.
+A zero transition duration still applies the change immediately in every mode.
 
 ### Bar chart
+
+#### Declare bars in XAML
+
+For a small set of categories, put `BarSeries` directly inside `BarChart` and
+`BarItem` inside each series. Values can be literals or bindings. This example
+updates the last bar as you move the slider.
+
+```xml
+<StackPanel Spacing="12">
+    <charts:BarChart Height="210" ShowLegend="False" AutomationProperties.Name="Daily orders">
+        <charts:BarSeries Title="Orders" Fill="#137C91" LabelPosition="Above">
+            <charts:BarItem Label="Mon" Value="36" />
+            <charts:BarItem Label="Tue" Value="58" />
+            <charts:BarItem Label="Wed" Value="{x:Bind Orders.Value, Mode=OneWay}" />
+        </charts:BarSeries>
+    </charts:BarChart>
+    <Slider x:Name="Orders" Header="Wednesday orders" Maximum="100" Value="46" />
+</StackPanel>
+```
+
+- Series share categories by position. The first nonempty `Label` at each
+  position wins. Without a label the chart shows the category number.
+  Leave `Value` unset or use `NaN` for a gap. Shorter series end with gaps.
+- To keep selection stable when reordering, give each series a unique `Key`
+  and supply a unique item `Key` for every category in one series.
+- Set `Fill` to a WinUI brush on the series or a single item. A series also
+  accepts `Stroke`, `StrokeThickness`, `FillOpacity`, `FillMode` and
+  `LabelPosition`. Bind `Appearance` on either object to a `ChartAppearance`
+  for options such as a dashed outline.
+- Change `BarChart.Series`, `BarSeries.Items` and their properties on the UI
+  thread. The chart batches changes on the dispatcher. Use one-way
+  `x:Bind` for values or styles that change after the page loads.
+
+#### Supply a snapshot
+
+For data produced in C# or by a view model, assign or bind `Data` to a
+`BarChartData` snapshot. A non-null `Data` takes precedence over inline
+series. Setting it back to `null` displays the latest inline values.
 
 ```xml
 <charts:BarChart x:Name="Comparison" Height="240" Orientation="Horizontal"
@@ -494,7 +1081,11 @@ Comparison.Data = new BarChartData(
     ]);
 ```
 
-Each series supplies a value for every category. Use `Mode` to choose the layout.
+Each series in the snapshot supplies a value or `null` for every category.
+
+#### Bar layout
+
+Use `Mode` to choose the layout for either data source.
 
 | Mode | Behavior |
 | --- | --- |
@@ -506,7 +1097,6 @@ For grouped and regular stacked charts, set a nonpositive `Minimum` or a
 nonnegative `Maximum` to fix either end of the automatic axis. A 100% stack
 always uses a 0-100% axis. `ValueFormat` formats raw values, including the
 original value shown when inspecting a percentage segment.
-Provide a new snapshot on the UI thread or bind `Data` to an updated snapshot.
 Use an optional series brush to override its default color.
 Hover over bars or use the arrow keys, Home, and End while the chart has focus.
 Set `BarSpacing` to a finite, non-negative number of DIPs to pack bars across
@@ -524,6 +1114,53 @@ Use the gallery's **Round corners** picker on **Sign-ups by platform** to
 compare the two styles.
 
 ### Line chart
+
+#### Declare lines in XAML
+
+Put a `LineSeries` inside the chart and a `LinePoint` inside the series for
+each measurement. This example binds the final point to a slider. The
+target line needs only its two endpoints.
+
+```xml
+<StackPanel Spacing="12">
+    <charts:LineChart Height="240" AutomationProperties.Name="Hourly visitors">
+        <charts:LineSeries Title="Visitors" Stroke="Teal" StrokeThickness="3"
+                           MarkerShape="Circle" MarkerSize="8">
+            <charts:LinePoint X="9" Y="28" />
+            <charts:LinePoint X="10" Y="47" />
+            <charts:LinePoint X="11" Y="{x:Bind LatestCount.Value, Mode=OneWay}" />
+        </charts:LineSeries>
+        <charts:LineSeries Title="Target" DashStyle="{x:Bind charts:ChartDashStyle.Dashed}">
+            <charts:LinePoint X="9" Y="60" />
+            <charts:LinePoint X="11" Y="60" />
+        </charts:LineSeries>
+    </charts:LineChart>
+    <Slider x:Name="LatestCount" Header="Latest count" Maximum="100" Value="84" />
+</StackPanel>
+```
+
+- Omit `X` for evenly spaced points starting at zero. Omit `Y` or use
+  `NaN` to break the line and fill. Points are plotted in ascending X
+  order. Equal coordinates keep their declaration order. Selection indices
+  refer to the original `Points` collection, even when the plot sorts it.
+- For a time axis, bind every point's `Timestamp` to a `DateTimeOffset`.
+  It takes precedence over `X`. The chart stays empty while numeric and
+  timestamped points are mixed or a numeric X is infinite.
+- Set `Stroke` and `Fill` to WinUI brushes. A fill enables the area unless
+  you explicitly set `AreaFillMode="None"`. Use `FillOpacity` to adjust the
+  area independently. Bind `Pen`, `DashStyle`, `Marker` or `Appearance` to
+  reuse chart styles. Local stroke and marker settings override the
+  corresponding pen and marker properties. A point's `Appearance` can
+  customize its marker.
+- Update `LineChart.Series`, `LineSeries.Points` and their properties on
+  the UI thread. Changes are batched on the dispatcher. Use stable
+  `Key` values on series and points to retain selection as points move.
+
+#### Bind a line chart snapshot
+
+For data prepared in C# or by a view model, bind `Data` to a
+`LineChartData` snapshot. A non-null `Data` takes precedence over
+inline series. Setting it back to `null` restores the latest inline points.
 
 ```xml
 <charts:LineChart Height="250" Data="{x:Bind Latency, Mode=OneWay}"
@@ -545,21 +1182,25 @@ same X axis type, and timestamps are plotted and formatted in UTC. Set
 `XValueFormat` to a numeric or date format that matches your data.
 
 A null Y value splits the line and the area beneath it. A lone point is shown
-as a dot. Set `ShowAreaFill` to true to fill each uninterrupted run to zero
-or to the nearest plot edge when zero is outside the Y range. Supply optional
-series colors, `StrokeThickness`, `IsStrokeDashed`, and `ShowAreaFill` to style
-individual series. In stacked area mode every band is filled.
+as a dot. `AreaFillMode` defaults to `None` on a line chart. Choose `Minimum`,
+`Maximum`, `Zero` or `Baseline` to fill each run to the corresponding axis
+edge, zero or `AreaFillBaseline`. Values are clamped to the visible range.
+Individual series can override the mode. An inline `LineSeries` with a `Fill`
+uses the chart's baseline when enabled and falls back to `Zero` when the chart
+has no area fill. Set `AreaFillMode="None"` on the series to suppress its fill.
+In stacked area mode each band fills to the preceding series.
 
 With `ChartPalette.Sunset` or `ChartPalette.Papaya`, automatic area fills
 fade from top to bottom. Stacked bands keep more color at the bottom.
-Set `LineChartSeries.FillBrush` for a custom gradient. It takes precedence
+Use [ChartBrush](#area-fills-with-chartbrush) for a reusable fill, or set
+`LineChartSeries.FillBrush` for a WinUI gradient. Both take precedence
 over `FillColor`. An explicit `LineColor` with neither fill override keeps
 its translucent solid fill. Contrast themes use system colors.
 
 ```csharp
 var series = new LineChartSeries("Visitors", [new(0, 38), new(1, 51), new(2, 47)])
 {
-    ShowAreaFill = true,
+    AreaFillMode = ChartAreaFillMode.Zero,
     FillBrush = new LinearGradientBrush
     {
         StartPoint = new Windows.Foundation.Point(0, 0),
@@ -584,15 +1225,13 @@ the chart is focused to inspect supplied values.
 
 #### Zoom and pan
 
-Set `IsViewportInteractionEnabled="True"` to enable panning and range
-selection on the plot. Drag with the left mouse button to select a range.
+Set `ViewportInteractions="Pan,RangeSelection"` to enable panning and range selection on the plot. Drag with the left mouse button to select a range.
 Drag inside the selection to move it, or drag either fence to resize it.
 Escape cancels the current drag. Escape or a click away from the selection
-clears it. Set `IsSelectionEnabled="False"` to clear the range and turn
+clears it. Set `IsRangeSelectionEnabled="False"` to clear the range and turn
 off selection for this chart.
 
-Zoom gestures are off by default. With viewport interaction enabled, set
-`IsZoomEnabled="True"` to enable Ctrl+wheel, two-finger pinch, and
+Plot gestures default to `None`. Include `Zoom` or use `All` for Ctrl+wheel, two-finger pinch, and
 Ctrl+Up/Ctrl+Down. Clicking inside a selection or pressing Enter then zooms
 to the selected range. Pair gesture zoom with a visible viewport readout
 and a way to fit the full range.
@@ -603,7 +1242,7 @@ fits the chart. The ordinary arrow keys still inspect values.
 
 ```xml
 <charts:LineChart Data="{x:Bind Timeline}" Viewport="{x:Bind RequestedWindow, Mode=OneWay}"
-                  IsViewportInteractionEnabled="True" IsZoomEnabled="True" />
+                  ViewportInteractions="All" />
 ```
 
 Construct a `LineChartViewport` with numeric bounds or two
@@ -612,18 +1251,18 @@ usual X-axis bounds. A new data snapshot reapplies the requested viewport.
 Bind to the read-only `VisibleViewport` and `SelectedRange` properties with
 one-way binding. `VisibleViewport` is null while the chart uses automatic or
 configured axis bounds. `SelectedRange` is null until a range is selected.
-`ViewportChanged` and `SelectionChanged` also support event handlers.
+`ViewportChanged` and `RangeSelectionChanged` also support event handlers.
 Use `ZoomBy`, `PanBy`, and `ResetViewport` for external navigation. These
 methods work independently of the chart's gesture settings.
-`LineChartData.Extent` reports the full sample range. Use `ZoomToSelection`
-or `ClearSelection` from a toolbar. Selection works on numeric and time
+`LineChartData.Extent` reports the full sample range. Use `ZoomToRangeSelection`
+or `ClearRangeSelection` from a toolbar. Selection works on numeric and time
 axes. Navigating the viewport or replacing the data clears the range.
 Hiding or showing a series keeps the range if it still fits within the
 visible data and viewport.
 
 ```xml
 <charts:LineChart x:Name="Timeline" Data="{x:Bind TimelineData}"
-                  IsViewportInteractionEnabled="True" />
+                  ViewportInteractions="Pan,RangeSelection" />
 <TextBlock Text="{x:Bind Timeline.VisibleViewport.Minimum, Mode=OneWay}" />
 <TextBlock Text="{x:Bind Timeline.SelectedRange.Maximum, Mode=OneWay}" />
 ```
@@ -640,7 +1279,7 @@ and Home/End to reach either end. Ctrl+Up/Ctrl+Down zoom and Ctrl+Home fits.
 
 ```xml
 <charts:LineChart x:Name="TimelineChart" Data="{x:Bind Timeline}"
-                  IsViewportInteractionEnabled="True" />
+                  ViewportInteractions="Pan,RangeSelection" />
 <charts:LineChartOverview Target="{x:Bind TimelineChart}"
                           AutomationProperties.Name="Timeline overview" />
 ```
@@ -652,24 +1291,24 @@ Panning, zooming, or fitting any member updates the shared X window. The
 group fits the combined sample range, and each chart keeps its own series
 and Y axis. Use the same X-axis type for all members. If the group contains
 both types, only charts matching the first available extent are linked.
-Set `IsSelectionSynchronized` on the group to share range previews, edits,
+Set `IsRangeSelectionSynchronized` on the group to share range previews, edits,
 and committed selections across compatible members. The option defaults to
-false. Set `IsSelectionEnabled="False"` on a member to exclude it from
+false. Set `IsRangeSelectionEnabled="False"` on a member to exclude it from
 selection synchronization while keeping its viewport linked. When series
 visibility changes, the group checks the shared range against the combined
-extent of its visible series and the shared viewport. Use `ClearSelection` on any member
-that shares the selection to clear it.
+extent of its visible series and the shared viewport. Use `ClearRangeSelection()`
+on any member that shares the range to clear it.
 
 ```xml
 <Page.Resources>
-    <charts:LineChartViewportGroup x:Key="TimelineWindow" IsSelectionSynchronized="True" />
+    <charts:LineChartViewportGroup x:Key="TimelineWindow" IsRangeSelectionSynchronized="True" />
 </Page.Resources>
 
 <!-- Inside a panel -->
 <charts:LineChart x:Name="HeapChart" Data="{x:Bind HeapTimeline}"
-                  ViewportGroup="{StaticResource TimelineWindow}" IsViewportInteractionEnabled="True" />
+                  ViewportGroup="{StaticResource TimelineWindow}" ViewportInteractions="Pan,RangeSelection" />
 <charts:LineChart Data="{x:Bind BufferTimeline}"
-                  ViewportGroup="{StaticResource TimelineWindow}" IsViewportInteractionEnabled="True" />
+                  ViewportGroup="{StaticResource TimelineWindow}" ViewportInteractions="Pan,RangeSelection" />
 <charts:LineChartOverview Target="{x:Bind HeapChart}" />
 ```
 
@@ -699,17 +1338,13 @@ interval consistently across bands so shared boundaries stay aligned.
 
 ```xml
 <charts:LiveAreaGraph x:Name="Trend" Height="56"
-                      IsSparkline="True" ShowAreaFill="False" ShowLatestValueMarker="True"
+                      Presentation="Sparkline" AreaFillMode="None" MarkerPlacement="Last"
                       Background="Transparent" BorderThickness="0"
                       AutomationProperties.Name="CPU usage history" />
 ```
 
 Use the same `AddSeries` and `AppendSample` calls as for a full live graph.
-`IsSparkline` hides the grid and lets the default template fit a shorter tile.
-`ShowAreaFill` defaults to true. Set it to false for a line-only presentation.
-`ShowLatestValueMarker` draws a dot for each series at its rendered right
-endpoint, including during a transition. The fill and marker options work
-in both presentations and can be updated through binding.
+`Presentation="Sparkline"` hides the grid and lets the template fit a shorter tile. `AreaFillMode` defaults to `Minimum` on a live graph. Set it to `None` for a line alone. `MarkerPlacement="Last"` marks the current rendered value during a transition. Both settings support binding.
 
 Set `Interpolation="Smooth"` for frequent updates. The curve starts each new
 transition at the currently plotted value and carries its slope where the trend
@@ -718,6 +1353,49 @@ cadence, up to twice `TransitionDuration`. This can add a short visual lag.
 `Eased` remains the default. A duration of zero gives immediate steps in both modes.
 
 ### Scatter chart
+
+#### Declare scatter points in XAML
+
+Add a `ScatterSeries` for each group of observations. Bind a coordinate to
+move one point, or bind a series property to restyle the group.
+
+```xml
+<StackPanel>
+    <charts:ScatterChart Height="260" XValueFormat="0' KB'" YValueFormat="0' ms'"
+                         AutomationProperties.Name="Request size versus latency">
+        <charts:ScatterSeries Title="Requests" Key="requests"
+                              Fill="#138779" MarkerSize="10">
+            <charts:ScatterPoint X="4" Y="12" />
+            <charts:ScatterPoint X="16" Y="22" />
+            <charts:ScatterPoint X="16" Y="{x:Bind Latency.Value, Mode=OneWay}"
+                                 Label="Retry" Key="retry"
+                                 MarkerShape="Triangle" Fill="#D48135" />
+        </charts:ScatterSeries>
+    </charts:ScatterChart>
+    <Slider x:Name="Latency" Header="Retry latency (ms)" Maximum="120" Value="48" />
+</StackPanel>
+```
+
+- Supply both `X` and `Y`. The chart skips points with missing or nonfinite
+  coordinates until both values are finite. Repeated coordinates are valid.
+  Selection indices include skipped slots and follow declaration order.
+- Set `MarkerShape`, `MarkerSize` and a WinUI `Fill` on a series or a point.
+  Bind `Marker` or `Appearance` for reusable styles. Local marker settings
+  override the corresponding style fields. Point settings override the series.
+  Set `Stroke`, `StrokeThickness`, `FillOpacity`, `FillMode` and
+  `LabelPosition` on the series to style the group.
+- Update `ScatterChart.Series`, `ScatterSeries.Points` and their properties on
+  the UI thread. The chart batches changes on the dispatcher. Use one-way
+  `x:Bind` for changing values. Give each series a unique `Key` and each
+  point a key unique within its series to retain selection across reordering.
+- For inline bars, lines and scatter plots, clear an optional style property
+  with `ClearValue` to restore inheritance. Set `FillMode="Filled"` to
+  override hollow styling, or `FillOpacity="0"` to hide the interior.
+
+#### Supply a scatter snapshot
+
+A non-null `Data` takes precedence over inline series. Set it back to
+`null` to resume displaying the latest inline points.
 
 ```xml
 <charts:ScatterChart x:Name="Requests" Height="280"
@@ -738,10 +1416,26 @@ coordinate. Hover picks the nearest point within reach. Keyboard navigation
 visits each point in X then Y order, including overlapping points.
 
 Set `DragMode="Zoom"` to zoom a scatter plot by drawing a rectangle.
-`Viewport` accepts a `ScatterChartViewport` with numeric X and Y limits.
-Call `ResetViewport()` to restore the axes. Use `DragMode="Select"` with
-Multiple or Extended mode to select all marker centers in a rectangle
-as one batch. Escape cancels the gesture. The default drag mode is None.
+Bind `Viewport` to a requested `ScatterChartViewport` with finite, increasing X
+and Y bounds. Observe `VisibleViewport` or `ViewportChanged` for navigation.
+A null visible viewport fits the configured axes and data. Zoom, pan and
+`ResetViewport()` preserve the request and its binding. A new snapshot
+reapplies the requested bounds.
+
+```csharp
+Requests.ViewportChanged += (_, _) => ResetButton.IsEnabled = Requests.VisibleViewport is not null;
+Requests.ZoomBy(2, anchorX: 0.5, anchorY: 0.5);
+Requests.PanBy(0.25, 0);
+```
+
+Zoom anchors run from zero to one, measured from the left and bottom. Pan
+fractions use the visible width and height. Positive values move toward
+larger coordinates. Navigation returns false when the view cannot change.
+
+Use `DragMode="Select"` with `SelectionUnit="DataPoint"` and Multiple or
+Extended mode to select marker centers in a rectangle as one batch. Other
+units leave the drag to the host. Escape cancels the gesture. The default
+drag mode is None.
 
 Both Cartesian charts accept bindable `XAxis` and `YAxis` options. For example,
 `new ChartAxisOptions(0, 100, "0'%'")` fixes the numeric range and formats
@@ -752,8 +1446,19 @@ and visibility. The inspector uses the chart's existing value formats.
 
 Reuse `ChartAxisOptions` to share settings. Automatic bounds are computed
 separately for each view. Specify the same minimum and maximum on each
-chart for matching scales. Numeric `ScaleMode` supports Automatic,
-IncludeZero and Exact. `TickFormatter` overrides the numeric label format.
+chart for matching scales. Numeric `BoundsMode` supports Automatic,
+IncludeZero and Exact. On a bar chart each unset value-axis bound inherits
+the corresponding chart limit, including in Exact mode. Stacked100 uses
+percentages. `TickFormatter` overrides the numeric label format. For time
+axes use `TimeTickFormatter`, which receives an absolute UTC `DateTimeOffset`.
+
+```csharp
+TemperatureChart.XAxis = new ChartAxisOptions
+{
+    TimeTickFormatter = time => time.ToString("HH:mm", CultureInfo.CurrentCulture),
+};
+```
+
 Add a `ChartReferenceBand` to `ReferenceBands` to shade a numeric or UTC
 interval. Set its `CrossRange` for a rectangular region on numeric plots.
 Regions are clipped to visible bounds and do not participate in hit testing.
@@ -787,8 +1492,8 @@ private ChartAxisOptions LatencyAxis { get; } = new()
 ```
 
 Use the `DateTimeOffset` overload for a time-based line chart's X axis.
-Labels are optional. Use `Stroke`, `StrokeThickness`, and `IsStrokeDashed`
-to style individual lines. Reference lines stay visible when axes are
+Labels are optional. Use [`Pen`](#line-styles-with-chartpen) to style individual
+lines. Use `Stroke` for a custom brush when `Pen.Color` is unset. Reference lines stay visible when axes are
 hidden. They use the current scale and viewport, so values outside the
 plot range are omitted. Set explicit axis bounds when you need to keep
 an otherwise out-of-range limit in view. To update reference lines from
@@ -813,12 +1518,13 @@ private ChartMilestones Events { get; } = new(
 
 Milestones follow the visible axes and zoom window without changing their
 ranges. The chart can omit overlapping captions while keeping their
-diamonds. Set `ChartMilestone.Brush` to customize a diamond or replace the
-snapshot to update the events.
+symbols. Use `ChartMilestone.Marker` to change the shape, size, fill and
+outline. The outline pen also styles the short timeline stem. Set the marker
+to `ChartMarker.None` for a caption alone. Replace the snapshot to update the events.
 
 ### Compact dashboard charts
 
-Set `ChartAxisAppearance.Presentation` on a bar, line, scatter, spider, or
+Set `AxisPresentation` on a bar, line, scatter, spider, or
 heatmap chart. `Standard` uses the chart and individual axis settings.
 `Subtle` keeps configured labels and hides axis and grid lines. `Hidden`
 also removes the labels and gives their space to the plot. These settings
@@ -827,7 +1533,7 @@ preserve the axis ranges, tick formats, and inspector values.
 Use `ChartAxisOptions` for individual axes. `ShowLabels`, `LabelOpacity`,
 `ShowAxisLine`, and `ShowGridLines` control the axis appearance. The default
 styles use Fluent secondary text and divider brushes. Override them with
-`ChartAxisAppearance.LabelBrush` or `ChartAxisAppearance.LineBrush`.
+`AxisLabelBrush` or `AxisLineBrush`.
 
 ```csharp
 private BarChartData MemorySplit { get; } = new(["Installed memory"],
@@ -838,7 +1544,7 @@ private BarChartData MemorySplit { get; } = new(["Installed memory"],
 <charts:BarChart Orientation="Horizontal" Mode="Stacked100" InspectionMode="Category"
                  Height="48" MinHeight="0" Padding="0" BorderThickness="0" Background="Transparent"
                  SegmentGap="3" SegmentCornerRadius="4"
-                 charts:ChartAxisAppearance.Presentation="Hidden"
+                 AxisPresentation="Hidden"
                  Data="{x:Bind MemorySplit}" ValueFormat="0.#' GB'"
                  AutomationProperties.Name="Installed memory split" />
 ```
@@ -876,7 +1582,17 @@ maps each value to its own axis range. The inspector reports the raw measurement
 ### Sankey chart
 
 ```xml
-<charts:SankeyChart Height="280" Data="{x:Bind Flows}" ValueFormat="N0" />
+<charts:SankeyChart Height="280" Data="{x:Bind Flows}" ValueFormat="N0"
+                    NodeLabelPlacement="BetweenNodes" LinkFillMode="Gradient"
+    LinkOpacityMode="FadeMiddle" LinkOpacity="0.25" LinkEndpointOpacity="0.65"
+    SelectionMode="Single" SelectionEffect="EmphasizeAndDimOthers">
+    <charts:SankeyChart.NodeLabel>
+        <charts:ChartLabel Mode="Label" />
+    </charts:SankeyChart.NodeLabel>
+    <charts:SankeyChart.LinkLabel>
+        <charts:ChartLabel Mode="Value" />
+    </charts:SankeyChart.LinkLabel>
+</charts:SankeyChart>
 ```
 
 ```csharp
@@ -885,14 +1601,133 @@ public SankeyChartData Flows { get; } = new(
     [new("incoming", "review", 70), new("incoming", "closed", 30), new("review", "closed", 55)]);
 ```
 
-Positive links must form a directed acyclic network. Node keys are unique and
-ordinal. Use finite, non-negative values. Zero links and nodes without active
+Node keys are unique and compared using ordinal, case-sensitive equality. Use finite, non-negative values. Zero links and nodes without active
 links are omitted. Each node must have finite inbound and outbound totals.
 The chart keeps terminal nodes in the final column and centers smaller flows at
 nodes where incoming and outgoing totals differ. Input order controls the
-vertical order inside each column. Use `NodeWidth`, `NodeSpacing`, and
-`ShowLabels` to adjust the layout. Links inherit the source node color unless
-given a brush. Nodes use `ChartPalette.Colors` unless given a brush.
+vertical order inside each column. Use `NodeWidth` and `NodeSpacing` to
+adjust the layout.
+
+Set `SelectionMode="Single"` to enable selection. Sankey defaults to
+`SelectionUnit="DataPoint"` even before the chart loads. A click or keyboard
+action selects one ribbon or node.
+Set `SelectionUnit="Series"` to keep the earlier behavior where selecting a
+ribbon selects its source node and highlights all its outgoing routes.
+
+In the Gallery, open **Options** and choose **Select** to switch between
+**Source node (Series)** and **Node or link (DataPoint)**. Try the same ribbon
+in **Website acquisition paths** to compare all routes from its source with
+the share for that route alone.
+
+Read `SelectedPoint.Context.Item` as a `SankeyChartLink` or `SankeyChartNode`.
+For a link, `SelectedPoint.Index` refers to the original input list, including
+zero-weight entries. `TrySelectLink("incoming", "review")` returns false for
+missing or ambiguous routes. Assign a unique `Key` to each link to distinguish
+parallel flows and preserve selection across snapshots. Use `TrySelectLink(key)`
+or `TrySelectNode(key)` to select by key. Both selection units skip nodes
+without positive flow. Keyboard inspection follows a ribbon when another
+link drops to zero and clears when the focused ribbon disappears.
+
+To share inspection between two Sankey charts, include
+`ChartInteractionLinks.Inspection` in the group's `Links`. Give corresponding
+nodes the same key. Ribbons match by link key and source node key, even
+when the two charts list them in different orders.
+
+`LinkFillMode` uses the `Source` node brush by default. Choose `Target` for the
+destination brush or `Gradient` to blend the two node colors. The chart samples
+each end at the midpoint of the ribbon's contact with the node. It uses the
+resolved node brush, including palette, theme, gradient stops and brush opacity.
+Solid colors and untransformed, relative linear gradients support sampling.
+If either end cannot be sampled, the ribbon keeps the source brush. An explicit
+`SankeyChartLink.Fill`, `SankeyChartLink.Brush` or inline `SankeyLink.Fill`
+overrides the fill mode.
+
+`LinkOpacity` ranges from 0 to 1 and defaults to 0.46. The default
+`LinkOpacityMode="Uniform"` multiplies the whole ribbon's opacity.
+`FadeMiddle` uses `LinkEndpointOpacity` at both ends (default 1) and
+`LinkOpacity` at the center. Lower the endpoint opacity to distinguish the
+node from the ribbon. Solid colors and horizontal gradients spanning the ribbon support
+the fade. Other brushes keep their original appearance with uniform opacity.
+High contrast uses system colors and uniform opacity.
+
+`NodeLabel` and `LinkLabel` each override the entire `DataLabel` setting
+for that part of the diagram. Leave an override unset to inherit
+`DataLabel`, or set its mode to `None` to hide just that part. With all
+three unset, only node names appear. Automatic placement keeps node names
+beside their columns and places link labels near ribbon midpoints.
+
+Set `NodeLabelPlacement="BetweenNodes"` to use the full plot width. The first column's
+labels sit to its right, the last column's labels sit to its left, and middle
+columns face toward the center. A subtle background keeps text readable over
+the flows. Set `ContrastMode="Foreground"` on the node label to remove it.
+The default `OutsidePlot` reserves space beyond the outer columns.
+
+Choose `InNode` to keep labels inside the rectangles. Increase `NodeWidth` to
+fit names. The chart centers each caption by default. An explicit
+`ChartLabel.Position` aligns the caption within the node. Captions that cannot
+fit with padding are omitted. Inspection still shows the full name.
+
+#### Return flows and self-loops
+
+The chart automatically routes links that close a cycle around the node
+columns. This includes links from a node to itself. A link with a value of
+zero takes no space and cannot close a cycle.
+
+In this example, `Direction="Return"` keeps edits flowing back to Draft
+even if Review appears first in the data. The chart detects the self-loop
+for another review automatically. Set `FeedbackLinkPlacement="Below"` to
+show both returns below the nodes.
+
+```xml
+<charts:SankeyChart Height="320" FeedbackLinkPlacement="Below" LinkFillMode="Gradient"
+                    SelectionMode="Single">
+    <charts:SankeyNode Key="draft" Label="Draft">
+        <charts:SankeyLink TargetKey="review" Value="100" />
+    </charts:SankeyNode>
+    <charts:SankeyNode Key="review" Label="Review">
+        <charts:SankeyLink TargetKey="live" Value="80" />
+        <charts:SankeyLink Key="edits" TargetKey="draft" Direction="Return" Value="20" />
+        <charts:SankeyLink Key="recheck" TargetKey="review" Value="8" />
+    </charts:SankeyNode>
+    <charts:SankeyNode Key="live" Label="Live" />
+</charts:SankeyChart>
+```
+
+To bind the same flows, replace the inline nodes with `Data="{x:Bind Reviews}"`.
+
+```csharp
+public SankeyChartData Reviews { get; } = new(
+    [new("draft", "Draft"), new("review", "Review"), new("live", "Live")],
+    [
+        new("draft", "review", 100), new("review", "live", 80),
+        new("review", "draft", 20) { Key = "edits", Direction = SankeyLinkDirection.Return },
+        new("review", "review", 8) { Key = "recheck" },
+    ]);
+```
+
+| `SankeyLinkDirection` | Column order and routing |
+| --- | --- |
+| `Auto` (default) | Follow input order to detect cycles, respecting any explicit directions. With all links on Auto, list the intended start of a cycle first. |
+| `Forward` | Place the source before the target and draw a direct ribbon. |
+| `Return` | Place the target before the source and route the ribbon around the columns. Also valid for a self-loop. |
+
+Direction controls layout only. The original source, target, link index
+and flow totals stay the same. In this example, Review has 108 incoming
+and 108 outgoing units. The eight rechecks count once in each direction.
+
+A positive self-loop marked `Forward` or conflicting column orders such as
+two opposite links both marked `Forward` cause `SankeyChartData` to throw
+`ArgumentException`. Inline charts stay empty until the bindings describe
+a valid graph. Zero-value links impose no column order.
+
+`FeedbackLinkPlacement` applies to both data sources. The default, `Auto`, assigns
+each return to the side carrying less flow, starting above. Choose `Above` or
+`Below` to keep all returns on one side. The chart reserves space for the
+bends and uses the same thickness scale for every link. Select a returning
+ribbon with `TrySelectLink("edits")` or inspect it like any other flow.
+
+Earlier previews rejected cycles in `SankeyChartData`. If your app requires
+an acyclic graph, validate the links before creating the snapshot.
 
 ### Funnel chart
 
@@ -907,15 +1742,17 @@ public FunnelChartData Conversion { get; } = new(
 
 Stage widths are proportional to the largest value. Every stage retains its
 input position, including zero values and increases. A tapered band narrows
-along a smooth curve toward the next smaller stage. Set `IsTapered="False"` for
+along a smooth curve toward the next smaller stage. Set `StageShape="Rectangle"` for
 rectangular bands. Use `StageAlignment` to align the bands to the left,
 center, or right. `StageSpacing` and `StageCornerRadius` customize the
-individual bands. `ShowLabels` and `ChartPalette.Colors` control the
-appearance. A stage brush takes precedence over the palette.
+individual bands. A stage brush takes precedence over `Palette`.
+With automatic placement, `DataLabel` reserves a left column for stage names
+and a right column for values. Hiding either column gives space back to the
+bands. The Flow presentation places the same captions below the ribbons.
 
 Use `Presentation="Flow"` for left-to-right ribbons. With cohort data, each
 ribbon changes thickness with its own values. The inspector shows stage totals
-and cohort counts. The legend supports the shared `ChartLegend` settings,
+and cohort counts. The legend supports the shared legend settings,
 and its optional values show each cohort's count at the final stage.
 
 ```xml
@@ -936,7 +1773,11 @@ when those baselines are positive.
 ### Heatmap
 
 ```xml
-<charts:HeatmapChart Height="220" Data="{x:Bind LatencyData}" ValueFormat="0' ms'" />
+<charts:HeatmapChart Height="220" Data="{x:Bind LatencyData}" ValueFormat="0' ms'">
+    <charts:HeatmapChart.DataLabel>
+        <charts:ChartLabel Mode="Value" />
+    </charts:HeatmapChart.DataLabel>
+</charts:HeatmapChart>
 ```
 
 ```csharp
@@ -950,9 +1791,36 @@ The default color scale follows the data. Set `ColorScale` to a
 `HeatmapColorScale` with ascending stops to share a scale across heatmaps.
 Use stepped stops for discrete activity bands.
 
+Set `DataLabel` to a [ChartLabel](#data-labels-with-chartlabel) in XAML,
+in a style or through a binding. The same setting works with inline rows
+and a bound `HeatmapChartData` snapshot.
+
+| `ChartLabelMode` | Text inside each cell |
+| --- | --- |
+| `None` or no `DataLabel` | Color only |
+| `Value` | Number formatted with `ValueFormat` |
+| `Label` | Explicit `HeatmapCell.Label` or `HeatmapChartCell.Label`, if provided |
+| `LabelAndValue` | Label above the number, or just the number if the label is empty |
+
+```xml
+<charts:HeatmapChart Height="160" AxisPresentation="Hidden" ValueFormat="0'%'">
+    <charts:HeatmapChart.DataLabel>
+        <charts:ChartLabel Mode="LabelAndValue" />
+    </charts:HeatmapChart.DataLabel>
+    <charts:HeatmapRow Label="Rack A">
+        <charts:HeatmapCell Label="A01" Value="14" />
+        <charts:HeatmapCell Label="A02" Value="92" />
+    </charts:HeatmapRow>
+</charts:HeatmapChart>
+```
+
+The chart chooses a contrasting text color and skips text that would
+overflow the cell. Inspection still exposes the full value and label.
+Axis labels and the color key are independent of cell text.
+
 For a contribution calendar with Sunday as the first day, make a matrix of
 seven rows by the number of displayed weeks. Populate it by date and bind the
-result with `KeepCellsSquare="True"`. Leave dates outside the range null.
+result with `CellAspectRatio="1"`. Leave dates outside the range null.
 
 ```csharp
 var firstSunday = start.AddDays(-(int)start.DayOfWeek);
@@ -1007,9 +1875,10 @@ deferred tile shows that child details are pending.
 and bottom insets inside expanded branches. Both are measured in DIPs and
 default to 2 and 8. Set `TileCornerRadius` to 0 for square corners, or use
 a positive radius. Automatic rounding uses 4 DIPs for leaves and 6 DIPs for
-expanded branches. `ShowValueLabels` toggles on-tile size labels, and
-`ValueLabelOpacity` controls their emphasis from 0 to 1. Contrast themes use
-full opacity, and the inspector always reports values.
+expanded branches. Use `DataLabel` with `Mode="Label"` to show just the
+names. In the automatic layout, `ValueLabelOpacity` sets the opacity of
+secondary values from 0 to 1. Contrast themes use full opacity and the
+inspector always reports values.
 
 Set `TreemapChart.Layout` to choose how siblings divide the available space.
 
@@ -1079,10 +1948,10 @@ anchor and assign a new `HierarchyChartData` rooted at the chosen branch.
 The gallery demonstrates zooming in and returning to an ancestor through a
 breadcrumb trail.
 
-For built-in navigation, set `ChartHierarchy.IsDrillDownEnabled="True"`.
+For built-in navigation, set `IsDrillDownEnabled="True"`.
 An unhandled branch invocation enters that branch. Backspace moves up.
-Use `TryNavigateTo(chart, key)`, `GetCurrentRootKey(chart)`,
-`CanNavigateBack(chart)` and `TryNavigateBack(chart)` to provide a breadcrumb
+Use `TryNavigateTo(key)`, `CurrentRootKey`, `CanNavigateBack`
+and `TryNavigateBack()` to provide a breadcrumb
 or Back button. The original data remains available. A removed branch
 returns the view to the root. Load deferred children in the host before
 navigating into them. Selection takes priority over invocation on tap.
@@ -1116,9 +1985,9 @@ visible alongside the value and available through UI Automation. Call
 The body of the gauge exposes the value for inspection and context
 menus. Selection requires a hit on the progress arc, needle or a band.
 
-When `UseActiveBandColor` is enabled and a band matches, its brush takes
+When `IndicatorColorMode="ActiveBand"` and a band matches, its brush takes
 priority. Otherwise an `IndicatorBrush` supplied locally, by a binding or
-by a style takes priority over `ChartPalette.Colors`. The default template
+by a style takes priority over `Palette`. The default template
 now supplies the accent brush on the arc, so an unset `IndicatorBrush`
 reads as null. High contrast skips the palette and band colors.
 
@@ -1130,7 +1999,7 @@ Its properties are set during construction so the band stays immutable.
 var reserve = new RadialGaugeBand(20, 40, Color.FromArgb(255, 190, 125, 36),
     "Reserve", new RadialGaugeBandOptions { Key = "reserve" });
 Battery.SetBands(reserve);
-ChartSelection.TrySelectSeriesByKey(Battery, "reserve");
+Battery.TrySelectSeriesByKey("reserve");
 ```
 
 The default `BandPlacement="Inner"` draws a separate threshold arc.
@@ -1138,7 +2007,7 @@ The default `BandPlacement="Inner"` draws a separate threshold arc.
 `IndicatorMode` to choose Auto, Needle, Progress, or Both. With thresholds
 on the track, an explicit progress arc runs just inside the track.
 
-Set `UseActiveBandColor="True"` to color the value arc from the current band.
+Set `IndicatorColorMode="ActiveBand"` to color the value arc from the current band.
 Uncovered values and contrast themes use the normal indicator brush.
 Set `StartAngle` in degrees clockwise from the right and `SweepAngle` to a
 value greater than zero and up to 360 degrees. Both default to 180, which
@@ -1148,7 +2017,7 @@ draws the upper semicircle from left to right. `StartAngle="135"` with
 the same arc. The fill, needle, and bands follow the reversed value direction.
 `IsMirrored="True"` reflects the configured arc horizontally and can be used
 with either value direction.
-Set `IsValueLabelCentered="True"` to anchor the value and status labels
+Set `CenterContentPosition="Center"` to anchor the value and status labels
 at the center of the circle, including when the arc is rotated or mirrored.
 
 ### Usage meter and doughnut
@@ -1170,20 +2039,20 @@ reveals the meter's current `Value`. Use the streaming methods below for
 producer-thread updates, and clear `Data` before switching to them.
 
 ```xml
-<charts:VerticalUsageBar Orientation="Horizontal" IsCompact="True"
+<charts:VerticalUsageBar Orientation="Horizontal" Presentation="Compact"
     Maximum="256" Value="164" SegmentGap="2"
     ShowLegend="True" ValueFormat="0' GB'" Data="{x:Bind StorageData}"
     AutomationProperties.Name="Workspace drive capacity" />
 ```
 
-`IsCompact` uses a solid 8-DIP track. Use `TrackThickness` to change its
+`Presentation="Compact"` uses a solid 8-DIP track. Use `TrackThickness` to change its
 thickness, and `SegmentGap` to separate contributions. The default template
 shows unused capacity with a neutral tint. Set `Background` to customize the
 unused segment in compact mode and the track fill in standard mode. Gaps use
 equal whole-pixel widths and shrink together when a segment needs more room.
-Compact gaps stay transparent. Use `LegendOrientation`
+Compact gaps stay transparent. Use `LegendLayout`
 for wrapping rows or a column, and `LegendPlacement` to choose a side.
-`ShowLegendValues` toggles the values, while `ValueFormat` formats both the
+`LegendValueMode` toggles the values, while `ValueFormat` formats both the
 legend and inspection values. `ValueText` remains a separate headline.
 
 Bind gauge thresholds through `RadialGauge.BandsSource` and replace the array
@@ -1193,8 +2062,8 @@ when thresholds change. Bind both live graph bounds together through
 
 Bind `LiveAreaGraph.SeriesSource` to a `LiveGraphSeriesCollection` to define
 the sample columns from a view model. Replace the snapshot on the UI thread.
-Keep the names and order to restyle existing history. Changing names or order
-clears history. Coordinate schema changes with the producer so its next
+Keep names, keys and order unchanged to restyle existing history. Changing
+any of them clears history. Coordinate changes with the producer so its next
 sample uses the new column order. Clearing `SeriesSource` returns to
 imperative `AddSeries` setup. `AppendSample` works on a producer thread with
 either setup.
@@ -1257,54 +2126,58 @@ StorageMeter.ValueText = "160 GB";
 ## Legends
 
 Set `ShowLegend` on a chart with a built-in legend. Series entries pack by
-content width and wrap to fit. Use `ChartLegend.Layout` for a column or wrapping
-rows, `ChartLegend.Alignment` for positioning, and `ChartLegend.ItemSpacing` for
+content width and wrap to fit. Use `LegendLayout` for a column or wrapping
+rows, `LegendAlignment` for positioning, and `LegendItemSpacing` for
 the space between entries in the main direction. The defaults are `Auto`
 layout, `Left` alignment, and 12 DIPs of spacing.
 Long legends for bar, line, scatter, spider, and doughnut charts can scroll
 within the chart.
 
-Use `ChartLegend.Placement` to position a built-in legend at `Top`, `Bottom`,
+Use `LegendPlacement` to position a built-in legend at `Top`, `Bottom`,
 `Start`, or `End` relative to the plot. `Start` and `End` follow the chart's
 flow direction and default to a column. `Auto` keeps each chart's default,
-including responsive doughnut placement and the usage bar's own
-`LegendPlacement` setting.
+including responsive doughnut placement. On `VerticalUsageBar`, `Auto` places
+the legend below a horizontal track or at the end of a vertical track. It keeps
+wrapping rows for both orientations. An explicit `Start` or `End` defaults to a
+column. Set `LegendLayout` to `Horizontal` or `Vertical` to override the arrangement
+without moving the legend.
 
 ```xml
 <charts:LineChart Data="{x:Bind History}" ShowLegend="True"
-    charts:ChartLegend.Placement="End"
-    charts:ChartLegend.ItemSpacing="12"
-    charts:ChartLegend.ValueMode="Value"
-    charts:ChartLegend.HighlightOnHover="True" />
+    LegendPlacement="End"
+    LegendItemSpacing="12"
+    LegendValueMode="Value"
+    LegendHoverEffect="Emphasize" />
 ```
 
-Set `HighlightOnHover="True"` to emphasize the matching series or slice while
-pointing at a legend entry. It defaults to false. `ValueMode="Hidden"`
+Set `LegendHoverEffect="Emphasize"` to emphasize the matching series or slice while
+pointing at a legend entry. The default is `None`. `LegendValueMode="Hidden"`
 shows names alone. `Value` shows the last non-missing observation per line or bar
 series, the last X/Y pair for scatter, or the current amount for slices and
 usage segments. Doughnuts and pies show percentage shares by default.
-Usage bars use `LegendOrientation` and `ShowLegendValues` in automatic layout
-and default value mode. Spider legends show series names. Heatmap legends
-are color keys and support `ChartLegend.Alignment`.
+Usage bars show values by default. Spider legends show series names. Heatmap legends
+are color keys and support `LegendAlignment`.
 
-Set `ChartLegend.ItemTemplate` to change the contents of each entry. The
+Set `LegendItemTemplate` to change the contents of each entry. The
 template receives a `ChartLegendItem` with `Name`, `ValueText`, `Fill`, `Stroke`,
-and `IsStrokeDashed`. Use one-way bindings for entries whose values change. Heatmap color
+and `Pen`. The pen exposes the resolved line
+style for line, spider, and live series. It is null for non-line swatches.
+Use one-way bindings for entries whose values change. Heatmap color
 keys expose the formatted scale value in `Name`.
 
 Place a `ChartLegendView` anywhere in the page layout and point its `Chart`
 property at a chart that supplies a legend. For charts with a built-in legend,
 set `ShowLegend="False"` to hide the built-in copy. `LiveAreaGraph` supplies
-solid, dashed, and fill-only swatches. Set `ChartLegend.ValueMode="Value"` on
+solid, patterned, and fill-only swatches. Set `LegendValueMode="Value"` on
 the graph to show the latest samples using `TooltipValueFormat` and `TooltipValueSuffix`.
 The detached view uses the chart's swatches, formatted values, item template,
-and supported hover highlighting. With `ChartLegend.Layout="Auto"`, the
+and supported hover highlighting. With `LegendLayout="Auto"`, the
 detached view uses a column. Give the view a constrained height when it should scroll.
 
 ```xml
 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
     <charts:LineChart x:Name="Timeline" Data="{x:Bind History}" ShowLegend="False"
-        charts:ChartLegend.ValueMode="Value" charts:ChartLegend.HighlightOnHover="True" />
+        LegendValueMode="Value" LegendHoverEffect="Emphasize" />
     <charts:ChartLegendView Grid.Column="1" Chart="{x:Bind Timeline}"
         VerticalAlignment="Center" MaxHeight="220" />
 </Grid>
@@ -1321,7 +2194,7 @@ detached view uses a column. Give the view a constrained height when it should s
 </DataTemplate>
 ```
 
-Apply the resource with `charts:ChartLegend.ItemTemplate="{StaticResource LegendEntry}"`.
+Apply the resource with `LegendItemTemplate="{StaticResource LegendEntry}"`.
 
 In **Chart legends**, change the placement and layout, then try hiding or
 selecting a series by tapping its legend item. **Show all** restores the series.
@@ -1331,7 +2204,13 @@ selecting a series by tapping its legend item. **Show all** restores the series.
 Hover the plot to inspect values. To inspect with the keyboard, tab to the
 chart, use Left/Right to move through its values, Home/End to jump, and Escape
 to dismiss the readout. The bar chart, line chart, pie, doughnut, usage meter,
-and radial gauge also support tapping the plot.
+and radial gauge also support tapping the plot. In a right-to-left layout,
+the horizontal arrows follow the displayed direction.
+
+Set `AutomationProperties.Name` or `AutomationProperties.LabeledBy` to describe
+what the chart measures. The default name identifies the chart type. The gauge
+and usage bar also report the value and bounds through the read-only UI
+Automation range pattern.
 
 - Bar charts display the category, series, and original value. A 100% stacked
   segment also shows its share. Set `InspectionMode` to `Category` to compare
@@ -1339,36 +2218,38 @@ and radial gauge also support tapping the plot.
 - Line charts snap to the nearest X with data and list the available series at
   that X. Missing values stay absent, and stacked area displays raw contributions.
   The inspection guide eases between samples over 120 milliseconds. Set
-  `InspectionTransitionDuration` to tune that movement, or set it to zero for
-  instant movement. The guide also moves instantly when Windows animations
-  are disabled.
+  `InspectionGuideTransitionDuration` to tune that movement, or set it to zero for
+  instant movement. The guide also follows `AnimationMode`.
 - Spider charts list the measurements for all series on the selected spoke.
 - Heatmaps show the selected cell's label or date and its value. Use Left/Right
   to move between columns and Up/Down to move between rows.
 - Live graphs show series values and the sample age at the inspection position.
+  Tap to pin the readout and tap the same position again to dismiss it.
+  Series selection takes precedence when enabled. Keyboard inspection announces
+  the values to assistive technology. Background refreshes stay quiet.
 - Pie and doughnut slices display their input value and their share of the total.
 - Usage meters show the headline value or the selected contribution.
 - Radial gauges show the current value, status, and range, or the limits of a
   selected threshold band.
 
-Set `charts:ChartInspection.IsEnabled="False"` to disable inspection on any of
-the controls. On `LiveAreaGraph`, `IsTooltipEnabled` also controls inspection.
-Use `ChartInspection.HoverDelay` to adjust the initial pointer dwell on any
+Set `IsInspectionEnabled="False"` to disable inspection on any of
+the controls, including `LiveAreaGraph`.
+Use `InspectionHoverDelay` to adjust the initial pointer dwell on any
 chart. The default is 200 milliseconds for popups and immediate for the
 live graph's default style. Keyboard and touch inspection open immediately.
-Use `ChartInspection.TransitionDuration` to change the card's 90-millisecond
+Use `InspectorCardTransitionDuration` to change the card's 90-millisecond
 slide or set it to zero for instant movement. Windows animation preferences
-also apply. On a line chart, `InspectionTransitionDuration` controls the guide.
+also apply. On a line chart, `InspectionGuideTransitionDuration` controls the guide.
 
 ```xml
 <charts:LineChart Data="{x:Bind Data}" ShowLegend="True"
-    charts:ChartAxisAppearance.Presentation="Subtle"
-    charts:ChartInspection.HoverDelay="0:0:0"
-    charts:ChartInspection.TransitionDuration="0:0:0.09" />
+    AxisPresentation="Subtle"
+    InspectionHoverDelay="0:0:0"
+    InspectorCardTransitionDuration="0:0:0.09" />
 ```
 
 Give each chart an `AutomationProperties.Name` that identifies its data.
-Set `ChartInspection.ContentTemplate` to supply the readout. The template
+Set `InspectionTemplate` to supply the readout. The template
 receives `ChartInspectionContent` with formatted `Text`, formatted `Rows`
 and their swatches, and structured `Values` containing the data and its items
 where available. Use one-way binding to follow the current target.
@@ -1379,7 +2260,7 @@ where available. Use one-way binding to follow the current target.
 </DataTemplate>
 ```
 
-Apply the resource with `charts:ChartInspection.ContentTemplate="{StaticResource Readout}"`.
+Apply the resource with `InspectionTemplate="{StaticResource Readout}"`.
 The live graph creates the custom readout when inspection opens.
 
 When replacing the chart's chrome, provide a `PART_Inspector` popup with a
@@ -1393,7 +2274,7 @@ inspection needs category keys, and series inspection needs series keys.
 
 ### Context menus for chart data
 
-Attach an `IChartContextMenuProvider` with `ChartContextMenu.SetProvider`.
+Assign an `IChartContextMenuProvider` to `ContextMenuProvider`.
 Right-click or press and hold a chart item to request a flyout. For keyboard
 input, focus the chart, select an item with the arrow keys, and press Shift+F10
 or the context menu key. For a shared menu for the whole chart, use WinUI's
@@ -1405,12 +2286,12 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 
 // In the page constructor after InitializeComponent:
-// ChartContextMenu.SetProvider(Folders, new FolderMenuProvider(OpenFolder));
+// Folders.ContextMenuProvider = new FolderMenuProvider(OpenFolder);
 sealed class FolderMenuProvider(Action<HierarchyChartNode> openFolder) : IChartContextMenuProvider
 {
     public FlyoutBase? CreateFlyout(ChartContextMenuRequest request)
     {
-        if (request.Values is not [{ Item: HierarchyChartNode node }] || node.Children.Count == 0)
+        if (request.Points is not [{ Kind: ChartDataPointKind.HierarchyNode, Context.Item: HierarchyChartNode node }] || node.Children.Count == 0)
         {
             return null;
         }
@@ -1432,7 +2313,7 @@ live graphs, pie and doughnut charts, usage meters, and radial gauges supply
 their corresponding inspection data. Return null when the target has no
 applicable commands.
 
-Doughnut charts and usage meters follow the Windows animation setting. When
+Doughnut charts and usage meters follow `AnimationMode`. When
 animations are disabled, updates apply immediately.
 
 The default templates follow the application theme. Override standard control
@@ -1450,9 +2331,9 @@ preview. For the timeline overview, open **Memory analysis**.
 
 - Set appearance through an app-level or page-level keyed `Style`. Put it in a `ResourceDictionary` with `xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"`, then assign it with `Style="{StaticResource YourStyleKey}"`. Use local properties or bindings for per-instance differences.
 - Where the template binds them, `Background`, `BorderBrush`, `BorderThickness`, `CornerRadius`, `Padding`, and `Foreground` style the surface and text. `CornerRadius` rounds the frame. Chart-specific radius settings affect the plotted marks.
-- Use theme resources for surfaces and text. Set `ChartPalette.Colors` on any chart. See [Color palettes](#color-palettes) for override rules. Check light, dark, and contrast themes with your actual data.
-- `ChartAxisAppearance.Presentation` controls axis chrome on supported charts. `Hidden` gives the plot more space and keeps reference lines available. `ChartAxisOptions` provides per-axis settings. Use `ChartAxisAppearance.GridLineBrush` for Cartesian grid strokes and `ChartAxisAppearance.LineBrush` for baselines. Grid strokes use the chart's `BorderBrush` when no grid brush is supplied.
-- Use `ChartLegend.Layout`, `Alignment`, `ItemSpacing`, `ValueMode`, and `HighlightOnHover` on supported series legends. `ChartInspection` controls inspector enablement, hover delay, and transition duration. Keep an `AutomationProperties.Name` that describes the data.
+- Use theme resources for surfaces and text. Set `Palette` on any chart. See [Color palettes](#color-palettes) for override rules. Check light, dark, and contrast themes with your actual data.
+- `AxisPresentation` controls axis chrome on supported charts. `Hidden` gives the plot more space and keeps reference lines available. `ChartAxisOptions` provides per-axis settings. Use `GridLineBrush` for Cartesian grid strokes and `AxisLineBrush` for baselines. Grid strokes use the chart's `BorderBrush` when no grid brush is supplied.
+- Use `LegendLayout`, `LegendAlignment`, `LegendItemSpacing`, `LegendValueMode`, and `LegendHoverEffect` on supported series legends. Use `IsInspectionEnabled`, `InspectionHoverDelay`, and `InspectorCardTransitionDuration` to configure the inspector. Keep an `AutomationProperties.Name` that describes the data.
 - To replace the chrome, start with the current control template in `Themes/Generic.xaml`. Keep the listed part names, types, and visual states for the features you use. Preserve `TemplateBinding` values and keyboard focus visuals, and give the plot a positive size. For most charts, a transparent `PART_Plot` background receives input. `PART_Inspector` is a `Popup` whose child is a `ContentControl`.
 - For interactive legends, copy `ChartLegendToggleStyle` and the implicit `ToggleButton` style in the legend host's resources. The host is `PART_Legend` on charts and `PART_ScrollViewer` on `ChartLegendView`. These styles keep checked entries transparent on hover, press and disable.
 - For a custom radial gauge template, retain `ChartGaugeIndicatorStyle` in the `PART_Plot` resources to keep the theme accent. Without that style, the arc falls back to the gauge foreground when no indicator brush or palette is set.
@@ -1461,7 +2342,7 @@ preview. For the timeline overview, open **Memory analysis**.
 ### BarChart
 
 - **Appearance** Set `Orientation` and `Mode` for rows, columns, and grouped or stacked bars. A finite `BarSpacing` fills the category span with the requested gap. `SegmentGap`, `SegmentCornerRadius`, and `SegmentRounding` style stacks. `OuterCorners` keeps joined edges square and `AllCorners` rounds every segment.
-- **Colors and labels** Use `BarChartSeries.Brush` to pin a series color or `ChartPalette.Colors` for theme-aware defaults. `CategoryAxis` controls category labels and `ValueAxis` controls numeric labels, grid lines, and reference lines. `ShowLegend` and `ChartLegend` control the series key.
+- **Colors and labels** Use `BarChartSeries.Brush` to pin a series color or `Palette` for theme-aware defaults. `CategoryAxis` controls category labels and `ValueAxis` controls numeric labels, grid lines, and reference lines. `ShowLegend` and `LegendPlacement` control the series key.
 - **Template parts** Keep `PART_Plot` (`Canvas`), `PART_Legend` (`Panel`) for the series key, `PART_Details` (`TextBlock`) for the inline readout, and `PART_Inspector` for the popup.
 - **Gallery** In **Sign-ups by platform**, choose **Outline a segment** to mix hollow and filled bars. Try a different orientation, gap or corner radius.
 
@@ -1472,14 +2353,14 @@ preview. For the timeline overview, open **Memory analysis**.
     <Setter Property="SegmentGap" Value="3" />
     <Setter Property="SegmentCornerRadius" Value="4" />
     <Setter Property="SegmentRounding" Value="AllCorners" />
-    <Setter Property="charts:ChartAxisAppearance.Presentation" Value="Hidden" />
+    <Setter Property="AxisPresentation" Value="Hidden" />
 </Style>
 ```
 
 ### LineChart
 
-- **Appearance** Use `ShowAreaFill`, `Interpolation`, and `Mode` to choose a line, smooth trend, or stacked area. Set `LineChartSeries.LineColor`, `FillColor`, `FillBrush`, `StrokeThickness`, `IsStrokeDashed`, and its `ShowAreaFill` override for individual series.
-- **Colors and labels** Use `XAxis` and `YAxis` for independent labels and grid lines. Add targets through `ChartAxisOptions.ReferenceLines` and events through `Milestones`. `ShowLegend` and `ChartLegend` control the series key. `InspectionTransitionDuration` controls the inspection guide.
+- **Appearance** Use `AreaFillMode`, `Interpolation`, and `Mode` to choose a line, smooth trend, or stacked area. Set `LineChartSeries.LineColor`, `Fill`, `FillColor`, `FillBrush`, `Pen`, and its `AreaFillMode` override for individual series.
+- **Colors and labels** Use `XAxis` and `YAxis` for independent labels and grid lines. Add targets through `ChartAxisOptions.ReferenceLines` and events through `Milestones`. `ShowLegend` and `LegendPlacement` control the series key. `InspectionGuideTransitionDuration` controls the inspection guide.
 - **Template parts** Keep `PART_Plot` (`Canvas`), `PART_Legend` (`Panel`), `PART_Details` (`TextBlock`), and `PART_Inspector`.
 - **Gallery** In the gallery, compare **Latency by request rate** with **Compact latency trend** and try the fill and interpolation options on **Sensor temperatures by time (UTC)**.
 
@@ -1489,17 +2370,17 @@ preview. For the timeline overview, open **Memory analysis**.
     <Setter Property="Padding" Value="0" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="ShowAreaFill" Value="True" />
+    <Setter Property="AreaFillMode" Value="Zero" />
     <Setter Property="Interpolation" Value="Monotone" />
     <Setter Property="ShowLegend" Value="False" />
-    <Setter Property="charts:ChartAxisAppearance.Presentation" Value="Hidden" />
+    <Setter Property="AxisPresentation" Value="Hidden" />
 </Style>
 ```
 
 ### LineChartOverview
 
 - **Appearance** Set `Height`, `Padding`, `Background`, `BorderBrush`, `BorderThickness`, and `CornerRadius` to fit the overview into a dashboard. `Foreground` colors the viewport outline.
-- **Colors and labels** Bind `Target` to the main `LineChart`. The overview takes trace data and series colors from that chart. Assign the series colors or `ChartPalette.Colors` on the target.
+- **Colors and labels** Bind `Target` to the main `LineChart`. The overview takes trace data and series colors from that chart. Assign the series colors or `Palette` on the target.
 - **Template parts** Keep `PART_Track` (`Canvas`) and give it a hit-testable background, such as `Transparent`, so panning and resize handles can receive input.
 - **Gallery** In the gallery, open **Memory analysis** and use the overview above the linked charts. The viewport outline and handles remain visible while zooming.
 
@@ -1514,79 +2395,87 @@ preview. For the timeline overview, open **Memory analysis**.
 
 ### ScatterChart
 
-- **Appearance** Set `MarkerSize` for the marker diameter. Use `ScatterChartSeries.MarkerColor` for an explicit color or `ChartPalette.Colors` for defaults.
-- **Colors and labels** Use `XAxis` and `YAxis` for the separate dimensions. Reference lines can mark limits on either axis and `Milestones` can highlight individual points. `ShowLegend` and `ChartLegend` control the series key.
+- **Appearance** Set `Marker` on `ScatterSeries` or `ScatterPoint` in XAML. For snapshots use `ScatterChartSeries.Marker` for the symbol or `MarkerSize` for the default diameter. Use `ScatterChartSeries.MarkerColor` for an explicit color or `Palette` for defaults.
+- **Colors and labels** Use `XAxis` and `YAxis` for the separate dimensions. Reference lines can mark limits on either axis and `Milestones` can highlight individual points. `ShowLegend` and `LegendPlacement` control the series key.
 - **Template parts** Keep `PART_Plot` (`Canvas`), `PART_Legend` (`Panel`), `PART_Details` (`TextBlock`), and `PART_Inspector`.
 - **Gallery** In **Request size versus latency**, drag a rectangle to select points or switch to zoom. Adjust **Marker size** and compare with **Scatter with subtle axes**.
 
 ```xml
 <Style x:Key="CompactScatter" TargetType="charts:ScatterChart">
     <Setter Property="MarkerSize" Value="6" />
-    <Setter Property="ShowGrid" Value="False" />
-    <Setter Property="charts:ChartAxisAppearance.Presentation" Value="Subtle" />
-    <Setter Property="charts:ChartLegend.ItemSpacing" Value="8" />
+    <Setter Property="GridLineVisibility" Value="Collapsed" />
+    <Setter Property="AxisPresentation" Value="Subtle" />
+    <Setter Property="LegendItemSpacing" Value="8" />
 </Style>
 ```
 
 ### SpiderChart
 
-- **Appearance** Set `RingCount` for the rings and `ShowAreaFill` for filled profiles. `SpiderChartSeries.LineColor` and `FillColor` override the palette and derived fill.
-- **Colors and labels** Use `ChartAxisAppearance.LabelBrush` and `LineBrush` for labels and radial guides. `AxisOptions` controls label visibility and opacity as well as the radial guides. This legend displays series names.
+- **Appearance** Set `RingCount` for the rings and `FillMode` for filled profiles. `SpiderChartSeries.LineColor` and `FillColor` override the palette and derived fill.
+- **Colors and labels** Use `AxisLabelBrush` and `AxisLineBrush` for labels and radial guides. `AxisOptions` controls label visibility and opacity as well as the radial guides. This legend displays series names.
 - **Template parts** Keep `PART_Plot` (`Canvas`), `PART_Legend` (`Panel`), `PART_Details` (`TextBlock`), and `PART_Inspector`.
 - **Gallery** In the gallery, toggle the area fill and use **Options** to compare the axes and palettes.
 
 ```xml
 <Style x:Key="ProfileRadar" TargetType="charts:SpiderChart">
     <Setter Property="RingCount" Value="4" />
-    <Setter Property="ShowAreaFill" Value="False" />
-    <Setter Property="charts:ChartAxisAppearance.Presentation" Value="Subtle" />
-    <Setter Property="charts:ChartLegend.Alignment" Value="Center" />
+    <Setter Property="FillMode" Value="OutlineOnly" />
+    <Setter Property="AxisPresentation" Value="Subtle" />
+    <Setter Property="LegendAlignment" Value="Center" />
 </Style>
 ```
 
 ### HeatmapChart
 
 - **Appearance** Use `ColorScale` for continuous or stepped values. `HeatmapColorScale.FromPalette` pairs a theme-specific ramp such as `ChartPalette.ActivityGreen` with numeric stops.
-- **Colors and labels** `KeepCellsSquare`, `CellSpacing`, and `CellCornerRadius` shape the grid. Use `RowAxis` and `ColumnAxis` for label visibility and opacity. `ShowLegend` toggles the color key and `ChartLegend.Alignment` positions it.
+- **Colors and labels** `CellAspectRatio`, `CellSpacing`, and `CellCornerRadius` shape the grid. Set `DataLabel` to show labels or formatted values inside cells. Use `RowAxis` and `ColumnAxis` for axis label visibility and opacity. `ShowLegend` toggles the color key and `LegendAlignment` positions it.
 - **Template parts** Keep `PART_Plot` (`Canvas`) for the drawing surface, `PART_Legend` (`Panel`) for the color key, `PART_Details` (`TextBlock`), and `PART_Inspector`.
-- **Gallery** Select a cell in **Temperature by month and hour** to read its value. Compare the cold-to-hot scale with **Daily contributions** or customize **Request latency by region**.
+- **Gallery** Select a cell in **Temperature by month and hour** to read its value. Switch between server names, values and both in **Heatmap cell labels**, or customize **Request latency by region**.
 
 ```xml
 <Style x:Key="ActivityTiles" TargetType="charts:HeatmapChart">
-    <Setter Property="KeepCellsSquare" Value="True" />
+    <Setter Property="CellAspectRatio" Value="1" />
     <Setter Property="CellSpacing" Value="3" />
     <Setter Property="CellCornerRadius" Value="2" />
-    <Setter Property="charts:ChartLegend.Alignment" Value="Right" />
+    <Setter Property="LegendAlignment" Value="Right" />
 </Style>
 ```
 
 ### SankeyChart
 
-- **Appearance** Set `NodeWidth` and `NodeSpacing` to change the balance between nodes and ribbons. `ShowLabels` controls the node text and `ValueFormat` controls the displayed values.
-- **Colors and labels** Use `ChartPalette.Colors` for node defaults. Specify `SankeyChartNode.Brush` for a node or `SankeyChartLink.Brush` for a ribbon. A ribbon without its own brush takes its color from the source node.
+- **Appearance** Set `NodeWidth` and `NodeSpacing` to size the columns. Use `NodeLabelPlacement="BetweenNodes"` to reclaim the margins. `NodeLabel` and `LinkLabel` each inherit `DataLabel` when unset.
+- **Colors and labels** Choose `Source`, `Target` or `Gradient` with `LinkFillMode`. Per-link fills take priority. `LinkOpacity` applies to the whole ribbon or just the center with `LinkOpacityMode="FadeMiddle"`.
 - **Template parts** Keep `PART_Plot` (`Canvas`) and `PART_Inspector`.
-- **Gallery** In the gallery, use the node width, spacing, and label controls to compare a compact flow with a more open layout.
+- **Gallery** Use the sidebar to compare link fills, opacity, node spacing, widths and labels.
 
 ```xml
 <Style x:Key="CompactFlows" TargetType="charts:SankeyChart">
     <Setter Property="NodeWidth" Value="12" />
+    <Setter Property="NodeLabelPlacement" Value="BetweenNodes" />
+    <Setter Property="LinkFillMode" Value="Gradient" />
+    <Setter Property="LinkOpacityMode" Value="FadeMiddle" />
+    <Setter Property="LinkOpacity" Value="0.35" />
     <Setter Property="NodeSpacing" Value="8" />
-    <Setter Property="ShowLabels" Value="True" />
+    <Setter Property="NodeLabel">
+        <Setter.Value>
+            <charts:ChartLabel Mode="Label" />
+        </Setter.Value>
+    </Setter>
     <Setter Property="Padding" Value="8" />
 </Style>
 ```
 
 ### FunnelChart
 
-- **Appearance** `Presentation=Stages` uses `StageAlignment`, `IsTapered`, `StageSpacing`, and `StageCornerRadius` to shape each band. Use `Presentation=Flow` for connected cohort ribbons and `ShowLegend` for their key.
-- **Colors and labels** Set `ShowLabels` and `ValueFormat` for stage labels. Use `ChartPalette.Colors` for defaults or assign `FunnelChartStage.Brush` and `FunnelChartSeries.Brush` for explicit colors.
+- **Appearance** `Presentation=Stages` uses `StageAlignment`, `StageShape`, `StageSpacing`, and `StageCornerRadius` to shape each band. Use `Presentation=Flow` for connected cohort ribbons and `ShowLegend` for their key.
+- **Colors and labels** Set `DataLabel` and `ValueFormat` for stage labels. Use `Palette` for defaults or assign `FunnelChartStage.Brush` and `FunnelChartSeries.Brush` for explicit colors.
 - **Template parts** Keep `PART_Plot` (`Canvas`), `PART_Legend` (`Panel`) for the Flow legend, and `PART_Inspector`.
 - **Gallery** In the gallery, adjust **Trial to paid subscription** in its sidebar and compare it with **Support requests by channel**.
 
 ```xml
 <Style x:Key="RoundedFunnel" TargetType="charts:FunnelChart">
     <Setter Property="StageAlignment" Value="Left" />
-    <Setter Property="IsTapered" Value="True" />
+    <Setter Property="StageShape" Value="Tapered" />
     <Setter Property="StageSpacing" Value="6" />
     <Setter Property="StageCornerRadius" Value="6" />
 </Style>
@@ -1595,7 +2484,7 @@ preview. For the timeline overview, open **Memory analysis**.
 ### TreemapChart
 
 - **Appearance** `TileSpacing` separates neighbors, `BranchPadding` insets nested tiles, and `TileCornerRadius` rounds tiles. Use `MaxDepth` and `Layout` to control the level of detail and packing algorithm.
-- **Colors and labels** Set `ShowValueLabels` and `ValueLabelOpacity` for secondary values. `ValueFormat` formats them, `Foreground` sets label color, and `ChartPalette.Colors` supplies branch hues.
+- **Colors and labels** Set `DataLabel` for tile content and `ValueLabelOpacity` for secondary values. `ValueFormat` formats them, `Foreground` sets label color, and `Palette` supplies branch hues.
 - **Template parts** Keep `PART_Plot` (`Canvas`) and `PART_Inspector`.
 - **Gallery** In the gallery, use the layout, depth, tile spacing, and label options on the folder-size sample.
 
@@ -1605,7 +2494,11 @@ preview. For the timeline overview, open **Memory analysis**.
     <Setter Property="TileSpacing" Value="2" />
     <Setter Property="BranchPadding" Value="4" />
     <Setter Property="TileCornerRadius" Value="4" />
-    <Setter Property="ShowValueLabels" Value="True" />
+    <Setter Property="DataLabel">
+        <Setter.Value>
+            <charts:ChartLabel Mode="LabelAndValue" />
+        </Setter.Value>
+    </Setter>
     <Setter Property="ValueLabelOpacity" Value="0.65" />
 </Style>
 ```
@@ -1613,7 +2506,7 @@ preview. For the timeline overview, open **Memory analysis**.
 ### IcicleChart
 
 - **Appearance** `Orientation` selects the depth direction and `MaxDepth` sets the number of visible levels. Use `Padding` to inset the whole chart.
-- **Colors and labels** `ChartPalette.Colors` supplies branch hues. `Foreground` colors labels. `ShowValueLabels` toggles the values inside tiles and `ValueFormat` formats them.
+- **Colors and labels** `Palette` supplies branch hues. `Foreground` colors labels. `DataLabel` controls the text inside tiles and `ValueFormat` formats them.
 - **Template parts** Keep `PART_Plot` (`Canvas`) and `PART_Inspector`.
 - **Gallery** In **Workspace folder sizes**, switch **Level direction** and **Visible levels**. Use **Options** to compare the palettes.
 
@@ -1628,7 +2521,7 @@ preview. For the timeline overview, open **Memory analysis**.
 ### SunburstChart
 
 - **Appearance** `StartAngle` rotates the ring layout and `MaxDepth` limits the visible hierarchy. Labels follow the arc where they fit.
-- **Colors and labels** Use `ChartPalette.Colors` for branch hues, `Foreground` for text, and `ValueFormat` for center and inspected values.
+- **Colors and labels** Use `Palette` for branch hues, `Foreground` for text, and `ValueFormat` for center and inspected values.
 - **Template parts** Keep `PART_Plot` (`Canvas`) and `PART_Inspector`.
 - **Gallery** In the gallery, rotate the folder-size Sunburst and try showing fewer levels before choosing colors under **Options**.
 
@@ -1642,17 +2535,17 @@ preview. For the timeline overview, open **Memory analysis**.
 
 ### LiveAreaGraph
 
-- **Appearance** Use `IsSparkline` for a minimal plot. Set `ShowAreaFill`, `ShowLatestValueMarker`, and `Interpolation` independently. The standard plot exposes `GridMode` and `GridSpacing`.
-- **Colors and labels** Supply stroke and fill colors, edge thickness, and edge style with `LiveGraphSeries`. Set `Background`, `BorderBrush`, `BorderThickness`, and `CornerRadius` for the frame. `TooltipValueFormat` and `TooltipValueSuffix` format the inspector.
+- **Appearance** Use `Presentation="Sparkline"` for a minimal plot. Set `AreaFillMode`, `MarkerPlacement`, and `Interpolation` independently. The standard plot exposes `GridMode` and `GridSpacing`.
+- **Colors and labels** Supply stroke and fill colors and `Pen` with `LiveGraphSeries`. Set `Background`, `BorderBrush`, `BorderThickness`, and `CornerRadius` for the frame. `TooltipValueFormat` and `TooltipValueSuffix` format the inspector.
 - **Template parts** Keep `PART_CanvasHost` (`Grid`) for the Win2D surface. Retain `PART_Tooltip` (`Border`), `PART_TooltipTime` (`TextBlock`), and `PART_TooltipValues` (`StackPanel`) for the live inspection card. The `PresentationStates` group switches between `Standard` and `Sparkline`.
 - **Gallery** In the gallery, compare **Solid, dashed, and fill-only series** with the **CPU dashboard tile** sparkline.
 
 ```xml
 <Style x:Key="TileSparkline" TargetType="charts:LiveAreaGraph">
     <Setter Property="Height" Value="72" />
-    <Setter Property="IsSparkline" Value="True" />
-    <Setter Property="ShowAreaFill" Value="True" />
-    <Setter Property="ShowLatestValueMarker" Value="True" />
+    <Setter Property="Presentation" Value="Sparkline" />
+    <Setter Property="AreaFillMode" Value="Minimum" />
+    <Setter Property="MarkerPlacement" Value="Last" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
 </Style>
@@ -1660,15 +2553,15 @@ preview. For the timeline overview, open **Memory analysis**.
 
 ### VerticalUsageBar
 
-- **Appearance** Use `IsCompact` for solid segments and `TrackThickness` for the cross-axis size. Set `SegmentGap` for separation and `CornerRadius` for the track ends. In the standard presentation, `FillOpacity`, `EdgeLineThickness`, `ShowGrid`, and `GridBrush` control the fill and guides.
-- **Colors and labels** `IndicatorBrush` colors a single-value meter. Assign `VerticalUsageBarSeries.IndicatorBrush` for individual segments. Use `ShowLegend`, `LegendPlacement`, `LegendOrientation`, `ShowLegendValues`, and the shared `ChartLegend` settings for the key.
+- **Appearance** Use `Presentation="Compact"` for solid segments and `TrackThickness` for the cross-axis size. Set `SegmentGap` for separation and `CornerRadius` for the track ends. In the standard presentation, `FillOpacity`, `EdgeLineThickness`, `GridLineVisibility`, and `GridBrush` control the fill and guides.
+- **Colors and labels** `IndicatorBrush` colors a single-value meter. Assign `VerticalUsageBarSeries.IndicatorBrush` for individual segments. Use `ShowLegend`, `LegendPlacement`, `LegendLayout`, `LegendValueMode`, and the shared legend settings for the key.
 - **Template parts** Keep `PART_Track` (`FrameworkElement`) and `PART_IndicatorHost` (`Canvas`) for the meter. Wrap the track in `PART_TrackFrame` (`Border`) to retain `TrackThickness` and compact end rounding. To show unused compact capacity, place `PART_InactiveSegment` (`FrameworkElement`) in a canvas inside the track and give it a background brush. The default `PART_MeterRoot` (`Grid`) receives orientation-specific minimum sizes. Retain `PART_Grid` (`Canvas`), `PART_ValueText` (`TextBlock`), `PART_SegmentHighlight` (`Border`), `PART_Legend` (`ContentControl`), and `PART_Inspector` to preserve those features. Keep `Vertical` and `Horizontal` in `OrientationStates` and `Standard` and `Compact` in `PresentationStates`.
 - **Gallery** Adjust the storage meter's track thickness from 4 to 30 DIPs.
 
 ```xml
 <Style x:Key="UsageSegments" TargetType="charts:VerticalUsageBar">
     <Setter Property="Orientation" Value="Horizontal" />
-    <Setter Property="IsCompact" Value="True" />
+    <Setter Property="Presentation" Value="Compact" />
     <Setter Property="TrackThickness" Value="22" />
     <Setter Property="SegmentGap" Value="2" />
     <Setter Property="CornerRadius" Value="6" />
@@ -1678,8 +2571,8 @@ preview. For the timeline overview, open **Memory analysis**.
 
 ### RadialGauge
 
-- **Appearance** `StartAngle` and `SweepAngle` define the arc. Set `ArcThickness` to a positive size in DIPs to override automatic thickness. `IsDirectionReversed` reverses the value progression and `IsMirrored` mirrors the arc horizontally. `IsValueLabelCentered` anchors the value and status to the circle center.
-- **Colors and labels** Set `TrackBrush` and `IndicatorBrush`, or supply `RadialGaugeBand` colors through `BandsSource`. `UseActiveBandColor` applies the matching threshold color to the indicator. Format the value with `ValueFormat`.
+- **Appearance** `StartAngle` and `SweepAngle` define the arc. Set `ArcThickness` to a positive size in DIPs to override automatic thickness. `IsDirectionReversed` reverses the value progression and `IsMirrored` mirrors the arc horizontally. `CenterContentPosition="Center"` anchors the value and status to the circle center.
+- **Colors and labels** Set `TrackBrush` and `IndicatorBrush`, or supply `RadialGaugeBand` colors through `BandsSource`. `IndicatorColorMode="ActiveBand"` applies the matching threshold color to the indicator. Format the value with `ValueFormat`.
 - **Template parts** Keep `PART_Plot` (`Canvas`), `PART_Labels` (`FrameworkElement`), `PART_ValueLabel` (`TextBlock`), `PART_StatusLabel` (`TextBlock`), and `PART_Inspector`. Keep a `TranslateTransform` on `PART_Labels` for centering. `ArcStates` contains `SemicircleArc`, `CustomArc`, and `CenteredArc`.
 - **Gallery** In **Battery charge**, change the arc and toggle the center label, threshold bands, and matching threshold color.
 
@@ -1687,8 +2580,8 @@ preview. For the timeline overview, open **Memory analysis**.
 <Style x:Key="StatusGauge" TargetType="charts:RadialGauge">
     <Setter Property="StartAngle" Value="135" />
     <Setter Property="SweepAngle" Value="270" />
-    <Setter Property="IsValueLabelCentered" Value="True" />
-    <Setter Property="UseActiveBandColor" Value="True" />
+    <Setter Property="CenterContentPosition" Value="Center" />
+    <Setter Property="IndicatorColorMode" Value="ActiveBand" />
     <Setter Property="ValueFormat" Value="0'%'" />
 </Style>
 ```
@@ -1696,7 +2589,7 @@ preview. For the timeline overview, open **Memory analysis**.
 ### DoughnutGraph
 
 - **Appearance** `RingThickness` and `GapAngle` apply to a doughnut. Set `Mode=Pie` for a solid pie with adjoining slices. Use `CenterLabel` and `CenterValue` for the ring's center text.
-- **Colors and labels** Pass slice colors through `DoughnutGraphSeries`. Use `ShowLegend` and `ChartLegend` to control placement, values, and hover highlighting. `TransitionDuration` sets how quickly changing slice values settle.
+- **Colors and labels** Pass slice colors through `DoughnutGraphSeries`. Use `ShowLegend`, `LegendPlacement`, `LegendValueMode`, and `LegendHoverEffect` to configure the legend. `TransitionDuration` sets how quickly changing slice values settle.
 - **Template parts** Keep `PART_CanvasHost` (`Grid`), `PART_Legend` (`ScrollViewer`), and `PART_Inspector`. `ShapeStates` switches between `Doughnut` and `Pie`. Keep `LegendBelow`, `LegendAbove`, `LegendStart`, and `LegendBeside` in `LegendStates` to support placement.
 - **Gallery** In **Storage composition as a doughnut**, select a slice to move it outward. Turn on **Outline available space** to distinguish unused capacity in both charts. Adjust the offset on the pie.
 
@@ -1705,7 +2598,7 @@ preview. For the timeline overview, open **Memory analysis**.
     <Setter Property="RingThickness" Value="18" />
     <Setter Property="GapAngle" Value="2" />
     <Setter Property="ShowLegend" Value="True" />
-    <Setter Property="charts:ChartLegend.ItemSpacing" Value="8" />
-    <Setter Property="charts:ChartLegend.HighlightOnHover" Value="True" />
+    <Setter Property="LegendItemSpacing" Value="8" />
+    <Setter Property="LegendHoverEffect" Value="Emphasize" />
 </Style>
 ```

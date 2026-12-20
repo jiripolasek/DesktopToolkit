@@ -15,8 +15,11 @@ internal static class FunnelFlowRenderer
         var stages = data.Stages;
         var count = stages.Count;
         var slot = (bounds.Width - 8) / count;
-        var labelSpace = owner.FontSize * 3.2 + 8;
-        var showLabels = owner.ShowLabels && slot >= 34 && bounds.Height >= labelSpace + 24;
+        var labels = owner.DataLabel;
+        var mode = labels?.Formatter is null ? ChartLabel.AutomaticMode(labels, ChartLabelMode.LabelAndValue) : ChartLabelMode.None;
+        var fontSize = labels?.Size(owner) ?? owner.FontSize;
+        var labelSpace = fontSize * (mode == ChartLabelMode.LabelAndValue ? 3.2 : 1.8) + 8;
+        var showLabels = mode != ChartLabelMode.None && slot >= 34 && bounds.Height >= labelSpace + 24;
         var top = bounds.Top + 4;
         var bottom = bounds.Bottom - (showLabels ? labelSpace : 4);
         var max = stages.Max(stage => stage.Value);
@@ -36,14 +39,15 @@ internal static class FunnelFlowRenderer
         for (var index = 0; index < fills.Length; index++)
         {
             var cohort = series.Count > 0 ? series[index] : null;
-            fills[index] = presenter.Fill(index, cohort is null ? stages[0].Brush : cohort.Brush, cohort?.Appearance);
+            fills[index] = presenter.Fill(index, cohort is null ? stages[0].Fill : cohort.Fill,
+                cohort is null ? stages[0].Brush : cohort.Brush, cohort?.Appearance);
             for (var stage = 0; stage < count; stage++)
             {
                 upper[stage] = lower[stage];
                 lower[stage] += Scale(cohort?.Values[stage] ?? stages[stage].Value);
             }
 
-            presenter.AddSeriesShape(CreateRibbon(columns, upper, lower, Math.Min(slot * 0.28, 26)), fills[index], index);
+            presenter.AddSeriesShape(CreateRibbon(columns, upper, lower, Math.Min(slot * 0.28, 26)), fills[index], index, cohort?.Appearance);
         }
 
         for (var index = 0; index < count; index++)
@@ -58,13 +62,27 @@ internal static class FunnelFlowRenderer
             presenter.AddMark(
                 guide, hitArea, owner.Foreground, item, new ChartContextValue(stage.Label, stage.Value, stage, CategoryIndex: index), 0.40);
 
-            if (showLabels)
+            if (labels is { Visible: true } && (labels.Position != ChartLabelPosition.Auto || labels.Formatter is not null))
+            {
+                var mark = new Rect(x - slot / 2, middle - stageHeight / 2, slot, stageHeight);
+                presenter.AddDataLabel(labels, mark, bounds, labels.Format(stage.Label, stage.Value, owner.ValueFormat,
+                    labels.Formatter is null ? null : ChartDataPoint.Stage(stage, index)), fills[0], inside: true);
+            }
+            else if (showLabels)
             {
                 var width = slot - 4;
-                presenter.AddLabel(stage.Label, x - width / 2, bottom + owner.FontSize * 0.9 + 3, width, TextAlignment.Center);
-                presenter.AddLabel(
-                    ChartInspectorPresenter.FormatValue(stage.Value, owner.ValueFormat), x - width / 2, bottom + owner.FontSize * 2.3 + 3,
-                    width, TextAlignment.Center);
+                var y = bottom + fontSize * 0.9 + 3;
+                if (mode is ChartLabelMode.Label or ChartLabelMode.LabelAndValue)
+                {
+                    presenter.AddLabel(stage.Label, x - width / 2, y, width, TextAlignment.Center, fontSize);
+                    y += fontSize * 1.4;
+                }
+
+                if (mode is ChartLabelMode.Value or ChartLabelMode.LabelAndValue)
+                {
+                    var value = ChartInspectorPresenter.FormatValue(stage.Value, labels?.ValueFormat ?? owner.ValueFormat);
+                    presenter.AddLabel(value, x - width / 2, y, width, TextAlignment.Center, fontSize);
+                }
             }
         }
 

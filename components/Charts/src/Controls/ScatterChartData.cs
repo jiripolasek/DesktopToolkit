@@ -20,7 +20,9 @@ public sealed class ScatterChartData
         var markers = series[seriesIndex];
         series[seriesIndex] = new ScatterChartSeries(markers.Name, [.. markers.Points, .. points], markers.MarkerColor, copy: false)
         {
-            Key = markers.Key, Appearance = markers.Appearance,
+            Key = markers.Key, Marker = markers.Marker, Appearance = markers.Appearance,
+            FillBrush = markers.FillBrush, StrokeBrush = markers.StrokeBrush, MissingPoints = markers.MissingPoints,
+            PointFills = markers.PointFills is null ? null : [.. markers.PointFills, .. new Microsoft.UI.Xaml.Media.Brush?[points.Length]],
         };
         return new ScatterChartData(series);
     }

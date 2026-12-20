@@ -36,6 +36,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(EnableSmokeTests)' == 'true'">
+    <Compile Include="../tests/ChartResilienceTests.cs" Link="Diagnostics/ChartResilienceTests.cs" />
     <Compile Include="../tests/PackageSmokeTests.cs" Link="Diagnostics/PackageSmokeTests.cs" />
   </ItemGroup>
 </Project>

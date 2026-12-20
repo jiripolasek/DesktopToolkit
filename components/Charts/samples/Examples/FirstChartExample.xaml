@@ -3,9 +3,13 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
-    <charts:BarChart
-        Height="210"
-        AutomationProperties.Name="Daily orders by channel"
-        Data="{x:Bind Orders}"
-        ShowLegend="True" />
+    <charts:BarChart Height="210" AutomationProperties.Name="Daily orders" ShowLegend="False">
+        <charts:BarSeries Title="Orders">
+            <charts:BarItem Label="Mon" Value="36" />
+            <charts:BarItem Label="Tue" Value="58" />
+            <charts:BarItem Label="Wed" Value="46" />
+            <charts:BarItem Label="Thu" Value="64" />
+            <charts:BarItem Label="Fri" Value="82" />
+        </charts:BarSeries>
+    </charts:BarChart>
 </Page>

@@ -24,16 +24,16 @@ public sealed partial class HierarchyDrillDown : UserControl
     private Storyboard? _animation;
     private bool _inspectionWasEnabled;
 
-    public Control? Chart
+    public HierarchyChartBase? Chart
     {
-        get => (Control?)this.ChartHost.Content;
+        get => (HierarchyChartBase?)this.ChartHost.Content;
         set
         {
             this.FinishNavigation();
             if (this.Chart is { } previous)
             {
-                ChartSelection.GetModel(previous).SelectionChanged -= this.OnSelectionChanged;
-                ChartContextMenu.SetProvider(previous, null);
+                previous.SelectionChanged -= this.OnSelectionChanged;
+                previous.ContextMenuProvider = null;
             }
 
             if (this.Chart is TreemapChart previousTreemap)
@@ -65,9 +65,9 @@ public sealed partial class HierarchyDrillDown : UserControl
 
             if (value is not null)
             {
-                ChartSelection.GetModel(value).SelectionChanged += this.OnSelectionChanged;
-                ChartContextMenu.SetProvider(
-                    value, new ChartDetailsMenuProvider(node => this.FolderMode.SelectedIndex != 0 || node.Key == this._path[^1] ? null : () => this.OpenFolder(node)));
+                value.SelectionChanged += this.OnSelectionChanged;
+                value.ContextMenuProvider = new ChartDetailsMenuProvider(node =>
+                    this.FolderMode.SelectedIndex != 0 || node.Key == this._path[^1] ? null : () => this.OpenFolder(node));
             }
 
             this.UpdateChart();
@@ -92,11 +92,10 @@ public sealed partial class HierarchyDrillDown : UserControl
 
         this.FinishNavigation();
         var browse = this.FolderMode.SelectedIndex == 0;
-        ChartSelection.Clear(chart);
-        ChartSelection.SetUnit(chart, this.FolderMode.SelectedIndex == 1 ? ChartSelectionUnit.DataPoint : ChartSelectionUnit.Series);
-        ChartSelection.SetMode(chart, browse ? ListViewSelectionMode.None : ListViewSelectionMode.Single);
-        ChartSelection.SetSelectionEffect(chart, ChartHighlightEffect.None);
-        ChartSelection.SetShowOutline(chart, !browse);
+        chart.ClearSelection();
+        chart.SelectionUnit = this.FolderMode.SelectedIndex == 1 ? ChartSelectionUnit.DataPoint : ChartSelectionUnit.Series;
+        chart.SelectionMode = browse ? ListViewSelectionMode.None : ListViewSelectionMode.Single;
+        chart.SelectionEffect = browse ? ChartSelectionEffect.None : ChartSelectionEffect.Outline;
         this.UpdateHint();
     }
 
@@ -110,7 +109,7 @@ public sealed partial class HierarchyDrillDown : UserControl
         }
 
         var root = this._data.FindNode(this._path[^1])!;
-        var item = ChartSelection.GetSelectedItem(chart);
+        var item = chart.SelectedItem;
         var node = item?.Point?.Key is { } key ? this._data.FindNode(key)
             : item?.SeriesIndex is int index ? root.Children.ElementAtOrDefault(index) : null;
         var path = new List<string> { this._data.Root.Key };
@@ -188,8 +187,8 @@ public sealed partial class HierarchyDrillDown : UserControl
         }
 
         this._destination = destination;
-        this._inspectionWasEnabled = ChartInspection.GetIsEnabled(chart);
-        ChartInspection.SetIsEnabled(chart, false);
+        this._inspectionWasEnabled = chart.IsInspectionEnabled;
+        chart.IsInspectionEnabled = false;
         if (diving)
         {
             this.Animate(
@@ -284,7 +283,7 @@ public sealed partial class HierarchyDrillDown : UserControl
 
         if (this.Chart is { } chart)
         {
-            ChartInspection.SetIsEnabled(chart, this._inspectionWasEnabled);
+            chart.IsInspectionEnabled = this._inspectionWasEnabled;
         }
     }
 
@@ -304,7 +303,7 @@ public sealed partial class HierarchyDrillDown : UserControl
     {
         if (this.Chart is { } chart)
         {
-            ChartSelection.Clear(chart);
+            chart.ClearSelection();
         }
 
         var snapshot = this._path.Length == 1 ? this._data : new HierarchyChartData(this._data.FindNode(this._path[^1])!);

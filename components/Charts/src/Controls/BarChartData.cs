@@ -27,7 +27,7 @@ public sealed class BarChartData
         var item = series[seriesIndex];
         var values = item.Values.ToArray();
         values[categoryIndex] = value;
-        series[seriesIndex] = new BarChartSeries(item.Name, values, item.Brush, copy: false) { Key = item.Key, Appearance = item.Appearance };
+        series[seriesIndex] = new BarChartSeries(item.Name, values, item.Brush, copy: false) { Key = item.Key, Fill = item.Fill, Appearance = item.Appearance };
         return new BarChartData(this, series);
     }
 

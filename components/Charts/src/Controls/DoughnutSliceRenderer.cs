@@ -7,6 +7,7 @@ using Microsoft.Graphics.Canvas;
 using Microsoft.Graphics.Canvas.Brushes;
 using Microsoft.Graphics.Canvas.Geometry;
 using Microsoft.UI.Xaml;
+using Windows.Foundation;
 using Windows.UI;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
@@ -27,6 +28,7 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
     public double SelectedOffset { get; set; }
     public int SelectedIndex { get; set; } = -1;
     public bool HighContrast { get; set; }
+    public ChartPen? SelectionPen { get; set; }
     public ChartAppearance? Appearance { get; set; }
     public bool IsOutlineOnly { get; set; }
     public double OutlineThickness { get; set; } = 1;
@@ -112,6 +114,28 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
             return;
         }
 
+        var selectionPen = this.HighContrast ? null : this.SelectionPen;
+        using var selectionPattern = selectionPen?.CreateCanvasStyle();
+        void DrawSelection(CanvasGeometry geometry, float innerWidth = 0)
+        {
+            if (selectionPen is null)
+            {
+                drawingSession.DrawGeometry(geometry, this.Selection.Color, innerWidth > 0 ? innerWidth + 3 : 2);
+                return;
+            }
+
+            var bounds = new Rect(0, 0, size.X, size.Y);
+            using var brush = selectionPen.CreateCanvasBrush(resourceCreator, bounds, this.Selection.Color);
+            if (innerWidth > 0)
+            {
+                ChartStrokeOutline.Draw(drawingSession, geometry, innerWidth, brush, selectionPen, selectionPattern);
+            }
+            else
+            {
+                drawingSession.DrawGeometry(geometry, brush, (float)(selectionPen.Thickness ?? 2), selectionPattern);
+            }
+        }
+
         if (nonEmptyCount == 1)
         {
             var index = Array.FindIndex(values, value => value > 0);
@@ -140,7 +164,7 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
                 if (this.Selection.Outlined.Contains(index) && sweep > MinimumSweep)
                 {
                     using var sector = CreateSlice(Math.Max(radius - 1, radius / 2), start, sweep);
-                    drawingSession.DrawGeometry(sector, this.Selection.Color, 2);
+                    DrawSelection(sector);
                 }
 
                 start += sweep;
@@ -203,27 +227,43 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
             var style = this.HighContrast ? ChartAppearance.Empty : ChartAppearance.Resolve(this.Appearance, series[index].Appearance);
             var colors = style.Palette ?? palette;
             var slot = style.PaletteIndex ?? index;
-            using ICanvasBrush brush = style.FillColor is null && colors?.GetGradient(slot, theme) is { } gradient
+            var bounds = new Rect(center.X - extent.Y, center.Y - extent.Y, extent.Y * 2, extent.Y * 2);
+            using ICanvasBrush brush = style.Fill is { } fill ? fill.Resolve(colors, theme).CreateCanvasBrush(resourceCreator, bounds)
+                : style.FillColor is null && colors?.GetGradient(slot, theme) is { } gradient
                 ? new CanvasLinearGradientBrush(resourceCreator, gradient.Start, gradient.End)
                 {
                     StartPoint = center - extent, EndPoint = center + extent,
                 }
                 : new CanvasSolidColorBrush(resourceCreator, style.FillColor ?? colors?.GetColor(slot, theme) ?? series[index].Color);
+            var pen = style.OutlinePen;
+            using var pattern = pen?.CreateCanvasStyle();
+            using var edgeBrush = pen?.Brush?.Resolve(colors, theme).CreateCanvasBrush(resourceCreator, bounds, opacity);
             var hollowWidth = this._slices[index].HollowWidth;
             if (hollowWidth > 0)
             {
-                brush.Opacity = (float)opacity;
+                brush.Opacity *= (float)opacity;
                 using var ring = pie ? null : geometry.Stroke(strokeWidth);
                 if (this.Selection.Outlined.Contains(index))
                 {
-                    drawingSession.DrawGeometry(ring ?? geometry, this.Selection.Color, hollowWidth + 3);
+                    DrawSelection(ring ?? geometry, hollowWidth);
                 }
 
-                drawingSession.DrawGeometry(ring ?? geometry, brush, hollowWidth);
+                if (edgeBrush is not null)
+                {
+                    drawingSession.DrawGeometry(ring ?? geometry, edgeBrush, hollowWidth, pattern);
+                }
+                else if (pen?.Color is { } edge)
+                {
+                    drawingSession.DrawGeometry(ring ?? geometry, ChartColorSet.Fade(edge, opacity), hollowWidth, pattern);
+                }
+                else
+                {
+                    drawingSession.DrawGeometry(ring ?? geometry, brush, hollowWidth, pattern);
+                }
                 return;
             }
 
-            brush.Opacity = (float)(opacity * (style.FillOpacity ?? 1));
+            brush.Opacity *= (float)(opacity * (style.FillOpacity ?? 1));
             if (pie)
             {
                 drawingSession.FillGeometry(geometry, brush);
@@ -235,11 +275,24 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
             }
 
             var selected = this.Selection.Outlined.Contains(index) && (!pie || displaced || nonEmptyCount == 1 || maxHollowWidth > 0);
-            if (outline.Width > 0 || selected)
+            if (outline.Width > 0 || selected || pen is not null)
             {
                 using var ring = pie ? null : geometry.Stroke(strokeWidth, this._strokeStyle);
-                drawingSession.DrawGeometry(ring ?? geometry, selected
-                    ? this.Selection.Color : ChartColorSet.Fade(outline.Color, opacity), selected ? 2 : outline.Width);
+                var color = pen?.Color ?? (outline.Width > 0 ? outline.Color : series[index].Color);
+                var width = (float)(pen?.Thickness ?? (outline.Width > 0 ? outline.Width : this.OutlineThickness));
+                if (selected)
+                {
+                    DrawSelection(ring ?? geometry);
+                    return;
+                }
+
+                if (edgeBrush is not null)
+                {
+                    drawingSession.DrawGeometry(ring ?? geometry, edgeBrush, width, pattern);
+                    return;
+                }
+
+                drawingSession.DrawGeometry(ring ?? geometry, ChartColorSet.Fade(color, opacity), width, pattern);
             }
         }
 
@@ -278,13 +331,13 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
 
     private float GetHollowWidth(ChartAppearance? local, float chartWidth)
     {
-        var hollow = local?.IsOutlineOnly ?? this.Appearance?.IsOutlineOnly ?? (this.IsOutlineOnly || chartWidth > 0);
+        var hollow = (local?.FillMode ?? this.Appearance?.FillMode) is { } mode ? mode == ChartFillMode.OutlineOnly : this.IsOutlineOnly || chartWidth > 0;
         if (this.HighContrast || !hollow)
         {
             return 0;
         }
 
-        var width = local?.StrokeThickness ?? this.Appearance?.StrokeThickness ?? (chartWidth > 0 ? chartWidth : this.OutlineThickness);
+        var width = local?.OutlineWidth ?? this.Appearance?.OutlineWidth ?? (chartWidth > 0 ? chartWidth : this.OutlineThickness);
         return width is > 0 and <= float.MaxValue ? (float)width : 0;
     }
 
@@ -329,7 +382,7 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
         return -1;
     }
 
-    public Vector2? GetAnchor(int index, Vector2 size, DoughnutGraphMode mode, double[] values, double ringThickness)
+    public Vector2? GetAnchor(int index, Vector2 size, DoughnutGraphMode mode, double[] values, double ringThickness, bool forLabel = false)
     {
         if ((uint)index >= (uint)values.Length || values.Length != this._slices.Length)
         {
@@ -351,6 +404,11 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
         }
 
         var offset = sweep >= FullTurn - MinimumSweep ? 0 : this._slices[index].Offset;
+        if (forLabel && pie)
+        {
+            radius *= sweep >= FullTurn - MinimumSweep ? 0 : 0.62f;
+        }
+
         return size / 2 + Direction(middle) * (radius + offset);
     }
 

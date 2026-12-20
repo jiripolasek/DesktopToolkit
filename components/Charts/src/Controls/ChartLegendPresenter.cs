@@ -8,6 +8,8 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
+using Windows.Foundation;
+using Path = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
@@ -60,7 +62,7 @@ internal sealed class ChartLegendPresenter
             ChartLegendLayout.Vertical => Orientation.Vertical,
             _ => autoOrientation,
         };
-        this._highlightEnabled = visible && ChartLegend.GetHighlightOnHover(this._owner);
+        this._highlightEnabled = visible && ChartLegend.GetHoverEffect(this._owner) != ChartHighlightEffect.None;
         if (!this._highlightEnabled)
         {
             this.ClearHover();
@@ -161,19 +163,23 @@ internal sealed class ChartLegendPresenter
         if (entry.Mark is Line line)
         {
             line.Stroke = data.Fill;
-            line.StrokeThickness = data.LineThickness;
-            line.Height = Math.Max(3, data.LineThickness);
-            line.Y1 = line.Y2 = line.Height / 2;
-            if (entry.Dashes != data.Dashes)
+            if (entry.Pen != data.Pen)
             {
-                line.StrokeDashArray = data.Dashes?.ToCollection();
-                entry.Dashes = data.Dashes;
+                var pen = data.Pen ?? ChartPen.Default;
+                line.StrokeThickness = pen.Thickness ?? 2;
+                var patternLength = pen.DashStyle?.Dashes.Sum() ?? 0;
+                line.Width = Math.Clamp(patternLength * line.StrokeThickness + 4, 20, 52);
+                line.X2 = line.Width - 1;
+                line.Height = Math.Max(3, line.StrokeThickness);
+                line.Y1 = line.Y2 = line.Height / 2;
+                pen.ApplyPattern(line);
+                entry.Pen = data.Pen;
             }
         }
         else
         {
             entry.Mark.Stroke = data.Stroke;
-            entry.Mark.StrokeThickness = data.Stroke is null ? 0 : 1;
+            entry.Mark.StrokeThickness = data.Stroke is null ? 0 : Math.Min(data.StrokeThickness, 2);
         }
 
         entry.Name.Text = data.Name;
@@ -190,7 +196,89 @@ internal sealed class ChartLegendPresenter
         entry.Name.FontSize = entry.Value.FontSize = this._owner.FontSize;
         // Center the swatch on the visible lettering within the text line box.
         entry.Mark.Translation = new(0, (float)(this._owner.FontSize / 12), 0);
+        this.UpdateMarker(entry, data);
         this.SetValue(index, data.Value);
+    }
+
+    private void UpdateMarker(Entry entry, ChartLegendEntry data)
+    {
+        entry.Marker = data.Marker;
+        entry.FillOpacity = data.FillOpacity;
+        if (entry.Edge is { } edge)
+        {
+            entry.Row.Children.Remove(edge);
+            entry.Edge = null;
+        }
+
+        entry.Mark.Visibility = this._itemTemplate is null && (data.Marker?.IsVisible != true || entry.Swatch == ChartLegendSwatch.Line)
+            ? Visibility.Visible : Visibility.Collapsed;
+        if (entry.Symbol is { } previous)
+        {
+            entry.Row.Children.Remove(previous);
+            entry.Symbol = null;
+        }
+
+        if (this._itemTemplate is null && data.Marker is { IsVisible: true } marker)
+        {
+            var radius = Math.Clamp((marker.Size ?? 8) / 2, 3, 7);
+            var border = marker.OutlinePen;
+            var extent = radius + Math.Min(data.Stroke is not null ? data.StrokeThickness : border?.Thickness ?? 1, 2);
+            var symbol = new Path
+            {
+                Width = 2 * extent,
+                Height = 2 * extent,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Data = ChartMark.Geometry(new Point(extent, extent), radius, marker.Shape),
+                Fill = entry.Swatch == ChartLegendSwatch.Dot ? data.Fill : marker.Fill?.CreateBrush() ?? data.Fill,
+                Translation = entry.Mark.Translation,
+                IsHitTestVisible = false,
+            };
+            if (entry.Swatch == ChartLegendSwatch.Dot)
+            {
+                symbol.Stroke = data.Stroke;
+                symbol.StrokeThickness = data.Stroke is null ? 0 : Math.Min(data.StrokeThickness, 2);
+                border?.ApplyPattern(symbol);
+            }
+            else if (border is not null)
+            {
+                border.Apply(symbol, this._owner, this._owner.Foreground, 1);
+                symbol.StrokeThickness = Math.Min(symbol.StrokeThickness, 2);
+            }
+
+            entry.Symbol = symbol;
+            entry.Row.Children.Add(symbol);
+        }
+
+        if (this._itemTemplate is null && entry.Swatch != ChartLegendSwatch.Line)
+        {
+            ApplyOpacity(entry, entry.Symbol ?? entry.Mark);
+        }
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Path))]
+    private static void ApplyOpacity(Entry entry, Shape mark)
+    {
+        mark.Opacity = entry.FillOpacity;
+        if (entry.FillOpacity >= 1 || mark.Stroke is null)
+        {
+            return;
+        }
+
+        Shape outline = mark is Path symbol ? new Path { Data = ChartGeometry.Copy(symbol.Data) }
+            : entry.Swatch == ChartLegendSwatch.Dot ? new Ellipse() : new Rectangle { RadiusX = 2, RadiusY = 2 };
+        outline.Width = mark.Width;
+        outline.Height = mark.Height;
+        outline.VerticalAlignment = mark.VerticalAlignment;
+        outline.HorizontalAlignment = mark.HorizontalAlignment;
+        outline.Translation = mark.Translation;
+        outline.IsHitTestVisible = false;
+        outline.Stroke = mark.Stroke;
+        outline.StrokeThickness = mark.StrokeThickness;
+        entry.Marker?.OutlinePen?.ApplyPattern(outline);
+        mark.Stroke = null;
+        entry.Edge = outline;
+        entry.Row.Children.Add(outline);
     }
 
     private void SetValue(int index, string? value)
@@ -203,7 +291,7 @@ internal sealed class ChartLegendPresenter
         }
 
         entry.Value.Visibility = value is null || entry.Presenter is not null ? Visibility.Collapsed : Visibility.Visible;
-        entry.Item?.Update(entry.Name.Text, value, entry.Mark.Fill, entry.Outline, entry.IsStrokeDashed);
+        entry.Item?.Update(entry.Name.Text, value, entry.Mark.Fill, entry.Outline, entry.Pen, entry.Marker, entry.FillOpacity);
         var tooltip = value is null ? entry.Name.Text : WinUIResourceStrings.FormatDefault("LabelValueFormat", entry.Name.Text, value);
         if (!Equals(ToolTipService.GetToolTip(entry.Row), tooltip))
         {
@@ -212,11 +300,13 @@ internal sealed class ChartLegendPresenter
     }
 
     private bool TogglesVisibility(Control owner) =>
-        ChartSeriesVisibility.SupportsVisibility(owner) && ChartSeriesVisibility.GetToggleOnLegendTap(owner);
+        ChartSeriesVisibility.SupportsVisibility(owner) && ChartSeriesVisibility.GetLegendTapAction(owner) is ChartLegendTapAction.ToggleVisibility or ChartLegendTapAction.Isolate;
 
     private bool IsInteractive => this._source.Scale is null && this._source.Interaction is { } interaction
         && (this.TogglesVisibility(interaction.Owner)
-            || !interaction.SelectsPoints && ChartSelection.GetMode(interaction.Owner) != ListViewSelectionMode.None);
+            || ChartSeriesVisibility.GetLegendTapAction(interaction.Owner) != ChartLegendTapAction.None
+            && (!interaction.SelectsPoints || ChartSeriesVisibility.GetLegendTapAction(interaction.Owner) == ChartLegendTapAction.Select)
+            && ChartSelection.GetMode(interaction.Owner) != ListViewSelectionMode.None);
 
     private void UpdateToggle(Entry entry, int index, bool hidden)
     {
@@ -228,7 +318,8 @@ internal sealed class ChartLegendPresenter
         var visibility = this.TogglesVisibility(interaction.Owner);
         toggle.IsEnabled = interaction.Owner.IsEnabled && (visibility || !hidden);
         toggle.IsChecked = visibility ? !hidden : this._source.Selection.Contains(index);
-        var action = visibility ? "LegendVisibilityFormat" : "LegendSelectFormat";
+        var action = ChartSeriesVisibility.GetLegendTapAction(interaction.Owner) == ChartLegendTapAction.Isolate
+            ? "LegendIsolateFormat" : visibility ? "LegendVisibilityFormat" : "LegendSelectFormat";
         AutomationProperties.SetName(toggle, WinUIResourceStrings.FormatDefault(action, entry.Name.Text));
     }
 
@@ -243,7 +334,11 @@ internal sealed class ChartLegendPresenter
             }
 
             var chart = interaction.Owner;
-            if (this.TogglesVisibility(chart))
+            if (ChartSeriesVisibility.GetLegendTapAction(chart) == ChartLegendTapAction.Isolate)
+            {
+                ChartSeriesVisibility.Isolate(chart, index);
+            }
+            else if (this.TogglesVisibility(chart))
             {
                 ChartSeriesVisibility.SetVisible(chart, index, !ChartSeriesVisibility.IsNotHidden(chart, index));
             }
@@ -326,7 +421,7 @@ internal sealed class ChartLegendPresenter
     private void ApplyItemTemplate(Entry entry)
     {
         var useDefault = this._itemTemplate is null;
-        entry.Mark.Visibility = entry.Name.Visibility = useDefault ? Visibility.Visible : Visibility.Collapsed;
+        entry.Name.Visibility = useDefault ? Visibility.Visible : Visibility.Collapsed;
         if (useDefault)
         {
             entry.Value.Visibility = entry.Item?.ValueText is null ? Visibility.Collapsed : Visibility.Visible;
@@ -343,7 +438,7 @@ internal sealed class ChartLegendPresenter
         var value = entry.Item?.ValueText ?? (entry.Value.Visibility == Visibility.Visible ? entry.Value.Text : null);
         entry.Value.Visibility = Visibility.Collapsed;
         entry.Item ??= new ChartLegendItem();
-        entry.Item.Update(entry.Name.Text, value, entry.Mark.Fill, entry.Outline, entry.IsStrokeDashed);
+        entry.Item.Update(entry.Name.Text, value, entry.Mark.Fill, entry.Outline, entry.Pen, entry.Marker, entry.FillOpacity);
         if (entry.Presenter is null)
         {
             entry.Presenter = new ContentPresenter { Content = entry.Item };
@@ -435,9 +530,11 @@ internal sealed class ChartLegendPresenter
             get => this.Mark is Line ? null : this.Mark.Stroke;
         }
 
-        public ChartLegendDashes? Dashes { get; set; }
-
-        public bool IsStrokeDashed => this.Dashes.HasValue;
+        public Shape? Edge { get; set; }
+        public double FillOpacity { get; set; } = 1;
+        public ChartPen? Pen { get; set; }
+        public ChartMarker? Marker { get; set; }
+        public Path? Symbol { get; set; }
 
         public ChartLegendItem? Item { get; set; }
 

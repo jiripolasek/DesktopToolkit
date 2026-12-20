@@ -1,9 +1,14 @@
-﻿<Page
+<Page
     x:Class="ChartsPackageConsumer.ChartPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
     <Page.Resources>
+        <Style x:Key="Profiles" TargetType="charts:SpiderChart">
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="LegendHoverEffect" Value="Emphasize" />
+            <Setter Property="SelectionEffect" Value="Emphasize, Outline" />
+        </Style>
         <DataTemplate x:Key="LegendEntry" x:DataType="charts:ChartLegendItem">
             <TextBlock Text="{x:Bind Name, Mode=OneWay}" />
         </DataTemplate>
@@ -26,7 +31,8 @@
             x:Name="Bars"
             Height="140"
             charts:ChartLegend.ItemTemplate="{StaticResource LegendEntry}"
-            charts:ChartSelection.HighlightOnHover="True"
+            charts:ChartSelection.HoverEffect="DimOthers"
+            GridLineVisibility="Visible"
             charts:ChartSelection.Mode="Single"
             Mode="Stacked"
             SegmentCornerRadius="4" />
@@ -34,10 +40,118 @@
         <charts:LineChart
             x:Name="Line"
             Height="140"
-            charts:ChartMotion.IsEnabled="False"
-            charts:ChartSelection.Mode="Extended"
-            charts:ChartSelection.SelectionEffect="Emphasize"
-            charts:ChartSelection.Unit="DataPoint" />
+            AnimationMode="Never"
+            SelectionMode="Extended"
+            SelectionEffect="Emphasize"
+            SelectionUnit="DataPoint" />
         <ContentControl x:Name="ViewportReadout" Content="{x:Bind Line.VisibleViewport, Mode=OneWay}" />
+        <Slider x:Name="Orders" Value="18" />
+        <charts:BarChart x:Name="InlineBars" Height="140" ShowLegend="False" AxisPresentation="Hidden" LegendTapAction="ToggleVisibility">
+            <charts:BarChart.ValueAxisDefinition>
+                <charts:ChartAxis Minimum="0" Maximum="{x:Bind Orders.Value, Mode=OneWay}" BoundsMode="Exact" GridLineVisibility="Collapsed" />
+            </charts:BarChart.ValueAxisDefinition>
+            <charts:BarChart.DataLabel>
+                <charts:ChartLabel Mode="LabelAndValue" Formatter="{x:Bind FormatOrders}" Position="Center" ContrastMode="Light" FontSize="{x:Bind Orders.Value, Mode=OneWay}" ValueFormat="000" />
+            </charts:BarChart.DataLabel>
+            <charts:BarSeries Title="Orders" Key="orders" Fill="Teal" Stroke="Orange" StrokeThickness="2">
+                <charts:BarItem Label="Mon" Key="mon" Value="12" />
+                <charts:BarItem Label="Tue" Key="tue" Value="{x:Bind Orders.Value, Mode=OneWay}" />
+            </charts:BarSeries>
+        </charts:BarChart>
+        <charts:LineChart x:Name="InlineLine" Height="140" ShowLegend="False" AreaFillMode="Baseline" AreaFillBaseline="15" ViewportInteractions="All">
+            <charts:LineSeries
+                Title="Orders"
+                Key="orders"
+                DashStyle="{x:Bind charts:ChartDashStyle.Dotted}"
+                MarkerShape="Diamond"
+                Stroke="Teal"
+                StrokeThickness="3">
+                <charts:LinePoint Timestamp="{x:Bind StartTime}" Y="12" />
+                <charts:LinePoint Key="latest" Timestamp="{x:Bind EndTime}" Y="{x:Bind Orders.Value, Mode=OneWay}" />
+            </charts:LineSeries>
+        </charts:LineChart>
+        <charts:ScatterChart x:Name="InlineScatter" Height="140" ShowLegend="False">
+            <charts:ScatterSeries Title="Orders" Key="orders" Fill="Teal" MarkerShape="Diamond" Stroke="Orange" StrokeThickness="2">
+                <charts:ScatterPoint X="2" Y="12" />
+                <charts:ScatterPoint X="1" Y="{x:Bind Orders.Value, Mode=OneWay}" Key="latest" MarkerShape="Triangle" />
+            </charts:ScatterSeries>
+        </charts:ScatterChart>
+        <charts:SpiderChart
+            x:Name="InlineSpider"
+            Height="140"
+            Palette="{x:Bind charts:ChartPalette.Sunset}"
+            SelectionChanged="OnProfileSelectionChanged"
+            Style="{StaticResource Profiles}">
+            <charts:SpiderSeries Title="Quality" Key="quality" LineColor="Teal">
+                <charts:SpiderPoint Label="A" Value="48" />
+                <charts:SpiderPoint Label="B" Value="72" />
+                <charts:SpiderPoint Label="C" Value="{x:Bind Orders.Value, Mode=OneWay}" />
+            </charts:SpiderSeries>
+        </charts:SpiderChart>
+        <charts:HeatmapChart x:Name="InlineHeat" Height="140" CellAspectRatio="1.5" ValueFormat="0">
+            <charts:HeatmapChart.DataLabel>
+                <charts:ChartLabel Mode="LabelAndValue" />
+            </charts:HeatmapChart.DataLabel>
+            <charts:HeatmapRow Label="Tue">
+                <charts:HeatmapCell ColumnLabel="AM" Value="8" />
+                <charts:HeatmapCell ColumnLabel="PM" Key="orders" Label="Orders" Color="Teal" Value="{x:Bind Orders.Value, Mode=OneWay}" />
+            </charts:HeatmapRow>
+        </charts:HeatmapChart>
+        <charts:FunnelChart x:Name="InlineFunnel" Height="140">
+            <charts:FunnelChart.Series>
+                <charts:FunnelSeries Title="New" Fill="Teal">
+                    <charts:FunnelStage Key="open" Label="Open" Value="64" />
+                    <charts:FunnelStage Key="paid" Label="Paid" Value="{x:Bind Orders.Value, Mode=OneWay}" />
+                </charts:FunnelSeries>
+            </charts:FunnelChart.Series>
+        </charts:FunnelChart>
+        <charts:SankeyChart x:Name="InlineFlow" Height="140"
+                            FeedbackLinkPlacement="Below"
+                            SelectionMode="Single" LinkEndpointOpacity="0.6"
+                NodeLabelPlacement="BetweenNodes" LinkFillMode="Gradient" LinkOpacity="0.4" LinkOpacityMode="FadeMiddle">
+            <charts:SankeyChart.NodeLabel>
+                <charts:ChartLabel Mode="Label" />
+            </charts:SankeyChart.NodeLabel>
+            <charts:SankeyChart.LinkLabel>
+                <charts:ChartLabel Mode="Value" ValueFormat="0' flow'" />
+            </charts:SankeyChart.LinkLabel>
+            <charts:SankeyNode Key="start" Label="Start" Fill="Teal">
+                <charts:SankeyLink Key="delivery" TargetKey="end" Direction="Forward" Value="{x:Bind Orders.Value, Mode=OneWay}" />
+            </charts:SankeyNode>
+            <charts:SankeyNode Key="end" Label="End" Fill="Orange">
+                <charts:SankeyLink Key="retry" TargetKey="start" Direction="Return" Value="3" />
+            </charts:SankeyNode>
+        </charts:SankeyChart>
+        <charts:TreemapChart x:Name="InlineTree" Height="140" RootLabel="Week" IsDrillDownEnabled="True">
+            <charts:HierarchyNode Label="Week" Key="week">
+                <charts:HierarchyNode Label="Tue" Key="tue" Value="{x:Bind Orders.Value, Mode=OneWay}" />
+            </charts:HierarchyNode>
+        </charts:TreemapChart>
+        <charts:IcicleChart x:Name="InlineIcicle" Height="140">
+            <charts:HierarchyNode Label="Orders" Key="orders" Value="42" />
+        </charts:IcicleChart>
+        <charts:SunburstChart x:Name="InlineSunburst" Height="140">
+            <charts:HierarchyNode Label="Orders" Key="orders" Value="42" />
+        </charts:SunburstChart>
+        <charts:DoughnutGraph x:Name="InlinePie" Height="140">
+            <charts:DoughnutSlice Title="Orders" Key="orders" Value="{x:Bind Orders.Value, Mode=OneWay}" Color="Teal" />
+        </charts:DoughnutGraph>
+        <charts:VerticalUsageBar
+            x:Name="InlineMeter"
+            Height="140"
+            Maximum="40"
+            LegendPlacement="Start"
+            charts:ChartLegend.Layout="Vertical"
+            OutlineThickness="{Binding ElementName=Orders, Path=Value}"
+            SelectionMode="Single"
+            ShowLegend="True">
+            <charts:UsageSegment Title="Orders" Value="{x:Bind Orders.Value, Mode=OneWay}" Fill="Teal" />
+        </charts:VerticalUsageBar>
+        <charts:RadialGauge x:Name="InlineGauge" Height="140" Maximum="100" OutlineThickness="{x:Bind Orders.Value, Mode=OneWay}" Value="{x:Bind Orders.Value, Mode=OneWay}">
+            <charts:GaugeBand Label="Normal" Minimum="0" Maximum="60" Color="Teal" />
+        </charts:RadialGauge>
+        <charts:LiveAreaGraph x:Name="InlineHistory" Height="140" MarkerPlacement="Endpoints">
+            <charts:LiveSeries Title="Orders" Color="Teal" />
+        </charts:LiveAreaGraph>
     </StackPanel>
 </Page>

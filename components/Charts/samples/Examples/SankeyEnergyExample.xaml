@@ -6,13 +6,13 @@
     <charts:SankeyChart
         x:Name="EnergyChart"
         Height="310"
-        charts:ChartPalette.Colors="{x:Bind charts:ChartPalette.Papaya}"
-        charts:ChartSelection.Mode="Single"
+        Palette="{x:Bind charts:ChartPalette.Papaya}"
+        SelectionMode="Single"
+        SelectionUnit="Series"
         AutomationProperties.Name="Renewable electricity delivered to homes, offices and transit"
         Data="{x:Bind Energy}"
-        charts:ChartSelection.HighlightOnHover="True"
+        HoverEffect="DimOthers"
         NodeSpacing="24"
         NodeWidth="20"
-        ShowLabels="True"
         ValueFormat="0' MWh'" />
 </Page>

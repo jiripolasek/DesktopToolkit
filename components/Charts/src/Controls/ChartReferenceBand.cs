@@ -23,7 +23,10 @@ public sealed class ChartReferenceBand
     public string? Label { get; }
 
     /// <summary>Gets the fill, drawn at 14% of its opacity. High contrast uses a system outline instead.</summary>
-    public Brush? Fill { get; init; }
+    public Brush? FillBrush { get; init; }
+
+    /// <summary>Gets the chart brush that takes precedence over FillBrush.</summary>
+    public ChartBrush? Fill { get; init; }
 
     /// <summary>Gets optional lower and upper limits on the perpendicular numeric axis.</summary>
     public (double Minimum, double Maximum)? CrossRange
@@ -115,7 +118,7 @@ public sealed class ChartReferenceBand
             var region = new Rectangle
             {
                 Width = width, Height = height, IsHitTestVisible = false,
-                Fill = highContrast ? null : band.Fill ?? owner.Foreground,
+                Fill = highContrast ? null : band.Fill?.CreateBrush(ChartPalette.GetEffectiveColors(owner), owner.ActualTheme) ?? band.FillBrush ?? owner.Foreground,
                 Stroke = highContrast ? owner.Foreground : null, Opacity = highContrast ? 1 : 0.14,
             };
             Canvas.SetLeft(region, x);

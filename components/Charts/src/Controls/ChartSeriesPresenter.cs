@@ -42,11 +42,11 @@ internal sealed class ChartSeriesPresenter
         this._enabledToken = owner.RegisterPropertyChangedCallback(Control.IsEnabledProperty, this.OnEnabledChanged);
     }
 
-    public bool CanHover => this._owner.IsEnabled && ChartSelection.GetHighlightOnHover(this._owner);
+    public bool CanHover => this._owner.IsEnabled && ChartSelection.GetHoverEffect(this._owner) != ChartHighlightEffect.None;
 
     public bool CanSelect => this._owner.IsEnabled && ChartSelection.GetMode(this._owner) != ListViewSelectionMode.None;
 
-    public bool SelectsPoints => ChartSelection.GetUnit(this._owner) != ChartSelectionUnit.Series;
+    public bool SelectsPoints => ChartSelection.EffectiveUnit(this._owner) != ChartSelectionUnit.Series;
 
     internal Control Owner => this._owner;
 
@@ -66,7 +66,7 @@ internal sealed class ChartSeriesPresenter
 
     private void OnEnabledChanged(DependencyObject sender, DependencyProperty property)
     {
-        if (ChartSelection.GetMode(this._owner) != ListViewSelectionMode.None || ChartSeriesVisibility.GetToggleOnLegendTap(this._owner))
+        if (ChartSelection.GetMode(this._owner) != ListViewSelectionMode.None || ChartSeriesVisibility.GetLegendTapAction(this._owner) is ChartLegendTapAction.Isolate or ChartLegendTapAction.ToggleVisibility)
         {
             ChartSelection.Invalidate(this._owner);
         }
@@ -98,8 +98,8 @@ internal sealed class ChartSeriesPresenter
         {
             SpiderChart => true,
             BarChart { InspectionMode: BarChartInspectionMode.Category }
-                when ChartSelection.GetUnit(this._owner) != ChartSelectionUnit.DataPoint => true,
-            LineChart => ChartSelection.GetUnit(this._owner) != ChartSelectionUnit.DataPoint
+                when ChartSelection.EffectiveUnit(this._owner) != ChartSelectionUnit.DataPoint => true,
+            LineChart => ChartSelection.EffectiveUnit(this._owner) != ChartSelectionUnit.DataPoint
                 || this._pointAt?.Invoke(hit, null)?.SeriesKey == seriesKey,
             _ => ChartSelection.KeyAt(this._owner, this.ResolveSeries(hit, position)) == seriesKey,
         };
@@ -188,7 +188,7 @@ internal sealed class ChartSeriesPresenter
             this._owner.Focus(FocusState.Pointer);
         }
 
-        var item = ChartSelection.GetUnit(this._owner) switch
+        var item = ChartSelection.EffectiveUnit(this._owner) switch
         {
             ChartSelectionUnit.Category when point.Index is int column =>
                 ChartSelection.ItemAt(this._owner, ChartSelectionUnit.Category, 0, column),
@@ -209,7 +209,8 @@ internal sealed class ChartSeriesPresenter
 
     public bool SelectSeries(int index, bool focusChart)
     {
-        if (!this.CanSelect || this.SelectsPoints || index < 0 || index >= this._count() || !ChartSeriesVisibility.IsNotHidden(this._owner, index))
+        if (!this.CanSelect || this.SelectsPoints && (focusChart || ChartSeriesVisibility.GetLegendTapAction(this._owner) != ChartLegendTapAction.Select)
+            || index < 0 || index >= this._count() || !ChartSeriesVisibility.IsNotHidden(this._owner, index))
         {
             return false;
         }
@@ -231,7 +232,8 @@ internal sealed class ChartSeriesPresenter
             this._hovered = -1;
         }
 
-        if (this._legend >= 0 && !ChartSeriesVisibility.IsNotHidden(this._owner, this._legend))
+        if (this._legend >= 0 && (ChartLegend.GetHoverEffect(this._owner) == ChartHighlightEffect.None
+            || !ChartSeriesVisibility.IsNotHidden(this._owner, this._legend)))
         {
             this._legend = -1;
         }
@@ -255,20 +257,35 @@ internal sealed class ChartSeriesPresenter
         var count = this._count();
         if (selected >= count && (count > 0 || this._active >= 0))
         {
-            ChartSelection.SetSelectedIndex(this._owner, -1);
+            ChartSelection.GetModel(this._owner).Replace(this._owner, [], ChartSelectionChangeReason.DataRefresh);
             return;
         }
 
         var preview = this.PreviewIndex;
-        var effect = ChartSelection.GetHoverEffect(this._owner);
+        var effect = this._legend >= 0 ? ChartLegend.GetHoverEffect(this._owner) : ChartSelection.GetHoverEffect(this._owner);
+        // LinkHighlight is independent of local plot hover.
+        if (preview >= 0 && preview == this._linked && effect == ChartHighlightEffect.None)
+        {
+            effect = ChartHighlightEffect.DimOthers;
+        }
+
+        bool dim;
+        bool emphasize;
         if (preview < 0 || preview >= count || effect == ChartHighlightEffect.None)
         {
             preview = selected < count ? selected : -1;
-            effect = ChartSelection.GetSelectionEffect(this._owner);
+            var selection = ChartSelection.GetSelectionEffect(this._owner);
+            dim = (selection & ChartSelectionEffect.DimOthers) != 0;
+            emphasize = (selection & ChartSelectionEffect.Emphasize) != 0;
+        }
+        else
+        {
+            dim = effect is ChartHighlightEffect.DimOthers or ChartHighlightEffect.EmphasizeAndDimOthers;
+            emphasize = effect is ChartHighlightEffect.Emphasize or ChartHighlightEffect.EmphasizeAndDimOthers;
         }
 
-        var active = effect is ChartHighlightEffect.DimOthers or ChartHighlightEffect.EmphasizeAndDimOthers ? preview : -1;
-        var strong = effect is ChartHighlightEffect.Emphasize or ChartHighlightEffect.EmphasizeAndDimOthers ? preview : -1;
+        var active = dim ? preview : -1;
+        var strong = emphasize ? preview : -1;
         if (active != this._active || this._active >= 0 && this._owner is (LineChart or BarChart or ScatterChart))
         {
             this._active = active;
@@ -300,7 +317,7 @@ internal sealed class ChartSeriesPresenter
         {
             if (args.Key == VirtualKey.Escape && ChartSelection.GetSelectedItem(this._owner) is not null)
             {
-                ChartSelection.Clear(this._owner);
+                ChartSelection.GetModel(this._owner).Replace(this._owner, [], ChartSelectionChangeReason.UserInteraction);
                 args.Handled = true;
             }
 
@@ -334,7 +351,7 @@ internal sealed class ChartSeriesPresenter
         this.ClearHover();
         if (current < 0)
         {
-            ChartSelection.Clear(this._owner);
+            ChartSelection.GetModel(this._owner).Replace(this._owner, [], ChartSelectionChangeReason.UserInteraction);
         }
         else
         {

@@ -18,7 +18,8 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 [TemplateVisualState(Name = "LegendAbove", GroupName = "LegendStates")]
 [TemplateVisualState(Name = "LegendStart", GroupName = "LegendStates")]
 [TemplateVisualState(Name = "LegendBeside", GroupName = "LegendStates")]
-public sealed partial class SpiderChart : Control
+[Microsoft.UI.Xaml.Markup.ContentProperty(Name = nameof(Series))]
+public sealed partial class SpiderChart : LegendChartBase
 {
     /// <summary>Identifies the <see cref="Data"/> dependency property.</summary>
     public static readonly DependencyProperty DataProperty = DependencyProperty.Register(
@@ -27,10 +28,6 @@ public sealed partial class SpiderChart : Control
     /// <summary>Identifies the <see cref="RingCount"/> dependency property.</summary>
     public static readonly DependencyProperty RingCountProperty = DependencyProperty.Register(
         nameof(RingCount), typeof(int), typeof(SpiderChart), new PropertyMetadata(4, OnChartChanged));
-
-    /// <summary>Identifies the <see cref="ShowAreaFill"/> dependency property.</summary>
-    public static readonly DependencyProperty ShowAreaFillProperty = DependencyProperty.Register(
-        nameof(ShowAreaFill), typeof(bool), typeof(SpiderChart), new PropertyMetadata(true, OnChartChanged));
 
     /// <summary>Identifies the <see cref="ShowLegend"/> dependency property.</summary>
     public static readonly DependencyProperty ShowLegendProperty = DependencyProperty.Register(
@@ -56,19 +53,25 @@ public sealed partial class SpiderChart : Control
         set => this.SetValue(RingCountProperty, value);
     }
 
-    /// <summary>Gets or sets whether to fill complete polygons.</summary>
-    public bool ShowAreaFill
-    {
-        get => (bool)this.GetValue(ShowAreaFillProperty);
-        set => this.SetValue(ShowAreaFillProperty, value);
-    }
-
     /// <summary>Gets or sets whether to show the series legend.</summary>
     public bool ShowLegend
     {
         get => (bool)this.GetValue(ShowLegendProperty);
         set => this.SetValue(ShowLegendProperty, value);
     }
+
+    /// <summary>Identifies the <see cref="AxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty AxisDefinitionProperty = DependencyProperty.Register(
+        nameof(AxisDefinition), typeof(ChartAxis), typeof(SpiderChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
+    /// <summary>Bindable axis settings. When set, these take precedence over <see cref="AxisOptions"/>.</summary>
+    public ChartAxis? AxisDefinition
+    {
+        get => (ChartAxis?)this.GetValue(AxisDefinitionProperty);
+        set => this.SetValue(AxisDefinitionProperty, value);
+    }
+
+    internal ChartAxisOptions? EffectiveAxisOptions => this.AxisDefinition?.Snapshot ?? this.AxisOptions;
 
     /// <summary>Gets or sets presentation options for the spokes, grid rings, and axis labels.</summary>
     public ChartAxisOptions? AxisOptions
@@ -117,14 +120,21 @@ public sealed partial class SpiderChart : Control
         return new SpiderAutomationPeer(this);
     }
 
+    private static void OnAxisDefinitionChanged(Control owner, DependencyProperty property)
+    {
+        var chart = (SpiderChart)owner;
+        chart._presenter?.ClearInspection();
+        chart._presenter?.Render();
+    }
+
     private static void OnChartChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var chart = (SpiderChart)sender;
         var presenter = chart._presenter;
         if (args.Property == DataProperty)
         {
-            ChartSelection.OnDataChanged(chart, args.OldValue, args.NewValue);
-            if (chart.Data is null || !ChartInteractionGroup.HasPreview(chart))
+            chart.UpdateSource((SpiderChartData?)args.OldValue);
+            if (chart.EffectiveData is null || !ChartInteractionGroup.HasPreview(chart))
             {
                 presenter?.ClearInspection();
             }
@@ -147,7 +157,8 @@ public sealed partial class SpiderChart : Control
 
         protected override string GetNameCore()
         {
-            return base.GetNameCore() is { Length: > 0 } name ? name : WinUIResourceStrings.Get("SpiderChartName");
+            var name = base.GetNameCore();
+            return string.IsNullOrWhiteSpace(name) ? WinUIResourceStrings.Get("SpiderChartName") : name;
         }
     }
 }

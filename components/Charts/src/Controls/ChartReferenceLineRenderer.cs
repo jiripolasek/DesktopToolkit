@@ -12,6 +12,7 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 internal static class ChartReferenceLineRenderer
 {
     public static void Draw(
+        Control owner,
         Canvas plot,
         Rect bounds,
         ChartScale scale,
@@ -37,22 +38,22 @@ internal static class ChartReferenceLineRenderer
 
             var fraction = scale.Normalize(value);
             var coordinate = vertical ? bounds.Left + fraction * bounds.Width : bounds.Bottom - fraction * bounds.Height;
+            var pen = reference.Pen ?? ChartPen.Default;
+            var stroke = highContrast ? foreground : pen.Brush?.CreateBrush(ChartPalette.GetEffectiveColors(owner), owner.ActualTheme)
+                ?? (pen.Color is { } color ? new SolidColorBrush(color) : reference.Stroke);
             var line = new Line
             {
                 X1 = vertical ? coordinate : bounds.Left,
                 X2 = vertical ? coordinate : bounds.Right,
                 Y1 = vertical ? bounds.Top : coordinate,
                 Y2 = vertical ? bounds.Bottom : coordinate,
-                Stroke = highContrast ? foreground : reference.Stroke ?? foreground,
-                StrokeThickness = reference.StrokeThickness,
-                Opacity = highContrast || reference.Stroke is not null ? 1 : 0.78,
+                Stroke = stroke ?? foreground,
+                StrokeThickness = pen.Thickness ?? reference.StrokeThickness,
+                Opacity = highContrast || stroke is not null ? 1 : 0.78,
                 IsHitTestVisible = false,
                 Clip = new RectangleGeometry { Rect = bounds },
             };
-            if (reference.IsStrokeDashed)
-            {
-                line.StrokeDashArray = [4, 3];
-            }
+            pen.ApplyPattern(line, ChartDashStyle.ReferenceLine);
 
             plot.Children.Add(line);
             if (!string.IsNullOrWhiteSpace(reference.Label))

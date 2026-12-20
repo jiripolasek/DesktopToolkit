@@ -10,7 +10,7 @@ internal readonly record struct HeatmapLayout(double Left, double Top, double Wi
 {
     public bool IsValid => this.Width > 0 && this.Height > 0;
 
-    public static HeatmapLayout Create(HeatmapChartData data, double width, double height, double left, double top, double gap, bool square)
+    public static HeatmapLayout Create(HeatmapChartData data, double width, double height, double left, double top, double gap, double aspectRatio)
     {
         var availableWidth = width - left;
         var availableHeight = height - top;
@@ -18,9 +18,16 @@ internal readonly record struct HeatmapLayout(double Left, double Top, double Wi
         gap = double.IsFinite(gap) ? Math.Clamp(gap, 0, pitch / 2) : 0;
         var cellWidth = (availableWidth + gap) / data.ColumnCount - gap;
         var cellHeight = (availableHeight + gap) / data.RowCount - gap;
-        if (square)
+        if (double.IsFinite(aspectRatio) && aspectRatio > 0)
         {
-            cellWidth = cellHeight = Math.Min(cellWidth, cellHeight);
+            if (cellWidth / cellHeight > aspectRatio)
+            {
+                cellWidth = cellHeight * aspectRatio;
+            }
+            else
+            {
+                cellHeight = cellWidth / aspectRatio;
+            }
             var plotWidth = (cellWidth + gap) * data.ColumnCount - gap;
             var plotHeight = (cellHeight + gap) * data.RowCount - gap;
             left += (availableWidth - plotWidth) / 2;

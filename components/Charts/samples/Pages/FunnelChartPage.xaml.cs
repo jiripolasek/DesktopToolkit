@@ -11,6 +11,8 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Pages;
 
 public sealed partial class FunnelChartPage : Page
 {
+    private FunnelStageShape Shape(bool taper) => taper ? FunnelStageShape.Tapered : FunnelStageShape.Rectangle;
+
     public FunnelChartData Conversion { get; } = new(
         new("Site visits", 24000), new("Trial starts", 7200), new("Accounts created", 3900), new("Activated trials", 1260),
         new("Paid", 720));
@@ -30,21 +32,28 @@ public sealed partial class FunnelChartPage : Page
         return $"{name}: {stage.Value:N0}\n{rate}";
     }
 
+    private ChartLabelMode GetLabelMode(bool show) => show ? ChartLabelMode.LabelAndValue : ChartLabelMode.None;
+
     public FunnelChartPage()
     {
         this.InitializeComponent();
-        ChartSelection.GetModel(this.Diagram).SelectionChanged += (_, _) =>
+        this.InlineExample.UseEmbeddedSource(typeof(Examples.InlineFunnelChartExample));
+        this.Diagram.SelectionChanged += (_, _) =>
         {
-            var index = ChartSelection.GetSelectedIndex(this.Diagram);
+            var index = this.Diagram.SelectedIndex;
             this.StageDetails.Text = index < 0 ? string.Empty : this.DescribeStage(index);
         };
-        ChartContextMenu.SetProvider(this.Diagram, ChartDetailsMenuProvider.Instance);
-        ChartContextMenu.SetProvider(this.CohortFlow, ChartDetailsMenuProvider.Instance);
+        this.Diagram.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.CohortFlow.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.FlowExample.Xaml = """
                                 <StackPanel Spacing="8">
-                                    <charts:FunnelChart x:Name="Diagram" charts:ChartSelection.Mode="Single" Height="318" Data="{x:Bind Conversion}" ValueFormat="N0"
-                                        StageAlignment="Left" IsTapered="True" StageSpacing="6" StageCornerRadius="6" ShowLabels="True"
-                                        AutomationProperties.Name="Trial to paid subscription conversion stages" />
+                                    <charts:FunnelChart x:Name="Diagram" SelectionMode="Single" Height="318" Data="{x:Bind Conversion}" ValueFormat="N0"
+                                        StageAlignment="Left" StageShape="Tapered" StageSpacing="6" StageCornerRadius="6"
+                                        AutomationProperties.Name="Trial to paid subscription conversion stages">
+                                        <charts:FunnelChart.DataLabel>
+                                            <charts:ChartLabel Mode="LabelAndValue" />
+                                        </charts:FunnelChart.DataLabel>
+                                    </charts:FunnelChart>
                                     <TextBlock x:Name="StageDetails" TextWrapping="Wrap" />
                                 </StackPanel>
                                 """;
@@ -68,17 +77,17 @@ public sealed partial class FunnelChartPage : Page
                                   public FunnelChartPage()
                                   {
                                       InitializeComponent();
-                                      ChartSelection.GetModel(this.Diagram).SelectionChanged += (_, _) =>
+                                      this.Diagram.SelectionChanged += (_, _) =>
                                       {
-                                          var index = ChartSelection.GetSelectedIndex(this.Diagram);
+                                          var index = this.Diagram.SelectedIndex;
                                           this.StageDetails.Text = index < 0 ? string.Empty : this.DescribeStage(index);
                                       };
                                   }
                                   """;
         this.CohortExample.Xaml = """
                                   <charts:FunnelChart Height="290" Data="{x:Bind SupportRequests}" Presentation="Flow"
-                                      charts:ChartPalette.Colors="{x:Bind SupportColors}"
-                                      charts:ChartLegend.HighlightOnHover="True" ValueFormat="N0" />
+                                      Palette="{x:Bind SupportColors}"
+                                      LegendHoverEffect="DimOthers" ValueFormat="N0" />
                                   """;
         this.CohortExample.CSharp = """
                                     public ChartColorSet SupportColors { get; } = ChartPalette.Papaya;

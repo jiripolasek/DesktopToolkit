@@ -36,7 +36,7 @@ internal sealed class ChartInspectorMotion
     {
         var target = Clamp(destination, limits);
         var duration = ChartInspection.GetTransitionDuration(this._owner);
-        if (duration <= TimeSpan.Zero || !this._settings.AnimationsEnabled || !ChartMotion.GetIsEnabled(this._owner))
+        if (duration <= TimeSpan.Zero || !ChartMotion.AllowsAnimations(this._owner, this._settings.AnimationsEnabled))
         {
             this._target = target;
             this.Finish();
@@ -80,7 +80,7 @@ internal sealed class ChartInspectorMotion
         }
 
         var remaining = 1 - Stopwatch.GetElapsedTime(this._startedAt) / this._duration;
-        if (remaining <= 0 || ChartInspection.GetTransitionDuration(this._owner) <= TimeSpan.Zero || !this._settings.AnimationsEnabled || !ChartMotion.GetIsEnabled(this._owner))
+        if (remaining <= 0 || ChartInspection.GetTransitionDuration(this._owner) <= TimeSpan.Zero || !ChartMotion.AllowsAnimations(this._owner, this._settings.AnimationsEnabled))
         {
             this.Finish();
             return;

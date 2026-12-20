@@ -240,7 +240,7 @@ $report = Join-Path $validation 'smoke-results.json'
     -AssetsPath $assetsPath -OutputLog $report -Run {
     param($report)
     try {
-        Invoke-Check $devExe.FullName @('--smoke-test', ('"' + $report + '"')) -TimeoutSeconds 180
+        Invoke-Check $devExe.FullName @('--smoke-test', ('"' + $report + '"')) -TimeoutSeconds 360
         $results = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
         if (!$results.Passed -or !$results.Checks.Count) { throw "The package smoke checks failed. See $report." }
         Write-Host "Passed $($results.Checks.Count) chart smoke checks."

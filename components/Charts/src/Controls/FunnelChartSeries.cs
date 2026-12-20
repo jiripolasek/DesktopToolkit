@@ -9,6 +9,9 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Measurements for one cohort across the ordered stages of a funnel.</summary>
 public sealed class FunnelChartSeries
 {
+    /// <summary>Gets the fill that takes precedence over the existing brush or color.</summary>
+    public ChartBrush? Fill { get; init; }
+
     /// <summary>Gets the optional appearance overrides for this series.</summary>
     public ChartAppearance? Appearance { get; init; }
 

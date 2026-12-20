@@ -41,7 +41,7 @@ internal sealed class BarChartPresenter
         this._inspector = new ChartInspectorPresenter(
             owner, plot, popup, () => this._groups?.Length ?? this._marks.Count, this.HitTest, this.ReadSelection, this.HighlightSelection,
             details, readContext: this.ReadContext,
-            series: new(owner, () => owner.Data?.Series.Count ?? 0, this.HighlightLegendSeries, (_, _) => this._marks[this._hoveredMark].Series,
+            series: new(owner, () => owner.EffectiveData?.Series.Count ?? 0, this.HighlightLegendSeries, (_, _) => this._marks[this._hoveredMark].Series,
                 (hit, pointer) =>
                 {
                     var mark = this._marks[pointer.HasValue ? this._hoveredMark : this._groups?[hit][0] ?? hit];
@@ -74,7 +74,7 @@ internal sealed class BarChartPresenter
         this._marks.Clear();
         this._groups = null;
 
-        var data = this._owner.Data;
+        var data = this._owner.EffectiveData;
         if (data is null || data.Categories.Count == 0 || data.Series.Count == 0)
         {
             this.RebuildLegend(null, []);
@@ -89,9 +89,11 @@ internal sealed class BarChartPresenter
         var brushes = new Brush[data.Series.Count];
         for (var index = 0; index < brushes.Length; index++)
         {
+            var series = data.Series[index];
+            var style = ChartPalette.Resolve(this._owner, series.Appearance);
             brushes[index] = highContrast
                 ? new SolidColorBrush(this._uiSettings.UIElementColor(index % 2 == 0 ? UIElementType.Highlight : UIElementType.WindowText))
-                : data.Series[index].Brush ?? ChartPalette.Resolve(this._owner, data.Series[index].Appearance).CreateBrush(palette, index, theme, horizontal);
+                : series.Fill?.CreateBrush(style.Palette ?? palette, theme) ?? series.Brush ?? style.CreateBrush(palette, index, theme, horizontal);
         }
 
         this._outline = highContrast
@@ -113,19 +115,17 @@ internal sealed class BarChartPresenter
         var visible = ChartSeriesVisibility.VisibleIndices(this._owner, data.Series.Count);
         var segments = BarChartSegments.CreateVisible(data, mode, visible);
         var axisLength = horizontal ? width : height;
-        var valueAxis = this._owner.ValueAxis;
-        var categoryAxis = this._owner.CategoryAxis;
+        var valueAxis = this._owner.EffectiveValueAxis;
+        var categoryAxis = this._owner.EffectiveCategoryAxis;
         var scale = percent
             ? ChartScale.Percent
-            : valueAxis?.ScaleMode == ChartScaleMode.Exact
-            ? ChartScale.ForAxis(segments.Minimum, segments.Maximum, (int)Math.Clamp(axisLength / 52, 2, 6), valueAxis)
             : ChartScale.ForBars(
                 segments.Minimum, segments.Maximum, valueAxis?.Minimum ?? this._owner.Minimum, valueAxis?.Maximum ?? this._owner.Maximum,
-                (int)Math.Clamp(axisLength / 52, 2, 6));
+                (int)Math.Clamp(axisLength / 52, 2, 6), valueAxis?.BoundsMode ?? ChartAxisBoundsMode.Automatic);
         var presentation = ChartAxisAppearance.GetPresentation(this._owner);
         var showLabels = presentation != ChartAxisPresentation.Hidden;
         var showLines = presentation == ChartAxisPresentation.Standard;
-        var showGrid = showLines && (valueAxis?.ShowGridLines ?? this._owner.ShowGrid);
+        var showGrid = showLines && (valueAxis?.ShowGridLines ?? this._owner.GridLineVisibility != ChartGridLineVisibility.Collapsed);
         var showBaseline = showLines && valueAxis?.ShowAxisLine != false && scale.Ticks.Contains(0d);
         var tickLabels = !showLabels || valueAxis?.ShowLabels == false
             ? []
@@ -167,7 +167,7 @@ internal sealed class BarChartPresenter
         this.DrawBars(data, segments.Items, layout, scale, brushes, highContrast, showBaseline, previous);
         this.DrawSelectedSeries(highContrast);
         ChartReferenceLineRenderer.Draw(
-            this._plot, bounds, scale, valueAxis?.ReferenceLines, horizontal, highContrast ? this._outline : this._owner.Foreground,
+            this._owner, this._plot, bounds, scale, valueAxis?.ReferenceLines, horizontal, highContrast ? this._outline : this._owner.Foreground,
             this._owner.FontFamily, highContrast);
         this._plot.Children.Add(this._selection);
         this.BuildInspectionGroups();
@@ -191,7 +191,8 @@ internal sealed class BarChartPresenter
     private void DrawSelectedSeries(bool highContrast)
     {
         var outlines = new Canvas { IsHitTestVisible = false };
-        var brush = ChartSelection.ContrastBrush(this._owner, highContrast);
+        var brush = ChartSelection.SelectionBrush(this._owner, highContrast);
+        var pen = ChartSelection.Pen(this._owner, highContrast);
         var backdrop = highContrast ? new SolidColorBrush(this._uiSettings.UIElementColor(UIElementType.Window)) : null;
         foreach (var mark in this._marks)
         {
@@ -201,7 +202,7 @@ internal sealed class BarChartPresenter
                 continue;
             }
 
-            var inset = mark.Visual.Background is null ? mark.Visual.BorderThickness.Left : 0;
+            var inset = mark.Fill is null ? ChartBorder.Width(mark.Visual) : 0;
             var bounds = mark.Bounds;
             var offset = Math.Min(inset, Math.Max(0, Math.Min(bounds.Width, bounds.Height) / 2 - 1));
             var outline = new Border
@@ -209,9 +210,11 @@ internal sealed class BarChartPresenter
                 Width = bounds.Width - 2 * offset,
                 Height = bounds.Height - 2 * offset,
                 BorderBrush = brush,
-                BorderThickness = new Thickness(2),
-                CornerRadius = mark.Visual.CornerRadius,
+                BorderThickness = new Thickness(pen?.Thickness ?? 2),
+                CornerRadius = ChartBorder.Inset(mark.Visual.CornerRadius, offset),
             };
+            ChartBorder.ApplyPen(outline, pen);
+            ChartBorder.Layout(outline, outline.Width, outline.Height);
             if (backdrop is not null)
             {
                 outline.Child = new Border { BorderBrush = backdrop, BorderThickness = new Thickness(1) };
@@ -259,7 +262,7 @@ internal sealed class BarChartPresenter
     {
         this._hoveredMark = -1;
         var mode = this._owner.InspectionMode;
-        var unit = ChartSelection.GetUnit(this._owner);
+        var unit = ChartSelection.EffectiveUnit(this._owner);
         if (unit == ChartSelectionUnit.DataPoint || unit == ChartSelectionUnit.Category && mode == BarChartInspectionMode.Series
             || mode is not (BarChartInspectionMode.Category or BarChartInspectionMode.Series))
         {
@@ -307,23 +310,23 @@ internal sealed class BarChartPresenter
         {
             var mark = this._marks[index];
             return new ChartInspectionItem(
-                GetAnchor(mark), (ChartInspectionRow[])[new(mark.Description, mark.Visual.Background, mark.Visual.BorderBrush)]);
+                GetAnchor(mark), (ChartInspectionRow[])[new(mark.Description, mark.Fill, mark.Visual.BorderBrush)]);
         }
 
-        var data = this._owner.Data!;
+        var data = this._owner.EffectiveData!;
         var group = this._groups[index];
         var first = this._marks[group[0]];
         var byCategory = this._owner.InspectionMode == BarChartInspectionMode.Category;
         var rows = new ChartInspectionRow[group.Length + 1];
         rows[0] = byCategory
             ? new(data.Categories[first.Category])
-            : new(data.Series[first.Series].Name, first.Visual.Background, first.Visual.BorderBrush);
+            : new(data.Series[first.Series].Name, first.Fill, first.Visual.BorderBrush);
         for (var row = 0; row < group.Length; row++)
         {
             var mark = this._marks[group[row]];
             var label = byCategory ? data.Series[mark.Series].Name : data.Categories[mark.Category];
             rows[row + 1] = new(
-                WinUIResourceStrings.FormatDefault("LabelValueFormat", label, mark.ValueText), byCategory ? mark.Visual.Background : null, byCategory ? mark.Visual.BorderBrush : null);
+                WinUIResourceStrings.FormatDefault("LabelValueFormat", label, mark.ValueText), byCategory ? mark.Fill : null, byCategory ? mark.Visual.BorderBrush : null);
         }
 
         var anchor = this._hoveredMark >= 0 && this._groupByMark[this._hoveredMark] == index ? this._marks[this._hoveredMark] : first;
@@ -351,17 +354,14 @@ internal sealed class BarChartPresenter
         }
     }
 
-    private ChartContextValue[] ReadContext(int index)
+    private ChartDataPoint[] ReadContext(int index)
     {
-        var data = this._owner.Data!;
         return this._groups is null ? [ReadMark(index)] : this._groups[index].Select(ReadMark).ToArray();
 
-        ChartContextValue ReadMark(int markIndex)
+        ChartDataPoint ReadMark(int markIndex)
         {
             var mark = this._marks[markIndex];
-            var series = data.Series[mark.Series];
-            return new ChartContextValue(
-                series.Name, series.Values[mark.Category], series, mark.Series, mark.Category, Category: data.Categories[mark.Category]);
+            return ChartDataPoint.At(this._owner, mark.Series, mark.Category)!;
         }
     }
 
@@ -411,6 +411,10 @@ internal sealed class BarChartPresenter
             ? this._outline
             : ChartAxisAppearance.GetLineBrush(this._owner) ?? this._outline;
         var gridBrush = ChartAxisAppearance.GetGridLineBrush(this._owner) ?? this._owner.BorderBrush;
+        var axisPen = this._accessibility.HighContrast ? null : ChartAxisAppearance.GetLinePen(this._owner);
+        var gridPen = this._accessibility.HighContrast ? null : ChartAxisAppearance.GetGridLinePen(this._owner);
+        baselineBrush = axisPen?.GetBrush(this._owner, baselineBrush ?? this._owner.Foreground) ?? baselineBrush;
+        gridBrush = gridPen?.GetBrush(this._owner, gridBrush) ?? gridBrush;
         for (var index = 0; index < scale.Ticks.Count; index++)
         {
             var tick = scale.Ticks[index];
@@ -418,17 +422,20 @@ internal sealed class BarChartPresenter
             var baseline = tick == 0;
             if (baseline ? showBaseline : showGrid)
             {
-                this._plot.Children.Add(
-                    new Line
-                    {
-                        X1 = layout.Horizontal ? value : bounds.Left,
-                        X2 = layout.Horizontal ? value : bounds.Right,
-                        Y1 = layout.Horizontal ? bounds.Top : value,
-                        Y2 = layout.Horizontal ? bounds.Bottom : value,
-                        Stroke = baseline ? baselineBrush : gridBrush,
-                        Opacity = baseline ? 1 : 0.85,
-                        IsHitTestVisible = false,
-                    });
+                var pen = baseline ? axisPen : gridPen;
+                var guide = new Line
+                {
+                    X1 = layout.Horizontal ? value : bounds.Left,
+                    X2 = layout.Horizontal ? value : bounds.Right,
+                    Y1 = layout.Horizontal ? bounds.Top : value,
+                    Y2 = layout.Horizontal ? bounds.Bottom : value,
+                    Stroke = baseline ? baselineBrush : gridBrush,
+                    StrokeThickness = pen?.Thickness ?? 1,
+                    Opacity = baseline || pen?.Brush is not null || pen?.Color is not null ? 1 : 0.85,
+                    IsHitTestVisible = false,
+                };
+                pen?.ApplyPattern(guide);
+                this._plot.Children.Add(guide);
             }
 
             if (labels.Length == 0)
@@ -541,16 +548,18 @@ internal sealed class BarChartPresenter
 
             var series = data.Series[segment.Series];
             var identity = new BarIdentity(
-                ItemIdentity.Create(data, data.CategoryKeys?[segment.Category], segment.Category),
-                ItemIdentity.Create(data, series.Key, segment.Series));
+                ItemIdentity.Create(this._owner.ItemSourceIdentity, data.CategoryKeys?[segment.Category], segment.Category),
+                ItemIdentity.Create(this._owner.ItemSourceIdentity, series.Key, segment.Series));
             var bar = previous.GetValueOrDefault(identity) ?? new Border();
             var rule = highContrast ? null : ChartPalette.GetAppearanceSelector(this._owner)?.Invoke(
                 new ChartContextValue(series.Name, segment.Value, series, segment.Series, segment.Category, Category: data.Categories[segment.Category]));
-            var style = ChartAppearance.Resolve(ChartPalette.Resolve(this._owner, series.Appearance), rule);
-            var brush = rule is { FillColor: not null } or { Palette: not null } or { PaletteIndex: not null }
+            var item = highContrast ? default : series.ItemStyles?[segment.Category];
+            var local = ChartAppearance.Resolve(rule, item?.Appearance);
+            var style = ChartAppearance.Resolve(ChartPalette.Resolve(this._owner, series.Appearance).WithSeriesStroke(series.Stroke), local);
+            var brush = item?.Fill ?? (local is { Fill: not null } or { FillColor: not null } or { Palette: not null } or { PaletteIndex: not null }
                 ? style.CreateBrush(ChartPalette.GetEffectiveColors(this._owner), segment.Series, this._owner.ActualTheme, layout.Horizontal)
-                : brushes[segment.Series];
-            this.UpdateBarBrushes(bar, brush, highContrast, segment.Series, style);
+                : brushes[segment.Series]);
+            this.UpdateBarBrushes(bar, brush, highContrast, segment.Series, style, series.Stroke);
             bar.Opacity = ChartSelection.Opacity(this._owner, segment.Series, this._highlightedLegendSeries);
             var radius = stacked ? Math.Min(cornerRadius, Math.Min(length, thickness) / 2) : 2;
             var startRadius = start != baseline && (!outerOnly || startsStack) ? radius : 0;
@@ -561,6 +570,10 @@ internal sealed class BarChartPresenter
 
             bar.Width = layout.Horizontal ? length : thickness;
             bar.Height = layout.Horizontal ? thickness : length;
+            ChartBorder.ApplyPen(bar, highContrast ? null : style.OutlinePen);
+            ChartBorder.Layout(bar, bar.Width, bar.Height);
+            var interior = bar.Background;
+            ChartBorder.ApplyOpacity(bar, highContrast ? null : style.FillOpacity);
             var x = layout.Horizontal ? start : layout.Bounds.Left + offset;
             var y = layout.Horizontal ? layout.Bounds.Top + offset : start;
             Canvas.SetLeft(bar, x);
@@ -572,12 +585,18 @@ internal sealed class BarChartPresenter
             }
 
             var description = WinUIResourceStrings.FormatDefault("BarDescriptionFormat", data.Categories[segment.Category], series.Name, valueText);
-            AutomationProperties.SetName(bar, description);
+            var source = this._owner.AutomationFormatter is not null || this._owner.DataLabel?.Formatter is not null
+                ? ChartDataPoint.At(this._owner, segment.Series, segment.Category) : null;
+            AutomationProperties.SetName(bar, this._owner.AutomationFormatter?.Invoke(source!, description) ?? description);
             this._plot.Children.Add(bar);
-            this._markLabels.Label(style.LabelPosition, new Rect(x, y, bar.Width, bar.Height), layout.Bounds, valueText);
+            var labels = this._owner.DataLabel;
+            var caption = labels is null ? valueText : labels.Caption(data.Categories[segment.Category],
+                labels.ValueFormat is null ? valueText : ChartInspectorPresenter.FormatValue(segment.Value, labels.ValueFormat), source);
+            this._markLabels.Label(labels, new Rect(x, y, bar.Width, bar.Height), layout.Bounds, caption,
+                style.LabelPosition, fill: highContrast ? null : ChartBorder.Fill(bar));
             this._marks.Add(
                 new BarMark(
-                    identity, bar, new Rect(x, y, bar.Width, bar.Height), segment.Category, segment.Series, valueText, description));
+                    identity, bar, interior, new Rect(x, y, bar.Width, bar.Height), segment.Category, segment.Series, valueText, description));
         }
 
         double ValuePosition(double value)
@@ -615,10 +634,26 @@ internal sealed class BarChartPresenter
             var series = data!.Series[index];
             var outlined = highContrast && index % 4 >= 2;
             var fill = outlined ? new SolidColorBrush(this._uiSettings.UIElementColor(UIElementType.Window)) : brushes[index];
-            var text = showValues && series.Values.LastOrDefault(static value => value.HasValue) is double value
-                ? this.FormatValue(value)
-                : null;
+            string? text = null;
+            if (showValues)
+            {
+                for (var last = series.Values.Count - 1; last >= 0; last--)
+                {
+                    if (series.Values[last] is double value)
+                    {
+                        text = this.FormatValue(value);
+                        text = this._owner.LegendValueFormatter?.Invoke(ChartDataPoint.At(this._owner, index, last)!, text) ?? text;
+                        break;
+                    }
+                }
+            }
+
             entries[index] = new(series.Name, fill, text, outlined ? brushes[index] : null);
+            if (!highContrast)
+            {
+                var style = ChartPalette.Resolve(this._owner, series.Appearance).WithSeriesStroke(series.Stroke);
+                entries[index] = entries[index].WithPaint(this._owner, style, series.Stroke);
+            }
         }
 
         ChartLegendSource.For(this._owner).Update(ChartLegendSwatch.Box, entries, this.HighlightLegendSeries);
@@ -634,13 +669,14 @@ internal sealed class BarChartPresenter
         }
     }
 
-    private void UpdateBarBrushes(Border bar, Brush brush, bool highContrast, int index, ChartAppearance appearance)
+    private void UpdateBarBrushes(Border bar, Brush brush, bool highContrast, int index, ChartAppearance appearance, Brush? stroke)
     {
         var outlined = highContrast && index % 4 >= 2;
         bar.HighContrastAdjustment = highContrast ? ElementHighContrastAdjustment.None : ElementHighContrastAdjustment.Application;
         if (!highContrast)
         {
-            var paint = appearance.Paint(this._owner, brush);
+            var style = appearance.FillOpacity is < 1 ? appearance with { FillOpacity = null } : appearance;
+            var paint = style.Paint(this._owner, brush, seriesStroke: stroke);
             bar.Background = paint.Fill;
             bar.BorderBrush = paint.Stroke;
             bar.BorderThickness = new Thickness(paint.Width);
@@ -697,9 +733,9 @@ internal sealed class BarChartPresenter
         }
     }
 
-    private readonly record struct ItemIdentity(BarChartData? Snapshot, string? Key, int Index)
+    private readonly record struct ItemIdentity(object? Snapshot, string? Key, int Index)
     {
-        public static ItemIdentity Create(BarChartData data, string? key, int index)
+        public static ItemIdentity Create(object data, string? key, int index)
         {
             return key is null ? new(data, null, index) : new(null, key, 0);
         }
@@ -710,6 +746,7 @@ internal sealed class BarChartPresenter
     private sealed record BarMark(
         BarIdentity Identity,
         Border Visual,
+        Brush? Fill,
         Rect Bounds,
         int Category,
         int Series,

@@ -10,6 +10,8 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Pages;
 
 public sealed partial class SpiderChartPage : Page
 {
+    private ChartFillMode PolygonFill(bool fill) => fill ? ChartFillMode.Filled : ChartFillMode.OutlineOnly;
+
     public SpiderChartData ComparisonData { get; } = new(
     [
         new("Battery", 0, 20) { ValueFormat = "0' hours'" },
@@ -23,6 +25,7 @@ public sealed partial class SpiderChartPage : Page
     public SpiderChartPage()
     {
         this.InitializeComponent();
+        this.InlineExample.UseEmbeddedSource(typeof(Examples.InlineSpiderChartExample));
         this.BuildsExample.UseEmbeddedSource(typeof(Examples.SpiderBuildsExample));
         this.ActivityExample.UseEmbeddedSource(typeof(Examples.SpiderActivityExample));
         this.Spoke.ItemsSource = this.ComparisonData.Axes.Select(axis => axis.Name).ToArray();
@@ -38,7 +41,7 @@ public sealed partial class SpiderChartPage : Page
             }
         };
         this.Spoke.SelectedIndex = 0;
-        ChartContextMenu.SetProvider(this.ComparisonChart, ChartDetailsMenuProvider.Instance);
+        this.ComparisonChart.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.ComparisonExample.Xaml = """
                                       <charts:SpiderChart Height="340" Data="{x:Bind ComparisonData}" />
                                       """;

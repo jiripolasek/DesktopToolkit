@@ -7,18 +7,44 @@ using Windows.UI.ViewManagement;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
-/// <summary>Controls chart motion without overriding Windows reduced-motion preferences.</summary>
+/// <summary>Specifies when the chart may animate data and inspection changes.</summary>
+public enum ChartAnimationMode
+{
+    /// <summary>Follow the Windows animation preference.</summary>
+    System,
+
+    /// <summary>Allow transitions even when Windows animations are off. Zero durations still snap.</summary>
+    Always,
+
+    /// <summary>Apply changes immediately.</summary>
+    Never,
+}
+
+/// <summary>Configures transitions on a chart.</summary>
 public static class ChartMotion
 {
-    /// <summary>Identifies the chart-wide animation switch.</summary>
-    public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.RegisterAttached(
-        "IsEnabled", typeof(bool), typeof(ChartMotion), new PropertyMetadata(true));
+    /// <summary>Identifies the Mode attached property.</summary>
+    public static readonly DependencyProperty ModeProperty = DependencyProperty.RegisterAttached(
+        "Mode", typeof(ChartAnimationMode), typeof(ChartMotion),
+        ChartProperty.Metadata(ChartAnimationMode.System, static target => target switch
+            {
+                ChartBase => ChartBase.AnimationModeProperty,
+                ChartRangeBase => ChartRangeBase.AnimationModeProperty,
+                _ => null,
+            }));
 
-    /// <summary>Gets whether animations are allowed when enabled by Windows.</summary>
-    public static bool GetIsEnabled(DependencyObject chart) => (bool)chart.GetValue(IsEnabledProperty);
+    /// <summary>Gets the chart animation policy. The default is System.</summary>
+    public static ChartAnimationMode GetMode(DependencyObject chart) => (ChartAnimationMode)chart.GetValue(ModeProperty);
 
-    /// <summary>Enables or disables data and inspection transitions.</summary>
-    public static void SetIsEnabled(DependencyObject chart, bool enabled) => chart.SetValue(IsEnabledProperty, enabled);
+    /// <summary>Sets the chart animation policy.</summary>
+    public static void SetMode(DependencyObject chart, ChartAnimationMode mode) => chart.SetValue(ModeProperty, mode);
+
+    internal static bool AllowsAnimations(DependencyObject chart, bool systemEnabled) => GetMode(chart) switch
+    {
+        ChartAnimationMode.Always => true,
+        ChartAnimationMode.Never => false,
+        _ => systemEnabled,
+    };
 }
 
 internal sealed class ChartMotionPreference
@@ -33,7 +59,7 @@ internal sealed class ChartMotionPreference
 
     private void Refresh()
     {
-        this._animationsEnabled = this._settings.AnimationsEnabled && ChartMotion.GetIsEnabled(this._owner);
+        this._animationsEnabled = ChartMotion.AllowsAnimations(this._owner, this._settings.AnimationsEnabled);
         if (!this._animationsEnabled)
         {
             this._finish();
@@ -44,8 +70,8 @@ internal sealed class ChartMotionPreference
     {
         this._owner = owner;
         this._finish = finish;
-        this._animationsEnabled = this._settings.AnimationsEnabled && ChartMotion.GetIsEnabled(owner);
-        owner.RegisterPropertyChangedCallback(ChartMotion.IsEnabledProperty, (_, _) => this.Refresh());
+        this._animationsEnabled = ChartMotion.AllowsAnimations(owner, this._settings.AnimationsEnabled);
+        owner.RegisterPropertyChangedCallback(ChartMotion.ModeProperty, (_, _) => this.Refresh());
         ElementLifetime.Observe(owner, this.OnLoaded, this.OnUnloaded);
     }
 

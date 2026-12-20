@@ -9,10 +9,16 @@
     <value>Compare grouped bars, stacked totals, or percentage shares. Hover a bar or focus the chart and use the arrow keys to inspect a value.</value>
   </data>
   <data name="BarChartPage.ApiNotes" xml:space="preserve">
-    <value>Bind a BarChartData snapshot and choose Grouped, Stacked, or Stacked100 in either orientation. SegmentCornerRadius rounds stack ends, and SegmentRounding can round every segment. Use ChartPalette.Colors for series colors and InspectionMode to compare a bar, category, or series.</value>
+    <value>Declare bars with BarSeries and BarItem in XAML or bind a BarChartData snapshot. Choose Grouped, Stacked, or Stacked100 in either orientation. SegmentCornerRadius rounds stack ends, and SegmentRounding can round every segment. Use Palette for series colors and InspectionMode to compare a bar, category, or series.</value>
   </data>
   <data name="BarChartPaletteExample.Header" xml:space="preserve">
     <value>Gradient palettes</value>
+  </data>
+  <data name="BarChartInlineExample.Header" xml:space="preserve">
+    <value>Declare bars in XAML</value>
+  </data>
+  <data name="BarChartInlineExample.Description" xml:space="preserve">
+    <value>Move the slider to change Friday's online orders. Use the switch to outline the in-store bars. Both settings use one-way bindings.</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>CPU usage by logical processor</value>
@@ -78,7 +84,37 @@
     <value>Build your first chart</value>
   </data>
   <data name="FirstChart.Description" xml:space="preserve">
-    <value>Add the Charts package to your WinUI project. Bind Data to a BarChartData object with one value per category in each series. Open the source for the XAML namespace and C# data.</value>
+    <value>Add the Charts package to your WinUI project. Open the source to see how to build this chart entirely in XAML.</value>
+  </data>
+  <data name="ChartApproaches.Text" xml:space="preserve">
+    <value>Choose how to supply data</value>
+  </data>
+  <data name="ApproachInline" xml:space="preserve">
+    <value>Inline XAML</value>
+  </data>
+  <data name="ChartInlineExample.Header" xml:space="preserve">
+    <value>Declare chart elements in XAML</value>
+  </data>
+  <data name="ChartInlineExample.Description" xml:space="preserve">
+    <value>Move the slider to update the chart. Expand the source to see how the data and styles are declared.</value>
+  </data>
+  <data name="ApproachInlineDescription" xml:space="preserve">
+    <value>Declare chart elements in XAML, from individual points to nested branches. Bind values and styles with x:Bind.</value>
+  </data>
+  <data name="InlineSource" xml:space="preserve">
+    <value>View XAML</value>
+  </data>
+  <data name="ApproachSnapshot" xml:space="preserve">
+    <value>C# and data binding</value>
+  </data>
+  <data name="ApproachSnapshotDescription" xml:space="preserve">
+    <value>Create a BarChartData snapshot in C#. Assign it to Data or bind Data to a view model property.</value>
+  </data>
+  <data name="ApproachLive" xml:space="preserve">
+    <value>Live data</value>
+  </data>
+  <data name="ApproachLiveDescription" xml:space="preserve">
+    <value>For a scrolling history, call AppendSample on LiveAreaGraph as each reading arrives.</value>
   </data>
   <data name="ChartScenarios.Text" xml:space="preserve">
     <value>Charts in apps</value>
@@ -90,7 +126,7 @@
     <value>Resource monitoring</value>
   </data>
   <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
-    <value>BarChart.Data, BarChartData, BarChartSeries, ChartPalette.Colors, ChartLegend.Placement, ChartSelection.Mode</value>
+    <value>BarChart.Series, BarSeries, BarItem, LineChart.Series, LineSeries, LinePoint, ScatterChart.Series, ScatterSeries, ScatterPoint, BarChart.Data, BarChartData, BarChartSeries, Palette, LegendPlacement, SelectionMode</value>
   </data>
   <data name="ChartInteractionsPage.Title" xml:space="preserve">
     <value>Chart interactions</value>
@@ -99,7 +135,7 @@
     <value>Link two charts and select a series or a point across both views.</value>
   </data>
   <data name="ChartInteractionsPage.ApiNotes" xml:space="preserve">
-    <value>Use ChartInteractionGroup to link charts by key. Set ChartSelection.Unit to Series or DataPoint. Read the selected item when ChartSelectionModel.SelectionChanged fires.</value>
+    <value>Use ChartInteractionGroup to link charts by key. Set SelectionUnit to Series or DataPoint. Read the selected item when ChartBase.SelectionChanged fires.</value>
   </data>
   <data name="ChartInteractionsExample.Header" xml:space="preserve">
     <value>Requests and response time</value>
@@ -121,6 +157,18 @@
   </data>
   <data name="TreemapBudgetExample.Description" xml:space="preserve">
     <value>Select a project to outline its share of the $100 million budget.</value>
+  </data>
+  <data name="SankeyFeedbackExample.Header" xml:space="preserve">
+    <value>Article review loops</value>
+  </data>
+  <data name="SankeyFeedbackExample.Description" xml:space="preserve">
+    <value>Select a ribbon to see how many articles return to Draft for edits or stay in Review for another check.</value>
+  </data>
+  <data name="SankeyFeedbackPlacementBox.Header" xml:space="preserve">
+    <value>Return link placement</value>
+  </data>
+  <data name="SankeyReturnedSlider.Header" xml:space="preserve">
+    <value>Returned for edits</value>
   </data>
   <data name="SankeyEnergyExample.Header" xml:space="preserve">
     <value>Renewable electricity (Papaya)</value>
@@ -153,7 +201,7 @@
     <value>Choose a palette for each column to compare the same data across chart types.</value>
   </data>
   <data name="ChartPalettesPage.ApiNotes" xml:space="preserve">
-    <value>Use ChartPalette.Colors for automatic series colors. For explicit colors, use GetColor with the chart's ActualTheme. Heatmaps use an ordered ramp.</value>
+    <value>Use Palette for automatic series colors. For explicit colors, use GetColor with the chart's ActualTheme. Heatmaps use an ordered ramp.</value>
   </data>
   <data name="ChartLegendsPage.Title" xml:space="preserve">
     <value>Chart legends</value>
@@ -162,7 +210,7 @@
     <value>Try wrapping rows and a single column in a built-in or detached legend. Hover over an entry to highlight its series or slice.</value>
   </data>
   <data name="ChartLegendsPage.ApiNotes" xml:space="preserve">
-    <value>Set ChartLegend.Layout on the chart to arrange the entries. ChartLegend.Placement positions a built-in legend. For a detached legend, bind ChartLegendView.Chart to the source chart and set ShowLegend to False on the chart.</value>
+    <value>Set LegendLayout on the chart to arrange the entries. LegendPlacement positions a built-in legend. For a detached legend, bind ChartLegendView.Chart to the source chart and set ShowLegend to False on the chart.</value>
   </data>
   <data name="ChartLegendsBuiltInExample.Header" xml:space="preserve">
     <value>Built-in legend</value>
@@ -180,7 +228,7 @@
     <value>Show the current reading at a glance and let the chart inspector reveal the details.</value>
   </data>
   <data name="DashboardWidgetsPage.ApiNotes" xml:space="preserve">
-    <value>Use ChartAxisAppearance.Presentation to simplify a whole chart. ChartAxisOptions can still set the numeric bounds and reduce label opacity on one axis. BarSpacing sets the gap between columns and lets the first and last columns reach the edges of the plot.</value>
+    <value>Use AxisPresentation to simplify a whole chart. ChartAxisOptions can still set the numeric bounds and reduce label opacity on one axis. BarSpacing sets the gap between columns and lets the first and last columns reach the edges of the plot.</value>
   </data>
   <data name="DashboardWidgetsWidgetExample.Header" xml:space="preserve">
     <value>Memory and service metrics</value>
@@ -233,6 +281,18 @@
   <data name="HeatmapChartTemperatureExample.Header" xml:space="preserve">
     <value>Temperature by month and hour</value>
   </data>
+  <data name="HeatmapChartLabelsExample.Header" xml:space="preserve">
+    <value>Heatmap cell labels</value>
+  </data>
+  <data name="HeatmapChartLabelsExample.Description" xml:space="preserve">
+    <value>Compare CPU usage across three server racks. Show server IDs, percentages or both.</value>
+  </data>
+  <data name="HeatmapCellLabelsBox.Header" xml:space="preserve">
+    <value>Cell labels</value>
+  </data>
+  <data name="OptionLabelsAndValues" xml:space="preserve">
+    <value>Labels and values</value>
+  </data>
   <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
     <value>Daily contributions</value>
   </data>
@@ -264,13 +324,37 @@
     <value>Plot supplied measurements against numeric coordinates or timestamps. Series can have different sampling positions.</value>
   </data>
   <data name="LineChartPage.ApiNotes" xml:space="preserve">
-    <value>Bind Data to a LineChartData snapshot. Supply ascending X values within each series. A null Y value breaks the line and its fill. In the latency example, drag to select a range, then drag it or resize it by either fence.</value>
+    <value>Declare LineSeries and LinePoint in XAML or bind Data to a LineChartData snapshot. Supply ascending X values within each series. A null Y value breaks the line and its fill. In the latency example, drag to select a range, then drag it or resize it by either fence.</value>
   </data>
   <data name="LineChartNumericExample.Header" xml:space="preserve">
     <value>Latency by request rate</value>
   </data>
   <data name="LineChartNumericExample.Description" xml:space="preserve">
     <value>Turn off Y-axis labels to keep the horizontal labels, grid, and dashed 80 ms budget line visible.</value>
+  </data>
+  <data name="LineChartInlineExample.Header" xml:space="preserve">
+    <value>Declare lines in XAML</value>
+  </data>
+  <data name="LineChartInlineExample.Description" xml:space="preserve">
+    <value>Move the slider to change the last visitor count. Toggle the fill to see how the line compares with the dashed target.</value>
+  </data>
+  <data name="LineChartStylesExample.Header" xml:space="preserve">
+    <value>Line styles with ChartPen</value>
+  </data>
+  <data name="LineChartStylesExample.Description" xml:space="preserve">
+    <value>Adjust the thickness to compare five ChartDashStyle presets and a custom pattern. Select a legend entry to hide or show its line.</value>
+  </data>
+  <data name="LineChartMarkersExample.Header" xml:space="preserve">
+    <value>Marker styles with ChartMarker</value>
+  </data>
+  <data name="LineChartMarkersExample.Description" xml:space="preserve">
+    <value>Adjust the size of the circles, squares, diamonds, and triangles. Select a legend entry to hide or show its series.</value>
+  </data>
+  <data name="LineChartFillsExample.Header" xml:space="preserve">
+    <value>Area fills with ChartBrush</value>
+  </data>
+  <data name="LineChartFillsExample.Description" xml:space="preserve">
+    <value>Compare a solid color, a linear gradient, custom stops, and a palette entry. Adjust the fill opacity while keeping each line opaque.</value>
   </data>
   <data name="LineChartCompactLatencyExample.Header" xml:space="preserve">
     <value>Compact latency trend</value>
@@ -312,7 +396,7 @@
     <value>Follow a photo import, compare heap sizes at two points, and inspect the buffers that remain.</value>
   </data>
   <data name="MemoryAnalysisPage.ApiNotes" xml:space="preserve">
-    <value>LineChartViewportGroup shares the time window and, with IsSelectionSynchronized enabled, the selected range. Drag the overview window to pan or either handle to resize it. Use Ctrl+wheel or pinch on either timeline or the overview to zoom. The interval picker controls the heap comparison and Sunburst.</value>
+    <value>LineChartViewportGroup shares the time window and, with IsRangeSelectionSynchronized enabled, the selected range. Drag the overview window to pan or either handle to resize it. Use Ctrl+wheel or pinch on either timeline or the overview to zoom. The interval picker controls the heap comparison and Sunburst.</value>
   </data>
   <data name="MemoryAnalysisTimelineExample.Header" xml:space="preserve">
     <value>Memory timelines</value>
@@ -330,7 +414,7 @@
     <value>Show a current value and its status. Hover the gauge to inspect its range, or hover a threshold band to read its limits.</value>
   </data>
   <data name="RadialGaugePage.ApiNotes" xml:space="preserve">
-    <value>StartAngle sets where the arc starts, clockwise from the right. SweepAngle sets its span in degrees. IsDirectionReversed swaps the minimum and maximum endpoints. Bind BandsSource for thresholds and enable UseActiveBandColor to color the fill.</value>
+    <value>StartAngle sets where the arc starts, clockwise from the right. SweepAngle sets its span in degrees. IsDirectionReversed swaps the minimum and maximum endpoints. Bind BandsSource for thresholds and enable IndicatorColorMode=ActiveBand to color the fill.</value>
   </data>
   <data name="RadialGaugeBatteryExample.Header" xml:space="preserve">
     <value>Battery charge</value>
@@ -360,7 +444,64 @@
     <value>Follow visitors from acquisition channels through landing pages to outcomes.</value>
   </data>
   <data name="SankeyChartPage.ApiNotes" xml:space="preserve">
-    <value>Bind SankeyChartData with unique node keys and weighted links. Positive links must form a directed acyclic network. Hover a node or ribbon, or use the arrow keys, to inspect its flow.</value>
+    <value>Bind SankeyChartData with unique node keys and weighted links. The chart detects loops automatically. Use FeedbackLinkPlacement to position return links. Hover a node or ribbon, or use the arrow keys, to inspect its flow.</value>
+  </data>
+  <data name="SankeyLinkFillBox.Header" xml:space="preserve">
+    <value>Link fill</value>
+  </data>
+  <data name="SankeyLinkOpacityModeBox.Header" xml:space="preserve">
+    <value>Opacity mode</value>
+  </data>
+  <data name="SankeyLinkOpacitySlider.Header" xml:space="preserve">
+    <value>Link opacity</value>
+  </data>
+  <data name="OptionSourceNode" xml:space="preserve">
+    <value>Source node (Series)</value>
+  </data>
+  <data name="OptionNodeOrLink" xml:space="preserve">
+    <value>Node or link (DataPoint)</value>
+  </data>
+  <data name="SankeyRouteHint.Text" xml:space="preserve">
+    <value>Select a node to compare routes. In DataPoint mode, select a ribbon to see its share of the source traffic.</value>
+  </data>
+  <data name="OptionSource" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="OptionTarget" xml:space="preserve">
+    <value>Target</value>
+  </data>
+  <data name="OptionGradient" xml:space="preserve">
+    <value>Gradient</value>
+  </data>
+  <data name="OptionUniform" xml:space="preserve">
+    <value>Uniform</value>
+  </data>
+  <data name="OptionFadeMiddle" xml:space="preserve">
+    <value>Fade middle</value>
+  </data>
+  <data name="SankeyEndpointSlider.Header" xml:space="preserve">
+    <value>Endpoint opacity</value>
+  </data>
+  <data name="SankeyPlacementBox.Header" xml:space="preserve">
+    <value>Node label placement</value>
+  </data>
+  <data name="OptionOutsidePlot" xml:space="preserve">
+    <value>Outside plot</value>
+  </data>
+  <data name="OptionBetweenNodes" xml:space="preserve">
+    <value>Between nodes</value>
+  </data>
+  <data name="OptionInNode" xml:space="preserve">
+    <value>In node</value>
+  </data>
+  <data name="OptionIsolateSeries" xml:space="preserve">
+    <value>Isolate series</value>
+  </data>
+  <data name="SankeyNodeLabelsSwitch.Header" xml:space="preserve">
+    <value>Node labels</value>
+  </data>
+  <data name="SankeyLinkLabelsSwitch.Header" xml:space="preserve">
+    <value>Link values</value>
   </data>
   <data name="SankeyChartFlowExample.Header" xml:space="preserve">
     <value>Website acquisition paths</value>
@@ -372,10 +513,34 @@
     <value>Compare paired measurements to see how request size relates to latency.</value>
   </data>
   <data name="ScatterChartPage.ApiNotes" xml:space="preserve">
-    <value>Bind a ScatterChartData snapshot. Points accept finite numeric X and Y values in any order. Hover over a point or use the arrow keys on the focused chart to inspect it.</value>
+    <value>Declare ScatterSeries and ScatterPoint in XAML or bind a ScatterChartData snapshot. Points accept finite numeric X and Y values in any order. Hover over a point or use the arrow keys on the focused chart to inspect it.</value>
   </data>
   <data name="ScatterChartRequestExample.Header" xml:space="preserve">
     <value>Request size versus latency</value>
+  </data>
+  <data name="ScatterChartInlineExample.Header" xml:space="preserve">
+    <value>Declare points in XAML</value>
+  </data>
+  <data name="ScatterChartInlineExample.Description" xml:space="preserve">
+    <value>Move the retry point and resize the cached markers. Each slider uses a one-way binding.</value>
+  </data>
+  <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
+    <value>Data labels with ChartLabel</value>
+  </data>
+  <data name="ScatterChartLabelsExample.Description" xml:space="preserve">
+    <value>Compare latency at five locations. Choose what appears next to each point and where it goes.</value>
+  </data>
+  <data name="ChartLabelModeBox.Header" xml:space="preserve">
+    <value>Label content</value>
+  </data>
+  <data name="ChartLatencyLimit.Header" xml:space="preserve">
+    <value>Y-axis maximum (ms)</value>
+  </data>
+  <data name="ChartLabelPositionBox.Header" xml:space="preserve">
+    <value>Label position</value>
+  </data>
+  <data name="OptionAbove" xml:space="preserve">
+    <value>Above</value>
   </data>
   <data name="ScatterChartSubtleExample.Header" xml:space="preserve">
     <value>Scatter with subtle axes</value>
@@ -438,7 +603,7 @@
     <value>Show a resource level or how several contributions share a capacity. Hover a meter segment to inspect its value.</value>
   </data>
   <data name="VerticalUsageBarPage.ApiNotes" xml:space="preserve">
-    <value>Use IsCompact for a solid track that fits into a dashboard. SegmentGap separates contributions and the neutral segment for remaining capacity. ShowLegend adds contribution names and values. Value and ValueText provide the independent headline.</value>
+    <value>Use Presentation=Compact for a solid track that fits into a dashboard. SegmentGap separates contributions and the neutral segment for remaining capacity. ShowLegend adds contribution names and values. Value and ValueText provide the independent headline.</value>
   </data>
   <data name="VerticalUsageBarSegmentedExample.Header" xml:space="preserve">
     <value>Compact capacity meters</value>
@@ -521,6 +686,18 @@
   </data>
   <data name="OptionColorPalette" xml:space="preserve">
     <value>Color palette</value>
+  </data>
+  <data name="OptionVisible" xml:space="preserve">
+    <value>Visible</value>
+  </data>
+  <data name="OptionSystem" xml:space="preserve">
+    <value>Use system setting</value>
+  </data>
+  <data name="OptionAlways" xml:space="preserve">
+    <value>Always</value>
+  </data>
+  <data name="OptionNever" xml:space="preserve">
+    <value>Never</value>
   </data>
   <data name="OptionAnimations" xml:space="preserve">
     <value>Animations</value>

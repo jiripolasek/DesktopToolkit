@@ -9,10 +9,16 @@
     <value>比較群組長條、堆積總量或百分比。將指標停留在長條上，或將焦點移到圖表上並使用方向鍵檢視數值。</value>
   </data>
   <data name="BarChartPage.ApiNotes" xml:space="preserve">
-    <value>繫結 BarChartData 快照，在任一方向下均可選取 Grouped、Stacked 或 Stacked100。SegmentCornerRadius 可讓堆積長條的末端呈圓角，SegmentRounding 可為每一段設定圓角。使用 ChartPalette.Colors 設定系列顏色，使用 InspectionMode 選取按長條、類別或系列進行比較。</value>
+    <value>在 XAML 中使用 BarSeries 和 BarItem 宣告長條，或繫結 BarChartData 快照。在任一方向下均可選取 Grouped、Stacked 或 Stacked100。SegmentCornerRadius 可讓堆積長條的末端呈圓角，SegmentRounding 可為每一段設定圓角。使用 Palette 設定系列顏色，使用 InspectionMode 選取按長條、類別或系列進行比較。</value>
   </data>
   <data name="BarChartPaletteExample.Header" xml:space="preserve">
     <value>漸層色盤</value>
+  </data>
+  <data name="BarChartInlineExample.Header" xml:space="preserve">
+    <value>在 XAML 中宣告長條</value>
+  </data>
+  <data name="BarChartInlineExample.Description" xml:space="preserve">
+    <value>使用滑桿調整星期五的線上訂單數。開啟切換開關以顯示店內訂單長條的外框。兩項設定皆使用單向繫結。</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>各邏輯處理器的 CPU 使用率</value>
@@ -78,7 +84,37 @@
     <value>建立第一個圖表</value>
   </data>
   <data name="FirstChart.Description" xml:space="preserve">
-    <value>將 Charts 套件加入 WinUI 專案。將 Data 繫結至 BarChartData 物件，讓每個數列的每個類別都有一個值。開啟原始碼即可查看 XAML 命名空間和 C# 資料。</value>
+    <value>將 Charts 套件加入 WinUI 專案。開啟原始程式碼，了解如何完全使用 XAML 建立此圖表。</value>
+  </data>
+  <data name="ChartApproaches.Text" xml:space="preserve">
+    <value>選擇資料提供方式</value>
+  </data>
+  <data name="ApproachInline" xml:space="preserve">
+    <value>直接在 XAML 中宣告</value>
+  </data>
+  <data name="ChartInlineExample.Header" xml:space="preserve">
+    <value>在 XAML 中宣告圖表元素</value>
+  </data>
+  <data name="ChartInlineExample.Description" xml:space="preserve">
+    <value>移動滑桿以更新圖表。展開原始碼即可查看資料與樣式的宣告方式。</value>
+  </data>
+  <data name="ApproachInlineDescription" xml:space="preserve">
+    <value>在 XAML 中宣告圖表元素，從單一資料點到巢狀分支。使用 x:Bind 繫結值與樣式。</value>
+  </data>
+  <data name="InlineSource" xml:space="preserve">
+    <value>檢視 XAML</value>
+  </data>
+  <data name="ApproachSnapshot" xml:space="preserve">
+    <value>C# 和資料繫結</value>
+  </data>
+  <data name="ApproachSnapshotDescription" xml:space="preserve">
+    <value>在 C# 中建立 BarChartData 快照並將其指派給 Data，或將 Data 繫結至檢視模型的屬性。</value>
+  </data>
+  <data name="ApproachLive" xml:space="preserve">
+    <value>即時資料</value>
+  </data>
+  <data name="ApproachLiveDescription" xml:space="preserve">
+    <value>若要捲動顯示歷程記錄，請在每次收到新讀數時呼叫 LiveAreaGraph 的 AppendSample 方法。</value>
   </data>
   <data name="ChartScenarios.Text" xml:space="preserve">
     <value>應用程式中的圖表</value>
@@ -90,7 +126,7 @@
     <value>資源監視</value>
   </data>
   <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
-    <value>BarChart.Data, BarChartData, BarChartSeries, ChartPalette.Colors, ChartLegend.Placement, ChartSelection.Mode</value>
+    <value>BarChart.Series, BarSeries, BarItem, LineChart.Series, LineSeries, LinePoint, ScatterChart.Series, ScatterSeries, ScatterPoint, BarChart.Data, BarChartData, BarChartSeries, Palette, LegendPlacement, SelectionMode</value>
   </data>
   <data name="ChartInteractionsPage.Title" xml:space="preserve">
     <value>圖表互動</value>
@@ -99,7 +135,7 @@
     <value>連結兩個圖表，在兩個檢視中同時選取一個數列或資料點。</value>
   </data>
   <data name="ChartInteractionsPage.ApiNotes" xml:space="preserve">
-    <value>ChartInteractionGroup.LinkInspection, ChartSelection.Mode, ChartSelection.Unit, ChartSelection.GetModel, ChartSelectionModel.SelectionChanged</value>
+    <value>ChartInteractionGroup.LinkInspection, SelectionMode, SelectionUnit, SelectedItems, ChartBase.SelectionChanged</value>
   </data>
   <data name="ChartInteractionsExample.Header" xml:space="preserve">
     <value>要求數與回應時間</value>
@@ -121,6 +157,18 @@
   </data>
   <data name="TreemapBudgetExample.Description" xml:space="preserve">
     <value>選取專案，以外框標示其在 1 億美元預算中的占比。</value>
+  </data>
+  <data name="SankeyFeedbackExample.Header" xml:space="preserve">
+    <value>文章審核循環</value>
+  </data>
+  <data name="SankeyFeedbackExample.Description" xml:space="preserve">
+    <value>選取流帶，查看退回草稿修改或需要再次審核的文章數量。</value>
+  </data>
+  <data name="SankeyFeedbackPlacementBox.Header" xml:space="preserve">
+    <value>回流連結位置</value>
+  </data>
+  <data name="SankeyReturnedSlider.Header" xml:space="preserve">
+    <value>退回修改的文章數</value>
   </data>
   <data name="SankeyEnergyExample.Header" xml:space="preserve">
     <value>再生能源電力 (Papaya)</value>
@@ -153,7 +201,7 @@
     <value>為每一欄選取調色盤，比較相同資料在不同圖表類型中的呈現效果。</value>
   </data>
   <data name="ChartPalettesPage.ApiNotes" xml:space="preserve">
-    <value>使用 ChartPalette.Colors 自動設定數列色彩。若要指定色彩，請將圖表的 ActualTheme 傳遞給 GetColor。熱度圖使用循序色階。</value>
+    <value>使用 Palette 自動設定數列色彩。若要指定色彩，請將圖表的 ActualTheme 傳遞給 GetColor。熱度圖使用循序色階。</value>
   </data>
   <data name="ChartLegendsPage.Title" xml:space="preserve">
     <value>圖例</value>
@@ -162,7 +210,7 @@
     <value>在內建或獨立圖例中嘗試自動換行和單欄版面配置。將指標停留在圖例項上可醒目提示對應的系列或扇區。</value>
   </data>
   <data name="ChartLegendsPage.ApiNotes" xml:space="preserve">
-    <value>在圖表上設定 ChartLegend.Layout 以排列圖例項。ChartLegend.Placement 決定內建圖例的位置。要使用獨立圖例，請將 ChartLegendView.Chart 繫結到來源圖表，並將圖表的 ShowLegend 設為 False。</value>
+    <value>在圖表上設定 LegendLayout 以排列圖例項。LegendPlacement 決定內建圖例的位置。要使用獨立圖例，請將 ChartLegendView.Chart 繫結到來源圖表，並將圖表的 ShowLegend 設為 False。</value>
   </data>
   <data name="ChartLegendsBuiltInExample.Header" xml:space="preserve">
     <value>內建圖例</value>
@@ -180,7 +228,7 @@
     <value>快速檢視目前讀值，並透過圖表檢查器了解詳細資訊。</value>
   </data>
   <data name="DashboardWidgetsPage.ApiNotes" xml:space="preserve">
-    <value>使用 ChartAxisAppearance.Presentation 簡化整個圖表的外觀。仍可透過 ChartAxisOptions 設定單一軸的數值上下限並降低標籤的不透明度。BarSpacing 設定柱間距，並允許首尾兩根柱延伸到繪圖區邊緣。</value>
+    <value>使用 AxisPresentation 簡化整個圖表的外觀。仍可透過 ChartAxisOptions 設定單一軸的數值上下限並降低標籤的不透明度。BarSpacing 設定柱間距，並允許首尾兩根柱延伸到繪圖區邊緣。</value>
   </data>
   <data name="DashboardWidgetsWidgetExample.Header" xml:space="preserve">
     <value>記憶體和服務指標</value>
@@ -233,6 +281,18 @@
   <data name="HeatmapChartTemperatureExample.Header" xml:space="preserve">
     <value>依月份和小時顯示氣溫</value>
   </data>
+  <data name="HeatmapChartLabelsExample.Header" xml:space="preserve">
+    <value>熱度圖儲存格標籤</value>
+  </data>
+  <data name="HeatmapChartLabelsExample.Description" xml:space="preserve">
+    <value>比較三個伺服器機架的 CPU 使用率。可顯示伺服器 ID、百分比或同時顯示兩者。</value>
+  </data>
+  <data name="HeatmapCellLabelsBox.Header" xml:space="preserve">
+    <value>儲存格標籤</value>
+  </data>
+  <data name="OptionLabelsAndValues" xml:space="preserve">
+    <value>標籤和值</value>
+  </data>
   <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
     <value>每日貢獻</value>
   </data>
@@ -264,13 +324,37 @@
     <value>按數值座標或時間戳記繪製測量值。各系列的取樣位置可以不同。</value>
   </data>
   <data name="LineChartPage.ApiNotes" xml:space="preserve">
-    <value>將 Data 繫結到 LineChartData 快照。每個系列的 X 值需按遞增順序提供。Y 值為 null 時，折線及其填滿區域會中斷。在延遲範例中，拖曳選取一個範圍，然後可拖曳選取範圍來移動它，或拖曳任一邊界來調整範圍。</value>
+    <value>在 XAML 中宣告 LineSeries 和 LinePoint，或將 Data 繫結到 LineChartData 快照。每個系列的 X 值需按遞增順序提供。Y 值為 null 時，折線及其填滿區域會中斷。在延遲範例中，拖曳選取一個範圍，然後可拖曳選取範圍來移動它，或拖曳任一邊界來調整範圍。</value>
   </data>
   <data name="LineChartNumericExample.Header" xml:space="preserve">
     <value>不同要求速率下的延遲</value>
   </data>
   <data name="LineChartNumericExample.Description" xml:space="preserve">
     <value>關閉「Y-axis labels」後，仍會顯示橫軸標籤、格線和表示 80 毫秒延遲預算的虛線。</value>
+  </data>
+  <data name="LineChartInlineExample.Header" xml:space="preserve">
+    <value>在 XAML 中宣告折線</value>
+  </data>
+  <data name="LineChartInlineExample.Description" xml:space="preserve">
+    <value>移動滑桿以變更最新的訪客人數。切換填滿效果，將折線與虛線所示的目標進行比較。</value>
+  </data>
+  <data name="LineChartStylesExample.Header" xml:space="preserve">
+    <value>使用 ChartPen 設定線條樣式</value>
+  </data>
+  <data name="LineChartStylesExample.Description" xml:space="preserve">
+    <value>調整粗細，比較五種 ChartDashStyle 預設樣式與自訂圖樣。選取圖例項目即可隱藏或顯示對應的線條。</value>
+  </data>
+  <data name="LineChartMarkersExample.Header" xml:space="preserve">
+    <value>使用 ChartMarker 設定標記樣式</value>
+  </data>
+  <data name="LineChartMarkersExample.Description" xml:space="preserve">
+    <value>調整圓形、正方形、菱形和三角形的大小。選取圖例項目即可隱藏或顯示對應的數列。</value>
+  </data>
+  <data name="LineChartFillsExample.Header" xml:space="preserve">
+    <value>使用 ChartBrush 填滿區域</value>
+  </data>
+  <data name="LineChartFillsExample.Description" xml:space="preserve">
+    <value>比較純色、線性漸層、自訂漸層停駐點與調色盤項目。調整填滿的不透明度，同時保持線條不透明。</value>
   </data>
   <data name="LineChartCompactLatencyExample.Header" xml:space="preserve">
     <value>精簡型延遲趨勢圖</value>
@@ -312,7 +396,7 @@
     <value>追蹤照片匯入過程，比較兩個時間點的堆積記憶體大小，並檢查仍在保留的緩衝區。</value>
   </data>
   <data name="MemoryAnalysisPage.ApiNotes" xml:space="preserve">
-    <value>LineChartViewportGroup 共用時間視窗，啟用 IsSelectionSynchronized 後還會同步所選範圍。拖曳總覽中的視窗可平移檢視，拖曳任一控點可調整視窗大小。在任一時間軸或總覽上按住 Ctrl 並捲動滑鼠滾輪，或用雙指捏合或張開即可縮放。區間選擇器同時控制堆積記憶體比較和旭日圖。</value>
+    <value>LineChartViewportGroup 共用時間視窗，啟用 IsRangeSelectionSynchronized 後還會同步所選範圍。拖曳總覽中的視窗可平移檢視，拖曳任一控點可調整視窗大小。在任一時間軸或總覽上按住 Ctrl 並捲動滑鼠滾輪，或用雙指捏合或張開即可縮放。區間選擇器同時控制堆積記憶體比較和旭日圖。</value>
   </data>
   <data name="MemoryAnalysisTimelineExample.Header" xml:space="preserve">
     <value>記憶體時間軸</value>
@@ -330,7 +414,7 @@
     <value>顯示目前值及其狀態。將指標停留在儀表上可檢視量程，停留在臨界值區間上可檢視其上下限。</value>
   </data>
   <data name="RadialGaugePage.ApiNotes" xml:space="preserve">
-    <value>StartAngle 從正右方起按順時針方向指定圓弧起點。SweepAngle 以度為單位設定圓弧跨度。IsDirectionReversed 可對調最小值和最大值所在的端點。繫結 BandsSource 設定臨界值，啟用 UseActiveBandColor 以使用目前區間的顏色填滿。</value>
+    <value>StartAngle 從正右方起按順時針方向指定圓弧起點。SweepAngle 以度為單位設定圓弧跨度。IsDirectionReversed 可對調最小值和最大值所在的端點。繫結 BandsSource 設定臨界值，啟用 IndicatorColorMode=ActiveBand 以使用目前區間的顏色填滿。</value>
   </data>
   <data name="RadialGaugeBatteryExample.Header" xml:space="preserve">
     <value>電池電量</value>
@@ -360,7 +444,64 @@
     <value>追蹤訪客從招攬管道經由到達網頁到最終完成動作的路徑。</value>
   </data>
   <data name="SankeyChartPage.ApiNotes" xml:space="preserve">
-    <value>繫結包含唯一節點鍵和加權連結的 SankeyChartData。權重為正的連結必須構成有向無環圖。將指標停留在節點或流帶上，或使用方向鍵檢視流量。</value>
+    <value>繫結包含唯一節點鍵和加權連結的 SankeyChartData。圖表會自動偵測循環。使用 FeedbackLinkPlacement 設定回流連結的位置。將指標停留在節點或流帶上，或使用方向鍵檢視流量。</value>
+  </data>
+  <data name="SankeyLinkFillBox.Header" xml:space="preserve">
+    <value>連結填滿</value>
+  </data>
+  <data name="SankeyLinkOpacityModeBox.Header" xml:space="preserve">
+    <value>不透明度模式</value>
+  </data>
+  <data name="SankeyLinkOpacitySlider.Header" xml:space="preserve">
+    <value>連結不透明度</value>
+  </data>
+  <data name="OptionSourceNode" xml:space="preserve">
+    <value>來源節點 (Series)</value>
+  </data>
+  <data name="OptionNodeOrLink" xml:space="preserve">
+    <value>節點或連結 (DataPoint)</value>
+  </data>
+  <data name="SankeyRouteHint.Text" xml:space="preserve">
+    <value>選取節點以比較路徑。在 DataPoint 模式下，選取流帶即可查看其占來源節點流量的比例。</value>
+  </data>
+  <data name="OptionSource" xml:space="preserve">
+    <value>來源節點</value>
+  </data>
+  <data name="OptionTarget" xml:space="preserve">
+    <value>目標節點</value>
+  </data>
+  <data name="OptionGradient" xml:space="preserve">
+    <value>漸層</value>
+  </data>
+  <data name="OptionUniform" xml:space="preserve">
+    <value>均勻</value>
+  </data>
+  <data name="OptionFadeMiddle" xml:space="preserve">
+    <value>中間淡化</value>
+  </data>
+  <data name="SankeyEndpointSlider.Header" xml:space="preserve">
+    <value>端點不透明度</value>
+  </data>
+  <data name="SankeyPlacementBox.Header" xml:space="preserve">
+    <value>節點標籤位置</value>
+  </data>
+  <data name="OptionOutsidePlot" xml:space="preserve">
+    <value>繪圖區外</value>
+  </data>
+  <data name="OptionBetweenNodes" xml:space="preserve">
+    <value>節點之間</value>
+  </data>
+  <data name="OptionInNode" xml:space="preserve">
+    <value>節點內</value>
+  </data>
+  <data name="OptionIsolateSeries" xml:space="preserve">
+    <value>單獨顯示數列</value>
+  </data>
+  <data name="SankeyNodeLabelsSwitch.Header" xml:space="preserve">
+    <value>節點標籤</value>
+  </data>
+  <data name="SankeyLinkLabelsSwitch.Header" xml:space="preserve">
+    <value>連結值</value>
   </data>
   <data name="SankeyChartFlowExample.Header" xml:space="preserve">
     <value>網站訪客來源路徑</value>
@@ -372,10 +513,34 @@
     <value>比較成對的測量值，了解要求大小與延遲的關係。</value>
   </data>
   <data name="ScatterChartPage.ApiNotes" xml:space="preserve">
-    <value>繫結 ScatterChartData 快照。每個點的 X 和 Y 座標必須是有限數值，資料點可按任意順序提供。將指標停留在某個點上，或將焦點移到圖表上並使用方向鍵檢視該點。</value>
+    <value>在 XAML 中宣告 ScatterSeries 和 ScatterPoint，或繫結 ScatterChartData 快照。每個點的 X 和 Y 座標必須是有限數值，資料點可按任意順序提供。將指標停留在某個點上，或將焦點移到圖表上並使用方向鍵檢視該點。</value>
   </data>
   <data name="ScatterChartRequestExample.Header" xml:space="preserve">
     <value>要求大小與延遲的關係</value>
+  </data>
+  <data name="ScatterChartInlineExample.Header" xml:space="preserve">
+    <value>在 XAML 中宣告資料點</value>
+  </data>
+  <data name="ScatterChartInlineExample.Description" xml:space="preserve">
+    <value>移動重試點並調整快取要求的標記大小。每個滑桿都使用單向繫結。</value>
+  </data>
+  <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
+    <value>使用 ChartLabel 加入資料標籤</value>
+  </data>
+  <data name="ScatterChartLabelsExample.Description" xml:space="preserve">
+    <value>比較五個位置的延遲。選擇各資料點的標籤內容和位置。</value>
+  </data>
+  <data name="ChartLabelModeBox.Header" xml:space="preserve">
+    <value>標籤內容</value>
+  </data>
+  <data name="ChartLatencyLimit.Header" xml:space="preserve">
+    <value>Y 軸最大值 (ms)</value>
+  </data>
+  <data name="ChartLabelPositionBox.Header" xml:space="preserve">
+    <value>標籤位置</value>
+  </data>
+  <data name="OptionAbove" xml:space="preserve">
+    <value>上方</value>
   </data>
   <data name="ScatterChartSubtleExample.Header" xml:space="preserve">
     <value>淡化座標軸的散佈圖</value>
@@ -438,7 +603,7 @@
     <value>顯示資源用量或各項佔用的容量。將指標停留在指示條的某一段上可檢視其數值。</value>
   </data>
   <data name="VerticalUsageBarPage.ApiNotes" xml:space="preserve">
-    <value>使用 IsCompact 建立適合儀表板的實心指示條。SegmentGap 在各用量段及表示剩餘容量的中性色段之間留出間距。ShowLegend 新增各項的名稱和值。使用 Value 和 ValueText 獨立設定主要讀值。</value>
+    <value>使用 Presentation=Compact 建立適合儀表板的實心指示條。SegmentGap 在各用量段及表示剩餘容量的中性色段之間留出間距。ShowLegend 新增各項的名稱和值。使用 Value 和 ValueText 獨立設定主要讀值。</value>
   </data>
   <data name="VerticalUsageBarSegmentedExample.Header" xml:space="preserve">
     <value>精簡型容量指示條</value>
@@ -521,6 +686,18 @@
   </data>
   <data name="OptionColorPalette" xml:space="preserve">
     <value>調色盤</value>
+  </data>
+  <data name="OptionVisible" xml:space="preserve">
+    <value>顯示</value>
+  </data>
+  <data name="OptionSystem" xml:space="preserve">
+    <value>使用系統設定</value>
+  </data>
+  <data name="OptionAlways" xml:space="preserve">
+    <value>一律</value>
+  </data>
+  <data name="OptionNever" xml:space="preserve">
+    <value>永不</value>
   </data>
   <data name="OptionAnimations" xml:space="preserve">
     <value>動畫</value>

@@ -23,21 +23,21 @@ public sealed partial class SalesPerformancePage : Page
     {
         this.InitializeComponent();
         var group = new ChartInteractionGroup();
-        foreach (Control chart in new Control[] { this.RegionalVariance, this.ReturnRates })
+        foreach (ChartBase chart in new ChartBase[] { this.RegionalVariance, this.ReturnRates })
         {
-            ChartSelection.SetUnit(chart, ChartSelectionUnit.Category);
-            ChartSelection.SetMode(chart, ListViewSelectionMode.Single);
-            ChartSelection.SetShowOutline(chart, true);
+            chart.SelectionUnit = ChartSelectionUnit.Category;
+            chart.SelectionMode = ListViewSelectionMode.Single;
+            chart.SelectionEffect = ChartSelectionEffect.Outline;
             ChartInteractionGroup.SetGroup(chart, group);
         }
 
-        ChartSelection.GetModel(this.RegionalVariance).SelectionChanged += (_, _) => this.UpdateMonth();
-        ChartPalette.SetColors(this.RevenueHistory, ChartPalette.Soft);
+        this.RegionalVariance.SelectionChanged += (_, _) => this.UpdateMonth();
+        this.RevenueHistory.Palette = ChartPalette.Soft;
         this.RevenueHistory.XAxis = new ChartAxisOptions(tickLabelFormat: "MMM d");
-        ChartPalette.SetColors(this.RegionalVariance, ChartPalette.Earth);
-        ChartContextMenu.SetProvider(this.RevenueHistory, ChartDetailsMenuProvider.Instance);
-        ChartContextMenu.SetProvider(this.RegionalVariance, ChartDetailsMenuProvider.Instance);
-        ChartContextMenu.SetProvider(this.ReturnRates, ChartDetailsMenuProvider.Instance);
+        this.RegionalVariance.Palette = ChartPalette.Earth;
+        this.RevenueHistory.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.RegionalVariance.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.ReturnRates.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.ReturnRates.ActualThemeChanged += (_, _) => this.UpdateLegendScale();
         this.UpdateLegendScale();
         this.RevenueExample.Xaml = """
@@ -51,7 +51,7 @@ public sealed partial class SalesPerformancePage : Page
                                      RevenueHistory.Data = new LineChartData(
                                      [
                                          new("Net revenue", [new(january, 126), new(february, 142)]),
-                                         new("Plan", [new(january, 130), new(february, 135)]) { IsStrokeDashed = true },
+                                         new("Plan", [new(january, 130), new(february, 135)]) { Pen = new ChartPen { DashStyle = ChartDashStyle.Dashed } },
                                      ]);
                                      """;
         this.VarianceExample.Xaml = """
@@ -75,11 +75,11 @@ public sealed partial class SalesPerformancePage : Page
                                          new HeatmapChartCell?[,] { { new(2.5), new(3.2) }, { new(5.1), new(4.8) } },
                                          ["Online", "Retail"], ["Jan", "Feb"], null, ["01", "02"]);
                                      var group = new ChartInteractionGroup();
-                                     foreach (Control chart in new Control[] { RegionalVariance, ReturnRates })
+                                     foreach (ChartBase chart in new ChartBase[] { RegionalVariance, ReturnRates })
                                      {
-                                         ChartSelection.SetUnit(chart, ChartSelectionUnit.Category);
-                                         ChartSelection.SetMode(chart, ListViewSelectionMode.Single);
-                                         ChartSelection.SetShowOutline(chart, true);
+                                         chart.SelectionUnit = ChartSelectionUnit.Category;
+                                         chart.SelectionMode = ListViewSelectionMode.Single;
+                                         chart.SelectionEffect = ChartSelectionEffect.Outline;
                                          ChartInteractionGroup.SetGroup(chart, group);
                                      }
                                      """;
@@ -95,11 +95,11 @@ public sealed partial class SalesPerformancePage : Page
         }
     }
 
-    private void OnClearMonth(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => ChartSelection.Clear(this.RegionalVariance);
+    private void OnClearMonth(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => this.RegionalVariance.ClearSelection();
 
     private void UpdateMonth()
     {
-        var index = ChartSelection.GetSelectedItem(this.RegionalVariance)?.CategoryIndex;
+        var index = this.RegionalVariance.SelectedItem?.CategoryIndex;
         this.ClearMonth.IsEnabled = index.HasValue;
         this.MonthDetails.Text = index is int column && this.RegionalVariance.Data is { } data
             ? $"{data.Categories[column]}: {data.Series.Sum(series => series.Values[column]):+0;-0;0} k USD vs plan. See returns for the same month below."
@@ -108,7 +108,7 @@ public sealed partial class SalesPerformancePage : Page
 
     private void ApplyFilters()
     {
-        ChartSelection.Clear(this.RegionalVariance);
+        this.RegionalVariance.ClearSelection();
         var region = this.RegionBox.SelectedIndex - 1;
         var quarter = this.PeriodBox.SelectedIndex - 1;
         var months = Enumerable.Range(quarter < 0 ? 0 : quarter * 3, quarter < 0 ? 12 : 3).ToArray();
@@ -129,7 +129,7 @@ public sealed partial class SalesPerformancePage : Page
                 "Plan",
                 months.Select(month => new LineChartPoint(RetailSalesSample.Month(month), byMonth[month].Sum(item => item.Plan))).ToArray())
             {
-                IsStrokeDashed = true
+                Pen = new ChartPen { DashStyle = ChartDashStyle.Dashed }
             },
         ]);
 

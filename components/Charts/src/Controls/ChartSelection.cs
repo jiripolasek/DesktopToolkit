@@ -12,20 +12,20 @@ using Path = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
-/// <summary>The data selected by pointing at a chart.</summary>
+/// <summary>The data selected by pointing at a chart. Unsupported units use series interaction.</summary>
 public enum ChartSelectionUnit
 {
     /// <summary>Select a series or top-level branch.</summary>
     Series,
 
-    /// <summary>Select an individual measurement, cell or node on charts that support it.</summary>
+    /// <summary>Select an individual measurement, cell, node or link on charts that support it.</summary>
     DataPoint,
 
     /// <summary>Select a category across bars or a column of cells.</summary>
     Category,
 }
 
-/// <summary>Controls the visual feedback for a series.</summary>
+/// <summary>Controls the transient visual feedback for a series.</summary>
 public enum ChartHighlightEffect
 {
     /// <summary>Leave the plot unchanged.</summary>
@@ -39,6 +39,26 @@ public enum ChartHighlightEffect
 
     /// <summary>Strengthen the active series and fade the others.</summary>
     EmphasizeAndDimOthers,
+}
+
+/// <summary>Combines persistent visual effects without changing the selected items.</summary>
+[Flags]
+public enum ChartSelectionEffect
+{
+    /// <summary>Keep the selection without drawing feedback.</summary>
+    None = 0,
+
+    /// <summary>Fade unselected series or flows. Other point selections use a marker.</summary>
+    DimOthers = 1,
+
+    /// <summary>Strengthen the selected line or mark.</summary>
+    Emphasize = 2,
+
+    /// <summary>Strengthen the selection and fade the others.</summary>
+    EmphasizeAndDimOthers = Emphasize | DimOthers,
+
+    /// <summary>Apply the selection outline pen or the contrasting default edge.</summary>
+    Outline = 4,
 }
 
 /// <summary>The committed selection. Its source indices are independent of sorting in the plot.</summary>
@@ -62,7 +82,7 @@ public sealed class ChartSelectionItem
     /// <summary>Gets the category key when provided.</summary>
     public string? CategoryKey { get; }
 
-    private bool IsKeyedCell => this.Point?.Context.Item is HeatmapChartCell { Key: not null };
+    private bool IsKeyedCell => this.Point is { Kind: ChartDataPointKind.HeatmapCell, Key: not null };
 
     internal int? Ordinal => this.CategoryIndex ?? (this.Point is null ? this.SeriesIndex : this.Point.Index);
 
@@ -70,7 +90,7 @@ public sealed class ChartSelectionItem
         (this.SeriesIndex, this.CategoryIndex ?? this.Point?.Index, this.Point?.Index is null ? this.Point?.Key : null);
 
     internal (ChartSelectionUnit Unit, string? Series, int? SeriesIndex, string? Key, int? Index) Identity =>
-        (this.Unit, this.IsKeyedCell ? null : this.SeriesKey, this.SeriesKey is not null || this.IsKeyedCell ? null : this.SeriesIndex,
+        (this.Unit, this.IsKeyedCell ? null : this.Point?.SourceKey ?? this.SeriesKey, this.SeriesKey is not null || this.IsKeyedCell ? null : this.SeriesIndex,
             this.Point?.Key ?? this.CategoryKey, this.Point?.Key is null && this.CategoryKey is null ? this.Point?.Index ?? this.CategoryIndex : null);
 
     internal ChartSelectionItem(Control owner, int index)
@@ -99,9 +119,31 @@ public sealed class ChartSelectionItem
 /// <summary>Controls independent previews and persistent selection of a series or measurement.</summary>
 public static class ChartSelection
 {
+    /// <summary>Identifies the OutlinePen attached property.</summary>
+    public static readonly DependencyProperty OutlinePenProperty = DependencyProperty.RegisterAttached(
+        "OutlinePen", typeof(ChartPen), typeof(ChartSelection),
+        ChartProperty.Metadata(null, static target => target switch
+            {
+                ChartBase => ChartBase.SelectionOutlinePenProperty,
+                ChartRangeBase => ChartRangeBase.SelectionOutlinePenProperty,
+                _ => null,
+            }));
+
+    /// <summary>Gets the pen for selection outlines.</summary>
+    public static ChartPen? GetOutlinePen(DependencyObject chart) => (ChartPen?)chart.GetValue(OutlinePenProperty);
+
+    /// <summary>Sets the pen for selection outlines. Null restores the default.</summary>
+    public static void SetOutlinePen(DependencyObject chart, ChartPen? value) => chart.SetValue(OutlinePenProperty, value);
+
     /// <summary>Identifies the pointer and keyboard selection mode.</summary>
     public static readonly DependencyProperty ModeProperty = DependencyProperty.RegisterAttached(
-        "Mode", typeof(ListViewSelectionMode), typeof(ChartSelection), new PropertyMetadata(ListViewSelectionMode.None, OnChanged));
+        "Mode", typeof(ListViewSelectionMode), typeof(ChartSelection),
+        ChartProperty.Metadata(ListViewSelectionMode.None, static target => target switch
+            {
+                ChartBase => ChartBase.SelectionModeProperty,
+                ChartRangeBase => ChartRangeBase.SelectionModeProperty,
+                _ => null,
+            }, OnChanged));
 
     /// <summary>Gets the input mode. Programmatic selection is always available.</summary>
     [WinRT.DynamicWindowsRuntimeCast(typeof(ListViewSelectionMode))]
@@ -150,7 +192,10 @@ public static class ChartSelection
     }
 
     /// <summary>Replaces the point selection as one operation. An invalid position leaves it unchanged.</summary>
-    public static bool TrySelectPointsByIndex(Control chart, params (int SeriesIndex, int PointIndex)[] points)
+    public static bool TrySelectPointsByIndex(Control chart, params (int SeriesIndex, int PointIndex)[] points) =>
+        TrySelectPointsByIndex(chart, points, ChartSelectionChangeReason.Programmatic);
+
+    internal static bool TrySelectPointsByIndex(Control chart, (int SeriesIndex, int PointIndex)[] points, ChartSelectionChangeReason reason)
     {
         ArgumentNullException.ThrowIfNull(points);
         if (chart is not (BarChart or LineChart or ScatterChart or HeatmapChart))
@@ -176,52 +221,95 @@ public static class ChartSelection
             items[i] = new ChartSelectionItem(point);
         }
 
-        model.Replace(chart, items);
+        model.Replace(chart, items, reason);
         return true;
     }
 
     /// <summary>Identifies the Unit attached property.</summary>
     public static readonly DependencyProperty UnitProperty = DependencyProperty.RegisterAttached(
-        "Unit", typeof(ChartSelectionUnit), typeof(ChartSelection), new PropertyMetadata(ChartSelectionUnit.Series, OnChanged));
+        "Unit", typeof(ChartSelectionUnit), typeof(ChartSelection),
+        ChartProperty.Metadata(ChartSelectionUnit.Series, static target => target switch
+            {
+                ChartBase => ChartBase.SelectionUnitProperty,
+                ChartRangeBase => ChartRangeBase.SelectionUnitProperty,
+                _ => null,
+            }, OnChanged));
 
     /// <summary>Identifies the committed selection. Observe this property to update a details panel.</summary>
     public static readonly DependencyProperty SelectedItemProperty = DependencyProperty.RegisterAttached(
-        "SelectedItem", typeof(ChartSelectionItem), typeof(ChartSelection), new PropertyMetadata(null, OnChanged));
+        "SelectedItem", typeof(ChartSelectionItem), typeof(ChartSelection),
+        ChartProperty.Metadata(null, static target => target switch
+            {
+                ChartBase => ChartBase.SelectedItemProperty,
+                ChartRangeBase => ChartRangeBase.SelectedItemProperty,
+                _ => null,
+            }, OnChanged));
 
     /// <summary>Identifies the HoverEffect attached property.</summary>
     public static readonly DependencyProperty HoverEffectProperty = DependencyProperty.RegisterAttached(
-        "HoverEffect", typeof(ChartHighlightEffect), typeof(ChartSelection), new PropertyMetadata(ChartHighlightEffect.DimOthers, OnChanged));
+        "HoverEffect", typeof(ChartHighlightEffect), typeof(ChartSelection),
+        ChartProperty.Metadata(ChartHighlightEffect.None, static target => target switch
+            {
+                ChartBase => ChartBase.HoverEffectProperty,
+                ChartRangeBase => ChartRangeBase.HoverEffectProperty,
+                _ => null,
+            }, OnChanged));
 
     /// <summary>Identifies the SelectionEffect attached property.</summary>
     public static readonly DependencyProperty SelectionEffectProperty = DependencyProperty.RegisterAttached(
-        "SelectionEffect", typeof(ChartHighlightEffect), typeof(ChartSelection), new PropertyMetadata(ChartHighlightEffect.DimOthers, OnChanged));
+        "SelectionEffect", typeof(ChartSelectionEffect), typeof(ChartSelection),
+        ChartProperty.Metadata(ChartSelectionEffect.DimOthers, static target => target switch
+            {
+                ChartBase => ChartBase.SelectionEffectProperty,
+                ChartRangeBase => ChartRangeBase.SelectionEffectProperty,
+                _ => null,
+            }, OnChanged));
 
     internal static readonly DependencyProperty EmphasizedIndexProperty = DependencyProperty.RegisterAttached(
         "EmphasizedIndex", typeof(int), typeof(ChartSelection), new PropertyMetadata(-1));
 
-    /// <summary>Gets the selection unit. The default is Series.</summary>
-    public static ChartSelectionUnit GetUnit(DependencyObject chart) => (ChartSelectionUnit)chart.GetValue(UnitProperty);
+    /// <summary>Gets the selection unit. SankeyChart defaults to DataPoint. Other charts default to Series.</summary>
+    public static ChartSelectionUnit GetUnit(DependencyObject chart) => ReadUnit(chart, UnitProperty);
 
-    /// <summary>Changes the pointer and keyboard unit without altering committed items.</summary>
-    public static void SetUnit(DependencyObject chart, ChartSelectionUnit value)
+    internal static ChartSelectionUnit ReadUnit(DependencyObject chart, DependencyProperty property)
     {
-        if (GetUnit(chart) != value)
+        var unit = (ChartSelectionUnit)chart.GetValue(property);
+        // Before WinUI applies the theme, honor either spelling without installing a local default.
+        if (unit == ChartSelectionUnit.Series && chart is SankeyChart sankey
+            && sankey.ReadLocalValue(ChartBase.SelectionUnitProperty) == DependencyProperty.UnsetValue
+            && sankey.ReadLocalValue(UnitProperty) == DependencyProperty.UnsetValue
+            && !ChartProperty.HasSetter(sankey.Style, ChartBase.SelectionUnitProperty)
+            && !ChartProperty.HasSetter(sankey.Style, UnitProperty))
         {
-            chart.SetValue(UnitProperty, value);
+            return ChartSelectionUnit.DataPoint;
         }
+
+        return unit;
     }
 
-    /// <summary>Gets the effect used when plot or legend hover is enabled.</summary>
+    // A shared style can request a unit that a particular chart cannot hit-test.
+    internal static ChartSelectionUnit EffectiveUnit(Control chart) => GetUnit(chart) switch
+    {
+        ChartSelectionUnit.DataPoint when chart is BarChart or LineChart or ScatterChart or HeatmapChart
+            or HierarchyChartBase or SankeyChart => ChartSelectionUnit.DataPoint,
+        ChartSelectionUnit.Category when chart is BarChart or HeatmapChart => ChartSelectionUnit.Category,
+        _ => ChartSelectionUnit.Series,
+    };
+
+    /// <summary>Changes the pointer and keyboard unit without altering committed items.</summary>
+    public static void SetUnit(DependencyObject chart, ChartSelectionUnit value) => chart.SetValue(UnitProperty, value);
+
+    /// <summary>Gets the effect when pointing at a series in the plot.</summary>
     public static ChartHighlightEffect GetHoverEffect(DependencyObject chart) => (ChartHighlightEffect)chart.GetValue(HoverEffectProperty);
 
     /// <summary>Sets the transient series effect independently of selection.</summary>
     public static void SetHoverEffect(DependencyObject chart, ChartHighlightEffect value) => chart.SetValue(HoverEffectProperty, value);
 
     /// <summary>Gets the persistent effect. Series default to dimming. Points use a marker.</summary>
-    public static ChartHighlightEffect GetSelectionEffect(DependencyObject chart) => (ChartHighlightEffect)chart.GetValue(SelectionEffectProperty);
+    public static ChartSelectionEffect GetSelectionEffect(DependencyObject chart) => (ChartSelectionEffect)chart.GetValue(SelectionEffectProperty);
 
-    /// <summary>Sets the persistent effect independently of ShowOutline.</summary>
-    public static void SetSelectionEffect(DependencyObject chart, ChartHighlightEffect value) => chart.SetValue(SelectionEffectProperty, value);
+    /// <summary>Sets the combined persistent selection effects.</summary>
+    public static void SetSelectionEffect(DependencyObject chart, ChartSelectionEffect value) => chart.SetValue(SelectionEffectProperty, value);
 
     /// <summary>Gets the committed item, or null when the chart has no selection. Hover never changes this value.</summary>
     public static ChartSelectionItem? GetSelectedItem(DependencyObject chart) => (ChartSelectionItem?)chart.GetValue(SelectedItemProperty);
@@ -289,7 +377,7 @@ public static class ChartSelection
     /// <summary>Selects a heatmap cell by its unique key, independent of row and column.</summary>
     public static bool TrySelectCell(HeatmapChart chart, string key)
     {
-        if (chart.Data is not { } data || ChartDataPoint.FindCell(chart, data, key) is not { } point)
+        if (chart.EffectiveData is not { } data || ChartDataPoint.FindCell(chart, data, key) is not { } point)
         {
             return false;
         }
@@ -359,11 +447,16 @@ public static class ChartSelection
     /// <summary>Selects a hierarchy node by key. Returns false if the key is absent.</summary>
     public static bool TrySelectNode(Control chart, string key)
     {
+        if (chart is SankeyChart sankey)
+        {
+            return sankey.TrySelectNode(key);
+        }
+
         var data = chart switch
         {
-            TreemapChart tree => tree.Data,
-            IcicleChart icicle => icicle.Data,
-            SunburstChart sunburst => sunburst.Data,
+            TreemapChart tree => tree.EffectiveData,
+            IcicleChart icicle => icicle.EffectiveData,
+            SunburstChart sunburst => sunburst.EffectiveData,
             _ => null,
         };
         if (string.IsNullOrEmpty(key) || data?.FindNode(key) is not { } node)
@@ -387,20 +480,20 @@ public static class ChartSelection
 
     internal static object? Data(Control chart) => chart switch
     {
-        BarChart bar => bar.Data,
-        LineChart line => line.Data,
-        ScatterChart scatter => scatter.Data,
-        TreemapChart tree => tree.Data,
-        IcicleChart icicle => icicle.Data,
-        SunburstChart sunburst => sunburst.Data,
-        HeatmapChart heat => heat.Data,
-        DoughnutGraph pie => pie.Data,
-        VerticalUsageBar usage => usage.Data,
+        BarChart bar => bar.EffectiveData,
+        LineChart line => line.EffectiveData,
+        ScatterChart scatter => scatter.EffectiveData,
+        TreemapChart tree => tree.EffectiveData,
+        IcicleChart icicle => icicle.EffectiveData,
+        SunburstChart sunburst => sunburst.EffectiveData,
+        HeatmapChart heat => heat.EffectiveData,
+        DoughnutGraph pie => pie.EffectiveData,
+        VerticalUsageBar usage => usage.EffectiveData,
         LiveAreaGraph live => live.Series,
         RadialGauge gauge => gauge.Bands,
-        SpiderChart spider => spider.Data,
-        FunnelChart funnel => funnel.Data,
-        SankeyChart sankey => sankey.Data,
+        SpiderChart spider => spider.EffectiveData,
+        FunnelChart funnel => funnel.EffectiveData,
+        SankeyChart sankey => sankey.EffectiveData,
         _ => Unsupported,
     };
 
@@ -467,16 +560,21 @@ public static class ChartSelection
             return (uint)index < (uint)Count(chart) ? new(chart, index) : null;
         }
 
+        if (chart is SankeyChart { EffectiveData: { } data })
+        {
+            return data.LinkPoint(index) is { } link ? new(link) : null;
+        }
+
         return ChartDataPoint.At(chart, series, index) is { } point ? new(point) : null;
     }
 
-    internal static void OnDataChanged(Control owner, object? previous, object? data)
+    internal static void OnDataChanged(Control owner, object? previous, object? data, bool preserveIndices = false)
     {
         ChartLegendSource.For(owner).Interaction?.ResetHover();
         var model = GetModel(owner);
         if (model.SelectedItems.Count != 0)
         {
-            model.Replace(owner, model.SelectedItems.Select(Resolve).OfType<ChartSelectionItem>().ToArray(), change: SelectionChange.Data);
+            model.Replace(owner, model.SelectedItems.Select(Resolve).OfType<ChartSelectionItem>().ToArray(), ChartSelectionChangeReason.DataRefresh);
         }
 
         ChartInteractionGroup.GetGroup(owner)?.RefreshPreview(owner);
@@ -487,6 +585,21 @@ public static class ChartSelection
 
         ChartSelectionItem? Resolve(ChartSelectionItem item)
         {
+            if (owner is SankeyChart && preserveIndices && item.Point is { Kind: ChartDataPointKind.SankeyLink, Index: int linkIndex })
+            {
+                return ItemAt(owner, item.Unit, 0, linkIndex);
+            }
+
+            if (preserveIndices && item.Point is { SeriesIndex: int series, Index: int sourceIndex })
+            {
+                return ItemAt(owner, item.Unit, series, sourceIndex);
+            }
+
+            if (preserveIndices && item.CategoryIndex is int column)
+            {
+                return ItemAt(owner, item.Unit, 0, column);
+            }
+
             if (item.Point is { } point)
             {
                 return point.Resolve(owner, Data(owner)) is { } current ? new(current) : null;
@@ -514,40 +627,32 @@ public static class ChartSelection
         return keys is null ? null : ItemAt(owner, ChartSelectionUnit.Category, 0, ChartDataPoint.FindCategory(keys, category));
     }
 
-    /// <summary>Identifies the HighlightOnHover attached property.</summary>
-    public static readonly DependencyProperty HighlightOnHoverProperty = DependencyProperty.RegisterAttached(
-        "HighlightOnHover", typeof(bool), typeof(ChartSelection), new PropertyMetadata(false, OnChanged));
-
     /// <summary>Identifies the SelectedIndex attached property.</summary>
     public static readonly DependencyProperty SelectedIndexProperty = DependencyProperty.RegisterAttached(
-        "SelectedIndex", typeof(int), typeof(ChartSelection), new PropertyMetadata(-1, OnChanged));
-
-    /// <summary>Identifies the ShowOutline attached property.</summary>
-    public static readonly DependencyProperty ShowOutlineProperty = DependencyProperty.RegisterAttached(
-        "ShowOutline", typeof(bool), typeof(ChartSelection), new PropertyMetadata(false));
+        "SelectedIndex", typeof(int), typeof(ChartSelection),
+        ChartProperty.Metadata(-1, static target => target switch
+            {
+                ChartBase => ChartBase.SelectedIndexProperty,
+                ChartRangeBase => ChartRangeBase.SelectedIndexProperty,
+                _ => null,
+            }, OnChanged));
 
     /// <summary>Identifies the OutlineBrush attached property.</summary>
     public static readonly DependencyProperty OutlineBrushProperty = DependencyProperty.RegisterAttached(
-        "OutlineBrush", typeof(SolidColorBrush), typeof(ChartSelection), new PropertyMetadata(null));
-
-    /// <summary>Gets whether the selected series has a persistent outline. The default is false.</summary>
-    public static bool GetShowOutline(DependencyObject chart) => (bool)chart.GetValue(ShowOutlineProperty);
-
-    /// <summary>Shows or hides the outline without changing which series is selected.</summary>
-    public static void SetShowOutline(DependencyObject chart, bool value) => chart.SetValue(ShowOutlineProperty, value);
+        "OutlineBrush", typeof(SolidColorBrush), typeof(ChartSelection),
+        ChartProperty.Metadata(null, static target => target switch
+            {
+                ChartBase => ChartBase.SelectionOutlineBrushProperty,
+                ChartRangeBase => ChartRangeBase.SelectionOutlineBrushProperty,
+                _ => null,
+            }));
 
     /// <summary>Gets the selection outline override, or null for a contrasting theme color.</summary>
     [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
     public static SolidColorBrush? GetOutlineBrush(DependencyObject chart) => (SolidColorBrush?)chart.GetValue(OutlineBrushProperty);
 
-    /// <summary>Overrides the theme brush used when ShowOutline is enabled.</summary>
+    /// <summary>Overrides the theme brush used for selection outlines.</summary>
     public static void SetOutlineBrush(DependencyObject chart, SolidColorBrush? brush) => chart.SetValue(OutlineBrushProperty, brush);
-
-    /// <summary>Gets whether pointing at a mark previews its series.</summary>
-    public static bool GetHighlightOnHover(DependencyObject chart) => (bool)chart.GetValue(HighlightOnHoverProperty);
-
-    /// <summary>Enables transient series previews without changing SelectedIndex.</summary>
-    public static void SetHighlightOnHover(DependencyObject chart, bool value) => chart.SetValue(HighlightOnHoverProperty, value);
 
     /// <summary>Gets the last selected series index, or -1 when no whole series is selected.</summary>
     public static int GetSelectedIndex(DependencyObject chart) => (int)chart.GetValue(SelectedIndexProperty);
@@ -555,14 +660,33 @@ public static class ChartSelection
     /// <summary>Selects a series by index. Use -1 to deselect a series, or Clear to clear any selection unit.</summary>
     public static void SetSelectedIndex(DependencyObject chart, int value) => chart.SetValue(SelectedIndexProperty, value);
 
-    internal static SolidColorBrush? Outline(Control owner, int series, bool highContrast)
+    internal static ChartPen? Pen(Control owner, bool highContrast) => highContrast ? null : GetOutlinePen(owner);
+
+    internal static ChartPen? CanvasPen(Control owner, bool highContrast) =>
+        Pen(owner, highContrast)?.ResolveBrush(ChartPalette.GetEffectiveColors(owner), owner.ActualTheme);
+
+    internal static Brush SelectionBrush(Control owner, bool highContrast)
+    {
+        var fallback = ContrastBrush(owner, highContrast);
+        return Pen(owner, highContrast)?.GetBrush(owner, fallback) ?? fallback;
+    }
+
+    internal static void ApplyStroke(Control owner, Shape shape, Brush brush, double width, bool highContrast)
+    {
+        var pen = Pen(owner, highContrast);
+        shape.Stroke = brush;
+        shape.StrokeThickness = pen?.Thickness ?? width;
+        pen?.ApplyPattern(shape);
+    }
+
+    internal static Brush? Outline(Control owner, int series, bool highContrast)
     {
         if (series < 0 || (!IsOutlined(owner, series) && (owner is LineChart || !IsEmphasized(owner, series))))
         {
             return null;
         }
 
-        return ContrastBrush(owner, highContrast);
+        return SelectionBrush(owner, highContrast);
     }
 
     internal static double Opacity(Control owner, int index, int active)
@@ -576,12 +700,13 @@ public static class ChartSelection
     }
 
     internal static bool IsEmphasized(Control owner, int index) => index >= 0 && ((int)owner.GetValue(EmphasizedIndexProperty) == index
-        || GetSelectionEffect(owner) is ChartHighlightEffect.Emphasize or ChartHighlightEffect.EmphasizeAndDimOthers
+        || (GetSelectionEffect(owner) & ChartSelectionEffect.Emphasize) != 0
         && GetModel(owner).Contains(index));
 
-    internal static bool IsOutlined(Control owner, int index) => index >= 0 && GetShowOutline(owner) && GetModel(owner).Contains(index);
+    internal static bool IsOutlined(Control owner, int index) => index >= 0 && (GetSelectionEffect(owner) & ChartSelectionEffect.Outline) != 0
+        && GetModel(owner).Contains(index);
 
-    internal static bool Visible(Control owner) => GetShowOutline(owner) || GetSelectionEffect(owner) != ChartHighlightEffect.None;
+    internal static bool Visible(Control owner) => GetSelectionEffect(owner) != ChartSelectionEffect.None;
 
     internal static bool Marked(Control owner, int series, int index) => Visible(owner)
         && (GetModel(owner).Contains(series, index) || GetModel(owner).Contains(null, index));
@@ -599,7 +724,7 @@ public static class ChartSelection
     }
 
     internal static void UpdateMarkers(Control owner, Canvas plot, ref Path? outline, bool highContrast,
-        Func<ChartSelectionModel, IEnumerable<(Windows.Foundation.Point Center, double Radius)>> selected)
+        Func<ChartSelectionModel, IEnumerable<(Windows.Foundation.Point Center, double Radius, ChartMarkerShape? Shape)>> selected)
     {
         if (outline is not null)
         {
@@ -614,9 +739,9 @@ public static class ChartSelection
         }
 
         var rings = new GeometryGroup();
-        foreach (var (center, radius) in selected(model))
+        foreach (var (center, radius, shape) in selected(model))
         {
-            rings.Children.Add(new EllipseGeometry { Center = center, RadiusX = radius - 1, RadiusY = radius - 1 });
+            rings.Children.Add(ChartMark.Geometry(center, radius - 1, shape));
         }
 
         if (rings.Children.Count == 0)
@@ -628,10 +753,9 @@ public static class ChartSelection
         {
             Data = rings,
             Stretch = Stretch.None,
-            Stroke = ContrastBrush(owner, highContrast),
-            StrokeThickness = 2,
             IsHitTestVisible = false,
         };
+        ApplyStroke(owner, outline, SelectionBrush(owner, highContrast), 2, highContrast);
         Canvas.SetZIndex(outline, 6);
         plot.Children.Add(outline);
     }
@@ -640,8 +764,7 @@ public static class ChartSelection
     {
         if (Outline(owner, series, highContrast) is { } brush)
         {
-            shape.Stroke = brush;
-            shape.StrokeThickness = Math.Max(2, shape.StrokeThickness);
+            ApplyStroke(owner, shape, brush, Math.Max(2, shape.StrokeThickness), highContrast);
         }
     }
 
@@ -677,7 +800,7 @@ public static class ChartSelection
                 var mode = GetMode(chart);
                 if (mode is ListViewSelectionMode.Single or ListViewSelectionMode.None && model.SelectedItems.Count > 1)
                 {
-                    model.Replace(chart, [model.SelectedItems[^1]], change: SelectionChange.Mode);
+                    model.Replace(chart, [model.SelectedItems[^1]], ChartSelectionChangeReason.SelectionModeChanged);
                 }
             }
             else if (args.Property == SelectedIndexProperty)
@@ -688,7 +811,7 @@ public static class ChartSelection
                 {
                     LiveAreaGraph live => live.SeriesSource is not null || live.Series.Count != 0,
                     RadialGauge gauge => gauge.BandsSource is not null || gauge.Bands.Count != 0,
-                    VerticalUsageBar meter => meter.Data is not null || meter.SeriesCount > 1,
+                    VerticalUsageBar meter => meter.EffectiveData is not null || meter.SeriesCount > 1,
                     _ => Data(chart) is not null || count > 0,
                 };
                 if (index < -1 || index >= 0 && (!ChartSeriesVisibility.IsNotHidden(chart, index)

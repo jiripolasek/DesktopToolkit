@@ -9,83 +9,14 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Gallery.UI/ExperimentalBadgeBrushes.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <!-- The overflow presenter supplies its own implicit style. -->
-            <Style BasedOn="{StaticResource DefaultAppBarButtonStyle}" TargetType="AppBarButton">
+            <!-- Keep one template as commands move between the bar and its overflow menu. -->
+            <Style
+                x:Key="ResourceLinkButtonStyle"
+                BasedOn="{StaticResource DefaultAppBarButtonStyle}"
+                TargetType="AppBarButton">
                 <Setter Property="Width" Value="Auto" />
                 <Setter Property="MinWidth" Value="40" />
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="AppBarButton">
-                            <Grid MinHeight="48" Background="Transparent">
-                                <VisualStateManager.VisualStateGroups>
-                                    <VisualStateGroup x:Name="ApplicationViewStates">
-                                        <VisualState x:Name="LabelOnRight" />
-                                        <VisualState x:Name="LabelCollapsed">
-                                            <VisualState.Setters>
-                                                <Setter Target="LabelText.Visibility" Value="Collapsed" />
-                                            </VisualState.Setters>
-                                        </VisualState>
-                                    </VisualStateGroup>
-                                    <VisualStateGroup x:Name="CommonStates">
-                                        <VisualState x:Name="Normal" />
-                                        <VisualState x:Name="PointerOver">
-                                            <VisualState.Setters>
-                                                <Setter Target="Surface.Background" Value="{ThemeResource AppBarButtonBackgroundPointerOver}" />
-                                                <Setter Target="Surface.BorderBrush" Value="{ThemeResource AppBarButtonBorderBrushPointerOver}" />
-                                                <Setter Target="Content.Foreground" Value="{ThemeResource AppBarButtonForegroundPointerOver}" />
-                                                <Setter Target="LabelText.Foreground" Value="{ThemeResource AppBarButtonForegroundPointerOver}" />
-                                            </VisualState.Setters>
-                                        </VisualState>
-                                        <VisualState x:Name="Pressed">
-                                            <VisualState.Setters>
-                                                <Setter Target="Surface.Background" Value="{ThemeResource AppBarButtonBackgroundPressed}" />
-                                                <Setter Target="Surface.BorderBrush" Value="{ThemeResource AppBarButtonBorderBrushPressed}" />
-                                                <Setter Target="Content.Foreground" Value="{ThemeResource AppBarButtonForegroundPressed}" />
-                                                <Setter Target="LabelText.Foreground" Value="{ThemeResource AppBarButtonForegroundPressed}" />
-                                            </VisualState.Setters>
-                                        </VisualState>
-                                        <VisualState x:Name="Disabled">
-                                            <VisualState.Setters>
-                                                <Setter Target="Surface.Background" Value="{ThemeResource AppBarButtonBackgroundDisabled}" />
-                                                <Setter Target="Surface.BorderBrush" Value="{ThemeResource AppBarButtonBorderBrushDisabled}" />
-                                                <Setter Target="Content.Foreground" Value="{ThemeResource AppBarButtonForegroundDisabled}" />
-                                                <Setter Target="LabelText.Foreground" Value="{ThemeResource AppBarButtonForegroundDisabled}" />
-                                            </VisualState.Setters>
-                                        </VisualState>
-                                    </VisualStateGroup>
-                                </VisualStateManager.VisualStateGroups>
-                                <Border
-                                    x:Name="Surface"
-                                    Margin="2,6"
-                                    Padding="9,0"
-                                    Background="{TemplateBinding Background}"
-                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                    BorderThickness="{TemplateBinding BorderThickness}"
-                                    Control.IsTemplateFocusTarget="True"
-                                    CornerRadius="{TemplateBinding CornerRadius}">
-                                    <StackPanel
-                                        VerticalAlignment="Center"
-                                        Orientation="Horizontal"
-                                        Spacing="8">
-                                        <ContentPresenter
-                                            x:Name="Content"
-                                            VerticalAlignment="Center"
-                                            AutomationProperties.AccessibilityView="Raw"
-                                            Content="{TemplateBinding Icon}"
-                                            Foreground="{TemplateBinding Foreground}" />
-                                        <TextBlock
-                                            x:Name="LabelText"
-                                            VerticalAlignment="Center"
-                                            AutomationProperties.AccessibilityView="Raw"
-                                            Foreground="{TemplateBinding Foreground}"
-                                            Style="{ThemeResource CaptionTextBlockStyle}"
-                                            Text="{TemplateBinding Label}" />
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
             </Style>
             <Style
                 x:Key="NuGetFlyoutPresenterStyle"
@@ -163,6 +94,7 @@
                     </StackPanel>
                 </DropDownButton>
             </Grid>
+            <!-- WinUI 1.8 can crash (0xC000027B) when UI Automation disconnects a CommandBar or MenuFlyout popup during rendering. -->
             <CommandBar
                 x:Name="ResourceLinks"
                 Grid.Column="1"
@@ -175,6 +107,7 @@
                     x:Name="ApiInformationButton"
                     AutomationProperties.Name="{x:Bind local:GalleryStrings.Shared.Get('ApiInformation'), Mode=OneTime}"
                     Label="API"
+                    Style="{StaticResource ResourceLinkButtonStyle}"
                     ToolTipService.ToolTip="{x:Bind local:GalleryStrings.Shared.Get('ApiInformation'), Mode=OneTime}">
                     <AppBarButton.Icon>
                         <FontIcon FontSize="16" Glyph="&#xE946;" />

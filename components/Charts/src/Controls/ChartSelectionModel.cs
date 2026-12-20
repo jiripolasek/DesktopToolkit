@@ -10,12 +10,21 @@ using Windows.UI.Core;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
-internal enum SelectionChange
+/// <summary>Identifies the operation that changed a chart's selection.</summary>
+public enum ChartSelectionChangeReason
 {
-    Items,
-    Data,
-    Visibility,
-    Mode,
+    /// <summary>A pointer, keyboard or legend gesture committed selection.</summary>
+    UserInteraction,
+    /// <summary>The app changed selection through a property or method.</summary>
+    Programmatic,
+    /// <summary>Another chart in the interaction group sent the selection.</summary>
+    Linked,
+    /// <summary>The source changed. Updated details can have no added or removed items.</summary>
+    DataRefresh,
+    /// <summary>Hiding a series removed its selection in this view.</summary>
+    SeriesVisibilityChanged,
+    /// <summary>The selection mode limited the number of items in this view.</summary>
+    SelectionModeChanged,
 }
 
 /// <summary>Describes a single change to the committed selection.</summary>
@@ -27,24 +36,21 @@ public sealed class ChartSelectionChangedEventArgs : EventArgs
     /// <summary>Gets items no longer selected.</summary>
     public IReadOnlyList<ChartSelectionItem> RemovedItems { get; }
 
-    /// <summary>Gets whether another chart in the interaction group sent this selection.</summary>
-    public bool IsLinked { get; }
+    /// <summary>Gets the cause of the change, including refreshes of selected source objects.</summary>
+    public ChartSelectionChangeReason Reason { get; }
 
-    /// <summary>Gets whether a visibility or mode change pruned selection only in this view.</summary>
-    public bool IsLocalChange { get; }
-
-    internal ChartSelectionChangedEventArgs(ChartSelectionItem[] added, ChartSelectionItem[] removed, bool isLinked, bool localChange)
+    internal ChartSelectionChangedEventArgs(ChartSelectionItem[] added, ChartSelectionItem[] removed, ChartSelectionChangeReason reason)
     {
         this.AddedItems = Array.AsReadOnly(added);
         this.RemovedItems = Array.AsReadOnly(removed);
-        this.IsLinked = isLinked;
-        this.IsLocalChange = localChange;
+        this.Reason = reason;
     }
 }
 
 /// <summary>Observes the chart's committed selection independently of inspection or range selection.</summary>
 public sealed class ChartSelectionModel
 {
+    private ChartChangeQueue<ChartSelectionChangedEventArgs>? _changes;
     private ChartSelectionItem? _anchor;
     private HashSet<(int? Series, int? Index, string? Key)> _targets = [];
 
@@ -53,6 +59,8 @@ public sealed class ChartSelectionModel
 
     /// <summary>Raised once per operation, including a refresh of selected source objects.</summary>
     public event EventHandler<ChartSelectionChangedEventArgs>? SelectionChanged;
+
+    internal event EventHandler<ChartSelectionChangedEventArgs>? OwnerChanged;
 
     internal bool Updating { get; private set; }
 
@@ -99,7 +107,7 @@ public sealed class ChartSelectionModel
                 }
             }
 
-            this.Replace(chart, (control ? this.SelectedItems.Concat(range) : range).ToArray(), preserveAnchor: true);
+            this.Replace(chart, (control ? this.SelectedItems.Concat(range) : range).ToArray(), ChartSelectionChangeReason.UserInteraction, preserveAnchor: true);
             return;
         }
 
@@ -107,11 +115,12 @@ public sealed class ChartSelectionModel
         var selected = this._targets.Contains(next.Target);
         if (toggle && this.SelectedItems.LastOrDefault()?.Unit == next.Unit)
         {
-            this.Replace(chart, (selected ? this.SelectedItems.Where(i => i.Target != next.Target) : this.SelectedItems.Append(next)).ToArray());
+            var items = selected ? this.SelectedItems.Where(i => i.Target != next.Target) : this.SelectedItems.Append(next);
+            this.Replace(chart, items.ToArray(), ChartSelectionChangeReason.UserInteraction);
         }
         else
         {
-            this.Replace(chart, selected && mode == ListViewSelectionMode.Single ? [] : [next]);
+            this.Replace(chart, selected && mode == ListViewSelectionMode.Single ? [] : [next], ChartSelectionChangeReason.UserInteraction);
         }
 
         static bool Down(VirtualKey key) => (InputKeyboardSource.GetKeyStateForCurrentThread(key) & CoreVirtualKeyStates.Down) != 0;
@@ -154,8 +163,8 @@ public sealed class ChartSelectionModel
         return true;
     }
 
-    internal void Replace(Control chart, ChartSelectionItem[] items, bool preserveAnchor = false, bool isLinked = false,
-        SelectionChange change = SelectionChange.Items)
+    internal void Replace(Control chart, ChartSelectionItem[] items,
+        ChartSelectionChangeReason reason = ChartSelectionChangeReason.Programmatic, bool preserveAnchor = false)
     {
         var next = items.Length <= 1
             ? items.Length == 1 && !IsVisible(items[0]) ? [] : items
@@ -167,7 +176,9 @@ public sealed class ChartSelectionModel
 
         var previous = this.SelectedItems;
         // Data replacement refreshes detail contexts even when the selection has not moved.
-        if (change == SelectionChange.Items ? SameSelection(previous, next) : previous.SequenceEqual(next))
+        var publish = reason is ChartSelectionChangeReason.UserInteraction or ChartSelectionChangeReason.Programmatic;
+        var compareTargets = publish || reason == ChartSelectionChangeReason.Linked;
+        if (compareTargets ? SameSelection(previous, next) : previous.SequenceEqual(next))
         {
             if (!preserveAnchor)
             {
@@ -217,22 +228,32 @@ public sealed class ChartSelectionModel
         }
 
         ChartLegendSource.For(chart).Interaction?.Refresh();
-        this.RefreshVisuals(chart, previous, change);
-        if (!isLinked && change == SelectionChange.Items)
+        this.RefreshVisuals(chart, previous, reason);
+        if (publish)
         {
             this.AnnounceSelection(chart);
         }
 
-        if (this.SelectionChanged is { } changed)
+        if (this.SelectionChanged is not null || this.OwnerChanged is not null)
         {
             var before = previous.Select(item => item.Identity).ToHashSet();
             var identities = next.Select(item => item.Identity).ToHashSet();
-            changed(this, new ChartSelectionChangedEventArgs(
+            var args = new ChartSelectionChangedEventArgs(
                 next.Where(item => !before.Contains(item.Identity)).ToArray(),
-                previous.Where(item => !identities.Contains(item.Identity)).ToArray(), isLinked, change is SelectionChange.Visibility or SelectionChange.Mode));
+                previous.Where(item => !identities.Contains(item.Identity)).ToArray(), reason);
+            (this._changes ??= new()).Raise(this, chart, args, this.SelectionChanged, this.OwnerChanged);
         }
 
-        if (!isLinked && change is not (SelectionChange.Visibility or SelectionChange.Mode) && ChartInteractionGroup.GetGroup(chart) is { LinkSelection: true }
+        if (chart is ChartBase owner)
+        {
+            owner.NotifySelectionChanged();
+        }
+        else if (chart is ChartRangeBase meter)
+        {
+            meter.NotifySelectionChanged();
+        }
+
+        if (publish && ChartInteractionGroup.GetGroup(chart) is { LinkSelection: true }
             && !previous.Select(item => item.Identity).SequenceEqual(next.Select(item => item.Identity)))
         {
             ChartInteractionGroup.PublishSelection(chart);
@@ -260,19 +281,20 @@ public sealed class ChartSelectionModel
 
         string Describe(ChartSelectionItem item)
         {
-            if (item.Point is { Context: var point })
+            if (item.Point is { Context: var point } selected)
             {
                 var label = point.Category is null ? point.Label
                     : WinUIResourceStrings.FormatDefault("LabelValueFormat", point.Label, point.Category);
-                return point.Value is double value ? WinUIResourceStrings.FormatDefault("LabelValueFormat", label, value) : label;
+                var description = point.Value is double value ? WinUIResourceStrings.FormatDefault("LabelValueFormat", label, value) : label;
+                return ChartFormatting.Automation(chart)?.Invoke(selected, description) ?? description;
             }
 
             if (item.CategoryIndex is int column)
             {
                 var name = chart switch
                 {
-                    BarChart { Data: { } bars } => bars.Categories.ElementAtOrDefault(column),
-                    HeatmapChart { Data: { } heat } => heat.ColumnLabels.ElementAtOrDefault(column),
+                    BarChart { EffectiveData: { } bars } => bars.Categories.ElementAtOrDefault(column),
+                    HeatmapChart { EffectiveData: { } heat } => heat.ColumnLabels.ElementAtOrDefault(column),
                     _ => null,
                 };
                 return DisplayName(name, column);
@@ -308,15 +330,16 @@ public sealed class ChartSelectionModel
         return DisplayName(name, index);
     }
 
-    private void RefreshVisuals(Control chart, IReadOnlyList<ChartSelectionItem> previous, SelectionChange change)
+    private void RefreshVisuals(Control chart, IReadOnlyList<ChartSelectionItem> previous, ChartSelectionChangeReason reason)
     {
         // The data callback renders these plots after resolving the new selection.
-        if (change == SelectionChange.Data && chart is BarChart or LineChart or ScatterChart)
+        if (reason == ChartSelectionChangeReason.DataRefresh && chart is BarChart or LineChart or ScatterChart)
         {
             return;
         }
 
-        if (change == SelectionChange.Items && (previous.Count == 0 || previous[^1].Point is not null)
+        if (reason is ChartSelectionChangeReason.Programmatic or ChartSelectionChangeReason.UserInteraction or ChartSelectionChangeReason.Linked
+            && (previous.Count == 0 || previous[^1].Point is not null)
             && (this.SelectedItems.Count == 0 || this.SelectedItems[^1].Point is not null))
         {
             if (chart is ScatterChart scatter)

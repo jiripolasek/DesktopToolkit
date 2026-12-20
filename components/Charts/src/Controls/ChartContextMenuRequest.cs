@@ -25,13 +25,17 @@ public sealed class ChartContextMenuRequest
     /// <summary>Gets the targeted data, captured when the context menu was requested.</summary>
     public IReadOnlyList<ChartContextValue> Values { get; }
 
-    internal ChartContextMenuRequest(Control chart, Point position, bool isPointerRequest, string description, ChartContextValue[] values)
+    /// <summary>Gets the typed source points in the same order as <see cref="Values"/>.</summary>
+    public IReadOnlyList<ChartDataPoint> Points { get; }
+
+    internal ChartContextMenuRequest(Control chart, Point position, bool isPointerRequest, string description, ChartDataPoint[] points)
     {
         this.Chart = chart;
         this.Position = position;
         this.IsPointerRequest = isPointerRequest;
         this.Description = description;
-        this.Values = Array.AsReadOnly(values);
+        this.Points = Array.AsReadOnly(points);
+        this.Values = Array.AsReadOnly(Array.ConvertAll(points, static point => point.Context));
     }
 }
 

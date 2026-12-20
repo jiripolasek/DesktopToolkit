@@ -29,7 +29,8 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 [TemplateVisualState(Name = "LegendStart", GroupName = "LegendStates")]
 [TemplateVisualState(Name = "DefaultCenter", GroupName = "CenterStates")]
 [TemplateVisualState(Name = "CustomCenter", GroupName = "CenterStates")]
-public sealed partial class DoughnutGraph : Control
+[Microsoft.UI.Xaml.Markup.ContentProperty(Name = nameof(Slices))]
+public sealed partial class DoughnutGraph : LegendChartBase
 {
     /// <summary>Identifies custom content for the center of the chart.</summary>
     public static readonly DependencyProperty CenterContentProperty = DependencyProperty.Register(
@@ -88,6 +89,7 @@ public sealed partial class DoughnutGraph : Control
                 var graph = (DoughnutGraph)sender;
                 graph._inspector?.Refresh();
                 graph.RefreshLegend();
+                graph._canvas?.Invalidate();
             }));
 
     /// <summary>Identifies the <see cref="Data"/> dependency property.</summary>
@@ -132,6 +134,7 @@ public sealed partial class DoughnutGraph : Control
     private Grid? _canvasHost;
     private CanvasControl? _canvas;
     private readonly Windows.UI.ViewManagement.AccessibilitySettings _accessibility = new();
+    private readonly Windows.UI.ViewManagement.UISettings _labelSettings = new();
     private int _highlightedSeries = -1;
     private DoughnutSliceRenderer? _renderer;
     private DoughnutLegendPresenter? _legend;
@@ -274,6 +277,11 @@ public sealed partial class DoughnutGraph : Control
         WinUIResourceStrings.ObserveChanges(this, this.UpdateStrings);
         ChartLegend.RegisterCallbacks(this, static (sender, _) => ((DoughnutGraph)sender).RefreshLegend());
         ChartPalette.RegisterCallbacks(this, (_, _) => this.RefreshColors());
+        this.RegisterPropertyChangedCallback(FontSizeProperty, this.OnLabelChanged);
+        this.RegisterPropertyChangedCallback(FontFamilyProperty, this.OnLabelChanged);
+        this.RegisterPropertyChangedCallback(FlowDirectionProperty, this.OnLabelChanged);
+        this.RegisterPropertyChangedCallback(LanguageProperty, this.OnLabelChanged);
+        this.RegisterPropertyChangedCallback(ForegroundProperty, this.OnLabelChanged);
         this.RegisterPropertyChangedCallback(ChartSelection.SelectedIndexProperty, (_, _) =>
         {
             if (this.SelectedOffset > 0)
@@ -289,6 +297,14 @@ public sealed partial class DoughnutGraph : Control
         this.ActualThemeChanged += this.OnActualThemeChanged;
         this.SizeChanged += (_, _) => this._legend?.UpdateLayout();
         this.UpdateEffectiveTrackColor();
+    }
+
+    private void OnLabelChanged(DependencyObject sender, DependencyProperty property)
+    {
+        if (this.DataLabel is not null)
+        {
+            this._canvas?.Invalidate();
+        }
     }
 
     private void SetRingThicknessCore(double value)
@@ -435,8 +451,11 @@ public sealed partial class DoughnutGraph : Control
 
     private static void OnDataChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
-        var chart = (DoughnutGraph)sender;
-        var data = (DoughnutGraphData?)args.NewValue;
+        ((DoughnutGraph)sender).UpdateSource((DoughnutGraphData?)args.OldValue);
+    }
+
+    private static void ApplyData(DoughnutGraph chart, DoughnutGraphData? previous, DoughnutGraphData? data, InlineChange change)
+    {
         var series = data?.Series ?? Array.Empty<DoughnutGraphSeries>();
         bool seriesChanged;
         lock (chart._syncRoot)
@@ -456,7 +475,11 @@ public sealed partial class DoughnutGraph : Control
             }
         }
 
-        ChartSelection.OnDataChanged(chart, args.OldValue, data);
+        if (change != InlineChange.Appearance)
+        {
+            ChartSelection.OnDataChanged(chart, previous, data, preserveIndices: change != InlineChange.Structure);
+        }
+
         if (seriesChanged && (series.Count == 0 || !ChartInteractionGroup.HasPreview(chart)))
         {
             chart._inspector?.Clear();
@@ -682,18 +705,36 @@ public sealed partial class DoughnutGraph : Control
 
         if (this._renderer is not null)
         {
+            this._renderer.SelectionPen = ChartSelection.CanvasPen(this, this._accessibility.HighContrast);
             this._renderer.Selection = ChartSelection.CanvasSelection(this, this._accessibility.HighContrast);
             this._renderer.SelectedIndex = ChartSelection.GetSelectedIndex(this);
             this._renderer.SelectedOffset = this.SelectedOffset;
             this._renderer.HighContrast = this._accessibility.HighContrast;
             this._renderer.Appearance = ChartPalette.GetAppearance(this);
-            this._renderer.IsOutlineOnly = ChartPalette.GetIsOutlineOnly(this);
+            this._renderer.IsOutlineOnly = ChartPalette.GetFillMode(this) == ChartFillMode.OutlineOnly;
             this._renderer.OutlineThickness = ChartPalette.GetOutlineThickness(this);
         }
 
         this._renderer?.Draw(
             sender, args.DrawingSession, new Vector2((float)sender.ActualWidth, (float)sender.ActualHeight), this.Mode, series, values,
-            ringThickness, gapAngle, trackColor, this.Palette, this.ActualTheme, ChartPalette.GetCanvasOutline(this, this._accessibility.HighContrast));
+            ringThickness, gapAngle, trackColor, this.EffectivePalette, this.ActualTheme, ChartPalette.GetCanvasOutline(this, this._accessibility.HighContrast));
+        if (this._renderer is not null && ChartCanvasLabelStyle.Capture(this, this._labelSettings, this._accessibility.HighContrast, this.ValueFormat) is { } style)
+        {
+            var size = new Vector2((float)sender.ActualWidth, (float)sender.ActualHeight);
+            using var labels = new ChartCanvasLabels(style, new Rect(0, 0, size.X, size.Y));
+            for (var index = 0; index < series.Length && index < this._rawValues.Length; index++)
+            {
+                if (this._renderer.GetAnchor(index, size, this.Mode, values, ringThickness, forLabel: true) is { } anchor)
+                {
+                    var item = series[index];
+                    var value = this._rawValues[index];
+                    var text = this.DataLabel?.Formatter?.Invoke(new ChartDataPoint(ChartDataPointKind.DoughnutSlice,
+                        new ChartContextValue(item.Name, value, item, index), null, item.Key, null), style.Caption(item.Name, value) ?? string.Empty);
+                    labels.Draw(args.DrawingSession, anchor, item.Name, value, ChartLabelPosition.Center, text);
+                }
+            }
+        }
+
         this._renderedValues = values;
         this._inspector?.Refresh();
     }
@@ -735,12 +776,12 @@ public sealed partial class DoughnutGraph : Control
             .WithSwatch(this.SliceBrush(slice, index));
     }
 
-    private ChartContextValue[] ReadContext(int index)
+    private ChartDataPoint[] ReadContext(int index)
     {
         lock (this._syncRoot)
         {
             var series = this._series[index];
-            return [new ChartContextValue(series.Name, this._rawValues[index], series, index)];
+            return [new(ChartDataPointKind.DoughnutSlice, new ChartContextValue(series.Name, this._rawValues[index], series, index), null, series.Key, null)];
         }
     }
 
@@ -856,14 +897,21 @@ public sealed partial class DoughnutGraph : Control
         this.RefreshColors();
     }
 
-    internal ChartColorSet? Palette => this._accessibility.HighContrast ? null : ChartPalette.GetAppearance(this)?.Palette ?? ChartPalette.GetColors(this);
+    internal ChartColorSet? EffectivePalette => this._accessibility.HighContrast ? null : ChartPalette.GetAppearance(this)?.Palette ?? ChartPalette.GetColors(this);
 
     internal Brush SliceBrush(DoughnutGraphSeries slice, int index)
     {
         var style = this._accessibility.HighContrast ? ChartAppearance.Empty : ChartPalette.Resolve(this, slice.Appearance);
-        var brush = style.FillColor is { } color ? new SolidColorBrush(color)
-            : (style.Palette ?? this.Palette)?.CreateBrush(style.PaletteIndex ?? index, this.ActualTheme) ?? new SolidColorBrush(slice.Color);
-        return style.FillOpacity is null || style.HollowWidth(this, this._accessibility.HighContrast) > 0 ? brush : style.Fade(brush);
+        var brush = style.Fill is { } fill ? fill.CreateBrush(style.Palette ?? this.EffectivePalette, this.ActualTheme)
+            : style.FillColor is { } color ? new SolidColorBrush(color)
+            : (style.Palette ?? this.EffectivePalette)?.CreateBrush(style.PaletteIndex ?? index, this.ActualTheme) ?? new SolidColorBrush(slice.Color);
+        if (style.HollowWidth(this, this._accessibility.HighContrast) > 0)
+        {
+            return style.OutlinePen?.Brush?.CreateBrush(style.Palette ?? this.EffectivePalette, this.ActualTheme)
+                ?? (style.OutlinePen?.Color is { } edge ? new SolidColorBrush(edge) : brush);
+        }
+
+        return style.Fade(brush);
     }
 
     private void RefreshColors()
@@ -917,6 +965,12 @@ public sealed partial class DoughnutGraph : Control
         protected override string GetClassNameCore()
         {
             return nameof(DoughnutGraph);
+        }
+
+        protected override string GetNameCore()
+        {
+            var name = base.GetNameCore();
+            return string.IsNullOrWhiteSpace(name) ? WinUIResourceStrings.Get(owner.Mode == DoughnutGraphMode.Pie ? "PieChartName" : "DoughnutGraphName") : name;
         }
 
         protected override AutomationControlType GetAutomationControlTypeCore()

@@ -18,7 +18,8 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 [TemplateVisualState(Name = "LegendAbove", GroupName = "LegendStates")]
 [TemplateVisualState(Name = "LegendStart", GroupName = "LegendStates")]
 [TemplateVisualState(Name = "LegendBeside", GroupName = "LegendStates")]
-public sealed partial class HeatmapChart : Control
+[Microsoft.UI.Xaml.Markup.ContentProperty(Name = nameof(Rows))]
+public sealed partial class HeatmapChart : ChartBase
 {
     /// <summary>Identifies the <see cref="Data"/> dependency property.</summary>
     public static readonly DependencyProperty DataProperty = DependencyProperty.Register(
@@ -28,9 +29,9 @@ public sealed partial class HeatmapChart : Control
     public static readonly DependencyProperty ColorScaleProperty = DependencyProperty.Register(
         nameof(ColorScale), typeof(HeatmapColorScale), typeof(HeatmapChart), new PropertyMetadata(null, OnAppearanceChanged));
 
-    /// <summary>Identifies the <see cref="KeepCellsSquare"/> dependency property.</summary>
-    public static readonly DependencyProperty KeepCellsSquareProperty = DependencyProperty.Register(
-        nameof(KeepCellsSquare), typeof(bool), typeof(HeatmapChart), new PropertyMetadata(false, OnLayoutChanged));
+    /// <summary>Identifies the <see cref="CellAspectRatio"/> dependency property.</summary>
+    public static readonly DependencyProperty CellAspectRatioProperty = DependencyProperty.Register(
+        nameof(CellAspectRatio), typeof(double), typeof(HeatmapChart), new PropertyMetadata(double.NaN, OnLayoutChanged));
 
     /// <summary>Identifies the <see cref="CellSpacing"/> dependency property.</summary>
     public static readonly DependencyProperty CellSpacingProperty = DependencyProperty.Register(
@@ -72,11 +73,11 @@ public sealed partial class HeatmapChart : Control
         set => this.SetValue(ColorScaleProperty, value);
     }
 
-    /// <summary>Gets or sets whether cells have equal width and height.</summary>
-    public bool KeepCellsSquare
+    /// <summary>Gets or sets cell width divided by height. NaN stretches cells to fit. Use 1 for squares.</summary>
+    public double CellAspectRatio
     {
-        get => (bool)this.GetValue(KeepCellsSquareProperty);
-        set => this.SetValue(KeepCellsSquareProperty, value);
+        get => (double)this.GetValue(CellAspectRatioProperty);
+        set => this.SetValue(CellAspectRatioProperty, value);
     }
 
     /// <summary>Gets or sets the spacing in effective pixels between cells.</summary>
@@ -93,7 +94,7 @@ public sealed partial class HeatmapChart : Control
         set => this.SetValue(CellCornerRadiusProperty, value);
     }
 
-    /// <summary>Gets or sets the numeric format for inspected values and the color key.</summary>
+    /// <summary>Gets or sets the numeric format for cell labels, inspected values and the color key.</summary>
     public string? ValueFormat
     {
         get => (string?)this.GetValue(ValueFormatProperty);
@@ -106,6 +107,32 @@ public sealed partial class HeatmapChart : Control
         get => (bool)this.GetValue(ShowLegendProperty);
         set => this.SetValue(ShowLegendProperty, value);
     }
+
+    /// <summary>Identifies the <see cref="RowAxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty RowAxisDefinitionProperty = DependencyProperty.Register(
+        nameof(RowAxisDefinition), typeof(ChartAxis), typeof(HeatmapChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
+    /// <summary>Bindable axis settings. When set, these take precedence over <see cref="RowAxis"/>.</summary>
+    public ChartAxis? RowAxisDefinition
+    {
+        get => (ChartAxis?)this.GetValue(RowAxisDefinitionProperty);
+        set => this.SetValue(RowAxisDefinitionProperty, value);
+    }
+
+    internal ChartAxisOptions? EffectiveRowAxis => this.RowAxisDefinition?.Snapshot ?? this.RowAxis;
+
+    /// <summary>Identifies the <see cref="ColumnAxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty ColumnAxisDefinitionProperty = DependencyProperty.Register(
+        nameof(ColumnAxisDefinition), typeof(ChartAxis), typeof(HeatmapChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
+    /// <summary>Bindable axis settings. When set, these take precedence over <see cref="ColumnAxis"/>.</summary>
+    public ChartAxis? ColumnAxisDefinition
+    {
+        get => (ChartAxis?)this.GetValue(ColumnAxisDefinitionProperty);
+        set => this.SetValue(ColumnAxisDefinitionProperty, value);
+    }
+
+    internal ChartAxisOptions? EffectiveColumnAxis => this.ColumnAxisDefinition?.Snapshot ?? this.ColumnAxis;
 
     /// <summary>Gets or sets the visibility and opacity of the row labels.</summary>
     public ChartAxisOptions? RowAxis
@@ -128,12 +155,27 @@ public sealed partial class HeatmapChart : Control
         WinUIResourceStrings.ObserveChanges(this, this.RefreshLayout);
         ChartPalette.RegisterCallbacks(this, (_, _) => this._presenter?.UpdateAppearance());
         ChartAxisAppearance.RegisterCallbacks(this, (_, _) => this.RefreshLayout());
+        this.RegisterPropertyChangedCallback(LegendValueFormatterProperty, (_, _) => this._presenter?.RefreshLegend());
+        this.RegisterPropertyChangedCallback(ChartLegend.PlacementProperty, (_, _) => this._presenter?.RefreshLegend());
         this.RegisterPropertyChangedCallback(ChartLegend.AlignmentProperty, (_, _) => this._presenter?.RefreshLegend());
         this.RegisterPropertyChangedCallback(ChartLegend.ItemTemplateProperty, (_, _) => this._presenter?.RefreshLegend());
         this.ActualThemeChanged += (_, _) => this._presenter?.UpdateAppearance();
         this.RegisterPropertyChangedCallback(ForegroundProperty, (_, _) => this.RefreshLayout());
         this.RegisterPropertyChangedCallback(FontFamilyProperty, (_, _) => this.RefreshLayout());
         this.RegisterPropertyChangedCallback(FontSizeProperty, (_, _) => this.RefreshLayout());
+        this.RegisterPropertyChangedCallback(FontWeightProperty, this.OnLabelStyleChanged);
+        this.RegisterPropertyChangedCallback(FontStyleProperty, this.OnLabelStyleChanged);
+        this.RegisterPropertyChangedCallback(BackgroundProperty, this.OnLabelStyleChanged);
+        this.RegisterPropertyChangedCallback(FlowDirectionProperty, this.OnLabelStyleChanged);
+        this.RegisterPropertyChangedCallback(LanguageProperty, this.OnLabelStyleChanged);
+    }
+
+    private void OnLabelStyleChanged(DependencyObject sender, DependencyProperty property)
+    {
+        if (this.DataLabel is { Visible: true })
+        {
+            this._presenter?.InvalidateCells();
+        }
     }
 
     /// <inheritdoc />
@@ -161,12 +203,19 @@ public sealed partial class HeatmapChart : Control
         return new HeatmapAutomationPeer(this);
     }
 
+    private static void OnAxisDefinitionChanged(Control owner, DependencyProperty property)
+    {
+        var chart = (HeatmapChart)owner;
+        chart._presenter?.ClearInspection();
+        chart.RefreshLayout();
+    }
+
     private static void OnLayoutChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var chart = (HeatmapChart)sender;
         if (args.Property == DataProperty)
         {
-            ChartSelection.OnDataChanged(chart, args.OldValue, args.NewValue);
+            chart.UpdateSource((HeatmapChartData?)args.OldValue);
             if (!ChartInteractionGroup.HasPreview(chart))
             {
                 chart._presenter?.ClearInspection();
@@ -201,7 +250,8 @@ public sealed partial class HeatmapChart : Control
 
         protected override string GetNameCore()
         {
-            return base.GetNameCore() is { Length: > 0 } name ? name : WinUIResourceStrings.Get("HeatmapName");
+            var name = base.GetNameCore();
+            return string.IsNullOrWhiteSpace(name) ? WinUIResourceStrings.Get("HeatmapName") : name;
         }
     }
 }

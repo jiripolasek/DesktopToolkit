@@ -40,7 +40,30 @@ internal static class HierarchyChartPalette
         }
 
         var surface = Surface(owner.ActualTheme);
-        var color = fill is SolidColorBrush solid ? solid.Color : ((LinearGradientBrush)fill).GradientStops[1].Color;
+        Color color;
+        if (fill is SolidColorBrush solid)
+        {
+            color = solid.Color;
+        }
+        else if (fill is LinearGradientBrush gradient && gradient.GradientStops.Count > 0)
+        {
+            var stops = gradient.GradientStops;
+            var index = 0;
+            while (index < stops.Count && stops[index].Offset <= 0.5)
+            {
+                index++;
+            }
+
+            var left = stops[Math.Max(0, index - 1)];
+            var right = stops[Math.Min(index, stops.Count - 1)];
+            color = left.Offset == right.Offset ? left.Color
+                : HeatmapColorScale.Interpolate(left.Color, right.Color, (0.5 - left.Offset) / (right.Offset - left.Offset));
+        }
+        else
+        {
+            return foreground;
+        }
+
         var background = Blend(surface, color, fill.Opacity * color.A / 255);
         return new SolidColorBrush(ChartColorGenerator.Luminance(background) > 0.18 ? Microsoft.UI.Colors.Black : Microsoft.UI.Colors.White);
     }

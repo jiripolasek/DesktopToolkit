@@ -99,15 +99,8 @@ public sealed partial record LineChartViewport
             return minimum < maximum ? new LineChartViewport(minimum, maximum) : null;
         }
 
-        var lower = Interpolate(this.Minimum!.Value, this.Maximum!.Value, first);
-        var upper = Interpolate(this.Minimum.Value, this.Maximum.Value, last);
+        var lower = ChartScale.Interpolate(this.Minimum!.Value, this.Maximum!.Value, first);
+        var upper = ChartScale.Interpolate(this.Minimum.Value, this.Maximum.Value, last);
         return lower < upper ? new LineChartViewport(lower, upper) : null;
-    }
-
-    private static double Interpolate(double minimum, double maximum, double fraction)
-    {
-        return double.IsFinite(maximum - minimum)
-            ? fraction <= 0.5 ? minimum + (maximum - minimum) * fraction : maximum - (maximum - minimum) * (1 - fraction)
-            : minimum * (1 - fraction) + maximum * fraction;
     }
 }

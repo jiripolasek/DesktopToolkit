@@ -12,7 +12,7 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Returns optional measurement overrides. Null keeps inherited settings.</summary>
 public delegate ChartAppearance? ChartAppearanceSelector(ChartContextValue value);
 
-/// <summary>Shape used by line and scatter markers.</summary>
+/// <summary>Shape used by data point markers.</summary>
 public enum ChartMarkerShape
 {
     /// <summary>A round marker.</summary>
@@ -40,13 +40,17 @@ public enum ChartLabelPosition
     Left,
     /// <summary>Place after the mark.</summary>
     Right,
+    /// <summary>Choose a placement that fits the plot.</summary>
+    Auto,
 }
 
 internal sealed class ChartMark(Canvas plot, Control owner)
 {
-    private readonly List<Rect> _labels = [];
+    private readonly ChartLabelLayout _labels = new();
 
-    public void Reset() => this._labels.Clear();
+    public void Reset() => this._labels.Reset();
+
+    public void Reserve(Rect area) => this._labels.Reserve(area);
 
     public static double HitRadius(double radius, ChartMarkerShape? shape, double dx, double dy)
     {
@@ -96,43 +100,45 @@ internal sealed class ChartMark(Canvas plot, Control owner)
         return geometry;
     }
 
-    public void Label(ChartLabelPosition? position, Rect mark, Rect bounds, string value)
+    private Windows.UI.ViewManagement.AccessibilitySettings? _accessibility;
+
+    public TextBlock? Label(ChartLabel? options, Rect mark, Rect bounds, string? text,
+        ChartLabelPosition? position = null, ChartLabelPosition preferred = ChartLabelPosition.Center,
+        Brush? fill = null, bool inside = false, Brush? foreground = null)
     {
-        if (position is null or ChartLabelPosition.None)
+        position ??= options?.Position;
+        if (position is null or ChartLabelPosition.None || options is { Visible: false } || string.IsNullOrEmpty(text))
         {
-            return;
+            return null;
         }
 
         var label = new TextBlock
         {
-            Text = value, FontSize = owner.FontSize, FontFamily = owner.FontFamily,
-            Foreground = owner.Foreground, IsHitTestVisible = false,
+            Text = text,
+            FontSize = options?.Size(owner) ?? owner.FontSize,
+            FontFamily = owner.FontFamily,
+            TextAlignment = TextAlignment.Center,
+            IsHitTestVisible = false,
         };
         label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        var width = label.DesiredSize.Width;
-        var height = label.DesiredSize.Height;
-        var x = position switch
+        if (this._labels.Place(mark, bounds, label.DesiredSize, position.Value, preferred, inside, adjustEdges: options is not null) is not { } area)
         {
-            ChartLabelPosition.Left => mark.Left - width - 3,
-            ChartLabelPosition.Right => mark.Right + 3,
-            _ => mark.Left + (mark.Width - width) / 2,
-        };
-        var y = position switch
-        {
-            ChartLabelPosition.Above => mark.Top - height - 3,
-            ChartLabelPosition.Below => mark.Bottom + 3,
-            _ => mark.Top + (mark.Height - height) / 2,
-        };
-        if (x < bounds.Left || x + width > bounds.Right || y < bounds.Top || y + height > bounds.Bottom
-            || this._labels.Any(rect => rect.Left < x + width && rect.Right > x && rect.Top < y + height && rect.Bottom > y))
-        {
-            return;
+            return null;
         }
 
-        this._labels.Add(new Rect(x, y, width, height));
-        Canvas.SetLeft(label, x);
-        Canvas.SetTop(label, y);
+        var brush = foreground ?? owner.Foreground;
+        label.Foreground = options is { ContrastMode: ChartLabelContrastMode.Auto } && area.Left >= mark.Left && area.Right <= mark.Right
+            && area.Top >= mark.Top && area.Bottom <= mark.Bottom
+            ? HierarchyChartPalette.LabelBrush(owner, brush, fill) : brush;
+        if (options?.TextColor is { } color && !(this._accessibility ??= new()).HighContrast)
+        {
+            label.Foreground = new SolidColorBrush(color);
+        }
+
+        Canvas.SetLeft(label, area.Left);
+        Canvas.SetTop(label, area.Top);
         Canvas.SetZIndex(label, 3);
         plot.Children.Add(label);
+        return label;
     }
 }

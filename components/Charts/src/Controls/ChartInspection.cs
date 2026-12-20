@@ -3,27 +3,77 @@
 // ------------------------------------------------------------
 
 using Microsoft.UI.Xaml;
+using Windows.System;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
 /// <summary>Controls interactive data inspection on a chart.</summary>
 public static class ChartInspection
 {
+    internal static VirtualKey NavigationKey(FrameworkElement owner, VirtualKey key) =>
+        owner.FlowDirection == FlowDirection.RightToLeft ? key switch
+        {
+            VirtualKey.Left => VirtualKey.Right,
+            VirtualKey.Right => VirtualKey.Left,
+            _ => key,
+        } : key;
+
+    /// <summary>Identifies the CrosshairPen attached property.</summary>
+    public static readonly DependencyProperty CrosshairPenProperty = DependencyProperty.RegisterAttached(
+        "CrosshairPen", typeof(ChartPen), typeof(ChartInspection),
+        ChartProperty.Metadata(null, static target => target switch
+            {
+                SpiderChart => SpiderChart.CrosshairPenProperty,
+                LiveAreaGraph => LiveAreaGraph.CrosshairPenProperty,
+                LineChart => LineChart.CrosshairPenProperty,
+                _ => null,
+            }));
+
+    /// <summary>Gets the pen for the inspection guide.</summary>
+    public static ChartPen? GetCrosshairPen(DependencyObject chart) => (ChartPen?)chart.GetValue(CrosshairPenProperty);
+
+    /// <summary>Sets the pen for the inspection guide. Null restores the default.</summary>
+    public static void SetCrosshairPen(DependencyObject chart, ChartPen? value) => chart.SetValue(CrosshairPenProperty, value);
+
     /// <summary>Identifies the IsEnabled attached property. The default is true.</summary>
     public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.RegisterAttached(
-        "IsEnabled", typeof(bool), typeof(ChartInspection), new PropertyMetadata(true));
+        "IsEnabled", typeof(bool), typeof(ChartInspection),
+        ChartProperty.Metadata(true, static target => target switch
+            {
+                ChartBase => ChartBase.IsInspectionEnabledProperty,
+                ChartRangeBase => ChartRangeBase.IsInspectionEnabledProperty,
+                _ => null,
+            }));
 
     /// <summary>Identifies the HoverDelay attached property. The default is 200 milliseconds.</summary>
     public static readonly DependencyProperty HoverDelayProperty = DependencyProperty.RegisterAttached(
-        "HoverDelay", typeof(TimeSpan), typeof(ChartInspection), new PropertyMetadata(TimeSpan.FromMilliseconds(200)));
+        "HoverDelay", typeof(TimeSpan), typeof(ChartInspection),
+        ChartProperty.Metadata(TimeSpan.FromMilliseconds(200), static target => target switch
+            {
+                ChartBase => ChartBase.InspectionHoverDelayProperty,
+                ChartRangeBase => ChartRangeBase.InspectionHoverDelayProperty,
+                _ => null,
+            }));
 
     /// <summary>Identifies the TransitionDuration attached property. The default is 90 milliseconds.</summary>
     public static readonly DependencyProperty TransitionDurationProperty = DependencyProperty.RegisterAttached(
-        "TransitionDuration", typeof(TimeSpan), typeof(ChartInspection), new PropertyMetadata(TimeSpan.FromMilliseconds(90)));
+        "TransitionDuration", typeof(TimeSpan), typeof(ChartInspection),
+        ChartProperty.Metadata(TimeSpan.FromMilliseconds(90), static target => target switch
+            {
+                ChartBase => ChartBase.InspectorCardTransitionDurationProperty,
+                ChartRangeBase => ChartRangeBase.InspectorCardTransitionDurationProperty,
+                _ => null,
+            }));
 
     /// <summary>Identifies the ContentTemplate attached property.</summary>
     public static readonly DependencyProperty ContentTemplateProperty = DependencyProperty.RegisterAttached(
-        "ContentTemplate", typeof(DataTemplate), typeof(ChartInspection), new PropertyMetadata(null));
+        "ContentTemplate", typeof(DataTemplate), typeof(ChartInspection),
+        ChartProperty.Metadata(null, static target => target switch
+            {
+                ChartBase => ChartBase.InspectionTemplateProperty,
+                ChartRangeBase => ChartRangeBase.InspectionTemplateProperty,
+                _ => null,
+            }));
 
     /// <summary>Gets the inspector template. Its data is a <see cref="ChartInspectionContent"/>.</summary>
     [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]

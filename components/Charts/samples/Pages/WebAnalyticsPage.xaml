@@ -1,4 +1,4 @@
-﻿<Page
+<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.WebAnalyticsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -49,15 +49,15 @@
             <Setter Property="Padding" Value="0" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="ShowGrid" Value="False" />
+            <Setter Property="GridLineVisibility" Value="Collapsed" />
             <Setter Property="ShowLegend" Value="False" />
-            <Setter Property="ShowAreaFill" Value="True" />
+            <Setter Property="AreaFillMode" Value="Zero" />
             <Setter Property="Interpolation" Value="Monotone" />
             <Setter Property="IsTabStop" Value="False" />
             <Setter Property="IsHitTestVisible" Value="False" />
             <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
-            <Setter Property="charts:ChartInspection.IsEnabled" Value="False" />
-            <Setter Property="charts:ChartAxisAppearance.Presentation" Value="Hidden" />
+            <Setter Property="IsInspectionEnabled" Value="False" />
+            <Setter Property="AxisPresentation" Value="Hidden" />
         </Style>
         <Style x:Key="MetricButton" TargetType="ToggleButton">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -364,11 +364,11 @@
                                     x:Name="SessionHistory"
                                     Height="232"
                                     Padding="0"
-                                    charts:ChartAxisAppearance.Presentation="Subtle"
+                                    AxisPresentation="Subtle"
                                     AutomationProperties.Name="Daily metric for the selected and previous periods"
                                     Background="Transparent"
                                     BorderThickness="0"
-                                    ShowAreaFill="True"
+                                    AreaFillMode="Zero"
                                     ValueFormat="N0"
                                     XValueFormat="d MMM" />
                             </StackPanel>
@@ -470,7 +470,7 @@
                                 x:Name="SessionChannels"
                                 Height="245"
                                 Padding="0"
-                                charts:ChartAxisAppearance.Presentation="Subtle"
+                                AxisPresentation="Subtle"
                                 AutomationProperties.Name="Sessions by acquisition channel and period"
                                 Background="Transparent"
                                 BorderThickness="0"
@@ -636,7 +636,7 @@
                                 x:Name="CheckoutJourney"
                                 Height="280"
                                 Padding="0"
-                                charts:ChartLegend.HighlightOnHover="True"
+                                LegendHoverEffect="DimOthers"
                                 AutomationProperties.Name="Checkout stages by device"
                                 Background="Transparent"
                                 BorderThickness="0"

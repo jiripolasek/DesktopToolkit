@@ -40,6 +40,9 @@ public sealed class SpiderChartAxis
 /// <summary>Measurements for one polygon in axis order.</summary>
 public sealed class SpiderChartSeries
 {
+    /// <summary>Gets marker overrides. Use ChartMarker.None to hide the symbols.</summary>
+    public ChartMarker? Marker { get; init; }
+
     /// <summary>Gets the optional appearance overrides for this series.</summary>
     public ChartAppearance? Appearance { get; init; }
 
@@ -52,11 +55,17 @@ public sealed class SpiderChartSeries
     /// <summary>Gets the measurements in spoke order.</summary>
     public IReadOnlyList<double?> Values { get; }
 
+    /// <summary>Gets the polygon pen. Its color takes precedence over LineColor.</summary>
+    public ChartPen? Pen { get; init; }
+
     /// <summary>Gets the optional outline color.</summary>
     public Color? LineColor { get; }
 
     /// <summary>Gets the optional area color.</summary>
     public Color? FillColor { get; }
+
+    /// <summary>Gets the fill that takes precedence over the existing brush or color.</summary>
+    public ChartBrush? Fill { get; init; }
 
     /// <summary>Gets or sets the area brush, which takes precedence over FillColor and the palette.</summary>
     public Brush? FillBrush { get; init; }

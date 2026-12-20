@@ -1,4 +1,4 @@
-﻿<Page
+<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.SankeyChartPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -17,25 +17,73 @@
             <sample:ExampleCard
                 x:Name="FlowExample"
                 x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyChartFlowExample"
-                PreviewVerticalAlignment="Top">
+                PreviewVerticalAlignment="Stretch">
                 <charts:SankeyChart
                     x:Name="Diagram"
-                    charts:ChartSelection.Mode="Single"
-                    Height="356"
+                    SelectionMode="Single"
+                    SelectionEffect="EmphasizeAndDimOthers"
+                    MinHeight="356"
                     AutomationProperties.Name="Visitors by channel, landing page, and outcome"
                     Data="{x:Bind Acquisition}"
+                    LinkEndpointOpacity="{x:Bind EndpointSlider.Value, Mode=OneWay}"
+                    LinkFillMode="{x:Bind GetLinkFillMode(LinkFillBox.SelectedIndex), Mode=OneWay}"
+                    LinkOpacity="{x:Bind LinkOpacitySlider.Value, Mode=OneWay}"
+                    LinkOpacityMode="{x:Bind GetOpacityMode(LinkOpacityModeBox.SelectedIndex), Mode=OneWay}"
+                    NodeLabelPlacement="{x:Bind GetNodePlacement(PlacementBox.SelectedIndex), Mode=OneWay}"
                     NodeSpacing="{x:Bind NodeSpacingSlider.Value, Mode=OneWay}"
                     NodeWidth="{x:Bind NodeWidthSlider.Value, Mode=OneWay}"
-                    ShowLabels="{x:Bind LabelsSwitch.IsOn, Mode=OneWay}"
-                    ValueFormat="N0" />
+                    ValueFormat="N0">
+                    <charts:SankeyChart.NodeLabel>
+                        <charts:ChartLabel Mode="{x:Bind GetLabelMode(LabelsSwitch.IsOn), Mode=OneWay}" />
+                    </charts:SankeyChart.NodeLabel>
+                    <charts:SankeyChart.LinkLabel>
+                        <charts:ChartLabel Mode="{x:Bind GetLinkLabelMode(LinkLabelsSwitch.IsOn), Mode=OneWay}" Position="Center" />
+                    </charts:SankeyChart.LinkLabel>
+                </charts:SankeyChart>
                 <sample:ExampleCard.SampleControls>
-                    <StackPanel Spacing="12">
-                        <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="Follow a ribbon to its destination. Select it to compare all routes from that source." />
-                        <TextBlock x:Name="RouteDetails" Text="Search brought 640 visitors. Where did they go?" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                    <StackPanel Spacing="8">
+                        <TextBlock
+                            x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyRouteHint"
+                            Style="{StaticResource ChartsDescriptionStyle}" />
+                        <!-- Reserve four lines and allow larger text to scroll without moving the plot. -->
+                        <ScrollViewer
+                            Height="80"
+                            HorizontalScrollBarVisibility="Disabled"
+                            VerticalScrollBarVisibility="Auto"
+                            VerticalScrollMode="Auto">
+                            <TextBlock
+                                x:Name="RouteDetails"
+                                AutomationProperties.LiveSetting="Polite"
+                                Text="Search brought 640 visitors. Where did they go?"
+                                TextWrapping="Wrap" />
+                        </ScrollViewer>
+                        <ComboBox
+                            x:Name="LinkFillBox"
+                            x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyLinkFillBox"
+                            HorizontalAlignment="Stretch" />
+                        <ComboBox
+                            x:Name="LinkOpacityModeBox"
+                            x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyLinkOpacityModeBox"
+                            HorizontalAlignment="Stretch" />
+                        <Slider
+                            x:Name="LinkOpacitySlider"
+                            x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyLinkOpacitySlider"
+                            Maximum="1"
+                            Minimum="0"
+                            StepFrequency="0.01"
+                            Value="0.25" />
+                        <Slider
+                            x:Name="EndpointSlider"
+                            x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyEndpointSlider"
+                            IsEnabled="{x:Bind IsFading(LinkOpacityModeBox.SelectedIndex), Mode=OneWay}"
+                            Maximum="1"
+                            Minimum="0"
+                            StepFrequency="0.01"
+                            Value="0.65" />
                         <Slider
                             x:Name="NodeWidthSlider"
                             Header="Node width"
-                            Maximum="32"
+                            Maximum="160"
                             Minimum="6"
                             Value="16" />
                         <Slider
@@ -45,8 +93,16 @@
                             Value="14" />
                         <ToggleSwitch
                             x:Name="LabelsSwitch"
-                            Header="Node labels"
+                            x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyNodeLabelsSwitch"
                             IsOn="True" />
+                        <ComboBox
+                            x:Name="PlacementBox"
+                            x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyPlacementBox"
+                            HorizontalAlignment="Stretch"
+                            IsEnabled="{x:Bind LabelsSwitch.IsOn, Mode=OneWay}" />
+                        <ToggleSwitch
+                            x:Name="LinkLabelsSwitch"
+                            x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyLinkLabelsSwitch" />
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
                 <sample:ExampleCard.Options>
@@ -54,9 +110,43 @@
                 </sample:ExampleCard.Options>
             </sample:ExampleCard>
             <sample:ExampleCard
+                x:Name="FeedbackExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyFeedbackExample">
+                <examples:SankeyFeedbackExample
+                    Placement="{x:Bind GetFeedbackPlacement(FeedbackPlacementBox.SelectedIndex), Mode=OneWay}"
+                    Returned="{x:Bind ReturnedSlider.Value, Mode=OneWay}" />
+                <sample:ExampleCard.SampleControls>
+                    <StackPanel Spacing="8">
+                        <ComboBox
+                            x:Name="FeedbackPlacementBox"
+                            x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyFeedbackPlacementBox"
+                            HorizontalAlignment="Stretch" />
+                        <Slider
+                            x:Name="ReturnedSlider"
+                            x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyReturnedSlider"
+                            Maximum="45"
+                            StepFrequency="1"
+                            Value="20" />
+                    </StackPanel>
+                </sample:ExampleCard.SampleControls>
+            </sample:ExampleCard>
+            <sample:ExampleCard
                 x:Name="EnergyExample"
                 x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyEnergyExample">
                 <examples:SankeyEnergyExample />
+            </sample:ExampleCard>
+            <sample:ExampleCard
+                x:Name="InlineExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInlineExample">
+                <examples:InlineSankeyChartExample ResolvedRequests="{x:Bind Input.Value, Mode=OneWay}" />
+                <sample:ExampleCard.SampleControls>
+                    <Slider
+                        x:Name="Input"
+                        Header="Resolved requests"
+                        Maximum="100"
+                        Minimum="10"
+                        Value="68" />
+                </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>
         </StackPanel>
     </sample:GalleryPageLayout>

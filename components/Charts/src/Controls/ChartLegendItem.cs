@@ -22,11 +22,17 @@ public sealed partial class ChartLegendItem : INotifyPropertyChanged
     /// <summary>Gets the fill brush used by the entry's mark.</summary>
     public Brush? Fill { get; private set; }
 
+    /// <summary>Gets the opacity multiplier for the fill, independent of the outline.</summary>
+    public double FillOpacity { get; private set; } = 1;
+
     /// <summary>Gets the outline brush when the mark has an outline.</summary>
     public Brush? Stroke { get; private set; }
 
-    /// <summary>Gets whether the entry represents a dashed series stroke.</summary>
-    public bool IsStrokeDashed { get; private set; }
+    /// <summary>Gets the resolved series pen, or null for a non-line entry.</summary>
+    public ChartPen? Pen { get; private set; }
+
+    /// <summary>Gets the series marker overrides for this legend entry.</summary>
+    public ChartMarker? Marker { get; private set; }
 
     internal ChartLegendItem()
     {
@@ -35,13 +41,13 @@ public sealed partial class ChartLegendItem : INotifyPropertyChanged
     /// <summary>Occurs when a rendered entry changes.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    internal void Update(string name, string? value, Brush? fill, Brush? stroke, bool isStrokeDashed = false)
+    internal void Update(string name, string? value, Brush? fill, Brush? stroke, ChartPen? pen = null, ChartMarker? marker = null, double fillOpacity = 1)
     {
         if (this.Name == name
             && this.ValueText == value
-            && this.Fill == fill
+            && this.Fill == fill && this.FillOpacity == fillOpacity
             && this.Stroke == stroke
-            && this.IsStrokeDashed == isStrokeDashed)
+            && this.Pen == pen && this.Marker == marker)
         {
             return;
         }
@@ -49,8 +55,10 @@ public sealed partial class ChartLegendItem : INotifyPropertyChanged
         this.Name = name;
         this.ValueText = value;
         this.Fill = fill;
+        this.FillOpacity = fillOpacity;
         this.Stroke = stroke;
-        this.IsStrokeDashed = isStrokeDashed;
+        this.Pen = pen;
+        this.Marker = marker;
         this.PropertyChanged?.Invoke(this, AllPropertiesChanged);
     }
 }

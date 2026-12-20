@@ -1,0 +1,20 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.InlineSunburstChartExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
+    <charts:SunburstChart
+        x:Name="InlineChart"
+        Height="300"
+        RootLabel="Library"
+        AutomationProperties.Name="Library by genre and format">
+        <charts:HierarchyNode Label="Fiction" Color="#4265B4">
+            <charts:HierarchyNode Label="Mystery" Value="28" />
+            <charts:HierarchyNode Label="Science fiction" Key="scifi" Value="{x:Bind BookCount, Mode=OneWay}" />
+        </charts:HierarchyNode>
+        <charts:HierarchyNode Label="Nonfiction" Color="#138779">
+            <charts:HierarchyNode Label="Biography" Value="36" />
+            <charts:HierarchyNode Label="History" Value="44" />
+        </charts:HierarchyNode>
+    </charts:SunburstChart>
+</Page>

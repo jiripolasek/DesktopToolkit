@@ -60,12 +60,12 @@ public sealed partial class WebAnalyticsPage : Page
         this.ReportDates.Selection = new DateRangeSelection(new DateRange(FirstDay, LastDay), true);
 
         this.SessionHistory.XAxis = new ChartAxisOptions(tickLabelFormat: "d MMM");
-        foreach (var chart in new Control[]
+        foreach (var chart in new ChartBase[]
                  {
                      this.SessionHistory, this.DeviceMix, this.SessionChannels, this.VisitorHours, this.CheckoutJourney
                  })
         {
-            ChartContextMenu.SetProvider(chart, ChartDetailsMenuProvider.Instance);
+            chart.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         }
 
         this.MobileSwatch.Background = new SolidColorBrush(DeviceColors[0]);
@@ -306,7 +306,7 @@ public sealed partial class WebAnalyticsPage : Page
                 currentLine,
                 new LineChartSeries("Previous period", MetricPoints(previous, current.FirstDay, this._selectedMetric), PreviousColor)
                 {
-                    IsStrokeDashed = true, ShowAreaFill = false
+                    Pen = new ChartPen { DashStyle = ChartDashStyle.Dashed }, AreaFillMode = ChartAreaFillMode.None
                 }
             ])
             : new LineChartData([currentLine]);
