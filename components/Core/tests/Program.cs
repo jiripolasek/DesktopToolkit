@@ -10,13 +10,17 @@ string[] requiredFriends =
 [
     "JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar",
     "JPSoftworks.DesktopToolkit.Controls.Charts",
+    "JPSoftworks.DesktopToolkit.Controls.ColumnListView",
     "JPSoftworks.DesktopToolkit.Controls.DateTime",
     "JPSoftworks.DesktopToolkit.Controls.Dialogs",
+    "JPSoftworks.DesktopToolkit.Controls.HexEditor",
     "JPSoftworks.DesktopToolkit.Controls.InfoLabel",
     "JPSoftworks.DesktopToolkit.Controls.KeyVisual",
     "JPSoftworks.DesktopToolkit.Controls.Markdown",
+    "JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid",
     "JPSoftworks.DesktopToolkit.Controls.Notifications",
     "JPSoftworks.DesktopToolkit.Controls.Omnibox",
+    "JPSoftworks.DesktopToolkit.Controls.PropertyGrid",
     "JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts",
 ];
 var grants = typeof(ToolkitLocalization).Assembly.GetCustomAttributes<InternalsVisibleToAttribute>()

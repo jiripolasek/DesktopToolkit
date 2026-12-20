@@ -309,7 +309,7 @@ other variant. The gallery's daily contributions example shows this pattern.
 
 ### Area fills with ChartBrush
 
-In the development build, open **Line chart > Area fills with ChartBrush** in
+In preview.6 or later, open **Line chart > Area fills with ChartBrush** in
 the Gallery. Move the opacity slider to compare the same data with a solid
 fill, a two-color gradient, custom stops, and a theme-aware palette entry.
 
@@ -373,7 +373,7 @@ a fresh WinUI brush when a control needs one.
 
 ### Line styles with ChartPen
 
-In the development build, open **Line chart > Line styles with ChartPen** in the Gallery.
+In preview.6 or later, open **Line chart > Line styles with ChartPen** in the Gallery.
 Move the thickness slider to compare the patterns. Select a legend entry to hide or restore a line.
 
 ```csharp
@@ -418,7 +418,7 @@ and dashed series and use system colors. The legend follows these overrides.
 
 ### Marker styles with ChartMarker
 
-In the development build, open **Line chart > Marker styles with ChartMarker**
+In preview.6 or later, open **Line chart > Marker styles with ChartMarker**
 in the Gallery. Resize the four shapes and toggle series from the legend.
 The same immutable marker works on line, stacked area, scatter, spider and
 live graph series.
