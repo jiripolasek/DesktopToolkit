@@ -42,13 +42,26 @@ function Get-FormatSlots([string]$Text) {
     return $slots -join ' '
 }
 
+function Assert-PreviewInstall([string]$File, [string]$Content) {
+    $command = '(?im)^[ \t]*dotnet (?:add package|package add) JPSoftworks\.DesktopToolkit\.[\w.]+(?<options>[^\r\n]*)'
+    foreach ($match in [regex]::Matches($Content, $command)) {
+        $options = $match.Groups['options'].Value.Trim()
+        # A local build can require the exact version produced by the preceding script.
+        if ($options -match '^--version\s+\$[\w.]+$') { continue }
+        if ($options -notmatch '(^|\s)--prerelease(\s|$)' -or $options -match '(^|\s)(--version|-v)(\s|=)') {
+            throw "Use --prerelease for Toolkit installs in $File. Found $($match.Value.Trim())."
+        }
+    }
+}
+
+Assert-PreviewInstall 'README.md' $index
 foreach ($component in $catalog) {
     $src = (Split-Path -Parent $component.project).Replace('\', '/')
     foreach ($name in 'README.md', 'PACKAGE.md') {
         $path = Join-Path $SourceRoot "$src/$name"
-        if (!(Test-Path -LiteralPath $path -PathType Leaf) -or [string]::IsNullOrWhiteSpace((Get-Content -Raw -LiteralPath $path))) {
-            throw "Missing or empty $src/$name."
-        }
+        $content = if (Test-Path -LiteralPath $path -PathType Leaf) { Get-Content -Raw -LiteralPath $path }
+        if ([string]::IsNullOrWhiteSpace($content)) { throw "Missing or empty $src/$name." }
+        Assert-PreviewInstall "$src/$name" $content
     }
     if (!$index.Contains("]($src/README.md)")) { throw "Link $src/README.md from the root README.md." }
 

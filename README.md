@@ -20,7 +20,7 @@ Try live examples and view their source code in the Gallery. Download the ZIP fo
 
 ## NuGet packages
 
-Badges show the latest published NuGet versions.
+Badges show the latest published NuGet versions. For packages marked **Requires preview.6+**, follow the installation link to build locally if the package is missing from your feed.
 
 ### Controls bundle and included packages
 
@@ -29,11 +29,11 @@ Badges show the latest published NuGet versions.
 | <img src="art/package-icons/box_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Controls bundle](components/Controls/src/README.md) | `JPSoftworks.DesktopToolkit.Controls` | [![Controls bundle on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls) |
 | <img src="art/package-icons/table_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [ColumnListView](components/ColumnListView/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.ColumnListView` | [![ColumnListView on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.ColumnListView?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.ColumnListView) |
 | <img src="art/package-icons/calendar_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Date and Time Controls](components/DateTime/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.DateTime` | [![Date and Time Controls on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.DateTime?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.DateTime) |
-| <img src="art/package-icons/alert_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Dialogs](components/Dialogs/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Dialogs` | In development |
+| <img src="art/package-icons/alert_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Dialogs](components/Dialogs/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Dialogs` | [Requires preview.6+](components/Dialogs/src/README.md#installation) |
 | <img src="art/package-icons/info_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [InfoLabel](components/InfoLabel/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.InfoLabel` | [![InfoLabel on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.InfoLabel?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.InfoLabel) |
 | <img src="art/package-icons/keyboard_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [KeyVisual](components/KeyVisual/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.KeyVisual` | [![KeyVisual on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.KeyVisual?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.KeyVisual) |
-| <img src="art/package-icons/box_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Breadcrumbs Bar](components/BreadcrumbsBar/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar` | In development |
-| <img src="art/package-icons/search_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Omnibox](components/Omnibox/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Omnibox` | In development |
+| <img src="art/package-icons/box_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Breadcrumbs Bar](components/BreadcrumbsBar/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar` | [Requires preview.6+](components/BreadcrumbsBar/src/README.md#installation) |
+| <img src="art/package-icons/search_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Omnibox](components/Omnibox/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Omnibox` | [Requires preview.6+](components/Omnibox/src/README.md#installation) |
 | <img src="art/package-icons/settings_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Property Grid](components/PropertyGrid/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.PropertyGrid` | [![Property Grid on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.PropertyGrid?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.PropertyGrid) |
 | <img src="art/package-icons/search_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Searchable Flyouts](components/SearchableFlyouts/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts` | [![Searchable Flyouts on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts) |
 | <img src="art/package-icons/paint_brush_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [WinUI Styles](components/Styles/src/README.md) | `JPSoftworks.DesktopToolkit.Styles` | [![WinUI Styles on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Styles?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Styles) |
@@ -45,12 +45,12 @@ Badges show the latest published NuGet versions.
 | <img src="art/package-icons/document_text_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Markdown](components/Markdown/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown` | [![Markdown on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.Markdown?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.Markdown) |
 | <img src="art/package-icons/emoji_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [GEmojiSharp](components/Markdown.GEmojiSharp/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp` | [![GEmojiSharp on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp) |
 | <img src="art/package-icons/code_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Lexilla](components/Markdown.Lexilla/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla` | [![Lexilla on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla) |
-| <img src="art/package-icons/image_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Mermaid](components/Markdown.Mermaid/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid` | In development |
+| <img src="art/package-icons/image_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Mermaid](components/Markdown.Mermaid/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid` | [Requires preview.6+](components/Markdown.Mermaid/src/README.md#installation) |
 | <img src="art/package-icons/image_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Skia SVG](components/Markdown.Skia/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Markdown.Skia` | [![Skia SVG on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.Markdown.Skia?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.Markdown.Skia) |
 | <img src="art/package-icons/edit_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Property Editing](components/PropertyGrid/packages/PropertyEditing/src/README.md) | `JPSoftworks.DesktopToolkit.PropertyEditing` | [![Property Editing on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.PropertyEditing?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.PropertyEditing) |
 | <img src="art/package-icons/data_bar_vertical_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Charts](components/Charts/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Charts` | [![Charts on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.Charts?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.Charts) |
 | <img src="art/package-icons/code_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Hex Editor](components/HexEditor/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.HexEditor` | [![Hex Editor on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Controls.HexEditor?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.HexEditor) |
-| <img src="art/package-icons/alert_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [In-App Notifications](components/Notifications/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Notifications` | In development |
+| <img src="art/package-icons/alert_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [In-App Notifications](components/Notifications/src/README.md) | `JPSoftworks.DesktopToolkit.Controls.Notifications` | [Requires preview.6+](components/Notifications/src/README.md#installation) |
 | <img src="art/package-icons/alert_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Toast Windows](components/Toasts/src/README.md) | `JPSoftworks.DesktopToolkit.ToastWindows` | [![Toast Windows on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.ToastWindows?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.ToastWindows) |
 | <img src="art/package-icons/settings_16_regular.svg" width="16" height="16" align="absmiddle" alt=""> [Core](components/Core/src/README.md) | `JPSoftworks.DesktopToolkit.Core` | [![Core on NuGet](https://img.shields.io/nuget/vpre/JPSoftworks.DesktopToolkit.Core?style=flat-square)](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Core) |
 
@@ -93,21 +93,21 @@ Show save confirmations, status messages, or a report link with [Toast Windows](
 
 ## Installation
 
-These examples target the unreleased preview.6 packages. [Build and configure the local feed](eng/README.md#build-and-run) or select a published version from the package table. Dialogs, Breadcrumbs Bar, Omnibox, and In-App Notifications require the new package set.
+Use `--prerelease` to install the latest compatible preview from your configured NuGet sources. Run the command again to update an existing reference.
 
 Run the commands for the packages you want to use from your WinUI app project. The Controls bundle supports .NET 8, .NET 10, and .NET 11 on Windows 10 version 2004 or later. See the package guides above for individual requirements.
 
 ```powershell
-dotnet add package JPSoftworks.DesktopToolkit.Controls --version 0.1.0-preview.6
-dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown --version 0.1.0-preview.6
-dotnet add package JPSoftworks.DesktopToolkit.Controls.HexEditor --version 0.1.0-preview.6
-dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --version 0.1.0-preview.6
-dotnet add package JPSoftworks.DesktopToolkit.ToastWindows --version 0.1.0-preview.6
+dotnet add package JPSoftworks.DesktopToolkit.Controls --prerelease
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown --prerelease
+dotnet add package JPSoftworks.DesktopToolkit.Controls.HexEditor --prerelease
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --prerelease
+dotnet add package JPSoftworks.DesktopToolkit.ToastWindows --prerelease
 ```
 
 BreadcrumbsBar, CalendarDateRangePicker, ColumnListView, Dialog, DialogLayout, InfoLabel, KeyVisual, NotificationHost, Omnibox, PropertyGrid, and Searchable Flyouts share `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"`. Property Grid models and descriptors use `JPSoftworks.DesktopToolkit.PropertyEditing`. Charts uses `xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"`. [Controls usage examples](components/Controls/src/README.md#usage)
 
-For [In-App Notifications](components/Notifications/src/README.md#installation), build the standalone package and its matching Core dependency from this checkout.
+Dialogs, Breadcrumbs Bar, Omnibox, [In-App Notifications](components/Notifications/src/README.md#installation), and [Mermaid diagrams](components/Markdown.Mermaid/src/README.md#installation) require preview.6 or later. The same applies to [declaring chart data in XAML](components/Charts/src/README.md#declare-a-chart-in-xaml). If your feed has an earlier version, [build the matching packages locally](eng/README.md#build-and-run).
 
 ## Localize the controls
 

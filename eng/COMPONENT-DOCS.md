@@ -37,10 +37,11 @@ inclusion. One package may contain multiple controls with separate Gallery IDs.
    and run the example without Gallery, project references or friend-only
    helpers. If a later example needs a newer API, state its minimum version
    beside it and test that version. Label unreleased examples explicitly.
-5. For local contributor commands, derive the tag from `Get-Components.ps1`
-   by slug. Test any literal selector against the intended checkout. Check
-   versioned examples outside the two READMEs edited by
-   [release preparation](Prepare-Release.ps1) separately.
+5. During preview, use `dotnet add package <package-id> --prerelease` for
+   published packages. NuGet selects the latest compatible version when the
+   reader runs the command. For a local build, derive the tag and version
+   from `Get-Components.ps1` by slug. Keep an explicit version variable when
+   the consumer must use the exact local build.
 
 For example, the [Hex Editor guide](../components/HexEditor/src/README.md)
 shows the resource merge and explains stream lifetime. Its

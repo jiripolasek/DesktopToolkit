@@ -5,6 +5,8 @@ $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $folder = [IO.Directory]::CreateTempSubdirectory('toolkit-prepare-')
 $catalog = @(& "$root/eng/Get-Components.ps1")
 $original = $catalog[0].version
+$lastTag = "v$original"
+$baseVersion = $original
 $version = "$(([semver]$original).Major + 1).0.0-preview.1"
 $gallery = 'gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj'
 $prepare = Join-Path $folder.FullName 'eng/Prepare-Release.ps1'
@@ -12,6 +14,8 @@ $changelogPath = Join-Path $folder.FullName 'CHANGELOG.md'
 $fixtureHeader = "# Changelog`n`n"
 $previousNotes = "## $original`n`n- Previous release.`n"
 $authored = "### Migration`n`n- Update [styles](eng/STYLING-MIGRATION.md)."
+$subjects = "- First change (#12)`n- Second change (#13)"
+$expectedLog = "$fixtureHeader## $version`n`n$subjects`n`n$previousNotes"
 $requests = [Collections.Generic.List[string]]::new()
 $lookups = [Collections.Generic.List[string]]::new()
 $base = 'b' * 40
@@ -23,13 +27,19 @@ function git {
     $global:LASTEXITCODE = 0
     switch ($args[2]) {
         'tag' { if ($tagExists) { "v$version" } }
-        'merge-base' { if ($args[4] -cne "refs/tags/v$original") { throw 'Wrong notes base.' } }
-        'log' { 'First change (#12)'; 'Second change (#13)' }
+        'describe' {
+            if ($args -notcontains '--first-parent' -or $args -notcontains '--tags') { throw 'Expected release history.' }
+            $lastTag
+        }
+        'log' {
+            if ($args -cnotcontains "refs/tags/$lastTag..HEAD") { throw 'Wrong notes base.' }
+            'First change (#12)'; 'Second change (#13)'
+        }
         'rev-parse' { 'a' * 40 }
         'status' { if ($dirty) { ' M README.md' } }
         'show' {
             if ($args[3] -cne "$($base):$gallery") { throw 'Expected the base Gallery project.' }
-            "<Project><PropertyGroup><Version>$original</Version></PropertyGroup></Project>"
+            "<Project><PropertyGroup><Version>$baseVersion</Version></PropertyGroup></Project>"
         }
         default { throw "Unexpected git call: $args" }
     }
@@ -46,12 +56,20 @@ function gh {
         }
         'graphql' {
             $commit = ($input | ConvertFrom-Json).variables.input
-            if ($commit.expectedHeadOid -cne ('a' * 40) -or $commit.fileChanges.additions.Count -ne ($catalog.Count + 4)) {
+            $additions = $commit.fileChanges.additions
+            if ($commit.expectedHeadOid -cne ('a' * 40) -or $additions -isnot [array]) {
                 throw 'Expected a commit based on HEAD with all edited files.'
+            }
+            if ($additions.path -like '*README.md') { throw 'Release preparation must leave install guides alone.' }
+            if ($version -ceq $original) {
+                if ($additions.Count -ne 1 -or $additions[0].path -cne 'CHANGELOG.md') { throw 'Expected only a changelog change.' }
+            } elseif ($additions.Count -ne ($catalog.Count + 2) -or
+                ($additions.path -like '*/component.props').Count -ne $catalog.Count -or $additions.path -cnotcontains $gallery) {
+                throw 'Expected updated versions for the full catalog and Gallery.'
             }
             $log = $commit.fileChanges.additions | Where-Object path -ceq 'CHANGELOG.md'
             $text = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($log.contents))
-            if ($text -cne "$fixtureHeader## $version`n`n- First change (#12)`n- Second change (#13)`n`n$previousNotes") {
+            if ($text -cne $expectedLog) {
                 throw 'Expected draft notes above the previous release with LF endings.'
             }
         }
@@ -79,7 +97,8 @@ function Assert-Rejected([scriptblock]$Action, [string]$Message) {
 }
 
 try {
-    $files = @('eng/Get-Components.ps1', 'eng/Prepare-Release.ps1', 'README.md', 'components/Controls/src/README.md', 'CHANGELOG.md', $gallery)
+    $files = @('eng/Get-Components.ps1', 'eng/Prepare-Release.ps1', 'eng/Get-ReleaseCandidate.ps1',
+        'eng/Get-ReleaseNotes.ps1', 'eng/NuGetFeed.ps1', 'CHANGELOG.md', $gallery)
     foreach ($component in $catalog) {
         $files += $component.project.Replace("/src/$($component.packageId).csproj", '/component.props')
         $paths = $component.project, $component.testProject, $component.packageCheck, $component.integrationCheck, $component.packageCompatibilityCheck
@@ -100,8 +119,9 @@ try {
     foreach ($bad in '1.2', 'v1.2.3', '1.2.3+a', '4.0.0-rc.01', "1.2.3`ninvalid") {
         Assert-Rejected { & $prepare -Version $bad } 'Enter a semantic version*'
     }
-    Assert-Rejected { & $prepare -Version $original } 'Version * must be newer*'
+    Assert-Rejected { & $prepare -Version '0.0.0' } 'Version * cannot precede*'
     $tagExists = $true
+    Assert-Rejected { & $prepare -Version $original } 'Tag * already exists.'
     Assert-Rejected { & $prepare -Version $version } 'Tag * already exists.'
     $tagExists = $false
     $dirty = $true
@@ -166,6 +186,40 @@ try {
     $lookups.Clear()
     Assert-Rejected $check 'Toolkit tag * must match every package version*'
     if ($lookups.Count) { throw 'Queried NuGet before checking the catalog.' }
+
+    # A feature PR already set the catalog, Gallery and first changelog heading.
+    Restore-Fixture
+    $version = $original
+    $lastTag = 'v0.0.1'
+    $previousNotes = "## 0.0.1`n`n- Published.`n"
+    $existingLog = "$fixtureHeader## $version`n`n$authored`n`n$previousNotes"
+    $expectedLog = "$fixtureHeader## $version`n`n$subjects`n`n$authored`n`n$previousNotes"
+    [IO.File]::WriteAllText($changelogPath, $existingLog)
+    $requests.Clear()
+    & $prepare -Version $version -SkipNotes
+    if ([IO.File]::ReadAllText($changelogPath) -cne $existingLog) { throw 'Changed authored release notes.' }
+    Assert-Rejected { & $prepare -Version $version -OpenPullRequest -Repository example/toolkit -SkipNotes } 'No changes for a release PR*'
+    if ($requests.Count) { throw 'Created an empty release branch.' }
+    $refs = "[{`"ref`":`"refs/tags/v$version`"}]"
+    Assert-Rejected $open 'Tag * already exists.'
+    $refs = '[]'
+    $status = 200
+    [IO.File]::WriteAllText($changelogPath, $existingLog)
+    Assert-Rejected $open '* already exists on NuGet.org.'
+    if ($requests -contains 'repos/example/toolkit/git/refs') { throw 'Created a branch for an unavailable version.' }
+    $status = 404
+    $requests.Clear()
+    $lookups.Clear()
+    [IO.File]::WriteAllText($changelogPath, $existingLog.ReplaceLineEndings("`r`n"))
+    & $open
+    if ($lookups.Count -ne $catalog.Count -or $requests[-1] -ne 'create') { throw 'Expected checks and a draft PR.' }
+    & $prepare -Version $version
+    if ([IO.File]::ReadAllText($changelogPath) -cne $expectedLog.ReplaceLineEndings("`r`n")) { throw 'Duplicated draft notes.' }
+    [IO.File]::WriteAllText($changelogPath, "$existingLog`n## $version`n")
+    Assert-Rejected { & $prepare -Version $version } 'Unexpected or duplicate changelog*'
+    Assert-Rejected $check 'Complete the changelog*'
+    $baseVersion = '99.0.0'
+    Assert-Rejected $check 'The release PR cannot lower*'
     Write-Host 'Passed release preparation, version safeguards, changelog and draft PR checks.'
 } finally {
     if ($folder.Parent.FullName -eq [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath())) { $folder.Delete($true) }

@@ -3,11 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version without v (for example 0.1.0-preview.6)'
+        description: 'Unpublished current version or newer version, without v'
         required: true
         type: string
       generate_notes:
-        description: Draft changelog entries from commits since the previous tag
+        description: Add commit subjects since the last release tag to the existing notes
         type: boolean
         default: true
       dry_run:

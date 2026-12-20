@@ -17,7 +17,8 @@ if (!$next -or $next.ToString() -cne $Version -or $Version.Contains('+')) {
 
 $catalog = @(& "$PSScriptRoot/Get-Components.ps1")
 $previous = $catalog[0].version
-if ($next -le [semver]$previous) { throw "Version $Version must be newer than $previous." }
+$reuse = $Version -ceq $previous
+if (!$reuse -and $next -le [semver]$previous) { throw "Version $Version cannot precede $previous." }
 $tag = "v$Version"
 $existing = git -C $root tag --list $tag
 if ($LASTEXITCODE) { throw 'Cannot list release tags.' }
@@ -39,24 +40,18 @@ foreach ($file in @($manifests) + $gallery) {
     if ($content.Split($old, [StringSplitOptions]::None).Count -ne 2) {
         throw "Expected one $old in $file."
     }
-    $edits[$file] = $content.Replace($old, "<Version>$Version</Version>")
-}
-
-foreach ($file in 'README.md', 'components/Controls/src/README.md') {
-    $content = [IO.File]::ReadAllText((Join-Path $root $file))
-    $edits[$file] = $content.Replace("--version $previous", "--version $Version").Replace("controls/v$previous", "controls/$tag")
+    if (!$reuse) { $edits[$file] = $content.Replace($old, "<Version>$Version</Version>") }
 }
 
 $changelog = [IO.File]::ReadAllText((Join-Path $root 'CHANGELOG.md'))
 $nl = if ($changelog.Contains("`r`n")) { "`r`n" } else { "`n" }
 $header = "# Changelog$nl$nl"
-if (!$changelog.StartsWith($header) -or $changelog.Split("`n").Trim() -contains "## $Version") {
-    throw "Expected a changelog with no existing section for $Version."
-}
+if (!$changelog.StartsWith($header)) { throw 'Expected a changelog starting with # Changelog.' }
 
 $history = $changelog.Substring($header.Length)
 $notes = ''
-if ($history -match '\A## Unreleased[ \t]*(?:\r?\n|\z)') {
+$heading = if ($reuse -and $history.StartsWith("## $Version$nl")) { $Version } else { 'Unreleased' }
+if ($history -match ("\A## " + [regex]::Escape($heading) + '[ \t]*(?:\r?\n|\z)')) {
     $sections = $history.Substring($Matches[0].Length) -split '(?m)(?=^## )', 2
     $notes = $sections[0].Trim("`r`n")
     $history = [string]$sections[1]
@@ -64,17 +59,29 @@ if ($history -match '\A## Unreleased[ \t]*(?:\r?\n|\z)') {
 if ($history -match '(?m)^## Unreleased[ \t]*\r?$') {
     throw 'Expected a single Unreleased section at the top of the changelog.'
 }
+if ($history.Split("`n").Trim() -contains "## $Version") {
+    throw "Unexpected or duplicate changelog section for $Version."
+}
 
 if (!$SkipNotes) {
-    git -C $root merge-base --is-ancestor "refs/tags/v$previous" HEAD
-    if ($LASTEXITCODE) { throw "Fetch the v$previous tag and full history or use -SkipNotes." }
-    $subjects = @(git -C $root log --first-parent --reverse --format=%s "refs/tags/v$previous..HEAD" --)
-    if ($LASTEXITCODE -or !$subjects.Count) { throw "No release notes found since v$previous. Use -SkipNotes to write them manually." }
+    $baseline = git -C $root describe --first-parent --tags --abbrev=0 --match 'v[0-9]*' HEAD
+    if ($LASTEXITCODE -or !$baseline -or !($baseline.Substring(1) -as [semver])) {
+        throw 'Fetch the previous release tag and full history or use -SkipNotes.'
+    }
+    if ($next -le [semver]$baseline.Substring(1)) { throw "Version $Version must be newer than $baseline." }
+    $subjects = @(git -C $root log --first-parent --reverse --format=%s "refs/tags/$baseline..HEAD" --)
+    if ($LASTEXITCODE -or !$subjects.Count) { throw "No release notes found since $baseline. Use -SkipNotes to write them manually." }
     $draft = ($subjects | ForEach-Object { "- $_" }) -join $nl
-    $notes = if ($notes) { "$draft$nl$nl$notes" } else { $draft }
+    if ($notes -cne $draft -and !$notes.StartsWith("$draft$nl$nl")) {
+        $notes = if ($notes) { "$draft$nl$nl$notes" } else { $draft }
+    }
 }
 if ([string]::IsNullOrWhiteSpace($notes)) { $notes = '<!-- Add release notes before merging. -->' }
-$edits['CHANGELOG.md'] = "$header## $Version$nl$nl$notes$nl$nl$history"
+$updated = "$header## $Version$nl$nl$notes$nl$nl$history"
+if ($updated -cne $changelog) { $edits['CHANGELOG.md'] = $updated }
+if (!$edits.Count -and $OpenPullRequest) {
+    throw 'No changes for a release PR. Enable draft notes or prepare a reviewed changelog change locally.'
+}
 
 foreach ($file in $edits.Keys) {
     [IO.File]::WriteAllText((Join-Path $root $file), $edits[$file])
@@ -87,10 +94,13 @@ $base = git -C $root rev-parse HEAD
 if ($LASTEXITCODE) { throw 'Cannot resolve the release base commit.' }
 $branch = "feature/release-$tag"
 $title = "Prepare release $tag"
-$additions = foreach ($file in $edits.Keys) {
+if ($reuse) {
+    & "$PSScriptRoot/Get-ReleaseCandidate.ps1" -Branch $branch -BaseCommit $base -Repository $Repository -CheckNuGet | Out-Null
+}
+$additions = @(foreach ($file in $edits.Keys) {
     $bytes = [Text.Encoding]::UTF8.GetBytes($edits[$file].ReplaceLineEndings("`n"))
     @{ path = $file; contents = [Convert]::ToBase64String($bytes) }
-}
+})
 
 # GitHub signs the commit and checks that the branch has not moved.
 $request = @{
@@ -109,12 +119,12 @@ if ($LASTEXITCODE) { throw "Cannot create $branch. Check for an existing release
 $request | ConvertTo-Json -Depth 10 -Compress | gh api graphql --input - --jq '.data.createCommitOnBranch.commit.url'
 if ($LASTEXITCODE) { throw "Cannot commit to $branch. Inspect the branch before retrying." }
 $body = @"
-Update $($catalog.Count) packages and the Gallery to $Version.
+Prepare $($catalog.Count) packages and the Gallery for $Version.
 
 - [ ] Review CHANGELOG.md for breaking changes, migration steps and upgrade requirements.
 - [ ] Check the install examples and component guides against the new version.
 
-After merging, wait for full CI on the merge commit before tagging.
+After merging, wait for full CI and release verification before signing the tag locally.
 "@
 gh pr create --repo $Repository --base main --head $branch --draft --title $title --body $body
 if ($LASTEXITCODE) { throw "Open a draft PR from $branch into main manually." }

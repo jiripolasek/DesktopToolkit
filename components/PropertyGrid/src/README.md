@@ -15,7 +15,7 @@ For models declared in the WinUI app, either the bundle or the standalone contro
 The WinUI package supports .NET 8, 10, and 11 on Windows build 19041 or later. Run this command from your WinUI app project directory.
 
 ```powershell
-dotnet add package JPSoftworks.DesktopToolkit.Controls.PropertyGrid --version 0.1.0-preview.4
+dotnet add package JPSoftworks.DesktopToolkit.Controls.PropertyGrid --prerelease
 ```
 
 In the app's `App.xaml`, merge the property grid theme dictionary after WinUI resources and before app-specific overrides.
@@ -35,10 +35,11 @@ WinUI discovers `Themes/Generic.xaml` automatically. PropertyGrid owns its
 Run this command from the toolkit checkout to pack the control, Property Editing, and matching Core packages into `artifacts/packages`.
 
 ```powershell
-./eng/Build.ps1 -ReleaseTag property-grid/v0.1.0-preview.4
+$grid = ./eng/Get-Components.ps1 | Where-Object slug -eq 'property-grid'
+./eng/Build.ps1 -ReleaseTag $grid.tag
 ```
 
-For the bundle, use `-ReleaseTag controls/v0.1.0-preview.4` to pack it and its dependencies. If the app also needs toolkit packages outside the bundle, run `./eng/Build.ps1` to pack the full catalog.
+To pack the Controls bundle and its dependencies, replace `'property-grid'` with `'controls'` in the lookup. If the app also needs toolkit packages outside the bundle, run `./eng/Build.ps1` to pack the full catalog.
 
 Place a `NuGet.Config` next to the consuming solution, or merge the settings below into its existing configuration. Replace the sample path with your checkout's package directory. The source mapping and separate cache select the locally built toolkit packages even when a published preview has the same version.
 

@@ -4,12 +4,25 @@ Use `BreadcrumbsBar` to navigate a location hierarchy with optional root and chi
 
 ## Installation
 
-This example uses the unreleased preview.6 packages. Build them with `./eng/Build.ps1 -ReleaseTag breadcrumbs-bar/v0.1.0-preview.6` and configure the [local package source](../../../eng/README.md#build-and-run) before installing. Use the same build of Core and Searchable Flyouts.
-
 The package targets WinUI 3 applications on .NET 8, .NET 10, and .NET 11, with Windows 10 version 2004 or later. Use Windows App SDK 1.8.260317003 or later. The Controls bundle also includes this package.
 
+BreadcrumbsBar requires preview.6 or later. If your feed offers the package, run this command in your app project directory.
+
 ```powershell
-dotnet add package JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar --version 0.1.0-preview.6
+dotnet add package JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar --prerelease
+```
+
+If the package is unavailable, build it from the toolkit checkout. Use the same build of Core and Searchable Flyouts.
+
+```powershell
+$component = ./eng/Get-Components.ps1 | Where-Object slug -eq 'breadcrumbs-bar'
+./eng/Build.ps1 -ReleaseTag $component.tag
+```
+
+Configure the [local package source](../../../eng/README.md#build-and-run), then switch to your app project directory in the same PowerShell session.
+
+```powershell
+dotnet add package JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar --version $component.version
 ```
 
 Declare `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"` on the page. The default templates load automatically.

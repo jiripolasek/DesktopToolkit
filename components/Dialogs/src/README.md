@@ -16,7 +16,13 @@ For feedback beside a form or document, use an `InfoBar`. Use an in-app notifica
 
 ## Installation
 
-Dialogs is in development. The published preview.5 predates this component. To try it, build the local package and its matching Core from the repository root.
+Dialogs requires preview.6 or later. If your feed offers the package, run this command in your app project directory.
+
+```powershell
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Dialogs --prerelease
+```
+
+If the package is unavailable, build Dialogs and its matching Core package from the repository root.
 
 ```powershell
 $dialogs = ./eng/Get-Components.ps1 | Where-Object slug -eq 'dialogs'
@@ -31,7 +37,7 @@ In the same PowerShell session, switch to your app project directory and run the
 dotnet add package JPSoftworks.DesktopToolkit.Controls.Dialogs --version $dialogs.version
 ```
 
-The local [Controls bundle](https://desktoptoolkit.jiripolasek.com/components/controls/) also includes Dialogs. Both controls use the `JPSoftworks.DesktopToolkit.Controls` namespace and load their default styles automatically.
+The [Controls bundle](https://desktoptoolkit.jiripolasek.com/components/controls/) also includes Dialogs. Both controls use the `JPSoftworks.DesktopToolkit.Controls` namespace and load their default styles automatically.
 
 ## Inline validation with Dialog
 

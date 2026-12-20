@@ -31,7 +31,19 @@ try {
     Set-Content -LiteralPath $index -Value '[Guide](components/Sample/src/README.md)'
     Assert-SourceFailure 'Unknown component*' 'missing'
     Assert-SourceFailure 'Missing or empty *PACKAGE.md*'
-    Set-Content -LiteralPath $readme -Value 'NuGet'
+    $install = 'dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown'
+    $guide = Join-Path $src 'README.md'
+    Set-Content -LiteralPath $readme -Value "$install --prerelease"
+    Set-Content -LiteralPath $guide -Value "$install --version 0.1.0-preview.4"
+    Assert-SourceFailure 'Use --prerelease *components/Sample/src/README.md*'
+    Set-Content -LiteralPath $guide -Value 'dotnet add package JPSoftworks.DesktopToolkit.Controls.Dialogs --version $dialogs.version'
+    Add-Content -LiteralPath $guide -Value 'dotnet add package External.Package --version 1.0.0'
+    Set-Content -LiteralPath $readme -Value 'dotnet package add JPSoftworks.DesktopToolkit.Controls'
+    Assert-SourceFailure 'Use --prerelease *components/Sample/src/PACKAGE.md*'
+    Set-Content -LiteralPath $readme -Value "$install --prerelease"
+    Add-Content -LiteralPath $index -Value "$install --prerelease --version 0.1.0-preview.4"
+    Assert-SourceFailure 'Use --prerelease *in README.md*'
+    Set-Content -LiteralPath $index -Value '[Guide](components/Sample/src/README.md)'
     & $check -SourceRoot $folder.FullName
 
     $name = 'JPSoftworks.DesktopToolkit.Sample.resw'
@@ -72,7 +84,7 @@ try {
     & $check -SourceRoot $folder.FullName -RequireBasicLanguages
     Set-Content -LiteralPath $path -Value "<root>$label</root>"
     Assert-SourceFailure "Missing resource 'Count'*" -RequireBasicLanguages
-    Write-Host 'Passed guide, format, partial translation and basic language checks.'
+    Write-Host 'Passed guide, preview install, format, partial translation and basic language checks.'
 } finally {
     if ($folder.Parent.FullName -eq [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath())) { $folder.Delete($true) }
 }
