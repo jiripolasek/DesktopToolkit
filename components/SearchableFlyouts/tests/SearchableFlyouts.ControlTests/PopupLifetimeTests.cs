@@ -185,14 +185,37 @@ public partial class App
             async Task ExerciseStock()
             {
                 var before = PopupResources.CaptureWindows();
-                for (var visit = 0; visit < 2; visit++)
+                for (var visit = 1; visit <= 2; visit++)
                 {
                     await ShowFlyout(stockRoot, stockAnchor);
-                    await Until(() => row.IsLoaded);
-                    await ShowFlyout(stockChild, row);
-                    await Until(() => command.IsLoaded && command.ActualHeight > 0);
+                    await Until(
+                        () => row.IsLoaded && row.ActualWidth > 0 && row.ActualHeight > 0,
+                        $"The stock submenu anchor was not laid out on visit {visit}.");
+                    stockChild.ShowAt(row);
+                    await Until(
+                        () => stockChild.IsOpen && command.IsLoaded && command.ActualHeight > 0,
+                        $"The stock submenu did not show its command on visit {visit}.");
                     stock.ObserveOpen(stockChild, before);
-                    await DismissFlyout(stockRoot);
+
+                    // WinUI can deliver the anchor's Unloaded event after the root's Closed event.
+                    var unloaded = false;
+                    row.Unloaded += OnUnloaded;
+                    try
+                    {
+                        await DismissFlyout(stockRoot);
+                        await Until(
+                            () => unloaded && !stockChild.IsOpen && !command.IsLoaded,
+                            $"The stock submenu did not finish unloading after visit {visit}.");
+                    }
+                    finally
+                    {
+                        row.Unloaded -= OnUnloaded;
+                    }
+
+                    void OnUnloaded(object sender, RoutedEventArgs args)
+                    {
+                        unloaded = true;
+                    }
                 }
             }
 
