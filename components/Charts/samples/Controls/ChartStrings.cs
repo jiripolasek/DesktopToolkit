@@ -6,7 +6,13 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Controls;
 
 public static class ChartStrings
 {
-    public static string Get(string key) => ChartStylingGuide.Strings.Get(key);
+    public static string Get(string key)
+    {
+        return ChartStylingGuide.Strings.Get(key);
+    }
 
-    internal static string Format(string key, string value) => ChartStylingGuide.Strings.Format(key, value);
+    internal static string Format(string key, string value)
+    {
+        return ChartStylingGuide.Strings.Format(key, value);
+    }
 }

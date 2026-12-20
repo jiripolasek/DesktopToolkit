@@ -28,6 +28,15 @@ public sealed partial class ChartSampleOptions : UserControl
         (nameof(ChartPalette.CreateGradientFromAccent), ChartPalette.CreateGradientFromAccent(Color.FromArgb(255, 96, 74, 206), 6)),
     ];
 
+    private static readonly ListViewSelectionMode[] Modes =
+        [ListViewSelectionMode.None, ListViewSelectionMode.Single, ListViewSelectionMode.Multiple, ListViewSelectionMode.Extended];
+
+    private readonly (string Name, ChartColorSet? Colors)[] _palettes = Palettes;
+
+    private DependencyProperty? _legendProperty;
+    private DependencyProperty? _gridProperty;
+    private bool _updating = true;
+
     internal static string[] PaletteNames => Palettes.Select(palette => palette.Name switch
     {
         nameof(ChartPalette.Default) => ChartStrings.Get("OptionDefault"),
@@ -43,17 +52,6 @@ public sealed partial class ChartSampleOptions : UserControl
     internal static string[] GridVisibilityOptions => Names("OptionAuto", "OptionVisible", "OptionHidden");
 
     internal static string[] AnimationOptions => Names("OptionSystem", "OptionAlways", "OptionNever");
-
-    internal static string[] Names(params string[] keys) => Array.ConvertAll(keys, ChartStrings.Get);
-
-    private static readonly ListViewSelectionMode[] Modes =
-        [ListViewSelectionMode.None, ListViewSelectionMode.Single, ListViewSelectionMode.Multiple, ListViewSelectionMode.Extended];
-
-    private readonly (string Name, ChartColorSet? Colors)[] _palettes = Palettes;
-
-    private DependencyProperty? _legendProperty;
-    private DependencyProperty? _gridProperty;
-    private bool _updating = true;
 
     public Control? Target
     {
@@ -72,10 +70,16 @@ public sealed partial class ChartSampleOptions : UserControl
         this.Loaded += (_, _) => this.UpdateFromTarget();
     }
 
-    internal ChartSampleOptions(string name, ChartColorSet palette) : this()
+    internal ChartSampleOptions(string name, ChartColorSet palette)
+        : this()
     {
         this._palettes = [.. Palettes, (name, palette)];
         this.PaletteBox.ItemsSource = PaletteNames.Append(name).ToArray();
+    }
+
+    internal static string[] Names(params string[] keys)
+    {
+        return Array.ConvertAll(keys, ChartStrings.Get);
     }
 
     internal void UpdateFromTarget()
@@ -272,8 +276,8 @@ public sealed partial class ChartSampleOptions : UserControl
     {
         if (!this._updating && this.Target is { } chart)
         {
-            ChartSeriesVisibility.SetLegendTapAction(chart,
-                this.LegendToggleSwitch.IsOn ? ChartLegendTapAction.ToggleVisibility : ChartLegendTapAction.Auto);
+            ChartSeriesVisibility.SetLegendTapAction(
+                chart, this.LegendToggleSwitch.IsOn ? ChartLegendTapAction.ToggleVisibility : ChartLegendTapAction.Auto);
             if (!this.LegendToggleSwitch.IsOn)
             {
                 ChartSeriesVisibility.ShowAll(chart);
@@ -294,8 +298,8 @@ public sealed partial class ChartSampleOptions : UserControl
         if (!this._updating && this.Target is { } chart)
         {
             var effect = HasSelectionEffect(chart) ? ChartSelection.GetSelectionEffect(chart) : ChartSelectionEffect.None;
-            ChartSelection.SetSelectionEffect(chart, this.SelectionOutlineSwitch.IsOn
-                ? effect | ChartSelectionEffect.Outline : effect & ~ChartSelectionEffect.Outline);
+            ChartSelection.SetSelectionEffect(
+                chart, this.SelectionOutlineSwitch.IsOn ? effect | ChartSelectionEffect.Outline : effect & ~ChartSelectionEffect.Outline);
         }
     }
 
@@ -332,8 +336,10 @@ public sealed partial class ChartSampleOptions : UserControl
         }
     }
 
-    private static bool HasSelectionEffect(Control chart) =>
-        chart is SankeyChart || ChartSelection.GetUnit(chart) == ChartSelectionUnit.Series;
+    private static bool HasSelectionEffect(Control chart)
+    {
+        return chart is SankeyChart || ChartSelection.GetUnit(chart) == ChartSelectionUnit.Series;
+    }
 
     private void UpdateSelectionOptions(Control chart)
     {
@@ -347,7 +353,7 @@ public sealed partial class ChartSampleOptions : UserControl
         var effect = ChartSelection.GetSelectionEffect(chart);
         this.SelectionEffectBox.SelectedIndex = (int)(effect & ChartSelectionEffect.EmphasizeAndDimOthers);
         this.SelectionOutlineSwitch.IsOn = (effect & ChartSelectionEffect.Outline) != 0
-            || (!hasEffect && effect != ChartSelectionEffect.None);
+                                           || (!hasEffect && effect != ChartSelectionEffect.None);
         this._updating = updating;
     }
 

@@ -18,8 +18,7 @@ public sealed partial class ConvertedValueExample : Page
         var seconds = PropertyEntry.Number(
             "seconds", "Total seconds", () => this._duration.TotalSeconds, value => this.Save(TimeSpan.FromSeconds(value)));
         PropertyEntry[] children = [seconds];
-        var duration = PropertyEntry.Expandable(
-            "duration", "Duration", () => this._duration, this.Save, children, new TimeSpanConverter());
+        var duration = PropertyEntry.Expandable("duration", "Duration", () => this._duration, this.Save, children, new TimeSpanConverter());
         this.Inspector.Properties = new PropertySheet { Groups = { new PropertyGroup("timing", "Timing") { Entries = { duration } } } };
         this.ShowSavedDuration();
     }

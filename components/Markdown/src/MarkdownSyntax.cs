@@ -32,14 +32,17 @@ internal sealed class MarkdownReadContext(IMarkdownEmojiProvider? provider, IRea
 
 internal static class MarkdownSyntax
 {
-    private static readonly ConcurrentDictionary<(MarkdownFeatures Features, bool Clipboard, bool Tokens), MarkdownPipeline> Pipelines = new();
+    private static readonly ConcurrentDictionary<(MarkdownFeatures Features, bool Clipboard, bool Tokens), MarkdownPipeline> Pipelines
+        = new();
 
     internal static MarkdownStyle EmphasisStyle(EmphasisInline emphasis)
     {
         return emphasis.DelimiterChar == '^' ? MarkdownStyle.Superscript :
             emphasis.DelimiterChar == '~' ? MarkdownStyle.Strike : emphasis.DelimiterCount switch
             {
-                1 => MarkdownStyle.Italic, 2 => MarkdownStyle.Bold, _ => MarkdownStyle.Bold | MarkdownStyle.Italic
+                1 => MarkdownStyle.Italic,
+                2 => MarkdownStyle.Bold,
+                _ => MarkdownStyle.Bold | MarkdownStyle.Italic
             };
     }
 
@@ -49,7 +52,10 @@ internal static class MarkdownSyntax
     }
 
     internal static MarkdownPipeline Build(
-        MarkdownFeatures features, bool clipboard, MarkdownBlockExtension[]? grammar = null, bool tokens = false)
+        MarkdownFeatures features,
+        bool clipboard,
+        MarkdownBlockExtension[]? grammar = null,
+        bool tokens = false)
     {
         var builder = new MarkdownPipelineBuilder().UsePreciseSourceLocation().UseAutoIdentifiers(AutoIdentifierOptions.GitHub);
         if (!clipboard && features.HasFlag(MarkdownFeatures.FrontMatter))
@@ -295,7 +301,8 @@ internal static class MarkdownSyntax
             }
 
             var tokens = registry?.Tokens;
-            return Markdown.Parse(source, PipelineFor(dialect, tokens: tokens is { Count: > 0 }), MarkdownReadContext.For(emojiProvider, tokens));
+            return Markdown.Parse(
+                source, PipelineFor(dialect, tokens: tokens is { Count: > 0 }), MarkdownReadContext.For(emojiProvider, tokens));
         }
 
         try

@@ -9,72 +9,71 @@ namespace JPSoftworks.DesktopToolkit.Controls.Samples;
 
 public sealed partial class MarkdownViewerExample : Page
 {
-    private const string Sample =
-        """
-        # Field journal
+    private const string Sample = """
+                                  # Field journal
 
-        A plain-text notebook for **seasonal observations**.[^survey] Jump to the [example entry](#example-entry) for a count by location.
+                                  A plain-text notebook for **seasonal observations**.[^survey] Jump to the [example entry](#example-entry) for a count by location.
 
-        ~~~mermaid
-        sequenceDiagram
-            accTitle: Recording a flower count
-            Observer->>Journal: Six open snowdrops
-            Journal-->>Observer: Two more than last week
-        ~~~
+                                  ~~~mermaid
+                                  sequenceDiagram
+                                      accTitle: Recording a flower count
+                                      Observer->>Journal: Six open snowdrops
+                                      Journal-->>Observer: Two more than last week
+                                  ~~~
 
-        ## Record a visit
+                                  ## Record a visit
 
-        1. Note the location and weather.
-        2. Record what has changed.
-           - Count open flowers.
-           - Photograph the same patch from the original viewpoint.
+                                  1. Note the location and weather.
+                                  2. Record what has changed.
+                                     - Count open flowers.
+                                     - Photograph the same patch from the original viewpoint.
 
-        > Include the date so readers can compare visits.
+                                  > Include the date so readers can compare visits.
 
-        ### Photographs
+                                  ### Photographs
 
-        Keep a close-up of each species and a wider view with a fixed landmark. Use the date in both filenames.
+                                  Keep a close-up of each species and a wider view with a fixed landmark. Use the date in both filenames.
 
-        <img src="ms-appx:///Assets/Markdown/RedSquirrel.jpg" width="320" alt="A tuft-eared red squirrel eating a hazelnut on a tree stump">
+                                  <img src="ms-appx:///Assets/Markdown/RedSquirrel.jpg" width="320" alt="A tuft-eared red squirrel eating a hazelnut on a tree stump">
 
-        *Photo by [Peter Trimming](https://commons.wikimedia.org/wiki/File:Squirrel_posing.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).*
+                                  *Photo by [Peter Trimming](https://commons.wikimedia.org/wiki/File:Squirrel_posing.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).*
 
-        > [!NOTE]
-        > A **fixed viewpoint** makes the photographs comparable.
+                                  > [!NOTE]
+                                  > A **fixed viewpoint** makes the photographs comparable.
 
-        ## Example entry
+                                  ## Example entry
 
-        | Location | Count | Notes |
-        | :--- | ---: | :--- |
-        | South wall | 6 | **Open** flowers[^survey] |
-        | Under the hedge | 2 | Ground still frozen[^shade] |
+                                  | Location | Count | Notes |
+                                  | :--- | ---: | :--- |
+                                  | South wall | 6 | **Open** flowers[^survey] |
+                                  | Under the hedge | 2 | Ground still frozen[^shade] |
 
-        ~~~text
-        South wall, 28 February
-        Six snowdrops open. Ground still frozen in the shade.
-        ~~~
+                                  ~~~text
+                                  South wall, 28 February
+                                  Six snowdrops open. Ground still frozen in the shade.
+                                  ~~~
 
-        <div align="center">End of the February observations</div>
+                                  <div align="center">End of the February observations</div>
 
-        ## Visit checklist
+                                  ## Visit checklist
 
-        - [x] Record the first **snowdrops**.
-        - [ ] Count the open flowers.
-          - [x] South wall
-          - [ ] North side of the hedge
-        - [ ] Photograph the [same patch](#example-entry) after the weekend.
+                                  - [x] Record the first **snowdrops**.
+                                  - [ ] Count the open flowers.
+                                    - [x] South wall
+                                    - [ ] North side of the hedge
+                                  - [ ] Photograph the [same patch](#example-entry) after the weekend.
 
-        ## License
+                                  ## License
 
-        The sample text is available under the [Desktop Toolkit license](https://github.com/jiripolasek/DesktopToolkit/blob/main/LICENSE).
+                                  The sample text is available under the [Desktop Toolkit license](https://github.com/jiripolasek/DesktopToolkit/blob/main/LICENSE).
 
-        [![Desktop Toolkit](ms-appx:///Assets/StoreLogo.png)](https://github.com/jiripolasek/DesktopToolkit)
+                                  [![Desktop Toolkit](ms-appx:///Assets/StoreLogo.png)](https://github.com/jiripolasek/DesktopToolkit)
 
-        [^shade]: Take the soil temperature at ground level.
-        [^survey]: Count only **fully open** flowers.
+                                  [^shade]: Take the soil temperature at ground level.
+                                  [^survey]: Count only **fully open** flowers.
 
-            Use the same patch on every visit.
-        """;
+                                      Use the same patch on every visit.
+                                  """;
 
     public MarkdownDocumentSnapshot Document { get; }
 

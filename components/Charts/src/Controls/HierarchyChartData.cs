@@ -30,7 +30,9 @@ public sealed class HierarchyChartData
             for (var index = 0; index < node.Children.Count; index++)
             {
                 var child = node.Children[index];
-                var appearance = child.Appearance is null ? location.Appearance : ChartAppearance.Resolve(location.Appearance, child.Appearance);
+                var appearance = child.Appearance is null
+                    ? location.Appearance
+                    : ChartAppearance.Resolve(location.Appearance, child.Appearance);
                 pending.Push(new NodeLocation(child, node.Key, index, appearance));
             }
         }
@@ -55,7 +57,8 @@ public sealed class HierarchyChartData
             throw new ArgumentException($"Hierarchy node '{key}' was not found.", nameof(key));
         }
 
-        var replacement = new HierarchyChartNode(location.Node.Key, location.Node.Label, children) { Appearance = location.Node.Appearance };
+        var replacement
+            = new HierarchyChartNode(location.Node.Key, location.Node.Label, children) { Appearance = location.Node.Appearance };
         while (location.ParentKey is string parentKey)
         {
             var parent = this._nodes[parentKey];
@@ -68,9 +71,15 @@ public sealed class HierarchyChartData
         return new HierarchyChartData(replacement);
     }
 
-    internal string? ParentKey(string key) => this._nodes.TryGetValue(key, out var item) ? item.ParentKey : null;
+    internal string? ParentKey(string key)
+    {
+        return this._nodes.TryGetValue(key, out var item) ? item.ParentKey : null;
+    }
 
-    internal ChartAppearance? GetAppearance(HierarchyChartNode node) => this._nodes[node.Key].Appearance;
+    internal ChartAppearance? GetAppearance(HierarchyChartNode node)
+    {
+        return this._nodes[node.Key].Appearance;
+    }
 
     private readonly record struct NodeLocation(HierarchyChartNode Node, string? ParentKey, int ChildIndex, ChartAppearance? Appearance);
 }

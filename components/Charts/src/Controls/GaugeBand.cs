@@ -32,20 +32,14 @@ public sealed partial class GaugeBand : DependencyObject, IInlineChartElement
 
     /// <summary>Identifies the <see cref="Appearance"/> dependency property.</summary>
     public static readonly DependencyProperty AppearanceProperty = DependencyProperty.Register(
-        nameof(Appearance), typeof(ChartAppearance), typeof(GaugeBand), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+        nameof(Appearance), typeof(ChartAppearance), typeof(GaugeBand),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Gets or sets the display label.</summary>
     public string? Label
     {
         get => (string?)this.GetValue(LabelProperty);
         set => this.SetValue(LabelProperty, value);
-    }
-
-    /// <summary>Gets or sets the stable key.</summary>
-    public string? Key
-    {
-        get => (string?)this.GetValue(KeyProperty);
-        set => this.SetValue(KeyProperty, value);
     }
 
     /// <summary>Gets or sets the lower bound. Defaults to zero.</summary>
@@ -74,6 +68,13 @@ public sealed partial class GaugeBand : DependencyObject, IInlineChartElement
     {
         get => (ChartAppearance?)this.GetValue(AppearanceProperty);
         set => this.SetValue(AppearanceProperty, value);
+    }
+
+    /// <summary>Gets or sets the stable key.</summary>
+    public string? Key
+    {
+        get => (string?)this.GetValue(KeyProperty);
+        set => this.SetValue(KeyProperty, value);
     }
 
     Action<InlineChange>? IInlineChartElement.Changed { get; set; }

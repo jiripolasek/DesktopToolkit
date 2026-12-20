@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.InlineVerticalUsageBarExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -7,13 +7,22 @@
         x:Name="InlineChart"
         Height="135"
         AutomationProperties.Name="Storage allocation in gigabytes"
-        Minimum="0"
         Maximum="160"
+        Minimum="0"
         Orientation="Horizontal"
         ShowLegend="True"
         TrackThickness="36">
-        <charts:UsageSegment Title="Documents" Fill="#138779" Value="{x:Bind DocumentSize, Mode=OneWay}" />
-        <charts:UsageSegment Title="Apps" Fill="#4265B4" Value="36" />
-        <charts:UsageSegment Title="System" Fill="#8764C5" Value="18" />
+        <charts:UsageSegment
+            Title="Documents"
+            Fill="#138779"
+            Value="{x:Bind DocumentSize, Mode=OneWay}" />
+        <charts:UsageSegment
+            Title="Apps"
+            Fill="#4265B4"
+            Value="36" />
+        <charts:UsageSegment
+            Title="System"
+            Fill="#8764C5"
+            Value="18" />
     </charts:VerticalUsageBar>
 </Page>

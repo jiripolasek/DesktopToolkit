@@ -137,14 +137,16 @@ public sealed partial class MainWindow : Window
     {
         var query = (args.ChosenSuggestion as string ?? args.QueryText).Trim();
         if (query.Equals(ChartStrings.Get("DevSectionCharts"), StringComparison.CurrentCultureIgnoreCase)
-            || query.Equals("Charts", StringComparison.OrdinalIgnoreCase) || query.Equals("Overview", StringComparison.OrdinalIgnoreCase))
+            || query.Equals("Charts", StringComparison.OrdinalIgnoreCase)
+            || query.Equals("Overview", StringComparison.OrdinalIgnoreCase))
         {
             this.NavigateTo("overview");
             sender.Text = string.Empty;
             return;
         }
 
-        var matches = Destinations.Where(item => ChartStrings.Get(item.TitleKey).Equals(query, StringComparison.CurrentCultureIgnoreCase)).ToArray();
+        var matches = Destinations.Where(item => ChartStrings.Get(item.TitleKey).Equals(query, StringComparison.CurrentCultureIgnoreCase))
+            .ToArray();
         if (matches.Length == 1)
         {
             this.NavigateTo(matches[0].Tag);

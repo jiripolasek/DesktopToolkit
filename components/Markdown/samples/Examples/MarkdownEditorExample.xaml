@@ -232,8 +232,8 @@
                         </Grid>
                         <CommandBar
                             x:Name="SourceTools"
-                            x:Load="False"
                             HorizontalAlignment="Left"
+                            x:Load="False"
                             Background="Transparent"
                             DefaultLabelPosition="Right"
                             OverflowButtonVisibility="Collapsed"
@@ -259,11 +259,11 @@
                         FontSize="16" />
                     <TextBox
                         x:Name="SourceEditor"
-                        x:Load="False"
                         Padding="12"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
                         VerticalContentAlignment="Top"
+                        x:Load="False"
                         AcceptsReturn="True"
                         AutomationProperties.AutomationId="CanvasMarkdownSource"
                         AutomationProperties.Name="Markdown source"

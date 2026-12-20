@@ -31,23 +31,17 @@ public sealed partial class AddressBarExample : Page
         this.Navigate("Workspace/Projects/Desktop Toolkit/Controls/Navigation");
     }
 
-    private static async Task<IReadOnlyList<OmniboxSuggestion>> GetSuggestionsAsync(
-        OmniboxQuery query, CancellationToken cancellationToken)
+    private static async Task<IReadOnlyList<OmniboxSuggestion>> GetSuggestionsAsync(OmniboxQuery query, CancellationToken cancellationToken)
     {
         await Task.Delay(150, cancellationToken);
-        return Paths.Where(path => path.Contains(query.Text, StringComparison.OrdinalIgnoreCase))
-            .Select(path => new OmniboxSuggestion(LabelFor(path))
+        return Paths.Where(path => path.Contains(query.Text, StringComparison.OrdinalIgnoreCase)).Select(path =>
+            new OmniboxSuggestion(LabelFor(path))
             {
-                Text = path,
-                Description = path,
-                IconSource = CreateFolderIcon(),
-                Value = path,
-            })
-            .ToArray();
+                Text = path, Description = path, IconSource = CreateFolderIcon(), Value = path,
+            }).ToArray();
     }
 
-    private static async Task<IReadOnlyList<BreadcrumbItem>> GetChildrenAsync(
-        BreadcrumbItem? parent, CancellationToken cancellationToken)
+    private static async Task<IReadOnlyList<BreadcrumbItem>> GetChildrenAsync(BreadcrumbItem? parent, CancellationToken cancellationToken)
     {
         await Task.Delay(250, cancellationToken);
         var parentPath = (string?)parent?.Value;
@@ -68,8 +62,10 @@ public sealed partial class AddressBarExample : Page
         this.Navigate(path);
     }
 
-    private void AddressTrail_ItemInvoked(object? sender, BreadcrumbItemInvokedEventArgs args) =>
+    private void AddressTrail_ItemInvoked(object? sender, BreadcrumbItemInvokedEventArgs args)
+    {
         this.Navigate((string)args.Item.Value!);
+    }
 
     private void Navigate(string path)
     {
@@ -84,16 +80,28 @@ public sealed partial class AddressBarExample : Page
         this.Status.Text = path;
     }
 
-    private static BreadcrumbItem CreateItem(string path) => new(LabelFor(path), path)
+    private static BreadcrumbItem CreateItem(string path)
     {
-        Description = path,
-        IconSource = ParentOf(path) is null ? CreateFolderIcon() : null,
-        HasChildren = Paths.Any(candidate => ParentOf(candidate) == path),
-    };
+        return new(LabelFor(path), path)
+        {
+            Description = path,
+            IconSource = ParentOf(path) is null ? CreateFolderIcon() : null,
+            HasChildren = Paths.Any(candidate => ParentOf(candidate) == path),
+        };
+    }
 
-    private static FontIconSource CreateFolderIcon() => new() { Glyph = "\uE8B7", FontSize = 14 };
+    private static FontIconSource CreateFolderIcon()
+    {
+        return new() { Glyph = "\uE8B7", FontSize = 14 };
+    }
 
-    private static string LabelFor(string path) => path[(path.LastIndexOf('/') + 1)..];
+    private static string LabelFor(string path)
+    {
+        return path[(path.LastIndexOf('/') + 1)..];
+    }
 
-    private static string? ParentOf(string path) => path.LastIndexOf('/') is var index && index >= 0 ? path[..index] : null;
+    private static string? ParentOf(string path)
+    {
+        return path.LastIndexOf('/') is var index && index >= 0 ? path[..index] : null;
+    }
 }

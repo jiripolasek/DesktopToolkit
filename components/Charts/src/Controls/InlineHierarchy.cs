@@ -14,6 +14,8 @@ internal sealed class InlineHierarchy
     private readonly InlineChartSource _source;
     private readonly string _nameResource;
 
+    internal ObservableCollection<HierarchyNode> Nodes { get; }
+
     internal InlineHierarchy(FrameworkElement owner, string nameResource, bool enabled, Action<InlineChange> refresh)
     {
         this._owner = owner;
@@ -23,13 +25,20 @@ internal sealed class InlineHierarchy
         owner.RegisterPropertyChangedCallback(ChartHierarchy.RootLabelProperty, (_, _) => this.RefreshLabel());
     }
 
-    internal ObservableCollection<HierarchyNode> Nodes { get; }
+    internal void SetEnabled(bool enabled)
+    {
+        this._source.SetEnabled(enabled);
+    }
 
-    internal void SetEnabled(bool enabled) => this._source.SetEnabled(enabled);
+    internal void RefreshLabel()
+    {
+        this._source.Invalidate(InlineChange.Value);
+    }
 
-    internal void RefreshLabel() => this._source.Invalidate(InlineChange.Value);
-
-    internal HierarchyChartData? CreateSnapshot() => InlineChartSource.Snapshot(this.Create);
+    internal HierarchyChartData? CreateSnapshot()
+    {
+        return InlineChartSource.Snapshot(this.Create);
+    }
 
     private HierarchyChartData? Create()
     {

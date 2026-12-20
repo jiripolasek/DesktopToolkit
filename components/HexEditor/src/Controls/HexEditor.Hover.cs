@@ -25,7 +25,9 @@ public partial class HexEditor
         this._hoverDelay.Tick += (_, _) =>
         {
             this._hoverDelay.Stop();
-            if (this._hoverByte is { } hit && this._dragPointer is null && this.IsLoaded
+            if (this._hoverByte is { } hit
+                && this._dragPointer is null
+                && this.IsLoaded
                 && (hit.Offset == this._buffer.Length ? this.AppendHover : hit.Ascii ? this.AsciiHover : this.HexHover) is { } mark)
             {
                 this._offsetTip.PlacementRect = new Rect(Canvas.GetLeft(mark), Canvas.GetTop(mark), mark.Width, mark.Height);
@@ -110,8 +112,10 @@ public partial class HexEditor
             this.ProtectedCursor = cursor;
         }
 
-        if (this.HoverMarks is not { } hover || this.HexHover is not { } hexHover
-            || this.AsciiHover is not { } asciiHover || this.AppendHover is not { } appendHover)
+        if (this.HoverMarks is not { } hover
+            || this.HexHover is not { } hexHover
+            || this.AsciiHover is not { } asciiHover
+            || this.AppendHover is not { } appendHover)
         {
             return;
         }

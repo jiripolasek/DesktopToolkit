@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.ColumnListViewDragDropExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -17,10 +17,10 @@
                 SelectionCheckBoxes="Inline">
                 <controls:ColumnListView.Columns>
                     <controls:ListColumn
+                        MinWidth="144"
                         CanHide="False"
                         Header="Project"
-                        Id="project"
-                        MinWidth="144" />
+                        Id="project" />
                     <controls:ListColumn Header="Team" Id="team" />
                 </controls:ColumnListView.Columns>
             </controls:ColumnListView>

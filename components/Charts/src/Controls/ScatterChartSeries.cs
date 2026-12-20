@@ -28,12 +28,6 @@ public sealed class ScatterChartSeries
     /// <summary>Gets the marker color, or null to use the chart palette.</summary>
     public Color? MarkerColor { get; }
 
-    /// <summary>Creates a snapshot of the supplied points. Points may repeat and can appear in any order.</summary>
-    public ScatterChartSeries(string name, ScatterChartPoint[] points, Color? markerColor = null)
-        : this(name, points, markerColor, copy: true)
-    {
-    }
-
     internal Brush? FillBrush { get; init; }
 
     internal Brush? StrokeBrush { get; init; }
@@ -42,7 +36,11 @@ public sealed class ScatterChartSeries
 
     internal HashSet<int>? MissingPoints { get; init; }
 
-    internal bool IsMissing(int index) => this.MissingPoints?.Contains(index) == true;
+    /// <summary>Creates a snapshot of the supplied points. Points may repeat and can appear in any order.</summary>
+    public ScatterChartSeries(string name, ScatterChartPoint[] points, Color? markerColor = null)
+        : this(name, points, markerColor, copy: true)
+    {
+    }
 
     internal ScatterChartSeries(string name, ScatterChartPoint[] points, Color? markerColor, bool copy)
     {
@@ -54,5 +52,10 @@ public sealed class ScatterChartSeries
         this.Name = name;
         this.Points = Array.AsReadOnly(snapshot);
         this.MarkerColor = markerColor;
+    }
+
+    internal bool IsMissing(int index)
+    {
+        return this.MissingPoints?.Contains(index) == true;
     }
 }

@@ -25,8 +25,6 @@ public sealed partial class MultipleSelectionExample : Page
 [GeneratePropertySheet(nameof(Rate))]
 public sealed partial class RateOptions : INotifyPropertyChanged
 {
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     public decimal? Rate
     {
         get;
@@ -44,4 +42,6 @@ public sealed partial class RateOptions : INotifyPropertyChanged
     }
 
     public string DisplayRate => this.Rate?.ToString(CultureInfo.CurrentCulture) ?? "Not set";
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 }

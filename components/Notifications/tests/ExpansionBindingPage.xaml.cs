@@ -8,12 +8,12 @@ namespace JPSoftworks.DesktopToolkit.Controls.NotificationsControlTests;
 
 public sealed partial class ExpansionBindingPage : Page
 {
+    internal NotificationHost Host => this.BoundHost;
+
+    internal ToggleSwitch Source => this.ExpansionSource;
+
     public ExpansionBindingPage()
     {
         this.InitializeComponent();
     }
-
-    internal NotificationHost Host => this.BoundHost;
-
-    internal ToggleSwitch Source => this.ExpansionSource;
 }

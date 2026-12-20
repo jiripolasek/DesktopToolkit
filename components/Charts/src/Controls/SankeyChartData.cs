@@ -124,22 +124,27 @@ public sealed class SankeyChartData
         this.Edges = edges.ToArray();
         var depth = this.GetDepths(outgoing);
         var last = depth.Length == 0 ? 0 : depth.Max();
-        this.Layers = Enumerable.Range(0, nodeSnapshot.Length)
-            .Where(this.IsActiveNode)
+        this.Layers = Enumerable.Range(0, nodeSnapshot.Length).Where(this.IsActiveNode)
             .GroupBy(index => outgoing[index] is not null ? depth[index] : last).OrderBy(layer => layer.Key)
             .Select(layer => layer.ToArray()).ToArray();
         this.Nodes = Array.AsReadOnly(nodeSnapshot);
         this.Links = Array.AsReadOnly(linkSnapshot);
     }
 
-    internal bool IsActiveNode(int index) => (uint)index < (uint)this.IncomingTotals.Length
-        && (this.IncomingTotals[index] > 0 || this.OutgoingTotals[index] > 0);
+    internal bool IsActiveNode(int index)
+    {
+        return (uint)index < (uint)this.IncomingTotals.Length && (this.IncomingTotals[index] > 0 || this.OutgoingTotals[index] > 0);
+    }
 
-    internal ChartDataPoint? NodePoint(string key) =>
-        key is not null && this._nodeIndices.TryGetValue(key, out var index) ? this.NodePoint(index) : null;
+    internal ChartDataPoint? NodePoint(string key)
+    {
+        return key is not null && this._nodeIndices.TryGetValue(key, out var index) ? this.NodePoint(index) : null;
+    }
 
-    internal ChartDataPoint? LinkPoint(string key) =>
-        key is not null && this._linkIndices.TryGetValue(key, out var index) ? this.LinkPoint(index) : null;
+    internal ChartDataPoint? LinkPoint(string key)
+    {
+        return key is not null && this._linkIndices.TryGetValue(key, out var index) ? this.LinkPoint(index) : null;
+    }
 
     internal ChartDataPoint? LinkPoint(int index)
     {
@@ -191,7 +196,7 @@ public sealed class SankeyChartData
             // An explicit link closed a cycle. Keep it and find an automatic link to return instead.
             this.ResolveOverrides(outgoing);
             order = this.TryOrderNodes(outgoing)
-                ?? throw new ArgumentException("Explicit Sankey link directions require conflicting node positions.", "links");
+                    ?? throw new ArgumentException("Explicit Sankey link directions require conflicting node positions.", "links");
         }
 
         var depth = new int[outgoing.Length];
@@ -251,8 +256,9 @@ public sealed class SankeyChartData
                 {
                     stack.Push((edge.Right, 0));
                 }
-                else if (state[edge.Right] == 1 && edge.Link.Direction != SankeyLinkDirection.Auto
-                    && !(edge.IsFeedback && edge.Source == edge.Target))
+                else if (state[edge.Right] == 1
+                         && edge.Link.Direction != SankeyLinkDirection.Auto
+                         && !(edge.IsFeedback && edge.Source == edge.Target))
                 {
                     return null;
                 }

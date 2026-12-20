@@ -1,14 +1,20 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.DialogBuilderExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Page.Resources>
         <DataTemplate x:Key="LaunchLabel">
-            <TextBlock Text="{Binding}" TextAlignment="Center" TextWrapping="Wrap" />
+            <TextBlock
+                Text="{Binding}"
+                TextAlignment="Center"
+                TextWrapping="Wrap" />
         </DataTemplate>
     </Page.Resources>
     <StackPanel x:Name="SampleLayout" Spacing="16">
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="12" SizeChanged="Fields_SizeChanged">
+        <Grid
+            ColumnDefinitions="*,*"
+            ColumnSpacing="12"
+            SizeChanged="Fields_SizeChanged">
             <ComboBox
                 x:Name="ContentPicker"
                 HorizontalAlignment="Stretch"
@@ -27,7 +33,10 @@
                 HorizontalAlignment="Stretch"
                 Header="Severity" />
         </Grid>
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="12" SizeChanged="Fields_SizeChanged">
+        <Grid
+            ColumnDefinitions="*,*"
+            ColumnSpacing="12"
+            SizeChanged="Fields_SizeChanged">
             <TextBox x:Name="TitleInput" Header="Title" />
             <TextBox
                 x:Name="SubjectInput"
@@ -44,19 +53,44 @@
             AcceptsReturn="True"
             Header="Message"
             TextWrapping="Wrap" />
-        <Grid x:Name="LabelFields" ColumnDefinitions="*,*,*" ColumnSpacing="12" SizeChanged="Fields_SizeChanged">
-            <TextBox x:Name="PrimaryLabel" Header="Primary label" PlaceholderText="Replace" />
-            <TextBox x:Name="SecondaryLabel" Grid.Column="1" Header="Secondary label" PlaceholderText="More" />
-            <TextBox x:Name="CloseLabel" Grid.Column="2" Header="Close label" PlaceholderText="Cancel" />
+        <Grid
+            x:Name="LabelFields"
+            ColumnDefinitions="*,*,*"
+            ColumnSpacing="12"
+            SizeChanged="Fields_SizeChanged">
+            <TextBox
+                x:Name="PrimaryLabel"
+                Header="Primary label"
+                PlaceholderText="Replace" />
+            <TextBox
+                x:Name="SecondaryLabel"
+                Grid.Column="1"
+                Header="Secondary label"
+                PlaceholderText="More" />
+            <TextBox
+                x:Name="CloseLabel"
+                Grid.Column="2"
+                Header="Close label"
+                PlaceholderText="Cancel" />
         </Grid>
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="12" SizeChanged="Fields_SizeChanged">
-            <ComboBox x:Name="WidthPicker" HorizontalAlignment="Stretch" Header="Preferred width">
+        <Grid
+            ColumnDefinitions="*,*"
+            ColumnSpacing="12"
+            SizeChanged="Fields_SizeChanged">
+            <ComboBox
+                x:Name="WidthPicker"
+                HorizontalAlignment="Stretch"
+                Header="Preferred width">
                 <x:String>Auto</x:String>
                 <x:String>Compact (360 DIPs)</x:String>
                 <x:String>Standard (484 DIPs)</x:String>
                 <x:String>Wide (600 DIPs)</x:String>
             </ComboBox>
-            <ComboBox x:Name="FocusPicker" Grid.Column="1" HorizontalAlignment="Stretch" Header="Initial focus">
+            <ComboBox
+                x:Name="FocusPicker"
+                Grid.Column="1"
+                HorizontalAlignment="Stretch"
+                Header="Initial focus">
                 <ComboBoxItem x:Name="FocusAutomatic" Content="Automatic" />
                 <ComboBoxItem x:Name="FocusInput" Content="First input" />
                 <ComboBoxItem x:Name="FocusDefault" Content="Default button" />

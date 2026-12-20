@@ -94,19 +94,22 @@ internal static class WinUIResourceStrings
 
     public static void SetDefaultAutomationName(FrameworkElement element, string? name)
     {
-        SetDefaultAutomationValue(element, AutomationProperties.NameProperty, name, DefaultNameBindings,
+        SetDefaultAutomationValue(
+            element, AutomationProperties.NameProperty, name, DefaultNameBindings,
             !string.IsNullOrWhiteSpace(AutomationProperties.GetName(element)) || AutomationProperties.GetLabeledBy(element) is not null);
     }
 
     public static void SetDefaultAutomationHelpText(FrameworkElement element, string? helpText)
     {
-        SetDefaultAutomationValue(element, AutomationProperties.HelpTextProperty, helpText, DefaultHelpTextBindings,
+        SetDefaultAutomationValue(
+            element, AutomationProperties.HelpTextProperty, helpText, DefaultHelpTextBindings,
             !string.IsNullOrWhiteSpace(AutomationProperties.GetHelpText(element)));
     }
 
     public static void SetDefaultAutomationLabel(FrameworkElement element, UIElement? label)
     {
-        SetDefaultAutomationValue(element, AutomationProperties.LabeledByProperty, label, DefaultLabelBindings,
+        SetDefaultAutomationValue(
+            element, AutomationProperties.LabeledByProperty, label, DefaultLabelBindings,
             AutomationProperties.GetLabeledBy(element) is not null);
     }
 
@@ -132,8 +135,7 @@ internal static class WinUIResourceStrings
                 return;
             }
         }
-        else if (value is null || hasOverride || binding is not null
-                 || element.ReadLocalValue(property) != DependencyProperty.UnsetValue)
+        else if (value is null || hasOverride || binding is not null || element.ReadLocalValue(property) != DependencyProperty.UnsetValue)
         {
             return;
         }

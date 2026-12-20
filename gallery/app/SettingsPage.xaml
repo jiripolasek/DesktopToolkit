@@ -22,19 +22,13 @@
                     AutomationProperties.HeadingLevel="Level2"
                     Style="{ThemeResource SubtitleTextBlockStyle}"
                     Text="{x:Bind local:GalleryCatalog.Strings.Get('AppearanceHeading.Text'), Mode=OneTime}" />
-                <toolkit:SettingsCard
-                    Header="{x:Bind local:GalleryCatalog.Strings.Get('ThemeSetting.Header'), Mode=OneTime}"
-                    Description="{x:Bind local:GalleryCatalog.Strings.Get('ThemeSetting.Description'), Mode=OneTime}">
+                <toolkit:SettingsCard Description="{x:Bind local:GalleryCatalog.Strings.Get('ThemeSetting.Description'), Mode=OneTime}" Header="{x:Bind local:GalleryCatalog.Strings.Get('ThemeSetting.Header'), Mode=OneTime}">
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE790;" />
                     </toolkit:SettingsCard.HeaderIcon>
-                    <ComboBox
-                        x:Name="ThemePicker"
-                        AutomationProperties.Name="{x:Bind local:GalleryCatalog.Strings.Get('ThemeSetting.Header'), Mode=OneTime}" />
+                    <ComboBox x:Name="ThemePicker" AutomationProperties.Name="{x:Bind local:GalleryCatalog.Strings.Get('ThemeSetting.Header'), Mode=OneTime}" />
                 </toolkit:SettingsCard>
-                <toolkit:SettingsCard
-                    Header="{x:Bind local:GalleryCatalog.Strings.Get('LanguageSetting.Header'), Mode=OneTime}"
-                    Description="{x:Bind local:GalleryCatalog.Strings.Get('LanguageSetting.Description'), Mode=OneTime}">
+                <toolkit:SettingsCard Description="{x:Bind local:GalleryCatalog.Strings.Get('LanguageSetting.Description'), Mode=OneTime}" Header="{x:Bind local:GalleryCatalog.Strings.Get('LanguageSetting.Header'), Mode=OneTime}">
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE774;" />
                     </toolkit:SettingsCard.HeaderIcon>
@@ -44,7 +38,10 @@
                         AutomationProperties.Name="{x:Bind local:GalleryCatalog.Strings.Get('LanguageSetting.Header'), Mode=OneTime}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="x:String">
-                                <TextBlock MaxWidth="300" Text="{x:Bind}" TextWrapping="Wrap" />
+                                <TextBlock
+                                    MaxWidth="300"
+                                    Text="{x:Bind}"
+                                    TextWrapping="Wrap" />
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
@@ -56,9 +53,7 @@
                     AutomationProperties.HeadingLevel="Level2"
                     Style="{ThemeResource SubtitleTextBlockStyle}"
                     Text="{x:Bind local:GalleryCatalog.Strings.Get('DiagnosticsHeading.Text'), Mode=OneTime}" />
-                <toolkit:SettingsCard
-                    Header="{x:Bind local:GalleryCatalog.Strings.Get('LogsSetting.Header'), Mode=OneTime}"
-                    Description="{x:Bind local:GalleryCatalog.Strings.Get('LogsSetting.Description'), Mode=OneTime}">
+                <toolkit:SettingsCard Description="{x:Bind local:GalleryCatalog.Strings.Get('LogsSetting.Description'), Mode=OneTime}" Header="{x:Bind local:GalleryCatalog.Strings.Get('LogsSetting.Header'), Mode=OneTime}">
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE8A5;" />
                     </toolkit:SettingsCard.HeaderIcon>
@@ -71,9 +66,7 @@
                     x:Name="LogFolderError"
                     Title="{x:Bind local:GalleryCatalog.Strings.Get('LogFolderError.Title'), Mode=OneTime}"
                     Severity="Warning" />
-                <toolkit:SettingsCard
-                    Header="{x:Bind local:GalleryCatalog.Strings.Get('ErrorReportSetting.Header'), Mode=OneTime}"
-                    Description="{x:Bind local:GalleryCatalog.Strings.Get('ErrorReportSetting.Description'), Mode=OneTime}">
+                <toolkit:SettingsCard Description="{x:Bind local:GalleryCatalog.Strings.Get('ErrorReportSetting.Description'), Mode=OneTime}" Header="{x:Bind local:GalleryCatalog.Strings.Get('ErrorReportSetting.Header'), Mode=OneTime}">
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE74E;" />
                     </toolkit:SettingsCard.HeaderIcon>
@@ -84,9 +77,7 @@
                         Content="{x:Bind local:GalleryCatalog.Strings.Get('ExportLogs.Content'), Mode=OneTime}" />
                 </toolkit:SettingsCard>
                 <InfoBar x:Name="LogExportStatus" IsClosable="True" />
-                <toolkit:SettingsCard
-                    Header="{x:Bind local:GalleryCatalog.Strings.Get('BugReportsSetting.Header'), Mode=OneTime}"
-                    Description="{x:Bind local:GalleryCatalog.Strings.Get('BugReportsSetting.Description'), Mode=OneTime}">
+                <toolkit:SettingsCard Description="{x:Bind local:GalleryCatalog.Strings.Get('BugReportsSetting.Description'), Mode=OneTime}" Header="{x:Bind local:GalleryCatalog.Strings.Get('BugReportsSetting.Header'), Mode=OneTime}">
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xEBE8;" />
                     </toolkit:SettingsCard.HeaderIcon>

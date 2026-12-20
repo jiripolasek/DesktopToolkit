@@ -39,15 +39,16 @@ internal static class FunnelFlowRenderer
         for (var index = 0; index < fills.Length; index++)
         {
             var cohort = series.Count > 0 ? series[index] : null;
-            fills[index] = presenter.Fill(index, cohort is null ? stages[0].Fill : cohort.Fill,
-                cohort is null ? stages[0].Brush : cohort.Brush, cohort?.Appearance);
+            fills[index] = presenter.Fill(
+                index, cohort is null ? stages[0].Fill : cohort.Fill, cohort is null ? stages[0].Brush : cohort.Brush, cohort?.Appearance);
             for (var stage = 0; stage < count; stage++)
             {
                 upper[stage] = lower[stage];
                 lower[stage] += Scale(cohort?.Values[stage] ?? stages[stage].Value);
             }
 
-            presenter.AddSeriesShape(CreateRibbon(columns, upper, lower, Math.Min(slot * 0.28, 26)), fills[index], index, cohort?.Appearance);
+            presenter.AddSeriesShape(
+                CreateRibbon(columns, upper, lower, Math.Min(slot * 0.28, 26)), fills[index], index, cohort?.Appearance);
         }
 
         for (var index = 0; index < count; index++)
@@ -65,8 +66,11 @@ internal static class FunnelFlowRenderer
             if (labels is { Visible: true } && (labels.Position != ChartLabelPosition.Auto || labels.Formatter is not null))
             {
                 var mark = new Rect(x - slot / 2, middle - stageHeight / 2, slot, stageHeight);
-                presenter.AddDataLabel(labels, mark, bounds, labels.Format(stage.Label, stage.Value, owner.ValueFormat,
-                    labels.Formatter is null ? null : ChartDataPoint.Stage(stage, index)), fills[0], inside: true);
+                presenter.AddDataLabel(
+                    labels, mark, bounds,
+                    labels.Format(
+                        stage.Label, stage.Value, owner.ValueFormat, labels.Formatter is null ? null : ChartDataPoint.Stage(stage, index)),
+                    fills[0], inside: true);
             }
             else if (showLabels)
             {

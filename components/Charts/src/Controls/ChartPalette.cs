@@ -15,44 +15,28 @@ public static class ChartPalette
 {
     /// <summary>Identifies the optional rule for measurement appearance.</summary>
     public static readonly DependencyProperty AppearanceSelectorProperty = DependencyProperty.RegisterAttached(
-        "AppearanceSelector", typeof(ChartAppearanceSelector), typeof(ChartPalette),
-        ChartProperty.Metadata(null, static target => target switch
+        "AppearanceSelector", typeof(ChartAppearanceSelector), typeof(ChartPalette), ChartProperty.Metadata(
+            null, static target => target switch
             {
                 CartesianChartBase => CartesianChartBase.AppearanceSelectorProperty,
                 HeatmapChart => HeatmapChart.AppearanceSelectorProperty,
                 _ => null,
             }));
 
-    /// <summary>Gets the conditional appearance rule.</summary>
-    public static ChartAppearanceSelector? GetAppearanceSelector(DependencyObject chart) =>
-        (ChartAppearanceSelector?)chart.GetValue(AppearanceSelectorProperty);
-
-    /// <summary>Sets a rule evaluated between series defaults and explicit mark settings.</summary>
-    public static void SetAppearanceSelector(DependencyObject chart, ChartAppearanceSelector? selector) =>
-        chart.SetValue(AppearanceSelectorProperty, selector);
-
     /// <summary>Identifies the Appearance attached property.</summary>
     public static readonly DependencyProperty AppearanceProperty = DependencyProperty.RegisterAttached(
-        "Appearance", typeof(ChartAppearance), typeof(ChartPalette),
-        ChartProperty.Metadata(null, static target => target switch
+        "Appearance", typeof(ChartAppearance), typeof(ChartPalette), ChartProperty.Metadata(
+            null, static target => target switch
             {
                 ChartBase => ChartBase.AppearanceProperty,
                 ChartRangeBase => ChartRangeBase.AppearanceProperty,
                 _ => null,
             }));
 
-    /// <summary>Gets the default appearance for marks that support per-item overrides.</summary>
-    public static ChartAppearance? GetAppearance(DependencyObject chart) => (ChartAppearance?)chart.GetValue(AppearanceProperty);
-
-    /// <summary>Sets the default appearance. Null restores the chart's palette settings.</summary>
-    public static void SetAppearance(DependencyObject chart, ChartAppearance? value) => chart.SetValue(AppearanceProperty, value);
-
-    internal static ChartAppearance Resolve(DependencyObject chart, ChartAppearance? local) => ChartAppearance.Resolve(GetAppearance(chart), local);
-
     /// <summary>Identifies the Colors attached property.</summary>
     public static readonly DependencyProperty ColorsProperty = DependencyProperty.RegisterAttached(
-        "Colors", typeof(ChartColorSet), typeof(ChartPalette),
-        ChartProperty.Metadata(null, static target => target switch
+        "Colors", typeof(ChartColorSet), typeof(ChartPalette), ChartProperty.Metadata(
+            null, static target => target switch
             {
                 ChartBase => ChartBase.PaletteProperty,
                 ChartRangeBase => ChartRangeBase.PaletteProperty,
@@ -61,8 +45,8 @@ public static class ChartPalette
 
     /// <summary>Identifies the FillMode attached property.</summary>
     public static readonly DependencyProperty FillModeProperty = DependencyProperty.RegisterAttached(
-        "FillMode", typeof(ChartFillMode), typeof(ChartPalette),
-        ChartProperty.Metadata(ChartFillMode.Filled, static target => target switch
+        "FillMode", typeof(ChartFillMode), typeof(ChartPalette), ChartProperty.Metadata(
+            ChartFillMode.Filled, static target => target switch
             {
                 ChartBase => ChartBase.FillModeProperty,
                 ChartRangeBase => ChartRangeBase.FillModeProperty,
@@ -71,8 +55,8 @@ public static class ChartPalette
 
     /// <summary>Identifies the OutlineBrush attached property.</summary>
     public static readonly DependencyProperty OutlineBrushProperty = DependencyProperty.RegisterAttached(
-        "OutlineBrush", typeof(SolidColorBrush), typeof(ChartPalette),
-        ChartProperty.Metadata(null, static target => target switch
+        "OutlineBrush", typeof(SolidColorBrush), typeof(ChartPalette), ChartProperty.Metadata(
+            null, static target => target switch
             {
                 ChartBase => ChartBase.OutlineBrushProperty,
                 ChartRangeBase => ChartRangeBase.OutlineBrushProperty,
@@ -81,8 +65,8 @@ public static class ChartPalette
 
     /// <summary>Identifies the OutlineThickness attached property.</summary>
     public static readonly DependencyProperty OutlineThicknessProperty = DependencyProperty.RegisterAttached(
-        "OutlineThickness", typeof(double), typeof(ChartPalette),
-        ChartProperty.Metadata(1d, static target => target switch
+        "OutlineThickness", typeof(double), typeof(ChartPalette), ChartProperty.Metadata(
+            1d, static target => target switch
             {
                 ChartBase => ChartBase.OutlineThicknessProperty,
                 ChartRangeBase => ChartRangeBase.OutlineThicknessProperty,
@@ -120,6 +104,35 @@ public static class ChartPalette
         [Color.FromArgb(50, 120, 128, 136), Rgb(0xADE7C2), Rgb(0x6ECC98), Rgb(0x2B9C66), Rgb(0x176D47)],
         [Color.FromArgb(50, 120, 128, 136), Rgb(0x246B4E), Rgb(0x21955F), Rgb(0x3FBD78), Rgb(0x70DF99)]);
 
+    /// <summary>Gets the conditional appearance rule.</summary>
+    public static ChartAppearanceSelector? GetAppearanceSelector(DependencyObject chart)
+    {
+        return (ChartAppearanceSelector?)chart.GetValue(AppearanceSelectorProperty);
+    }
+
+    /// <summary>Sets a rule evaluated between series defaults and explicit mark settings.</summary>
+    public static void SetAppearanceSelector(DependencyObject chart, ChartAppearanceSelector? selector)
+    {
+        chart.SetValue(AppearanceSelectorProperty, selector);
+    }
+
+    /// <summary>Gets the default appearance for marks that support per-item overrides.</summary>
+    public static ChartAppearance? GetAppearance(DependencyObject chart)
+    {
+        return (ChartAppearance?)chart.GetValue(AppearanceProperty);
+    }
+
+    /// <summary>Sets the default appearance. Null restores the chart's palette settings.</summary>
+    public static void SetAppearance(DependencyObject chart, ChartAppearance? value)
+    {
+        chart.SetValue(AppearanceProperty, value);
+    }
+
+    internal static ChartAppearance Resolve(DependencyObject chart, ChartAppearance? local)
+    {
+        return ChartAppearance.Resolve(GetAppearance(chart), local);
+    }
+
     /// <summary>Gets the chart palette, or null to use the control defaults.</summary>
     public static ChartColorSet? GetColors(DependencyObject chart)
     {
@@ -133,23 +146,41 @@ public static class ChartPalette
     }
 
     /// <summary>Gets the interior treatment for marks.</summary>
-    public static ChartFillMode GetFillMode(DependencyObject chart) => (ChartFillMode)chart.GetValue(FillModeProperty);
+    public static ChartFillMode GetFillMode(DependencyObject chart)
+    {
+        return (ChartFillMode)chart.GetValue(FillModeProperty);
+    }
 
     /// <summary>Sets the interior treatment. Defaults to Filled.</summary>
-    public static void SetFillMode(DependencyObject chart, ChartFillMode value) => chart.SetValue(FillModeProperty, value);
+    public static void SetFillMode(DependencyObject chart, ChartFillMode value)
+    {
+        chart.SetValue(FillModeProperty, value);
+    }
 
     /// <summary>Gets the optional outline for filled chart marks.</summary>
     [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
-    public static SolidColorBrush? GetOutlineBrush(DependencyObject chart) => (SolidColorBrush?)chart.GetValue(OutlineBrushProperty);
+    public static SolidColorBrush? GetOutlineBrush(DependencyObject chart)
+    {
+        return (SolidColorBrush?)chart.GetValue(OutlineBrushProperty);
+    }
 
     /// <summary>Sets the mark outline. Pass null to restore the control defaults.</summary>
-    public static void SetOutlineBrush(DependencyObject chart, SolidColorBrush? brush) => chart.SetValue(OutlineBrushProperty, brush);
+    public static void SetOutlineBrush(DependencyObject chart, SolidColorBrush? brush)
+    {
+        chart.SetValue(OutlineBrushProperty, brush);
+    }
 
     /// <summary>Gets the requested mark outline width in effective pixels. The default is 1.</summary>
-    public static double GetOutlineThickness(DependencyObject chart) => (double)chart.GetValue(OutlineThicknessProperty);
+    public static double GetOutlineThickness(DependencyObject chart)
+    {
+        return (double)chart.GetValue(OutlineThicknessProperty);
+    }
 
     /// <summary>Sets the width of the optional mark outline. Nonpositive or nonfinite values disable it.</summary>
-    public static void SetOutlineThickness(DependencyObject chart, double thickness) => chart.SetValue(OutlineThicknessProperty, thickness);
+    public static void SetOutlineThickness(DependencyObject chart, double thickness)
+    {
+        chart.SetValue(OutlineThicknessProperty, thickness);
+    }
 
     /// <summary>Generates opaque categorical colors using the accent hue as a starting point.</summary>
     /// <remarks>The accent's lightness is adapted to each theme. Neutral accents start at the standard blue hue.</remarks>
@@ -159,7 +190,10 @@ public static class ChartPalette
     }
 
     /// <summary>Pairs the theme colors of two equally sized sets as gradient starts and ends.</summary>
-    public static ChartColorSet CreateGradient(ChartColorSet start, ChartColorSet end) => new(start, end);
+    public static ChartColorSet CreateGradient(ChartColorSet start, ChartColorSet end)
+    {
+        return new(start, end);
+    }
 
     /// <summary>Generates categorical gradients from an accent hue, with separate stops for light and dark themes.</summary>
     public static ChartColorSet CreateGradientFromAccent(Color accent, int count)
@@ -175,11 +209,17 @@ public static class ChartPalette
         return ChartColorGenerator.CreateRamp(accent, count);
     }
 
-    internal static void RegisterCallbacks(DependencyObject chart, DependencyPropertyChangedCallback redraw, DependencyPropertyChangedCallback? redrawLabels = null)
+    internal static void RegisterCallbacks(
+        DependencyObject chart,
+        DependencyPropertyChangedCallback redraw,
+        DependencyPropertyChangedCallback? redrawLabels = null)
     {
         chart.RegisterPropertyChangedCallback(ChartLabel.RevisionProperty, redrawLabels ?? redraw);
-        chart.RegisterPropertyChangedCallback(chart is ChartBase ? ChartBase.InspectionFormatterProperty : ChartRangeBase.InspectionFormatterProperty, redraw);
-        chart.RegisterPropertyChangedCallback(chart is ChartBase ? ChartBase.AutomationFormatterProperty : ChartRangeBase.AutomationFormatterProperty, redrawLabels ?? redraw);
+        chart.RegisterPropertyChangedCallback(
+            chart is ChartBase ? ChartBase.InspectionFormatterProperty : ChartRangeBase.InspectionFormatterProperty, redraw);
+        chart.RegisterPropertyChangedCallback(
+            chart is ChartBase ? ChartBase.AutomationFormatterProperty : ChartRangeBase.AutomationFormatterProperty,
+            redrawLabels ?? redraw);
         chart.RegisterPropertyChangedCallback(ColorsProperty, redraw);
         chart.RegisterPropertyChangedCallback(AppearanceProperty, redraw);
         chart.RegisterPropertyChangedCallback(AppearanceSelectorProperty, redraw);
@@ -195,17 +235,18 @@ public static class ChartPalette
         if (chart is not LineChart)
         {
             var pending = false;
-            chart.RegisterPropertyChangedCallback(ChartSelection.EmphasizedIndexProperty, (sender, property) =>
-            {
-                if (!pending)
+            chart.RegisterPropertyChangedCallback(
+                ChartSelection.EmphasizedIndexProperty, (sender, property) =>
                 {
-                    pending = sender.DispatcherQueue.TryEnqueue(() =>
+                    if (!pending)
                     {
-                        pending = false;
-                        redraw(sender, property);
-                    });
-                }
-            });
+                        pending = sender.DispatcherQueue.TryEnqueue(() =>
+                        {
+                            pending = false;
+                            redraw(sender, property);
+                        });
+                    }
+                });
         }
     }
 
@@ -213,7 +254,8 @@ public static class ChartPalette
     {
         var style = GetAppearance(chart);
         var width = !highContrast && (style?.FillMode ?? GetFillMode(chart)) == ChartFillMode.OutlineOnly
-            ? style?.OutlineWidth ?? GetOutlineThickness(chart) : 0;
+            ? style?.OutlineWidth ?? GetOutlineThickness(chart)
+            : 0;
         return width is > 0 and <= float.MaxValue ? width : 0;
     }
 
@@ -230,14 +272,18 @@ public static class ChartPalette
         Brush? brush = GetOutlineBrush(chart);
         if (chart is Control owner && style is not null)
         {
-            brush = style.OutlinePen?.Brush?.CreateBrush(GetEffectiveColors(owner), owner.ActualTheme) ?? style.OutlineMode switch
-            {
-                ChartStrokeMode.None => null,
-                ChartStrokeMode.Contrast => new SolidColorBrush(owner.ActualTheme == ElementTheme.Dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black),
-                ChartStrokeMode.Background => owner.Background as SolidColorBrush ?? new SolidColorBrush(HierarchyChartPalette.Surface(owner.ActualTheme)),
-                _ => style.OutlineColor is { } color ? new SolidColorBrush(color) : brush
-                    ?? (style.OutlinePen is null ? null : owner.Foreground as SolidColorBrush),
-            };
+            brush = style.OutlinePen?.Brush?.CreateBrush(GetEffectiveColors(owner), owner.ActualTheme)
+                    ?? style.OutlineMode switch
+                    {
+                        ChartStrokeMode.None => null,
+                        ChartStrokeMode.Contrast => new SolidColorBrush(
+                            owner.ActualTheme == ElementTheme.Dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black),
+                        ChartStrokeMode.Background => owner.Background as SolidColorBrush
+                                                      ?? new SolidColorBrush(HierarchyChartPalette.Surface(owner.ActualTheme)),
+                        _ => style.OutlineColor is { } color
+                            ? new SolidColorBrush(color)
+                            : brush ?? (style.OutlinePen is null ? null : owner.Foreground as SolidColorBrush),
+                    };
         }
 
         var width = style?.OutlineWidth ?? GetOutlineThickness(chart);
@@ -248,7 +294,8 @@ public static class ChartPalette
     internal static (Color Color, float Width, float HollowWidth) GetCanvasOutline(DependencyObject chart, bool highContrast)
     {
         var (brush, width) = GetOutline(chart, highContrast);
-        return brush is null ? (default, 0, (float)GetHollowWidth(chart, highContrast))
+        return brush is null
+            ? (default, 0, (float)GetHollowWidth(chart, highContrast))
             : (brush is SolidColorBrush solid ? ChartColorSet.Fade(solid.Color, solid.Opacity) : default, (float)width, 0);
     }
 
@@ -259,9 +306,8 @@ public static class ChartPalette
         var hollow = GetHollowWidth(chart, highContrast);
         if (hollow > 0)
         {
-            shape.Stroke = pen?.Brush is { } paint
-                ? paint.CreateBrush(GetEffectiveColors(chart), chart.ActualTheme)
-                : pen?.Color is { } color ? new SolidColorBrush(color) : shape.Fill;
+            shape.Stroke = pen?.Brush is { } paint ? paint.CreateBrush(GetEffectiveColors(chart), chart.ActualTheme) :
+                pen?.Color is { } color ? new SolidColorBrush(color) : shape.Fill;
             shape.StrokeThickness = hollow;
             shape.Fill = null;
             return;

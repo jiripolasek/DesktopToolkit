@@ -53,8 +53,6 @@ internal sealed class ChartLegendSource
 
     public ChartSeriesVisibilityModel Visibility { get; } = new();
 
-    private ChartLegendSource(Control chart) => this.SupportsSelection = ChartSelection.IsSupported(chart);
-
     public ChartSelectionModel Selection { get; } = new();
 
     public ChartSeriesPresenter? Interaction { get; set; }
@@ -62,6 +60,11 @@ internal sealed class ChartLegendSource
     public bool HasListeners => Volatile.Read(ref this.Changed) is not null;
 
     public Action? RefreshFromChart { private get; set; }
+
+    private ChartLegendSource(Control chart)
+    {
+        this.SupportsSelection = ChartSelection.IsSupported(chart);
+    }
 
     public static ChartLegendSource For(Control chart)
     {

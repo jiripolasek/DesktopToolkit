@@ -1,8 +1,8 @@
 ﻿<UserControl
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Controls.ChartSampleOptions"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls">
     <StackPanel Spacing="8">
         <SelectorBar
             x:Name="Sections"
@@ -48,7 +48,10 @@
                 OnContent="{x:Bind demo:ChartStrings.Get('OptionOutlinesOnly')}"
                 Toggled="OnOutlineToggled" />
         </StackPanel>
-        <StackPanel x:Name="SelectionSection" Spacing="12" Visibility="Collapsed">
+        <StackPanel
+            x:Name="SelectionSection"
+            Spacing="12"
+            Visibility="Collapsed">
             <ComboBox
                 x:Name="HoverEffectBox"
                 HorizontalAlignment="Stretch"

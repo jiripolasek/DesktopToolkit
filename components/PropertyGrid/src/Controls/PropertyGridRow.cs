@@ -694,9 +694,7 @@ public sealed partial class PropertyGridRow : Control
 
     private void UpdateColumns()
     {
-        if (this._layout?.ColumnDefinitions.Count != 3
-            || this._label is null
-            || this._host is null)
+        if (this._layout?.ColumnDefinitions.Count != 3 || this._label is null || this._host is null)
         {
             return;
         }

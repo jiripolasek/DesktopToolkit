@@ -28,7 +28,10 @@ public static class ToolkitLocalization
 
     internal static long StringResourceVersion => Volatile.Read(ref _stringResourceVersion);
 
-    internal static void RegisterStringResourceListener(object owner, Action refresh) => StringResourceListeners.Add(owner, refresh);
+    internal static void RegisterStringResourceListener(object owner, Action refresh)
+    {
+        StringResourceListeners.Add(owner, refresh);
+    }
 
     /// <summary>Invalidates cached strings and refreshes controls observing the resources.</summary>
     /// <remarks>A listener that fails can retry on the next invalidation.</remarks>

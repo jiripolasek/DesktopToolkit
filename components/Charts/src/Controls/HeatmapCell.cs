@@ -40,7 +40,8 @@ public sealed partial class HeatmapCell : DependencyObject, IInlineChartElement
 
     /// <summary>Identifies the <see cref="Appearance"/> dependency property.</summary>
     public static readonly DependencyProperty AppearanceProperty = DependencyProperty.Register(
-        nameof(Appearance), typeof(ChartAppearance), typeof(HeatmapCell), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+        nameof(Appearance), typeof(ChartAppearance), typeof(HeatmapCell),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Gets or sets the measurement. A nonfinite value leaves a gap.</summary>
     public double Value
@@ -54,13 +55,6 @@ public sealed partial class HeatmapCell : DependencyObject, IInlineChartElement
     {
         get => (string?)this.GetValue(LabelProperty);
         set => this.SetValue(LabelProperty, value);
-    }
-
-    /// <summary>Gets or sets the stable key.</summary>
-    public string? Key
-    {
-        get => (string?)this.GetValue(KeyProperty);
-        set => this.SetValue(KeyProperty, value);
     }
 
     /// <summary>Gets or sets the heading shared by cells in this column.</summary>
@@ -96,6 +90,13 @@ public sealed partial class HeatmapCell : DependencyObject, IInlineChartElement
     {
         get => (ChartAppearance?)this.GetValue(AppearanceProperty);
         set => this.SetValue(AppearanceProperty, value);
+    }
+
+    /// <summary>Gets or sets the stable key.</summary>
+    public string? Key
+    {
+        get => (string?)this.GetValue(KeyProperty);
+        set => this.SetValue(KeyProperty, value);
     }
 
     object IInlineChartElement.Identity => (this.Key, this.ColumnKey);

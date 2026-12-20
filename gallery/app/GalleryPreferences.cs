@@ -14,10 +14,13 @@ namespace JPSoftworks.DesktopToolkit.Gallery;
 internal static class GalleryPreferences
 {
     public static event Action<ElementTheme>? ThemeChanged;
+
     public static event Action? ContrastChanged;
+
     public static event Action? LanguageChanged;
 
     private const string ThemeKey = "GalleryTheme";
+
     public static readonly string[] Languages =
     [
         string.Empty, "en-US", "cs-CZ", "de-DE", "es-ES", "fr", "it-IT", "ja-JP", "ko-KR",
@@ -35,17 +38,35 @@ internal static class GalleryPreferences
 
     public static int LanguageIndex => Array.IndexOf(Languages, Language);
 
+    public static bool HighContrast { get; private set; } = new AccessibilitySettings().HighContrast;
+
+    public static ElementTheme Theme
+    {
+        get => Settings.TryGetValue(ThemeKey, out var value)
+               && value is string name
+               && Enum.TryParse(name, out ElementTheme theme)
+               && Enum.IsDefined(theme)
+            ? theme
+            : ElementTheme.Default;
+        set
+        {
+            Settings[ThemeKey] = value.ToString();
+            ThemeChanged?.Invoke(value);
+        }
+    }
+
     public static void InitializeLanguage()
     {
-        var saved = LocalSettings is not null
-            ? Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride
-            : File.Exists(PortableLanguagePath) ? File.ReadAllText(PortableLanguagePath).Trim() : string.Empty;
+        var saved = LocalSettings is not null ? Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride :
+            File.Exists(PortableLanguagePath) ? File.ReadAllText(PortableLanguagePath).Trim() : string.Empty;
         var language = Array.Find(Languages, tag => string.Equals(tag, saved, StringComparison.OrdinalIgnoreCase));
         if (language is null && LocalSettings is not null)
         {
             // Windows can return normalized tags such as cs or zh-Hant-TW.
-            language = Array.Find(Languages, tag => tag.Length > 0 &&
-                new Windows.Globalization.Language(tag).LanguageTag.Equals(saved, StringComparison.OrdinalIgnoreCase));
+            language = Array.Find(
+                Languages,
+                tag => tag.Length > 0
+                       && new Windows.Globalization.Language(tag).LanguageTag.Equals(saved, StringComparison.OrdinalIgnoreCase));
         }
 
         if (!string.IsNullOrEmpty(language) && LocalSettings is null)
@@ -88,8 +109,6 @@ internal static class GalleryPreferences
         LanguageChanged?.Invoke();
     }
 
-    public static bool HighContrast { get; private set; } = new AccessibilitySettings().HighContrast;
-
     public static bool RefreshContrast()
     {
         var highContrast = new AccessibilitySettings().HighContrast;
@@ -101,21 +120,6 @@ internal static class GalleryPreferences
         HighContrast = highContrast;
         ContrastChanged?.Invoke();
         return true;
-    }
-
-    public static ElementTheme Theme
-    {
-        get => Settings.TryGetValue(ThemeKey, out var value)
-               && value is string name
-               && Enum.TryParse(name, out ElementTheme theme)
-               && Enum.IsDefined(theme)
-            ? theme
-            : ElementTheme.Default;
-        set
-        {
-            Settings[ThemeKey] = value.ToString();
-            ThemeChanged?.Invoke(value);
-        }
     }
 
     private static IDictionary<string, object>? OpenSettings()

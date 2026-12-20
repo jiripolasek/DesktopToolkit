@@ -31,8 +31,12 @@ internal sealed partial class HeatmapCellLabels : IDisposable
         this._chart = chart;
         this._labels = labels;
         this._valueFormat = labels.ValueFormat ?? chart.ValueFormat;
-        this._foreground = highContrast ? null : labels.TextColor ?? (labels.ContrastMode == ChartLabelContrastMode.Foreground
-            && chart.Foreground is SolidColorBrush brush ? ChartColorSet.Fade(brush.Color, brush.Opacity) : null);
+        this._foreground = highContrast
+            ? null
+            : labels.TextColor
+              ?? (labels.ContrastMode == ChartLabelContrastMode.Foreground && chart.Foreground is SolidColorBrush brush
+                  ? ChartColorSet.Fade(brush.Color, brush.Opacity)
+                  : null);
         this._mirror = chart.FlowDirection == FlowDirection.RightToLeft;
         this._background = highContrast ? window : BackgroundColor(chart);
         var first = highContrast ? window : Microsoft.UI.Colors.Black;
@@ -68,18 +72,36 @@ internal sealed partial class HeatmapCellLabels : IDisposable
         };
     }
 
-    internal static HeatmapCellLabels? Create(HeatmapChart chart, ChartLabel labels, HeatmapLayout layout, double textScale,
-        bool highContrast, Color window, Color text)
+    public void Dispose()
+    {
+        this._format.Dispose();
+    }
+
+    internal static HeatmapCellLabels? Create(
+        HeatmapChart chart,
+        ChartLabel labels,
+        HeatmapLayout layout,
+        double textScale,
+        bool highContrast,
+        Color window,
+        Color text)
     {
         var fontSize = (float)(labels.Size(chart) * textScale);
-        return layout.Height < fontSize + 4 || layout.Width < fontSize / 2 + 4 ? null
+        return layout.Height < fontSize + 4 || layout.Width < fontSize / 2 + 4
+            ? null
             : new HeatmapCellLabels(chart, labels, fontSize, highContrast, window, text);
     }
 
-    public void Dispose() => this._format.Dispose();
-
-    internal void Draw(CanvasDrawingSession session, HeatmapChartCell cell, int row, int column, Rect bounds, double border,
-        Color? color, ChartBrush? fill, double opacity)
+    internal void Draw(
+        CanvasDrawingSession session,
+        HeatmapChartCell cell,
+        int row,
+        int column,
+        Rect bounds,
+        double border,
+        Color? color,
+        ChartBrush? fill,
+        double opacity)
     {
         var padding = 2 + border;
         var width = (float)(bounds.Width - 2 * padding);
@@ -119,9 +141,11 @@ internal sealed partial class HeatmapCellLabels : IDisposable
         }
     }
 
-    private string? GetText(HeatmapChartCell cell, int row, int column) =>
-        this._labels.Format(cell.Label, cell.Value, this._valueFormat,
-            this._labels.Formatter is null ? null : ChartDataPoint.At(this._chart, row, column));
+    private string? GetText(HeatmapChartCell cell, int row, int column)
+    {
+        return this._labels.Format(
+            cell.Label, cell.Value, this._valueFormat, this._labels.Formatter is null ? null : ChartDataPoint.At(this._chart, row, column));
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
     private static Color BackgroundColor(HeatmapChart chart)
@@ -132,8 +156,10 @@ internal sealed partial class HeatmapCellLabels : IDisposable
             : surface;
     }
 
-    private Color Composite(Color color, double opacity) =>
-        color.A == 255 && opacity == 1 ? color : HeatmapColorScale.Interpolate(this._background, color, opacity * color.A / 255);
+    private Color Composite(Color color, double opacity)
+    {
+        return color.A == 255 && opacity == 1 ? color : HeatmapColorScale.Interpolate(this._background, color, opacity * color.A / 255);
+    }
 
     private static Color CenterColor(ChartBrush? brush, Color fallback)
     {
@@ -154,7 +180,8 @@ internal sealed partial class HeatmapCellLabels : IDisposable
 
         var left = stops[Math.Max(0, index - 1)];
         var right = stops[Math.Min(index, stops.Count - 1)];
-        var color = left.Offset == right.Offset ? left.Color
+        var color = left.Offset == right.Offset
+            ? left.Color
             : HeatmapColorScale.Interpolate(left.Color, right.Color, (offset - left.Offset) / (right.Offset - left.Offset));
         return ChartColorSet.Fade(color, brush.Opacity);
     }

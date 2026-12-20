@@ -10,13 +10,6 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 /// <remarks>The failure describes the callback. Its entry may have changed or closed before the event is raised.</remarks>
 public sealed class NotificationActionFailedEventArgs : EventArgs
 {
-    internal NotificationActionFailedEventArgs(Guid notificationId, NotificationAction action, Exception exception)
-    {
-        this.NotificationId = notificationId;
-        this.Action = action;
-        this.Exception = exception;
-    }
-
     /// <summary>Gets the entry identity, which is preserved across content replacements.</summary>
     public Guid NotificationId { get; }
 
@@ -25,4 +18,11 @@ public sealed class NotificationActionFailedEventArgs : EventArgs
 
     /// <summary>Gets the exception thrown by the action.</summary>
     public Exception Exception { get; }
+
+    internal NotificationActionFailedEventArgs(Guid notificationId, NotificationAction action, Exception exception)
+    {
+        this.NotificationId = notificationId;
+        this.Action = action;
+        this.Exception = exception;
+    }
 }

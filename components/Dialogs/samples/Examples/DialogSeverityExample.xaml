@@ -1,15 +1,21 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.DialogSeverityExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel x:Name="SampleLayout" Spacing="12">
-        <Grid HorizontalAlignment="Left" ColumnDefinitions="*,*" ColumnSpacing="8">
+        <Grid
+            HorizontalAlignment="Left"
+            ColumnDefinitions="*,*"
+            ColumnSpacing="8">
             <Button
                 HorizontalAlignment="Stretch"
                 AutomationProperties.AutomationId="ShowSeverityDialogButton"
                 AutomationProperties.Name="In-app dialog, severity and help"
                 Click="ShowInApp_Click">
-                <TextBlock Text="In-app dialog" TextAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock
+                    Text="In-app dialog"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
             </Button>
             <Button
                 Grid.Column="1"
@@ -17,7 +23,10 @@
                 AutomationProperties.AutomationId="ShowWindowedSeverityDialogButton"
                 AutomationProperties.Name="Modal window, severity and help"
                 Click="ShowWindow_Click">
-                <TextBlock Text="Modal window" TextAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock
+                    Text="Modal window"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
             </Button>
         </Grid>
         <TextBlock

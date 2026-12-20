@@ -11,13 +11,6 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 [WinRT.GeneratedBindableCustomProperty]
 public sealed partial class NotificationHostTemplateSettings : INotifyPropertyChanged
 {
-    internal NotificationHostTemplateSettings()
-    {
-    }
-
-    /// <summary>Occurs when a template value changes.</summary>
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     /// <summary>Gets the localized dismissal label for template bindings.</summary>
     public string DismissText
     {
@@ -59,6 +52,13 @@ public sealed partial class NotificationHostTemplateSettings : INotifyPropertyCh
         get;
         internal set => this.Set(ref field, value);
     }
+
+    internal NotificationHostTemplateSettings()
+    {
+    }
+
+    /// <summary>Occurs when a template value changes.</summary>
+    public event PropertyChangedEventHandler? PropertyChanged;
 
     private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
     {

@@ -21,6 +21,9 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 public sealed partial class ColumnListView
 {
+    /// <summary>Raised when a row drag starts. Populate the data package or cancel the drag.</summary>
+    public event EventHandler<ColumnDragItemsStartingEventArgs>? DragItemsStarting;
+
     /// <summary>Identifies the <see cref="CanDragItems" /> dependency property.</summary>
     public static readonly DependencyProperty CanDragItemsProperty = DependencyProperty.Register(
         nameof(CanDragItems), typeof(bool), typeof(ColumnListView), new PropertyMetadata(false));
@@ -37,9 +40,6 @@ public sealed partial class ColumnListView
     private SelectionDrag? _selectionDrag;
     private DispatcherQueueTimer? _selectionScrollTimer;
     private int _selectionAnchor = -1;
-
-    /// <summary>Raised when a row drag starts. Populate the data package or cancel the drag.</summary>
-    public event EventHandler<ColumnDragItemsStartingEventArgs>? DragItemsStarting;
 
     /// <summary>Allows mouse drags from any column when <see cref="DragItemsStarting" /> is handled. Defaults to false.</summary>
     public bool CanDragItems
@@ -58,13 +58,22 @@ public sealed partial class ColumnListView
     }
 
     /// <summary>Returns whether the element is marked as a row drag handle.</summary>
-    public static bool GetIsDragHandle(DependencyObject element) => (bool)element.GetValue(IsDragHandleProperty);
+    public static bool GetIsDragHandle(DependencyObject element)
+    {
+        return (bool)element.GetValue(IsDragHandleProperty);
+    }
 
     /// <summary>Marks the part of an item template that raises DragStarting after a mouse drag.</summary>
-    public static void SetIsDragHandle(DependencyObject element, bool value) => element.SetValue(IsDragHandleProperty, value);
+    public static void SetIsDragHandle(DependencyObject element, bool value)
+    {
+        element.SetValue(IsDragHandleProperty, value);
+    }
 
     /// <summary>At drag start, keeps a selected group or selects the pressed item and returns it alone.</summary>
-    public IReadOnlyList<object> PrepareItemDrag(object item) => this.PrepareItemDragAt(this.FindItemIndex(item));
+    public IReadOnlyList<object> PrepareItemDrag(object item)
+    {
+        return this.PrepareItemDragAt(this.FindItemIndex(item));
+    }
 
     private IReadOnlyList<object> PrepareItemDragAt(int index)
     {
@@ -156,9 +165,9 @@ public sealed partial class ColumnListView
             {
                 handle ??= element;
             }
-            else if (source is ButtonBase or ScrollBar or Thumb or TextBox or RichEditBox or PasswordBox
-                     or Hyperlink or Control { IsTabStop: true } and not ScrollViewer
-                     or TextBlock { IsTextSelectionEnabled: true } or RichTextBlock { IsTextSelectionEnabled: true })
+            else if (source is ButtonBase or ScrollBar or Thumb or TextBox or RichEditBox or PasswordBox or Hyperlink
+                     or Control { IsTabStop: true } and not ScrollViewer or TextBlock { IsTextSelectionEnabled: true }
+                     or RichTextBlock { IsTextSelectionEnabled: true })
             {
                 return false;
             }
@@ -168,7 +177,7 @@ public sealed partial class ColumnListView
                 {
                     Image or IconElement or Shape => true,
                     TextBlock text => !string.IsNullOrWhiteSpace(text.Text)
-                        && this.HitsText(text, position, text.ContentStart, text.ContentEnd),
+                                      && this.HitsText(text, position, text.ContentStart, text.ContentEnd),
                     RichTextBlock rich => this.HitsText(rich, position, rich.ContentStart, rich.ContentEnd),
                     _ => false
                 };
@@ -184,8 +193,9 @@ public sealed partial class ColumnListView
         var point = this.Items.TransformToVisual(text).TransformPoint(position);
         var start = first.GetCharacterRect(LogicalDirection.Forward);
         var end = last.GetCharacterRect(LogicalDirection.Backward);
-        return point.Y >= start.Top && point.Y < end.Bottom
-            && (start.Top != end.Top || (point.X >= Math.Min(start.X, end.X) && point.X < Math.Max(start.X, end.X)));
+        return point.Y >= start.Top
+               && point.Y < end.Bottom
+               && (start.Top != end.Top || (point.X >= Math.Min(start.X, end.X) && point.X < Math.Max(start.X, end.X)));
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(DependencyObject))]
@@ -213,8 +223,12 @@ public sealed partial class ColumnListView
         }
 
         var scroll = this._itemsScroll;
-        if (handle is null && (!this.IsDragSelectionEnabled || !this.SupportsMultipleSelection || scroll is null
-            || this._selectionLayer is null || this._selectionRectangle is null))
+        if (handle is null
+            && (!this.IsDragSelectionEnabled
+                || !this.SupportsMultipleSelection
+                || scroll is null
+                || this._selectionLayer is null
+                || this._selectionRectangle is null))
         {
             return;
         }
@@ -332,8 +346,9 @@ public sealed partial class ColumnListView
 
         void Starting(UIElement sender, DragStartingEventArgs args)
         {
-            if (args.Cancel || this.RaiseDragItemsStarting(drag.Item, drag.PressedItem, args.Data, args.AllowedOperations)
-                is not { Cancel: false } request)
+            if (args.Cancel
+                || this.RaiseDragItemsStarting(drag.Item, drag.PressedItem, args.Data, args.AllowedOperations) is not
+                    { Cancel: false } request)
             {
                 args.Cancel = true;
                 return;
@@ -344,7 +359,10 @@ public sealed partial class ColumnListView
     }
 
     internal ColumnDragItemsStartingEventArgs? RaiseDragItemsStarting(
-        ListViewItem? row, object? pressedItem, DataPackage data, DataPackageOperation allowedOperations)
+        ListViewItem? row,
+        object? pressedItem,
+        DataPackage data,
+        DataPackageOperation allowedOperations)
     {
         if (!this.CanStartItemDrag || row is null || !ItemIdentityComparer.Instance.Equals(pressedItem, row.Content))
         {
@@ -354,8 +372,12 @@ public sealed partial class ColumnListView
         var index = this.Items.IndexFromContainer(row);
         var items = this.PrepareItemDragAt(index);
         // SelectionChanged can replace the source or detach the drag handler.
-        if (items.Count == 0 || !this.CanDragItems || this.DragItemsStarting is not { } starting
-            || !row.IsLoaded || this.Items.IndexFromContainer(row) != index || !ItemIdentityComparer.Instance.Equals(pressedItem, row.Content))
+        if (items.Count == 0
+            || !this.CanDragItems
+            || this.DragItemsStarting is not { } starting
+            || !row.IsLoaded
+            || this.Items.IndexFromContainer(row) != index
+            || !ItemIdentityComparer.Instance.Equals(pressedItem, row.Content))
         {
             return null;
         }
@@ -481,7 +503,8 @@ public sealed partial class ColumnListView
 
     private void UpdateSelectionDrag()
     {
-        if (this._selectionDrag is not { Active: true, Bounds: { } bounds } drag || this._itemsScroll is not { } scroll
+        if (this._selectionDrag is not { Active: true, Bounds: { } bounds } drag
+            || this._itemsScroll is not { } scroll
             || this._selectionRectangle is not { } rectangle)
         {
             return;
@@ -527,8 +550,10 @@ public sealed partial class ColumnListView
         }
     }
 
-    private void SelectionContainerChanged(ListViewBase sender, ContainerContentChangingEventArgs args) =>
+    private void SelectionContainerChanged(ListViewBase sender, ContainerContentChangingEventArgs args)
+    {
         this.InvalidateSelectionBounds();
+    }
 
     private void InvalidateSelectionBounds()
     {
@@ -553,8 +578,11 @@ public sealed partial class ColumnListView
         var panelOffset = panel.ActualOffset;
         var panelSize = panel.RenderSize;
         // Moving the rectangle also raises LayoutUpdated. Check layout values before measuring the rows again.
-        if (!bounds.Invalidated && ReferenceEquals(bounds.Panel, panel)
-            && bounds.ChildCount == children.Count && bounds.PanelOffset == panelOffset && bounds.PanelSize == panelSize
+        if (!bounds.Invalidated
+            && ReferenceEquals(bounds.Panel, panel)
+            && bounds.ChildCount == children.Count
+            && bounds.PanelOffset == panelOffset
+            && bounds.PanelSize == panelSize
             && bounds.Rows.TrueForAll(row => row.Offset == row.Element.ActualOffset && row.Size == row.Element.RenderSize))
         {
             return;

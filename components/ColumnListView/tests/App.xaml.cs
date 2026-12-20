@@ -460,11 +460,12 @@ public partial class App : Application
         Console.WriteLine("PASS XamlStylesAndLiveLocalization");
 
         list.ShowColumns = false;
-        await WaitFor(() => list.VisibleItems.Contains("First row")
-                            && Descendants(list.ListView).OfType<TextBlock>().Any(text => text.Text == "Compact row"),
-            () => $"Compact mode visible items [{string.Join(", ", list.VisibleItems)}], " +
-                  $"text [{string.Join(", ", Descendants(list.ListView).OfType<TextBlock>().Select(text => text.Text))}], " +
-                  $"hosts [{string.Join(", ", Descendants(list.ListView).OfType<Border>().Select(border => border.Name))}].");
+        await WaitFor(
+            () => list.VisibleItems.Contains("First row")
+                  && Descendants(list.ListView).OfType<TextBlock>().Any(text => text.Text == "Compact row"),
+            () => $"Compact mode visible items [{string.Join(", ", list.VisibleItems)}], "
+                  + $"text [{string.Join(", ", Descendants(list.ListView).OfType<TextBlock>().Select(text => text.Text))}], "
+                  + $"hosts [{string.Join(", ", Descendants(list.ListView).OfType<Border>().Select(border => border.Name))}].");
         Console.WriteLine("PASS CompactModeReportsVisibleItems");
     }
 
@@ -1126,15 +1127,23 @@ public partial class App : Application
         var header = list.HeaderRow.LabelFor(project)!;
         var cell = row.CellFor(project)!;
 
-        double X(FrameworkElement element) => element.TransformToVisual(list).TransformPoint(default).X;
-        Task WaitForAlignment() => WaitFor(
-            () => Math.Abs(X(list.SelectAllBox) - X(itemBox)) < 0.5 && Math.Abs(X(header) - X(cell)) < 0.5,
-            () => $"Checkbox positions were {X(list.SelectAllBox)} and {X(itemBox)}, column positions were {X(header)} and {X(cell)}.");
+        double X(FrameworkElement element)
+        {
+            return element.TransformToVisual(list).TransformPoint(default).X;
+        }
+
+        Task WaitForAlignment()
+        {
+            return WaitFor(
+                () => Math.Abs(X(list.SelectAllBox) - X(itemBox)) < 0.5 && Math.Abs(X(header) - X(cell)) < 0.5,
+                () => $"Checkbox positions were {X(list.SelectAllBox)} and {X(itemBox)}, column positions were {X(header)} and {X(cell)}.");
+        }
 
         await WaitForAlignment();
         var start = X(itemBox);
         var width = list.CurrentWidth(project.Id);
         var end = X(header) + header.ActualWidth;
+
         async Task CheckPadding(double left, double right)
         {
             native.Padding = new Thickness(left, 0, right, 0);
@@ -1142,8 +1151,8 @@ public partial class App : Application
                 () => Math.Abs(X(itemBox) - start - left) < 0.5
                       && Math.Abs(list.CurrentWidth(project.Id) - (width - left - right)) < 0.5
                       && Math.Abs(X(header) + header.ActualWidth - (end - right)) < 0.5,
-                () => $"Expected fill width {width - left - right} and end {end - right}, " +
-                      $"got {list.CurrentWidth(project.Id)} and {X(header) + header.ActualWidth}.");
+                () => $"Expected fill width {width - left - right} and end {end - right}, "
+                      + $"got {list.CurrentWidth(project.Id)} and {X(header) + header.ActualWidth}.");
             await WaitForAlignment();
         }
 

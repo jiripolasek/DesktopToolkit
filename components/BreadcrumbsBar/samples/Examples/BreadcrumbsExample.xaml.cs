@@ -60,11 +60,18 @@ public sealed partial class BreadcrumbsExample : Page
         this.MixedTrail.ItemsSource = this._mixedPath[..length];
     }
 
-    public static Visibility GetIconVisibility(IconSource? icon) =>
-        icon is null ? Visibility.Collapsed : Visibility.Visible;
+    public static Visibility GetIconVisibility(IconSource? icon)
+    {
+        return icon is null ? Visibility.Collapsed : Visibility.Visible;
+    }
 
-    public static Visibility GetLabelVisibility(object? presentation) =>
-        presentation is IconOnly ? Visibility.Collapsed : Visibility.Visible;
+    public static Visibility GetLabelVisibility(object? presentation)
+    {
+        return presentation is IconOnly ? Visibility.Collapsed : Visibility.Visible;
+    }
 
-    private static FontIconSource CreateIcon(string glyph) => new() { Glyph = glyph, FontSize = 16 };
+    private static FontIconSource CreateIcon(string glyph)
+    {
+        return new() { Glyph = glyph, FontSize = 16 };
+    }
 }

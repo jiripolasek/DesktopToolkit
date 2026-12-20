@@ -26,10 +26,7 @@ public sealed partial class ColumnListViewDragDropExample : Page
         this._selection.CollectionChanged += (_, _) => this.UseSelection.IsEnabled = this._selection.Count > 0;
         this.Projects.ItemsSource = new ReviewProject[]
         {
-            new("Atlas", "Design"),
-            new("Beacon", "Engineering"),
-            new("Compass", "Operations"),
-            new("Drift", "Design"),
+            new("Atlas", "Design"), new("Beacon", "Engineering"), new("Compass", "Operations"), new("Drift", "Design"),
             new("Ember", "Engineering"),
         };
         this.SetGroup(null);
@@ -41,8 +38,10 @@ public sealed partial class ColumnListViewDragDropExample : Page
         return this.SampleActions;
     }
 
-    private static string Names(IEnumerable<object> items) =>
-        string.Join(", ", items.OfType<ReviewProject>().Select(project => project.Name));
+    private static string Names(IEnumerable<object> items)
+    {
+        return string.Join(", ", items.OfType<ReviewProject>().Select(project => project.Name));
+    }
 
     private void ProjectsDragItemsStarting(object? sender, ColumnDragItemsStartingEventArgs args)
     {
@@ -68,9 +67,15 @@ public sealed partial class ColumnListViewDragDropExample : Page
         }
     }
 
-    private void UseSelectionClick(object sender, RoutedEventArgs args) => this.SetGroup(Names(this._selection));
+    private void UseSelectionClick(object sender, RoutedEventArgs args)
+    {
+        this.SetGroup(Names(this._selection));
+    }
 
-    private void ClearGroupClick(object sender, RoutedEventArgs args) => this.SetGroup(null);
+    private void ClearGroupClick(object sender, RoutedEventArgs args)
+    {
+        this.SetGroup(null);
+    }
 
     private void SetGroup(string? names)
     {

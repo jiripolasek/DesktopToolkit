@@ -25,56 +25,56 @@ public sealed partial class BreadcrumbsBarStrings
     /// <summary>Gets the name of the root locations button and menu.</summary>
     public string RootLocations
     {
-        get => WinUIResourceStrings.GetOverride(this._rootLocations, nameof(RootLocations));
+        get => WinUIResourceStrings.GetOverride(this._rootLocations, nameof(this.RootLocations));
         init => this._rootLocations = value;
     }
 
     /// <summary>Gets the name of the overflow button and menu.</summary>
     public string HiddenAncestors
     {
-        get => WinUIResourceStrings.GetOverride(this._hiddenAncestors, nameof(HiddenAncestors));
+        get => WinUIResourceStrings.GetOverride(this._hiddenAncestors, nameof(this.HiddenAncestors));
         init => this._hiddenAncestors = value;
     }
 
     /// <summary>Gets the child button and menu label format. The {0} argument is the parent label.</summary>
     public string ChildrenOf
     {
-        get => WinUIResourceStrings.GetOverride(this._childrenOf, nameof(ChildrenOf));
+        get => WinUIResourceStrings.GetOverride(this._childrenOf, nameof(this.ChildrenOf));
         init => this._childrenOf = value;
     }
 
     /// <summary>Gets the accessible status of the last trail segment.</summary>
     public string CurrentLocation
     {
-        get => WinUIResourceStrings.GetOverride(this._currentLocation, nameof(CurrentLocation));
+        get => WinUIResourceStrings.GetOverride(this._currentLocation, nameof(this.CurrentLocation));
         init => this._currentLocation = value;
     }
 
     /// <summary>Gets the message shown while the child provider is running.</summary>
     public string LoadingLocations
     {
-        get => WinUIResourceStrings.GetOverride(this._loadingLocations, nameof(LoadingLocations));
+        get => WinUIResourceStrings.GetOverride(this._loadingLocations, nameof(this.LoadingLocations));
         init => this._loadingLocations = value;
     }
 
     /// <summary>Gets the message shown when the provider returns no locations.</summary>
     public string NoLocations
     {
-        get => WinUIResourceStrings.GetOverride(this._noLocations, nameof(NoLocations));
+        get => WinUIResourceStrings.GetOverride(this._noLocations, nameof(this.NoLocations));
         init => this._noLocations = value;
     }
 
     /// <summary>Gets the message shown when a filter has no matches.</summary>
     public string NoMatchingLocations
     {
-        get => WinUIResourceStrings.GetOverride(this._noMatchingLocations, nameof(NoMatchingLocations));
+        get => WinUIResourceStrings.GetOverride(this._noMatchingLocations, nameof(this.NoMatchingLocations));
         init => this._noMatchingLocations = value;
     }
 
     /// <summary>Gets the message shown when the child provider fails.</summary>
     public string LocationsUnavailable
     {
-        get => WinUIResourceStrings.GetOverride(this._locationsUnavailable, nameof(LocationsUnavailable));
+        get => WinUIResourceStrings.GetOverride(this._locationsUnavailable, nameof(this.LocationsUnavailable));
         init => this._locationsUnavailable = value;
     }
 
@@ -84,21 +84,26 @@ public sealed partial class BreadcrumbsBarStrings
     /// <summary>Gets the accessible name and placeholder of the menu filter.</summary>
     public string FilterLocations
     {
-        get => WinUIResourceStrings.GetOverride(this._filterLocations, nameof(FilterLocations));
+        get => WinUIResourceStrings.GetOverride(this._filterLocations, nameof(this.FilterLocations));
         init => this._filterLocations = value;
     }
 
     /// <summary>Gets the result count format. The {0} argument is the number of matching locations.</summary>
     public string MatchingLocations
     {
-        get => WinUIResourceStrings.GetOverride(this._matchingLocations, nameof(MatchingLocations));
+        get => WinUIResourceStrings.GetOverride(this._matchingLocations, nameof(this.MatchingLocations));
         init => this._matchingLocations = value;
     }
 
-    internal string FormatChildrenOf(string label) => WinUIResourceStrings.Format(this._childrenOf, nameof(ChildrenOf), label);
+    internal string FormatChildrenOf(string label)
+    {
+        return WinUIResourceStrings.Format(this._childrenOf, nameof(this.ChildrenOf), label);
+    }
 
-    internal string FormatLocationsUnavailable(string? detail) =>
-        string.IsNullOrWhiteSpace(this.LocationsUnavailableFormat) || string.IsNullOrEmpty(detail)
+    internal string FormatLocationsUnavailable(string? detail)
+    {
+        return string.IsNullOrWhiteSpace(this.LocationsUnavailableFormat) || string.IsNullOrEmpty(detail)
             ? this.LocationsUnavailable
-            : WinUIResourceStrings.Format(this.LocationsUnavailableFormat, nameof(LocationsUnavailable), detail);
+            : WinUIResourceStrings.Format(this.LocationsUnavailableFormat, nameof(this.LocationsUnavailable), detail);
+    }
 }

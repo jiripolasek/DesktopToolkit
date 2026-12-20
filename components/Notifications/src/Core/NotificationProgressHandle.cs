@@ -29,8 +29,14 @@ public sealed class NotificationProgressHandle : NotificationHandle
     }
 
     /// <inheritdoc/>
-    public override void Update(Notification notification) => this._handle.Update(notification);
+    public override void Update(Notification notification)
+    {
+        this._handle.Update(notification);
+    }
 
     /// <inheritdoc/>
-    public override void Dismiss() => this._handle.Dismiss();
+    public override void Dismiss()
+    {
+        this._handle.Dismiss();
+    }
 }

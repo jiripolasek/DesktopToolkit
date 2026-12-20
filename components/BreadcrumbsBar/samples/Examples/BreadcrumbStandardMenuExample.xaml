@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.BreadcrumbStandardMenuExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -6,6 +6,6 @@
     <controls:BreadcrumbsBar
         x:Name="Trail"
         AutomationProperties.Name="Workspace folder"
-        MenuOpening="Trail_MenuOpening"
-        ItemInvoked="Trail_ItemInvoked" />
+        ItemInvoked="Trail_ItemInvoked"
+        MenuOpening="Trail_MenuOpening" />
 </Page>

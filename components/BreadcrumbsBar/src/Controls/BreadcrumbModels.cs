@@ -27,7 +27,10 @@ public sealed partial record BreadcrumbItem(string Label, object? Value = null)
     public bool? HasChildren { get; init; }
 
     /// <summary>Returns the display label.</summary>
-    public override string ToString() => this.Label;
+    public override string ToString()
+    {
+        return this.Label;
+    }
 }
 
 /// <summary>Identifies where a breadcrumb was invoked.</summary>
@@ -49,15 +52,6 @@ public enum BreadcrumbInvocationSource
 /// <summary>Describes a request to navigate to a breadcrumb location.</summary>
 public sealed partial class BreadcrumbItemInvokedEventArgs : EventArgs
 {
-    internal BreadcrumbItemInvokedEventArgs(
-        BreadcrumbItem item, BreadcrumbInvocationSource source, int? trailIndex, BreadcrumbItem? parent = null)
-    {
-        this.Item = item;
-        this.Source = source;
-        this.TrailIndex = trailIndex;
-        this.Parent = parent;
-    }
-
     /// <summary>Gets the invoked item.</summary>
     public BreadcrumbItem Item { get; }
 
@@ -69,20 +63,23 @@ public sealed partial class BreadcrumbItemInvokedEventArgs : EventArgs
 
     /// <summary>Gets the parent when the item was selected from a segment's children menu.</summary>
     public BreadcrumbItem? Parent { get; }
+
+    internal BreadcrumbItemInvokedEventArgs(
+        BreadcrumbItem item,
+        BreadcrumbInvocationSource source,
+        int? trailIndex,
+        BreadcrumbItem? parent = null)
+    {
+        this.Item = item;
+        this.Source = source;
+        this.TrailIndex = trailIndex;
+        this.Parent = parent;
+    }
 }
 
 /// <summary>Describes a root, child, or overflow menu before the bar opens it.</summary>
 public sealed class BreadcrumbMenuOpeningEventArgs : EventArgs
 {
-    internal BreadcrumbMenuOpeningEventArgs(BreadcrumbInvocationSource source, BreadcrumbItem? parent,
-        int? trailIndex, IReadOnlyList<BreadcrumbItem> overflowItems)
-    {
-        this.Source = source;
-        this.Parent = parent;
-        this.TrailIndex = trailIndex;
-        this.OverflowItems = overflowItems;
-    }
-
     /// <summary>Gets the requested menu, either Root, Children, or Overflow.</summary>
     public BreadcrumbInvocationSource Source { get; }
 
@@ -102,6 +99,18 @@ public sealed class BreadcrumbMenuOpeningEventArgs : EventArgs
     public FlyoutBase? Flyout { get; set; }
 
     internal Func<BreadcrumbItemInvokedEventArgs, bool>? Invoke { get; set; }
+
+    internal BreadcrumbMenuOpeningEventArgs(
+        BreadcrumbInvocationSource source,
+        BreadcrumbItem? parent,
+        int? trailIndex,
+        IReadOnlyList<BreadcrumbItem> overflowItems)
+    {
+        this.Source = source;
+        this.Parent = parent;
+        this.TrailIndex = trailIndex;
+        this.OverflowItems = overflowItems;
+    }
 
     /// <summary>Dismisses the supplied flyout and raises <see cref="BreadcrumbsBar.ItemInvoked"/> for a selection.</summary>
     /// <returns>False for an inactive menu, a canceled close, or an item outside this menu's <see cref="OverflowItems"/>.</returns>

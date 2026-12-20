@@ -37,6 +37,7 @@ internal sealed class MermaidRenderer
 {
     private const int MaximumCharacters = 50_000;
     private const int MaximumCacheBytes = 24 * 1024 * 1024;
+
     private const string DarkStyle = "--pele-bg:#202020;--pele-fg:#f5f5f5;--pele-muted:#c0cad9;--pele-line:#a3c5fc;"
                                      + "--pele-surface:#303947;--pele-surface-alt:#273445;--pele-border:#96bdea;--pele-accent:#86d9fe;";
 
@@ -195,8 +196,8 @@ internal sealed class MermaidRenderer
         {
             "unsupported-diagram" => "MermaidErrorUnknownType",
             "syntax" => SyntaxErrorKey(exception.Message),
-            "semantic" when exception.Message.StartsWith("There can be only one root.", StringComparison.Ordinal)
-                => "MermaidErrorMindMapRoot",
+            "semantic" when exception.Message.StartsWith("There can be only one root.", StringComparison.Ordinal) =>
+                "MermaidErrorMindMapRoot",
             "limit" => "MermaidErrorComplexity",
             _ => "MermaidErrorRender",
         };
@@ -249,7 +250,8 @@ internal sealed class MermaidRenderer
             options.Constraints.RegexTimeout = TimeSpan.FromSeconds(1);
         });
         engine.Execute(reader.ReadToEnd());
-        engine.Execute("""
+        engine.Execute(
+            """
             function renderDiagram(source) {
                 return pele.render(source, {
                     fontFamily: "Segoe UI", fontFamilyMono: "Consolas", fontSize: 16,
@@ -285,7 +287,6 @@ internal sealed class MermaidRenderer
 
     private sealed record Entry(string Source, bool Dark, double Scale, string Svg, MermaidRenderResult Result)
     {
-        internal int Bytes => (this.Source.Length + this.Svg.Length) * sizeof(char)
-                              + (this.Result.Diagram?.Raster.Pixels.Length ?? 0);
+        internal int Bytes => (this.Source.Length + this.Svg.Length) * sizeof(char) + (this.Result.Diagram?.Raster.Pixels.Length ?? 0);
     }
 }

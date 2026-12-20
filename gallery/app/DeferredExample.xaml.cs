@@ -11,13 +11,13 @@ namespace JPSoftworks.DesktopToolkit.Gallery;
 
 internal sealed partial class DeferredExample : UserControl
 {
+    internal event EventHandler? Requested;
+
     internal GalleryExample Example { get; }
 
     internal FocusState ButtonFocusState => this.LoadButton.FocusState;
 
     internal bool Backward { get; private set; }
-
-    internal event EventHandler? Requested;
 
     internal DeferredExample(GalleryExample example)
     {

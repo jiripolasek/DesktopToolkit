@@ -14,17 +14,18 @@ public sealed partial class ClassicPropertyGridExample : Page
     {
         this.InitializeComponent();
         var button = this.ApplyButton;
-        var text = PropertyEntry.Text("text", "Text", () => (string)button.Content, value => button.Content = value).WithDefaultValue("Apply");
+        var text = PropertyEntry.Text("text", "Text", () => (string)button.Content, value => button.Content = value)
+            .WithDefaultValue("Apply");
         text.Description = "The caption displayed on the button.";
-        var align = PropertyEntry.Choice("textAlign", "TextAlign", () => button.HorizontalContentAlignment,
-            value => button.HorizontalContentAlignment = value,
+        var align = PropertyEntry.Choice(
+            "textAlign", "TextAlign", () => button.HorizontalContentAlignment, value => button.HorizontalContentAlignment = value,
             new[] { (HorizontalAlignment.Left, "Left"), (HorizontalAlignment.Center, "Center"), (HorizontalAlignment.Right, "Right") });
         align.Description = "The horizontal alignment of the caption inside the button.";
-        var enabled = PropertyEntry.Choice("enabled", "Enabled", () => button.IsEnabled, value => button.IsEnabled = value,
-            new[] { (true, "True"), (false, "False") });
+        var enabled = PropertyEntry.Choice(
+            "enabled", "Enabled", () => button.IsEnabled, value => button.IsEnabled = value, new[] { (true, "True"), (false, "False") });
         enabled.Description = "Whether the button responds to input.";
-        var tip = PropertyEntry.Text("toolTip", "ToolTip", () => (string)ToolTipService.GetToolTip(button),
-            value => ToolTipService.SetToolTip(button, value));
+        var tip = PropertyEntry.Text(
+            "toolTip", "ToolTip", () => (string)ToolTipService.GetToolTip(button), value => ToolTipService.SetToolTip(button, value));
         tip.Description = "The text shown when the pointer rests on the button.";
         var width = PropertyEntry.Number("width", "Width", () => button.Width, value => button.Width = value, 48, 200);
         width.Description = "The width of the button in effective pixels, from 48 to 200.";
@@ -52,7 +53,10 @@ public sealed partial class ClassicPropertyGridExample : Page
         return this.SampleSettings;
     }
 
-    public static ElementTheme InspectorTheme(bool? useGalleryTheme) => useGalleryTheme == true ? ElementTheme.Default : ElementTheme.Light;
+    public static ElementTheme InspectorTheme(bool? useGalleryTheme)
+    {
+        return useGalleryTheme == true ? ElementTheme.Default : ElementTheme.Light;
+    }
 
     private void OnOrderClick(object sender, RoutedEventArgs args)
     {

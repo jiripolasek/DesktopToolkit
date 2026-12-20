@@ -269,10 +269,13 @@ internal sealed class MermaidExpandedView
         this._surface.RequestedTheme = this._owner.ActualTheme;
     }
 
-    internal static ResourceDictionary LoadStyles() => new()
+    internal static ResourceDictionary LoadStyles()
     {
-        Source = new Uri("ms-appx:///JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid/Themes/MarkdownMermaidResources.xaml"),
-    };
+        return new()
+        {
+            Source = new Uri("ms-appx:///JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid/Themes/MarkdownMermaidResources.xaml"),
+        };
+    }
 
     private void OwnerUnloaded(object sender, RoutedEventArgs args)
     {

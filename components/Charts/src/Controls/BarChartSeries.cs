@@ -27,15 +27,15 @@ public sealed class BarChartSeries
     /// <summary>Gets the series brush, or null to use the default palette.</summary>
     public Brush? Brush { get; }
 
+    internal Brush? Stroke { get; init; }
+
+    internal (Brush? Fill, ChartAppearance? Appearance)[]? ItemStyles { get; init; }
+
     /// <summary>Creates a series and takes a snapshot of its values.</summary>
     public BarChartSeries(string name, double?[] values, Brush? brush = null)
         : this(name, values, brush, copy: true)
     {
     }
-
-    internal Brush? Stroke { get; init; }
-
-    internal (Brush? Fill, ChartAppearance? Appearance)[]? ItemStyles { get; init; }
 
     internal BarChartSeries(string name, double?[] values, Brush? brush, bool copy)
     {

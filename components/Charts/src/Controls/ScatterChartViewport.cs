@@ -17,8 +17,10 @@ public enum ScatterChartDragMode
 {
     /// <summary>Leave pointer drags to the host.</summary>
     None,
+
     /// <summary>Zoom to the rectangle.</summary>
     Zoom,
+
     /// <summary>Commit markers whose centers fall inside the rectangle.</summary>
     Select,
 }
@@ -68,10 +70,10 @@ public sealed partial record ScatterChartViewport
 
 public sealed partial class ScatterChart
 {
-    private static readonly PropertyChangedEventArgs VisibleViewportChangedArgs = new(nameof(VisibleViewport));
-
     /// <summary>Raised after the visible bounds change, including navigation and reset.</summary>
     public event EventHandler? ViewportChanged;
+
+    private static readonly PropertyChangedEventArgs VisibleViewportChangedArgs = new(nameof(VisibleViewport));
 
     /// <summary>Identifies the requested numeric bounds.</summary>
     public static readonly DependencyProperty ViewportProperty = DependencyProperty.Register(
@@ -80,7 +82,8 @@ public sealed partial class ScatterChart
 
     /// <summary>Identifies the pointer drag action.</summary>
     public static readonly DependencyProperty DragModeProperty = DependencyProperty.Register(
-        nameof(DragMode), typeof(ScatterChartDragMode), typeof(ScatterChart), new PropertyMetadata(ScatterChartDragMode.None, OnChartPropertyChanged));
+        nameof(DragMode), typeof(ScatterChartDragMode), typeof(ScatterChart),
+        new PropertyMetadata(ScatterChartDragMode.None, OnChartPropertyChanged));
 
     /// <summary>Gets or sets the requested bounds. Navigation leaves this property and its binding intact.</summary>
     public ScatterChartViewport? Viewport
@@ -110,7 +113,10 @@ public sealed partial class ScatterChart
     }
 
     /// <summary>Fits the configured axes and data without replacing the requested viewport.</summary>
-    public void ResetViewport() => this.ApplyViewport(null);
+    public void ResetViewport()
+    {
+        this.ApplyViewport(null);
+    }
 
     /// <summary>Zooms both axes around a relative position measured from the left and bottom.</summary>
     /// <param name="factor">A positive finite factor. Values greater than one zoom in.</param>
@@ -170,8 +176,8 @@ public sealed partial class ScatterChart
 
     private bool Navigate(double factor, double anchorX, double anchorY, double shiftX, double shiftY)
     {
-        if (this.EffectiveData is not { } data ||
-            (this._presenter?.Extent ?? this.GetScales(data, this.ActualWidth, this.ActualHeight)) is not { } extent)
+        if (this.EffectiveData is not { } data
+            || (this._presenter?.Extent ?? this.GetScales(data, this.ActualWidth, this.ActualHeight)) is not { } extent)
         {
             return false;
         }
@@ -226,9 +232,7 @@ public sealed partial class ScatterChart
                 return (scale.Minimum, (lower + size) * divisor);
             }
 
-            return end > upper
-                ? ((upper - size) * divisor, scale.Maximum)
-                : (start * divisor, end * divisor);
+            return end > upper ? ((upper - size) * divisor, scale.Maximum) : (start * divisor, end * divisor);
         }
     }
 
@@ -259,24 +263,27 @@ public sealed partial class ScatterChart
             }
         }
 
-        return !double.IsFinite(xMin) ? null : (
-            ChartScale.ForAxis(xMin, xMax, (int)Math.Clamp(width / 88, 2, 7), this.EffectiveXAxis),
-            ChartScale.ForAxis(yMin, yMax, (int)Math.Clamp(height / 38, 2, 6), this.EffectiveYAxis));
+        return !double.IsFinite(xMin)
+            ? null
+            : (ChartScale.ForAxis(xMin, xMax, (int)Math.Clamp(width / 88, 2, 7), this.EffectiveXAxis),
+                ChartScale.ForAxis(yMin, yMax, (int)Math.Clamp(height / 38, 2, 6), this.EffectiveYAxis));
     }
 }
 
 internal sealed partial class ScatterChartPresenter
 {
+    private readonly Rectangle _rectangle = new() { StrokeThickness = 1.5, IsHitTestVisible = false };
+
+    private CartesianPlotLayout? _layout;
+    private Pointer? _pointer;
+    private Point _origin;
+
     internal (ChartScale X, ChartScale Y)? Extent { get; private set; }
 
     private bool CanSelectRectangle => this._owner.IsEnabled
-        && ChartSelection.EffectiveUnit(this._owner) == ChartSelectionUnit.DataPoint
-        && ChartSelection.GetMode(this._owner) is ListViewSelectionMode.Multiple or ListViewSelectionMode.Extended;
-
-    private CartesianPlotLayout? _layout;
-    private readonly Rectangle _rectangle = new() { StrokeThickness = 1.5, IsHitTestVisible = false };
-    private Pointer? _pointer;
-    private Point _origin;
+                                       && ChartSelection.EffectiveUnit(this._owner) == ChartSelectionUnit.DataPoint
+                                       && ChartSelection.GetMode(this._owner) is ListViewSelectionMode.Multiple
+                                           or ListViewSelectionMode.Extended;
 
     private void AttachDrag()
     {
@@ -311,8 +318,11 @@ internal sealed partial class ScatterChartPresenter
     private void StartDrag(object sender, PointerRoutedEventArgs args)
     {
         var current = args.GetCurrentPoint(this._plot);
-        if (this._pointer is not null || this._layout is not { } layout || this._owner.DragMode == ScatterChartDragMode.None
-            || !current.Properties.IsLeftButtonPressed || !layout.Bounds.Contains(current.Position)
+        if (this._pointer is not null
+            || this._layout is not { } layout
+            || this._owner.DragMode == ScatterChartDragMode.None
+            || !current.Properties.IsLeftButtonPressed
+            || !layout.Bounds.Contains(current.Position)
             || (this._owner.DragMode == ScatterChartDragMode.Select && !this.CanSelectRectangle)
             || !this._plot.CapturePointer(args.Pointer))
         {
@@ -377,14 +387,25 @@ internal sealed partial class ScatterChartPresenter
     {
         if (this._owner.DragMode == ScatterChartDragMode.Select && this.CanSelectRectangle)
         {
-            ChartSelection.TrySelectPointsByIndex(this._owner, this._points.Where(point => rect.Contains(point.Center))
-                .Select(point => (point.SeriesIndex, point.SourceIndex)).ToArray(), ChartSelectionChangeReason.UserInteraction);
+            ChartSelection.TrySelectPointsByIndex(
+                this._owner,
+                this._points.Where(point => rect.Contains(point.Center)).Select(point => (point.SeriesIndex, point.SourceIndex)).ToArray(),
+                ChartSelectionChangeReason.UserInteraction);
         }
         else if (this._owner.DragMode == ScatterChartDragMode.Zoom && this._owner.IsEnabled)
         {
             var bounds = layout.Bounds;
-            double X(double x) => layout.X.Interpolate((x - bounds.Left) / bounds.Width);
-            double Y(double y) => layout.Y.Interpolate((bounds.Bottom - y) / bounds.Height);
+
+            double X(double x)
+            {
+                return layout.X.Interpolate((x - bounds.Left) / bounds.Width);
+            }
+
+            double Y(double y)
+            {
+                return layout.Y.Interpolate((bounds.Bottom - y) / bounds.Height);
+            }
+
             if (X(rect.Left) < X(rect.Right) && Y(rect.Bottom) < Y(rect.Top))
             {
                 this._owner.ApplyViewport(new ScatterChartViewport(X(rect.Left), X(rect.Right), Y(rect.Bottom), Y(rect.Top)));

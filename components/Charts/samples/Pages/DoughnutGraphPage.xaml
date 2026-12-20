@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.DoughnutGraphPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -23,10 +23,10 @@
                     Width="240"
                     Height="285"
                     HorizontalAlignment="Center"
-                    SelectionMode="Single"
                     AutomationProperties.Name="Storage composition doughnut"
                     CenterLabel="used"
                     SelectedOffset="8"
+                    SelectionMode="Single"
                     ShowLegend="True"
                     ValueFormat="0.#' GB'" />
                 <sample:ExampleCard.SampleControls>
@@ -56,8 +56,15 @@
                             SpinButtonPlacementMode="Compact"
                             ValueChanged="OnValuesChanged"
                             Value="32" />
-                        <CheckBox x:Name="OutlineAvailable" Content="Outline available space" Checked="OnStorageStyleChanged" Unchecked="OnStorageStyleChanged" />
-                        <Button x:Name="ResetStorage" Content="Reset storage" Click="OnResetStorage" />
+                        <CheckBox
+                            x:Name="OutlineAvailable"
+                            Checked="OnStorageStyleChanged"
+                            Content="Outline available space"
+                            Unchecked="OnStorageStyleChanged" />
+                        <Button
+                            x:Name="ResetStorage"
+                            Click="OnResetStorage"
+                            Content="Reset storage" />
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
                 <sample:ExampleCard.Options>
@@ -69,12 +76,12 @@
                     x:Name="PieGraph"
                     Height="270"
                     MaxWidth="540"
-                    SelectionMode="Single"
                     AutomationProperties.Name="Storage composition pie"
                     Mode="Pie"
-                    TransitionDuration="0:0:0"
                     SelectedOffset="{x:Bind SliceOffset.Value, Mode=OneWay}"
+                    SelectionMode="Single"
                     ShowLegend="True"
+                    TransitionDuration="0:0:0"
                     ValueFormat="0.#' GB'" />
                 <sample:ExampleCard.SampleControls>
                     <StackPanel Spacing="8">
@@ -83,7 +90,11 @@
                             Header="Selected slice offset"
                             Maximum="24"
                             Value="12" />
-                        <CheckBox x:Name="OffsetAvailable" Content="Always offset available space" Checked="OnStorageStyleChanged" Unchecked="OnStorageStyleChanged" />
+                        <CheckBox
+                            x:Name="OffsetAvailable"
+                            Checked="OnStorageStyleChanged"
+                            Content="Always offset available space"
+                            Unchecked="OnStorageStyleChanged" />
                         <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="Keep Available 10 pixels out, then select another slice. For a selected slice, the larger offset applies." />
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
@@ -135,9 +146,7 @@
                     <demo:ChartSampleOptions Target="{x:Bind ShapeGraph}" />
                 </sample:ExampleCard.Options>
             </sample:ExampleCard>
-            <sample:ExampleCard
-                x:Name="InlineExample"
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInlineExample">
+            <sample:ExampleCard x:Name="InlineExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInlineExample">
                 <examples:InlineDoughnutGraphExample SuccessCount="{x:Bind Input.Value, Mode=OneWay}" />
                 <sample:ExampleCard.SampleControls>
                     <Slider

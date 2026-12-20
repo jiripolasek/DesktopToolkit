@@ -52,8 +52,12 @@ public partial class App
             ((Panel)preview.Parent).Children.Remove(preview);
             var card = new Border
             {
-                Width = 660, Padding = new(8), VerticalAlignment = VerticalAlignment.Top, RequestedTheme = ElementTheme.Dark,
-                Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 32, 32, 32)), Child = preview,
+                Width = 660,
+                Padding = new(8),
+                VerticalAlignment = VerticalAlignment.Top,
+                RequestedTheme = ElementTheme.Dark,
+                Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 32, 32, 32)),
+                Child = preview,
             };
             preview.Margin = default;
             preview.IsExpanded = true;
@@ -86,11 +90,15 @@ public partial class App
             foreach (var (label, control) in new (string, Control)[] { ("Editor", editor), ("Viewer", viewer) })
             {
                 var column = new StackPanel { Background = paper };
-                column.Children.Add(new TextBlock
-                {
-                    Text = label, Foreground = ink, Margin = new Thickness(0, 10, 0, 0), FontSize = 14,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                });
+                column.Children.Add(
+                    new TextBlock
+                    {
+                        Text = label,
+                        Foreground = ink,
+                        Margin = new Thickness(0, 10, 0, 0),
+                        FontSize = 14,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                    });
                 column.Children.Add(control);
                 pair.Children.Add(column);
             }
@@ -345,7 +353,9 @@ public partial class App
             var sample = new Samples.MarkdownLinkActionsExample { Width = 480 };
             var card = new Border
             {
-                Padding = new(20), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                Padding = new(20),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
                 Child = sample,
             };
             this._window.Content = card;
@@ -356,7 +366,8 @@ public partial class App
                 var shade = theme == ElementTheme.Light ? (byte)255 : (byte)32;
                 card.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, shade, shade, shade));
                 var reader = await WaitForReader(viewer);
-                await WaitFor(() => reader.Layout?.RealizedLinkIconImages.Distinct().Count(image => reader.LoadedLinkIcon(image) is not null) == 2,
+                await WaitFor(
+                    () => reader.Layout?.RealizedLinkIconImages.Distinct().Count(image => reader.LoadedLinkIcon(image) is not null) == 2,
                     () => "The sample's bitmap and SVG icons did not load.");
                 await Save($"inline-tokens-{theme}.png", card, 780);
             }

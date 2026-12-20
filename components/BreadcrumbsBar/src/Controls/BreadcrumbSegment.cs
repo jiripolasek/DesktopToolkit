@@ -16,6 +16,10 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 [TemplatePart(Name = "PART_Separator", Type = typeof(FontIcon))]
 internal sealed partial class BreadcrumbSegment : Control
 {
+    internal event RoutedEventHandler? LocationInvoked;
+
+    internal event RoutedEventHandler? ChildrenInvoked;
+
     private const string ChevronRight = "\uE76C";
     private const string ChevronLeft = "\uE76B";
     private const string ChevronDown = "\uE70D";
@@ -35,11 +39,10 @@ internal sealed partial class BreadcrumbSegment : Control
     private bool _isCurrent;
 
     internal BreadcrumbItem Item { get; private set; }
-    internal Button? LocationButton { get; private set; }
-    internal Button? ChildrenButton { get; private set; }
 
-    internal event RoutedEventHandler? LocationInvoked;
-    internal event RoutedEventHandler? ChildrenInvoked;
+    internal Button? LocationButton { get; private set; }
+
+    internal Button? ChildrenButton { get; private set; }
 
     internal BreadcrumbSegment(BreadcrumbItem item, int index)
     {
@@ -85,8 +88,13 @@ internal sealed partial class BreadcrumbSegment : Control
         this.ApplyStrings();
     }
 
-    internal void UpdatePresentation(DataTemplate? template, Style? itemStyle, Style? menuStyle,
-        bool hasMenu, bool hasNext, FlowDirection flowDirection)
+    internal void UpdatePresentation(
+        DataTemplate? template,
+        Style? itemStyle,
+        Style? menuStyle,
+        bool hasMenu,
+        bool hasNext,
+        FlowDirection flowDirection)
     {
         this._itemTemplate = template;
         this._itemStyle = itemStyle;
@@ -181,12 +189,20 @@ internal sealed partial class BreadcrumbSegment : Control
         }
     }
 
-    internal bool OwnsButton(object? element) => element is not null &&
-        (ReferenceEquals(this.LocationButton, element) || ReferenceEquals(this.ChildrenButton, element));
+    internal bool OwnsButton(object? element)
+    {
+        return element is not null && (ReferenceEquals(this.LocationButton, element) || ReferenceEquals(this.ChildrenButton, element));
+    }
 
-    private void OnLocationClick(object sender, RoutedEventArgs args) => this.LocationInvoked?.Invoke(this, args);
+    private void OnLocationClick(object sender, RoutedEventArgs args)
+    {
+        this.LocationInvoked?.Invoke(this, args);
+    }
 
-    private void OnChildrenClick(object sender, RoutedEventArgs args) => this.ChildrenInvoked?.Invoke(this, args);
+    private void OnChildrenClick(object sender, RoutedEventArgs args)
+    {
+        this.ChildrenInvoked?.Invoke(this, args);
+    }
 
     private Grid CreateLabel()
     {
@@ -202,10 +218,7 @@ internal sealed partial class BreadcrumbSegment : Control
         {
             var icon = new IconSourceElement
             {
-                IconSource = iconSource,
-                Width = 16,
-                Height = 16,
-                VerticalAlignment = VerticalAlignment.Center,
+                IconSource = iconSource, Width = 16, Height = 16, VerticalAlignment = VerticalAlignment.Center,
             };
             AutomationProperties.SetAccessibilityView(icon, AccessibilityView.Raw);
             label.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });

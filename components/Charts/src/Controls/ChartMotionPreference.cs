@@ -25,8 +25,8 @@ public static class ChartMotion
 {
     /// <summary>Identifies the Mode attached property.</summary>
     public static readonly DependencyProperty ModeProperty = DependencyProperty.RegisterAttached(
-        "Mode", typeof(ChartAnimationMode), typeof(ChartMotion),
-        ChartProperty.Metadata(ChartAnimationMode.System, static target => target switch
+        "Mode", typeof(ChartAnimationMode), typeof(ChartMotion), ChartProperty.Metadata(
+            ChartAnimationMode.System, static target => target switch
             {
                 ChartBase => ChartBase.AnimationModeProperty,
                 ChartRangeBase => ChartRangeBase.AnimationModeProperty,
@@ -34,17 +34,26 @@ public static class ChartMotion
             }));
 
     /// <summary>Gets the chart animation policy. The default is System.</summary>
-    public static ChartAnimationMode GetMode(DependencyObject chart) => (ChartAnimationMode)chart.GetValue(ModeProperty);
+    public static ChartAnimationMode GetMode(DependencyObject chart)
+    {
+        return (ChartAnimationMode)chart.GetValue(ModeProperty);
+    }
 
     /// <summary>Sets the chart animation policy.</summary>
-    public static void SetMode(DependencyObject chart, ChartAnimationMode mode) => chart.SetValue(ModeProperty, mode);
-
-    internal static bool AllowsAnimations(DependencyObject chart, bool systemEnabled) => GetMode(chart) switch
+    public static void SetMode(DependencyObject chart, ChartAnimationMode mode)
     {
-        ChartAnimationMode.Always => true,
-        ChartAnimationMode.Never => false,
-        _ => systemEnabled,
-    };
+        chart.SetValue(ModeProperty, mode);
+    }
+
+    internal static bool AllowsAnimations(DependencyObject chart, bool systemEnabled)
+    {
+        return GetMode(chart) switch
+        {
+            ChartAnimationMode.Always => true,
+            ChartAnimationMode.Never => false,
+            _ => systemEnabled,
+        };
+    }
 }
 
 internal sealed class ChartMotionPreference
@@ -57,15 +66,6 @@ internal sealed class ChartMotionPreference
 
     public bool AnimationsEnabled => this._animationsEnabled;
 
-    private void Refresh()
-    {
-        this._animationsEnabled = ChartMotion.AllowsAnimations(this._owner, this._settings.AnimationsEnabled);
-        if (!this._animationsEnabled)
-        {
-            this._finish();
-        }
-    }
-
     public ChartMotionPreference(FrameworkElement owner, Action finish)
     {
         this._owner = owner;
@@ -73,6 +73,15 @@ internal sealed class ChartMotionPreference
         this._animationsEnabled = ChartMotion.AllowsAnimations(owner, this._settings.AnimationsEnabled);
         owner.RegisterPropertyChangedCallback(ChartMotion.ModeProperty, (_, _) => this.Refresh());
         ElementLifetime.Observe(owner, this.OnLoaded, this.OnUnloaded);
+    }
+
+    private void Refresh()
+    {
+        this._animationsEnabled = ChartMotion.AllowsAnimations(this._owner, this._settings.AnimationsEnabled);
+        if (!this._animationsEnabled)
+        {
+            this._finish();
+        }
     }
 
     private void OnLoaded()

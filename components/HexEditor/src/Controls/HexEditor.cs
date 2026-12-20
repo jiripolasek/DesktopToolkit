@@ -518,10 +518,7 @@ public partial class HexEditor : Control
             return;
         }
 
-        var hex = new TextRange
-        {
-            StartIndex = this._layout.HexStart + ((int)start * 3), Length = (int)((end - start) * 3) + 2
-        };
+        var hex = new TextRange { StartIndex = this._layout.HexStart + ((int)start * 3), Length = (int)((end - start) * 3) + 2 };
         var ascii = new TextRange { StartIndex = this._layout.AsciiStart + (int)start, Length = (int)(end - start) + 1 };
         active.Add(this._ascii ? ascii : hex);
         inactive.Add(this._ascii ? hex : ascii);

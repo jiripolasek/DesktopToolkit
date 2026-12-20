@@ -34,9 +34,11 @@ internal sealed class LineChartViewportInput
     private bool CanZoom => (this._owner.ViewportInteractions & ChartViewportInteractions.Zoom) != 0;
 
     private bool CanSelectRange => this._owner.IsRangeSelectionEnabled
-        && (this._owner.ViewportInteractions & ChartViewportInteractions.RangeSelection) != 0;
+                                   && (this._owner.ViewportInteractions & ChartViewportInteractions.RangeSelection) != 0;
 
-    private bool CanNavigate => this._owner.IsEnabled && this._owner.ViewportInteractions != ChartViewportInteractions.None && this._owner.NavigationExtent is not null;
+    private bool CanNavigate => this._owner.IsEnabled
+                                && this._owner.ViewportInteractions != ChartViewportInteractions.None
+                                && this._owner.NavigationExtent is not null;
 
     public LineChartViewportInput(
         LineChart owner,
@@ -123,10 +125,7 @@ internal sealed class LineChartViewportInput
             {
                 cursor = this._selectionEdit is { } edit ? GetCursor(edit.Part) : InputSystemCursorShape.SizeAll;
             }
-            else if (this.CanSelectRange
-                     && this._hover is { } hover
-                     && this._bounds() is { Width: > 0 } bounds
-                     && bounds.Contains(hover))
+            else if (this.CanSelectRange && this._hover is { } hover && this._bounds() is { Width: > 0 } bounds && bounds.Contains(hover))
             {
                 cursor = GetCursor(LineChartSelectionEdit.HitTest(this._selectionBounds(), hover.X));
             }

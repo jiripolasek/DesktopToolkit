@@ -778,7 +778,8 @@ public partial class App
         var editor = (MarkdownEditor)page.FindName("Editor");
         await WaitFor(() => editor.Layout is not null, () => "The source sample did not load.");
         var edit = Visuals<AppBarButton>(page).Single(b => AutomationProperties.GetAutomationId(b) == "CanvasEditSource");
-        Check(!Visuals<TextBox>(page).Any(box => AutomationProperties.GetAutomationId(box) == "CanvasMarkdownSource"),
+        Check(
+            !Visuals<TextBox>(page).Any(box => AutomationProperties.GetAutomationId(box) == "CanvasMarkdownSource"),
             "The sample created its source editor before opening source mode.");
         const string raw = "# One\r\n\r\nTwo\n\nThree";
         editor.Text = raw;

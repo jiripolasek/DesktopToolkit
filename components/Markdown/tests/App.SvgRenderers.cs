@@ -95,7 +95,10 @@ public partial class App
 
         internal List<(MarkdownSvgRenderOptions Options, CancellationToken Token, TaskCompletionSource Finished)> Calls { get; } = [];
 
-        public async Task<MarkdownSvgRaster> RenderAsync(Stream source, MarkdownSvgRenderOptions options, CancellationToken cancellationToken)
+        public async Task<MarkdownSvgRaster> RenderAsync(
+            Stream source,
+            MarkdownSvgRenderOptions options,
+            CancellationToken cancellationToken)
         {
             Check(source.ReadByte() == '<', "The custom renderer did not receive the original SVG at its start.");
             var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

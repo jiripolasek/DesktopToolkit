@@ -25,8 +25,8 @@ internal sealed partial class MarkdownCanvasLayout
     internal int RealizedLinkIconLayoutCount => this._linkIconLayouts.Count;
 
     internal IEnumerable<MarkdownImageSource> RealizedLinkIconImages =>
-        this._shapes.Values.SelectMany(shape => shape.LinkGlyphs).Select(glyph => glyph.Icon.Image).OfType<MarkdownImageSource>()
-            .Concat(this._shapes.Values.SelectMany(shape => shape.TokenImages ?? Enumerable.Empty<MarkdownImageSource>()));
+        this._shapes.Values.SelectMany(shape => shape.LinkGlyphs).Select(glyph => glyph.Icon.Image).OfType<MarkdownImageSource>().Concat(
+            this._shapes.Values.SelectMany(shape => shape.TokenImages ?? Enumerable.Empty<MarkdownImageSource>()));
 
     private bool HasLinkIconRules => this._linkIconRules.Length > 0 || this._linkIconPatterns.Count > 0;
 
@@ -130,7 +130,8 @@ internal sealed partial class MarkdownCanvasLayout
                 end--;
             }
 
-            if (start == end || this.MatchLinkIcon(part, link, link.Address!) is not { } icon
+            if (start == end
+                || this.MatchLinkIcon(part, link, link.Address!) is not { } icon
                 || icon.Image is null && (string.IsNullOrWhiteSpace(icon.Glyph) || string.IsNullOrWhiteSpace(icon.FontFamily)))
             {
                 continue;
@@ -149,8 +150,12 @@ internal sealed partial class MarkdownCanvasLayout
             var scale = icon.FontScale > 0 && double.IsFinite(icon.FontScale) ? icon.FontScale : MarkdownLinkIcon.DefaultFontScale;
             var fontSize = em * (float)scale;
             var slotWidth = em * (float)(scale / MarkdownLinkIcon.DefaultFontScale);
-            if (cluster >= link.Start && region.CharacterCount > 0 && cluster + region.CharacterCount <= link.End
-                && fontSize > 0 && float.IsFinite(fontSize) && region.LayoutBounds.Width + slotWidth <= layout.RequestedSize.Width + .1)
+            if (cluster >= link.Start
+                && region.CharacterCount > 0
+                && cluster + region.CharacterCount <= link.End
+                && fontSize > 0
+                && float.IsFinite(fontSize)
+                && region.LayoutBounds.Width + slotWidth <= layout.RequestedSize.Width + .1)
             {
                 (spacing ??= []).Add(new(cluster, region.CharacterCount, link.Start, icon, slotWidth, fontSize, region.LayoutBounds.Width));
             }
@@ -172,7 +177,8 @@ internal sealed partial class MarkdownCanvasLayout
 
         if (plainLines is not null
             && (layout.LayoutBounds.Width > Math.Max(plainWidth, layout.RequestedSize.Width) + .1
-                || !plainLines.Select(line => line.CharacterCount).SequenceEqual(layout.GetLineMetrics().Select(line => line.CharacterCount))))
+                || !plainLines.Select(line => line.CharacterCount)
+                    .SequenceEqual(layout.GetLineMetrics().Select(line => line.CharacterCount))))
         {
             foreach (var slot in spacing)
             {
@@ -307,8 +313,10 @@ internal sealed partial class MarkdownCanvasLayout
             var bounds = new Rect(centerX - width / 2, centerY - height / 2, width, height);
             var drawOrigin = new Vector2((float)(centerX - ink.X - ink.Width / 2), (float)(centerY - ink.Y - ink.Height / 2));
             var foreground = this.ThemeColor(slot.Icon.ForegroundResourceKey, slot.Icon.Foreground);
-            glyphs.Add(new(slot.Start, slot.LinkStart, slot.Icon, slotBounds, bounds, glyphLayout, drawOrigin,
-                ink.Width > width || ink.Height > height, foreground ?? this._ink.Link, !foreground.HasValue));
+            glyphs.Add(
+                new(
+                    slot.Start, slot.LinkStart, slot.Icon, slotBounds, bounds, glyphLayout, drawOrigin,
+                    ink.Width > width || ink.Height > height, foreground ?? this._ink.Link, !foreground.HasValue));
         }
 
         return [.. glyphs];
@@ -340,8 +348,7 @@ internal sealed partial class MarkdownCanvasLayout
         var colors = this._themeColors ??= [];
         if (!colors.TryGetValue(key, out var color))
         {
-            color = this._themeColor?.Invoke(key)
-                    ?? (key == "SecondaryLinkIconForeground" ? this._ink.SecondaryForeground : null);
+            color = this._themeColor?.Invoke(key) ?? (key == "SecondaryLinkIconForeground" ? this._ink.SecondaryForeground : null);
             colors.Add(key, color);
         }
 
@@ -384,7 +391,8 @@ internal sealed partial class MarkdownCanvasLayout
 
         var bounds = layout.DrawBounds;
         bounds.Union(layout.LayoutBounds);
-        using var text = CanvasGeometry.CreateRectangle(layout.Device, new Rect(bounds.X - 1, bounds.Y - 1, bounds.Width + 2, bounds.Height + 2));
+        using var text = CanvasGeometry.CreateRectangle(
+            layout.Device, new Rect(bounds.X - 1, bounds.Y - 1, bounds.Width + 2, bounds.Height + 2));
         using var slots = CanvasGeometry.CreatePath(gaps);
         return text.CombineWith(slots, Matrix3x2.Identity, CanvasGeometryCombine.Exclude);
     }
@@ -427,18 +435,29 @@ internal sealed partial class MarkdownCanvasLayout
         }
     }
 
-    private static void DrawIconImage(CanvasDrawingSession drawing, MarkdownImageSource image, Rect bounds,
+    private static void DrawIconImage(
+        CanvasDrawingSession drawing,
+        MarkdownImageSource image,
+        Rect bounds,
         Func<MarkdownImageSource, double, (CanvasBitmap Bitmap, Size Intrinsic)?>? bitmap)
     {
         if (bounds.Width > 0 && bitmap?.Invoke(image, bounds.Width) is { } artwork)
         {
             var fit = MarkdownMedia.FitImage(artwork.Intrinsic, new(bounds.Width, bounds.Height));
-            drawing.DrawImage(artwork.Bitmap, new Rect(bounds.X + (bounds.Width - fit.Width) / 2,
-                bounds.Y + (bounds.Height - fit.Height) / 2, fit.Width, fit.Height));
+            drawing.DrawImage(
+                artwork.Bitmap,
+                new Rect(bounds.X + (bounds.Width - fit.Width) / 2, bounds.Y + (bounds.Height - fit.Height) / 2, fit.Width, fit.Height));
         }
     }
 
-    private readonly record struct LinkIconSpacing(int Start, int Length, int LinkStart, MarkdownLinkIcon Icon, float Width, float FontSize, double OriginalWidth);
+    private readonly record struct LinkIconSpacing(
+        int Start,
+        int Length,
+        int LinkStart,
+        MarkdownLinkIcon Icon,
+        float Width,
+        float FontSize,
+        double OriginalWidth);
 
     internal readonly record struct LinkCharacterRange(int Start, int End)
     {
@@ -463,6 +482,14 @@ internal sealed partial class MarkdownCanvasLayout
     internal sealed class LinkSelectionInvalidatedException : OperationCanceledException;
 
     internal readonly record struct LinkGlyph(
-        int Start, int LinkStart, MarkdownLinkIcon Icon, Rect SlotBounds, Rect Bounds, CanvasTextLayout? Layout, Vector2 DrawOrigin,
-        bool IsClipped, Color Foreground, bool UsesLinkForeground);
+        int Start,
+        int LinkStart,
+        MarkdownLinkIcon Icon,
+        Rect SlotBounds,
+        Rect Bounds,
+        CanvasTextLayout? Layout,
+        Vector2 DrawOrigin,
+        bool IsClipped,
+        Color Foreground,
+        bool UsesLinkForeground);
 }

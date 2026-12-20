@@ -34,9 +34,8 @@ public sealed record ChartBrush
 {
     private readonly double _opacity = 1;
 
-    private ChartBrush()
-    {
-    }
+    private readonly Point _startPoint;
+    private readonly Point _endPoint = new(0, 1);
 
     /// <summary>Gets the solid color, or null for a gradient or palette reference.</summary>
     public Color? Color { get; private init; }
@@ -49,9 +48,6 @@ public sealed record ChartBrush
 
     /// <summary>Gets the explicit palette. Null uses the target's effective palette.</summary>
     public ChartColorSet? Palette { get; private init; }
-
-    private readonly Point _startPoint;
-    private readonly Point _endPoint = new(0, 1);
 
     /// <summary>Gets the relative gradient origin. Defaults to the top left.</summary>
     public Point StartPoint
@@ -67,9 +63,6 @@ public sealed record ChartBrush
         init => this._endPoint = ValidatePoint(value);
     }
 
-    private static Point ValidatePoint(Point value) =>
-        double.IsFinite(value.X) && double.IsFinite(value.Y) ? value : throw new ArgumentOutOfRangeException(nameof(value));
-
     /// <summary>Gets the opacity multiplier from zero to one, applied to all colors.</summary>
     public double Opacity
     {
@@ -77,11 +70,30 @@ public sealed record ChartBrush
         init => this._opacity = value is >= 0 and <= 1 ? value : throw new ArgumentOutOfRangeException(nameof(value));
     }
 
+    internal Color RepresentativeColor => ChartColorSet.Fade(this.Color ?? this.GradientStops[0].Color, this.Opacity);
+
+    internal bool IsVisible => this.Opacity > 0 && (this.Color is { A: > 0 } || this.GradientStops.Any(static stop => stop.Color.A > 0));
+
+    private ChartBrush()
+    {
+    }
+
+    private static Point ValidatePoint(Point value)
+    {
+        return double.IsFinite(value.X) && double.IsFinite(value.Y) ? value : throw new ArgumentOutOfRangeException(nameof(value));
+    }
+
     /// <summary>Creates a solid brush.</summary>
-    public static ChartBrush Solid(Color color) => new() { Color = color };
+    public static ChartBrush Solid(Color color)
+    {
+        return new() { Color = color };
+    }
 
     /// <summary>Creates a gradient between two colors.</summary>
-    public static ChartBrush LinearGradient(Color start, Color end) => LinearGradient([new(0, start), new(1, end)]);
+    public static ChartBrush LinearGradient(Color start, Color end)
+    {
+        return LinearGradient([new(0, start), new(1, end)]);
+    }
 
     /// <summary>Copies two or more stops in nondecreasing order. Equal offsets form a hard edge.</summary>
     public static ChartBrush LinearGradient(ChartGradientStop[] stops)
@@ -125,10 +137,6 @@ public sealed record ChartBrush
         return brush with { StartPoint = this.StartPoint, EndPoint = this.EndPoint, Opacity = this.Opacity };
     }
 
-    internal Color RepresentativeColor => ChartColorSet.Fade(this.Color ?? this.GradientStops[0].Color, this.Opacity);
-
-    internal bool IsVisible => this.Opacity > 0 && (this.Color is { A: > 0 } || this.GradientStops.Any(static stop => stop.Color.A > 0));
-
     /// <summary>Creates a new WinUI brush on the UI thread using the target's palette and theme.</summary>
     public Brush CreateBrush(ChartColorSet? palette = null, ElementTheme theme = ElementTheme.Default)
     {
@@ -138,12 +146,7 @@ public sealed record ChartBrush
             return new SolidColorBrush(color) { Opacity = brush.Opacity };
         }
 
-        var gradient = new LinearGradientBrush
-        {
-            StartPoint = brush.StartPoint,
-            EndPoint = brush.EndPoint,
-            Opacity = brush.Opacity,
-        };
+        var gradient = new LinearGradientBrush { StartPoint = brush.StartPoint, EndPoint = brush.EndPoint, Opacity = brush.Opacity, };
         foreach (var stop in brush.GradientStops)
         {
             gradient.GradientStops.Add(new GradientStop { Offset = stop.Offset, Color = stop.Color });
@@ -167,12 +170,14 @@ public sealed record ChartBrush
             stops[i] = new CanvasGradientStop { Position = (float)stop.Offset, Color = stop.Color };
         }
 
-        Vector2 Map(Point point) => new((float)(bounds.X + point.X * bounds.Width), (float)(bounds.Y + point.Y * bounds.Height));
+        Vector2 Map(Point point)
+        {
+            return new((float)(bounds.X + point.X * bounds.Width), (float)(bounds.Y + point.Y * bounds.Height));
+        }
+
         return new CanvasLinearGradientBrush(device, stops)
         {
-            StartPoint = Map(this.StartPoint),
-            EndPoint = Map(this.EndPoint),
-            Opacity = (float)(this.Opacity * opacity),
+            StartPoint = Map(this.StartPoint), EndPoint = Map(this.EndPoint), Opacity = (float)(this.Opacity * opacity),
         };
     }
 }

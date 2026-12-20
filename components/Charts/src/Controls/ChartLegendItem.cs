@@ -41,13 +41,22 @@ public sealed partial class ChartLegendItem : INotifyPropertyChanged
     /// <summary>Occurs when a rendered entry changes.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    internal void Update(string name, string? value, Brush? fill, Brush? stroke, ChartPen? pen = null, ChartMarker? marker = null, double fillOpacity = 1)
+    internal void Update(
+        string name,
+        string? value,
+        Brush? fill,
+        Brush? stroke,
+        ChartPen? pen = null,
+        ChartMarker? marker = null,
+        double fillOpacity = 1)
     {
         if (this.Name == name
             && this.ValueText == value
-            && this.Fill == fill && this.FillOpacity == fillOpacity
+            && this.Fill == fill
+            && this.FillOpacity == fillOpacity
             && this.Stroke == stroke
-            && this.Pen == pen && this.Marker == marker)
+            && this.Pen == pen
+            && this.Marker == marker)
         {
             return;
         }

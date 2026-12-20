@@ -37,13 +37,6 @@ public sealed partial class BarItem : DependencyObject, IInlineChartElement
         set => this.SetValue(LabelProperty, value);
     }
 
-    /// <summary>Gets or sets the category key. Provide a unique key at each position to preserve selection across updates.</summary>
-    public string? Key
-    {
-        get => (string?)this.GetValue(KeyProperty);
-        set => this.SetValue(KeyProperty, value);
-    }
-
     /// <summary>Gets or sets the bar value. Omit the value or use NaN to leave a gap.</summary>
     public double Value
     {
@@ -64,6 +57,13 @@ public sealed partial class BarItem : DependencyObject, IInlineChartElement
     {
         get => (ChartAppearance?)this.GetValue(AppearanceProperty);
         set => this.SetValue(AppearanceProperty, value);
+    }
+
+    /// <summary>Gets or sets the category key. Provide a unique key at each position to preserve selection across updates.</summary>
+    public string? Key
+    {
+        get => (string?)this.GetValue(KeyProperty);
+        set => this.SetValue(KeyProperty, value);
     }
 
     Action<InlineChange>? IInlineChartElement.Changed { get; set; }

@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.SankeyChartPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -20,8 +20,6 @@
                 PreviewVerticalAlignment="Stretch">
                 <charts:SankeyChart
                     x:Name="Diagram"
-                    SelectionMode="Single"
-                    SelectionEffect="EmphasizeAndDimOthers"
                     MinHeight="356"
                     AutomationProperties.Name="Visitors by channel, landing page, and outcome"
                     Data="{x:Bind Acquisition}"
@@ -32,6 +30,8 @@
                     NodeLabelPlacement="{x:Bind GetNodePlacement(PlacementBox.SelectedIndex), Mode=OneWay}"
                     NodeSpacing="{x:Bind NodeSpacingSlider.Value, Mode=OneWay}"
                     NodeWidth="{x:Bind NodeWidthSlider.Value, Mode=OneWay}"
+                    SelectionEffect="EmphasizeAndDimOthers"
+                    SelectionMode="Single"
                     ValueFormat="N0">
                     <charts:SankeyChart.NodeLabel>
                         <charts:ChartLabel Mode="{x:Bind GetLabelMode(LabelsSwitch.IsOn), Mode=OneWay}" />
@@ -42,10 +42,8 @@
                 </charts:SankeyChart>
                 <sample:ExampleCard.SampleControls>
                     <StackPanel Spacing="8">
-                        <TextBlock
-                            x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyRouteHint"
-                            Style="{StaticResource ChartsDescriptionStyle}" />
-                        <!-- Reserve four lines and allow larger text to scroll without moving the plot. -->
+                        <TextBlock x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyRouteHint" Style="{StaticResource ChartsDescriptionStyle}" />
+                        <!--  Reserve four lines and allow larger text to scroll without moving the plot.  -->
                         <ScrollViewer
                             Height="80"
                             HorizontalScrollBarVisibility="Disabled"
@@ -100,21 +98,15 @@
                             x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyPlacementBox"
                             HorizontalAlignment="Stretch"
                             IsEnabled="{x:Bind LabelsSwitch.IsOn, Mode=OneWay}" />
-                        <ToggleSwitch
-                            x:Name="LinkLabelsSwitch"
-                            x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyLinkLabelsSwitch" />
+                        <ToggleSwitch x:Name="LinkLabelsSwitch" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyLinkLabelsSwitch" />
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
                 <sample:ExampleCard.Options>
                     <demo:ChartSampleOptions Target="{x:Bind Diagram}" />
                 </sample:ExampleCard.Options>
             </sample:ExampleCard>
-            <sample:ExampleCard
-                x:Name="FeedbackExample"
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyFeedbackExample">
-                <examples:SankeyFeedbackExample
-                    Placement="{x:Bind GetFeedbackPlacement(FeedbackPlacementBox.SelectedIndex), Mode=OneWay}"
-                    Returned="{x:Bind ReturnedSlider.Value, Mode=OneWay}" />
+            <sample:ExampleCard x:Name="FeedbackExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyFeedbackExample">
+                <examples:SankeyFeedbackExample Placement="{x:Bind GetFeedbackPlacement(FeedbackPlacementBox.SelectedIndex), Mode=OneWay}" Returned="{x:Bind ReturnedSlider.Value, Mode=OneWay}" />
                 <sample:ExampleCard.SampleControls>
                     <StackPanel Spacing="8">
                         <ComboBox
@@ -130,14 +122,10 @@
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>
-            <sample:ExampleCard
-                x:Name="EnergyExample"
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyEnergyExample">
+            <sample:ExampleCard x:Name="EnergyExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SankeyEnergyExample">
                 <examples:SankeyEnergyExample />
             </sample:ExampleCard>
-            <sample:ExampleCard
-                x:Name="InlineExample"
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInlineExample">
+            <sample:ExampleCard x:Name="InlineExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInlineExample">
                 <examples:InlineSankeyChartExample ResolvedRequests="{x:Bind Input.Value, Mode=OneWay}" />
                 <sample:ExampleCard.SampleControls>
                     <Slider

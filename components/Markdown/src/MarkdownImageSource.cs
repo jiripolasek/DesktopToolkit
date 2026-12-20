@@ -29,7 +29,8 @@ public sealed record MarkdownImageSource(string? Url, string Label, string Title
 
     internal MarkdownPictureSources PictureSources { get; init; }
 
-    internal double? WidthPercentage => this.Width.AsSpan().TrimEnd().EndsWith("%", StringComparison.Ordinal) ? Length(this.Width, true) : null;
+    internal double? WidthPercentage =>
+        this.Width.AsSpan().TrimEnd().EndsWith("%", StringComparison.Ordinal) ? Length(this.Width, true) : null;
 
     /// <summary>Gets the original shortcode for provider-supplied emoji artwork, or null for a document image.</summary>
     public string? EmojiShortcode { get; internal init; }

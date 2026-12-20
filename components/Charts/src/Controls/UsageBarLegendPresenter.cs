@@ -57,7 +57,8 @@ internal sealed class UsageBarLegendPresenter
                 value = formatter.Apply(new ChartDataPoint(ChartDataPointKind.UsageSegment, context, null, item.Key, null), value);
             }
 
-            entries[index] = new(series[index].Name, this._owner.GetSeriesBrush(index) ?? series[index].IndicatorBrush, value,
+            entries[index] = new(
+                series[index].Name, this._owner.GetSeriesBrush(index) ?? series[index].IndicatorBrush, value,
                 FillOpacity: this._owner.GetSeriesFillOpacity(index));
         }
 
@@ -71,7 +72,8 @@ internal sealed class UsageBarLegendPresenter
         var placement = ResolvePlacement(this._owner);
         var beside = ChartLegend.IsSide(placement);
         var orientation = beside && ChartLegend.GetPlacement(this._owner) != ChartLegendPlacement.Auto
-            ? Orientation.Vertical : Orientation.Horizontal;
+            ? Orientation.Vertical
+            : Orientation.Horizontal;
         this._host.Visibility = this._legend.Update(this._owner.ShowLegend, orientation) ? Visibility.Visible : Visibility.Collapsed;
         Grid.SetRow(
             this._host, placement switch

@@ -21,17 +21,17 @@ internal sealed class RadialGaugePresenter
     private readonly TranslateTransform? _labelOffset;
     private readonly Path _track = CreatePath(PenLineCap.Round);
     private readonly Path _indicator = CreatePath(PenLineCap.Round);
-    private Path? _indicatorOutline;
-    private ChartPen? _indicatorOutlinePen;
     private readonly List<Path> _bandOutlines = [];
-    private Brush? _paletteIndicator;
-    private int _highlightedSeries = -1;
     private readonly Line _needleEdge = new() { StrokeThickness = 6, IsHitTestVisible = false };
     private readonly Line _needle = new() { StrokeThickness = 2, IsHitTestVisible = false };
     private readonly List<Path> _bands = [];
     private readonly List<BandMark> _bandMarks = [];
     private readonly ChartInspectorPresenter _inspector;
     private readonly AccessibilitySettings _accessibility;
+    private Path? _indicatorOutline;
+    private ChartPen? _indicatorOutlinePen;
+    private Brush? _paletteIndicator;
+    private int _highlightedSeries = -1;
     private SolidColorBrush? _activeBandBrush;
     private Point _center;
     private double _radius;
@@ -67,8 +67,9 @@ internal sealed class RadialGaugePresenter
         plot.SizeChanged += this.OnSizeChanged;
         this._inspector = new ChartInspectorPresenter(
             owner, plot, popup, () => this._bandMarks.Count + 1, this.HitTest, this.ReadItem, readContext: this.ReadContext,
-            series: new(owner, () => owner.Bands.Count + 1, this.HighlightSeries,
-                (hit, _) => hit == 0 ? 0 : this._bandMarks[hit - 1].Index + 1), markHitTest: this.HitTestMark);
+            series: new(
+                owner, () => owner.Bands.Count + 1, this.HighlightSeries, (hit, _) => hit == 0 ? 0 : this._bandMarks[hit - 1].Index + 1),
+            markHitTest: this.HitTestMark);
     }
 
     public void Detach()
@@ -131,10 +132,14 @@ internal sealed class RadialGaugePresenter
             var dx = position == ChartLabelPosition.Left ? -1 : position == ChartLabelPosition.Right ? 1 : 0;
             var dy = position == ChartLabelPosition.Above ? -1 : position == ChartLabelPosition.Below ? 1 : 0;
             var offset = Math.Max(0, this._radius - this._thickness / 2) / 3;
-            this._labelOffset.X = centeredLabels is null ? 0 : Math.Clamp(this._center.X - centeredLabels.ActualWidth / 2 + dx * offset,
-                0, Math.Max(0, width - centeredLabels.ActualWidth));
-            this._labelOffset.Y = centeredLabels is null ? 0 : Math.Clamp(this._center.Y - centeredLabels.ActualHeight / 2 + dy * offset,
-                0, Math.Max(0, height - centeredLabels.ActualHeight));
+            this._labelOffset.X = centeredLabels is null
+                ? 0
+                : Math.Clamp(
+                    this._center.X - centeredLabels.ActualWidth / 2 + dx * offset, 0, Math.Max(0, width - centeredLabels.ActualWidth));
+            this._labelOffset.Y = centeredLabels is null
+                ? 0
+                : Math.Clamp(
+                    this._center.Y - centeredLabels.ActualHeight / 2 + dy * offset, 0, Math.Max(0, height - centeredLabels.ActualHeight));
         }
 
         this._track.Stroke = this._owner.TrackBrush ?? this._owner.BorderBrush;
@@ -194,8 +199,10 @@ internal sealed class RadialGaugePresenter
         var onTrack = this._owner.BandPlacement == RadialGaugeBandPlacement.Track && this._bands.Count > 0;
         var mode = this._owner.IndicatorMode;
         var progressRadius = onTrack ? this._radius - this._thickness / 2 - 5 : this._radius;
-        var drawProgress = position > 0 && progressRadius > 0 && mode != RadialGaugeIndicatorMode.Needle
-            && (!onTrack || mode != RadialGaugeIndicatorMode.Auto);
+        var drawProgress = position > 0
+                           && progressRadius > 0
+                           && mode != RadialGaugeIndicatorMode.Needle
+                           && (!onTrack || mode != RadialGaugeIndicatorMode.Auto);
         if (onTrack)
         {
             this._indicator.StrokeThickness = Math.Min(4, this._thickness);
@@ -209,14 +216,17 @@ internal sealed class RadialGaugePresenter
         {
             this._indicator.ClearValue(Shape.StrokeProperty);
         }
+
         this._indicator.Data = drawProgress ? this.CreateValueArc(progressRadius, 0, position) : null;
         this._needle.Stroke = this._owner.Foreground;
         this._needle.StrokeThickness = !drawProgress && this._indicatorOutline is not null ? 3 : 2;
         if (this._indicatorOutline is not null)
         {
             var arc = drawProgress ? this.CreateValueArc(progressRadius, 0, position) : null;
-            ChartStrokeOutline.Apply(this._indicatorOutline, arc, this._indicator.StrokeThickness, this._indicatorOutlinePen, onTrack ? 1.5 : 2);
+            ChartStrokeOutline.Apply(
+                this._indicatorOutline, arc, this._indicator.StrokeThickness, this._indicatorOutlinePen, onTrack ? 1.5 : 2);
         }
+
         var extension = this._thickness / 2 + 2;
         var arcPosition = this.MapDirection(position);
         var inner = this.AtPosition(Math.Max(0, this._radius - extension), arcPosition);
@@ -231,7 +241,7 @@ internal sealed class RadialGaugePresenter
         if (onTrack && this._accessibility.HighContrast || !drawProgress && this._indicatorOutline is not null)
         {
             this._needleEdge.Stroke = this._accessibility.HighContrast
-                ? new SolidColorBrush(new Windows.UI.ViewManagement.UISettings().UIElementColor(Windows.UI.ViewManagement.UIElementType.Window))
+                ? new SolidColorBrush(new UISettings().UIElementColor(UIElementType.Window))
                 : this._indicatorOutline!.Stroke;
             this._needleEdge.X1 = inner.X;
             this._needleEdge.Y1 = inner.Y;
@@ -259,7 +269,9 @@ internal sealed class RadialGaugePresenter
 
     private Brush? GetIndicatorBrush()
     {
-        if (this._owner.IndicatorColorMode != GaugeIndicatorColorMode.ActiveBand || this._accessibility.HighContrast || this._owner.GetActiveBand() is not { } band)
+        if (this._owner.IndicatorColorMode != GaugeIndicatorColorMode.ActiveBand
+            || this._accessibility.HighContrast
+            || this._owner.GetActiveBand() is not { } band)
         {
             return this._owner.IndicatorBrush ?? this._paletteIndicator ?? (this._indicator.Style is null ? this._owner.Foreground : null);
         }
@@ -326,14 +338,16 @@ internal sealed class RadialGaugePresenter
             var gap = Math.Min(1 / (this._sweep * this._bandRadius), (end - start) / 4);
             var path = CreatePath(PenLineCap.Flat);
             var style = ChartPalette.Resolve(this._owner, band.Appearance);
-            path.Stroke = highContrast ? this._owner.Foreground
-                : style.Fill is { } fill ? fill.CreateBrush(style.Palette ?? palette, this._owner.ActualTheme)
-                : style.FillColor is { } color ? new SolidColorBrush(color)
-                : (style.Palette ?? palette)?.CreateBrush(style.PaletteIndex ?? index, this._owner.ActualTheme) ?? new SolidColorBrush(band.Color);
+            path.Stroke = highContrast ? this._owner.Foreground :
+                style.Fill is { } fill ? fill.CreateBrush(style.Palette ?? palette, this._owner.ActualTheme) :
+                style.FillColor is { } color ? new SolidColorBrush(color) :
+                (style.Palette ?? palette)?.CreateBrush(style.PaletteIndex ?? index, this._owner.ActualTheme)
+                ?? new SolidColorBrush(band.Color);
             if (!highContrast)
             {
                 path.Stroke = style.Fade(path.Stroke);
             }
+
             path.StrokeThickness = this._hollowWidth > 0 ? Math.Min(this._hollowWidth, this._bandThickness / 3) : this._bandThickness;
             path.Data = this.CreateValueArc(this._bandRadius, start + gap, end - gap, band: true);
             if (highContrast && this._bands.Count % 2 != 0)
@@ -346,8 +360,9 @@ internal sealed class RadialGaugePresenter
             if (selected is not null || outline.Brush is not null || pen is not null)
             {
                 var border = CreatePath(PenLineCap.Flat);
-                border.Stroke = selected ?? pen?.Brush?.CreateBrush(style.Palette ?? palette, this._owner.ActualTheme)
-                    ?? (pen?.Color is { } edge ? new SolidColorBrush(edge) : outline.Brush ?? this._owner.Foreground);
+                border.Stroke = selected
+                                ?? pen?.Brush?.CreateBrush(style.Palette ?? palette, this._owner.ActualTheme)
+                                ?? (pen?.Color is { } edge ? new SolidColorBrush(edge) : outline.Brush ?? this._owner.Foreground);
                 var arc = this.CreateValueArc(this._bandRadius, start + gap, end - gap, band: true);
                 var edgePen = selected is null ? pen : ChartSelection.Pen(this._owner, highContrast);
                 var thickness = selected is not null ? 1.5 : outline.Width > 0 ? outline.Width : 1;
@@ -369,9 +384,12 @@ internal sealed class RadialGaugePresenter
     }
 
     // The full gauge body exposes the value for inspection and context menus.
-    private int HitTest(Point point) =>
-        this._radius > 0 && new Rect(0, 0, this._plot.ActualWidth, this._plot.ActualHeight).Contains(point)
-            ? Math.Max(0, this.HitTestMark(point)) : -1;
+    private int HitTest(Point point)
+    {
+        return this._radius > 0 && new Rect(0, 0, this._plot.ActualWidth, this._plot.ActualHeight).Contains(point)
+            ? Math.Max(0, this.HitTestMark(point))
+            : -1;
+    }
 
     private int HitTestMark(Point point)
     {
@@ -386,7 +404,8 @@ internal sealed class RadialGaugePresenter
         if (this._needle.Visibility == Visibility.Visible)
         {
             var needle = this.AtPosition(this._radius, this.MapDirection(this.Normalize(this._owner.Value)));
-            if (Math.Abs(distance - this._radius) <= this._thickness / 2 + 3 && distance > 0
+            if (Math.Abs(distance - this._radius) <= this._thickness / 2 + 3
+                && distance > 0
                 && Math.Abs(needle.X - this._center.X - x * this._radius / distance) <= 3
                 && Math.Abs(needle.Y - this._center.Y - y * this._radius / distance) <= 3)
             {
@@ -406,7 +425,8 @@ internal sealed class RadialGaugePresenter
         }
 
         var progressRadius = this._owner.BandPlacement == RadialGaugeBandPlacement.Track && this._bandMarks.Count > 0
-            ? this._radius - this._thickness / 2 - 5 : this._radius;
+            ? this._radius - this._thickness / 2 - 5
+            : this._radius;
         if (this._indicator.Data is null || Math.Abs(distance - progressRadius) > this._indicator.StrokeThickness / 2 + 3)
         {
             return -1;
@@ -449,7 +469,10 @@ internal sealed class RadialGaugePresenter
 
         var band = this._bandMarks[index - 1].Band;
         var label = string.IsNullOrWhiteSpace(band.Label) ? WinUIResourceStrings.Get("ThresholdLabel") : band.Label;
-        return [new(ChartDataPointKind.GaugeBand, new ChartContextValue(label, null, band), this._bandMarks[index - 1].Index, null, band.Key)];
+        return
+        [
+            new(ChartDataPointKind.GaugeBand, new ChartContextValue(label, null, band), this._bandMarks[index - 1].Index, null, band.Key)
+        ];
     }
 
     private double Normalize(double value)

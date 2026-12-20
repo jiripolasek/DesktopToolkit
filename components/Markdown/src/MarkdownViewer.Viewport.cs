@@ -17,19 +17,16 @@ public sealed partial class MarkdownViewer
     public static readonly DependencyProperty ViewportRenderingThresholdProperty = DependencyProperty.Register(
         nameof(ViewportRenderingThreshold), typeof(int), typeof(MarkdownViewer), new PropertyMetadata(0, OnContentChanged));
 
-    private Panel? _surface;
-    private MarkdownEditor? _viewport;
     private readonly TranslateTransform _viewportPlacement = new();
     private readonly List<ScrollAncestor> _scrollAncestors = [];
+
+    private Panel? _surface;
+    private MarkdownEditor? _viewport;
     private (FrameworkElement Host, FrameworkElement Viewport)? _parentScroller;
     private Rect _parentViewport;
     private bool _scrollWithParent;
     private bool _unboundedMeasure;
     private bool _parentMeasureQueued;
-
-    private readonly record struct ScrollAncestor(
-        FrameworkElement Element, DependencyProperty FirstProperty, long FirstToken, DependencyProperty SecondProperty, long SecondToken,
-        double HeightLimit);
 
     /// <summary>Gets or sets the source length at which to force viewport layout. Zero uses automatic virtualization.</summary>
     /// <remarks>Both full and windowed layouts use the same Win2D renderer.</remarks>
@@ -66,7 +63,8 @@ public sealed partial class MarkdownViewer
         // Give the first draw a viewport, including for an empty document.
         desired.Width = Math.Min(width, Math.Max(overlay.Width, content.Height > 0 ? Math.Max(1, content.Width) : width));
         var documentHeight = content.Height > 0 ? content.Height : initialHeight;
-        desired.Height = Math.Min(scrollWithParent ? heightLimit : measureHeight, Math.Max(overlay.Height, documentHeight) + templateHeight);
+        desired.Height = Math.Min(
+            scrollWithParent ? heightLimit : measureHeight, Math.Max(overlay.Height, documentHeight) + templateHeight);
         if (scrollWithParent)
         {
             // Keep the Win2D surface viewport-sized when the document itself fills the page.
@@ -97,7 +95,9 @@ public sealed partial class MarkdownViewer
         if (this._unboundedMeasure)
         {
             FrameworkElement? scrollPresenter = null;
-            for (var parent = VisualTreeHelper.GetParent(this); parent is FrameworkElement element; parent = VisualTreeHelper.GetParent(parent))
+            for (var parent = VisualTreeHelper.GetParent(this);
+                 parent is FrameworkElement element;
+                 parent = VisualTreeHelper.GetParent(parent))
             {
                 var measuredLimit = GetAncestorHeightLimit(element);
                 var canScroll = false;
@@ -107,14 +107,15 @@ public sealed partial class MarkdownViewer
                         scrollPresenter = element;
                         continue;
                     case ScrollViewer scroller:
-                        this.ObserveScrollAncestor(scroller, ref observed, ScrollViewer.VerticalScrollModeProperty,
+                        this.ObserveScrollAncestor(
+                            scroller, ref observed, ScrollViewer.VerticalScrollModeProperty,
                             ScrollViewer.VerticalScrollBarVisibilityProperty, measuredLimit);
                         canScroll = scroller.VerticalScrollMode != ScrollMode.Disabled
                                     && scroller.VerticalScrollBarVisibility != ScrollBarVisibility.Disabled;
                         break;
                     case ScrollView scroller:
-                        this.ObserveScrollAncestor(scroller, ref observed, ScrollView.VerticalScrollModeProperty,
-                            MaxHeightProperty, measuredLimit);
+                        this.ObserveScrollAncestor(
+                            scroller, ref observed, ScrollView.VerticalScrollModeProperty, MaxHeightProperty, measuredLimit);
                         canScroll = scroller.VerticalScrollMode != ScrollingScrollMode.Disabled;
                         break;
                     case var _ when scrollPresenter is not null:
@@ -153,7 +154,11 @@ public sealed partial class MarkdownViewer
     }
 
     private void ObserveScrollAncestor(
-        FrameworkElement element, ref int index, DependencyProperty first, DependencyProperty second, double heightLimit)
+        FrameworkElement element,
+        ref int index,
+        DependencyProperty first,
+        DependencyProperty second,
+        double heightLimit)
     {
         if (!this.IsLoaded)
         {
@@ -196,7 +201,10 @@ public sealed partial class MarkdownViewer
         }
     }
 
-    private void OnScrollAncestorChanged(DependencyObject sender, DependencyProperty property) => this.InvalidateMeasure();
+    private void OnScrollAncestorChanged(DependencyObject sender, DependencyProperty property)
+    {
+        this.InvalidateMeasure();
+    }
 
     private void OnScrollAncestorLayoutUpdated(object? sender, object args)
     {
@@ -259,8 +267,9 @@ public sealed partial class MarkdownViewer
     private void OnEffectiveViewportChanged(FrameworkElement sender, EffectiveViewportChangedEventArgs args)
     {
         this._parentViewport = args.EffectiveViewport;
-        if (this._scrollWithParent && this._viewport is { } viewport
-                                   && Math.Abs(viewport.Height - this.GetDrawingHeight(sender.ActualHeight, viewport.Height)) >= .5)
+        if (this._scrollWithParent
+            && this._viewport is { } viewport
+            && Math.Abs(viewport.Height - this.GetDrawingHeight(sender.ActualHeight, viewport.Height)) >= .5)
         {
             this.InvalidateMeasure();
         }
@@ -289,8 +298,9 @@ public sealed partial class MarkdownViewer
             return;
         }
 
-        if (documentNavigation && this._parentScroller is { Host: ScrollViewer { BringIntoViewOnFocusChange: false } scroller, Viewport: var viewport }
-                               && options.TargetRect is { } target)
+        if (documentNavigation
+            && this._parentScroller is { Host: ScrollViewer { BringIntoViewOnFocusChange: false } scroller, Viewport: var viewport }
+            && options.TargetRect is { } target)
         {
             scroller.UpdateLayout();
             if (this._surface != surface || this._parentScroller?.Host != scroller)
@@ -388,4 +398,12 @@ public sealed partial class MarkdownViewer
         this._surface?.Children.Remove(viewport);
         this._surface = null;
     }
+
+    private readonly record struct ScrollAncestor(
+        FrameworkElement Element,
+        DependencyProperty FirstProperty,
+        long FirstToken,
+        DependencyProperty SecondProperty,
+        long SecondToken,
+        double HeightLimit);
 }

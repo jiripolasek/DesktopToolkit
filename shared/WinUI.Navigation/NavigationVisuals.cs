@@ -17,8 +17,11 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 internal static class NavigationVisuals
 {
     internal static bool HasNavigationModifier() =>
-        IsKeyDown(VirtualKey.Menu) || IsKeyDown(VirtualKey.Control) || IsKeyDown(VirtualKey.Shift) ||
-        IsKeyDown(VirtualKey.LeftWindows) || IsKeyDown(VirtualKey.RightWindows);
+        IsKeyDown(VirtualKey.Menu)
+        || IsKeyDown(VirtualKey.Control)
+        || IsKeyDown(VirtualKey.Shift)
+        || IsKeyDown(VirtualKey.LeftWindows)
+        || IsKeyDown(VirtualKey.RightWindows);
 
     internal static bool IsKeyDown(VirtualKey key) =>
         (InputKeyboardSource.GetKeyStateForCurrentThread(key) & CoreVirtualKeyStates.Down) != 0;
@@ -66,7 +69,8 @@ internal static class NavigationVisuals
         return null;
     }
 
-    internal static T? FindDescendant<T>(DependencyObject root, string name) where T : FrameworkElement
+    internal static T? FindDescendant<T>(DependencyObject root, string name)
+        where T : FrameworkElement
     {
         if (root is T element && element.Name == name)
         {

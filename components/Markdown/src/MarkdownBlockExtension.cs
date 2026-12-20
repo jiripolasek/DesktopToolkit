@@ -178,11 +178,11 @@ public sealed class MarkdownBlockExtension
 /// <summary>Implemented by a fenced code element that can update in place as the user edits its source.</summary>
 public interface IMarkdownCodePreview
 {
-    /// <summary>Gets whether the viewer should show this preview in place of the code, keeping its header.</summary>
-    bool HasPreview { get; }
-
     /// <summary>Raised when the preview becomes available or the viewer should show the source again.</summary>
     event EventHandler? PreviewChanged;
+
+    /// <summary>Gets whether the viewer should show this preview in place of the code, keeping its header.</summary>
+    bool HasPreview { get; }
 
     /// <summary>Updates the element for a new revision of the same fence.</summary>
     /// <param name="context">The edited block and its current source.</param>
@@ -238,15 +238,9 @@ internal sealed class MarkdownExtensionRegistry
 
     internal IReadOnlyList<MarkdownLinkTokenPattern> LinkTokenPatterns { get; }
 
-    internal static MarkdownExtensionRegistry? Create(
-        IReadOnlyList<MarkdownBlockExtension> extensions, IReadOnlyDictionary<string, MarkdownInlineToken> tokens,
-        IReadOnlyList<MarkdownLinkTokenPattern> patterns)
-    {
-        return extensions.Count == 0 && tokens.Count == 0 && patterns.Count == 0 ? null : new(extensions, tokens, patterns);
-    }
-
     private MarkdownExtensionRegistry(
-        IReadOnlyList<MarkdownBlockExtension> extensions, IReadOnlyDictionary<string, MarkdownInlineToken> tokens,
+        IReadOnlyList<MarkdownBlockExtension> extensions,
+        IReadOnlyDictionary<string, MarkdownInlineToken> tokens,
         IReadOnlyList<MarkdownLinkTokenPattern> patterns)
     {
         this.Tokens = tokens;
@@ -264,6 +258,14 @@ internal sealed class MarkdownExtensionRegistry
         this.Entries = Array.AsReadOnly(entries);
         this._structural = entries.Where(e => e.Syntax.Match is not null).ToArray();
         this.Grammar = entries.Where(e => e.Syntax.Match is null).OrderByDescending(e => e.Syntax.Marker.Length).ToArray();
+    }
+
+    internal static MarkdownExtensionRegistry? Create(
+        IReadOnlyList<MarkdownBlockExtension> extensions,
+        IReadOnlyDictionary<string, MarkdownInlineToken> tokens,
+        IReadOnlyList<MarkdownLinkTokenPattern> patterns)
+    {
+        return extensions.Count == 0 && tokens.Count == 0 && patterns.Count == 0 ? null : new(extensions, tokens, patterns);
     }
 
     internal MarkdownPipeline Pipeline(MarkdownFeatures features)

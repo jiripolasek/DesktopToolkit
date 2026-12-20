@@ -29,17 +29,21 @@ public partial class App
         var labelRange = ReaderPeer(reader).Range(linkStart, linkStart + 1);
         const int underlineAttribute = (int)AutomationTextAttributesEnum.UnderlineStyleAttribute;
         reader.UpdateMousePosition(null);
-        Check(!toggle.IsOn && Equals(labelRange.GetAttributeValue(underlineAttribute), (int)AutomationTextDecorationLineStyle.None),
+        Check(
+            !toggle.IsOn && Equals(labelRange.GetAttributeValue(underlineAttribute), (int)AutomationTextDecorationLineStyle.None),
             "The Gallery did not start with the link underline hidden.");
         toggle.IsOn = true;
-        Check(ReferenceEquals(reader.Layout, layout)
-              && Equals(labelRange.GetAttributeValue(underlineAttribute), (int)AutomationTextDecorationLineStyle.Dash),
+        Check(
+            ReferenceEquals(reader.Layout, layout)
+            && Equals(labelRange.GetAttributeValue(underlineAttribute), (int)AutomationTextDecorationLineStyle.Dash),
             "The Gallery switch did not restore the resting underline without reflow.");
         toggle.IsOn = false;
-        Check(Equals(labelRange.GetAttributeValue(underlineAttribute), (int)AutomationTextDecorationLineStyle.None),
+        Check(
+            Equals(labelRange.GetAttributeValue(underlineAttribute), (int)AutomationTextDecorationLineStyle.None),
             "The Gallery switch did not hide the resting underline again.");
         Check(
-            boxes[0].LinkGlyphs is [var registryIcon] && boxes[1].LinkGlyphs is [var webIcon]
+            boxes[0].LinkGlyphs is [var registryIcon]
+            && boxes[1].LinkGlyphs is [var webIcon]
             && registryIcon.Icon.Glyph != webIcon.Icon.Glyph
             && registryIcon.Icon.Placement == MarkdownLinkIconPlacement.BeforeLabel
             && webIcon.Icon.Placement == MarkdownLinkIconPlacement.AfterLabel
@@ -48,16 +52,19 @@ public partial class App
             "The sample did not display a small, muted trailing icon for web links.");
         var imageIcons = boxes[2].LinkGlyphs.Select(glyph => glyph.Icon.Image).OfType<MarkdownImageSource>().ToArray();
         Check(imageIcons.Length == 2, "The Gallery did not set a bitmap and SVG icon.");
-        Check(boxes[3].Part.Text == "Last check for Contoso settings returned Ready."
-              && boxes[3].Part.Runs.Count(r => r.Token is not null) == 2 && boxes[3].LinkGlyphs.Length == 0,
-            "The Gallery lost its tokens or decorated them as ordinary links.");
+        Check(
+            boxes[3].Part.Text == "Last check for Contoso settings returned Ready."
+            && boxes[3].Part.Runs.Count(r => r.Token is not null) == 2
+            && boxes[3].LinkGlyphs.Length == 0, "The Gallery lost its tokens or decorated them as ordinary links.");
         var review = boxes[4].Part;
         var person = review.Runs.Single(run => run.Text == "Maya Chen");
         var start = review.Start + person.Start;
         var end = start + person.Text.Length;
-        Check(person.Token?.Style?.Icon?.Glyph == "\uE77B"
-              && review.Markup.Any(mark => mark.ActivationAddress == "person:maya") && boxes[4].LinkGlyphs.Length == 0
-              && review.Runs.Any(run => run.Text == "Logo.svg" && run.Token?.Style?.Icon?.Image is not null),
+        Check(
+            person.Token?.Style?.Icon?.Glyph == "\uE77B"
+            && review.Markup.Any(mark => mark.ActivationAddress == "person:maya")
+            && boxes[4].LinkGlyphs.Length == 0
+            && review.Runs.Any(run => run.Text == "Logo.svg" && run.Token?.Style?.Icon?.Image is not null),
             "The Gallery did not convert the person link to one actionable badge.");
         if (!layout.Ink.IsHighContrast)
         {
@@ -66,12 +73,14 @@ public partial class App
             using var selected = RenderLinkSample(reader, _ => null, new(start, end));
             var area = layout.Rectangles(start, end).Single();
             var pixels = normal.GetPixelColors((int)area.Left, (int)area.Top, (int)area.Width, (int)area.Height);
-            Check(pixels.Contains(green) && pixels.Any(color => color.R > 235 && color.G > 235 && color.B > 235)
-                  && !selected.GetPixelColors().Contains(green),
-                "The badge lost its green fill, light text or selection colors.");
+            Check(
+                pixels.Contains(green)
+                && pixels.Any(color => color.R > 235 && color.G > 235 && color.B > 235)
+                && !selected.GetPixelColors().Contains(green), "The badge lost its green fill, light text or selection colors.");
         }
 
-        await WaitFor(() => imageIcons.All(image => reader.LoadedLinkIcon(image) is not null),
+        await WaitFor(
+            () => imageIcons.All(image => reader.LoadedLinkIcon(image) is not null),
             () => "The Gallery did not load its embedded link artwork.");
 
         var web = LinkMenu(boxes[1].Part);
@@ -89,12 +98,15 @@ public partial class App
             () => "The sample did not preview the decoded registry key.");
 
         reader.Session.Select(start, end);
-        Check(reader.ContextMenuAt(default, keyboard: true)!.Items.OfType<MenuFlyoutItem>().Any(item => item.Text == "View profile"),
+        Check(
+            reader.ContextMenuAt(default, keyboard: true)!.Items.OfType<MenuFlyoutItem>().Any(item => item.Text == "View profile"),
             "The person badge did not offer a profile command.");
         var personNode = ReaderPeer(reader).Nodes.Single(node => node.GetName() == "Maya Chen");
-        Check(personNode.GetHelpText().Contains("Product designer", StringComparison.Ordinal), "The profile had no accessible description.");
+        Check(
+            personNode.GetHelpText().Contains("Product designer", StringComparison.Ordinal), "The profile had no accessible description.");
         personNode.Invoke();
-        await WaitFor(() => Visuals<TextBlock>(sample).Any(text =>
+        await WaitFor(
+            () => Visuals<TextBlock>(sample).Any(text =>
                 text.Visibility == Visibility.Visible && text.Text == "Maya Chen\nProduct designer at Contoso"),
             () => "The person badge did not preview the profile.");
 
@@ -158,24 +170,28 @@ public partial class App
 
         await WaitFor(() => invocations == 2, () => "The host link actions were not invoked.");
         Check(
-            offered.Kind == MarkdownResourceKind.Link && offered.Address == "key" && offered.DocumentUri == viewer.DocumentUri
-            && offered.ResolvedUri == destination && text == label,
-            $"The host received '{offered.ResolvedUri}' and '{text}'.");
+            offered.Kind == MarkdownResourceKind.Link
+            && offered.Address == "key"
+            && offered.DocumentUri == viewer.DocumentUri
+            && offered.ResolvedUri == destination
+            && text == label, $"The host received '{offered.ResolvedUri}' and '{text}'.");
         reader.Session.Select(part.Start, part.Start);
-        Check(!reader.ContextMenuAt(point, keyboard: true)!.Items.OfType<MenuFlyoutItem>().Any(item => item.Text == "Copy registry path"),
+        Check(
+            !reader.ContextMenuAt(point, keyboard: true)!.Items.OfType<MenuFlyoutItem>().Any(item => item.Text == "Copy registry path"),
             "The host link item appeared in a plain text context menu.");
 
         viewer.Text = "[Contoso settings](key)";
         await WaitForReader(viewer);
         var linkBox = reader.Layout!.Boxes.Single();
         var blank = new Point(linkBox.Origin.X + linkBox.Layout.LayoutBounds.Right + 40, point.Y);
-        Check(reader.ContextMenuAt(blank)!.Items.All(item => AutomationProperties.GetAutomationId(item) != "CanvasOpenLink")
-              && menuRequests == 2,
-            "Blank space to the right of a link opened its context actions.");
+        Check(
+            reader.ContextMenuAt(blank)!.Items.All(item => AutomationProperties.GetAutomationId(item) != "CanvasOpenLink")
+            && menuRequests == 2, "Blank space to the right of a link opened its context actions.");
 
         options.AddLinkContextMenuItems = (_, _, _) => throw new InvalidOperationException();
-        Check(reader.ContextMenuAt(point)!.Items.Any(item => AutomationProperties.GetAutomationId(item) == "CanvasOpenLink")
-              && viewer.Diagnostics.Any(d => d.Operation == nameof(MarkdownConfiguration.AddLinkContextMenuItems)),
+        Check(
+            reader.ContextMenuAt(point)!.Items.Any(item => AutomationProperties.GetAutomationId(item) == "CanvasOpenLink")
+            && viewer.Diagnostics.Any(d => d.Operation == nameof(MarkdownConfiguration.AddLinkContextMenuItems)),
             "A failed menu callback did not preserve the built-in actions.");
 
         options.AddLinkContextMenuItems = (_, _, _) => menuRequests++;
@@ -185,9 +201,9 @@ public partial class App
             return destination;
         };
         await WaitForReader(viewer);
-        Check(reader.ContextMenuAt(point)!.Items.Any(item => AutomationProperties.GetAutomationId(item) == "CanvasOpenLink")
-              && menuRequests == 2,
-            "Link resolution invoked a menu callback that the host had removed.");
+        Check(
+            reader.ContextMenuAt(point)!.Items.Any(item => AutomationProperties.GetAutomationId(item) == "CanvasOpenLink")
+            && menuRequests == 2, "Link resolution invoked a menu callback that the host had removed.");
 
         options.ResolveResource = null;
         options.AddLinkContextMenuItems = (_, _, items) =>
@@ -196,7 +212,8 @@ public partial class App
             options.AddLinkContextMenuItems = null;
         };
         await WaitForReader(viewer);
-        Check(reader.ContextMenuAt(point)!.Items.OfType<MenuFlyoutItem>().All(item => item.Text != "Stale action"),
+        Check(
+            reader.ContextMenuAt(point)!.Items.OfType<MenuFlyoutItem>().All(item => item.Text != "Stale action"),
             "An action from a superseded callback remained in the menu.");
     }
 
@@ -220,33 +237,31 @@ public partial class App
         var plainHeight = baseline.Layout.LayoutBounds.Height;
         var snapshot = viewer.Document;
         var plainText = baseline.Part.Text;
-        options.LinkIcons = new Dictionary<string, MarkdownLinkIcon>
-        {
-            ["registry:"] = new("\uE713"),
-            ["REGISTRY:hkcu"] = new("\uE8A7"),
-        };
-        await WaitFor(
-            () => reader.Layout?.Boxes[0].LinkGlyphs.Length == 1,
-            () => "The viewer did not draw the configured link glyph.");
+        options.LinkIcons = new Dictionary<string, MarkdownLinkIcon> { ["registry:"] = new("\uE713"), ["REGISTRY:hkcu"] = new("\uE8A7"), };
+        await WaitFor(() => reader.Layout?.Boxes[0].LinkGlyphs.Length == 1, () => "The viewer did not draw the configured link glyph.");
 
         var layout = reader.Layout!;
         var box = layout.Boxes[0];
         var glyph = box.LinkGlyphs.Single();
         Check(
-            viewer.Document == snapshot && box.Part.Text == plainText && box.Layout.LayoutBounds.Height == plainHeight
-            && box.Layout.LayoutBounds.Width > plainWidth && layout.Boxes[1].LinkGlyphs.Length == 0
-            && glyph.Icon.Glyph == "\uE8A7",
-            "The icon changed the text, line height or the undecorated link.");
+            viewer.Document == snapshot
+            && box.Part.Text == plainText
+            && box.Layout.LayoutBounds.Height == plainHeight
+            && box.Layout.LayoutBounds.Width > plainWidth
+            && layout.Boxes[1].LinkGlyphs.Length == 0
+            && glyph.Icon.Glyph == "\uE8A7", "The icon changed the text, line height or the undecorated link.");
         var iconPoint = new Point(
             box.Origin.X + glyph.Bounds.X + glyph.Bounds.Width / 2, box.Origin.Y + glyph.Bounds.Y + glyph.Bounds.Height / 2);
-        Check(reader.ContextMenuAt(iconPoint)!.Items.Any(item => AutomationProperties.GetAutomationId(item) == "CanvasOpenLink"),
+        Check(
+            reader.ContextMenuAt(iconPoint)!.Items.Any(item => AutomationProperties.GetAutomationId(item) == "CanvasOpenLink"),
             "The icon did not hit-test as part of the link.");
 
         using (var pixels = RenderLinkSample(reader, _ => null))
         {
             var x = (int)Math.Ceiling(box.Origin.X + glyph.Bounds.Left);
             var y = (int)Math.Ceiling(box.Origin.Y + glyph.Bounds.Top);
-            Check(pixels.GetPixelColors(x, y, (int)glyph.Bounds.Width - 1, (int)glyph.Bounds.Height - 1).Any(pixel => pixel.A > 64),
+            Check(
+                pixels.GetPixelColors(x, y, (int)glyph.Bounds.Width - 1, (int)glyph.Bounds.Height - 1).Any(pixel => pixel.A > 64),
                 "The reserved icon space contained no drawn glyph.");
         }
 
@@ -269,26 +284,26 @@ public partial class App
         var plainImage = reader.Layout!.Boxes[0].Pictures.Single();
         options.LinkIcons = new Dictionary<string, MarkdownLinkIcon>
         {
-            ["registry"] = new("\uE8A7"),
-            ["registry:rtl"] = new("\uE8A7") { Placement = MarkdownLinkIconPlacement.AfterLabel },
+            ["registry"] = new("\uE8A7"), ["registry:rtl"] = new("\uE8A7") { Placement = MarkdownLinkIconPlacement.AfterLabel },
         };
-        await WaitFor(
-            () => reader.Layout?.Boxes[1].LinkGlyphs.Length == 1,
-            () => "The viewer did not decorate a right-to-left link.");
+        await WaitFor(() => reader.Layout?.Boxes[1].LinkGlyphs.Length == 1, () => "The viewer did not decorate a right-to-left link.");
         layout = reader.Layout!;
         var rtlBox = layout.Boxes[1];
         var rtlGlyph = rtlBox.LinkGlyphs.Single();
         var trailing = rtlBox.Layout.GetCaretPosition(rtlGlyph.Start, true);
-        Check(Math.Abs(rtlGlyph.SlotBounds.Left - trailing.X) < .1, "The trailing glyph was placed on the wrong side of the right-to-left label.");
+        Check(
+            Math.Abs(rtlGlyph.SlotBounds.Left - trailing.X) < .1,
+            "The trailing glyph was placed on the wrong side of the right-to-left label.");
         var linkedImage = layout.Boxes[0];
-        Check(linkedImage.LinkGlyphs.Length == 1 && linkedImage.Pictures.Single().Size == plainImage.Size,
+        Check(
+            linkedImage.LinkGlyphs.Length == 1 && linkedImage.Pictures.Single().Size == plainImage.Size,
             "The linked image lost its icon or changed size.");
         var pictureBounds = layout.ImageBounds(linkedImage.Part, 0)!.Value;
         var pictureGlyph = linkedImage.LinkGlyphs.Single().SlotBounds;
         Check(
             pictureBounds.Left >= linkedImage.Origin.X + pictureGlyph.Right - .1
-            && layout.CharacterAt(linkedImage, new(linkedImage.Origin.X + pictureGlyph.Left + 1, pictureBounds.Top + 20)) is { Picture: false },
-            "The linked icon and picture hit targets overlapped.");
+            && layout.CharacterAt(linkedImage, new(linkedImage.Origin.X + pictureGlyph.Left + 1, pictureBounds.Top + 20)) is
+                { Picture: false }, "The linked icon and picture hit targets overlapped.");
         using var bitmap = CanvasBitmap.CreateFromColors(linkedImage.Layout.Device, [Microsoft.UI.Colors.Magenta], 1, 1);
         using var imagePixels = RenderLinkSample(reader, _ => bitmap);
         var imagePixel = imagePixels.GetPixelColors((int)pictureBounds.Right - 2, (int)pictureBounds.Top + 20, 1, 1).Single();
@@ -299,8 +314,9 @@ public partial class App
         var glyphWidth = (int)Math.Floor(pictureGlyph.Width) - 1;
         var glyphHeight = (int)Math.Floor(pictureGlyph.Height) - 1;
         var normalGlyph = imagePixels.GetPixelColors(glyphX, glyphY, glyphWidth, glyphHeight);
-        Check(normalGlyph.Any(color => color.A > 0)
-              && normalGlyph.SequenceEqual(selectedPixels.GetPixelColors(glyphX, glyphY, glyphWidth, glyphHeight)),
+        Check(
+            normalGlyph.Any(color => color.A > 0)
+            && normalGlyph.SequenceEqual(selectedPixels.GetPixelColors(glyphX, glyphY, glyphWidth, glyphHeight)),
             "An image-only selection changed its link icon foreground outside the highlight.");
     }
 
@@ -311,14 +327,14 @@ public partial class App
         var viewer = new MarkdownViewer
         {
             Text = """
-                [MMMM](https://github.com/example/project/issues/42)
+                   [MMMM](https://github.com/example/project/issues/42)
 
-                [MMMM](https://github.com/example/project/pull/42)
+                   [MMMM](https://github.com/example/project/pull/42)
 
-                [MMMM](https://github.com/example/project/wiki)
+                   [MMMM](https://github.com/example/project/wiki)
 
-                [MMMM](https://github.com/example/project/issues/43)
-                """,
+                   [MMMM](https://github.com/example/project/issues/43)
+                   """,
             Width = 400,
             FontSize = 24,
             Configuration = new MarkdownConfiguration
@@ -336,9 +352,10 @@ public partial class App
         var reader = await WaitForReader(viewer);
         var boxes = reader.Layout!.Boxes;
         Check(
-            boxes[0].LinkGlyphs.Single().Icon == trailingIcon && boxes[1].LinkGlyphs.Single().Icon == leadingIcon
-            && boxes[2].LinkGlyphs.Single().Icon.Glyph == "\uE8A7" && boxes[3].LinkGlyphs.Length == 0,
-            "The destination patterns did not select the expected icons or override the prefix rule.");
+            boxes[0].LinkGlyphs.Single().Icon == trailingIcon
+            && boxes[1].LinkGlyphs.Single().Icon == leadingIcon
+            && boxes[2].LinkGlyphs.Single().Icon.Glyph == "\uE8A7"
+            && boxes[3].LinkGlyphs.Length == 0, "The destination patterns did not select the expected icons or override the prefix rule.");
 
         using var pixels = RenderLinkSample(reader, _ => null);
         CheckDecoration(boxes[0], after: true);
@@ -373,15 +390,19 @@ public partial class App
 
             var iconPoint = new Point(
                 box.Origin.X + glyph.Bounds.X + glyph.Bounds.Width / 2, box.Origin.Y + glyph.Bounds.Y + glyph.Bounds.Height / 2);
-            Check(reader.ContextMenuAt(iconPoint)!.Items.Any(item => AutomationProperties.GetAutomationId(item) == "CanvasOpenLink"),
+            Check(
+                reader.ContextMenuAt(iconPoint)!.Items.Any(item => AutomationProperties.GetAutomationId(item) == "CanvasOpenLink"),
                 "The icon did not hit-test as part of the link.");
         }
     }
 
     private static CanvasRenderTarget RenderLinkSample(
-        MarkdownEditor reader, Func<MarkdownImageSource, CanvasBitmap?> image, CanvasSelection selection = default,
+        MarkdownEditor reader,
+        Func<MarkdownImageSource, CanvasBitmap?> image,
+        CanvasSelection selection = default,
         Func<MarkdownImageSource, double, (CanvasBitmap Bitmap, Size Intrinsic)?>? linkIconBitmap = null,
-        MarkdownCanvasLayout.LinkHover? hover = null, float dpi = 96)
+        MarkdownCanvasLayout.LinkHover? hover = null,
+        float dpi = 96)
     {
         var current = reader.Layout!;
         var pixels = new CanvasRenderTarget(
@@ -395,18 +416,18 @@ public partial class App
 
     private async Task ViewerAlignsLinkUnderlines()
     {
-        foreach (var (family, size, label) in new[]
-                 {
-                     ("Segoe UI Variable Text", 16, "MMMMMMMM"),
-                     ("Cambria", 30, "**MMMMMMMM**"),
-                 })
+        foreach (var (family, size, label) in new[] { ("Segoe UI Variable Text", 16, "MMMMMMMM"), ("Cambria", 30, "**MMMMMMMM**"), })
         {
             var style = new MarkdownLinkStyle { Underline = MarkdownLinkUnderline.Dashed, HoverUnderline = MarkdownLinkUnderline.Solid };
             var configuration = new MarkdownConfiguration { LinkStyle = style };
             var viewer = new MarkdownViewer
             {
-                Configuration = configuration, Text = $"[{label}](item:1)", FontFamily = new FontFamily(family), FontSize = size,
-                Width = 380, Height = 145,
+                Configuration = configuration,
+                Text = $"[{label}](item:1)",
+                FontFamily = new FontFamily(family),
+                FontSize = size,
+                Width = 380,
+                Height = 145,
             };
             this._window.Content = viewer;
             var reader = await WaitForReader(viewer);
@@ -423,7 +444,8 @@ public partial class App
                 var solidCenter = UnderlineCenter(solid, box, dpi);
                 var dashedCenter = UnderlineCenter(dashed, box, dpi);
                 var dottedCenter = UnderlineCenter(dotted, box, dpi);
-                Check(Math.Abs(solidCenter - dashedCenter) <= 1 && Math.Abs(solidCenter - dottedCenter) <= 1,
+                Check(
+                    Math.Abs(solidCenter - dashedCenter) <= 1 && Math.Abs(solidCenter - dottedCenter) <= 1,
                     $"Underlines for {family} at {dpi} DPI were centered at solid {solidCenter:F2}, dashed {dashedCenter:F2}, dotted {dottedCenter:F2}.");
             }
         }
@@ -459,11 +481,17 @@ public partial class App
         var iconColor = Microsoft.UI.Colors.Gray;
         var patterns = new MarkdownLinkStylePattern[]
         {
-            new("ACTION:?", new() { Underline = MarkdownLinkUnderline.Dashed, HoverUnderline = MarkdownLinkUnderline.Solid, HoverForeground = hoverColor }),
+            new(
+                "ACTION:?",
+                new()
+                {
+                    Underline = MarkdownLinkUnderline.Dashed,
+                    HoverUnderline = MarkdownLinkUnderline.Solid,
+                    HoverForeground = hoverColor
+                }),
             new("action:*", new() { Underline = MarkdownLinkUnderline.None }),
             new("note:*", new() { Underline = MarkdownLinkUnderline.None, HoverUnderline = MarkdownLinkUnderline.Dotted }),
-            new("https:*", new() { HoverForeground = hoverColor }),
-            new("inline:*", new() { Underline = MarkdownLinkUnderline.None }),
+            new("https:*", new() { HoverForeground = hoverColor }), new("inline:*", new() { Underline = MarkdownLinkUnderline.None }),
         };
         var configuration = new MarkdownConfiguration
         {
@@ -481,7 +509,10 @@ public partial class App
         var viewer = new MarkdownViewer
         {
             Text = $"[{label}](action:1)\n\n[{label}](note:1)\n\n[{label}](https://example.com)\n\n[MMMM<ins>MMMM</ins>](inline:1)",
-            Width = 440, Height = 320, FontSize = 30, Configuration = configuration,
+            Width = 440,
+            Height = 320,
+            FontSize = 30,
+            Configuration = configuration,
         };
         this._window.Content = viewer;
         var reader = await WaitForReader(viewer);
@@ -494,61 +525,74 @@ public partial class App
         var arrangement = layout.ArrangementVersion;
         reader.UpdateMousePosition(null);
         var automation = new MarkdownCanvasAutomationPeer(reader);
-        int UnderlineAt(MarkdownCanvasLayout.Box box, int at = 0) =>
-            (int)automation.Range(box.Part.Start + at, box.Part.Start + at + 1).GetAttributeValue(40030);
 
-        Check(UnderlineAt(action) == (int)AutomationTextDecorationLineStyle.Dash
-              && UnderlineAt(note) == (int)AutomationTextDecorationLineStyle.None
-              && UnderlineAt(external) == (int)AutomationTextDecorationLineStyle.Single
-              && UnderlineAt(explicitUnderline, 4) == (int)AutomationTextDecorationLineStyle.Single,
+        int UnderlineAt(MarkdownCanvasLayout.Box box, int at = 0)
+        {
+            return (int)automation.Range(box.Part.Start + at, box.Part.Start + at + 1).GetAttributeValue(40030);
+        }
+
+        Check(
+            UnderlineAt(action) == (int)AutomationTextDecorationLineStyle.Dash
+            && UnderlineAt(note) == (int)AutomationTextDecorationLineStyle.None
+            && UnderlineAt(external) == (int)AutomationTextDecorationLineStyle.Single
+            && UnderlineAt(explicitUnderline, 4) == (int)AutomationTextDecorationLineStyle.Single,
             "UI Automation did not report the configured and authored underline styles.");
         const int underlineAttribute = (int)AutomationTextAttributesEnum.UnderlineStyleAttribute;
         const int solid = (int)AutomationTextDecorationLineStyle.Single;
         var mixed = automation.Range(explicitUnderline.Part.Start, explicitUnderline.Part.End);
         var both = automation.Range(external.Part.Start, explicitUnderline.Part.End);
-        Check(Equals(mixed.GetAttributeValue(underlineAttribute), DependencyProperty.UnsetValue)
-              && both.FindAttribute(underlineAttribute, solid, backward: false)?.GetText(-1) == label
-              && both.FindAttribute(underlineAttribute, solid, backward: true)?.GetText(-1) == "MMMM",
+        Check(
+            Equals(mixed.GetAttributeValue(underlineAttribute), DependencyProperty.UnsetValue)
+            && both.FindAttribute(underlineAttribute, solid, backward: false)?.GetText(-1) == label
+            && both.FindAttribute(underlineAttribute, solid, backward: true)?.GetText(-1) == "MMMM",
             "UI Automation did not expose a mixed range or find the first and last solid underlines.");
 
         using var normal = RenderLinkSample(reader, _ => null);
         var dashes = UnderlineColumns(normal, action, 0, label.Length);
-        Check(dashes.Any(pixel => pixel) && dashes.Any(pixel => !pixel)
-              && UnderlineColumns(normal, note, 0, label.Length).All(pixel => !pixel)
-              && UnderlineColumns(normal, external, 0, label.Length).All(pixel => pixel),
+        Check(
+            dashes.Any(pixel => pixel)
+            && dashes.Any(pixel => !pixel)
+            && UnderlineColumns(normal, note, 0, label.Length).All(pixel => !pixel)
+            && UnderlineColumns(normal, external, 0, label.Length).All(pixel => pixel),
             "Normal underlines did not distinguish dashed, hidden, and default links.");
-        Check(UnderlineColumns(normal, explicitUnderline, 0, 4).All(pixel => !pixel)
-              && UnderlineColumns(normal, explicitUnderline, 4, 4).All(pixel => pixel),
+        Check(
+            UnderlineColumns(normal, explicitUnderline, 0, 4).All(pixel => !pixel)
+            && UnderlineColumns(normal, explicitUnderline, 4, 4).All(pixel => pixel),
             "Hiding the link underline also removed the authored underline.");
 
         var actionPointer = LabelPoint(action);
         _ = reader.CursorAt(actionPointer, followLinks: true, out var hoverAction);
         _ = reader.CursorAt(actionPointer, followLinks: false, out var editingHover);
         _ = reader.CursorAt(new Point(action.Bounds.Right - 2, actionPointer.Y), followLinks: true, out var outsideHover);
-        Check(hoverAction is { Start: 0 } && editingHover is null && outsideHover is null,
-            "Hover did not follow hyperlink hit testing.");
+        Check(hoverAction is { Start: 0 } && editingHover is null && outsideHover is null, "Hover did not follow hyperlink hit testing.");
         using var hovered = RenderLinkSample(reader, _ => null, hover: hoverAction);
-        Check(UnderlineColumns(hovered, action, 0, label.Length).All(pixel => pixel)
-              && UnderlineColumns(hovered, note, 0, label.Length).All(pixel => !pixel),
+        Check(
+            UnderlineColumns(hovered, action, 0, label.Length).All(pixel => pixel)
+            && UnderlineColumns(hovered, note, 0, label.Length).All(pixel => !pixel),
             "Hover did not apply the solid underline to only the pointed link.");
         if (!layout.Ink.IsHighContrast)
         {
-            Check(hovered.GetPixelColors().Contains(hoverColor) && GlyphInk(normal, action) == layout.Ink.Link
-                  && GlyphInk(hovered, action) == hoverColor,
+            Check(
+                hovered.GetPixelColors().Contains(hoverColor)
+                && GlyphInk(normal, action) == layout.Ink.Link
+                && GlyphInk(hovered, action) == hoverColor,
                 "The hovered label and its inherited trailing glyph did not use the hover foreground.");
             _ = reader.CursorAt(LabelPoint(external), followLinks: true, out var hoverExternal);
             using var externalHovered = RenderLinkSample(reader, _ => null, hover: hoverExternal);
-            Check(externalHovered.GetPixelColors().Contains(hoverColor) && GlyphInk(externalHovered, external) == iconColor,
+            Check(
+                externalHovered.GetPixelColors().Contains(hoverColor) && GlyphInk(externalHovered, external) == iconColor,
                 "The hover foreground replaced the explicit glyph foreground.");
             using var selected = RenderLinkSample(reader, _ => null, new(action.Part.Start, action.Part.End), hover: hoverAction);
-            Check(!selected.GetPixelColors().Contains(hoverColor) && GlyphInk(selected, action) == layout.Ink.SelectedText,
+            Check(
+                !selected.GetPixelColors().Contains(hoverColor) && GlyphInk(selected, action) == layout.Ink.SelectedText,
                 "Hover color overrode the selection foreground.");
         }
 
         _ = reader.CursorAt(LabelPoint(note), followLinks: true, out var hoverNote);
         using var dotted = RenderLinkSample(reader, _ => null, hover: hoverNote);
         var dots = UnderlineColumns(dotted, note, 0, label.Length);
-        Check(dots.Any(pixel => pixel) && dots.Any(pixel => !pixel) && !dots.SequenceEqual(dashes),
+        Check(
+            dots.Any(pixel => pixel) && dots.Any(pixel => !pixel) && !dots.SequenceEqual(dashes),
             "The previously hidden link did not draw a dotted underline on hover.");
         Check(UnderlineColumns(dotted, action, 0, label.Length).SequenceEqual(dashes), "Hover left the previous link styled.");
 
@@ -557,7 +601,9 @@ public partial class App
         var y = (int)Math.Ceiling(action.Origin.Y + line.Baseline);
         foreach (var drawing in new[] { normal, hovered })
         {
-            Check(drawing.GetPixelColors((int)Math.Ceiling(action.Origin.X + slot.Left + 1), y, (int)slot.Width - 2,
+            Check(
+                drawing.GetPixelColors(
+                    (int)Math.Ceiling(action.Origin.X + slot.Left + 1), y, (int)slot.Width - 2,
                     (int)Math.Floor(action.Origin.Y + slot.Bottom) - y).All(pixel => pixel.A < 8),
                 "A link underline extended into the icon slot.");
         }
@@ -566,35 +612,43 @@ public partial class App
         configuration.ShowLinkUnderlinesAtRest = false;
         using var hiddenAtRest = RenderLinkSample(reader, _ => null);
         using var hiddenThenHovered = RenderLinkSample(reader, _ => null, hover: hoverAction);
-        Check(UnderlineColumns(hiddenAtRest, action, 0, label.Length).All(pixel => !pixel)
-              && UnderlineColumns(hiddenAtRest, external, 0, label.Length).All(pixel => !pixel)
-              && UnderlineColumns(hiddenAtRest, explicitUnderline, 4, 4).All(pixel => pixel)
-              && UnderlineColumns(hiddenThenHovered, action, 0, label.Length).All(pixel => pixel)
-              && UnderlineAt(action) == (int)AutomationTextDecorationLineStyle.None,
+        Check(
+            UnderlineColumns(hiddenAtRest, action, 0, label.Length).All(pixel => !pixel)
+            && UnderlineColumns(hiddenAtRest, external, 0, label.Length).All(pixel => !pixel)
+            && UnderlineColumns(hiddenAtRest, explicitUnderline, 4, 4).All(pixel => pixel)
+            && UnderlineColumns(hiddenThenHovered, action, 0, label.Length).All(pixel => pixel)
+            && UnderlineAt(action) == (int)AutomationTextDecorationLineStyle.None,
             "Hiding resting underlines missed a link, changed authored formatting, or hid the hover underline.");
         configuration.ShowLinkUnderlinesAtRest = true;
         using var restored = RenderLinkSample(reader, _ => null);
-        Check(ReferenceEquals(reader.Layout, layout) && layout.ArrangementVersion == arrangement
-              && UnderlineColumns(restored, action, 0, label.Length).SequenceEqual(dashes),
+        Check(
+            ReferenceEquals(reader.Layout, layout)
+            && layout.ArrangementVersion == arrangement
+            && UnderlineColumns(restored, action, 0, label.Length).SequenceEqual(dashes),
             "Restoring resting underlines reflowed the document or lost the link's patterned underline.");
 
         configuration.LinkStylePatterns = [];
         configuration.LinkStyle = new() { Underline = MarkdownLinkUnderline.None };
         using var updated = RenderLinkSample(reader, _ => null);
-        Check(ReferenceEquals(reader.Layout, layout) && layout.ArrangementVersion == arrangement && action.Bounds == before
-              && action.LinkGlyphs.Single().SlotBounds == slot
-              && UnderlineColumns(updated, external, 0, label.Length).All(pixel => !pixel),
+        Check(
+            ReferenceEquals(reader.Layout, layout)
+            && layout.ArrangementVersion == arrangement
+            && action.Bounds == before
+            && action.LinkGlyphs.Single().SlotBounds == slot
+            && UnderlineColumns(updated, external, 0, label.Length).All(pixel => !pixel),
             "Updating the default link style changed geometry or left the old underline visible.");
         configuration.LinkStyle = new() { Underline = MarkdownLinkUnderline.Dotted };
-        Check(UnderlineAt(external) == (int)AutomationTextDecorationLineStyle.Dot,
+        Check(
+            UnderlineAt(external) == (int)AutomationTextDecorationLineStyle.Dot,
             "UI Automation did not report the updated dotted underline.");
         configuration.ShowLinkUnderlinesAtRest = false;
         _ = reader.CursorAt(LabelPoint(external), followLinks: true, out var hoverDotted);
         using var inheritedDotted = RenderLinkSample(reader, _ => null, hover: hoverDotted);
         var inheritedColumns = UnderlineColumns(inheritedDotted, external, 0, label.Length);
-        Check(UnderlineAt(external) == (int)AutomationTextDecorationLineStyle.None
-              && inheritedColumns.Any(pixel => pixel) && inheritedColumns.Any(pixel => !pixel),
-            "With resting underlines hidden, a hovered link lost its inherited dotted style.");
+        Check(
+            UnderlineAt(external) == (int)AutomationTextDecorationLineStyle.None
+            && inheritedColumns.Any(pixel => pixel)
+            && inheritedColumns.Any(pixel => !pixel), "With resting underlines hidden, a hovered link lost its inherited dotted style.");
 
         static Point LabelPoint(MarkdownCanvasLayout.Box box)
         {
@@ -625,12 +679,18 @@ public partial class App
 
     private async Task ViewerUsesDefaultLinkHoverColor()
     {
-        foreach (var (theme, color) in new[] { (ElementTheme.Light, Microsoft.UI.Colors.DarkBlue), (ElementTheme.Dark, Microsoft.UI.Colors.LightSkyBlue) })
+        foreach (var (theme, color) in new[]
+                 {
+                     (ElementTheme.Light, Microsoft.UI.Colors.DarkBlue), (ElementTheme.Dark, Microsoft.UI.Colors.LightSkyBlue)
+                 })
         {
             var viewer = new MarkdownViewer
             {
                 Text = "[MMMM](https://example.com) [MMMM](https://example.org)",
-                RequestedTheme = theme, Width = 370, Height = 145, FontSize = 28,
+                RequestedTheme = theme,
+                Width = 370,
+                Height = 145,
+                FontSize = 28,
             };
             this._window.Content = viewer;
             var reader = await WaitForReader(viewer);
@@ -650,10 +710,12 @@ public partial class App
 
             Check(reader.HoveredLink is { Start: 0 }, "A default link did not enter the hovered state.");
             using var hovered = RenderLinkSample(reader, _ => null, hover: reader.HoveredLink);
-            Check(layout.Ink.LinkHoverForeground == color && !normal.GetPixelColors().Contains(color)
-                  && hovered.GetPixelColors().Contains(color) && hovered.GetPixelColors().Contains(layout.Ink.Link)
-                  && box.LinkStyles is null,
-                "The default hover tint affected another link or generated underline styles for plain links.");
+            Check(
+                layout.Ink.LinkHoverForeground == color
+                && !normal.GetPixelColors().Contains(color)
+                && hovered.GetPixelColors().Contains(color)
+                && hovered.GetPixelColors().Contains(layout.Ink.Link)
+                && box.LinkStyles is null, "The default hover tint affected another link or generated underline styles for plain links.");
 
             reader.UpdateMousePosition(null);
             using var left = RenderLinkSample(reader, _ => null, hover: reader.HoveredLink);
@@ -667,7 +729,8 @@ public partial class App
         var viewer = new MarkdownViewer
         {
             Text = string.Join(' ', Enumerable.Range(0, 400).Select(i => $"[Item {i:D3}](action:{i})")),
-            Width = 340, Height = 170,
+            Width = 340,
+            Height = 170,
             Configuration = new MarkdownConfiguration
             {
                 LinkStylePatterns = (MarkdownLinkStylePattern[])[new("action:*", new() { Underline = MarkdownLinkUnderline.Dashed })],
@@ -684,14 +747,17 @@ public partial class App
         var top = reader.Layout!.Boxes[0];
         var last = top.Part.Markup.Last(link => link.Address is not null).Start;
         var firstStyles = top.LinkStyles!;
-        Check(firstStyles.Spans.Length < 100 && firstStyles.Spans.All(span => span.Start < last),
+        Check(
+            firstStyles.Spans.Length < 100 && firstStyles.Spans.All(span => span.Start < last),
             "Styling the visible part of a long paragraph evaluated all its links.");
 
         reader.Reveal(top.Part.Start + last, alignToTop: false);
-        await WaitFor(() => reader.Layout?.Boxes[0].LinkStyles?.Spans.Any(span => span.Start == last) == true,
+        await WaitFor(
+            () => reader.Layout?.Boxes[0].LinkStyles?.Spans.Any(span => span.Start == last) == true,
             () => "The bottom link did not get styled after scrolling.");
         var lastStyles = reader.Layout!.Boxes[0].LinkStyles!;
-        Check(lastStyles.Spans.All(span => span.Start > 0) && ReferenceEquals(lastStyles.Lines, firstStyles.Lines) && resolutions == 0,
+        Check(
+            lastStyles.Spans.All(span => span.Start > 0) && ReferenceEquals(lastStyles.Lines, firstStyles.Lines) && resolutions == 0,
             "Scrolling rebuilt line metrics, retained the old style range, or resolved addresses.");
     }
 
@@ -700,7 +766,9 @@ public partial class App
         var previousWindow = routed ? GetForegroundWindow() : 0;
         var editor = new MarkdownEditor
         {
-            Width = 390, Height = 140, Text = "[Preview](item:1)",
+            Width = 390,
+            Height = 140,
+            Text = "[Preview](item:1)",
             Configuration = new MarkdownConfiguration { LinkStyle = new() { HoverUnderline = MarkdownLinkUnderline.Dashed } },
         };
         var sibling = new TextBox();
@@ -723,7 +791,8 @@ public partial class App
         }
 
         editor.RefreshPointerCursor(control: true);
-        Check(editor.HoveredLink is { Start: 0 } && sibling.FocusState != FocusState.Unfocused,
+        Check(
+            editor.HoveredLink is { Start: 0 } && sibling.FocusState != FocusState.Unfocused,
             "Ctrl did not highlight the stationary link with focus on the sibling control.");
         editor.RefreshPointerCursor(control: false);
         Check(editor.HoveredLink is null, "Releasing Ctrl left the stationary link highlighted.");
@@ -739,7 +808,8 @@ public partial class App
         try
         {
             await WaitFor(() => GetForegroundWindow() == window, () => "The live keyboard test needs the foreground test window.");
-            Check((GetAsyncKeyState((int)Windows.System.VirtualKey.Control) & 0x8000) == 0 && editor.HoveredLink is null,
+            Check(
+                (GetAsyncKeyState((int)Windows.System.VirtualKey.Control) & 0x8000) == 0 && editor.HoveredLink is null,
                 "Ctrl was already down before the live keyboard test.");
             SendTestControl(release: false);
             pressed = true;
@@ -766,12 +836,7 @@ public partial class App
 
     private static void SendTestControl(bool release)
     {
-        var input = new TestKeyboardInput
-        {
-            Type = 1,
-            VirtualKey = (ushort)Windows.System.VirtualKey.Control,
-            Flags = release ? 2U : 0U,
-        };
+        var input = new TestKeyboardInput { Type = 1, VirtualKey = (ushort)Windows.System.VirtualKey.Control, Flags = release ? 2U : 0U, };
         Check(SendInput(1, in input, Marshal.SizeOf<TestKeyboardInput>()) == 1, "Could not send Ctrl to the test window.");
     }
 
@@ -787,15 +852,6 @@ public partial class App
     [LibraryImport("user32.dll")]
     private static partial short GetAsyncKeyState(int key);
 
-    // INPUT with its keyboard union member on the x64 and ARM64 test hosts.
-    [StructLayout(LayoutKind.Explicit, Size = 40)]
-    private struct TestKeyboardInput
-    {
-        [FieldOffset(0)] public uint Type;
-        [FieldOffset(8)] public ushort VirtualKey;
-        [FieldOffset(12)] public uint Flags;
-    }
-
     private async Task ViewerStylesLinkLabelsAroundEmoji()
     {
         var configuration = new MarkdownConfiguration
@@ -804,7 +860,10 @@ public partial class App
             LinkStyle = new() { Underline = MarkdownLinkUnderline.Dashed },
             OpenImageAsync = (_, _) => Task.FromResult(typeof(App).Assembly.GetManifestResourceStream("MarkdownToolkit.Helpers.png")),
         };
-        var viewer = new MarkdownViewer { Text = "[Before :shipit: after](item:1)", Width = 390, Height = 140, Configuration = configuration };
+        var viewer = new MarkdownViewer
+        {
+            Text = "[Before :shipit: after](item:1)", Width = 390, Height = 140, Configuration = configuration
+        };
         this._window.Content = viewer;
         var reader = await WaitForReader(viewer);
         var box = reader.Layout!.Boxes[0];
@@ -813,18 +872,24 @@ public partial class App
         box = reader.Layout!.Boxes[0];
         using (RenderLinkSample(reader, reader.LoadedImage))
         {
-            Check(box.Pictures.Count == 1 && !box.Layout.GetUnderline(emoji.Start)
-                  && box.LinkStyles!.Spans.Single().Underlines.All(range => range.End <= emoji.Start || range.Start >= emoji.Start + emoji.Text.Length),
+            Check(
+                box.Pictures.Count == 1
+                && !box.Layout.GetUnderline(emoji.Start)
+                && box.LinkStyles!.Spans.Single().Underlines
+                    .All(range => range.End <= emoji.Start || range.Start >= emoji.Start + emoji.Text.Length),
                 "A custom underline included the inline artwork.");
         }
 
         configuration.OpenImageAsync = (_, _) => Task.FromException<Stream?>(new IOException("Offline fixture."));
-        await WaitFor(() => reader.IsImageUnavailable(emoji.EmojiArtwork!) && reader.Layout?.Boxes[0].Pictures.Count == 0,
+        await WaitFor(
+            () => reader.IsImageUnavailable(emoji.EmojiArtwork!) && reader.Layout?.Boxes[0].Pictures.Count == 0,
             () => "The emoji did not fall back to its shortcode.");
         box = reader.Layout!.Boxes[0];
         using (RenderLinkSample(reader, _ => null))
         {
-            Check(box.LinkStyles!.Spans.Single().Underlines.Any(range => range.Start <= emoji.Start && range.End >= emoji.Start + emoji.Text.Length),
+            Check(
+                box.LinkStyles!.Spans.Single().Underlines
+                    .Any(range => range.Start <= emoji.Start && range.End >= emoji.Start + emoji.Text.Length),
                 "The shortcode did not get its link underline when artwork became unavailable.");
         }
     }
@@ -836,10 +901,7 @@ public partial class App
         var light = Microsoft.UI.Colors.Purple;
         var icon = new MarkdownLinkIcon("\u25CF", "Segoe UI")
         {
-            Placement = MarkdownLinkIconPlacement.AfterLabel,
-            FontScale = 0.6,
-            Foreground = fallback,
-            ForegroundResourceKey = key,
+            Placement = MarkdownLinkIconPlacement.AfterLabel, FontScale = 0.6, Foreground = fallback, ForegroundResourceKey = key,
         };
         var resources = new ResourceDictionary();
         resources.ThemeDictionaries["Light"] = new ResourceDictionary { [key] = new SolidColorBrush(light) };
@@ -854,8 +916,7 @@ public partial class App
             {
                 LinkIcons = new Dictionary<string, MarkdownLinkIcon>
                 {
-                    ["style:"] = icon,
-                    ["default:"] = new("\u25CF", "Segoe UI") { FontScale = double.NaN },
+                    ["style:"] = icon, ["default:"] = new("\u25CF", "Segoe UI") { FontScale = double.NaN },
                 },
             },
         };
@@ -866,22 +927,26 @@ public partial class App
         var styled = box.LinkGlyphs.Single();
         var standard = layout.Boxes[1].LinkGlyphs.Single();
         var expected = layout.Ink.IsHighContrast ? layout.Ink.Link : light;
-        Check(Math.Abs(styled.Layout!.GetFontSize(0) - 18) < .1 && Math.Abs(standard.Layout!.GetFontSize(0) - 21.6) < .1
-              && styled.SlotBounds.Width < standard.SlotBounds.Width && styled.Foreground == expected,
-            "The glyph did not use the scaled size, reserved width, or theme foreground.");
+        Check(
+            Math.Abs(styled.Layout!.GetFontSize(0) - 18) < .1
+            && Math.Abs(standard.Layout!.GetFontSize(0) - 21.6) < .1
+            && styled.SlotBounds.Width < standard.SlotBounds.Width
+            && styled.Foreground == expected, "The glyph did not use the scaled size, reserved width, or theme foreground.");
 
         using var unselected = RenderLinkSample(reader, _ => null);
         using var selected = RenderLinkSample(reader, _ => null, new(box.Part.Start, box.Part.End));
         var centerX = (int)(box.Origin.X + styled.Bounds.Left + styled.Bounds.Width / 2);
         var centerY = (int)(box.Origin.Y + styled.Bounds.Top + styled.Bounds.Height / 2);
-        Check(unselected.GetPixelColors(centerX, centerY, 1, 1).Single() == expected
-              && selected.GetPixelColors(centerX, centerY, 1, 1).Single() == layout.Ink.SelectedText,
+        Check(
+            unselected.GetPixelColors(centerX, centerY, 1, 1).Single() == expected
+            && selected.GetPixelColors(centerX, centerY, 1, 1).Single() == layout.Ink.SelectedText,
             "The drawn glyph did not use its foreground or the selection foreground.");
 
         if (!layout.Ink.IsHighContrast)
         {
             viewer.RequestedTheme = ElementTheme.Dark;
-            await WaitFor(() => reader.Layout?.Boxes[0].LinkGlyphs.Single().Foreground == fallback,
+            await WaitFor(
+                () => reader.Layout?.Boxes[0].LinkGlyphs.Single().Foreground == fallback,
                 () => "The glyph did not fall back to its explicit color after the theme changed.");
         }
     }
@@ -890,15 +955,15 @@ public partial class App
     {
         const string bitmapPath = "icons/package.png";
         const string svgPath = "icons/vector.svg";
-        const string svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'><rect width='40' height='20' fill='#00ff00'/></svg>";
+        const string svg
+            = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'><rect width='40' height='20' fill='#00ff00'/></svg>";
         var bitmapIcon = MarkdownLinkIcon.FromImage(bitmapPath);
         var svgIcon = MarkdownLinkIcon.FromImage(svgPath) with { Placement = MarkdownLinkIconPlacement.AfterLabel };
         var loaded = new List<MarkdownImageRequest>();
         var resolved = new List<string>();
         var viewer = new MarkdownViewer
         {
-            Text = "[One](png:1) and [Two](png:2)  \n"
-                + string.Join("  \n", Enumerable.Repeat("Content", 10)) + "  \n[Vector](svg:1)",
+            Text = "[One](png:1) and [Two](png:2)  \n" + string.Join("  \n", Enumerable.Repeat("Content", 10)) + "  \n[Vector](svg:1)",
             DocumentUri = new("https://example.test/guide/README.md"),
             Width = 385,
             Height = 170,
@@ -906,8 +971,7 @@ public partial class App
             Configuration = new MarkdownConfiguration
             {
                 LinkIcons = new Dictionary<string, MarkdownLinkIcon> { ["png:"] = bitmapIcon },
-                LinkIconPatterns = (MarkdownLinkIconPattern[])
-                    [MarkdownLinkIconPattern.FromCallback("svg:*", (_, _) => svgIcon)],
+                LinkIconPatterns = (MarkdownLinkIconPattern[])[MarkdownLinkIconPattern.FromCallback("svg:*", (_, _) => svgIcon)],
                 ResolveResource = request =>
                 {
                     if (request.Kind == MarkdownResourceKind.Image)
@@ -920,19 +984,19 @@ public partial class App
                 OpenImageAsync = (request, _) =>
                 {
                     loaded.Add(request);
-                    return Task.FromResult<Stream?>(request.Address switch
-                    {
-                        bitmapPath => typeof(App).Assembly.GetManifestResourceStream("MarkdownToolkit.Helpers.png"),
-                        svgPath => new MemoryStream(System.Text.Encoding.UTF8.GetBytes(svg)),
-                        _ => null,
-                    });
+                    return Task.FromResult<Stream?>(
+                        request.Address switch
+                        {
+                            bitmapPath => typeof(App).Assembly.GetManifestResourceStream("MarkdownToolkit.Helpers.png"),
+                            svgPath => new MemoryStream(System.Text.Encoding.UTF8.GetBytes(svg)),
+                            _ => null,
+                        });
                 },
             },
         };
         this._window.Content = viewer;
         var reader = await WaitForReader(viewer);
-        await WaitFor(() => reader.LoadedLinkIcon(bitmapIcon.Image!) is not null,
-            () => "The shared bitmap icon did not load.");
+        await WaitFor(() => reader.LoadedLinkIcon(bitmapIcon.Image!) is not null, () => "The shared bitmap icon did not load.");
 
         var part = reader.Session.Document.Parts.Single();
         var firstBox = reader.Layout!.BoxFor(part);
@@ -941,44 +1005,54 @@ public partial class App
         var bitmap = reader.LoadedLinkIcon(bitmapIcon.Image!)!.Value;
         var pixelsWide = (uint)Math.Ceiling(bitmapGlyph.Bounds.Width * reader.XamlRoot.RasterizationScale);
         var target = part.Markup.Single(markup => markup.Address == "svg:1");
-        Check(firstBox.LinkGlyphs.Count(glyph => glyph.Icon.Image == bitmapIcon.Image) == 2
-              && firstBox.Origin.Y + firstVector.Bounds.Top > reader.ActualHeight
-              && loaded.Select(request => request.Address).SequenceEqual(resolved) && resolved is [bitmapPath],
-            "The layout loaded an offscreen icon or fetched a repeated bitmap more than once.");
-        Check(bitmap.Intrinsic.Width == 288 && BitmapSide(bitmap.Bitmap) == pixelsWide,
+        Check(
+            firstBox.LinkGlyphs.Count(glyph => glyph.Icon.Image == bitmapIcon.Image) == 2
+            && firstBox.Origin.Y + firstVector.Bounds.Top > reader.ActualHeight
+            && loaded.Select(request => request.Address).SequenceEqual(resolved)
+            && resolved is [bitmapPath], "The layout loaded an offscreen icon or fetched a repeated bitmap more than once.");
+        Check(
+            bitmap.Intrinsic.Width == 288 && BitmapSide(bitmap.Bitmap) == pixelsWide,
             "The bitmap was retained at source resolution or lost its original dimensions.");
 
         viewer.FontSize = 30;
-        await WaitFor(() => reader.LoadedLinkIcon(bitmapIcon.Image!) is { Bitmap: var larger } && BitmapSide(larger) > pixelsWide,
+        await WaitFor(
+            () => reader.LoadedLinkIcon(bitmapIcon.Image!) is { Bitmap: var larger } && BitmapSide(larger) > pixelsWide,
             () => "The bitmap thumbnail did not grow with the visible icon slot.");
         firstVector = reader.Layout!.BoxFor(part).LinkGlyphs.Single(glyph => glyph.Icon.Image == svgIcon.Image);
         var initialHeight = reader.Layout.Height;
         reader.Reveal(part.Start + target.Start, alignToTop: false);
-        await WaitFor(() => reader.LoadedLinkIcon(svgIcon.Image!) is not null,
-            () => "The SVG icon did not load when it entered the viewport.");
+        await WaitFor(
+            () => reader.LoadedLinkIcon(svgIcon.Image!) is not null, () => "The SVG icon did not load when it entered the viewport.");
         var box = reader.Layout!.BoxFor(part);
         var vector = box.LinkGlyphs.Single(glyph => glyph.Icon.Image == svgIcon.Image);
-        Check(Math.Abs(initialHeight - reader.Layout.Height) < .1 && vector.SlotBounds == firstVector.SlotBounds
-              && resolved is [bitmapPath, bitmapPath, svgPath] && loaded.Select(request => request.Address).SequenceEqual(resolved)
-              && loaded.All(request => request.ResolvedUri == new Uri(viewer.DocumentUri!, request.Address)),
+        Check(
+            Math.Abs(initialHeight - reader.Layout.Height) < .1
+            && vector.SlotBounds == firstVector.SlotBounds
+            && resolved is [bitmapPath, bitmapPath, svgPath]
+            && loaded.Select(request => request.Address).SequenceEqual(resolved)
+            && loaded.All(request => request.ResolvedUri == new Uri(viewer.DocumentUri!, request.Address)),
             "Loading an icon changed the layout or bypassed document image resolution.");
 
         using var pixels = RenderLinkSample(reader, _ => null, linkIconBitmap: (image, _) => reader.LoadedLinkIcon(image));
         var x = (int)(box.Origin.X + vector.Bounds.Left + vector.Bounds.Width / 2);
         var centerY = (int)(box.Origin.Y + vector.Bounds.Top + vector.Bounds.Height / 2);
         var topY = (int)Math.Ceiling(box.Origin.Y + vector.Bounds.Top + 1);
-        Check(pixels.GetPixelColors(x, centerY, 1, 1).Single() == Microsoft.UI.Colors.Lime
-              && pixels.GetPixelColors(x, topY, 1, 1).Single().A == 0
-              && reader.ContextMenuAt(new(x, centerY))!.Items.Any(item => AutomationProperties.GetAutomationId(item) == "CanvasOpenLink"),
+        Check(
+            pixels.GetPixelColors(x, centerY, 1, 1).Single() == Microsoft.UI.Colors.Lime
+            && pixels.GetPixelColors(x, topY, 1, 1).Single().A == 0
+            && reader.ContextMenuAt(new(x, centerY))!.Items.Any(item => AutomationProperties.GetAutomationId(item) == "CanvasOpenLink"),
             "The SVG did not preserve its colors, aspect ratio, or link hit target.");
 
         viewer.Configuration!.LinkStyle = new() { HoverForeground = Microsoft.UI.Colors.Magenta };
-        using var hovered = RenderLinkSample(reader, _ => null, linkIconBitmap: (image, _) => reader.LoadedLinkIcon(image),
-            hover: new(part, target));
-        Check(hovered.GetPixelColors(x, centerY, 1, 1).Single() == Microsoft.UI.Colors.Lime,
-            "The hover foreground tinted the SVG artwork.");
+        using var hovered = RenderLinkSample(
+            reader, _ => null, linkIconBitmap: (image, _) => reader.LoadedLinkIcon(image), hover: new(part, target));
+        Check(
+            hovered.GetPixelColors(x, centerY, 1, 1).Single() == Microsoft.UI.Colors.Lime, "The hover foreground tinted the SVG artwork.");
 
-        static uint BitmapSide(CanvasBitmap image) => Math.Max(image.SizeInPixels.Width, image.SizeInPixels.Height);
+        static uint BitmapSide(CanvasBitmap image)
+        {
+            return Math.Max(image.SizeInPixels.Width, image.SizeInPixels.Height);
+        }
     }
 
     private async Task ViewerCancelsOffscreenLinkIconLoads()
@@ -1000,11 +1074,12 @@ public partial class App
                 ["second:"] = MarkdownLinkIcon.FromImage(second),
                 ["denied:"] = MarkdownLinkIcon.FromImage(denied),
             },
-            ResourceTransfer = new MarkdownResourceTransfer(new[] { "link-art:" }, (id, address) =>
-            {
-                checks.Add(address);
-                return id == owner && address is owned or second;
-            }),
+            ResourceTransfer = new MarkdownResourceTransfer(
+                new[] { "link-art:" }, (id, address) =>
+                {
+                    checks.Add(address);
+                    return id == owner && address is owned or second;
+                }),
             OpenImageAsync = async (request, cancellation) =>
             {
                 requests.Add(request.Address);
@@ -1036,9 +1111,11 @@ public partial class App
             Check(requests.Count == 2 && !requests.Contains(denied), "A denied link image reached the host image provider.");
 
             reader.Reveal(reader.Session.Document.Parts[^1].Start, alignToTop: false);
-            await WaitFor(() => attempts.Values.All(token => token.IsCancellationRequested) && reader.ScrollOffset > viewer.Height,
+            await WaitFor(
+                () => attempts.Values.All(token => token.IsCancellationRequested) && reader.ScrollOffset > viewer.Height,
                 () => "A host cancellation error stopped the scroll or left an evicted icon loading.");
-            Check(canceled.Count == 2 && viewer.Diagnostics.Any(diagnostic => diagnostic.Operation == "CancelImageLoad"),
+            Check(
+                canceled.Count == 2 && viewer.Diagnostics.Any(diagnostic => diagnostic.Operation == "CancelImageLoad"),
                 "A failed host cancellation was not isolated and reported.");
         }
         finally
@@ -1069,26 +1146,32 @@ public partial class App
         {
             Width = 380,
             Height = 190,
-            Content = new StackPanel { Children = { new Border { Height = spacerHeight }, viewer, new Border { Height = spacerHeight } } },
+            Content = new StackPanel
+            {
+                Children = { new Border { Height = spacerHeight }, viewer, new Border { Height = spacerHeight } }
+            },
         };
         this._window.Content = page;
         try
         {
             var reader = await WaitForReader(viewer);
-            await WaitFor(() => ViewerScroll(viewer).VerticalScrollMode == ScrollMode.Disabled && page.ScrollableHeight > spacerHeight,
+            await WaitFor(
+                () => ViewerScroll(viewer).VerticalScrollMode == ScrollMode.Disabled && page.ScrollableHeight > spacerHeight,
                 () => "The page did not take over scrolling for the unbounded viewer.");
             await Task.Delay(100);
             Check(requests.Count == 0, "The viewer requested an icon before the page scrolled it into view.");
 
             page.ChangeView(null, spacerHeight, null, true);
             await WaitFor(() => requests.Count == 1, () => "The visible link did not request its icon.");
-            Check(reader.ScrollOffset == 0 && !requests[0].IsCancellationRequested, "The icon must load without changing the viewer offset.");
+            Check(
+                reader.ScrollOffset == 0 && !requests[0].IsCancellationRequested, "The icon must load without changing the viewer offset.");
 
             page.ChangeView(null, 0, null, true);
             await WaitFor(() => requests[0].IsCancellationRequested, () => "Scrolling the viewer out of the page did not cancel its icon.");
 
             page.ChangeView(null, spacerHeight, null, true);
-            await WaitFor(() => requests.Count == 2 && !requests[1].IsCancellationRequested,
+            await WaitFor(
+                () => requests.Count == 2 && !requests[1].IsCancellationRequested,
                 () => "Returning to the link did not start a fresh icon request.");
         }
         finally
@@ -1109,11 +1192,12 @@ public partial class App
         var configuration = new MarkdownConfiguration
         {
             LinkIcons = new Dictionary<string, MarkdownLinkIcon> { ["link:"] = icon },
-            ResourceTransfer = new MarkdownResourceTransfer(new[] { "link-art:" }, (id, candidate) =>
-            {
-                checks++;
-                return isOwned && owner == id && candidate == address;
-            }),
+            ResourceTransfer = new MarkdownResourceTransfer(
+                new[] { "link-art:" }, (id, candidate) =>
+                {
+                    checks++;
+                    return isOwned && owner == id && candidate == address;
+                }),
             OpenImageAsync = (_, _) =>
             {
                 opens++;
@@ -1122,7 +1206,11 @@ public partial class App
         };
         var viewer = new MarkdownViewer
         {
-            ResourceOwnerId = owner, Configuration = configuration, Text = "[Wide](link:1)", Width = 380, Height = 160,
+            ResourceOwnerId = owner,
+            Configuration = configuration,
+            Text = "[Wide](link:1)",
+            Width = 380,
+            Height = 160,
         };
         this._window.Content = viewer;
         var reader = await WaitForReader(viewer);
@@ -1130,7 +1218,8 @@ public partial class App
         var artwork = reader.LoadedLinkIcon(icon.Image!)!.Value;
         var bounds = reader.Layout!.Boxes[0].LinkGlyphs.Single().Bounds;
         var pixels = Math.Ceiling(bounds.Width * reader.XamlRoot.RasterizationScale);
-        Check(artwork.Intrinsic == new Size(1000, 10) && artwork.Bitmap.SizeInPixels.Width <= pixels + 1,
+        Check(
+            artwork.Intrinsic == new Size(1000, 10) && artwork.Bitmap.SizeInPixels.Width <= pixels + 1,
             "A wide SVG expanded beyond the icon slot's raster size.");
 
         var priorChecks = checks;
@@ -1139,7 +1228,8 @@ public partial class App
         {
             isOwned = false;
             configuration.SvgRenderer = replacement;
-            await WaitFor(() => checks > priorChecks && reader.LoadedLinkIcon(icon.Image!) is null,
+            await WaitFor(
+                () => checks > priorChecks && reader.LoadedLinkIcon(icon.Image!) is null,
                 () => "Rerasterization did not recheck ownership and remove the denied artwork.");
             Check(replacement.Calls.Count == 0 && opens == 1, "A renderer received cached private SVG bytes after ownership was revoked.");
         }
@@ -1156,14 +1246,18 @@ public partial class App
         var available = true;
         var viewer = new MarkdownViewer
         {
-            Text = "[One](item:1) and [Two](item:2)", FontSize = 16, Width = 380, Height = 160,
+            Text = "[One](item:1) and [Two](item:2)",
+            FontSize = 16,
+            Width = 380,
+            Height = 160,
             Configuration = new MarkdownConfiguration
             {
                 LinkIcons = new Dictionary<string, MarkdownLinkIcon> { ["item:"] = icon },
                 OpenImageAsync = (_, _) =>
                 {
                     opens++;
-                    return Task.FromResult(available ? typeof(App).Assembly.GetManifestResourceStream("MarkdownToolkit.Helpers.png") : null);
+                    return Task.FromResult(
+                        available ? typeof(App).Assembly.GetManifestResourceStream("MarkdownToolkit.Helpers.png") : null);
                 },
             },
         };
@@ -1177,14 +1271,16 @@ public partial class App
         viewer.FontSize = 32;
         await WaitFor(() => opens >= 2, () => "The larger slot did not request a thumbnail upgrade.");
         await Task.Delay(150);
-        Check(opens == 2 && ReferenceEquals(reader.LoadedLinkIcon(icon.Image!)?.Bitmap, original),
+        Check(
+            opens == 2 && ReferenceEquals(reader.LoadedLinkIcon(icon.Image!)?.Bitmap, original),
             "A failed upgrade erased the working thumbnail or retried at every draw.");
 
         available = true;
         viewer.RefreshRendering();
-        await WaitFor(() => opens == 3 && reader.LoadedLinkIcon(icon.Image!) is { Bitmap: var upgraded }
-                                    && upgraded.SizeInPixels.Width > originalWidth,
-            () => "Refreshing did not retry the failed thumbnail upgrade.");
+        await WaitFor(
+            () => opens == 3
+                  && reader.LoadedLinkIcon(icon.Image!) is { Bitmap: var upgraded }
+                  && upgraded.SizeInPixels.Width > originalWidth, () => "Refreshing did not retry the failed thumbnail upgrade.");
     }
 
     private async Task ViewerStopsSupersededLinkIconRequests()
@@ -1215,9 +1311,10 @@ public partial class App
         };
         this._window.Content = viewer;
         var reader = await WaitForReader(viewer);
-        await WaitFor(() => resolved > 0 && reader.Layout?.Boxes[0].LinkGlyphs.Length == 0,
-            () => "The resolver did not remove the icon rule.");
-        Check(opened == 0 && reader.LoadedLinkIcon(icon.Image!) is null,
+        await WaitFor(
+            () => resolved > 0 && reader.Layout?.Boxes[0].LinkGlyphs.Length == 0, () => "The resolver did not remove the icon rule.");
+        Check(
+            opened == 0 && reader.LoadedLinkIcon(icon.Image!) is null,
             "The resolver caused a removed link icon to reach the image provider.");
 
         var file = new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "StoreLogo.png"));
@@ -1226,11 +1323,12 @@ public partial class App
         Check(present is not null, "The fallback fixture was unavailable.");
 
         var stillNeeded = true;
-        using var skipped = await MarkdownMedia.OpenAuthorizedImageDataAsync(request, (_, _) =>
-        {
-            stillNeeded = false;
-            return Task.FromResult<Stream?>(null);
-        }, CancellationToken.None, stillNeeded: () => ValueTask.FromResult(stillNeeded));
+        using var skipped = await MarkdownMedia.OpenAuthorizedImageDataAsync(
+            request, (_, _) =>
+            {
+                stillNeeded = false;
+                return Task.FromResult<Stream?>(null);
+            }, CancellationToken.None, stillNeeded: () => ValueTask.FromResult(stillNeeded));
         Check(!stillNeeded && skipped is null, "A superseded icon request continued into the built-in URI fallback.");
     }
 
@@ -1238,10 +1336,7 @@ public partial class App
     {
         var icon = MarkdownLinkIcon.FromImage("link-art:refresh.png");
         var opens = 0;
-        var configuration = new MarkdownConfiguration
-        {
-            LinkIcons = new Dictionary<string, MarkdownLinkIcon> { ["item:"] = icon },
-        };
+        var configuration = new MarkdownConfiguration { LinkIcons = new Dictionary<string, MarkdownLinkIcon> { ["item:"] = icon }, };
         var viewer = new MarkdownViewer
         {
             Text = "[Refresh](item:1)", Configuration = configuration, Width = 370, Height = 145,
@@ -1254,8 +1349,8 @@ public partial class App
         };
         this._window.Content = viewer;
         var reader = await WaitForReader(viewer);
-        await WaitFor(() => reader.LoadedLinkIcon(icon.Image!) is not null,
-            () => "Refreshing in the provider discarded a needed icon response.");
+        await WaitFor(
+            () => reader.LoadedLinkIcon(icon.Image!) is not null, () => "Refreshing in the provider discarded a needed icon response.");
         Check(opens == 1, "Refreshing in the provider reopened the same icon.");
     }
 
@@ -1291,9 +1386,11 @@ public partial class App
         {
             await WaitFor(() => requests.Count == 2 && survivorToken.HasValue, () => "Both pending icons did not start loading.");
             editor.Text = "Remove both";
-            await WaitFor(() => editor.Text == survivor && editor.Layout?.Boxes[0].LinkGlyphs is [var glyph] && glyph.Icon.Image == stay.Image,
+            await WaitFor(
+                () => editor.Text == survivor && editor.Layout?.Boxes[0].LinkGlyphs is [var glyph] && glyph.Icon.Image == stay.Image,
                 () => "Cancellation did not arrange the newest document.");
-            Check(requests.Count == 2 && survivorToken is { IsCancellationRequested: false },
+            Check(
+                requests.Count == 2 && survivorToken is { IsCancellationRequested: false },
                 "An obsolete eviction canceled the surviving icon.");
 
             surviving.SetResult(typeof(App).Assembly.GetManifestResourceStream("MarkdownToolkit.Helpers.png"));
@@ -1320,8 +1417,7 @@ public partial class App
         {
             LinkIcons = new Dictionary<string, MarkdownLinkIcon>
             {
-                ["ready:"] = readyIcon,
-                ["pending:"] = MarkdownLinkIcon.FromImage(held),
+                ["ready:"] = readyIcon, ["pending:"] = MarkdownLinkIcon.FromImage(held),
             },
             OpenImageAsync = async (request, token) =>
             {
@@ -1340,18 +1436,24 @@ public partial class App
         this._window.Content = editor;
         try
         {
-            await WaitFor(() => editor.LoadedLinkIcon(readyIcon.Image!) is not null && pendingToken.HasValue,
+            await WaitFor(
+                () => editor.LoadedLinkIcon(readyIcon.Image!) is not null && pendingToken.HasValue,
                 () => "The editor did not start both visible image requests.");
             var ready = editor.LoadedLinkIcon(readyIcon.Image!)!.Value.Bitmap;
             editor.Text = links + "Changed";
-            await WaitFor(() => editor.Layout?.Boxes.LastOrDefault()?.Part.Text == "Changed", () => "The editor did not arrange the edited text.");
-            Check(opened.Count == 2 && pendingToken is { IsCancellationRequested: false }
-                  && ReferenceEquals(editor.LoadedLinkIcon(readyIcon.Image!)?.Bitmap, ready),
+            await WaitFor(
+                () => editor.Layout?.Boxes.LastOrDefault()?.Part.Text == "Changed", () => "The editor did not arrange the edited text.");
+            Check(
+                opened.Count == 2
+                && pendingToken is { IsCancellationRequested: false }
+                && ReferenceEquals(editor.LoadedLinkIcon(readyIcon.Image!)?.Bitmap, ready),
                 "Editing unrelated text restarted or discarded an image request.");
 
             editor.Text = "Intermediate";
-            await WaitFor(() => editor.Layout?.Boxes.FirstOrDefault()?.Part.Text == "Newest", () => "Cancellation lost the newer editor revision.");
-            Check(editor.Text == "Newest" && editor.Document?.Text == "Newest" && editor.Session.Document.Snapshot == editor.Document,
+            await WaitFor(
+                () => editor.Layout?.Boxes.FirstOrDefault()?.Part.Text == "Newest", () => "Cancellation lost the newer editor revision.");
+            Check(
+                editor.Text == "Newest" && editor.Document?.Text == "Newest" && editor.Session.Document.Snapshot == editor.Document,
                 "The newer editor revision did not reach all document surfaces.");
         }
         finally
@@ -1406,14 +1508,14 @@ public partial class App
                 Check(editor.IsLoaded, "Setting the height unloaded the editor.");
             }
 
-            await WaitFor(() => pendingToken is { IsCancellationRequested: true },
+            await WaitFor(
+                () => pendingToken is { IsCancellationRequested: true },
                 () => "Losing the drawable viewport did not cancel the icon request.");
 
             var stream = new TrackedIconStream();
             pending.SetResult(stream);
             await WaitFor(() => stream.Released, () => "The editor retained the late image stream.");
-            Check(opens == 1 && editor.LoadedLinkIcon(icon.Image!) is null,
-                "An icon loaded without a drawable viewport.");
+            Check(opens == 1 && editor.LoadedLinkIcon(icon.Image!) is null, "An icon loaded without a drawable viewport.");
 
             if (sourceFallback)
             {
@@ -1425,7 +1527,8 @@ public partial class App
                 editor.Height = openHeight;
             }
 
-            await WaitFor(() => !editor.UsingSourceSurface && editor.LoadedLinkIcon(icon.Image!) is not null,
+            await WaitFor(
+                () => !editor.UsingSourceSurface && editor.LoadedLinkIcon(icon.Image!) is not null,
                 () => "The icon did not reload after restoring the viewport.");
             Check(opens == 2, "Restoring the viewport opened an unexpected number of icon requests.");
         }
@@ -1433,21 +1536,6 @@ public partial class App
         {
             editor.Recovery.Probe = null;
             pending.TrySetResult(null);
-        }
-    }
-
-    private sealed class TrackedIconStream : MemoryStream
-    {
-        internal bool Released { get; private set; }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                this.Released = true;
-            }
-
-            base.Dispose(disposing);
         }
     }
 
@@ -1465,10 +1553,7 @@ public partial class App
         var rows = Enumerable.Range(0, 360).Select(i => $"| [Item {i:D3}](item:{i}) | Ready |");
         var viewer = new MarkdownViewer
         {
-            Text = "| Item | State |\n| --- | --- |\n" + string.Join('\n', rows),
-            Configuration = options,
-            Width = 380,
-            Height = 190,
+            Text = "| Item | State |\n| --- | --- |\n" + string.Join('\n', rows), Configuration = options, Width = 380, Height = 190,
         };
         this._window.Content = viewer;
         var reader = await WaitForReader(viewer);
@@ -1480,18 +1565,18 @@ public partial class App
         options.LinkIcons = rules;
         rules.Clear();
         await WaitFor(
-            () => reader.Layout?.BoxFor(first).LinkGlyphs.Length == 1,
-            () => "The visible table link did not match the saved rules.");
+            () => reader.Layout?.BoxFor(first).LinkGlyphs.Length == 1, () => "The visible table link did not match the saved rules.");
         Check(
-            reader.Layout!.CellBounds(first) == plainFirst && reader.Layout.CellBounds(last) == plainLast
-            && reader.Layout.BoxFor(last).LinkGlyphs.Length == 0 && resolveCalls == 0,
-            "An off-screen row was decorated or link icon rules changed the table geometry.");
+            reader.Layout!.CellBounds(first) == plainFirst
+            && reader.Layout.CellBounds(last) == plainLast
+            && reader.Layout.BoxFor(last).LinkGlyphs.Length == 0
+            && resolveCalls == 0, "An off-screen row was decorated or link icon rules changed the table geometry.");
 
         reader.Reveal(last.Start);
         await WaitFor(
-            () => reader.Layout?.BoxFor(last).LinkGlyphs.Length == 1,
-            () => "Scrolling did not decorate the newly realized link.");
-        Check(reader.Layout!.BoxFor(first).LinkGlyphs.Length == 0 && resolveCalls == 0,
+            () => reader.Layout?.BoxFor(last).LinkGlyphs.Length == 1, () => "Scrolling did not decorate the newly realized link.");
+        Check(
+            reader.Layout!.BoxFor(first).LinkGlyphs.Length == 0 && resolveCalls == 0,
             "Link decoration reached an off-screen row or the URI resolver.");
 
         viewer.Text = "| Item |\n| --- |\n| [A tight link label](item:1) |";
@@ -1507,8 +1592,7 @@ public partial class App
             () => reader.Layout?.BoxFor(cell) is { } narrow && narrow.Layout.RequestedSize.Width < plainWidth + fontSize / 2,
             () => "The table cell did not reach a width that would wrap with an icon.");
         var tight = reader.Layout!.BoxFor(cell);
-        Check(tight.LinkGlyphs.Length == 0 && tight.Layout.GetLineMetrics().Length == 1,
-            "A table icon changed the cell's line wrapping.");
+        Check(tight.LinkGlyphs.Length == 0 && tight.Layout.GetLineMetrics().Length == 1, "A table icon changed the cell's line wrapping.");
     }
 
     private async Task ViewerSelectsLinkIcons()
@@ -1526,8 +1610,8 @@ public partial class App
                 resolved.Add(request.Address);
                 return request.ResolvedUri;
             },
-            ResourceTransfer = new MarkdownResourceTransfer(new[] { "local-person:" },
-                (id, address) => id == owner && address == "local-person:owned"),
+            ResourceTransfer
+                = new MarkdownResourceTransfer(new[] { "local-person:" }, (id, address) => id == owner && address == "local-person:owned"),
             LinkIconPatterns = (MarkdownLinkIconPattern[])
             [
                 MarkdownLinkIconPattern.FromCallback("person/*", Select),
@@ -1547,48 +1631,61 @@ public partial class App
             Width = 400,
             Height = 270,
             Text = """
-                [**Alice**](person/alice)
+                   [**Alice**](person/alice)
 
-                [Fallback](person/fallback)
+                   [Fallback](person/fallback)
 
-                [Hidden](person/hidden)
+                   [Hidden](person/hidden)
 
-                [Error](person/error)
+                   [Error](person/error)
 
-                [Website](https://example.test/)
+                   [Website](https://example.test/)
 
-                [Owned](local-person:owned)
+                   [Owned](local-person:owned)
 
-                [Blocked](local-person:blocked)
+                   [Blocked](local-person:blocked)
 
-                [Query](item/settings?view=1)
+                   [Query](item/settings?view=1)
 
-                [No query](item/settingsxview=1)
+                   [No query](item/settingsxview=1)
 
-                [Literal](literal:*)
+                   [Literal](literal:*)
 
-                [No literal](literal:x)
-                """ + "\n\n| People |\n| --- |\n" + string.Join('\n', rows),
+                   [No literal](literal:x)
+                   """
+                   + "\n\n| People |\n| --- |\n"
+                   + string.Join('\n', rows),
         };
         this._window.Content = viewer;
         var reader = await WaitForReader(viewer);
 
         Check(
-            Icon("Alice") == chosen && Icon("Fallback") == laterPattern && Icon("Hidden") is null
-            && Icon("Error") == fallback && Icon("Website") == fallback && Icon("Owned") == chosen && Icon("Blocked") is null
-            && Icon("Query") == chosen && Icon("No query") is null && Icon("Literal") == laterPattern && Icon("No literal") is null,
+            Icon("Alice") == chosen
+            && Icon("Fallback") == laterPattern
+            && Icon("Hidden") is null
+            && Icon("Error") == fallback
+            && Icon("Website") == fallback
+            && Icon("Owned") == chosen
+            && Icon("Blocked") is null
+            && Icon("Query") == chosen
+            && Icon("No query") is null
+            && Icon("Literal") == laterPattern
+            && Icon("No literal") is null,
             "The selector did not preserve pattern fallbacks, explicit suppression, or private resource ownership.");
         var alice = calls.Single(call => call.Request.Address == "person/alice");
         var owned = calls.Single(call => call.Request.Address == "local-person:owned");
         Check(
-            alice.Label == "Alice" && alice.Request.Kind == MarkdownResourceKind.Link && alice.Request.DocumentUri == viewer.DocumentUri
+            alice.Label == "Alice"
+            && alice.Request.Kind == MarkdownResourceKind.Link
+            && alice.Request.DocumentUri == viewer.DocumentUri
             && alice.Request.ResolvedUri == new Uri("https://example.test/guide/person/alice")
-            && owned.Request.ResolvedUri is null && owned.Request.ResourceOwnerId == owner,
-            "The selector received an incorrect request or rendered label.");
+            && owned.Request.ResolvedUri is null
+            && owned.Request.ResourceOwnerId == owner, "The selector received an incorrect request or rendered label.");
         Check(
             resolved.All(address => address.StartsWith("person/", StringComparison.Ordinal) || address == "item/settings?view=1")
             && calls.All(call => call.Request.Address is not ("local-person:blocked" or "person/row-359"))
-            && Icon("Person 359") is null && viewer.Diagnostics.Any(d => d.Operation == "SelectLinkIcon"),
+            && Icon("Person 359") is null
+            && viewer.Diagnostics.Any(d => d.Operation == "SelectLinkIcon"),
             "The layout resolved an unrelated or off-screen link, or lost the host failure diagnostic.");
 
         var previousWidth = Box("Alice").Layout.RequestedSize.Width;
@@ -1601,8 +1698,7 @@ public partial class App
         chosen = new("\uE8A7");
         viewer.RefreshRendering();
         await WaitFor(
-            () => reader.Layout is not null && Icon("Alice") == chosen,
-            () => "Refreshing did not pick up the host's changed icon.");
+            () => reader.Layout is not null && Icon("Alice") == chosen, () => "Refreshing did not pick up the host's changed icon.");
         reader.Reveal(Box("Person 359").Part.Start);
         await WaitFor(
             () => reader.Layout is not null && Icon("Person 359") == chosen,
@@ -1620,9 +1716,15 @@ public partial class App
             };
         }
 
-        MarkdownCanvasLayout.Box Box(string text) => reader.Layout!.Boxes.Single(box => box.Part.Text == text);
+        MarkdownCanvasLayout.Box Box(string text)
+        {
+            return reader.Layout!.Boxes.Single(box => box.Part.Text == text);
+        }
 
-        MarkdownLinkIcon? Icon(string text) => Box(text).LinkGlyphs is [var glyph] ? glyph.Icon : null;
+        MarkdownLinkIcon? Icon(string text)
+        {
+            return Box(text).LinkGlyphs is [var glyph] ? glyph.Icon : null;
+        }
     }
 
     private async Task ViewerSelectsIconsWithinLongParagraph()
@@ -1644,13 +1746,14 @@ public partial class App
                 },
                 LinkIconPatterns = (MarkdownLinkIconPattern[])
                 [
-                    MarkdownLinkIconPattern.FromCallback("item:*", (request, _) =>
-                    {
-                        addresses.Add(request.Address);
-                        return int.TryParse(request.Address.AsSpan("item:".Length), out var index)
-                            ? new MarkdownLinkIcon(((char)(0xE700 + index)).ToString())
-                            : null;
-                    }),
+                    MarkdownLinkIconPattern.FromCallback(
+                        "item:*", (request, _) =>
+                        {
+                            addresses.Add(request.Address);
+                            return int.TryParse(request.Address.AsSpan("item:".Length), out var index)
+                                ? new MarkdownLinkIcon(((char)(0xE700 + index)).ToString())
+                                : null;
+                        }),
                 ],
             },
         };
@@ -1659,8 +1762,12 @@ public partial class App
         var part = reader.Session.Document.Parts.Single();
         var last = part.Markup.Single(link => link.Address == "item:359");
         var firstHeight = reader.Layout!.Height;
-        Check(addresses.Contains("item:0") && !addresses.Contains("item:359") && addresses.Count < 60
-              && addresses.Count == resolutions && addresses.All(address => address is not ("item:empty" or "item:blank")),
+        Check(
+            addresses.Contains("item:0")
+            && !addresses.Contains("item:359")
+            && addresses.Count < 60
+            && addresses.Count == resolutions
+            && addresses.All(address => address is not ("item:empty" or "item:blank")),
             "The initially realized lines evaluated an empty or distant link.");
 
         reader.Reveal(part.Start + last.Start, alignToTop: false);
@@ -1668,8 +1775,10 @@ public partial class App
             () => reader.Layout?.BoxFor(part).LinkGlyphs.Any(glyph => glyph.Start == last.Start) == true,
             () => "The distant link in the same paragraph did not get its icon on reveal.");
         var layout = reader.Layout!;
-        Check(Math.Abs(layout.Height - firstHeight) < .1 && layout.RealizedLinkIconLayoutCount == layout.BoxFor(part).LinkGlyphs.Length
-              && layout.RealizedLinkIconLayoutCount < addresses.Count,
+        Check(
+            Math.Abs(layout.Height - firstHeight) < .1
+            && layout.RealizedLinkIconLayoutCount == layout.BoxFor(part).LinkGlyphs.Length
+            && layout.RealizedLinkIconLayoutCount < addresses.Count,
             "Scrolling changed the paragraph geometry or retained offscreen native glyph layouts.");
 
         reader.Reveal(part.Start, alignToTop: true);
@@ -1684,13 +1793,13 @@ public partial class App
         await WaitForReader(viewer);
         var wrapped = reader.Session.Document.Parts.Single();
         var distant = wrapped.Markup.Single(link => link.Address == "item:359");
-        Check(reader.Layout!.BoxFor(wrapped).LinkGlyphs.Length > 0 && !addresses.Contains("item:359"),
+        Check(
+            reader.Layout!.BoxFor(wrapped).LinkGlyphs.Length > 0 && !addresses.Contains("item:359"),
             "Natural wrapping suppressed the visible icons or realized a distant link.");
 
         reader.Reveal(wrapped.Start + distant.Start, alignToTop: false);
         await WaitFor(
-            () => reader.ScrollOffset > 0
-                  && reader.Layout?.BoxFor(wrapped).LinkGlyphs.Any(glyph => glyph.Start == distant.Start) == true,
+            () => reader.ScrollOffset > 0 && reader.Layout?.BoxFor(wrapped).LinkGlyphs.Any(glyph => glyph.Start == distant.Start) == true,
             () => "Revealing the last naturally wrapped link did not scroll to its icon.");
 
         viewer.Width = 175;
@@ -1712,9 +1821,11 @@ public partial class App
             }
 
             var scrollTop = reader.ScrollOffset;
-            return scrollTop > viewer.Height && box.LinkGlyphs.Any(glyph => glyph.Start == target.Start
-                && box.Origin.Y + glyph.Bounds.Bottom > scrollTop
-                && box.Origin.Y + glyph.Bounds.Top < scrollTop + reader.ActualHeight);
+            return scrollTop > viewer.Height
+                   && box.LinkGlyphs.Any(glyph =>
+                       glyph.Start == target.Start
+                       && box.Origin.Y + glyph.Bounds.Bottom > scrollTop
+                       && box.Origin.Y + glyph.Bounds.Top < scrollTop + reader.ActualHeight);
         }
     }
 
@@ -1729,12 +1840,13 @@ public partial class App
         var calls = new List<string>();
         options.LinkIconPatterns = (MarkdownLinkIconPattern[])
         [
-            MarkdownLinkIconPattern.FromCallback("item:*", (request, _) =>
-            {
-                calls.Add(request.Address);
-                viewer.Text = "Replacement";
-                return icon;
-            }),
+            MarkdownLinkIconPattern.FromCallback(
+                "item:*", (request, _) =>
+                {
+                    calls.Add(request.Address);
+                    viewer.Text = "Replacement";
+                    return icon;
+                }),
         ];
         await WaitFor(
             () => reader.Layout?.Boxes.SingleOrDefault(box => box.Part.Text == "Replacement") is not null,
@@ -1753,17 +1865,19 @@ public partial class App
         };
         options.LinkIconPatterns = (MarkdownLinkIconPattern[])
         [
-            MarkdownLinkIconPattern.FromCallback("item:*", (_, _) =>
-            {
-                calls.Add("removed selector");
-                return icon;
-            }),
+            MarkdownLinkIconPattern.FromCallback(
+                "item:*", (_, _) =>
+                {
+                    calls.Add("removed selector");
+                    return icon;
+                }),
         ];
         await WaitFor(
-            () => calls.Count > 0 && reader.Layout?.Boxes.Count == 2,
-            () => "The viewer did not render again after removing the selector.");
-        Check(calls is ["item:first"] && reader.Layout!.Boxes.All(box => box.LinkGlyphs.Length == 0)
-              && viewer.Diagnostics.All(issue => issue.Stage is not (MarkdownFailureStage.Layout or MarkdownFailureStage.Rendering)),
+            () => calls.Count > 0 && reader.Layout?.Boxes.Count == 2, () => "The viewer did not render again after removing the selector.");
+        Check(
+            calls is ["item:first"]
+            && reader.Layout!.Boxes.All(box => box.LinkGlyphs.Length == 0)
+            && viewer.Diagnostics.All(issue => issue.Stage is not (MarkdownFailureStage.Layout or MarkdownFailureStage.Rendering)),
             "An invalidated selector ran or moved the viewer into layout recovery.");
     }
 
@@ -1804,11 +1918,37 @@ public partial class App
         var last = widthReader.Session.Document.Parts[^1];
         Check(widthReader.Layout!.BoxFor(last).LinkGlyphs.Length == 0, "Intrinsic measurement realized the distant link icon early.");
         widthReader.Reveal(last.Start, alignToTop: false);
-        await WaitFor(() => widthReader.ViewerContentSize.Width > widthBefore + 5, () => "The realized link icon did not grow the intrinsic width.");
+        await WaitFor(
+            () => widthReader.ViewerContentSize.Width > widthBefore + 5, () => "The realized link icon did not grow the intrinsic width.");
         var widthAfter = widthReader.ViewerContentSize.Width;
         widthViewer.Text = longest;
         await WaitForReader(widthViewer);
-        Check(Math.Abs(widthReader.ViewerContentSize.Width - widthAfter) < 1,
+        Check(
+            Math.Abs(widthReader.ViewerContentSize.Width - widthAfter) < 1,
             "The same icon needed a different intrinsic width when initially visible.");
+    }
+
+    // INPUT with its keyboard union member on the x64 and ARM64 test hosts.
+    [StructLayout(LayoutKind.Explicit, Size = 40)]
+    private struct TestKeyboardInput
+    {
+        [FieldOffset(0)] public uint Type;
+        [FieldOffset(8)] public ushort VirtualKey;
+        [FieldOffset(12)] public uint Flags;
+    }
+
+    private sealed class TrackedIconStream : MemoryStream
+    {
+        internal bool Released { get; private set; }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                this.Released = true;
+            }
+
+            base.Dispose(disposing);
+        }
     }
 }

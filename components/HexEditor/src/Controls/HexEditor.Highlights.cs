@@ -14,15 +14,15 @@ public partial class HexEditor
 {
     /// <summary>Identifies the <see cref="HighlightBackground"/> dependency property.</summary>
     public static readonly DependencyProperty HighlightBackgroundProperty = DependencyProperty.Register(
-        nameof(HighlightBackground), typeof(Brush), typeof(HexEditor),
-        new PropertyMetadata(null, (sender, _) =>
-        {
-            var editor = (HexEditor)sender;
-            if (editor.IsLoaded)
+        nameof(HighlightBackground), typeof(Brush), typeof(HexEditor), new PropertyMetadata(
+            null, (sender, _) =>
             {
-                editor.RequestSelectionLayout();
-            }
-        }));
+                var editor = (HexEditor)sender;
+                if (editor.IsLoaded)
+                {
+                    editor.RequestSelectionLayout();
+                }
+            }));
 
     /// <summary>Gets the host highlights in paint order. Update this collection on the UI thread.</summary>
     public ObservableCollection<HexEditorHighlight> Highlights { get; } = [];

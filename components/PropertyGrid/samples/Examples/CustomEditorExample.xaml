@@ -2,9 +2,9 @@
     x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.CustomEditorExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:JPSoftworks.DesktopToolkit.Controls.Samples"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"
     xmlns:editing="using:JPSoftworks.DesktopToolkit.PropertyEditing"
-    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    xmlns:local="using:JPSoftworks.DesktopToolkit.Controls.Samples">
     <StackPanel Spacing="12">
         <TextBlock FontSize="{x:Bind local:CustomEditorExample.PreviewSize(Zoom.NumberValue), Mode=OneWay}" Text="Sample caption" />
         <controls:PropertyGrid

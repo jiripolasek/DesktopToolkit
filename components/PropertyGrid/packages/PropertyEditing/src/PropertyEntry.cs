@@ -79,9 +79,6 @@ public sealed class PropertyValueChangedEventArgs(PropertyEntry entry, object? o
 
 public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataErrorInfo
 {
-    /// <inheritdoc />
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     /// <summary>Reports a successful model write after normalization. External refreshes do not raise this event.</summary>
     public event EventHandler<PropertyValueChangedEventArgs>? ValueCommitted;
 
@@ -252,6 +249,9 @@ public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataE
         return this._errors;
     }
 
+    /// <inheritdoc />
+    public event PropertyChangedEventHandler? PropertyChanged;
+
     /// <summary>Creates a typed entry from accessors and optional validation, formatting, and parsing callbacks.</summary>
     public static PropertyEntry Create<T>(
         string id,
@@ -268,8 +268,7 @@ public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataE
             id, displayName, kind, () => get(), set is null ? null : value => set((T)value!),
             value => value is T || value is null && default(T) is null, value => validate?.Invoke((T)value!),
             value => format is not null ? format((T)value!) : Convert.ToString(value, CultureInfo.CurrentCulture) ?? string.Empty,
-            parse is null ? null : text => parse(text, out var value) ? (true, value) : (false, null))
-        { ValueType = typeof(T) };
+            parse is null ? null : text => parse(text, out var value) ? (true, value) : (false, null)) { ValueType = typeof(T) };
     }
 
     /// <summary>Creates an entry for editing a string.</summary>

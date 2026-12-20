@@ -29,8 +29,6 @@ public sealed partial class PropertyGridSampleViewModel : INotifyPropertyChanged
 {
     private const string DefaultTitle = "Plan your next release";
 
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     [Category("content"), DefaultValue(DefaultTitle), Description("The heading shown in the card preview.")]
     public string Title
     {
@@ -166,6 +164,8 @@ public sealed partial class PropertyGridSampleViewModel : INotifyPropertyChanged
 
     public string Details =>
         $"{this.Author.Name} <{this.Author.Contact.Email}> / {this.Priority} priority / {(this.DueDate is { } date ? date.ToString("d") : "No due date")} / Position {this.Position}";
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 
     private bool SetProperty<T>(ref T field, T value, [CallerMemberName] string? name = null)
     {

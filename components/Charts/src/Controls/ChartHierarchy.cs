@@ -26,19 +26,34 @@ public static class ChartHierarchy
         ChartProperty.Metadata(null, static chart => chart is HierarchyChartBase ? HierarchyChartBase.RootLabelProperty : null));
 
     /// <summary>Gets the label of the implicit root, or null for the localized chart name.</summary>
-    public static string? GetRootLabel(DependencyObject chart) => (string?)chart.GetValue(RootLabelProperty);
+    public static string? GetRootLabel(DependencyObject chart)
+    {
+        return (string?)chart.GetValue(RootLabelProperty);
+    }
 
     /// <summary>Labels the implicit root of inline nodes. An explicit data source supplies its own root.</summary>
-    public static void SetRootLabel(DependencyObject chart, string? value) => chart.SetValue(RootLabelProperty, value);
+    public static void SetRootLabel(DependencyObject chart, string? value)
+    {
+        chart.SetValue(RootLabelProperty, value);
+    }
 
     /// <summary>Gets whether invocation navigates to child nodes.</summary>
-    public static bool GetIsDrillDownEnabled(DependencyObject chart) => (bool)chart.GetValue(IsDrillDownEnabledProperty);
+    public static bool GetIsDrillDownEnabled(DependencyObject chart)
+    {
+        return (bool)chart.GetValue(IsDrillDownEnabledProperty);
+    }
 
     /// <summary>Enables navigating to unhandled branches by pointer or keyboard.</summary>
-    public static void SetIsDrillDownEnabled(DependencyObject chart, bool value) => chart.SetValue(IsDrillDownEnabledProperty, value);
+    public static void SetIsDrillDownEnabled(DependencyObject chart, bool value)
+    {
+        chart.SetValue(IsDrillDownEnabledProperty, value);
+    }
 
     /// <summary>Gets the visible subtree key or null for the full hierarchy.</summary>
-    public static string? GetCurrentRootKey(DependencyObject chart) => (string?)chart.GetValue(CurrentRootKeyProperty);
+    public static string? GetCurrentRootKey(DependencyObject chart)
+    {
+        return (string?)chart.GetValue(CurrentRootKeyProperty);
+    }
 
     /// <summary>Shows an existing branch without replacing the source snapshot.</summary>
     public static bool TryNavigateTo(Control chart, string key)
@@ -53,15 +68,24 @@ public static class ChartHierarchy
     }
 
     /// <summary>Gets whether the view can move up one level.</summary>
-    public static bool CanNavigateBack(Control chart) => GetCurrentRootKey(chart) is not null;
+    public static bool CanNavigateBack(Control chart)
+    {
+        return GetCurrentRootKey(chart) is not null;
+    }
 
     /// <summary>Moves up to the parent in the current snapshot.</summary>
-    public static bool TryNavigateBack(Control chart) =>
-        GetCurrentRootKey(chart) is { } key && ChartSelection.Data(chart) is HierarchyChartData data
-        && data.ParentKey(key) is { } parent && TryNavigateTo(chart, parent);
+    public static bool TryNavigateBack(Control chart)
+    {
+        return GetCurrentRootKey(chart) is { } key
+               && ChartSelection.Data(chart) is HierarchyChartData data
+               && data.ParentKey(key) is { } parent
+               && TryNavigateTo(chart, parent);
+    }
 
-    internal static HierarchyChartNode? Root(Control owner, HierarchyChartData? data) =>
-        GetCurrentRootKey(owner) is { } key && data?.FindNode(key) is { Children.Count: > 0 } branch ? branch : data?.Root;
+    internal static HierarchyChartNode? Root(Control owner, HierarchyChartData? data)
+    {
+        return GetCurrentRootKey(owner) is { } key && data?.FindNode(key) is { Children.Count: > 0 } branch ? branch : data?.Root;
+    }
 
     internal static void Refresh(Control owner, HierarchyChartData? data)
     {

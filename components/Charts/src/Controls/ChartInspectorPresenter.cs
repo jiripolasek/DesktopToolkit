@@ -45,8 +45,6 @@ internal sealed class ChartInspectorPresenter
     private readonly Func<int, ChartInspectionItem?> _read;
     private readonly Func<int, ChartDataPoint[]>? _readContext;
     private readonly Func<ChartDataPoint, int>? _linkedIndex;
-    private ChartDataPoint? _linked;
-    private bool _refreshLinked;
     private readonly Action<int>? _highlight;
     private readonly ChartSeriesPresenter? _series;
     private readonly Func<int, bool>? _invoke;
@@ -55,6 +53,8 @@ internal sealed class ChartInspectorPresenter
     private readonly long _contentTemplateToken;
     private readonly DispatcherQueueTimer _hoverTimer;
     private readonly ChartContextMenuPresenter? _contextMenu;
+    private ChartDataPoint? _linked;
+    private bool _refreshLinked;
     private IReadOnlyList<ChartInspectionRow>? _displayedRows;
     private ControlTemplate? _readoutTemplate;
     private ContentPresenter? _readout;
@@ -69,6 +69,8 @@ internal sealed class ChartInspectorPresenter
     public int FocusedIndex => this._pointer is null && this._linked is null ? this._selected : -1;
 
     private bool CanInspect => this._owner.IsEnabled && this._contextMenu?.IsOpen != true && ChartInspection.GetIsEnabled(this._owner);
+
+    internal bool HasLinkedInspection => this._linked is not null;
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(ContentControl))]
     public ChartInspectorPresenter(
@@ -123,7 +125,8 @@ internal sealed class ChartInspectorPresenter
                 }, this.Clear);
         }
 
-        this._hoverTimer = ChartTimer.Create(owner.DispatcherQueue, this, static (presenter, timer, args) => presenter.OnHoverDelayElapsed(timer, args));
+        this._hoverTimer = ChartTimer.Create(
+            owner.DispatcherQueue, this, static (presenter, timer, args) => presenter.OnHoverDelayElapsed(timer, args));
         this._hoverTimer.IsRepeating = false;
         this._enabledToken = owner.RegisterPropertyChangedCallback(ChartInspection.IsEnabledProperty, (_, _) => this.Clear());
         this._contentTemplateToken = owner.RegisterPropertyChangedCallback(
@@ -183,7 +186,9 @@ internal sealed class ChartInspectorPresenter
 
     private void RefreshPendingPreview()
     {
-        if (this._refreshLinked && this._owner.IsLoaded && this._plot.IsLoaded
+        if (this._refreshLinked
+            && this._owner.IsLoaded
+            && this._plot.IsLoaded
             && ChartLegendSource.For(this._owner).Interaction == this._series)
         {
             this.Refresh();
@@ -200,7 +205,8 @@ internal sealed class ChartInspectorPresenter
             {
                 // Only the rebuilt plot can map a source key to a mark or an X column.
                 var point = ChartInteractionGroup.GetGroup(this._owner) is { LinkInspection: true } group
-                    ? group.ResolveInspection(this._owner) : null;
+                    ? group.ResolveInspection(this._owner)
+                    : null;
                 this.PreviewLinked(point, refresh: true);
                 return;
             }
@@ -232,9 +238,10 @@ internal sealed class ChartInspectorPresenter
         this._series?.Refresh();
     }
 
-    internal bool HasLinkedInspection => this._linked is not null;
-
-    internal void InvalidateLinkedInspection() => this._refreshLinked = this._pointer is null && this.FocusedIndex < 0;
+    internal void InvalidateLinkedInspection()
+    {
+        this._refreshLinked = this._pointer is null && this.FocusedIndex < 0;
+    }
 
     internal void PreviewLinked(ChartDataPoint? point, bool refresh = false)
     {
@@ -432,8 +439,7 @@ internal sealed class ChartInspectorPresenter
             return;
         }
 
-        if (e.Key == VirtualKey.Back && ChartHierarchy.GetIsDrillDownEnabled(this._owner)
-            && ChartHierarchy.TryNavigateBack(this._owner))
+        if (e.Key == VirtualKey.Back && ChartHierarchy.GetIsDrillDownEnabled(this._owner) && ChartHierarchy.TryNavigateBack(this._owner))
         {
             e.Handled = true;
             return;
@@ -526,8 +532,10 @@ internal sealed class ChartInspectorPresenter
         return true;
     }
 
-    private bool TryShow(int index, out string description, bool refresh = false, bool waitForHover = false) =>
-        this.TryShowCore(index, out description, refresh, waitForHover, announce: false);
+    private bool TryShow(int index, out string description, bool refresh = false, bool waitForHover = false)
+    {
+        return this.TryShowCore(index, out description, refresh, waitForHover, announce: false);
+    }
 
     private bool TryShowCore(int index, out string description, bool refresh, bool waitForHover, bool announce)
     {

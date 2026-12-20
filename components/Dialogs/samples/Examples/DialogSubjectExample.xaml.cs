@@ -11,7 +11,10 @@ namespace JPSoftworks.DesktopToolkit.Controls.Samples;
 
 public sealed partial class DialogSubjectExample : Page
 {
-    public DialogSubjectExample() => this.InitializeComponent();
+    public DialogSubjectExample()
+    {
+        this.InitializeComponent();
+    }
 
     public FrameworkElement TakeSampleControls()
     {
@@ -38,9 +41,7 @@ public sealed partial class DialogSubjectExample : Page
             var result = ReferenceEquals(sender, this.WindowButton)
                 ? await presenter.ShowWindowAsync(layout, new Size(428, 320))
                 : await presenter.ShowAsync(layout, maxWidth: 428);
-            this.ResultText.Text = result == ContentDialogResult.Primary
-                ? "You chose Continue."
-                : "Dialog dismissed.";
+            this.ResultText.Text = result == ContentDialogResult.Primary ? "You chose Continue." : "Dialog dismissed.";
         }
         catch (InvalidOperationException error)
         {

@@ -45,7 +45,8 @@ public sealed class ChartDashStyle
     public static ChartDashStyle Custom(params double[] dashes)
     {
         ArgumentNullException.ThrowIfNull(dashes);
-        if (dashes.Length == 0 || !dashes.Any(static length => (float)length > 0)
+        if (dashes.Length == 0
+            || !dashes.Any(static length => (float)length > 0)
             || dashes.Any(static length => length < 0 || !float.IsFinite((float)length)))
         {
             throw new ArgumentException("Supply nonnegative finite lengths with at least one positive value.", nameof(dashes));

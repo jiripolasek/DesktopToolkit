@@ -14,8 +14,10 @@ internal sealed class BarChartSegments(IReadOnlyList<BarChartSegment> items, dou
 
     public double Maximum { get; } = maximum;
 
-    public static BarChartSegments Create(BarChartData data, BarChartMode mode) =>
-        CreateVisible(data, mode, Enumerable.Range(0, data.Series.Count).ToArray());
+    public static BarChartSegments Create(BarChartData data, BarChartMode mode)
+    {
+        return CreateVisible(data, mode, Enumerable.Range(0, data.Series.Count).ToArray());
+    }
 
     public static BarChartSegments CreateVisible(BarChartData data, BarChartMode mode, int[] visible)
     {

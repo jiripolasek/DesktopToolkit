@@ -1,4 +1,4 @@
-<ResourceDictionary
+﻿<ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:JPSoftworks.DesktopToolkit.Controls"
@@ -129,10 +129,10 @@
                                 <HyperlinkButton
                                     x:Name="PART_DismissAction"
                                     HorizontalAlignment="Left"
-                                    FontSize="{TemplateBinding FontSize}"
                                     primitives:InfoBarPanel.HorizontalOrientationMargin="{ThemeResource NotificationActionHorizontalMargin}"
                                     primitives:InfoBarPanel.VerticalOrientationMargin="{ThemeResource NotificationActionVerticalMargin}"
                                     Content="{Binding TemplateSettings.DismissLabel, RelativeSource={RelativeSource TemplatedParent}}"
+                                    FontSize="{TemplateBinding FontSize}"
                                     Style="{StaticResource NotificationActionLinkStyle}"
                                     Visibility="Collapsed" />
                             </primitives:InfoBarPanel>
@@ -333,10 +333,10 @@
                         <HyperlinkButton
                             x:Name="PART_DismissAction"
                             HorizontalAlignment="Left"
-                            FontSize="{TemplateBinding FontSize}"
                             primitives:InfoBarPanel.HorizontalOrientationMargin="{ThemeResource NotificationActionHorizontalMargin}"
                             primitives:InfoBarPanel.VerticalOrientationMargin="{ThemeResource NotificationActionVerticalMargin}"
                             Content="{Binding TemplateSettings.DismissLabel, RelativeSource={RelativeSource TemplatedParent}}"
+                            FontSize="{TemplateBinding FontSize}"
                             Style="{StaticResource NotificationActionLinkStyle}"
                             Visibility="Collapsed" />
                     </primitives:InfoBarPanel>
@@ -511,8 +511,8 @@
                         <HyperlinkButton
                             x:Name="PART_DismissAction"
                             HorizontalAlignment="Left"
-                            FontSize="{TemplateBinding FontSize}"
                             Content="{Binding TemplateSettings.DismissLabel, RelativeSource={RelativeSource TemplatedParent}}"
+                            FontSize="{TemplateBinding FontSize}"
                             Style="{StaticResource NotificationActionLinkStyle}"
                             Visibility="Collapsed" />
                     </StackPanel>

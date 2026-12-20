@@ -10,10 +10,6 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Pages;
 
 public sealed partial class RadialGaugePage : Page
 {
-    private ChartLabelPosition CenterPosition(bool center) => center ? ChartLabelPosition.Center : ChartLabelPosition.Auto;
-
-    private GaugeIndicatorColorMode IndicatorMode(bool band) => band ? GaugeIndicatorColorMode.ActiveBand : GaugeIndicatorColorMode.Fixed;
-
     private readonly RadialGaugeBand[] _batteryBands =
     [
         new(0, 20, Color.FromArgb(255, 212, 68, 78), "Low"),
@@ -59,12 +55,30 @@ public sealed partial class RadialGaugePage : Page
                                      """;
     }
 
-    private bool HasBands(int placement) => placement > 0;
+    private ChartLabelPosition CenterPosition(bool center)
+    {
+        return center ? ChartLabelPosition.Center : ChartLabelPosition.Auto;
+    }
 
-    private RadialGaugeBandPlacement GetBandPlacement(int placement) =>
-        placement == 2 ? RadialGaugeBandPlacement.Track : RadialGaugeBandPlacement.Inner;
+    private GaugeIndicatorColorMode IndicatorMode(bool band)
+    {
+        return band ? GaugeIndicatorColorMode.ActiveBand : GaugeIndicatorColorMode.Fixed;
+    }
 
-    private RadialGaugeBand[]? GetBatteryBands(int placement) => this.HasBands(placement) ? this._batteryBands : null;
+    private bool HasBands(int placement)
+    {
+        return placement > 0;
+    }
+
+    private RadialGaugeBandPlacement GetBandPlacement(int placement)
+    {
+        return placement == 2 ? RadialGaugeBandPlacement.Track : RadialGaugeBandPlacement.Inner;
+    }
+
+    private RadialGaugeBand[]? GetBatteryBands(int placement)
+    {
+        return this.HasBands(placement) ? this._batteryBands : null;
+    }
 
     private void OnReset(object sender, Microsoft.UI.Xaml.RoutedEventArgs args)
     {

@@ -8,13 +8,17 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 
 public sealed partial class VerticalUsageBar
 {
+    private readonly List<Microsoft.UI.Xaml.Media.Brush> _defaultBrushes = [];
     private InlineChartSource? _inline;
     private VerticalUsageBarData? _inlineData;
     private ObservableCollection<UsageSegment>? _inlineSegments;
+    private ChartColorSet? _inlinePalette;
+    private Microsoft.UI.Xaml.ElementTheme _inlineTheme;
 
     /// <summary>Gets the inline segments used when Data is null. This is the default XAML content.</summary>
     public ObservableCollection<UsageSegment> Segments =>
-        this._inlineSegments ??= (this._inline ??= new(this, this.Data is null, this.RefreshInline, usesPalette: true)).Create<UsageSegment>();
+        this._inlineSegments
+            ??= (this._inline ??= new(this, this.Data is null, this.RefreshInline, usesPalette: true)).Create<UsageSegment>();
 
     internal VerticalUsageBarData? EffectiveData => this.Data ?? this._inlineData;
 
@@ -30,13 +34,10 @@ public sealed partial class VerticalUsageBar
         previous ??= this._inlineData;
         this._inline?.SetEnabled(this.Data is null);
         this._inlineData = this._inline is not null && this.Data is null && this.IsLoaded
-            ? InlineChartSource.Snapshot(this.CreateSnapshot) : null;
+            ? InlineChartSource.Snapshot(this.CreateSnapshot)
+            : null;
         ApplyData(this, previous, this.EffectiveData, InlineChange.Structure);
     }
-
-    private readonly List<Microsoft.UI.Xaml.Media.Brush> _defaultBrushes = [];
-    private ChartColorSet? _inlinePalette;
-    private Microsoft.UI.Xaml.ElementTheme _inlineTheme;
 
     private Microsoft.UI.Xaml.Media.Brush DefaultBrush(ChartColorSet palette, int index)
     {
@@ -66,8 +67,7 @@ public sealed partial class VerticalUsageBar
         var series = this.Segments.Select((item, index) =>
             new VerticalUsageBarSeries(InlineChartSource.Title(item.Title, index), item.Fill ?? this.DefaultBrush(palette, index))
             {
-                Key = item.Key,
-                Appearance = item.Appearance,
+                Key = item.Key, Appearance = item.Appearance,
             }).ToArray();
         return new VerticalUsageBarData(series, this.Segments.Select(item => item.Value).ToArray());
     }

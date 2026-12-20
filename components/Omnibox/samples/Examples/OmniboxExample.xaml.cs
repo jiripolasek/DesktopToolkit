@@ -10,9 +10,7 @@ public sealed partial class OmniboxExample : Page
 {
     private readonly OmniboxScope _commands = new("@commands", "Commands")
     {
-        Alias = ">",
-        IconSource = CreateIcon("\uE756"),
-        PlaceholderText = "Find a command",
+        Alias = ">", IconSource = CreateIcon("\uE756"), PlaceholderText = "Find a command",
     };
 
     private readonly OmniboxSuggestion[] _workspace =
@@ -37,10 +35,12 @@ public sealed partial class OmniboxExample : Page
         this.SearchBox.SuggestionProvider = this.GetSuggestionsAsync;
     }
 
-    private static FontIconSource CreateIcon(string glyph) => new() { Glyph = glyph, FontSize = 14 };
+    private static FontIconSource CreateIcon(string glyph)
+    {
+        return new() { Glyph = glyph, FontSize = 14 };
+    }
 
-    private async Task<IReadOnlyList<OmniboxSuggestion>> GetSuggestionsAsync(
-        OmniboxQuery query, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<OmniboxSuggestion>> GetSuggestionsAsync(OmniboxQuery query, CancellationToken cancellationToken)
     {
         await Task.Delay(150, cancellationToken);
         var source = query.Scope == this._commands ? this._actions : this._workspace;
@@ -57,8 +57,6 @@ public sealed partial class OmniboxExample : Page
             return;
         }
 
-        this.Result.Text = args.Suggestion?.Value is int id
-            ? $"Opened {args.Text} (item {id})."
-            : $"Searched for {args.Text}.";
+        this.Result.Text = args.Suggestion?.Value is int id ? $"Opened {args.Text} (item {id})." : $"Searched for {args.Text}.";
     }
 }

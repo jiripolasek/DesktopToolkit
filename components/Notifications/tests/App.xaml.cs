@@ -1638,8 +1638,10 @@ public sealed partial class App : Application
         }
     }
 
-    private static void Check(bool condition, string message, [CallerArgumentExpression(nameof(condition))] string? expression = null) =>
+    private static void Check(bool condition, string message, [CallerArgumentExpression(nameof(condition))] string? expression = null)
+    {
         ControlTestTrace.Check(condition, message, expression);
+    }
 
     private static async Task<HyperlinkButton> WaitForCardAction(NotificationHost host, Guid id, string label)
     {

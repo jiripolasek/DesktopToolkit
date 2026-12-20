@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.InlineSankeyChartExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -8,11 +8,17 @@
         Height="240"
         AutomationProperties.Name="Weekly support requests by status"
         SelectionMode="Single">
-        <charts:SankeyNode Label="Requests" Key="in">
+        <charts:SankeyNode Key="in" Label="Requests">
             <charts:SankeyLink TargetKey="done" Value="{x:Bind ResolvedRequests, Mode=OneWay}" />
             <charts:SankeyLink TargetKey="open" Value="24" />
         </charts:SankeyNode>
-        <charts:SankeyNode Label="Resolved" Key="done" Fill="#138779" />
-        <charts:SankeyNode Label="Pending" Key="open" Fill="#D48135" />
+        <charts:SankeyNode
+            Key="done"
+            Fill="#138779"
+            Label="Resolved" />
+        <charts:SankeyNode
+            Key="open"
+            Fill="#D48135"
+            Label="Pending" />
     </charts:SankeyChart>
 </Page>

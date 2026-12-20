@@ -9,6 +9,15 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 /// <summary>A host-defined range of bytes with an optional background override.</summary>
 public sealed class HexEditorHighlight
 {
+    /// <summary>Gets the zero-based start of the highlighted range.</summary>
+    public long Offset { get; }
+
+    /// <summary>Gets the length of the range in bytes.</summary>
+    public long Length { get; }
+
+    /// <summary>Gets the range background, or null to use the editor's default.</summary>
+    public Brush? Background { get; }
+
     /// <summary>Creates a highlight at a zero-based byte offset.</summary>
     /// <param name="offset">The offset of the first highlighted byte.</param>
     /// <param name="length">The number of bytes to highlight.</param>
@@ -22,13 +31,4 @@ public sealed class HexEditorHighlight
         this.Length = length;
         this.Background = background;
     }
-
-    /// <summary>Gets the zero-based start of the highlighted range.</summary>
-    public long Offset { get; }
-
-    /// <summary>Gets the length of the range in bytes.</summary>
-    public long Length { get; }
-
-    /// <summary>Gets the range background, or null to use the editor's default.</summary>
-    public Brush? Background { get; }
 }

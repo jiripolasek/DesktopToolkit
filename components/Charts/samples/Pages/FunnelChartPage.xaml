@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.FunnelChartPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -20,13 +20,13 @@
                 PreviewVerticalAlignment="Top">
                 <charts:FunnelChart
                     x:Name="Diagram"
-                    SelectionMode="Single"
                     Height="318"
                     AutomationProperties.Name="Trial to paid subscription conversion stages"
                     Data="{x:Bind Conversion}"
-                    StageShape="{x:Bind Shape(TaperSwitch.IsOn), Mode=OneWay}"
+                    SelectionMode="Single"
                     StageAlignment="{x:Bind GetStageAlignment(AlignmentBox.SelectedIndex), Mode=OneWay}"
                     StageCornerRadius="{x:Bind RadiusSlider.Value, Mode=OneWay}"
+                    StageShape="{x:Bind Shape(TaperSwitch.IsOn), Mode=OneWay}"
                     StageSpacing="{x:Bind SpacingSlider.Value, Mode=OneWay}"
                     ValueFormat="N0">
                     <charts:FunnelChart.DataLabel>
@@ -35,9 +35,15 @@
                 </charts:FunnelChart>
                 <sample:ExampleCard.SampleControls>
                     <StackPanel Spacing="12">
-                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="3% of visits become paid subscriptions" TextWrapping="Wrap" />
+                        <TextBlock
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="3% of visits become paid subscriptions"
+                            TextWrapping="Wrap" />
                         <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="The largest drop is before the trial. Of 24,000 visitors, 7,200 started one. Select a stage to see its conversion rate." />
-                        <TextBlock x:Name="StageDetails" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
+                        <TextBlock
+                            x:Name="StageDetails"
+                            AutomationProperties.LiveSetting="Polite"
+                            TextWrapping="Wrap" />
                         <ComboBox
                             x:Name="AlignmentBox"
                             HorizontalAlignment="Stretch"
@@ -71,25 +77,21 @@
                     <demo:ChartSampleOptions Target="{x:Bind Diagram}" />
                 </sample:ExampleCard.Options>
             </sample:ExampleCard>
-            <sample:ExampleCard
-                x:Name="CohortExample"
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/FunnelChartCohortExample">
+            <sample:ExampleCard x:Name="CohortExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/FunnelChartCohortExample">
                 <charts:FunnelChart
                     x:Name="CohortFlow"
                     Height="290"
-                    LegendHoverEffect="DimOthers"
-                    Palette="{x:Bind SupportColors}"
                     AutomationProperties.Name="Support requests by channel and stage"
                     Data="{x:Bind SupportRequests}"
+                    LegendHoverEffect="DimOthers"
+                    Palette="{x:Bind SupportColors}"
                     Presentation="Flow"
                     ValueFormat="N0" />
                 <sample:ExampleCard.Options>
                     <demo:ChartSampleOptions Target="{x:Bind CohortFlow}" />
                 </sample:ExampleCard.Options>
             </sample:ExampleCard>
-            <sample:ExampleCard
-                x:Name="InlineExample"
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInlineExample">
+            <sample:ExampleCard x:Name="InlineExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInlineExample">
                 <examples:InlineFunnelChartExample Activations="{x:Bind Input.Value, Mode=OneWay}" />
                 <sample:ExampleCard.SampleControls>
                     <Slider

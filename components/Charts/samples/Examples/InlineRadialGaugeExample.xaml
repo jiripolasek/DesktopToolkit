@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.InlineRadialGaugeExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -7,12 +7,24 @@
         x:Name="InlineChart"
         Height="240"
         AutomationProperties.Name="Processor utilization with threshold bands"
-        Minimum="0"
+        IndicatorColorMode="ActiveBand"
         Maximum="100"
-        Value="{x:Bind Utilization, Mode=OneWay}"
-        IndicatorColorMode="ActiveBand">
-        <charts:GaugeBand Label="Normal" Minimum="0" Maximum="60" Color="#138779" />
-        <charts:GaugeBand Label="Busy" Minimum="60" Maximum="85" Color="#D48135" />
-        <charts:GaugeBand Label="Critical" Minimum="85" Maximum="100" Color="#C84C45" />
+        Minimum="0"
+        Value="{x:Bind Utilization, Mode=OneWay}">
+        <charts:GaugeBand
+            Label="Normal"
+            Maximum="60"
+            Minimum="0"
+            Color="#138779" />
+        <charts:GaugeBand
+            Label="Busy"
+            Maximum="85"
+            Minimum="60"
+            Color="#D48135" />
+        <charts:GaugeBand
+            Label="Critical"
+            Maximum="100"
+            Minimum="85"
+            Color="#C84C45" />
     </charts:RadialGauge>
 </Page>

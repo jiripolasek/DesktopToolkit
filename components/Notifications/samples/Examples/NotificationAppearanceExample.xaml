@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.NotificationAppearanceExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -21,7 +21,10 @@
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 CornerRadius="{ThemeResource ControlCornerRadius}">
-                <StackPanel MaxWidth="320" VerticalAlignment="Center" Spacing="8">
+                <StackPanel
+                    MaxWidth="320"
+                    VerticalAlignment="Center"
+                    Spacing="8">
                     <TextBox
                         Header="Review note"
                         PlaceholderText="Add a note about the draft"

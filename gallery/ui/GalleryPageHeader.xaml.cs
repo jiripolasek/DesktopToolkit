@@ -16,11 +16,10 @@ namespace JPSoftworks.DesktopToolkit.Gallery.UI;
 
 public sealed partial class GalleryPageHeader : UserControl
 {
+    public event Action<GalleryLinkKind>? LocalLinkInvoked;
+
     private const double NarrowWidth = 520;
     private static readonly ConditionalWeakTable<Page, FrameworkElement> PageIcons = new();
-    private bool _compact;
-
-    public event Action<GalleryLinkKind>? LocalLinkInvoked;
 
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
         nameof(Title), typeof(string), typeof(GalleryPageHeader), new PropertyMetadata(string.Empty));
@@ -42,6 +41,8 @@ public sealed partial class GalleryPageHeader : UserControl
 
     public static readonly DependencyProperty PreviewThemeToggleVisibilityProperty = DependencyProperty.Register(
         nameof(PreviewThemeToggleVisibility), typeof(Visibility), typeof(GalleryPageHeader), new PropertyMetadata(Visibility.Visible));
+
+    private bool _compact;
 
     public string Title { get => (string?)this.GetValue(TitleProperty) ?? string.Empty; set => this.SetValue(TitleProperty, value); }
 
@@ -201,7 +202,10 @@ public sealed partial class GalleryPageHeader : UserControl
             TextWrapping = TextWrapping.Wrap,
             FontFamily = new FontFamily("Consolas"),
         };
-        var copyButton = new Button { Content = GalleryStrings.Shared.Get("Copy"), MinWidth = 72, VerticalAlignment = VerticalAlignment.Bottom };
+        var copyButton = new Button
+        {
+            Content = GalleryStrings.Shared.Get("Copy"), MinWidth = 72, VerticalAlignment = VerticalAlignment.Bottom
+        };
         copyButton.Click += (_, _) =>
         {
             var data = new DataPackage();

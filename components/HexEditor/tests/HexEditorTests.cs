@@ -71,7 +71,8 @@ internal static class HexEditorTests
         var standard = new HexEditorRow(8);
         var line = standard.Format([0, (byte)'-', (byte)' '], 0);
         check(
-            standard.BytesPerRow == 16 && standard.AsciiStart == 61
+            standard.BytesPerRow == 16
+            && standard.AsciiStart == 61
             && line[standard.HexStart..standard.AsciiStart].TrimEnd() == "00 2D 20"
             && line[standard.AsciiStart..] == ".- "
             && standard.Format([], 16).TrimEnd() == "00000010",
@@ -89,7 +90,10 @@ internal static class HexEditorTests
 
         const double rulerWidth = 623;
         var measuredCell = rulerWidth / standard.CharacterCount;
-        foreach (var mode in new[] { HexEditorBytesPerRowMode.Auto, HexEditorBytesPerRowMode.PowerOfTwo, HexEditorBytesPerRowMode.MultipleOfEight })
+        foreach (var mode in new[]
+                 {
+                     HexEditorBytesPerRowMode.Auto, HexEditorBytesPerRowMode.PowerOfTwo, HexEditorBytesPerRowMode.MultipleOfEight
+                 })
         {
             check(
                 standard.FitBytesPerRow(rulerWidth, measuredCell, mode) == 16
@@ -120,10 +124,14 @@ internal static class HexEditorTests
             var last = width - 1;
             var lastHex = 19 + 3 * last;
             check(
-                layout.TryGetColumn(lastHex + 1, out var column, out var isAscii) && column == last && !isAscii
+                layout.TryGetColumn(lastHex + 1, out var column, out var isAscii)
+                && column == last
+                && !isAscii
                 && !layout.TryGetColumn(lastHex + 2, out _, out _)
                 && !layout.TryGetColumn(ascii - 1, out _, out _)
-                && layout.TryGetColumn(ascii + last, out column, out isAscii) && column == last && isAscii
+                && layout.TryGetColumn(ascii + last, out column, out isAscii)
+                && column == last
+                && isAscii
                 && !layout.TryGetColumn(ascii + width, out _, out _),
                 $"Pointer positions distinguish both panes and the gap at {width} bytes per row");
 
@@ -164,15 +172,18 @@ internal static class HexEditorTests
         document.Replace(1, 2, [0xAA, 0xBB, 0xCC]);
         document.Replace(0, 0, []);
         Span<byte> actual = stackalloc byte[5];
-        check(changes.SequenceEqual(new[] { (1L, 2L, 3L, 5L) }) && senderIsDocument && reentryRejected,
+        check(
+            changes.SequenceEqual(new[] { (1L, 2L, 3L, 5L) }) && senderIsDocument && reentryRejected,
             "Host range edits notify once with the committed lengths and reject a nested edit");
-        check(document.Read(0, actual) == 5 && actual.SequenceEqual((byte[])[1, 0xAA, 0xBB, 0xCC, 4]),
+        check(
+            document.Read(0, actual) == 5 && actual.SequenceEqual((byte[])[1, 0xAA, 0xBB, 0xCC, 4]),
             "Host range edits update the virtual draft");
         check(sourceBytes.AsSpan().SequenceEqual((byte[])[1, 2, 3, 4]), "Host edits preserve the backing source");
 
         var editor = new HexEditorBuffer();
         editor.Load(document);
-        check(editor.ReplayHistory(redo: false) && document.Read(0, actual) == 4 && actual[..4].SequenceEqual(sourceBytes),
+        check(
+            editor.ReplayHistory(redo: false) && document.Read(0, actual) == 4 && actual[..4].SequenceEqual(sourceBytes),
             "An editor can undo a host range edit through the shared document history");
 
         var fixedDocument = new HexDocument(source, isFixedLength: true);
@@ -189,9 +200,12 @@ internal static class HexEditorTests
             resizeRejected = true;
         }
 
-        check(resizeRejected && fixedEdits == 1 && fixedDocument.Length == sourceBytes.Length
-            && fixedDocument.Read(0, actual) == 4 && actual[0] == 9,
-            "The public range edit allows overwrites and rejects resizing a fixed-length draft");
+        check(
+            resizeRejected
+            && fixedEdits == 1
+            && fixedDocument.Length == sourceBytes.Length
+            && fixedDocument.Read(0, actual) == 4
+            && actual[0] == 9, "The public range edit allows overwrites and rejects resizing a fixed-length draft");
     }
 
     private static void CheckHostHistory(Action<bool, string> check)
@@ -201,24 +215,34 @@ internal static class HexEditorTests
         var changes = new List<(long Offset, long Removed, long Inserted, bool Modified)>();
         document.Changed += (_, args) => changes.Add((args.Offset, args.RemovedLength, args.InsertedLength, document.IsModified));
 
-        check(!document.CanUndo && !document.CanRedo && !document.IsModified && !document.Undo() && !document.Redo(),
+        check(
+            !document.CanUndo && !document.CanRedo && !document.IsModified && !document.Undo() && !document.Redo(),
             "A new document is clean and has no history to replay");
         document.Replace(1, 0, [9, 8]);
-        check(document.IsModified && document.CanUndo && !document.CanRedo && document.Length == 5,
+        check(
+            document.IsModified && document.CanUndo && !document.CanRedo && document.Length == 5,
             "A host insertion marks the draft modified and can be undone");
-        check(document.Undo() && !document.IsModified && !document.CanUndo && document.CanRedo && document.Length == 3,
+        check(
+            document.Undo() && !document.IsModified && !document.CanUndo && document.CanRedo && document.Length == 3,
             "Host undo returns to the original clean state");
-        check(document.Redo() && document.IsModified && document.CanUndo && !document.CanRedo && document.Length == 5,
+        check(
+            document.Redo() && document.IsModified && document.CanUndo && !document.CanRedo && document.Length == 5,
             "Host redo restores the modified state");
-        check(changes.SequenceEqual(new[] { (1L, 0L, 2L, true), (1L, 2L, 0L, false), (1L, 0L, 2L, true) }),
+        check(
+            changes.SequenceEqual(new[] { (1L, 0L, 2L, true), (1L, 2L, 0L, false), (1L, 0L, 2L, true) }),
             "Host edits and replay notify with the committed range and modified state");
 
         document.Undo();
         var editor = new HexEditorBuffer();
         editor.Load(document);
-        check(editor.Type('A', false) && editor.Type('B', false) && !document.CanRedo
-            && document.Undo() && !document.IsModified && !document.CanUndo && document.CanRedo,
-            "A new edit clears redo and undoing a coalesced byte returns to the clean state");
+        check(
+            editor.Type('A', false)
+            && editor.Type('B', false)
+            && !document.CanRedo
+            && document.Undo()
+            && !document.IsModified
+            && !document.CanUndo
+            && document.CanRedo, "A new edit clears redo and undoing a coalesced byte returns to the clean state");
     }
 
     private static void CheckNotificationFailures(Action<bool, string> check)
@@ -243,9 +267,11 @@ internal static class HexEditorTests
             failure = ex;
         }
 
-        check(failure?.InnerExceptions.SequenceEqual(new[] { viewFailure, hostFailure }) == true
-            && notifications.SequenceEqual(new[] { "view", "host" }) && document.Length == 4 && document.IsModified,
-            "Notification failures are aggregated after later views and hosts see the committed edit");
+        check(
+            failure?.InnerExceptions.SequenceEqual(new[] { viewFailure, hostFailure }) == true
+            && notifications.SequenceEqual(new[] { "view", "host" })
+            && document.Length == 4
+            && document.IsModified, "Notification failures are aggregated after later views and hosts see the committed edit");
 
         document.Changed -= failingHost;
         Exception? undoFailure = null;
@@ -258,9 +284,11 @@ internal static class HexEditorTests
             undoFailure = ex;
         }
 
-        check(ReferenceEquals(undoFailure, viewFailure) && notifications.SequenceEqual(new[] { "view", "host", "view", "host" })
-            && document.Length == 3 && !document.IsModified,
-            "An edit can follow a notification failure and a single handler exception is preserved");
+        check(
+            ReferenceEquals(undoFailure, viewFailure)
+            && notifications.SequenceEqual(new[] { "view", "host", "view", "host" })
+            && document.Length == 3
+            && !document.IsModified, "An edit can follow a notification failure and a single handler exception is preserved");
     }
 
     private static void CheckReentrantPaste(Action<bool, string> check)
@@ -293,10 +321,15 @@ internal static class HexEditorTests
             }
 
             var applied = editor.TryPaste("custom", false, out var notice, readCustom: Decode);
-            check(!applied && notice is null && calls == (replaceDuringMeasure ? 1 : 2)
-                && original.Revision == 0 && replacement.Revision == 0,
-                replaceDuringMeasure ? "A decoder changing documents during measurement cancels paste"
-                : "A decoder changing documents during decoding cancels paste");
+            check(
+                !applied
+                && notice is null
+                && calls == (replaceDuringMeasure ? 1 : 2)
+                && original.Revision == 0
+                && replacement.Revision == 0,
+                replaceDuringMeasure
+                    ? "A decoder changing documents during measurement cancels paste"
+                    : "A decoder changing documents during decoding cancels paste");
         }
 
         using var stream = new MemoryStream([1, 2, 3]);
@@ -304,6 +337,7 @@ internal static class HexEditorTests
         var buffer = new HexEditorBuffer();
         buffer.Load(document);
         buffer.Select(1, 1);
+
         int DecodeReadOnly(string text, Span<byte> destination)
         {
             if (!destination.IsEmpty)
@@ -315,7 +349,8 @@ internal static class HexEditorTests
             return 1;
         }
 
-        check(!buffer.TryPaste("custom", false, out _, readCustom: DecodeReadOnly) && document.Revision == 0,
+        check(
+            !buffer.TryPaste("custom", false, out _, readCustom: DecodeReadOnly) && document.Revision == 0,
             "A decoder making the editor read-only cancels paste");
     }
 
@@ -792,14 +827,26 @@ internal static class HexEditorTests
             return count;
         }
 
-        public override int Read(byte[] buffer, int offset, int count) => this.Read(buffer.AsSpan(offset, count));
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            return this.Read(buffer.AsSpan(offset, count));
+        }
 
         public override void Flush() { }
 
-        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin)
+        {
+            throw new NotSupportedException();
+        }
 
-        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void SetLength(long value)
+        {
+            throw new NotSupportedException();
+        }
 
-        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            throw new NotSupportedException();
+        }
     }
 }

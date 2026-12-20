@@ -20,15 +20,10 @@ public sealed partial class HexEditorExample : Page, IDisposable
         this.Editor.Document = new HexDocument(this._source);
         this.EditingMode.SelectedIndex = 0;
         this.RowWidth.SelectedIndex = 1;
-        this._widthToken = this.Editor.RegisterPropertyChangedCallback(HexEditor.ActualBytesPerRowProperty, (_, _) => this.UpdateRowWidthHeader());
+        this._widthToken = this.Editor.RegisterPropertyChangedCallback(
+            HexEditor.ActualBytesPerRowProperty, (_, _) => this.UpdateRowWidthHeader());
         this.ApplyLocalizedText();
         WinUIResourceStrings.ObserveChanges(this, this.ApplyLocalizedText);
-    }
-
-    public FrameworkElement TakeSampleControls()
-    {
-        this.SampleLayout.Children.Remove(this.Options);
-        return this.Options;
     }
 
     public void Dispose()
@@ -38,12 +33,21 @@ public sealed partial class HexEditorExample : Page, IDisposable
         this._source.Dispose();
     }
 
-    private static int GetColumnBandSize(int selectedIndex) => selectedIndex switch
+    public FrameworkElement TakeSampleControls()
     {
-        1 => 1,
-        2 => 4,
-        _ => 0,
-    };
+        this.SampleLayout.Children.Remove(this.Options);
+        return this.Options;
+    }
+
+    private static int GetColumnBandSize(int selectedIndex)
+    {
+        return selectedIndex switch
+        {
+            1 => 1,
+            2 => 4,
+            _ => 0,
+        };
+    }
 
     private void OnRowWidthChanged(object sender, SelectionChangedEventArgs args)
     {
@@ -70,9 +74,15 @@ public sealed partial class HexEditorExample : Page, IDisposable
             : WinUIResourceStrings.FormatDefault("SampleActualBytesPerRow", this.Editor.ActualBytesPerRow);
     }
 
-    private static double GetMaximumSeparatorInterval(int bytesPerRow) => bytesPerRow - 1;
+    private static double GetMaximumSeparatorInterval(int bytesPerRow)
+    {
+        return bytesPerRow - 1;
+    }
 
-    private static int GetByteSeparatorInterval(double value) => value >= 1 ? (int)value : 0;
+    private static int GetByteSeparatorInterval(double value)
+    {
+        return value >= 1 ? (int)value : 0;
+    }
 
     private void OnEditingModeChanged(object sender, SelectionChangedEventArgs args)
     {

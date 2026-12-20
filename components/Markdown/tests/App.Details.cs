@@ -125,8 +125,7 @@ public partial class App
                 }
 
                 return false;
-            },
-            () => $"Disclosure at {summary.Top} is outside the viewport. Offset {editor.ScrollOffset}, limit {scroll.ScrollableHeight}.");
+            }, () => $"Disclosure at {summary.Top} is outside the viewport. Offset {editor.ScrollOffset}, limit {scroll.ScrollableHeight}.");
 
         var offset = editor.ScrollOffset;
         var extent = scroll.ExtentHeight;

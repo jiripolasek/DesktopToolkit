@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.InlineTreemapChartExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -6,13 +6,29 @@
     <charts:TreemapChart
         x:Name="InlineChart"
         Height="240"
-        RootLabel="Storage"
-        AutomationProperties.Name="Project storage in gigabytes">
-        <charts:HierarchyNode Label="Media" Key="media" Color="#138779">
-            <charts:HierarchyNode Label="Video" Key="video" Color="#39A999" Value="{x:Bind VideoSize, Mode=OneWay}" />
-            <charts:HierarchyNode Label="Audio" Color="#7ECDC0" Value="26" />
+        AutomationProperties.Name="Project storage in gigabytes"
+        RootLabel="Storage">
+        <charts:HierarchyNode
+            Key="media"
+            Label="Media"
+            Color="#138779">
+            <charts:HierarchyNode
+                Key="video"
+                Label="Video"
+                Color="#39A999"
+                Value="{x:Bind VideoSize, Mode=OneWay}" />
+            <charts:HierarchyNode
+                Label="Audio"
+                Color="#7ECDC0"
+                Value="26" />
         </charts:HierarchyNode>
-        <charts:HierarchyNode Label="Source" Color="#4265B4" Value="38" />
-        <charts:HierarchyNode Label="Exports" Color="#8764C5" Value="20" />
+        <charts:HierarchyNode
+            Label="Source"
+            Color="#4265B4"
+            Value="38" />
+        <charts:HierarchyNode
+            Label="Exports"
+            Color="#8764C5"
+            Value="20" />
     </charts:TreemapChart>
 </Page>

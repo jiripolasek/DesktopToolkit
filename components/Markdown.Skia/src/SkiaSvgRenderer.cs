@@ -15,7 +15,10 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 public sealed class SkiaSvgRenderer : IMarkdownSvgRenderer
 {
     /// <inheritdoc/>
-    public Task<MarkdownSvgRaster> RenderAsync(Stream source, MarkdownSvgRenderOptions options, CancellationToken cancellationToken = default)
+    public Task<MarkdownSvgRaster> RenderAsync(
+        Stream source,
+        MarkdownSvgRenderOptions options,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(options);

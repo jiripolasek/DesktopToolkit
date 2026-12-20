@@ -12,7 +12,8 @@ public partial class App
     {
         var markdown = typeof(MarkdownConfiguration).Assembly;
         Check(
-            typeof(IMarkdownSvgRenderer).Assembly == markdown && typeof(MarkdownSvgRenderOptions).Assembly == markdown
+            typeof(IMarkdownSvgRenderer).Assembly == markdown
+            && typeof(MarkdownSvgRenderOptions).Assembly == markdown
             && typeof(MarkdownSvgRaster).Assembly == markdown, "Host SVG contracts must ship in the Markdown assembly.");
         Check(
             typeof(SkiaSvgRenderer).Assembly.GetName().Name == "JPSoftworks.DesktopToolkit.Controls.Markdown.Skia",

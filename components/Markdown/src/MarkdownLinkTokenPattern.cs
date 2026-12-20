@@ -28,14 +28,16 @@ public sealed class MarkdownLinkTokenPattern
     }
 
     /// <summary>Creates a rule that uses the same badge for every match.</summary>
-    public MarkdownLinkTokenPattern(string pattern, MarkdownInlineToken token) : this(pattern)
+    public MarkdownLinkTokenPattern(string pattern, MarkdownInlineToken token)
+        : this(pattern)
     {
         ArgumentNullException.ThrowIfNull(token);
         this.Token = token;
     }
 
     /// <summary>Creates a rule that preserves the link label and destination and supplies the appearance.</summary>
-    public MarkdownLinkTokenPattern(string pattern, MarkdownInlineTokenStyle style) : this(pattern)
+    public MarkdownLinkTokenPattern(string pattern, MarkdownInlineTokenStyle style)
+        : this(pattern)
     {
         ArgumentNullException.ThrowIfNull(style);
         this.Style = style;
@@ -47,7 +49,8 @@ public sealed class MarkdownLinkTokenPattern
     /// Each snapshot caches the result for each distinct address and label. Return null to try the next rule.
     /// </remarks>
     public static MarkdownLinkTokenPattern FromCallback(
-        string pattern, Func<MarkdownResourceRequest, string, MarkdownInlineToken?> selectToken)
+        string pattern,
+        Func<MarkdownResourceRequest, string, MarkdownInlineToken?> selectToken)
     {
         ArgumentNullException.ThrowIfNull(selectToken);
         return new(pattern) { Selector = selectToken };
@@ -113,8 +116,9 @@ public sealed partial class MarkdownDocumentSnapshot
                 _ => string.Empty,
             };
             var cache = LazyInitializer.EnsureInitialized(ref this._linkTokens);
-            var match = cache.GetOrAdd((rule, address, label), static (key, snapshot) =>
-                new(() => snapshot.SelectLinkToken(key.Rule, key.Address, key.Label)), this);
+            var match = cache.GetOrAdd(
+                (rule, address, label), static (key, snapshot) => new(() => snapshot.SelectLinkToken(key.Rule, key.Address, key.Label)),
+                this);
             if (match.Value is { } result)
             {
                 return result;

@@ -25,7 +25,10 @@ public sealed partial class BarChartPage : Page
             new BarChartSeries("Kernel", [32, 22, 14, 17, 12, 9]),
         ]);
 
-    private ChartAxisOptions CpuAxis { get; } = new() { BoundsMode = ChartAxisBoundsMode.Exact, ReferenceLines = (ChartReferenceLine[])[new(85, "85% threshold")] };
+    private ChartAxisOptions CpuAxis { get; } = new()
+    {
+        BoundsMode = ChartAxisBoundsMode.Exact, ReferenceLines = (ChartReferenceLine[])[new(85, "85% threshold")]
+    };
 
     private ChartAxisOptions PercentCpuAxis { get; } = new() { ReferenceLines = (ChartReferenceLine[])[new(0.85, "85% share")] };
 
@@ -163,10 +166,14 @@ public sealed partial class BarChartPage : Page
                                                   new BarChartSeries("Desktop", [10, 30, 50]),
                                                   new BarChartSeries("Mobile", [10, 20, 20]),
                                               ]);
-                                          """ + (index < 0 ? string.Empty : "\n" + $$"""
-                var outline = new ChartAppearance { FillMode = ChartFillMode.OutlineOnly, StrokeThickness = 2 };
-                SignUpChart.AppearanceSelector = value => value.SeriesIndex == {{index}} ? outline : null;
-                """);
+                                          """
+                                          + (index < 0
+                                              ? string.Empty
+                                              : "\n"
+                                                + $$"""
+                                                    var outline = new ChartAppearance { FillMode = ChartFillMode.OutlineOnly, StrokeThickness = 2 };
+                                                    SignUpChart.AppearanceSelector = value => value.SeriesIndex == {{index}} ? outline : null;
+                                                    """);
     }
 
     private void OnPaletteLayoutChanged(object sender, SizeChangedEventArgs args)
@@ -187,7 +194,9 @@ public sealed partial class BarChartPage : Page
     private ChartAxisOptions GetCpuAxis(int index, bool horizontal, bool horizontalLabelsOnly)
     {
         var axis = this.GetMode(index) == BarChartMode.Stacked100 ? this.PercentCpuAxis : this.CpuAxis;
-        return horizontalLabelsOnly && !horizontal ? new(showLabels: false) { BoundsMode = axis.BoundsMode, ReferenceLines = axis.ReferenceLines } : axis;
+        return horizontalLabelsOnly && !horizontal
+            ? new(showLabels: false) { BoundsMode = axis.BoundsMode, ReferenceLines = axis.ReferenceLines }
+            : axis;
     }
 
     private BarChartMode GetMode(int index)

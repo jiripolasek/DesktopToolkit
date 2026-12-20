@@ -45,7 +45,8 @@ public sealed partial class FunnelChart
         previous ??= this._inlineData;
         this._inline?.SetEnabled(this.Data is null);
         this._inlineData = this._inline is not null && this.Data is null && this.IsLoaded
-            ? InlineChartSource.Snapshot(this.CreateSnapshot) : null;
+            ? InlineChartSource.Snapshot(this.CreateSnapshot)
+            : null;
         ChartSelection.OnDataChanged(this, previous, this.EffectiveData);
     }
 
@@ -54,16 +55,19 @@ public sealed partial class FunnelChart
         if (this.Series.Count > 0)
         {
             var labels = this.Series[0].Stages.Select((stage, index) => InlineChartSource.Title(stage.Label, index)).ToArray();
-            var cohorts = this.Series.Select((series, index) =>
-                new FunnelChartSeries(InlineChartSource.Title(series.Title, index), series.Stages.Select(stage => stage.Value).ToArray(), series.Fill)
-                {
-                    Key = series.Key,
-                    Appearance = series.Appearance,
-                }).ToArray();
+            var cohorts = this.Series.Select((series, index) => new FunnelChartSeries(
+                InlineChartSource.Title(series.Title, index), series.Stages.Select(stage => stage.Value).ToArray(), series.Fill)
+            {
+                Key = series.Key, Appearance = series.Appearance,
+            }).ToArray();
             return FunnelChartData.FromSeries(labels, cohorts).WithStageStyles(this.Series[0].Stages);
         }
 
-        return this.Stages.Count == 0 ? null : new FunnelChartData(this.Stages.Select((stage, index) =>
-            new FunnelChartStage(InlineChartSource.Title(stage.Label, index), stage.Value, stage.Fill) { Key = stage.Key }).ToArray());
+        return this.Stages.Count == 0
+            ? null
+            : new FunnelChartData(
+                this.Stages.Select((stage, index) =>
+                        new FunnelChartStage(InlineChartSource.Title(stage.Label, index), stage.Value, stage.Fill) { Key = stage.Key })
+                    .ToArray());
     }
 }

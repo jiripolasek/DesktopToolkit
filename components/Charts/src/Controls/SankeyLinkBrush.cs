@@ -10,7 +10,12 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 
 internal static class SankeyLinkBrush
 {
-    public static Brush Resolve(SankeyLinkFillMode mode, Brush[] fills, SankeyLayout layout, SankeyChartData.IndexedLink edge, SankeyRibbon ribbon)
+    public static Brush Resolve(
+        SankeyLinkFillMode mode,
+        Brush[] fills,
+        SankeyLayout layout,
+        SankeyChartData.IndexedLink edge,
+        SankeyRibbon ribbon)
     {
         var source = fills[edge.Source];
         var target = fills[edge.Target];
@@ -83,14 +88,20 @@ internal static class SankeyLinkBrush
         return true;
     }
 
-    private static bool CanSample(LinearGradientBrush gradient) =>
-        gradient.MappingMode == BrushMappingMode.RelativeToBoundingBox
-        && IsIdentity(gradient.Transform) && IsIdentity(gradient.RelativeTransform)
-        && gradient.GradientStops.Count > 0;
+    private static bool CanSample(LinearGradientBrush gradient)
+    {
+        return gradient.MappingMode == BrushMappingMode.RelativeToBoundingBox
+               && IsIdentity(gradient.Transform)
+               && IsIdentity(gradient.RelativeTransform)
+               && gradient.GradientStops.Count > 0;
+    }
 
     // WinUI supplies identity matrix transforms even when neither transform is set.
     [WinRT.DynamicWindowsRuntimeCast(typeof(MatrixTransform))]
-    private static bool IsIdentity(Transform? transform) => transform is null or MatrixTransform { Matrix.IsIdentity: true };
+    private static bool IsIdentity(Transform? transform)
+    {
+        return transform is null or MatrixTransform { Matrix.IsIdentity: true };
+    }
 
     private static Color SampleStops(GradientStopCollection stops, double offset)
     {
@@ -114,8 +125,9 @@ internal static class SankeyLinkBrush
             return (right ?? stops[0]).Color;
         }
 
-        return right is null ? left.Color : HeatmapColorScale.Interpolate(
-            left.Color, right.Color, (offset - left.Offset) / (right.Offset - left.Offset));
+        return right is null
+            ? left.Color
+            : HeatmapColorScale.Interpolate(left.Color, right.Color, (offset - left.Offset) / (right.Offset - left.Offset));
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
@@ -137,8 +149,10 @@ internal static class SankeyLinkBrush
         }
 
         // A horizontal alpha ramp can share the color stops only on the same axis.
-        if (brush is not LinearGradientBrush gradient || !CanSample(gradient)
-            || gradient.StartPoint.Y != gradient.EndPoint.Y || gradient.SpreadMethod != GradientSpreadMethod.Pad
+        if (brush is not LinearGradientBrush gradient
+            || !CanSample(gradient)
+            || gradient.StartPoint.Y != gradient.EndPoint.Y
+            || gradient.SpreadMethod != GradientSpreadMethod.Pad
             || (gradient.StartPoint.X, gradient.EndPoint.X) is not ((0, 1) or (1, 0)))
         {
             return null;

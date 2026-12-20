@@ -17,8 +17,6 @@ public sealed partial class SalesPerformancePage : Page
     private readonly MonthlySales[] _data = RetailSalesSample.Create();
     private bool _ready;
 
-    private void OnOpenBar(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => this.Frame?.Navigate(typeof(BarChartPage));
-
     public SalesPerformancePage()
     {
         this.InitializeComponent();
@@ -87,6 +85,11 @@ public sealed partial class SalesPerformancePage : Page
         this.ApplyFilters();
     }
 
+    private void OnOpenBar(object sender, Microsoft.UI.Xaml.RoutedEventArgs args)
+    {
+        this.Frame?.Navigate(typeof(BarChartPage));
+    }
+
     private void OnFilterChanged(object sender, SelectionChangedEventArgs args)
     {
         if (this._ready)
@@ -95,7 +98,10 @@ public sealed partial class SalesPerformancePage : Page
         }
     }
 
-    private void OnClearMonth(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => this.RegionalVariance.ClearSelection();
+    private void OnClearMonth(object sender, Microsoft.UI.Xaml.RoutedEventArgs args)
+    {
+        this.RegionalVariance.ClearSelection();
+    }
 
     private void UpdateMonth()
     {
@@ -153,7 +159,8 @@ public sealed partial class SalesPerformancePage : Page
             }
         }
 
-        this.ReturnRates.Data = new HeatmapChartData(returns, RetailSalesSample.Channels.ToArray(), columns, null,
+        this.ReturnRates.Data = new HeatmapChartData(
+            returns, RetailSalesSample.Channels.ToArray(), columns, null,
             months.Select(month => month.ToString(CultureInfo.InvariantCulture)).ToArray());
         this.UpdateMonth();
 

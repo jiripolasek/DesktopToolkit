@@ -2,8 +2,8 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
-using Microsoft.UI.Dispatching;
 using Microsoft.UI;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -30,7 +30,12 @@ internal sealed partial class DialogWindowHeight : IDisposable
     private bool _queued;
     private bool _stopped;
 
-    internal DialogWindowHeight(AppWindow window, RowDefinition row, Border body, double maximum, double caption,
+    internal DialogWindowHeight(
+        AppWindow window,
+        RowDefinition row,
+        Border body,
+        double maximum,
+        double caption,
         Func<AppWindow, RectInt32>? getWorkArea = null)
     {
         this._window = window;
@@ -118,7 +123,10 @@ internal sealed partial class DialogWindowHeight : IDisposable
         }
     }
 
-    private void OnDisplayUpdated(DisplayAreaWatcher sender, object args) => this._dispatcher.TryEnqueue(this.QueueResize);
+    private void OnDisplayUpdated(DisplayAreaWatcher sender, object args)
+    {
+        this._dispatcher.TryEnqueue(this.QueueResize);
+    }
 
     private void OnRootChanged(XamlRoot sender, XamlRootChangedEventArgs args)
     {
@@ -138,7 +146,10 @@ internal sealed partial class DialogWindowHeight : IDisposable
         }
     }
 
-    private void OnBodySizeChanged(object sender, SizeChangedEventArgs args) => this.QueueResize();
+    private void OnBodySizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        this.QueueResize();
+    }
 
     private void QueueResize()
     {

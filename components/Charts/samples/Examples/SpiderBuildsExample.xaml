@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.SpiderBuildsExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -6,13 +6,13 @@
     <charts:SpiderChart
         x:Name="BuildsChart"
         Height="354"
-        Palette="{x:Bind charts:ChartPalette.Sunset}"
-        SelectionMode="Single"
         AutomationProperties.Name="Scout and Guardian abilities on a ten-point scale"
         Data="{x:Bind Builds}"
-        LegendHoverEffect="DimOthers"
-        SelectionEffect="Emphasize"
-        RingCount="5"
         FillMode="Filled"
+        LegendHoverEffect="DimOthers"
+        Palette="{x:Bind charts:ChartPalette.Sunset}"
+        RingCount="5"
+        SelectionEffect="Emphasize"
+        SelectionMode="Single"
         ShowLegend="True" />
 </Page>

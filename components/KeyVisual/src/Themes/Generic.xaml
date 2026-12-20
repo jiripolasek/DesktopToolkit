@@ -35,17 +35,6 @@
             <Setter.Value>
                 <ControlTemplate TargetType="local:ShortcutEditor">
                     <Grid>
-                        <VisualStateManager.VisualStateGroups>
-                            <VisualStateGroup x:Name="AssignmentStates">
-                                <VisualState x:Name="Unassigned" />
-                                <VisualState x:Name="Assigned">
-                                    <VisualState.Setters>
-                                        <Setter Target="AssignedContent.Visibility" Value="Visible" />
-                                        <Setter Target="AssignContent.Visibility" Value="Collapsed" />
-                                    </VisualState.Setters>
-                                </VisualState>
-                            </VisualStateGroup>
-                        </VisualStateManager.VisualStateGroups>
                         <Button
                             x:Name="PART_EditButton"
                             MinHeight="{TemplateBinding MinHeight}"
@@ -85,6 +74,17 @@
                                 </StackPanel>
                             </Grid>
                         </Button>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="AssignmentStates">
+                                <VisualState x:Name="Unassigned" />
+                                <VisualState x:Name="Assigned">
+                                    <VisualState.Setters>
+                                        <Setter Target="AssignedContent.Visibility" Value="Visible" />
+                                        <Setter Target="AssignContent.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

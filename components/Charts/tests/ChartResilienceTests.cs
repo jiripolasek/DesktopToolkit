@@ -23,9 +23,12 @@ internal static partial class PackageSmokeTests
         VerifySnapshotRejections();
         var emptyTemplate = (ControlTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load(
             """<ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" TargetType="Control"><Grid /></ControlTemplate>""");
-        Control[] controls = [new BarChart(), new LineChart(), new ScatterChart(), new HeatmapChart(), new SpiderChart(),
+        Control[] controls =
+        [
+            new BarChart(), new LineChart(), new ScatterChart(), new HeatmapChart(), new SpiderChart(),
             new FunnelChart(), new SankeyChart(), new TreemapChart(), new IcicleChart(), new SunburstChart(),
-            new RadialGauge { Maximum = 100 }, new VerticalUsageBar { Maximum = 100 }, new DoughnutGraph(), new LiveAreaGraph()];
+            new RadialGauge { Maximum = 100 }, new VerticalUsageBar { Maximum = 100 }, new DoughnutGraph(), new LiveAreaGraph()
+        ];
 
         foreach (var chart in controls)
         {
@@ -40,7 +43,8 @@ internal static partial class PackageSmokeTests
                 await WaitForAsync(() => chart.IsLoaded && chart.ActualWidth > 0);
                 var peer = FrameworkElementAutomationPeer.CreatePeerForElement(chart)!;
                 var type = chart is RadialGauge or VerticalUsageBar ? AutomationControlType.ProgressBar : AutomationControlType.Group;
-                Assert(peer.GetAutomationControlType() == type && !string.IsNullOrWhiteSpace(peer.GetName()),
+                Assert(
+                    peer.GetAutomationControlType() == type && !string.IsNullOrWhiteSpace(peer.GetName()),
                     $"{name} has a localized fallback name and the expected automation role");
                 var label = new TextBlock { Text = $"External {name}" };
                 AutomationProperties.SetLabeledBy(chart, label);
@@ -61,13 +65,15 @@ internal static partial class PackageSmokeTests
 
                 Assert(ChartSelection.TrySelectSeriesByKey(chart, "s"), $"{name} can select a source series by key");
                 ReplaceChartData(chart, [1, 1]);
-                Assert(ChartSelection.GetSelectedItem(chart)?.SeriesKey == "s",
+                Assert(
+                    ChartSelection.GetSelectedItem(chart)?.SeriesKey == "s",
                     $"{name} retains keyed selection when constant values replace zero data");
                 chart.FlowDirection = FlowDirection.RightToLeft;
                 ReplaceChartData(chart, [double.MaxValue, double.Epsilon]);
                 chart.UpdateLayout();
-                Assert(Descendants(chart).OfType<FrameworkElement>().All(e =>
-                        double.IsFinite(e.ActualHeight) && double.IsFinite(e.ActualWidth)),
+                Assert(
+                    Descendants(chart).OfType<FrameworkElement>()
+                        .All(e => double.IsFinite(e.ActualHeight) && double.IsFinite(e.ActualWidth)),
                     $"{name} has finite layout at extreme magnitudes in RTL");
 
                 var original = chart.Template;
@@ -77,11 +83,11 @@ internal static partial class PackageSmokeTests
                 chart.Template = original;
                 chart.ApplyTemplate();
                 chart.UpdateLayout();
-                Assert(ChartSelection.GetSelectedItems(chart).Count == 0,
-                    $"{name} drops removed identities even without template parts");
+                Assert(ChartSelection.GetSelectedItems(chart).Count == 0, $"{name} drops removed identities even without template parts");
                 ReplaceChartData(chart, [12, 9]);
                 chart.UpdateLayout();
-                Assert(ChartSelection.TrySelectSeriesByKey(chart, "s") && peer.GetName() == $"Custom {name}",
+                Assert(
+                    ChartSelection.TrySelectSeriesByKey(chart, "s") && peer.GetName() == $"Custom {name}",
                     $"{name} recovers selection and accessibility after template replacement");
                 if (chart is LiveAreaGraph live)
                 {
@@ -91,7 +97,8 @@ internal static partial class PackageSmokeTests
                 if (chart is RadialGauge or VerticalUsageBar)
                 {
                     var provider = (IRangeValueProvider)peer.GetPattern(PatternInterface.RangeValue)!;
-                    Assert(provider.IsReadOnly && provider.Value == 12 && provider.Minimum == 0 && provider.Maximum == 100,
+                    Assert(
+                        provider.IsReadOnly && provider.Value == 12 && provider.Minimum == 0 && provider.Maximum == 100,
                         $"{name} reports the actual read-only range separately from its name");
                     Throws<InvalidOperationException>(() => provider.SetValue(88), $"{name} rejects automation writes");
                 }
@@ -116,20 +123,25 @@ internal static partial class PackageSmokeTests
     {
         var first = new LinePoint { X = 2, Y = 4, Key = "first" };
         var other = new LinePoint { X = 2, Y = 8, Key = "other" };
-        var series = new LineSeries
-        {
-            Title = "Orders", Key = "s", Points = { first, new LinePoint { X = 1, Y = 0 }, other },
-        };
+        var series = new LineSeries { Title = "Orders", Key = "s", Points = { first, new LinePoint { X = 1, Y = 0 }, other }, };
         var line = new LineChart { Series = { series } };
         Throws<ArgumentNullException>(() => line.Series.Add(null!), "Inline series reject null insertions immediately");
         Throws<ArgumentNullException>(() => series.Points[0] = null!, "Inline points reject null replacements immediately");
         Assert(line.Series.Count == 1 && series.Points[0] == first, "Invalid mutations leave both collections intact");
         var scatter = new ScatterChart
         {
-            Series = { new ScatterSeries { Title = "Orders", Key = "s", Points =
+            Series =
             {
-                new ScatterPoint { X = 1, Y = 2, Key = "first" }, new ScatterPoint { X = 1, Y = 0, Key = "other" },
-            } } },
+                new ScatterSeries
+                {
+                    Title = "Orders",
+                    Key = "s",
+                    Points =
+                    {
+                        new ScatterPoint { X = 1, Y = 2, Key = "first" }, new ScatterPoint { X = 1, Y = 0, Key = "other" },
+                    }
+                }
+            },
         };
         var bars = new BarChart
         {
@@ -148,12 +160,12 @@ internal static partial class PackageSmokeTests
             },
         };
         await CheckAsync(line, () => ChartSelection.TrySelectPoint(line, "s", "other"), key => other.Key = key, "first", "other");
-        await CheckAsync(scatter, () => ChartSelection.TrySelectPoint(scatter, "s", "first"),
-            key => scatter.Series[0].Points[1].Key = key, "first", "other");
-        await CheckAsync(bars, () => ChartSelection.TrySelectPoint(bars, "s", "first"),
-            key => bars.Series[1].Items[0].Key = key, "other", "first");
-        await CheckAsync(heat, () => heat.TrySelectCell("cell"),
-            key => heat.Rows[1].Cells[0].ColumnKey = key, "other", "first");
+        await CheckAsync(
+            scatter, () => ChartSelection.TrySelectPoint(scatter, "s", "first"), key => scatter.Series[0].Points[1].Key = key, "first",
+            "other");
+        await CheckAsync(
+            bars, () => ChartSelection.TrySelectPoint(bars, "s", "first"), key => bars.Series[1].Items[0].Key = key, "other", "first");
+        await CheckAsync(heat, () => heat.TrySelectCell("cell"), key => heat.Rows[1].Cells[0].ColumnKey = key, "other", "first");
 
         async Task CheckAsync(Control chart, Func<bool> select, Action<string> change, string invalid, string valid)
         {
@@ -164,9 +176,10 @@ internal static partial class PackageSmokeTests
                 await WaitForAsync(() => chart.IsLoaded && chart.ActualWidth > 0 && select());
                 if (chart is LineChart current)
                 {
-                    Assert(current.SelectedPoint is { Index: 2, Context.Value: 8 }
-                        && GetLinePlot(current).Children.OfType<Microsoft.UI.Xaml.Shapes.Path>().Any(
-                            path => Canvas.GetZIndex(path) == 6 && path.Data is GeometryGroup { Children.Count: 1 }),
+                    Assert(
+                        current.SelectedPoint is { Index: 2, Context.Value: 8 }
+                        && GetLinePlot(current).Children.OfType<Microsoft.UI.Xaml.Shapes.Path>().Any(path =>
+                            Canvas.GetZIndex(path) == 6 && path.Data is GeometryGroup { Children.Count: 1 }),
                         "Single line selection locates the declared index after sorting repeated X coordinates");
                 }
 
@@ -175,8 +188,8 @@ internal static partial class PackageSmokeTests
                 Assert(!select(), $"{chart.GetType().Name} does not guess which conflicting key to select");
                 change(valid);
                 await WaitForAsync(select);
-                Assert(ChartSelection.GetSelectedPoint(chart) is not null,
-                    $"{chart.GetType().Name} accepts corrected keys without reloading");
+                Assert(
+                    ChartSelection.GetSelectedPoint(chart) is not null, $"{chart.GetType().Name} accepts corrected keys without reloading");
             }
             finally
             {
@@ -196,6 +209,7 @@ internal static partial class PackageSmokeTests
             await WaitForAsync(() => chart.IsLoaded && chart.ActualWidth > 0);
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var presenter = typeof(LineChart).GetField("_presenter", flags)!.GetValue(chart)!;
+
             int Capacity(string name)
             {
                 var list = presenter.GetType().GetField(name, flags)!.GetValue(presenter)!;
@@ -223,57 +237,60 @@ internal static partial class PackageSmokeTests
         switch (chart)
         {
             case BarChart bars:
-                bars.Data = values is null ? null : empty ? new([], [])
-                    : new(["A", "B", "C"], [new("Orders", [-first, null, last]) { Key = "s" }]);
+                bars.Data = values is null ? null :
+                    empty ? new([], []) : new(["A", "B", "C"], [new("Orders", [-first, null, last]) { Key = "s" }]);
                 break;
             case ScatterChart scatter:
-                scatter.Data = values is null ? null : empty ? new([])
-                    : new([new("Orders", [new(-first, last), new(-first, -first)]) { Key = "s" }]);
+                scatter.Data = values is null ? null :
+                    empty ? new([]) : new([new("Orders", [new(-first, last), new(-first, -first)]) { Key = "s" }]);
                 break;
             case LineChart line:
-                line.Data = values is null ? null : empty ? new([])
-                    : new([new("Orders", [new(-first, -first), new(0, null), new(last, last)]) { Key = "s" }]);
+                line.Data = values is null ? null :
+                    empty ? new([]) : new([new("Orders", [new(-first, -first), new(0, null), new(last, last)]) { Key = "s" }]);
                 break;
             case HeatmapChart heat:
-                heat.Data = values is null ? null : empty ? new(new double?[0, 0])
-                    : new(new HeatmapChartCell?[,] { { new(-first), null, new(last) } }, null, null, ["s"], null);
+                heat.Data = values is null ? null :
+                    empty ? new(new double?[0, 0]) :
+                    new(new HeatmapChartCell?[,] { { new(-first), null, new(last) } }, null, null, ["s"], null);
                 break;
             case SpiderChart spider:
-                spider.Data = values is null ? null : new([new("A"), new("B"), new("C")],
-                    empty ? [] : [new("Orders", [-first, null, last]) { Key = "s" }]);
+                spider.Data = values is null
+                    ? null
+                    : new([new("A"), new("B"), new("C")], empty ? [] : [new("Orders", [-first, null, last]) { Key = "s" }]);
                 break;
             case FunnelChart funnel:
-                funnel.Data = values is null ? null : empty ? new()
-                    : new(new FunnelChartStage("A", first) { Key = "s" }, new("B", last));
+                funnel.Data = values is null ? null : empty ? new() : new(new FunnelChartStage("A", first) { Key = "s" }, new("B", last));
                 break;
             case SankeyChart flow:
-                flow.Data = values is null ? null : empty ? new([], [])
-                    : new([new("s", "Start"), new("t", "End")], [new("s", "t", first)]);
+                flow.Data = values is null ? null : empty ? new([], []) : new([new("s", "Start"), new("t", "End")], [new("s", "t", first)]);
                 break;
             case HierarchyChartBase:
-                var data = values is null ? null : new HierarchyChartData(empty ? new("root", "Root", 0)
-                    : new("root", "Root", new HierarchyChartNode("s", "Orders", first), new("b", "Other", last)));
+                var data = values is null
+                    ? null
+                    : new HierarchyChartData(
+                        empty
+                            ? new("root", "Root", 0)
+                            : new("root", "Root", new HierarchyChartNode("s", "Orders", first), new("b", "Other", last)));
                 if (chart is TreemapChart tree) tree.Data = data;
                 if (chart is IcicleChart ice) ice.Data = data;
                 if (chart is SunburstChart sun) sun.Data = data;
                 break;
             case RadialGauge gauge:
                 gauge.Value = Math.Min(100, first);
-                gauge.BandsSource = values is null ? null : empty ? []
-                    : [new(0, 100, color, "Orders", new RadialGaugeBandOptions { Key = "s" })];
+                gauge.BandsSource = values is null ? null :
+                    empty ? [] : [new(0, 100, color, "Orders", new RadialGaugeBandOptions { Key = "s" })];
                 break;
             case VerticalUsageBar meter:
                 meter.Value = Math.Min(100, first);
-                meter.Data = values is null ? null : empty ? new([], [])
-                    : new([new("Orders", brush) { Key = "s" }, new("Other", brush)], values);
+                meter.Data = values is null ? null :
+                    empty ? new([], []) : new([new("Orders", brush) { Key = "s" }, new("Other", brush)], values);
                 break;
             case DoughnutGraph pie:
-                pie.Data = values is null ? null : empty ? new([], [])
-                    : new([new("Orders", color) { Key = "s" }, new("Other", color)], values);
+                pie.Data = values is null ? null :
+                    empty ? new([], []) : new([new("Orders", color) { Key = "s" }, new("Other", color)], values);
                 break;
             case LiveAreaGraph live:
-                live.SeriesSource = values is null ? null : empty ? new()
-                    : new(new LiveGraphSeries("Orders", color, color) { Key = "s" });
+                live.SeriesSource = values is null ? null : empty ? new() : new(new LiveGraphSeries("Orders", color, color) { Key = "s" });
                 if (!empty)
                 {
                     live.Clear();
@@ -292,9 +309,11 @@ internal static partial class PackageSmokeTests
         VirtualKey Translate(VirtualKey value) => (VirtualKey)key.Invoke(null, [chart, value])!;
         Assert(Translate(VirtualKey.Left) == VirtualKey.Left, "LTR navigation follows the horizontal axis");
         chart.FlowDirection = FlowDirection.RightToLeft;
-        Assert(Translate(VirtualKey.Right) == VirtualKey.Left && Translate(VirtualKey.Left) == VirtualKey.Right
-            && Translate(VirtualKey.Home) == VirtualKey.Home && Translate(VirtualKey.Up) == VirtualKey.Up,
-            "RTL mirrors visual movement and preserves logical endpoints and vertical keys");
+        Assert(
+            Translate(VirtualKey.Right) == VirtualKey.Left
+            && Translate(VirtualKey.Left) == VirtualKey.Right
+            && Translate(VirtualKey.Home) == VirtualKey.Home
+            && Translate(VirtualKey.Up) == VirtualKey.Up, "RTL mirrors visual movement and preserves logical endpoints and vertical keys");
     }
 
     private static void VerifyLiveResumeBoundary()
@@ -307,12 +326,13 @@ internal static partial class PackageSmokeTests
         graph.AppendSample(local, 10);
         graph.AppendSample(end.AddTicks(-1), 20);
         graph.IsPaused = true;
-        typeof(LiveAreaGraph).GetField("_pausedAt", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .SetValue(graph, DateTimeOffset.UnixEpoch);
+        typeof(LiveAreaGraph).GetField("_pausedAt", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(
+            graph, DateTimeOffset.UnixEpoch);
         graph.IsPaused = false;
         var samples = LiveSamples(graph);
         static DateTimeOffset Time(object sample) => (DateTimeOffset)sample.GetType().GetProperty("Timestamp")!.GetValue(sample)!;
-        Assert(!graph.IsPaused && Time(samples[0]!) == local.ToUniversalTime().AddTicks(1) && Time(samples[1]!) == end,
+        Assert(
+            !graph.IsPaused && Time(samples[0]!) == local.ToUniversalTime().AddTicks(1) && Time(samples[1]!) == end,
             "Resume preserves spacing at the UTC and local timestamp limits");
     }
 
@@ -337,14 +357,14 @@ internal static partial class PackageSmokeTests
         Assert(!(bool)visible.GetValue(graph)!, "A second tap dismisses live inspection");
         touch.Invoke(graph, [new Point(150, 40)]);
         graph.Clear();
-        Assert(!(bool)visible.GetValue(graph)! && LiveSamples(graph).Count == 0,
-            "Clearing live data dismisses a pinned inspection");
+        Assert(!(bool)visible.GetValue(graph)! && LiveSamples(graph).Count == 0, "Clearing live data dismisses a pinned inspection");
         graph.AppendSample(1);
         var color = Color.FromArgb(255, 0, 120, 212);
         graph.SeriesSource = new(new LiveGraphSeries("Orders", color, color) { Key = "s" });
         Assert(LiveSamples(graph).Count == 1, "Restyling the same live identity preserves history");
         graph.SeriesSource = new(new LiveGraphSeries("Orders", color, color) { Key = "replacement" });
-        Assert(LiveSamples(graph).Count == 0 && ChartSelection.GetSelectedItem(graph) is null,
+        Assert(
+            LiveSamples(graph).Count == 0 && ChartSelection.GetSelectedItem(graph) is null,
             "A new series key cannot inherit history or selection from an identically named live series");
         graph.AppendSample(3);
         touch.Invoke(graph, [new Point(150, 40)]);
@@ -352,7 +372,8 @@ internal static partial class PackageSmokeTests
         Assert(timer.IsEnabled, "Live inspection refreshes while pinned");
         await Task.Run(graph.Clear);
         await WaitForAsync(() => !timer.IsEnabled);
-        Assert(!(bool)visible.GetValue(graph)! && LiveSamples(graph).Count == 0,
+        Assert(
+            !(bool)visible.GetValue(graph)! && LiveSamples(graph).Count == 0,
             "Clearing live data from a producer stops the inspection timer on the UI thread");
     }
 
@@ -360,42 +381,56 @@ internal static partial class PackageSmokeTests
     {
         var zero = new LineChartPoint(0, 0);
         var epoch = new LineChartPoint(DateTimeOffset.MinValue, null);
-        Assert(zero is { X: 0, Y: 0, Timestamp: null } && epoch is { X: null, Timestamp: not null, Y: null }
-            && zero != default && epoch != default && zero != new LineChartPoint(0, null)
+        Assert(
+            zero is { X: 0, Y: 0, Timestamp: null }
+            && epoch is { X: null, Timestamp: not null, Y: null }
+            && zero != default
+            && epoch != default
+            && zero != new LineChartPoint(0, null)
             && zero == (zero with { Key = "id" }) with { Key = null },
             "Compact line points distinguish missing values, numeric zero and the earliest timestamp");
-        Assert(IntPtr.Size != 8 || System.Runtime.CompilerServices.Unsafe.SizeOf<LineChartPoint>() <= 56,
+        Assert(
+            IntPtr.Size != 8 || System.Runtime.CompilerServices.Unsafe.SizeOf<LineChartPoint>() <= 56,
             "Line points stay within the 56-byte x64 snapshot budget");
         Throws<ArgumentException>(() => new LineChartSeries("A", [default]), "A default line point has no X coordinate");
         var color = Color.FromArgb(255, 0, 120, 212);
         var brush = new SolidColorBrush(color);
         Throws<ArgumentException>(() => new BarChartData(["A", "B"], [], ["x", "x"]), "Reject duplicate bar categories");
-        Throws<ArgumentException>(() => new LineChartSeries("A", [new(0, 1) { Key = "x" }, new(1, 2) { Key = "x" }]),
-            "Reject duplicate line point keys");
-        Throws<ArgumentException>(() => new ScatterChartSeries("A", [new(0, 1) { Key = "x" }, new(1, 2) { Key = "x" }]),
-            "Reject duplicate scatter point keys");
-        Throws<ArgumentException>(() => new HeatmapChartData(new HeatmapChartCell?[,] { { new(1) { Key = "x" }, new(2) { Key = "x" } } }),
+        Throws<ArgumentException>(
+            () => new LineChartSeries("A", [new(0, 1) { Key = "x" }, new(1, 2) { Key = "x" }]), "Reject duplicate line point keys");
+        Throws<ArgumentException>(
+            () => new ScatterChartSeries("A", [new(0, 1) { Key = "x" }, new(1, 2) { Key = "x" }]), "Reject duplicate scatter point keys");
+        Throws<ArgumentException>(
+            () => new HeatmapChartData(new HeatmapChartCell?[,] { { new(1) { Key = "x" }, new(2) { Key = "x" } } }),
             "Reject duplicate heatmap cell keys");
-        Throws<ArgumentException>(() => new SpiderChartData([new("A"), new("B"), new("C")],
-            [new("One", [0, 1, 2]) { Key = "x" }, new("Two", [1, 2, 3]) { Key = "x" }]), "Reject duplicate spider keys");
-        Throws<ArgumentException>(() => new FunnelChartData(new FunnelChartStage("A", 0) { Key = "x" }, new("B", 2) { Key = "x" }),
+        Throws<ArgumentException>(
+            () => new SpiderChartData(
+                [new("A"), new("B"), new("C")], [new("One", [0, 1, 2]) { Key = "x" }, new("Two", [1, 2, 3]) { Key = "x" }]),
+            "Reject duplicate spider keys");
+        Throws<ArgumentException>(
+            () => new FunnelChartData(new FunnelChartStage("A", 0) { Key = "x" }, new("B", 2) { Key = "x" }),
             "Reject duplicate funnel stage keys");
         Throws<ArgumentException>(() => new SankeyChartData([new("x", "A"), new("x", "B")], []), "Reject duplicate Sankey nodes");
-        Throws<ArgumentException>(() => new HierarchyChartData(new("x", "A", new HierarchyChartNode("x", "B", 1))),
+        Throws<ArgumentException>(
+            () => new HierarchyChartData(new("x", "A", new HierarchyChartNode("x", "B", 1))),
             "All hierarchy charts reject duplicate ancestor keys");
-        Throws<ArgumentException>(() => new DoughnutGraphData([new("A", color) { Key = "x" }, new("B", color) { Key = "x" }], [1, 2]),
+        Throws<ArgumentException>(
+            () => new DoughnutGraphData([new("A", color) { Key = "x" }, new("B", color) { Key = "x" }], [1, 2]),
             "Reject duplicate slice keys");
-        Throws<ArgumentException>(() => new VerticalUsageBarData([new("A", brush) { Key = "x" }, new("B", brush) { Key = "x" }], [1, 2]),
+        Throws<ArgumentException>(
+            () => new VerticalUsageBarData([new("A", brush) { Key = "x" }, new("B", brush) { Key = "x" }], [1, 2]),
             "Reject duplicate meter keys");
-        Throws<ArgumentException>(() => new LiveGraphSeriesCollection(
-            new LiveGraphSeries("A", color, color) { Key = "x" }, new LiveGraphSeries("B", color, color) { Key = "x" }),
+        Throws<ArgumentException>(
+            () => new LiveGraphSeriesCollection(
+                new LiveGraphSeries("A", color, color) { Key = "x" }, new LiveGraphSeries("B", color, color) { Key = "x" }),
             "Reject duplicate live keys");
 
         var gauge = new RadialGauge();
         var key = new RadialGaugeBandOptions { Key = "same" };
         var band = new RadialGaugeBand(0, 0.5, color, "Low", key);
         gauge.SetBands(band);
-        Throws<ArgumentException>(() => gauge.SetBands(band, new RadialGaugeBand(0.5, 1, color, "High", key)),
+        Throws<ArgumentException>(
+            () => gauge.SetBands(band, new RadialGaugeBand(0.5, 1, color, "High", key)),
             "Gauge rejects duplicate keys even on disjoint bands");
         Assert(gauge.Bands.Count == 1 && gauge.Bands[0] == band, "Invalid gauge keys preserve the last valid band");
         Throws<ArgumentException>(() => new FunnelChartData(new FunnelChartStage("A", -1)), "Funnel rejects negative counts");
@@ -409,8 +444,8 @@ internal static partial class PackageSmokeTests
             Throws<ArgumentException>(() => new ScatterChartPoint(value, 1), $"Scatter rejects X = {value}");
             Throws<ArgumentException>(() => new SpiderChartSeries("A", [value]), $"Spider rejects {value}");
             Throws<ArgumentException>(() => new FunnelChartData(new FunnelChartStage("A", value)), $"Funnel rejects {value}");
-            Throws<ArgumentException>(() => new SankeyChartData([new("a", "A"), new("b", "B")], [new("a", "b", value)]),
-                $"Sankey rejects {value}");
+            Throws<ArgumentException>(
+                () => new SankeyChartData([new("a", "A"), new("b", "B")], [new("a", "b", value)]), $"Sankey rejects {value}");
             Throws<ArgumentException>(() => new HierarchyChartNode("a", "A", value), $"Hierarchy rejects {value}");
             Throws<ArgumentException>(() => new RadialGaugeBand(0, value, color), $"Gauge rejects {value}");
             Throws<ArgumentException>(() => new VerticalUsageBarData([new("A", brush)], [value]), $"Usage meter rejects {value}");

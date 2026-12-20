@@ -59,8 +59,12 @@ public partial class App
             new("viewer-link-image-refresh", app => app.ViewerKeepsIconResponseThroughRefresh(), "viewer", "images"),
             new("editor-link-image-edits", app => app.EditorKeepsLinkIconLoadsAcrossEdits(), "canvas", "images"),
             new("editor-link-image-eviction", app => app.EditorKeepsIconDuringReentrantEviction(), "canvas", "images"),
-            new("editor-link-image-fallback", app => app.EditorCancelsLinkIconLoadWithoutViewport(sourceFallback: true), "recovery", "images"),
-            new("editor-link-image-zero-height", app => app.EditorCancelsLinkIconLoadWithoutViewport(sourceFallback: false), "canvas", "images"),
+            new(
+                "editor-link-image-fallback", app => app.EditorCancelsLinkIconLoadWithoutViewport(sourceFallback: true), "recovery",
+                "images"),
+            new(
+                "editor-link-image-zero-height", app => app.EditorCancelsLinkIconLoadWithoutViewport(sourceFallback: false), "canvas",
+                "images"),
             new("viewer-link-icon-viewport", app => app.ViewerLinkIconsFollowViewport(), "public-api", "viewer"),
             new("viewer-link-icon-selector", app => app.ViewerSelectsLinkIcons(), "public-api", "viewer"),
             new("viewer-link-long-paragraph", app => app.ViewerSelectsIconsWithinLongParagraph(), "viewer"),

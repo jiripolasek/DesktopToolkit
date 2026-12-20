@@ -12,9 +12,6 @@ namespace JPSoftworks.DesktopToolkit.PropertyEditing;
 /// <summary>Groups related property entries under a stable identifier and caption.</summary>
 public sealed class PropertyGroup : INotifyPropertyChanged
 {
-    /// <inheritdoc />
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     private string? _displayName;
     private bool _isExpanded = true;
 
@@ -51,6 +48,9 @@ public sealed class PropertyGroup : INotifyPropertyChanged
     {
         this._displayName = displayName;
     }
+
+    /// <inheritdoc />
+    public event PropertyChangedEventHandler? PropertyChanged;
 
     private void SetProperty<T>(ref T field, T value, [CallerMemberName] string? name = null)
     {

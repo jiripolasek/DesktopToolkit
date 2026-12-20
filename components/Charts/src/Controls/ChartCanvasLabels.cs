@@ -15,17 +15,31 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 
 // LiveAreaGraph draws on a worker thread. Keep all XAML objects out of its render snapshot.
 internal sealed record ChartCanvasLabelStyle(
-    ChartLabelMode Mode, ChartLabelPosition Position, string? Format, string Suffix,
-    string Family, float FontSize, string Language, bool Mirror, Color Text, Color? Backdrop)
+    ChartLabelMode Mode,
+    ChartLabelPosition Position,
+    string? Format,
+    string Suffix,
+    string Family,
+    float FontSize,
+    string Language,
+    bool Mirror,
+    Color Text,
+    Color? Backdrop)
 {
     internal string?[]? Captions { get; init; }
 
-    internal string? Caption(string name, double value) =>
-        ChartLabel.Compose(this.Mode, name, ChartInspectorPresenter.FormatValue(value, this.Format) + this.Suffix);
+    internal string? Caption(string name, double value)
+    {
+        return ChartLabel.Compose(this.Mode, name, ChartInspectorPresenter.FormatValue(value, this.Format) + this.Suffix);
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
-    internal static ChartCanvasLabelStyle? Capture(ChartBase owner, UISettings settings, bool highContrast,
-        string? valueFormat, string suffix = "")
+    internal static ChartCanvasLabelStyle? Capture(
+        ChartBase owner,
+        UISettings settings,
+        bool highContrast,
+        string? valueFormat,
+        string suffix = "")
     {
         if (owner.DataLabel is not { Visible: true } labels)
         {
@@ -48,17 +62,19 @@ internal sealed record ChartCanvasLabelStyle(
             foreground = ChartColorSet.Fade(brush.Color, brush.Opacity);
         }
 
-        Color? background = highContrast ? settings.UIElementColor(UIElementType.Window)
-            : labels.ContrastMode == ChartLabelContrastMode.Auto ? HierarchyChartPalette.Surface(owner.ActualTheme) : null;
-        return new(labels.Mode, labels.Position, labels.ValueFormat ?? valueFormat, labels.ValueFormat is null ? suffix : "",
-            family == "XamlAutoFontFamily" ? "Segoe UI" : family, (float)(labels.Size(owner) * settings.TextScaleFactor),
-            owner.Language, owner.FlowDirection == FlowDirection.RightToLeft, foreground, background);
+        Color? background = highContrast ? settings.UIElementColor(UIElementType.Window) :
+            labels.ContrastMode == ChartLabelContrastMode.Auto ? HierarchyChartPalette.Surface(owner.ActualTheme) : null;
+        return new(
+            labels.Mode, labels.Position, labels.ValueFormat ?? valueFormat, labels.ValueFormat is null ? suffix : "",
+            family == "XamlAutoFontFamily" ? "Segoe UI" : family, (float)(labels.Size(owner) * settings.TextScaleFactor), owner.Language,
+            owner.FlowDirection == FlowDirection.RightToLeft, foreground, background);
     }
 }
 
 internal sealed partial class ChartCanvasLabels(ChartCanvasLabelStyle style, Rect bounds) : IDisposable
 {
     private readonly ChartLabelLayout _labels = new();
+
     private readonly CanvasTextFormat _format = new()
     {
         FontFamily = style.Family,
@@ -70,9 +86,18 @@ internal sealed partial class ChartCanvasLabels(ChartCanvasLabelStyle style, Rec
         VerticalAlignment = CanvasVerticalAlignment.Center,
     };
 
-    public void Dispose() => this._format.Dispose();
+    public void Dispose()
+    {
+        this._format.Dispose();
+    }
 
-    public void Draw(CanvasDrawingSession session, Vector2 point, string name, double value, ChartLabelPosition preferred, string? customText = null)
+    public void Draw(
+        CanvasDrawingSession session,
+        Vector2 point,
+        string name,
+        double value,
+        ChartLabelPosition preferred,
+        string? customText = null)
     {
         var caption = customText ?? style.Caption(name, value);
         if (string.IsNullOrEmpty(caption) || bounds.Width <= 0 || bounds.Height < style.FontSize)

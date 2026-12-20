@@ -27,19 +27,23 @@ public sealed partial class ScatterSeries : DependencyObject, IInlineChartElemen
 
     /// <summary>Identifies the <see cref="StrokeThickness"/> dependency property.</summary>
     public static readonly DependencyProperty StrokeThicknessProperty = DependencyProperty.Register(
-        nameof(StrokeThickness), typeof(double), typeof(ScatterSeries), new PropertyMetadata(double.NaN, IInlineChartElement.OnAppearanceChanged));
+        nameof(StrokeThickness), typeof(double), typeof(ScatterSeries),
+        new PropertyMetadata(double.NaN, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Identifies the <see cref="FillOpacity"/> dependency property.</summary>
     public static readonly DependencyProperty FillOpacityProperty = DependencyProperty.Register(
-        nameof(FillOpacity), typeof(double), typeof(ScatterSeries), new PropertyMetadata(double.NaN, IInlineChartElement.OnAppearanceChanged));
+        nameof(FillOpacity), typeof(double), typeof(ScatterSeries),
+        new PropertyMetadata(double.NaN, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Identifies the <see cref="FillMode"/> dependency property.</summary>
     public static readonly DependencyProperty FillModeProperty = DependencyProperty.Register(
-        nameof(FillMode), typeof(ChartFillMode?), typeof(ScatterSeries), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+        nameof(FillMode), typeof(ChartFillMode?), typeof(ScatterSeries),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Identifies the <see cref="LabelPosition"/> dependency property.</summary>
     public static readonly DependencyProperty LabelPositionProperty = DependencyProperty.Register(
-        nameof(LabelPosition), typeof(ChartLabelPosition?), typeof(ScatterSeries), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+        nameof(LabelPosition), typeof(ChartLabelPosition?), typeof(ScatterSeries),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Identifies the <see cref="Fill"/> dependency property.</summary>
     public static readonly DependencyProperty FillProperty = DependencyProperty.Register(
@@ -47,11 +51,13 @@ public sealed partial class ScatterSeries : DependencyObject, IInlineChartElemen
 
     /// <summary>Identifies the <see cref="MarkerShape"/> dependency property.</summary>
     public static readonly DependencyProperty MarkerShapeProperty = DependencyProperty.Register(
-        nameof(MarkerShape), typeof(ChartMarkerShape?), typeof(ScatterSeries), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+        nameof(MarkerShape), typeof(ChartMarkerShape?), typeof(ScatterSeries),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Identifies the <see cref="MarkerSize"/> dependency property.</summary>
     public static readonly DependencyProperty MarkerSizeProperty = DependencyProperty.Register(
-        nameof(MarkerSize), typeof(double), typeof(ScatterSeries), new PropertyMetadata(double.NaN, IInlineChartElement.OnAppearanceChanged));
+        nameof(MarkerSize), typeof(double), typeof(ScatterSeries),
+        new PropertyMetadata(double.NaN, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Identifies the <see cref="Marker"/> dependency property.</summary>
     public static readonly DependencyProperty MarkerProperty = DependencyProperty.Register(
@@ -59,7 +65,8 @@ public sealed partial class ScatterSeries : DependencyObject, IInlineChartElemen
 
     /// <summary>Identifies the <see cref="Appearance"/> dependency property.</summary>
     public static readonly DependencyProperty AppearanceProperty = DependencyProperty.Register(
-        nameof(Appearance), typeof(ChartAppearance), typeof(ScatterSeries), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+        nameof(Appearance), typeof(ChartAppearance), typeof(ScatterSeries),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Gets the points in source order. This is the default XAML content.</summary>
     public ObservableCollection<ScatterPoint> Points { get; } = new InlineChartCollection<ScatterPoint>();
@@ -69,13 +76,6 @@ public sealed partial class ScatterSeries : DependencyObject, IInlineChartElemen
     {
         get => (string)this.GetValue(TitleProperty);
         set => this.SetValue(TitleProperty, value);
-    }
-
-    /// <summary>Gets or sets the optional stable series key, unique within this chart.</summary>
-    public string? Key
-    {
-        get => (string?)this.GetValue(KeyProperty);
-        set => this.SetValue(KeyProperty, value);
     }
 
     /// <summary>Gets or sets the WinUI brush for marker outlines.</summary>
@@ -150,7 +150,17 @@ public sealed partial class ScatterSeries : DependencyObject, IInlineChartElemen
         set => this.SetValue(AppearanceProperty, value);
     }
 
-    void IInlineChartElement.ObserveChildren(InlineChartSource source) => source.Observe(this.Points);
+    /// <summary>Gets or sets the optional stable series key, unique within this chart.</summary>
+    public string? Key
+    {
+        get => (string?)this.GetValue(KeyProperty);
+        set => this.SetValue(KeyProperty, value);
+    }
+
+    void IInlineChartElement.ObserveChildren(InlineChartSource source)
+    {
+        source.Observe(this.Points);
+    }
 
     Action<InlineChange>? IInlineChartElement.Changed { get; set; }
 
@@ -161,7 +171,8 @@ public sealed partial class ScatterSeries : DependencyObject, IInlineChartElemen
         {
             StrokeThickness = this.StrokeThickness is >= 0 and <= float.MaxValue ? this.StrokeThickness : style.StrokeThickness,
             OutlinePen = this.StrokeThickness is >= 0 and <= float.MaxValue && style.OutlinePen is { } pen
-                ? pen with { Thickness = null } : style.OutlinePen,
+                ? pen with { Thickness = null }
+                : style.OutlinePen,
             FillOpacity = this.FillOpacity is >= 0 and <= 1 ? this.FillOpacity : style.FillOpacity,
             FillMode = this.FillMode ?? style.FillMode,
             LabelPosition = this.LabelPosition ?? style.LabelPosition,

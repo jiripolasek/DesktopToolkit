@@ -14,18 +14,31 @@ internal static class ChartBorder
 {
     [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Path))]
-    private static Path? Edge(Border border) =>
-        border.Child is Grid { Children.Count: 2 } grid ? grid.Children[1] as Path : border.Child as Path;
+    private static Path? Edge(Border border)
+    {
+        return border.Child is Grid { Children.Count: 2 } grid ? grid.Children[1] as Path : border.Child as Path;
+    }
 
-    internal static double Width(Border border) => Edge(border)?.StrokeThickness ?? border.BorderThickness.Left;
+    internal static double Width(Border border)
+    {
+        return Edge(border)?.StrokeThickness ?? border.BorderThickness.Left;
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
-    private static Grid? Interior(Border border) =>
-        border.Child is Grid grid ? grid.Children.Count == 0 ? grid : grid.Children[0] as Grid : null;
+    private static Grid? Interior(Border border)
+    {
+        return border.Child is Grid grid ? grid.Children.Count == 0 ? grid : grid.Children[0] as Grid : null;
+    }
 
-    internal static double FillOpacity(Border border) => Interior(border)?.Opacity ?? 1;
+    internal static double FillOpacity(Border border)
+    {
+        return Interior(border)?.Opacity ?? 1;
+    }
 
-    internal static Brush? Fill(Border border) => border.Background ?? Interior(border)?.Background;
+    internal static Brush? Fill(Border border)
+    {
+        return border.Background ?? Interior(border)?.Background;
+    }
 
     internal static void ApplyOpacity(Border border, double? opacity)
     {
@@ -53,9 +66,12 @@ internal static class ChartBorder
         }
     }
 
-    internal static CornerRadius Inset(CornerRadius corners, double inset) => new(
-        Math.Max(0, corners.TopLeft - inset), Math.Max(0, corners.TopRight - inset),
-        Math.Max(0, corners.BottomRight - inset), Math.Max(0, corners.BottomLeft - inset));
+    internal static CornerRadius Inset(CornerRadius corners, double inset)
+    {
+        return new(
+            Math.Max(0, corners.TopLeft - inset), Math.Max(0, corners.TopRight - inset), Math.Max(0, corners.BottomRight - inset),
+            Math.Max(0, corners.BottomLeft - inset));
+    }
 
     internal static void ApplyPen(Border border, ChartPen? pen)
     {
@@ -112,10 +128,8 @@ internal static class ChartBorder
             figure.Segments.Add(new LineSegment { Point = start });
             if (radius > 0)
             {
-                figure.Segments.Add(new ArcSegment
-                {
-                    Point = end, Size = new Size(radius, radius), SweepDirection = SweepDirection.Clockwise,
-                });
+                figure.Segments.Add(
+                    new ArcSegment { Point = end, Size = new Size(radius, radius), SweepDirection = SweepDirection.Clockwise, });
             }
         }
     }

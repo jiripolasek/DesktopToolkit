@@ -127,9 +127,17 @@ internal static class ChartStylingGuide
 
     private static void AddText(StackPanel content, string value, bool heading = false)
     {
-        if (string.IsNullOrWhiteSpace(value)) return;
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return;
+        }
+
         var text = new TextBlock { Text = value, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
-        if (heading) text.FontWeight = FontWeights.SemiBold;
+        if (heading)
+        {
+            text.FontWeight = FontWeights.SemiBold;
+        }
+
         content.Children.Add(text);
     }
 

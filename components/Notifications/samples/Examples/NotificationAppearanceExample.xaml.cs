@@ -65,22 +65,24 @@ public sealed partial class NotificationAppearanceExample : Page
 
     private void OnShowPreview(object sender, RoutedEventArgs args)
     {
-        this._session?.Show(new Notification
-        {
-            Key = "review",
-            Title = "Draft ready for review",
-            Message = "The latest edits are ready to check.",
-            Severity = NotificationSeverity.Success,
-            Duration = null,
-            Actions = new[]
+        this._session?.Show(
+            new Notification
             {
-                new NotificationAction("Mark reviewed", _ =>
+                Key = "review",
+                Title = "Draft ready for review",
+                Message = "The latest edits are ready to check.",
+                Severity = NotificationSeverity.Success,
+                Duration = null,
+                Actions = new[]
                 {
-                    this.ReviewStatus.Text = "Draft marked as reviewed.";
-                    this.ReviewStatus.Visibility = Visibility.Visible;
-                    return Task.CompletedTask;
-                }) { IsDefault = true },
-            },
-        });
+                    new NotificationAction(
+                        "Mark reviewed", _ =>
+                        {
+                            this.ReviewStatus.Text = "Draft marked as reviewed.";
+                            this.ReviewStatus.Visibility = Visibility.Visible;
+                            return Task.CompletedTask;
+                        }) { IsDefault = true },
+                },
+            });
     }
 }

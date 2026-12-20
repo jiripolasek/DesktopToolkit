@@ -10,9 +10,13 @@ internal struct EditNotifications
 {
     private List<Exception>? _errors;
 
-    internal void Invoke(Action action) => this.Invoke(action, static handler => handler());
+    internal void Invoke(Action action)
+    {
+        this.Invoke(action, static handler => handler());
+    }
 
-    internal void Invoke<T>(T? handlers, Action<T> invoke) where T : Delegate
+    internal void Invoke<T>(T? handlers, Action<T> invoke)
+        where T : Delegate
     {
         if (handlers is null)
         {

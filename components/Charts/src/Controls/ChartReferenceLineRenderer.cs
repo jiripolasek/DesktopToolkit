@@ -39,8 +39,10 @@ internal static class ChartReferenceLineRenderer
             var fraction = scale.Normalize(value);
             var coordinate = vertical ? bounds.Left + fraction * bounds.Width : bounds.Bottom - fraction * bounds.Height;
             var pen = reference.Pen ?? ChartPen.Default;
-            var stroke = highContrast ? foreground : pen.Brush?.CreateBrush(ChartPalette.GetEffectiveColors(owner), owner.ActualTheme)
-                ?? (pen.Color is { } color ? new SolidColorBrush(color) : reference.Stroke);
+            var stroke = highContrast
+                ? foreground
+                : pen.Brush?.CreateBrush(ChartPalette.GetEffectiveColors(owner), owner.ActualTheme)
+                  ?? (pen.Color is { } color ? new SolidColorBrush(color) : reference.Stroke);
             var line = new Line
             {
                 X1 = vertical ? coordinate : bounds.Left,

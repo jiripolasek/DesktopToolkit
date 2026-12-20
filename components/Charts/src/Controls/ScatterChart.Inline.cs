@@ -41,7 +41,10 @@ public sealed partial class ScatterChart
         }
     }
 
-    private ScatterChartData? CreateSnapshot() => InlineChartSource.Snapshot(this.BuildSnapshot);
+    private ScatterChartData? CreateSnapshot()
+    {
+        return InlineChartSource.Snapshot(this.BuildSnapshot);
+    }
 
     private ScatterChartData? BuildSnapshot()
     {
@@ -69,8 +72,7 @@ public sealed partial class ScatterChart
 
                 points[i] = new ScatterChartPoint(item.X, item.Y, item.Label)
                 {
-                    Key = string.IsNullOrWhiteSpace(item.Key) ? null : item.Key,
-                    Appearance = item.GetAppearance(),
+                    Key = string.IsNullOrWhiteSpace(item.Key) ? null : item.Key, Appearance = item.GetAppearance(),
                 };
                 if (item.Fill is { } fill)
                 {

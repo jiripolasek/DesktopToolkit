@@ -13,13 +13,6 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 [WinRT.GeneratedBindableCustomProperty]
 public sealed partial class NotificationCardTemplateSettings : INotifyPropertyChanged
 {
-    internal NotificationCardTemplateSettings()
-    {
-    }
-
-    /// <summary>Occurs when a template value changes.</summary>
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     /// <summary>Gets the current notification title for template bindings.</summary>
     public string Title
     {
@@ -124,6 +117,13 @@ public sealed partial class NotificationCardTemplateSettings : INotifyPropertyCh
         get;
         internal set => this.Set(ref field, value);
     }
+
+    internal NotificationCardTemplateSettings()
+    {
+    }
+
+    /// <summary>Occurs when a template value changes.</summary>
+    public event PropertyChangedEventHandler? PropertyChanged;
 
     private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
     {

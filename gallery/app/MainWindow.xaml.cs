@@ -111,11 +111,7 @@ public sealed partial class MainWindow : Window
     {
         foreach (var destination in destinations)
         {
-            var item = new NavigationViewItem
-            {
-                Content = destination.Title,
-                Tag = destination,
-            };
+            var item = new NavigationViewItem { Content = destination.Title, Tag = destination, };
             if (destination.IsExperimental)
             {
                 var template = (DataTemplate)Application.Current.Resources["ExperimentalBadgeTemplate"];

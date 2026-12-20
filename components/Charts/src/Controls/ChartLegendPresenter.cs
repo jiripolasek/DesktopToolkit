@@ -32,6 +32,14 @@ internal sealed class ChartLegendPresenter
 
     public Panel Root { get; }
 
+    private bool IsInteractive => this._source.Scale is null
+                                  && this._source.Interaction is { } interaction
+                                  && (this.TogglesVisibility(interaction.Owner)
+                                      || ChartSeriesVisibility.GetLegendTapAction(interaction.Owner) != ChartLegendTapAction.None
+                                      && (!interaction.SelectsPoints
+                                          || ChartSeriesVisibility.GetLegendTapAction(interaction.Owner) == ChartLegendTapAction.Select)
+                                      && ChartSelection.GetMode(interaction.Owner) != ListViewSelectionMode.None);
+
     public ChartLegendPresenter(Control owner, ChartLegendSource source)
     {
         this._owner = owner;
@@ -192,6 +200,7 @@ internal sealed class ChartLegendPresenter
         {
             entry.Name.Foreground = entry.Value.Foreground = this._owner.Foreground;
         }
+
         entry.Name.FontFamily = entry.Value.FontFamily = this._owner.FontFamily;
         entry.Name.FontSize = entry.Value.FontSize = this._owner.FontSize;
         // Center the swatch on the visible lettering within the text line box.
@@ -211,7 +220,8 @@ internal sealed class ChartLegendPresenter
         }
 
         entry.Mark.Visibility = this._itemTemplate is null && (data.Marker?.IsVisible != true || entry.Swatch == ChartLegendSwatch.Line)
-            ? Visibility.Visible : Visibility.Collapsed;
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         if (entry.Symbol is { } previous)
         {
             entry.Row.Children.Remove(previous);
@@ -265,8 +275,8 @@ internal sealed class ChartLegendPresenter
             return;
         }
 
-        Shape outline = mark is Path symbol ? new Path { Data = ChartGeometry.Copy(symbol.Data) }
-            : entry.Swatch == ChartLegendSwatch.Dot ? new Ellipse() : new Rectangle { RadiusX = 2, RadiusY = 2 };
+        Shape outline = mark is Path symbol ? new Path { Data = ChartGeometry.Copy(symbol.Data) } :
+            entry.Swatch == ChartLegendSwatch.Dot ? new Ellipse() : new Rectangle { RadiusX = 2, RadiusY = 2 };
         outline.Width = mark.Width;
         outline.Height = mark.Height;
         outline.VerticalAlignment = mark.VerticalAlignment;
@@ -299,14 +309,11 @@ internal sealed class ChartLegendPresenter
         }
     }
 
-    private bool TogglesVisibility(Control owner) =>
-        ChartSeriesVisibility.SupportsVisibility(owner) && ChartSeriesVisibility.GetLegendTapAction(owner) is ChartLegendTapAction.ToggleVisibility or ChartLegendTapAction.Isolate;
-
-    private bool IsInteractive => this._source.Scale is null && this._source.Interaction is { } interaction
-        && (this.TogglesVisibility(interaction.Owner)
-            || ChartSeriesVisibility.GetLegendTapAction(interaction.Owner) != ChartLegendTapAction.None
-            && (!interaction.SelectsPoints || ChartSeriesVisibility.GetLegendTapAction(interaction.Owner) == ChartLegendTapAction.Select)
-            && ChartSelection.GetMode(interaction.Owner) != ListViewSelectionMode.None);
+    private bool TogglesVisibility(Control owner)
+    {
+        return ChartSeriesVisibility.SupportsVisibility(owner)
+               && ChartSeriesVisibility.GetLegendTapAction(owner) is ChartLegendTapAction.ToggleVisibility or ChartLegendTapAction.Isolate;
+    }
 
     private void UpdateToggle(Entry entry, int index, bool hidden)
     {
@@ -318,8 +325,8 @@ internal sealed class ChartLegendPresenter
         var visibility = this.TogglesVisibility(interaction.Owner);
         toggle.IsEnabled = interaction.Owner.IsEnabled && (visibility || !hidden);
         toggle.IsChecked = visibility ? !hidden : this._source.Selection.Contains(index);
-        var action = ChartSeriesVisibility.GetLegendTapAction(interaction.Owner) == ChartLegendTapAction.Isolate
-            ? "LegendIsolateFormat" : visibility ? "LegendVisibilityFormat" : "LegendSelectFormat";
+        var action = ChartSeriesVisibility.GetLegendTapAction(interaction.Owner) == ChartLegendTapAction.Isolate ? "LegendIsolateFormat" :
+            visibility ? "LegendVisibilityFormat" : "LegendSelectFormat";
         AutomationProperties.SetName(toggle, WinUIResourceStrings.FormatDefault(action, entry.Name.Text));
     }
 
@@ -406,10 +413,7 @@ internal sealed class ChartLegendPresenter
                     this.SetHovered(-1);
                 }
             });
-        var entry = new Entry(row, mark, name, value, swatch)
-        {
-            Toggle = this.IsInteractive ? this.CreateToggle(row, index) : null,
-        };
+        var entry = new Entry(row, mark, name, value, swatch) { Toggle = this.IsInteractive ? this.CreateToggle(row, index) : null, };
         if (this._itemTemplate is not null)
         {
             this.ApplyItemTemplate(entry);
@@ -522,6 +526,7 @@ internal sealed class ChartLegendPresenter
     private sealed record Entry(Grid Row, Shape Mark, TextBlock Name, TextBlock Value, ChartLegendSwatch Swatch)
     {
         public ToggleButton? Toggle { get; init; }
+
         public FrameworkElement Root => (FrameworkElement?)this.Toggle ?? this.Row;
 
         public Brush? Outline
@@ -531,9 +536,13 @@ internal sealed class ChartLegendPresenter
         }
 
         public Shape? Edge { get; set; }
+
         public double FillOpacity { get; set; } = 1;
+
         public ChartPen? Pen { get; set; }
+
         public ChartMarker? Marker { get; set; }
+
         public Path? Symbol { get; set; }
 
         public ChartLegendItem? Item { get; set; }

@@ -7,8 +7,7 @@
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
     <sample:GalleryPageLayout>
         <sample:GalleryPageLayout.Header>
-            <demo:SamplePageHeader
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SystemMonitorPage" />
+            <demo:SamplePageHeader x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SystemMonitorPage" />
         </sample:GalleryPageLayout.Header>
         <StackPanel Spacing="24">
             <sample:ExampleCard x:Name="MonitorExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SystemMonitorMonitorExample">
@@ -80,7 +79,7 @@
                             Style="{StaticResource ChartsDescriptionStyle}"
                             Text="Sampling every 500 ms" />
                         <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="Pause freezes all readings. Expand Network throughput to start sampling adapters." />
-                        <HyperlinkButton Content="{x:Bind demo:ChartStrings.Get('SignalLink')}" Click="OnOpenLive" />
+                        <HyperlinkButton Click="OnOpenLive" Content="{x:Bind demo:ChartStrings.Get('SignalLink')}" />
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>

@@ -10,6 +10,8 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Defines a named series, with points ordered by X coordinate.</summary>
 public sealed class LineChartSeries
 {
+    private double _strokeThickness = 2;
+
     /// <summary>Gets marker overrides. Use ChartMarker.None to hide the symbols.</summary>
     public ChartMarker? Marker { get; init; }
 
@@ -18,8 +20,6 @@ public sealed class LineChartSeries
 
     /// <summary>Gets the optional series key, unique within the chart.</summary>
     public string? Key { get; init; }
-
-    private double _strokeThickness = 2;
 
     /// <summary>Gets the label used in the legend and inspection.</summary>
     public string Name { get; }
@@ -40,8 +40,6 @@ public sealed class LineChartSeries
     internal int[]? SourceIndices { get; init; }
 
     internal IReadOnlyList<LineChartPoint> SelectionPoints => this.SourcePoints ?? this.Points;
-
-    internal int SourceIndex(int index) => this.SourceIndices?[index] ?? index;
 
     /// <summary>Gets the line pen. Specified values override LineColor and StrokeThickness.</summary>
     public ChartPen? Pen { get; init; }
@@ -69,15 +67,15 @@ public sealed class LineChartSeries
     /// <summary>Gets the fill override for ordinary lines. Null follows the chart setting.</summary>
     public ChartAreaFillMode? AreaFillMode { get; init; }
 
+    internal Brush? StrokeBrush { get; init; }
+
+    internal double? AreaOpacity { get; init; }
+
     /// <summary>Takes a snapshot of the supplied points. Equal X values are allowed.</summary>
     public LineChartSeries(string name, LineChartPoint[] points, Color? lineColor = null, Color? fillColor = null)
         : this(name, points, lineColor, fillColor, copy: true)
     {
     }
-
-    internal Brush? StrokeBrush { get; init; }
-
-    internal double? AreaOpacity { get; init; }
 
     internal LineChartSeries(string name, LineChartPoint[] points, Color? lineColor, Color? fillColor, bool copy)
     {
@@ -125,5 +123,10 @@ public sealed class LineChartSeries
         this.Points = Array.AsReadOnly(snapshot);
         this.LineColor = lineColor;
         this.FillColor = fillColor;
+    }
+
+    internal int SourceIndex(int index)
+    {
+        return this.SourceIndices?[index] ?? index;
     }
 }

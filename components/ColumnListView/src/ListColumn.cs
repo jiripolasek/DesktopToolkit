@@ -14,7 +14,7 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 /// </summary>
 public sealed partial class ListColumn : DependencyObject
 {
-    private TextAlignment? _cellAlignment;
+    internal event Action? LabelChanged;
 
     /// <summary>Identifies the <see cref="Header" /> dependency property.</summary>
     public static readonly DependencyProperty HeaderProperty = DependencyProperty.Register(
@@ -24,7 +24,7 @@ public sealed partial class ListColumn : DependencyObject
     public static readonly DependencyProperty AutomationNameProperty = DependencyProperty.Register(
         nameof(AutomationName), typeof(string), typeof(ListColumn), new PropertyMetadata(null, OnLabelChanged));
 
-    internal event Action? LabelChanged;
+    private TextAlignment? _cellAlignment;
 
     /// <summary>Gets or sets the stable, unique column ID used for layout and sorting.</summary>
     public string Id { get; set; } = string.Empty;
@@ -130,11 +130,7 @@ public sealed partial class ListColumn : DependencyObject
             return templated;
         }
 
-        var text = new TextBlock
-        {
-            Style = textStyle,
-            HorizontalAlignment = HorizontalAlignment.Stretch
-        };
+        var text = new TextBlock { Style = textStyle, HorizontalAlignment = HorizontalAlignment.Stretch };
         if (this._cellAlignment is { } alignment)
         {
             text.TextAlignment = alignment;

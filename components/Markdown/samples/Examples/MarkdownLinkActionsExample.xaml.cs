@@ -40,45 +40,55 @@ public sealed partial class MarkdownLinkActionsExample : Page
             },
             LinkTokenPatterns = (MarkdownLinkTokenPattern[])
             [
-                MarkdownLinkTokenPattern.FromCallback("person:*", (request, label) =>
-                    request.Address == PersonAddress ? new MarkdownInlineToken(label)
+                MarkdownLinkTokenPattern.FromCallback(
+                    "person:*",
+                    (request, label) => request.Address == PersonAddress
+                        ? new MarkdownInlineToken(label)
+                        {
+                            Style = person,
+                            ToolTip = "View Maya Chen's profile",
+                            AutomationDescription = "Product designer at Contoso. Opens a profile preview.",
+                        }
+                        : null),
+                new(
+                    "asset:*",
+                    new MarkdownInlineTokenStyle
                     {
-                        Style = person,
-                        ToolTip = "View Maya Chen's profile",
-                        AutomationDescription = "Product designer at Contoso. Opens a profile preview.",
-                    } : null),
-                new("asset:*", new MarkdownInlineTokenStyle
-                {
-                    Icon = MarkdownLinkIcon.FromImage(LogoAddress) with { FontScale = 1 },
-                    ToolTip = "Show image details",
-                }),
+                        Icon = MarkdownLinkIcon.FromImage(LogoAddress) with { FontScale = 1 }, ToolTip = "Show image details",
+                    }),
             ],
             LinkStylePatterns = (MarkdownLinkStylePattern[])
             [
-                new("regedit2:*", new()
-                {
-                    Underline = MarkdownLinkUnderline.Dashed,
-                    HoverUnderline = MarkdownLinkUnderline.Solid,
-                    ForegroundResourceKey = "RegistryForeground",
-                    HoverForegroundResourceKey = "RegistryForeground",
-                    HoverBackgroundResourceKey = "RegistryHoverBackground",
-                    ToolTip = "Preview the registry path",
-                }),
+                new(
+                    "regedit2:*",
+                    new()
+                    {
+                        Underline = MarkdownLinkUnderline.Dashed,
+                        HoverUnderline = MarkdownLinkUnderline.Solid,
+                        ForegroundResourceKey = "RegistryForeground",
+                        HoverForegroundResourceKey = "RegistryForeground",
+                        HoverBackgroundResourceKey = "RegistryHoverBackground",
+                        ToolTip = "Preview the registry path",
+                    }),
             ],
             LinkIcons = new Dictionary<string, MarkdownLinkIcon>
             {
                 ["regedit2:"] = new("\uE713"),
-                ["https:"] = new("\uE8A7")
-                {
-                    Placement = MarkdownLinkIconPlacement.AfterLabel,
-                    FontScale = 0.6,
-                    ForegroundResourceKey = "SecondaryLinkIconForeground",
-                },
-                ["https://www.nuget.org/packages/"] = MarkdownLinkIcon.FromImage(
-                    "https://raw.githubusercontent.com/CommunityToolkit/WindowsCommunityToolkit/main/build/nuget.png")
-                    with { Placement = MarkdownLinkIconPlacement.AfterLabel },
-                ["https://www.w3.org/Graphics/SVG/"] = MarkdownLinkIcon.FromImage(LogoAddress)
-                    with { Placement = MarkdownLinkIconPlacement.AfterLabel },
+                ["https:"]
+                    = new("\uE8A7")
+                    {
+                        Placement = MarkdownLinkIconPlacement.AfterLabel,
+                        FontScale = 0.6,
+                        ForegroundResourceKey = "SecondaryLinkIconForeground",
+                    },
+                ["https://www.nuget.org/packages/"]
+                    = MarkdownLinkIcon.FromImage(
+                            "https://raw.githubusercontent.com/CommunityToolkit/WindowsCommunityToolkit/main/build/nuget.png") with
+                        {
+                            Placement = MarkdownLinkIconPlacement.AfterLabel
+                        },
+                ["https://www.w3.org/Graphics/SVG/"]
+                    = MarkdownLinkIcon.FromImage(LogoAddress) with { Placement = MarkdownLinkIconPlacement.AfterLabel },
             },
             OpenImageAsync = MarkdownToolkitExample.OpenSampleImage,
             HandleLink = this.PreviewLink,
@@ -87,17 +97,17 @@ public sealed partial class MarkdownLinkActionsExample : Page
         };
         this.Viewer.Configuration.TokenInvoked += this.OnTokenInvoked;
         this.Viewer.Text = """
-            Preferences are stored under [Contoso settings](regedit2://HKCU/Software/Contoso/My%20App?view=64).
+                           Preferences are stored under [Contoso settings](regedit2://HKCU/Software/Contoso/My%20App?view=64).
 
-            The [Desktop Toolkit documentation](https://desktoptoolkit.jiripolasek.com/) covers Markdown viewer setup.
+                           The [Desktop Toolkit documentation](https://desktoptoolkit.jiripolasek.com/) covers Markdown viewer setup.
 
-            The [NuGet package](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.Markdown) uses a bitmap icon.
-            The [SVG format](https://www.w3.org/Graphics/SVG/) uses an SVG icon.
+                           The [NuGet package](https://www.nuget.org/packages/JPSoftworks.DesktopToolkit.Controls.Markdown) uses a bitmap icon.
+                           The [SVG format](https://www.w3.org/Graphics/SVG/) uses an SVG icon.
 
-            Last check for {{registry:contoso}} returned {{status:ready}}.
+                           Last check for {{registry:contoso}} returned {{status:ready}}.
 
-            Review assigned to [Maya Chen](person:maya) for [Logo.svg](asset:logo).
-            """;
+                           Review assigned to [Maya Chen](person:maya) for [Logo.svg](asset:logo).
+                           """;
     }
 
     private void OnUnderlineVisibilityChanged(object sender, RoutedEventArgs args)
@@ -132,7 +142,10 @@ public sealed partial class MarkdownLinkActionsExample : Page
         }
     }
 
-    private void ShowProfile() => this.ShowStatus("Maya Chen\nProduct designer at Contoso");
+    private void ShowProfile()
+    {
+        this.ShowStatus("Maya Chen\nProduct designer at Contoso");
+    }
 
     private bool PreviewLink(MarkdownResourceRequest request)
     {

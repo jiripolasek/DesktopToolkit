@@ -36,7 +36,8 @@ public sealed partial class SankeyChart : ChartBase
 
     /// <summary>Identifies the <see cref="LinkFillMode"/> dependency property.</summary>
     public static readonly DependencyProperty LinkFillModeProperty = DependencyProperty.Register(
-        nameof(LinkFillMode), typeof(SankeyLinkFillMode), typeof(SankeyChart), new PropertyMetadata(SankeyLinkFillMode.Source, OnChartChanged));
+        nameof(LinkFillMode), typeof(SankeyLinkFillMode), typeof(SankeyChart),
+        new PropertyMetadata(SankeyLinkFillMode.Source, OnChartChanged));
 
     /// <summary>Identifies the <see cref="LinkOpacity"/> dependency property.</summary>
     public static readonly DependencyProperty LinkOpacityProperty = DependencyProperty.Register(
@@ -48,7 +49,8 @@ public sealed partial class SankeyChart : ChartBase
 
     /// <summary>Identifies the <see cref="LinkOpacityMode"/> dependency property.</summary>
     public static readonly DependencyProperty LinkOpacityModeProperty = DependencyProperty.Register(
-        nameof(LinkOpacityMode), typeof(SankeyLinkOpacityMode), typeof(SankeyChart), new PropertyMetadata(SankeyLinkOpacityMode.Uniform, OnChartChanged));
+        nameof(LinkOpacityMode), typeof(SankeyLinkOpacityMode), typeof(SankeyChart),
+        new PropertyMetadata(SankeyLinkOpacityMode.Uniform, OnChartChanged));
 
     /// <summary>Identifies the <see cref="NodeLabelPlacement"/> dependency property.</summary>
     public static readonly DependencyProperty NodeLabelPlacementProperty = DependencyProperty.Register(
@@ -123,8 +125,8 @@ public sealed partial class SankeyChart : ChartBase
     public double LinkEndpointOpacity
     {
         get => (double)this.GetValue(LinkEndpointOpacityProperty);
-        set => this.SetValue(LinkEndpointOpacityProperty,
-            value is >= 0 and <= 1 ? value : throw new ArgumentOutOfRangeException(nameof(value)));
+        set => this.SetValue(
+            LinkEndpointOpacityProperty, value is >= 0 and <= 1 ? value : throw new ArgumentOutOfRangeException(nameof(value)));
     }
 
     /// <summary>Gets or sets how LinkOpacity is applied along each ribbon. Defaults to uniform.</summary>
@@ -162,6 +164,9 @@ public sealed partial class SankeyChart : ChartBase
         set => this.SetValue(ValueFormatProperty, value);
     }
 
+    internal double EffectiveLinkOpacity =>
+        this.LinkOpacity is >= 0 and <= 1 ? this.LinkOpacity : DefaultLinkOpacity;
+
     /// <summary>Initializes a Sankey chart with labeled nodes.</summary>
     public SankeyChart()
     {
@@ -170,15 +175,22 @@ public sealed partial class SankeyChart : ChartBase
     }
 
     /// <summary>Selects the unique positive link on this route. Returns false for missing or ambiguous routes.</summary>
-    public bool TrySelectLink(string sourceKey, string targetKey) =>
-        this.SelectPoint(this.EffectiveData?.FindLink(sourceKey, targetKey));
+    public bool TrySelectLink(string sourceKey, string targetKey)
+    {
+        return this.SelectPoint(this.EffectiveData?.FindLink(sourceKey, targetKey));
+    }
 
     /// <summary>Selects a positive link by its unique key.</summary>
-    public bool TrySelectLink(string key) =>
-        this.SelectPoint(this.EffectiveData?.LinkPoint(key));
+    public bool TrySelectLink(string key)
+    {
+        return this.SelectPoint(this.EffectiveData?.LinkPoint(key));
+    }
 
     /// <summary>Selects a visible node by its key.</summary>
-    public bool TrySelectNode(string key) => this.SelectPoint(this.EffectiveData?.NodePoint(key));
+    public bool TrySelectNode(string key)
+    {
+        return this.SelectPoint(this.EffectiveData?.NodePoint(key));
+    }
 
     private bool SelectPoint(ChartDataPoint? point)
     {
@@ -190,9 +202,6 @@ public sealed partial class SankeyChart : ChartBase
         ChartSelection.CommitPoint(this, point);
         return true;
     }
-
-    internal double EffectiveLinkOpacity =>
-        this.LinkOpacity is >= 0 and <= 1 ? this.LinkOpacity : DefaultLinkOpacity;
 
     /// <inheritdoc />
     [WinRT.DynamicWindowsRuntimeCast(typeof(Canvas))]

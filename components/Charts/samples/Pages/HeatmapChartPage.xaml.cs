@@ -14,8 +14,6 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Pages;
 
 public sealed partial class HeatmapChartPage : Page
 {
-    private double AspectRatio(bool square) => square ? 1 : double.NaN;
-
     private static readonly double[] ContributionStops = [0, 1, 3, 5, 8];
     private static readonly ChartColorSet LatencyRamp = ChartPalette.CreateRamp(Color.FromArgb(255, 209, 103, 40), 4);
 
@@ -23,7 +21,8 @@ public sealed partial class HeatmapChartPage : Page
 
     public string CalendarRange { get; }
 
-    public HeatmapColorScale TemperatureScale { get; } = new([
+    public HeatmapColorScale TemperatureScale { get; } = new(
+    [
         new(-12, Color.FromArgb(255, 54, 74, 188)),
         new(-4, Color.FromArgb(255, 48, 147, 222)),
         new(4, Color.FromArgb(255, 93, 204, 207)),
@@ -36,16 +35,11 @@ public sealed partial class HeatmapChartPage : Page
     public HeatmapChartData Temperatures { get; } = new(
         new double?[,]
         {
-            { -8, -6, -1,  5, 10, 15, 19, 18, 12,  6,  0, -5 },
-            {-11, -9, -3,  3,  8, 13, 17, 16, 10,  4, -2, -8 },
-            {-12, -8, -2,  5, 11, 16, 20, 19, 11,  3, -3, -9 },
-            { -7, -3,  4, 12, 18, 24, 27, 26, 19, 10,  2, -4 },
-            { -2,  2, 10, 17, 23, 29, 33, 32, 24, 15,  7,  0 },
-            {  1,  5, 12, 20, 26, 32, 36, 34, 27, 17,  8,  2 },
-            { -3,  1,  8, 16, 23, 29, 33, 31, 22, 12,  4, -1 },
-            { -6, -3,  3, 10, 16, 21, 25, 23, 16,  8,  1, -3 },
-        },
-        ["00:00", "03:00", "06:00", "09:00", "12:00", "15:00", "18:00", "21:00"],
+            { -8, -6, -1, 5, 10, 15, 19, 18, 12, 6, 0, -5 }, { -11, -9, -3, 3, 8, 13, 17, 16, 10, 4, -2, -8 },
+            { -12, -8, -2, 5, 11, 16, 20, 19, 11, 3, -3, -9 }, { -7, -3, 4, 12, 18, 24, 27, 26, 19, 10, 2, -4 },
+            { -2, 2, 10, 17, 23, 29, 33, 32, 24, 15, 7, 0 }, { 1, 5, 12, 20, 26, 32, 36, 34, 27, 17, 8, 2 },
+            { -3, 1, 8, 16, 23, 29, 33, 31, 22, 12, 4, -1 }, { -6, -3, 3, 10, 16, 21, 25, 23, 16, 8, 1, -3 },
+        }, ["00:00", "03:00", "06:00", "09:00", "12:00", "15:00", "18:00", "21:00"],
         CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedMonthNames[..12]);
 
     public HeatmapChartData LatencyData { get; } = new(
@@ -79,9 +73,10 @@ public sealed partial class HeatmapChartPage : Page
                 this.LatencyOptions.UpdateFromTarget();
             }
         };
-        this.Latency.RegisterPropertyChangedCallback(ChartBase.SelectionUnitProperty,
-            (_, _) => this.MatrixUnit.SelectedIndex = (int)this.Latency.SelectionUnit);
-        this.Latency.RegisterPropertyChangedCallback(ChartBase.SelectionModeProperty,
+        this.Latency.RegisterPropertyChangedCallback(
+            ChartBase.SelectionUnitProperty, (_, _) => this.MatrixUnit.SelectedIndex = (int)this.Latency.SelectionUnit);
+        this.Latency.RegisterPropertyChangedCallback(
+            ChartBase.SelectionModeProperty,
             (_, _) => this.MatrixUnit.IsEnabled = this.Latency.SelectionMode != ListViewSelectionMode.None);
         this.Temperature.SelectionChanged += this.OnTemperatureChanged;
         this.Temperature.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
@@ -210,6 +205,11 @@ public sealed partial class HeatmapChartPage : Page
                                    """;
     }
 
+    private double AspectRatio(bool square)
+    {
+        return square ? 1 : double.NaN;
+    }
+
     private void OnTemperatureChanged(object? sender, ChartSelectionChangedEventArgs args)
     {
         this.TemperatureDetails.Text = this.Temperature.SelectedPoint is { Context: var cell }
@@ -233,7 +233,8 @@ public sealed partial class HeatmapChartPage : Page
         if (this.Latency is not null && this.ScaleBox is not null)
         {
             this.Latency.ColorScale = this.ScaleBox.SelectedIndex == 1
-                ? HeatmapColorScale.FromPalette(LatencyRamp, [20, 40, 60, 80], this.Latency.ActualTheme, interpolation: ChartColorInterpolationMode.Stepped)
+                ? HeatmapColorScale.FromPalette(
+                    LatencyRamp, [20, 40, 60, 80], this.Latency.ActualTheme, interpolation: ChartColorInterpolationMode.Stepped)
                 : null;
             this.LatencyOptions?.UpdateFromTarget();
         }

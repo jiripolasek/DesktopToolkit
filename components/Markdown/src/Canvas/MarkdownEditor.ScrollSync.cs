@@ -10,11 +10,11 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 public sealed partial class MarkdownEditor
 {
-    private Action<BringIntoViewOptions, bool>? _viewerScrollHost;
-    private bool _viewerVisibleInParent;
-
     /// <summary>Occurs when the visible part of the document scrolls.</summary>
     public event EventHandler? ViewportChanged;
+
+    private Action<BringIntoViewOptions, bool>? _viewerScrollHost;
+    private bool _viewerVisibleInParent;
 
     /// <summary>Gets the block at the top of the viewport and how far it is scrolled past.</summary>
     public MarkdownScrollAnchor ScrollAnchor
@@ -199,15 +199,16 @@ public sealed partial class MarkdownEditor
         if (!args.Handled && this._viewerScrollHost is { } scrollHost)
         {
             args.Handled = true;
-            scrollHost(new()
-            {
-                TargetRect = args.TargetElement.TransformToVisual(this._extent).TransformBounds(args.TargetRect),
-                AnimationDesired = args.AnimationDesired,
-                HorizontalAlignmentRatio = args.HorizontalAlignmentRatio,
-                VerticalAlignmentRatio = args.VerticalAlignmentRatio,
-                HorizontalOffset = args.HorizontalOffset,
-                VerticalOffset = args.VerticalOffset,
-            }, false);
+            scrollHost(
+                new()
+                {
+                    TargetRect = args.TargetElement.TransformToVisual(this._extent).TransformBounds(args.TargetRect),
+                    AnimationDesired = args.AnimationDesired,
+                    HorizontalAlignmentRatio = args.HorizontalAlignmentRatio,
+                    VerticalAlignmentRatio = args.VerticalAlignmentRatio,
+                    HorizontalOffset = args.HorizontalOffset,
+                    VerticalOffset = args.VerticalOffset,
+                }, false);
         }
     }
 

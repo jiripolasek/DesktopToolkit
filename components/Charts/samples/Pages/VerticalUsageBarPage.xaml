@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.VerticalUsageBarPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -24,10 +24,10 @@
                         <charts:VerticalUsageBar
                             x:Name="CompactStorageMeter"
                             AutomationProperties.Name="Workspace drive capacity"
-                            Presentation="Compact"
                             LegendPlacement="{x:Bind GetLegendPlacement(LegendPlacementBox.SelectedIndex), Mode=OneWay}"
                             Maximum="256"
                             Orientation="Horizontal"
+                            Presentation="Compact"
                             SegmentGap="{x:Bind GapSlider.Value, Mode=OneWay}"
                             ShowLegend="True"
                             TrackThickness="{x:Bind ThicknessSlider.Value, Mode=OneWay}"
@@ -55,9 +55,9 @@
                             Height="112"
                             HorizontalAlignment="Left"
                             AutomationProperties.Name="Build queue capacity"
-                            Presentation="Compact"
                             LegendLayout="Vertical"
                             Maximum="80"
+                            Presentation="Compact"
                             SegmentGap="2"
                             ShowLegend="True"
                             ValueFormat="0' jobs'"
@@ -163,9 +163,9 @@
                         x:Name="HorizontalStackedBar"
                         Height="54"
                         AutomationProperties.Name="Horizontal storage usage meter"
+                        GridLineVisibility="Collapsed"
                         Maximum="256"
-                        Orientation="Horizontal"
-                        GridLineVisibility="Collapsed" />
+                        Orientation="Horizontal" />
                 </StackPanel>
                 <sample:ExampleCard.SampleControls>
                     <StackPanel Spacing="20">
@@ -187,9 +187,7 @@
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>
-            <sample:ExampleCard
-                x:Name="InlineExample"
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInlineExample">
+            <sample:ExampleCard x:Name="InlineExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInlineExample">
                 <examples:InlineVerticalUsageBarExample DocumentSize="{x:Bind Input.Value, Mode=OneWay}" />
                 <sample:ExampleCard.SampleControls>
                     <Slider

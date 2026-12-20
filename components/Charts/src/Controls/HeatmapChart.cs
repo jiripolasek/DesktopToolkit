@@ -57,6 +57,14 @@ public sealed partial class HeatmapChart : ChartBase
     public static readonly DependencyProperty ColumnAxisProperty = DependencyProperty.Register(
         nameof(ColumnAxis), typeof(ChartAxisOptions), typeof(HeatmapChart), new PropertyMetadata(null, OnLayoutChanged));
 
+    /// <summary>Identifies the <see cref="RowAxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty RowAxisDefinitionProperty = DependencyProperty.Register(
+        nameof(RowAxisDefinition), typeof(ChartAxis), typeof(HeatmapChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
+    /// <summary>Identifies the <see cref="ColumnAxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty ColumnAxisDefinitionProperty = DependencyProperty.Register(
+        nameof(ColumnAxisDefinition), typeof(ChartAxis), typeof(HeatmapChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
     private HeatmapChartPresenter? _presenter;
 
     /// <summary>Gets or sets the matrix snapshot. Null clears the chart.</summary>
@@ -108,10 +116,6 @@ public sealed partial class HeatmapChart : ChartBase
         set => this.SetValue(ShowLegendProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="RowAxisDefinition"/> dependency property.</summary>
-    public static readonly DependencyProperty RowAxisDefinitionProperty = DependencyProperty.Register(
-        nameof(RowAxisDefinition), typeof(ChartAxis), typeof(HeatmapChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
-
     /// <summary>Bindable axis settings. When set, these take precedence over <see cref="RowAxis"/>.</summary>
     public ChartAxis? RowAxisDefinition
     {
@@ -120,10 +124,6 @@ public sealed partial class HeatmapChart : ChartBase
     }
 
     internal ChartAxisOptions? EffectiveRowAxis => this.RowAxisDefinition?.Snapshot ?? this.RowAxis;
-
-    /// <summary>Identifies the <see cref="ColumnAxisDefinition"/> dependency property.</summary>
-    public static readonly DependencyProperty ColumnAxisDefinitionProperty = DependencyProperty.Register(
-        nameof(ColumnAxisDefinition), typeof(ChartAxis), typeof(HeatmapChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
 
     /// <summary>Bindable axis settings. When set, these take precedence over <see cref="ColumnAxis"/>.</summary>
     public ChartAxis? ColumnAxisDefinition

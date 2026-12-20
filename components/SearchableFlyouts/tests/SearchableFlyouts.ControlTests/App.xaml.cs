@@ -1263,7 +1263,8 @@ public partial class App : Application
             FrameworkElement? filter = null;
             await Until(() =>
             {
-                filter = group.Items.OfType<MenuSearchItem>().Select(item => FindNamedElement(item, "PART_SearchFilterBox")).FirstOrDefault();
+                filter = group.Items.OfType<MenuSearchItem>().Select(item => FindNamedElement(item, "PART_SearchFilterBox"))
+                    .FirstOrDefault();
                 return filter is { IsLoaded: true } && AutomationProperties.GetAutomationId(filter) == "NativeSearchFilterBoxDepth1";
             });
             var name = AutomationProperties.GetName(filter);

@@ -24,6 +24,10 @@ internal sealed class DialogSeverityIcon
     private readonly FontIcon _errorIcon;
     private readonly IconSourceElement _customIcon = new();
 
+    internal Grid View { get; }
+
+    internal static Thickness MessageIndent => new(IconSize + IconSpacing, 0, 0, 0);
+
     [DynamicWindowsRuntimeCast(typeof(Style))]
     internal DialogSeverityIcon()
     {
@@ -31,7 +35,8 @@ internal sealed class DialogSeverityIcon
         {
             Source = new Uri("ms-appx:///JPSoftworks.DesktopToolkit.Controls.Dialogs/Themes/DialogHeader.xaml")
         };
-        this._informationIcon = new FontIcon { Glyph = "\uE946", FontSize = IconSize, Style = (Style)resources["DialogInformationIconStyle"] };
+        this._informationIcon
+            = new FontIcon { Glyph = "\uE946", FontSize = IconSize, Style = (Style)resources["DialogInformationIconStyle"] };
         this._successIcon = new FontIcon { Glyph = "\uE930", FontSize = IconSize, Style = (Style)resources["DialogSuccessIconStyle"] };
         this._warningIcon = new FontIcon { Glyph = "\uE7BA", FontSize = IconSize, Style = (Style)resources["DialogWarningIconStyle"] };
         this._errorIcon = new FontIcon { Glyph = "\uEA39", FontSize = IconSize, Style = (Style)resources["DialogErrorIconStyle"] };
@@ -56,10 +61,6 @@ internal sealed class DialogSeverityIcon
         AutomationProperties.SetAccessibilityView(this.View, AccessibilityView.Raw);
     }
 
-    internal Grid View { get; }
-
-    internal static Thickness MessageIndent => new(IconSize + IconSpacing, 0, 0, 0);
-
     internal void Align(TextBlock? title, TextBlock? subtitle, TextBlock? message)
     {
         if (title is not { Visibility: Visibility.Visible, ActualHeight: > 0 })
@@ -68,32 +69,32 @@ internal sealed class DialogSeverityIcon
             return;
         }
 
-        var last = message is { Visibility: Visibility.Visible } ? message
-            : subtitle is { Visibility: Visibility.Visible } ? subtitle : title;
+        var last = message is { Visibility: Visibility.Visible } ? message :
+            subtitle is { Visibility: Visibility.Visible } ? subtitle : title;
         var height = last.TransformToVisual(title).TransformPoint(default).Y + last.ActualHeight;
         // Approximate the cap height of the title for this preview.
-        this._offset.Y = height > IconSize
-            ? (IconSize - title.FontSize) / 2
-            : (height - title.ActualHeight) / 2;
+        this._offset.Y = height > IconSize ? (IconSize - title.FontSize) / 2 : (height - title.ActualHeight) / 2;
     }
 
     internal static bool HasIcon(DialogSeverity severity, IconSource? source)
     {
-        return source is not null || severity is DialogSeverity.Informational or DialogSeverity.Success
-            or DialogSeverity.Warning or DialogSeverity.Error;
+        return source is not null
+               || severity is DialogSeverity.Informational or DialogSeverity.Success or DialogSeverity.Warning or DialogSeverity.Error;
     }
 
     internal void Update(DialogSeverity severity, IconSource? source, Brush? foreground)
     {
         this._customIcon.IconSource = source;
-        var icon = source is not null ? this._customIcon : severity switch
-        {
-            DialogSeverity.Informational => this._informationIcon,
-            DialogSeverity.Success => this._successIcon,
-            DialogSeverity.Warning => this._warningIcon,
-            DialogSeverity.Error => this._errorIcon,
-            _ => (IconElement?)null,
-        };
+        var icon = source is not null
+            ? this._customIcon
+            : severity switch
+            {
+                DialogSeverity.Informational => this._informationIcon,
+                DialogSeverity.Success => this._successIcon,
+                DialogSeverity.Warning => this._warningIcon,
+                DialogSeverity.Error => this._errorIcon,
+                _ => (IconElement?)null,
+            };
         UpdateIcon(this._informationIcon, icon, foreground);
         UpdateIcon(this._successIcon, icon, foreground);
         UpdateIcon(this._warningIcon, icon, foreground);

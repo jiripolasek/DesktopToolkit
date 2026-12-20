@@ -1,4 +1,4 @@
-<Application
+﻿<Application
     x:Class="JPSoftworks.DesktopToolkit.Controls.Dialogs.ControlTests.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -34,11 +34,17 @@
                     <Grid x:Name="Surface" Padding="{TemplateBinding Padding}">
                         <ContentControl x:Name="Title" Content="{TemplateBinding Title}" />
                     </Grid>
-                    <Grid x:Name="CommandSpace" HorizontalAlignment="Center" Padding="{TemplateBinding BorderThickness}" />
+                    <Grid
+                        x:Name="CommandSpace"
+                        Padding="{TemplateBinding BorderThickness}"
+                        HorizontalAlignment="Center" />
                 </Grid>
             </ControlTemplate>
             <ControlTemplate x:Key="LegacyHeaderTemplate" TargetType="controls:DialogLayout">
                 <Grid>
+                    <Border x:Name="PART_Header">
+                        <TextBlock x:Name="PART_Heading" />
+                    </Border>
                     <VisualStateManager.VisualStateGroups>
                         <VisualStateGroup x:Name="HeaderStates">
                             <VisualState x:Name="CompactHeader" />
@@ -49,9 +55,6 @@
                             </VisualState>
                         </VisualStateGroup>
                     </VisualStateManager.VisualStateGroups>
-                    <Border x:Name="PART_Header">
-                        <TextBlock x:Name="PART_Heading" />
-                    </Border>
                 </Grid>
             </ControlTemplate>
             <ControlTemplate x:Key="ErrorOnlyTemplate" TargetType="controls:DialogLayout">
@@ -69,7 +72,10 @@
                 </Style>
             </ResourceDictionary>
             <DataTemplate x:Key="ContentDialogMarkup">
-                <controls:Dialog Title="Confirm" SelectAllOnOpen="True" ShowDismissButton="True">
+                <controls:Dialog
+                    Title="Confirm"
+                    SelectAllOnOpen="True"
+                    ShowDismissButton="True">
                     <TextBlock Text="Body from markup" />
                 </controls:Dialog>
             </DataTemplate>

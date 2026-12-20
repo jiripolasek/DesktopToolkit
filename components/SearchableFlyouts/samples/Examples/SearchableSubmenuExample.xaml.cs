@@ -9,11 +9,7 @@ namespace JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.Samples;
 
 public sealed partial class SearchableSubmenuExample : Page
 {
-    public SearchableFlyoutStrings MenuStrings { get; } = new()
-    {
-        CommandsName = "Export options",
-        FilterSubmenuFormat = "Find in {0}",
-    };
+    public SearchableFlyoutStrings MenuStrings { get; } = new() { CommandsName = "Export options", FilterSubmenuFormat = "Find in {0}", };
 
     public SearchableSubmenuExample()
     {

@@ -12,7 +12,10 @@ public sealed partial class App : Application
 {
     private Window? _window;
 
-    public App() => this.InitializeComponent();
+    public App()
+    {
+        this.InitializeComponent();
+    }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
@@ -25,10 +28,7 @@ public sealed partial class App : Application
             ColumnSpacing = 24,
             Children = { builder, options }
         };
-        var theme = new ComboBox
-        {
-            Header = "Theme", ItemsSource = new[] { "System", "Light", "Dark" }, SelectedIndex = 0
-        };
+        var theme = new ComboBox { Header = "Theme", ItemsSource = new[] { "System", "Light", "Dark" }, SelectedIndex = 0 };
         var panel = new StackPanel
         {
             Spacing = 16,
@@ -37,9 +37,7 @@ public sealed partial class App : Application
             MinWidth = 600,
             Children =
             {
-                new TextBlock { Text = "Dialog tester", FontSize = 26, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold },
-                theme,
-                preview
+                new TextBlock { Text = "Dialog tester", FontSize = 26, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold }, theme, preview
             }
         };
         var viewer = new ScrollViewer

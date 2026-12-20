@@ -204,7 +204,8 @@ public sealed partial class App : Application
         object[] expected = [VirtualKey.LeftWindows, VirtualKey.Control, VirtualKey.Menu, VirtualKey.Shift, VirtualKey.Up];
         Check(
             keys.Children.OfType<KeyVisual>().Select(key => key.Content).SequenceEqual(expected)
-            && keys.Children.OfType<KeyVisual>().All(key => key.MinHeight == 26 && key.BackgroundSizing == BackgroundSizing.InnerBorderEdge),
+            && keys.Children.OfType<KeyVisual>()
+                .All(key => key.MinHeight == 26 && key.BackgroundSizing == BackgroundSizing.InnerBorderEdge),
             "The presenter did not render all keys in order with the default style.");
 
         var peer = FrameworkElementAutomationPeer.CreatePeerForElement(presenter);
@@ -264,8 +265,7 @@ public sealed partial class App : Application
     {
         var presenter = new ShortcutPresenter
         {
-            Shortcut = new KeyboardShortcut(VirtualKey.P, VirtualKeyModifiers.Control),
-            KeySpacing = 8,
+            Shortcut = new KeyboardShortcut(VirtualKey.P, VirtualKeyModifiers.Control), KeySpacing = 8,
         };
         await this.LoadElement(presenter);
         var keys = (StackPanel)VisualTreeHelper.GetChild(presenter, 0);
@@ -276,24 +276,27 @@ public sealed partial class App : Application
         presenter.KeySpacing = 0;
         presenter.Shortcut = new KeyboardShortcut(VirtualKey.K, VirtualKeyModifiers.Control);
         Check(
-            keys.Spacing == 0 && keys.Children[0] == modifier && keys.Children[1] == primary
-            && Equals(primary.Content, VirtualKey.K),
+            keys.Spacing == 0 && keys.Children[0] == modifier && keys.Children[1] == primary && Equals(primary.Content, VirtualKey.K),
             "Changing a chord replaced existing keycaps or ignored the new spacing.");
 
         presenter.KeycapStyle = (Style)LoadKeycapStyles()["SmallKeyVisualStyle"];
         presenter.ClearValue(ShortcutPresenter.KeySpacingProperty);
         presenter.Shortcut = new KeyboardShortcut(VirtualKey.K, VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift);
         Check(
-            keys.Spacing == 4 && keys.Children.Count == 3 && keys.Children[0] == modifier
+            keys.Spacing == 4
+            && keys.Children.Count == 3
+            && keys.Children[0] == modifier
             && keys.Children.OfType<KeyVisual>().All(key => key.MinHeight == 22),
             "Adding a modifier lost the compact style or the default spacing.");
 
         presenter.Shortcut = new KeyboardShortcut(VirtualKey.P, VirtualKeyModifiers.Control);
         presenter.KeycapStyle = null;
         Check(
-            keys.Children.Count == 2 && keys.Children[0] == modifier && keys.Children[1] == primary
-            && Equals(primary.Content, VirtualKey.P) && primary.MinHeight == 26,
-            "Removing a modifier left a stale keycap or style.");
+            keys.Children.Count == 2
+            && keys.Children[0] == modifier
+            && keys.Children[1] == primary
+            && Equals(primary.Content, VirtualKey.P)
+            && primary.MinHeight == 26, "Removing a modifier left a stale keycap or style.");
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
@@ -310,12 +313,14 @@ public sealed partial class App : Application
         AutomationProperties.SetHelpText(editor, "Choose a shortcut");
         editor.Shortcut = new KeyboardShortcut(VirtualKey.P, VirtualKeyModifiers.Control);
         ToolkitLocalization.InvalidateStringResources();
-        Check(peer.GetName() == "Print PDF" && peer.GetHelpText() == "Choose a shortcut",
+        Check(
+            peer.GetName() == "Print PDF" && peer.GetHelpText() == "Choose a shortcut",
             "The action lost the editor's overrides on refresh.");
 
         editor.ClearValue(AutomationProperties.NameProperty);
         editor.ClearValue(AutomationProperties.HelpTextProperty);
-        Check(peer.GetName() == "Edit shortcut" && peer.GetHelpText() == "Ctrl + P",
+        Check(
+            peer.GetName() == "Edit shortcut" && peer.GetHelpText() == "Ctrl + P",
             "Clearing the editor's overrides did not restore the current action and chord.");
 
         AutomationProperties.SetHelpText(button, "Ctrl + P");
@@ -331,19 +336,22 @@ public sealed partial class App : Application
         AutomationProperties.SetLabeledBy(editor, label);
         await this.LoadElement(editor);
         var button = (Button)ApplyTemplate(editor).FindName("PART_EditButton");
-        Check(AutomationProperties.GetLabeledBy(button) == label && string.IsNullOrEmpty(AutomationProperties.GetName(button)),
+        Check(
+            AutomationProperties.GetLabeledBy(button) == label && string.IsNullOrEmpty(AutomationProperties.GetName(button)),
             "The default action name masked the initial label.");
 
         var replacement = new TextBlock { Text = "Print PDF" };
         AutomationProperties.SetLabeledBy(editor, replacement);
         editor.Shortcut = new KeyboardShortcut(VirtualKey.P, VirtualKeyModifiers.Control);
         ToolkitLocalization.InvalidateStringResources();
-        Check(AutomationProperties.GetLabeledBy(button) == replacement && string.IsNullOrEmpty(AutomationProperties.GetName(button))
-              && AutomationProperties.GetHelpText(button) == "Ctrl + P",
-            "A shortcut or language change lost the label or chord.");
+        Check(
+            AutomationProperties.GetLabeledBy(button) == replacement
+            && string.IsNullOrEmpty(AutomationProperties.GetName(button))
+            && AutomationProperties.GetHelpText(button) == "Ctrl + P", "A shortcut or language change lost the label or chord.");
 
         editor.ClearValue(AutomationProperties.LabeledByProperty);
-        Check(AutomationProperties.GetLabeledBy(button) is null && AutomationProperties.GetName(button) == "Edit shortcut",
+        Check(
+            AutomationProperties.GetLabeledBy(button) is null && AutomationProperties.GetName(button) == "Edit shortcut",
             "Clearing the editor label did not restore the action name.");
         AutomationProperties.SetLabeledBy(editor, label);
         Check(string.IsNullOrEmpty(AutomationProperties.GetName(button)), "The previous action name masked a new label.");
@@ -372,8 +380,7 @@ public sealed partial class App : Application
         editor.Shortcut = new KeyboardShortcut(VirtualKey.J, VirtualKeyModifiers.Control);
         ToolkitLocalization.InvalidateStringResources();
         Check(
-            AutomationProperties.GetName(button) == "Record binding"
-            && AutomationProperties.GetHelpText(button) == "Choose a new shortcut",
+            AutomationProperties.GetName(button) == "Record binding" && AutomationProperties.GetHelpText(button) == "Choose a new shortcut",
             "Refreshing the shortcut replaced template-owned automation text.");
 
         var oldClick = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -423,7 +430,8 @@ public sealed partial class App : Application
         Check(button.Style == accent, "The initial edit button style was ignored.");
         Check(otherButton.Style == subtle, "The style affected another editor or the default is not subtle.");
         editor.Shortcut = new KeyboardShortcut(VirtualKey.P, VirtualKeyModifiers.Control);
-        Check(button.Style == accent && AutomationProperties.GetHelpText(button) == "Ctrl + P",
+        Check(
+            button.Style == accent && AutomationProperties.GetHelpText(button) == "Ctrl + P",
             "Assigning a shortcut changed the edit button style or lost the accessible chord.");
 
         editor.EditButtonStyle = (Style)this.Resources["RoundedEditButtonStyle"];
@@ -447,7 +455,8 @@ public sealed partial class App : Application
             var clear = (Button)capture.FindName("ClearButton");
             Check(clear.Style == subtle, "The edit button style leaked into the capture dialog.");
             editor.ClearValue(ShortcutEditor.EditButtonStyleProperty);
-            Check(button.Style == subtle && editor.ActiveDialog == dialog,
+            Check(
+                button.Style == subtle && editor.ActiveDialog == dialog,
                 "Clearing the button style changed the dialog or lost the default template.");
         }
         finally
@@ -480,7 +489,8 @@ public sealed partial class App : Application
             var assignText = (TextBlock)ApplyTemplate(unassigned).FindName("PART_AssignText");
             var chordPeer = FrameworkElementAutomationPeer.CreatePeerForElement(preview);
             var editPeer = FrameworkElementAutomationPeer.CreatePeerForElement((Button)ApplyTemplate(assigned).FindName("PART_EditButton"));
-            var assignPeer = FrameworkElementAutomationPeer.CreatePeerForElement((Button)ApplyTemplate(unassigned).FindName("PART_EditButton"));
+            var assignPeer
+                = FrameworkElementAutomationPeer.CreatePeerForElement((Button)ApplyTemplate(unassigned).FindName("PART_EditButton"));
             Check(
                 keyText.Text == "Ctrl" && chordPeer.GetName() == "Ctrl + P" && assignText.Text == "Assign shortcut",
                 "The shortcut labels did not start with the built-in text.");
@@ -551,21 +561,27 @@ public sealed partial class App : Application
                 await Task.Run(ToolkitLocalization.InvalidateStringResources);
                 await WaitUntil(() => Equals(dialog.Title, "New title"));
                 Check(
-                    dialog.PrimaryButtonText == "New save" && dialog.CloseButtonText == "Discard"
-                    && Equals(clear.Content, "New clear") && Equals(reset.Content, "New reset")
-                    && instructions.Text == "New instructions" && AutomationProperties.GetName(surface) == "New input"
-                    && AutomationProperties.GetHelpText(surface) == "Strg + K" && Feedback(capture) == "New check"
-                    && checks == 1 && !dialog.IsPrimaryButtonEnabled && capture.Draft == draft,
-                    "The open dialog lost its draft or did not refresh its labels and pending check.");
+                    dialog.PrimaryButtonText == "New save"
+                    && dialog.CloseButtonText == "Discard"
+                    && Equals(clear.Content, "New clear")
+                    && Equals(reset.Content, "New reset")
+                    && instructions.Text == "New instructions"
+                    && AutomationProperties.GetName(surface) == "New input"
+                    && AutomationProperties.GetHelpText(surface) == "Strg + K"
+                    && Feedback(capture) == "New check"
+                    && checks == 1
+                    && !dialog.IsPrimaryButtonEnabled
+                    && capture.Draft == draft, "The open dialog lost its draft or did not refresh its labels and pending check.");
 
-                lookup.SetResult(new ShortcutConflict("search", "Search")
-                {
-                    TryReplaceAsync = () =>
+                lookup.SetResult(
+                    new ShortcutConflict("search", "Search")
                     {
-                        attempts++;
-                        return replacement.Task;
-                    },
-                });
+                        TryReplaceAsync = () =>
+                        {
+                            attempts++;
+                            return replacement.Task;
+                        },
+                    });
                 await WaitUntil(() => dialog.IsPrimaryButtonEnabled);
                 labels["ReplaceButtonText"] = "Confirm";
                 labels["ReplaceableConflictMessageFormat"] = "{1} for {0}";
@@ -585,9 +601,12 @@ public sealed partial class App : Application
                 labels["ReplacementFailedMessageFormat"] = "Failed for {0}";
                 ToolkitLocalization.InvalidateStringResources();
                 Check(
-                    Feedback(capture) == "Failed for Search" && checks == 2 && attempts == 1
-                    && capture.Draft == draft && editor.Shortcut is null && dialog.IsPrimaryButtonEnabled,
-                    "Refreshing a failed replacement changed the draft or repeated an operation.");
+                    Feedback(capture) == "Failed for Search"
+                    && checks == 2
+                    && attempts == 1
+                    && capture.Draft == draft
+                    && editor.Shortcut is null
+                    && dialog.IsPrimaryButtonEnabled, "Refreshing a failed replacement changed the draft or repeated an operation.");
             }
             finally
             {

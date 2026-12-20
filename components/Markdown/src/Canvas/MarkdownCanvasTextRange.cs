@@ -77,95 +77,6 @@ internal sealed partial class MarkdownCanvasTextRange(MarkdownCanvasAutomationPe
         });
     }
 
-    private object GetUnderlineAttribute()
-    {
-        if (this._start == this._end)
-        {
-            var part = owner.Document.PartAt(this._start);
-            var index = this._start - part.Start;
-            return (int)this.UnderlineStyle(part, part.RunsIn(index, index + 1).FirstOrDefault());
-        }
-
-        AutomationTextDecorationLineStyle? style = null;
-        foreach (var span in this.Underlines())
-        {
-            if (style.HasValue && style != span.Style)
-            {
-                // WinUI maps its unset value to the mixed text attribute.
-                return DependencyProperty.UnsetValue;
-            }
-
-            style = span.Style;
-        }
-
-        return (int)(style ?? AutomationTextDecorationLineStyle.None);
-    }
-
-    private IEnumerable<(int Start, int End, AutomationTextDecorationLineStyle Style)> Underlines()
-    {
-        var document = owner.Document;
-        var at = this._start;
-        for (var index = document.PartIndexAt(at); index < document.Parts.Count && at < this._end; index++)
-        {
-            var part = document.Parts[index];
-            if (at < part.Start)
-            {
-                var separatorEnd = Math.Min(this._end, part.Start);
-                yield return (at, separatorEnd, AutomationTextDecorationLineStyle.None);
-                at = separatorEnd;
-            }
-
-            foreach (var run in part.RunsIn(at - part.Start, this._end - part.Start))
-            {
-                var end = Math.Min(this._end, part.Start + run.Start + run.Text.Length);
-                yield return (at, end, this.UnderlineStyle(part, run));
-                at = end;
-            }
-        }
-
-        if (at < this._end)
-        {
-            yield return (at, this._end, AutomationTextDecorationLineStyle.None);
-        }
-    }
-
-    private AutomationTextDecorationLineStyle UnderlineStyle(CanvasParagraph part, CanvasTextRun? run)
-    {
-        if (run is null || run.Image is not null || run.Token is not null
-            || run.EmojiArtwork is { } artwork && !owner.Editor.IsImageUnavailable(artwork))
-        {
-            return AutomationTextDecorationLineStyle.None;
-        }
-
-        if (run.Style.HasFlag(MarkdownStyle.Underline))
-        {
-            return AutomationTextDecorationLineStyle.Single;
-        }
-
-        if (!run.Style.HasFlag(MarkdownStyle.LinkLabel))
-        {
-            return AutomationTextDecorationLineStyle.None;
-        }
-
-        var link = part.LinksIn(run.Start, run.Start + 1).FirstOrDefault();
-        if (link.Address is not { } address)
-        {
-            return AutomationTextDecorationLineStyle.Single;
-        }
-
-        var configuration = owner.Editor.Configuration;
-        var style = MarkdownCanvasLayout.LinkStyleFor(address, configuration);
-        var (rest, hover) = MarkdownCanvasLayout.LinkUnderlines(style, configuration?.ShowLinkUnderlinesAtRest != false);
-        var underline = owner.Editor.HoveredLink == new MarkdownCanvasLayout.LinkHover(part, link) ? hover : rest;
-        return underline switch
-        {
-            MarkdownLinkUnderline.None => AutomationTextDecorationLineStyle.None,
-            MarkdownLinkUnderline.Dashed => AutomationTextDecorationLineStyle.Dash,
-            MarkdownLinkUnderline.Dotted => AutomationTextDecorationLineStyle.Dot,
-            _ => AutomationTextDecorationLineStyle.Single,
-        };
-    }
-
     public ITextRangeProvider FindAttribute(int attributeId, object value, bool backward)
     {
         if (attributeId == (int)AutomationTextAttributesEnum.UnderlineStyleAttribute && value is int style)
@@ -174,29 +85,6 @@ internal sealed partial class MarkdownCanvasTextRange(MarkdownCanvasAutomationPe
         }
 
         return owner.OnUI(() => Equals(this.GetAttributeValue(attributeId), value) ? this.Clone() : null!);
-    }
-
-    private ITextRangeProvider FindUnderline(AutomationTextDecorationLineStyle style, bool backward)
-    {
-        if (this._start == this._end)
-        {
-            return Equals(this.GetUnderlineAttribute(), (int)style) ? owner.Range(this._start, this._end) : null!;
-        }
-
-        (int Start, int End)? match = null;
-        foreach (var span in this.Underlines())
-        {
-            if (span.Style == style)
-            {
-                match = match is { } previous && previous.End == span.Start ? (previous.Start, span.End) : (span.Start, span.End);
-            }
-            else if (!backward && match.HasValue)
-            {
-                break;
-            }
-        }
-
-        return match is { } found ? owner.Range(found.Start, found.End) : null!;
     }
 
     public void GetBoundingRectangles(out double[] returnValue)
@@ -229,7 +117,7 @@ internal sealed partial class MarkdownCanvasTextRange(MarkdownCanvasAutomationPe
     {
         owner.OnUI(() =>
         {
-            owner.Editor.Input.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
+            owner.Editor.Input.Focus(FocusState.Programmatic);
             owner.Editor.Session.Select(this._start, this._end);
         });
     }
@@ -295,6 +183,120 @@ internal sealed partial class MarkdownCanvasTextRange(MarkdownCanvasAutomationPe
             this.SetEndpoint(endpoint, move.Position);
             return move.Moved;
         });
+    }
+
+    private object GetUnderlineAttribute()
+    {
+        if (this._start == this._end)
+        {
+            var part = owner.Document.PartAt(this._start);
+            var index = this._start - part.Start;
+            return (int)this.UnderlineStyle(part, part.RunsIn(index, index + 1).FirstOrDefault());
+        }
+
+        AutomationTextDecorationLineStyle? style = null;
+        foreach (var span in this.Underlines())
+        {
+            if (style.HasValue && style != span.Style)
+            {
+                // WinUI maps its unset value to the mixed text attribute.
+                return DependencyProperty.UnsetValue;
+            }
+
+            style = span.Style;
+        }
+
+        return (int)(style ?? AutomationTextDecorationLineStyle.None);
+    }
+
+    private IEnumerable<(int Start, int End, AutomationTextDecorationLineStyle Style)> Underlines()
+    {
+        var document = owner.Document;
+        var at = this._start;
+        for (var index = document.PartIndexAt(at); index < document.Parts.Count && at < this._end; index++)
+        {
+            var part = document.Parts[index];
+            if (at < part.Start)
+            {
+                var separatorEnd = Math.Min(this._end, part.Start);
+                yield return (at, separatorEnd, AutomationTextDecorationLineStyle.None);
+                at = separatorEnd;
+            }
+
+            foreach (var run in part.RunsIn(at - part.Start, this._end - part.Start))
+            {
+                var end = Math.Min(this._end, part.Start + run.Start + run.Text.Length);
+                yield return (at, end, this.UnderlineStyle(part, run));
+                at = end;
+            }
+        }
+
+        if (at < this._end)
+        {
+            yield return (at, this._end, AutomationTextDecorationLineStyle.None);
+        }
+    }
+
+    private AutomationTextDecorationLineStyle UnderlineStyle(CanvasParagraph part, CanvasTextRun? run)
+    {
+        if (run is null
+            || run.Image is not null
+            || run.Token is not null
+            || run.EmojiArtwork is { } artwork && !owner.Editor.IsImageUnavailable(artwork))
+        {
+            return AutomationTextDecorationLineStyle.None;
+        }
+
+        if (run.Style.HasFlag(MarkdownStyle.Underline))
+        {
+            return AutomationTextDecorationLineStyle.Single;
+        }
+
+        if (!run.Style.HasFlag(MarkdownStyle.LinkLabel))
+        {
+            return AutomationTextDecorationLineStyle.None;
+        }
+
+        var link = part.LinksIn(run.Start, run.Start + 1).FirstOrDefault();
+        if (link.Address is not { } address)
+        {
+            return AutomationTextDecorationLineStyle.Single;
+        }
+
+        var configuration = owner.Editor.Configuration;
+        var style = MarkdownCanvasLayout.LinkStyleFor(address, configuration);
+        var (rest, hover) = MarkdownCanvasLayout.LinkUnderlines(style, configuration?.ShowLinkUnderlinesAtRest != false);
+        var underline = owner.Editor.HoveredLink == new MarkdownCanvasLayout.LinkHover(part, link) ? hover : rest;
+        return underline switch
+        {
+            MarkdownLinkUnderline.None => AutomationTextDecorationLineStyle.None,
+            MarkdownLinkUnderline.Dashed => AutomationTextDecorationLineStyle.Dash,
+            MarkdownLinkUnderline.Dotted => AutomationTextDecorationLineStyle.Dot,
+            _ => AutomationTextDecorationLineStyle.Single,
+        };
+    }
+
+    private ITextRangeProvider FindUnderline(AutomationTextDecorationLineStyle style, bool backward)
+    {
+        if (this._start == this._end)
+        {
+            return Equals(this.GetUnderlineAttribute(), (int)style) ? owner.Range(this._start, this._end) : null!;
+        }
+
+        (int Start, int End)? match = null;
+        foreach (var span in this.Underlines())
+        {
+            if (span.Style == style)
+            {
+                match = match is { } previous && previous.End == span.Start ? (previous.Start, span.End) : (span.Start, span.End);
+            }
+            else if (!backward && match.HasValue)
+            {
+                break;
+            }
+        }
+
+        return match is { } found ? owner.Range(found.Start, found.End) : null!;
     }
 
     internal void Rebase(int left, int oldEnd, int newEnd)

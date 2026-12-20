@@ -40,7 +40,8 @@ public sealed partial class SankeyChart
         previous ??= this._inlineData;
         this._inline?.SetEnabled(this.Data is null);
         this._inlineData = this._inline is not null && this.Data is null && this.IsLoaded
-            ? InlineChartSource.Snapshot(this.CreateSnapshot) : null;
+            ? InlineChartSource.Snapshot(this.CreateSnapshot)
+            : null;
         ChartSelection.OnDataChanged(this, previous, this.EffectiveData);
     }
 
@@ -51,13 +52,12 @@ public sealed partial class SankeyChart
             return null;
         }
 
-        var nodes = this.Nodes.Select((node, index) =>
-            new SankeyChartNode(node.Key ?? string.Empty, InlineChartSource.Title(node.Label ?? node.Key, index), node.Fill)).ToArray();
+        var nodes = this.Nodes.Select((node, index) => new SankeyChartNode(
+            node.Key ?? string.Empty, InlineChartSource.Title(node.Label ?? node.Key, index), node.Fill)).ToArray();
         var links = this.Nodes.SelectMany(node => node.Links.Select(link =>
             new SankeyChartLink(node.Key ?? string.Empty, link.TargetKey ?? string.Empty, link.Value, link.Fill)
             {
-                Key = link.Key,
-                Direction = link.Direction,
+                Key = link.Key, Direction = link.Direction,
             })).ToArray();
         return new SankeyChartData(nodes, links);
     }

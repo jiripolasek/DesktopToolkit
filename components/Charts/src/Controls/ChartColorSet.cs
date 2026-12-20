@@ -63,9 +63,7 @@ public sealed class ChartColorSet
 
     internal (Color Start, Color End)? GetGradient(int index, ElementTheme theme)
     {
-        return this._gradient is { } gradient
-            ? (gradient.Start.GetColor(index, theme), gradient.End.GetColor(index, theme))
-            : null;
+        return this._gradient is { } gradient ? (gradient.Start.GetColor(index, theme), gradient.End.GetColor(index, theme)) : null;
     }
 
     /// <summary>Creates a solid or gradient brush on the UI thread, cycling through the entries.</summary>
@@ -87,7 +85,10 @@ public sealed class ChartColorSet
         return (Fade(gradient.Start, stacked ? 0.70 : 0.38), Fade(gradient.End, stacked ? 0.40 : 0.06));
     }
 
-    internal static Color Fade(Color color, double opacity) => Color.FromArgb((byte)(color.A * opacity), color.R, color.G, color.B);
+    internal static Color Fade(Color color, double opacity)
+    {
+        return Color.FromArgb((byte)(color.A * opacity), color.R, color.G, color.B);
+    }
 
     internal static LinearGradientBrush CreateGradient(Color start, Color end, bool horizontal)
     {
@@ -95,11 +96,7 @@ public sealed class ChartColorSet
         {
             StartPoint = new Point(0, 0),
             EndPoint = horizontal ? new Point(1, 0) : new Point(0, 1),
-            GradientStops =
-            {
-                new GradientStop { Offset = 0, Color = start },
-                new GradientStop { Offset = 1, Color = end },
-            },
+            GradientStops = { new GradientStop { Offset = 0, Color = start }, new GradientStop { Offset = 1, Color = end }, },
         };
     }
 

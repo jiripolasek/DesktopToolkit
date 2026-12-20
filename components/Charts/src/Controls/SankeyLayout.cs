@@ -8,7 +8,11 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 
 internal sealed record SankeyLayout(Rect[] Nodes, SankeyRibbon[] Ribbons)
 {
-    public static SankeyLayout Create(SankeyChartData data, Rect bounds, double requestedWidth, double requestedSpacing,
+    public static SankeyLayout Create(
+        SankeyChartData data,
+        Rect bounds,
+        double requestedWidth,
+        double requestedSpacing,
         SankeyFeedbackLinkPlacement placement)
     {
         var layers = data.Layers;
@@ -23,10 +27,9 @@ internal sealed record SankeyLayout(Rect[] Nodes, SankeyRibbon[] Ribbons)
             return Math.Max(data.IncomingTotals[index], data.OutgoingTotals[index]) / maximum;
         }
 
-        var feedback = data.Edges.Any(edge => edge.IsFeedback)
-            ? new SankeyFeedbackLayout(data, bounds, width, maximum, placement) : null;
+        var feedback = data.Edges.Any(edge => edge.IsFeedback) ? new SankeyFeedbackLayout(data, bounds, width, maximum, placement) : null;
         var scale = layers.Min(layer => feedback?.Scale(layer.Sum(Weight), (layer.Length - 1) * spacing)
-            ?? (bounds.Height - (layer.Length - 1) * spacing) / layer.Sum(Weight));
+                                        ?? (bounds.Height - (layer.Length - 1) * spacing) / layer.Sum(Weight));
         if (feedback is not null)
         {
             bounds = feedback.Arrange(data, bounds, width, Thickness);
@@ -56,7 +59,8 @@ internal sealed record SankeyLayout(Rect[] Nodes, SankeyRibbon[] Ribbons)
         for (var index = 0; index < ribbons.Length; index++)
         {
             var edge = data.Edges[index];
-            var ribbon = new SankeyRibbon(nodes[edge.Source].Right, nodes[edge.Target].Left, sourceY[index], targetY[index], Thickness(index));
+            var ribbon = new SankeyRibbon(
+                nodes[edge.Source].Right, nodes[edge.Target].Left, sourceY[index], targetY[index], Thickness(index));
             if (edge.IsFeedback)
             {
                 ribbon = ribbon with { Feedback = SankeyFeedbackPath.Create(ribbon, bounds, feedback!.Turns[index]) };
@@ -80,8 +84,14 @@ internal sealed record SankeyLayout(Rect[] Nodes, SankeyRibbon[] Ribbons)
             {
                 var rect = nodes[group.Key];
                 var y = rect.Top + (rect.Height - group.Sum(Thickness)) / 2;
-                double OtherTop(int index) => nodes[incoming ? data.Edges[index].Source : data.Edges[index].Target].Top;
-                var ordered = feedback is null ? group.OrderBy(OtherTop)
+
+                double OtherTop(int index)
+                {
+                    return nodes[incoming ? data.Edges[index].Source : data.Edges[index].Target].Top;
+                }
+
+                var ordered = feedback is null
+                    ? group.OrderBy(OtherTop)
                     : group.OrderBy(index => feedback.Turns[index].Order).ThenBy(OtherTop);
 
                 foreach (var index in ordered)
@@ -98,11 +108,13 @@ internal readonly record struct SankeyRibbon(double SourceX, double TargetX, dou
 {
     public SankeyFeedbackPath? Feedback { get; init; }
 
-    public Rect Bounds => this.Feedback?.Bounds ?? new Rect(
-        this.SourceX, Math.Min(this.SourceTop, this.TargetTop), this.TargetX - this.SourceX,
-        Math.Abs(this.SourceTop - this.TargetTop) + this.Thickness);
+    public Rect Bounds => this.Feedback?.Bounds
+                          ?? new Rect(
+                              this.SourceX, Math.Min(this.SourceTop, this.TargetTop), this.TargetX - this.SourceX,
+                              Math.Abs(this.SourceTop - this.TargetTop) + this.Thickness);
 
-    public Point Anchor => this.Feedback?.Anchor ?? new Point((this.SourceX + this.TargetX) / 2, (this.SourceTop + this.TargetTop + this.Thickness) / 2);
+    public Point Anchor => this.Feedback?.Anchor
+                           ?? new Point((this.SourceX + this.TargetX) / 2, (this.SourceTop + this.TargetTop + this.Thickness) / 2);
 
     public bool Contains(Point point)
     {

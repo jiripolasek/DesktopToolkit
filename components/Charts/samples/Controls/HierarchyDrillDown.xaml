@@ -1,17 +1,23 @@
 ﻿<UserControl
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Controls.HierarchyDrillDown"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
     IsTabStop="False"
     Unloaded="OnUnloaded">
     <StackPanel Spacing="12">
-        <ComboBox x:Name="FolderMode" AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionFolderInteraction')}" HorizontalAlignment="Left">
+        <ComboBox
+            x:Name="FolderMode"
+            HorizontalAlignment="Left"
+            AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionFolderInteraction')}">
             <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionBrowse')}" />
             <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionSelectNode')}" />
             <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionSelectBranch')}" />
         </ComboBox>
-        <TextBlock x:Name="FolderHint" Style="{StaticResource ChartsDescriptionStyle}" AutomationProperties.LiveSetting="Polite" />
+        <TextBlock
+            x:Name="FolderHint"
+            AutomationProperties.LiveSetting="Polite"
+            Style="{StaticResource ChartsDescriptionStyle}" />
         <BreadcrumbBar
             x:Name="FolderTrail"
             AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionPath')}"

@@ -14,18 +14,23 @@ namespace JPSoftworks.DesktopToolkit.Controls.Testing;
 internal static class ControlTestHelpers
 {
     internal static Action<string, string?>? OnStep { get; set; }
+
     internal static Action<string>? OnFailure { get; set; }
 
     internal static async Task WaitForLayoutAsync(FrameworkElement element)
     {
         element.UpdateLayout();
         var idle = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        Check(element.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => idle.SetResult()),
+        Check(
+            element.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => idle.SetResult()),
             "Could not wait for queued layout events.");
         await idle.Task.WaitAsync(TimeSpan.FromSeconds(5));
     }
 
-    internal static async Task WaitUntilAsync(Func<bool> ready, string failure, [CallerArgumentExpression(nameof(ready))] string? expression = null)
+    internal static async Task WaitUntilAsync(
+        Func<bool> ready,
+        string failure,
+        [CallerArgumentExpression(nameof(ready))] string? expression = null)
     {
         OnStep?.Invoke("wait", expression);
         var deadline = DateTime.UtcNow.AddSeconds(5);
@@ -42,10 +47,12 @@ internal static class ControlTestHelpers
         OnStep?.Invoke("ready", null);
     }
 
-    internal static T Find<T>(DependencyObject root, string id) where T : UIElement =>
+    internal static T Find<T>(DependencyObject root, string id)
+        where T : UIElement =>
         FindElement<T>(root, id) ?? throw Failure($"Missing automation element {id}.");
 
-    internal static T? FindElement<T>(DependencyObject root, string id) where T : UIElement
+    internal static T? FindElement<T>(DependencyObject root, string id)
+        where T : UIElement
     {
         if (root is T element && AutomationProperties.GetAutomationId(element) == id)
         {
@@ -64,11 +71,11 @@ internal static class ControlTestHelpers
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
-    internal static T FindPart<T>(Control control, string name) where T : FrameworkElement
+    internal static T FindPart<T>(Control control, string name)
+        where T : FrameworkElement
     {
         var root = (FrameworkElement)VisualTreeHelper.GetChild(control, 0);
-        return (root.Name == name ? root as T : root.FindName(name) as T)
-            ?? throw Failure($"Missing template part {name}.");
+        return (root.Name == name ? root as T : root.FindName(name) as T) ?? throw Failure($"Missing template part {name}.");
     }
 
     private static InvalidOperationException Failure(string message)

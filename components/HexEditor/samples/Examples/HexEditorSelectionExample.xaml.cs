@@ -35,11 +35,20 @@ public sealed partial class HexEditorSelectionExample : Page, IDisposable
         this._source.Dispose();
     }
 
-    private void OnSelectRecord(object sender, RoutedEventArgs args) => this.Editor.Highlight(16 * RecordSize, RecordSize);
+    private void OnSelectRecord(object sender, RoutedEventArgs args)
+    {
+        this.Editor.Highlight(16 * RecordSize, RecordSize);
+    }
 
-    private void OnScrollToStart(object sender, RoutedEventArgs args) => this.Editor.ScrollToOffset(0);
+    private void OnScrollToStart(object sender, RoutedEventArgs args)
+    {
+        this.Editor.ScrollToOffset(0);
+    }
 
-    private void OnShowSelection(object sender, RoutedEventArgs args) => this.Editor.ScrollToOffset(this.Editor.SelectionStart);
+    private void OnShowSelection(object sender, RoutedEventArgs args)
+    {
+        this.Editor.ScrollToOffset(this.Editor.SelectionStart);
+    }
 
     private void OnSelectionChanged(object? sender, EventArgs args)
     {

@@ -36,7 +36,8 @@ public partial class App
         var configuration = new MarkdownConfiguration { CodeHighlighter = highlighter };
         var languages = configuration.GetCodeLanguages();
         Check(
-            languages.Any(l => l.Id == "mermaid" && l.DisplayName == "Mermaid") && languages.Any(l => l.Matches("cs"))
+            languages.Any(l => l.Id == "mermaid" && l.DisplayName == "Mermaid")
+            && languages.Any(l => l.Matches("cs"))
             && new MermaidCodeHighlighter(highlighter).Languages.Count(l => l.Matches("mermaid")) == 1,
             "The language picker lost Mermaid or C#, or advertised Mermaid twice.");
         const string csharp = "return 12;";
@@ -44,13 +45,14 @@ public partial class App
         Check(fallback.Length > 0 && fallback.SequenceEqual(lexilla.Highlight("cs", csharp)), "Mermaid changed Lexilla's C# spans.");
 
         const string flow = "flowchart LR\r\n    %% Growth\r\n    Seed[New \U0001f331] --> Plant";
-        CheckMermaidTokens(flow, configuration.HighlightCode("MeRmAiD", flow),
-            ("flowchart", "CodeKeywordForeground"), ("%% Growth", "CodeCommentForeground"),
-            ("New \U0001f331", "CodeStringForeground"), ("-->", "CodeKeywordOperatorForeground"), ("Plant", "CodeVariableForeground"));
+        CheckMermaidTokens(
+            flow, configuration.HighlightCode("MeRmAiD", flow), ("flowchart", "CodeKeywordForeground"),
+            ("%% Growth", "CodeCommentForeground"), ("New \U0001f331", "CodeStringForeground"), ("-->", "CodeKeywordOperatorForeground"),
+            ("Plant", "CodeVariableForeground"));
         const string sequence = "sequenceDiagram\n    participant Editor\n    Editor->>Viewer: Publish notes";
-        CheckMermaidTokens(sequence, configuration.HighlightCode("mermaid", sequence),
-            ("sequenceDiagram", "CodeKeywordForeground"), ("participant", "CodeKeywordForeground"),
-            ("->>", "CodeKeywordOperatorForeground"), ("Publish notes", "CodeStringForeground"));
+        CheckMermaidTokens(
+            sequence, configuration.HighlightCode("mermaid", sequence), ("sequenceDiagram", "CodeKeywordForeground"),
+            ("participant", "CodeKeywordForeground"), ("->>", "CodeKeywordOperatorForeground"), ("Publish notes", "CodeStringForeground"));
     }
 
     private async Task MermaidDiagrams()
@@ -73,8 +75,12 @@ public partial class App
         var editor = new MarkdownEditor { Configuration = configuration, Text = source, Width = 440, Height = 280 };
         var viewer = new MarkdownViewer
         {
-            Configuration = configuration, Document = editor.Document, Width = 440, Height = 230,
-            ShowCodeLineNumbers = true, CanToggleCodeLineNumbers = true,
+            Configuration = configuration,
+            Document = editor.Document,
+            Width = 440,
+            Height = 230,
+            ShowCodeLineNumbers = true,
+            CanToggleCodeLineNumbers = true,
         };
         var root = new StackPanel { RequestedTheme = ElementTheme.Light, Children = { editor, viewer } };
         this._window.Content = root;
@@ -105,15 +111,19 @@ public partial class App
 
         bool BothRendered()
         {
-            return Diagram(editor) is not null && Diagram(reader) is not null
+            return Diagram(editor) is not null
+                   && Diagram(reader) is not null
                    && editor.Layout?.Boxes.FirstOrDefault() is { IsReplacement: false }
                    && reader.Layout?.Boxes.FirstOrDefault() is { IsReplacement: true };
         }
 
         bool BothClear()
         {
-            return BothRendered() && Diagram(editor)!.Opacity == 1 && Diagram(reader)!.Opacity == 1
-                   && !HasError(editor) && !HasError(reader);
+            return BothRendered()
+                   && Diagram(editor)!.Opacity == 1
+                   && Diagram(reader)!.Opacity == 1
+                   && !HasError(editor)
+                   && !HasError(reader);
         }
 
         await WaitFor(
@@ -123,12 +133,14 @@ public partial class App
             reader.Layout!.Boxes[0].CodeGutter.Width == 0 && reader.CodeHeaders.Single().OverflowButton.Visibility == Visibility.Collapsed,
             "The rendered diagram exposed source line numbers or their menu.");
         Check(
-            editor.Document.Blocks.Single().ExtensionId == "mermaid" && editor.Document == viewer.Document
-            && editor.ShowCodePreviews && editor.Layout!.BlockPreviews.Single().Bounds.Top >= editor.Layout.Boxes[0].Bounds.Bottom,
+            editor.Document.Blocks.Single().ExtensionId == "mermaid"
+            && editor.Document == viewer.Document
+            && editor.ShowCodePreviews
+            && editor.Layout!.BlockPreviews.Single().Bounds.Top >= editor.Layout.Boxes[0].Bounds.Bottom,
             "The preview lost the shared snapshot or did not follow the editable code.");
         var fence = editor.Layout!.Boxes[0];
-        CheckMermaidTokens(fence.Part.Text, fence.CodeSpans,
-            ("flowchart", "CodeKeywordForeground"), ("-->", "CodeKeywordOperatorForeground"));
+        CheckMermaidTokens(
+            fence.Part.Text, fence.CodeSpans, ("flowchart", "CodeKeywordForeground"), ("-->", "CodeKeywordOperatorForeground"));
         foreach (var image in new[] { Diagram(editor)!, Diagram(reader)! })
         {
             Check(
@@ -143,8 +155,7 @@ public partial class App
         var pixels = light.PixelBuffer.ToArray();
         root.RequestedTheme = ElementTheme.Dark;
         await WaitFor(
-            () => BothRendered() && Diagram(reader)!.Source != light,
-            () => "The viewer kept the old Mermaid image after a theme change.");
+            () => BothRendered() && Diagram(reader)!.Source != light, () => "The viewer kept the old Mermaid image after a theme change.");
         var savedPixels = ((WriteableBitmap)Diagram(reader)!.Source).PixelBuffer.ToArray();
         Check(!pixels.SequenceEqual(savedPixels), "The Mermaid colors did not follow the theme.");
 
@@ -180,20 +191,21 @@ public partial class App
             sinceEdit.Elapsed >= TimeSpan.FromMilliseconds(3800),
             $"A diagram dimmed or showed a warning only {sinceEdit.ElapsedMilliseconds} ms after the last edit.");
         await WaitFor(
-            () => BothRendered() && Diagram(editor)!.Opacity == 0.5 && Diagram(reader)!.Opacity == 0.5
-                  && HasError(editor) && HasError(reader),
-            () => "An incomplete edit did not dim both diagrams and show their warnings.");
+            () => BothRendered()
+                  && Diagram(editor)!.Opacity == 0.5
+                  && Diagram(reader)!.Opacity == 0.5
+                  && HasError(editor)
+                  && HasError(reader), () => "An incomplete edit did not dim both diagrams and show their warnings.");
         Check(
-            ShowsSavedDiagram(editor) && ShowsSavedDiagram(reader)
+            ShowsSavedDiagram(editor)
+            && ShowsSavedDiagram(reader)
             && editor.Layout!.Boxes[0].Part.Text.EndsWith("Unfinished[Publish", StringComparison.Ordinal),
             "The incomplete edit changed the last good diagram or hid the editable source.");
         fence = editor.Layout!.Boxes[0];
-        CheckMermaidTokens(fence.Part.Text, fence.CodeSpans,
-            ("Unfinished", "CodeVariableForeground"), ("Publish", "CodeStringForeground"));
+        CheckMermaidTokens(fence.Part.Text, fence.CodeSpans, ("Unfinished", "CodeVariableForeground"), ("Publish", "CodeStringForeground"));
         Invoke(reader.CodeHeaders.Single().CopyButton);
         await WaitFor(
-            () => copied == prefix + "Unfinished[Publish",
-            () => "Copy returned the previous diagram instead of the current code.");
+            () => copied == prefix + "Unfinished[Publish", () => "Copy returned the previous diagram instead of the current code.");
 
         session.Replace(" notes]");
         viewer.Document = editor.Document;
@@ -203,8 +215,7 @@ public partial class App
             () => "Completing the diagram did not replace both images, restore full opacity and clear the warnings.");
         Invoke(reader.CodeHeaders.Single().CopyButton);
         await WaitFor(
-            () => copied == prefix + "Unfinished[Publish notes]",
-            () => $"Mermaid Copy did not use the corrected source: [{copied}]");
+            () => copied == prefix + "Unfinished[Publish notes]", () => $"Mermaid Copy did not use the corrected source: [{copied}]");
 
         editor.Undo();
         editor.Undo();
@@ -223,8 +234,12 @@ public partial class App
         viewer.Document = editor.Document;
         await WaitForReader(viewer);
         await WaitFor(
-            () => HasError(editor) && HasError(reader) && Diagram(editor) is null && Diagram(reader) is null
-                  && editor.Layout?.Boxes is [{ IsReplacement: false }] && reader.Layout?.Boxes is [{ IsReplacement: false }],
+            () => HasError(editor)
+                  && HasError(reader)
+                  && Diagram(editor) is null
+                  && Diagram(reader) is null
+                  && editor.Layout?.Boxes is [{ IsReplacement: false }]
+                  && reader.Layout?.Boxes is [{ IsReplacement: false }],
             () => "A fresh invalid document inherited a diagram or delayed its error and native source.", TimeSpan.FromSeconds(1));
         Check(
             reader.Layout!.Boxes[0].CodeGutter.Width > 0 && reader.CodeHeaders.Single().OverflowButton.Visibility == Visibility.Visible,
@@ -296,8 +311,10 @@ public partial class App
 
         bool FitsEditor()
         {
-            return Diagram(editor) is { } preview && Math.Abs(preview.ActualHeight - viewport.ViewportHeight * 0.4) <= 2
-                   && editor.Layout?.BlockPreviews is [var item] && Math.Abs(item.Bounds.Height - preview.ActualHeight) <= 2
+            return Diagram(editor) is { } preview
+                   && Math.Abs(preview.ActualHeight - viewport.ViewportHeight * 0.4) <= 2
+                   && editor.Layout?.BlockPreviews is [var item]
+                   && Math.Abs(item.Bounds.Height - preview.ActualHeight) <= 2
                    && Expand(editor) is { IsEnabled: true };
         }
 
@@ -307,8 +324,7 @@ public partial class App
         var full = Diagram(reader)!;
         Check(
             Math.Abs(full.ActualHeight - ((WriteableBitmap)full.Source).PixelHeight / full.XamlRoot.RasterizationScale) <= 2
-            && Expand(reader) is null,
-            "The viewer shrank a chart that fits its width or offered to expand an unscaled chart.");
+            && Expand(reader) is null, "The viewer shrank a chart that fits its width or offered to expand an unscaled chart.");
         var originalHeight = Diagram(editor)!.ActualHeight;
         editor.Height = 200;
         await WaitFor(
@@ -316,10 +332,11 @@ public partial class App
             () => "The editor did not recalculate the chart height after a viewport resize.");
         editor.ShowCodePreviews = false;
         await WaitFor(
-            () => Diagram(editor) is null && Expand(editor) is null
+            () => Diagram(editor) is null
+                  && Expand(editor) is null
                   && editor.Layout is { Boxes: [{ IsReplacement: false }], BlockPreviews.Count: 0 }
-                  && editor.Text == tall && Diagram(reader) == full,
-            () => "Hiding the preview affected the editable code or the shared viewer diagram.");
+                  && editor.Text == tall
+                  && Diagram(reader) == full, () => "Hiding the preview affected the editable code or the shared viewer diagram.");
         editor.ShowCodePreviews = true;
         await WaitFor(
             () => FitsEditor() && Diagram(reader) == full && editor.Document == viewer.Document && !session.CanUndo,
@@ -329,13 +346,14 @@ public partial class App
         editor.ShowCodePreviews = false;
         var comments = string.Concat(Enumerable.Repeat("    %% comment\n", 100));
         editor.LoadSource($"~~~mermaid\nflowchart LR\n{comments}    Open --> Finish\n~~~");
-        await WaitFor(() => editor.Layout?.Boxes is [var box] && box.Bounds.Height > editor.ActualHeight * 5,
-            () => "The long fence did not load.");
+        await WaitFor(
+            () => editor.Layout?.Boxes is [var box] && box.Bounds.Height > editor.ActualHeight * 5, () => "The long fence did not load.");
         Check(editor.RevealMatch(editor.FindNext("Finish")!), "Could not navigate to the end of the long fence.");
         await WaitFor(() => editor.ScrollOffset > editor.ActualHeight * 3, () => "The long fence stayed at its opening line.");
         editor.ShowCodePreviews = true;
         await WaitFor(
-            () => Diagram(editor) is not null && editor.Layout?.BlockPreviews is [var preview]
+            () => Diagram(editor) is not null
+                  && editor.Layout?.BlockPreviews is [var preview]
                   && preview.Bounds.Top >= editor.Layout.Boxes[0].Bounds.Bottom,
             () => "The diagram below a long fence was missing when its opening line was offscreen.");
         var longPreview = Diagram(editor)!;
@@ -343,8 +361,7 @@ public partial class App
         var sourceTop = editor.Layout!.Boxes[0].Bounds.Top;
         session.Replace("Review");
         await WaitFor(
-            () => Diagram(editor) == longPreview && longPreview.Source != previousBitmap
-                  && editor.Layout?.Boxes[0].Bounds.Top == sourceTop,
+            () => Diagram(editor) == longPreview && longPreview.Source != previousBitmap && editor.Layout?.Boxes[0].Bounds.Top == sourceTop,
             () => "Editing a long fence lost its preview or moved its source.");
 
         editor.Visibility = Visibility.Collapsed;
@@ -362,24 +379,27 @@ public partial class App
         await WaitForReader(viewer);
         await WaitFor(
             () => reader.Layout?.Boxes is [{ IsReplacement: true }, { IsReplacement: false }]
-                  && ShowsSavedDiagram(reader) && HasError(reader),
-            () => "An incomplete block borrowed the neighboring diagram or lost its own error.");
+                  && ShowsSavedDiagram(reader)
+                  && HasError(reader), () => "An incomplete block borrowed the neighboring diagram or lost its own error.");
 
         // Wait for a new diagram beyond the invalid fences before checking their fallbacks.
         viewer.Text = "~~~mermaid\n~~~\n\n~~~mermaid\nflowchart LR\n~~~\n\n~~~mermaid\nunknownDiagram\n~~~\n\n"
                       + "~~~mermaid\nflowchart LR\n A -->\n~~~\n\n~~~mermaid\nflowchart TD\n Read --> Write\n~~~";
         await WaitForReader(viewer);
         await WaitFor(
-            () => reader.Layout?.Boxes is { Count: 5 } boxes && boxes[4].IsReplacement
-                  && Diagram(reader)?.Source is WriteableBitmap bitmap && bitmap.PixelHeight > bitmap.PixelWidth,
+            () => reader.Layout?.Boxes is { Count: 5 } boxes
+                  && boxes[4].IsReplacement
+                  && Diagram(reader)?.Source is WriteableBitmap bitmap
+                  && bitmap.PixelHeight > bitmap.PixelWidth,
             () => "The viewer did not display the new vertical diagram after the invalid fences.");
         Check(
             reader.Layout!.Boxes.Take(4).All(box => !box.IsReplacement)
-            && viewer.FindNext("unknownDiagram") is { } match && viewer.RevealMatch(match) && reader.FindSelection() == "unknownDiagram",
-            "A blank, unknown or incomplete diagram lost its selectable native fallback.");
+            && viewer.FindNext("unknownDiagram") is { } match
+            && viewer.RevealMatch(match)
+            && reader.FindSelection() == "unknownDiagram", "A blank, unknown or incomplete diagram lost its selectable native fallback.");
         await WaitFor(
             () => Visuals<TextBlock>(reader).Any(label => AutomationProperties.GetAutomationId(label) == "MarkdownMermaidError"
-                                                       && label.Text.Contains("Line 2, column 7", StringComparison.Ordinal)),
+                                                          && label.Text.Contains("Line 2, column 7", StringComparison.Ordinal)),
             () => "The invalid arrow did not identify its source line and column.");
 
         configuration.ViewerCodeBlockHeader = MarkdownCodeBlockHeaderOptions.None;
@@ -387,8 +407,10 @@ public partial class App
                       + "    Observer->>Journal: Six open snowdrops\n    Journal-->>Observer: Two more than last week\n~~~";
         await WaitForReader(viewer);
         await WaitFor(
-            () => reader.Layout?.Boxes is [{ IsReplacement: true }] && reader.CodeHeaders.Count == 0
-                  && Diagram(reader) is { } sequence && AutomationProperties.GetName(sequence) == "Recording a flower count",
+            () => reader.Layout?.Boxes is [{ IsReplacement: true }]
+                  && reader.CodeHeaders.Count == 0
+                  && Diagram(reader) is { } sequence
+                  && AutomationProperties.GetName(sequence) == "Recording a flower count",
             () => "The sample sequence diagram did not render with the viewer's header disabled.");
     }
 
@@ -414,7 +436,8 @@ public partial class App
         await WaitFor(() => Popup() is { IsLoaded: true }, () => "Expand did not open the diagram viewer.");
         var popup = Popup()!;
 
-        T Part<T>(string name) where T : FrameworkElement
+        T Part<T>(string name)
+            where T : FrameworkElement
         {
             return Visuals<T>(popup).Single(element => AutomationProperties.GetAutomationId(element) == "MarkdownMermaid" + name);
         }
@@ -428,7 +451,8 @@ public partial class App
 
         await WaitFor(
             () => diagram is { Source: WriteableBitmap, ActualWidth: > 0, ActualHeight: > 0 }
-                  && viewport.ViewportWidth > 0 && viewport.ViewportHeight > 0
+                  && viewport.ViewportWidth > 0
+                  && viewport.ViewportHeight > 0
                   && DisplayWidth() <= viewport.ViewportWidth + 2
                   && diagram.ActualHeight * viewport.ZoomFactor <= viewport.ViewportHeight + 2,
             () => "The expanded viewer did not initially fit the entire diagram.");
@@ -462,7 +486,10 @@ public partial class App
         {
             var frame = Bounds(panel, popup);
             Check(
-                frame.Left >= 8 && frame.Top >= 8 && popup.ActualWidth - frame.Right >= 8 && popup.ActualHeight - frame.Bottom >= 8
+                frame.Left >= 8
+                && frame.Top >= 8
+                && popup.ActualWidth - frame.Right >= 8
+                && popup.ActualHeight - frame.Bottom >= 8
                 && Math.Abs(frame.Left + frame.Right - popup.ActualWidth) <= 2
                 && Math.Abs(frame.Top + frame.Bottom - popup.ActualHeight) <= 2,
                 "The diagram panel was not centered with a visible inset on every side.");
@@ -472,10 +499,13 @@ public partial class App
         var button = Bounds(close, panel);
         Check(
             title is { Visibility: Visibility.Visible, ActualWidth: > 0, ActualHeight: > 0 }
-            && !string.IsNullOrWhiteSpace(title.Text) && Bounds(title, panel).Bottom <= headerBottom + 1
+            && !string.IsNullOrWhiteSpace(title.Text)
+            && Bounds(title, panel).Bottom <= headerBottom + 1
             && close is { Visibility: Visibility.Visible, IsEnabled: true, ActualWidth: > 0, ActualHeight: > 0 }
-            && button.Left >= -1 && button.Top >= -1 && button.Right <= panel.ActualWidth + 1 && button.Bottom <= headerBottom + 1,
-            "The diagram title or Close button was missing or outside the panel header.");
+            && button.Left >= -1
+            && button.Top >= -1
+            && button.Right <= panel.ActualWidth + 1
+            && button.Bottom <= headerBottom + 1, "The diagram title or Close button was missing or outside the panel header.");
 
         var fit = DisplayWidth();
         Invoke(Part<Button>("ZoomIn"));
@@ -513,20 +543,20 @@ public partial class App
         {
             Labels =
             {
-                ["MermaidErrorAtLine"] = "Source position {0}. {1}",
-                ["MermaidErrorAtColumn"] = "Source position {0}/{1}. {2}",
+                ["MermaidErrorAtLine"] = "Source position {0}. {1}", ["MermaidErrorAtColumn"] = "Source position {0}/{1}. {2}",
             },
         };
         try
         {
             ToolkitLocalization.StringResourceLoader = test;
-            await WaitFor(() => error.Text.StartsWith("Source position ", StringComparison.Ordinal),
+            await WaitFor(
+                () => error.Text.StartsWith("Source position ", StringComparison.Ordinal),
                 () => "The existing Mermaid error did not update from the custom string loader.");
             test.Labels["MermaidErrorAtLine"] = "{";
             test.Labels["MermaidErrorAtColumn"] = "{9}";
             ToolkitLocalization.InvalidateStringResources();
-            await WaitFor(() => error.Text == originalMessage,
-                () => "Invalid Mermaid resource formats did not fall back to the original message.");
+            await WaitFor(
+                () => error.Text == originalMessage, () => "Invalid Mermaid resource formats did not fall back to the original message.");
         }
         finally
         {

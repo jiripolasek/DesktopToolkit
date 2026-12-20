@@ -31,7 +31,8 @@ public sealed partial class BarSeries : DependencyObject, IInlineChartElement
 
     /// <summary>Identifies the <see cref="StrokeThickness"/> dependency property.</summary>
     public static readonly DependencyProperty StrokeThicknessProperty = DependencyProperty.Register(
-        nameof(StrokeThickness), typeof(double), typeof(BarSeries), new PropertyMetadata(double.NaN, IInlineChartElement.OnAppearanceChanged));
+        nameof(StrokeThickness), typeof(double), typeof(BarSeries),
+        new PropertyMetadata(double.NaN, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Identifies the <see cref="FillOpacity"/> dependency property.</summary>
     public static readonly DependencyProperty FillOpacityProperty = DependencyProperty.Register(
@@ -39,7 +40,8 @@ public sealed partial class BarSeries : DependencyObject, IInlineChartElement
 
     /// <summary>Identifies the <see cref="LabelPosition"/> dependency property.</summary>
     public static readonly DependencyProperty LabelPositionProperty = DependencyProperty.Register(
-        nameof(LabelPosition), typeof(ChartLabelPosition?), typeof(BarSeries), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+        nameof(LabelPosition), typeof(ChartLabelPosition?), typeof(BarSeries),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Identifies the <see cref="FillMode"/> dependency property.</summary>
     public static readonly DependencyProperty FillModeProperty = DependencyProperty.Register(
@@ -47,7 +49,8 @@ public sealed partial class BarSeries : DependencyObject, IInlineChartElement
 
     /// <summary>Identifies the <see cref="Appearance"/> dependency property.</summary>
     public static readonly DependencyProperty AppearanceProperty = DependencyProperty.Register(
-        nameof(Appearance), typeof(ChartAppearance), typeof(BarSeries), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+        nameof(Appearance), typeof(ChartAppearance), typeof(BarSeries),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Gets the category values in display order. This is the default XAML content.</summary>
     public ObservableCollection<BarItem> Items { get; } = new InlineChartCollection<BarItem>();
@@ -57,13 +60,6 @@ public sealed partial class BarSeries : DependencyObject, IInlineChartElement
     {
         get => (string)this.GetValue(TitleProperty);
         set => this.SetValue(TitleProperty, value);
-    }
-
-    /// <summary>Gets or sets the optional stable series key, unique within this chart.</summary>
-    public string? Key
-    {
-        get => (string?)this.GetValue(KeyProperty);
-        set => this.SetValue(KeyProperty, value);
     }
 
     /// <summary>Gets or sets the series fill. Null uses the appearance or chart palette.</summary>
@@ -117,7 +113,17 @@ public sealed partial class BarSeries : DependencyObject, IInlineChartElement
         set => this.SetValue(AppearanceProperty, value);
     }
 
-    void IInlineChartElement.ObserveChildren(InlineChartSource source) => source.Observe(this.Items);
+    /// <summary>Gets or sets the optional stable series key, unique within this chart.</summary>
+    public string? Key
+    {
+        get => (string?)this.GetValue(KeyProperty);
+        set => this.SetValue(KeyProperty, value);
+    }
+
+    void IInlineChartElement.ObserveChildren(InlineChartSource source)
+    {
+        source.Observe(this.Items);
+    }
 
     Action<InlineChange>? IInlineChartElement.Changed { get; set; }
 

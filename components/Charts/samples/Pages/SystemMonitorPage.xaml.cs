@@ -23,8 +23,6 @@ public sealed partial class SystemMonitorPage : Page
     private int _samplingVersion;
     private bool _readingNetwork;
 
-    private void OnOpenLive(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => this.Frame?.Navigate(typeof(LiveAreaGraphPage));
-
     public SystemMonitorPage()
     {
         this.InitializeComponent();
@@ -59,6 +57,11 @@ public sealed partial class SystemMonitorPage : Page
             }
         };
         this.Unloaded += (_, _) => this.StopSampling();
+    }
+
+    private void OnOpenLive(object sender, RoutedEventArgs args)
+    {
+        this.Frame?.Navigate(typeof(LiveAreaGraphPage));
     }
 
     private void TakeSample()

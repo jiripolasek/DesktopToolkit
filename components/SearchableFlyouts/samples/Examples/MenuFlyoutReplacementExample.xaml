@@ -34,9 +34,7 @@
             </DropDownButton>
             <DropDownButton Grid.Column="1" Content="Searchable menu">
                 <DropDownButton.Flyout>
-                    <menus:SearchableMenuFlyout
-                        FilterBoxAutomationName="Find a file action"
-                        FilterPlaceholderText="Search file actions...">
+                    <menus:SearchableMenuFlyout FilterBoxAutomationName="Find a file action" FilterPlaceholderText="Search file actions...">
                         <MenuFlyoutItem Click="OnFileAction" Text="Open">
                             <MenuFlyoutItem.Icon>
                                 <SymbolIcon Symbol="OpenFile" />

@@ -56,7 +56,8 @@ internal static class HierarchyChartPalette
 
             var left = stops[Math.Max(0, index - 1)];
             var right = stops[Math.Min(index, stops.Count - 1)];
-            color = left.Offset == right.Offset ? left.Color
+            color = left.Offset == right.Offset
+                ? left.Color
                 : HeatmapColorScale.Interpolate(left.Color, right.Color, (0.5 - left.Offset) / (right.Offset - left.Offset));
         }
         else
@@ -65,7 +66,8 @@ internal static class HierarchyChartPalette
         }
 
         var background = Blend(surface, color, fill.Opacity * color.A / 255);
-        return new SolidColorBrush(ChartColorGenerator.Luminance(background) > 0.18 ? Microsoft.UI.Colors.Black : Microsoft.UI.Colors.White);
+        return new SolidColorBrush(
+            ChartColorGenerator.Luminance(background) > 0.18 ? Microsoft.UI.Colors.Black : Microsoft.UI.Colors.White);
     }
 
     private static Color TintForLabel(Color color, double weight)

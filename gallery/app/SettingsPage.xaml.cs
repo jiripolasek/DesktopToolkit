@@ -18,10 +18,10 @@ namespace JPSoftworks.DesktopToolkit.Gallery;
 public sealed partial class SettingsPage : Page
 {
     private static readonly ElementTheme[] Themes = [ElementTheme.Default, ElementTheme.Light, ElementTheme.Dark];
-    private string? _exportedFile;
 
     private readonly GalleryDiagnostics _diagnostics;
     private readonly ILogger<SettingsPage> _logger;
+    private string? _exportedFile;
 
     private Uri HomepageUri { get; } = new("https://desktoptoolkit.jiripolasek.com");
 
@@ -49,16 +49,15 @@ public sealed partial class SettingsPage : Page
         this.ThemePicker.SelectionChanged -= this.OnThemeChanged;
         this.ThemePicker.ItemsSource = new[]
         {
-            GalleryCatalog.Strings.Get("SystemTheme"),
-            GalleryCatalog.Strings.Get("LightTheme"),
+            GalleryCatalog.Strings.Get("SystemTheme"), GalleryCatalog.Strings.Get("LightTheme"),
             GalleryCatalog.Strings.Get("DarkTheme"),
         };
         this.ThemePicker.SelectedIndex = Array.IndexOf(Themes, GalleryPreferences.Theme);
         this.ThemePicker.SelectionChanged += this.OnThemeChanged;
 
         this.LanguagePicker.SelectionChanged -= this.OnLanguageChanged;
-        this.LanguagePicker.ItemsSource = Array.ConvertAll(GalleryPreferences.Languages,
-            tag => GalleryCatalog.Strings.Get(tag.Length == 0 ? "LanguageSystem" : "Language_" + tag));
+        this.LanguagePicker.ItemsSource = Array.ConvertAll(
+            GalleryPreferences.Languages, tag => GalleryCatalog.Strings.Get(tag.Length == 0 ? "LanguageSystem" : "Language_" + tag));
         this.LanguagePicker.SelectedIndex = GalleryPreferences.LanguageIndex;
         this.LanguagePicker.SelectionChanged += this.OnLanguageChanged;
     }

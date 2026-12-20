@@ -40,9 +40,10 @@ internal sealed class SunburstChartPresenter
             {
                 var node = this._tiles[index].Partition.Node;
                 return [ChartDataPoint.Node(node)];
-            }, series: new(owner, () => ChartHierarchy.Root(owner, owner.EffectiveData)?.Children.Count ?? 0,
-                this._branches.Select, (hit, _) => this._tiles[hit].Partition.Branch,
-                (hit, _) => ChartDataPoint.Node(this._tiles[hit].Partition.Node)),
+            },
+            series: new(
+                owner, () => ChartHierarchy.Root(owner, owner.EffectiveData)?.Children.Count ?? 0, this._branches.Select,
+                (hit, _) => this._tiles[hit].Partition.Branch, (hit, _) => ChartDataPoint.Node(this._tiles[hit].Partition.Node)),
             linkedIndex: point => point.Key is { } key ? this.FindTile(key) : -1);
         plot.SizeChanged += this.OnSizeChanged;
     }
@@ -76,7 +77,9 @@ internal sealed class SunburstChartPresenter
         this._segmentPaths.Clear();
         var bounds = new Rect(0, 0, this._plot.ActualWidth, this._plot.ActualHeight);
         var depth = Math.Clamp(this._owner.MaxDepth, 1, 32);
-        this._tiles = this._owner.EffectiveData is { } data ? SunburstLayout.Create(ChartHierarchy.Root(this._owner, data)!, bounds, depth, this._owner.EffectiveStartAngle) : [];
+        this._tiles = this._owner.EffectiveData is { } data
+            ? SunburstLayout.Create(ChartHierarchy.Root(this._owner, data)!, bounds, depth, this._owner.EffectiveStartAngle)
+            : [];
         if (this._tiles.Count == 0)
         {
             this._inspector.Clear();
@@ -113,7 +116,9 @@ internal sealed class SunburstChartPresenter
         var selection = ChartSelection.SelectionBrush(this._owner, highContrast);
         foreach (var (partition, sector) in this._tiles)
         {
-            var style = highContrast ? ChartAppearance.Empty : ChartPalette.Resolve(this._owner, this._owner.EffectiveData!.GetAppearance(partition.Node));
+            var style = highContrast
+                ? ChartAppearance.Empty
+                : ChartPalette.Resolve(this._owner, this._owner.EffectiveData!.GetAppearance(partition.Node));
             var hollow = style.HollowWidth(this._owner, highContrast);
             var branchPalette = style.Palette ?? palette;
             Brush fill = surface;
@@ -124,7 +129,8 @@ internal sealed class SunburstChartPresenter
                 {
                     var tint = 0.27 + 0.075 * Math.Min(partition.Depth, 3);
                     var slot = style.PaletteIndex ?? partition.Branch;
-                    branchFill = hollow > 0 || style.Fill is not null || style.FillColor is not null ? style.CreateBrush(branchPalette, slot, theme)
+                    branchFill = hollow > 0 || style.Fill is not null || style.FillColor is not null
+                        ? style.CreateBrush(branchPalette, slot, theme)
                         : HierarchyChartPalette.CreateFill(branchPalette, slot, theme, surface.Color, tint, horizontal: false);
                     fills.Add(key, branchFill);
                 }
@@ -143,11 +149,13 @@ internal sealed class SunburstChartPresenter
             {
                 style.PaintShape(this._owner, path, fill);
             }
+
             this._segmentPaths.Add(path);
             if (partition.Branch >= 0)
             {
                 this._branches.Add(path, partition.Branch);
             }
+
             this._plot.Children.Add(path);
             if (ChartSelection.Marked(this._owner, partition.Branch, partition.Node.Key))
             {
@@ -162,15 +170,19 @@ internal sealed class SunburstChartPresenter
                 continue;
             }
 
-            var caption = labels is null ? partition.Node.Label
-                : labels.Format(partition.Node.Label, partition.Node.Value, this._owner.ValueFormat,
+            var caption = labels is null
+                ? partition.Node.Label
+                : labels.Format(
+                    partition.Node.Label, partition.Node.Value, this._owner.ValueFormat,
                     labels.Formatter is null ? null : ChartDataPoint.Node(partition.Node));
             if (labels is not null && (partition.Depth == 0 || labels.Position != ChartLabelPosition.Auto))
             {
                 var point = partition.Depth == 0 ? sector.Center : sector.At(sector.MidRadius, sector.MidAngle);
                 var mark = new Rect(point.X, point.Y, 0, 0);
-                var label = marks.Label(labels, mark, bounds, caption, labels.Position == ChartLabelPosition.Auto
-                    ? ChartLabelPosition.Center : labels.Position, foreground: highContrast || labels.ContrastMode != ChartLabelContrastMode.Auto ? foreground
+                var label = marks.Label(
+                    labels, mark, bounds, caption, labels.Position == ChartLabelPosition.Auto ? ChartLabelPosition.Center : labels.Position,
+                    foreground: highContrast || labels.ContrastMode != ChartLabelContrastMode.Auto
+                        ? foreground
                         : HierarchyChartPalette.LabelBrush(this._owner, foreground, path.Fill));
                 if (label is not null && partition.Branch >= 0)
                 {
@@ -181,13 +193,18 @@ internal sealed class SunburstChartPresenter
             {
                 this.DrawCenter(partition.Node, sector, foreground);
             }
-            else if (caption is not null && SunburstLabelGeometry.Create(caption.ReplaceLineEndings("  "), sector, labelFormat, mirrorCoordinates) is { } geometry)
+            else if (caption is not null
+                     && SunburstLabelGeometry.Create(caption.ReplaceLineEndings("  "), sector, labelFormat, mirrorCoordinates) is
+                         { } geometry)
             {
                 var label = MakePath(0);
                 label.Data = geometry;
-                label.Fill = highContrast || partition.Branch < 0 || labels?.ContrastMode == ChartLabelContrastMode.Foreground ? foreground
-                    : labels?.TextColor is { } color ? new SolidColorBrush(color)
-                    : HierarchyChartPalette.LabelBrush(this._owner, foreground, path.Fill);
+                label.Fill = highContrast || partition.Branch < 0 || labels?.ContrastMode == ChartLabelContrastMode.Foreground
+                    ?
+                    foreground
+                    : labels?.TextColor is { } color
+                        ? new SolidColorBrush(color)
+                        : HierarchyChartPalette.LabelBrush(this._owner, foreground, path.Fill);
                 this._ringLabels.Children.Add(label);
                 this._branches.Add(label, partition.Branch);
             }
@@ -277,8 +294,9 @@ internal sealed class SunburstChartPresenter
         var anchor = partition.Depth == 0 ? sector.Center : sector.At(sector.MidRadius, sector.MidAngle);
         var path = this._segmentPaths[index];
         return HierarchyChartReadout.Read(
-            this._tiles, index, ChartHierarchy.Root(this._owner, this._owner.EffectiveData)!, static tile => (tile.Partition.Node, tile.Partition.Parent), anchor,
-            this._owner.ValueFormat).WithSwatch(path.Fill ?? path.Stroke, path.Fill is null ? null : path.Stroke);
+            this._tiles, index, ChartHierarchy.Root(this._owner, this._owner.EffectiveData)!,
+            static tile => (tile.Partition.Node, tile.Partition.Parent), anchor, this._owner.ValueFormat).WithSwatch(
+            path.Fill ?? path.Stroke, path.Fill is null ? null : path.Stroke);
     }
 
     private void Highlight(int index)

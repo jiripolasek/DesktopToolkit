@@ -12,16 +12,124 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Provides appearance, inspection and item selection for chart controls.</summary>
 public abstract partial class ChartBase : Control, INotifyPropertyChanged
 {
-    internal Dictionary<DependencyProperty, DependencyProperty> PropertyMirrors { get; } = [];
-
-    private protected ChartBase()
+    /// <summary>Occurs once after the chart commits an item selection change.</summary>
+    public event EventHandler<ChartSelectionChangedEventArgs>? SelectionChanged
     {
-        this.RegisterPropertyChangedCallback(StyleProperty, ChartProperty.OnStyleChanged);
+        add => ChartSelection.GetModel(this).OwnerChanged += value;
+        remove => ChartSelection.GetModel(this).OwnerChanged -= value;
     }
 
     /// <summary>Identifies the <see cref="InspectionFormatter"/> dependency property.</summary>
     public static readonly DependencyProperty InspectionFormatterProperty = DependencyProperty.Register(
         nameof(InspectionFormatter), typeof(ChartValueFormatter), typeof(ChartBase), new PropertyMetadata(null));
+
+    /// <summary>Identifies the <see cref="LegendValueFormatter"/> dependency property.</summary>
+    public static readonly DependencyProperty LegendValueFormatterProperty = DependencyProperty.Register(
+        nameof(LegendValueFormatter), typeof(ChartValueFormatter), typeof(ChartBase), new PropertyMetadata(null));
+
+    /// <summary>Identifies the <see cref="AutomationFormatter"/> dependency property.</summary>
+    public static readonly DependencyProperty AutomationFormatterProperty = DependencyProperty.Register(
+        nameof(AutomationFormatter), typeof(ChartValueFormatter), typeof(ChartBase), new PropertyMetadata(null));
+
+    /// <summary>Identifies the <see cref="DataLabel"/> dependency property.</summary>
+    public static readonly DependencyProperty DataLabelProperty = DependencyProperty.Register(
+        nameof(DataLabel), typeof(ChartLabel), typeof(ChartBase), new PropertyMetadata(null, ChartLabel.OnDataLabelChanged));
+
+    /// <summary>Identifies the <see cref="Palette"/> dependency property.</summary>
+    public static readonly DependencyProperty PaletteProperty = DependencyProperty.Register(
+        nameof(Palette), typeof(ChartColorSet), typeof(ChartBase), ChartProperty.Metadata(null, static _ => ChartPalette.ColorsProperty));
+
+    /// <summary>Identifies the <see cref="Appearance"/> dependency property.</summary>
+    public static readonly DependencyProperty AppearanceProperty = DependencyProperty.Register(
+        nameof(Appearance), typeof(ChartAppearance), typeof(ChartBase),
+        ChartProperty.Metadata(null, static _ => ChartPalette.AppearanceProperty));
+
+    /// <summary>Identifies the <see cref="FillMode"/> dependency property.</summary>
+    public static readonly DependencyProperty FillModeProperty = DependencyProperty.Register(
+        nameof(FillMode), typeof(ChartFillMode), typeof(ChartBase),
+        ChartProperty.Metadata(ChartFillMode.Filled, static _ => ChartPalette.FillModeProperty));
+
+    /// <summary>Identifies the <see cref="OutlineBrush"/> dependency property.</summary>
+    public static readonly DependencyProperty OutlineBrushProperty = DependencyProperty.Register(
+        nameof(OutlineBrush), typeof(SolidColorBrush), typeof(ChartBase),
+        ChartProperty.Metadata(null, static _ => ChartPalette.OutlineBrushProperty));
+
+    /// <summary>Identifies the <see cref="OutlineThickness"/> dependency property.</summary>
+    public static readonly DependencyProperty OutlineThicknessProperty = DependencyProperty.Register(
+        nameof(OutlineThickness), typeof(double), typeof(ChartBase),
+        ChartProperty.Metadata(1d, static _ => ChartPalette.OutlineThicknessProperty));
+
+    /// <summary>Identifies the <see cref="SelectionMode"/> dependency property.</summary>
+    public static readonly DependencyProperty SelectionModeProperty = DependencyProperty.Register(
+        nameof(SelectionMode), typeof(ListViewSelectionMode), typeof(ChartBase),
+        ChartProperty.Metadata(ListViewSelectionMode.None, static _ => ChartSelection.ModeProperty));
+
+    /// <summary>Identifies the <see cref="SelectionUnit"/> dependency property.</summary>
+    public static readonly DependencyProperty SelectionUnitProperty = DependencyProperty.Register(
+        nameof(SelectionUnit), typeof(ChartSelectionUnit), typeof(ChartBase),
+        ChartProperty.Metadata(ChartSelectionUnit.Series, static _ => ChartSelection.UnitProperty));
+
+    /// <summary>Identifies the <see cref="SelectedIndex"/> dependency property.</summary>
+    public static readonly DependencyProperty SelectedIndexProperty = DependencyProperty.Register(
+        nameof(SelectedIndex), typeof(int), typeof(ChartBase),
+        ChartProperty.Metadata(-1, static _ => ChartSelection.SelectedIndexProperty));
+
+    /// <summary>Identifies the <see cref="SelectedItem"/> dependency property.</summary>
+    public static readonly DependencyProperty SelectedItemProperty = DependencyProperty.Register(
+        nameof(SelectedItem), typeof(ChartSelectionItem), typeof(ChartBase),
+        ChartProperty.Metadata(null, static _ => ChartSelection.SelectedItemProperty));
+
+    /// <summary>Identifies the <see cref="SelectionEffect"/> dependency property.</summary>
+    public static readonly DependencyProperty SelectionEffectProperty = DependencyProperty.Register(
+        nameof(SelectionEffect), typeof(ChartSelectionEffect), typeof(ChartBase),
+        ChartProperty.Metadata(ChartSelectionEffect.DimOthers, static _ => ChartSelection.SelectionEffectProperty));
+
+    /// <summary>Identifies the <see cref="SelectionOutlinePen"/> dependency property.</summary>
+    public static readonly DependencyProperty SelectionOutlinePenProperty = DependencyProperty.Register(
+        nameof(SelectionOutlinePen), typeof(ChartPen), typeof(ChartBase),
+        ChartProperty.Metadata(null, static _ => ChartSelection.OutlinePenProperty));
+
+    /// <summary>Identifies the <see cref="SelectionOutlineBrush"/> dependency property.</summary>
+    public static readonly DependencyProperty SelectionOutlineBrushProperty = DependencyProperty.Register(
+        nameof(SelectionOutlineBrush), typeof(SolidColorBrush), typeof(ChartBase),
+        ChartProperty.Metadata(null, static _ => ChartSelection.OutlineBrushProperty));
+
+    /// <summary>Identifies the <see cref="HoverEffect"/> dependency property.</summary>
+    public static readonly DependencyProperty HoverEffectProperty = DependencyProperty.Register(
+        nameof(HoverEffect), typeof(ChartHighlightEffect), typeof(ChartBase),
+        ChartProperty.Metadata(ChartHighlightEffect.None, static _ => ChartSelection.HoverEffectProperty));
+
+    /// <summary>Identifies the <see cref="IsInspectionEnabled"/> dependency property.</summary>
+    public static readonly DependencyProperty IsInspectionEnabledProperty = DependencyProperty.Register(
+        nameof(IsInspectionEnabled), typeof(bool), typeof(ChartBase),
+        ChartProperty.Metadata(true, static _ => ChartInspection.IsEnabledProperty));
+
+    /// <summary>Identifies the <see cref="InspectionTemplate"/> dependency property.</summary>
+    public static readonly DependencyProperty InspectionTemplateProperty = DependencyProperty.Register(
+        nameof(InspectionTemplate), typeof(DataTemplate), typeof(ChartBase),
+        ChartProperty.Metadata(null, static _ => ChartInspection.ContentTemplateProperty));
+
+    /// <summary>Identifies the <see cref="InspectionHoverDelay"/> dependency property.</summary>
+    public static readonly DependencyProperty InspectionHoverDelayProperty = DependencyProperty.Register(
+        nameof(InspectionHoverDelay), typeof(TimeSpan), typeof(ChartBase),
+        ChartProperty.Metadata(TimeSpan.FromMilliseconds(200), static _ => ChartInspection.HoverDelayProperty));
+
+    /// <summary>Identifies the <see cref="InspectorCardTransitionDuration"/> dependency property.</summary>
+    public static readonly DependencyProperty InspectorCardTransitionDurationProperty = DependencyProperty.Register(
+        nameof(InspectorCardTransitionDuration), typeof(TimeSpan), typeof(ChartBase),
+        ChartProperty.Metadata(TimeSpan.FromMilliseconds(90), static _ => ChartInspection.TransitionDurationProperty));
+
+    /// <summary>Identifies the <see cref="AnimationMode"/> dependency property.</summary>
+    public static readonly DependencyProperty AnimationModeProperty = DependencyProperty.Register(
+        nameof(AnimationMode), typeof(ChartAnimationMode), typeof(ChartBase),
+        ChartProperty.Metadata(ChartAnimationMode.System, static _ => ChartMotion.ModeProperty));
+
+    /// <summary>Identifies the <see cref="ContextMenuProvider"/> dependency property.</summary>
+    public static readonly DependencyProperty ContextMenuProviderProperty = DependencyProperty.Register(
+        nameof(ContextMenuProvider), typeof(IChartContextMenuProvider), typeof(ChartBase),
+        ChartProperty.Metadata(null, static _ => ChartContextMenu.ProviderProperty));
+
+    internal Dictionary<DependencyProperty, DependencyProperty> PropertyMirrors { get; } = [];
 
     /// <summary>Formats a readout row for the inspector and context menu. Return null to retain the default text.</summary>
     public ChartValueFormatter? InspectionFormatter
@@ -30,20 +138,12 @@ public abstract partial class ChartBase : Control, INotifyPropertyChanged
         set => this.SetValue(InspectionFormatterProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="LegendValueFormatter"/> dependency property.</summary>
-    public static readonly DependencyProperty LegendValueFormatterProperty = DependencyProperty.Register(
-        nameof(LegendValueFormatter), typeof(ChartValueFormatter), typeof(ChartBase), new PropertyMetadata(null));
-
     /// <summary>Formats visible legend values. Return null to retain the default text.</summary>
     public ChartValueFormatter? LegendValueFormatter
     {
         get => (ChartValueFormatter?)this.GetValue(LegendValueFormatterProperty);
         set => this.SetValue(LegendValueFormatterProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="AutomationFormatter"/> dependency property.</summary>
-    public static readonly DependencyProperty AutomationFormatterProperty = DependencyProperty.Register(
-        nameof(AutomationFormatter), typeof(ChartValueFormatter), typeof(ChartBase), new PropertyMetadata(null));
 
     /// <summary>Formats accessible readings. Keyboard announcements default to the inspection text. Return null to retain the default text.</summary>
     public ChartValueFormatter? AutomationFormatter
@@ -52,21 +152,12 @@ public abstract partial class ChartBase : Control, INotifyPropertyChanged
         set => this.SetValue(AutomationFormatterProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="DataLabel"/> dependency property.</summary>
-    public static readonly DependencyProperty DataLabelProperty = DependencyProperty.Register(
-        nameof(DataLabel), typeof(ChartLabel), typeof(ChartBase), new PropertyMetadata(null, ChartLabel.OnDataLabelChanged));
-
     /// <summary>Gets or sets the data labels. Null preserves the chart's own label settings.</summary>
     public ChartLabel? DataLabel
     {
         get => (ChartLabel?)this.GetValue(DataLabelProperty);
         set => this.SetValue(DataLabelProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="Palette"/> dependency property.</summary>
-    public static readonly DependencyProperty PaletteProperty = DependencyProperty.Register(
-        nameof(Palette), typeof(ChartColorSet), typeof(ChartBase),
-        ChartProperty.Metadata(null, static _ => ChartPalette.ColorsProperty));
 
     /// <summary>Gets or sets the chart color set. Null uses the default palette.</summary>
     public ChartColorSet? Palette
@@ -75,11 +166,6 @@ public abstract partial class ChartBase : Control, INotifyPropertyChanged
         set => this.SetValue(PaletteProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="Appearance"/> dependency property.</summary>
-    public static readonly DependencyProperty AppearanceProperty = DependencyProperty.Register(
-        nameof(Appearance), typeof(ChartAppearance), typeof(ChartBase),
-        ChartProperty.Metadata(null, static _ => ChartPalette.AppearanceProperty));
-
     /// <summary>Gets or sets the appearance applied before series and item overrides.</summary>
     public ChartAppearance? Appearance
     {
@@ -87,22 +173,12 @@ public abstract partial class ChartBase : Control, INotifyPropertyChanged
         set => this.SetValue(AppearanceProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="FillMode"/> dependency property.</summary>
-    public static readonly DependencyProperty FillModeProperty = DependencyProperty.Register(
-        nameof(FillMode), typeof(ChartFillMode), typeof(ChartBase),
-        ChartProperty.Metadata(ChartFillMode.Filled, static _ => ChartPalette.FillModeProperty));
-
     /// <summary>Gets or sets the interior treatment for marks.</summary>
     public ChartFillMode FillMode
     {
         get => (ChartFillMode)this.GetValue(FillModeProperty);
         set => this.SetValue(FillModeProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="OutlineBrush"/> dependency property.</summary>
-    public static readonly DependencyProperty OutlineBrushProperty = DependencyProperty.Register(
-        nameof(OutlineBrush), typeof(SolidColorBrush), typeof(ChartBase),
-        ChartProperty.Metadata(null, static _ => ChartPalette.OutlineBrushProperty));
 
     /// <summary>Gets or sets the default outline brush for marks.</summary>
     public SolidColorBrush? OutlineBrush
@@ -112,22 +188,12 @@ public abstract partial class ChartBase : Control, INotifyPropertyChanged
         set => this.SetValue(OutlineBrushProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="OutlineThickness"/> dependency property.</summary>
-    public static readonly DependencyProperty OutlineThicknessProperty = DependencyProperty.Register(
-        nameof(OutlineThickness), typeof(double), typeof(ChartBase),
-        ChartProperty.Metadata(1d, static _ => ChartPalette.OutlineThicknessProperty));
-
     /// <summary>Gets or sets the default mark outline width in DIPs.</summary>
     public double OutlineThickness
     {
         get => (double)this.GetValue(OutlineThicknessProperty);
         set => this.SetValue(OutlineThicknessProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="SelectionMode"/> dependency property.</summary>
-    public static readonly DependencyProperty SelectionModeProperty = DependencyProperty.Register(
-        nameof(SelectionMode), typeof(ListViewSelectionMode), typeof(ChartBase),
-        ChartProperty.Metadata(ListViewSelectionMode.None, static _ => ChartSelection.ModeProperty));
 
     /// <summary>Gets or sets the input selection mode. None still allows programmatic selection.</summary>
     public ListViewSelectionMode SelectionMode
@@ -137,11 +203,6 @@ public abstract partial class ChartBase : Control, INotifyPropertyChanged
         set => this.SetValue(SelectionModeProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="SelectionUnit"/> dependency property.</summary>
-    public static readonly DependencyProperty SelectionUnitProperty = DependencyProperty.Register(
-        nameof(SelectionUnit), typeof(ChartSelectionUnit), typeof(ChartBase),
-        ChartProperty.Metadata(ChartSelectionUnit.Series, static _ => ChartSelection.UnitProperty));
-
     /// <summary>Gets or sets the unit selected by a gesture. SankeyChart defaults to DataPoint. Other charts default to Series.</summary>
     /// <remarks>Input falls back to Series for unsupported units without changing this property.</remarks>
     public ChartSelectionUnit SelectionUnit
@@ -150,11 +211,6 @@ public abstract partial class ChartBase : Control, INotifyPropertyChanged
         set => this.SetValue(SelectionUnitProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="SelectedIndex"/> dependency property.</summary>
-    public static readonly DependencyProperty SelectedIndexProperty = DependencyProperty.Register(
-        nameof(SelectedIndex), typeof(int), typeof(ChartBase),
-        ChartProperty.Metadata(-1, static _ => ChartSelection.SelectedIndexProperty));
-
     /// <summary>Gets or sets the series index. Use ClearSelection to clear other selection units.</summary>
     public int SelectedIndex
     {
@@ -162,18 +218,8 @@ public abstract partial class ChartBase : Control, INotifyPropertyChanged
         set => this.SetValue(SelectedIndexProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="SelectedItem"/> dependency property.</summary>
-    public static readonly DependencyProperty SelectedItemProperty = DependencyProperty.Register(
-        nameof(SelectedItem), typeof(ChartSelectionItem), typeof(ChartBase),
-        ChartProperty.Metadata(null, static _ => ChartSelection.SelectedItemProperty));
-
     /// <summary>Gets the last committed item, or null when the selection is empty.</summary>
     public ChartSelectionItem? SelectedItem => (ChartSelectionItem?)this.GetValue(SelectedItemProperty);
-
-    /// <summary>Identifies the <see cref="SelectionEffect"/> dependency property.</summary>
-    public static readonly DependencyProperty SelectionEffectProperty = DependencyProperty.Register(
-        nameof(SelectionEffect), typeof(ChartSelectionEffect), typeof(ChartBase),
-        ChartProperty.Metadata(ChartSelectionEffect.DimOthers, static _ => ChartSelection.SelectionEffectProperty));
 
     /// <summary>Gets or sets the persistent selection effects. The default is DimOthers.</summary>
     public ChartSelectionEffect SelectionEffect
@@ -182,22 +228,12 @@ public abstract partial class ChartBase : Control, INotifyPropertyChanged
         set => this.SetValue(SelectionEffectProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="SelectionOutlinePen"/> dependency property.</summary>
-    public static readonly DependencyProperty SelectionOutlinePenProperty = DependencyProperty.Register(
-        nameof(SelectionOutlinePen), typeof(ChartPen), typeof(ChartBase),
-        ChartProperty.Metadata(null, static _ => ChartSelection.OutlinePenProperty));
-
     /// <summary>Gets or sets the pen used to outline selected marks.</summary>
     public ChartPen? SelectionOutlinePen
     {
         get => (ChartPen?)this.GetValue(SelectionOutlinePenProperty);
         set => this.SetValue(SelectionOutlinePenProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="SelectionOutlineBrush"/> dependency property.</summary>
-    public static readonly DependencyProperty SelectionOutlineBrushProperty = DependencyProperty.Register(
-        nameof(SelectionOutlineBrush), typeof(SolidColorBrush), typeof(ChartBase),
-        ChartProperty.Metadata(null, static _ => ChartSelection.OutlineBrushProperty));
 
     /// <summary>Gets or sets the fallback brush for selection outlines.</summary>
     public SolidColorBrush? SelectionOutlineBrush
@@ -207,11 +243,6 @@ public abstract partial class ChartBase : Control, INotifyPropertyChanged
         set => this.SetValue(SelectionOutlineBrushProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="HoverEffect"/> dependency property.</summary>
-    public static readonly DependencyProperty HoverEffectProperty = DependencyProperty.Register(
-        nameof(HoverEffect), typeof(ChartHighlightEffect), typeof(ChartBase),
-        ChartProperty.Metadata(ChartHighlightEffect.None, static _ => ChartSelection.HoverEffectProperty));
-
     /// <summary>Gets or sets the effect for hovering over the plot. The default is None.</summary>
     public ChartHighlightEffect HoverEffect
     {
@@ -219,22 +250,12 @@ public abstract partial class ChartBase : Control, INotifyPropertyChanged
         set => this.SetValue(HoverEffectProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="IsInspectionEnabled"/> dependency property.</summary>
-    public static readonly DependencyProperty IsInspectionEnabledProperty = DependencyProperty.Register(
-        nameof(IsInspectionEnabled), typeof(bool), typeof(ChartBase),
-        ChartProperty.Metadata(true, static _ => ChartInspection.IsEnabledProperty));
-
     /// <summary>Gets or sets whether the chart can display its inspector.</summary>
     public bool IsInspectionEnabled
     {
         get => (bool)this.GetValue(IsInspectionEnabledProperty);
         set => this.SetValue(IsInspectionEnabledProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="InspectionTemplate"/> dependency property.</summary>
-    public static readonly DependencyProperty InspectionTemplateProperty = DependencyProperty.Register(
-        nameof(InspectionTemplate), typeof(DataTemplate), typeof(ChartBase),
-        ChartProperty.Metadata(null, static _ => ChartInspection.ContentTemplateProperty));
 
     /// <summary>Gets or sets the template for the inspector content.</summary>
     public DataTemplate? InspectionTemplate
@@ -244,22 +265,12 @@ public abstract partial class ChartBase : Control, INotifyPropertyChanged
         set => this.SetValue(InspectionTemplateProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="InspectionHoverDelay"/> dependency property.</summary>
-    public static readonly DependencyProperty InspectionHoverDelayProperty = DependencyProperty.Register(
-        nameof(InspectionHoverDelay), typeof(TimeSpan), typeof(ChartBase),
-        ChartProperty.Metadata(TimeSpan.FromMilliseconds(200), static _ => ChartInspection.HoverDelayProperty));
-
     /// <summary>Gets or sets the delay before showing the inspector.</summary>
     public TimeSpan InspectionHoverDelay
     {
         get => (TimeSpan)this.GetValue(InspectionHoverDelayProperty);
         set => this.SetValue(InspectionHoverDelayProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="InspectorCardTransitionDuration"/> dependency property.</summary>
-    public static readonly DependencyProperty InspectorCardTransitionDurationProperty = DependencyProperty.Register(
-        nameof(InspectorCardTransitionDuration), typeof(TimeSpan), typeof(ChartBase),
-        ChartProperty.Metadata(TimeSpan.FromMilliseconds(90), static _ => ChartInspection.TransitionDurationProperty));
 
     /// <summary>Gets or sets the time for the inspector card to move between anchors.</summary>
     public TimeSpan InspectorCardTransitionDuration
@@ -268,22 +279,12 @@ public abstract partial class ChartBase : Control, INotifyPropertyChanged
         set => this.SetValue(InspectorCardTransitionDurationProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="AnimationMode"/> dependency property.</summary>
-    public static readonly DependencyProperty AnimationModeProperty = DependencyProperty.Register(
-        nameof(AnimationMode), typeof(ChartAnimationMode), typeof(ChartBase),
-        ChartProperty.Metadata(ChartAnimationMode.System, static _ => ChartMotion.ModeProperty));
-
     /// <summary>Gets or sets the animation policy. The default is System.</summary>
     public ChartAnimationMode AnimationMode
     {
         get => (ChartAnimationMode)this.GetValue(AnimationModeProperty);
         set => this.SetValue(AnimationModeProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="ContextMenuProvider"/> dependency property.</summary>
-    public static readonly DependencyProperty ContextMenuProviderProperty = DependencyProperty.Register(
-        nameof(ContextMenuProvider), typeof(IChartContextMenuProvider), typeof(ChartBase),
-        ChartProperty.Metadata(null, static _ => ChartContextMenu.ProviderProperty));
 
     /// <summary>Gets or sets the provider for the context menu of a chart mark.</summary>
     public IChartContextMenuProvider? ContextMenuProvider
@@ -292,10 +293,24 @@ public abstract partial class ChartBase : Control, INotifyPropertyChanged
         set => this.SetValue(ContextMenuProviderProperty, value);
     }
 
+    /// <summary>Gets the committed items in selection order.</summary>
+    public IReadOnlyList<ChartSelectionItem> SelectedItems => ChartSelection.GetSelectedItems(this);
+
+    /// <summary>Gets the last selected measurement, or null for a series selection.</summary>
+    public ChartDataPoint? SelectedPoint => this.SelectedItem?.Point;
+
+    private protected ChartBase()
+    {
+        this.RegisterPropertyChangedCallback(StyleProperty, ChartProperty.OnStyleChanged);
+    }
+
     /// <summary>Occurs when a selection snapshot changes.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    internal void NotifyPropertyChanged(PropertyChangedEventArgs args) => this.PropertyChanged?.Invoke(this, args);
+    internal void NotifyPropertyChanged(PropertyChangedEventArgs args)
+    {
+        this.PropertyChanged?.Invoke(this, args);
+    }
 
     internal void NotifySelectionChanged()
     {
@@ -306,25 +321,21 @@ public abstract partial class ChartBase : Control, INotifyPropertyChanged
         }
     }
 
-    /// <summary>Gets the committed items in selection order.</summary>
-    public IReadOnlyList<ChartSelectionItem> SelectedItems => ChartSelection.GetSelectedItems(this);
-
-    /// <summary>Gets the last selected measurement, or null for a series selection.</summary>
-    public ChartDataPoint? SelectedPoint => this.SelectedItem?.Point;
-
-    /// <summary>Occurs once after the chart commits an item selection change.</summary>
-    public event EventHandler<ChartSelectionChangedEventArgs>? SelectionChanged
+    /// <summary>Clears the committed item selection.</summary>
+    public void ClearSelection()
     {
-        add => ChartSelection.GetModel(this).OwnerChanged += value;
-        remove => ChartSelection.GetModel(this).OwnerChanged -= value;
+        ChartSelection.Clear(this);
     }
 
-    /// <summary>Clears the committed item selection.</summary>
-    public void ClearSelection() => ChartSelection.Clear(this);
-
     /// <summary>Selects series by source index. Invalid or hidden indices leave selection unchanged.</summary>
-    public bool TrySelectSeriesByIndex(params int[] indices) => ChartSelection.TrySelectSeriesByIndex(this, indices);
+    public bool TrySelectSeriesByIndex(params int[] indices)
+    {
+        return ChartSelection.TrySelectSeriesByIndex(this, indices);
+    }
 
     /// <summary>Selects series by key. Missing or hidden keys leave selection unchanged.</summary>
-    public bool TrySelectSeriesByKey(params string[] keys) => ChartSelection.TrySelectSeriesByKey(this, keys);
+    public bool TrySelectSeriesByKey(params string[] keys)
+    {
+        return ChartSelection.TrySelectSeriesByKey(this, keys);
+    }
 }

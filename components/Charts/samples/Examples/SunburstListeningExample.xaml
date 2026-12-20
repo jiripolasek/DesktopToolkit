@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.SunburstListeningExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -6,13 +6,13 @@
     <charts:SunburstChart
         x:Name="ListeningChart"
         Height="380"
-        Palette="{x:Bind charts:ChartPalette.Sunset}"
-        SelectionMode="Single"
         AutomationProperties.Name="Listening minutes by genre and artist"
         Data="{x:Bind Listening}"
-        SelectionEffect="Outline"
-        SelectionUnit="DataPoint"
         MaxDepth="2"
+        Palette="{x:Bind charts:ChartPalette.Sunset}"
+        SelectionEffect="Outline"
+        SelectionMode="Single"
+        SelectionUnit="DataPoint"
         StartAngle="-120"
         ValueFormat="0' min'" />
 </Page>

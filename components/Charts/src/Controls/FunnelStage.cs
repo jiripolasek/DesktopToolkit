@@ -33,13 +33,6 @@ public sealed partial class FunnelStage : DependencyObject, IInlineChartElement
         set => this.SetValue(LabelProperty, value);
     }
 
-    /// <summary>Gets or sets the stable key.</summary>
-    public string? Key
-    {
-        get => (string?)this.GetValue(KeyProperty);
-        set => this.SetValue(KeyProperty, value);
-    }
-
     /// <summary>Gets or sets the nonnegative contribution.</summary>
     public double Value
     {
@@ -53,6 +46,13 @@ public sealed partial class FunnelStage : DependencyObject, IInlineChartElement
         [WinRT.DynamicWindowsRuntimeCast(typeof(Brush))]
         get => (Brush?)this.GetValue(FillProperty);
         set => this.SetValue(FillProperty, value);
+    }
+
+    /// <summary>Gets or sets the stable key.</summary>
+    public string? Key
+    {
+        get => (string?)this.GetValue(KeyProperty);
+        set => this.SetValue(KeyProperty, value);
     }
 
     Action<InlineChange>? IInlineChartElement.Changed { get; set; }

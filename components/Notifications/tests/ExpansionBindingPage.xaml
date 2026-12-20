@@ -1,10 +1,13 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.NotificationsControlTests.ExpansionBindingPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
     <Grid>
-        <ToggleSwitch x:Name="ExpansionSource" Header="Expand notifications" IsOn="True" />
+        <ToggleSwitch
+            x:Name="ExpansionSource"
+            Header="Expand notifications"
+            IsOn="True" />
         <controls:NotificationHost x:Name="BoundHost" IsExpanded="{x:Bind ExpansionSource.IsOn, Mode=OneWay}" />
     </Grid>
 </Page>

@@ -18,16 +18,28 @@ public sealed partial class ChartInteractionsPage : Page
     public ChartInteractionsPage()
     {
         this.InitializeComponent();
-        var visitors = new BarChartData(["Mon", "Tue", "Wed", "Thu", "Fri"],
-            [new("Desktop", [56, 76, 62, 94, 72]) { Key = "desktop" }, new("Mobile", [37, 57, 84, 64, 86]) { Key = "mobile" },
-             new("Tablet", [24, 38, 42, 33, 54]) { Key = "tablet" }], ["mon", "tue", "wed", "thu", "fri"]);
+        var visitors = new BarChartData(
+            ["Mon", "Tue", "Wed", "Thu", "Fri"], [
+                new("Desktop", [56, 76, 62, 94, 72]) { Key = "desktop" }, new("Mobile", [37, 57, 84, 64, 86]) { Key = "mobile" },
+                new("Tablet", [24, 38, 42, 33, 54]) { Key = "tablet" }
+            ], ["mon", "tue", "wed", "thu", "fri"]);
 
-        var trends = new LineChartData([
+        var trends = new LineChartData(
+        [
             Trend("Desktop", "desktop", [38, 51, 47, 66, 72]),
             Trend("Mobile", "mobile", [24, 32, 40, 38, 52]),
-            Trend("Tablet", "tablet", [15, 22, 19, 29, 34])]);
-        LineChartSeries Trend(string name, string key, double[] values) =>
-            new(name, values.Select((value, i) => new LineChartPoint(i + 1, value) { Key = visitors.CategoryKeys![i] }).ToArray()) { Key = key };
+            Trend("Tablet", "tablet", [15, 22, 19, 29, 34])
+        ]);
+
+        LineChartSeries Trend(string name, string key, double[] values)
+        {
+            return new(
+                name, values.Select((value, i) => new LineChartPoint(i + 1, value) { Key = visitors.CategoryKeys![i] }).ToArray())
+            {
+                Key = key
+            };
+        }
+
         this.Requests.Data = visitors;
         this.Latency.Data = trends;
         this.Latency.XAxis = new ChartAxisOptions(1, 5)
@@ -52,7 +64,8 @@ public sealed partial class ChartInteractionsPage : Page
             chart.Palette = ChartPalette.Sunset;
             chart.SelectionChanged += (_, change) =>
             {
-                if (this._source == chart || change.Reason is ChartSelectionChangeReason.UserInteraction or ChartSelectionChangeReason.Programmatic)
+                if (this._source == chart
+                    || change.Reason is ChartSelectionChangeReason.UserInteraction or ChartSelectionChangeReason.Programmatic)
                 {
                     this.ShowSelection(chart);
                 }
@@ -70,7 +83,10 @@ public sealed partial class ChartInteractionsPage : Page
         this.Views.RowSpacing = stack ? 12 : 0;
     }
 
-    private void OnReset(object sender, RoutedEventArgs args) => this.Reset();
+    private void OnReset(object sender, RoutedEventArgs args)
+    {
+        this.Reset();
+    }
 
     private void Reset()
     {
@@ -107,9 +123,11 @@ public sealed partial class ChartInteractionsPage : Page
         var effect = this.SelectionEffect.IsEnabled ? (ChartSelectionEffect)this.SelectionEffect.SelectedIndex : ChartSelectionEffect.None;
         var linked = this.LinkViews.IsChecked == true;
         var outline = this.OutlineSelection.IsChecked == true;
-        var selectionCode = outline && effect == ChartSelectionEffect.None ? nameof(ChartSelectionEffect.Outline)
+        var selectionCode = outline && effect == ChartSelectionEffect.None
+            ? nameof(ChartSelectionEffect.Outline)
             : effect + (outline ? " | ChartSelectionEffect.Outline" : "");
-        if (this.Requests.SelectionUnit != unit || this.Requests.SelectionMode != mode
+        if (this.Requests.SelectionUnit != unit
+            || this.Requests.SelectionMode != mode
             || (linked && ChartInteractionGroup.GetGroup(this.Requests) is null))
         {
             this.Clear();
@@ -131,57 +149,57 @@ public sealed partial class ChartInteractionsPage : Page
         }
 
         this.LinkedExample.Xaml = """
-            <StackPanel Spacing="12">
-                <charts:BarChart x:Name="Requests" Height="218" Maximum="100" />
-                <TextBlock x:Name="Details" TextWrapping="Wrap" />
-                <charts:LineChart x:Name="Latency" Height="218" IsRangeSelectionEnabled="False"
-                                  Interpolation="Monotone" ValueFormat="0' ms'" />
-            </StackPanel>
-            """;
+                                  <StackPanel Spacing="12">
+                                      <charts:BarChart x:Name="Requests" Height="218" Maximum="100" />
+                                      <TextBlock x:Name="Details" TextWrapping="Wrap" />
+                                      <charts:LineChart x:Name="Latency" Height="218" IsRangeSelectionEnabled="False"
+                                                        Interpolation="Monotone" ValueFormat="0' ms'" />
+                                  </StackPanel>
+                                  """;
         this.LinkedExample.CSharp = $$"""
-            var visitors = new BarChartData(["Mon", "Tue", "Wed", "Thu", "Fri"],
-                [new("Desktop", [56, 76, 62, 94, 72]) { Key = "desktop" }, new("Mobile", [37, 57, 84, 64, 86]) { Key = "mobile" },
-                 new("Tablet", [24, 38, 42, 33, 54]) { Key = "tablet" }], ["mon", "tue", "wed", "thu", "fri"]);
+                                      var visitors = new BarChartData(["Mon", "Tue", "Wed", "Thu", "Fri"],
+                                          [new("Desktop", [56, 76, 62, 94, 72]) { Key = "desktop" }, new("Mobile", [37, 57, 84, 64, 86]) { Key = "mobile" },
+                                           new("Tablet", [24, 38, 42, 33, 54]) { Key = "tablet" }], ["mon", "tue", "wed", "thu", "fri"]);
 
-            var trends = new LineChartData([
-                Trend("Desktop", "desktop", [38, 51, 47, 66, 72]),
-                Trend("Mobile", "mobile", [24, 32, 40, 38, 52]),
-                Trend("Tablet", "tablet", [15, 22, 19, 29, 34])]);
-            LineChartSeries Trend(string name, string key, double[] values) =>
-                new(name, values.Select((value, i) => new LineChartPoint(i + 1, value) { Key = visitors.CategoryKeys![i] }).ToArray()) { Key = key };
-            Requests.Data = visitors;
-            Latency.Data = trends;
-            Latency.XAxis = new ChartAxisOptions(1, 5)
-            {
-                TickFormatter = x => x == (int)x && x is >= 1 and <= 5 ? visitors.Categories[(int)x - 1] : string.Empty,
-            };
-            var group = new ChartInteractionGroup { Links = ChartInteractionLinks.All };
-            foreach (CartesianChartBase chart in new CartesianChartBase[] { Requests, Latency })
-            {
-                chart.Palette = ChartPalette.Sunset;
-                chart.SelectionMode = ListViewSelectionMode.{{mode}};
-                chart.SelectionUnit = ChartSelectionUnit.{{unit}};
-                chart.LegendHoverEffect = ChartHighlightEffect.{{hover}};
-                chart.HoverEffect = ChartHighlightEffect.{{hover}};
-                chart.SelectionEffect = ChartSelectionEffect.{{selectionCode}};
-                ChartInteractionGroup.SetGroup(chart, {{(linked ? "group" : "null")}});
-                chart.SelectionChanged += (_, change) =>
-                {
-                    if (change.Reason is ChartSelectionChangeReason.UserInteraction or ChartSelectionChangeReason.Programmatic)
-                    {
-                        var selected = chart.SelectedItem;
-                        Details.Text = selected?.SeriesIndex is int i
-                            ? selected.Point?.Index is int day
-                                ? $"{visitors.Series[i].Name}, {visitors.Categories[day]}: {visitors.Series[i].Values[day]}k requests, {trends.Series[i].Points[day].Y} ms"
-                                : $"{visitors.Series[i].Name}: {visitors.Series[i].Values.Sum()}k requests, peak {trends.Series[i].Points.Max(p => p.Y)} ms"
-                            : string.Empty;
-                    }
-                };
-            }
+                                      var trends = new LineChartData([
+                                          Trend("Desktop", "desktop", [38, 51, 47, 66, 72]),
+                                          Trend("Mobile", "mobile", [24, 32, 40, 38, 52]),
+                                          Trend("Tablet", "tablet", [15, 22, 19, 29, 34])]);
+                                      LineChartSeries Trend(string name, string key, double[] values) =>
+                                          new(name, values.Select((value, i) => new LineChartPoint(i + 1, value) { Key = visitors.CategoryKeys![i] }).ToArray()) { Key = key };
+                                      Requests.Data = visitors;
+                                      Latency.Data = trends;
+                                      Latency.XAxis = new ChartAxisOptions(1, 5)
+                                      {
+                                          TickFormatter = x => x == (int)x && x is >= 1 and <= 5 ? visitors.Categories[(int)x - 1] : string.Empty,
+                                      };
+                                      var group = new ChartInteractionGroup { Links = ChartInteractionLinks.All };
+                                      foreach (CartesianChartBase chart in new CartesianChartBase[] { Requests, Latency })
+                                      {
+                                          chart.Palette = ChartPalette.Sunset;
+                                          chart.SelectionMode = ListViewSelectionMode.{{mode}};
+                                          chart.SelectionUnit = ChartSelectionUnit.{{unit}};
+                                          chart.LegendHoverEffect = ChartHighlightEffect.{{hover}};
+                                          chart.HoverEffect = ChartHighlightEffect.{{hover}};
+                                          chart.SelectionEffect = ChartSelectionEffect.{{selectionCode}};
+                                          ChartInteractionGroup.SetGroup(chart, {{(linked ? "group" : "null")}});
+                                          chart.SelectionChanged += (_, change) =>
+                                          {
+                                              if (change.Reason is ChartSelectionChangeReason.UserInteraction or ChartSelectionChangeReason.Programmatic)
+                                              {
+                                                  var selected = chart.SelectedItem;
+                                                  Details.Text = selected?.SeriesIndex is int i
+                                                      ? selected.Point?.Index is int day
+                                                          ? $"{visitors.Series[i].Name}, {visitors.Categories[day]}: {visitors.Series[i].Values[day]}k requests, {trends.Series[i].Points[day].Y} ms"
+                                                          : $"{visitors.Series[i].Name}: {visitors.Series[i].Values.Sum()}k requests, peak {trends.Series[i].Points.Max(p => p.Y)} ms"
+                                                      : string.Empty;
+                                              }
+                                          };
+                                      }
 
-            // Restore a saved selection without changing how the next click works.
-            {{(unit == ChartSelectionUnit.Series ? "Requests.TrySelectSeriesByKey(\"mobile\");" : "Requests.TrySelectPoint(\"mobile\", \"wed\");")}}
-            """;
+                                      // Restore a saved selection without changing how the next click works.
+                                      {{(unit == ChartSelectionUnit.Series ? "Requests.TrySelectSeriesByKey(\"mobile\");" : "Requests.TrySelectPoint(\"mobile\", \"wed\");")}}
+                                      """;
     }
 
     private void OnRestore(object sender, RoutedEventArgs args)
@@ -196,7 +214,10 @@ public sealed partial class ChartInteractionsPage : Page
         }
     }
 
-    private void OnClear(object sender, RoutedEventArgs args) => this.Clear();
+    private void OnClear(object sender, RoutedEventArgs args)
+    {
+        this.Clear();
+    }
 
     private void Clear()
     {
@@ -235,7 +256,8 @@ public sealed partial class ChartInteractionsPage : Page
         if (item.Point is { Index: int day })
         {
             var volume = ChartStrings.Format("OptionRequestCount", requests.Values[day]?.ToString() ?? string.Empty);
-            this.SelectionDetails.Text = $"{prefix}{requests.Name}  /  {this.Requests.Data.Categories[day]}  /  {volume}  /  {latency.Points[day].Y} ms";
+            this.SelectionDetails.Text
+                = $"{prefix}{requests.Name}  /  {this.Requests.Data.Categories[day]}  /  {volume}  /  {latency.Points[day].Y} ms";
         }
         else
         {

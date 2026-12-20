@@ -40,7 +40,8 @@ public sealed partial class SpiderChart
         previous ??= this._inlineData;
         this._inline?.SetEnabled(this.Data is null);
         this._inlineData = this._inline is not null && this.Data is null && this.IsLoaded
-            ? InlineChartSource.Snapshot(this.CreateSnapshot) : null;
+            ? InlineChartSource.Snapshot(this.CreateSnapshot)
+            : null;
         ChartSelection.OnDataChanged(this, previous, this.EffectiveData);
     }
 

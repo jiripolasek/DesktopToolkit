@@ -47,15 +47,13 @@ internal sealed record GalleryDestination(
 
     public string EnglishTitle { get; init; } = GalleryCatalog.Strings.English(IconName + "Title");
 
-    public string SearchTerms { get; init; } = string.Join(' ', IconName,
-        GalleryCatalog.Strings.Get(IconName + "SearchTerms"), GalleryCatalog.Strings.English(IconName + "SearchTerms"));
+    public string SearchTerms { get; init; } = string.Join(
+        ' ', IconName, GalleryCatalog.Strings.Get(IconName + "SearchTerms"), GalleryCatalog.Strings.English(IconName + "SearchTerms"));
 
-    public static ImageIcon CreateColorIcon(string iconName, double size) => new()
+    public static ImageIcon CreateColorIcon(string iconName, double size)
     {
-        Source = new SvgImageSource(new Uri($"ms-appx:///Assets/Icons/{iconName}.svg")),
-        Width = size,
-        Height = size,
-    };
+        return new() { Source = new SvgImageSource(new Uri($"ms-appx:///Assets/Icons/{iconName}.svg")), Width = size, Height = size, };
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
     public IconElement CreateIcon(double size, bool highContrast)
@@ -85,7 +83,10 @@ internal sealed record GallerySuggestion(GalleryDestination? Destination)
 
     public string Title => this.Destination?.DisplayTitle ?? GalleryCatalog.Strings.Get("NoMatches");
 
-    public override string ToString() => this.Title;
+    public override string ToString()
+    {
+        return this.Title;
+    }
 }
 
 internal sealed record GalleryExample(
@@ -109,8 +110,6 @@ internal sealed class GalleryCatalog
 
     public static GalleryCatalog Current { get; private set; } = new();
 
-    public static void Refresh() => Current = new();
-
     public GalleryComponent[] Components { get; } =
     [
         new(
@@ -120,8 +119,7 @@ internal sealed class GalleryCatalog
                 GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.PropertyGrid"),
             ], [
                 new("SelectedObjectExample", () => new SelectedObjectExample()),
-                new("CategoriesExample", () => new CategoriesExample(),
-                    preview => ((CategoriesExample)preview).TakeSampleControls()),
+                new("CategoriesExample", () => new CategoriesExample(), preview => ((CategoriesExample)preview).TakeSampleControls()),
                 new("NestedPropertiesExample", () => new NestedPropertiesExample()),
                 new("MultipleSelectionExample", () => new MultipleSelectionExample()),
                 new("FlagsEditorExample", () => new FlagsEditorExample()),
@@ -129,16 +127,15 @@ internal sealed class GalleryCatalog
                 new("ConvertedValueExample", () => new ConvertedValueExample()),
                 new("ResetHistoryExample", () => new ResetHistoryExample()),
                 new("ExternalDescriptorExample", () => new ExternalDescriptorExample()),
-                new("PropertyHelpExample", () => new PropertyHelpExample(),
-                    preview => ((PropertyHelpExample)preview).TakeSampleControls()),
-                new("ViewStateExample", () => new ViewStateExample(),
-                    preview => ((ViewStateExample)preview).TakeSampleControls()),
-                new("ClassicPropertyGridExample", () => new ClassicPropertyGridExample(),
+                new("PropertyHelpExample", () => new PropertyHelpExample(), preview => ((PropertyHelpExample)preview).TakeSampleControls()),
+                new("ViewStateExample", () => new ViewStateExample(), preview => ((ViewStateExample)preview).TakeSampleControls()),
+                new(
+                    "ClassicPropertyGridExample", () => new ClassicPropertyGridExample(),
                     preview => ((ClassicPropertyGridExample)preview).TakeSampleControls()),
-                new("FluentPropertyGridExample", () => new FluentPropertyGridExample(),
+                new(
+                    "FluentPropertyGridExample", () => new FluentPropertyGridExample(),
                     preview => ((FluentPropertyGridExample)preview).TakeSampleControls()),
-                new("PropertyGridSample", () => new PropertyGridSample(),
-                    preview => ((PropertyGridSample)preview).TakeSampleControls()),
+                new("PropertyGridSample", () => new PropertyGridSample(), preview => ((PropertyGridSample)preview).TakeSampleControls()),
             ], UseExamplePicker: true),
         new(
             "calendar-date-range-picker", "CalendarDateRangePicker", "\uE787", "JPSoftworks.DesktopToolkit.Controls", [
@@ -148,7 +145,8 @@ internal sealed class GalleryCatalog
             ], [
                 new("BasicCalendarDateRangePickerExample", () => new BasicCalendarDateRangePickerExample()),
                 new("CalendarDateRangePickerExample", () => new CalendarDateRangePickerExample()),
-                new("DateRangeAvailabilityExample", () => new DateRangeAvailabilityExample(),
+                new(
+                    "DateRangeAvailabilityExample", () => new DateRangeAvailabilityExample(),
                     preview => ((DateRangeAvailabilityExample)preview).TakeSampleControls()),
                 new("DateRangeCalendarStyleExample", () => new DateRangeCalendarStyleExample()),
             ]),
@@ -159,7 +157,8 @@ internal sealed class GalleryCatalog
                 GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.ColumnListView"),
             ], [
                 new("ColumnListViewExample", () => new ColumnListViewExample()),
-                new("ColumnListViewDragDropExample", () => new ColumnListViewDragDropExample(),
+                new(
+                    "ColumnListViewDragDropExample", () => new ColumnListViewDragDropExample(),
                     preview => ((ColumnListViewDragDropExample)preview).TakeSampleControls()),
                 new("ColumnListViewOverlayExample", () => new ColumnListViewOverlayExample(), EstimatedHeight: 560),
             ]),
@@ -169,17 +168,19 @@ internal sealed class GalleryCatalog
                 GalleryLink.ForComponentSource("Dialogs"),
                 GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.Dialogs"),
             ], [
-                new("DialogLayoutExample", () => new DialogLayoutExample(),
-                    preview => ((DialogLayoutExample)preview).TakeSampleControls()),
-                new("DialogSubjectExample", () => new DialogSubjectExample(),
+                new("DialogLayoutExample", () => new DialogLayoutExample(), preview => ((DialogLayoutExample)preview).TakeSampleControls()),
+                new(
+                    "DialogSubjectExample", () => new DialogSubjectExample(),
                     preview => ((DialogSubjectExample)preview).TakeSampleControls()),
-                new("DialogFindExample", () => new DialogFindExample(),
-                    preview => ((DialogFindExample)preview).TakeSampleControls(), EstimatedHeight: 300),
-                new("DialogSeverityExample", () => new DialogSeverityExample(),
+                new(
+                    "DialogFindExample", () => new DialogFindExample(), preview => ((DialogFindExample)preview).TakeSampleControls(),
+                    EstimatedHeight: 300),
+                new(
+                    "DialogSeverityExample", () => new DialogSeverityExample(),
                     preview => ((DialogSeverityExample)preview).TakeSampleControls()),
-                new("DialogExample", () => new DialogExample(),
-                    preview => ((DialogExample)preview).TakeSampleControls()),
-                new("DialogBuilderExample", () => new DialogBuilderExample(),
+                new("DialogExample", () => new DialogExample(), preview => ((DialogExample)preview).TakeSampleControls()),
+                new(
+                    "DialogBuilderExample", () => new DialogBuilderExample(),
                     preview => ((DialogBuilderExample)preview).TakeSampleControls(), EstimatedHeight: 560),
             ]),
         new(
@@ -197,9 +198,9 @@ internal sealed class GalleryCatalog
                 GalleryLink.ForComponentSource("KeyVisual"),
                 GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.KeyVisual"),
             ], [
-                new("KeyVisualExample", () => new KeyVisualExample(),
-                    preview => ((KeyVisualExample)preview).TakeSampleControls()),
-                new("ShortcutEditorExample", () => new ShortcutEditorExample(),
+                new("KeyVisualExample", () => new KeyVisualExample(), preview => ((KeyVisualExample)preview).TakeSampleControls()),
+                new(
+                    "ShortcutEditorExample", () => new ShortcutEditorExample(),
                     preview => ((ShortcutEditorExample)preview).TakeSampleControls()),
                 new("ShortcutCommandListExample", () => new ShortcutCommandListExample()),
                 new("ShortcutHelpExample", () => new ShortcutHelpExample()),
@@ -211,8 +212,7 @@ internal sealed class GalleryCatalog
                 GalleryLink.ForComponentSource("HexEditor"),
                 GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.HexEditor"),
             ], [
-                new("HexEditorExample", () => new HexEditorExample(),
-                    preview => ((HexEditorExample)preview).TakeSampleControls()),
+                new("HexEditorExample", () => new HexEditorExample(), preview => ((HexEditorExample)preview).TakeSampleControls()),
                 new("HexEditorHighlightsExample", () => new HexEditorHighlightsExample(), EstimatedHeight: 390),
                 new("HexEditorSelectionExample", () => new HexEditorSelectionExample(), EstimatedHeight: 430),
                 new("HexEditorHistoryExample", () => new HexEditorHistoryExample(), EstimatedHeight: 440),
@@ -278,11 +278,14 @@ internal sealed class GalleryCatalog
                 GalleryLink.ForComponentSource("Notifications"),
                 GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.Notifications"),
             ], [
-                new("NotificationHostExample", () => new NotificationHostExample(),
+                new(
+                    "NotificationHostExample", () => new NotificationHostExample(),
                     preview => ((NotificationHostExample)preview).TakeSampleControls()),
-                new("NotificationAppearanceExample", () => new NotificationAppearanceExample(),
+                new(
+                    "NotificationAppearanceExample", () => new NotificationAppearanceExample(),
                     preview => ((NotificationAppearanceExample)preview).TakeSampleControls()),
-                new("NotificationProgressExample", () => new NotificationProgressExample(),
+                new(
+                    "NotificationProgressExample", () => new NotificationProgressExample(),
                     preview => ((NotificationProgressExample)preview).TakeSampleControls()),
             ]),
         new(
@@ -291,8 +294,7 @@ internal sealed class GalleryCatalog
                 GalleryLink.ForComponentSource("Toasts"),
                 GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.ToastWindows"),
             ], [
-                new("ToastWindowExample", () => new ToastWindowExample(),
-                    preview => ((ToastWindowExample)preview).TakeSampleControls()),
+                new("ToastWindowExample", () => new ToastWindowExample(), preview => ((ToastWindowExample)preview).TakeSampleControls()),
                 new("ToastPositionSettingsExample", () => new ToastPositionSettingsExample()),
             ]),
     ];
@@ -358,6 +360,11 @@ internal sealed class GalleryCatalog
         ];
     }
 
+    public static void Refresh()
+    {
+        Current = new();
+    }
+
     public IEnumerable<GalleryDestination> Search(string query)
     {
         string[] words = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
@@ -371,8 +378,7 @@ internal sealed class GalleryCatalog
             .Where(destination => words.All(word =>
                 destination.DisplayTitle.Contains(word, StringComparison.OrdinalIgnoreCase)
                 || destination.EnglishTitle.Contains(word, StringComparison.OrdinalIgnoreCase)
-                || destination.SearchTerms.Contains(word, StringComparison.OrdinalIgnoreCase)))
-            .OrderByDescending(destination =>
+                || destination.SearchTerms.Contains(word, StringComparison.OrdinalIgnoreCase))).OrderByDescending(destination =>
                 destination.Title.Equals(term, StringComparison.OrdinalIgnoreCase)
                 || destination.EnglishTitle.Equals(term, StringComparison.OrdinalIgnoreCase)
                 || destination.DisplayTitle.Equals(term, StringComparison.OrdinalIgnoreCase)

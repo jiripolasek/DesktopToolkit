@@ -14,7 +14,8 @@ public sealed partial class DoughnutGraph
 
     /// <summary>Gets the inline slices used when Data is null. This is the default XAML content.</summary>
     public ObservableCollection<DoughnutSlice> Slices =>
-        this._inlineSlices ??= (this._inline ??= new(this, this.Data is null, this.RefreshInline, usesPalette: true)).Create<DoughnutSlice>();
+        this._inlineSlices
+            ??= (this._inline ??= new(this, this.Data is null, this.RefreshInline, usesPalette: true)).Create<DoughnutSlice>();
 
     internal DoughnutGraphData? EffectiveData => this.Data ?? this._inlineData;
 
@@ -30,7 +31,8 @@ public sealed partial class DoughnutGraph
         previous ??= this._inlineData;
         this._inline?.SetEnabled(this.Data is null);
         this._inlineData = this._inline is not null && this.Data is null && this.IsLoaded
-            ? InlineChartSource.Snapshot(this.CreateSnapshot) : null;
+            ? InlineChartSource.Snapshot(this.CreateSnapshot)
+            : null;
         ApplyData(this, previous, this.EffectiveData, InlineChange.Structure);
     }
 
@@ -45,9 +47,7 @@ public sealed partial class DoughnutGraph
         var series = this.Slices.Select((slice, index) =>
             new DoughnutGraphSeries(InlineChartSource.Title(slice.Title, index), slice.Color ?? palette.GetColor(index, this.ActualTheme))
             {
-                Key = slice.Key,
-                Appearance = InlineChartSource.WithColor(slice.Appearance, slice.Color),
-                Offset = slice.Offset,
+                Key = slice.Key, Appearance = InlineChartSource.WithColor(slice.Appearance, slice.Color), Offset = slice.Offset,
             }).ToArray();
         return new DoughnutGraphData(series, this.Slices.Select(slice => slice.Value).ToArray());
     }

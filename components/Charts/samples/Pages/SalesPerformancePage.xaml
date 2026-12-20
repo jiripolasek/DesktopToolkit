@@ -7,8 +7,7 @@
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
     <sample:GalleryPageLayout>
         <sample:GalleryPageLayout.Header>
-            <demo:SamplePageHeader
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SalesPerformancePage" />
+            <demo:SamplePageHeader x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SalesPerformancePage" />
         </sample:GalleryPageLayout.Header>
         <StackPanel Spacing="24">
             <StackPanel Spacing="12">
@@ -62,8 +61,16 @@
                     XValueFormat="MMM" />
             </sample:ExampleCard>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <TextBlock x:Name="MonthDetails" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
-                <Button x:Name="ClearMonth" Grid.Column="1" Content="Clear month" Click="OnClearMonth" />
+                <TextBlock
+                    x:Name="MonthDetails"
+                    VerticalAlignment="Center"
+                    AutomationProperties.LiveSetting="Polite"
+                    TextWrapping="Wrap" />
+                <Button
+                    x:Name="ClearMonth"
+                    Grid.Column="1"
+                    Click="OnClearMonth"
+                    Content="Clear month" />
             </Grid>
             <sample:ExampleCard x:Name="VarianceExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SalesPerformanceVarianceExample">
                 <charts:BarChart
@@ -80,7 +87,7 @@
                     AutomationProperties.Name="Percentage of orders returned by sales channel and month"
                     ValueFormat="0.#'%'" />
             </sample:ExampleCard>
-            <HyperlinkButton Content="{x:Bind demo:ChartStrings.Get('StackLink')}" Click="OnOpenBar" />
+            <HyperlinkButton Click="OnOpenBar" Content="{x:Bind demo:ChartStrings.Get('StackLink')}" />
         </StackPanel>
     </sample:GalleryPageLayout>
 </Page>

@@ -21,6 +21,8 @@ public sealed partial class DialogBuilderExample : Page
     private string _suggestedTitle = DefaultTitle;
     private int _modelessCount;
 
+    public string WindowTitle { get; set; } = "Desktop Toolkit Gallery";
+
     public DialogBuilderExample()
     {
         this.InitializeComponent();
@@ -28,15 +30,16 @@ public sealed partial class DialogBuilderExample : Page
         this.Reset();
     }
 
-    public string WindowTitle { get; set; } = "Desktop Toolkit Gallery";
-
     public FrameworkElement TakeSampleControls()
     {
         this.SampleLayout.Children.Remove(this.SampleOptions);
         return this.SampleOptions;
     }
 
-    private void Reset_Click(object sender, RoutedEventArgs args) => this.Reset();
+    private void Reset_Click(object sender, RoutedEventArgs args)
+    {
+        this.Reset();
+    }
 
     [DynamicWindowsRuntimeCast(typeof(Grid))]
     private void Fields_SizeChanged(object sender, SizeChangedEventArgs args)
@@ -126,7 +129,10 @@ public sealed partial class DialogBuilderExample : Page
         this.UpdateActions();
     }
 
-    private void ButtonPicker_SelectionChanged(object sender, SelectionChangedEventArgs args) => this.UpdateActions();
+    private void ButtonPicker_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        this.UpdateActions();
+    }
 
     private void UpdateActions()
     {
@@ -148,7 +154,10 @@ public sealed partial class DialogBuilderExample : Page
         this.UpdateFocusOptions();
     }
 
-    private void DefaultButtonPicker_SelectionChanged(object sender, SelectionChangedEventArgs args) => this.UpdateFocusOptions();
+    private void DefaultButtonPicker_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        this.UpdateFocusOptions();
+    }
 
     [DynamicWindowsRuntimeCast(typeof(ComboBoxItem))]
     private void UpdateFocusOptions()
@@ -189,9 +198,7 @@ public sealed partial class DialogBuilderExample : Page
         {
             this.ShowResult(modeless ? string.Empty : $"{button.Content} is open.");
             var choice = await this.ShowAsync(button);
-            result = choice is null
-                ? $"{button.Content} dismissed."
-                : $"{button.Content} closed. You chose {choice}.";
+            result = choice is null ? $"{button.Content} dismissed." : $"{button.Content} closed. You chose {choice}.";
         }
         catch (InvalidOperationException error)
         {
@@ -208,9 +215,11 @@ public sealed partial class DialogBuilderExample : Page
         }
     }
 
-    private static string Label(TextBox field) => field.Visibility != Visibility.Visible
-        ? string.Empty
-        : string.IsNullOrWhiteSpace(field.Text) ? field.PlaceholderText : field.Text.Trim();
+    private static string Label(TextBox field)
+    {
+        return field.Visibility != Visibility.Visible ? string.Empty :
+            string.IsNullOrWhiteSpace(field.Text) ? field.PlaceholderText : field.Text.Trim();
+    }
 
     private async Task<string?> ShowAsync(Button button)
     {
@@ -230,7 +239,7 @@ public sealed partial class DialogBuilderExample : Page
             1 => string.Empty,
             2 => string.Join("\n\n", Enumerable.Repeat(this.MessageInput.Text, 15)),
             3 => ExportForm(firstInput!),
-            4 or 5 => FindForm(firstInput!, expanded: content == 5),
+            4 or 5 => this.FindForm(firstInput!, expanded: content == 5),
             _ => this.MessageInput.Text
         };
         var focus = ReferenceEquals(this.FocusPicker.SelectedItem, this.FocusInput) ? firstInput : null;
@@ -253,12 +262,16 @@ public sealed partial class DialogBuilderExample : Page
             _ => content is 4 or 5 ? 484 : 428
         };
         var autoWidth = firstInput is null && this.WidthPicker.SelectedIndex == 0;
-        string? SelectedAction(ContentDialogResult result) => result switch
+
+        string? SelectedAction(ContentDialogResult result)
         {
-            ContentDialogResult.Primary => primary,
-            ContentDialogResult.Secondary => secondary,
-            _ => null
-        };
+            return result switch
+            {
+                ContentDialogResult.Primary => primary,
+                ContentDialogResult.Secondary => secondary,
+                _ => null
+            };
+        }
 
         var stretch = this.RightAlignButtons.IsChecked != true;
         var padding = this.CompactButtonPadding.IsChecked == true ? new Thickness(24, 12, 24, 12) : new Thickness(24);
@@ -317,8 +330,7 @@ public sealed partial class DialogBuilderExample : Page
         {
             layout.WindowIconSource = new BitmapIconSource
             {
-                UriSource = new Uri("ms-appx:///Assets/Square44x44Logo.png"),
-                ShowAsMonochrome = false
+                UriSource = new Uri("ms-appx:///Assets/Square44x44Logo.png"), ShowAsMonochrome = false
             };
         }
 
@@ -342,13 +354,18 @@ public sealed partial class DialogBuilderExample : Page
     [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     [DynamicWindowsRuntimeCast(typeof(Button))]
     private async Task<ContentDialogResult> ShowNativeAsync(
-        DialogPresenter presenter, Dialog dialog, double width, bool autoWidth, bool focusDefault)
+        DialogPresenter presenter,
+        Dialog dialog,
+        double width,
+        bool autoWidth,
+        bool focusDefault)
     {
         var root = this.XamlRoot;
         var body = (FrameworkElement)dialog.Content;
         dialog.Resources["ContentDialogMaxWidth"] = width + 2;
         dialog.Resources["ContentDialogMinWidth"] = 0d;
         dialog.MaxBodyWidth = width - 48;
+
         void SizeBody(XamlRoot sender, XamlRootChangedEventArgs? args)
         {
             // Reserve the same owner margin and horizontal padding as the in-app layout.
@@ -372,23 +389,32 @@ public sealed partial class DialogBuilderExample : Page
             }
         }
 
-        void OnBodyLoaded(object sender, RoutedEventArgs args) => QueueFocus();
+        void OnBodyLoaded(object sender, RoutedEventArgs args)
+        {
+            QueueFocus();
+        }
 
         void QueueFocus()
         {
-            dialog.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
-            {
-                if (focusPending && body.IsLoaded && body.XamlRoot == dialog.XamlRoot
-                    && VisualTreeHelper.GetParent(body) is FrameworkElement host
-                    && host.FindName($"{dialog.DefaultButton}Button") is Button action)
+            dialog.DispatcherQueue.TryEnqueue(
+                DispatcherQueuePriority.Low, () =>
                 {
-                    StopWaiting();
-                    action.Focus(FocusState.Programmatic);
-                }
-            });
+                    if (focusPending
+                        && body.IsLoaded
+                        && body.XamlRoot == dialog.XamlRoot
+                        && VisualTreeHelper.GetParent(body) is FrameworkElement host
+                        && host.FindName($"{dialog.DefaultButton}Button") is Button action)
+                    {
+                        StopWaiting();
+                        action.Focus(FocusState.Programmatic);
+                    }
+                });
         }
 
-        void OnClosed(ContentDialog sender, ContentDialogClosedEventArgs args) => StopWaiting();
+        void OnClosed(ContentDialog sender, ContentDialogClosedEventArgs args)
+        {
+            StopWaiting();
+        }
 
         void StopWaiting()
         {
@@ -423,57 +449,61 @@ public sealed partial class DialogBuilderExample : Page
         {
             Content = new TextBlock
             {
-                Text = "This is a preview. No files or registry keys are changed.",
-                TextWrapping = TextWrapping.Wrap,
-                MaxWidth = 240
+                Text = "This is a preview. No files or registry keys are changed.", TextWrapping = TextWrapping.Wrap, MaxWidth = 240
             }
         }.ShowAt(anchor);
         return help;
     }
 
-    private static ComboBox Picker(string header, params string[] choices) => new()
+    private static ComboBox Picker(string header, params string[] choices)
     {
-        Header = header, ItemsSource = choices, SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch
-    };
+        return new() { Header = header, ItemsSource = choices, SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
+    }
 
-    private static StackPanel ExportForm(TextBox name) => new()
+    private static StackPanel ExportForm(TextBox name)
     {
-        Spacing = 8,
-        Children =
+        return new()
         {
-            name,
-            Picker("File format", "PDF document", "Excel workbook"),
-            new CheckBox { Content = "Include report notes" }
-        }
-    };
-
-    private StackPanel FindForm(TextBox query, bool expanded) => new()
-    {
-        Spacing = 12,
-        Children =
-        {
-            query,
-            Picker("Search in", "Current key and subkeys", "All hives on this computer"),
-            Row(new CheckBox { Content = "Key names", IsChecked = true }, new CheckBox { Content = "Value names", IsChecked = true }),
-            Row(new CheckBox { Content = "Value data", IsChecked = true }, new CheckBox { Content = "Match case" }),
-            new Expander
+            Spacing = 8,
+            Children =
             {
-                Header = "More filters",
-                IsExpanded = expanded,
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                Content = new StackPanel
+                name, Picker("File format", "PDF document", "Excel workbook"), new CheckBox { Content = "Include report notes" }
+            }
+        };
+    }
+
+    private StackPanel FindForm(TextBox query, bool expanded)
+    {
+        return new()
+        {
+            Spacing = 12,
+            Children =
+            {
+                query,
+                Picker("Search in", "Current key and subkeys", "All hives on this computer"),
+                Row(
+                    new CheckBox { Content = "Key names", IsChecked = true },
+                    new CheckBox { Content = "Value names", IsChecked = true }),
+                Row(new CheckBox { Content = "Value data", IsChecked = true }, new CheckBox { Content = "Match case" }),
+                new Expander
                 {
-                    Spacing = 8,
-                    Children =
+                    Header = "More filters",
+                    IsExpanded = expanded,
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                    Content = new StackPanel
                     {
-                        new TextBox { Header = "Value types", PlaceholderText = "REG_SZ, REG_DWORD" },
-                        this.FilterFields()
+                        Spacing = 8,
+                        Children =
+                        {
+                            new TextBox { Header = "Value types", PlaceholderText = "REG_SZ, REG_DWORD" },
+                            this.FilterFields()
+                        }
                     }
                 }
             }
-        }
-    };
+        };
+    }
 
     private Grid FilterFields()
     {
@@ -487,9 +517,7 @@ public sealed partial class DialogBuilderExample : Page
         Grid.SetColumn(second, 1);
         return new Grid
         {
-            ColumnDefinitions = { new ColumnDefinition(), new ColumnDefinition() },
-            ColumnSpacing = 12,
-            Children = { first, second }
+            ColumnDefinitions = { new ColumnDefinition(), new ColumnDefinition() }, ColumnSpacing = 12, Children = { first, second }
         };
     }
 }

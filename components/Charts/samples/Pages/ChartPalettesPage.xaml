@@ -10,8 +10,15 @@
         </ui:GalleryPageLayout.Header>
         <ui:GalleryPageLayout.Toolbar>
             <StackPanel Margin="0,8,0,12" Spacing="10">
-                <Grid x:Name="PalettePickers" ColumnDefinitions="*,*" ColumnSpacing="16" RowDefinitions="Auto,Auto">
-                    <Grid x:Name="FirstPicker" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Grid
+                    x:Name="PalettePickers"
+                    ColumnDefinitions="*,*"
+                    ColumnSpacing="16"
+                    RowDefinitions="Auto,Auto">
+                    <Grid
+                        x:Name="FirstPicker"
+                        ColumnDefinitions="*,Auto"
+                        ColumnSpacing="8">
                         <ComboBox
                             x:Name="FirstPalette"
                             MinWidth="0"
@@ -25,10 +32,17 @@
                             AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionGenerateFirst')}"
                             Click="OnChooseAccent"
                             ToolTipService.ToolTip="{x:Bind demo:ChartStrings.Get('OptionFromColor')}">
-                            <StackPanel x:Name="FirstColors" Orientation="Horizontal" Spacing="4" />
+                            <StackPanel
+                                x:Name="FirstColors"
+                                Orientation="Horizontal"
+                                Spacing="4" />
                         </Button>
                     </Grid>
-                    <Grid x:Name="SecondPicker" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Grid
+                        x:Name="SecondPicker"
+                        Grid.Column="1"
+                        ColumnDefinitions="*,Auto"
+                        ColumnSpacing="8">
                         <ComboBox
                             x:Name="SecondPalette"
                             MinWidth="0"
@@ -42,12 +56,19 @@
                             AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionGenerateSecond')}"
                             Click="OnChooseAccent"
                             ToolTipService.ToolTip="{x:Bind demo:ChartStrings.Get('OptionFromColor')}">
-                            <StackPanel x:Name="SecondColors" Orientation="Horizontal" Spacing="4" />
+                            <StackPanel
+                                x:Name="SecondColors"
+                                Orientation="Horizontal"
+                                Spacing="4" />
                         </Button>
                     </Grid>
                 </Grid>
                 <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6">
-                    <DropDownButton x:Name="AppearanceButton" Padding="8,6" AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('DevAppearanceHeadingText')}" ToolTipService.ToolTip="{x:Bind demo:ChartStrings.Get('DevAppearanceHeadingText')}">
+                    <DropDownButton
+                        x:Name="AppearanceButton"
+                        Padding="8,6"
+                        AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('DevAppearanceHeadingText')}"
+                        ToolTipService.ToolTip="{x:Bind demo:ChartStrings.Get('DevAppearanceHeadingText')}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon FontSize="16" Glyph="&#xE790;" />
                             <TextBlock x:Name="AppearanceLabel" Text="{x:Bind demo:ChartStrings.Get('DevAppearanceHeadingText')}" />
@@ -55,17 +76,39 @@
                         <DropDownButton.Flyout>
                             <Flyout Placement="BottomEdgeAlignedLeft">
                                 <ScrollViewer MaxHeight="420" VerticalScrollBarVisibility="Auto">
-                                    <StackPanel Width="284" Padding="0,0,12,0" Spacing="4">
-                                        <TextBlock Margin="0,0,0,4" Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind demo:ChartStrings.Get('OptionBothPalettes')}" />
-                                        <ComboBox x:Name="MarkerShapeBox" HorizontalAlignment="Stretch" Header="{x:Bind demo:ChartStrings.Get('OptionMarkers')}" />
+                                    <StackPanel
+                                        Width="284"
+                                        Padding="0,0,12,0"
+                                        Spacing="4">
+                                        <TextBlock
+                                            Margin="0,0,0,4"
+                                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                                            Text="{x:Bind demo:ChartStrings.Get('OptionBothPalettes')}" />
+                                        <ComboBox
+                                            x:Name="MarkerShapeBox"
+                                            HorizontalAlignment="Stretch"
+                                            Header="{x:Bind demo:ChartStrings.Get('OptionMarkers')}" />
                                         <CheckBox x:Name="ContrastBorders" Content="{x:Bind demo:ChartStrings.Get('OptionContrast')}" />
                                         <CheckBox x:Name="ValueLabels" Content="{x:Bind demo:ChartStrings.Get('OptionDataLabels')}" />
                                         <CheckBox x:Name="ThresholdTracks" Content="{x:Bind demo:ChartStrings.Get('OptionThresholds')}" />
                                         <CheckBox x:Name="ReduceMotion" Content="{x:Bind demo:ChartStrings.Get('OptionDisableMotion')}" />
-                                        <TextBlock Margin="0,10,0,0" Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind demo:ChartStrings.Get('OptionOptionalOutlines')}" />
-                                        <CheckBox x:Name="FirstOutline" Checked="OnOutlineChanged" Unchecked="OnOutlineChanged" />
-                                        <CheckBox x:Name="SecondOutline" Checked="OnOutlineChanged" Unchecked="OnOutlineChanged" />
-                                        <CheckBox x:Name="MixFills" Checked="OnOutlineChanged" Content="{x:Bind demo:ChartStrings.Get('OptionMixFills')}" Unchecked="OnOutlineChanged" />
+                                        <TextBlock
+                                            Margin="0,10,0,0"
+                                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                                            Text="{x:Bind demo:ChartStrings.Get('OptionOptionalOutlines')}" />
+                                        <CheckBox
+                                            x:Name="FirstOutline"
+                                            Checked="OnOutlineChanged"
+                                            Unchecked="OnOutlineChanged" />
+                                        <CheckBox
+                                            x:Name="SecondOutline"
+                                            Checked="OnOutlineChanged"
+                                            Unchecked="OnOutlineChanged" />
+                                        <CheckBox
+                                            x:Name="MixFills"
+                                            Checked="OnOutlineChanged"
+                                            Content="{x:Bind demo:ChartStrings.Get('OptionMixFills')}"
+                                            Unchecked="OnOutlineChanged" />
                                         <TextBlock
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Style="{StaticResource CaptionTextBlockStyle}"
@@ -78,8 +121,8 @@
                     </DropDownButton>
                     <DropDownButton
                         x:Name="InteractionButton"
-                        Padding="8,6"
                         Grid.Column="1"
+                        Padding="8,6"
                         AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionPreviewInteractions')}"
                         ToolTipService.ToolTip="{x:Bind demo:ChartStrings.Get('OptionPreviewInteractions')}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -89,18 +132,40 @@
                         <DropDownButton.Flyout>
                             <Flyout Placement="BottomEdgeAlignedLeft">
                                 <ScrollViewer MaxHeight="480" VerticalScrollBarVisibility="Auto">
-                                    <StackPanel Width="268" Padding="0,0,12,0" Spacing="6">
+                                    <StackPanel
+                                        Width="268"
+                                        Padding="0,0,12,0"
+                                        Spacing="6">
                                         <StackPanel Spacing="2">
-                                            <CheckBox x:Name="PreviewSeries" Content="{x:Bind demo:ChartStrings.Get('OptionHover')}" IsChecked="True" />
-                                            <ComboBox x:Name="HoverEffect" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionHoverEffect')}" />
+                                            <CheckBox
+                                                x:Name="PreviewSeries"
+                                                Content="{x:Bind demo:ChartStrings.Get('OptionHover')}"
+                                                IsChecked="True" />
+                                            <ComboBox
+                                                x:Name="HoverEffect"
+                                                HorizontalAlignment="Stretch"
+                                                AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionHoverEffect')}" />
                                         </StackPanel>
                                         <StackPanel Spacing="2">
-                                            <CheckBox x:Name="SelectSeries" Content="{x:Bind demo:ChartStrings.Get('OptionAllowSelection')}" IsChecked="True" />
-                                            <ComboBox x:Name="SelectionEffect" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionSelectionEffect')}" />
+                                            <CheckBox
+                                                x:Name="SelectSeries"
+                                                Content="{x:Bind demo:ChartStrings.Get('OptionAllowSelection')}"
+                                                IsChecked="True" />
+                                            <ComboBox
+                                                x:Name="SelectionEffect"
+                                                HorizontalAlignment="Stretch"
+                                                AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionSelectionEffect')}" />
                                         </StackPanel>
                                         <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                                            <ComboBox x:Name="SelectionModeBox" HorizontalAlignment="Stretch" Header="{x:Bind demo:ChartStrings.Get('OptionMode')}" />
-                                            <ComboBox x:Name="ScatterDrag" Grid.Column="1" HorizontalAlignment="Stretch" Header="{x:Bind demo:ChartStrings.Get('OptionScatterDrag')}">
+                                            <ComboBox
+                                                x:Name="SelectionModeBox"
+                                                HorizontalAlignment="Stretch"
+                                                Header="{x:Bind demo:ChartStrings.Get('OptionMode')}" />
+                                            <ComboBox
+                                                x:Name="ScatterDrag"
+                                                Grid.Column="1"
+                                                HorizontalAlignment="Stretch"
+                                                Header="{x:Bind demo:ChartStrings.Get('OptionScatterDrag')}">
                                                 <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionOff')}" />
                                                 <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionZoom')}" />
                                                 <ComboBoxItem x:Name="RectangleSelect" Content="{x:Bind demo:ChartStrings.Get('OptionSelectPoints')}" />
@@ -111,29 +176,54 @@
                                             Content="{x:Bind demo:ChartStrings.Get('OptionIndividual')}"
                                             ToolTipService.ToolTip="{x:Bind demo:ChartStrings.Get('OptionSelectTip')}" />
                                         <CheckBox x:Name="OutlineSelection" Content="{x:Bind demo:ChartStrings.Get('OptionOutlineMarks')}" />
-                                        <TextBlock Margin="0,10,0,0" Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind demo:ChartStrings.Get('OptionLegend')}" />
+                                        <TextBlock
+                                            Margin="0,10,0,0"
+                                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                                            Text="{x:Bind demo:ChartStrings.Get('OptionLegend')}" />
                                         <CheckBox x:Name="ToggleVisibility" Content="{x:Bind demo:ChartStrings.Get('OptionTapItems')}" />
-                                        <Button Margin="0,6,0,0" HorizontalAlignment="Stretch" Click="OnResetViews" Content="{x:Bind demo:ChartStrings.Get('OptionResetZoom')}" />
+                                        <Button
+                                            Margin="0,6,0,0"
+                                            HorizontalAlignment="Stretch"
+                                            Click="OnResetViews"
+                                            Content="{x:Bind demo:ChartStrings.Get('OptionResetZoom')}" />
                                         <HyperlinkButton Click="OnOpenInteractions" Content="{x:Bind demo:ChartStrings.Get('OptionExplore')}" />
                                     </StackPanel>
                                 </ScrollViewer>
                             </Flyout>
                         </DropDownButton.Flyout>
                     </DropDownButton>
-                    <Button Grid.Column="2" Padding="8,6" AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionCode')}" Click="OnShowCode" ToolTipService.ToolTip="{x:Bind demo:ChartStrings.Get('OptionGetCode')}">
-                        <FontIcon Glyph="&#xE943;" FontSize="16" />
+                    <Button
+                        Grid.Column="2"
+                        Padding="8,6"
+                        AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionCode')}"
+                        Click="OnShowCode"
+                        ToolTipService.ToolTip="{x:Bind demo:ChartStrings.Get('OptionGetCode')}">
+                        <FontIcon FontSize="16" Glyph="&#xE943;" />
                         <Button.Flyout>
                             <Flyout>
                                 <StackPanel Spacing="8">
-                                    <TextBlock Text="{x:Bind demo:ChartStrings.Get('OptionTwoCharts')}" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                                    <TextBox x:Name="PaletteCode" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas" />
-                                    <Button x:Name="CopyCode" Content="{x:Bind demo:ChartStrings.Get('OptionCopyCode')}" Click="OnCopyCode" />
+                                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind demo:ChartStrings.Get('OptionTwoCharts')}" />
+                                    <TextBox
+                                        x:Name="PaletteCode"
+                                        FontFamily="Consolas"
+                                        IsReadOnly="True"
+                                        TextWrapping="Wrap" />
+                                    <Button
+                                        x:Name="CopyCode"
+                                        Click="OnCopyCode"
+                                        Content="{x:Bind demo:ChartStrings.Get('OptionCopyCode')}" />
                                 </StackPanel>
                             </Flyout>
                         </Button.Flyout>
                     </Button>
-                    <Button x:Name="ResetPalettes" Grid.Column="3" Padding="8,6" AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionResetComparison')}" ToolTipService.ToolTip="{x:Bind demo:ChartStrings.Get('OptionResetComparison')}" Click="OnReset">
-                        <FontIcon Glyph="&#xE777;" FontSize="16" />
+                    <Button
+                        x:Name="ResetPalettes"
+                        Grid.Column="3"
+                        Padding="8,6"
+                        AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionResetComparison')}"
+                        Click="OnReset"
+                        ToolTipService.ToolTip="{x:Bind demo:ChartStrings.Get('OptionResetComparison')}">
+                        <FontIcon FontSize="16" Glyph="&#xE777;" />
                     </Button>
                 </Grid>
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">

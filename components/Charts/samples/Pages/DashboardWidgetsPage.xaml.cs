@@ -75,10 +75,6 @@ public sealed partial class DashboardWidgetsPage : Page
 
     private string RequestsLabel => LatestRequests.ToString("N0", CultureInfo.CurrentCulture);
 
-    private void OnOpenLine(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => this.Frame?.Navigate(typeof(LineChartPage));
-
-    private void OnOpenBar(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => this.Frame?.Navigate(typeof(BarChartPage));
-
     public DashboardWidgetsPage()
     {
         this.InitializeComponent();
@@ -126,6 +122,16 @@ public sealed partial class DashboardWidgetsPage : Page
         this.RequestsHistory.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.WeeklyJobs.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.RequestsHistory.Palette = ChartPalette.Earth;
+    }
+
+    private void OnOpenLine(object sender, RoutedEventArgs args)
+    {
+        this.Frame?.Navigate(typeof(LineChartPage));
+    }
+
+    private void OnOpenBar(object sender, RoutedEventArgs args)
+    {
+        this.Frame?.Navigate(typeof(BarChartPage));
     }
 
     private void OnTilesSizeChanged(object sender, SizeChangedEventArgs args)

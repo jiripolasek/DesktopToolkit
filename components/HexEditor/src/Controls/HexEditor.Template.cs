@@ -54,45 +54,81 @@ public partial class HexEditor
     private bool _templateReady;
     private long _templateGeneration;
     private double _pendingHorizontalOffset;
+
     private RectangleGeometry RowSurfaceClip { get; set; } = null!;
+
     private RectangleGeometry? ColumnHeaderClip { get; set; }
+
     private TranslateTransform? ColumnHeaderScroll { get; set; }
+
     private TranslateTransform? CaretPosition { get; set; }
 
     private ScrollViewer Viewport { get; set; } = null!;
+
     private FrameworkElement RowSurface { get; set; } = null!;
+
     private StackPanel Rows { get; set; } = null!;
+
     private TextBlock ColumnRuler { get; set; } = null!;
 
     private FrameworkElement? Header { get; set; }
+
     private FrameworkElement? ColumnHeader { get; set; }
+
     private FrameworkElement? ColumnHeaderContent { get; set; }
+
     private Grid? ColumnLabels { get; set; }
+
     private TextBlock? OffsetLabel { get; set; }
+
     private TextBlock? AsciiLabel { get; set; }
+
     private FrameworkElement? OffsetDivider { get; set; }
+
     private FrameworkElement? AsciiDivider { get; set; }
+
     private Canvas? ColumnBands { get; set; }
+
     private Canvas? CurrentPositionLayer { get; set; }
+
     private Border? CurrentRowFill { get; set; }
+
     private Border? CurrentHexColumnFill { get; set; }
+
     private Border? CurrentAsciiColumnFill { get; set; }
+
     private Canvas? RangeHighlightsLayer { get; set; }
+
     private Canvas? ByteSeparators { get; set; }
+
     private SelectionPath? SelectionFill { get; set; }
+
     private SelectionPath? SelectionOutline { get; set; }
+
     private Canvas? HoverMarks { get; set; }
+
     private Border? HexHover { get; set; }
+
     private Border? AsciiHover { get; set; }
+
     private Border? AppendHover { get; set; }
+
     private Border? EditCaret { get; set; }
+
     private TextBlock? EmptyMessage { get; set; }
+
     private ScrollBar? RowScroll { get; set; }
+
     private FrameworkElement? OffsetPanel { get; set; }
+
     private TextBox? OffsetBox { get; set; }
+
     private ButtonBase? SubmitOffsetButton { get; set; }
+
     private ButtonBase? CloseOffsetButton { get; set; }
+
     private FrameworkElement? StatusBar { get; set; }
+
     private TextBlock? Status { get; set; }
 
     /// <inheritdoc/>
@@ -108,12 +144,18 @@ public partial class HexEditor
 
         base.OnApplyTemplate();
         var resources = this.ReadTemplateParts(apply: true);
-        this._rowTemplate = resources?.ContainsKey("HexEditorByteRowTemplate") == true ? resources["HexEditorByteRowTemplate"] as DataTemplate : null;
-        this._templateReady = this._rowTemplate is not null && this.Viewport is not null && this.RowSurface is not null
-            && this.Rows is not null && this.ColumnRuler is not null;
+        this._rowTemplate = resources?.ContainsKey("HexEditorByteRowTemplate") == true
+            ? resources["HexEditorByteRowTemplate"] as DataTemplate
+            : null;
+        this._templateReady = this._rowTemplate is not null
+                              && this.Viewport is not null
+                              && this.RowSurface is not null
+                              && this.Rows is not null
+                              && this.ColumnRuler is not null;
         if (this._templateReady)
         {
-            this.AttachTemplate(resources?.ContainsKey("HexEditorColumnLabelStyle") == true ? resources["HexEditorColumnLabelStyle"] as Style : null);
+            this.AttachTemplate(
+                resources?.ContainsKey("HexEditorColumnLabelStyle") == true ? resources["HexEditorColumnLabelStyle"] as Style : null);
         }
 
         this.UpdateChromeVisibility();
@@ -187,47 +229,52 @@ public partial class HexEditor
     [WinRT.DynamicWindowsRuntimeCast(typeof(ButtonBase))]
     private ResourceDictionary? ReadTemplateParts(bool apply)
     {
-        DependencyObject? FindPart(string name) => apply ? this.GetTemplateChild("PART_" + name) : null;
+        DependencyObject? FindPart(string name)
+        {
+            return apply ? this.GetTemplateChild("PART_" + name) : null;
+        }
 
-        this.Viewport = (FindPart(nameof(Viewport)) as ScrollViewer)!;
-        this.RowSurface = (FindPart(nameof(RowSurface)) as FrameworkElement)!;
-        this.Rows = (FindPart(nameof(Rows)) as StackPanel)!;
-        this.ColumnRuler = (FindPart(nameof(ColumnRuler)) as TextBlock)!;
-        this.Header = FindPart(nameof(Header)) as FrameworkElement;
-        this.ColumnHeader = FindPart(nameof(ColumnHeader)) as FrameworkElement;
-        this.ColumnHeaderContent = FindPart(nameof(ColumnHeaderContent)) as FrameworkElement;
-        this.ColumnLabels = FindPart(nameof(ColumnLabels)) as Grid;
-        this.OffsetLabel = FindPart(nameof(OffsetLabel)) as TextBlock;
-        this.AsciiLabel = FindPart(nameof(AsciiLabel)) as TextBlock;
-        this.OffsetDivider = FindPart(nameof(OffsetDivider)) as FrameworkElement;
-        this.AsciiDivider = FindPart(nameof(AsciiDivider)) as FrameworkElement;
-        this.ColumnBands = FindPart(nameof(ColumnBands)) as Canvas;
-        this.CurrentPositionLayer = FindPart(nameof(CurrentPositionLayer)) as Canvas;
-        this.CurrentRowFill = FindPart(nameof(CurrentRowFill)) as Border;
-        this.CurrentHexColumnFill = FindPart(nameof(CurrentHexColumnFill)) as Border;
-        this.CurrentAsciiColumnFill = FindPart(nameof(CurrentAsciiColumnFill)) as Border;
-        this.RangeHighlightsLayer = FindPart(nameof(RangeHighlightsLayer)) as Canvas;
-        this.ByteSeparators = FindPart(nameof(ByteSeparators)) as Canvas;
-        this.SelectionFill = FindPart(nameof(SelectionFill)) as SelectionPath;
-        this.SelectionOutline = FindPart(nameof(SelectionOutline)) as SelectionPath;
-        this.HoverMarks = FindPart(nameof(HoverMarks)) as Canvas;
-        this.HexHover = FindPart(nameof(HexHover)) as Border;
-        this.AsciiHover = FindPart(nameof(AsciiHover)) as Border;
-        this.AppendHover = FindPart(nameof(AppendHover)) as Border;
-        this.EditCaret = FindPart(nameof(EditCaret)) as Border;
-        this.EmptyMessage = FindPart(nameof(EmptyMessage)) as TextBlock;
-        this.RowScroll = FindPart(nameof(RowScroll)) as ScrollBar;
-        this.OffsetPanel = FindPart(nameof(OffsetPanel)) as FrameworkElement;
-        this.OffsetBox = FindPart(nameof(OffsetBox)) as TextBox;
-        this.SubmitOffsetButton = FindPart(nameof(SubmitOffsetButton)) as ButtonBase;
-        this.CloseOffsetButton = FindPart(nameof(CloseOffsetButton)) as ButtonBase;
-        this.StatusBar = FindPart(nameof(StatusBar)) as FrameworkElement;
-        this.Status = FindPart(nameof(Status)) as TextBlock;
+        this.Viewport = (FindPart(nameof(this.Viewport)) as ScrollViewer)!;
+        this.RowSurface = (FindPart(nameof(this.RowSurface)) as FrameworkElement)!;
+        this.Rows = (FindPart(nameof(this.Rows)) as StackPanel)!;
+        this.ColumnRuler = (FindPart(nameof(this.ColumnRuler)) as TextBlock)!;
+        this.Header = FindPart(nameof(this.Header)) as FrameworkElement;
+        this.ColumnHeader = FindPart(nameof(this.ColumnHeader)) as FrameworkElement;
+        this.ColumnHeaderContent = FindPart(nameof(this.ColumnHeaderContent)) as FrameworkElement;
+        this.ColumnLabels = FindPart(nameof(this.ColumnLabels)) as Grid;
+        this.OffsetLabel = FindPart(nameof(this.OffsetLabel)) as TextBlock;
+        this.AsciiLabel = FindPart(nameof(this.AsciiLabel)) as TextBlock;
+        this.OffsetDivider = FindPart(nameof(this.OffsetDivider)) as FrameworkElement;
+        this.AsciiDivider = FindPart(nameof(this.AsciiDivider)) as FrameworkElement;
+        this.ColumnBands = FindPart(nameof(this.ColumnBands)) as Canvas;
+        this.CurrentPositionLayer = FindPart(nameof(this.CurrentPositionLayer)) as Canvas;
+        this.CurrentRowFill = FindPart(nameof(this.CurrentRowFill)) as Border;
+        this.CurrentHexColumnFill = FindPart(nameof(this.CurrentHexColumnFill)) as Border;
+        this.CurrentAsciiColumnFill = FindPart(nameof(this.CurrentAsciiColumnFill)) as Border;
+        this.RangeHighlightsLayer = FindPart(nameof(this.RangeHighlightsLayer)) as Canvas;
+        this.ByteSeparators = FindPart(nameof(this.ByteSeparators)) as Canvas;
+        this.SelectionFill = FindPart(nameof(this.SelectionFill)) as SelectionPath;
+        this.SelectionOutline = FindPart(nameof(this.SelectionOutline)) as SelectionPath;
+        this.HoverMarks = FindPart(nameof(this.HoverMarks)) as Canvas;
+        this.HexHover = FindPart(nameof(this.HexHover)) as Border;
+        this.AsciiHover = FindPart(nameof(this.AsciiHover)) as Border;
+        this.AppendHover = FindPart(nameof(this.AppendHover)) as Border;
+        this.EditCaret = FindPart(nameof(this.EditCaret)) as Border;
+        this.EmptyMessage = FindPart(nameof(this.EmptyMessage)) as TextBlock;
+        this.RowScroll = FindPart(nameof(this.RowScroll)) as ScrollBar;
+        this.OffsetPanel = FindPart(nameof(this.OffsetPanel)) as FrameworkElement;
+        this.OffsetBox = FindPart(nameof(this.OffsetBox)) as TextBox;
+        this.SubmitOffsetButton = FindPart(nameof(this.SubmitOffsetButton)) as ButtonBase;
+        this.CloseOffsetButton = FindPart(nameof(this.CloseOffsetButton)) as ButtonBase;
+        this.StatusBar = FindPart(nameof(this.StatusBar)) as FrameworkElement;
+        this.Status = FindPart(nameof(this.Status)) as TextBlock;
         return (FindPart("Root") as FrameworkElement)?.Resources;
     }
 
-    internal DependencyObject GetTemplatePart(string name) =>
-        this.GetTemplateChild(name) ?? throw new InvalidOperationException($"Missing Hex Editor template part: {name}.");
+    internal DependencyObject GetTemplatePart(string name)
+    {
+        return this.GetTemplateChild(name) ?? throw new InvalidOperationException($"Missing Hex Editor template part: {name}.");
+    }
 
     private void AttachTemplate(Style? labelStyle)
     {
@@ -344,7 +391,10 @@ public partial class HexEditor
         this._templateReady = false;
     }
 
-    private void Viewport_SizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateViewportSize();
+    private void Viewport_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        this.UpdateViewportSize();
+    }
 
     private void UpdateViewportSize()
     {
@@ -362,7 +412,10 @@ public partial class HexEditor
         }
     }
 
-    private bool IsCurrentRows(object sender) => this._templateReady && ReferenceEquals(sender, this.Rows);
+    private bool IsCurrentRows(object sender)
+    {
+        return this._templateReady && ReferenceEquals(sender, this.Rows);
+    }
 
     private void ColumnRuler_SizeChanged(object sender, SizeChangedEventArgs args)
     {

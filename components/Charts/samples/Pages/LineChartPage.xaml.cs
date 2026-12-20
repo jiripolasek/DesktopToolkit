@@ -14,37 +14,16 @@ public sealed partial class LineChartPage : Page
 {
     private static readonly DateTimeOffset TemperatureStart = new(2026, 1, 12, 9, 0, 0, TimeSpan.Zero);
 
-    private ChartAxisOptions TemperatureAxis { get; } = new() { TimeTickFormatter = time => time.ToString("HH:mm", System.Globalization.CultureInfo.CurrentCulture) };
+    private ChartAxisOptions TemperatureAxis { get; } = new()
+    {
+        TimeTickFormatter = time => time.ToString("HH:mm", System.Globalization.CultureInfo.CurrentCulture)
+    };
 
     public LineChartData NumericData { get; } = new(
     [
         new LineChartSeries("Before tuning", [new(0, 32), new(10, 39), new(40, 66), new(70, 92), new(100, 110)]),
         new LineChartSeries("After tuning", [new(0, 21), new(20, 29), new(50, 41), new(80, 64), new(100, 76)]),
     ]);
-
-    private ChartViewportInteractions Gestures(bool? zoom) => zoom == true
-        ? ChartViewportInteractions.All : ChartViewportInteractions.Pan | ChartViewportInteractions.RangeSelection;
-
-    private LineChartData GetNumericData(bool? missing)
-    {
-        if (missing != true)
-        {
-            return this.NumericData;
-        }
-
-        return new LineChartData([
-            new LineChartSeries("Before tuning", [new(0, 32), new(10, 39), new(40, null), new(70, 92), new(100, 110)]),
-            this.NumericData.Series[1],
-        ]);
-    }
-
-    private void OnFit(object sender, RoutedEventArgs args)
-    {
-        this.NumericChart.ClearRangeSelection();
-        this.NumericChart.ResetViewport();
-    }
-
-    private void OnOpenMemory(object sender, RoutedEventArgs args) => this.Frame?.Navigate(typeof(MemoryAnalysisPage));
 
     public LineChartData TemperatureData { get; } = CreateTemperatureData();
 
@@ -210,6 +189,36 @@ public sealed partial class LineChartPage : Page
                                          ]);
                                      }
                                      """;
+    }
+
+    private ChartViewportInteractions Gestures(bool? zoom)
+    {
+        return zoom == true ? ChartViewportInteractions.All : ChartViewportInteractions.Pan | ChartViewportInteractions.RangeSelection;
+    }
+
+    private LineChartData GetNumericData(bool? missing)
+    {
+        if (missing != true)
+        {
+            return this.NumericData;
+        }
+
+        return new LineChartData(
+        [
+            new LineChartSeries("Before tuning", [new(0, 32), new(10, 39), new(40, null), new(70, 92), new(100, 110)]),
+            this.NumericData.Series[1],
+        ]);
+    }
+
+    private void OnFit(object sender, RoutedEventArgs args)
+    {
+        this.NumericChart.ClearRangeSelection();
+        this.NumericChart.ResetViewport();
+    }
+
+    private void OnOpenMemory(object sender, RoutedEventArgs args)
+    {
+        this.Frame?.Navigate(typeof(MemoryAnalysisPage));
     }
 
     private ChartMilestones? GetTemperatureMilestones(bool show)

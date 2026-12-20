@@ -18,9 +18,9 @@
             Visibility="{x:Bind GetTextVisibility(Description), Mode=OneWay}" />
         <Grid
             x:Name="SetupBlock"
-            x:Load="{x:Bind HasSetupCommand(SetupCommand), Mode=OneWay}"
             Margin="0,4,0,0"
             Padding="16,10"
+            x:Load="{x:Bind HasSetupCommand(SetupCommand), Mode=OneWay}"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"

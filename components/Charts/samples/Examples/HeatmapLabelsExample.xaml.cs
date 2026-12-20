@@ -11,8 +11,7 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Examples;
 public sealed partial class HeatmapLabelsExample : Page
 {
     public static readonly DependencyProperty LabelModeProperty = DependencyProperty.Register(
-        nameof(LabelMode), typeof(ChartLabelMode), typeof(HeatmapLabelsExample),
-        new PropertyMetadata(ChartLabelMode.LabelAndValue));
+        nameof(LabelMode), typeof(ChartLabelMode), typeof(HeatmapLabelsExample), new PropertyMetadata(ChartLabelMode.LabelAndValue));
 
     public ChartLabelMode LabelMode
     {

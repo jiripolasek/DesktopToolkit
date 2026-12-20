@@ -56,7 +56,10 @@ public sealed class MermaidCodeHighlighter(IMarkdownCodeHighlighter? fallback = 
     {
         return new("Code" + name + "Foreground", Rgb(light), Rgb(dark));
 
-        static Color Rgb(uint value) => Color.FromArgb(255, (byte)(value >> 16), (byte)(value >> 8), (byte)value);
+        static Color Rgb(uint value)
+        {
+            return Color.FromArgb(255, (byte)(value >> 16), (byte)(value >> 8), (byte)value);
+        }
     }
 
     // An unfinished quote or shape must not change the colors of the following line.
@@ -124,8 +127,10 @@ public sealed class MermaidCodeHighlighter(IMarkdownCodeHighlighter? fallback = 
             }
             else if (char.IsLetterOrDigit(c) || c == '_')
             {
-                while (i < line.Length && (char.IsLetterOrDigit(line[i]) || line[i] == '_'
-                       || line[i] == '-' && i + 1 < line.Length && char.IsLetterOrDigit(line[i + 1])))
+                while (i < line.Length
+                       && (char.IsLetterOrDigit(line[i])
+                           || line[i] == '_'
+                           || line[i] == '-' && i + 1 < line.Length && char.IsLetterOrDigit(line[i + 1])))
                 {
                     i++;
                 }
@@ -195,12 +200,12 @@ public sealed class MermaidCodeHighlighter(IMarkdownCodeHighlighter? fallback = 
         return word switch
         {
             "LR" or "RL" or "TB" or "TD" or "BT" => Direction,
-            "direction" or "subgraph" or "end" or "style" or "classDef" or "class" or "linkStyle" or "click" or "as"
-                or "participant" or "actor" or "autonumber" or "activate" or "deactivate" or "alt" or "else" or "opt"
-                or "par" or "and" or "loop" or "break" or "critical" or "option" or "rect" or "note" or "Note" or "over"
-                or "left" or "right" or "of" or "create" or "destroy" or "box" or "state" or "namespace" or "section"
-                or "dateFormat" or "axisFormat" or "excludes" or "todayMarker" or "commit" or "branch" or "checkout"
-                or "merge" or "switch" or "cherry-pick" or "showData" or "x-axis" or "y-axis" or "bar" or "line" => Keyword,
+            "direction" or "subgraph" or "end" or "style" or "classDef" or "class" or "linkStyle" or "click" or "as" or "participant"
+                or "actor" or "autonumber" or "activate" or "deactivate" or "alt" or "else" or "opt" or "par" or "and" or "loop" or "break"
+                or "critical" or "option" or "rect" or "note" or "Note" or "over" or "left" or "right" or "of" or "create" or "destroy"
+                or "box" or "state" or "namespace" or "section" or "dateFormat" or "axisFormat" or "excludes" or "todayMarker" or "commit"
+                or "branch" or "checkout" or "merge" or "switch" or "cherry-pick" or "showData" or "x-axis" or "y-axis" or "bar"
+                or "line" => Keyword,
             _ => word.IndexOfAnyExceptInRange('0', '9') < 0 ? Number : Identifier,
         };
     }
@@ -211,14 +216,13 @@ public sealed class MermaidCodeHighlighter(IMarkdownCodeHighlighter? fallback = 
         {
             "graph" or "flowchart" or "flowchart-elk" => Diagram.Flow,
             "sequenceDiagram" => Diagram.Sequence,
-            "classDiagram" or "classDiagram-v2" or "stateDiagram" or "stateDiagram-v2" or "erDiagram" or "journey"
-                or "pie" or "gantt" or "gitGraph" or "timeline" or "mindmap" or "requirement" or "requirementDiagram"
-                or "quadrantChart" or "xychart" or "xychart-beta" or "sankey" or "sankey-beta" or "kanban" or "treemap"
-                or "architecture" or "architecture-beta" or "packet" or "packet-beta" or "block" or "block-beta" or "info"
-                or "C4Context" or "C4Container" or "C4Component" or "C4Dynamic" or "C4Deployment" or "treeView-beta"
-                or "agentflow-beta" or "swimlane-beta" or "radar-beta" or "eventmodeling" or "ishikawa" or "ishikawa-beta"
-                or "railroad-beta" or "railroad-ebnf-beta" or "railroad-abnf-beta" or "railroad-peg-beta"
-                or "venn-beta" or "wardley-beta" or "cynefin-beta" or "usecase-beta" => Diagram.Other,
+            "classDiagram" or "classDiagram-v2" or "stateDiagram" or "stateDiagram-v2" or "erDiagram" or "journey" or "pie" or "gantt"
+                or "gitGraph" or "timeline" or "mindmap" or "requirement" or "requirementDiagram" or "quadrantChart" or "xychart"
+                or "xychart-beta" or "sankey" or "sankey-beta" or "kanban" or "treemap" or "architecture" or "architecture-beta" or "packet"
+                or "packet-beta" or "block" or "block-beta" or "info" or "C4Context" or "C4Container" or "C4Component" or "C4Dynamic"
+                or "C4Deployment" or "treeView-beta" or "agentflow-beta" or "swimlane-beta" or "radar-beta" or "eventmodeling" or "ishikawa"
+                or "ishikawa-beta" or "railroad-beta" or "railroad-ebnf-beta" or "railroad-abnf-beta" or "railroad-peg-beta" or "venn-beta"
+                or "wardley-beta" or "cynefin-beta" or "usecase-beta" => Diagram.Other,
             _ => Diagram.Unknown,
         };
     }

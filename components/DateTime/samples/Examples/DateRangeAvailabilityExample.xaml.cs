@@ -19,10 +19,7 @@ public sealed partial class DateRangeAvailabilityExample : Page
 
     public DateTimeOffset[] BlackoutDates { get; } = [Month.AddDays(11), Month.AddDays(16)];
 
-    public CalendarDateRangePickerStrings BookingStrings { get; } = new()
-    {
-        DayCountFormat = "Counted days: {0:N0}",
-    };
+    public CalendarDateRangePickerStrings BookingStrings { get; } = new() { DayCountFormat = "Counted days: {0:N0}", };
 
     public string Availability =>
         $"Booking window {this.MinimumDate:d} to {this.MaximumDate:d}. "

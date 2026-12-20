@@ -11,8 +11,6 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Pages;
 
 public sealed partial class FunnelChartPage : Page
 {
-    private FunnelStageShape Shape(bool taper) => taper ? FunnelStageShape.Tapered : FunnelStageShape.Rectangle;
-
     public FunnelChartData Conversion { get; } = new(
         new("Site visits", 24000), new("Trial starts", 7200), new("Accounts created", 3900), new("Activated trials", 1260),
         new("Paid", 720));
@@ -22,17 +20,6 @@ public sealed partial class FunnelChartPage : Page
     public FunnelChartData SupportRequests { get; } = FunnelChartData.FromSeries(
         ["Logged", "Triaged", "Assigned", "Resolved", "Closed"], new("Web", [840, 680, 545, 489, 414]),
         new("Email", [450, 390, 310, 256, 212]), new("Chat", [330, 292, 235, 175, 148]));
-
-    private string DescribeStage(int index)
-    {
-        var stage = this.Conversion.Stages[index];
-        var previous = this.Conversion.Stages[Math.Max(0, index - 1)];
-        var name = index == this.Conversion.Stages.Count - 1 ? "Paid subscriptions" : stage.Label;
-        var rate = index == 0 ? "Starting audience" : $"{stage.Value / previous.Value:P1} of {previous.Label.ToLowerInvariant()}";
-        return $"{name}: {stage.Value:N0}\n{rate}";
-    }
-
-    private ChartLabelMode GetLabelMode(bool show) => show ? ChartLabelMode.LabelAndValue : ChartLabelMode.None;
 
     public FunnelChartPage()
     {
@@ -98,6 +85,25 @@ public sealed partial class FunnelChartPage : Page
                                         new("Email", [450, 390, 310, 256, 212]),
                                         new("Chat", [330, 292, 235, 175, 148]));
                                     """;
+    }
+
+    private FunnelStageShape Shape(bool taper)
+    {
+        return taper ? FunnelStageShape.Tapered : FunnelStageShape.Rectangle;
+    }
+
+    private string DescribeStage(int index)
+    {
+        var stage = this.Conversion.Stages[index];
+        var previous = this.Conversion.Stages[Math.Max(0, index - 1)];
+        var name = index == this.Conversion.Stages.Count - 1 ? "Paid subscriptions" : stage.Label;
+        var rate = index == 0 ? "Starting audience" : $"{stage.Value / previous.Value:P1} of {previous.Label.ToLowerInvariant()}";
+        return $"{name}: {stage.Value:N0}\n{rate}";
+    }
+
+    private ChartLabelMode GetLabelMode(bool show)
+    {
+        return show ? ChartLabelMode.LabelAndValue : ChartLabelMode.None;
     }
 
     private HorizontalAlignment GetStageAlignment(int index)

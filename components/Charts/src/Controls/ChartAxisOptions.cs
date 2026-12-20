@@ -9,8 +9,10 @@ public enum ChartAxisBoundsMode
 {
     /// <summary>Round automatic bounds to readable ticks.</summary>
     Automatic,
+
     /// <summary>Include zero in automatic bounds.</summary>
     IncludeZero,
+
     /// <summary>Use the exact data extent without rounding.</summary>
     Exact,
 }
@@ -18,6 +20,11 @@ public enum ChartAxisBoundsMode
 /// <summary>Optional settings for a Cartesian axis.</summary>
 public sealed class ChartAxisOptions
 {
+    private readonly IReadOnlyList<ChartReferenceBand> _bands = Array.Empty<ChartReferenceBand>();
+
+    private readonly double _labelOpacity = 1;
+    private readonly IReadOnlyList<ChartReferenceLine> _referenceLines = [];
+
     /// <summary>Gets an optional numeric tick formatter, independent of readouts.</summary>
     public Func<double, string>? TickFormatter { get; init; }
 
@@ -26,8 +33,6 @@ public sealed class ChartAxisOptions
 
     /// <summary>Gets how automatic numeric bounds are determined.</summary>
     public ChartAxisBoundsMode BoundsMode { get; init; }
-
-    private readonly IReadOnlyList<ChartReferenceBand> _bands = Array.Empty<ChartReferenceBand>();
 
     /// <summary>Gets reference bands or rectangular regions. They never affect the axis extent.</summary>
     public IReadOnlyList<ChartReferenceBand> ReferenceBands
@@ -45,9 +50,6 @@ public sealed class ChartAxisOptions
             this._bands = Array.AsReadOnly(items);
         }
     }
-
-    private readonly double _labelOpacity = 1;
-    private readonly IReadOnlyList<ChartReferenceLine> _referenceLines = [];
 
     /// <summary>Gets the fixed numeric lower bound.</summary>
     public double? Minimum { get; }

@@ -20,16 +20,18 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 public sealed partial class ColumnRow : Grid
 {
     private readonly Dictionary<ListColumn, FrameworkElement> _cells = [];
+    private readonly PointerEventHandler _rowEntered;
+    private readonly PointerEventHandler _rowExited;
     private ColumnArrangement _applied = ColumnArrangement.Empty;
     private ColumnListView? _owner;
     private EditorOverlay? _editor;
     private INotifyPropertyChanged? _observedItem;
     private CheckBox? _selectionBox;
     private Border? _leadingCell;
-    private readonly PointerEventHandler _rowEntered;
-    private readonly PointerEventHandler _rowExited;
     private ListViewItem? _container;
     private bool _pointerOver;
+
+    internal ListViewItem? Container => this._container;
 
     /// <summary>Initializes a virtualized row for a column list.</summary>
     public ColumnRow()
@@ -84,9 +86,11 @@ public sealed partial class ColumnRow : Grid
         if (this._selectionBox is { } box)
         {
             name = string.IsNullOrEmpty(name) ? this.DataContext?.ToString() : name;
-            AutomationProperties.SetName(box, string.IsNullOrEmpty(name)
-                ? WinUIResourceStrings.Get("ColumnListSelectItem")
-                : WinUIResourceStrings.FormatDefault("ColumnListSelectNamedItem", name));
+            AutomationProperties.SetName(
+                box,
+                string.IsNullOrEmpty(name)
+                    ? WinUIResourceStrings.Get("ColumnListSelectItem")
+                    : WinUIResourceStrings.FormatDefault("ColumnListSelectNamedItem", name));
         }
     }
 
@@ -117,8 +121,6 @@ public sealed partial class ColumnRow : Grid
     {
         return this._cells.GetValueOrDefault(column);
     }
-
-    internal ListViewItem? Container => this._container;
 
     /// <summary>The visible column under <paramref name="x" /> in row coordinates, or null over spacing and padding.</summary>
     internal ListColumn? ColumnAt(double x)
@@ -295,7 +297,9 @@ public sealed partial class ColumnRow : Grid
             cell.IsHitTestVisible = !covered;
         }
 
-        if (show && box.Visibility == Visibility.Visible && box.ReadLocalValue(Control.TemplateProperty) is ControlTemplate template
+        if (show
+            && box.Visibility == Visibility.Visible
+            && box.ReadLocalValue(Control.TemplateProperty) is ControlTemplate template
             && template == owner.IdleOverlayCheckBoxTemplate)
         {
             box.ClearValue(Control.TemplateProperty);
@@ -359,6 +363,10 @@ public sealed partial class ColumnRow : Grid
     {
         private TextBlock? _textSource;
 
+        internal ListColumn Column { get; }
+
+        internal TextBox Box { get; }
+
         internal EditorOverlay(ListColumn column, string text)
         {
             this.Column = column;
@@ -366,10 +374,6 @@ public sealed partial class ColumnRow : Grid
             AutomationProperties.SetAutomationId(this.Box, "InlineEditor");
             this.Children.Add(this.Box);
         }
-
-        internal ListColumn Column { get; }
-
-        internal TextBox Box { get; }
 
         [WinRT.DynamicWindowsRuntimeCast(typeof(TextBlock))]
         internal void UpdateStyle(ColumnRow row)

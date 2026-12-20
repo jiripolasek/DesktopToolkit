@@ -15,13 +15,13 @@ public sealed partial class SunburstChartPage : Page
         this.InlineExample.UseEmbeddedSource(typeof(Examples.InlineSunburstChartExample));
         this.ListeningExample.UseEmbeddedSource(typeof(Examples.SunburstListeningExample));
         this.FolderExample.Xaml = """
-            <StackPanel Spacing="8">
-                <charts:SunburstChart x:Name="Folders" Height="400" Data="{x:Bind FolderData}"
-                    MaxDepth="3" StartAngle="-90" ValueFormat="0.#' GB'"
-                    IsDrillDownEnabled="True" AutomationProperties.Name="Workspace folder sizes" />
-                <Button Content="Back" Click="OnBack" />
-            </StackPanel>
-            """;
+                                  <StackPanel Spacing="8">
+                                      <charts:SunburstChart x:Name="Folders" Height="400" Data="{x:Bind FolderData}"
+                                          MaxDepth="3" StartAngle="-90" ValueFormat="0.#' GB'"
+                                          IsDrillDownEnabled="True" AutomationProperties.Name="Workspace folder sizes" />
+                                      <Button Content="Back" Click="OnBack" />
+                                  </StackPanel>
+                                  """;
         this.FolderExample.CSharp = """
                                     public HierarchyChartData FolderData { get; } = new(
                                         new HierarchyChartNode("workspace", "Workspace",

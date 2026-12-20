@@ -13,16 +13,19 @@ internal static class ChartProperty
     internal static PropertyMetadata Metadata(
         object? defaultValue,
         Func<DependencyObject, DependencyProperty?> counterpart,
-        PropertyChangedCallback? changed = null) =>
-        new(defaultValue, (target, args) =>
-        {
-            if (counterpart(target) is { } other && !Equals(target.GetValue(other), args.NewValue))
+        PropertyChangedCallback? changed = null)
+    {
+        return new(
+            defaultValue, (target, args) =>
             {
-                Synchronize((FrameworkElement)target, args, other, defaultValue);
-            }
+                if (counterpart(target) is { } other && !Equals(target.GetValue(other), args.NewValue))
+                {
+                    Synchronize((FrameworkElement)target, args, other, defaultValue);
+                }
 
-            changed?.Invoke(target, args);
-        });
+                changed?.Invoke(target, args);
+            });
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Setter))]
@@ -34,8 +37,10 @@ internal static class ChartProperty
         {
             foreach (var item in style.Setters)
             {
-                if (item is Setter { Property: { } key } && mirrors.TryGetValue(key, out var source)
-                    && chart.ReadLocalValue(source) == DependencyProperty.UnsetValue && chart.GetBindingExpression(key) is null)
+                if (item is Setter { Property: { } key }
+                    && mirrors.TryGetValue(key, out var source)
+                    && chart.ReadLocalValue(source) == DependencyProperty.UnsetValue
+                    && chart.GetBindingExpression(key) is null)
                 {
                     // Release a copied default so WinUI can apply the new style on either spelling.
                     mirrors.Remove(key);
@@ -45,8 +50,10 @@ internal static class ChartProperty
         }
     }
 
-    private static Dictionary<DependencyProperty, DependencyProperty> GetMirrors(FrameworkElement chart) =>
-        chart is ChartBase control ? control.PropertyMirrors : ((ChartRangeBase)chart).PropertyMirrors;
+    private static Dictionary<DependencyProperty, DependencyProperty> GetMirrors(FrameworkElement chart)
+    {
+        return chart is ChartBase control ? control.PropertyMirrors : ((ChartRangeBase)chart).PropertyMirrors;
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Setter))]
     internal static bool HasSetter(Style? style, DependencyProperty property)
@@ -65,8 +72,11 @@ internal static class ChartProperty
         return false;
     }
 
-    private static void Synchronize(FrameworkElement chart, DependencyPropertyChangedEventArgs args,
-        DependencyProperty other, object? defaultValue)
+    private static void Synchronize(
+        FrameworkElement chart,
+        DependencyPropertyChangedEventArgs args,
+        DependencyProperty other,
+        object? defaultValue)
     {
         var mirrors = GetMirrors(chart);
         var wasMirror = mirrors.Remove(args.Property);
@@ -74,8 +84,10 @@ internal static class ChartProperty
         {
             // An app style can explicitly choose the metadata default over the theme default.
             var styled = HasSetter(chart.Style, args.Property);
-            var otherOverrides = !wasMirror && !mirrors.ContainsKey(other)
-                && (chart.ReadLocalValue(other) != DependencyProperty.UnsetValue || (!styled && HasSetter(chart.Style, other)));
+            var otherOverrides = !wasMirror
+                                 && !mirrors.ContainsKey(other)
+                                 && (chart.ReadLocalValue(other) != DependencyProperty.UnsetValue
+                                     || (!styled && HasSetter(chart.Style, other)));
             if (chart.GetBindingExpression(other) is not null || otherOverrides)
             {
                 mirrors[args.Property] = other;

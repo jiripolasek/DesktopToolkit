@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.IcicleScheduleExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -6,12 +6,12 @@
     <charts:IcicleChart
         x:Name="ScheduleChart"
         Height="344"
-        Palette="{x:Bind charts:ChartPalette.Papaya}"
-        SelectionMode="Single"
         AutomationProperties.Name="Conference minutes by track and session"
         Data="{x:Bind Schedule}"
         HoverEffect="DimOthers"
         MaxDepth="2"
         Orientation="Horizontal"
+        Palette="{x:Bind charts:ChartPalette.Papaya}"
+        SelectionMode="Single"
         ValueFormat="0' min'" />
 </Page>

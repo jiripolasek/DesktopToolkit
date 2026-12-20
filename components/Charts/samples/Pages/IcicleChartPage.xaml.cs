@@ -10,8 +10,6 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Pages;
 
 public sealed partial class IcicleChartPage : Page
 {
-    private ChartLabelMode GetLabelMode(bool show) => show ? ChartLabelMode.LabelAndValue : ChartLabelMode.Label;
-
     public IcicleChartPage()
     {
         this.InitializeComponent();
@@ -19,18 +17,18 @@ public sealed partial class IcicleChartPage : Page
         this.ScheduleExample.UseEmbeddedSource(typeof(Examples.IcicleScheduleExample));
         this.Loaded += this.OnFirstLoad;
         this.FolderExample.Xaml = """
-            <StackPanel Spacing="8">
-                <charts:IcicleChart x:Name="Folders" Height="360" Data="{x:Bind FolderData}"
-                    Orientation="Vertical" MaxDepth="3" ValueFormat="0.#' GB'"
-                    IsDrillDownEnabled="True"
-                    AutomationProperties.Name="Workspace folder sizes by hierarchy level">
-                    <charts:IcicleChart.DataLabel>
-                        <charts:ChartLabel Mode="LabelAndValue" />
-                    </charts:IcicleChart.DataLabel>
-                </charts:IcicleChart>
-                <Button Content="Back" Click="OnBack" />
-            </StackPanel>
-            """;
+                                  <StackPanel Spacing="8">
+                                      <charts:IcicleChart x:Name="Folders" Height="360" Data="{x:Bind FolderData}"
+                                          Orientation="Vertical" MaxDepth="3" ValueFormat="0.#' GB'"
+                                          IsDrillDownEnabled="True"
+                                          AutomationProperties.Name="Workspace folder sizes by hierarchy level">
+                                          <charts:IcicleChart.DataLabel>
+                                              <charts:ChartLabel Mode="LabelAndValue" />
+                                          </charts:IcicleChart.DataLabel>
+                                      </charts:IcicleChart>
+                                      <Button Content="Back" Click="OnBack" />
+                                  </StackPanel>
+                                  """;
         this.FolderExample.CSharp = """
                                     public HierarchyChartData FolderData { get; } = new(
                                         new HierarchyChartNode("workspace", "Workspace",
@@ -41,6 +39,11 @@ public sealed partial class IcicleChartPage : Page
                                     private void OnBack(object sender, RoutedEventArgs args) =>
                                         Folders.TryNavigateBack();
                                     """;
+    }
+
+    private ChartLabelMode GetLabelMode(bool show)
+    {
+        return show ? ChartLabelMode.LabelAndValue : ChartLabelMode.Label;
     }
 
     private void OnFirstLoad(object sender, RoutedEventArgs args)

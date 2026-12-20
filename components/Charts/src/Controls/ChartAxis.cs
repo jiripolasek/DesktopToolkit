@@ -12,8 +12,10 @@ public enum ChartGridLineVisibility
 {
     /// <summary>Inherit the chart setting on an axis, or use the default visible grid on a chart.</summary>
     Auto,
+
     /// <summary>Show the grid when the chart's axis presentation permits it.</summary>
     Visible,
+
     /// <summary>Hide the grid.</summary>
     Collapsed,
 }
@@ -34,7 +36,8 @@ public sealed class ChartAxisReferences
         this.Bands = Copy(bands, nameof(bands));
     }
 
-    private static IReadOnlyList<T> Copy<T>(IEnumerable<T>? source, string parameter) where T : class
+    private static IReadOnlyList<T> Copy<T>(IEnumerable<T>? source, string parameter)
+        where T : class
     {
         var items = source?.ToArray() ?? [];
         if (Array.IndexOf(items, null) >= 0)
@@ -49,12 +52,53 @@ public sealed class ChartAxisReferences
 /// <summary>Bindable settings for one axis. Assign the same instance to share updates between charts.</summary>
 public sealed partial class ChartAxis : DependencyObject
 {
-    private readonly List<Subscription> _subscriptions = [];
-    private ChartAxisOptions? _snapshot;
-
     /// <summary>Identifies the <see cref="Minimum"/> dependency property.</summary>
     public static readonly DependencyProperty MinimumProperty = DependencyProperty.Register(
         nameof(Minimum), typeof(double), typeof(ChartAxis), new PropertyMetadata(double.NaN, OnChanged));
+
+    /// <summary>Identifies the <see cref="Maximum"/> dependency property.</summary>
+    public static readonly DependencyProperty MaximumProperty = DependencyProperty.Register(
+        nameof(Maximum), typeof(double), typeof(ChartAxis), new PropertyMetadata(double.NaN, OnChanged));
+
+    /// <summary>Identifies the <see cref="BoundsMode"/> dependency property.</summary>
+    public static readonly DependencyProperty BoundsModeProperty = DependencyProperty.Register(
+        nameof(BoundsMode), typeof(ChartAxisBoundsMode), typeof(ChartAxis), new PropertyMetadata(ChartAxisBoundsMode.Automatic, OnChanged));
+
+    /// <summary>Identifies the <see cref="LabelFormat"/> dependency property.</summary>
+    public static readonly DependencyProperty LabelFormatProperty = DependencyProperty.Register(
+        nameof(LabelFormat), typeof(string), typeof(ChartAxis), new PropertyMetadata(null, OnChanged));
+
+    /// <summary>Identifies the <see cref="LabelOpacity"/> dependency property.</summary>
+    public static readonly DependencyProperty LabelOpacityProperty = DependencyProperty.Register(
+        nameof(LabelOpacity), typeof(double), typeof(ChartAxis), new PropertyMetadata(1d, OnChanged));
+
+    /// <summary>Identifies the <see cref="LabelVisibility"/> dependency property.</summary>
+    public static readonly DependencyProperty LabelVisibilityProperty = DependencyProperty.Register(
+        nameof(LabelVisibility), typeof(Visibility), typeof(ChartAxis), new PropertyMetadata(Visibility.Visible, OnChanged));
+
+    /// <summary>Identifies the <see cref="AxisLineVisibility"/> dependency property.</summary>
+    public static readonly DependencyProperty AxisLineVisibilityProperty = DependencyProperty.Register(
+        nameof(AxisLineVisibility), typeof(Visibility), typeof(ChartAxis), new PropertyMetadata(Visibility.Visible, OnChanged));
+
+    /// <summary>Identifies the <see cref="GridLineVisibility"/> dependency property.</summary>
+    public static readonly DependencyProperty GridLineVisibilityProperty = DependencyProperty.Register(
+        nameof(GridLineVisibility), typeof(ChartGridLineVisibility), typeof(ChartAxis),
+        new PropertyMetadata(ChartGridLineVisibility.Auto, OnChanged));
+
+    /// <summary>Identifies the <see cref="References"/> dependency property.</summary>
+    public static readonly DependencyProperty ReferencesProperty = DependencyProperty.Register(
+        nameof(References), typeof(ChartAxisReferences), typeof(ChartAxis), new PropertyMetadata(null, OnChanged));
+
+    /// <summary>Identifies the <see cref="TickFormatter"/> dependency property.</summary>
+    public static readonly DependencyProperty TickFormatterProperty = DependencyProperty.Register(
+        nameof(TickFormatter), typeof(Func<double, string>), typeof(ChartAxis), new PropertyMetadata(null, OnChanged));
+
+    /// <summary>Identifies the <see cref="TimeTickFormatter"/> dependency property.</summary>
+    public static readonly DependencyProperty TimeTickFormatterProperty = DependencyProperty.Register(
+        nameof(TimeTickFormatter), typeof(Func<DateTimeOffset, string>), typeof(ChartAxis), new PropertyMetadata(null, OnChanged));
+
+    private readonly List<Subscription> _subscriptions = [];
+    private ChartAxisOptions? _snapshot;
 
     /// <summary>The numeric lower bound, or NaN to calculate it automatically.</summary>
     public double Minimum
@@ -63,20 +107,12 @@ public sealed partial class ChartAxis : DependencyObject
         set => this.SetValue(MinimumProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="Maximum"/> dependency property.</summary>
-    public static readonly DependencyProperty MaximumProperty = DependencyProperty.Register(
-        nameof(Maximum), typeof(double), typeof(ChartAxis), new PropertyMetadata(double.NaN, OnChanged));
-
     /// <summary>The numeric upper bound, or NaN to calculate it automatically.</summary>
     public double Maximum
     {
         get => (double)this.GetValue(MaximumProperty);
         set => this.SetValue(MaximumProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="BoundsMode"/> dependency property.</summary>
-    public static readonly DependencyProperty BoundsModeProperty = DependencyProperty.Register(
-        nameof(BoundsMode), typeof(ChartAxisBoundsMode), typeof(ChartAxis), new PropertyMetadata(ChartAxisBoundsMode.Automatic, OnChanged));
 
     /// <summary>The policy for automatic numeric bounds.</summary>
     public ChartAxisBoundsMode BoundsMode
@@ -85,10 +121,6 @@ public sealed partial class ChartAxis : DependencyObject
         set => this.SetValue(BoundsModeProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="LabelFormat"/> dependency property.</summary>
-    public static readonly DependencyProperty LabelFormatProperty = DependencyProperty.Register(
-        nameof(LabelFormat), typeof(string), typeof(ChartAxis), new PropertyMetadata(null, OnChanged));
-
     /// <summary>The axis tick format. Null follows the chart format.</summary>
     public string? LabelFormat
     {
@@ -96,20 +128,12 @@ public sealed partial class ChartAxis : DependencyObject
         set => this.SetValue(LabelFormatProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="LabelOpacity"/> dependency property.</summary>
-    public static readonly DependencyProperty LabelOpacityProperty = DependencyProperty.Register(
-        nameof(LabelOpacity), typeof(double), typeof(ChartAxis), new PropertyMetadata(1d, OnChanged));
-
     /// <summary>Tick label opacity from zero to one.</summary>
     public double LabelOpacity
     {
         get => (double)this.GetValue(LabelOpacityProperty);
         set => this.SetValue(LabelOpacityProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="LabelVisibility"/> dependency property.</summary>
-    public static readonly DependencyProperty LabelVisibilityProperty = DependencyProperty.Register(
-        nameof(LabelVisibility), typeof(Visibility), typeof(ChartAxis), new PropertyMetadata(Visibility.Visible, OnChanged));
 
     /// <summary>Whether the axis displays tick labels.</summary>
     public Visibility LabelVisibility
@@ -119,10 +143,6 @@ public sealed partial class ChartAxis : DependencyObject
         set => this.SetValue(LabelVisibilityProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="AxisLineVisibility"/> dependency property.</summary>
-    public static readonly DependencyProperty AxisLineVisibilityProperty = DependencyProperty.Register(
-        nameof(AxisLineVisibility), typeof(Visibility), typeof(ChartAxis), new PropertyMetadata(Visibility.Visible, OnChanged));
-
     /// <summary>Whether the axis displays its baseline.</summary>
     public Visibility AxisLineVisibility
     {
@@ -131,20 +151,12 @@ public sealed partial class ChartAxis : DependencyObject
         set => this.SetValue(AxisLineVisibilityProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="GridLineVisibility"/> dependency property.</summary>
-    public static readonly DependencyProperty GridLineVisibilityProperty = DependencyProperty.Register(
-        nameof(GridLineVisibility), typeof(ChartGridLineVisibility), typeof(ChartAxis), new PropertyMetadata(ChartGridLineVisibility.Auto, OnChanged));
-
     /// <summary>The grid line override. Auto follows the chart setting.</summary>
     public ChartGridLineVisibility GridLineVisibility
     {
         get => (ChartGridLineVisibility)this.GetValue(GridLineVisibilityProperty);
         set => this.SetValue(GridLineVisibilityProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="References"/> dependency property.</summary>
-    public static readonly DependencyProperty ReferencesProperty = DependencyProperty.Register(
-        nameof(References), typeof(ChartAxisReferences), typeof(ChartAxis), new PropertyMetadata(null, OnChanged));
 
     /// <summary>Gets or sets the reference lines and bands for this axis.</summary>
     public ChartAxisReferences? References
@@ -153,20 +165,12 @@ public sealed partial class ChartAxis : DependencyObject
         set => this.SetValue(ReferencesProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="TickFormatter"/> dependency property.</summary>
-    public static readonly DependencyProperty TickFormatterProperty = DependencyProperty.Register(
-        nameof(TickFormatter), typeof(Func<double, string>), typeof(ChartAxis), new PropertyMetadata(null, OnChanged));
-
     /// <summary>The numeric tick formatter. Null uses the label format.</summary>
     public Func<double, string>? TickFormatter
     {
         get => (Func<double, string>?)this.GetValue(TickFormatterProperty);
         set => this.SetValue(TickFormatterProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="TimeTickFormatter"/> dependency property.</summary>
-    public static readonly DependencyProperty TimeTickFormatterProperty = DependencyProperty.Register(
-        nameof(TimeTickFormatter), typeof(Func<DateTimeOffset, string>), typeof(ChartAxis), new PropertyMetadata(null, OnChanged));
 
     /// <summary>The time tick formatter, which receives absolute UTC timestamps.</summary>
     public Func<DateTimeOffset, string>? TimeTickFormatter
@@ -205,25 +209,27 @@ public sealed partial class ChartAxis : DependencyObject
         };
     }
 
-    private sealed record Subscription(WeakReference<Control> Owner, DependencyProperty Property, Action<Control, DependencyProperty> Refresh);
-
     [WinRT.DynamicWindowsRuntimeCast(typeof(Control))]
-    internal static PropertyMetadata Metadata(Action<Control, DependencyProperty> refresh) => new(null, (sender, args) =>
+    internal static PropertyMetadata Metadata(Action<Control, DependencyProperty> refresh)
     {
-        var owner = (Control)sender;
-        if (args.OldValue is ChartAxis previous)
-        {
-            previous._subscriptions.RemoveAll(s => !s.Owner.TryGetTarget(out var target)
-                || (target == owner && s.Property == args.Property));
-        }
+        return new(
+            null, (sender, args) =>
+            {
+                var owner = (Control)sender;
+                if (args.OldValue is ChartAxis previous)
+                {
+                    previous._subscriptions.RemoveAll(s => !s.Owner.TryGetTarget(out var target)
+                                                           || (target == owner && s.Property == args.Property));
+                }
 
-        if (args.NewValue is ChartAxis current)
-        {
-            current._subscriptions.Add(new(new(owner), args.Property, refresh));
-        }
+                if (args.NewValue is ChartAxis current)
+                {
+                    current._subscriptions.Add(new(new(owner), args.Property, refresh));
+                }
 
-        refresh(owner, args.Property);
-    });
+                refresh(owner, args.Property);
+            });
+    }
 
     private static void OnChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
@@ -241,4 +247,9 @@ public sealed partial class ChartAxis : DependencyObject
             }
         }
     }
+
+    private sealed record Subscription(
+        WeakReference<Control> Owner,
+        DependencyProperty Property,
+        Action<Control, DependencyProperty> Refresh);
 }

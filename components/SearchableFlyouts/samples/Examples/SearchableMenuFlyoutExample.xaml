@@ -6,9 +6,7 @@
     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
         <DropDownButton Content="Document actions">
             <DropDownButton.Flyout>
-                <menus:SearchableMenuFlyout
-                    FilterBoxAutomationName="Find a document action"
-                    FilterPlaceholderText="Search document actions...">
+                <menus:SearchableMenuFlyout FilterBoxAutomationName="Find a document action" FilterPlaceholderText="Search document actions...">
                     <MenuFlyoutItem
                         menus:SearchableMenuFlyout.Keywords="create file"
                         Click="OnAction"

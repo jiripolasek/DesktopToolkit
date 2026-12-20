@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.ChartInteractionsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -7,44 +7,98 @@
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
     <sample:GalleryPageLayout>
         <sample:GalleryPageLayout.Header>
-            <demo:SamplePageHeader
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInteractionsPage" />
+            <demo:SamplePageHeader x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInteractionsPage" />
         </sample:GalleryPageLayout.Header>
         <StackPanel Spacing="24">
-            <sample:ExampleCard
-                x:Name="LinkedExample"
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInteractionsExample">
+            <sample:ExampleCard x:Name="LinkedExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInteractionsExample">
                 <StackPanel Spacing="12">
-                    <Grid x:Name="Views" ColumnDefinitions="*,*" ColumnSpacing="16" RowDefinitions="Auto,Auto" SizeChanged="OnViewsSizeChanged">
+                    <Grid
+                        x:Name="Views"
+                        ColumnDefinitions="*,*"
+                        ColumnSpacing="16"
+                        RowDefinitions="Auto,Auto"
+                        SizeChanged="OnViewsSizeChanged">
                         <StackPanel x:Name="Volume" Spacing="6">
-                            <TextBlock Text="{x:Bind demo:ChartStrings.Get('OptionRequests')}" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                            <charts:BarChart x:Name="Requests" AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionRequestsName')}" Height="218" Maximum="100" />
+                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind demo:ChartStrings.Get('OptionRequests')}" />
+                            <charts:BarChart
+                                x:Name="Requests"
+                                Height="218"
+                                AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionRequestsName')}"
+                                Maximum="100" />
                         </StackPanel>
-                        <StackPanel x:Name="Duration" Grid.Column="1" Spacing="6">
-                            <TextBlock Text="{x:Bind demo:ChartStrings.Get('OptionResponse')}" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                            <charts:LineChart x:Name="Latency" AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionResponseName')}"
-                                              Height="218" IsRangeSelectionEnabled="False" Interpolation="Monotone" ValueFormat="0' ms'" />
+                        <StackPanel
+                            x:Name="Duration"
+                            Grid.Column="1"
+                            Spacing="6">
+                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind demo:ChartStrings.Get('OptionResponse')}" />
+                            <charts:LineChart
+                                x:Name="Latency"
+                                Height="218"
+                                AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionResponseName')}"
+                                Interpolation="Monotone"
+                                IsRangeSelectionEnabled="False"
+                                ValueFormat="0' ms'" />
                         </StackPanel>
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                        <TextBlock x:Name="SelectionDetails" AutomationProperties.LiveSetting="Polite" VerticalAlignment="Center"
-                                   TextWrapping="Wrap" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                        <Button Grid.Column="1" Click="OnRestore" Content="{x:Bind demo:ChartStrings.Get('OptionRestore')}" />
-                        <Button x:Name="ClearSelection" Grid.Column="2" Click="OnClear" Content="{x:Bind demo:ChartStrings.Get('OptionClear')}" />
+                        <TextBlock
+                            x:Name="SelectionDetails"
+                            VerticalAlignment="Center"
+                            AutomationProperties.LiveSetting="Polite"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            TextWrapping="Wrap" />
+                        <Button
+                            Grid.Column="1"
+                            Click="OnRestore"
+                            Content="{x:Bind demo:ChartStrings.Get('OptionRestore')}" />
+                        <Button
+                            x:Name="ClearSelection"
+                            Grid.Column="2"
+                            Click="OnClear"
+                            Content="{x:Bind demo:ChartStrings.Get('OptionClear')}" />
                     </Grid>
                     <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="{x:Bind demo:ChartStrings.Get('OptionInteractionTip')}" />
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="8">
-                        <ComboBox x:Name="SelectUnit" Header="{x:Bind demo:ChartStrings.Get('OptionSelect')}" HorizontalAlignment="Stretch" />
-                        <ComboBox x:Name="SelectionModeBox" Grid.Column="1" Header="{x:Bind demo:ChartStrings.Get('OptionSelectionMode')}" HorizontalAlignment="Stretch" />
-                        <ComboBox x:Name="HoverEffect" Grid.Row="1" Header="{x:Bind demo:ChartStrings.Get('OptionHoverEffect')}" HorizontalAlignment="Stretch" />
-                        <ComboBox x:Name="SelectionEffect" Grid.Row="1" Grid.Column="1" Header="{x:Bind demo:ChartStrings.Get('OptionSelectionEffect')}" HorizontalAlignment="Stretch" />
+                    <Grid
+                        ColumnDefinitions="*,*"
+                        ColumnSpacing="12"
+                        RowDefinitions="Auto,Auto"
+                        RowSpacing="8">
+                        <ComboBox
+                            x:Name="SelectUnit"
+                            HorizontalAlignment="Stretch"
+                            Header="{x:Bind demo:ChartStrings.Get('OptionSelect')}" />
+                        <ComboBox
+                            x:Name="SelectionModeBox"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            Header="{x:Bind demo:ChartStrings.Get('OptionSelectionMode')}" />
+                        <ComboBox
+                            x:Name="HoverEffect"
+                            Grid.Row="1"
+                            HorizontalAlignment="Stretch"
+                            Header="{x:Bind demo:ChartStrings.Get('OptionHoverEffect')}" />
+                        <ComboBox
+                            x:Name="SelectionEffect"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            Header="{x:Bind demo:ChartStrings.Get('OptionSelectionEffect')}" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto">
                         <StackPanel>
-                            <CheckBox x:Name="LinkViews" Content="{x:Bind demo:ChartStrings.Get('OptionLink')}" IsChecked="True" />
-                            <CheckBox x:Name="OutlineSelection" Content="{x:Bind demo:ChartStrings.Get('OptionOutlineSelection')}" IsChecked="True" />
+                            <CheckBox
+                                x:Name="LinkViews"
+                                Content="{x:Bind demo:ChartStrings.Get('OptionLink')}"
+                                IsChecked="True" />
+                            <CheckBox
+                                x:Name="OutlineSelection"
+                                Content="{x:Bind demo:ChartStrings.Get('OptionOutlineSelection')}"
+                                IsChecked="True" />
                         </StackPanel>
-                        <Button Content="{x:Bind demo:ChartStrings.Get('OptionReset')}" Grid.Column="1" Click="OnReset" />
+                        <Button
+                            Grid.Column="1"
+                            Click="OnReset"
+                            Content="{x:Bind demo:ChartStrings.Get('OptionReset')}" />
                     </Grid>
                 </StackPanel>
             </sample:ExampleCard>

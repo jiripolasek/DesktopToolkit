@@ -26,13 +26,17 @@ public sealed partial class BreadcrumbMenuButton : Button
         this._openMenu = menu;
         if (wasOpen != (menu is not null) && FrameworkElementAutomationPeer.FromElement(this) is Peer peer)
         {
-            peer.RaisePropertyChangedEvent(ExpandCollapsePatternIdentifiers.ExpandCollapseStateProperty,
+            peer.RaisePropertyChangedEvent(
+                ExpandCollapsePatternIdentifiers.ExpandCollapseStateProperty,
                 wasOpen ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed, peer.ExpandCollapseState);
         }
     }
 
     /// <inheritdoc />
-    protected override AutomationPeer OnCreateAutomationPeer() => new Peer(this);
+    protected override AutomationPeer OnCreateAutomationPeer()
+    {
+        return new Peer(this);
+    }
 
     private sealed partial class Peer(BreadcrumbMenuButton button) : ButtonAutomationPeer(button), IExpandCollapseProvider
     {
@@ -47,9 +51,14 @@ public sealed partial class BreadcrumbMenuButton : Button
             }
         }
 
-        public void Collapse() => button._openMenu?.Hide();
+        public void Collapse()
+        {
+            button._openMenu?.Hide();
+        }
 
-        protected override object GetPatternCore(PatternInterface patternInterface) =>
-            patternInterface == PatternInterface.ExpandCollapse ? this : base.GetPatternCore(patternInterface);
+        protected override object GetPatternCore(PatternInterface patternInterface)
+        {
+            return patternInterface == PatternInterface.ExpandCollapse ? this : base.GetPatternCore(patternInterface);
+        }
     }
 }

@@ -16,6 +16,9 @@ public sealed partial class ChartLabelsExample : Page
     public static readonly DependencyProperty LabelPositionProperty = DependencyProperty.Register(
         nameof(LabelPosition), typeof(ChartLabelPosition), typeof(ChartLabelsExample), new PropertyMetadata(ChartLabelPosition.Auto));
 
+    public static readonly DependencyProperty LatencyLimitProperty = DependencyProperty.Register(
+        nameof(LatencyLimit), typeof(double), typeof(ChartLabelsExample), new PropertyMetadata(100d));
+
     public ChartLabelMode LabelMode
     {
         get => (ChartLabelMode)this.GetValue(LabelModeProperty);
@@ -28,17 +31,13 @@ public sealed partial class ChartLabelsExample : Page
         set => this.SetValue(LabelPositionProperty, value);
     }
 
-    public static readonly DependencyProperty LatencyLimitProperty = DependencyProperty.Register(
-        nameof(LatencyLimit), typeof(double), typeof(ChartLabelsExample), new PropertyMetadata(100d));
-
     public double LatencyLimit
     {
         get => (double)this.GetValue(LatencyLimitProperty);
         set => this.SetValue(LatencyLimitProperty, value);
     }
 
-    public ChartValueFormatter FlagSlowRequest { get; } = static (point, text) =>
-        point.Context.Value > 60 ? text + " !" : null;
+    public ChartValueFormatter FlagSlowRequest { get; } = static (point, text) => point.Context.Value > 60 ? text + " !" : null;
 
     public ChartLabelsExample()
     {

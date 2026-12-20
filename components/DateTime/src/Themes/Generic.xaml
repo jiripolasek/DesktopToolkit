@@ -5,12 +5,24 @@
     xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-            <SolidColorBrush x:Key="CalendarDateRangePickerRangeHighlightBrush" Opacity="0.22" Color="{ThemeResource SystemAccentColor}" />
-            <SolidColorBrush x:Key="CalendarDateRangePickerRangeEndpointBrush" Opacity="0.48" Color="{ThemeResource SystemAccentColor}" />
+            <SolidColorBrush
+                x:Key="CalendarDateRangePickerRangeHighlightBrush"
+                Opacity="0.22"
+                Color="{ThemeResource SystemAccentColor}" />
+            <SolidColorBrush
+                x:Key="CalendarDateRangePickerRangeEndpointBrush"
+                Opacity="0.48"
+                Color="{ThemeResource SystemAccentColor}" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-            <SolidColorBrush x:Key="CalendarDateRangePickerRangeHighlightBrush" Opacity="0.22" Color="{ThemeResource SystemAccentColor}" />
-            <SolidColorBrush x:Key="CalendarDateRangePickerRangeEndpointBrush" Opacity="0.48" Color="{ThemeResource SystemAccentColor}" />
+            <SolidColorBrush
+                x:Key="CalendarDateRangePickerRangeHighlightBrush"
+                Opacity="0.22"
+                Color="{ThemeResource SystemAccentColor}" />
+            <SolidColorBrush
+                x:Key="CalendarDateRangePickerRangeEndpointBrush"
+                Opacity="0.48"
+                Color="{ThemeResource SystemAccentColor}" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
             <LinearGradientBrush x:Key="CalendarDateRangePickerRangeHighlightBrush" StartPoint="0,0" EndPoint="0,1">
@@ -42,23 +54,6 @@
             <Setter.Value>
                 <ControlTemplate TargetType="controls:CalendarDateRangePicker">
                     <StackPanel Spacing="8">
-                        <VisualStateManager.VisualStateGroups>
-                            <VisualStateGroup x:Name="SelectionStates">
-                                <VisualState x:Name="Unselected">
-                                    <VisualState.Setters>
-                                        <Setter Target="PART_Button.ContentTemplate">
-                                            <Setter.Value>
-                                                <DataTemplate>
-                                                    <TextBlock Foreground="{ThemeResource ComboBoxPlaceHolderForeground}" Text="{Binding}" />
-                                                </DataTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </VisualState.Setters>
-                                </VisualState>
-                                <VisualState x:Name="UnselectedDisabled" />
-                                <VisualState x:Name="Selected" />
-                            </VisualStateGroup>
-                        </VisualStateManager.VisualStateGroups>
                         <TextBlock
                             x:Name="PART_Header"
                             LineHeight="20"
@@ -144,6 +139,23 @@
                                 </Flyout>
                             </DropDownButton.Flyout>
                         </DropDownButton>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="SelectionStates">
+                                <VisualState x:Name="Unselected">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_Button.ContentTemplate">
+                                            <Setter.Value>
+                                                <DataTemplate>
+                                                    <TextBlock Foreground="{ThemeResource ComboBoxPlaceHolderForeground}" Text="{Binding}" />
+                                                </DataTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="UnselectedDisabled" />
+                                <VisualState x:Name="Selected" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
                     </StackPanel>
                 </ControlTemplate>
             </Setter.Value>

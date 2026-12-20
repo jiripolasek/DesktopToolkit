@@ -13,8 +13,8 @@ public sealed partial class BreadcrumbOverflowExample : Page
         this.InitializeComponent();
         this.Trail.ItemsSource = new BreadcrumbItem[]
         {
-            new("Home"), new("Projects"), new("Toolkit"), new("Components"),
-            new("Navigation"), new("Samples"), new("Assets"), new("Icons"),
+            new("Home"), new("Projects"), new("Toolkit"), new("Components"), new("Navigation"), new("Samples"), new("Assets"),
+            new("Icons"),
         };
     }
 

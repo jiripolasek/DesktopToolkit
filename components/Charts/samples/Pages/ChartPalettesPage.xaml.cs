@@ -22,10 +22,10 @@ public sealed partial class ChartPalettesPage : Page
     private readonly List<(Grid Panel, Control Second, TextBlock FirstName, TextBlock SecondName)> _pairs = [];
     private readonly List<(Control Chart, string Title)> _first = [];
     private readonly List<(Control Chart, string Title)> _second = [];
+    private readonly Color[] _accents = [Color.FromArgb(255, 96, 74, 206), Color.FromArgb(255, 96, 74, 206)];
     private Control? _selectedChart;
     private bool? _stacked;
     private bool _syncing;
-    private readonly Color[] _accents = [Color.FromArgb(255, 96, 74, 206), Color.FromArgb(255, 96, 74, 206)];
 
     public ChartPalettesPage()
     {
@@ -37,13 +37,17 @@ public sealed partial class ChartPalettesPage : Page
         this.HoverEffect.ItemsSource = this.SelectionEffect.ItemsSource = ChartSampleOptions.Effects;
         this.HoverEffect.SelectedIndex = this.SelectionEffect.SelectedIndex = (int)ChartHighlightEffect.DimOthers;
         this.SelectionModeBox.ItemsSource = ChartSampleOptions.SelectionModes;
-        this.MarkerShapeBox.ItemsSource = ChartSampleOptions.Names("OptionDefault", "OptionCircle", "OptionSquare", "OptionDiamond", "OptionTriangle");
+        this.MarkerShapeBox.ItemsSource = ChartSampleOptions.Names(
+            "OptionDefault", "OptionCircle", "OptionSquare", "OptionDiamond", "OptionTriangle");
         this.SelectionModeBox.SelectedIndex = this.MarkerShapeBox.SelectedIndex = this.ScatterDrag.SelectedIndex = 0;
         this.CreateExamples();
         this.SampleLayout.PageHeader.SetExampleList(
             this.SampleLayout.Scroll, this._first.Select(item => item.Title).ToArray(), index => this.Examples.Children[index]);
         this.UpdateInteractions();
-        foreach (var picker in new[] { this.HoverEffect, this.SelectionEffect, this.SelectionModeBox, this.ScatterDrag, this.MarkerShapeBox })
+        foreach (var picker in new[]
+                 {
+                     this.HoverEffect, this.SelectionEffect, this.SelectionModeBox, this.ScatterDrag, this.MarkerShapeBox
+                 })
         {
             picker.SelectionChanged += this.OnInteractionChanged;
         }
@@ -57,6 +61,7 @@ public sealed partial class ChartPalettesPage : Page
             option.Checked += this.OnInteractionChanged;
             option.Unchecked += this.OnInteractionChanged;
         }
+
         this.UpdatePalettes();
         this.Loaded += (_, _) => this.UpdatePalettes();
         this.FirstPalette.SelectionChanged += (_, _) => this.ApplyPalette(this.FirstPalette, this.FirstColors, this._first);
@@ -70,35 +75,58 @@ public sealed partial class ChartPalettesPage : Page
 
     private void CreateExamples()
     {
-        var visitors = new BarChartData(["Mon", "Tue", "Wed", "Thu", "Fri"],
-            [new("Desktop", [56, 76, 62, 94, 72]) { Key = "desktop" }, new("Mobile", [37, 57, 84, 64, 86]) { Key = "mobile" },
-             new("Tablet", [24, 38, 42, 33, 54]) { Key = "tablet" }], ["mon", "tue", "wed", "thu", "fri"]);
+        var visitors = new BarChartData(
+            ["Mon", "Tue", "Wed", "Thu", "Fri"], [
+                new("Desktop", [56, 76, 62, 94, 72]) { Key = "desktop" }, new("Mobile", [37, 57, 84, 64, 86]) { Key = "mobile" },
+                new("Tablet", [24, 38, 42, 33, 54]) { Key = "tablet" }
+            ], ["mon", "tue", "wed", "thu", "fri"]);
         this.AddPair("BarChartPage.Title", 190, () => new BarChart { Data = visitors, Maximum = 100 });
 
-        var trends = new LineChartData([
+        var trends = new LineChartData(
+        [
             Trend("Desktop", "desktop", [38, 51, 47, 66, 72]),
             Trend("Mobile", "mobile", [24, 32, 40, 38, 52]),
-            Trend("Tablet", "tablet", [15, 22, 19, 29, 34])]);
-        LineChartSeries Trend(string name, string key, double[] values) =>
-            new(name, values.Select((value, i) => new LineChartPoint(i + 1, value) { Key = visitors.CategoryKeys![i] }).ToArray()) { Key = key };
-        this.AddPair("LineChartPage.Title", 200, () => new LineChart
-        {
-            Data = trends, AreaFillMode = ChartAreaFillMode.Zero, Interpolation = LineChartInterpolation.Monotone,
-            XAxis = new ChartAxisOptions(1, 5)
-            {
-                TickFormatter = value => value == (int)value && value is >= 1 and <= 5 ? visitors.Categories[(int)value - 1] : string.Empty,
-            },
-        });
-        var hourly = LineChartPage.CreateRequestData(includeGaps: false);
-        this.AddPair("LineChartStackedExample.Header", 214, () => new LineChart
-        {
-            Data = hourly, Interpolation = LineChartInterpolation.Monotone, Mode = LineChartMode.StackedArea, XValueFormat = "HH:mm",
-        });
+            Trend("Tablet", "tablet", [15, 22, 19, 29, 34])
+        ]);
 
-        var folders = new HierarchyChartData(new HierarchyChartNode("disk", "Disk",
-            new("apps", "Apps", new("work", "Work", 26), new("games", "Games", 19)),
-            new("media", "Media", new("video", "Video", 18), new("audio", "Audio", 12)),
-            new("files", "Files", new("docs", "Docs", 16), new("other", "Other", 9))));
+        LineChartSeries Trend(string name, string key, double[] values)
+        {
+            return new(
+                name, values.Select((value, i) => new LineChartPoint(i + 1, value) { Key = visitors.CategoryKeys![i] }).ToArray())
+            {
+                Key = key
+            };
+        }
+
+        this.AddPair(
+            "LineChartPage.Title", 200,
+            () => new LineChart
+            {
+                Data = trends,
+                AreaFillMode = ChartAreaFillMode.Zero,
+                Interpolation = LineChartInterpolation.Monotone,
+                XAxis = new ChartAxisOptions(1, 5)
+                {
+                    TickFormatter = value =>
+                        value == (int)value && value is >= 1 and <= 5 ? visitors.Categories[(int)value - 1] : string.Empty,
+                },
+            });
+        var hourly = LineChartPage.CreateRequestData(includeGaps: false);
+        this.AddPair(
+            "LineChartStackedExample.Header", 214,
+            () => new LineChart
+            {
+                Data = hourly,
+                Interpolation = LineChartInterpolation.Monotone,
+                Mode = LineChartMode.StackedArea,
+                XValueFormat = "HH:mm",
+            });
+
+        var folders = new HierarchyChartData(
+            new HierarchyChartNode(
+                "disk", "Disk", new("apps", "Apps", new("work", "Work", 26), new("games", "Games", 19)),
+                new("media", "Media", new("video", "Video", 18), new("audio", "Audio", 12)),
+                new("files", "Files", new("docs", "Docs", 16), new("other", "Other", 9))));
         this.AddPair("TreemapChartPage.Title", 220, () => new TreemapChart { Data = folders, TileCornerRadius = 5 });
         this.AddPair("IcicleChartPage.Title", 180, () => new IcicleChart { Data = folders });
         this.AddPair("SunburstChartPage.Title", 280, () => new SunburstChart { Data = folders });
@@ -107,16 +135,22 @@ public sealed partial class ChartPalettesPage : Page
         this.AddPair("FunnelChartPage.Title", 174, () => new FunnelChart { Data = stages, StageCornerRadius = 5, StageSpacing = 4 });
 
         var storage = CreateStorage(null);
-        this.AddPair("DoughnutGraphPage.Title", 220, () => new DoughnutGraph { Data = storage, ShowLegend = true, RingThickness = 28, SelectedOffset = 10 });
-        this.AddPair("DoughnutGraphPieExample.Header", 220, () => new DoughnutGraph
-        {
-            Data = storage, ShowLegend = true, Mode = DoughnutGraphMode.Pie, SelectedOffset = 10,
-        });
+        this.AddPair(
+            "DoughnutGraphPage.Title", 220,
+            () => new DoughnutGraph { Data = storage, ShowLegend = true, RingThickness = 28, SelectedOffset = 10 });
+        this.AddPair(
+            "DoughnutGraphPieExample.Header", 220,
+            () => new DoughnutGraph
+            {
+                Data = storage, ShowLegend = true, Mode = DoughnutGraphMode.Pie, SelectedOffset = 10,
+            });
 
-        var requests = new ScatterChartData([
+        var requests = new ScatterChartData(
+        [
             new("Desktop", [new(8, 24), new(12, 14), new(16, 29), new(28, 37), new(32, 30), new(44, 49), new(52, 33)]),
             new("Mobile", [new(4, 38), new(10, 54), new(18, 49), new(26, 73), new(34, 55), new(44, 69), new(60, 74)]),
-            new("Tablet", [new(6, 70), new(12, 62), new(16, 84), new(28, 89), new(36, 76), new(48, 94), new(56, 86)])]);
+            new("Tablet", [new(6, 70), new(12, 62), new(16, 84), new(28, 89), new(36, 76), new(48, 94), new(56, 86)])
+        ]);
         this.AddPair("ScatterChartPage.Title", 200, () => new ScatterChart { Data = requests });
 
         var scores = new SpiderChartData(
@@ -125,36 +159,61 @@ public sealed partial class ChartPalettesPage : Page
         this.AddPair("SpiderChartPage.Title", 260, () => new SpiderChart { Data = scores });
 
         var paths = new SankeyChartData(
-            [new("web", "Web"), new("app", "App"), new("email", "Email"), new("store", "Store"), new("help", "Help")],
-            [new("web", "store", 42), new("web", "help", 14), new("app", "store", 28), new("app", "help", 12),
-             new("email", "store", 8), new("email", "help", 19)]);
+            [new("web", "Web"), new("app", "App"), new("email", "Email"), new("store", "Store"), new("help", "Help")], [
+                new("web", "store", 42), new("web", "help", 14), new("app", "store", 28), new("app", "help", 12),
+                new("email", "store", 8), new("email", "help", 19)
+            ]);
         this.AddPair("SankeyChartPage.Title", 220, () => new SankeyChart { Data = paths });
 
         var activity = new HeatmapChartData(
-            new double?[,] { { 42, 38, 56, 61, 40, 26 }, { 48, 51, 72, 47, 39, 31 }, { 21, 25, 42, 77, 64, 39 }, { 39, 67, 73, 51, 48, 20 } },
-            ["East", "West", "North", "South"], ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
+            new double?[,]
+            {
+                { 42, 38, 56, 61, 40, 26 }, { 48, 51, 72, 47, 39, 31 }, { 21, 25, 42, 77, 64, 39 }, { 39, 67, 73, 51, 48, 20 }
+            }, ["East", "West", "North", "South"], ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
         this.AddPair("HeatmapChartPage.Title", 190, () => new HeatmapChart { Data = activity, ShowLegend = true });
-        this.AddPair("VerticalUsageBarPage.Title", 92, () => new VerticalUsageBar
-        {
-            Orientation = Orientation.Horizontal, Maximum = 100, Value = 84, ShowLegend = true, SegmentGap = 2,
-            Data = new VerticalUsageBarData(
-                [new("Apps", new SolidColorBrush(SamplePalette.Blue)), new("Media", new SolidColorBrush(SamplePalette.Purple)),
-                 new("Files", new SolidColorBrush(SamplePalette.Teal))], [39, 28, 17]),
-        });
-        this.AddPair("RadialGaugePage.Title", 194, () => new RadialGauge
-        {
-            Maximum = 100, Value = 76, StartAngle = 135, SweepAngle = 270, ArcThickness = 16,
-            CenterContentPosition = ChartLabelPosition.Center, IndicatorColorMode = GaugeIndicatorColorMode.ActiveBand, ValueFormat = "0'%'",
-            BandsSource = [new(0, 35, SamplePalette.Blue, "Low"), new(35, 65, SamplePalette.Purple, "Medium"),
-                new(65, 100, SamplePalette.Teal, "High")],
-        });
+        this.AddPair(
+            "VerticalUsageBarPage.Title", 92, () => new VerticalUsageBar
+            {
+                Orientation = Orientation.Horizontal,
+                Maximum = 100,
+                Value = 84,
+                ShowLegend = true,
+                SegmentGap = 2,
+                Data = new VerticalUsageBarData(
+                [
+                    new("Apps", new SolidColorBrush(SamplePalette.Blue)), new("Media", new SolidColorBrush(SamplePalette.Purple)),
+                    new("Files", new SolidColorBrush(SamplePalette.Teal))
+                ], [39, 28, 17]),
+            });
+        this.AddPair(
+            "RadialGaugePage.Title", 194, () => new RadialGauge
+            {
+                Maximum = 100,
+                Value = 76,
+                StartAngle = 135,
+                SweepAngle = 270,
+                ArcThickness = 16,
+                CenterContentPosition = ChartLabelPosition.Center,
+                IndicatorColorMode = GaugeIndicatorColorMode.ActiveBand,
+                ValueFormat = "0'%'",
+                BandsSource =
+                [
+                    new(0, 35, SamplePalette.Blue, "Low"), new(35, 65, SamplePalette.Purple, "Medium"),
+                    new(65, 100, SamplePalette.Teal, "High")
+                ],
+            });
         var now = DateTimeOffset.UtcNow;
         this.AddPair("LiveAreaGraphPage.Title", 180, () => CreateLiveGraph(now));
     }
 
-    private static DoughnutGraphData CreateStorage(ChartAppearance? media) => new(
-        [new("Apps", SamplePalette.Blue) { Key = "apps" }, new("Media", SamplePalette.Purple) { Key = "media", Appearance = media },
-         new("Files", SamplePalette.Teal) { Key = "files" }], [45, 30, 25]);
+    private static DoughnutGraphData CreateStorage(ChartAppearance? media)
+    {
+        return new(
+        [
+            new("Apps", SamplePalette.Blue) { Key = "apps" }, new("Media", SamplePalette.Purple) { Key = "media", Appearance = media },
+            new("Files", SamplePalette.Teal) { Key = "files" }
+        ], [45, 30, 25]);
+    }
 
     private static LiveAreaGraph CreateLiveGraph(DateTimeOffset now)
     {
@@ -169,10 +228,9 @@ public sealed partial class ChartPalettesPage : Page
         };
         for (var t = -61d; t <= 0; t += 0.25)
         {
-            graph.AppendSample(now.AddSeconds(t),
-                72 + 11 * Math.Sin(t * 0.25) + 6 * Math.Cos(t * 0.53),
-                44 + 9 * Math.Cos(t * 0.3) + 4 * Math.Sin(t * 0.7),
-                20 + 6 * Math.Sin(t * 0.38) + 3 * Math.Cos(t * 0.82));
+            graph.AppendSample(
+                now.AddSeconds(t), 72 + 11 * Math.Sin(t * 0.25) + 6 * Math.Cos(t * 0.53),
+                44 + 9 * Math.Cos(t * 0.3) + 4 * Math.Sin(t * 0.7), 20 + 6 * Math.Sin(t * 0.38) + 3 * Math.Cos(t * 0.82));
         }
 
         graph.IsPaused = true;
@@ -189,6 +247,7 @@ public sealed partial class ChartPalettesPage : Page
         {
             pair.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         }
+
         var row = new StackPanel { Spacing = 8, Children = { heading, pair } };
         AddChart(this._first, 0);
         var second = AddChart(this._second, 1);
@@ -203,7 +262,8 @@ public sealed partial class ChartPalettesPage : Page
                 Margin = new Thickness(0, labelRow == 0 ? 0 : 12, 0, 6),
                 Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
             };
-            label.SetBinding(TextBlock.TextProperty, new Microsoft.UI.Xaml.Data.Binding { Source = picker, Path = new PropertyPath("SelectedItem") });
+            label.SetBinding(
+                TextBlock.TextProperty, new Microsoft.UI.Xaml.Data.Binding { Source = picker, Path = new PropertyPath("SelectedItem") });
             Grid.SetRow(label, labelRow);
             pair.Children.Add(label);
             return label;
@@ -292,7 +352,10 @@ public sealed partial class ChartPalettesPage : Page
         this.UpdateInteractions();
     }
 
-    private void OnOpenInteractions(object sender, RoutedEventArgs args) => this.Frame?.Navigate(typeof(ChartInteractionsPage));
+    private void OnOpenInteractions(object sender, RoutedEventArgs args)
+    {
+        this.Frame?.Navigate(typeof(ChartInteractionsPage));
+    }
 
     private void OnShowCode(object sender, RoutedEventArgs args)
     {
@@ -304,18 +367,20 @@ public sealed partial class ChartPalettesPage : Page
     internal string GetPaletteCode()
     {
         return $"firstChart.Palette = {Expression(this.FirstPalette, 0)};\n"
-            + $"secondChart.Palette = {Expression(this.SecondPalette, 1)};";
+               + $"secondChart.Palette = {Expression(this.SecondPalette, 1)};";
 
         string Expression(ComboBox picker, int column)
         {
             var color = this._accents[column];
             var name = picker.SelectedIndex == ChartSampleOptions.Palettes.Length
-                ? null : ChartSampleOptions.Palettes[Math.Max(0, picker.SelectedIndex)].Name;
+                ? null
+                : ChartSampleOptions.Palettes[Math.Max(0, picker.SelectedIndex)].Name;
             return name switch
             {
                 null => $"ChartPalette.CreateGradientFromAccent(Windows.UI.Color.FromArgb(255, {color.R}, {color.G}, {color.B}), 3)",
                 nameof(ChartPalette.CreateFromAccent) => "ChartPalette.CreateFromAccent(Windows.UI.Color.FromArgb(255, 96, 74, 206), 6)",
-                nameof(ChartPalette.CreateGradientFromAccent) => "ChartPalette.CreateGradientFromAccent(Windows.UI.Color.FromArgb(255, 96, 74, 206), 6)",
+                nameof(ChartPalette.CreateGradientFromAccent) =>
+                    "ChartPalette.CreateGradientFromAccent(Windows.UI.Color.FromArgb(255, 96, 74, 206), 6)",
                 _ => $"ChartPalette.{name}",
             };
         }
@@ -326,7 +391,8 @@ public sealed partial class ChartPalettesPage : Page
         var data = new DataPackage();
         data.SetText(this.PaletteCode.Text);
         this.CopyCode.Content = Clipboard.SetContentWithOptions(data, new ClipboardContentOptions())
-            ? ChartStrings.Get("Copied") : ChartStrings.Get("CopyFailed");
+            ? ChartStrings.Get("Copied")
+            : ChartStrings.Get("CopyFailed");
     }
 
     private void OnReset(object sender, RoutedEventArgs args)
@@ -381,8 +447,9 @@ public sealed partial class ChartPalettesPage : Page
         };
         foreach (var (chart, _) in this._first.Concat(this._second))
         {
-            var points = select && this.SelectPoints.IsChecked == true && chart is BarChart or LineChart or ScatterChart or HeatmapChart
-                or TreemapChart or IcicleChart or SunburstChart;
+            var points = select
+                         && this.SelectPoints.IsChecked == true
+                         && chart is BarChart or LineChart or ScatterChart or HeatmapChart or TreemapChart or IcicleChart or SunburstChart;
             var dragSelect = select && chart is ScatterChart && this.ScatterDrag.SelectedIndex == 2;
             var mode = this.SelectionModeBox.SelectedIndex switch
             {
@@ -393,7 +460,9 @@ public sealed partial class ChartPalettesPage : Page
             ChartMotion.SetMode(chart, this.ReduceMotion.IsChecked == true ? ChartAnimationMode.Never : ChartAnimationMode.System);
             if (chart is CartesianChartBase cartesian)
             {
-                cartesian.LegendTapAction = this.ToggleVisibility.IsChecked == true ? ChartLegendTapAction.ToggleVisibility : ChartLegendTapAction.Auto;
+                cartesian.LegendTapAction = this.ToggleVisibility.IsChecked == true
+                    ? ChartLegendTapAction.ToggleVisibility
+                    : ChartLegendTapAction.Auto;
             }
 
             if (chart is ScatterChart scatter)
@@ -404,7 +473,9 @@ public sealed partial class ChartPalettesPage : Page
 
             if (chart is RadialGauge gauge)
             {
-                gauge.BandPlacement = this.ThresholdTracks.IsChecked == true ? RadialGaugeBandPlacement.Track : RadialGaugeBandPlacement.Inner;
+                gauge.BandPlacement = this.ThresholdTracks.IsChecked == true
+                    ? RadialGaugeBandPlacement.Track
+                    : RadialGaugeBandPlacement.Inner;
             }
 
             var appearance = chart is ScatterChart or LineChart or BarChart ? markerAppearance : borders ? Contrast : null;
@@ -418,11 +489,13 @@ public sealed partial class ChartPalettesPage : Page
             {
                 ChartSelection.SetUnit(chart, unit);
             }
+
             var preview = hover ? (ChartHighlightEffect)this.HoverEffect.SelectedIndex : ChartHighlightEffect.None;
             ChartSelection.SetHoverEffect(chart, preview);
             ChartLegend.SetHoverEffect(chart, preview);
             var effect = points ? ChartSelectionEffect.None : (ChartSelectionEffect)this.SelectionEffect.SelectedIndex;
-            ChartSelection.SetSelectionEffect(chart, this.OutlineSelection.IsChecked == true ? effect | ChartSelectionEffect.Outline : effect);
+            ChartSelection.SetSelectionEffect(
+                chart, this.OutlineSelection.IsChecked == true ? effect | ChartSelectionEffect.Outline : effect);
             ChartPalette.SetOutlineThickness(chart, borders && ChartPalette.GetFillMode(chart) != ChartFillMode.OutlineOnly ? 1 : 2);
             ChartSelection.SetMode(chart, select ? mode : ListViewSelectionMode.None);
         }
@@ -446,14 +519,46 @@ public sealed partial class ChartPalettesPage : Page
         }
 
         var settings = new List<string>();
-        if (this.FirstOutline.IsChecked == true || this.SecondOutline.IsChecked == true) settings.Add(ChartStrings.Get("OptionOutlines"));
-        if (this.MixFills.IsChecked == true) settings.Add(ChartStrings.Get("OptionMixed"));
-        if (this.ContrastBorders.IsChecked == true) settings.Add(ChartStrings.Get("OptionBorders"));
-        if (this.ValueLabels.IsChecked == true) settings.Add(ChartStrings.Get("OptionLabels"));
-        if (this.MarkerShapeBox.SelectedIndex > 0) settings.Add(ChartStrings.Format("OptionShape", (string)this.MarkerShapeBox.SelectedItem));
-        if (this.ThresholdTracks.IsChecked == true) settings.Add(ChartStrings.Get("OptionBands"));
-        if (this.ReduceMotion.IsChecked == true) settings.Add(ChartStrings.Get("OptionNoMotion"));
-        if (this.SelectSeries.IsChecked != true) settings.Add(ChartStrings.Get("OptionNoSelection"));
+        if (this.FirstOutline.IsChecked == true || this.SecondOutline.IsChecked == true)
+        {
+            settings.Add(ChartStrings.Get("OptionOutlines"));
+        }
+
+        if (this.MixFills.IsChecked == true)
+        {
+            settings.Add(ChartStrings.Get("OptionMixed"));
+        }
+
+        if (this.ContrastBorders.IsChecked == true)
+        {
+            settings.Add(ChartStrings.Get("OptionBorders"));
+        }
+
+        if (this.ValueLabels.IsChecked == true)
+        {
+            settings.Add(ChartStrings.Get("OptionLabels"));
+        }
+
+        if (this.MarkerShapeBox.SelectedIndex > 0)
+        {
+            settings.Add(ChartStrings.Format("OptionShape", (string)this.MarkerShapeBox.SelectedItem));
+        }
+
+        if (this.ThresholdTracks.IsChecked == true)
+        {
+            settings.Add(ChartStrings.Get("OptionBands"));
+        }
+
+        if (this.ReduceMotion.IsChecked == true)
+        {
+            settings.Add(ChartStrings.Get("OptionNoMotion"));
+        }
+
+        if (this.SelectSeries.IsChecked != true)
+        {
+            settings.Add(ChartStrings.Get("OptionNoSelection"));
+        }
+
         this.SelectionDetails.Text = settings.Count > 0 ? string.Join("  /  ", settings) : ChartStrings.Get("OptionChooseColor");
         ToolTipService.SetToolTip(this.SelectionDetails, this.SelectionDetails.Text);
     }
@@ -512,25 +617,34 @@ public sealed partial class ChartPalettesPage : Page
     {
         return chart switch
         {
-            BarChart bar => $"{bar.Data!.Series[index].Name}  /  {ChartStrings.Format("OptionTotal", bar.Data.Series[index].Values.Sum()?.ToString("N0") ?? string.Empty)}",
-            LineChart line => $"{line.Data!.Series[index].Name}  /  {ChartStrings.Format("OptionPeak", line.Data.Series[index].Points.Max(point => point.Y)?.ToString("N0") ?? string.Empty)}",
+            BarChart bar =>
+                $"{bar.Data!.Series[index].Name}  /  {ChartStrings.Format("OptionTotal", bar.Data.Series[index].Values.Sum()?.ToString("N0") ?? string.Empty)}",
+            LineChart line =>
+                $"{line.Data!.Series[index].Name}  /  {ChartStrings.Format("OptionPeak", line.Data.Series[index].Points.Max(point => point.Y)?.ToString("N0") ?? string.Empty)}",
             TreemapChart tree => Branch(tree.Data!.Root.Children[index]),
             IcicleChart icicle => Branch(icicle.Data!.Root.Children[index]),
             SunburstChart sunburst => Branch(sunburst.Data!.Root.Children[index]),
             FunnelChart funnel => $"{funnel.Data!.Stages[index].Label}  /  {funnel.Data.Stages[index].Value:N0}",
             DoughnutGraph pie => $"{pie.Data!.Series[index].Name}  /  {pie.Data.Values[index]:N0}%",
-            ScatterChart scatter => $"{scatter.Data!.Series[index].Name}  /  {ChartStrings.Format("OptionSamples", scatter.Data.Series[index].Points.Count.ToString())}",
-            SpiderChart spider => $"{spider.Data!.Series[index].Name}  /  {ChartStrings.Format("OptionAverage", spider.Data.Series[index].Values.Average()?.ToString("N1") ?? string.Empty)}",
+            ScatterChart scatter =>
+                $"{scatter.Data!.Series[index].Name}  /  {ChartStrings.Format("OptionSamples", scatter.Data.Series[index].Points.Count.ToString())}",
+            SpiderChart spider =>
+                $"{spider.Data!.Series[index].Name}  /  {ChartStrings.Format("OptionAverage", spider.Data.Series[index].Values.Average()?.ToString("N1") ?? string.Empty)}",
             SankeyChart sankey => sankey.Data!.Nodes[index].Label,
-            HeatmapChart heatmap => $"{heatmap.Data!.RowLabels[index]}  /  {ChartStrings.Format("OptionDays", heatmap.Data.ColumnCount.ToString())}",
+            HeatmapChart heatmap =>
+                $"{heatmap.Data!.RowLabels[index]}  /  {ChartStrings.Format("OptionDays", heatmap.Data.ColumnCount.ToString())}",
             VerticalUsageBar meter => $"{meter.Data!.Series[index].Name}  /  {meter.Data.Values[index]:N0}%",
-            RadialGauge gauge when index > 0 => $"{gauge.Bands[index - 1].Label}  /  {gauge.Bands[index - 1].Minimum}-{gauge.Bands[index - 1].Maximum}%",
+            RadialGauge gauge when index > 0 =>
+                $"{gauge.Bands[index - 1].Label}  /  {gauge.Bands[index - 1].Minimum}-{gauge.Bands[index - 1].Maximum}%",
             RadialGauge gauge => $"{gauge.Value:N0}%",
             LiveAreaGraph live => live.Series[index].Name,
             _ => string.Empty,
         };
 
-        static string Branch(HierarchyChartNode node) => $"{node.Label}  /  {node.Value:N0}  /  {ChartStrings.Format("OptionFolders", node.Children.Count.ToString())}";
+        static string Branch(HierarchyChartNode node)
+        {
+            return $"{node.Label}  /  {node.Value:N0}  /  {ChartStrings.Format("OptionFolders", node.Children.Count.ToString())}";
+        }
     }
 
     private void UpdatePalettes()
@@ -603,8 +717,8 @@ public sealed partial class ChartPalettesPage : Page
             ? ChartPalette.CreateGradientFromAccent(this._accents[picker == this.FirstPalette ? 0 : 1], 3)
             : ChartSampleOptions.Palettes[picker.SelectedIndex].Colors ?? ChartPalette.Default;
         var first = picker == this.FirstPalette;
-        (first ? this.FirstOutline : this.SecondOutline).Content =
-            ChartStrings.Format(first ? "OptionFirst" : "OptionSecond", (string)picker.SelectedItem);
+        (first ? this.FirstOutline : this.SecondOutline).Content = ChartStrings.Format(
+            first ? "OptionFirst" : "OptionSecond", (string)picker.SelectedItem);
         this.UpdateSwatches(swatches, palette);
 
         foreach (var (chart, title) in charts)
@@ -622,10 +736,14 @@ public sealed partial class ChartPalettesPage : Page
         swatches.Children.Clear();
         for (var index = 0; index < 3; index++)
         {
-            swatches.Children.Add(new Border
-            {
-                Width = 18, Height = 18, CornerRadius = new CornerRadius(5), Background = palette.CreateBrush(index, this.SampleLayout.PreviewArea.ActualTheme),
-            });
+            swatches.Children.Add(
+                new Border
+                {
+                    Width = 18,
+                    Height = 18,
+                    CornerRadius = new CornerRadius(5),
+                    Background = palette.CreateBrush(index, this.SampleLayout.PreviewArea.ActualTheme),
+                });
         }
     }
 }

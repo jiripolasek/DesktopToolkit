@@ -33,12 +33,16 @@ public partial class HexEditor
 
     /// <summary>Identifies the <see cref="SelectionBackground"/> dependency property.</summary>
     public static readonly DependencyProperty SelectionBackgroundProperty = RegisterBrush(nameof(SelectionBackground));
+
     /// <summary>Identifies the <see cref="SelectionForeground"/> dependency property.</summary>
     public static readonly DependencyProperty SelectionForegroundProperty = RegisterBrush(nameof(SelectionForeground));
+
     /// <summary>Identifies the <see cref="InactiveSelectionBorderBrush"/> dependency property.</summary>
     public static readonly DependencyProperty InactiveSelectionBorderBrushProperty = RegisterBrush(nameof(InactiveSelectionBorderBrush));
+
     /// <summary>Identifies the <see cref="InactiveSelectionBackground"/> dependency property.</summary>
     public static readonly DependencyProperty InactiveSelectionBackgroundProperty = RegisterBrush(nameof(InactiveSelectionBackground));
+
     /// <summary>Identifies the <see cref="InactiveSelectionForeground"/> dependency property.</summary>
     public static readonly DependencyProperty InactiveSelectionForegroundProperty = RegisterBrush(nameof(InactiveSelectionForeground));
 
@@ -103,7 +107,8 @@ public partial class HexEditor
         set => this.SetValue(InactiveSelectionForegroundProperty, value);
     }
 
-    private bool CanShowCaret => this.EditCaret is not null && this.IsEnabled
+    private bool CanShowCaret => this.EditCaret is not null
+                                 && this.IsEnabled
                                  && this._buffer.CanWriteByte(this._buffer.Caret)
                                  && this.FocusState != FocusState.Unfocused
                                  && this.OffsetPanel?.Visibility != Visibility.Visible;
@@ -117,27 +122,30 @@ public partial class HexEditor
         VisualStateManager.GoToState(this, state, false);
     }
 
-    private static DependencyProperty RegisterBrush(string name) => DependencyProperty.Register(
-        name, typeof(Brush), typeof(HexEditor), new PropertyMetadata(
-            null, (sender, _) =>
-            {
-                var editor = (HexEditor)sender;
-                if (editor.IsLoaded && editor._templateReady)
+    private static DependencyProperty RegisterBrush(string name)
+    {
+        return DependencyProperty.Register(
+            name, typeof(Brush), typeof(HexEditor), new PropertyMetadata(
+                null, (sender, _) =>
                 {
-                    editor.Rows.Children.Clear();
-                    if (editor.SelectionOutline is { } outline)
+                    var editor = (HexEditor)sender;
+                    if (editor.IsLoaded && editor._templateReady)
                     {
-                        outline.Data = null;
-                    }
+                        editor.Rows.Children.Clear();
+                        if (editor.SelectionOutline is { } outline)
+                        {
+                            outline.Data = null;
+                        }
 
-                    if (editor.SelectionFill is { } fill)
-                    {
-                        fill.Data = null;
-                    }
+                        if (editor.SelectionFill is { } fill)
+                        {
+                            fill.Data = null;
+                        }
 
-                    editor.UpdateViewport(dataChanged: true);
-                }
-            }));
+                        editor.UpdateViewport(dataChanged: true);
+                    }
+                }));
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(RichTextBlock))]
     private RichTextBlock CreateRow()

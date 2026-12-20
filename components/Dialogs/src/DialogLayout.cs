@@ -42,6 +42,15 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 [TemplateVisualState(Name = "UntitledForm", GroupName = "HeaderStates")]
 public sealed partial class DialogLayout : ContentControl
 {
+    /// <summary>Occurs after the host opens the layout and applies initial focus.</summary>
+    public event EventHandler? Opened;
+
+    internal event Action? PresentationChanged;
+
+    internal event Action<ContentDialogResult>? Completed;
+
+    internal event Action<Exception>? PresentationFailed;
+
     /// <summary>Identifies the <see cref="Title"/> dependency property.</summary>
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
         nameof(Title), typeof(string), typeof(DialogLayout), new PropertyMetadata(null, OnPresentationChanged));
@@ -228,17 +237,6 @@ public sealed partial class DialogLayout : ContentControl
     private object? _presentation;
     private Action? _retryPrimary;
 
-    /// <summary>Initializes a dialog layout.</summary>
-    public DialogLayout()
-    {
-        this.DefaultStyleKey = typeof(DialogLayout);
-        this.Loaded += (_, _) => this.RefreshPresentation();
-        this.RegisterPropertyChangedCallback(StyleProperty, (_, _) => this.RefreshPresentation());
-        this.RegisterPropertyChangedCallback(ContentTemplateProperty, (_, _) => this.UpdateBody());
-        this.RegisterPropertyChangedCallback(ContentTemplateSelectorProperty, (_, _) => this.UpdateBody());
-        WinUIResourceStrings.ObserveChanges(this, this.RefreshPresentation);
-    }
-
     /// <summary>Gets or sets the dialog heading.</summary>
     public string? Title
     {
@@ -283,7 +281,8 @@ public sealed partial class DialogLayout : ContentControl
             var text = (string?)this.GetValue(CloseButtonTextProperty);
 
             // WinUI can expose an empty style setter as the null metadata default.
-            if (text is null && this.ReadLocalValue(CloseButtonTextProperty) == DependencyProperty.UnsetValue
+            if (text is null
+                && this.ReadLocalValue(CloseButtonTextProperty) == DependencyProperty.UnsetValue
                 && DialogStyles.FindSetter(this, CloseButtonTextProperty) is { Value: null or "" })
             {
                 return string.Empty;
@@ -549,26 +548,26 @@ public sealed partial class DialogLayout : ContentControl
     /// </remarks>
     public Func<CancellationToken, Task<bool>>? ValidatePrimaryAsync { get; set; }
 
-    /// <summary>Occurs after the host opens the layout and applies initial focus.</summary>
-    public event EventHandler? Opened;
-
-    internal string FormattedTitle => string.IsNullOrEmpty(this.Subject)
-        ? this.Title ?? string.Empty
-        : string.IsNullOrEmpty(this.Title)
-            ? this.Subject
-            : WinUIResourceStrings.FormatDefault("TitleWithSubjectFormat", this.Title, this.Subject);
+    internal string FormattedTitle => string.IsNullOrEmpty(this.Subject) ? this.Title ?? string.Empty :
+        string.IsNullOrEmpty(this.Title) ? this.Subject :
+        WinUIResourceStrings.FormatDefault("TitleWithSubjectFormat", this.Title, this.Subject);
 
     internal string AccessibleTitle => this.GetAccessibleTitle(this.FormattedTitle);
-
-    internal event Action? PresentationChanged;
-
-    internal event Action<ContentDialogResult>? Completed;
-
-    internal event Action<Exception>? PresentationFailed;
 
     private CancellationTokenSource? ValidationCancellation { get; set; }
 
     private bool CanAcceptPrimary => this.IsPrimaryButtonEnabled && !this._validating && !this._closing;
+
+    /// <summary>Initializes a dialog layout.</summary>
+    public DialogLayout()
+    {
+        this.DefaultStyleKey = typeof(DialogLayout);
+        this.Loaded += (_, _) => this.RefreshPresentation();
+        this.RegisterPropertyChangedCallback(StyleProperty, (_, _) => this.RefreshPresentation());
+        this.RegisterPropertyChangedCallback(ContentTemplateProperty, (_, _) => this.UpdateBody());
+        this.RegisterPropertyChangedCallback(ContentTemplateSelectorProperty, (_, _) => this.UpdateBody());
+        WinUIResourceStrings.ObserveChanges(this, this.RefreshPresentation);
+    }
 
     /// <summary>Shows an inline validation message. Pass an empty or null message to clear it.</summary>
     public void ShowError(string? message)
@@ -725,9 +724,9 @@ public sealed partial class DialogLayout : ContentControl
     {
         // Follow ContentDialog's focus order after any explicit override.
         var focused = DialogBody.TryFocus(this.InitialFocusElement, this.SelectAllOnOpen)
-            || DialogBody.TryFocusFirst(this._bodyContent ?? this._content, this.SelectAllOnOpen)
-            || DialogBody.TryFocus(this.GetDefaultButton())
-            || DialogBody.TryFocusFirst(this._actions ?? this._footer);
+                      || DialogBody.TryFocusFirst(this._bodyContent ?? this._content, this.SelectAllOnOpen)
+                      || DialogBody.TryFocus(this.GetDefaultButton())
+                      || DialogBody.TryFocusFirst(this._actions ?? this._footer);
         if (this._layoutViewport is { ScrollableHeight: > 0 } viewport)
         {
             if (!focused)
@@ -786,8 +785,9 @@ public sealed partial class DialogLayout : ContentControl
 
         if (this._headerHelp is { } headerHelp)
         {
-            DialogHeader.UpdateHelp(headerHelp, this._headerHelpInCaption ? null : this.HelpButtonCommand,
-                this.HelpButtonCommandParameter, this.HelpButtonText);
+            DialogHeader.UpdateHelp(
+                headerHelp, this._headerHelpInCaption ? null : this.HelpButtonCommand, this.HelpButtonCommandParameter,
+                this.HelpButtonText);
         }
 
         if (this._layoutRoot is { } layoutRoot)
@@ -810,8 +810,11 @@ public sealed partial class DialogLayout : ContentControl
             ToolTipService.SetToolTip(dismiss, label);
         }
 
-        SetVisibility(this._footer, !string.IsNullOrEmpty(this.PrimaryButtonText)
-                      || !string.IsNullOrEmpty(this.SecondaryButtonText) || !string.IsNullOrEmpty(closeText));
+        SetVisibility(
+            this._footer,
+            !string.IsNullOrEmpty(this.PrimaryButtonText)
+            || !string.IsNullOrEmpty(this.SecondaryButtonText)
+            || !string.IsNullOrEmpty(closeText));
         this.UpdateBody();
         this.UpdateDefaultButtonStyle();
         this.UpdateActionsLayout();
@@ -823,7 +826,10 @@ public sealed partial class DialogLayout : ContentControl
         ((DialogLayout)sender).UpdateActionsLayout();
     }
 
-    private void OnActionsLayoutSizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateActionsLayout();
+    private void OnActionsLayoutSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        this.UpdateActionsLayout();
+    }
 
     private void UpdateActionsLayout()
     {
@@ -909,8 +915,10 @@ public sealed partial class DialogLayout : ContentControl
         {
             // Unpin the heading and actions if they leave less than one field visible.
             var minimumBodyHeight = this.BodyPadding.Top + 40 + this.BodyPadding.Bottom;
-            var available = viewport.ActualHeight - header.DesiredSize.Height - footer.DesiredSize.Height
-                - (this._errorText?.DesiredSize.Height ?? 0);
+            var available = viewport.ActualHeight
+                            - header.DesiredSize.Height
+                            - footer.DesiredSize.Height
+                            - (this._errorText?.DesiredSize.Height ?? 0);
             scrollLayout = available < minimumBodyHeight;
             var visibility = scrollLayout ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
             if (viewport.VerticalScrollBarVisibility != visibility)
@@ -1200,7 +1208,8 @@ public sealed partial class DialogLayout : ContentControl
                 this.OnCloseClick(this, args);
             }
         }
-        else if (args.Key == VirtualKey.Enter && this.GetDefaultButton() is { IsEnabled: true } button
+        else if (args.Key == VirtualKey.Enter
+                 && this.GetDefaultButton() is { IsEnabled: true } button
                  && FocusManager.GetFocusedElement(this.XamlRoot) is not (ButtonBase or TextBox { AcceptsReturn: true } or RichEditBox))
         {
             args.Handled = true;

@@ -66,7 +66,8 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
 
     /// <summary>Identifies the <see cref="GridLineVisibility"/> dependency property.</summary>
     public static readonly DependencyProperty GridLineVisibilityProperty = DependencyProperty.Register(
-        nameof(GridLineVisibility), typeof(ChartGridLineVisibility), typeof(VerticalUsageBar), new PropertyMetadata(ChartGridLineVisibility.Auto, OnGridPropertyChanged));
+        nameof(GridLineVisibility), typeof(ChartGridLineVisibility), typeof(VerticalUsageBar),
+        new PropertyMetadata(ChartGridLineVisibility.Auto, OnGridPropertyChanged));
 
     /// <summary>Identifies the <see cref="FillOpacity"/> dependency property.</summary>
     public static readonly DependencyProperty FillOpacityProperty = DependencyProperty.Register(
@@ -90,7 +91,8 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
 
     /// <summary>Identifies the <see cref="Presentation"/> dependency property.</summary>
     public static readonly DependencyProperty PresentationProperty = DependencyProperty.Register(
-        nameof(Presentation), typeof(UsageBarPresentation), typeof(VerticalUsageBar), new PropertyMetadata(UsageBarPresentation.Standard, OnPresentationChanged));
+        nameof(Presentation), typeof(UsageBarPresentation), typeof(VerticalUsageBar),
+        new PropertyMetadata(UsageBarPresentation.Standard, OnPresentationChanged));
 
     /// <summary>Identifies the <see cref="TrackThickness"/> dependency property.</summary>
     public static readonly DependencyProperty TrackThicknessProperty = DependencyProperty.Register(
@@ -110,7 +112,6 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
 
     private readonly object _syncRoot = new();
     private readonly ChartValueDispatcher _valueDispatcher;
-    internal int SeriesCount => Math.Max(1, this._series.Count);
 
     private readonly List<VerticalUsageBarSeries> _series = [];
     private readonly Windows.UI.ViewManagement.AccessibilitySettings _accessibility = new();
@@ -119,11 +120,11 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
     private readonly ChartMotionPreference _motion;
     private readonly ChartPixelSnap _pixels;
     private readonly MonotonicClock _clock;
+    private readonly List<TextBlock> _dataLabels = [];
     private FrameworkElement? _track;
     private Grid? _meterRoot;
     private Border? _trackFrame;
     private Canvas? _indicatorHost;
-    private readonly List<TextBlock> _dataLabels = [];
     private FrameworkElement? _inactiveSegment;
     private Canvas? _gridCanvas;
     private TextBlock? _valueTextBlock;
@@ -139,6 +140,8 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
     private bool _isAnimating;
     private bool _hasSeriesValues;
     private bool _hasBoundData;
+
+    internal int SeriesCount => Math.Max(1, this._series.Count);
 
     /// <summary>Gets or sets the snapshot of series and values. Null returns to imperative mode.</summary>
     public VerticalUsageBarData? Data
@@ -352,11 +355,12 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
             CornerRadiusProperty, static (sender, _) => ((VerticalUsageBar)sender).UpdateTrackCornerRadius());
         this.RegisterPropertyChangedCallback(ForegroundProperty, static (sender, _) => ((VerticalUsageBar)sender).UpdateLegend());
         ChartLegend.RegisterCallbacks(this, static (sender, _) => ((VerticalUsageBar)sender).UpdateLegend());
-        ChartPalette.RegisterCallbacks(this, (_, _) =>
-        {
-            this.RefreshPalette();
-            this.RebuildGrid();
-        });
+        ChartPalette.RegisterCallbacks(
+            this, (_, _) =>
+            {
+                this.RefreshPalette();
+                this.RebuildGrid();
+            });
         this.RegisterPropertyChangedCallback(FontSizeProperty, (_, _) => this.RefreshLabels());
         this.RegisterPropertyChangedCallback(FontFamilyProperty, (_, _) => this.RefreshLabels());
         this.RegisterPropertyChangedCallback(ForegroundProperty, (_, _) => this.RefreshLabels());
@@ -967,8 +971,9 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
                 var selection = visual.Children.Count > (this.IsCompact ? 1 : 2) ? visual.Children[^1] as Border : null;
                 if (ChartBorder.Width(fill) > 0 || selection is not null)
                 {
-                    corners = this.AlignTrackCorners(corners, horizontal, offset <= MinimumVisibleSegmentLength,
-                        limit >= length - MinimumVisibleSegmentLength, maxRadius);
+                    corners = this.AlignTrackCorners(
+                        corners, horizontal, offset <= MinimumVisibleSegmentLength, limit >= length - MinimumVisibleSegmentLength,
+                        maxRadius);
                 }
 
                 if (!fill.CornerRadius.Equals(corners))
@@ -991,8 +996,8 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
             if (marks is not null && this.DataLabel is { } labels && segmentLength > MinimumVisibleSegmentLength)
             {
                 var name = hasSeries ? this._series[index].Name : this.ValueText;
-                var text = labels.Format(name, values[index], this.ValueFormat,
-                labels.Formatter is null ? null : this.ReadContext(index)[0]);
+                var text = labels.Format(
+                    name, values[index], this.ValueFormat, labels.Formatter is null ? null : this.ReadContext(index)[0]);
                 var rect = new Rect(horizontal ? offset : 0, horizontal ? 0 : offset, visual.Width, visual.Height);
                 var brush = this._accessibility.HighContrast ? null : ChartBorder.Fill(fill);
                 if (marks.Label(labels, rect, new Rect(0, 0, width, height), text, fill: brush, inside: true) is { } label)
@@ -1039,8 +1044,10 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
             end ? Cap(corners.BottomRight, radius.BottomRight, border.Bottom, border.Right) : corners.BottomRight,
             (horizontal ? start : end) ? Cap(corners.BottomLeft, radius.BottomLeft, border.Bottom, border.Left) : corners.BottomLeft);
 
-        double Cap(double segment, double outer, double x, double y) =>
-            Math.Clamp(outer - Math.Min(x, y) / 2, segment, maxRadius);
+        double Cap(double segment, double outer, double x, double y)
+        {
+            return Math.Clamp(outer - Math.Min(x, y) / 2, segment, maxRadius);
+        }
     }
 
     private void LayoutInactiveSegment(double width, double height, bool horizontal, double usedEdge, double separator)
@@ -1107,17 +1114,26 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
 
         var value = ChartInspectorPresenter.FormatValue(this._animationTargetValues[index], this.ValueFormat);
         return new ChartInspectionItem(
-                new Point(bounds.Right, bounds.Top + bounds.Height / 2),
-                WinUIResourceStrings.FormatDefault("LabelValueFormat", this._series[index].Name, value))
-            .WithSwatch(this.GetSeriesBrush(index));
+            new Point(bounds.Right, bounds.Top + bounds.Height / 2),
+            WinUIResourceStrings.FormatDefault("LabelValueFormat", this._series[index].Name, value)).WithSwatch(this.GetSeriesBrush(index));
     }
 
     private ChartDataPoint[] ReadContext(int index)
     {
         return this._series.Count == 0
-            ? [new(ChartDataPointKind.UsageValue, new ChartContextValue(WinUIResourceStrings.Get("ValueLabel"), this.Value), null, null, null)]
-            : [new(ChartDataPointKind.UsageSegment, new ChartContextValue(this._series[index].Name, this._animationTargetValues[index], this._series[index], index),
-                null, this._series[index].Key, null)];
+            ?
+            [
+                new(
+                    ChartDataPointKind.UsageValue, new ChartContextValue(WinUIResourceStrings.Get("ValueLabel"), this.Value), null, null,
+                    null)
+            ]
+            :
+            [
+                new(
+                    ChartDataPointKind.UsageSegment,
+                    new ChartContextValue(this._series[index].Name, this._animationTargetValues[index], this._series[index], index), null,
+                    this._series[index].Key, null)
+            ];
     }
 
     private void HighlightSegment(int index)
@@ -1159,10 +1175,12 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
         this._isAnimating = false;
     }
 
-    internal double GetSeriesFillOpacity(int index) =>
-        index < this._seriesVisuals.Count ? ChartBorder.FillOpacity(this._seriesVisuals[index].Fill)
-            : this._accessibility.HighContrast || ChartPalette.GetHollowWidth(this, false) > 0
-                ? 1 : ChartPalette.Resolve(this, this._series[index].Appearance).FillOpacity ?? 1;
+    internal double GetSeriesFillOpacity(int index)
+    {
+        return index < this._seriesVisuals.Count ? ChartBorder.FillOpacity(this._seriesVisuals[index].Fill) :
+            this._accessibility.HighContrast || ChartPalette.GetHollowWidth(this, false) > 0 ? 1 :
+            ChartPalette.Resolve(this, this._series[index].Appearance).FillOpacity ?? 1;
+    }
 
     internal Brush? GetSeriesBrush(int index)
     {
@@ -1208,7 +1226,8 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
             var pen = ChartSelection.Pen(this, this._accessibility.HighContrast);
             var border = new Border
             {
-                BorderBrush = selected, BorderThickness = new Thickness(pen?.Thickness ?? 2),
+                BorderBrush = selected,
+                BorderThickness = new Thickness(pen?.Thickness ?? 2),
                 Margin = new Thickness(ChartBorder.Fill(fill) is null ? ChartBorder.Width(fill) : 0),
             };
             ChartBorder.ApplyPen(border, pen);
@@ -1229,7 +1248,7 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
         if (pen is not null)
         {
             fill.BorderBrush = pen.Brush?.CreateBrush(style.Palette ?? ChartPalette.GetEffectiveColors(this), this.ActualTheme)
-                ?? (pen.Color is { } edge ? new SolidColorBrush(edge) : fill.BorderBrush ?? this.Foreground);
+                               ?? (pen.Color is { } edge ? new SolidColorBrush(edge) : fill.BorderBrush ?? this.Foreground);
             fill.BorderThickness = new Thickness(pen.Thickness ?? (fill.BorderThickness.Left > 0 ? fill.BorderThickness.Left : 1));
         }
 
@@ -1251,7 +1270,8 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
         if ((style.Fill is not null || style.Palette is not null || style.FillColor is not null || ChartPalette.GetColors(this) is not null)
             && (!single || this.ReadLocalValue(IndicatorBrushProperty) == DependencyProperty.UnsetValue))
         {
-            brush = style.CreateBrush(ChartPalette.GetEffectiveColors(this), index, this.ActualTheme, this.Orientation == Orientation.Horizontal);
+            brush = style.CreateBrush(
+                ChartPalette.GetEffectiveColors(this), index, this.ActualTheme, this.Orientation == Orientation.Horizontal);
         }
 
         return brush;
@@ -1281,13 +1301,9 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
         var horizontal = this.Orientation == Orientation.Horizontal;
         var visual = new Grid
         {
-            IsHitTestVisible = false,
-            Opacity = ChartSelection.Opacity(this, this._seriesVisuals.Count, this._highlightedLegendSeries),
+            IsHitTestVisible = false, Opacity = ChartSelection.Opacity(this, this._seriesVisuals.Count, this._highlightedLegendSeries),
         };
-        var fill = new Border
-        {
-            CornerRadius = new CornerRadius(this.IsCompact ? 0 : DefaultSegmentCornerRadius),
-        };
+        var fill = new Border { CornerRadius = new CornerRadius(this.IsCompact ? 0 : DefaultSegmentCornerRadius), };
         this.ApplyBrush(fill, brush, this._seriesVisuals.Count);
         visual.Children.Add(fill);
         if (!this.IsCompact)
@@ -1351,7 +1367,13 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
         var fallback = this.GridBrush ?? this.BorderBrush;
         var brush = pen?.GetBrush(this, fallback) ?? fallback;
 
-        if (this.IsCompact || this.GridLineVisibility == ChartGridLineVisibility.Collapsed || brush is null || width <= 0 || height <= 0 || !double.IsFinite(spacing) || spacing < 6)
+        if (this.IsCompact
+            || this.GridLineVisibility == ChartGridLineVisibility.Collapsed
+            || brush is null
+            || width <= 0
+            || height <= 0
+            || !double.IsFinite(spacing)
+            || spacing < 6)
         {
             return;
         }

@@ -135,15 +135,17 @@ public partial class App
             value => (compareStock ? value.WindowsFitWithin(afterHostLimit) : value.FitsWithin(afterHostLimit))
                      && OwnersReleased(retired.Count), requireStable: compareStock);
         // Give the surviving window one layout to drain releases queued during host shutdown.
-        if (pointerReturnedToBaseline && closed.CompositionHandles > plainClosed.CompositionHandles
-            && closed.VisiblePopupWindows == 0 && closed.WindowsFitWithin(afterHostLimit)
-            && OwnersReleased(retired.Count) && retentionFailure is null)
+        if (pointerReturnedToBaseline
+            && closed.CompositionHandles > plainClosed.CompositionHandles
+            && closed.VisiblePopupWindows == 0
+            && closed.WindowsFitWithin(afterHostLimit)
+            && OwnersReleased(retired.Count)
+            && retentionFailure is null)
         {
             Log(cycles, "host-before-layout", closed);
             this._host.InvalidateMeasure();
             this._host.UpdateLayout();
-            closed = await WaitForResources(
-                value => value.FitsWithin(plainClosed) && OwnersReleased(retired.Count), requireStable: true);
+            closed = await WaitForResources(value => value.FitsWithin(plainClosed) && OwnersReleased(retired.Count), requireStable: true);
         }
 
         Log(cycles, "host-closed", closed);

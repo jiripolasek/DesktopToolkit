@@ -19,16 +19,16 @@ public sealed partial class PillSearchBoxStylePage : Page
             GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Styles"),
         ]);
         this.SearchBoxExample.Xaml = """
-            <!-- Add to App.xaml's merged dictionaries after XamlControlsResources. -->
-            <ResourceDictionary
-                Source="ms-appx:///JPSoftworks.DesktopToolkit.Styles/Themes/PillSearchBoxStyle.xaml" />
+                                     <!-- Add to App.xaml's merged dictionaries after XamlControlsResources. -->
+                                     <ResourceDictionary
+                                         Source="ms-appx:///JPSoftworks.DesktopToolkit.Styles/Themes/PillSearchBoxStyle.xaml" />
 
-            <!-- Add to your page or window. -->
-            <AutoSuggestBox
-                Header="Search settings"
-                PlaceholderText="Find a setting"
-                QueryIcon="Find"
-                Style="{StaticResource PillSearchBoxStyle}" />
-            """;
+                                     <!-- Add to your page or window. -->
+                                     <AutoSuggestBox
+                                         Header="Search settings"
+                                         PlaceholderText="Find a setting"
+                                         QueryIcon="Find"
+                                         Style="{StaticResource PillSearchBoxStyle}" />
+                                     """;
     }
 }

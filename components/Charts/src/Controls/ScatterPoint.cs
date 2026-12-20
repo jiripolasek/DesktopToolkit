@@ -32,11 +32,13 @@ public sealed partial class ScatterPoint : DependencyObject, IInlineChartElement
 
     /// <summary>Identifies the <see cref="MarkerShape"/> dependency property.</summary>
     public static readonly DependencyProperty MarkerShapeProperty = DependencyProperty.Register(
-        nameof(MarkerShape), typeof(ChartMarkerShape?), typeof(ScatterPoint), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+        nameof(MarkerShape), typeof(ChartMarkerShape?), typeof(ScatterPoint),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Identifies the <see cref="MarkerSize"/> dependency property.</summary>
     public static readonly DependencyProperty MarkerSizeProperty = DependencyProperty.Register(
-        nameof(MarkerSize), typeof(double), typeof(ScatterPoint), new PropertyMetadata(double.NaN, IInlineChartElement.OnAppearanceChanged));
+        nameof(MarkerSize), typeof(double), typeof(ScatterPoint),
+        new PropertyMetadata(double.NaN, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Identifies the <see cref="Marker"/> dependency property.</summary>
     public static readonly DependencyProperty MarkerProperty = DependencyProperty.Register(
@@ -44,14 +46,8 @@ public sealed partial class ScatterPoint : DependencyObject, IInlineChartElement
 
     /// <summary>Identifies the <see cref="Appearance"/> dependency property.</summary>
     public static readonly DependencyProperty AppearanceProperty = DependencyProperty.Register(
-        nameof(Appearance), typeof(ChartAppearance), typeof(ScatterPoint), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
-
-    /// <summary>Gets or sets the optional stable point key, unique within this series.</summary>
-    public string? Key
-    {
-        get => (string?)this.GetValue(KeyProperty);
-        set => this.SetValue(KeyProperty, value);
-    }
+        nameof(Appearance), typeof(ChartAppearance), typeof(ScatterPoint),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Gets or sets the optional label shown when inspecting the point.</summary>
     public string? Label
@@ -108,6 +104,13 @@ public sealed partial class ScatterPoint : DependencyObject, IInlineChartElement
     {
         get => (ChartAppearance?)this.GetValue(AppearanceProperty);
         set => this.SetValue(AppearanceProperty, value);
+    }
+
+    /// <summary>Gets or sets the optional stable point key, unique within this series.</summary>
+    public string? Key
+    {
+        get => (string?)this.GetValue(KeyProperty);
+        set => this.SetValue(KeyProperty, value);
     }
 
     Action<InlineChange>? IInlineChartElement.Changed { get; set; }

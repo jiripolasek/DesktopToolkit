@@ -15,10 +15,9 @@
             <Setter Property="VerticalAlignment" Value="Top" />
         </Style>
     </Page.Resources>
-    <sample:GalleryPageLayout ContentMaxWidth="1050" ContentAlignment="Left">
+    <sample:GalleryPageLayout ContentAlignment="Left" ContentMaxWidth="1050">
         <sample:GalleryPageLayout.Header>
-            <demo:SamplePageHeader
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/DashboardWidgetsPage" />
+            <demo:SamplePageHeader x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/DashboardWidgetsPage" />
         </sample:GalleryPageLayout.Header>
         <StackPanel Spacing="24">
             <sample:ExampleCard x:Name="WidgetExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/DashboardWidgetsWidgetExample">
@@ -51,12 +50,12 @@
                                 Grid.Row="3"
                                 MinHeight="104"
                                 Padding="0"
-                                AxisPresentation="Hidden"
+                                AreaFillMode="Zero"
                                 AutomationProperties.Name="Memory use over the last minute"
+                                AxisPresentation="Hidden"
                                 Background="Transparent"
                                 BorderThickness="0"
                                 Data="{x:Bind MemorySamples}"
-                                AreaFillMode="Zero"
                                 ShowLegend="False"
                                 ValueFormat="0.#' GB'"
                                 XAxis="{x:Bind ElapsedAxis}"
@@ -84,8 +83,8 @@
                                 Height="48"
                                 MinHeight="0"
                                 Padding="0"
-                                AxisPresentation="Hidden"
                                 AutomationProperties.Name="Installed memory split"
+                                AxisPresentation="Hidden"
                                 Background="Transparent"
                                 BorderThickness="0"
                                 CornerRadius="4"
@@ -128,12 +127,12 @@
                                     Height="74"
                                     MinHeight="0"
                                     Padding="0"
-                                    AxisPresentation="Subtle"
+                                    AreaFillMode="Zero"
                                     AutomationProperties.Name="API latency over the last hour"
+                                    AxisPresentation="Subtle"
                                     Background="Transparent"
                                     BorderThickness="0"
                                     Data="{x:Bind LatencySamples}"
-                                    AreaFillMode="Zero"
                                     ShowLegend="False"
                                     ValueFormat="0' ms'"
                                     XAxis="{x:Bind SubtleTimeAxis}"
@@ -168,14 +167,14 @@
                                     Height="78"
                                     MinHeight="0"
                                     Padding="0"
-                                    AxisPresentation="Hidden"
+                                    AreaFillMode="Zero"
                                     AutomationProperties.Name="Request volume over the last hour"
+                                    AxisPresentation="Hidden"
                                     Background="Transparent"
                                     BorderThickness="0"
                                     CornerRadius="0,0,11,11"
                                     Data="{x:Bind RequestsSamples}"
                                     Interpolation="Monotone"
-                                    AreaFillMode="Zero"
                                     ShowLegend="False"
                                     ValueFormat="N0"
                                     XAxis="{x:Bind ElapsedAxis}"
@@ -210,8 +209,8 @@
                                     Height="80"
                                     MinHeight="0"
                                     Padding="0"
-                                    AxisPresentation="Hidden"
                                     AutomationProperties.Name="Completed jobs by day over the last seven days"
+                                    AxisPresentation="Hidden"
                                     Background="Transparent"
                                     BarSpacing="2"
                                     BorderThickness="0"
@@ -226,8 +225,8 @@
             </sample:ExampleCard>
             <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="{x:Bind demo:ChartStrings.Get('TilesHint')}" />
             <StackPanel>
-                <HyperlinkButton Content="{x:Bind demo:ChartStrings.Get('LineLink')}" Click="OnOpenLine" />
-                <HyperlinkButton Content="{x:Bind demo:ChartStrings.Get('BarLink')}" Click="OnOpenBar" />
+                <HyperlinkButton Click="OnOpenLine" Content="{x:Bind demo:ChartStrings.Get('LineLink')}" />
+                <HyperlinkButton Click="OnOpenBar" Content="{x:Bind demo:ChartStrings.Get('BarLink')}" />
             </StackPanel>
         </StackPanel>
     </sample:GalleryPageLayout>

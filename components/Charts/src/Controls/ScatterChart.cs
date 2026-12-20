@@ -44,7 +44,8 @@ public sealed partial class ScatterChart : CartesianChartBase
 
     /// <summary>Identifies the <see cref="GridLineVisibility"/> dependency property.</summary>
     public static readonly DependencyProperty GridLineVisibilityProperty = DependencyProperty.Register(
-        nameof(GridLineVisibility), typeof(ChartGridLineVisibility), typeof(ScatterChart), new PropertyMetadata(ChartGridLineVisibility.Auto, OnChartPropertyChanged));
+        nameof(GridLineVisibility), typeof(ChartGridLineVisibility), typeof(ScatterChart),
+        new PropertyMetadata(ChartGridLineVisibility.Auto, OnChartPropertyChanged));
 
     /// <summary>Identifies the <see cref="ShowLegend"/> dependency property.</summary>
     public static readonly DependencyProperty ShowLegendProperty = DependencyProperty.Register(
@@ -62,11 +63,15 @@ public sealed partial class ScatterChart : CartesianChartBase
     public static readonly DependencyProperty YAxisProperty = DependencyProperty.Register(
         nameof(YAxis), typeof(ChartAxisOptions), typeof(ScatterChart), new PropertyMetadata(null, OnChartPropertyChanged));
 
-    private ScatterChartPresenter? _presenter;
-
     /// <summary>Identifies the <see cref="XAxisDefinition"/> dependency property.</summary>
     public static readonly DependencyProperty XAxisDefinitionProperty = DependencyProperty.Register(
         nameof(XAxisDefinition), typeof(ChartAxis), typeof(ScatterChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
+    /// <summary>Identifies the <see cref="YAxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty YAxisDefinitionProperty = DependencyProperty.Register(
+        nameof(YAxisDefinition), typeof(ChartAxis), typeof(ScatterChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
+    private ScatterChartPresenter? _presenter;
 
     /// <summary>Bindable axis settings. When set, these take precedence over <see cref="XAxis"/>.</summary>
     public ChartAxis? XAxisDefinition
@@ -76,10 +81,6 @@ public sealed partial class ScatterChart : CartesianChartBase
     }
 
     internal ChartAxisOptions? EffectiveXAxis => this.XAxisDefinition?.Snapshot ?? this.XAxis;
-
-    /// <summary>Identifies the <see cref="YAxisDefinition"/> dependency property.</summary>
-    public static readonly DependencyProperty YAxisDefinitionProperty = DependencyProperty.Register(
-        nameof(YAxisDefinition), typeof(ChartAxis), typeof(ScatterChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
 
     /// <summary>Bindable axis settings. When set, these take precedence over <see cref="YAxis"/>.</summary>
     public ChartAxis? YAxisDefinition
@@ -182,8 +183,8 @@ public sealed partial class ScatterChart : CartesianChartBase
         if (this.GetTemplateChild(PlotPartName) is Canvas plot)
         {
             this._presenter = new ScatterChartPresenter(
-                this, plot, this.GetTemplateChild(LegendPartName) as Panel, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup,
-                this.GetTemplateChild(DetailsPartName) as TextBlock);
+                this, plot, this.GetTemplateChild(LegendPartName) as Panel,
+                this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup, this.GetTemplateChild(DetailsPartName) as TextBlock);
             this._presenter.Render();
         }
     }
@@ -213,7 +214,8 @@ public sealed partial class ScatterChart : CartesianChartBase
         }
 
         var presenter = chart._presenter;
-        if (args.Property == XAxisProperty || args.Property == YAxisProperty
+        if (args.Property == XAxisProperty
+            || args.Property == YAxisProperty
             || args.Property == DataProperty && !ChartInteractionGroup.HasPreview(chart))
         {
             presenter?.ClearInspection();
@@ -225,7 +227,10 @@ public sealed partial class ScatterChart : CartesianChartBase
         }
     }
 
-    internal void RefreshPointSelection() => this._presenter?.RefreshPointSelection();
+    internal void RefreshPointSelection()
+    {
+        this._presenter?.RefreshPointSelection();
+    }
 
     private void OnAppearanceChanged(DependencyObject sender, DependencyProperty property)
     {

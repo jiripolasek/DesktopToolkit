@@ -10,8 +10,6 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Pages;
 
 public sealed partial class SpiderChartPage : Page
 {
-    private ChartFillMode PolygonFill(bool fill) => fill ? ChartFillMode.Filled : ChartFillMode.OutlineOnly;
-
     public SpiderChartData ComparisonData { get; } = new(
     [
         new("Battery", 0, 20) { ValueFormat = "0' hours'" },
@@ -51,6 +49,11 @@ public sealed partial class SpiderChartPage : Page
                                              new("Performance", 0, 10), new("Ports", 0, 8), new("Portability", 0, 10)],
                                             [new("Travel", [17, 6, 4, 5, 3, 9]), new("Workstation", [10, 9, 9, 9, 7, 5])]);
                                         """;
+    }
+
+    private ChartFillMode PolygonFill(bool fill)
+    {
+        return fill ? ChartFillMode.Filled : ChartFillMode.OutlineOnly;
     }
 
     private int GetRingCount(double value)

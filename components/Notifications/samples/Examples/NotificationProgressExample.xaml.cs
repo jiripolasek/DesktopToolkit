@@ -105,7 +105,9 @@ public sealed partial class NotificationProgressExample : Page
 
     private void OnShowProgress(object sender, RoutedEventArgs args)
     {
-        if (this._session is { } session && this._export is { IsCancellationRequested: false } export && this.Host.TemplateSettings.ActiveCount == 0)
+        if (this._session is { } session
+            && this._export is { IsCancellationRequested: false } export
+            && this.Host.TemplateSettings.ActiveCount == 0)
         {
             this.ShowProgress(session, export);
         }
@@ -114,25 +116,27 @@ public sealed partial class NotificationProgressExample : Page
     private void ShowProgress(NotificationSession session, CancellationTokenSource export)
     {
         // Dismissal retires the reporter. Reconnect at the current value without restarting the export.
-        this._progressCard = session.ShowProgress(new Notification
-        {
-            Key = ExportKey,
-            Title = "Exporting reports",
-            Progress = this._latestProgress,
-            DismissLabel = "Hide progress",
-            Actions = new[]
+        this._progressCard = session.ShowProgress(
+            new Notification
             {
-                new NotificationAction("Cancel", _ =>
+                Key = ExportKey,
+                Title = "Exporting reports",
+                Progress = this._latestProgress,
+                DismissLabel = "Hide progress",
+                Actions = new[]
                 {
-                    if (ReferenceEquals(this._export, export))
-                    {
-                        this.CancelExport();
-                    }
+                    new NotificationAction(
+                        "Cancel", _ =>
+                        {
+                            if (ReferenceEquals(this._export, export))
+                            {
+                                this.CancelExport();
+                            }
 
-                    return Task.CompletedTask;
-                }),
-            },
-        });
+                            return Task.CompletedTask;
+                        }),
+                },
+            });
     }
 
     private void OnCancelExport(object sender, RoutedEventArgs args)
@@ -149,13 +153,14 @@ public sealed partial class NotificationProgressExample : Page
 
         this.CancelButton.IsEnabled = false;
         this.ExportStatus.Text = "Canceling export";
-        this._progressCard?.Update(new Notification
-        {
-            Key = ExportKey,
-            Title = "Canceling export",
-            Progress = NotificationProgress.Indeterminate,
-            DismissLabel = "Hide progress",
-        });
+        this._progressCard?.Update(
+            new Notification
+            {
+                Key = ExportKey,
+                Title = "Canceling export",
+                Progress = NotificationProgress.Indeterminate,
+                DismissLabel = "Hide progress",
+            });
         export.Cancel();
     }
 

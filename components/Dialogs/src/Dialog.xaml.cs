@@ -241,6 +241,8 @@ public sealed partial class Dialog : ContentDialog
         set => this.SetValue(MaxBodyHeightProperty, value);
     }
 
+    private string? Message => this.BodyTemplate is null ? this.Body as string : null;
+
     /// <summary>Initializes a dialog with a localized Cancel button.</summary>
     public Dialog()
     {
@@ -329,7 +331,8 @@ public sealed partial class Dialog : ContentDialog
         this._nativeTitle = this.GetTemplateChild("Title") as ContentControl;
         // A custom template can reuse WinUI part names while owning its spacing and bindings.
         var stockTemplate = Application.Current.Resources.TryGetValue("DefaultContentDialogStyle", out var resource)
-            && resource is Style style && ReferenceEquals(this.Template, DialogStyles.FindSetter(style, TemplateProperty)?.Value);
+                            && resource is Style style
+                            && ReferenceEquals(this.Template, DialogStyles.FindSetter(style, TemplateProperty)?.Value);
         this._nativeCommands = stockTemplate ? this.GetTemplateChild("CommandSpace") as Grid : null;
         this.UpdatePadding();
         this.UpdateButtonAlignment();
@@ -493,8 +496,6 @@ public sealed partial class Dialog : ContentDialog
         }
     }
 
-    private string? Message => this.BodyTemplate is null ? this.Body as string : null;
-
     private static void OnStretchButtonsChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         ((Dialog)sender).UpdateButtonAlignment();
@@ -525,7 +526,9 @@ public sealed partial class Dialog : ContentDialog
         if (this.Resources.TryGetValue("ContentDialogPadding", out var value) && value is Thickness padding && padding != CompactPadding)
         {
             commands.Padding = this.ReadLocalValue(FooterPaddingProperty) == DependencyProperty.UnsetValue
-                && DialogStyles.FindSetter(this, FooterPaddingProperty) is null ? padding : this.FooterPadding;
+                               && DialogStyles.FindSetter(this, FooterPaddingProperty) is null
+                ? padding
+                : this.FooterPadding;
             return;
         }
 

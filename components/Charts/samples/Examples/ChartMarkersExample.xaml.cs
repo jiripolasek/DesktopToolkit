@@ -27,20 +27,14 @@ public sealed partial class ChartMarkersExample : Page
         this.MarkersChart.YAxis = new(0, 100, showGridLines: true, showLabels: false) { ShowAxisLine = false };
         this.MarkersChart.GridLinePen = new ChartPen
         {
-            Brush = ChartBrush.Solid(Colors.Gray) with { Opacity = 0.4 },
-            DashStyle = ChartDashStyle.Dotted,
-            Thickness = 1.5,
+            Brush = ChartBrush.Solid(Colors.Gray) with { Opacity = 0.4 }, DashStyle = ChartDashStyle.Dotted, Thickness = 1.5,
         };
         this.MarkersChart.CrosshairPen = new ChartPen { DashStyle = ChartDashStyle.Dashed };
     }
 
     private LineChartData CreateData(double size)
     {
-        var marker = new ChartMarker
-        {
-            Size = size,
-            OutlinePen = new ChartPen { Color = Colors.White, Thickness = 1.5 },
-        };
+        var marker = new ChartMarker { Size = size, OutlinePen = new ChartPen { Color = Colors.White, Thickness = 1.5 }, };
 
         return new LineChartData(
         [
@@ -55,8 +49,7 @@ public sealed partial class ChartMarkersExample : Page
             var color = ChartBrush.FromPalette(slot);
             return new LineChartSeries(name, values.Select((value, i) => new LineChartPoint(i + 1, value)).ToArray())
             {
-                Pen = new ChartPen { Brush = color, Thickness = 2 },
-                Marker = marker with { Shape = shape, Fill = color },
+                Pen = new ChartPen { Brush = color, Thickness = 2 }, Marker = marker with { Shape = shape, Fill = color },
             };
         }
     }

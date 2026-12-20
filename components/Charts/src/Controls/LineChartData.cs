@@ -22,23 +22,6 @@ public sealed class LineChartData
 
     internal LineChartStack? Stack => this._stack.Value;
 
-    /// <summary>Returns a snapshot with more samples in one trace. All other traces are shared.</summary>
-    public LineChartData AppendPoints(int seriesIndex, params LineChartPoint[] points)
-    {
-        ArgumentNullException.ThrowIfNull(points);
-        ArgumentOutOfRangeException.ThrowIfNegative(seriesIndex);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(seriesIndex, this.Series.Count);
-        var series = this.Series.ToArray();
-        var trace = series[seriesIndex];
-        series[seriesIndex] = new LineChartSeries(trace.Name, [.. trace.Points, .. points], trace.LineColor, trace.FillColor, copy: false)
-        {
-            Key = trace.Key, StrokeBrush = trace.StrokeBrush, AreaOpacity = trace.AreaOpacity,
-            Pen = trace.Pen, Marker = trace.Marker, Appearance = trace.Appearance, StrokeThickness = trace.StrokeThickness,
-            Fill = trace.Fill, FillBrush = trace.FillBrush, AreaFillMode = trace.AreaFillMode,
-        };
-        return new LineChartData(series);
-    }
-
     /// <summary>Takes a snapshot of the series. Each series can have its own X coordinates.</summary>
     public LineChartData(LineChartSeries[] series)
     {
@@ -49,6 +32,30 @@ public sealed class LineChartData
         ChartDataPoint.ValidateKeys(snapshot, static item => item.Key, nameof(series));
         this.Series = Array.AsReadOnly(snapshot);
         this._stack = new Lazy<LineChartStack?>(() => this.Series.Count == 0 ? null : LineChartStack.Create(this));
+    }
+
+    /// <summary>Returns a snapshot with more samples in one trace. All other traces are shared.</summary>
+    public LineChartData AppendPoints(int seriesIndex, params LineChartPoint[] points)
+    {
+        ArgumentNullException.ThrowIfNull(points);
+        ArgumentOutOfRangeException.ThrowIfNegative(seriesIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(seriesIndex, this.Series.Count);
+        var series = this.Series.ToArray();
+        var trace = series[seriesIndex];
+        series[seriesIndex] = new LineChartSeries(trace.Name, [.. trace.Points, .. points], trace.LineColor, trace.FillColor, copy: false)
+        {
+            Key = trace.Key,
+            StrokeBrush = trace.StrokeBrush,
+            AreaOpacity = trace.AreaOpacity,
+            Pen = trace.Pen,
+            Marker = trace.Marker,
+            Appearance = trace.Appearance,
+            StrokeThickness = trace.StrokeThickness,
+            Fill = trace.Fill,
+            FillBrush = trace.FillBrush,
+            AreaFillMode = trace.AreaFillMode,
+        };
+        return new LineChartData(series);
     }
 
     internal static (LineChartViewport? Extent, bool IsTimeBased, long Origin) Measure(IEnumerable<LineChartSeries> series)
@@ -91,7 +98,9 @@ public sealed class LineChartData
 
         if (timeBased == true)
         {
-            var extent = origin < last ? new LineChartViewport(new DateTimeOffset(origin, TimeSpan.Zero), new DateTimeOffset(last, TimeSpan.Zero)) : null;
+            var extent = origin < last
+                ? new LineChartViewport(new DateTimeOffset(origin, TimeSpan.Zero), new DateTimeOffset(last, TimeSpan.Zero))
+                : null;
             return (extent, true, origin);
         }
 
