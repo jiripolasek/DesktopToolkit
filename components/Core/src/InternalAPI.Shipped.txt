@@ -1,3 +1,7 @@
 #nullable enable
+JPSoftworks.DesktopToolkit.Controls.INavigationDisplayContent<TElement, TFlyout>
+JPSoftworks.DesktopToolkit.Controls.INavigationDisplayContent<TElement, TFlyout>.LastNavigationTarget.get -> TElement?
+JPSoftworks.DesktopToolkit.Controls.INavigationDisplayContent<TElement, TFlyout>.OpenMenu.get -> TFlyout?
+JPSoftworks.DesktopToolkit.Controls.INavigationDisplayContent<TElement, TFlyout>.TryDismissMenu() -> bool
 static JPSoftworks.DesktopToolkit.Localization.ToolkitLocalization.RegisterStringResourceListener(object! owner, System.Action! refresh) -> void
 static JPSoftworks.DesktopToolkit.Localization.ToolkitLocalization.StringResourceVersion.get -> long

@@ -67,7 +67,7 @@ The default editor uses the WinUI TextBox background and border for normal, poin
 
 ### Bytes per row
 
-The editor shows 16 bytes per row by default. In the development build, set `BytesPerRow` to match the size of a record. For example, show one 32-byte record per row with the following setting.
+The editor shows 16 bytes per row by default. In preview.6 or later, set `BytesPerRow` to match the size of a record. For example, show one 32-byte record per row with the following setting.
 
 ```xml
 <hex:HexEditor x:Name="Editor" BytesPerRow="32" AutomationProperties.Name="File contents" />

@@ -2,19 +2,34 @@
 
 ## 0.1.0-preview.6
 
-- **Upgrade from preview.5.** Rebuild apps and libraries that use Charts, `ShortcutPresenter`, or `ShortcutEditor`, including through the Controls bundle. Review the [Charts API changes](components/Charts/src/README.md#migrating-from-preview5) and [KeyVisual template changes](components/KeyVisual/src/README.md#shortcut-control-templates) before updating custom styles or bindings.
-- **Charts** supports [declaring data directly in XAML](components/Charts/src/README.md#declare-a-chart-in-xaml). Use bindings to update individual values or supply a snapshot for larger datasets.
-- **Markdown** can render diagrams offline with the optional [Mermaid package](components/Markdown.Mermaid/src/README.md#installation).
-- The redesigned [documentation site](https://desktoptoolkit.jiripolasek.com/) adds Gallery screenshots and scenarios, a [filterable control catalog](https://desktoptoolkit.jiripolasek.com/catalog/) and search across guides and API reference pages.
-- **Charts** changes the default value of `RadialGauge.IndicatorBrush` to null. The default template still draws an accent arc. A copied preview.5 template falls back to `Foreground` when no color is supplied. [Set the brush explicitly or update the template](components/Charts/src/README.md#migrating-from-preview5).
-- **Breaking for custom templates and resource overrides.** Update [part names, styles, and resource keys](eng/STYLING-MIGRATION.md) when upgrading to preview.6. Click-only parts accept `ButtonBase` and chart legend panels accept `Panel`.
-- Custom PropertyGrid headers can omit columns. Notification history preserves app-supplied children, and Omnibox keeps its native clear button when a windowed template omits the replacement.
-- Store navigation honors foreground overrides. Markdown selection, Find, Mermaid overlays, and calendar range markers follow theme and contrast changes.
-- **Dialogs** shares form content, validation, and actions across in-app dialogs and owned modal or modeless windows. The Controls bundle includes Dialogs.
+### Upgrading from preview.5
+
+- **Rebuild apps and libraries that use Charts, `ShortcutPresenter`, or `ShortcutEditor`**, including through the Controls bundle. Update chart property names and bindings using the [Charts migration guide](components/Charts/src/README.md#migrating-from-preview5). The shortcut controls now derive from `Control`. Replace custom `UserControl.Content` with a [control template](components/KeyVisual/src/README.md#shortcut-control-templates).
+- **Check custom templates and resource overrides.** Review [renamed parts, styles, and resource keys](eng/STYLING-MIGRATION.md). Click-only parts accept `ButtonBase` and chart legend panels accept `Panel`.
+- `RadialGauge.IndicatorBrush` now defaults to null. The default template still draws an accent arc. A copied preview.5 template falls back to `Foreground` when no color is supplied. [Set the brush explicitly or update the template](components/Charts/src/README.md#migrating-from-preview5).
+- Keep direct toolkit references at the same version, including Core and Searchable Flyouts when using the new controls.
+
+### New controls and packages
+
+- **Dialogs** shares form content, validation, and actions across in-app dialogs and owned modal or modeless windows. Try the Gallery builder to preview a dialog with a subject and severity.
+- **BreadcrumbsBar** offers ancestor overflow and searchable child menus. Supply a standard or custom flyout with `MenuOpening`. Use `BreadcrumbMenuButton` in replacement templates for accessible menu expansion.
+- **Omnibox** supports asynchronous suggestions, scopes, commands, and editable locations. Use it alone or pair it with BreadcrumbsBar. The Controls bundle includes Dialogs, BreadcrumbsBar, and Omnibox.
 - **In-App Notifications** adds a standalone host for timed notices, persistent alerts, progress, and recent-message history.
-- **BreadcrumbsBar** adds a standalone trail with ancestor overflow and searchable child menus. Supply a standard or custom flyout with `MenuOpening`. Use `BreadcrumbMenuButton` in replacement templates for accessible menu expansion.
-- **Omnibox** supports asynchronous suggestions, scopes, commands, and editable locations. Install it alone or pair it with BreadcrumbsBar. The Controls bundle includes both packages.
-- **Searchable Flyouts** adds `ReserveListSpaceOnOpen` for asynchronously populated menus. Use matching preview.6 or newer packages for the new controls and their Core and Searchable Flyouts dependencies.
+- **Markdown** renders diagrams offline with the optional [Mermaid package](components/Markdown.Mermaid/src/README.md#installation). Apps can also [register inline tokens](components/Markdown/src/README.md#register-inline-tokens) and customize links.
+
+### Charts, editing, and interaction
+
+- **Charts** supports [declaring data in XAML](components/Charts/src/README.md#declare-a-chart-in-xaml), shared color palettes, selection, and [linked interactions](components/Charts/src/README.md#linking-filtering-and-updating-data). Use bindings to update individual values or supply a snapshot for larger datasets.
+- **ColumnListView** can [drag selected rows](components/ColumnListView/src/README.md#drag-selected-rows). Header dividers resize columns again, and renaming preserves row height and text alignment.
+- **Hex Editor** lets you [set the number of bytes per row](components/HexEditor/src/README.md#bytes-per-row) or fit the width automatically. Focus styling stays visible while the context menu is open.
+- **Searchable Flyouts** adds `ReserveListSpaceOnOpen` for asynchronously populated menus. Disabled dropdowns stay closed, and Omnibox restores the draft after a rejected suggestion.
+- Custom PropertyGrid headers can omit columns. Notification history preserves app-supplied children, and Omnibox keeps its native clear button when a windowed template omits the replacement.
+- Markdown fixes selection crashes in long unbroken text and releases offscreen emoji drawing resources. Store navigation honors foreground overrides. Markdown selection, Find, Mermaid overlays, and calendar range markers follow theme and contrast changes.
+
+### Gallery and documentation
+
+- Built-in control text and the Gallery are available in 14 languages. Change the Gallery language under **Settings > Appearance > App language**. Use **Examples** to jump to a sample.
+- The [redesigned documentation site](https://desktoptoolkit.jiripolasek.com/) includes Gallery screenshots and scenarios, a [filterable control catalog](https://desktoptoolkit.jiripolasek.com/catalog/) and search across guides and API reference pages.
 
 ## 0.1.0-preview.5
 
