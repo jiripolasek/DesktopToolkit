@@ -1,21 +1,57 @@
 ---
 title: Getting started
-description: Install the Desktop Toolkit Controls package and try it in a WinUI app.
+description: Check the supported WinUI and .NET versions, install Desktop Toolkit Controls, and publish with Native AOT.
 ---
+
+## Supported versions
+
+The WinUI 3 packages target **.NET 8, .NET 10, and .NET 11**. Your app can run on Windows 10 version 2004 (build 19041) or later, including Windows 11.
+
+### Windows App SDK
+
+| What you use | Windows App SDK |
+| --- | --- |
+| [Controls](../components/controls/#requirements), [Charts](../components/charts/#requirements), and other WinUI controls | 1.8.260317003 or later |
+| [Toast Windows](../components/toasts/#requirements), alone or alongside other packages | 2.6.5 or later |
+
+If you reference `Microsoft.WindowsAppSDK.WinUI` directly, use version `1.8.260224000` or later for the controls, or `2.6.5` or later with Toast Windows. The [Gallery](#try-the-gallery) uses Windows App SDK `2.6.5` and .NET 11.
 
 ## Install Desktop Toolkit Controls
 
-The Controls bundle supports .NET 8, .NET 10, and .NET 11. Run this command from your WinUI 3 app's project directory.
+Run this command from your WinUI 3 app's project directory.
 
 ```powershell
-dotnet add package JPSoftworks.DesktopToolkit.Controls --version 0.1.0-preview.2
+dotnet add package JPSoftworks.DesktopToolkit.Controls --prerelease
 ```
 
-The [Controls package](../components/controls/) bundles [Date and Time Controls](../components/date-time/), InfoLabel, KeyVisual, Searchable Flyouts, and Styles. Use CalendarDateRangePicker from Date and Time Controls to choose a date range. Add [Charts](../components/charts/) or [Toast Windows](../components/toasts/) when your app needs those features. You can install any component on its own using its ID and version in the [package index](../packages/).
+The [Controls package](../components/controls/) includes [ColumnListView](../components/column-list-view/), Date and Time Controls, InfoLabel, KeyVisual, [Property Grid](../components/property-grid/), Searchable Flyouts, and Styles. Dialogs, Breadcrumbs Bar, and Omnibox require **preview.6 or later**. If your feed has an older version, follow the [local bundle instructions](../components/controls/#installation).
 
-NuGet resolves the shared WinUI dependencies when you install Charts and Toast Windows together. Controls and Charts support Windows App SDK `1.8.260317003`. If you add Toast Windows, check its [Windows App SDK requirements](../components/toasts/#requirements).
+Add [Charts](../components/charts/) or [Toast Windows](../components/toasts/) separately. To declare chart data in XAML, use [Charts preview.6 or later](../components/charts/#installation). The [package index](../packages/) lists all the individual component packages.
 
-## Troubleshoot .NET 10 trimmed publishing
+## Native AOT and trimming
+
+The controls support Native AOT and trimming. To compile your app to native code, add these settings to the app project. The WinRT source generator uses unsafe code for its bindings.
+
+```xml
+<PropertyGroup>
+  <PublishAot>true</PublishAot>
+  <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+</PropertyGroup>
+```
+
+In data templates, use `x:DataType` and `x:Bind` so the compiler can resolve model properties. See the [dialog binding guidance](../components/dialogs/#native-aot) if you use runtime binding paths.
+
+Publish a Release build for your target architecture. For example, run this from an unpackaged x64 app project with the Windows SDK and MSVC C++ tools installed.
+
+```powershell
+dotnet publish -c Release -r win-x64
+```
+
+Run the published app with its XAML and resource files in place. See the [notification packaging example](../components/notifications/#native-aot-publishing) if you distribute a self-contained app.
+
+The optional [Mermaid extension](../components/markdown-mermaid/#installation) requires preview.6 or later. Its Jint dependency can emit [Native AOT warnings](../components/markdown-mermaid/#rendering-and-limits). Builds that treat warnings as errors can fail.
+
+### Troubleshoot .NET 10 trimmed publishing
 
 If a trimmed .NET 10 publish reports `IL2081` in Windows SDK projection code,
 add this property to your app's project before restore.
@@ -42,7 +78,7 @@ xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"
 - [Show keyboard shortcuts with KeyVisual](../components/key-visual/#quick-start)
 - [Filter a native menu with Searchable Flyouts](../components/searchable-flyouts/#quick-start)
 
-Both examples work with the Controls package. Browse the [control catalog](../catalog/) for more examples.
+To inspect an object with the bundle, follow [Edit a coordinate with Property Grid](../components/property-grid/#quick-start). Use the same `controls` prefix for `<controls:PropertyGrid>` and import `JPSoftworks.DesktopToolkit.PropertyEditing` on the model to generate the descriptors for `SelectedObject`. Browse the [control catalog](../catalog/) for more examples.
 
 To translate built-in prompts, labels, and accessibility text in your app, follow the [localization guide](../localization/).
 
@@ -51,6 +87,8 @@ To translate built-in prompts, labels, and accessibility text in your app, follo
 Open `JPSoftworks.DesktopToolkit.slnx` on Windows with the .NET 11 SDK, the .NET 8 and .NET 10 runtimes for control tests, and the Windows SDK and C++ development tools installed. Choose the platform that matches your machine, set **JPSoftworks.DesktopToolkit.Gallery** as the startup project, and press F5.
 
 The gallery uses project references to run the code in your checkout. Browse its controls, charts, and scenarios to see examples before adding a package to your app.
+
+![Desktop Toolkit Gallery home with a searchable list of controls and colorful icons for each sample.](../../assets/gallery/Home.png)
 
 ## Build packages locally
 

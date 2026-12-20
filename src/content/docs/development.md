@@ -8,7 +8,9 @@ A component directory contains one packable project under `src/`. Keep its publi
 Open the component's dev app directly when debugging keyboard focus, flyout positioning, or a specific interaction.
 The gallery references the sample library. A sample library references the component through its public API.
 
-`component.props` owns the package ID, version, display name, release stage, documentation slug, and verification entry points.
+`component.props` owns the package ID, version, display name, release stage, documentation slug, and verification entry points. A component can ship a companion under `packages/<name>/` with its own `component.props` and `src/`. For example, [Property Editing](../components/property-editing/) lets a plain .NET project generate and edit property sheets independently of the WinUI package.
+
+Each package needs a `src/README.md` consumer guide for this site and a `src/PACKAGE.md` readme for NuGet. Use the component's root `README.md` for its source, examples, and development commands.
 Run `./eng/Get-Components.ps1 -Json` from the library checkout to inspect the catalog used by release automation and this site.
 All packages ship together under a single `v<version>` tag. The Controls bundle publishes after its dependencies are available on NuGet.org.
 

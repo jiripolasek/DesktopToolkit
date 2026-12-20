@@ -1,0 +1,13 @@
+---
+import PageTitle from '@astrojs/starlight/components/PageTitle.astro';
+import CatalogFilter from './CatalogFilter.astro';
+import Gallery from './Gallery.astro';
+import { samples } from './gallery';
+
+const { id } = Astro.locals.starlightRoute.entry;
+const examples = samples.filter(sample => id === 'components/' + sample.guide);
+---
+
+<PageTitle />
+{id === 'catalog' && <CatalogFilter />}
+{examples.length > 0 && <Gallery examples={examples} />}

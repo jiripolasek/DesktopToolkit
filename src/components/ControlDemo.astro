@@ -1,0 +1,182 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import area from '../assets/gallery-icons/LineChart.svg?url';
+import bars from '../assets/gallery-icons/BarChart.svg?url';
+import menu from '../assets/gallery-icons/SearchableFlyouts.svg?url';
+import keys from '../assets/gallery-icons/KeyVisual.svg?url';
+
+const images = import.meta.glob<ImageMetadata>('../assets/hero/*.png', { eager: true, import: 'default' });
+const examples = [
+  {
+    label: 'Area chart', icon: area, guide: 'charts/#stacked-area', image: 'areas',
+    caption: 'Weekly visits by source', alt: 'Four stacked bands show visits from search, direct traffic, social media and referrals over 24 weeks.',
+  },
+  {
+    label: 'Bar chart', icon: bars, guide: 'charts/#bar-chart', image: 'bars',
+    caption: 'Monthly visits by source', alt: 'Stacked columns compare four traffic sources from January to December. Search brings in the most visits.',
+  },
+  {
+    label: 'Menus', icon: menu, guide: 'searchable-flyouts/#native-commands', image: 'menu',
+    caption: 'Find a command', alt: 'Searching for "new" finds commands to create a document, window, tab or folder.',
+  },
+  {
+    label: 'Shortcuts', icon: keys, guide: 'key-visual/#display-a-shortcut', image: 'keys',
+    caption: 'Windows shortcuts', alt: 'Keycaps show how to open File Explorer, snap a window left, take a screenshot and switch desktops.',
+  },
+];
+---
+
+<div class="demo" role="group" aria-label="Toolkit examples" data-pagefind-ignore>
+  <div class="switch" role="group" aria-label="Choose an example">
+    {examples.map(({ label, icon, image }, i) => (
+      <button type="button" aria-pressed={i === 0} aria-controls={'example-' + image}>
+        <img src={icon} width="26" height="26" alt="" />{label}
+      </button>
+    ))}
+  </div>
+  {examples.map(({ image, caption, alt, label, guide }, index) => (
+    <figure id={'example-' + image} hidden={index !== 0}>
+      <div class="sample">
+        {['dark', 'light'].map(theme => {
+          const photo = images['../assets/hero/' + image + '-' + theme + '.png'];
+          const small = images['../assets/hero/' + image + '-small-' + theme + '.png'];
+          return (
+            <picture class={theme}>
+              {small && <source media="(max-width: 30rem)" srcset={small.src} width={small.width} height={small.height} />}
+              <img src={photo.src} alt={alt} width={photo.width} height={photo.height} />
+            </picture>
+          );
+        })}
+      </div>
+      <figcaption>
+        {caption}
+        <a href={'./components/' + guide} aria-label={'View ' + label + ' code'}>
+          View code <Icon name="right-arrow" size="1em" />
+        </a>
+      </figcaption>
+    </figure>
+  ))}
+</div>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.demo .switch button');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const item of buttons) {
+        item.setAttribute('aria-pressed', String(item === button));
+        document.getElementById(item.getAttribute('aria-controls')!)!.hidden = item !== button;
+      }
+    });
+  }
+</script>
+
+<style>
+  .demo {
+    container-type: inline-size;
+    --edge: var(--sl-color-hairline-shade);
+    border-radius: 0.875rem;
+    color: var(--sl-color-white);
+    background: var(--sl-color-bg-nav);
+    border: 1px solid var(--edge);
+    box-shadow: 0 16px 48px #0e072742, 0 2px 6px #0e072714;
+    font-size: 0.9375rem;
+    min-width: 0;
+  }
+  @media not (prefers-reduced-transparency: reduce) {
+    .demo {
+      background: color-mix(in srgb, var(--sl-color-bg-nav) 91%, transparent);
+      backdrop-filter: blur(28px) saturate(135%);
+    }
+    :global([data-theme=dark]) .demo {
+      --edge: #e6edff24;
+      background: rgb(4 5 13 / 79%);
+      backdrop-filter: blur(38px) saturate(125%);
+      box-shadow: inset 0 1px #ffffff12, 0 16px 48px #02030a66, 0 2px 6px #0003;
+    }
+    :global([data-theme=dark]) button[aria-pressed=true] { background: #e0e7ff17; }
+  }
+  .switch, button, figcaption, a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .switch { padding: 0.5rem; gap: 0.25rem; }
+  button {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    font: inherit;
+    font-weight: 500;
+    padding: 0.6rem 0.25rem;
+    color: inherit;
+    background: transparent;
+    border-radius: 0.375rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+  button:hover { background: var(--toolkit-hover); }
+  button[aria-pressed=true] {
+    background: var(--toolkit-control-fill);
+    box-shadow: 0 1px 3px #0002;
+    border-color: var(--edge);
+    position: relative;
+  }
+  button[aria-pressed=true]::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 1.5rem;
+    height: 3px;
+    background: var(--toolkit-primary);
+    border-radius: 3px;
+  }
+  .sample {
+    aspect-ratio: 486 / 240;
+    margin-inline: 0.5rem;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: rgb(255 255 255 / 62%);
+  }
+  :global([data-theme=dark]) .sample { background: rgb(5 8 18 / 62%); }
+  .sample picture, .sample img { display: block; width: 100%; height: auto; }
+  #example-keys picture { width: 92%; }
+  #example-menu .sample { background: var(--toolkit-selected); }
+  #example-menu picture {
+    width: 78%;
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg-nav);
+    box-shadow: 0 8px 22px #0003, 0 1px 3px #0002;
+  }
+  :global([data-theme=light]) .sample .dark,
+  :global([data-theme=dark]) .sample .light { display: none; }
+  figcaption {
+    padding: 0.8125rem 1.25rem;
+    font-size: 0.875rem;
+    color: var(--sl-color-gray-2);
+  }
+  a {
+    text-decoration: none;
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  a:hover { text-decoration: underline; }
+  @container (max-width: 31rem) {
+    button { flex-direction: column; font-size: 0.875rem; gap: 0.25rem; }
+  }
+  @media (max-width: 30rem) {
+    .sample { aspect-ratio: 330 / 208; }
+    #example-menu picture { width: 91%; }
+    figcaption { padding-inline: 0.875rem; }
+    button { padding-inline: 0; }
+  }
+  @container (max-width: 20rem) {
+    button { flex-basis: auto; font-size: 0.8125rem; }
+  }
+  @media (forced-colors: active) {
+    button[aria-pressed=true] { border-color: Highlight; }
+  }
+</style>

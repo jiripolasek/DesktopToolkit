@@ -1,0 +1,79 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+
+interface Props {
+  label: string;
+  multiple: boolean;
+  aspect: number;
+}
+
+const { label, multiple, aspect } = Astro.props;
+---
+
+<dialog class="screenshot-viewer" aria-label={label} style={{ "--aspect": aspect }}>
+  <div class="toolbar">
+    <strong aria-live="polite"></strong>
+    {multiple && (
+      <>
+        <button type="button" data-step="-1" aria-label="Previous screenshot"><Icon name="left-arrow" size="1.25em" /></button>
+        <button type="button" data-step="1" aria-label="Next screenshot"><Icon name="right-arrow" size="1.25em" /></button>
+      </>
+    )}
+    <form method="dialog"><button aria-label="Close screenshot" autofocus><Icon name="close" size="1.25em" /></button></form>
+  </div>
+  <div class="viewport">
+    <button class="zoom" type="button" aria-label="Show original size" aria-pressed="false">
+      <img alt="" />
+    </button>
+  </div>
+</dialog>
+
+<style>
+  button, .toolbar {
+    display: flex;
+    align-items: center;
+  }
+  button {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    color: var(--sl-color-white);
+    font: 500 0.9375rem/1.3 var(--sl-font);
+    padding: 0.625rem;
+    cursor: pointer;
+    text-align: start;
+  }
+  button:hover { background: var(--toolkit-hover); }
+  dialog {
+    margin: auto;
+    border-radius: 0.875rem;
+    background: var(--sl-color-bg-nav);
+    color: var(--sl-color-white);
+    border: 1px solid var(--sl-color-gray-5);
+    padding: 0;
+    width: min(96vw, (96dvh - 4rem) * var(--aspect));
+    max-width: 96vw;
+    max-height: 96dvh;
+  }
+  dialog::backdrop { background: #06060bba; }
+  :global(html:has(.screenshot-viewer[open])) { overflow: hidden; }
+  .viewport { overflow: auto; aspect-ratio: var(--aspect); }
+  .zoom, .zoom[aria-pressed=true] {
+    display: block;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    width: 100%;
+    cursor: zoom-in;
+    outline-offset: -3px;
+  }
+  .zoom img { display: block; width: 100%; }
+  .zoom[aria-pressed=true] { width: max-content; cursor: zoom-out; }
+  .zoom[aria-pressed=true] img { width: auto; max-width: none; }
+  .toolbar { padding: 0.5rem 0.75rem; gap: 0.25rem; }
+  .toolbar strong { margin-right: auto; }
+  @media (max-width: 35rem) {
+    .toolbar { padding-inline: 0.5rem; gap: 0; }
+    .toolbar button { padding: 0.5rem; }
+  }
+</style>

@@ -6,3 +6,5 @@ dist/
 src/content/docs/api/
 src/content/docs/components/
 src/content/docs/packages.md
+src/assets/gallery-icons/
+public/localization-templates/

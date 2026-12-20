@@ -7,15 +7,24 @@ Add a `.resw` file to your WinUI app to translate built-in prompts, labels, vali
 
 ## Choose a resource catalog
 
-Put each file under `Strings/<locale>/` in your app project. Use the filenames below as written. Each catalog has its own keys, and its name stays stable across namespace, assembly, and package changes.
+Download the English template for each feature you use. Save it under `Strings/<locale>/` in your app project and keep the original filename. You can also [supply a custom string loader](#use-a-custom-string-loader).
 
-| Feature | App resource filename | English template |
-| --- | --- | --- |
-| [Date and Time Controls](../components/date-time/) | `JPSoftworks.DesktopToolkit.DateTime.resw` | [Date and time control keys](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/DateTime/src/Strings/en-US/JPSoftworks.DesktopToolkit.DateTime.resw) |
-| [Searchable menus and dropdowns](../components/searchable-flyouts/) | `JPSoftworks.DesktopToolkit.SearchableFlyouts.resw` | [Searchable flyout keys](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/SearchableFlyouts/src/Strings/en-US/JPSoftworks.DesktopToolkit.SearchableFlyouts.resw) |
-| [Key names and shortcut editor](../components/key-visual/) | `JPSoftworks.DesktopToolkit.Keyboard.resw` | [Keyboard keys](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/KeyVisual/src/Strings/en-US/JPSoftworks.DesktopToolkit.Keyboard.resw) |
-| [Charts](../components/charts/) | `JPSoftworks.DesktopToolkit.Charts.resw` | [Chart keys](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Charts/src/Strings/en-US/JPSoftworks.DesktopToolkit.Charts.resw) |
-| [Info label](../components/info-label/) | `JPSoftworks.DesktopToolkit.InfoLabel.resw` | [Info label keys](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/InfoLabel/src/Strings/en-US/JPSoftworks.DesktopToolkit.InfoLabel.resw) |
+| Feature | English template |
+| --- | --- |
+| [Breadcrumbs Bar](../components/breadcrumbs-bar/) | <a href="../localization-templates/JPSoftworks.DesktopToolkit.BreadcrumbsBar.resw" download><code>JPSoftworks.<wbr>DesktopToolkit.<wbr>BreadcrumbsBar.resw</code></a> |
+| [Charts](../components/charts/) | <a href="../localization-templates/JPSoftworks.DesktopToolkit.Charts.resw" download><code>JPSoftworks.<wbr>DesktopToolkit.<wbr>Charts.resw</code></a> |
+| [ColumnListView](../components/column-list-view/) | <a href="../localization-templates/JPSoftworks.DesktopToolkit.ColumnListView.resw" download><code>JPSoftworks.<wbr>DesktopToolkit.<wbr>ColumnListView.resw</code></a> |
+| [Date and Time Controls](../components/date-time/) | <a href="../localization-templates/JPSoftworks.DesktopToolkit.DateTime.resw" download><code>JPSoftworks.<wbr>DesktopToolkit.<wbr>DateTime.resw</code></a> |
+| [Dialogs](../components/dialogs/) | <a href="../localization-templates/JPSoftworks.DesktopToolkit.Dialogs.resw" download><code>JPSoftworks.<wbr>DesktopToolkit.<wbr>Dialogs.resw</code></a> |
+| [Hex Editor](../components/hex-editor/) | <a href="../localization-templates/JPSoftworks.DesktopToolkit.HexEditor.resw" download><code>JPSoftworks.<wbr>DesktopToolkit.<wbr>HexEditor.resw</code></a> |
+| [In-App Notifications](../components/notifications/) | <a href="../localization-templates/JPSoftworks.DesktopToolkit.Notifications.resw" download><code>JPSoftworks.<wbr>DesktopToolkit.<wbr>Notifications.resw</code></a> |
+| [InfoLabel](../components/info-label/) | <a href="../localization-templates/JPSoftworks.DesktopToolkit.InfoLabel.resw" download><code>JPSoftworks.<wbr>DesktopToolkit.<wbr>InfoLabel.resw</code></a> |
+| [Key names and shortcut editor](../components/key-visual/) | <a href="../localization-templates/JPSoftworks.DesktopToolkit.Keyboard.resw" download><code>JPSoftworks.<wbr>DesktopToolkit.<wbr>Keyboard.resw</code></a> |
+| [Markdown editor and viewer](../components/markdown/) | <a href="../localization-templates/JPSoftworks.DesktopToolkit.Markdown.resw" download><code>JPSoftworks.<wbr>DesktopToolkit.<wbr>Markdown.resw</code></a> |
+| [Mermaid diagrams](../components/markdown-mermaid/#localize-the-preview) | <a href="../localization-templates/JPSoftworks.DesktopToolkit.Markdown.Mermaid.resw" download><code>JPSoftworks.<wbr>DesktopToolkit.<wbr>Markdown.Mermaid.resw</code></a> |
+| [Omnibox](../components/omnibox/) | <a href="../localization-templates/JPSoftworks.DesktopToolkit.Omnibox.resw" download><code>JPSoftworks.<wbr>DesktopToolkit.<wbr>Omnibox.resw</code></a> |
+| [Property Grid](../components/property-grid/#localizing-the-inspector) | <a href="../localization-templates/JPSoftworks.DesktopToolkit.PropertyGrid.resw" download><code>JPSoftworks.<wbr>DesktopToolkit.<wbr>PropertyGrid.resw</code></a> |
+| [Searchable menus and dropdowns](../components/searchable-flyouts/) | <a href="../localization-templates/JPSoftworks.DesktopToolkit.SearchableFlyouts.resw" download><code>JPSoftworks.<wbr>DesktopToolkit.<wbr>SearchableFlyouts.resw</code></a> |
 
 Include only the keys you want to override. Keep the key names as written in the template. Preserve numbered placeholders such as `{0}` in translated format strings.
 
@@ -58,7 +67,7 @@ public App()
 }
 ```
 
-After changing the app language at runtime, call `ToolkitLocalization.InvalidateStringResources()`. It clears the string cache and refreshes built-in text on existing controls. Explicit text overrides keep their values.
+After changing the app language at runtime, call `ToolkitLocalization.InvalidateStringResources()`. This clears cached strings and refreshes built-in text on controls such as open searchable flyouts, date range pickers, and charts. Explicit text overrides keep their values.
 
 ## Override a single control
 
