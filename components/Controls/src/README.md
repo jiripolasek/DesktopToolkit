@@ -32,7 +32,7 @@ Run this command from your WinUI app project directory.
 dotnet add package JPSoftworks.DesktopToolkit.Controls --prerelease
 ```
 
-Dialogs, Breadcrumbs Bar, and Omnibox require the unreleased preview.6 bundle. Build the bundle and its dependencies from the toolkit checkout.
+Dialogs, Breadcrumbs Bar, and Omnibox require preview.6 or later. If your feed has an earlier version, build the bundle and its dependencies from the toolkit checkout.
 
 ```powershell
 $bundle = ./eng/Get-Components.ps1 | Where-Object slug -eq 'controls'

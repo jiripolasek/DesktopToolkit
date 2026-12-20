@@ -70,7 +70,7 @@ Use `Multiple` or `Extended` selection for either mode. Without a leading cell, 
 
 In the Gallery's **Drag and drop projects** example, drag a project name or a team to the review group. To select several rows, start a rectangle in the blank space beside a value. The rectangle stays active as you cross text in other cells. Drag any selected value to copy the group, or choose **Use selection** from the keyboard.
 
-To enable mouse dragging on the list above, set `CanDragItems` (default `false`) and handle `DragItemsStarting` on `ColumnListView`. These APIs are available in the unreleased source.
+To enable mouse dragging on the list above, set `CanDragItems` (default `false`) and handle `DragItemsStarting` on `ColumnListView`. These APIs require preview.6 or later.
 
 ```csharp
 Results.CanDragItems = true;

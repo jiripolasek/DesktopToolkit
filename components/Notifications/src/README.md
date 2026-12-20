@@ -15,9 +15,16 @@ For a separate desktop window, see [Toast Windows](../../Toasts/src/README.md).
 
 ## Installation
 
-This standalone package is in development. It uses a new localization grant in Desktop Toolkit Core.
-The released Core 0.1.0-preview.5 lacks that grant. Build both packages with a shared, unique local
-version so NuGet can distinguish them from previously restored packages.
+Notifications requires preview.6 or later. If your feed offers the package, run this command in your
+app project directory.
+
+```powershell
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Notifications --prerelease
+```
+
+If the package is unavailable, build Notifications and Core together. Notifications needs localization
+access that Core preview.5 lacks. Give both packages a shared, unique local version so NuGet can
+distinguish them from previously restored packages.
 
 ```powershell
 # From the toolkit repository root

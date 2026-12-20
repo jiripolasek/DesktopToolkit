@@ -7,7 +7,7 @@ Use `JPSoftworks.DesktopToolkit.PropertyEditing` from a library that defines ins
 Run this command in the project that compiles the annotated types.
 
 ```powershell
-dotnet add package JPSoftworks.DesktopToolkit.PropertyEditing --version 0.1.0-preview.4
+dotnet add package JPSoftworks.DesktopToolkit.PropertyEditing --prerelease
 ```
 
 To try a local build, run this command from the toolkit checkout and add the [local NuGet source](https://desktoptoolkit.jiripolasek.com/components/property-grid/#try-a-local-build) to your consuming project.

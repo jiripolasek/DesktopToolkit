@@ -4,11 +4,13 @@
 
 ## Installation
 
-Run this command from your WinUI app project directory.
+Run this command from your WinUI app project directory to install the latest compatible preview.
 
 ```powershell
-dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown --version 0.1.0-preview.4
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown --prerelease
 ```
+
+For examples marked **preview.6 or later**, check the version your project resolved. If your feed only has earlier versions, [build the matching packages locally](https://github.com/jiripolasek/DesktopToolkit/blob/main/eng/README.md#build-and-run).
 
 Declare `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"` on the XAML page that hosts `controls:MarkdownEditor` or `controls:MarkdownViewer`. Set their `Text` property to the Markdown source.
 
@@ -291,7 +293,7 @@ Set `IsReadOnly` to read the same layout. `Document` exposes the blocks, inlines
 
 The canvas displays GitHub task items, alerts, fenced code, inline formatting, links, pictures, pipe tables and common README HTML. HTML table cells support `rowspan`, `colspan`, rich text and breaks. The editor keeps the original markup and edits the affected source ranges. Each fenced `MarkdownBlock` exposes its language, arguments and body, including Mermaid diagrams shown as editable code.
 
-To render [Mermaid diagrams](../../Markdown.Mermaid/src/README.md), add `MermaidBlockExtension.Create()` from the optional Markdown.Mermaid package to `BlockExtensions` before loading the document. The editor shows the diagram below the source. The viewer keeps the code header and falls back to selectable code when a diagram cannot render. Both controls can expand a scaled-down diagram for zooming and panning.
+To render Mermaid diagrams, [install the optional Markdown.Mermaid package](../../Markdown.Mermaid/src/README.md#installation) (**preview.6 or later**). Add `MermaidBlockExtension.Create()` to `BlockExtensions` before loading the document. The editor shows the diagram below the source. The viewer keeps the code header and falls back to selectable code when a diagram cannot render. Both controls can expand a scaled-down diagram for zooming and panning.
 
 Set `CodeHighlighter = new MermaidCodeHighlighter()` to color the source and add Mermaid to the language picker. Use `new MermaidCodeHighlighter(new LexillaCodeHighlighter())` to include Lexilla's languages too.
 
@@ -319,9 +321,9 @@ var configuration = new MarkdownConfiguration
 };
 ```
 
-**Word wrap** is an editor-only option, on by default. Turn off **... > Word wrap** in a code header or set `editor.WrapCodeLines = false` to keep long code lines on one row. Each wide block outside tables has its own horizontal scrollbar and supports Shift+wheel.
+**Word wrap** (preview.6 or later) is an editor-only option, on by default. Turn off **... > Word wrap** in a code header or set `editor.WrapCodeLines = false` to keep long code lines on one row. Each wide block outside tables has its own horizontal scrollbar and supports Shift+wheel.
 
-**Line numbers** apply to code blocks outside tables. Each block starts at 1. Wrapped continuations and rendered diagrams have no numbers. The editor and viewer keep separate settings even when they share the same document and configuration. Changing either setting leaves the Markdown source and undo history unchanged.
+**Line numbers** (preview.6 or later) apply to code blocks outside tables. Each block starts at 1. Wrapped continuations and rendered diagrams have no numbers. The editor and viewer keep separate settings even when they share the same document and configuration. Changing either setting leaves the Markdown source and undo history unchanged.
 
 - `ShowCodeLineNumbers` controls whether numbers appear. It defaults to `false` on both controls.
 - `CanToggleCodeLineNumbers` lets users choose **... > Line numbers** when a code block has a visible header. It defaults to `true` on the editor and `false` on the viewer. Enabling it does not add a header.
@@ -480,7 +482,7 @@ configuration.LinkIconPatterns = (MarkdownLinkIconPattern[])
 ];
 ```
 
-`LinkStyle` sets the default label appearance. `LinkStylePatterns` uses the same destination wildcard syntax as `LinkIconPatterns`. The first match supplies the whole style. This example gives in-app actions a dashed underline, a themed hover highlight and a pointer hint. The link text still wraps and remains editable character by character.
+`LinkStyle` sets the default label appearance. `LinkStylePatterns` uses the same destination wildcard syntax as `LinkIconPatterns`. The first match supplies the whole style. This example changes the dashed underline on in-app actions to a solid line on hover. The link text still wraps and remains editable character by character.
 
 ```csharp
 configuration.LinkStylePatterns = (MarkdownLinkStylePattern[])
@@ -489,21 +491,19 @@ configuration.LinkStylePatterns = (MarkdownLinkStylePattern[])
     {
         Underline = MarkdownLinkUnderline.Dashed,
         HoverUnderline = MarkdownLinkUnderline.Solid,
-        ForegroundResourceKey = "ProfileLink",
-        HoverBackgroundResourceKey = "ProfileHighlight",
-        ToolTip = "View profile",
-        AutomationDescription = "Opens the profile in a new window",
     }),
 ];
 ```
 
 Set `ShowLinkUnderlinesAtRest = false` to show link underlines on hover. The link uses `HoverUnderline` or its normal `Underline`. Authored underlines such as `<ins>` apply in both states.
 
-Set `Foreground`, `Background`, `HoverForeground` and `HoverBackground` directly or use the corresponding `ResourceKey` properties. Each key looks up a solid brush in `RenderResources` or `MarkdownConfiguration.Theme` before falling back to the explicit color. Selection and high contrast take precedence. `ToolTip` defaults to the authored link title. `AutomationDescription` supplies UI Automation help text separately from the visible name and defaults to the tooltip.
+Set `HoverForeground` to change the hover color. With **preview.6 or later**, you can also set `Foreground`, `Background`, `HoverBackground`, the corresponding `ResourceKey` properties, `ToolTip` and `AutomationDescription`. Each key looks up a solid brush in `RenderResources` or `MarkdownConfiguration.Theme` before falling back to the explicit color. Selection and high contrast take precedence. `ToolTip` defaults to the authored link title. `AutomationDescription` supplies UI Automation help text separately from the visible name and defaults to the tooltip.
 
 Links use a theme-specific hover color by default. Set a solid `LinkHoverForeground` brush in `RenderResources` or `MarkdownConfiguration.Theme` for a custom theme color, or set `HoverForeground` on an individual style. Glyphs that inherit the link foreground also use its hover color. The viewer applies hover styling to the pointed link. In the editable canvas, it applies when the Ctrl key enables link activation. Both controls keep icons outside the underline and preserve line wrapping when a style changes.
 
 ## Register inline tokens
+
+Inline tokens, link badges and token actions require **preview.6 or later**.
 
 Set `MarkdownConfiguration.InlineTokens` to replace explicit markers such as `{{registry:contoso}}` with a compact label. A token can include a decorative Segoe MDL2 Assets glyph and an optional link target. Leave out `Target` for a status that has no action.
 
@@ -562,7 +562,7 @@ var person = new MarkdownInlineTokenStyle
     ToolTip = "View profile",
 };
 
-configuration.LinkTokenPatterns =
+configuration.LinkTokenPatterns = (MarkdownLinkTokenPattern[])
 [
     new("person:*", person),
 ];
@@ -573,7 +573,7 @@ Use `MarkdownConfiguration.InlineTokenStyle` for tokens without their own `Style
 Rules use the same wildcards as `LinkIconPatterns`. For a fixed label, use `new MarkdownLinkTokenPattern("person:maya", new MarkdownInlineToken("Maya Chen"))`. To match only known people, replace the rule with a selector. Return `null` to try later rules. Unmatched links keep their ordinary link behavior.
 
 ```csharp
-configuration.LinkTokenPatterns =
+configuration.LinkTokenPatterns = (MarkdownLinkTokenPattern[])
 [
     MarkdownLinkTokenPattern.FromCallback("person:*", (request, label) =>
         request.Address == "person:maya"

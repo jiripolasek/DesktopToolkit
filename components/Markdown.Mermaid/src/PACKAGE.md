@@ -1,6 +1,17 @@
 # Mermaid diagrams for Markdown
 
-Register `JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid` before assigning Markdown text or parsing a shared snapshot.
+Render Mermaid diagrams offline in a WinUI 3 Markdown editor or viewer.
+From your app's project directory, install the extension (**preview.6 or later**).
+
+```powershell
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid --prerelease
+```
+
+NuGet installs Markdown and Markdown.Skia as dependencies. Keep any direct
+references to those packages at the same toolkit version.
+
+For a `MarkdownEditor` named `editor` and a `MarkdownViewer` named `viewer`,
+register the extension before assigning text or parsing a shared snapshot.
 
 ```csharp
 using JPSoftworks.DesktopToolkit.Controls;

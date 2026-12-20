@@ -19,7 +19,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - name: Verify the locally signed release tag
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error https://github.com/jiripolasek.gpg | gpg --batch --import
+          pwsh -NoProfile -File ./eng/Test-ReleaseTag.ps1 -Tag "$RELEASE_TAG" -Commit "$(git rev-parse HEAD)"
       - name: Verify packages and galleries from full CI for this commit
         shell: pwsh
         env:

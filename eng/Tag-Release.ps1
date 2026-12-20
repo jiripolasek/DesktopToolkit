@@ -8,6 +8,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Push -and $env:GITHUB_ACTIONS -eq 'true') { throw 'Sign and push release tags locally.' }
 $root = Split-Path -Parent $PSScriptRoot
 $pr = gh api "repos/$Repository/pulls/$PullRequest" | ConvertFrom-Json
 if ($LASTEXITCODE) { throw "Cannot read PR #$PullRequest." }
@@ -50,8 +51,7 @@ Write-Host "Verified $tag at $commit for PR #$PullRequest."
 if ($Push) {
     git -C $root tag -s $tag -m "JPSoftworks Desktop Toolkit $version" $commit
     if ($LASTEXITCODE) { throw "Cannot sign $tag." }
-    git -C $root verify-tag $tag
-    if ($LASTEXITCODE) { throw "Cannot verify the signature on $tag." }
+    & "$PSScriptRoot/Test-ReleaseTag.ps1" -Tag $tag -Commit $commit
     git -C $root push origin "refs/tags/$tag"
     if ($LASTEXITCODE) { throw "Cannot push $tag. Inspect the local tag before retrying." }
 }

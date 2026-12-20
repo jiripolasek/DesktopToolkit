@@ -30,13 +30,26 @@ Remove the workaround once your SDK selects a fixed projection by default.
 
 ## Installation
 
-For a local preview, run `./eng/Build.ps1` from the toolkit checkout and add `artifacts/packages` to your NuGet sources.
-Keep your regular sources enabled for dependencies.
-
-Run this command from your WinUI app project directory.
+Run this command from your WinUI app project directory to install the latest published preview.
 
 ```powershell
-dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --version 0.1.0-preview.4
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --prerelease
+```
+
+The examples in this guide target **preview.6 or later**. Check the version your
+project resolved. If you are upgrading, [rebuild your consumers and update renamed properties](#migrating-from-preview5).
+
+If your feed still offers an earlier preview, build Charts and its dependencies from the toolkit checkout.
+
+```powershell
+$charts = ./eng/Get-Components.ps1 | Where-Object slug -eq 'charts'
+./eng/Build.ps1 -ReleaseTag $charts.tag
+```
+
+Configure the [local package source](../../../eng/README.md#build-and-run), then switch to your app project directory in the same PowerShell session.
+
+```powershell
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --version $charts.version
 ```
 
 ## Usage
@@ -94,6 +107,8 @@ and bind it once per refresh. Limit the displayed points to the detail users
 can see. A full-range redraw still processes every visible line point.
 
 ### Declare a chart in XAML
+
+Declaring chart data in XAML requires **preview.6 or later**.
 
 Use the default content collection for a small chart. Bind a value or a style
 with `x:Bind` and `Mode=OneWay` to update it after loading. The elements are
@@ -213,7 +228,7 @@ the light or dark colors automatically. The solid presets are `Default`,
 public ChartColorSet UsageColors { get; } = ChartPalette.Vivid;
 ```
 
-The unreleased build adds two palettes that repeat every three series.
+Preview.6 adds two palettes that repeat every three series.
 `ChartPalette.Sunset` uses orange, rose, and violet. `ChartPalette.Papaya`
 uses coral, tangerine, and teal. Open **Charts > Chart palettes** in the Gallery
 to compare both across all chart types. Choose a palette above either column,
@@ -1033,7 +1048,7 @@ A zero transition duration still applies the change immediately in every mode.
 
 #### Declare bars in XAML
 
-For a small set of categories, put `BarSeries` directly inside `BarChart` and
+In preview.6 or later, put `BarSeries` directly inside `BarChart` and
 `BarItem` inside each series. Values can be literals or bindings. This example
 updates the last bar as you move the slider.
 

@@ -32,7 +32,7 @@ Keep your regular sources enabled for dependencies.
 Run this command from your WinUI app project directory.
 
 ```powershell
-dotnet add package JPSoftworks.DesktopToolkit.Controls.KeyVisual --version 0.1.0-preview.4
+dotnet add package JPSoftworks.DesktopToolkit.Controls.KeyVisual --prerelease
 ```
 
 ## Usage
@@ -86,7 +86,7 @@ The presenter orders the modifiers and primary key, and UI Automation reads them
 `KeycapStyle` applies to every keycap. The toolkit's default is `DefaultKeyVisualStyle`. A null shortcut clears
 the display. Use `KeyVisual` for a standalone key such as an unmodified arrow.
 
-In the local preview after `0.1.0-preview.5`, set `KeySpacing` to adjust the gap between
+Starting with preview.6, set `KeySpacing` to adjust the gap between
 keycaps in device-independent pixels. The default is 4. For a compact hint, use
 `<keys:ShortcutPresenter Shortcut="{x:Bind ViewModel.OpenShortcut}" KeySpacing="2" />`.
 
@@ -182,7 +182,7 @@ The gallery's **Async shortcut checks** sample uses simulated IPC delays.
 
 ## Shortcut control templates
 
-In the local preview after `0.1.0-preview.5`, `ShortcutPresenter` and `ShortcutEditor` derive
+Starting with preview.6, `ShortcutPresenter` and `ShortcutEditor` derive
 from WinUI `Control`. **Rebuild every app and library that uses these controls**, including
 consumers of the Controls bundle. Previously compiled `x:Bind` code can call `UserControl`
 members and throw when a shortcut changes if you replace only the runtime assemblies.

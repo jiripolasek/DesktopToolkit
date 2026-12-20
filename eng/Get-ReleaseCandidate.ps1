@@ -31,10 +31,12 @@ if ($project.SelectSingleNode($xpath).InnerText -cne $version) { throw "Gallery 
 $previous = git -C $root show "$($BaseCommit):$gallery"
 if ($LASTEXITCODE) { throw 'Cannot read the previous Gallery version.' }
 $before = ([xml]($previous -join "`n")).SelectSingleNode($xpath).InnerText
-if (!$before -or $parsed -le [semver]$before) { throw "The release PR must increase the Gallery version from $before." }
+if (!$before -or ($version -cne $before -and $parsed -le [semver]$before)) {
+    throw "The release PR cannot lower the Gallery version from $before."
+}
 & "$PSScriptRoot/Get-ReleaseNotes.ps1" -Version $version -SourceRoot $SourceRoot | Out-Null
 
-# Tagging repeats the checks against the actual CI archives.
+# Local tagging checks the catalog and NuGet against the actual CI archives.
 if ($CheckNuGet) {
     . "$PSScriptRoot/NuGetFeed.ps1"
     $catalog = & "$PSScriptRoot/Get-Components.ps1" -Tag $tag -SourceRoot $SourceRoot

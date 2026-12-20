@@ -1,14 +1,21 @@
 # Releasing the toolkit
 
-One Git tag releases every package in the catalog and the gallery at the same version. Set `Version` in each component's `component.props`, including companion packages under `components/<component>/packages/<companion>/component.props`, and in `gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj`. Then check the package catalog with `./eng/Get-Components.ps1 -Tag v0.1.0-preview.5`.
-The check fails if any version differs from the tag.
+One locally signed Git tag releases every package in the catalog and the Gallery at the same version.
+Prepare a release PR, review and merge it, and wait for CI. Sign the release tag locally at the verified merge commit.
+GitHub Actions verifies the signer and publishes the CI artifacts to NuGet and GitHub.
 
 ## Prepare a release
 
 Review the [upgrade impact and proposed version policy](COMPATIBILITY.md) before
 choosing a version. Check API baselines, migrations and [public documentation](COMPONENT-DOCS.md)
-as part of the release PR. The preparation script updates selected version strings
-and drafts notes. It does not reconcile API baselines or verify consumer behavior.
+as part of the release PR. The preparation script drafts notes and updates package
+and Gallery versions only when you choose a newer version. Verify consumer behavior separately.
+
+During preview, public install commands use `--prerelease`. Preparation leaves
+the guides unchanged. Check the minimum version beside each new example and
+provide local build instructions until that version is published. Before the
+first stable release, review the install examples and the
+[guide check](Test-ComponentSources.ps1) together.
 
 Include previews in the [upgrade checks](COMPATIBILITY.md#verify-the-upgrade).
 Check the approved API against the packed candidate and any prior release
@@ -17,17 +24,37 @@ compatibility test's assembly list with all shipped friend grants, including
 older consumers. Keep the expected list independent of the current grants
 so a removed grant fails the test.
 
-Run **Actions > Prepare release** on `main`. Enter a newer version such as `0.1.0-preview.6`. The default dry run shows the diff without using any release credentials. Clear **Preview the diff** to create a draft PR from `feature/release-v0.1.0-preview.6`. The workflow never overwrites an existing branch.
+Use the current version if it is unpublished, or choose a newer one. For example, when
+`main` already contains `0.1.0-preview.6` and the last tag is `v0.1.0-preview.5`, enter
+`0.1.0-preview.6`. Preparation keeps the package and Gallery versions and the existing
+first changelog section. The default draft adds first-parent commit subjects since
+`v0.1.0-preview.5` above the authored notes. Review and edit that list before merging.
 
-You can collect notes under a single `## Unreleased` heading at the top of `CHANGELOG.md`. Preparation replaces that heading with the new version and keeps the notes. By default it lists first-parent commit subjects since the current catalog tag above those notes. Turn off **Draft changelog entries** or pass `-SkipNotes` to keep only the hand-written notes. If the section is empty or absent, this option leaves a placeholder to complete.
+- Run **Actions > Prepare release** on `main` to preview the diff. Only creating
+  the draft PR from Actions requires the GitHub App. To do that, clear **Preview the diff**.
+- To open the same draft PR locally, use PowerShell 7.4 or later and authenticated
+  GitHub CLI. Start from a clean, up-to-date `main` checkout with full history.
+  Run the following commands at the repository root. Preparation also edits the
+  local checkout. Omit `-OpenPullRequest -Repository jiripolasek/DesktopToolkit`
+  for local edits only.
 
-Review the draft changelog and install examples. Mark the PR ready, merge it and wait for full CI on its merge commit.
+```powershell
+git fetch origin main --tags
+./eng/Prepare-Release.ps1 -Version 0.1.0-preview.6 -OpenPullRequest -Repository jiripolasek/DesktopToolkit
+```
 
-For local preparation, run `./eng/Prepare-Release.ps1 -Version 0.1.0-preview.6` in a checkout with tags and full history. Add `-SkipNotes` to skip history lookup. This edits the files locally. To also create the PR, start from clean, up-to-date `main` and add `-OpenPullRequest -Repository jiripolasek/DesktopToolkit` with GitHub CLI authenticated.
+For a new version, collect notes under one `## Unreleased` heading at the top of
+`CHANGELOG.md`. Preparation replaces that heading with the version. Turn off commit
+subjects or use `-SkipNotes` to keep only the hand-written notes. Complete any placeholder.
+If there is no diff, enable commit subjects or open a PR with your own changelog edits
+from `feature/release-v<version>`. Preparation never overwrites an existing branch.
 
-CI checks `feature/release-v<version>` PRs before starting the Windows jobs. The branch version must be newer than the base Gallery version and match the Gallery and every package in the PR. Complete the first changelog entry and resolve any Git tag or NuGet version conflicts before merging. Tagging checks the merged files and published packages again.
+CI checks the release PR before starting the Windows jobs. The branch version must
+match the Gallery and every package. Downgrades, existing tags, published package
+versions and incomplete or duplicate changelog sections fail validation. Review the
+install examples and migration notes, mark the PR ready, then merge it.
 
-### One-time GitHub setup for creating PRs
+### Optional GitHub App for creating PRs from Actions
 
 1. Install a dedicated GitHub App on this repository only. Grant read and write access to **Contents** and **Pull requests**.
 2. Create the `release-automation` environment and restrict deployments to the `main` branch. Set the environment variable `RELEASE_APP_CLIENT_ID` and environment secret `RELEASE_APP_PRIVATE_KEY` (the App's PEM key).
@@ -51,24 +78,30 @@ Allow new packages and versions matching `JPSoftworks.DesktopToolkit.*`.
 
 Wait for full CI on the release commit on `main` to upload its `release-assets` artifact. If automatic CI skipped that commit because only documentation changed, start the run with `gh workflow run ci.yml --ref main` while that commit is still at the tip of `main`.
 
-Run **Actions > Tag and publish** on `main` and enter the merged release PR number without the #. Leave the dry run checked first. Review the version and commit in the summary, then run again with the box cleared to sign and push the tag. Follow **Release toolkit** for the separate NuGet and GitHub publication.
+**Verify release** runs after successful full CI on `main` for a merged
+`feature/release-v<version>` PR. You can also run it from Actions on `main` with
+the merged PR number. It checks the exact merge commit, release archive, Git tags
+and NuGet availability with read-only permissions. Review the version and commit
+in the summary. Actions never signs or pushes a tag.
 
-The PR must come from this repository's `feature/release-v<version>` branch and increase the Gallery version. The checks use its merge commit even if `main` has advanced. They require a completed changelog entry, matching catalog and Gallery versions, a verified full CI archive, an unused tag and unpublished NuGet versions. A dry run uses read-only permissions and needs no signing credentials.
-
-### One-time GitHub setup for signing
-
-1. Install a dedicated GitHub App on this repository with **Contents** read and write access. The App for preparing PRs can also push the tag. Its token lets the tag push [trigger the release workflow](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow).
-2. Restrict the `release-automation` environment to the `main` branch. Set the `RELEASE_APP_CLIENT_ID` variable and `RELEASE_APP_PRIVATE_KEY` secret if not already configured.
-3. Use a dedicated OpenPGP signing key. Keep personal keys local. Set the environment variables `RELEASE_SIGNING_FINGERPRINT` (40 hex digits) and `RELEASE_SIGNING_EMAIL` (matching the key). Store the ASCII-armored private key in `RELEASE_SIGNING_KEY` and its optional passphrase in `RELEASE_SIGNING_PASSPHRASE` as environment secrets. For GitHub verification, [register the public key](https://docs.github.com/en/authentication/managing-commit-signature-verification/adding-a-gpg-key-to-your-github-account) with the signing account and verify the email there.
-
-### Local signing
-
-With GitHub CLI authenticated, run `git fetch origin main --tags` from a full checkout and then `./eng/Tag-Release.ps1 -PullRequest 123` with the actual PR number. Add `-Push` to sign with your configured local key and push to `origin` after verification. For a manually prepared release outside the branch convention, select the verified commit before using Git directly.
+Use a full checkout with GitHub CLI authenticated, `origin` pointing to this repository
+and Git configured for the local OpenPGP release key. Replace `123` with the merged
+release PR number. Omit `-Push` for a read-only rehearsal.
 
 ```powershell
-git tag -s v0.1.0-preview.5 -m "JPSoftworks Desktop Toolkit 0.1.0-preview.5" HEAD
-git push origin refs/tags/v0.1.0-preview.5
+git fetch origin main --tags
+./eng/Tag-Release.ps1 -PullRequest 123 -Push
 ```
+
+The script repeats verification and creates a signed annotated tag pointing to
+the PR's merge commit, even if `main` has advanced. It verifies the signature
+before pushing the tag. Only repository admins can
+create `v*` tags. Separate rules block updates and deletions for everyone.
+
+**Release toolkit** verifies the annotated tag name, commit and signing fingerprint
+with the [public key](https://github.com/jiripolasek.gpg) before publishing.
+Keep the private key local. When rotating the signing key, update the fingerprint in
+[Test-ReleaseTag.ps1](Test-ReleaseTag.ps1) and the published public key before preparing the release.
 
 The workflow verifies the CI archive digest, all four versioned Gallery ZIPs, and every package's metadata before NuGet publishing. It checks the entire catalog for conflicts and reads the dependency graph from the packed manifests. It uploads independent packages such as Core and Property Editing before waiting for indexing. Each dependent package can follow as soon as its own toolkit dependencies are available. For example, Property Grid needs both Core and Property Editing, while other controls can proceed with Core alone. The Controls bundle waits for all its direct dependencies. The GitHub release includes the same packages, symbols, and Gallery ZIPs. Prerelease tags create GitHub prereleases.
 
@@ -94,8 +127,18 @@ For `0.1.0-preview.1`, hands-on accessibility and display checks and runtime che
 
 In the repository's Pages settings, select GitHub Actions as the publishing source. If the `github-pages` environment restricts deployments, allow both `main` and `docs`.
 
-For a local preview, install Node 24 and PowerShell 7. Open the `docs` worktree listed by `git worktree list`, or create one with `git worktree add ../DesktopToolkit-docs docs`. Run `npm ci` in the docs worktree.
+The [Pages workflow](../.github/workflows/pages.yml) publishes independently of
+release tags. For preview.6, merge the package guides and release automation into
+`main` first. Check the redesigned site's PR against that version of `main`, then
+merge the site into `docs` during the release. Verify the deployment, including
+the [catalog](https://desktoptoolkit.jiripolasek.com/catalog/), Gallery images,
+package examples and API search, before pushing the signed tag.
+
+For a local preview, use Node 24 and PowerShell 7.4 or later. From the library
+checkout you want to preview, set `$env:COMPONENTS_ROOT = (Get-Location).Path`.
+In the same shell, open the `docs` worktree listed by `git worktree list`, or
+create one with `git worktree add ../DesktopToolkit-docs docs`. Run `npm ci` there.
 
 To include the API reference, use Windows with the SDK selected by `global.json`, the .NET 10 runtime,
-and Windows SDK 10.0.19041.0. Set `COMPONENTS_ROOT` to the library checkout, then run `npm run build:api`.
+and Windows SDK 10.0.19041.0. Run `npm run build:api`.
 Run `npm run dev` to start the local preview.
