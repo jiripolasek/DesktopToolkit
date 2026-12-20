@@ -104,13 +104,13 @@ function Test-ResourceKey($Node, $Family, $File) {
 function Resolve-PartName([string]$Expression, $Constants) {
     $value = $Expression.Trim()
     if ($value -cmatch '^"(\w+)"$') { return $Matches[1] }
-    if ($value -cmatch '^nameof\((\w+)\)$') { return "PART_$($Matches[1])" }
+    if ($value -cmatch '^nameof\((?:this\.)?(\w+)\)$') { return "PART_$($Matches[1])" }
     return $Constants[$value]
 }
 
 # Match the repository's typed as/is lookups across partials, including HexEditor's FindPart helper.
 $declaration = '\[TemplatePart\(\s*Name\s*=\s*([^,]+),\s*Type\s*=\s*typeof\((\w+)\)\s*\)\]'
-$lookup = '\b(GetTemplateChild|FindPart)\((nameof\(\w+\)|[^()]+)\)\s+(?:as|is(?:\s+not)?)\s+(\w+)'
+$lookup = '\b(GetTemplateChild|FindPart)\((nameof\((?:this\.)?\w+\)|[^()]+)\)\s+(?:as|is(?:\s+not)?)\s+(\w+)'
 $nativeParts = 'Dialog.Title', 'Dialog.CommandSpace', 'ColumnListView.ScrollViewer', 'NotificationInfoBar.CloseButton'
 $alternativeParts = 'CalendarDateRangePicker.PART_StartDate', 'CalendarDateRangePicker.PART_EndDate',
     'Dialog.PART_SeverityIconHost', 'Dialog.PART_HeaderHelpButton', 'Dialog.PART_DismissButton'
@@ -152,7 +152,7 @@ foreach ($component in Get-ChildItem (Join-Path $SourceRoot 'components') -Direc
                 if ($name -cnotmatch '^PART_[A-Z][A-Za-z0-9]*$') { $issues.Add("$($file.Name) lookup '$name' needs a PART_ name.") }
                 [void]$nestedNames.Add($name)
             }
-            if ($text -notmatch 'TemplatePart|GetTemplateChild|const string \w+ = "PART_') { continue }
+            if ($text -notmatch 'TemplatePart|GetTemplateChild|\bFindPart\(|const string \w+ = "PART_') { continue }
             $control = $file.Name.Split('.')[0]
             $sources[$control] += "`n$text"
             foreach ($constant in [regex]::Matches($text, 'const string (\w+)\s*=\s*"(PART_\w+)"')) {

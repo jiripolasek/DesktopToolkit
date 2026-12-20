@@ -35,6 +35,10 @@ public partial class Sample { }
     }
 
     Test-Fixture
+    Test-Fixture -Code 'FindPart(nameof(Action)) as ButtonBase;'
+    Test-Fixture -Code 'FindPart(nameof(this.Action)) as ButtonBase;'
+    Test-Fixture -Code 'FindPart(nameof(this.Other)) as ButtonBase;' -Expected 'TemplatePart declaration'
+    Test-Fixture -Code 'FindPart(nameof(this.Action)) as Button;' -Expected 'as Button must match'
     Test-Fixture -Code 'this.GetTemplateChild("PART_Action");' -Expected 'unrecognized template lookup'
     Test-Fixture -Code ($lookup.Replace('Action', 'ACTION')) -Expected 'TemplatePart declaration'
     Test-Fixture -Code ($lookup.Replace('ButtonBase', 'Button')) -Metadata ($control.Replace('ButtonBase', 'Button')) -Expected 'should use ButtonBase'
