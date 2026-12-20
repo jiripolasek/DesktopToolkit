@@ -141,7 +141,8 @@ export function syncApiReference(site, catalog) {
           ? item.title + ' API reference'
           : heading[1].replace(/\\(.)/g, '$1').replace(/ (Class|Struct|Interface|Enum|Delegate)$/, '');
         const body = normalizeHeadings(markdown.slice(heading[0].length))
-          .replace(/\]\(([^/()\s#]+\.md)(?=[#)])/g, (match, target) => {
+          // Delegate filenames include a parameter list in parentheses.
+          .replace(/\]\(([^/\s#:[\]]+?\.md)(?=[#)])/g, (match, target) => {
             const destination = routes.get(decodeURIComponent(target));
             if (!destination) throw new Error('Unknown API reference link ' + target + ' in ' + filename);
             return '](' + base + '/' + destination + '/';

@@ -1,0 +1,74 @@
+---
+import codeBlock from '../assets/icons/code-block.svg?url&no-inline';
+import gauge from '../assets/icons/gauge.svg?url&no-inline';
+import globe from '../assets/icons/globe.svg?url&no-inline';
+import winuiLogo from '../assets/icons/winui.svg?url&no-inline';
+---
+
+<nav aria-label="Platform support and features">
+  <a href="./getting-started/#windows-app-sdk">
+    <img class="winui-logo" src={winuiLogo} width="36" height="36" alt="" />
+    <span><strong>WinUI 3</strong>Windows App SDK 1.8 and 2.6</span>
+  </a>
+  <a href="./getting-started/#supported-versions">
+    <img src={codeBlock} width="36" height="36" alt="" />
+    <span><strong>.NET 8, 10, and 11</strong>Windows 10 build 19041+</span>
+  </a>
+  <a href="./getting-started/#native-aot-and-trimming">
+    <img src={gauge} width="36" height="36" alt="" />
+    <span><strong>Native AOT ready</strong>Trim unused code on publish</span>
+  </a>
+  <a href="./localization/">
+    <img src={globe} width="36" height="36" alt="" />
+    <span><strong>Localizable UI</strong>RESW files or a custom loader</span>
+  </a>
+</nav>
+
+<style>
+  nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--sl-color-hairline-shade);
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    color: var(--sl-color-gray-2);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-decoration: none;
+    text-wrap: pretty;
+  }
+
+  img { width: 2.25rem; height: 2.25rem; object-fit: contain; flex: none; }
+  .winui-logo { padding: 0.1875rem; }
+
+  strong {
+    display: block;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+
+  a:is(:hover, :focus-visible) strong {
+    color: var(--sl-color-text-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  @media (max-width: 67rem) {
+    nav { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 35rem) {
+    nav { grid-template-columns: 1fr; gap: 1rem; padding-block: 1.25rem; }
+  }
+
+  @media (forced-colors: active) {
+    strong { color: LinkText; text-decoration: underline; }
+  }
+</style>

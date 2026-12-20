@@ -1,0 +1,80 @@
+---
+import { groups, guideLink } from './catalog';
+
+const icons = import.meta.glob<string>('../assets/gallery-icons/*.svg', { eager: true, query: '?url&no-inline', import: 'default' });
+
+function iconUrl(name: string) {
+  const url = icons['../assets/gallery-icons/' + name + '.svg'];
+  if (!url) throw new Error('Missing Gallery icon for ' + name);
+  return url;
+}
+---
+
+<div class="directory" data-pagefind-ignore>
+  {groups.map(({ title, items }) => (
+    <section class:list={{ wide: items.length > 8 }}>
+      <h3>{title}</h3>
+      <ul role="list">
+        {items.map(item => (
+          <li>
+            <a href={guideLink(item)}>
+              <img src={iconUrl(item.icon)} width="24" height="24" loading="lazy" alt="" />
+              {item.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  .directory, .wide ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    row-gap: 1.75rem;
+  }
+
+  .wide { grid-column: span 3; }
+  .wide ul { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 0; }
+
+  h3 {
+    padding-top: 1rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    color: var(--sl-color-white);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  ul { margin: 0.625rem 0 0; padding: 0; list-style: none; }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-inline: -0.5rem;
+    padding: 0.625rem 0.5rem;
+    border-radius: 0.375rem;
+    color: var(--sl-color-gray-1);
+    line-height: 1.4;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  img { flex: none; }
+  a:hover, a:focus-visible { background: var(--toolkit-control-hover); color: var(--sl-color-text-accent); }
+
+  @media (max-width: 67rem) {
+    .directory, .wide ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wide { grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 35rem) {
+    .directory, .wide ul { grid-template-columns: 1fr; }
+  }
+
+  @media (forced-colors: active) {
+    a:hover { text-decoration: underline; }
+  }
+</style>

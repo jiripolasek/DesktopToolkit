@@ -1,0 +1,243 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import { repositoryUrl } from '../../site-links.mjs';
+import ScreenshotViewer from './ScreenshotViewer.astro';
+
+const screenshots = import.meta.glob<ImageMetadata>('../assets/scenarios/*.png', { eager: true, import: 'default' });
+const icons = import.meta.glob<string>('../assets/gallery-icons/*.svg', { eager: true, query: '?url&inline', import: 'default' });
+const scenarios = [
+  {
+    id: 'WebAnalytics', name: 'Web analytics', short: 'Web', screenshot: 'ShopTraffic',
+    title: 'From visits to purchases',
+    description: 'Filter a shop\'s traffic by device or channel. Compare two date ranges, then follow shoppers through checkout to see where they drop off.',
+    alt: 'Sessions rose 17.7% while the purchase rate fell. A line chart compares daily traffic and a ring shows the mobile and desktop split.',
+  },
+  {
+    id: 'DashboardWidgets', name: 'Dashboard widgets', short: 'Widgets',
+    title: 'Service health at a glance',
+    description: 'Pair the latest readings with small charts. Check memory use, spot a spike in API latency, and see how many jobs finished this week.',
+    alt: 'A memory chart and a segmented usage bar sit beside compact charts for API latency, requests, and completed jobs.',
+  },
+  {
+    id: 'SalesPerformance', name: 'Sales performance', short: 'Sales',
+    title: 'Which regions beat the plan?',
+    description: 'Pick a quarter to compare revenue with the forecast. See how each region contributed to the difference and where customers returned the most orders.',
+    alt: 'Stacked bars show monthly revenue above and below plan by region. A heatmap compares return rates across three sales channels.',
+  },
+  {
+    id: 'SystemMonitor', name: 'System monitor', short: 'System',
+    title: 'Check live resource use',
+    description: 'Watch CPU and memory readings change together. Pause sampling to inspect a spike or expand the network graph to check transfer rates.',
+    alt: 'Vertical bars show current CPU and physical memory use beside a ring showing the proportion of memory in use.',
+  },
+  {
+    id: 'MemoryAnalysis', name: 'Memory analysis', short: 'Memory',
+    title: 'Trace a memory spike',
+    description: 'Replay a photo import. Zoom into the linked timelines to compare heap growth with buffer size, then inspect what stays in memory after cleanup.',
+    alt: 'The managed heap and workload buffers peak together during an import. An overview below the two timelines shows the full recording.',
+  },
+];
+---
+
+<div class="showcase">
+  <div class="choices" role="tablist" aria-label="Gallery scenarios">
+    {scenarios.map(({ id, name, short }, index) => (
+      <button type="button" role="tab" id={'tab-' + id} aria-controls={'scenario-' + id}
+        aria-selected={index === 0} tabindex={index === 0 ? 0 : -1} aria-label={name}>
+        <img src={icons['../assets/gallery-icons/' + id + '.svg']} width="28" height="28" alt="" />
+        <span class="full">{name}</span><span class="short">{short}</span>
+      </button>
+    ))}
+  </div>
+  {scenarios.map(({ id, name, title, description, alt, screenshot = id }, index) => {
+    const source = repositoryUrl + '/blob/main/components/Charts/samples/Pages/' + id + 'Page.xaml';
+    return (
+      <div class="scene" role="tabpanel" aria-labelledby={'tab-' + id} id={'scenario-' + id} hidden={index !== 0}>
+        <div class="story">
+          <h3>{title}</h3>
+          <p>{description}</p>
+          <div class="sources">
+            <a href={source} aria-label={'View XAML for ' + name}>View XAML <Icon name="external" size="1em" /></a>
+            <a href={source + '.cs'} aria-label={'View C# for ' + name}>View C# <Icon name="external" size="1em" /></a>
+          </div>
+        </div>
+        {['dark', 'light'].map(theme => {
+          const image = screenshots['../assets/scenarios/' + screenshot + '-' + theme + '.png'];
+          return (
+            <a class:list={['preview', theme]} href={image.src} aria-label={'Enlarge ' + name + ' screenshot'} aria-haspopup="dialog">
+              <img src={image.src} alt={alt} width={image.width} height={image.height} loading="lazy" />
+              <span><Icon name="magnifier" size="1.25rem" /></span>
+            </a>
+          );
+        })}
+      </div>
+    );
+  })}
+  <ScreenshotViewer label="Scenario screenshot" multiple aspect={1.75} />
+</div>
+
+<script>
+  import { bindViewer } from './screenshotViewer';
+
+  const showcase = document.querySelector<HTMLElement>('.showcase')!;
+  const tabs = Array.from(showcase.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  let selected = 0;
+
+  function select(index: number) {
+    selected = index;
+    for (const [i, tab] of tabs.entries()) {
+      tab.setAttribute('aria-selected', String(i === index));
+      tab.tabIndex = i === index ? 0 : -1;
+      document.getElementById(tab.getAttribute('aria-controls')!)!.hidden = i !== index;
+    }
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => select(index));
+    tab.addEventListener('keydown', event => {
+      let next = index;
+      switch (event.key) {
+        case 'ArrowRight': next = (index + 1) % tabs.length; break;
+        case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+        case 'Home': next = 0; break;
+        case 'End': next = tabs.length - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      select(next);
+      tabs[next].focus();
+    });
+  });
+
+  const open = bindViewer(showcase.querySelector('dialog')!, () => {
+    const theme = document.documentElement.dataset.theme;
+    const link = showcase.querySelector<HTMLAnchorElement>('.scene:not([hidden]) .preview.' + theme)!;
+    return {
+      link,
+      title: tabs[selected].getAttribute('aria-label')!,
+      alt: link.querySelector('img')!.alt,
+    };
+  }, delta => select((selected + delta + tabs.length) % tabs.length));
+  for (const preview of showcase.querySelectorAll<HTMLAnchorElement>('.preview')) {
+    preview.addEventListener('click', open);
+  }
+</script>
+
+<style>
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-bottom: 1px solid var(--sl-color-hairline-shade);
+  }
+  button, .sources, .sources a, .preview span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  button {
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: var(--sl-color-gray-2);
+    font: 500 1rem/1.35 var(--sl-font);
+    padding: 0.875rem 0.25rem;
+    cursor: pointer;
+    position: relative;
+  }
+  button:hover { background: var(--toolkit-hover); }
+  button[aria-selected=true] { color: var(--sl-color-white); }
+  button[aria-selected=true]::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    width: 2rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--toolkit-primary);
+  }
+  .short, :global([data-theme=dark]) .light, :global([data-theme=light]) .dark { display: none; }
+  .scene:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr 1.94fr;
+    align-items: center;
+    gap: clamp(1.5rem, 3.5vw, 3rem);
+    padding-top: 2rem;
+  }
+  h3 {
+    font: 600 clamp(1.5rem, 2.4vw, 2rem)/1.2 var(--toolkit-heading-font);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    color: var(--sl-color-white);
+  }
+  p {
+    margin-block: 1rem 1.5rem;
+    line-height: 1.6;
+    color: var(--sl-color-gray-2);
+    text-wrap: pretty;
+  }
+  .sources { gap: 1.5rem; flex-wrap: wrap; }
+  .sources a {
+    text-decoration: none;
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+    gap: 0.375rem;
+  }
+  .sources a:hover { text-decoration: underline; }
+  .preview {
+    position: relative;
+    border-radius: 0.25rem;
+    overflow: hidden;
+    cursor: zoom-in;
+    box-shadow: 0 0 0 1px var(--sl-color-hairline-shade), 0 6px 24px #0002;
+  }
+  .preview img { display: block; width: 100%; height: auto; }
+  .preview span {
+    position: absolute;
+    right: 0.625rem;
+    bottom: 0.625rem;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    background: #141414d9;
+    color: white;
+    border: 1px solid #fff4;
+  }
+  @media (hover: hover) and (min-width: 50.01rem) {
+    .preview:not(:hover, :focus-visible) span { opacity: 0; }
+  }
+  .preview:is(:hover, :focus-visible) span {
+    background: var(--toolkit-primary);
+    color: var(--toolkit-primary-text);
+  }
+  @media (max-width: 62rem) {
+    .choices button { flex-direction: column; font-size: 0.9375rem; }
+  }
+  @media (max-width: 50rem) {
+    .scene:not([hidden]) { grid-template-columns: 1fr; gap: 1.25rem; padding-top: 1.5rem; }
+    .scene { position: relative; }
+    .preview { grid-row: 1; position: static; }
+    .preview span {
+      right: 0;
+      bottom: -0.5rem;
+      background: var(--toolkit-control-fill);
+      color: var(--sl-color-text-accent);
+      border-color: var(--sl-color-hairline-shade);
+    }
+    p { margin-block: 0.625rem 1rem; }
+    .sources { padding-right: 2.75rem; gap: 1rem; }
+    .full { display: none; }
+    .short { display: inline; }
+  }
+  @media (max-width: 27rem) {
+    .choices button { font-size: 0.8125rem; padding-inline: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .scene:not([hidden]) { animation: reveal 200ms ease-out; }
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(4px); }
+    }
+  }
+  @media (forced-colors: active) {
+    button[aria-selected=true] { color: Highlight; }
+    button[aria-selected=true]::after { background: Highlight; }
+  }
+</style>

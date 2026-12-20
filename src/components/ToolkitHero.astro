@@ -1,0 +1,155 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import ControlDemo from './ControlDemo.astro';
+import ControlDirectory from './ControlDirectory.astro';
+import Gallery from './Gallery.astro';
+import ScenarioShowcase from './ScenarioShowcase.astro';
+import ToolkitFeatures from './ToolkitFeatures.astro';
+
+const { title, tagline, actions } = Astro.locals.starlightRoute.entry.data.hero!;
+---
+
+<section class="intro">
+  <div class="wrap">
+    <div class="copy">
+      <h1 id="_top" data-page-title>{title}</h1>
+      <p>{tagline}</p>
+      <div class="actions">
+        {actions.map(({ link, text, variant }) => (
+          <a href={link} class={variant}>
+            {text}
+            {variant === 'primary' && <Icon name="right-arrow" size="1.1em" />}
+          </a>
+        ))}
+      </div>
+    </div>
+    <ControlDemo />
+  </div>
+</section>
+<div class="wrap features">
+  <ToolkitFeatures />
+</div>
+<section class="wrap tour" aria-labelledby="scenarios">
+  <div class="heading">
+    <h2 id="scenarios">Gallery scenarios</h2>
+    <a href="./getting-started/#try-the-gallery">Run the Gallery <Icon name="right-arrow" size="1em" /></a>
+  </div>
+  <ScenarioShowcase />
+</section>
+<section class="wrap tour" aria-labelledby="gallery">
+  <div class="heading">
+    <h2 id="gallery">Gallery highlights</h2>
+    <a href="#controls">View all controls <Icon name="down-arrow" size="1em" /></a>
+  </div>
+  <Gallery />
+</section>
+<section class="wrap tour" aria-labelledby="controls">
+  <div class="heading">
+    <h2 id="controls">Controls and styles</h2>
+    <div class="links">
+      <a href="./catalog/">Filter by task <Icon name="right-arrow" size="1em" /></a>
+      <a href="./packages/">Browse packages <Icon name="right-arrow" size="1em" /></a>
+    </div>
+  </div>
+  <ControlDirectory />
+</section>
+
+<style>
+  .wrap {
+    width: min(100% - 2.5rem, 70rem);
+    margin-inline: auto;
+  }
+
+  .intro {
+    margin-block-start: calc(-1 * var(--sl-nav-height));
+    padding-block-start: var(--sl-nav-height);
+    background:
+      linear-gradient(95deg, var(--sl-color-bg-nav) 8%, color-mix(in srgb, var(--sl-color-bg-nav) 88%, transparent) 33%, transparent 85%),
+      url("../assets/home-hero.jpg") right center / cover;
+    border-bottom: 1px solid var(--sl-color-hairline-shade);
+  }
+
+  .intro .wrap {
+    display: grid;
+    grid-template-columns: 0.88fr 1.12fr;
+    align-items: center;
+    gap: clamp(2rem, 4vw, 4rem);
+    padding-block: clamp(3rem, 6vw, 5rem);
+  }
+
+  h1, h2 {
+    color: var(--sl-color-white);
+    font-family: var(--toolkit-heading-font);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  h1 { font-size: clamp(3.25rem, 6.4vw, 5.25rem); }
+  h2 { font-size: clamp(1.65rem, 3vw, 2.15rem); }
+
+  p {
+    max-width: 24em;
+    margin-block: 1.25rem 1.75rem;
+    color: var(--sl-color-gray-2);
+    font-size: clamp(1.0625rem, 1.55vw, 1.25rem);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .actions, .heading, .links, a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  a {
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+    text-decoration: none;
+    gap: 0.5rem;
+  }
+
+  .actions a {
+    background: var(--toolkit-control-fill);
+    color: var(--sl-color-white);
+    padding: 0.65rem 1.2rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--sl-color-hairline-shade);
+    box-shadow: 0 1px 2px #0001;
+  }
+
+  .actions a:hover { background: var(--toolkit-control-hover); }
+  .actions .primary { background: var(--toolkit-primary); color: var(--toolkit-primary-text); }
+  .actions .primary:hover { background: var(--toolkit-primary-hover); }
+  .actions a:active { box-shadow: none; }
+  .features, .features + .tour { margin-block-start: 0; }
+  .tour { padding-block: 3rem 2rem; }
+  .heading { justify-content: space-between; margin-bottom: 1.5rem; }
+  .links { column-gap: 1.5rem; }
+  .heading a:hover { text-decoration: underline; }
+
+  @media (max-width: 54rem) {
+    .intro {
+      background-image:
+        linear-gradient(transparent, var(--sl-color-bg-nav) 10%, color-mix(in srgb, var(--sl-color-bg-nav) 88%, transparent) 36%, transparent),
+        url("../assets/home-hero.jpg");
+    }
+    .intro .wrap { grid-template-columns: 100%; max-width: 37rem; padding-block: 2rem; }
+    h1 { font-size: clamp(2.375rem, 9.5vw, 3.25rem); }
+    p { margin-block: 0.875rem 1.25rem; max-width: 32em; }
+    .actions a { font-size: 0.9375rem; padding: 0.5rem 0.875rem; }
+    .tour { padding-block-start: 2rem; }
+  }
+
+  @media (max-width: 22rem) {
+    .actions a { padding-inline: 0.625rem; }
+  }
+
+  @media (forced-colors: active) {
+    .intro { background: Canvas; }
+    .actions a { border-color: LinkText; }
+  }
+</style>

@@ -26,6 +26,9 @@ export default defineConfig({
         useStarlightUiThemeColors: true,
       },
       components: {
+        Hero: './src/components/ToolkitHero.astro',
+        PageTitle: './src/components/ToolkitTitle.astro',
+        Search: './src/components/ToolkitSearch.astro',
         SocialIcons: './src/components/ProjectLinks.astro',
         Footer: './src/components/ToolkitFooter.astro',
       },
