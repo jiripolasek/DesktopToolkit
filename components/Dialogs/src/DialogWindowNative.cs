@@ -132,9 +132,7 @@ internal static partial class DialogWindowNative
 
     private static nint SetNativeOwner(nint window, nint owner)
     {
-        return IntPtr.Size == 8
-            ? SetWindowLongPtr(window, WindowOwnerIndex, owner)
-            : SetWindowLong(window, WindowOwnerIndex, (int)owner);
+        return IntPtr.Size == 8 ? SetWindowLongPtr(window, WindowOwnerIndex, owner) : SetWindowLong(window, WindowOwnerIndex, (int)owner);
     }
 
     internal static void SetCloseEnabled(nint window, bool enabled)
@@ -179,11 +177,16 @@ internal static partial class DialogWindowNative
 
     [LibraryImport("comctl32.dll")]
     private static unsafe partial int SetWindowSubclass(
-        nint window, delegate* unmanaged[Stdcall]<nint, uint, nuint, nint, nuint, nuint, nint> procedure, nuint id, nuint data);
+        nint window,
+        delegate* unmanaged[Stdcall]<nint, uint, nuint, nint, nuint, nuint, nint> procedure,
+        nuint id,
+        nuint data);
 
     [LibraryImport("comctl32.dll")]
     private static unsafe partial int RemoveWindowSubclass(
-        nint window, delegate* unmanaged[Stdcall]<nint, uint, nuint, nint, nuint, nuint, nint> procedure, nuint id);
+        nint window,
+        delegate* unmanaged[Stdcall]<nint, uint, nuint, nint, nuint, nuint, nint> procedure,
+        nuint id);
 
     [LibraryImport("comctl32.dll")]
     private static partial nint DefSubclassProc(nint window, uint message, nuint wParam, nint lParam);
@@ -220,7 +223,10 @@ internal static partial class DialogWindowNative
 
     [LibraryImport("user32.dll", EntryPoint = "SetWindowsHookExW", SetLastError = true)]
     private static unsafe partial nint SetWindowsHookEx(
-        int hook, delegate* unmanaged[Stdcall]<int, nuint, nint, nint> procedure, nint module, uint threadId);
+        int hook,
+        delegate* unmanaged[Stdcall]<int, nuint, nint, nint> procedure,
+        nint module,
+        uint threadId);
 
     [LibraryImport("user32.dll")]
     private static partial int UnhookWindowsHookEx(nint hook);

@@ -2,9 +2,9 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Markup;
-using System.Collections.ObjectModel;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
@@ -37,7 +37,10 @@ public sealed partial class HeatmapRow : DependencyObject, IInlineChartElement
         set => this.SetValue(KeyProperty, value);
     }
 
-    void IInlineChartElement.ObserveChildren(InlineChartSource source) => source.Observe(this.Cells);
+    void IInlineChartElement.ObserveChildren(InlineChartSource source)
+    {
+        source.Observe(this.Cells);
+    }
 
     Action<InlineChange>? IInlineChartElement.Changed { get; set; }
 }

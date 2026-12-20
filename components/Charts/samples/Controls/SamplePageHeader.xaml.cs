@@ -11,8 +11,6 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Controls;
 
 public sealed partial class SamplePageHeader : UserControl, IGalleryPageHeaderProvider
 {
-    internal static GalleryLink Documentation => GalleryLink.ForComponentDocumentation("charts");
-    internal static GalleryLink Source => GalleryLink.ForComponentSource("Charts");
     internal static readonly GalleryLink NuGetPackage = GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.Charts");
 
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
@@ -27,6 +25,10 @@ public sealed partial class SamplePageHeader : UserControl, IGalleryPageHeaderPr
     public static readonly DependencyProperty StylingControlProperty = DependencyProperty.Register(
         nameof(StylingControl), typeof(string), typeof(SamplePageHeader),
         new PropertyMetadata(null, (sender, _) => ((SamplePageHeader)sender).UpdateLinks()));
+
+    internal static GalleryLink Documentation => GalleryLink.ForComponentDocumentation("charts");
+
+    internal static GalleryLink Source => GalleryLink.ForComponentSource("Charts");
 
     public string Title { get => (string?)this.GetValue(TitleProperty) ?? string.Empty; set => this.SetValue(TitleProperty, value); }
 
@@ -50,14 +52,14 @@ public sealed partial class SamplePageHeader : UserControl, IGalleryPageHeaderPr
 
     public string? StylingExample { get; set; }
 
-    GalleryPageHeader IGalleryPageHeaderProvider.PageHeader => this.PageHeader;
-
     public SamplePageHeader()
     {
         this.InitializeComponent();
         this.UpdateLinks();
         this.PageHeader.LocalLinkInvoked += this.OnLocalLinkInvoked;
     }
+
+    GalleryPageHeader IGalleryPageHeaderProvider.PageHeader => this.PageHeader;
 
     private void UpdateLinks()
     {

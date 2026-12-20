@@ -51,7 +51,10 @@ public sealed partial class GalleryPageLayout : UserControl
         this.UpdateHeader();
     }
 
-    public static double GetInset(double width) => width < 640 ? 16 : 32;
+    public static double GetInset(double width)
+    {
+        return width < 640 ? 16 : 32;
+    }
 
     private void OnPageSizeChanged(object sender, SizeChangedEventArgs args)
     {
@@ -60,15 +63,23 @@ public sealed partial class GalleryPageLayout : UserControl
         this.PageBody.Padding = new Thickness(inset, 0, inset, 40);
     }
 
-    private void OnDescriptionSizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateHeader();
+    private void OnDescriptionSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        this.UpdateHeader();
+    }
 
-    private void OnPageScrollChanged(object sender, ScrollViewerViewChangedEventArgs args) => this.UpdateHeader();
+    private void OnPageScrollChanged(object sender, ScrollViewerViewChangedEventArgs args)
+    {
+        this.UpdateHeader();
+    }
 
     private void UpdateHeader()
     {
         this.PageHeader.SetCompact(this.Scroll.VerticalOffset >= Math.Max(1, this.Description.ActualHeight));
     }
 
-    private Visibility SurfaceVisibility(ElementTheme theme) =>
-        theme == ElementTheme.Default ? Visibility.Collapsed : Visibility.Visible;
+    private Visibility SurfaceVisibility(ElementTheme theme)
+    {
+        return theme == ElementTheme.Default ? Visibility.Collapsed : Visibility.Visible;
+    }
 }

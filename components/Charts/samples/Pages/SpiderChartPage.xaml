@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.SpiderChartPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -23,13 +23,19 @@
                     Height="340"
                     AutomationProperties.Name="Laptop comparison by dimension"
                     Data="{x:Bind ComparisonData}"
-                    RingCount="{x:Bind GetRingCount(RingCountSlider.Value), Mode=OneWay}"
-                    FillMode="{x:Bind PolygonFill(FillToggle.IsOn), Mode=OneWay}" />
+                    FillMode="{x:Bind PolygonFill(FillToggle.IsOn), Mode=OneWay}"
+                    RingCount="{x:Bind GetRingCount(RingCountSlider.Value), Mode=OneWay}" />
                 <sample:ExampleCard.SampleControls>
                     <StackPanel Spacing="12">
                         <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="Each spoke has its own maximum. Compare the two machines on one spoke at a time." />
-                        <ComboBox x:Name="Spoke" Header="Compare" HorizontalAlignment="Stretch" />
-                        <TextBlock x:Name="SpokeDetails" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                        <ComboBox
+                            x:Name="Spoke"
+                            HorizontalAlignment="Stretch"
+                            Header="Compare" />
+                        <TextBlock
+                            x:Name="SpokeDetails"
+                            AutomationProperties.LiveSetting="Polite"
+                            TextWrapping="Wrap" />
                         <ToggleSwitch
                             x:Name="FillToggle"
                             Header="Area fill"
@@ -46,19 +52,13 @@
                     <demo:ChartSampleOptions Target="{x:Bind ComparisonChart}" />
                 </sample:ExampleCard.Options>
             </sample:ExampleCard>
-            <sample:ExampleCard
-                x:Name="BuildsExample"
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SpiderBuildsExample">
+            <sample:ExampleCard x:Name="BuildsExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SpiderBuildsExample">
                 <examples:SpiderBuildsExample />
             </sample:ExampleCard>
-            <sample:ExampleCard
-                x:Name="ActivityExample"
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SpiderActivityExample">
+            <sample:ExampleCard x:Name="ActivityExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SpiderActivityExample">
                 <examples:SpiderActivityExample />
             </sample:ExampleCard>
-            <sample:ExampleCard
-                x:Name="InlineExample"
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInlineExample">
+            <sample:ExampleCard x:Name="InlineExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInlineExample">
                 <examples:InlineSpiderChartExample Reliability="{x:Bind Input.Value, Mode=OneWay}" />
                 <sample:ExampleCard.SampleControls>
                     <Slider

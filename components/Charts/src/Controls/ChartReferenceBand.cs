@@ -13,6 +13,8 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>A shaded interval on a numeric or time axis, optionally bounded on the other numeric axis.</summary>
 public sealed class ChartReferenceBand
 {
+    private readonly (double Minimum, double Maximum)? _crossRange;
+
     /// <summary>Gets the start coordinate.</summary>
     public ChartReferenceLine Start { get; }
 
@@ -32,11 +34,11 @@ public sealed class ChartReferenceBand
     public (double Minimum, double Maximum)? CrossRange
     {
         get => this._crossRange;
-        init => this._crossRange = value is not { } pair || double.IsFinite(pair.Minimum)
-            && double.IsFinite(pair.Maximum) && pair.Minimum < pair.Maximum ? value : throw new ArgumentOutOfRangeException(nameof(value));
+        init => this._crossRange
+            = value is not { } pair || double.IsFinite(pair.Minimum) && double.IsFinite(pair.Maximum) && pair.Minimum < pair.Maximum
+                ? value
+                : throw new ArgumentOutOfRangeException(nameof(value));
     }
-
-    private readonly (double Minimum, double Maximum)? _crossRange;
 
     /// <summary>Creates a numeric interval.</summary>
     public ChartReferenceBand(double start, double end)
@@ -76,8 +78,16 @@ public sealed class ChartReferenceBand
         this.Label = label;
     }
 
-    internal static void Draw(Canvas plot, Control owner, Rect bounds, ChartScale axis, ChartAxisOptions? options,
-        bool horizontal, bool highContrast, ChartScale? cross = null, long? origin = null)
+    internal static void Draw(
+        Canvas plot,
+        Control owner,
+        Rect bounds,
+        ChartScale axis,
+        ChartAxisOptions? options,
+        bool horizontal,
+        bool highContrast,
+        ChartScale? cross = null,
+        long? origin = null)
     {
         if (options is null)
         {
@@ -117,9 +127,15 @@ public sealed class ChartReferenceBand
             var height = bounds.Height * (horizontal ? d - c : b - a);
             var region = new Rectangle
             {
-                Width = width, Height = height, IsHitTestVisible = false,
-                Fill = highContrast ? null : band.Fill?.CreateBrush(ChartPalette.GetEffectiveColors(owner), owner.ActualTheme) ?? band.FillBrush ?? owner.Foreground,
-                Stroke = highContrast ? owner.Foreground : null, Opacity = highContrast ? 1 : 0.14,
+                Width = width,
+                Height = height,
+                IsHitTestVisible = false,
+                Fill = highContrast
+                    ? null
+                    : band.Fill?.CreateBrush(ChartPalette.GetEffectiveColors(owner), owner.ActualTheme)
+                      ?? band.FillBrush ?? owner.Foreground,
+                Stroke = highContrast ? owner.Foreground : null,
+                Opacity = highContrast ? 1 : 0.14,
             };
             Canvas.SetLeft(region, x);
             Canvas.SetTop(region, y);
@@ -128,9 +144,14 @@ public sealed class ChartReferenceBand
             {
                 var label = new TextBlock
                 {
-                    Text = band.Label, Foreground = owner.Foreground, FontFamily = owner.FontFamily,
-                    FontSize = owner.FontSize, MaxWidth = width - 8, MaxHeight = height - 4,
-                    TextTrimming = TextTrimming.CharacterEllipsis, IsHitTestVisible = false,
+                    Text = band.Label,
+                    Foreground = owner.Foreground,
+                    FontFamily = owner.FontFamily,
+                    FontSize = owner.FontSize,
+                    MaxWidth = width - 8,
+                    MaxHeight = height - 4,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    IsHitTestVisible = false,
                 };
                 Canvas.SetLeft(label, x + 4);
                 Canvas.SetTop(label, y + 2);

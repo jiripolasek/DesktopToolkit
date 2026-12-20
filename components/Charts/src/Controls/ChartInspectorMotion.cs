@@ -80,7 +80,9 @@ internal sealed class ChartInspectorMotion
         }
 
         var remaining = 1 - Stopwatch.GetElapsedTime(this._startedAt) / this._duration;
-        if (remaining <= 0 || ChartInspection.GetTransitionDuration(this._owner) <= TimeSpan.Zero || !ChartMotion.AllowsAnimations(this._owner, this._settings.AnimationsEnabled))
+        if (remaining <= 0
+            || ChartInspection.GetTransitionDuration(this._owner) <= TimeSpan.Zero
+            || !ChartMotion.AllowsAnimations(this._owner, this._settings.AnimationsEnabled))
         {
             this.Finish();
             return;

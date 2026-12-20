@@ -149,7 +149,8 @@ public sealed partial class MarkdownEditor
     private Grid? UpdateCodePreview(MarkdownBlock block, Dictionary<(int Start, int Length), Grid> previous)
     {
         if (!previous.Remove((block.SourceStart, block.SourceLength), out var frame)
-            || frame.Tag is not CanvasBlockPreview old || old.Block.Extension != block.Extension
+            || frame.Tag is not CanvasBlockPreview old
+            || old.Block.Extension != block.Extension
             || frame.Children[0] is not IMarkdownCodePreview code)
         {
             return null;

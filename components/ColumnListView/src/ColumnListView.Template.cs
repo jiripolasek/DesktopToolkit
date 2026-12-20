@@ -97,14 +97,21 @@ public sealed partial class ColumnListView
         this.QueueVisibleChanged();
     }
 
-    private void HeaderScrollLoaded(object sender, RoutedEventArgs args) => this.ConnectHeaderScroll();
+    private void HeaderScrollLoaded(object sender, RoutedEventArgs args)
+    {
+        this.ConnectHeaderScroll();
+    }
 
-    private void HeaderScrollLayoutUpdated(object? sender, object args) => this.ConnectHeaderScroll();
+    private void HeaderScrollLayoutUpdated(object? sender, object args)
+    {
+        this.ConnectHeaderScroll();
+    }
 
     private void ConnectHeaderScroll()
     {
         // A collapsed header can load before it has a horizontal scroll range.
-        if (!this._headerScrollPending || this.HeaderScroll is not { IsLoaded: true, Visibility: Visibility.Visible, ActualWidth: > 0 } scroll
+        if (!this._headerScrollPending
+            || this.HeaderScroll is not { IsLoaded: true, Visibility: Visibility.Visible, ActualWidth: > 0 } scroll
             || (this._itemsScroll is { HorizontalOffset: > 0 } && scroll.ScrollableWidth <= 0))
         {
             return;
@@ -141,7 +148,8 @@ public sealed partial class ColumnListView
 
     private void SynchronizeHeaderScroll()
     {
-        if (this._itemsScroll is { } scroll && this.HeaderScroll is { } headerScroll
+        if (this._itemsScroll is { } scroll
+            && this.HeaderScroll is { } headerScroll
             && headerScroll.HorizontalOffset != scroll.HorizontalOffset)
         {
             headerScroll.ChangeView(scroll.HorizontalOffset, null, null, true);
@@ -150,7 +158,8 @@ public sealed partial class ColumnListView
 
     private void HeaderViewChanged(object? sender, ScrollViewerViewChangedEventArgs args)
     {
-        if (this.HeaderScroll is { } headerScroll && this._itemsScroll is { } itemsScroll
+        if (this.HeaderScroll is { } headerScroll
+            && this._itemsScroll is { } itemsScroll
             && itemsScroll.HorizontalOffset != headerScroll.HorizontalOffset)
         {
             itemsScroll.ChangeView(headerScroll.HorizontalOffset, null, null, true);

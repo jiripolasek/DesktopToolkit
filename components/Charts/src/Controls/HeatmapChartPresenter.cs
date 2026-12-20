@@ -40,7 +40,8 @@ internal sealed class HeatmapChartPresenter
         this._inspector = new ChartInspectorPresenter(
             owner, plot, popup, () => owner.EffectiveData?.Count ?? 0, this.HitTest, this.ReadCell, this.Highlight, details,
             readContext: this.ReadContext, move: this.Move,
-            series: new(owner, () => owner.EffectiveData?.RowCount ?? 0, this.HighlightRow, (hit, _) => hit / owner.EffectiveData!.ColumnCount,
+            series: new(
+                owner, () => owner.EffectiveData?.RowCount ?? 0, this.HighlightRow, (hit, _) => hit / owner.EffectiveData!.ColumnCount,
                 (hit, _) => ChartDataPoint.At(owner, hit / owner.EffectiveData!.ColumnCount, hit % owner.EffectiveData.ColumnCount)),
             linkedIndex: point => point.SeriesIndex * owner.EffectiveData?.ColumnCount + point.Index ?? -1);
         this._plot.SizeChanged += this.OnSizeChanged;
@@ -197,9 +198,15 @@ internal sealed class HeatmapChartPresenter
         this._plot.Children.Add(label);
     }
 
-    internal void InvalidateCells() => this._surface?.Invalidate();
+    internal void InvalidateCells()
+    {
+        this._surface?.Invalidate();
+    }
 
-    private void OnDraw(CanvasControl sender, CanvasDrawEventArgs args) => this.DrawCells(args.DrawingSession);
+    private void OnDraw(CanvasControl sender, CanvasDrawEventArgs args)
+    {
+        this.DrawCells(args.DrawingSession);
+    }
 
     private void DrawCells(CanvasDrawingSession session)
     {
@@ -217,7 +224,8 @@ internal sealed class HeatmapChartPresenter
         var chartPen = highContrast ? null : ChartPalette.GetAppearance(this._owner)?.OutlinePen;
         using var chartPattern = chartPen?.CreateCanvasStyle();
         using var labels = this._owner.DataLabel is { Visible: true } options
-            ? HeatmapCellLabels.Create(this._owner, options, this._layout, this._settings.TextScaleFactor, highContrast, low, high) : null;
+            ? HeatmapCellLabels.Create(this._owner, options, this._layout, this._settings.TextScaleFactor, highContrast, low, high)
+            : null;
         for (var row = 0; row < data.RowCount; row++)
         {
             for (var column = 0; column < data.ColumnCount; column++)
@@ -245,7 +253,8 @@ internal sealed class HeatmapChartPresenter
                     }
                     else
                     {
-                        session.DrawRoundedRectangle(inset, radius, radius, ChartColorSet.Fade(pen?.Color ?? color, opacity), width, pattern);
+                        session.DrawRoundedRectangle(
+                            inset, radius, radius, ChartColorSet.Fade(pen?.Color ?? color, opacity), width, pattern);
                     }
 
                     labels?.Draw(session, cell, row, column, bounds, width, null, null, opacity);
@@ -292,7 +301,8 @@ internal sealed class HeatmapChartPresenter
             }
         }
 
-        foreach (var column in ChartSelection.GetSelectedItems(this._owner).Where(item => item.CategoryIndex.HasValue && ChartSelection.Visible(this._owner)))
+        foreach (var column in ChartSelection.GetSelectedItems(this._owner)
+                     .Where(item => item.CategoryIndex.HasValue && ChartSelection.Visible(this._owner)))
         {
             var first = this._layout.Cell(0, column.CategoryIndex!.Value);
             var last = this._layout.Cell(data.RowCount - 1, column.CategoryIndex.Value);
@@ -320,7 +330,16 @@ internal sealed class HeatmapChartPresenter
         }
     }
 
-    private Color GetCellColor(HeatmapChartData data, HeatmapChartCell cell, HeatmapColorScale? scale, Color low, Color high, int row, int column, out ChartPen? pen, out ChartBrush? fill)
+    private Color GetCellColor(
+        HeatmapChartData data,
+        HeatmapChartCell cell,
+        HeatmapColorScale? scale,
+        Color low,
+        Color high,
+        int row,
+        int column,
+        out ChartPen? pen,
+        out ChartBrush? fill)
     {
         pen = null;
         fill = null;
@@ -347,14 +366,17 @@ internal sealed class HeatmapChartPresenter
             return fill.RepresentativeColor;
         }
 
-        if (cell.Appearance?.Palette is not null || rule?.Palette is not null
-            || cell.Appearance?.PaletteIndex is not null || rule?.PaletteIndex is not null)
+        if (cell.Appearance?.Palette is not null
+            || rule?.Palette is not null
+            || cell.Appearance?.PaletteIndex is not null
+            || rule?.PaletteIndex is not null)
         {
             color = colors.GetColor(appearance.PaletteIndex ?? 0, this._owner.ActualTheme);
         }
 
         return appearance.FillOpacity is { } alpha && ChartPalette.GetHollowWidth(this._owner, false) == 0
-            ? ChartColorSet.Fade(appearance.FillColor ?? color, alpha) : appearance.FillColor ?? color;
+            ? ChartColorSet.Fade(appearance.FillColor ?? color, alpha)
+            : appearance.FillColor ?? color;
     }
 
     private (bool HighContrast, HeatmapColorScale? Scale, Color Low, Color High) GetColors()
@@ -366,7 +388,8 @@ internal sealed class HeatmapChartPresenter
         }
 
         var theme = this._owner.ActualTheme;
-        if (this._owner.ColorScale is null && (ChartPalette.GetAppearance(this._owner)?.Palette ?? ChartPalette.GetColors(this._owner)) is { } palette)
+        if (this._owner.ColorScale is null
+            && (ChartPalette.GetAppearance(this._owner)?.Palette ?? ChartPalette.GetColors(this._owner)) is { } palette)
         {
             var ramp = ChartPalette.CreateRamp(palette.GetColor(ChartPalette.GetAppearance(this._owner)?.PaletteIndex ?? 0, theme), 2);
             return (false, null, ramp.GetColor(0, theme), ramp.GetColor(1, theme));
@@ -407,9 +430,7 @@ internal sealed class HeatmapChartPresenter
                 color = stop.Color;
             }
 
-            entries[index] = new(
-                FormatScaleValue(value), new SolidColorBrush(color),
-                Stroke: highContrast ? this._owner.Foreground : null);
+            entries[index] = new(FormatScaleValue(value), new SolidColorBrush(color), Stroke: highContrast ? this._owner.Foreground : null);
         }
 
         var lowLabel = FormatScaleValue(minimum);
@@ -422,8 +443,10 @@ internal sealed class HeatmapChartPresenter
         string FormatScaleValue(double value, string suffix = "")
         {
             var text = ChartInspectorPresenter.FormatValue(value, this._owner.ValueFormat) + suffix;
-            return this._owner.LegendValueFormatter?.Invoke(new ChartDataPoint(ChartDataPointKind.HeatmapScaleValue,
-                new ChartContextValue(text, value, scale), null, null, null), text) ?? text;
+            return this._owner.LegendValueFormatter?.Invoke(
+                       new ChartDataPoint(
+                           ChartDataPointKind.HeatmapScaleValue, new ChartContextValue(text, value, scale), null, null, null), text)
+                   ?? text;
         }
     }
 

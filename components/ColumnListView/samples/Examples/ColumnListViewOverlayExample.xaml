@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.ColumnListViewOverlayExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -25,7 +25,10 @@
                 </controls:ListColumn>
             </controls:ColumnListView.LeadingColumn>
             <controls:ColumnListView.Columns>
-                <controls:ListColumn CanHide="False" Header="Folder" Id="name" />
+                <controls:ListColumn
+                    CanHide="False"
+                    Header="Folder"
+                    Id="name" />
                 <controls:ListColumn Header="Owner" Id="owner" />
             </controls:ColumnListView.Columns>
         </controls:ColumnListView>

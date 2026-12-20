@@ -13,14 +13,14 @@ public sealed partial class HexEditorHighlightsExample : Page, IDisposable
 {
     // A mono WAVE file with 32 unsigned 8-bit samples.
     private readonly MemoryStream _source = new(
-        [
-            0x52, 0x49, 0x46, 0x46, 0x44, 0, 0, 0, 0x57, 0x41, 0x56, 0x45,
-            0x66, 0x6D, 0x74, 0x20, 16, 0, 0, 0, 1, 0, 1, 0,
-            0x40, 0x1F, 0, 0, 0x40, 0x1F, 0, 0, 1, 0, 8, 0,
-            0x64, 0x61, 0x74, 0x61, 32, 0, 0, 0,
-            128, 152, 173, 187, 192, 187, 173, 152, 128, 104, 83, 69, 64, 69, 83, 104,
-            128, 152, 173, 187, 192, 187, 173, 152, 128, 104, 83, 69, 64, 69, 83, 104,
-        ], writable: false);
+    [
+        0x52, 0x49, 0x46, 0x46, 0x44, 0, 0, 0, 0x57, 0x41, 0x56, 0x45,
+        0x66, 0x6D, 0x74, 0x20, 16, 0, 0, 0, 1, 0, 1, 0,
+        0x40, 0x1F, 0, 0, 0x40, 0x1F, 0, 0, 1, 0, 8, 0,
+        0x64, 0x61, 0x74, 0x61, 32, 0, 0, 0,
+        128, 152, 173, 187, 192, 187, 173, 152, 128, 104, 83, 69, 64, 69, 83, 104,
+        128, 152, 173, 187, 192, 187, 173, 152, 128, 104, 83, 69, 64, 69, 83, 104,
+    ], writable: false);
 
     public HexEditorHighlightsExample()
     {
@@ -59,5 +59,8 @@ public sealed partial class HexEditorHighlightsExample : Page, IDisposable
         this.Ranges.Text = "No highlighted ranges";
     }
 
-    private void OnRestore(object sender, RoutedEventArgs args) => this.ShowFields();
+    private void OnRestore(object sender, RoutedEventArgs args)
+    {
+        this.ShowFields();
+    }
 }

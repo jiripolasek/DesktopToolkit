@@ -10,28 +10,26 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Pages;
 
 public sealed partial class TreemapChartPage : Page
 {
-    private ChartLabelMode GetLabelMode(bool show) => show ? ChartLabelMode.LabelAndValue : ChartLabelMode.Label;
-
     public TreemapChartPage()
     {
         this.InitializeComponent();
         this.InlineExample.UseEmbeddedSource(typeof(Examples.InlineTreemapChartExample));
         this.BudgetExample.UseEmbeddedSource(typeof(Examples.TreemapBudgetExample));
         this.FolderExample.Xaml = """
-            <StackPanel Spacing="8">
-                <charts:TreemapChart x:Name="Folders" Height="360" Data="{x:Bind FolderData}"
-                    ValueFormat="0.#' GB'" MaxDepth="3"
-                    TileSpacing="4" BranchPadding="10" TileCornerRadius="5"
-                    ValueLabelOpacity="0.83"
-                    IsDrillDownEnabled="True"
-                    AutomationProperties.Name="Workspace folder sizes in gigabytes">
-                    <charts:TreemapChart.DataLabel>
-                        <charts:ChartLabel Mode="LabelAndValue" />
-                    </charts:TreemapChart.DataLabel>
-                </charts:TreemapChart>
-                <Button Content="Back" Click="OnBack" />
-            </StackPanel>
-            """;
+                                  <StackPanel Spacing="8">
+                                      <charts:TreemapChart x:Name="Folders" Height="360" Data="{x:Bind FolderData}"
+                                          ValueFormat="0.#' GB'" MaxDepth="3"
+                                          TileSpacing="4" BranchPadding="10" TileCornerRadius="5"
+                                          ValueLabelOpacity="0.83"
+                                          IsDrillDownEnabled="True"
+                                          AutomationProperties.Name="Workspace folder sizes in gigabytes">
+                                          <charts:TreemapChart.DataLabel>
+                                              <charts:ChartLabel Mode="LabelAndValue" />
+                                          </charts:TreemapChart.DataLabel>
+                                      </charts:TreemapChart>
+                                      <Button Content="Back" Click="OnBack" />
+                                  </StackPanel>
+                                  """;
         this.FolderExample.CSharp = """
                                     public HierarchyChartData FolderData { get; } = new(
                                         new HierarchyChartNode("workspace", "Workspace",
@@ -42,6 +40,11 @@ public sealed partial class TreemapChartPage : Page
                                     private void OnBack(object sender, RoutedEventArgs args) =>
                                         Folders.TryNavigateBack();
                                     """;
+    }
+
+    private ChartLabelMode GetLabelMode(bool show)
+    {
+        return show ? ChartLabelMode.LabelAndValue : ChartLabelMode.Label;
     }
 
     private void OnLayoutChanged(object sender, SelectionChangedEventArgs args)

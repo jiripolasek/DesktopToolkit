@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.InlineDoughnutGraphExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -8,8 +8,19 @@
         Height="240"
         AutomationProperties.Name="Requests by response status"
         ShowLegend="True">
-        <charts:DoughnutSlice Title="Success" Key="ok" Color="#138779" Value="{x:Bind SuccessCount, Mode=OneWay}" />
-        <charts:DoughnutSlice Title="Redirect" Color="#4265B4" Value="24" />
-        <charts:DoughnutSlice Title="Error" Color="#D48135" Offset="4" Value="8" />
+        <charts:DoughnutSlice
+            Key="ok"
+            Title="Success"
+            Color="#138779"
+            Value="{x:Bind SuccessCount, Mode=OneWay}" />
+        <charts:DoughnutSlice
+            Title="Redirect"
+            Color="#4265B4"
+            Value="24" />
+        <charts:DoughnutSlice
+            Title="Error"
+            Offset="4"
+            Color="#D48135"
+            Value="8" />
     </charts:DoughnutGraph>
 </Page>

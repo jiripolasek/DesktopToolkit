@@ -20,8 +20,6 @@ public sealed partial class LiveAreaGraphPage : Page
         new("CPU (solid)", SamplePalette.Blue, SamplePalette.BlueFill, 2.5f),
         new("Memory (dashed)", SamplePalette.Purple, SamplePalette.PurpleFill, 2f, LiveGraphEdgeLineStyle.Dashed));
 
-    private void OnOpenMonitor(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => this.Frame?.Navigate(typeof(SystemMonitorPage));
-
     public LiveAreaGraphPage()
     {
         this.InitializeComponent();
@@ -136,6 +134,11 @@ public sealed partial class LiveAreaGraphPage : Page
         this.SparklineValue.Text = $"{Cpu(this._sparklineElapsed):0}%";
     }
 
+    private void OnOpenMonitor(object sender, RoutedEventArgs args)
+    {
+        this.Frame?.Navigate(typeof(SystemMonitorPage));
+    }
+
     private static double Cpu(double time)
     {
         return 44 + 22 * Math.Sin(time * .19) + 9 * Math.Sin(time * .57);
@@ -187,7 +190,8 @@ public sealed partial class LiveAreaGraphPage : Page
 
     private void OnSparklineMarkerClick(object sender, RoutedEventArgs e)
     {
-        this.SparklineGraph.MarkerPlacement = this.SparklineMarkerBox.IsChecked == true ? ChartMarkerPlacement.Last : ChartMarkerPlacement.None;
+        this.SparklineGraph.MarkerPlacement
+            = this.SparklineMarkerBox.IsChecked == true ? ChartMarkerPlacement.Last : ChartMarkerPlacement.None;
     }
 
     private void OnGridChanged(object sender, SelectionChangedEventArgs e)

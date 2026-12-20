@@ -49,18 +49,15 @@ public sealed partial class SearchableMenuFlyout : MenuFlyout
 
     /// <summary>Identifies the <see cref="FilterPlaceholderText"/> dependency property.</summary>
     public static DependencyProperty FilterPlaceholderTextProperty { get; } = DependencyProperty.Register(
-        nameof(FilterPlaceholderText), typeof(string), typeof(SearchableMenuFlyout),
-        new PropertyMetadata(null, OnOptionsChanged));
+        nameof(FilterPlaceholderText), typeof(string), typeof(SearchableMenuFlyout), new PropertyMetadata(null, OnOptionsChanged));
 
     /// <summary>Identifies the <see cref="FilterBoxAutomationName"/> dependency property.</summary>
     public static DependencyProperty FilterBoxAutomationNameProperty { get; } = DependencyProperty.Register(
-        nameof(FilterBoxAutomationName), typeof(string), typeof(SearchableMenuFlyout),
-        new PropertyMetadata(null, OnOptionsChanged));
+        nameof(FilterBoxAutomationName), typeof(string), typeof(SearchableMenuFlyout), new PropertyMetadata(null, OnOptionsChanged));
 
     /// <summary>Identifies the <see cref="NoResultsText"/> dependency property.</summary>
     public static DependencyProperty NoResultsTextProperty { get; } = DependencyProperty.Register(
-        nameof(NoResultsText), typeof(string), typeof(SearchableMenuFlyout),
-        new PropertyMetadata(null, OnOptionsChanged));
+        nameof(NoResultsText), typeof(string), typeof(SearchableMenuFlyout), new PropertyMetadata(null, OnOptionsChanged));
 
     /// <summary>Identifies the <see cref="FlyoutWidth"/> dependency property.</summary>
     public static DependencyProperty FlyoutWidthProperty { get; } = DependencyProperty.Register(
@@ -115,7 +112,7 @@ public sealed partial class SearchableMenuFlyout : MenuFlyout
     public string FilterPlaceholderText
     {
         get => WinUIResourceStrings.GetPlaceholderOverride((string?)this.GetValue(FilterPlaceholderTextProperty))
-            ?? SearchableFlyoutStrings.DefaultFilterPlaceholderText;
+               ?? SearchableFlyoutStrings.DefaultFilterPlaceholderText;
         set => WinUIResourceStrings.SetTextValue(this, FilterPlaceholderTextProperty, value);
     }
 
@@ -454,8 +451,10 @@ public sealed partial class SearchableMenuFlyout : MenuFlyout
         }
     }
 
-    private static void OnOptionsChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
+    private static void OnOptionsChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
         ((SearchableMenuFlyout)sender).ApplyOptions();
+    }
 
     private void ApplyOptions()
     {

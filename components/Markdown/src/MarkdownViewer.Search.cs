@@ -10,9 +10,9 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 public sealed partial class MarkdownViewer
 {
     private readonly MarkdownSearch _search = new();
+    private readonly TranslateTransform _findBarPlacement = new();
     private MarkdownFindBar? _findBar;
     private Panel? _findHost;
-    private readonly TranslateTransform _findBarPlacement = new();
 
     /// <summary>Opens the built-in Find bar in the default control template.</summary>
     /// <returns>True when the Find bar opened. A disabled bar or a template without a Find host returns false.</returns>

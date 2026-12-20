@@ -16,12 +16,12 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Reusable stroke overrides. Unset properties inherit the target's settings.</summary>
 public sealed record ChartPen
 {
-    internal static ChartPen Default { get; } = new();
-
     private readonly double? _thickness;
     private readonly double? _dashOffset;
     private readonly PenLineCap? _dashCap;
     private readonly PenLineJoin? _lineJoin;
+
+    internal static ChartPen Default { get; } = new();
 
     /// <summary>Gets the stroke brush. Takes precedence over Color.</summary>
     public ChartBrush? Brush { get; init; }
@@ -34,7 +34,8 @@ public sealed record ChartPen
     {
         get => this._thickness;
         init => this._thickness = value is null || (float)value > 0 && value <= float.MaxValue
-            ? value : throw new ArgumentOutOfRangeException(nameof(value));
+            ? value
+            : throw new ArgumentOutOfRangeException(nameof(value));
     }
 
     /// <summary>Gets the stroke pattern. Use ChartDashStyle.Solid to override a dashed default.</summary>
@@ -51,21 +52,31 @@ public sealed record ChartPen
     public PenLineJoin? LineJoin
     {
         get => this._lineJoin;
-        init => this._lineJoin = value is null || Enum.IsDefined(value.Value) ? value : throw new ArgumentOutOfRangeException(nameof(value));
+        init =>
+            this._lineJoin = value is null || Enum.IsDefined(value.Value) ? value : throw new ArgumentOutOfRangeException(nameof(value));
     }
 
     /// <summary>Gets the finite starting offset into the pattern in multiples of the thickness.</summary>
     public double? DashOffset
     {
         get => this._dashOffset;
-        init => this._dashOffset = value is null || float.IsFinite((float)value) ? value : throw new ArgumentOutOfRangeException(nameof(value));
+        init => this._dashOffset
+            = value is null || float.IsFinite((float)value) ? value : throw new ArgumentOutOfRangeException(nameof(value));
     }
 
-    internal ChartPen ResolveBrush(ChartColorSet? palette, Microsoft.UI.Xaml.ElementTheme theme) =>
-        this.Brush?.PaletteIndex is null ? this : this with { Brush = this.Brush.Resolve(palette, theme) };
+    internal ChartPen ResolveBrush(ChartColorSet? palette, Microsoft.UI.Xaml.ElementTheme theme)
+    {
+        return this.Brush?.PaletteIndex is null ? this : this with { Brush = this.Brush.Resolve(palette, theme) };
+    }
 
-    internal static ChartPen ResolveLine(ChartPen? pen, Color color, double width, ChartDashStyle pattern, PenLineJoin join,
-        bool highContrast = false, int index = 0)
+    internal static ChartPen ResolveLine(
+        ChartPen? pen,
+        Color color,
+        double width,
+        ChartDashStyle pattern,
+        PenLineJoin join,
+        bool highContrast = false,
+        int index = 0)
     {
         var style = highContrast ? (index % 2 == 1 ? ChartDashStyle.Dashed : ChartDashStyle.Solid) : pen?.DashStyle ?? pattern;
         return new ChartPen
@@ -80,9 +91,11 @@ public sealed record ChartPen
         };
     }
 
-    internal Brush GetBrush(Control owner, Brush fallback) =>
-        this.Brush?.CreateBrush(ChartPalette.GetEffectiveColors(owner), owner.ActualTheme)
-            ?? (this.Color is { } color ? new SolidColorBrush(color) : fallback);
+    internal Brush GetBrush(Control owner, Brush fallback)
+    {
+        return this.Brush?.CreateBrush(ChartPalette.GetEffectiveColors(owner), owner.ActualTheme)
+               ?? (this.Color is { } color ? new SolidColorBrush(color) : fallback);
+    }
 
     internal void Apply(Shape shape, Control owner, Brush fallback, double thickness, ChartDashStyle? pattern = null)
     {
@@ -103,8 +116,10 @@ public sealed record ChartPen
         }
     }
 
-    internal ICanvasBrush CreateCanvasBrush(ICanvasResourceCreator device, Rect bounds, Color fallback) =>
-        this.Brush?.CreateCanvasBrush(device, bounds) ?? new CanvasSolidColorBrush(device, this.Color ?? fallback);
+    internal ICanvasBrush CreateCanvasBrush(ICanvasResourceCreator device, Rect bounds, Color fallback)
+    {
+        return this.Brush?.CreateCanvasBrush(device, bounds) ?? new CanvasSolidColorBrush(device, this.Color ?? fallback);
+    }
 
     internal CanvasStrokeStyle CreateCanvasStyle()
     {

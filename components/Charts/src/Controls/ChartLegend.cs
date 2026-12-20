@@ -11,8 +11,8 @@ public static class ChartLegend
 {
     /// <summary>Identifies the Placement attached property.</summary>
     public static readonly DependencyProperty PlacementProperty = DependencyProperty.RegisterAttached(
-        "Placement", typeof(ChartLegendPlacement), typeof(ChartLegend),
-        ChartProperty.Metadata(ChartLegendPlacement.Auto, static target => target switch
+        "Placement", typeof(ChartLegendPlacement), typeof(ChartLegend), ChartProperty.Metadata(
+            ChartLegendPlacement.Auto, static target => target switch
             {
                 LegendChartBase => LegendChartBase.LegendPlacementProperty,
                 HeatmapChart => HeatmapChart.LegendPlacementProperty,
@@ -22,8 +22,8 @@ public static class ChartLegend
 
     /// <summary>Identifies the Layout attached property.</summary>
     public static readonly DependencyProperty LayoutProperty = DependencyProperty.RegisterAttached(
-        "Layout", typeof(ChartLegendLayout), typeof(ChartLegend),
-        ChartProperty.Metadata(ChartLegendLayout.Auto, static target => target switch
+        "Layout", typeof(ChartLegendLayout), typeof(ChartLegend), ChartProperty.Metadata(
+            ChartLegendLayout.Auto, static target => target switch
             {
                 LegendChartBase => LegendChartBase.LegendLayoutProperty,
                 VerticalUsageBar => VerticalUsageBar.LegendLayoutProperty,
@@ -33,8 +33,8 @@ public static class ChartLegend
 
     /// <summary>Identifies the Alignment attached property.</summary>
     public static readonly DependencyProperty AlignmentProperty = DependencyProperty.RegisterAttached(
-        "Alignment", typeof(HorizontalAlignment), typeof(ChartLegend),
-        ChartProperty.Metadata(HorizontalAlignment.Left, static target => target switch
+        "Alignment", typeof(HorizontalAlignment), typeof(ChartLegend), ChartProperty.Metadata(
+            HorizontalAlignment.Left, static target => target switch
             {
                 LegendChartBase => LegendChartBase.LegendAlignmentProperty,
                 HeatmapChart => HeatmapChart.LegendAlignmentProperty,
@@ -45,8 +45,8 @@ public static class ChartLegend
 
     /// <summary>Identifies the ItemSpacing attached property.</summary>
     public static readonly DependencyProperty ItemSpacingProperty = DependencyProperty.RegisterAttached(
-        "ItemSpacing", typeof(double), typeof(ChartLegend),
-        ChartProperty.Metadata(12d, static target => target switch
+        "ItemSpacing", typeof(double), typeof(ChartLegend), ChartProperty.Metadata(
+            12d, static target => target switch
             {
                 LegendChartBase => LegendChartBase.LegendItemSpacingProperty,
                 VerticalUsageBar => VerticalUsageBar.LegendItemSpacingProperty,
@@ -56,8 +56,8 @@ public static class ChartLegend
 
     /// <summary>Identifies the ValueMode attached property.</summary>
     public static readonly DependencyProperty ValueModeProperty = DependencyProperty.RegisterAttached(
-        "ValueMode", typeof(ChartLegendValueMode), typeof(ChartLegend),
-        ChartProperty.Metadata(ChartLegendValueMode.Default, static target => target switch
+        "ValueMode", typeof(ChartLegendValueMode), typeof(ChartLegend), ChartProperty.Metadata(
+            ChartLegendValueMode.Default, static target => target switch
             {
                 FunnelChart => FunnelChart.LegendValueModeProperty,
                 DoughnutGraph => DoughnutGraph.LegendValueModeProperty,
@@ -69,8 +69,8 @@ public static class ChartLegend
 
     /// <summary>Identifies the HoverEffect attached property.</summary>
     public static readonly DependencyProperty HoverEffectProperty = DependencyProperty.RegisterAttached(
-        "HoverEffect", typeof(ChartHighlightEffect), typeof(ChartLegend),
-        ChartProperty.Metadata(ChartHighlightEffect.None, static target => target switch
+        "HoverEffect", typeof(ChartHighlightEffect), typeof(ChartLegend), ChartProperty.Metadata(
+            ChartHighlightEffect.None, static target => target switch
             {
                 LegendChartBase => LegendChartBase.LegendHoverEffectProperty,
                 VerticalUsageBar => VerticalUsageBar.LegendHoverEffectProperty,
@@ -80,8 +80,8 @@ public static class ChartLegend
 
     /// <summary>Identifies the ItemTemplate attached property.</summary>
     public static readonly DependencyProperty ItemTemplateProperty = DependencyProperty.RegisterAttached(
-        "ItemTemplate", typeof(DataTemplate), typeof(ChartLegend),
-        ChartProperty.Metadata(null, static target => target switch
+        "ItemTemplate", typeof(DataTemplate), typeof(ChartLegend), ChartProperty.Metadata(
+            null, static target => target switch
             {
                 LegendChartBase => LegendChartBase.LegendItemTemplateProperty,
                 HeatmapChart => HeatmapChart.LegendItemTemplateProperty,
@@ -165,10 +165,16 @@ public static class ChartLegend
     }
 
     /// <summary>Gets the preview effect for legend entries. The default is None.</summary>
-    public static ChartHighlightEffect GetHoverEffect(DependencyObject chart) => (ChartHighlightEffect)chart.GetValue(HoverEffectProperty);
+    public static ChartHighlightEffect GetHoverEffect(DependencyObject chart)
+    {
+        return (ChartHighlightEffect)chart.GetValue(HoverEffectProperty);
+    }
 
     /// <summary>Sets the legend preview independently of plot hover and selection.</summary>
-    public static void SetHoverEffect(DependencyObject chart, ChartHighlightEffect value) => chart.SetValue(HoverEffectProperty, value);
+    public static void SetHoverEffect(DependencyObject chart, ChartHighlightEffect value)
+    {
+        chart.SetValue(HoverEffectProperty, value);
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Microsoft.UI.Xaml.Controls.Control))]
     private static void OnHoverEffectChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -181,7 +187,8 @@ public static class ChartLegend
 
     internal static void RegisterCallbacks(DependencyObject chart, DependencyPropertyChangedCallback update)
     {
-        chart.RegisterPropertyChangedCallback(chart is ChartBase ? ChartBase.LegendValueFormatterProperty : ChartRangeBase.LegendValueFormatterProperty, update);
+        chart.RegisterPropertyChangedCallback(
+            chart is ChartBase ? ChartBase.LegendValueFormatterProperty : ChartRangeBase.LegendValueFormatterProperty, update);
         chart.RegisterPropertyChangedCallback(PlacementProperty, update);
         chart.RegisterPropertyChangedCallback(LayoutProperty, update);
         chart.RegisterPropertyChangedCallback(AlignmentProperty, update);

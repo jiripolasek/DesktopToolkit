@@ -2,10 +2,10 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
-using System.Collections.ObjectModel;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
@@ -35,13 +35,6 @@ public sealed partial class SankeyNode : DependencyObject, IInlineChartElement
         set => this.SetValue(LabelProperty, value);
     }
 
-    /// <summary>Gets or sets the stable key.</summary>
-    public string? Key
-    {
-        get => (string?)this.GetValue(KeyProperty);
-        set => this.SetValue(KeyProperty, value);
-    }
-
     /// <summary>Gets or sets the WinUI fill brush.</summary>
     public Brush? Fill
     {
@@ -50,7 +43,17 @@ public sealed partial class SankeyNode : DependencyObject, IInlineChartElement
         set => this.SetValue(FillProperty, value);
     }
 
-    void IInlineChartElement.ObserveChildren(InlineChartSource source) => source.Observe(this.Links);
+    /// <summary>Gets or sets the stable key.</summary>
+    public string? Key
+    {
+        get => (string?)this.GetValue(KeyProperty);
+        set => this.SetValue(KeyProperty, value);
+    }
+
+    void IInlineChartElement.ObserveChildren(InlineChartSource source)
+    {
+        source.Observe(this.Links);
+    }
 
     Action<InlineChange>? IInlineChartElement.Changed { get; set; }
 }

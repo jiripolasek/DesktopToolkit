@@ -112,7 +112,8 @@ public sealed partial class MarkdownEditor
     {
         var row = axis == TablePart.Row;
         var block = axis == TablePart.Table;
-        var icon = (FrameworkElement)((DataTemplate)this.Resources[block ? "MarkdownEditorBlockGripTemplate" : "MarkdownEditorEllipsisGripTemplate"]).LoadContent();
+        var icon = (FrameworkElement)((DataTemplate)this.Resources[
+            block ? "MarkdownEditorBlockGripTemplate" : "MarkdownEditorEllipsisGripTemplate"]).LoadContent();
         if (row)
         {
             icon.RenderTransformOrigin = new(.5, .5);

@@ -38,6 +38,16 @@ public partial class HexEditor
     public static readonly DependencyProperty ColumnBandForegroundProperty = DependencyProperty.Register(
         nameof(ColumnBandForeground), typeof(Brush), typeof(HexEditor), new PropertyMetadata(null, OnBandChanged));
 
+    /// <summary>Identifies the <see cref="ByteSeparatorInterval"/> dependency property.</summary>
+    public static readonly DependencyProperty ByteSeparatorIntervalProperty = DependencyProperty.Register(
+        nameof(ByteSeparatorInterval), typeof(int), typeof(HexEditor),
+        new PropertyMetadata(0, (sender, _) => ((HexEditor)sender).UpdateColumns()));
+
+    /// <summary>Identifies the <see cref="ByteSeparatorBrush"/> dependency property.</summary>
+    public static readonly DependencyProperty ByteSeparatorBrushProperty = DependencyProperty.Register(
+        nameof(ByteSeparatorBrush), typeof(Brush), typeof(HexEditor),
+        new PropertyMetadata(null, (sender, _) => ((HexEditor)sender).UpdateColumns()));
+
     private readonly List<TextBlock> _byteLabels = [];
     private Style? _columnLabelStyle;
     private double _characterGap;
@@ -89,16 +99,6 @@ public partial class HexEditor
         get => (Brush?)this.GetValue(ColumnBandForegroundProperty);
         set => this.SetValue(ColumnBandForegroundProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="ByteSeparatorInterval"/> dependency property.</summary>
-    public static readonly DependencyProperty ByteSeparatorIntervalProperty = DependencyProperty.Register(
-        nameof(ByteSeparatorInterval), typeof(int), typeof(HexEditor),
-        new PropertyMetadata(0, (sender, _) => ((HexEditor)sender).UpdateColumns()));
-
-    /// <summary>Identifies the <see cref="ByteSeparatorBrush"/> dependency property.</summary>
-    public static readonly DependencyProperty ByteSeparatorBrushProperty = DependencyProperty.Register(
-        nameof(ByteSeparatorBrush), typeof(Brush), typeof(HexEditor),
-        new PropertyMetadata(null, (sender, _) => ((HexEditor)sender).UpdateColumns()));
 
     /// <summary>Number of bytes between separator lines in the hex pane. Zero disables separators.</summary>
     public int ByteSeparatorInterval
@@ -178,7 +178,9 @@ public partial class HexEditor
         {
             var label = new TextBlock
             {
-                Style = this._columnLabelStyle, Text = i.ToString("X2", CultureInfo.InvariantCulture), TextAlignment = TextAlignment.Center
+                Style = this._columnLabelStyle,
+                Text = i.ToString("X2", CultureInfo.InvariantCulture),
+                TextAlignment = TextAlignment.Center
             };
             this._byteLabels.Add(label);
             labels.Children.Add(label);

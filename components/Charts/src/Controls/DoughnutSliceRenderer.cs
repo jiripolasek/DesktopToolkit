@@ -19,18 +19,24 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
     private const float MinimumSweep = 0.0001f;
     private CanvasStrokeStyle? _strokeStyle;
 
-    public int HighlightedSeries { get; set; } = -1;
-
     private (float Offset, float HollowWidth)[] _slices = [];
     private float _margin;
     private float _hollowInset;
 
+    public int HighlightedSeries { get; set; } = -1;
+
     public double SelectedOffset { get; set; }
+
     public int SelectedIndex { get; set; } = -1;
+
     public bool HighContrast { get; set; }
+
     public ChartPen? SelectionPen { get; set; }
+
     public ChartAppearance? Appearance { get; set; }
+
     public bool IsOutlineOnly { get; set; }
+
     public double OutlineThickness { get; set; } = 1;
 
     public (HashSet<int> Outlined, HashSet<int> Selected, Color Color) Selection { get; set; } = ([], [], default);
@@ -88,7 +94,7 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
         }
 
         this._hollowInset = 0;
-        var (radius, strokeWidth) = GetDimensions(size, pie, ringThickness);
+        var (radius, strokeWidth) = this.GetDimensions(size, pie, ringThickness);
         if (radius <= 0 || (!pie && strokeWidth <= 0))
         {
             return;
@@ -116,6 +122,7 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
 
         var selectionPen = this.HighContrast ? null : this.SelectionPen;
         using var selectionPattern = selectionPen?.CreateCanvasStyle();
+
         void DrawSelection(CanvasGeometry geometry, float innerWidth = 0)
         {
             if (selectionPen is null)
@@ -228,13 +235,16 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
             var colors = style.Palette ?? palette;
             var slot = style.PaletteIndex ?? index;
             var bounds = new Rect(center.X - extent.Y, center.Y - extent.Y, extent.Y * 2, extent.Y * 2);
-            using ICanvasBrush brush = style.Fill is { } fill ? fill.Resolve(colors, theme).CreateCanvasBrush(resourceCreator, bounds)
-                : style.FillColor is null && colors?.GetGradient(slot, theme) is { } gradient
-                ? new CanvasLinearGradientBrush(resourceCreator, gradient.Start, gradient.End)
-                {
-                    StartPoint = center - extent, EndPoint = center + extent,
-                }
-                : new CanvasSolidColorBrush(resourceCreator, style.FillColor ?? colors?.GetColor(slot, theme) ?? series[index].Color);
+            using ICanvasBrush brush = style.Fill is { } fill
+                ? fill.Resolve(colors, theme).CreateCanvasBrush(resourceCreator, bounds)
+                :
+                style.FillColor is null && colors?.GetGradient(slot, theme) is { } gradient
+                    ?
+                    new CanvasLinearGradientBrush(resourceCreator, gradient.Start, gradient.End)
+                    {
+                        StartPoint = center - extent, EndPoint = center + extent,
+                    }
+                    : new CanvasSolidColorBrush(resourceCreator, style.FillColor ?? colors?.GetColor(slot, theme) ?? series[index].Color);
             var pen = style.OutlinePen;
             using var pattern = pen?.CreateCanvasStyle();
             using var edgeBrush = pen?.Brush?.Resolve(colors, theme).CreateCanvasBrush(resourceCreator, bounds, opacity);
@@ -260,6 +270,7 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
                 {
                     drawingSession.DrawGeometry(ring ?? geometry, brush, hollowWidth, pattern);
                 }
+
                 return;
             }
 
@@ -331,7 +342,9 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
 
     private float GetHollowWidth(ChartAppearance? local, float chartWidth)
     {
-        var hollow = (local?.FillMode ?? this.Appearance?.FillMode) is { } mode ? mode == ChartFillMode.OutlineOnly : this.IsOutlineOnly || chartWidth > 0;
+        var hollow = (local?.FillMode ?? this.Appearance?.FillMode) is { } mode
+            ? mode == ChartFillMode.OutlineOnly
+            : this.IsOutlineOnly || chartWidth > 0;
         if (this.HighContrast || !hollow)
         {
             return 0;
@@ -341,12 +354,15 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
         return width is > 0 and <= float.MaxValue ? (float)width : 0;
     }
 
-    private static Vector2 Direction(float angle) => new(MathF.Cos(angle), MathF.Sin(angle));
+    private static Vector2 Direction(float angle)
+    {
+        return new(MathF.Cos(angle), MathF.Sin(angle));
+    }
 
     public int HitTest(Vector2 point, Vector2 size, DoughnutGraphMode mode, double[] values, double ringThickness, double gapAngle)
     {
         var pie = mode == DoughnutGraphMode.Pie;
-        var (radius, strokeWidth) = GetDimensions(size, pie, ringThickness);
+        var (radius, strokeWidth) = this.GetDimensions(size, pie, ringThickness);
         if (radius <= 0 || (!pie && strokeWidth <= 0) || values.Length != this._slices.Length)
         {
             return -1;
@@ -369,7 +385,8 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
             }
 
             var halfWidth = (strokeWidth + this._slices[index].HollowWidth) / 2;
-            if (distance <= radius + halfWidth && (pie || distance >= radius - halfWidth)
+            if (distance <= radius + halfWidth
+                && (pie || distance >= radius - halfWidth)
                 && (singleSlice ? sweep > 0 : visibleSweep > MinimumSweep)
                 && (singleSlice && sweep >= FullTurn - MinimumSweep || (angle >= start && angle < start + visibleSweep)))
             {
@@ -390,7 +407,7 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
         }
 
         var pie = mode == DoughnutGraphMode.Pie;
-        var (radius, strokeWidth) = GetDimensions(size, pie, ringThickness);
+        var (radius, strokeWidth) = this.GetDimensions(size, pie, ringThickness);
         var sweep = GetSweep(values[index]);
         if (radius <= 0 || (!pie && strokeWidth <= 0) || sweep <= 0)
         {

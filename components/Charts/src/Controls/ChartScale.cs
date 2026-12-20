@@ -43,7 +43,10 @@ internal sealed class ChartScale
         return Math.Clamp(scaled, -100_000, 100_000);
     }
 
-    public double Interpolate(double fraction) => Interpolate(this.Minimum, this.Maximum, fraction);
+    public double Interpolate(double fraction)
+    {
+        return Interpolate(this.Minimum, this.Maximum, fraction);
+    }
 
     internal static double Interpolate(double minimum, double maximum, double fraction)
     {
@@ -57,13 +60,15 @@ internal sealed class ChartScale
         return Normalize(value, this._minimum, this._maximum);
     }
 
-    internal static double FillFraction(ChartAreaFillMode mode, double baseline, double minimum, double maximum) =>
-        mode switch
+    internal static double FillFraction(ChartAreaFillMode mode, double baseline, double minimum, double maximum)
+    {
+        return mode switch
         {
             ChartAreaFillMode.Minimum => 0,
             ChartAreaFillMode.Maximum => 1,
             _ => Normalize(mode == ChartAreaFillMode.Baseline && double.IsFinite(baseline) ? baseline : 0, minimum, maximum),
         };
+    }
 
     public static double Normalize(double value, double minimum, double maximum)
     {
@@ -77,7 +82,13 @@ internal sealed class ChartScale
         return double.IsFinite(span) ? (clamped - minimum) / span : (clamped / 2 - minimum / 2) / (maximum / 2 - minimum / 2);
     }
 
-    public static ChartScale ForBars(double dataMinimum, double dataMaximum, double minimum, double maximum, int intervals, ChartAxisBoundsMode boundsMode)
+    public static ChartScale ForBars(
+        double dataMinimum,
+        double dataMaximum,
+        double minimum,
+        double maximum,
+        int intervals,
+        ChartAxisBoundsMode boundsMode)
     {
         var autoMinimum = !double.IsFinite(minimum) || minimum > 0;
         var autoMaximum = !double.IsFinite(maximum) || maximum < 0;
@@ -131,7 +142,8 @@ internal sealed class ChartScale
             }
         }
 
-        return Create(lower, upper, intervals, options.Minimum is null && options.BoundsMode != ChartAxisBoundsMode.Exact,
+        return Create(
+            lower, upper, intervals, options.Minimum is null && options.BoundsMode != ChartAxisBoundsMode.Exact,
             options.Maximum is null && options.BoundsMode != ChartAxisBoundsMode.Exact);
     }
 

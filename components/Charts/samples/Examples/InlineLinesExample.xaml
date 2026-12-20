@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.InlineLinesExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -6,17 +6,17 @@
     <charts:LineChart
         x:Name="VisitorsChart"
         Height="260"
-        LegendHoverEffect="DimOthers"
-        LegendTapAction="ToggleVisibility"
         AutomationProperties.Name="Hourly visitors compared with the target"
         Interpolation="Monotone"
+        LegendHoverEffect="DimOthers"
+        LegendTapAction="ToggleVisibility"
         XValueFormat="0':00'">
         <charts:LineSeries
-            Title="Visitors"
             Key="visitors"
+            Title="Visitors"
+            AreaFillMode="{x:Bind VisitorFill(FillVisitors), Mode=OneWay}"
             MarkerShape="Circle"
             MarkerSize="8"
-            AreaFillMode="{x:Bind VisitorFill(FillVisitors), Mode=OneWay}"
             Stroke="#299AB3"
             StrokeThickness="3">
             <charts:LineSeries.Fill>
@@ -30,7 +30,10 @@
             <charts:LinePoint X="11" Y="39" />
             <charts:LinePoint X="12" Y="72" />
             <charts:LinePoint X="13" Y="56" />
-            <charts:LinePoint X="14" Y="{x:Bind LatestCount, Mode=OneWay}" Key="latest" />
+            <charts:LinePoint
+                Key="latest"
+                X="14"
+                Y="{x:Bind LatestCount, Mode=OneWay}" />
         </charts:LineSeries>
         <charts:LineSeries
             Title="Target"

@@ -175,7 +175,8 @@ public partial class App
                 layout.Draw(drawing, session.Document, session.Selection, layout.Height - 180, 180, false, false, false, _ => null);
             }
 
-            Check(editor.ReplaceMatch(match, "Q") && editor.Text == source[..^1] + "Q" && editor.Undo() && editor.Text == source,
+            Check(
+                editor.ReplaceMatch(match, "Q") && editor.Text == source[..^1] + "Q" && editor.Undo() && editor.Text == source,
                 "Editing the final character or undoing the edit changed the rest of the paragraph.");
         }
     }

@@ -37,6 +37,10 @@ public sealed partial class SpiderChart : LegendChartBase
     public static readonly DependencyProperty AxisOptionsProperty = DependencyProperty.Register(
         nameof(AxisOptions), typeof(ChartAxisOptions), typeof(SpiderChart), new PropertyMetadata(null, OnChartChanged));
 
+    /// <summary>Identifies the <see cref="AxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty AxisDefinitionProperty = DependencyProperty.Register(
+        nameof(AxisDefinition), typeof(ChartAxis), typeof(SpiderChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
     private SpiderChartPresenter? _presenter;
 
     /// <summary>Gets or sets the axis and series snapshot. Null clears the chart.</summary>
@@ -59,10 +63,6 @@ public sealed partial class SpiderChart : LegendChartBase
         get => (bool)this.GetValue(ShowLegendProperty);
         set => this.SetValue(ShowLegendProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="AxisDefinition"/> dependency property.</summary>
-    public static readonly DependencyProperty AxisDefinitionProperty = DependencyProperty.Register(
-        nameof(AxisDefinition), typeof(ChartAxis), typeof(SpiderChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
 
     /// <summary>Bindable axis settings. When set, these take precedence over <see cref="AxisOptions"/>.</summary>
     public ChartAxis? AxisDefinition

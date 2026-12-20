@@ -15,7 +15,10 @@ public partial class HexEditor
     private static readonly DependencyProperty RowContentProperty = DependencyProperty.RegisterAttached(
         "RowContent", typeof(object), typeof(HexEditor), new PropertyMetadata(null));
 
-    private static ByteRowContent GetRowContent(RichTextBlock row) => (ByteRowContent)row.GetValue(RowContentProperty);
+    private static ByteRowContent GetRowContent(RichTextBlock row)
+    {
+        return (ByteRowContent)row.GetValue(RowContentProperty);
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Paragraph))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Run))]
@@ -25,10 +28,15 @@ public partial class HexEditor
         return new ByteRowContent(paragraph, (Run)row.FindName("PART_ByteText"));
     }
 
-    internal static string RowText(RichTextBlock row) => GetRowContent(row).Text;
+    internal static string RowText(RichTextBlock row)
+    {
+        return GetRowContent(row).Text;
+    }
 
-    internal static TextPointer? RowTextPosition(RichTextBlock row, int offset, LogicalDirection direction) =>
-        GetRowContent(row).GetPosition(offset, direction);
+    internal static TextPointer? RowTextPosition(RichTextBlock row, int offset, LogicalDirection direction)
+    {
+        return GetRowContent(row).GetPosition(offset, direction);
+    }
 
     private sealed class ByteRowContent(Paragraph paragraph, Run prefix)
     {
@@ -45,11 +53,11 @@ public partial class HexEditor
 
         public string Text
         {
-            get => _text;
+            get => this._text;
             set
             {
-                _text = value;
-                if (_hex < 0)
+                this._text = value;
+                if (this._hex < 0)
                 {
                     prefix.Text = value;
                 }
@@ -58,9 +66,9 @@ public partial class HexEditor
 
         public void ApplyRowStyle(RichTextBlock row, FontStyle style, FontWeight weight)
         {
-            if (_rowStyle != style)
+            if (this._rowStyle != style)
             {
-                _rowStyle = style;
+                this._rowStyle = style;
                 if (style == FontStyle.Normal)
                 {
                     row.ClearValue(RichTextBlock.FontStyleProperty);
@@ -71,9 +79,9 @@ public partial class HexEditor
                 }
             }
 
-            if (_rowWeight != weight.Weight)
+            if (this._rowWeight != weight.Weight)
             {
-                _rowWeight = weight.Weight;
+                this._rowWeight = weight.Weight;
                 if (weight.Weight == FontWeights.Normal.Weight)
                 {
                     row.ClearValue(RichTextBlock.FontWeightProperty);
@@ -94,7 +102,7 @@ public partial class HexEditor
 
             if (hex < 0)
             {
-                if (_hex >= 0)
+                if (this._hex >= 0)
                 {
                     while (paragraph.Inlines.Count > 1)
                     {
@@ -102,21 +110,26 @@ public partial class HexEditor
                     }
                 }
 
-                _hex = -1;
+                this._hex = -1;
                 if (prefix.Text != this.Text)
                 {
                     prefix.Text = this.Text;
                 }
+
                 return;
             }
 
-            if (_formatted == this.Text && _hex == hex && _ascii == ascii && _style == style && _weight == weight.Weight)
+            if (this._formatted == this.Text
+                && this._hex == hex
+                && this._ascii == ascii
+                && this._style == style
+                && this._weight == weight.Weight)
             {
                 return;
             }
 
-            var runs = _runs ??= [prefix, new Run(), new Run(), new Run(), new Run()];
-            if (_hex < 0)
+            var runs = this._runs ??= [prefix, new Run(), new Run(), new Run(), new Run()];
+            if (this._hex < 0)
             {
                 for (var index = 1; index < runs.Length; index++)
                 {
@@ -124,11 +137,11 @@ public partial class HexEditor
                 }
             }
 
-            _formatted = this.Text;
-            _hex = hex;
-            _ascii = ascii;
-            _style = style;
-            _weight = weight.Weight;
+            this._formatted = this.Text;
+            this._hex = hex;
+            this._ascii = ascii;
+            this._style = style;
+            this._weight = weight.Weight;
             prefix.Text = this.Text[..hex];
             runs[1].Text = this.Text.Substring(hex, 2);
             runs[2].Text = this.Text[(hex + 2)..ascii];
@@ -140,13 +153,13 @@ public partial class HexEditor
 
         public TextPointer? GetPosition(int offset, LogicalDirection direction)
         {
-            if (_hex < 0 || _runs is null)
+            if (this._hex < 0 || this._runs is null)
             {
                 return prefix.ContentStart.GetPositionAtOffset(offset, direction);
             }
 
             // Byte offsets count characters, including when a style splits the text into runs.
-            foreach (var run in _runs)
+            foreach (var run in this._runs)
             {
                 var length = run.Text.Length;
                 if (length > 0 && (offset < length || (offset == length && direction == LogicalDirection.Backward)))

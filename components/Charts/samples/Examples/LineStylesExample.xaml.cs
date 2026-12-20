@@ -19,10 +19,10 @@ public sealed partial class LineStylesExample : Page
         set => this.SetValue(PenThicknessProperty, value);
     }
 
+    private ChartPen CustomPen { get; } = new() { DashStyle = ChartDashStyle.Custom(6, 2, 1, 2) };
+
     public LineStylesExample()
     {
         this.InitializeComponent();
     }
-
-    private ChartPen CustomPen { get; } = new() { DashStyle = ChartDashStyle.Custom(6, 2, 1, 2) };
 }

@@ -12,36 +12,52 @@ public enum ChartDataPointKind
 {
     /// <summary>A point on a line or area.</summary>
     LinePoint,
+
     /// <summary>A marker on a scatter plot.</summary>
     ScatterPoint,
+
     /// <summary>A bar segment in a category.</summary>
     Bar,
+
     /// <summary>A cell at a row and column.</summary>
     HeatmapCell,
+
     /// <summary>A treemap, icicle or sunburst node.</summary>
     HierarchyNode,
+
     /// <summary>A Sankey node.</summary>
     SankeyNode,
+
     /// <summary>A Sankey ribbon connecting two nodes.</summary>
     SankeyLink,
+
     /// <summary>A doughnut slice.</summary>
     DoughnutSlice,
+
     /// <summary>A funnel stage.</summary>
     FunnelStage,
+
     /// <summary>A value on a spider chart axis.</summary>
     SpiderValue,
+
     /// <summary>The current gauge reading.</summary>
     GaugeValue,
+
     /// <summary>A gauge threshold band.</summary>
     GaugeBand,
+
     /// <summary>A single usage reading.</summary>
     UsageValue,
+
     /// <summary>A stacked usage segment.</summary>
     UsageSegment,
+
     /// <summary>A live series sample.</summary>
     LiveSample,
+
     /// <summary>A cohort value in a funnel flow legend.</summary>
     FunnelCohort,
+
     /// <summary>A color scale reading in a heatmap legend.</summary>
     HeatmapScaleValue,
 }
@@ -77,7 +93,11 @@ public sealed class ChartDataPoint
     public int? ColumnIndex => this.Kind == ChartDataPointKind.HeatmapCell ? this.Index : null;
 
     /// <summary>Gets the bar category, funnel stage or spider axis, or null for other measurements.</summary>
-    public int? CategoryIndex => this.Kind is ChartDataPointKind.Bar or ChartDataPointKind.FunnelStage or ChartDataPointKind.FunnelCohort or ChartDataPointKind.SpiderValue ? this.Index : null;
+    public int? CategoryIndex =>
+        this.Kind is ChartDataPointKind.Bar or ChartDataPointKind.FunnelStage or ChartDataPointKind.FunnelCohort
+            or ChartDataPointKind.SpiderValue
+            ? this.Index
+            : null;
 
     /// <summary>Gets the optional series or heatmap row key.</summary>
     public string? SeriesKey { get; }
@@ -94,17 +114,27 @@ public sealed class ChartDataPoint
         this.Key = key;
     }
 
-    internal static ChartDataPoint SankeyNode(ChartContextValue context, string key) =>
-        new(ChartDataPointKind.SankeyNode, context, null, null, key);
+    internal static ChartDataPoint SankeyNode(ChartContextValue context, string key)
+    {
+        return new(ChartDataPointKind.SankeyNode, context, null, null, key);
+    }
 
-    internal static ChartDataPoint SankeyLink(ChartContextValue context, int index, string? key) =>
-        new(ChartDataPointKind.SankeyLink, context, index, null, key);
+    internal static ChartDataPoint SankeyLink(ChartContextValue context, int index, string? key)
+    {
+        return new(ChartDataPointKind.SankeyLink, context, index, null, key);
+    }
 
-    internal static ChartDataPoint Stage(FunnelChartStage stage, int index) =>
-        new(ChartDataPointKind.FunnelStage, new ChartContextValue(stage.Label, stage.Value, stage, CategoryIndex: index), index, null, stage.Key);
+    internal static ChartDataPoint Stage(FunnelChartStage stage, int index)
+    {
+        return new(
+            ChartDataPointKind.FunnelStage, new ChartContextValue(stage.Label, stage.Value, stage, CategoryIndex: index), index, null,
+            stage.Key);
+    }
 
-    internal static ChartDataPoint Node(HierarchyChartNode node) =>
-        new(ChartDataPointKind.HierarchyNode, new ChartContextValue(node.Label, node.Value, node), null, null, node.Key);
+    internal static ChartDataPoint Node(HierarchyChartNode node)
+    {
+        return new(ChartDataPointKind.HierarchyNode, new ChartContextValue(node.Label, node.Value, node), null, null, node.Key);
+    }
 
     internal static ChartDataPoint? At(Control chart, int series, int index)
     {
@@ -115,7 +145,9 @@ public sealed class ChartDataPoint
                 if ((uint)index < (uint)markers.Points.Count && !markers.IsMissing(index))
                 {
                     var point = markers.Points[index];
-                    return new(ChartDataPointKind.ScatterPoint, new ChartContextValue(markers.Name, point.Y, point, series, X: point.X), index, markers.Key, point.Key);
+                    return new(
+                        ChartDataPointKind.ScatterPoint, new ChartContextValue(markers.Name, point.Y, point, series, X: point.X), index,
+                        markers.Key, point.Key);
                 }
 
                 break;
@@ -123,8 +155,10 @@ public sealed class ChartDataPoint
                 var trace = line.Series[series];
                 if ((uint)index < (uint)trace.SelectionPoints.Count && trace.SelectionPoints[index] is { Y: not null } sample)
                 {
-                    return new(ChartDataPointKind.LinePoint, new ChartContextValue(trace.Name, sample.Y, sample, series, X: sample.X, Timestamp: sample.Timestamp),
-                        index, trace.Key, sample.Key);
+                    return new(
+                        ChartDataPointKind.LinePoint,
+                        new ChartContextValue(trace.Name, sample.Y, sample, series, X: sample.X, Timestamp: sample.Timestamp), index,
+                        trace.Key, sample.Key);
                 }
 
                 break;
@@ -132,16 +166,21 @@ public sealed class ChartDataPoint
                 var bars = bar.Series[series];
                 if (bars.Values[index] is double value)
                 {
-                    return new(ChartDataPointKind.Bar, new ChartContextValue(bars.Name, value, bars, series, index, Category: bar.Categories[index]),
-                        index, bars.Key, bar.CategoryKeys?[index]);
+                    return new(
+                        ChartDataPointKind.Bar,
+                        new ChartContextValue(bars.Name, value, bars, series, index, Category: bar.Categories[index]), index, bars.Key,
+                        bar.CategoryKeys?[index]);
                 }
 
                 break;
             case HeatmapChart { EffectiveData: { } heat } when (uint)series < (uint)heat.RowCount && (uint)index < (uint)heat.ColumnCount:
                 if (heat[series, index] is { } cell)
                 {
-                    return new(ChartDataPointKind.HeatmapCell, new ChartContextValue(HeatmapChartPresenter.GetLabel(heat, series, index, cell),
-                        cell.Value, cell, series, index, X: index, Timestamp: cell.Timestamp), index, heat.RowKeys?[series], cell.Key);
+                    return new(
+                        ChartDataPointKind.HeatmapCell,
+                        new ChartContextValue(
+                            HeatmapChartPresenter.GetLabel(heat, series, index, cell), cell.Value, cell, series, index, X: index,
+                            Timestamp: cell.Timestamp), index, heat.RowKeys?[series], cell.Key);
                 }
 
                 break;
@@ -150,15 +189,17 @@ public sealed class ChartDataPoint
         return null;
     }
 
-    internal readonly record struct Identity(ChartDataPointKind Kind, string? SeriesKey, string? Key, int? Row, int? Index, string? SourceKey)
+    internal Identity GetIdentity()
     {
-        public string? SeriesLookupKey => this.Kind == ChartDataPointKind.SankeyLink ? this.SourceKey : this.SeriesKey;
+        return new(
+            this.Kind, this.Kind == ChartDataPointKind.HeatmapCell ? null : this.SeriesKey, this.Key, this.RowIndex, this.Index,
+            this.SourceKey);
     }
 
-    internal Identity GetIdentity() => new(this.Kind, this.Kind == ChartDataPointKind.HeatmapCell ? null : this.SeriesKey,
-        this.Key, this.RowIndex, this.Index, this.SourceKey);
-
-    internal ChartDataPoint? Resolve(Control chart, object? data) => Resolve(chart, data, this.GetIdentity());
+    internal ChartDataPoint? Resolve(Control chart, object? data)
+    {
+        return Resolve(chart, data, this.GetIdentity());
+    }
 
     internal static ChartDataPoint? Resolve(Control chart, object? data, Identity identity)
     {
@@ -174,8 +215,11 @@ public sealed class ChartDataPoint
                 return sankey.NodePoint(identity.Key);
             }
 
-            return identity.Kind == ChartDataPointKind.SankeyLink && sankey.LinkPoint(identity.Key) is { } link
-                && link.SourceKey == identity.SourceKey ? link : null;
+            return identity.Kind == ChartDataPointKind.SankeyLink
+                   && sankey.LinkPoint(identity.Key) is { } link
+                   && link.SourceKey == identity.SourceKey
+                ? link
+                : null;
         }
 
         if (data is HierarchyChartData hierarchy)
@@ -185,8 +229,11 @@ public sealed class ChartDataPoint
 
         if (data is HeatmapChartData heat)
         {
-            if (identity.Row is int row && identity.Index is int column && (uint)row < (uint)heat.RowCount
-                && (uint)column < (uint)heat.ColumnCount && heat[row, column]?.Key == identity.Key)
+            if (identity.Row is int row
+                && identity.Index is int column
+                && (uint)row < (uint)heat.RowCount
+                && (uint)column < (uint)heat.ColumnCount
+                && heat[row, column]?.Key == identity.Key)
             {
                 return At(chart, row, column);
             }
@@ -250,25 +297,34 @@ public sealed class ChartDataPoint
         }
     }
 
-    internal static string? SeriesKeyAt(object? data, int index) => data switch
+    internal static string? SeriesKeyAt(object? data, int index)
     {
-        ScatterChartData scatter when (uint)index < (uint)scatter.Series.Count => scatter.Series[index].Key,
-        LineChartData line when (uint)index < (uint)line.Series.Count => line.Series[index].Key,
-        BarChartData bar when (uint)index < (uint)bar.Series.Count => bar.Series[index].Key,
-        HierarchyChartData tree when (uint)index < (uint)tree.Root.Children.Count => tree.Root.Children[index].Key,
-        _ => null,
-    };
+        return data switch
+        {
+            ScatterChartData scatter when (uint)index < (uint)scatter.Series.Count => scatter.Series[index].Key,
+            LineChartData line when (uint)index < (uint)line.Series.Count => line.Series[index].Key,
+            BarChartData bar when (uint)index < (uint)bar.Series.Count => bar.Series[index].Key,
+            HierarchyChartData tree when (uint)index < (uint)tree.Root.Children.Count => tree.Root.Children[index].Key,
+            _ => null,
+        };
+    }
 
-    internal static int FindSeries(object? data, string? key) => data switch
+    internal static int FindSeries(object? data, string? key)
     {
-        ScatterChartData scatter => Find(scatter.Series, key, static series => series.Key),
-        LineChartData line => Find(line.Series, key, static series => series.Key),
-        BarChartData bar => Find(bar.Series, key, static series => series.Key),
-        HierarchyChartData tree => Find(tree.Root.Children, key, static node => node.Key),
-        _ => -1,
-    };
+        return data switch
+        {
+            ScatterChartData scatter => Find(scatter.Series, key, static series => series.Key),
+            LineChartData line => Find(line.Series, key, static series => series.Key),
+            BarChartData bar => Find(bar.Series, key, static series => series.Key),
+            HierarchyChartData tree => Find(tree.Root.Children, key, static node => node.Key),
+            _ => -1,
+        };
+    }
 
-    internal static int FindCategory(IReadOnlyList<string> keys, string key) => Find(keys, key, static value => value);
+    internal static int FindCategory(IReadOnlyList<string> keys, string key)
+    {
+        return Find(keys, key, static value => value);
+    }
 
     private static int Find<T>(IReadOnlyList<T> items, string? key, Func<T, string?> getKey, int? hint = null)
     {
@@ -303,18 +359,32 @@ public sealed class ChartDataPoint
         return -1;
     }
 
-    private static Dictionary<string, int> BuildIndex<T>(IReadOnlyList<T> items, Func<T, string?> getKey) =>
-        KeyIndices.GetValue(items, _ =>
-        {
-            var indices = new Dictionary<string, int>(StringComparer.Ordinal);
-            for (var i = 0; i < items.Count; i++)
+    private static Dictionary<string, int> BuildIndex<T>(IReadOnlyList<T> items, Func<T, string?> getKey)
+    {
+        return KeyIndices.GetValue(
+            items, _ =>
             {
-                if (getKey(items[i]) is { } key)
+                var indices = new Dictionary<string, int>(StringComparer.Ordinal);
+                for (var i = 0; i < items.Count; i++)
                 {
-                    indices.Add(key, i);
+                    if (getKey(items[i]) is { } key)
+                    {
+                        indices.Add(key, i);
+                    }
                 }
-            }
 
-            return indices;
-        });
+                return indices;
+            });
+    }
+
+    internal readonly record struct Identity(
+        ChartDataPointKind Kind,
+        string? SeriesKey,
+        string? Key,
+        int? Row,
+        int? Index,
+        string? SourceKey)
+    {
+        public string? SeriesLookupKey => this.Kind == ChartDataPointKind.SankeyLink ? this.SourceKey : this.SeriesKey;
+    }
 }

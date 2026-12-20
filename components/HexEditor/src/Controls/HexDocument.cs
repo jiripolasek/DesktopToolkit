@@ -352,10 +352,16 @@ public sealed partial class HexDocument
 
     internal readonly record struct Change(long Offset, long Removed, long Inserted)
     {
-        internal long MapPosition(long position) => position < this.Offset ? position :
-            position - this.Offset >= this.Removed ? position - this.Removed + this.Inserted :
-            this.Offset + Math.Min(position - this.Offset, this.Inserted);
+        internal long MapPosition(long position)
+        {
+            return position < this.Offset ? position :
+                position - this.Offset >= this.Removed ? position - this.Removed + this.Inserted :
+                this.Offset + Math.Min(position - this.Offset, this.Inserted);
+        }
 
-        internal bool Replaces(long position) => position >= this.Offset && position - this.Offset < this.Removed;
+        internal bool Replaces(long position)
+        {
+            return position >= this.Offset && position - this.Offset < this.Removed;
+        }
     }
 }

@@ -45,8 +45,9 @@ public sealed partial class ChartInspectionContent : INotifyPropertyChanged
         for (var i = 0; samePoints && i < points.Length; i++)
         {
             var previous = this.Points[i];
-            samePoints = points[i].Context == previous.Context && points[i].GetIdentity() == previous.GetIdentity()
-                && points[i].SeriesKey == previous.SeriesKey;
+            samePoints = points[i].Context == previous.Context
+                         && points[i].GetIdentity() == previous.GetIdentity()
+                         && points[i].SeriesKey == previous.SeriesKey;
         }
 
         var sameRows = rows is null ? this.Rows.Count == 1 && this.Rows[0] == new ChartInspectionRow(text) : rows.SequenceEqual(this.Rows);

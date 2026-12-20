@@ -1,4 +1,4 @@
-<Application
+﻿<Application
     x:Class="JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBarTests.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -25,20 +25,32 @@
                         x:Name="PART_RootButton"
                         AutomationProperties.AutomationId="AlternateRoot"
                         Content="Roots" />
-                    <Grid x:Name="PART_Viewport" Grid.Column="1" ColumnDefinitions="Auto,*">
+                    <Grid
+                        x:Name="PART_Viewport"
+                        Grid.Column="1"
+                        ColumnDefinitions="Auto,*">
                         <controls:BreadcrumbMenuButton
                             x:Name="PART_OverflowButton"
                             AutomationProperties.AutomationId="AlternateOverflow"
                             Content="More" />
-                        <StackPanel x:Name="PART_Trail" Grid.Column="1" Orientation="Horizontal" />
+                        <StackPanel
+                            x:Name="PART_Trail"
+                            Grid.Column="1"
+                            Orientation="Horizontal" />
                     </Grid>
                 </Grid>
             </ControlTemplate>
-            <Style x:Key="TrailItemStyle" BasedOn="{StaticResource SubtleButtonStyle}" TargetType="Button">
+            <Style
+                x:Key="TrailItemStyle"
+                BasedOn="{StaticResource SubtleButtonStyle}"
+                TargetType="Button">
                 <Setter Property="MaxWidth" Value="72" />
                 <Setter Property="Padding" Value="8,4" />
             </Style>
-            <Style x:Key="TrailMenuStyle" BasedOn="{StaticResource SubtleButtonStyle}" TargetType="Button">
+            <Style
+                x:Key="TrailMenuStyle"
+                BasedOn="{StaticResource SubtleButtonStyle}"
+                TargetType="Button">
                 <Setter Property="MinWidth" Value="44" />
                 <Setter Property="Padding" Value="8,4" />
             </Style>

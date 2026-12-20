@@ -61,20 +61,15 @@ public sealed partial class LineChart : CartesianChartBase, INotifyPropertyChang
     public static readonly DependencyProperty AreaFillBaselineProperty = DependencyProperty.Register(
         nameof(AreaFillBaseline), typeof(double), typeof(LineChart), new PropertyMetadata(0d, OnChartPropertyChanged));
 
-    /// <summary>Gets or sets the Y value for Baseline fills. Nonfinite values fall back to zero.</summary>
-    public double AreaFillBaseline
-    {
-        get => (double)this.GetValue(AreaFillBaselineProperty);
-        set => this.SetValue(AreaFillBaselineProperty, value);
-    }
-
     /// <summary>Identifies the <see cref="AreaFillMode"/> dependency property.</summary>
     public static readonly DependencyProperty AreaFillModeProperty = DependencyProperty.Register(
-        nameof(AreaFillMode), typeof(ChartAreaFillMode), typeof(LineChart), new PropertyMetadata(ChartAreaFillMode.None, OnChartPropertyChanged));
+        nameof(AreaFillMode), typeof(ChartAreaFillMode), typeof(LineChart),
+        new PropertyMetadata(ChartAreaFillMode.None, OnChartPropertyChanged));
 
     /// <summary>Identifies the <see cref="GridLineVisibility"/> dependency property.</summary>
     public static readonly DependencyProperty GridLineVisibilityProperty = DependencyProperty.Register(
-        nameof(GridLineVisibility), typeof(ChartGridLineVisibility), typeof(LineChart), new PropertyMetadata(ChartGridLineVisibility.Auto, OnChartPropertyChanged));
+        nameof(GridLineVisibility), typeof(ChartGridLineVisibility), typeof(LineChart),
+        new PropertyMetadata(ChartGridLineVisibility.Auto, OnChartPropertyChanged));
 
     /// <summary>Identifies the <see cref="ShowLegend"/> dependency property.</summary>
     public static readonly DependencyProperty ShowLegendProperty = DependencyProperty.Register(
@@ -110,7 +105,8 @@ public sealed partial class LineChart : CartesianChartBase, INotifyPropertyChang
 
     /// <summary>Identifies the <see cref="ViewportInteractions"/> dependency property.</summary>
     public static readonly DependencyProperty ViewportInteractionsProperty = DependencyProperty.Register(
-        nameof(ViewportInteractions), typeof(ChartViewportInteractions), typeof(LineChart), new PropertyMetadata(ChartViewportInteractions.None, OnViewportInteractionChanged));
+        nameof(ViewportInteractions), typeof(ChartViewportInteractions), typeof(LineChart),
+        new PropertyMetadata(ChartViewportInteractions.None, OnViewportInteractionChanged));
 
     /// <summary>Identifies the <see cref="IsRangeSelectionEnabled"/> dependency property.</summary>
     public static readonly DependencyProperty IsRangeSelectionEnabledProperty = DependencyProperty.Register(
@@ -119,15 +115,26 @@ public sealed partial class LineChart : CartesianChartBase, INotifyPropertyChang
     private static readonly PropertyChangedEventArgs VisibleViewportChangedArgs = new(nameof(VisibleViewport));
     private static readonly PropertyChangedEventArgs SelectedRangeChangedArgs = new(nameof(SelectedRange));
 
+    /// <summary>Identifies the <see cref="XAxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty XAxisDefinitionProperty = DependencyProperty.Register(
+        nameof(XAxisDefinition), typeof(ChartAxis), typeof(LineChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
+    /// <summary>Identifies the <see cref="YAxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty YAxisDefinitionProperty = DependencyProperty.Register(
+        nameof(YAxisDefinition), typeof(ChartAxis), typeof(LineChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
     private readonly ChartMotionPreference _motion;
 
     private LineChartPresenter? _presenter;
     private LineChartViewport? _visibleViewport;
     private LineChartViewport? _sharedExtent;
 
-    /// <summary>Identifies the <see cref="XAxisDefinition"/> dependency property.</summary>
-    public static readonly DependencyProperty XAxisDefinitionProperty = DependencyProperty.Register(
-        nameof(XAxisDefinition), typeof(ChartAxis), typeof(LineChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+    /// <summary>Gets or sets the Y value for Baseline fills. Nonfinite values fall back to zero.</summary>
+    public double AreaFillBaseline
+    {
+        get => (double)this.GetValue(AreaFillBaselineProperty);
+        set => this.SetValue(AreaFillBaselineProperty, value);
+    }
 
     /// <summary>Bindable axis settings. When set, these take precedence over <see cref="XAxis"/>.</summary>
     public ChartAxis? XAxisDefinition
@@ -137,10 +144,6 @@ public sealed partial class LineChart : CartesianChartBase, INotifyPropertyChang
     }
 
     internal ChartAxisOptions? EffectiveXAxis => this.XAxisDefinition?.Snapshot ?? this.XAxis;
-
-    /// <summary>Identifies the <see cref="YAxisDefinition"/> dependency property.</summary>
-    public static readonly DependencyProperty YAxisDefinitionProperty = DependencyProperty.Register(
-        nameof(YAxisDefinition), typeof(ChartAxis), typeof(LineChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
 
     /// <summary>Bindable axis settings. When set, these take precedence over <see cref="YAxis"/>.</summary>
     public ChartAxis? YAxisDefinition
@@ -295,6 +298,34 @@ public sealed partial class LineChart : CartesianChartBase, INotifyPropertyChang
 
     internal LineChartViewport? NavigationExtent => this._sharedExtent ?? this.VisibleExtent;
 
+    internal bool HasViewportGesture => this._presenter?.HasViewportGesture == true;
+
+    internal bool SharesSelection =>
+        this.IsRangeSelectionEnabled && this._sharedExtent is not null && this.ViewportGroup?.IsRangeSelectionSynchronized == true;
+
+    /// <summary>Initializes a line chart with automatic axis bounds and a series legend.</summary>
+    public LineChart()
+    {
+        this._motion = new ChartMotionPreference(this, () => this._presenter?.FinishGuideTransition());
+        this.DefaultStyleKey = typeof(LineChart);
+        WinUIResourceStrings.ObserveChanges(this, () => this._presenter?.Render());
+        ChartPalette.RegisterCallbacks(this, this.OnAppearanceChanged);
+        ChartAxisAppearance.RegisterCallbacks(this, this.OnAppearanceChanged);
+        ChartLegend.RegisterCallbacks(this, this.OnAppearanceChanged);
+        this.ActualThemeChanged += (_, _) => this._presenter?.Render();
+        this.RegisterPropertyChangedCallback(ForegroundProperty, this.OnAppearanceChanged);
+        this.RegisterPropertyChangedCallback(BorderBrushProperty, this.OnAppearanceChanged);
+        this.RegisterPropertyChangedCallback(FontFamilyProperty, this.OnAppearanceChanged);
+        this.RegisterPropertyChangedCallback(FontSizeProperty, this.OnAppearanceChanged);
+    }
+
+    /// <summary>Occurs when the visible viewport or committed selection changes.</summary>
+    public new event PropertyChangedEventHandler? PropertyChanged
+    {
+        add => base.PropertyChanged += value;
+        remove => base.PropertyChanged -= value;
+    }
+
     private void MeasureVisibleSeries()
     {
         var data = this.EffectiveData;
@@ -325,34 +356,6 @@ public sealed partial class LineChart : CartesianChartBase, INotifyPropertyChang
             this.ApplyViewport(viewport, visibilityChanged: true);
             this.NavigationExtentChanged?.Invoke(this, EventArgs.Empty);
         }
-    }
-
-    internal bool HasViewportGesture => this._presenter?.HasViewportGesture == true;
-
-    internal bool SharesSelection =>
-        this.IsRangeSelectionEnabled && this._sharedExtent is not null && this.ViewportGroup?.IsRangeSelectionSynchronized == true;
-
-    /// <summary>Initializes a line chart with automatic axis bounds and a series legend.</summary>
-    public LineChart()
-    {
-        this._motion = new ChartMotionPreference(this, () => this._presenter?.FinishGuideTransition());
-        this.DefaultStyleKey = typeof(LineChart);
-        WinUIResourceStrings.ObserveChanges(this, () => this._presenter?.Render());
-        ChartPalette.RegisterCallbacks(this, this.OnAppearanceChanged);
-        ChartAxisAppearance.RegisterCallbacks(this, this.OnAppearanceChanged);
-        ChartLegend.RegisterCallbacks(this, this.OnAppearanceChanged);
-        this.ActualThemeChanged += (_, _) => this._presenter?.Render();
-        this.RegisterPropertyChangedCallback(ForegroundProperty, this.OnAppearanceChanged);
-        this.RegisterPropertyChangedCallback(BorderBrushProperty, this.OnAppearanceChanged);
-        this.RegisterPropertyChangedCallback(FontFamilyProperty, this.OnAppearanceChanged);
-        this.RegisterPropertyChangedCallback(FontSizeProperty, this.OnAppearanceChanged);
-    }
-
-    /// <summary>Occurs when the visible viewport or committed selection changes.</summary>
-    public new event PropertyChangedEventHandler? PropertyChanged
-    {
-        add => base.PropertyChanged += value;
-        remove => base.PropertyChanged -= value;
     }
 
     /// <summary>Clears the selected range and cancels a selection drag on this chart.</summary>
@@ -635,9 +638,8 @@ public sealed partial class LineChart : CartesianChartBase, INotifyPropertyChang
             this._presenter?.CancelSelectionDrag();
         }
 
-        if (this.SelectedRange is { } range && (visibilityChanged
-            ? !range.FitsWithin(this.SharesSelection ? this._sharedExtent : this.VisibleExtent, viewport)
-            : changed))
+        if (this.SelectedRange is { } range
+            && (visibilityChanged ? !range.FitsWithin(this.SharesSelection ? this._sharedExtent : this.VisibleExtent, viewport) : changed))
         {
             this.ApplySelectedRange(null);
         }
@@ -704,7 +706,10 @@ public sealed partial class LineChart : CartesianChartBase, INotifyPropertyChang
         this._presenter?.Render();
     }
 
-    internal void RefreshPointSelection() => this._presenter?.RefreshPointSelection();
+    internal void RefreshPointSelection()
+    {
+        this._presenter?.RefreshPointSelection();
+    }
 
     private void OnAppearanceChanged(DependencyObject sender, DependencyProperty property)
     {

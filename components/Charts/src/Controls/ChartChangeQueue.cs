@@ -5,7 +5,8 @@
 namespace JPSoftworks.DesktopToolkit.Charts;
 
 // A model handler can commit another change before the chart receives the first one.
-internal sealed class ChartChangeQueue<T> where T : EventArgs
+internal sealed class ChartChangeQueue<T>
+    where T : EventArgs
 {
     private bool _notifying;
     private Queue<(T Args, EventHandler<T>? Model, EventHandler<T>? Owner)>? _pending;

@@ -27,7 +27,8 @@ public sealed partial class LineSeries : DependencyObject, IInlineChartElement
 
     /// <summary>Identifies the <see cref="StrokeThickness"/> dependency property.</summary>
     public static readonly DependencyProperty StrokeThicknessProperty = DependencyProperty.Register(
-        nameof(StrokeThickness), typeof(double), typeof(LineSeries), new PropertyMetadata(double.NaN, IInlineChartElement.OnAppearanceChanged));
+        nameof(StrokeThickness), typeof(double), typeof(LineSeries),
+        new PropertyMetadata(double.NaN, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Identifies the <see cref="DashStyle"/> dependency property.</summary>
     public static readonly DependencyProperty DashStyleProperty = DependencyProperty.Register(
@@ -47,11 +48,13 @@ public sealed partial class LineSeries : DependencyObject, IInlineChartElement
 
     /// <summary>Identifies the <see cref="AreaFillMode"/> dependency property.</summary>
     public static readonly DependencyProperty AreaFillModeProperty = DependencyProperty.Register(
-        nameof(AreaFillMode), typeof(ChartAreaFillMode?), typeof(LineSeries), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+        nameof(AreaFillMode), typeof(ChartAreaFillMode?), typeof(LineSeries),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Identifies the <see cref="MarkerShape"/> dependency property.</summary>
     public static readonly DependencyProperty MarkerShapeProperty = DependencyProperty.Register(
-        nameof(MarkerShape), typeof(ChartMarkerShape?), typeof(LineSeries), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+        nameof(MarkerShape), typeof(ChartMarkerShape?), typeof(LineSeries),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Identifies the <see cref="MarkerSize"/> dependency property.</summary>
     public static readonly DependencyProperty MarkerSizeProperty = DependencyProperty.Register(
@@ -63,7 +66,8 @@ public sealed partial class LineSeries : DependencyObject, IInlineChartElement
 
     /// <summary>Identifies the <see cref="Appearance"/> dependency property.</summary>
     public static readonly DependencyProperty AppearanceProperty = DependencyProperty.Register(
-        nameof(Appearance), typeof(ChartAppearance), typeof(LineSeries), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+        nameof(Appearance), typeof(ChartAppearance), typeof(LineSeries),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Gets the measurements for the line. This is the default XAML content.</summary>
     public ObservableCollection<LinePoint> Points { get; } = new InlineChartCollection<LinePoint>();
@@ -73,13 +77,6 @@ public sealed partial class LineSeries : DependencyObject, IInlineChartElement
     {
         get => (string)this.GetValue(TitleProperty);
         set => this.SetValue(TitleProperty, value);
-    }
-
-    /// <summary>Gets or sets the optional stable series key, unique within this chart.</summary>
-    public string? Key
-    {
-        get => (string?)this.GetValue(KeyProperty);
-        set => this.SetValue(KeyProperty, value);
     }
 
     /// <summary>Gets or sets the WinUI stroke brush. Null uses the pen or chart palette.</summary>
@@ -161,7 +158,17 @@ public sealed partial class LineSeries : DependencyObject, IInlineChartElement
         set => this.SetValue(AppearanceProperty, value);
     }
 
-    void IInlineChartElement.ObserveChildren(InlineChartSource source) => source.Observe(this.Points);
+    /// <summary>Gets or sets the optional stable series key, unique within this chart.</summary>
+    public string? Key
+    {
+        get => (string?)this.GetValue(KeyProperty);
+        set => this.SetValue(KeyProperty, value);
+    }
+
+    void IInlineChartElement.ObserveChildren(InlineChartSource source)
+    {
+        source.Observe(this.Points);
+    }
 
     Action<InlineChange>? IInlineChartElement.Changed { get; set; }
 

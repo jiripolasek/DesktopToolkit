@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -329,7 +329,7 @@
     <Style BasedOn="{StaticResource HierarchyChartStyle}" TargetType="controls:IcicleChart" />
     <Style BasedOn="{StaticResource HierarchyChartStyle}" TargetType="controls:SunburstChart" />
     <Style BasedOn="{StaticResource HierarchyChartStyle}" TargetType="controls:SankeyChart">
-        <!-- ClearValue must restore the same style default on either property. -->
+        <!--  ClearValue must restore the same style default on either property.  -->
         <Setter Property="SelectionUnit" Value="DataPoint" />
         <Setter Property="controls:ChartSelection.Unit" Value="DataPoint" />
     </Style>

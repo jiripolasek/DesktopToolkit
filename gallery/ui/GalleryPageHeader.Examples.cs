@@ -56,7 +56,10 @@ public sealed partial class GalleryPageHeader
         var lastJump = -1;
         this.SetExamples(titles, Current, Jump);
 
-        double Top(int index) => target(index).TransformToVisual(scroll).TransformPoint(default).Y;
+        double Top(int index)
+        {
+            return target(index).TransformToVisual(scroll).TransformPoint(default).Y;
+        }
 
         int Current()
         {

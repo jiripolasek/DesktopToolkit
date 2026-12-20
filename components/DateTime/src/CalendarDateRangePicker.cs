@@ -62,7 +62,8 @@ public sealed partial class CalendarDateRangePicker : Control
 
     /// <summary>Identifies the <see cref="BlackoutDates"/> dependency property.</summary>
     public static readonly DependencyProperty BlackoutDatesProperty = DependencyProperty.Register(
-        nameof(BlackoutDates), typeof(DateTimeOffset[]), typeof(CalendarDateRangePicker), new PropertyMetadata(null, OnBlackoutOptionsChanged));
+        nameof(BlackoutDates), typeof(DateTimeOffset[]), typeof(CalendarDateRangePicker),
+        new PropertyMetadata(null, OnBlackoutOptionsChanged));
 
     /// <summary>Identifies the <see cref="BlackoutMode"/> dependency property.</summary>
     public static readonly DependencyProperty BlackoutModeProperty = DependencyProperty.Register(
@@ -95,47 +96,40 @@ public sealed partial class CalendarDateRangePicker : Control
 
     /// <summary>Identifies the <see cref="PlaceholderText"/> dependency property.</summary>
     public static readonly DependencyProperty PlaceholderTextProperty = DependencyProperty.Register(
-        nameof(PlaceholderText), typeof(string), typeof(CalendarDateRangePicker),
-        new PropertyMetadata(null, OnTextChanged));
+        nameof(PlaceholderText), typeof(string), typeof(CalendarDateRangePicker), new PropertyMetadata(null, OnTextChanged));
 
     /// <summary>Identifies the <see cref="PresetPlaceholderText"/> dependency property.</summary>
     public static readonly DependencyProperty PresetPlaceholderTextProperty = DependencyProperty.Register(
-        nameof(PresetPlaceholderText), typeof(string), typeof(CalendarDateRangePicker),
-        new PropertyMetadata(null, OnTextChanged));
+        nameof(PresetPlaceholderText), typeof(string), typeof(CalendarDateRangePicker), new PropertyMetadata(null, OnTextChanged));
 
     /// <summary>Identifies the <see cref="Strings"/> dependency property.</summary>
     public static readonly DependencyProperty StringsProperty = DependencyProperty.Register(
-        nameof(Strings), typeof(CalendarDateRangePickerStrings), typeof(CalendarDateRangePicker), new PropertyMetadata(null, OnStringsChanged));
+        nameof(Strings), typeof(CalendarDateRangePickerStrings), typeof(CalendarDateRangePicker),
+        new PropertyMetadata(null, OnStringsChanged));
 
     /// <summary>Identifies the <see cref="ApplyButtonText"/> dependency property.</summary>
     public static readonly DependencyProperty ApplyButtonTextProperty = DependencyProperty.Register(
-        nameof(ApplyButtonText), typeof(string), typeof(CalendarDateRangePicker),
-        new PropertyMetadata(null, OnTextChanged));
+        nameof(ApplyButtonText), typeof(string), typeof(CalendarDateRangePicker), new PropertyMetadata(null, OnTextChanged));
 
     /// <summary>Identifies the <see cref="CancelButtonText"/> dependency property.</summary>
     public static readonly DependencyProperty CancelButtonTextProperty = DependencyProperty.Register(
-        nameof(CancelButtonText), typeof(string), typeof(CalendarDateRangePicker),
-        new PropertyMetadata(null, OnTextChanged));
+        nameof(CancelButtonText), typeof(string), typeof(CalendarDateRangePicker), new PropertyMetadata(null, OnTextChanged));
 
     /// <summary>Identifies the <see cref="EffectivePlaceholderText"/> dependency property.</summary>
     public static readonly DependencyProperty EffectivePlaceholderTextProperty = DependencyProperty.Register(
-        nameof(EffectivePlaceholderText), typeof(string), typeof(CalendarDateRangePicker),
-        new PropertyMetadata(string.Empty));
+        nameof(EffectivePlaceholderText), typeof(string), typeof(CalendarDateRangePicker), new PropertyMetadata(string.Empty));
 
     /// <summary>Identifies the <see cref="EffectivePresetPlaceholderText"/> dependency property.</summary>
     public static readonly DependencyProperty EffectivePresetPlaceholderTextProperty = DependencyProperty.Register(
-        nameof(EffectivePresetPlaceholderText), typeof(string), typeof(CalendarDateRangePicker),
-        new PropertyMetadata(string.Empty));
+        nameof(EffectivePresetPlaceholderText), typeof(string), typeof(CalendarDateRangePicker), new PropertyMetadata(string.Empty));
 
     /// <summary>Identifies the <see cref="EffectiveApplyButtonText"/> dependency property.</summary>
     public static readonly DependencyProperty EffectiveApplyButtonTextProperty = DependencyProperty.Register(
-        nameof(EffectiveApplyButtonText), typeof(string), typeof(CalendarDateRangePicker),
-        new PropertyMetadata(string.Empty));
+        nameof(EffectiveApplyButtonText), typeof(string), typeof(CalendarDateRangePicker), new PropertyMetadata(string.Empty));
 
     /// <summary>Identifies the <see cref="EffectiveCancelButtonText"/> dependency property.</summary>
     public static readonly DependencyProperty EffectiveCancelButtonTextProperty = DependencyProperty.Register(
-        nameof(EffectiveCancelButtonText), typeof(string), typeof(CalendarDateRangePicker),
-        new PropertyMetadata(string.Empty));
+        nameof(EffectiveCancelButtonText), typeof(string), typeof(CalendarDateRangePicker), new PropertyMetadata(string.Empty));
 
     /// <summary>Identifies the <see cref="RangeHighlightBrush"/> dependency property.</summary>
     public static readonly DependencyProperty RangeHighlightBrushProperty = DependencyProperty.Register(
@@ -260,8 +254,7 @@ public sealed partial class CalendarDateRangePicker : Control
     [AllowNull]
     public string PlaceholderText
     {
-        get => WinUIResourceStrings.GetPlaceholderOverride((string?)this.GetValue(PlaceholderTextProperty))
-            ?? this.Strings.PlaceholderText;
+        get => WinUIResourceStrings.GetPlaceholderOverride((string?)this.GetValue(PlaceholderTextProperty)) ?? this.Strings.PlaceholderText;
         set => WinUIResourceStrings.SetTextValue(this, PlaceholderTextProperty, value);
     }
 
@@ -271,7 +264,7 @@ public sealed partial class CalendarDateRangePicker : Control
     public string PresetPlaceholderText
     {
         get => WinUIResourceStrings.GetPlaceholderOverride((string?)this.GetValue(PresetPlaceholderTextProperty))
-            ?? this.Strings.PresetPlaceholderText;
+               ?? this.Strings.PresetPlaceholderText;
         set => WinUIResourceStrings.SetTextValue(this, PresetPlaceholderTextProperty, value);
     }
 
@@ -420,7 +413,8 @@ public sealed partial class CalendarDateRangePicker : Control
         if (this._presets is not null)
         {
             this._presets.SelectionChanged += this.OnPresetChanged;
-            this._presetHeaderToken = this._presets.RegisterPropertyChangedCallback(ComboBox.HeaderProperty, (_, _) => this.UpdatePresetLabel());
+            this._presetHeaderToken = this._presets.RegisterPropertyChangedCallback(
+                ComboBox.HeaderProperty, (_, _) => this.UpdatePresetLabel());
         }
 
         if (this._apply is not null)
@@ -850,9 +844,7 @@ public sealed partial class CalendarDateRangePicker : Control
             return null;
         }
 
-        return blackoutCount > 0 && mode != DateRangeBlackoutMode.Ignore
-            ? static strings => strings.UnavailableDateError
-            : null;
+        return blackoutCount > 0 && mode != DateRangeBlackoutMode.Ignore ? static strings => strings.UnavailableDateError : null;
     }
 
     private bool IsBlackoutDate(DateTimeOffset date)

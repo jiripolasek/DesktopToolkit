@@ -35,7 +35,9 @@ internal sealed record MarkdownClipboard(
     {
         var id = owner switch
         {
-            MarkdownEditor editor => editor.ResourceOwnerId, MarkdownViewer viewer => viewer.ResourceOwnerId, _ => null
+            MarkdownEditor editor => editor.ResourceOwnerId,
+            MarkdownViewer viewer => viewer.ResourceOwnerId,
+            _ => null
         };
         var policy = configuration?.ResourceTransfer;
         if (item.Picture?.EmojiShortcode is { } shortcode)

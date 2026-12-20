@@ -62,11 +62,9 @@ internal sealed class AppSettings
                 switch (line[..split])
                 {
                     case "FontFamily" when value.Length > 0: settings.FontFamily = value; break;
-                    case "FontSize"
-                        when double.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out var size):
+                    case "FontSize" when double.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out var size):
                         settings.FontSize = Math.Clamp(size, 8, 48); break;
-                    case "LineSpacing"
-                        when double.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out var spacing):
+                    case "LineSpacing" when double.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out var spacing):
                         settings.LineSpacing = Math.Clamp(spacing, .8, 2.5); break;
                     case "LimitWidth": settings.LimitWidth = value == "1"; break;
                     case "Theme" when Enum.TryParse<ElementTheme>(value, out var theme): settings.Theme = theme; break;

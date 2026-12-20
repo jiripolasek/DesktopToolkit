@@ -53,9 +53,10 @@ internal sealed class HierarchyChartPresenter
             {
                 var node = this._tiles[index].Node;
                 return [ChartDataPoint.Node(node)];
-            }, series: new(owner, () => ChartHierarchy.Root(owner, data())?.Children.Count ?? 0,
-                this._branches.Select, (hit, _) => this._tiles[hit].Branch,
-                (hit, _) => ChartDataPoint.Node(this._tiles[hit].Node)),
+            },
+            series: new(
+                owner, () => ChartHierarchy.Root(owner, data())?.Children.Count ?? 0, this._branches.Select,
+                (hit, _) => this._tiles[hit].Branch, (hit, _) => ChartDataPoint.Node(this._tiles[hit].Node)),
             linkedIndex: point => this._tiles.FindIndex(tile => tile.Node.Key == point.Key));
         plot.SizeChanged += this.OnSizeChanged;
     }
@@ -114,11 +115,14 @@ internal sealed class HierarchyChartPresenter
         var mode = ChartLabel.AutomaticMode(labels, ChartLabelMode.LabelAndValue);
         var showValues = mode == ChartLabelMode.LabelAndValue && valueOpacity > 0;
         var surface = highContrast ? this.SystemBrush(UIElementType.Window) : new SolidColorBrush(HierarchyChartPalette.Surface(theme));
-        var brushes = new Dictionary<(int Branch, int Depth, bool Expanded, ChartAppearance Style), (Brush? Fill, Brush? Stroke, double Width, Brush? Text)>();
+        var brushes
+            = new Dictionary<(int Branch, int Depth, bool Expanded, ChartAppearance Style), (Brush? Fill, Brush? Stroke, double Width, Brush
+                ? Text)>();
         var bounds = new Rect(0, 0, width, height);
         this._plot.Clip = new RectangleGeometry { Rect = bounds };
         var marks = labels is { Visible: true, Position: not ChartLabelPosition.Auto } or { Visible: true, Formatter: not null }
-            ? new ChartMark(this._plot, this._owner) : null;
+            ? new ChartMark(this._plot, this._owner)
+            : null;
         var labelHeight = (labels?.Size(this._owner) ?? this._owner.FontSize) * 1.5;
         this._tiles = this._layout(root, bounds, labelHeight);
         foreach (var tile in this._tiles)
@@ -130,7 +134,7 @@ internal sealed class HierarchyChartPresenter
                 var palette = style.Palette ?? chartPalette;
                 var slot = style.PaletteIndex ?? tile.ColorIndex ?? tile.Branch;
                 var hollow = style.HollowWidth(this._owner, highContrast);
-                var (fill, stroke) = GetTileBrushes(tile, surface, text, highContrast, palette, theme, slot);
+                var (fill, stroke) = this.GetTileBrushes(tile, surface, text, highContrast, palette, theme, slot);
                 if (highContrast || tile.Branch < 0)
                 {
                     tileBrushes = (hollow > 0 ? null : fill, stroke, stroke is null ? 0 : 1, text);
@@ -143,8 +147,7 @@ internal sealed class HierarchyChartPresenter
                     }
 
                     var paint = style.Paint(this._owner, fill, stroke, 1);
-                    tileBrushes = (paint.Fill, paint.Stroke, paint.Width,
-                        HierarchyChartPalette.LabelBrush(this._owner, text, paint.Fill));
+                    tileBrushes = (paint.Fill, paint.Stroke, paint.Width, HierarchyChartPalette.LabelBrush(this._owner, text, paint.Fill));
                 }
 
                 brushes.Add(key, tileBrushes);
@@ -170,7 +173,8 @@ internal sealed class HierarchyChartPresenter
             if (marks is not null && labels is not null)
             {
                 var area = tile.Bounds;
-                var caption = labels.Format(tile.Node.Label, tile.Node.Value, this._valueFormat(),
+                var caption = labels.Format(
+                    tile.Node.Label, tile.Node.Value, this._valueFormat(),
                     labels.Formatter is null ? null : ChartDataPoint.Node(tile.Node));
                 if (this._treemap is not null && tile.IsExpanded)
                 {
@@ -193,7 +197,8 @@ internal sealed class HierarchyChartPresenter
                     if (showValues && !tile.IsExpanded && tile.Bounds.Height >= 2 * labelHeight + 10)
                     {
                         this.DrawLabel(
-                            this.Format(tile.Node.Value), labelBrush, tile, labelHeight + 5, labelHeight, strong: false, opacity: valueOpacity);
+                            this.Format(tile.Node.Value), labelBrush, tile, labelHeight + 5, labelHeight, strong: false,
+                            opacity: valueOpacity);
                     }
                 }
             }
@@ -204,15 +209,11 @@ internal sealed class HierarchyChartPresenter
                 {
                     this._branches.Add(this._plot.Children[visual], tile.Branch);
                 }
-
             }
 
             if (ChartSelection.Marked(this._owner, tile.Branch, tile.Node.Key))
             {
-                var border = new Rectangle
-                {
-                    RadiusX = radius, RadiusY = radius, IsHitTestVisible = false,
-                };
+                var border = new Rectangle { RadiusX = radius, RadiusY = radius, IsHitTestVisible = false, };
                 ChartSelection.ApplyStroke(this._owner, border, selection, 2, highContrast);
                 this.Place(border, tile.Bounds);
             }
@@ -267,7 +268,14 @@ internal sealed class HierarchyChartPresenter
         return Math.Min(treemap.GetTileCornerRadius(tile.IsExpanded), limit);
     }
 
-    private void DrawBranchHeader(HierarchyTile tile, string primary, double labelHeight, Brush? text, double padding, bool showValues, double valueOpacity)
+    private void DrawBranchHeader(
+        HierarchyTile tile,
+        string primary,
+        double labelHeight,
+        Brush? text,
+        double padding,
+        bool showValues,
+        double valueOpacity)
     {
         var bounds = tile.Bounds;
         var width = bounds.Width - 2 * padding;
@@ -338,8 +346,8 @@ internal sealed class HierarchyChartPresenter
         var anchor = new Point(tile.Bounds.Right, tile.Bounds.Top + Math.Min(14, tile.Bounds.Height / 2));
         var (fill, outline) = this._swatches[index];
         return HierarchyChartReadout.Read(
-                this._tiles, index, ChartHierarchy.Root(this._owner, this._data())!, static item => (item.Node, item.Parent), anchor, this._valueFormat())
-            .WithSwatch(fill, outline);
+            this._tiles, index, ChartHierarchy.Root(this._owner, this._data())!, static item => (item.Node, item.Parent), anchor,
+            this._valueFormat()).WithSwatch(fill, outline);
     }
 
     private void Highlight(int index)

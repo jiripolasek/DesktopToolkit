@@ -24,32 +24,6 @@ public sealed partial class SankeyChartPage : Page
         new("pricing", "trial", 60), new("pricing", "purchase", 110), new("pricing", "browse", 130),
     ]);
 
-    private SankeyLinkFillMode GetLinkFillMode(int index) => index switch
-    {
-        1 => SankeyLinkFillMode.Target,
-        2 => SankeyLinkFillMode.Gradient,
-        _ => SankeyLinkFillMode.Source,
-    };
-
-    private SankeyFeedbackLinkPlacement GetFeedbackPlacement(int index) => index switch
-    {
-        1 => SankeyFeedbackLinkPlacement.Above,
-        2 => SankeyFeedbackLinkPlacement.Below,
-        _ => SankeyFeedbackLinkPlacement.Auto,
-    };
-
-    private SankeyLinkOpacityMode GetOpacityMode(int index) =>
-        index == 1 ? SankeyLinkOpacityMode.FadeMiddle : SankeyLinkOpacityMode.Uniform;
-
-    private bool IsFading(int index) => index == 1;
-
-    private SankeyNodeLabelPlacement GetNodePlacement(int index) =>
-        index == 2 ? SankeyNodeLabelPlacement.InNode : index == 1 ? SankeyNodeLabelPlacement.BetweenNodes : SankeyNodeLabelPlacement.OutsidePlot;
-
-    private ChartLabelMode GetLabelMode(bool show) => show ? ChartLabelMode.Label : ChartLabelMode.None;
-
-    private ChartLabelMode GetLinkLabelMode(bool show) => show ? ChartLabelMode.Value : ChartLabelMode.None;
-
     public SankeyChartPage()
     {
         this.InitializeComponent();
@@ -186,5 +160,51 @@ public sealed partial class SankeyChartPage : Page
                                       };
                                   }
                                   """;
+    }
+
+    private SankeyLinkFillMode GetLinkFillMode(int index)
+    {
+        return index switch
+        {
+            1 => SankeyLinkFillMode.Target,
+            2 => SankeyLinkFillMode.Gradient,
+            _ => SankeyLinkFillMode.Source,
+        };
+    }
+
+    private SankeyFeedbackLinkPlacement GetFeedbackPlacement(int index)
+    {
+        return index switch
+        {
+            1 => SankeyFeedbackLinkPlacement.Above,
+            2 => SankeyFeedbackLinkPlacement.Below,
+            _ => SankeyFeedbackLinkPlacement.Auto,
+        };
+    }
+
+    private SankeyLinkOpacityMode GetOpacityMode(int index)
+    {
+        return index == 1 ? SankeyLinkOpacityMode.FadeMiddle : SankeyLinkOpacityMode.Uniform;
+    }
+
+    private bool IsFading(int index)
+    {
+        return index == 1;
+    }
+
+    private SankeyNodeLabelPlacement GetNodePlacement(int index)
+    {
+        return index == 2 ? SankeyNodeLabelPlacement.InNode :
+            index == 1 ? SankeyNodeLabelPlacement.BetweenNodes : SankeyNodeLabelPlacement.OutsidePlot;
+    }
+
+    private ChartLabelMode GetLabelMode(bool show)
+    {
+        return show ? ChartLabelMode.Label : ChartLabelMode.None;
+    }
+
+    private ChartLabelMode GetLinkLabelMode(bool show)
+    {
+        return show ? ChartLabelMode.Value : ChartLabelMode.None;
     }
 }

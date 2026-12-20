@@ -129,7 +129,10 @@ public sealed partial class ExampleCard : UserControl
         return string.IsNullOrWhiteSpace(text) ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private bool HasSetupCommand(string text) => !string.IsNullOrWhiteSpace(text);
+    private bool HasSetupCommand(string text)
+    {
+        return !string.IsNullOrWhiteSpace(text);
+    }
 
     private static void OnSidebarContentChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
@@ -246,7 +249,10 @@ public sealed partial class ExampleCard : UserControl
         }
     }
 
-    private void OnCopyCommand(object sender, RoutedEventArgs args) => CopyText(this.SetupCommand, (Button)sender);
+    private void OnCopyCommand(object sender, RoutedEventArgs args)
+    {
+        CopyText(this.SetupCommand, (Button)sender);
+    }
 
     private static void CopyText(string text, Button button)
     {

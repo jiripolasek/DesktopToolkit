@@ -52,7 +52,10 @@ internal static class ChartMilestoneRenderer
             var marker = milestone.Marker;
             var radius = marker?.IsVisible == false ? 0 : marker?.Size / 2 ?? Radius;
             var point = new Point(layout.MapX(x) - bounds.Left, milestone.Y is { } value ? layout.MapY(value) - bounds.Top : radius + Gap);
-            var brush = highContrast ? owner.Foreground : milestone.Fill?.CreateBrush(ChartPalette.GetEffectiveColors(owner), owner.ActualTheme) ?? milestone.Brush ?? owner.Foreground;
+            var brush = highContrast
+                ? owner.Foreground
+                : milestone.Fill?.CreateBrush(ChartPalette.GetEffectiveColors(owner), owner.ActualTheme)
+                  ?? milestone.Brush ?? owner.Foreground;
             if (radius > 0)
             {
                 AddMarker(layer, owner, point, brush, milestone, radius, highContrast);
@@ -69,7 +72,14 @@ internal static class ChartMilestoneRenderer
         }
     }
 
-    private static void AddMarker(Canvas layer, Control owner, Point point, Brush brush, ChartMilestone milestone, double radius, bool highContrast)
+    private static void AddMarker(
+        Canvas layer,
+        Control owner,
+        Point point,
+        Brush brush,
+        ChartMilestone milestone,
+        double radius,
+        bool highContrast)
     {
         var isTimeline = milestone.Y is null;
         var pen = highContrast ? null : milestone.Marker?.OutlinePen;
@@ -92,7 +102,11 @@ internal static class ChartMilestoneRenderer
             ? new Path { Data = ChartMark.Geometry(new Point(radius, radius), radius, style.Shape ?? ChartMarkerShape.Diamond) }
             : new Polygon { Points = [new(Radius, 0), new(2 * Radius, Radius), new(Radius, 2 * Radius), new(0, Radius)] };
         marker.Fill = !highContrast && milestone.Marker?.Fill is { } fill
-            ? fill.CreateBrush(ChartPalette.GetEffectiveColors(owner), owner.ActualTheme) : isTimeline ? brush : null;
+            ?
+            fill.CreateBrush(ChartPalette.GetEffectiveColors(owner), owner.ActualTheme)
+            : isTimeline
+                ? brush
+                : null;
         (pen ?? ChartPen.Default).Apply(marker, owner, brush, 1.5);
         Canvas.SetLeft(marker, point.X - radius);
         Canvas.SetTop(marker, point.Y - radius);
@@ -100,7 +114,15 @@ internal static class ChartMilestoneRenderer
         layer.Children.Add(marker);
     }
 
-    private static void AddLabel(Canvas layer, Control owner, Rect bounds, Point point, string text, bool isTimeline, double radius, List<Rect> captions)
+    private static void AddLabel(
+        Canvas layer,
+        Control owner,
+        Rect bounds,
+        Point point,
+        string text,
+        bool isTimeline,
+        double radius,
+        List<Rect> captions)
     {
         var widthLimit = bounds.Width - 2 * Gap;
         if (widthLimit <= 0)

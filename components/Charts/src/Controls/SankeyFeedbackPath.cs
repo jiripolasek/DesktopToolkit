@@ -41,7 +41,10 @@ internal sealed record SankeyFeedbackPath(Point[] Points, Rect Bounds, Point Anc
             new Point(right + radius + thickness, direction * (Math.Max(start, end) + thickness)));
         return new(points.ToArray(), bounds, new Point((left + right) / 2, direction * (lane - thickness / 2)));
 
-        void Add(double x, double y) => points.Add(new Point(x, direction * y));
+        void Add(double x, double y)
+        {
+            points.Add(new Point(x, direction * y));
+        }
 
         void Bend(double x, double y, double r, int from, int to)
         {

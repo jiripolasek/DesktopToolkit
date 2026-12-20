@@ -1553,12 +1553,16 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         return
             new(
                 normal, link, stroke, Paint("CodeBlockBackground", subtle),
-                Paint("SelectionBackground", high
-                    ? this._themeColors.UIElementColor(UIElementType.Highlight)
-                    : this._input.SelectionHighlightColor?.Color ?? this._themeColors.GetColorValue(UIColorType.Accent)),
-                Paint("SelectionForeground", high
-                    ? this._themeColors.UIElementColor(UIElementType.HighlightText)
-                    : Brush("TextOnAccentFillColorSelectedTextBrush", Colors.White)),
+                Paint(
+                    "SelectionBackground",
+                    high
+                        ? this._themeColors.UIElementColor(UIElementType.Highlight)
+                        : this._input.SelectionHighlightColor?.Color ?? this._themeColors.GetColorValue(UIColorType.Accent)),
+                Paint(
+                    "SelectionForeground",
+                    high
+                        ? this._themeColors.UIElementColor(UIElementType.HighlightText)
+                        : Brush("TextOnAccentFillColorSelectedTextBrush", Colors.White)),
                 high ? normal : Brush("TextFillColorSecondaryBrush", normal), alerts)
             {
                 SecondaryForeground = muted,

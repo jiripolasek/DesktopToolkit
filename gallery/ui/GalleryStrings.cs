@@ -22,7 +22,10 @@ public sealed class GalleryStrings
         this._english.QualifierValues["Language"] = "en-US";
     }
 
-    public string English(string key) => this._map.GetValue(key.Replace('.', '/'), this._english).ValueAsString;
+    public string English(string key)
+    {
+        return this._map.GetValue(key.Replace('.', '/'), this._english).ValueAsString;
+    }
 
     public string Get(string key)
     {

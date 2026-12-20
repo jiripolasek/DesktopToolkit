@@ -264,9 +264,7 @@ public sealed partial class MarkdownEditorExample : Page
         {
             var item = new ToggleMenuFlyoutItem
             {
-                Text = label,
-                IsChecked = state.ActiveFormats.HasFlag(format),
-                IsEnabled = state.AvailableFormats.HasFlag(format),
+                Text = label, IsChecked = state.ActiveFormats.HasFlag(format), IsEnabled = state.AvailableFormats.HasFlag(format),
             };
             item.Click += click;
             menu.Items.Add(item);

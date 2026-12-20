@@ -25,6 +25,12 @@ public sealed record ColumnLayout(IReadOnlyList<ColumnState> Columns)
     [JsonIgnore]
     public IEnumerable<ColumnState> Visible => this.Columns.Where(column => column.Visible);
 
+    /// <inheritdoc />
+    public bool Equals(ColumnLayout? other)
+    {
+        return ReferenceEquals(this, other) || (other is not null && this.Columns.SequenceEqual(other.Columns));
+    }
+
     /// <summary>Creates a layout from the default rules of the declared columns.</summary>
     public static ColumnLayout Default(IReadOnlyList<ColumnSpec> specs)
     {
@@ -149,8 +155,7 @@ public sealed record ColumnLayout(IReadOnlyList<ColumnState> Columns)
     private ColumnLayout ApplyMove(IReadOnlyList<ColumnState> columns, IReadOnlyList<ColumnSpec> specs)
     {
         var next = new ColumnLayout(columns);
-        return next.IsEquivalentTo(this)
-            || specs.Any(spec => !spec.CanReorder && this.VisibleIndex(spec.Id) != next.VisibleIndex(spec.Id))
+        return next.IsEquivalentTo(this) || specs.Any(spec => !spec.CanReorder && this.VisibleIndex(spec.Id) != next.VisibleIndex(spec.Id))
             ? this
             : next;
     }
@@ -218,12 +223,9 @@ public sealed record ColumnLayout(IReadOnlyList<ColumnState> Columns)
     }
 
     /// <summary>True when both layouts have the same columns in the same order, visibility and widths.</summary>
-    public bool IsEquivalentTo(ColumnLayout? other) => this.Equals(other);
-
-    /// <inheritdoc />
-    public bool Equals(ColumnLayout? other)
+    public bool IsEquivalentTo(ColumnLayout? other)
     {
-        return ReferenceEquals(this, other) || (other is not null && this.Columns.SequenceEqual(other.Columns));
+        return this.Equals(other);
     }
 
     /// <inheritdoc />

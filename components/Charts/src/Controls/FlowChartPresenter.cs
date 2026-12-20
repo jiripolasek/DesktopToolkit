@@ -28,6 +28,8 @@ internal sealed class FlowChartPresenter
     private Func<Point, int>? _ribbonAt;
     private int _highlighted = -1;
 
+    public bool HighContrast => this._accessibility.HighContrast;
+
     public FlowChartPresenter(Control owner, Canvas plot, Popup? popup, Action<FlowChartPresenter, Rect> draw)
     {
         this._owner = owner;
@@ -38,7 +40,8 @@ internal sealed class FlowChartPresenter
         this._inspector = new(
             owner, plot, popup, () => this._marks.Count, this.HitTest, index => this._marks[index].Inspection, this.Highlight,
             readContext: index => [this.ReadPoint(index)],
-            series: new(owner, this.SeriesCount, this.HighlightSeries, (hit, point) => this._ribbonAt?.Invoke(point) ?? this._marks[hit].Series,
+            series: new(
+                owner, this.SeriesCount, this.HighlightSeries, (hit, point) => this._ribbonAt?.Invoke(point) ?? this._marks[hit].Series,
                 pointAt: owner is SankeyChart ? (hit, _) => this.PointAt(hit) : null),
             linkedIndex: owner is SankeyChart ? this.FindMark : null);
         this._plot.SizeChanged += this.OnSizeChanged;
@@ -76,19 +79,24 @@ internal sealed class FlowChartPresenter
         return mark.Point ?? StagePoint(mark.Value);
     }
 
-    private static ChartDataPoint StagePoint(ChartContextValue value) =>
-        new(ChartDataPointKind.FunnelStage, value, value.CategoryIndex, null, (value.Item as FunnelChartStage)?.Key);
+    private static ChartDataPoint StagePoint(ChartContextValue value)
+    {
+        return new(ChartDataPointKind.FunnelStage, value, value.CategoryIndex, null, (value.Item as FunnelChartStage)?.Key);
+    }
 
-    private ChartDataPoint? PointAt(int index) =>
-        (uint)index < (uint)this._marks.Count ? this._marks[index].Point : null;
+    private ChartDataPoint? PointAt(int index)
+    {
+        return (uint)index < (uint)this._marks.Count ? this._marks[index].Point : null;
+    }
 
     private int FindMark(ChartDataPoint point)
     {
         // Node and link keys have separate namespaces. Unkeyed links retain their source index.
         return this._marks.FindIndex(mark => mark.Point is { } candidate
-            && candidate.Kind == point.Kind
-            && (point.Key is null ? candidate.Index == point.Index
-                : candidate.Key == point.Key && candidate.SourceKey == point.SourceKey));
+                                             && candidate.Kind == point.Kind
+                                             && (point.Key is null
+                                                 ? candidate.Index == point.Index
+                                                 : candidate.Key == point.Key && candidate.SourceKey == point.SourceKey));
     }
 
     public void Render()
@@ -118,8 +126,6 @@ internal sealed class FlowChartPresenter
         }
     }
 
-    public bool HighContrast => this._accessibility.HighContrast;
-
     public Brush Fill(int index, ChartBrush? fill, Brush? brush, ChartAppearance? appearance = null)
     {
         if (this._accessibility.HighContrast)
@@ -143,10 +149,7 @@ internal sealed class FlowChartPresenter
 
         var interior = new Path
         {
-            Data = ChartGeometry.Copy(path.Data),
-            Fill = path.Fill,
-            Opacity = path.Opacity * multiplier.Value,
-            IsHitTestVisible = false,
+            Data = ChartGeometry.Copy(path.Data), Fill = path.Fill, Opacity = path.Opacity * multiplier.Value, IsHitTestVisible = false,
         };
         path.Fill = null;
         this._seriesHighlight.Add(interior, series);
@@ -184,7 +187,8 @@ internal sealed class FlowChartPresenter
             var effect = ChartSelection.GetSelectionEffect(this._owner);
             if (selected == true && (effect & (ChartSelectionEffect.Emphasize | ChartSelectionEffect.Outline)) != 0)
             {
-                ChartSelection.ApplyStroke(this._owner, path, ChartSelection.SelectionBrush(this._owner, this.HighContrast), 2, this.HighContrast);
+                ChartSelection.ApplyStroke(
+                    this._owner, path, ChartSelection.SelectionBrush(this._owner, this.HighContrast), 2, this.HighContrast);
             }
             else if (selected == false && (effect & ChartSelectionEffect.DimOthers) != 0)
             {
@@ -197,8 +201,9 @@ internal sealed class FlowChartPresenter
 
         var description = ChartFormatting.Automation(this._owner)?.Invoke(point ?? StagePoint(value), inspection.Text);
         AutomationProperties.SetName(path, description ?? inspection.Text);
-        this._marks.Add(new Mark(path, bounds, inspection, value, opacity, contains, series, hollow, path.Stroke, path.StrokeThickness,
-            interior, point));
+        this._marks.Add(
+            new Mark(
+                path, bounds, inspection, value, opacity, contains, series, hollow, path.Stroke, path.StrokeThickness, interior, point));
         this._plot.Children.Add(path);
     }
 
@@ -207,15 +212,21 @@ internal sealed class FlowChartPresenter
         this._seriesHighlight.Select(index);
     }
 
-    public void SetRibbonHitTest(Func<Point, int> ribbonAt) => this._ribbonAt = ribbonAt;
-
-    private int SeriesCount() => this._owner switch
+    public void SetRibbonHitTest(Func<Point, int> ribbonAt)
     {
-        SankeyChart { EffectiveData: { } data } => data.Nodes.Count,
-        FunnelChart { EffectiveData: { } data, Presentation: FunnelChartPresentation.Flow } => Math.Max(1, data.Series.Count),
-        FunnelChart { EffectiveData: { } data } => data.Stages.Count,
-        _ => 0,
-    };
+        this._ribbonAt = ribbonAt;
+    }
+
+    private int SeriesCount()
+    {
+        return this._owner switch
+        {
+            SankeyChart { EffectiveData: { } data } => data.Nodes.Count,
+            FunnelChart { EffectiveData: { } data, Presentation: FunnelChartPresentation.Flow } => Math.Max(1, data.Series.Count),
+            FunnelChart { EffectiveData: { } data } => data.Stages.Count,
+            _ => 0,
+        };
+    }
 
     public void AddSeriesShape(Geometry geometry, Brush fill, int index, ChartAppearance? appearance)
     {
@@ -228,15 +239,31 @@ internal sealed class FlowChartPresenter
         this._plot.Children.Add(path);
     }
 
-    public void AddDataLabel(ChartLabel labels, Rect mark, Rect bounds, string? text, Brush? fill,
-        ChartLabelPosition preferred = ChartLabelPosition.Center, bool inside = false)
+    public void AddDataLabel(
+        ChartLabel labels,
+        Rect mark,
+        Rect bounds,
+        string? text,
+        Brush? fill,
+        ChartLabelPosition preferred = ChartLabelPosition.Center,
+        bool inside = false)
     {
-        this._labels.Label(labels, mark, bounds, text, preferred: preferred, inside: inside,
+        this._labels.Label(
+            labels, mark, bounds, text, preferred: preferred, inside: inside,
             fill: this.HighContrast || ChartPalette.GetHollowWidth(this._owner, false) > 0 ? null : fill);
     }
 
-    public void AddLabel(string text, double left, double centerY, double width, TextAlignment alignment, double fontSize,
-        int lines = 1, bool backdrop = false, double availableHeight = double.PositiveInfinity, ChartLabel? options = null)
+    public void AddLabel(
+        string text,
+        double left,
+        double centerY,
+        double width,
+        TextAlignment alignment,
+        double fontSize,
+        int lines = 1,
+        bool backdrop = false,
+        double availableHeight = double.PositiveInfinity,
+        ChartLabel? options = null)
     {
         if (width <= 0 || (backdrop && width < fontSize + 8))
         {

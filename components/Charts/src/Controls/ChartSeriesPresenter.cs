@@ -27,8 +27,26 @@ internal sealed class ChartSeriesPresenter
     private int _linked = -1;
     private int _active = -1;
 
-    public ChartSeriesPresenter(Control owner, Func<int> count, Action<int> highlight, Func<int, Point, int>? resolve = null,
-        Func<int, Point?, ChartDataPoint?>? pointAt = null, Action<int>? emphasize = null, Func<Point, int>? traceHitTest = null)
+    public bool CanHover => this._owner.IsEnabled && ChartSelection.GetHoverEffect(this._owner) != ChartHighlightEffect.None;
+
+    public bool CanSelect => this._owner.IsEnabled && ChartSelection.GetMode(this._owner) != ListViewSelectionMode.None;
+
+    public bool SelectsPoints => ChartSelection.EffectiveUnit(this._owner) != ChartSelectionUnit.Series;
+
+    internal Control Owner => this._owner;
+
+    internal int PreviewIndex => this._legend >= 0 ? this._legend : this._hovered >= 0 ? this._hovered : this._linked;
+
+    internal ChartInspectorPresenter? Inspector { get; set; }
+
+    public ChartSeriesPresenter(
+        Control owner,
+        Func<int> count,
+        Action<int> highlight,
+        Func<int, Point, int>? resolve = null,
+        Func<int, Point?, ChartDataPoint?>? pointAt = null,
+        Action<int>? emphasize = null,
+        Func<Point, int>? traceHitTest = null)
     {
         this._owner = owner;
         this._count = count;
@@ -41,16 +59,6 @@ internal sealed class ChartSeriesPresenter
         owner.PreviewKeyDown += this.OnPreviewKeyDown;
         this._enabledToken = owner.RegisterPropertyChangedCallback(Control.IsEnabledProperty, this.OnEnabledChanged);
     }
-
-    public bool CanHover => this._owner.IsEnabled && ChartSelection.GetHoverEffect(this._owner) != ChartHighlightEffect.None;
-
-    public bool CanSelect => this._owner.IsEnabled && ChartSelection.GetMode(this._owner) != ListViewSelectionMode.None;
-
-    public bool SelectsPoints => ChartSelection.EffectiveUnit(this._owner) != ChartSelectionUnit.Series;
-
-    internal Control Owner => this._owner;
-
-    internal int PreviewIndex => this._legend >= 0 ? this._legend : this._hovered >= 0 ? this._hovered : this._linked;
 
     public void Detach()
     {
@@ -66,14 +74,18 @@ internal sealed class ChartSeriesPresenter
 
     private void OnEnabledChanged(DependencyObject sender, DependencyProperty property)
     {
-        if (ChartSelection.GetMode(this._owner) != ListViewSelectionMode.None || ChartSeriesVisibility.GetLegendTapAction(this._owner) is ChartLegendTapAction.Isolate or ChartLegendTapAction.ToggleVisibility)
+        if (ChartSelection.GetMode(this._owner) != ListViewSelectionMode.None
+            || ChartSeriesVisibility.GetLegendTapAction(this._owner) is ChartLegendTapAction.Isolate
+                or ChartLegendTapAction.ToggleVisibility)
         {
             ChartSelection.Invalidate(this._owner);
         }
     }
 
-    private int ResolveSeries(int hit, Point position) =>
-        this._traceHitTest?.Invoke(position) ?? (hit < 0 ? -1 : this._resolve?.Invoke(hit, position) ?? hit);
+    private int ResolveSeries(int hit, Point position)
+    {
+        return this._traceHitTest?.Invoke(position) ?? (hit < 0 ? -1 : this._resolve?.Invoke(hit, position) ?? hit);
+    }
 
     public void ClearHover()
     {
@@ -81,8 +93,10 @@ internal sealed class ChartSeriesPresenter
         this.SetHovered(-1);
     }
 
-    private int HoveredSeries(int hit, Point position) =>
-        !this.CanHover || this.SelectsPoints ? -1 : this.ResolveSeries(hit, position);
+    private int HoveredSeries(int hit, Point position)
+    {
+        return !this.CanHover || this.SelectsPoints ? -1 : this.ResolveSeries(hit, position);
+    }
 
     internal bool RefreshHover(int hit, Point position, string? seriesKey)
     {
@@ -94,15 +108,16 @@ internal sealed class ChartSeriesPresenter
         }
 
         // Shared readouts cover every series on the axis or in the column.
-        return hit >= 0 && this._owner switch
-        {
-            SpiderChart => true,
-            BarChart { InspectionMode: BarChartInspectionMode.Category }
-                when ChartSelection.EffectiveUnit(this._owner) != ChartSelectionUnit.DataPoint => true,
-            LineChart => ChartSelection.EffectiveUnit(this._owner) != ChartSelectionUnit.DataPoint
-                || this._pointAt?.Invoke(hit, null)?.SeriesKey == seriesKey,
-            _ => ChartSelection.KeyAt(this._owner, this.ResolveSeries(hit, position)) == seriesKey,
-        };
+        return hit >= 0
+               && this._owner switch
+               {
+                   SpiderChart => true,
+                   BarChart { InspectionMode: BarChartInspectionMode.Category } when ChartSelection.EffectiveUnit(this._owner)
+                                                                                     != ChartSelectionUnit.DataPoint => true,
+                   LineChart => ChartSelection.EffectiveUnit(this._owner) != ChartSelectionUnit.DataPoint
+                                || this._pointAt?.Invoke(hit, null)?.SeriesKey == seriesKey,
+                   _ => ChartSelection.KeyAt(this._owner, this.ResolveSeries(hit, position)) == seriesKey,
+               };
     }
 
     public void Hover(int hit, Point position)
@@ -134,8 +149,6 @@ internal sealed class ChartSeriesPresenter
         }
     }
 
-    internal ChartInspectorPresenter? Inspector { get; set; }
-
     internal void InvalidatePreview(int index)
     {
         this._linked = index;
@@ -148,7 +161,10 @@ internal sealed class ChartSeriesPresenter
         this._linked = -1;
     }
 
-    internal void RestoreHover(int index) => this._hovered = this.CanHover && !this.SelectsPoints ? index : -1;
+    internal void RestoreHover(int index)
+    {
+        this._hovered = this.CanHover && !this.SelectsPoints ? index : -1;
+    }
 
     internal void PreviewLinked(ChartDataPoint? point, int index)
     {
@@ -190,8 +206,8 @@ internal sealed class ChartSeriesPresenter
 
         var item = ChartSelection.EffectiveUnit(this._owner) switch
         {
-            ChartSelectionUnit.Category when point.Index is int column =>
-                ChartSelection.ItemAt(this._owner, ChartSelectionUnit.Category, 0, column),
+            ChartSelectionUnit.Category when point.Index is int column => ChartSelection.ItemAt(
+                this._owner, ChartSelectionUnit.Category, 0, column),
             ChartSelectionUnit.Series when point.SeriesIndex is int index => new ChartSelectionItem(this._owner, index),
             ChartSelectionUnit.DataPoint => new ChartSelectionItem(point),
             _ => null,
@@ -205,12 +221,18 @@ internal sealed class ChartSeriesPresenter
         return true;
     }
 
-    public bool Toggle(int index) => this.SelectSeries(index, focusChart: true);
+    public bool Toggle(int index)
+    {
+        return this.SelectSeries(index, focusChart: true);
+    }
 
     public bool SelectSeries(int index, bool focusChart)
     {
-        if (!this.CanSelect || this.SelectsPoints && (focusChart || ChartSeriesVisibility.GetLegendTapAction(this._owner) != ChartLegendTapAction.Select)
-            || index < 0 || index >= this._count() || !ChartSeriesVisibility.IsNotHidden(this._owner, index))
+        if (!this.CanSelect
+            || this.SelectsPoints && (focusChart || ChartSeriesVisibility.GetLegendTapAction(this._owner) != ChartLegendTapAction.Select)
+            || index < 0
+            || index >= this._count()
+            || !ChartSeriesVisibility.IsNotHidden(this._owner, index))
         {
             return false;
         }
@@ -232,8 +254,9 @@ internal sealed class ChartSeriesPresenter
             this._hovered = -1;
         }
 
-        if (this._legend >= 0 && (ChartLegend.GetHoverEffect(this._owner) == ChartHighlightEffect.None
-            || !ChartSeriesVisibility.IsNotHidden(this._owner, this._legend)))
+        if (this._legend >= 0
+            && (ChartLegend.GetHoverEffect(this._owner) == ChartHighlightEffect.None
+                || !ChartSeriesVisibility.IsNotHidden(this._owner, this._legend)))
         {
             this._legend = -1;
         }
@@ -301,7 +324,9 @@ internal sealed class ChartSeriesPresenter
 
     private void OnPreviewKeyDown(object sender, KeyRoutedEventArgs args)
     {
-        if (!this.CanSelect || args.Handled || this._owner.FocusState == FocusState.Unfocused
+        if (!this.CanSelect
+            || args.Handled
+            || this._owner.FocusState == FocusState.Unfocused
             || args.Key is not (VirtualKey.Up or VirtualKey.Down or VirtualKey.Escape))
         {
             return;
@@ -357,6 +382,7 @@ internal sealed class ChartSeriesPresenter
         {
             ChartSelection.GetModel(this._owner).Gesture(this._owner, new ChartSelectionItem(this._owner, current));
         }
+
         args.Handled = true;
     }
 }

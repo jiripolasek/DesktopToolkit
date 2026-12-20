@@ -9,6 +9,7 @@ namespace JPSoftworks.DesktopToolkit.Controls.Samples;
 public sealed partial class BreadcrumbStandardMenuExample : Page
 {
     private readonly BreadcrumbItem _workspace = new("Workspace") { HasChildren = true };
+
     private readonly BreadcrumbItem[] _folders =
     [
         new("Docs"),

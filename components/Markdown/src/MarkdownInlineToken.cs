@@ -52,8 +52,10 @@ public sealed class MarkdownInlineToken
         this.Label = label;
     }
 
-    internal static bool IsValidLabel(string label) => !string.IsNullOrWhiteSpace(label)
-        && !label.Any(c => char.IsControl(c) || c is '\u2028' or '\u2029');
+    internal static bool IsValidLabel(string label)
+    {
+        return !string.IsNullOrWhiteSpace(label) && !label.Any(c => char.IsControl(c) || c is '\u2028' or '\u2029');
+    }
 }
 
 public sealed partial class MarkdownConfiguration
@@ -90,7 +92,8 @@ public sealed partial class MarkdownConfiguration
     }
 
     private static bool SameTokens(
-        IReadOnlyDictionary<string, MarkdownInlineToken>? left, IReadOnlyDictionary<string, MarkdownInlineToken>? right)
+        IReadOnlyDictionary<string, MarkdownInlineToken>? left,
+        IReadOnlyDictionary<string, MarkdownInlineToken>? right)
     {
         left ??= FrozenDictionary<string, MarkdownInlineToken>.Empty;
         right ??= FrozenDictionary<string, MarkdownInlineToken>.Empty;
@@ -111,11 +114,18 @@ internal sealed class MarkdownTokenParser : InlineParser
         this.OpeningCharacters = ['{'];
     }
 
-    internal static bool IsIdCharacter(char c) => char.IsAsciiLetterOrDigit(c) || c is '.' or ':' or '_' or '-';
+    internal static bool IsIdCharacter(char c)
+    {
+        return char.IsAsciiLetterOrDigit(c) || c is '.' or ':' or '_' or '-';
+    }
 
     internal static bool TryRead(
-        string source, int start, int limit, IReadOnlyDictionary<string, MarkdownInlineToken> tokens,
-        out int end, out MarkdownInlineToken? token)
+        string source,
+        int start,
+        int limit,
+        IReadOnlyDictionary<string, MarkdownInlineToken> tokens,
+        out int end,
+        out MarkdownInlineToken? token)
     {
         token = null;
         end = start + 2;

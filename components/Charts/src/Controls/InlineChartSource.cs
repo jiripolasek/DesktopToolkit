@@ -27,21 +27,30 @@ internal interface IInlineChartElement
 
     void ObserveChildren(InlineChartSource source) { }
 
-    internal static void OnChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
+    internal static void OnChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
         ((IInlineChartElement)sender).Changed?.Invoke(InlineChange.Structure);
+    }
 
-    internal static void OnCoordinatesChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
+    internal static void OnCoordinatesChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
         ((IInlineChartElement)sender).Changed?.Invoke(InlineChange.Coordinates);
+    }
 
-    internal static void OnValueChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
+    internal static void OnValueChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
         ((IInlineChartElement)sender).Changed?.Invoke(InlineChange.Value);
+    }
 
-    internal static void OnAppearanceChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
+    internal static void OnAppearanceChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
         ((IInlineChartElement)sender).Changed?.Invoke(InlineChange.Appearance);
+    }
 }
 
 // Fail at the mutation instead of dereferencing a null item on a later dispatcher turn.
-internal sealed class InlineChartCollection<T> : ObservableCollection<T> where T : class, IInlineChartElement
+internal sealed class InlineChartCollection<T> : ObservableCollection<T>
+    where T : class, IInlineChartElement
 {
     protected override void InsertItem(int index, T item)
     {
@@ -72,8 +81,12 @@ internal sealed class InlineChartSource
     private bool _queued;
     private InlineChange? _pending;
 
-    internal InlineChartSource(FrameworkElement owner, bool enabled, Action<InlineChange> refresh,
-        bool usesPalette = false, bool liveColumns = false)
+    internal InlineChartSource(
+        FrameworkElement owner,
+        bool enabled,
+        Action<InlineChange> refresh,
+        bool usesPalette = false,
+        bool liveColumns = false)
     {
         this._owner = owner;
         this._refresh = refresh;
@@ -84,6 +97,7 @@ internal sealed class InlineChartSource
         {
             // A trace retained by the app must not keep an unloaded graph alive.
             var weak = new WeakReference<InlineChartSource>(this);
+
             void Publish(InlineChange change)
             {
                 if (weak.TryGetTarget(out var source) && source._enabled)
@@ -110,7 +124,10 @@ internal sealed class InlineChartSource
         }
     }
 
-    private void RefreshPalette() => this.Invalidate(InlineChange.Appearance);
+    private void RefreshPalette()
+    {
+        this.Invalidate(InlineChange.Appearance);
+    }
 
     internal void Invalidate(InlineChange change)
     {
@@ -120,14 +137,19 @@ internal sealed class InlineChartSource
         }
     }
 
-    internal static ChartAppearance? WithColor(ChartAppearance? style, Windows.UI.Color? color) =>
-        color is null ? style : (style ?? ChartAppearance.Empty) with { Fill = null, FillColor = color };
+    internal static ChartAppearance? WithColor(ChartAppearance? style, Windows.UI.Color? color)
+    {
+        return color is null ? style : (style ?? ChartAppearance.Empty) with { Fill = null, FillColor = color };
+    }
 
-    internal static string Title(string? name, int index) =>
-        string.IsNullOrWhiteSpace(name) ? (index + 1).ToString(CultureInfo.CurrentCulture) : name;
+    internal static string Title(string? name, int index)
+    {
+        return string.IsNullOrWhiteSpace(name) ? (index + 1).ToString(CultureInfo.CurrentCulture) : name;
+    }
 
     // Several bindings can temporarily describe an incomplete or invalid snapshot.
-    internal static T? Snapshot<T>(Func<T?> create) where T : class
+    internal static T? Snapshot<T>(Func<T?> create)
+        where T : class
     {
         try
         {
@@ -139,7 +161,8 @@ internal sealed class InlineChartSource
         }
     }
 
-    internal ObservableCollection<T> Create<T>() where T : class, IInlineChartElement
+    internal ObservableCollection<T> Create<T>()
+        where T : class, IInlineChartElement
     {
         var collection = new InlineChartCollection<T>();
         this._observeRoots += () => this.Observe(collection);
@@ -185,7 +208,8 @@ internal sealed class InlineChartSource
         }
     }
 
-    internal void Observe<T>(ObservableCollection<T> collection) where T : class, IInlineChartElement
+    internal void Observe<T>(ObservableCollection<T> collection)
+        where T : class, IInlineChartElement
     {
         var parent = this._collections.Count;
         this._collections.Add(collection);

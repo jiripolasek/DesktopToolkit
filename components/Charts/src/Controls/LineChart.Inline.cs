@@ -39,7 +39,10 @@ public sealed partial class LineChart
         this.OverviewChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private LineChartData? CreateSnapshot() => InlineChartSource.Snapshot(this.BuildSnapshot);
+    private LineChartData? CreateSnapshot()
+    {
+        return InlineChartSource.Snapshot(this.BuildSnapshot);
+    }
 
     private LineChartData? BuildSnapshot()
     {
@@ -69,11 +72,7 @@ public sealed partial class LineChart
                 var point = item.Timestamp is { } time
                     ? new LineChartPoint(time, y)
                     : new LineChartPoint(double.IsNaN(item.X) ? i : item.X, y);
-                points[i] = point with
-                {
-                    Key = string.IsNullOrWhiteSpace(item.Key) ? null : item.Key,
-                    Appearance = item.Appearance,
-                };
+                points[i] = point with { Key = string.IsNullOrWhiteSpace(item.Key) ? null : item.Key, Appearance = item.Appearance, };
                 if (i > 0 && (point.Timestamp < points[i - 1].Timestamp || point.X < points[i - 1].X))
                 {
                     ordered = false;

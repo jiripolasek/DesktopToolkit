@@ -12,9 +12,7 @@
                 Glyph="&#xE721;" />
         </ui:GalleryPageLayout.Header>
         <StackPanel Spacing="24">
-            <ui:ExampleCard
-                x:Name="SearchBoxExample"
-                x:Uid="/JPSoftworks.DesktopToolkit.Styles.Samples/Resources/PillSearchBoxStyleSearchBoxExample">
+            <ui:ExampleCard x:Name="SearchBoxExample" x:Uid="/JPSoftworks.DesktopToolkit.Styles.Samples/Resources/PillSearchBoxStyleSearchBoxExample">
                 <Border
                     Padding="16"
                     Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"

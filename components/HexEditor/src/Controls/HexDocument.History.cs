@@ -24,10 +24,16 @@ public sealed partial class HexDocument
     public bool CanRedo => this._redo.Last is not null;
 
     /// <summary>Restores the preceding draft state and notifies all views. Returns false when no undo is available.</summary>
-    public bool Undo() => this.ReplayAndNotify(redo: false);
+    public bool Undo()
+    {
+        return this.ReplayAndNotify(redo: false);
+    }
 
     /// <summary>Reapplies an undone edit and notifies all views. Returns false when no redo is available.</summary>
-    public bool Redo() => this.ReplayAndNotify(redo: true);
+    public bool Redo()
+    {
+        return this.ReplayAndNotify(redo: true);
+    }
 
     private bool ReplayAndNotify(bool redo)
     {
@@ -41,7 +47,10 @@ public sealed partial class HexDocument
         return true;
     }
 
-    internal Change? NextHistoryChange(bool redo) => (redo ? this._redo : this._undo).Last?.Change;
+    internal Change? NextHistoryChange(bool redo)
+    {
+        return (redo ? this._redo : this._undo).Last?.Change;
+    }
 
     private HistoryEntry? CaptureInverse(Change change)
     {

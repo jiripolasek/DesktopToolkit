@@ -21,11 +21,6 @@ public partial class HexEditor
 {
     private const int MaxClipboardBytes = 1024 * 1024;
     private readonly DispatcherTimer _dragScrollTimer = new() { Interval = TimeSpan.FromMilliseconds(50) };
-    private uint? _dragPointer;
-    private int _dragScrollDirection;
-    private double _panRemainder;
-    private object? _offsetRequest;
-    private long? _menuOffset;
     private readonly MenuFlyoutItem _goToOffsetItem = new();
     private readonly MenuFlyoutItem _copyOffsetItem = new();
     private readonly MenuFlyoutItem _undoItem = new();
@@ -34,6 +29,31 @@ public partial class HexEditor
     private readonly MenuFlyoutItem _copyAsciiItem = new();
     private readonly MenuFlyoutItem _pasteItem = new();
     private readonly MenuFlyoutItem _pasteOverwriteItem = new();
+    private uint? _dragPointer;
+    private int _dragScrollDirection;
+    private double _panRemainder;
+    private object? _offsetRequest;
+    private long? _menuOffset;
+
+    /// <summary>Optional host prompt. Receives the current and last valid offsets. Return null to cancel.</summary>
+    public Func<long, long, Task<long?>>? OffsetPromptAsync { get; set; }
+
+    /// <summary>Optionally prepares text pasted in the hex pane. Return hexadecimal text to paste or null to cancel.</summary>
+    public Func<string, Task<string?>>? PrepareHexPasteAsync { get; set; }
+
+    /// <summary>Optional decoder for additional hex clipboard formats, invoked after the paste prompt.</summary>
+    public HexPasteReader? ReadCustomHexPaste { get; set; }
+
+    internal bool HasEditorKeyboardFocus => this._templateReady
+                                            && this.IsEnabled
+                                            && this.XamlRoot is { } root
+                                            && ReferenceEquals(FocusManager.GetFocusedElement(root), this);
+
+    /// <summary>Gets whether this view can undo an edit under its current editing restrictions.</summary>
+    public bool CanUndo => this._buffer.CanReplayHistory(redo: false);
+
+    /// <summary>Gets whether this view can redo an edit under its current editing restrictions.</summary>
+    public bool CanRedo => this._buffer.CanReplayHistory(redo: true);
 
     private void InitializeMenu()
     {
@@ -60,19 +80,10 @@ public partial class HexEditor
         this.ContextFlyout = menu;
     }
 
-    /// <summary>Optional host prompt. Receives the current and last valid offsets. Return null to cancel.</summary>
-    public Func<long, long, Task<long?>>? OffsetPromptAsync { get; set; }
-
-    /// <summary>Optionally prepares text pasted in the hex pane. Return hexadecimal text to paste or null to cancel.</summary>
-    public Func<string, Task<string?>>? PrepareHexPasteAsync { get; set; }
-
-    /// <summary>Optional decoder for additional hex clipboard formats, invoked after the paste prompt.</summary>
-    public HexPasteReader? ReadCustomHexPaste { get; set; }
-
-    internal bool HasEditorKeyboardFocus => this._templateReady && this.IsEnabled
-        && this.XamlRoot is { } root && ReferenceEquals(FocusManager.GetFocusedElement(root), this);
-
-    private static bool IsDown(VirtualKey key) => (InputKeyboardSource.GetKeyStateForCurrentThread(key) & CoreVirtualKeyStates.Down) != 0;
+    private static bool IsDown(VirtualKey key)
+    {
+        return (InputKeyboardSource.GetKeyStateForCurrentThread(key) & CoreVirtualKeyStates.Down) != 0;
+    }
 
     private void Editor_CharacterReceived(UIElement sender, CharacterReceivedRoutedEventArgs args)
     {
@@ -185,7 +196,10 @@ public partial class HexEditor
         this.RevealColumn();
     }
 
-    private void GoTo_Click(object sender, RoutedEventArgs args) => _ = this.GoToOffsetAsync();
+    private void GoTo_Click(object sender, RoutedEventArgs args)
+    {
+        _ = this.GoToOffsetAsync();
+    }
 
     /// <summary>Opens the host's offset prompt or the built-in hexadecimal input.</summary>
     public async Task GoToOffsetAsync()
@@ -252,9 +266,15 @@ public partial class HexEditor
         }
     }
 
-    private void SubmitOffset_Click(object sender, RoutedEventArgs args) => this.SubmitOffset();
+    private void SubmitOffset_Click(object sender, RoutedEventArgs args)
+    {
+        this.SubmitOffset();
+    }
 
-    private void CloseOffset_Click(object sender, RoutedEventArgs args) => this.CloseOffsetPanel();
+    private void CloseOffset_Click(object sender, RoutedEventArgs args)
+    {
+        this.CloseOffsetPanel();
+    }
 
     private void SubmitOffset()
     {
@@ -396,8 +416,7 @@ public partial class HexEditor
         }
 
         args.Handled = true;
-        if (this.IsCurrentRows(rows) && this.IsLoaded && this.IsEnabled
-            && rows.CapturePointer(args.Pointer) && this.IsCurrentRows(rows))
+        if (this.IsCurrentRows(rows) && this.IsLoaded && this.IsEnabled && rows.CapturePointer(args.Pointer) && this.IsCurrentRows(rows))
         {
             this._dragPointer = args.Pointer.PointerId;
         }
@@ -495,7 +514,9 @@ public partial class HexEditor
     private void Editor_PointerWheelChanged(object sender, PointerRoutedEventArgs args)
     {
         var point = args.GetCurrentPoint(this);
-        if (this._templateReady && !point.Properties.IsHorizontalMouseWheel && !IsDown(VirtualKey.Shift)
+        if (this._templateReady
+            && !point.Properties.IsHorizontalMouseWheel
+            && !IsDown(VirtualKey.Shift)
             && this.TryScrollWheel(point.Properties.MouseWheelDelta))
         {
             args.Handled = true;
@@ -535,7 +556,8 @@ public partial class HexEditor
         this._redoItem.IsEnabled = this.CanRedo;
         this._copyOffsetItem.IsEnabled = (this._menuOffset ?? this._buffer.Caret) < this._buffer.Length;
         this._copyHexItem.IsEnabled = this._copyAsciiItem.IsEnabled = this.SelectionLength > 0;
-        this._pasteItem.Visibility = this._pasteOverwriteItem.Visibility = this._buffer.CanWrite ? Visibility.Visible : Visibility.Collapsed;
+        this._pasteItem.Visibility
+            = this._pasteOverwriteItem.Visibility = this._buffer.CanWrite ? Visibility.Visible : Visibility.Collapsed;
         this._pasteOverwriteItem.IsEnabled = this.SelectionLength > 0;
     }
 
@@ -546,7 +568,10 @@ public partial class HexEditor
         this.UpdateFieldState();
     }
 
-    private void CopyOffset_Click(object sender, RoutedEventArgs args) => this.CopyOffset(this._menuOffset ?? this._buffer.Caret);
+    private void CopyOffset_Click(object sender, RoutedEventArgs args)
+    {
+        this.CopyOffset(this._menuOffset ?? this._buffer.Caret);
+    }
 
     private void CopyOffset(long offset)
     {
@@ -556,21 +581,40 @@ public partial class HexEditor
         }
     }
 
-    private string FormatOffset(long offset) => "0x" + offset.ToString(this._layout.Digits == 8 ? "X8" : "X16", CultureInfo.InvariantCulture);
+    private string FormatOffset(long offset)
+    {
+        return "0x" + offset.ToString(this._layout.Digits == 8 ? "X8" : "X16", CultureInfo.InvariantCulture);
+    }
 
-    private void CopyHex_Click(object sender, RoutedEventArgs args) => this.Copy(false);
+    private void CopyHex_Click(object sender, RoutedEventArgs args)
+    {
+        this.Copy(false);
+    }
 
-    private void CopyAscii_Click(object sender, RoutedEventArgs args) => this.Copy(true);
+    private void CopyAscii_Click(object sender, RoutedEventArgs args)
+    {
+        this.Copy(true);
+    }
 
-    private async void Paste_Click(object sender, RoutedEventArgs args) =>
+    private async void Paste_Click(object sender, RoutedEventArgs args)
+    {
         await this.PasteFromInputAsync(ReadClipboardTextAsync, overwrite: false);
+    }
 
-    private async void PasteOverwrite_Click(object sender, RoutedEventArgs args) =>
+    private async void PasteOverwrite_Click(object sender, RoutedEventArgs args)
+    {
         await this.PasteFromInputAsync(ReadClipboardTextAsync, overwrite: true);
+    }
 
-    private void Undo_Click(object sender, RoutedEventArgs args) => this.RunInputEdit(() => this.Undo());
+    private void Undo_Click(object sender, RoutedEventArgs args)
+    {
+        this.RunInputEdit(() => this.Undo());
+    }
 
-    private void Redo_Click(object sender, RoutedEventArgs args) => this.RunInputEdit(() => this.Redo());
+    private void Redo_Click(object sender, RoutedEventArgs args)
+    {
+        this.RunInputEdit(() => this.Redo());
+    }
 
     private void RunInputEdit(Action edit)
     {
@@ -587,7 +631,12 @@ public partial class HexEditor
     internal async Task PasteFromInputAsync(Func<Task<string?>> readText, bool overwrite)
     {
         var generation = this._templateGeneration;
-        bool IsCurrentTemplate() => this._templateReady && generation == this._templateGeneration;
+
+        bool IsCurrentTemplate()
+        {
+            return this._templateReady && generation == this._templateGeneration;
+        }
+
         try
         {
             await this.PasteAsync(readText, overwrite, IsCurrentTemplate);
@@ -598,17 +647,17 @@ public partial class HexEditor
         }
     }
 
-    /// <summary>Gets whether this view can undo an edit under its current editing restrictions.</summary>
-    public bool CanUndo => this._buffer.CanReplayHistory(redo: false);
-
-    /// <summary>Gets whether this view can redo an edit under its current editing restrictions.</summary>
-    public bool CanRedo => this._buffer.CanReplayHistory(redo: true);
-
     /// <summary>Undoes an edit through this view. Returns false when undo is unavailable or disallowed.</summary>
-    public bool Undo() => this.ReplayHistory(redo: false);
+    public bool Undo()
+    {
+        return this.ReplayHistory(redo: false);
+    }
 
     /// <summary>Redoes an edit through this view. Returns false when redo is unavailable or disallowed.</summary>
-    public bool Redo() => this.ReplayHistory(redo: true);
+    public bool Redo()
+    {
+        return this.ReplayHistory(redo: true);
+    }
 
     private bool ReplayHistory(bool redo)
     {
@@ -671,7 +720,10 @@ public partial class HexEditor
     }
 
     /// <summary>Pastes clipboard text in the active pane. Overwrite starts at the first selected byte and preserves the document length.</summary>
-    public Task PasteAsync(bool overwrite = false) => this.PasteAsync(ReadClipboardTextAsync, overwrite);
+    public Task PasteAsync(bool overwrite = false)
+    {
+        return this.PasteAsync(ReadClipboardTextAsync, overwrite);
+    }
 
     private static async Task<string?> ReadClipboardTextAsync()
     {
@@ -682,15 +734,21 @@ public partial class HexEditor
     internal async Task PasteAsync(Func<Task<string?>> readText, bool overwrite, Func<bool>? isInputCurrent = null)
     {
         var target = this._buffer.CapturePasteTarget();
-        if (!this.IsLoaded || !this.IsEnabled || target.Document is null || !this._buffer.CanWrite
-            || isInputCurrent?.Invoke() == false)
+        if (!this.IsLoaded || !this.IsEnabled || target.Document is null || !this._buffer.CanWrite || isInputCurrent?.Invoke() == false)
         {
             return;
         }
 
         var ascii = this._ascii;
-        bool CanApply() => this.IsLoaded && this.IsEnabled && ascii == this._ascii
-            && isInputCurrent?.Invoke() != false && target == this._buffer.CapturePasteTarget();
+
+        bool CanApply()
+        {
+            return this.IsLoaded
+                   && this.IsEnabled
+                   && ascii == this._ascii
+                   && isInputCurrent?.Invoke() != false
+                   && target == this._buffer.CapturePasteTarget();
+        }
 
         bool changed;
         HexEditorBuffer.PasteNotice? message;
@@ -752,9 +810,10 @@ public partial class HexEditor
         if (message is { } notice)
         {
             var key = notice.Kind.ToString();
-            this.ShowStatus(notice.Kind == HexEditorBuffer.PasteNoticeKind.PasteMaximumLength
-                ? WinUIResourceStrings.FormatDefault(key, notice.BytesPasted, notice.MaximumLength)
-                : WinUIResourceStrings.Get(key));
+            this.ShowStatus(
+                notice.Kind == HexEditorBuffer.PasteNoticeKind.PasteMaximumLength
+                    ? WinUIResourceStrings.FormatDefault(key, notice.BytesPasted, notice.MaximumLength)
+                    : WinUIResourceStrings.Get(key));
         }
     }
 
@@ -791,10 +850,15 @@ public partial class HexEditor
             this._editor.PublishEdit();
         }
 
-        protected override object GetPatternCore(PatternInterface patternInterface) =>
-            patternInterface == PatternInterface.Value ? this : base.GetPatternCore(patternInterface);
+        protected override object GetPatternCore(PatternInterface patternInterface)
+        {
+            return patternInterface == PatternInterface.Value ? this : base.GetPatternCore(patternInterface);
+        }
 
-        protected override string GetClassNameCore() => nameof(HexEditor);
+        protected override string GetClassNameCore()
+        {
+            return nameof(HexEditor);
+        }
 
         protected override string GetHelpTextCore()
         {
@@ -805,7 +869,9 @@ public partial class HexEditor
                 : help;
         }
 
-        protected override string GetLocalizedControlTypeCore() =>
-            WinUIResourceStrings.Get(this._editor.IsReadOnly ? "ViewerControlType" : "EditorControlType");
+        protected override string GetLocalizedControlTypeCore()
+        {
+            return WinUIResourceStrings.Get(this._editor.IsReadOnly ? "ViewerControlType" : "EditorControlType");
+        }
     }
 }

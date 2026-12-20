@@ -334,7 +334,9 @@ public partial class App
                     });
                 SizeInt32 pixels = raster.PixelSize;
                 Check(
-                    callbackOnUi && raster.IntrinsicSize == new Size(20, 10) && pixels is { Width: 301, Height: 151 }
+                    callbackOnUi
+                    && raster.IntrinsicSize == new Size(20, 10)
+                    && pixels is { Width: 301, Height: 151 }
                     && raster.Pixels.Length == pixels.Width * pixels.Height * 4,
                     "SVG rendering must measure on the UI thread and round the scaled layout size up to whole pixels.");
             }

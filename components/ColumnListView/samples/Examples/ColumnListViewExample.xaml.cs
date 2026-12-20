@@ -20,13 +20,12 @@ public sealed partial class ColumnListViewExample : Page
         this.InitializeComponent();
         string[] teams = ["Design", "Engineering", "Operations"];
         string[] statuses = ["Ready", "In progress", "Under review", "Planned"];
-        this._projects = Enumerable.Range(1, 150)
-            .Select(number => new ColumnListSampleItem(
-                $"Project {number:000}", teams[number % teams.Length], statuses[number % statuses.Length], number * 37 % 180))
-            .ToArray();
+        this._projects = Enumerable.Range(1, 150).Select(number => new ColumnListSampleItem(
+            $"Project {number:000}", teams[number % teams.Length], statuses[number % statuses.Length], number * 37 % 180)).ToArray();
 
         this.Projects.FindColumn("name")!.CellText = item => (item as ColumnListSampleItem)?.Name;
-        this.Projects.FindColumn("tasks")!.CellText = item => (item as ColumnListSampleItem)?.TaskCount.ToString(CultureInfo.CurrentCulture);
+        this.Projects.FindColumn("tasks")!.CellText
+            = item => (item as ColumnListSampleItem)?.TaskCount.ToString(CultureInfo.CurrentCulture);
         this.Projects.FindColumn("status")!.CellText = item => (item as ColumnListSampleItem)?.Status;
         this.Projects.ItemAutomationName = item => (item as ColumnListSampleItem)?.Name;
         this.Projects.SelectedItems = new ObservableCollection<object>();
@@ -47,9 +46,7 @@ public sealed partial class ColumnListViewExample : Page
         IOrderedEnumerable<ColumnListSampleItem> sorted;
         if (columnId == "tasks")
         {
-            sorted = descending
-                ? this._projects.OrderByDescending(item => item.TaskCount)
-                : this._projects.OrderBy(item => item.TaskCount);
+            sorted = descending ? this._projects.OrderByDescending(item => item.TaskCount) : this._projects.OrderBy(item => item.TaskCount);
         }
         else
         {

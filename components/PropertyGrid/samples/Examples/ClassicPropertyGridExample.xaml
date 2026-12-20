@@ -2,8 +2,8 @@
     x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.ClassicPropertyGridExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:JPSoftworks.DesktopToolkit.Controls.Samples"
-    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"
+    xmlns:local="using:JPSoftworks.DesktopToolkit.Controls.Samples">
     <Grid
         x:Name="SampleLayout"
         RowDefinitions="Auto,Auto"

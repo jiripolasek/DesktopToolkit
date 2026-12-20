@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.ColumnListViewExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -67,11 +67,11 @@
                         Id="tasks"
                         Sortable="True" />
                     <controls:ListColumn
+                        MinWidth="100"
                         CellAlignment="Center"
                         Header="Status"
                         HeaderAlignment="Left"
                         Id="status"
-                        MinWidth="100"
                         Sortable="True" />
                 </controls:ColumnListView.Columns>
             </controls:ColumnListView>

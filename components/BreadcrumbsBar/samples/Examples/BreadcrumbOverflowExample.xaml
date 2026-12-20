@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.BreadcrumbOverflowExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -20,6 +20,9 @@
             Maximum="840"
             Minimum="120"
             Value="320" />
-        <TextBlock x:Name="Result" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
+        <TextBlock
+            x:Name="Result"
+            AutomationProperties.LiveSetting="Polite"
+            TextWrapping="Wrap" />
     </StackPanel>
 </Page>

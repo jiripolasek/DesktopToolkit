@@ -50,7 +50,10 @@ internal static class ChartColorGenerator
         return new ChartColorSet(light, dark);
     }
 
-    internal static double Luminance(Color color) => 0.2126 * ToLinear(color.R) + 0.7152 * ToLinear(color.G) + 0.0722 * ToLinear(color.B);
+    internal static double Luminance(Color color)
+    {
+        return 0.2126 * ToLinear(color.R) + 0.7152 * ToLinear(color.G) + 0.0722 * ToLinear(color.B);
+    }
 
     // Oklab conversion matrices from https://bottosson.github.io/posts/oklab/.
     private static (double Hue, double Chroma) ToHueChroma(Color color)

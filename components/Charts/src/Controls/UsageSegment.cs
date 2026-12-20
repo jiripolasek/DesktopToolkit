@@ -28,20 +28,14 @@ public sealed partial class UsageSegment : DependencyObject, IInlineChartElement
 
     /// <summary>Identifies the <see cref="Appearance"/> dependency property.</summary>
     public static readonly DependencyProperty AppearanceProperty = DependencyProperty.Register(
-        nameof(Appearance), typeof(ChartAppearance), typeof(UsageSegment), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+        nameof(Appearance), typeof(ChartAppearance), typeof(UsageSegment),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Gets or sets the series name for the legend and inspection.</summary>
     public string? Title
     {
         get => (string?)this.GetValue(TitleProperty);
         set => this.SetValue(TitleProperty, value);
-    }
-
-    /// <summary>Gets or sets the stable key.</summary>
-    public string? Key
-    {
-        get => (string?)this.GetValue(KeyProperty);
-        set => this.SetValue(KeyProperty, value);
     }
 
     /// <summary>Gets or sets the nonnegative contribution.</summary>
@@ -64,6 +58,13 @@ public sealed partial class UsageSegment : DependencyObject, IInlineChartElement
     {
         get => (ChartAppearance?)this.GetValue(AppearanceProperty);
         set => this.SetValue(AppearanceProperty, value);
+    }
+
+    /// <summary>Gets or sets the stable key.</summary>
+    public string? Key
+    {
+        get => (string?)this.GetValue(KeyProperty);
+        set => this.SetValue(KeyProperty, value);
     }
 
     Action<InlineChange>? IInlineChartElement.Changed { get; set; }

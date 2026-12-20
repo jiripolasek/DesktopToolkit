@@ -259,6 +259,7 @@ public partial class App
         var box = layout.Boxes.Single();
         const int height = 120;
         using var target = new CanvasRenderTarget(box.Layout.Device, (float)view.ActualWidth, height, 96);
+
         void Draw(double scroll, CanvasSelection selection = default)
         {
             using var drawing = target.CreateDrawingSession();
@@ -304,6 +305,7 @@ public partial class App
             var second = boxes[1].EmojiLines!;
             Check(ReferenceEquals(first, boxes[2].EmojiLines), "Identical paragraphs should share their shape.");
             using var target = new CanvasRenderTarget(boxes[0].Layout.Device, width, height, 96);
+
             void Draw(double scroll)
             {
                 using var drawing = target.CreateDrawingSession();
@@ -332,6 +334,7 @@ public partial class App
         const string text = "same \U0001F30D";
         const string sample = $"{text}  \n**{text}**  \n_{text}_  \n~~{text}~~  \n<ins>{text}</ins>  \n`{text}`  \n";
         const int height = 160;
+
         byte[] Draw(int repeats, CanvasSelection selection)
         {
             view.LoadSource(string.Concat(Enumerable.Repeat(sample, repeats)) + "end");

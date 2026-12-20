@@ -302,13 +302,21 @@ public sealed partial class MarkdownEditor
             0, point.Y + 20 + size.Height <= this._scroll.ViewportHeight ? point.Y + 20 : point.Y - size.Height - 8);
     }
 
-    internal InputSystemCursorShape? CursorAt(Point point, bool followLinks) => this.CursorAt(point, followLinks, out _);
+    internal InputSystemCursorShape? CursorAt(Point point, bool followLinks)
+    {
+        return this.CursorAt(point, followLinks, out _);
+    }
 
     internal InputSystemCursorShape? CursorAt(Point point, bool followLinks, out MarkdownCanvasLayout.LinkHover? hover)
-        => this.CursorAt(point, followLinks, out hover, out _);
+    {
+        return this.CursorAt(point, followLinks, out hover, out _);
+    }
 
     private InputSystemCursorShape? CursorAt(
-        Point point, bool followLinks, out MarkdownCanvasLayout.LinkHover? hover, out CanvasMarkup hint)
+        Point point,
+        bool followLinks,
+        out MarkdownCanvasLayout.LinkHover? hover,
+        out CanvasMarkup hint)
     {
         hover = null;
         hint = default;
@@ -731,25 +739,28 @@ public sealed partial class MarkdownEditor
         var actionBox = layout.BoxFor(actionPart);
         var linkPosition = keyboard ? actionOffset - (trailing ? 1 : 0) : layout.CharacterAt(actionBox, point)?.Position;
         var link = !actionBox.IsReplacement && linkPosition is { } position ? LinkMarkupAt(actionPart, position, false) : default;
-        if (keyboard && !selected.Empty && !actionBox.IsReplacement
+        if (keyboard
+            && !selected.Empty
+            && !actionBox.IsReplacement
             && LinkMarkupAt(actionPart, selected.Start, false) is { End: > 0 } selectedLink
-            && selectedLink.Start + actionPart.Start == selected.Start && selectedLink.End + actionPart.Start == selected.End)
+            && selectedLink.Start + actionPart.Start == selected.Start
+            && selectedLink.End + actionPart.Start == selected.End)
         {
             link = selectedLink;
         }
 
         if (link.ActivationAddress is { } address)
         {
-            Command("CanvasOpenLink", true, () =>
-            {
-                if (menuDocument == this.Session.Document)
-                {
-                    this.OpenLink(link);
-                }
-            });
             Command(
-                "CanvasCopyAddress", this.Configuration?.ResourceTransfer?.Contains(address) != true,
-                () =>
+                "CanvasOpenLink", true, () =>
+                {
+                    if (menuDocument == this.Session.Document)
+                    {
+                        this.OpenLink(link);
+                    }
+                });
+            Command(
+                "CanvasCopyAddress", this.Configuration?.ResourceTransfer?.Contains(address) != true, () =>
                 {
                     if (this.Configuration?.ResourceTransfer?.Contains(address) != true)
                     {
@@ -957,7 +968,9 @@ public sealed partial class MarkdownEditor
         }
 
         this._input.Focus(FocusState.Pointer);
-        if (this.IsReadOnly && hit.Part.IsSummary && box.Bounds.Contains(point)
+        if (this.IsReadOnly
+            && hit.Part.IsSummary
+            && box.Bounds.Contains(point)
             && LinkMarkupAt(hit.Part, hit.Position, hit.Trailing).ActivationAddress is null)
         {
             var disclosure = hit.Part.Disclosure!;
@@ -1352,9 +1365,15 @@ public sealed partial class MarkdownEditor
 
         var layout = this._layout;
         var document = this.Session.Document;
-        bool IsCurrent() => this._layout == layout && this.Session.Document == document
-            && this.Configuration == configuration && configuration.AddLinkContextMenuItems == addLinkItems
-            && configuration.AddTokenContextMenuItems == addTokenItems;
+
+        bool IsCurrent()
+        {
+            return this._layout == layout
+                   && this.Session.Document == document
+                   && this.Configuration == configuration
+                   && configuration.AddLinkContextMenuItems == addLinkItems
+                   && configuration.AddTokenContextMenuItems == addTokenItems;
+        }
 
         try
         {
@@ -1368,8 +1387,9 @@ public sealed partial class MarkdownEditor
 
                 addTokenItems!(new(link, document.Source), customItems);
             }
-            else if (MarkdownMedia.LinkRequest(link.Address!, this.DocumentUri, configuration, this.Recovery, this.ResourceOwnerId)
-                     is { } request && IsCurrent())
+            else if (MarkdownMedia.LinkRequest(link.Address!, this.DocumentUri, configuration, this.Recovery, this.ResourceOwnerId) is
+                         { } request
+                     && IsCurrent())
             {
                 addLinkItems!(request, part.LinkLabel(link), customItems);
             }
@@ -1386,7 +1406,9 @@ public sealed partial class MarkdownEditor
         }
         catch (Exception error) when (MarkdownRecoveryLog.CanRecover(error))
         {
-            var operation = link.Token is null ? nameof(configuration.AddLinkContextMenuItems) : nameof(configuration.AddTokenContextMenuItems);
+            var operation = link.Token is null
+                ? nameof(configuration.AddLinkContextMenuItems)
+                : nameof(configuration.AddTokenContextMenuItems);
             this.Recovery.Report(MarkdownFailureStage.Host, operation, MarkdownRecovery.Skipped, error);
         }
     }
@@ -1394,8 +1416,10 @@ public sealed partial class MarkdownEditor
     private bool CanUseToken(CanvasMarkup link, MarkdownConfiguration configuration)
     {
         return configuration.ResourceTransfer is not { } transfer
-            || (link.TokenTarget is not { } target || transfer.CanRead(this.ResourceOwnerId, target))
-            && (link.LinkAddress is not { } original || original == link.TokenTarget || transfer.CanRead(this.ResourceOwnerId, original));
+               || (link.TokenTarget is not { } target || transfer.CanRead(this.ResourceOwnerId, target))
+               && (link.LinkAddress is not { } original
+                   || original == link.TokenTarget
+                   || transfer.CanRead(this.ResourceOwnerId, original));
     }
 
     internal void OpenLink(CanvasMarkup link)
@@ -1408,9 +1432,12 @@ public sealed partial class MarkdownEditor
         if (link.Token is not null && this.Configuration is { } configuration)
         {
             var document = this.Session.Document;
-            if (!this.CanUseToken(link, configuration) || this.Session.Document != document || this.Configuration != configuration
+            if (!this.CanUseToken(link, configuration)
+                || this.Session.Document != document
+                || this.Configuration != configuration
                 || configuration.InvokeToken(link, document.Source, this.Recovery)
-                || this.Session.Document != document || this.Configuration != configuration)
+                || this.Session.Document != document
+                || this.Configuration != configuration)
             {
                 return;
             }
@@ -1821,7 +1848,8 @@ public sealed partial class MarkdownEditor
                     this._preferredX = preferredX + (layout.ScrolledCode(page.Part)?.CodeOffset ?? 0);
                     next = page.Position;
                     this._trailing = page.Trailing;
-                    var offset = Math.Clamp(this.ScrollOffset + (key == VirtualKey.PageDown ? distance : -distance), 0, this._scroll.ScrollableHeight);
+                    var offset = Math.Clamp(
+                        this.ScrollOffset + (key == VirtualKey.PageDown ? distance : -distance), 0, this._scroll.ScrollableHeight);
                     if (this._viewerScrollHost is null || Math.Abs(offset - this.ScrollOffset) >= .5)
                     {
                         this.ChangeScrollOffset(offset);

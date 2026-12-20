@@ -15,15 +15,25 @@ namespace JPSoftworks.DesktopToolkit.Controls.Samples;
 public sealed record DialogFindOptions
 {
     public string Query { get; set; } = string.Empty;
+
     public int ScopeIndex { get; set; }
+
     public bool KeyNames { get; set; } = true;
+
     public bool ValueNames { get; set; } = true;
+
     public bool ValueData { get; set; } = true;
+
     public bool Notes { get; set; }
+
     public bool WholeString { get; set; }
+
     public bool MatchCase { get; set; }
+
     public string ValueTypes { get; set; } = string.Empty;
+
     public int ActivityIndex { get; set; }
+
     public int ModifiedIndex { get; set; }
 }
 
@@ -77,9 +87,7 @@ public sealed partial class DialogFindExample : Page
     private void UpdateScope()
     {
         var scope = this._options.ScopeIndex == 0 ? "Current key and subkeys" : "All hives on this computer";
-        this.ScopeSummary.Text = string.IsNullOrWhiteSpace(this._options.Query)
-            ? scope
-            : $"{scope} - {this._options.Query.Trim()}";
+        this.ScopeSummary.Text = string.IsNullOrWhiteSpace(this._options.Query) ? scope : $"{scope} - {this._options.Query.Trim()}";
     }
 
     private void SetControlsEnabled(bool enabled)

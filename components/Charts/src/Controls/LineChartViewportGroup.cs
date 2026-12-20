@@ -161,7 +161,9 @@ public sealed partial class LineChartViewportGroup : DependencyObject
             }
         }
 
-        if (this._visibilityChanged && this._requestedViewport is { } window && !window.FitsWithin(extent)
+        if (this._visibilityChanged
+            && this._requestedViewport is { } window
+            && !window.FitsWithin(extent)
             && !charts.Any(chart => chart.Viewport == window))
         {
             this._requestedViewport = null;

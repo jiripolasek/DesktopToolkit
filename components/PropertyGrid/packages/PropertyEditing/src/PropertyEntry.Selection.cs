@@ -223,8 +223,7 @@ public sealed partial class PropertyEntry
                 root,
                 new PropertyValueChangedEventArgs(root, before, root.Value)
                 {
-                    OldValueWasMixed = wasMixed,
-                    NewValueIsMixed = root.HasMixedValue
+                    OldValueWasMixed = wasMixed, NewValueIsMixed = root.HasMixedValue
                 });
             root.RecordEdit(actual);
         }

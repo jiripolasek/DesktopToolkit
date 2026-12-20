@@ -63,10 +63,16 @@ public sealed partial class ColumnListView
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
-    private Style? GetStyle(DependencyProperty property) => (Style?)this.GetValue(property);
+    private Style? GetStyle(DependencyProperty property)
+    {
+        return (Style?)this.GetValue(property);
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
-    private Style GetDefaultStyle(string key) => (Style)this.Resources[key];
+    private Style GetDefaultStyle(string key)
+    {
+        return (Style)this.Resources[key];
+    }
 
     private void UpdateStyles()
     {

@@ -13,12 +13,20 @@ public sealed class ChartSeriesVisibilityChangedEventArgs : EventArgs
     /// <summary>Gets the hidden source indices in order in the current data snapshot.</summary>
     public IReadOnlyList<int> HiddenIndices { get; }
 
-    internal ChartSeriesVisibilityChangedEventArgs(int[] hiddenIndices) => this.HiddenIndices = Array.AsReadOnly(hiddenIndices);
+    internal ChartSeriesVisibilityChangedEventArgs(int[] hiddenIndices)
+    {
+        this.HiddenIndices = Array.AsReadOnly(hiddenIndices);
+    }
 }
 
 /// <summary>Observes visibility changes local to one bar, line or scatter chart.</summary>
 public sealed class ChartSeriesVisibilityModel
 {
+    /// <summary>Raised after a visibility change, a reset of remembered keys or a change to the hidden indices on refresh.</summary>
+    public event EventHandler<ChartSeriesVisibilityChangedEventArgs>? VisibilityChanged;
+
+    internal event EventHandler<ChartSeriesVisibilityChangedEventArgs>? OwnerChanged;
+
     private ChartChangeQueue<ChartSeriesVisibilityChangedEventArgs>? _changes;
 
     internal HashSet<(string? Key, int Index)> Hidden { get; } = [];
@@ -26,11 +34,6 @@ public sealed class ChartSeriesVisibilityModel
     internal ChartSeriesVisibilityModel()
     {
     }
-
-    /// <summary>Raised after a visibility change, a reset of remembered keys or a change to the hidden indices on refresh.</summary>
-    public event EventHandler<ChartSeriesVisibilityChangedEventArgs>? VisibilityChanged;
-
-    internal event EventHandler<ChartSeriesVisibilityChangedEventArgs>? OwnerChanged;
 
     internal void NotifyChanged(Control chart)
     {
@@ -83,8 +86,10 @@ public sealed class ChartSeriesVisibilityModel
         return Enumerable.Range(0, count).Where(index => this.Hidden.Contains(Identity(data, index))).ToArray();
     }
 
-    internal static (string?, int) Identity(object? data, int index) =>
-        ChartDataPoint.SeriesKeyAt(data, index) is { } key ? (key, -1) : (null, index);
+    internal static (string?, int) Identity(object? data, int index)
+    {
+        return ChartDataPoint.SeriesKeyAt(data, index) is { } key ? (key, -1) : (null, index);
+    }
 }
 
 /// <summary>Controls visibility in a chart view without mutating the data shared with another view.</summary>
@@ -93,21 +98,34 @@ public static class ChartSeriesVisibility
     /// <summary>Identifies the opt-in legend toggle behavior.</summary>
     public static readonly DependencyProperty LegendTapActionProperty = DependencyProperty.RegisterAttached(
         "LegendTapAction", typeof(ChartLegendTapAction), typeof(ChartSeriesVisibility),
-        ChartProperty.Metadata(ChartLegendTapAction.Auto, static chart => chart is CartesianChartBase ? CartesianChartBase.LegendTapActionProperty : null));
+        ChartProperty.Metadata(
+            ChartLegendTapAction.Auto, static chart => chart is CartesianChartBase ? CartesianChartBase.LegendTapActionProperty : null));
 
     /// <summary>Gets the action for tapping a legend entry.</summary>
-    public static ChartLegendTapAction GetLegendTapAction(DependencyObject chart) => (ChartLegendTapAction)chart.GetValue(LegendTapActionProperty);
+    public static ChartLegendTapAction GetLegendTapAction(DependencyObject chart)
+    {
+        return (ChartLegendTapAction)chart.GetValue(LegendTapActionProperty);
+    }
 
     /// <summary>Sets the legend action for a Cartesian chart.</summary>
-    public static void SetLegendTapAction(DependencyObject chart, ChartLegendTapAction value) => chart.SetValue(LegendTapActionProperty, value);
+    public static void SetLegendTapAction(DependencyObject chart, ChartLegendTapAction value)
+    {
+        chart.SetValue(LegendTapActionProperty, value);
+    }
 
     /// <summary>Gets the model for observing visibility changes in this view.</summary>
-    public static ChartSeriesVisibilityModel GetModel(Control chart) =>
-        SupportsVisibility(chart) ? ChartLegendSource.For(chart).Visibility
+    public static ChartSeriesVisibilityModel GetModel(Control chart)
+    {
+        return SupportsVisibility(chart)
+            ? ChartLegendSource.For(chart).Visibility
             : throw new ArgumentException("Expected a bar, line or scatter chart.", nameof(chart));
+    }
 
     /// <summary>Gets hidden source indices in the current snapshot.</summary>
-    public static IReadOnlyList<int> GetHiddenIndices(Control chart) => GetModel(chart).GetHiddenIndices(ChartSelection.Data(chart));
+    public static IReadOnlyList<int> GetHiddenIndices(Control chart)
+    {
+        return GetModel(chart).GetHiddenIndices(ChartSelection.Data(chart));
+    }
 
     /// <summary>Restores all series, including keys absent from the current snapshot. Returns false for unsupported charts.</summary>
     public static bool ShowAll(Control chart)
@@ -130,11 +148,16 @@ public static class ChartSeriesVisibility
         return true;
     }
 
-    internal static bool SupportsVisibility(Control chart) => chart is CartesianChartBase;
+    internal static bool SupportsVisibility(Control chart)
+    {
+        return chart is CartesianChartBase;
+    }
 
     /// <summary>Gets current visibility. Unsupported charts and invalid indices return false.</summary>
-    public static bool IsVisible(Control chart, int index) =>
-        SupportsVisibility(chart) && (uint)index < (uint)ChartSelection.Count(chart) && IsNotHidden(chart, index);
+    public static bool IsVisible(Control chart, int index)
+    {
+        return SupportsVisibility(chart) && (uint)index < (uint)ChartSelection.Count(chart) && IsNotHidden(chart, index);
+    }
 
     internal static bool IsNotHidden(Control chart, int index)
     {
@@ -211,6 +234,8 @@ public static class ChartSeriesVisibility
         GetModel(chart).NotifyChanged(chart);
     }
 
-    internal static int[] VisibleIndices(Control chart, int count) =>
-        Enumerable.Range(0, count).Where(index => IsNotHidden(chart, index)).ToArray();
+    internal static int[] VisibleIndices(Control chart, int count)
+    {
+        return Enumerable.Range(0, count).Where(index => IsNotHidden(chart, index)).ToArray();
+    }
 }

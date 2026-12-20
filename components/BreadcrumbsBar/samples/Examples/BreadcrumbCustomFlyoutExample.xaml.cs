@@ -3,8 +3,8 @@
 // ------------------------------------------------------------
 
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace JPSoftworks.DesktopToolkit.Controls.Samples;
@@ -55,8 +55,7 @@ public sealed partial class BreadcrumbCustomFlyoutExample : Page
 
             var pin = new ToggleButton
             {
-                Content = new FontIcon { Glyph = "\uE718", FontSize = 14 },
-                IsChecked = this._pinned.Contains(workspace),
+                Content = new FontIcon { Glyph = "\uE718", FontSize = 14 }, IsChecked = this._pinned.Contains(workspace),
             };
             AutomationProperties.SetName(pin, $"Pin {workspace.Label}");
             ToolTipService.SetToolTip(pin, "Show first when the picker opens");

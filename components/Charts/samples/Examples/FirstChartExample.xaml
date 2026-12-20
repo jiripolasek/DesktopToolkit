@@ -1,9 +1,12 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.FirstChartExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
-    <charts:BarChart Height="210" AutomationProperties.Name="Daily orders" ShowLegend="False">
+    <charts:BarChart
+        Height="210"
+        AutomationProperties.Name="Daily orders"
+        ShowLegend="False">
         <charts:BarSeries Title="Orders">
             <charts:BarItem Label="Mon" Value="36" />
             <charts:BarItem Label="Tue" Value="58" />

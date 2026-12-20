@@ -12,8 +12,7 @@ public sealed partial class SearchableItemsFlyoutExample : Page
 {
     public SearchableFlyoutStrings MenuStrings { get; } = new()
     {
-        CommandCountFormat = "Results: {0:N0} of {1:N0}",
-        MatchingCommandCountFormat = "Results: {0:N0}",
+        CommandCountFormat = "Results: {0:N0} of {1:N0}", MatchingCommandCountFormat = "Results: {0:N0}",
     };
 
     public SearchableItemsFlyoutExample()

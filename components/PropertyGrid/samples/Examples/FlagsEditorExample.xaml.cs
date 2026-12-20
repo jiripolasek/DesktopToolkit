@@ -30,8 +30,6 @@ public enum MetadataFields
 [GeneratePropertySheet(nameof(Fields))]
 public sealed partial class MetadataOptions : INotifyPropertyChanged
 {
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     public MetadataFields Fields
     {
         get;
@@ -49,4 +47,6 @@ public sealed partial class MetadataOptions : INotifyPropertyChanged
     } = MetadataFields.Title;
 
     public string Selection => $"Included metadata: {this.Fields}";
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 }

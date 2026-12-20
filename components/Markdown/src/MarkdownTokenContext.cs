@@ -52,16 +52,19 @@ public sealed class MarkdownTokenInvokedEventArgs : EventArgs
     /// <summary>Gets or sets whether to suppress link resolution and navigation.</summary>
     public bool Handled { get; set; }
 
-    internal MarkdownTokenInvokedEventArgs(MarkdownTokenContext context) => this.Context = context;
+    internal MarkdownTokenInvokedEventArgs(MarkdownTokenContext context)
+    {
+        this.Context = context;
+    }
 }
 
 public sealed partial class MarkdownConfiguration
 {
-    private Action<MarkdownTokenContext, IList<MenuFlyoutItemBase>>? _addTokenContextMenuItems;
-
     /// <summary>Occurs when a user invokes an actionable token in either control.</summary>
     /// <remarks>Validate untrusted destinations before acting. Set Handled to prevent normal link handling.</remarks>
     public event EventHandler<MarkdownTokenInvokedEventArgs>? TokenInvoked;
+
+    private Action<MarkdownTokenContext, IList<MenuFlyoutItemBase>>? _addTokenContextMenuItems;
 
     /// <summary>Appends host commands to the context menu of an active or passive token in either control.</summary>
     public Action<MarkdownTokenContext, IList<MenuFlyoutItemBase>>? AddTokenContextMenuItems

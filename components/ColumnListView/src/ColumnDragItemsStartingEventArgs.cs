@@ -9,13 +9,6 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 /// <summary>Provides the rows and data package for a <see cref="ColumnListView.DragItemsStarting" /> event.</summary>
 public sealed class ColumnDragItemsStartingEventArgs : EventArgs
 {
-    internal ColumnDragItemsStartingEventArgs(IReadOnlyList<object> items, DataPackage data, DataPackageOperation allowedOperations)
-    {
-        this.Items = items;
-        this.Data = data;
-        this.AllowedOperations = allowedOperations;
-    }
-
     /// <summary>Gets a snapshot of the items being dragged.</summary>
     public IReadOnlyList<object> Items { get; }
 
@@ -27,4 +20,11 @@ public sealed class ColumnDragItemsStartingEventArgs : EventArgs
 
     /// <summary>Gets or sets whether to cancel the drag.</summary>
     public bool Cancel { get; set; }
+
+    internal ColumnDragItemsStartingEventArgs(IReadOnlyList<object> items, DataPackage data, DataPackageOperation allowedOperations)
+    {
+        this.Items = items;
+        this.Data = data;
+        this.AllowedOperations = allowedOperations;
+    }
 }

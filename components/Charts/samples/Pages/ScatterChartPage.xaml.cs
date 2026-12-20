@@ -47,9 +47,13 @@ public sealed partial class ScatterChartPage : Page
                 this.LabelsPreview.LabelMode = (ChartLabelMode)this.LabelModeBox.SelectedIndex;
             }
         };
-        ChartLabelPosition[] positions = [ChartLabelPosition.Auto, ChartLabelPosition.Above, ChartLabelPosition.Below,
-            ChartLabelPosition.Center, ChartLabelPosition.Left, ChartLabelPosition.Right];
-        this.LabelPositionBox.ItemsSource = ChartSampleOptions.Names("OptionAuto", "OptionAbove", "OptionBelow", "OptionCenter", "OptionLeft", "OptionRight");
+        ChartLabelPosition[] positions =
+        [
+            ChartLabelPosition.Auto, ChartLabelPosition.Above, ChartLabelPosition.Below,
+            ChartLabelPosition.Center, ChartLabelPosition.Left, ChartLabelPosition.Right
+        ];
+        this.LabelPositionBox.ItemsSource = ChartSampleOptions.Names(
+            "OptionAuto", "OptionAbove", "OptionBelow", "OptionCenter", "OptionLeft", "OptionRight");
         this.LabelPositionBox.SelectedIndex = Array.IndexOf(positions, this.LabelsPreview.LabelPosition);
         this.LabelPositionBox.SelectionChanged += (_, _) =>
         {
@@ -60,7 +64,8 @@ public sealed partial class ScatterChartPage : Page
         };
         this.Requests.ViewportChanged += (_, _) =>
         {
-            this.ZoomOutButton.IsEnabled = this.PanLeftButton.IsEnabled = this.PanRightButton.IsEnabled = this.Requests.VisibleViewport is not null;
+            this.ZoomOutButton.IsEnabled = this.PanLeftButton.IsEnabled
+                = this.PanRightButton.IsEnabled = this.Requests.VisibleViewport is not null;
         };
         this.DragBox.SelectionChanged += this.OnDragChanged;
         this.Requests.RegisterPropertyChangedCallback(ChartBase.SelectionModeProperty, this.OnSelectionOptionChanged);
@@ -70,8 +75,11 @@ public sealed partial class ScatterChartPage : Page
             var items = this.Requests.SelectedItems;
             var values = items.Where(item => item.Point is not null).Select(item => item.Point!.Context.Value).ToArray();
             this.PointCount.Text = values.Length > 0
-                ? $"{values.Length} selected, {values.Min():0}-{values.Max():0} ms\n{values.Count(value => value > 80)} over 80 ms"
-                : items.Count == 0 ? "No selection" : $"{items.Count} selected";
+                ?
+                $"{values.Length} selected, {values.Min():0}-{values.Max():0} ms\n{values.Count(value => value > 80)} over 80 ms"
+                : items.Count == 0
+                    ? "No selection"
+                    : $"{items.Count} selected";
         };
         this.RequestExample.Xaml = """
                                    <StackPanel Spacing="12">
@@ -170,9 +178,7 @@ public sealed partial class ScatterChartPage : Page
     private void OnMarkerChanged(object sender, RoutedEventArgs args)
     {
         var outline = new ChartAppearance { FillMode = ChartFillMode.OutlineOnly, StrokeThickness = 2 };
-        this.Requests.AppearanceSelector = this.OutlineCached.IsChecked == true
-            ? point => point.SeriesIndex == 0 ? outline : null
-            : null;
+        this.Requests.AppearanceSelector = this.OutlineCached.IsChecked == true ? point => point.SeriesIndex == 0 ? outline : null : null;
     }
 
     private void OnDragChanged(object sender, SelectionChangedEventArgs args)
@@ -198,13 +204,25 @@ public sealed partial class ScatterChartPage : Page
         }
     }
 
-    private void OnZoomIn(object sender, RoutedEventArgs args) => this.Requests.ZoomBy(2);
+    private void OnZoomIn(object sender, RoutedEventArgs args)
+    {
+        this.Requests.ZoomBy(2);
+    }
 
-    private void OnZoomOut(object sender, RoutedEventArgs args) => this.Requests.ZoomBy(0.5);
+    private void OnZoomOut(object sender, RoutedEventArgs args)
+    {
+        this.Requests.ZoomBy(0.5);
+    }
 
-    private void OnPanLeft(object sender, RoutedEventArgs args) => this.Requests.PanBy(-0.25, 0);
+    private void OnPanLeft(object sender, RoutedEventArgs args)
+    {
+        this.Requests.PanBy(-0.25, 0);
+    }
 
-    private void OnPanRight(object sender, RoutedEventArgs args) => this.Requests.PanBy(0.25, 0);
+    private void OnPanRight(object sender, RoutedEventArgs args)
+    {
+        this.Requests.PanBy(0.25, 0);
+    }
 
     private void OnReset(object sender, RoutedEventArgs args)
     {

@@ -25,9 +25,10 @@ public sealed partial class ColumnListView
     /// <remarks>When a row is detached or re-bound, the notification is dispatched after the row update.</remarks>
     public event EventHandler<ColumnEditEndedEventArgs>? EditEnded;
 
+    private const int PendingEditAttemptLimit = 12;
+
     /// <summary>Matches the default Windows double-click time; a second click sooner than this is a double-click.</summary>
     private static readonly TimeSpan SlowClickDelay = TimeSpan.FromMilliseconds(500);
-    private const int PendingEditAttemptLimit = 12;
 
     private EditSession? _edit;
     private EditSession? _committingEdit;
@@ -73,12 +74,13 @@ public sealed partial class ColumnListView
             return false;
         }
 
-        bool CanEditColumn(ListColumn? candidate) =>
-            candidate is { IsEditable: true } && this.CanEditItem?.Invoke(item, candidate.Id) != false;
+        bool CanEditColumn(ListColumn? candidate)
+        {
+            return candidate is { IsEditable: true } && this.CanEditItem?.Invoke(item, candidate.Id) != false;
+        }
 
-        var column = columnId is null
-            ? this._layout.Visible.Select(state => this.FindColumn(state.Id)).FirstOrDefault(CanEditColumn)
-            : this.IsColumnVisible(columnId) ? this.FindColumn(columnId) : null;
+        var column = columnId is null ? this._layout.Visible.Select(state => this.FindColumn(state.Id)).FirstOrDefault(CanEditColumn) :
+            this.IsColumnVisible(columnId) ? this.FindColumn(columnId) : null;
         if (column is null || (columnId is not null && !CanEditColumn(column)))
         {
             return false;
@@ -110,9 +112,14 @@ public sealed partial class ColumnListView
 
     private void OpenPendingEdit(DispatcherQueueTimer timer, object state)
     {
-        if (this._edit is not null || this._pendingEdit is not { } pending || pending.Attempts++ >= PendingEditAttemptLimit
-            || !this.ShowColumns || !this.Items.IsLoaded || !this.IsColumnVisible(pending.Column.Id)
-            || !ReferenceEquals(this.FindColumn(pending.Column.Id), pending.Column) || this.FindItemIndex(pending.Item) < 0)
+        if (this._edit is not null
+            || this._pendingEdit is not { } pending
+            || pending.Attempts++ >= PendingEditAttemptLimit
+            || !this.ShowColumns
+            || !this.Items.IsLoaded
+            || !this.IsColumnVisible(pending.Column.Id)
+            || !ReferenceEquals(this.FindColumn(pending.Column.Id), pending.Column)
+            || this.FindItemIndex(pending.Item) < 0)
         {
             this.StopPendingEdit();
             return;
@@ -248,8 +255,10 @@ public sealed partial class ColumnListView
         return index >= 0 ? this.Items.RowFor(index, item) : null;
     }
 
-    private static bool IsSameItem(object? current, object item) =>
-        ItemIdentityComparer.Instance.Equals(current, item);
+    private static bool IsSameItem(object? current, object item)
+    {
+        return ItemIdentityComparer.Instance.Equals(current, item);
+    }
 
     private void FinishEdit(EditSession edit, bool committed, bool deferNotification = false)
     {
@@ -431,7 +440,7 @@ public sealed partial class ColumnListView
         }
     }
 
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Microsoft.UI.Xaml.Controls.ListView))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ListView))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(TextBox))]
     private static ColumnRow? FindRow(DependencyObject? element)
     {

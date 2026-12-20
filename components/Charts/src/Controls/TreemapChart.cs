@@ -136,11 +136,12 @@ public sealed partial class TreemapChart : HierarchyChartBase
     public TreemapChart()
     {
         this.DefaultStyleKey = typeof(TreemapChart);
-        WinUIResourceStrings.ObserveChanges(this, () =>
-        {
-            this._inline?.RefreshLabel();
-            this._presenter?.Render();
-        });
+        WinUIResourceStrings.ObserveChanges(
+            this, () =>
+            {
+                this._inline?.RefreshLabel();
+                this._presenter?.Render();
+            });
         ChartPalette.RegisterCallbacks(this, this.OnAppearanceChanged);
         this.ActualThemeChanged += (_, _) => this._presenter?.Render();
         this.RegisterPropertyChangedCallback(ForegroundProperty, this.OnAppearanceChanged);
@@ -168,7 +169,8 @@ public sealed partial class TreemapChart : HierarchyChartBase
         if (this.GetTemplateChild(PlotPartName) is Canvas plot)
         {
             this._presenter = new HierarchyChartPresenter(
-                this, plot, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup, () => this.EffectiveData, () => this.ValueFormat,
+                this, plot, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup, () => this.EffectiveData,
+                () => this.ValueFormat,
                 (root, bounds, labelHeight) => TreemapTileLayout.Create(
                     root, bounds, Math.Clamp(this.MaxDepth, 1, 32), labelHeight + TreemapTileLayout.HeaderSpacing,
                     ResolveDimension(this.TileSpacing, DefaultTileSpacing), this.EffectiveBranchPadding,

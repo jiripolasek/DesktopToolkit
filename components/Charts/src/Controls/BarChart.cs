@@ -74,7 +74,8 @@ public sealed partial class BarChart : CartesianChartBase
 
     /// <summary>Identifies the <see cref="GridLineVisibility"/> dependency property.</summary>
     public static readonly DependencyProperty GridLineVisibilityProperty = DependencyProperty.Register(
-        nameof(GridLineVisibility), typeof(ChartGridLineVisibility), typeof(BarChart), new PropertyMetadata(ChartGridLineVisibility.Auto, OnPlotPropertyChanged));
+        nameof(GridLineVisibility), typeof(ChartGridLineVisibility), typeof(BarChart),
+        new PropertyMetadata(ChartGridLineVisibility.Auto, OnPlotPropertyChanged));
 
     /// <summary>Identifies the <see cref="CategoryAxis"/> dependency property.</summary>
     public static readonly DependencyProperty CategoryAxisProperty = DependencyProperty.Register(
@@ -87,6 +88,14 @@ public sealed partial class BarChart : CartesianChartBase
     /// <summary>Identifies the <see cref="ShowLegend"/> dependency property.</summary>
     public static readonly DependencyProperty ShowLegendProperty = DependencyProperty.Register(
         nameof(ShowLegend), typeof(bool), typeof(BarChart), new PropertyMetadata(true, OnPlotPropertyChanged));
+
+    /// <summary>Identifies the <see cref="ValueAxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty ValueAxisDefinitionProperty = DependencyProperty.Register(
+        nameof(ValueAxisDefinition), typeof(ChartAxis), typeof(BarChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
+    /// <summary>Identifies the <see cref="CategoryAxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty CategoryAxisDefinitionProperty = DependencyProperty.Register(
+        nameof(CategoryAxisDefinition), typeof(ChartAxis), typeof(BarChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
 
     private BarChartPresenter? _presenter;
 
@@ -178,10 +187,6 @@ public sealed partial class BarChart : CartesianChartBase
         set => this.SetValue(GridLineVisibilityProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="ValueAxisDefinition"/> dependency property.</summary>
-    public static readonly DependencyProperty ValueAxisDefinitionProperty = DependencyProperty.Register(
-        nameof(ValueAxisDefinition), typeof(ChartAxis), typeof(BarChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
-
     /// <summary>Bindable axis settings. When set, these take precedence over <see cref="ValueAxis"/>.</summary>
     public ChartAxis? ValueAxisDefinition
     {
@@ -190,10 +195,6 @@ public sealed partial class BarChart : CartesianChartBase
     }
 
     internal ChartAxisOptions? EffectiveValueAxis => this.ValueAxisDefinition?.Snapshot ?? this.ValueAxis;
-
-    /// <summary>Identifies the <see cref="CategoryAxisDefinition"/> dependency property.</summary>
-    public static readonly DependencyProperty CategoryAxisDefinitionProperty = DependencyProperty.Register(
-        nameof(CategoryAxisDefinition), typeof(ChartAxis), typeof(BarChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
 
     /// <summary>Bindable axis settings. When set, these take precedence over <see cref="CategoryAxis"/>.</summary>
     public ChartAxis? CategoryAxisDefinition
@@ -255,8 +256,8 @@ public sealed partial class BarChart : CartesianChartBase
         if (this.GetTemplateChild(PlotPartName) is Canvas plot)
         {
             this._presenter = new BarChartPresenter(
-                this, plot, this.GetTemplateChild(LegendPartName) as Panel, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup,
-                this.GetTemplateChild(DetailsPartName) as TextBlock);
+                this, plot, this.GetTemplateChild(LegendPartName) as Panel,
+                this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup, this.GetTemplateChild(DetailsPartName) as TextBlock);
             this._presenter.Render();
         }
     }

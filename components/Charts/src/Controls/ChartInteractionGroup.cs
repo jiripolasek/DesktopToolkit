@@ -10,6 +10,10 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Links charts by ordinal, case-sensitive source keys. Membership is weak.</summary>
 public sealed class ChartInteractionGroup
 {
+    /// <summary>Identifies the interaction group attached property.</summary>
+    public static readonly DependencyProperty GroupProperty = DependencyProperty.RegisterAttached(
+        "Group", typeof(ChartInteractionGroup), typeof(ChartInteractionGroup), new PropertyMetadata(null, OnChanged));
+
     private readonly List<WeakReference<Control>> _members = [];
     private bool _publishing;
     private ChartInteractionLinks _links = ChartInteractionLinks.Selection | ChartInteractionLinks.Highlight;
@@ -61,15 +65,19 @@ public sealed class ChartInteractionGroup
 
     internal bool LinkInspection => (this.Links & ChartInteractionLinks.Inspection) != 0;
 
-    /// <summary>Identifies the interaction group attached property.</summary>
-    public static readonly DependencyProperty GroupProperty = DependencyProperty.RegisterAttached(
-        "Group", typeof(ChartInteractionGroup), typeof(ChartInteractionGroup), new PropertyMetadata(null, OnChanged));
+    internal string? PreviewSeriesKey => this._highlightKey;
 
     /// <summary>Gets the chart's current group.</summary>
-    public static ChartInteractionGroup? GetGroup(Control chart) => (ChartInteractionGroup?)chart.GetValue(GroupProperty);
+    public static ChartInteractionGroup? GetGroup(Control chart)
+    {
+        return (ChartInteractionGroup?)chart.GetValue(GroupProperty);
+    }
 
     /// <summary>Joins the group or leaves it when the group is null.</summary>
-    public static void SetGroup(Control chart, ChartInteractionGroup? group) => chart.SetValue(GroupProperty, group);
+    public static void SetGroup(Control chart, ChartInteractionGroup? group)
+    {
+        chart.SetValue(GroupProperty, group);
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Control))]
     private static void OnChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -97,18 +105,21 @@ public sealed class ChartInteractionGroup
         }
 
         var source = ChartSelection.GetSelectedItems(chart);
-        group.Send(chart, target =>
-        {
-            var resolved = source.Select(item => Resolve(target, item)).OfType<ChartSelectionItem>().ToArray();
-            if (source.Count == 0 || source.Any(item => (item.Point?.Key ?? item.SeriesKey ?? item.CategoryKey) is not null))
+        group.Send(
+            chart, target =>
             {
-                ChartSelection.GetModel(target).Replace(target, resolved, ChartSelectionChangeReason.Linked);
-            }
-        });
+                var resolved = source.Select(item => Resolve(target, item)).OfType<ChartSelectionItem>().ToArray();
+                if (source.Count == 0 || source.Any(item => (item.Point?.Key ?? item.SeriesKey ?? item.CategoryKey) is not null))
+                {
+                    ChartSelection.GetModel(target).Replace(target, resolved, ChartSelectionChangeReason.Linked);
+                }
+            });
     }
 
-    internal static void PublishPreview(Control chart, ChartDataPoint? point, int series) =>
+    internal static void PublishPreview(Control chart, ChartDataPoint? point, int series)
+    {
         GetGroup(chart)?.Preview(chart, point, series);
+    }
 
     private void Preview(Control chart, ChartDataPoint? point, int series)
     {
@@ -117,8 +128,9 @@ public sealed class ChartInteractionGroup
             return;
         }
 
-        if (point is null && series < 0 && (this._previewSource is null
-            || !this._previewSource.TryGetTarget(out var owner) || owner != chart))
+        if (point is null
+            && series < 0
+            && (this._previewSource is null || !this._previewSource.TryGetTarget(out var owner) || owner != chart))
         {
             return;
         }
@@ -133,7 +145,8 @@ public sealed class ChartInteractionGroup
         }
 
         // Keep only source keys and lookup hints. A point can retain an entire snapshot.
-        this._highlightKey = series >= 0 ? ChartSelection.KeyAt(chart, series)
+        this._highlightKey = series >= 0
+            ? ChartSelection.KeyAt(chart, series)
             : point?.SourceKey ?? point?.SeriesKey ?? ChartSelection.KeyAt(chart, point?.SeriesIndex ?? -1);
         this._measurement = point?.GetIdentity() ?? default;
         this.SendPreview(chart);
@@ -141,12 +154,16 @@ public sealed class ChartInteractionGroup
 
     private void SendPreview(Control chart)
     {
-        this.Send(chart, target => ChartLegendSource.For(target).Interaction?.PreviewLinked(
-            this.LinkInspection ? this.ResolveInspection(target) : null, this.LinkHighlight ? this.ResolveHighlight(target) : -1));
+        this.Send(
+            chart,
+            target => ChartLegendSource.For(target).Interaction?.PreviewLinked(
+                this.LinkInspection ? this.ResolveInspection(target) : null, this.LinkHighlight ? this.ResolveHighlight(target) : -1));
     }
 
-    private int ResolveHighlight(Control chart) =>
-        this._highlightKey is { } key ? ChartSelection.FindSeries(chart, key) : -1;
+    private int ResolveHighlight(Control chart)
+    {
+        return this._highlightKey is { } key ? ChartSelection.FindSeries(chart, key) : -1;
+    }
 
     internal static ChartInteractionGroup? SourcePreview(Control chart)
     {
@@ -154,10 +171,10 @@ public sealed class ChartInteractionGroup
         return group?._previewSource?.TryGetTarget(out var source) == true && source == chart ? group : null;
     }
 
-    internal string? PreviewSeriesKey => this._highlightKey;
-
-    internal static bool HasPreview(Control chart) => SourcePreview(chart) is not null
-        || ChartLegendSource.For(chart).Interaction?.Inspector?.HasLinkedInspection == true;
+    internal static bool HasPreview(Control chart)
+    {
+        return SourcePreview(chart) is not null || ChartLegendSource.For(chart).Interaction?.Inspector?.HasLinkedInspection == true;
+    }
 
     internal ChartDataPoint? ResolveInspection(Control chart)
     {

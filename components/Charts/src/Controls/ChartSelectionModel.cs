@@ -15,14 +15,19 @@ public enum ChartSelectionChangeReason
 {
     /// <summary>A pointer, keyboard or legend gesture committed selection.</summary>
     UserInteraction,
+
     /// <summary>The app changed selection through a property or method.</summary>
     Programmatic,
+
     /// <summary>Another chart in the interaction group sent the selection.</summary>
     Linked,
+
     /// <summary>The source changed. Updated details can have no added or removed items.</summary>
     DataRefresh,
+
     /// <summary>Hiding a series removed its selection in this view.</summary>
     SeriesVisibilityChanged,
+
     /// <summary>The selection mode limited the number of items in this view.</summary>
     SelectionModeChanged,
 }
@@ -50,6 +55,11 @@ public sealed class ChartSelectionChangedEventArgs : EventArgs
 /// <summary>Observes the chart's committed selection independently of inspection or range selection.</summary>
 public sealed class ChartSelectionModel
 {
+    /// <summary>Raised once per operation, including a refresh of selected source objects.</summary>
+    public event EventHandler<ChartSelectionChangedEventArgs>? SelectionChanged;
+
+    internal event EventHandler<ChartSelectionChangedEventArgs>? OwnerChanged;
+
     private ChartChangeQueue<ChartSelectionChangedEventArgs>? _changes;
     private ChartSelectionItem? _anchor;
     private HashSet<(int? Series, int? Index, string? Key)> _targets = [];
@@ -57,18 +67,16 @@ public sealed class ChartSelectionModel
     /// <summary>Gets the committed items in selection order.</summary>
     public IReadOnlyList<ChartSelectionItem> SelectedItems { get; private set; } = Array.Empty<ChartSelectionItem>();
 
-    /// <summary>Raised once per operation, including a refresh of selected source objects.</summary>
-    public event EventHandler<ChartSelectionChangedEventArgs>? SelectionChanged;
-
-    internal event EventHandler<ChartSelectionChangedEventArgs>? OwnerChanged;
-
     internal bool Updating { get; private set; }
 
     internal ChartSelectionModel()
     {
     }
 
-    internal bool Contains(int? series, int? index = null, string? node = null) => this._targets.Contains((series, index, node));
+    internal bool Contains(int? series, int? index = null, string? node = null)
+    {
+        return this._targets.Contains((series, index, node));
+    }
 
     internal void RestoreIndex(Control chart, int index)
     {
@@ -87,14 +95,17 @@ public sealed class ChartSelectionModel
     {
         var mode = ChartSelection.GetMode(chart);
         var control = Down(VirtualKey.Control);
-        if (mode == ListViewSelectionMode.Extended && Down(VirtualKey.Shift)
-            && this._anchor is { } anchor && anchor.Unit == next.Unit
-            && anchor.Ordinal is int start && next.Ordinal is int end
+        if (mode == ListViewSelectionMode.Extended
+            && Down(VirtualKey.Shift)
+            && this._anchor is { } anchor
+            && anchor.Unit == next.Unit
+            && anchor.Ordinal is int start
+            && next.Ordinal is int end
             && (next.Point is null || anchor.SeriesIndex == next.SeriesIndex))
         {
             var range = new List<ChartSelectionItem>();
             var step = start < end ? 1 : -1;
-            for (var i = start; ; i += step)
+            for (var i = start;; i += step)
             {
                 if (ChartSelection.ItemAt(chart, next.Unit, next.SeriesIndex ?? 0, i) is { } item)
                 {
@@ -107,7 +118,9 @@ public sealed class ChartSelectionModel
                 }
             }
 
-            this.Replace(chart, (control ? this.SelectedItems.Concat(range) : range).ToArray(), ChartSelectionChangeReason.UserInteraction, preserveAnchor: true);
+            this.Replace(
+                chart, (control ? this.SelectedItems.Concat(range) : range).ToArray(), ChartSelectionChangeReason.UserInteraction,
+                preserveAnchor: true);
             return;
         }
 
@@ -123,7 +136,10 @@ public sealed class ChartSelectionModel
             this.Replace(chart, selected && mode == ListViewSelectionMode.Single ? [] : [next], ChartSelectionChangeReason.UserInteraction);
         }
 
-        static bool Down(VirtualKey key) => (InputKeyboardSource.GetKeyStateForCurrentThread(key) & CoreVirtualKeyStates.Down) != 0;
+        static bool Down(VirtualKey key)
+        {
+            return (InputKeyboardSource.GetKeyStateForCurrentThread(key) & CoreVirtualKeyStates.Down) != 0;
+        }
     }
 
     internal bool TryReusePoints(ReadOnlySpan<(int SeriesIndex, int PointIndex)> points)
@@ -135,7 +151,9 @@ public sealed class ChartSelectionModel
 
         for (var i = 0; i < points.Length; i++)
         {
-            if (this.SelectedItems[i].Point is not { } point || point.SeriesIndex != points[i].SeriesIndex || point.Index != points[i].PointIndex)
+            if (this.SelectedItems[i].Point is not { } point
+                || point.SeriesIndex != points[i].SeriesIndex
+                || point.Index != points[i].PointIndex)
             {
                 return false;
             }
@@ -163,8 +181,11 @@ public sealed class ChartSelectionModel
         return true;
     }
 
-    internal void Replace(Control chart, ChartSelectionItem[] items,
-        ChartSelectionChangeReason reason = ChartSelectionChangeReason.Programmatic, bool preserveAnchor = false)
+    internal void Replace(
+        Control chart,
+        ChartSelectionItem[] items,
+        ChartSelectionChangeReason reason = ChartSelectionChangeReason.Programmatic,
+        bool preserveAnchor = false)
     {
         var next = items.Length <= 1
             ? items.Length == 1 && !IsVisible(items[0]) ? [] : items
@@ -253,13 +274,17 @@ public sealed class ChartSelectionModel
             meter.NotifySelectionChanged();
         }
 
-        if (publish && ChartInteractionGroup.GetGroup(chart) is { LinkSelection: true }
+        if (publish
+            && ChartInteractionGroup.GetGroup(chart) is { LinkSelection: true }
             && !previous.Select(item => item.Identity).SequenceEqual(next.Select(item => item.Identity)))
         {
             ChartInteractionGroup.PublishSelection(chart);
         }
 
-        bool IsVisible(ChartSelectionItem item) => item.SeriesIndex is not int index || ChartSeriesVisibility.IsNotHidden(chart, index);
+        bool IsVisible(ChartSelectionItem item)
+        {
+            return item.SeriesIndex is not int index || ChartSeriesVisibility.IsNotHidden(chart, index);
+        }
     }
 
     private void AnnounceSelection(Control chart)
@@ -276,16 +301,19 @@ public sealed class ChartSelectionModel
             1 => WinUIResourceStrings.FormatDefault("ItemSelectedFormat", Describe(items[0])),
             _ => WinUIResourceStrings.FormatDefault("ItemsSelectedFormat", items.Count),
         };
-        peer.RaiseNotificationEvent(AutomationNotificationKind.ActionCompleted,
-            AutomationNotificationProcessing.MostRecent, description, "ChartSelection");
+        peer.RaiseNotificationEvent(
+            AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.MostRecent, description, "ChartSelection");
 
         string Describe(ChartSelectionItem item)
         {
             if (item.Point is { Context: var point } selected)
             {
-                var label = point.Category is null ? point.Label
+                var label = point.Category is null
+                    ? point.Label
                     : WinUIResourceStrings.FormatDefault("LabelValueFormat", point.Label, point.Category);
-                var description = point.Value is double value ? WinUIResourceStrings.FormatDefault("LabelValueFormat", label, value) : label;
+                var description = point.Value is double value
+                    ? WinUIResourceStrings.FormatDefault("LabelValueFormat", label, value)
+                    : label;
                 return ChartFormatting.Automation(chart)?.Invoke(selected, description) ?? description;
             }
 
@@ -304,8 +332,10 @@ public sealed class ChartSelectionModel
         }
     }
 
-    private static string DisplayName(string? name, int index) => string.IsNullOrWhiteSpace(name)
-        ? ((long)index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture) : name;
+    private static string DisplayName(string? name, int index)
+    {
+        return string.IsNullOrWhiteSpace(name) ? ((long)index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture) : name;
+    }
 
     private static string DescribeSeries(Control chart, int index)
     {
@@ -318,11 +348,13 @@ public sealed class ChartSelectionModel
             HeatmapChartData heat => heat.RowLabels.ElementAtOrDefault(index),
             HierarchyChartData tree => ChartHierarchy.Root(chart, tree)?.Children.ElementAtOrDefault(index)?.Label,
             SankeyChartData sankey => sankey.Nodes.ElementAtOrDefault(index)?.Label,
-            FunnelChartData funnel when chart is FunnelChart { Presentation: FunnelChartPresentation.Flow } =>
-                funnel.Series.ElementAtOrDefault(index)?.Label ?? WinUIResourceStrings.Get("ValueLabel"),
+            FunnelChartData funnel when chart is FunnelChart { Presentation: FunnelChartPresentation.Flow } => funnel.Series
+                    .ElementAtOrDefault(index)?.Label
+                ?? WinUIResourceStrings.Get("ValueLabel"),
             FunnelChartData funnel => funnel.Stages.ElementAtOrDefault(index)?.Label,
             _ when chart is DoughnutGraph pie => pie.Series.ElementAtOrDefault(index)?.Name,
-            _ when chart is VerticalUsageBar meter => meter.Series.ElementAtOrDefault(index)?.Name ?? WinUIResourceStrings.Get("ValueLabel"),
+            _ when chart is VerticalUsageBar meter =>
+                meter.Series.ElementAtOrDefault(index)?.Name ?? WinUIResourceStrings.Get("ValueLabel"),
             _ when chart is LiveAreaGraph live => live.Series.ElementAtOrDefault(index)?.Name,
             _ when chart is RadialGauge gauge => gauge.DescribeIndicatorOrBand(index),
             _ => null,
@@ -338,7 +370,8 @@ public sealed class ChartSelectionModel
             return;
         }
 
-        if (reason is ChartSelectionChangeReason.Programmatic or ChartSelectionChangeReason.UserInteraction or ChartSelectionChangeReason.Linked
+        if (reason is ChartSelectionChangeReason.Programmatic or ChartSelectionChangeReason.UserInteraction
+                or ChartSelectionChangeReason.Linked
             && (previous.Count == 0 || previous[^1].Point is not null)
             && (this.SelectedItems.Count == 0 || this.SelectedItems[^1].Point is not null))
         {

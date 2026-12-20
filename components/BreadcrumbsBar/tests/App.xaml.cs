@@ -35,8 +35,7 @@ public partial class App : Application
         this._trail = (BreadcrumbsBar)host.FindName("TestBreadcrumbs");
         this._trail.ItemsSource = new BreadcrumbItem[]
         {
-            new BreadcrumbItem("First breadcrumb with a long label"),
-            new BreadcrumbItem("Second breadcrumb with a long label"),
+            new BreadcrumbItem("First breadcrumb with a long label"), new BreadcrumbItem("Second breadcrumb with a long label"),
             new BreadcrumbItem("Current breadcrumb with a long label"),
         };
         this._trail.ChildrenProvider = (_, _) => Task.FromResult<IReadOnlyList<BreadcrumbItem>>(Array.Empty<BreadcrumbItem>());
@@ -107,8 +106,9 @@ public partial class App : Application
         await WaitForLayoutAsync(second);
         await WaitUntilAsync(() => bar.IsLoaded, "The moved trail did not reload.");
         path.Add(new BreadcrumbItem("Projects"));
-        await WaitUntilAsync(() => FindElement<Button>(bar, "Breadcrumb1") is { } item &&
-            AutomationProperties.GetName(item) == "Projects", "The moved trail stopped observing its source.");
+        await WaitUntilAsync(
+            () => FindElement<Button>(bar, "Breadcrumb1") is { } item && AutomationProperties.GetName(item) == "Projects",
+            "The moved trail stopped observing its source.");
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
@@ -126,7 +126,8 @@ public partial class App : Application
         // Exercise the runtime property lookup on the template's inherited data context.
         bound.SetBinding(TextBlock.TextProperty, new Binding { Path = new PropertyPath(nameof(BreadcrumbItem.Value)) });
         await Task.Yield();
-        Check(bound.Text == "/workspace/projects",
+        Check(
+            bound.Text == "/workspace/projects",
             "The breadcrumb template lost a collection update or could not bind to the generated Value property.");
         this._trail.ClearValue(BreadcrumbsBar.ItemTemplateProperty);
         this._trail.ItemsSource = path;
@@ -140,18 +141,21 @@ public partial class App : Application
         var child = Find<Button>(this._trail, "BreadcrumbChildren2");
         var overflow = Find<Button>(this._trail, "BreadcrumbOverflow");
         var current = Find<Button>(this._trail, "Breadcrumb2");
-        Check(AutomationProperties.GetItemStatus(current) == "First CurrentLocation" &&
-              AutomationProperties.GetName(child) == "First child of Current breadcrumb with a long label",
+        Check(
+            AutomationProperties.GetItemStatus(current) == "First CurrentLocation"
+            && AutomationProperties.GetName(child) == "First child of Current breadcrumb with a long label",
             "The toolkit loader was not applied to the trail.");
 
         loader.Prefix = "Second";
         ToolkitLocalization.InvalidateStringResources();
-        Check(AutomationProperties.GetItemStatus(current) == "Second CurrentLocation" &&
-              AutomationProperties.GetName(child) == "Second child of Current breadcrumb with a long label",
+        Check(
+            AutomationProperties.GetItemStatus(current) == "Second CurrentLocation"
+            && AutomationProperties.GetName(child) == "Second child of Current breadcrumb with a long label",
             "The trail kept stale labels.");
         Check(AutomationProperties.GetName(overflow) == "App ancestors", "Invalidation overwrote the instance label.");
         this._trail.ClearValue(BreadcrumbsBar.StringsProperty);
-        Check(AutomationProperties.GetName(overflow) == "Second HiddenAncestors", "Clearing the override did not restore the toolkit label.");
+        Check(
+            AutomationProperties.GetName(overflow) == "Second HiddenAncestors", "Clearing the override did not restore the toolkit label.");
     }
 
     private async Task VerifyOverflowFocusAsync()
@@ -169,7 +173,10 @@ public partial class App : Application
         await ResizeAsync(420);
         Check(HasFocus(current), "Restoring the trail stole focus from the user's new target.");
 
-        bool HasFocus(Button button) => ReferenceEquals(FocusManager.GetFocusedElement(this._trail.XamlRoot), button);
+        bool HasFocus(Button button)
+        {
+            return ReferenceEquals(FocusManager.GetFocusedElement(this._trail.XamlRoot), button);
+        }
 
         async Task ResizeAsync(double width)
         {
@@ -192,16 +199,18 @@ public partial class App : Application
         var current = Find<Button>(this._trail, "Breadcrumb2");
         var first = Find<Button>(this._trail, "Breadcrumb0");
         var overflow = Find<Button>(this._trail, "BreadcrumbOverflow");
-        Check(double.IsNaN(overflow.Width) && overflow.Visibility == Visibility.Visible &&
-              !IsVisible(first) &&
-              current.ActualWidth > 0 && current.ActualWidth <= 72,
-            "An auto-sized overflow button broke the visible trail or bypassed the item style width.");
+        Check(
+            double.IsNaN(overflow.Width)
+            && overflow.Visibility == Visibility.Visible
+            && !IsVisible(first)
+            && current.ActualWidth > 0
+            && current.ActualWidth <= 72, "An auto-sized overflow button broke the visible trail or bypassed the item style width.");
 
         this._trail.Width = 420;
         this._trail.UpdateLayout();
         await Task.Yield();
-        Check(overflow.Visibility == Visibility.Collapsed && current.MaxWidth == 72 &&
-              IsVisible(first),
+        Check(
+            overflow.Visibility == Visibility.Collapsed && current.MaxWidth == 72 && IsVisible(first),
             "Widening the trail did not restore the styled width and hidden ancestors.");
     }
 
@@ -211,8 +220,7 @@ public partial class App : Application
     private async Task VerifyMenuAsync(BreadcrumbItem? parent)
     {
         var target = new BreadcrumbItem("Project library", "/projects");
-        var children = new[] { target }.Concat(Enumerable.Range(1, 20)
-            .Select(index => new BreadcrumbItem($"Child {index}"))).ToArray();
+        var children = new[] { target }.Concat(Enumerable.Range(1, 20).Select(index => new BreadcrumbItem($"Child {index}"))).ToArray();
         var requested = new TaskCompletionSource<BreadcrumbItem?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var invoked = new TaskCompletionSource<BreadcrumbItemInvokedEventArgs>(TaskCreationOptions.RunContinuationsAsynchronously);
         this._trail.ChildrenProvider = async (requestedParent, cancellationToken) =>
@@ -240,7 +248,8 @@ public partial class App : Application
                 }
 
                 var separator = FindPart<FontIcon>(segment, "PART_Separator");
-                Check(chevron.Glyph == "\uE76C" && separator.Visibility == Visibility.Collapsed,
+                Check(
+                    chevron.Glyph == "\uE76C" && separator.Visibility == Visibility.Collapsed,
                     "A menu chevron must replace the plain separator and point along the collapsed trail.");
                 this._trail.FlowDirection = FlowDirection.RightToLeft;
                 Check(chevron.Glyph == "\uE76B", "A right-to-left trail must point left when collapsed.");
@@ -254,7 +263,8 @@ public partial class App : Application
             var expand = (IExpandCollapseProvider)peer.GetPattern(PatternInterface.ExpandCollapse);
             Check(expand.ExpandCollapseState == ExpandCollapseState.Collapsed, "The unopened menu reported expanded.");
             expand.Expand();
-            Check(ReferenceEquals(await requested.Task.WaitAsync(TimeSpan.FromSeconds(5)), parent),
+            Check(
+                ReferenceEquals(await requested.Task.WaitAsync(TimeSpan.FromSeconds(5)), parent),
                 "The breadcrumb menu requested locations for the wrong parent.");
 
             var deadline = DateTime.UtcNow.AddSeconds(5);
@@ -283,13 +293,15 @@ public partial class App : Application
             var selection = await invoked.Task.WaitAsync(TimeSpan.FromSeconds(5));
             var source = parent is null ? BreadcrumbInvocationSource.Root : BreadcrumbInvocationSource.Children;
             int? index = parent is null ? null : 0;
-            Check(ReferenceEquals(selection.Item, target) && selection.Source == source &&
-                  selection.TrailIndex == index && ReferenceEquals(selection.Parent, parent),
+            Check(
+                ReferenceEquals(selection.Item, target)
+                && selection.Source == source
+                && selection.TrailIndex == index
+                && ReferenceEquals(selection.Parent, parent),
                 "The menu lost the original breadcrumb location or reported the wrong source.");
 
             await this.WaitForBreadcrumbMenuToCloseAsync();
-            await WaitUntilAsync(() => expand.ExpandCollapseState == ExpandCollapseState.Collapsed,
-                "The closed menu reported expanded.");
+            await WaitUntilAsync(() => expand.ExpandCollapseState == ExpandCollapseState.Collapsed, "The closed menu reported expanded.");
             Check(chevron is null || chevron.Glyph == "\uE76C", "The chevron did not reset after the menu closed.");
         }
         finally
@@ -299,8 +311,15 @@ public partial class App : Application
             this._trail.IsRootMenuVisible = false;
         }
 
-        void OnInvoked(object? sender, BreadcrumbItemInvokedEventArgs args) => invoked.TrySetResult(args);
-        void OnLoadFailed(object? sender, Exception error) => requested.TrySetException(error);
+        void OnInvoked(object? sender, BreadcrumbItemInvokedEventArgs args)
+        {
+            invoked.TrySetResult(args);
+        }
+
+        void OnLoadFailed(object? sender, Exception error)
+        {
+            requested.TrySetException(error);
+        }
     }
 
     private async Task VerifyChildMenuErrorAsync()
@@ -325,22 +344,24 @@ public partial class App : Application
             Check(IsVisible(button) && button.ActualWidth > 0, "The breadcrumb menu button must be visible to open its menu.");
             var peer = FrameworkElementAutomationPeer.CreatePeerForElement(button);
             ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
-            Check((await failed.Task.WaitAsync(TimeSpan.FromSeconds(5))).Message == error, "The breadcrumb provider reported the wrong error.");
+            Check(
+                (await failed.Task.WaitAsync(TimeSpan.FromSeconds(5))).Message == error,
+                "The breadcrumb provider reported the wrong error.");
             var deadline = DateTime.UtcNow.AddSeconds(5);
             do
             {
                 foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(this._trail.XamlRoot))
                 {
-                    if (FindElement<TextBlock>(popup.Child, "MenuEmptyMessage") is { } message &&
-                        message.Text == "Could not load locations: " + error && IsVisible(message))
+                    if (FindElement<TextBlock>(popup.Child, "MenuEmptyMessage") is { } message
+                        && message.Text == "Could not load locations: " + error
+                        && IsVisible(message))
                     {
                         return;
                     }
                 }
 
                 await Task.Delay(20);
-            }
-            while (DateTime.UtcNow < deadline);
+            } while (DateTime.UtcNow < deadline);
 
             throw new InvalidOperationException("The child menu did not show the app-provided failure detail.");
         }
@@ -353,7 +374,10 @@ public partial class App : Application
             await this.WaitForBreadcrumbMenuToCloseAsync();
         }
 
-        void OnFailed(object? sender, Exception exception) => failed.TrySetResult(exception);
+        void OnFailed(object? sender, Exception exception)
+        {
+            failed.TrySetResult(exception);
+        }
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(FontIcon))]
@@ -381,29 +405,37 @@ public partial class App : Application
             var chevron = (FontIcon)anchor.Content;
             var expand = GetExpansion(anchor);
             expand.Expand();
-            await WaitUntilAsync(() => menu.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Expanded,
-                "The standard menu did not expand.");
-            Check(request is { Source: BreadcrumbInvocationSource.Children, TrailIndex: 0, OverflowItems.Count: 0 } &&
-                  ReferenceEquals(request.Parent, parent) && ReferenceEquals(menu.Target, anchor) &&
-                  chevron.Glyph == "\uE70D" && providerCalls == 0,
-                "The replacement menu lost its context, chevron or bypass of the default provider.");
+            await WaitUntilAsync(
+                () => menu.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Expanded, "The standard menu did not expand.");
+            Check(
+                request is { Source: BreadcrumbInvocationSource.Children, TrailIndex: 0, OverflowItems.Count: 0 }
+                && ReferenceEquals(request.Parent, parent)
+                && ReferenceEquals(menu.Target, anchor)
+                && chevron.Glyph == "\uE70D"
+                && providerCalls == 0, "The replacement menu lost its context, chevron or bypass of the default provider.");
             var first = request!;
             var peer = FrameworkElementAutomationPeer.CreatePeerForElement(entry);
             ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
-            await WaitUntilAsync(() => result is not null && !menu.IsOpen &&
-                expand.ExpandCollapseState == ExpandCollapseState.Collapsed, "The menu selection did not complete.");
-            Check(result is { Source: BreadcrumbInvocationSource.Children, TrailIndex: 0 } &&
-                  ReferenceEquals(result.Item, target) && ReferenceEquals(result.Parent, parent) &&
-                  chevron.Glyph == "\uE76C" && !first.TryInvokeItem(target),
-                "A standard menu selection lost its source or remained active after closing.");
+            await WaitUntilAsync(
+                () => result is not null && !menu.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Collapsed,
+                "The menu selection did not complete.");
+            Check(
+                result is { Source: BreadcrumbInvocationSource.Children, TrailIndex: 0 }
+                && ReferenceEquals(result.Item, target)
+                && ReferenceEquals(result.Parent, parent)
+                && chevron.Glyph == "\uE76C"
+                && !first.TryInvokeItem(target), "A standard menu selection lost its source or remained active after closing.");
 
             useStandard = false;
             expand.Expand();
-            await WaitUntilAsync(() => providerCalls == 1 && expand.ExpandCollapseState == ExpandCollapseState.Expanded &&
-                VisualTreeHelper.GetOpenPopupsForXamlRoot(this._trail.XamlRoot)
-                    .Any(popup => popup.Child is { } child && FindElement<Control>(child, "MenuFilterBox") is not null),
+            await WaitUntilAsync(
+                () => providerCalls == 1
+                      && expand.ExpandCollapseState == ExpandCollapseState.Expanded
+                      && VisualTreeHelper.GetOpenPopupsForXamlRoot(this._trail.XamlRoot).Any(popup =>
+                          popup.Child is { } child && FindElement<Control>(child, "MenuFilterBox") is not null),
                 "Leaving Flyout unset did not use the searchable provider.");
-            Check(request is { Flyout: null } && !ReferenceEquals(first, request) && !request.TryInvokeItem(target),
+            Check(
+                request is { Flyout: null } && !ReferenceEquals(first, request) && !request.TryInvokeItem(target),
                 "The fallback retained a previous flyout or an app selection callback.");
         }
         finally
@@ -425,7 +457,10 @@ public partial class App : Application
             }
         }
 
-        void OnInvoked(object? sender, BreadcrumbItemInvokedEventArgs args) => result = args;
+        void OnInvoked(object? sender, BreadcrumbItemInvokedEventArgs args)
+        {
+            result = args;
+        }
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(FontIcon))]
@@ -450,8 +485,10 @@ public partial class App : Application
             var anchor = Find<Button>(this._trail, "BreadcrumbChildren0");
             var chevron = (FontIcon)anchor.Content;
             var expand = GetExpansion(anchor);
-            Check(IsVisible(anchor) && !IsVisible(Find<Button>(this._trail, "BreadcrumbChildren1")) &&
-                  !IsVisible(Find<Button>(this._trail, "BreadcrumbChildren2")), "Handler-only children need explicit opt-in.");
+            Check(
+                IsVisible(anchor)
+                && !IsVisible(Find<Button>(this._trail, "BreadcrumbChildren1"))
+                && !IsVisible(Find<Button>(this._trail, "BreadcrumbChildren2")), "Handler-only children need explicit opt-in.");
             expand.Expand();
             await WaitUntilAsync(() => request is not null, "MenuOpening did not run.");
             Check(!flyout.IsOpen && !request!.TryInvokeItem(leaf), "A canceled custom opening was still active.");
@@ -462,27 +499,33 @@ public partial class App : Application
                 return Task.FromResult<IReadOnlyList<BreadcrumbItem>>(new[] { leaf });
             };
             this._trail.UpdateLayout();
-            Check(!IsVisible(Find<Button>(this._trail, "BreadcrumbChildren1")) &&
-                  IsVisible(Find<Button>(this._trail, "BreadcrumbChildren2")), "Provider defaults ignored the leaf override.");
+            Check(
+                !IsVisible(Find<Button>(this._trail, "BreadcrumbChildren1")) && IsVisible(Find<Button>(this._trail, "BreadcrumbChildren2")),
+                "Provider defaults ignored the leaf override.");
             request = null;
             expand.Expand();
             await WaitUntilAsync(() => request is not null, "The provider opening was not raised.");
-            Check(calls == 0 && expand.ExpandCollapseState == ExpandCollapseState.Collapsed,
-                "A canceled opening reached the provider.");
+            Check(calls == 0 && expand.ExpandCollapseState == ExpandCollapseState.Collapsed, "A canceled opening reached the provider.");
 
             cancelOpening = false;
             expand.Expand();
-            await WaitUntilAsync(() => flyout.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Expanded,
+            await WaitUntilAsync(
+                () => flyout.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Expanded,
                 "The child flyout did not open after cancellation.");
             this._trail.DismissMenu();
-            Check(!request!.TryInvokeItem(leaf) && selections == 0 && flyout.IsOpen &&
-                  expand.ExpandCollapseState == ExpandCollapseState.Expanded && chevron.Glyph == "\uE70D",
-                "A canceled close lost the selection, expanded chevron or UI Automation state.");
+            Check(
+                !request!.TryInvokeItem(leaf)
+                && selections == 0
+                && flyout.IsOpen
+                && expand.ExpandCollapseState == ExpandCollapseState.Expanded
+                && chevron.Glyph == "\uE70D", "A canceled close lost the selection, expanded chevron or UI Automation state.");
             cancelClosing = false;
             Check(request.TryInvokeItem(leaf), "The current selection did not survive a canceled close.");
-            await WaitUntilAsync(() => !flyout.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Collapsed,
+            await WaitUntilAsync(
+                () => !flyout.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Collapsed,
                 "The custom menu could not be dismissed after canceling.");
-            Check(selections == 1 && !request.TryInvokeItem(leaf) && chevron.Glyph == "\uE76C",
+            Check(
+                selections == 1 && !request.TryInvokeItem(leaf) && chevron.Glyph == "\uE76C",
                 "A successful close did not retire the request.");
         }
         finally
@@ -502,7 +545,10 @@ public partial class App : Application
             args.Flyout = this._trail.ChildrenProvider is null || !cancelOpening ? flyout : null;
         }
 
-        void OnInvoked(object? sender, BreadcrumbItemInvokedEventArgs args) => selections++;
+        void OnInvoked(object? sender, BreadcrumbItemInvokedEventArgs args)
+        {
+            selections++;
+        }
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
@@ -531,35 +577,37 @@ public partial class App : Application
         this._window.Content = bar;
         await WaitUntilAsync(() => bar.IsLoaded, "The original template did not load.");
         bar.Template = (ControlTemplate)this.Resources["AlternateTrail"];
-        await WaitUntilAsync(() => FindElement<Button>(bar, "AlternateOverflow") is { ActualWidth: > 0 },
-            "The replacement overflow button did not appear.");
+        await WaitUntilAsync(
+            () => FindElement<Button>(bar, "AlternateOverflow") is { ActualWidth: > 0 }, "The replacement overflow button did not appear.");
         var overflow = GetExpansion(Find<Button>(bar, "AlternateOverflow"));
         overflow.Expand();
-        await WaitUntilAsync(() => overflow.ExpandCollapseState == ExpandCollapseState.Expanded,
-            "The replacement overflow button did not expand.");
+        await WaitUntilAsync(
+            () => overflow.ExpandCollapseState == ExpandCollapseState.Expanded, "The replacement overflow button did not expand.");
         Check(request?.OverflowItems.FirstOrDefault() == root, "The menu did not capture the original path.");
         bar.ItemsSource = new[] { new BreadcrumbItem("Different location") };
         veto = false;
         Check(!request!.TryInvokeItem(root) && selections == 0, "A removed ancestor was invoked.");
         bar.DismissMenu();
-        await WaitUntilAsync(() => closed && overflow.ExpandCollapseState == ExpandCollapseState.Collapsed,
+        await WaitUntilAsync(
+            () => closed && overflow.ExpandCollapseState == ExpandCollapseState.Collapsed,
             "The replacement overflow button remained expanded.");
 
         bar.UpdateLayout();
         request = null;
         var roots = GetExpansion(Find<Button>(bar, "AlternateRoot"));
         roots.Expand();
-        await WaitUntilAsync(() => request?.Source == BreadcrumbInvocationSource.Root,
-            "The replacement root button did not request its menu.");
-        await WaitUntilAsync(() => roots.ExpandCollapseState == ExpandCollapseState.Expanded,
-            "The replacement root button did not expand.");
+        await WaitUntilAsync(
+            () => request?.Source == BreadcrumbInvocationSource.Root, "The replacement root button did not request its menu.");
+        await WaitUntilAsync(
+            () => roots.ExpandCollapseState == ExpandCollapseState.Expanded, "The replacement root button did not expand.");
         veto = true;
         bar.IsEnabled = false;
         bar.IsEnabled = true;
         veto = false;
         Check(!request!.TryInvokeItem(root) && selections == 0, "Re-enabling restored an invalid selection.");
         roots.Collapse();
-        await WaitUntilAsync(() => !flyout.IsOpen && roots.ExpandCollapseState == ExpandCollapseState.Collapsed,
+        await WaitUntilAsync(
+            () => !flyout.IsOpen && roots.ExpandCollapseState == ExpandCollapseState.Collapsed,
             "UI Automation Collapse failed on the replacement template.");
     }
 
@@ -582,27 +630,32 @@ public partial class App : Application
             Check(IsVisible(root) && !IsVisible(child), "A root menu handler introduced an unwanted child button.");
             var expand = GetExpansion(root);
             expand.Expand();
-            await WaitUntilAsync(() => flyout.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Expanded,
-                "The custom root flyout did not open.");
+            await WaitUntilAsync(
+                () => flyout.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Expanded, "The custom root flyout did not open.");
             var first = request!;
             ToolkitLocalization.InvalidateStringResources();
-            Check(first is { Source: BreadcrumbInvocationSource.Root, Parent: null, TrailIndex: null, OverflowItems.Count: 0 } &&
-                  ReferenceEquals(flyout.Target, root) && ReferenceEquals(flyout.Content, choice) &&
-                  AutomationProperties.GetName(flyout) == "Choose workspace",
+            Check(
+                first is { Source: BreadcrumbInvocationSource.Root, Parent: null, TrailIndex: null, OverflowItems.Count: 0 }
+                && ReferenceEquals(flyout.Target, root)
+                && ReferenceEquals(flyout.Content, choice)
+                && AutomationProperties.GetName(flyout) == "Choose workspace",
                 "The custom root flyout lost its context or app-owned content.");
             expand.Collapse();
-            await WaitUntilAsync(() => !flyout.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Collapsed,
+            await WaitUntilAsync(
+                () => !flyout.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Collapsed,
                 "Automation collapse did not dismiss the custom flyout.");
             expand.Expand();
-            await WaitUntilAsync(() => flyout.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Expanded,
+            await WaitUntilAsync(
+                () => flyout.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Expanded,
                 "The same custom flyout could not be reused.");
             Check(!first.TryInvokeItem(target) && flyout.IsOpen, "An old selection dismissed a newer menu.");
             choice.Click += (_, _) => request!.TryInvokeItem(target);
             var peer = FrameworkElementAutomationPeer.CreatePeerForElement(choice);
             ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
             await WaitUntilAsync(() => !flyout.IsOpen && result is not null, "The root choice did not navigate.");
-            Check(result is { Source: BreadcrumbInvocationSource.Root, Parent: null, TrailIndex: null } &&
-                ReferenceEquals(result.Item, target), "The root selection used the wrong context.");
+            Check(
+                result is { Source: BreadcrumbInvocationSource.Root, Parent: null, TrailIndex: null }
+                && ReferenceEquals(result.Item, target), "The root selection used the wrong context.");
         }
         finally
         {
@@ -620,7 +673,10 @@ public partial class App : Application
             args.Flyout = flyout;
         }
 
-        void OnInvoked(object? sender, BreadcrumbItemInvokedEventArgs args) => result = args;
+        void OnInvoked(object? sender, BreadcrumbItemInvokedEventArgs args)
+        {
+            result = args;
+        }
     }
 
     private async Task VerifyCustomOverflowAsync()
@@ -639,22 +695,26 @@ public partial class App : Application
             await Task.Yield();
             var expand = GetExpansion(Find<Button>(this._trail, "BreadcrumbOverflow"));
             expand.Expand();
-            await WaitUntilAsync(() => menu.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Expanded,
-                "The overflow menu did not open.");
+            await WaitUntilAsync(
+                () => menu.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Expanded, "The overflow menu did not open.");
             var items = this._trail.ItemsSource!.ToArray();
-            Check(request is { Source: BreadcrumbInvocationSource.Overflow, TrailIndex: null, Parent: null } &&
-                  request.OverflowItems.SequenceEqual(items.Take(2)) && !request.TryInvokeItem(items[2]),
-                "Overflow included a visible location or lost a hidden one.");
-            Check(request!.TryInvokeItem(items[1]) && result is { Source: BreadcrumbInvocationSource.Overflow, TrailIndex: 1 } &&
-                  ReferenceEquals(result.Item, items[1]), "Overflow lost its original trail index.");
+            Check(
+                request is { Source: BreadcrumbInvocationSource.Overflow, TrailIndex: null, Parent: null }
+                && request.OverflowItems.SequenceEqual(items.Take(2))
+                && !request.TryInvokeItem(items[2]), "Overflow included a visible location or lost a hidden one.");
+            Check(
+                request!.TryInvokeItem(items[1])
+                && result is { Source: BreadcrumbInvocationSource.Overflow, TrailIndex: 1 }
+                && ReferenceEquals(result.Item, items[1]), "Overflow lost its original trail index.");
             await closed.Task.WaitAsync(TimeSpan.FromSeconds(5));
             Check(!menu.IsOpen, "The selected overflow menu was left open.");
             expand.Expand();
-            await WaitUntilAsync(() => menu.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Expanded,
-                "The overflow menu did not reopen.");
+            await WaitUntilAsync(
+                () => menu.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Expanded, "The overflow menu did not reopen.");
             this._trail.Width = 420;
             this._trail.UpdateLayout();
-            await WaitUntilAsync(() => !menu.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Collapsed,
+            await WaitUntilAsync(
+                () => !menu.IsOpen && expand.ExpandCollapseState == ExpandCollapseState.Collapsed,
                 "Widening the trail did not dismiss the obsolete overflow menu.");
         }
         finally
@@ -677,11 +737,17 @@ public partial class App : Application
             args.Flyout = menu;
         }
 
-        void OnInvoked(object? sender, BreadcrumbItemInvokedEventArgs args) => result = args;
+        void OnInvoked(object? sender, BreadcrumbItemInvokedEventArgs args)
+        {
+            result = args;
+        }
     }
 
-    private static IExpandCollapseProvider GetExpansion(Button anchor) =>
-        (IExpandCollapseProvider)FrameworkElementAutomationPeer.CreatePeerForElement(anchor).GetPattern(PatternInterface.ExpandCollapse);
+    private static IExpandCollapseProvider GetExpansion(Button anchor)
+    {
+        return (IExpandCollapseProvider)FrameworkElementAutomationPeer.CreatePeerForElement(anchor)
+            .GetPattern(PatternInterface.ExpandCollapse);
+    }
 
     private async Task WaitForBreadcrumbMenuToCloseAsync()
     {
@@ -689,13 +755,12 @@ public partial class App : Application
         do
         {
             await Task.Delay(20);
-            if (!VisualTreeHelper.GetOpenPopupsForXamlRoot(this._trail.XamlRoot)
-                .Any(popup => popup.Child is { } child && FindElement<Control>(child, "MenuFilterBox") is not null))
+            if (!VisualTreeHelper.GetOpenPopupsForXamlRoot(this._trail.XamlRoot).Any(popup =>
+                    popup.Child is { } child && FindElement<Control>(child, "MenuFilterBox") is not null))
             {
                 return;
             }
-        }
-        while (DateTime.UtcNow < deadline);
+        } while (DateTime.UtcNow < deadline);
 
         throw new InvalidOperationException("The breadcrumb menu did not close.");
     }
@@ -718,12 +783,16 @@ public partial class App : Application
     {
         public string Prefix { get; set; } = string.Empty;
 
-        public string? GetString(string resourceName, string key) =>
-            resourceName == "JPSoftworks.DesktopToolkit.BreadcrumbsBar" ? key switch
-            {
-                "ChildrenOf" => $"{this.Prefix} child of {{0}}",
-                "MatchingLocations" => $"{this.Prefix} matches: {{0}}",
-                _ => $"{this.Prefix} {key}",
-            } : null;
+        public string? GetString(string resourceName, string key)
+        {
+            return resourceName == "JPSoftworks.DesktopToolkit.BreadcrumbsBar"
+                ? key switch
+                {
+                    "ChildrenOf" => $"{this.Prefix} child of {{0}}",
+                    "MatchingLocations" => $"{this.Prefix} matches: {{0}}",
+                    _ => $"{this.Prefix} {key}",
+                }
+                : null;
+        }
     }
 }

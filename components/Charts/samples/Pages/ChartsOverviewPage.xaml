@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.ChartsOverviewPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -62,7 +62,10 @@
                     </StackPanel>
                 </StackPanel>
             </DataTemplate>
-            <Style x:Key="GuideStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+            <Style
+                x:Key="GuideStyle"
+                BasedOn="{StaticResource DefaultButtonStyle}"
+                TargetType="Button">
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="VerticalAlignment" Value="Stretch" />
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -91,12 +94,18 @@
             </Style>
         </ResourceDictionary>
     </Page.Resources>
-    <sample:GalleryPageLayout ContentMaxWidth="1200" ContentAlignment="Left" SizeChanged="OnBodySizeChanged">
+    <sample:GalleryPageLayout
+        ContentAlignment="Left"
+        ContentMaxWidth="1200"
+        SizeChanged="OnBodySizeChanged">
         <sample:GalleryPageLayout.Header>
             <controls:SamplePageHeader x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartsOverviewPage" />
         </sample:GalleryPageLayout.Header>
         <StackPanel Spacing="24">
-            <Grid x:Name="Guides" ColumnSpacing="12" RowSpacing="12" />
+            <Grid
+                x:Name="Guides"
+                ColumnSpacing="12"
+                RowSpacing="12" />
             <StackPanel Spacing="12">
                 <TextBlock
                     x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChooseChart"
@@ -117,7 +126,10 @@
                     AutomationProperties.HeadingLevel="Level2"
                     Style="{ThemeResource SubtitleTextBlockStyle}"
                     TextWrapping="Wrap" />
-                <Grid x:Name="Approaches" ColumnSpacing="12" RowSpacing="12">
+                <Grid
+                    x:Name="Approaches"
+                    ColumnSpacing="12"
+                    RowSpacing="12">
                     <Grid RowDefinitions="Auto,*,Auto" Style="{StaticResource ApproachStyle}">
                         <TextBlock
                             Style="{ThemeResource BodyStrongTextBlockStyle}"

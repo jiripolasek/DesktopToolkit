@@ -238,9 +238,7 @@ public sealed partial class ColumnHeaderRow : Grid
             var sorted = column.Sortable && column.Id == sortColumnId;
             sortIcon.Visibility = sorted ? Visibility.Visible : Visibility.Collapsed;
             sortIcon.Glyph = sortDescending ? SortDescendingGlyph : SortAscendingGlyph;
-            var statusKey = sorted
-                ? sortDescending ? "ColumnListSortedDescending" : "ColumnListSortedAscending"
-                : "ColumnListUnsorted";
+            var statusKey = sorted ? sortDescending ? "ColumnListSortedDescending" : "ColumnListSortedAscending" : "ColumnListUnsorted";
             AutomationProperties.SetItemStatus(label, column.Sortable ? WinUIResourceStrings.Get(statusKey) : string.Empty);
         }
     }
@@ -364,8 +362,10 @@ public sealed partial class ColumnHeaderRow : Grid
         }
     }
 
-    private int ToColumnDirection(int visualDirection) =>
-        this.FlowDirection == FlowDirection.RightToLeft ? -visualDirection : visualDirection;
+    private int ToColumnDirection(int visualDirection)
+    {
+        return this.FlowDirection == FlowDirection.RightToLeft ? -visualDirection : visualDirection;
+    }
 
     private static VirtualKeyModifiers CurrentModifiers()
     {
@@ -522,8 +522,10 @@ public sealed partial class ColumnHeaderRow : Grid
         {
             var item = new ToggleMenuFlyoutItem
             {
-                Text = column.Header, Tag = column,
-                IsChecked = owner.IsColumnVisible(column.Id), IsEnabled = owner.CanToggleColumn(column.Id)
+                Text = column.Header,
+                Tag = column,
+                IsChecked = owner.IsColumnVisible(column.Id),
+                IsEnabled = owner.CanToggleColumn(column.Id)
             };
             AutomationProperties.SetAutomationId(item, "ToggleColumn" + column.Id);
             item.Click += (_, _) => owner.ToggleColumn(column.Id);
@@ -535,8 +537,11 @@ public sealed partial class ColumnHeaderRow : Grid
             var left = this.ToColumnDirection(-1);
             var right = -left;
             this._menu.Items.Add(new MenuFlyoutSeparator());
-            this.AddItem("ColumnListMoveLeft", "MoveColumnLeft", owner.CanMoveColumn(target.Id, left), () => owner.MoveColumnBy(target.Id, left));
-            this.AddItem("ColumnListMoveRight", "MoveColumnRight", owner.CanMoveColumn(target.Id, right), () => owner.MoveColumnBy(target.Id, right));
+            this.AddItem(
+                "ColumnListMoveLeft", "MoveColumnLeft", owner.CanMoveColumn(target.Id, left), () => owner.MoveColumnBy(target.Id, left));
+            this.AddItem(
+                "ColumnListMoveRight", "MoveColumnRight", owner.CanMoveColumn(target.Id, right),
+                () => owner.MoveColumnBy(target.Id, right));
             this.AddItem("ColumnListFitColumn", "FitColumn", target.CanResize, () => owner.AutoFitColumn(target.Id));
         }
 

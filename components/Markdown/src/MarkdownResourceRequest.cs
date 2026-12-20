@@ -35,6 +35,7 @@ public enum MarkdownLinkIconPlacement
 {
     /// <summary>Positions the icon before the label.</summary>
     BeforeLabel,
+
     /// <summary>Positions the icon after the label.</summary>
     AfterLabel,
 }
@@ -93,8 +94,7 @@ public readonly record struct MarkdownLinkIconPattern(string Pattern, MarkdownLi
     /// The callback runs synchronously on the UI thread when matching text is realized.
     /// The resolved URI may be null. Call RefreshRendering on the control after changing host icon data.
     /// </remarks>
-    public static MarkdownLinkIconPattern FromCallback(
-        string pattern, Func<MarkdownResourceRequest, string, MarkdownLinkIcon?> selectIcon)
+    public static MarkdownLinkIconPattern FromCallback(string pattern, Func<MarkdownResourceRequest, string, MarkdownLinkIcon?> selectIcon)
     {
         ArgumentException.ThrowIfNullOrEmpty(pattern);
         ArgumentNullException.ThrowIfNull(selectIcon);

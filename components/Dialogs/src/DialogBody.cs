@@ -17,8 +17,7 @@ internal static class DialogBody
 {
     internal static bool TryFocusFirst(FrameworkElement? scope, bool selectAll = false)
     {
-        return scope is { Visibility: Visibility.Visible }
-            && TryFocus(FocusManager.FindFirstFocusableElement(scope), selectAll);
+        return scope is { Visibility: Visibility.Visible } && TryFocus(FocusManager.FindFirstFocusableElement(scope), selectAll);
     }
 
     [DynamicWindowsRuntimeCast(typeof(UIElement))]
@@ -89,13 +88,14 @@ internal static class DialogBody
         if (text.Visibility == Visibility.Visible && text.IsLoaded)
         {
             // Announce after the validator returns focus to the invalid field.
-            text.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
-            {
-                if (text.IsLoaded && text.Visibility == Visibility.Visible && text.Text == message)
+            text.DispatcherQueue.TryEnqueue(
+                DispatcherQueuePriority.Low, () =>
                 {
-                    FrameworkElementAutomationPeer.CreatePeerForElement(text)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
-                }
-            });
+                    if (text.IsLoaded && text.Visibility == Visibility.Visible && text.Text == message)
+                    {
+                        FrameworkElementAutomationPeer.CreatePeerForElement(text)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+                    }
+                });
         }
     }
 }

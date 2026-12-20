@@ -14,24 +14,10 @@ public sealed partial class SankeyLink : DependencyObject, IInlineChartElement
     public static readonly DependencyProperty KeyProperty = DependencyProperty.Register(
         nameof(Key), typeof(string), typeof(SankeyLink), new PropertyMetadata(null, IInlineChartElement.OnChanged));
 
-    /// <summary>Gets or sets the optional stable link key, unique across the chart.</summary>
-    public string? Key
-    {
-        get => (string?)this.GetValue(KeyProperty);
-        set => this.SetValue(KeyProperty, value);
-    }
-
     /// <summary>Identifies the <see cref="Direction"/> dependency property.</summary>
     public static readonly DependencyProperty DirectionProperty = DependencyProperty.Register(
         nameof(Direction), typeof(SankeyLinkDirection), typeof(SankeyLink),
         new PropertyMetadata(SankeyLinkDirection.Auto, IInlineChartElement.OnValueChanged));
-
-    /// <summary>Gets or sets the layout direction. Defaults to Auto.</summary>
-    public SankeyLinkDirection Direction
-    {
-        get => (SankeyLinkDirection)this.GetValue(DirectionProperty);
-        set => this.SetValue(DirectionProperty, value);
-    }
 
     /// <summary>Identifies the <see cref="TargetKey"/> dependency property.</summary>
     public static readonly DependencyProperty TargetKeyProperty = DependencyProperty.Register(
@@ -44,6 +30,13 @@ public sealed partial class SankeyLink : DependencyObject, IInlineChartElement
     /// <summary>Identifies the <see cref="Fill"/> dependency property.</summary>
     public static readonly DependencyProperty FillProperty = DependencyProperty.Register(
         nameof(Fill), typeof(Brush), typeof(SankeyLink), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+
+    /// <summary>Gets or sets the layout direction. Defaults to Auto.</summary>
+    public SankeyLinkDirection Direction
+    {
+        get => (SankeyLinkDirection)this.GetValue(DirectionProperty);
+        set => this.SetValue(DirectionProperty, value);
+    }
 
     /// <summary>Gets or sets the key of the receiving node.</summary>
     public string? TargetKey
@@ -65,6 +58,13 @@ public sealed partial class SankeyLink : DependencyObject, IInlineChartElement
         [WinRT.DynamicWindowsRuntimeCast(typeof(Brush))]
         get => (Brush?)this.GetValue(FillProperty);
         set => this.SetValue(FillProperty, value);
+    }
+
+    /// <summary>Gets or sets the optional stable link key, unique across the chart.</summary>
+    public string? Key
+    {
+        get => (string?)this.GetValue(KeyProperty);
+        set => this.SetValue(KeyProperty, value);
     }
 
     object? IInlineChartElement.Identity => (this.Key, this.TargetKey);

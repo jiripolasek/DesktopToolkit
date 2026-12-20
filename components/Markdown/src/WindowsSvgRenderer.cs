@@ -16,12 +16,18 @@ internal sealed class WindowsSvgRenderer : IMarkdownSvgRenderer
 {
     internal static WindowsSvgRenderer Instance { get; } = new();
 
-    public Task<MarkdownSvgRaster> RenderAsync(Stream source, MarkdownSvgRenderOptions options, CancellationToken cancellationToken = default)
+    public Task<MarkdownSvgRaster> RenderAsync(
+        Stream source,
+        MarkdownSvgRenderOptions options,
+        CancellationToken cancellationToken = default)
     {
         return Task.Run(() => RenderCore(source, options, cancellationToken), cancellationToken);
     }
 
-    private static async Task<MarkdownSvgRaster> RenderCore(Stream source, MarkdownSvgRenderOptions options, CancellationToken cancellationToken)
+    private static async Task<MarkdownSvgRaster> RenderCore(
+        Stream source,
+        MarkdownSvgRenderOptions options,
+        CancellationToken cancellationToken)
     {
         using var reader = XmlReader.Create(
             source,

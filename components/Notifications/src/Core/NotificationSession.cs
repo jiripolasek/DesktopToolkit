@@ -24,13 +24,6 @@ public sealed partial class NotificationSession : INotificationProgressService, 
     /// </remarks>
     public event EventHandler? Changed;
 
-    /// <summary>Gets the separate limits for active entries and retained history entries.</summary>
-    /// <remarks>
-    /// Each limit is 50. Eviction prefers the oldest timed entry without progress or a running action,
-    /// then the oldest active entry. Eviction archives content without cancelling its action.
-    /// </remarks>
-    public static int Capacity => 50;
-
     private readonly object _gate = new();
     private readonly List<Entry> _active = [];
     private readonly Queue<NotificationHistoryItem> _history = new();
@@ -38,6 +31,13 @@ public sealed partial class NotificationSession : INotificationProgressService, 
     private readonly TimeSpan _minimumDuration;
     private bool _disposed;
     private int _omittedCount;
+
+    /// <summary>Gets the separate limits for active entries and retained history entries.</summary>
+    /// <remarks>
+    /// Each limit is 50. Eviction prefers the oldest timed entry without progress or a running action,
+    /// then the oldest active entry. Eviction archives content without cancelling its action.
+    /// </remarks>
+    public static int Capacity => 50;
 
     /// <summary>Gets the number of closed history entries discarded because the history limit was exceeded.</summary>
     public int OmittedCount
@@ -154,8 +154,8 @@ public sealed partial class NotificationSession : INotificationProgressService, 
                 if (this._active.Count == Capacity)
                 {
                     var oldest = this._active.Find(entry =>
-                        entry.Content.Duration is not null && entry.Content.Progress is null && !entry.IsActionRunning)
-                        ?? this._active[0];
+                                     entry.Content.Duration is not null && entry.Content.Progress is null && !entry.IsActionRunning)
+                                 ?? this._active[0];
                     this.Archive(oldest, NotificationCloseReason.Evicted);
                 }
 
@@ -214,10 +214,8 @@ public sealed partial class NotificationSession : INotificationProgressService, 
 
     private NotificationSnapshot[] CaptureActive()
     {
-        return this._active.Select(entry => new NotificationSnapshot(entry.Id, entry.Content, entry.IsActionRunning)
-        {
-            ActionFailed = entry.ActionFailed,
-        }).ToArray();
+        return this._active.Select(entry =>
+            new NotificationSnapshot(entry.Id, entry.Content, entry.IsActionRunning) { ActionFailed = entry.ActionFailed, }).ToArray();
     }
 
     /// <summary>Captures the retained closed history.</summary>
@@ -474,11 +472,11 @@ public sealed partial class NotificationSession : INotificationProgressService, 
     private void Archive(Entry entry, NotificationCloseReason reason)
     {
         this._active.Remove(entry);
-        this._history.Enqueue(new NotificationHistoryItem(entry.Id, entry.Content with { Actions = [] })
-        {
-            CloseReason = reason,
-            ActionFailed = entry.ActionFailed,
-        });
+        this._history.Enqueue(
+            new NotificationHistoryItem(entry.Id, entry.Content with { Actions = [] })
+            {
+                CloseReason = reason, ActionFailed = entry.ActionFailed,
+            });
         if (this._history.Count > Capacity)
         {
             this._history.Dequeue();
@@ -537,7 +535,10 @@ public sealed partial class NotificationSession : INotificationProgressService, 
 
     private sealed class ProgressReporter(NotificationSession session, Guid id, long revision) : IProgress<NotificationProgress>
     {
-        public void Report(NotificationProgress value) => session.ReportProgress(id, revision, value);
+        public void Report(NotificationProgress value)
+        {
+            session.ReportProgress(id, revision, value);
+        }
     }
 
     private sealed class SessionHandle(NotificationSession session, Guid id) : NotificationHandle(id)

@@ -23,9 +23,9 @@ internal sealed partial class ScatterChartPresenter
     private readonly AccessibilitySettings _accessibility = new();
     private readonly UISettings _settings = new();
     private readonly List<PlottedPoint> _points = [];
-    private Path? _pointSelection;
     private readonly Ellipse _selectionOuter = new() { IsHitTestVisible = false, StrokeThickness = 4 };
     private readonly Ellipse _selectionInner = new() { IsHitTestVisible = false, StrokeThickness = 1.5 };
+    private Path? _pointSelection;
     private double _radius;
 
     public ScatterChartPresenter(ScatterChart owner, Canvas plot, Panel? legend, Popup? popup, TextBlock? details)
@@ -38,7 +38,9 @@ internal sealed partial class ScatterChartPresenter
         this._inspector = new ChartInspectorPresenter(
             owner, plot, popup, () => this._points.Count, this.HitTest, this.ReadPoint, this.Highlight, details,
             readContext: this.ReadContext,
-            series: new(owner, () => owner.EffectiveData?.Series.Count ?? 0, this._cartesian.HighlightSeries, (hit, _) => this._points[hit].SeriesIndex,
+            series: new(
+                owner, () => owner.EffectiveData?.Series.Count ?? 0, this._cartesian.HighlightSeries,
+                (hit, _) => this._points[hit].SeriesIndex,
                 (hit, _) => ChartDataPoint.At(owner, this._points[hit].SeriesIndex, this._points[hit].SourceIndex)),
             linkedIndex: this.LinkedIndex);
         plot.SizeChanged += this.OnSizeChanged;
@@ -51,8 +53,11 @@ internal sealed partial class ScatterChartPresenter
         this._inspector.Detach();
     }
 
-    internal void RefreshPointSelection() =>
-        ChartSelection.UpdateMarkers(this._owner, this._plot, ref this._pointSelection, this._accessibility.HighContrast, this.SelectedMarkers);
+    internal void RefreshPointSelection()
+    {
+        ChartSelection.UpdateMarkers(
+            this._owner, this._plot, ref this._pointSelection, this._accessibility.HighContrast, this.SelectedMarkers);
+    }
 
     private IEnumerable<(Point Center, double Radius, ChartMarkerShape? Shape)> SelectedMarkers(ChartSelectionModel model)
     {
@@ -75,7 +80,10 @@ internal sealed partial class ScatterChartPresenter
         this.Render();
     }
 
-    public void Render() => this.Render(keepDrag: false);
+    public void Render()
+    {
+        this.Render(keepDrag: false);
+    }
 
     internal void Render(bool keepDrag)
     {
@@ -117,18 +125,23 @@ internal sealed partial class ScatterChartPresenter
             {
                 styles[index] = styles[index] with { Fill = null, FillColor = null };
             }
+
             brushes[index] = highContrast
-                ? new SolidColorBrush(this._settings.UIElementColor(index % 2 == 0 ? UIElementType.WindowText : UIElementType.Highlight))
-                : series.FillBrush is { } native ? native
-                : styles[index].Marker is not null && styles[index].Fill is { } fill ? fill.CreateBrush(styles[index].Palette ?? palette, theme)
-                : series.MarkerColor is { } color ? new SolidColorBrush(color)
-                : styles[index].CreateBrush(palette, index, theme);
+                ?
+                new SolidColorBrush(this._settings.UIElementColor(index % 2 == 0 ? UIElementType.WindowText : UIElementType.Highlight))
+                : series.FillBrush is { } native
+                    ? native
+                    : styles[index].Marker is not null && styles[index].Fill is { } fill
+                        ? fill.CreateBrush(styles[index].Palette ?? palette, theme)
+                        : series.MarkerColor is { } color
+                            ? new SolidColorBrush(color)
+                            : styles[index].CreateBrush(palette, index, theme);
         }
 
         this._cartesian.RebuildLegend(
             names, brushes, this._owner.ShowLegend,
-            ChartLegend.GetValueMode(this._owner) == ChartLegendValueMode.Value ? ReadLegendValue : null,
-            markerStyles: styles, highContrast: highContrast, markerStroke: index => data.Series[index].StrokeBrush);
+            ChartLegend.GetValueMode(this._owner) == ChartLegendValueMode.Value ? ReadLegendValue : null, markerStyles: styles,
+            highContrast: highContrast, markerStroke: index => data.Series[index].StrokeBrush);
         var width = this._plot.ActualWidth;
         var height = this._plot.ActualHeight;
         this.Extent = this._owner.GetScales(data, width, height);
@@ -149,9 +162,11 @@ internal sealed partial class ScatterChartPresenter
         }
 
         if (this._cartesian.DrawAxes(
-                xScale, yScale, x => xOptions?.TickFormatter?.Invoke(x) ?? ChartInspectorPresenter.FormatValue(x, xOptions?.TickLabelFormat ?? this._owner.XValueFormat),
-                y => ChartInspectorPresenter.FormatValue(y, yOptions?.TickLabelFormat ?? this._owner.YValueFormat), this._owner.GridLineVisibility != ChartGridLineVisibility.Collapsed,
-                xOptions, yOptions, highContrast) is not { } layout)
+                xScale, yScale,
+                x => xOptions?.TickFormatter?.Invoke(x)
+                     ?? ChartInspectorPresenter.FormatValue(x, xOptions?.TickLabelFormat ?? this._owner.XValueFormat),
+                y => ChartInspectorPresenter.FormatValue(y, yOptions?.TickLabelFormat ?? this._owner.YValueFormat),
+                this._owner.GridLineVisibility != ChartGridLineVisibility.Collapsed, xOptions, yOptions, highContrast) is not { } layout)
         {
             this.ClearInspection();
             return;
@@ -190,8 +205,12 @@ internal sealed partial class ScatterChartPresenter
                 var pointFill = highContrast ? null : series.PointFills?[sourceIndex];
                 if (groups.Count == 0 || groups[^1].Style != appearance || groups[^1].Override != pointFill)
                 {
-                    var fill = highContrast ? brushes[index] : pointFill ?? (local is { Fill: not null } or { Palette: not null } or { FillColor: not null } or { PaletteIndex: not null }
-                        ? appearance.CreateBrush(palette, index, theme) : brushes[index]);
+                    var fill = highContrast
+                        ? brushes[index]
+                        : pointFill
+                          ?? (local is { Fill: not null } or { Palette: not null } or { FillColor: not null } or { PaletteIndex: not null }
+                              ? appearance.CreateBrush(palette, index, theme)
+                              : brushes[index]);
                     groups.Add((appearance, new GeometryGroup { FillRule = FillRule.Nonzero }, fill, pointFill));
                 }
 
@@ -203,15 +222,20 @@ internal sealed partial class ScatterChartPresenter
                 }
 
                 rings?.Children.Add(ChartMark.Geometry(center, radius + (appearance.OutlineWidth ?? 1) / 2 + 1.5, appearance.MarkerShape));
-                this._points.Add(new PlottedPoint(center, point, series.Name, index, this._points.Count, sourceIndex, group.Brush, radius, appearance.MarkerShape));
+                this._points.Add(
+                    new PlottedPoint(
+                        center, point, series.Name, index, this._points.Count, sourceIndex, group.Brush, radius, appearance.MarkerShape));
                 var labels = this._owner.DataLabel;
                 if (labels is { Visible: true } || appearance.LabelPosition is > ChartLabelPosition.None)
                 {
-                    var caption = labels is null ? this.FormatY(point.Y)
-                        : labels.Format(point.Label ?? this.FormatX(point.X), point.Y, this._owner.YValueFormat,
+                    var caption = labels is null
+                        ? this.FormatY(point.Y)
+                        : labels.Format(
+                            point.Label ?? this.FormatX(point.X), point.Y, this._owner.YValueFormat,
                             labels.Formatter is null ? null : ChartDataPoint.At(this._owner, index, sourceIndex));
-                    this._markLabels.Label(labels, new Rect(center.X - radius, center.Y - radius, radius * 2, radius * 2),
-                        layout.Bounds, caption, appearance.LabelPosition, ChartLabelPosition.Above);
+                    this._markLabels.Label(
+                        labels, new Rect(center.X - radius, center.Y - radius, radius * 2, radius * 2), layout.Bounds, caption,
+                        appearance.LabelPosition, ChartLabelPosition.Above);
                 }
             }
 
@@ -279,8 +303,10 @@ internal sealed partial class ScatterChartPresenter
             this._plot.Children.Add(this._rectangle);
         }
 
-        this._inspector.Refresh(previous is { } item
-            ? this._points.FindIndex(point => point.SeriesIndex == item.SeriesIndex && point.SourceIndex == item.SourceIndex) : -1);
+        this._inspector.Refresh(
+            previous is { } item
+                ? this._points.FindIndex(point => point.SeriesIndex == item.SeriesIndex && point.SourceIndex == item.SourceIndex)
+                : -1);
 
         string? ReadLegendValue(int index)
         {
@@ -297,9 +323,9 @@ internal sealed partial class ScatterChartPresenter
             }
 
             var point = series.Points[last];
-            var text =
-                WinUIResourceStrings.FormatDefault("ScatterPointFormat", ChartInspectorPresenter.FormatValue(point.X, this._owner.XValueFormat),
-                    ChartInspectorPresenter.FormatValue(point.Y, this._owner.YValueFormat));
+            var text = WinUIResourceStrings.FormatDefault(
+                "ScatterPointFormat", ChartInspectorPresenter.FormatValue(point.X, this._owner.XValueFormat),
+                ChartInspectorPresenter.FormatValue(point.Y, this._owner.YValueFormat));
             return this._owner.LegendValueFormatter?.Invoke(ChartDataPoint.At(this._owner, index, last)!, text) ?? text;
         }
     }
@@ -382,7 +408,9 @@ internal sealed partial class ScatterChartPresenter
     private ChartInspectionItem? ReadPoint(int index)
     {
         var point = this._points[index];
-        var title = string.IsNullOrWhiteSpace(point.Source.Label) ? point.Series : WinUIResourceStrings.FormatDefault("ScatterPointTitleFormat", point.Series, point.Source.Label);
+        var title = string.IsNullOrWhiteSpace(point.Source.Label)
+            ? point.Series
+            : WinUIResourceStrings.FormatDefault("ScatterPointTitleFormat", point.Series, point.Source.Label);
         return new ChartInspectionItem(
             point.Center, (ChartInspectionRow[])
             [
@@ -429,5 +457,14 @@ internal sealed partial class ScatterChartPresenter
         return ChartInspectorPresenter.FormatValue(value, this._owner.YValueFormat);
     }
 
-    private readonly record struct PlottedPoint(Point Center, ScatterChartPoint Source, string Series, int SeriesIndex, int DrawOrder, int SourceIndex, Brush Brush, double Radius, ChartMarkerShape? Shape);
+    private readonly record struct PlottedPoint(
+        Point Center,
+        ScatterChartPoint Source,
+        string Series,
+        int SeriesIndex,
+        int DrawOrder,
+        int SourceIndex,
+        Brush Brush,
+        double Radius,
+        ChartMarkerShape? Shape);
 }

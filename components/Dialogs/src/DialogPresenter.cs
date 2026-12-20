@@ -34,13 +34,6 @@ public sealed class DialogPresenter
     private readonly FrameworkElement _owner;
     private readonly Func<nint, bool, int> _setCloaked;
 
-    private sealed class ModalPresentation
-    {
-        public bool IsClosing { get; set; }
-
-        public TaskCompletionSource? Next { get; set; }
-    }
-
     /// <summary>Initializes a presenter for a XAML element in the owner window.</summary>
     public DialogPresenter(FrameworkElement owner)
         : this(owner, DialogWindowNative.SetCloaked)
@@ -101,7 +94,8 @@ public sealed class DialogPresenter
             DialogWindowMode.Modeless => false,
             _ => throw new ArgumentOutOfRangeException(nameof(mode)),
         };
-        return this.PresentLayoutAsync(layout, windowed: true, root => this.ShowWindowCoreAsync(layout, root, initialSize, isModal), isModal);
+        return this.PresentLayoutAsync(
+            layout, windowed: true, root => this.ShowWindowCoreAsync(layout, root, initialSize, isModal), isModal);
     }
 
     private static void ValidateDimension(double value, string parameter)
@@ -182,7 +176,9 @@ public sealed class DialogPresenter
     }
 
     private async Task<ContentDialogResult> ShowContentDialogAsync(
-        ContentDialog dialog, XamlRoot root, Action? ownerDestroying = null,
+        ContentDialog dialog,
+        XamlRoot root,
+        Action? ownerDestroying = null,
         TypedEventHandler<ContentDialog, ContentDialogClosedEventArgs>? onClosed = null)
     {
         dialog.XamlRoot = root;
@@ -209,7 +205,10 @@ public sealed class DialogPresenter
         }
     }
 
-    private static async Task<ContentDialogResult> ShowUntilOwnerDestroyedAsync(ContentDialog dialog, AppWindow owner, Action? ownerDestroying)
+    private static async Task<ContentDialogResult> ShowUntilOwnerDestroyedAsync(
+        ContentDialog dialog,
+        AppWindow owner,
+        Action? ownerDestroying)
     {
         using var lifetime = new CancellationTokenSource();
         var token = lifetime.Token;
@@ -289,31 +288,37 @@ public sealed class DialogPresenter
     }
 
     private Task<ContentDialogResult> PresentLayoutAsync(
-        DialogLayout layout, bool windowed, Func<XamlRoot, Task<ContentDialogResult>> show, bool isModal = true)
+        DialogLayout layout,
+        bool windowed,
+        Func<XamlRoot, Task<ContentDialogResult>> show,
+        bool isModal = true)
     {
-        return this.PresentAsync(async root =>
-        {
-            if (layout.IsLoaded || layout.Parent is not null)
+        return this.PresentAsync(
+            async root =>
             {
-                throw new InvalidOperationException("The dialog layout must be detached before it can be presented.");
-            }
+                if (layout.IsLoaded || layout.Parent is not null)
+                {
+                    throw new InvalidOperationException("The dialog layout must be detached before it can be presented.");
+                }
 
-            if (!layout.CanDismiss && string.IsNullOrEmpty(layout.PrimaryButtonText) && string.IsNullOrEmpty(layout.SecondaryButtonText)
-                && layout.CloseButtonText == string.Empty)
-            {
-                throw new InvalidOperationException("A dialog with dismissal disabled must include a footer action.");
-            }
+                if (!layout.CanDismiss
+                    && string.IsNullOrEmpty(layout.PrimaryButtonText)
+                    && string.IsNullOrEmpty(layout.SecondaryButtonText)
+                    && layout.CloseButtonText == string.Empty)
+                {
+                    throw new InvalidOperationException("A dialog with dismissal disabled must include a footer action.");
+                }
 
-            layout.BeginPresentation(windowed, headerHelpInCaption: windowed && AppWindowTitleBar.IsCustomizationSupported());
-            try
-            {
-                return await show(root);
-            }
-            finally
-            {
-                layout.EndPresentation();
-            }
-        }, isModal);
+                layout.BeginPresentation(windowed, headerHelpInCaption: windowed && AppWindowTitleBar.IsCustomizationSupported());
+                try
+                {
+                    return await show(root);
+                }
+                finally
+                {
+                    layout.EndPresentation();
+                }
+            }, isModal);
     }
 
     private async Task<ContentDialogResult> ShowLayoutAsync(DialogLayout layout, XamlRoot root, double maxWidth)
@@ -386,7 +391,10 @@ public sealed class DialogPresenter
             UpdatePrimaryRetry();
         }
 
-        void RetryPrimary() => RequestClose(ContentDialogResult.Primary, revalidate: true);
+        void RetryPrimary()
+        {
+            RequestClose(ContentDialogResult.Primary, revalidate: true);
+        }
 
         void UpdatePrimaryRetry()
         {
@@ -407,7 +415,10 @@ public sealed class DialogPresenter
             }
         }
 
-        void CheckForCloseVeto(DispatcherQueueTimer sender, object args) => UpdatePrimaryRetry();
+        void CheckForCloseVeto(DispatcherQueueTimer sender, object args)
+        {
+            UpdatePrimaryRetry();
+        }
 
         async Task ValidateRetryAsync(ContentDialogClosingEventArgs args, ContentDialogClosingDeferral deferral)
         {
@@ -453,9 +464,15 @@ public sealed class DialogPresenter
             }
         }
 
-        void Complete(ContentDialogResult answer) => RequestClose(answer);
+        void Complete(ContentDialogResult answer)
+        {
+            RequestClose(answer);
+        }
 
-        void Fail(Exception error) => RequestClose(ContentDialogResult.None, ExceptionDispatchInfo.Capture(error));
+        void Fail(Exception error)
+        {
+            RequestClose(ContentDialogResult.None, ExceptionDispatchInfo.Capture(error));
+        }
 
         void QueueOpened()
         {
@@ -464,28 +481,29 @@ public sealed class DialogPresenter
                 return;
             }
 
-            openingNotificationQueued = dialog.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
-            {
-                if (completed)
+            openingNotificationQueued = dialog.DispatcherQueue.TryEnqueue(
+                DispatcherQueuePriority.Low, () =>
                 {
-                    return;
-                }
+                    if (completed)
+                    {
+                        return;
+                    }
 
-                if (!layout.IsLoaded)
-                {
-                    openingNotificationQueued = false;
-                    return;
-                }
+                    if (!layout.IsLoaded)
+                    {
+                        openingNotificationQueued = false;
+                        return;
+                    }
 
-                try
-                {
-                    layout.NotifyOpened();
-                }
-                catch (Exception error)
-                {
-                    Fail(error);
-                }
-            });
+                    try
+                    {
+                        layout.NotifyOpened();
+                    }
+                    catch (Exception error)
+                    {
+                        Fail(error);
+                    }
+                });
         }
 
         void OnLayoutLoaded(object sender, RoutedEventArgs args)
@@ -652,7 +670,12 @@ public sealed class DialogPresenter
     }
 
     private async Task<ContentDialogResult> ShowOwnedWindowAsync(
-        DialogLayout layout, AppWindow owner, nint ownerHandle, XamlRoot root, Size initialSize, bool isModal)
+        DialogLayout layout,
+        AppWindow owner,
+        nint ownerHandle,
+        XamlRoot root,
+        Size initialSize,
+        bool isModal)
     {
         var useCustomTitleBar = AppWindowTitleBar.IsCustomizationSupported();
         var host = new Grid
@@ -773,8 +796,8 @@ public sealed class DialogPresenter
         {
             if (layout.AutoSizeWindowHeight && layout.IsLoaded)
             {
-                autoHeight ??= new DialogWindowHeight(window.AppWindow, host.RowDefinitions[1], bodyHost,
-                    initialSize.Height, caption?.Height ?? 0);
+                autoHeight ??= new DialogWindowHeight(
+                    window.AppWindow, host.RowDefinitions[1], bodyHost, initialSize.Height, caption?.Height ?? 0);
             }
             else
             {
@@ -846,8 +869,11 @@ public sealed class DialogPresenter
 
         void OnCaptionHelpLayoutUpdated(object? sender, object args)
         {
-            if (closing || closed || captionHelp is not { IsLoaded: true, ActualWidth: > 0, ActualHeight: > 0 }
-                || caption?.RightHeader is null || captionRoot is null)
+            if (closing
+                || closed
+                || captionHelp is not { IsLoaded: true, ActualWidth: > 0, ActualHeight: > 0 }
+                || caption?.RightHeader is null
+                || captionRoot is null)
             {
                 return;
             }
@@ -978,8 +1004,9 @@ public sealed class DialogPresenter
             var hr = this._setCloaked(handle, false);
             if (hr < 0)
             {
-                Fail(new InvalidOperationException($"The dialog window could not be shown (HRESULT 0x{hr:X8}).",
-                    Marshal.GetExceptionForHR(hr, -1)));
+                Fail(
+                    new InvalidOperationException(
+                        $"The dialog window could not be shown (HRESULT 0x{hr:X8}).", Marshal.GetExceptionForHR(hr, -1)));
                 return;
             }
 
@@ -991,22 +1018,23 @@ public sealed class DialogPresenter
 
         void QueueOpened()
         {
-            layout.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
-            {
-                if (closing || closed || !layout.IsLoaded)
+            layout.DispatcherQueue.TryEnqueue(
+                DispatcherQueuePriority.Low, () =>
                 {
-                    return;
-                }
+                    if (closing || closed || !layout.IsLoaded)
+                    {
+                        return;
+                    }
 
-                try
-                {
-                    layout.NotifyOpened();
-                }
-                catch (Exception error)
-                {
-                    Fail(error);
-                }
-            });
+                    try
+                    {
+                        layout.NotifyOpened();
+                    }
+                    catch (Exception error)
+                    {
+                        Fail(error);
+                    }
+                });
         }
 
         layout.Completed += Complete;
@@ -1039,11 +1067,7 @@ public sealed class DialogPresenter
 
             stopFollowingTheme = this.FollowOwnerTheme(host);
             this.BindOwnerProperty(host, FrameworkElement.FlowDirectionProperty, nameof(FrameworkElement.FlowDirection));
-            host.SetBinding(Panel.BackgroundProperty, new Binding
-            {
-                Source = layout,
-                Path = new PropertyPath(nameof(Control.Background))
-            });
+            host.SetBinding(Panel.BackgroundProperty, new Binding { Source = layout, Path = new PropertyPath(nameof(Control.Background)) });
             bodyHost.Child = layout;
             host.Children.Add(bodyHost);
             window.Content = host;
@@ -1191,8 +1215,13 @@ public sealed class DialogPresenter
         var height = (int)Math.Clamp(Math.Ceiling(initialSize.Height * scale), 1, work.Height);
         return new RectInt32(
             Math.Clamp(owner.X + (owner.Width - width) / 2, left, left + work.Width - width),
-            Math.Clamp(owner.Y + (owner.Height - height) / 2, top, top + work.Height - height),
-            width,
-            height);
+            Math.Clamp(owner.Y + (owner.Height - height) / 2, top, top + work.Height - height), width, height);
+    }
+
+    private sealed class ModalPresentation
+    {
+        public bool IsClosing { get; set; }
+
+        public TaskCompletionSource? Next { get; set; }
     }
 }

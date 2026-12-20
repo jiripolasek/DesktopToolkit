@@ -13,17 +13,6 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Pages;
 
 public sealed partial class DoughnutGraphPage : Page
 {
-    private static DoughnutGraphSeries[] StorageSeries(bool outline, double availableOffset = 0) =>
-    [
-        new("Applications", SamplePalette.Blue),
-        new("Documents", SamplePalette.Purple),
-        new("Available", SamplePalette.Slate)
-        {
-            Offset = availableOffset,
-            Appearance = outline ? new ChartAppearance { FillMode = ChartFillMode.OutlineOnly, StrokeThickness = 2 } : null,
-        },
-    ];
-
     private bool _initialized;
     private bool _alternateValues;
 
@@ -78,16 +67,31 @@ public sealed partial class DoughnutGraphPage : Page
         this.UpdateValues();
     }
 
+    private static DoughnutGraphSeries[] StorageSeries(bool outline, double availableOffset = 0)
+    {
+        return
+        [
+            new("Applications", SamplePalette.Blue),
+            new("Documents", SamplePalette.Purple),
+            new("Available", SamplePalette.Slate)
+            {
+                Offset = availableOffset,
+                Appearance = outline ? new ChartAppearance { FillMode = ChartFillMode.OutlineOnly, StrokeThickness = 2 } : null,
+            },
+        ];
+    }
+
     private void UpdatePieSource()
     {
-        this.PieExample.Xaml = FormattableString.Invariant($$"""
-            <charts:DoughnutGraph x:Name="Pie" MaxWidth="540" Height="270"
-                Palette="{x:Bind charts:ChartPalette.Papaya}"
-                SelectionMode="Single" SelectedOffset="{{this.SliceOffset.Value}}"
-                Mode="Pie" TransitionDuration="0:0:0" ShowLegend="True"
-                Data="{x:Bind StorageData}" ValueFormat="0.#' GB'"
-                AutomationProperties.Name="Storage composition pie" />
-            """);
+        this.PieExample.Xaml = FormattableString.Invariant(
+            $$"""
+              <charts:DoughnutGraph x:Name="Pie" MaxWidth="540" Height="270"
+                  Palette="{x:Bind charts:ChartPalette.Papaya}"
+                  SelectionMode="Single" SelectedOffset="{{this.SliceOffset.Value}}"
+                  Mode="Pie" TransitionDuration="0:0:0" ShowLegend="True"
+                  Data="{x:Bind StorageData}" ValueFormat="0.#' GB'"
+                  AutomationProperties.Name="Storage composition pie" />
+              """);
     }
 
     private void OnValuesChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
@@ -137,12 +141,12 @@ public sealed partial class DoughnutGraphPage : Page
         this.PieExample.CSharp = StorageCode(pieOffset);
         this.Graph.CenterValue = total == 0 ? "0%" : $"{(apps + docs) / total:0%}";
         this.ValuesExample.Xaml = $$"""
-                                  <charts:DoughnutGraph x:Name="Graph" Width="240" Height="285" RingThickness="18" ShowLegend="True"
-                                      Palette="{x:Bind charts:ChartPalette.Sunset}"
-                                      SelectionMode="Single" SelectedOffset="8"
-                                      Data="{x:Bind StorageData}" ValueFormat="0.#' GB'" CenterValue="{{this.Graph.CenterValue}}" CenterLabel="used"
-                                      AutomationProperties.Name="Storage composition" />
-                                  """;
+                                    <charts:DoughnutGraph x:Name="Graph" Width="240" Height="285" RingThickness="18" ShowLegend="True"
+                                        Palette="{x:Bind charts:ChartPalette.Sunset}"
+                                        SelectionMode="Single" SelectedOffset="8"
+                                        Data="{x:Bind StorageData}" ValueFormat="0.#' GB'" CenterValue="{{this.Graph.CenterValue}}" CenterLabel="used"
+                                        AutomationProperties.Name="Storage composition" />
+                                    """;
         var summary = $"Applications {apps:0.#} GB, Documents {docs:0.#} GB, Available {free:0.#} GB";
         AutomationProperties.SetHelpText(this.Graph, summary);
         AutomationProperties.SetHelpText(this.PieGraph, summary);
@@ -161,15 +165,16 @@ public sealed partial class DoughnutGraphPage : Page
             }
 
             var initializer = properties.Count == 0 ? string.Empty : $" {{ {string.Join(", ", properties)} }}";
-            return FormattableString.Invariant($$"""
-                using Windows.UI;
+            return FormattableString.Invariant(
+                $$"""
+                  using Windows.UI;
 
-                public DoughnutGraphData StorageData { get; } = new(
-                    [new("Applications", Color.FromArgb(255, 0, 120, 212)),
-                     new("Documents", Color.FromArgb(255, 156, 93, 216)),
-                     new("Available", Color.FromArgb(255, 96, 117, 138)){{initializer}}],
-                    [{{apps}}, {{docs}}, {{free}}]);
-                """);
+                  public DoughnutGraphData StorageData { get; } = new(
+                      [new("Applications", Color.FromArgb(255, 0, 120, 212)),
+                       new("Documents", Color.FromArgb(255, 156, 93, 216)),
+                       new("Available", Color.FromArgb(255, 96, 117, 138)){{initializer}}],
+                      [{{apps}}, {{docs}}, {{free}}]);
+                  """);
         }
     }
 

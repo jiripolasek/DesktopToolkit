@@ -17,8 +17,6 @@ public sealed partial class MemoryAnalysisPage : Page
     private bool _ready;
     private bool _captured;
 
-    private void OnOpenLine(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => this.Frame?.Navigate(typeof(LineChartPage));
-
     public MemoryAnalysisPage()
     {
         this.InitializeComponent();
@@ -75,6 +73,11 @@ public sealed partial class MemoryAnalysisPage : Page
         this.Unloaded += (_, _) => this._capture?.Cancel();
         this._ready = true;
         this.LoadReplay();
+    }
+
+    private void OnOpenLine(object sender, RoutedEventArgs args)
+    {
+        this.Frame?.Navigate(typeof(LineChartPage));
     }
 
     private void OnIntervalChanged(object sender, SelectionChangedEventArgs args)

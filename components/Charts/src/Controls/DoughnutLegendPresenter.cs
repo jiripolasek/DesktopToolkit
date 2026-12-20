@@ -42,7 +42,11 @@ internal sealed class DoughnutLegendPresenter
         var theme = this._owner.ActualTheme;
         var appearance = ChartPalette.GetAppearance(this._owner);
         var outline = (ChartPalette.GetFillMode(this._owner) == ChartFillMode.OutlineOnly, ChartPalette.GetOutlineThickness(this._owner));
-        if (this._series != series || this._palette != palette || this._theme != theme || this._appearance != appearance || this._outline != outline)
+        if (this._series != series
+            || this._palette != palette
+            || this._theme != theme
+            || this._appearance != appearance
+            || this._outline != outline)
         {
             this._outline = outline;
             this._appearance = appearance;

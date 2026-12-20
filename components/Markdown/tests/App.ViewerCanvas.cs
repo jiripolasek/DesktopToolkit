@@ -108,11 +108,16 @@ public partial class App
         var viewerHeading = reader.Layout!.Boxes[0].Bounds;
         var editorGutter = editor.Layout!.Boxes[0].Bounds.Left - viewerHeading.Left;
         Check(
-            viewer.Padding == new Thickness(16) && viewerHeading.Left == viewer.Padding.Left
-            && viewer.ActualWidth - viewerHeading.Right == viewer.Padding.Right && editorGutter == MarkdownCanvasLayout.GripSize,
+            viewer.Padding == new Thickness(16)
+            && viewerHeading.Left == viewer.Padding.Left
+            && viewer.ActualWidth - viewerHeading.Right == viewer.Padding.Right
+            && editorGutter == MarkdownCanvasLayout.GripSize,
             $"At equal control widths the viewer heading was {viewerHeading} and the editor heading was {editor.Layout.Boxes[0].Bounds}.");
 
-        bool SameDocumentBounds(Rect a, Rect b) => a.X - editorGutter == b.X && a.Y == b.Y && a.Width == b.Width && a.Height == b.Height;
+        bool SameDocumentBounds(Rect a, Rect b)
+        {
+            return a.X - editorGutter == b.X && a.Y == b.Y && a.Width == b.Width && a.Height == b.Height;
+        }
 
         async Task CompareAtEditorWidth(double width)
         {
@@ -135,8 +140,11 @@ public partial class App
                 var lines = a.Layout.GetLineMetrics().Select(l => l.CharacterCount);
                 var otherLines = b.Layout.GetLineMetrics().Select(l => l.CharacterCount);
                 Check(
-                    a.Part.Text == b.Part.Text && SameDocumentBounds(a.Bounds, b.Bounds)
-                    && a.Origin.X - editorGutter == b.Origin.X && a.Origin.Y == b.Origin.Y && lines.SequenceEqual(otherLines),
+                    a.Part.Text == b.Part.Text
+                    && SameDocumentBounds(a.Bounds, b.Bounds)
+                    && a.Origin.X - editorGutter == b.Origin.X
+                    && a.Origin.Y == b.Origin.Y
+                    && lines.SequenceEqual(otherLines),
                     $"Layout of '{a.Part.Text}': editor {a.Bounds} at {a.Origin}, viewer {b.Bounds} at {b.Origin}.");
             }
 
@@ -227,9 +235,11 @@ public partial class App
                 () => "The application did not load both controls.");
             var reader = ReaderCanvas(viewer);
             Check(
-                editor.IsCompact && editor.Padding == new Thickness(12) && editor.BorderThickness == new Thickness(3)
-                && editor.CornerRadius == new CornerRadius(8) && editor.BorderBrush is not null,
-                "The application style did not reach the standalone editor.");
+                editor.IsCompact
+                && editor.Padding == new Thickness(12)
+                && editor.BorderThickness == new Thickness(3)
+                && editor.CornerRadius == new CornerRadius(8)
+                && editor.BorderBrush is not null, "The application style did not reach the standalone editor.");
 
             bool FitsReply()
             {
@@ -240,8 +250,10 @@ public partial class App
 
                 var origin = reader.ViewportElement.TransformToVisual(viewer).TransformPoint(new(box.Origin.X, box.Origin.Y));
                 var width = Math.Ceiling(viewer.Padding.Left + box.Layout.LayoutBounds.Width + viewer.Padding.Right);
-                return box.Layout.GetLineMetrics().Length == 1 && Math.Abs(viewer.ActualWidth - width) <= 1
-                       && Math.Abs(origin.X - viewer.Padding.Left) < 1 && Math.Abs(origin.Y - viewer.Padding.Top) < 1;
+                return box.Layout.GetLineMetrics().Length == 1
+                       && Math.Abs(viewer.ActualWidth - width) <= 1
+                       && Math.Abs(origin.X - viewer.Padding.Left) < 1
+                       && Math.Abs(origin.Y - viewer.Padding.Top) < 1;
             }
 
             await WaitFor(
@@ -249,7 +261,10 @@ public partial class App
                 () => $"Reply layout has inner padding {reader.Padding.Left}, border {reader.BorderThickness.Left}, "
                       + $"compact {reader.IsCompact}, lines {reader.Layout?.Boxes.FirstOrDefault()?.Layout.GetLineMetrics().Length}.");
             Check(
-                !reader.IsCompact && reader.Padding == default && reader.BorderThickness == default && reader.CornerRadius == default
+                !reader.IsCompact
+                && reader.Padding == default
+                && reader.BorderThickness == default
+                && reader.CornerRadius == default
                 && reader.BorderBrush != editor.BorderBrush, "The viewer picked up editor chrome or compact spacing.");
             viewer.ClearValue(Control.PaddingProperty);
             await WaitFor(
@@ -295,10 +310,10 @@ public partial class App
         var textWidth = viewer.ActualWidth;
         viewer.Padding = new(7.5, 5, 12.5, 9);
         await WaitFor(
-            () => Fits() && Math.Abs(viewer.ActualWidth - textWidth - 20) <= 1
-                         && reader.Layout?.Boxes[0].Origin is { X: 7.5f, Y: 5f },
+            () => Fits() && Math.Abs(viewer.ActualWidth - textWidth - 20) <= 1 && reader.Layout?.Boxes[0].Origin is { X: 7.5f, Y: 5f },
             () => "Changing asymmetric padding did not move the text and resize the viewer.");
-        Check(Math.Abs(viewer.ActualHeight - reader.Layout!.Boxes[^1].Bounds.Bottom - 9) <= 1, "The bottom padding was counted incorrectly.");
+        Check(
+            Math.Abs(viewer.ActualHeight - reader.Layout!.Boxes[^1].Bounds.Bottom - 9) <= 1, "The bottom padding was counted incorrectly.");
 
         host.Width = 125;
         await WaitFor(
@@ -320,7 +335,8 @@ public partial class App
         host.Children.Remove(viewer);
         this._window.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { viewer } };
         reader = await WaitForReader(viewer);
-        await WaitFor(() => viewer.ActualWidth > 5 && Math.Abs(viewer.ActualWidth - shortWidth) <= 1,
+        await WaitFor(
+            () => viewer.ActualWidth > 5 && Math.Abs(viewer.ActualWidth - shortWidth) <= 1,
             () => $"An unconstrained horizontal stack gave the short reply {viewer.ActualWidth} DIPs.");
 
         viewer.Text = "";
@@ -339,7 +355,9 @@ public partial class App
     {
         var viewer = new MarkdownViewer
         {
-            Padding = new(0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+            Padding = new(0),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
             Text = "<img src='ms-appx:///Assets/StoreLogo.png' width='50%'>",
         };
         var host = new Grid { Width = 320, Children = { viewer } };
@@ -356,8 +374,7 @@ public partial class App
         var pending = new TaskCompletionSource<Stream?>(TaskCreationOptions.RunContinuationsAsynchronously);
         viewer.Configuration = new()
         {
-            OpenImageAsync = (_, _) => pending.Task,
-            MeasureImage = image => image.IntrinsicSize.HasValue ? new(100, 40) : new(24, 16),
+            OpenImageAsync = (_, _) => pending.Task, MeasureImage = image => image.IntrinsicSize.HasValue ? new(100, 40) : new(24, 16),
         };
         viewer.Text = "![Icon](image.png)";
         await WaitForReader(viewer);
@@ -371,8 +388,10 @@ public partial class App
     private async Task ViewerUsesParentScrollingAtUnboundedHeight()
     {
         var source = "```text\nfirst line\nsecond line\n```\n\n| Name | Count |\n| --- | ---: |\n"
-                     + string.Concat(Enumerable.Repeat("| Sample | 42 |\n", 40)) + "\n"
-                     + string.Concat(Enumerable.Repeat("A paragraph.\n\n", 800)) + "## End of reply";
+                     + string.Concat(Enumerable.Repeat("| Sample | 42 |\n", 40))
+                     + "\n"
+                     + string.Concat(Enumerable.Repeat("A paragraph.\n\n", 800))
+                     + "## End of reply";
         var viewer = new MarkdownViewer { Text = source };
         var messages = new StackPanel
         {
@@ -386,17 +405,20 @@ public partial class App
         var reader = await WaitForReader(viewer);
         var scroll = ViewerScroll(viewer);
         await WaitFor(
-            () => viewer.ActualHeight > 16_384 && Math.Abs(viewer.ActualHeight - reader.ViewerContentSize.Height) <= 1
+            () => viewer.ActualHeight > 16_384
+                  && Math.Abs(viewer.ActualHeight - reader.ViewerContentSize.Height) <= 1
                   && pageScroll.ScrollableHeight > viewer.ActualHeight / 2
                   && reader.ViewportElement.ActualHeight <= pageScroll.ViewportHeight + 1
                   && scroll.VerticalScrollMode == ScrollMode.Disabled
                   && scroll.ComputedVerticalScrollBarVisibility == Visibility.Collapsed,
-            () => $"The {reader.ViewerContentSize.Height}-DIP reply occupied {viewer.ActualHeight} DIPs with {pageScroll.ScrollableHeight} DIPs of page scrolling.");
+            () =>
+                $"The {reader.ViewerContentSize.Height}-DIP reply occupied {viewer.ActualHeight} DIPs with {pageScroll.ScrollableHeight} DIPs of page scrolling.");
 
         var middle = viewer.ActualHeight / 2;
         pageScroll.ChangeView(null, middle, null, true);
         await WaitFor(
-            () => Math.Abs(pageScroll.VerticalOffset - middle) <= 1 && reader.ScrollOffset > 0
+            () => Math.Abs(pageScroll.VerticalOffset - middle) <= 1
+                  && reader.ScrollOffset > 0
                   && Math.Abs(reader.TransformToVisual(viewer).TransformPoint(default).Y - reader.ScrollOffset) <= 1
                   && reader.Layout!.Covers(reader.ScrollOffset, reader.ViewportElement.ActualHeight),
             () => $"Scrolling the page to {pageScroll.VerticalOffset} left the reader at {reader.ScrollOffset}.");
@@ -417,8 +439,7 @@ public partial class App
             () => pageScroll.VerticalOffset > viewer.ActualHeight / 2
                   && reader.Layout?.Boxes[^1] is { } last
                   && reader.ViewportElement.TransformToVisual(pageScroll).TransformPoint(new(0, last.Bounds.Top - reader.ScrollOffset)).Y
-                      is >= 0 and < 260,
-            () => $"The page did not reveal the final heading at offset {pageScroll.VerticalOffset}.");
+                      is >= 0 and < 260, () => $"The page did not reveal the final heading at offset {pageScroll.VerticalOffset}.");
         pageScroll.BringIntoViewOnFocusChange = true;
         messages.Margin = default;
 
@@ -433,13 +454,14 @@ public partial class App
         await WaitFor(
             () => reader.Layout?.Boxes[^1] is { } last
                   && reader.ViewportElement.TransformToVisual(pageScroll).TransformPoint(new(0, last.Bounds.Top - reader.ScrollOffset)).Y
-                      is >= 0 and < 260,
-            () => "Restoring an anchor did not reveal the final heading from offscreen.");
+                      is >= 0 and < 260, () => "Restoring an anchor did not reveal the final heading from offscreen.");
         messages.Children.Remove(footer);
 
         viewer.MaxHeight = 120;
         await WaitFor(
-            () => viewer.ActualHeight == 120 && pageScroll.ScrollableHeight == 0 && scroll.ScrollableHeight > 120
+            () => viewer.ActualHeight == 120
+                  && pageScroll.ScrollableHeight == 0
+                  && scroll.ScrollableHeight > 120
                   && scroll.ComputedVerticalScrollBarVisibility == Visibility.Visible,
             () => "The host's smaller height limit did not restore scrolling inside the viewer.");
         scroll.ChangeView(null, 500, null, true);
@@ -447,7 +469,8 @@ public partial class App
 
         viewer.ClearValue(FrameworkElement.MaxHeightProperty);
         await WaitFor(
-            () => viewer.ActualHeight > 16_384 && pageScroll.ScrollableHeight > 16_384
+            () => viewer.ActualHeight > 16_384
+                  && pageScroll.ScrollableHeight > 16_384
                   && scroll.ComputedVerticalScrollBarVisibility == Visibility.Collapsed,
             () => "Clearing the host's height limit did not return scrolling to the page.");
 
@@ -458,7 +481,8 @@ public partial class App
             () => "Disabling scrolling on the page did not restore scrolling inside the reply.");
         pageScroll.VerticalScrollMode = ScrollMode.Enabled;
         await WaitFor(
-            () => viewer.ActualHeight > 16_384 && reader.ViewportElement.ActualHeight <= pageScroll.ViewportHeight + 1
+            () => viewer.ActualHeight > 16_384
+                  && reader.ViewportElement.ActualHeight <= pageScroll.ViewportHeight + 1
                   && scroll.ComputedVerticalScrollBarVisibility == Visibility.Collapsed,
             () => "Enabling scrolling on the page did not return scrolling to it.");
 
@@ -476,7 +500,8 @@ public partial class App
         var scrollView = new ScrollView { Width = 480, Height = 260, Content = scrollViewContent };
         this._window.Content = scrollView;
         await WaitFor(
-            () => viewer.ActualHeight > 16_384 && scrollView.ScrollableHeight > 16_384
+            () => viewer.ActualHeight > 16_384
+                  && scrollView.ScrollableHeight > 16_384
                   && ViewerScroll(viewer).ComputedVerticalScrollBarVisibility == Visibility.Collapsed,
             () => $"A ScrollView provided {scrollView.ScrollableHeight} DIPs of page scrolling.");
 
@@ -484,7 +509,8 @@ public partial class App
         var unbounded = new ScrollViewer { Content = viewer };
         this._window.Content = new StackPanel { Children = { unbounded } };
         await WaitFor(
-            () => viewer.XamlRoot is { } root && Math.Abs(viewer.ActualHeight - root.Size.Height) <= 1
+            () => viewer.XamlRoot is { } root
+                  && Math.Abs(viewer.ActualHeight - root.Size.Height) <= 1
                   && ViewerScroll(viewer).ComputedVerticalScrollBarVisibility == Visibility.Visible,
             () => $"A reply inside an unbounded page scroller was {viewer.ActualHeight} DIPs tall.");
 
@@ -499,7 +525,8 @@ public partial class App
         row.Height = new GridLength(140);
         await WaitFor(
             () => viewer.ActualHeight == 140 && ViewerScroll(viewer).ComputedVerticalScrollBarVisibility == Visibility.Visible,
-            () => $"The reply was {viewer.ActualHeight} DIPs tall in a stack measured at {LayoutInformation.GetAvailableSize(fixedStack).Height} DIPs.");
+            () =>
+                $"The reply was {viewer.ActualHeight} DIPs tall in a stack measured at {LayoutInformation.GetAvailableSize(fixedStack).Height} DIPs.");
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
@@ -515,15 +542,15 @@ public partial class App
         };
         var page = new ScrollViewer
         {
-            Width = 480, Height = 260,
-            Content = new StackPanel { Children = { new Border { Height = 190 }, viewer } },
+            Width = 480, Height = 260, Content = new StackPanel { Children = { new Border { Height = 190 }, viewer } },
         };
         this._window.Content = page;
         var reader = await WaitForReader(viewer);
         await WaitFor(
             () => Math.Abs(viewer.ActualHeight - reader.ViewerContentSize.Height - inset) <= 1
                   && Math.Abs(reader.ViewportElement.ActualHeight - 46) <= 1,
-            () => $"The inset viewer had {viewer.ActualHeight} DIPs of extent and {reader.ViewportElement.ActualHeight} DIPs of visible content.");
+            () =>
+                $"The inset viewer had {viewer.ActualHeight} DIPs of extent and {reader.ViewportElement.ActualHeight} DIPs of visible content.");
 
         reader.Session.Select(0, 0);
         Check(reader.FocusDocument(), "The reply's keyboard input could not receive focus.");
@@ -544,7 +571,8 @@ public partial class App
         var before = page.VerticalOffset;
         button.StartBringIntoView(new() { AnimationDesired = false });
         await WaitFor(
-            () => page.VerticalOffset > before && button.TransformToVisual(page).TransformPoint(default).Y is >= 0 and < 260
+            () => page.VerticalOffset > before
+                  && button.TransformToVisual(page).TransformPoint(default).Y is >= 0 and < 260
                   && Math.Abs(reader.TransformToVisual(viewer).TransformPoint(default).Y - inset - reader.ScrollOffset) <= 1,
             () => "A native bring-into-view request moved the reader independently or left the control offscreen.");
 
@@ -579,7 +607,9 @@ public partial class App
                 MeasureImage = image => image.IntrinsicSize.HasValue ? new(180, 240) : new(24, 16),
             },
         };
-        var page = useParentScroll ? new ScrollViewer { Width = 340, Height = 190, Content = new StackPanel { Children = { viewer } } } : null;
+        var page = useParentScroll
+            ? new ScrollViewer { Width = 340, Height = 190, Content = new StackPanel { Children = { viewer } } }
+            : null;
         this._window.Content = page is null ? viewer : page;
         var reader = await WaitForReader(viewer);
         var scroll = ViewerScroll(viewer);

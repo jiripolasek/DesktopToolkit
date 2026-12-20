@@ -36,8 +36,6 @@ public sealed partial class WebAnalyticsPage : Page
 
     private int SelectedReport => this.ReportTabs.Items.IndexOf(this.ReportTabs.SelectedItem);
 
-    private void OnOpenFunnel(object sender, Microsoft.UI.Xaml.RoutedEventArgs args) => this.Frame?.Navigate(typeof(FunnelChartPage));
-
     public WebAnalyticsPage()
     {
         this.InitializeComponent();
@@ -76,6 +74,11 @@ public sealed partial class WebAnalyticsPage : Page
         this._ready = true;
         this.UpdateLayout(this.Workspace.ActualWidth);
         this.ApplyFilters();
+    }
+
+    private void OnOpenFunnel(object sender, RoutedEventArgs args)
+    {
+        this.Frame?.Navigate(typeof(FunnelChartPage));
     }
 
     private void OnReportChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
@@ -486,13 +489,14 @@ public sealed partial class WebAnalyticsPage : Page
         this.UpdateLayout(args.NewSize.Width);
     }
 
-    private void OnShowFilters(object sender, RoutedEventArgs args) => this.UpdateFilterVisibility();
+    private void OnShowFilters(object sender, RoutedEventArgs args)
+    {
+        this.UpdateFilterVisibility();
+    }
 
     private void UpdateFilterVisibility()
     {
-        this.Filters.Visibility = this._compact && this.ShowFilters.IsChecked != true
-            ? Visibility.Collapsed
-            : Visibility.Visible;
+        this.Filters.Visibility = this._compact && this.ShowFilters.IsChecked != true ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void UpdateLayout(double width)

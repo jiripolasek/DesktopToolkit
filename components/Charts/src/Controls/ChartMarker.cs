@@ -9,10 +9,10 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Reusable overrides for a data point symbol. Unset values follow the enclosing appearance.</summary>
 public sealed record ChartMarker
 {
-    internal static ChartMarker Visible { get; } = new();
-
     private readonly double? _size;
     private readonly ChartMarkerShape? _shape;
+
+    internal static ChartMarker Visible { get; } = new();
 
     /// <summary>Hides the marker while retaining its data point for inspection.</summary>
     public static ChartMarker None { get; } = new() { IsVisible = false };
@@ -40,9 +40,8 @@ public sealed record ChartMarker
     /// <summary>Gets the border around the marker.</summary>
     public ChartPen? OutlinePen { get; init; }
 
-    internal ChartMarker Resolve(ChartColorSet? palette, ElementTheme theme) => this with
+    internal ChartMarker Resolve(ChartColorSet? palette, ElementTheme theme)
     {
-        Fill = this.Fill?.Resolve(palette, theme),
-        OutlinePen = this.OutlinePen?.ResolveBrush(palette, theme),
-    };
+        return this with { Fill = this.Fill?.Resolve(palette, theme), OutlinePen = this.OutlinePen?.ResolveBrush(palette, theme), };
+    }
 }

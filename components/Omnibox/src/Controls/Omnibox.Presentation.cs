@@ -71,6 +71,9 @@ public sealed partial class Omnibox
     private bool _editTargetExpanded;
     private bool _trailingInPopup;
 
+    private Grid? _inputRow;
+    private Border? _inputChrome;
+
     /// <summary>Gets or sets whether to show the display-mode editor in a windowed popup.</summary>
     public bool IsWindowedEditorEnabled
     {
@@ -102,9 +105,11 @@ public sealed partial class Omnibox
     }
 
     private bool UseWindowedPresentation =>
-        this.IsDisplayModeEnabled && this.IsWindowedEditorEnabled &&
-        this._editorSlot is { } slot && this._editorHost is { } host &&
-        (ReferenceEquals(this._editorPopup?.Child, host) || slot.Children.Contains(host));
+        this.IsDisplayModeEnabled
+        && this.IsWindowedEditorEnabled
+        && this._editorSlot is { } slot
+        && this._editorHost is { } host
+        && (ReferenceEquals(this._editorPopup?.Child, host) || slot.Children.Contains(host));
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
@@ -158,7 +163,8 @@ public sealed partial class Omnibox
 
         if (this._editor is { } editor)
         {
-            this._rowActionsAccelerator = new KeyboardAccelerator { Key = VirtualKey.F10, Modifiers = VirtualKeyModifiers.Shift, ScopeOwner = editor };
+            this._rowActionsAccelerator
+                = new KeyboardAccelerator { Key = VirtualKey.F10, Modifiers = VirtualKeyModifiers.Shift, ScopeOwner = editor };
             this._contextKeyAccelerator = new KeyboardAccelerator { Key = VirtualKey.Application, ScopeOwner = editor };
             this._rowActionsAccelerator.Invoked += this.OnActionAccelerator;
             this._contextKeyAccelerator.Invoked += this.OnActionAccelerator;
@@ -290,8 +296,7 @@ public sealed partial class Omnibox
 
     private void UpdateEditTarget()
     {
-        if (this._editButton is not { } edit || this._editorSlot is null ||
-            !this.IsEditTargetExpanded && !this._editTargetExpanded)
+        if (this._editButton is not { } edit || this._editorSlot is null || !this.IsEditTargetExpanded && !this._editTargetExpanded)
         {
             return;
         }
@@ -359,9 +364,10 @@ public sealed partial class Omnibox
         this.UpdateEditorAccessories();
     }
 
-    private IconSourceElement? CreateLeadingIcon(double width = 16) => this.LeadingIconSource is { } icon
-        ? new IconSourceElement { IconSource = icon, Width = width, Height = width }
-        : null;
+    private IconSourceElement? CreateLeadingIcon(double width = 16)
+    {
+        return this.LeadingIconSource is { } icon ? new IconSourceElement { IconSource = icon, Width = width, Height = width } : null;
+    }
 
     private void UpdateEditorAccessories()
     {
@@ -401,8 +407,8 @@ public sealed partial class Omnibox
 
             var right = this._clearButton?.Visibility == Visibility.Visible ? padding.Right + 32 : padding.Right;
             input.Padding = new Thickness(inset, padding.Top, right, padding.Bottom);
-            input.Margin = new Thickness(this._inputMargin.Left, this._inputMargin.Top,
-                this._inputMargin.Right + accessoryWidth, this._inputMargin.Bottom);
+            input.Margin = new Thickness(
+                this._inputMargin.Left, this._inputMargin.Top, this._inputMargin.Right + accessoryWidth, this._inputMargin.Bottom);
         }
     }
 
@@ -430,8 +436,10 @@ public sealed partial class Omnibox
     [WinRT.DynamicWindowsRuntimeCast(typeof(Popup))]
     private void UpdateWindowedPresentation()
     {
-        if (!this.UseWindowedPresentation || this._editorSlot is not { } slot ||
-            this._editorHost is not { } host || this.XamlRoot is not { Content: { } content } root)
+        if (!this.UseWindowedPresentation
+            || this._editorSlot is not { } slot
+            || this._editorHost is not { } host
+            || this.XamlRoot is not { Content: { } content } root)
         {
             this.CloseEditorPopup();
             return;
@@ -488,9 +496,15 @@ public sealed partial class Omnibox
         popup.IsOpen = true;
     }
 
-    private void OnPopupThemeChanged(FrameworkElement sender, object args) => this.UpdatePopupContext();
+    private void OnPopupThemeChanged(FrameworkElement sender, object args)
+    {
+        this.UpdatePopupContext();
+    }
 
-    private void OnPopupContextChanged(DependencyObject sender, DependencyProperty property) => this.UpdatePopupContext();
+    private void OnPopupContextChanged(DependencyObject sender, DependencyProperty property)
+    {
+        this.UpdatePopupContext();
+    }
 
     private void UpdatePopupContext()
     {
@@ -536,15 +550,24 @@ public sealed partial class Omnibox
         }
     }
 
-    private void OnEditorSlotSizeChanged(object sender, SizeChangedEventArgs args) => this.UpdatePopupPlacement();
+    private void OnEditorSlotSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        this.UpdatePopupPlacement();
+    }
 
-    private void OnAccessorySizeChanged(object sender, SizeChangedEventArgs args) => this.UpdateEditorAccessories();
+    private void OnAccessorySizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        this.UpdateEditorAccessories();
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Panel))]
     private void MoveTrailingContentToPopup()
     {
-        if (this._trailingInPopup || this._addressRow is not { } address || this._editorHost is not Panel editor ||
-            this._trailingPresenter is not { } trailing || !address.Children.Contains(trailing))
+        if (this._trailingInPopup
+            || this._addressRow is not { } address
+            || this._editorHost is not Panel editor
+            || this._trailingPresenter is not { } trailing
+            || !address.Children.Contains(trailing))
         {
             return;
         }
@@ -560,8 +583,10 @@ public sealed partial class Omnibox
     [WinRT.DynamicWindowsRuntimeCast(typeof(Panel))]
     private void RestoreTrailingContent()
     {
-        if (!this._trailingInPopup || this._addressRow is not { } address || this._editorHost is not Panel editor ||
-            this._trailingPresenter is not { } trailing)
+        if (!this._trailingInPopup
+            || this._addressRow is not { } address
+            || this._editorHost is not Panel editor
+            || this._trailingPresenter is not { } trailing)
         {
             return;
         }
@@ -594,13 +619,18 @@ public sealed partial class Omnibox
         });
     }
 
-    private static bool IsAbove(PopupPlacementMode placement) =>
-        placement is PopupPlacementMode.Top or PopupPlacementMode.TopEdgeAlignedLeft or PopupPlacementMode.TopEdgeAlignedRight;
+    private static bool IsAbove(PopupPlacementMode placement)
+    {
+        return placement is PopupPlacementMode.Top or PopupPlacementMode.TopEdgeAlignedLeft or PopupPlacementMode.TopEdgeAlignedRight;
+    }
 
     private void UpdatePopupPlacement()
     {
-        if (this._editorPopup is not { } popup || this._editorSlot is not { } slot || this._editorHost is not { } host ||
-            this._editor is not { } editor || this.XamlRoot is not { } root)
+        if (this._editorPopup is not { } popup
+            || this._editorSlot is not { } slot
+            || this._editorHost is not { } host
+            || this._editor is not { } editor
+            || this.XamlRoot is not { } root)
         {
             return;
         }
@@ -690,8 +720,9 @@ public sealed partial class Omnibox
         if (this._input is { } input)
         {
             // AutoSuggestBox can copy its initial name to the text box as a local value.
-            if (previousName != AutomationProperties.GetName(editor) && AutomationProperties.GetName(input) == previousName &&
-                input.GetBindingExpression(AutomationProperties.NameProperty) is null)
+            if (previousName != AutomationProperties.GetName(editor)
+                && AutomationProperties.GetName(input) == previousName
+                && input.GetBindingExpression(AutomationProperties.NameProperty) is null)
             {
                 input.ClearValue(AutomationProperties.NameProperty);
             }
@@ -726,9 +757,6 @@ public sealed partial class Omnibox
         }
     }
 
-    private Grid? _inputRow;
-    private Border? _inputChrome;
-
     [WinRT.DynamicWindowsRuntimeCast(typeof(Border))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(ListView))]
@@ -760,6 +788,7 @@ public sealed partial class Omnibox
                 delete.IsHitTestVisible = false;
             }
         }
+
         if (this._suggestionsList is { } list)
         {
             // Collection currency is not a user selection.
@@ -772,10 +801,11 @@ public sealed partial class Omnibox
             list.LostFocus += this.OnEditorLostFocus;
         }
 
-        input.BeforeTextChanging += BeforeChanging;
-        input.ContextMenuOpening += OnContextMenuOpening;
-        input.TextChanged += OnInputTextChanged;
-        var openToken = editor.RegisterPropertyChangedCallback(AutoSuggestBox.IsSuggestionListOpenProperty, OnSuggestionVisibilityChanged);
+        input.BeforeTextChanging += this.BeforeChanging;
+        input.ContextMenuOpening += this.OnContextMenuOpening;
+        input.TextChanged += this.OnInputTextChanged;
+        var openToken = editor.RegisterPropertyChangedCallback(
+            AutoSuggestBox.IsSuggestionListOpenProperty, this.OnSuggestionVisibilityChanged);
         var panelToken = this._suggestionPanel?.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) => this.UpdatePopupFrame());
         this._detachInputLayout = Detach;
         this.UpdateEditorAccessories();
@@ -784,9 +814,9 @@ public sealed partial class Omnibox
 
         void Detach()
         {
-            input.BeforeTextChanging -= BeforeChanging;
-            input.ContextMenuOpening -= OnContextMenuOpening;
-            input.TextChanged -= OnInputTextChanged;
+            input.BeforeTextChanging -= this.BeforeChanging;
+            input.ContextMenuOpening -= this.OnContextMenuOpening;
+            input.TextChanged -= this.OnInputTextChanged;
             input.Margin = this._inputMargin;
             editor.UnregisterPropertyChangedCallback(AutoSuggestBox.IsSuggestionListOpenProperty, openToken);
             if (panelToken is { } token)
@@ -819,13 +849,20 @@ public sealed partial class Omnibox
         }
     }
 
-    private void OnContextMenuOpening(object sender, ContextMenuEventArgs args) => args.Handled = this._actionKey is not null;
+    private void OnContextMenuOpening(object sender, ContextMenuEventArgs args)
+    {
+        args.Handled = this._actionKey is not null;
+    }
 
     private async void OnInputTextChanged(object sender, TextChangedEventArgs args)
     {
         this.UpdateEditorAccessories();
-        if (this._suggestionsList is { SelectedIndex: -1 } list && this._preview is { } preview &&
-            this.InputText == this.PreviewText && this.InputText != this._draft && this.IsResultListOpen && list.Items.Contains(preview))
+        if (this._suggestionsList is { SelectedIndex: -1 } list
+            && this._preview is { } preview
+            && this.InputText == this.PreviewText
+            && this.InputText != this._draft
+            && this.IsResultListOpen
+            && list.Items.Contains(preview))
         {
             list.SelectedItem = preview;
         }
@@ -844,17 +881,21 @@ public sealed partial class Omnibox
 
     private void OnSuggestionVisibilityChanged(DependencyObject sender, DependencyProperty property)
     {
-        if (this._editor is { } editor && this._suggestionPanel is { } panel &&
-            (editor.IsSuggestionListOpen || this._actionMenu is null && this._suggestionsRequest is null &&
-                !this.HasFocus(this._suggestionsList) &&
-                !(this._activeScope is not null && this._draft.Length == 0 && this._results.Count > 0 && this.HasFocus(this._input))))
+        if (this._editor is { } editor
+            && this._suggestionPanel is { } panel
+            && (editor.IsSuggestionListOpen
+                || this._actionMenu is null
+                && this._suggestionsRequest is null
+                && !this.HasFocus(this._suggestionsList)
+                && !(this._activeScope is not null && this._draft.Length == 0 && this._results.Count > 0 && this.HasFocus(this._input))))
         {
             panel.Visibility = editor.IsSuggestionListOpen ? Visibility.Visible : Visibility.Collapsed;
         }
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Popup))]
-    private static T? FindEditorPart<T>(DependencyObject root, string name) where T : FrameworkElement
+    private static T? FindEditorPart<T>(DependencyObject root, string name)
+        where T : FrameworkElement
     {
         if (root is T element && element.Name == name)
         {

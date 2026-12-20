@@ -72,11 +72,12 @@ public sealed partial class IcicleChart : HierarchyChartBase
     public IcicleChart()
     {
         this.DefaultStyleKey = typeof(IcicleChart);
-        WinUIResourceStrings.ObserveChanges(this, () =>
-        {
-            this._inline?.RefreshLabel();
-            this._presenter?.Render();
-        });
+        WinUIResourceStrings.ObserveChanges(
+            this, () =>
+            {
+                this._inline?.RefreshLabel();
+                this._presenter?.Render();
+            });
         ChartPalette.RegisterCallbacks(this, this.OnAppearanceChanged);
         this.ActualThemeChanged += (_, _) => this._presenter?.Render();
         this.RegisterPropertyChangedCallback(ForegroundProperty, this.OnAppearanceChanged);
@@ -104,7 +105,8 @@ public sealed partial class IcicleChart : HierarchyChartBase
         if (this.GetTemplateChild(PlotPartName) is Canvas plot)
         {
             this._presenter = new HierarchyChartPresenter(
-                this, plot, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup, () => this.EffectiveData, () => this.ValueFormat,
+                this, plot, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup, () => this.EffectiveData,
+                () => this.ValueFormat,
                 (root, bounds, _) => IcicleTileLayout.Create(root, bounds, Math.Clamp(this.MaxDepth, 1, 32), this.Orientation),
                 this.InvokeNode);
             this._presenter.Render();

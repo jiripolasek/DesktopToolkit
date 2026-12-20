@@ -16,10 +16,7 @@ public sealed partial class ColumnListViewOverlayExample : Page
         this.Folders.ItemAutomationName = item => (item as SharedFolder)?.Name;
         this.Folders.ItemsSource = new SharedFolder[]
         {
-            new("Design assets", "Maya"),
-            new("Meeting notes", "Alex"),
-            new("Reports", "Sam"),
-            new("Screenshots", "Maya"),
+            new("Design assets", "Maya"), new("Meeting notes", "Alex"), new("Reports", "Sam"), new("Screenshots", "Maya"),
         };
     }
 

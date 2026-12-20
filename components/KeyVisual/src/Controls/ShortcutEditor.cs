@@ -199,9 +199,7 @@ public sealed partial class ShortcutEditor : Control
             : Task.FromResult(false);
     }
 
-    private async Task<DraftReview> ReviewDraftAsync(
-        ShortcutCaptureView capture,
-        CancellationToken cancellationToken)
+    private async Task<DraftReview> ReviewDraftAsync(ShortcutCaptureView capture, CancellationToken cancellationToken)
     {
         if (!capture.CanSave)
         {
@@ -237,8 +235,8 @@ public sealed partial class ShortcutEditor : Control
                 ? new DraftReview(
                     true,
                     strings => WinUIResourceStrings.Format(
-                        strings.ReplaceableConflictMessageFormat, nameof(ShortcutEditorStrings.ReplaceableConflictMessageFormat),
-                        owner, strings.ReplaceButtonText), conflict)
+                        strings.ReplaceableConflictMessageFormat, nameof(ShortcutEditorStrings.ReplaceableConflictMessageFormat), owner,
+                        strings.ReplaceButtonText), conflict)
                 : new DraftReview(
                     false,
                     strings => WinUIResourceStrings.Format(
@@ -313,8 +311,8 @@ public sealed partial class ShortcutEditor : Control
 
         WinUIResourceStrings.SetDefaultAutomationName(button, AutomationProperties.GetLabeledBy(button) is null ? name : null);
         var help = AutomationProperties.GetHelpText(this);
-        WinUIResourceStrings.SetDefaultAutomationHelpText(button,
-            string.IsNullOrWhiteSpace(help) ? shortcut?.ToString() ?? strings.UnassignedText : help);
+        WinUIResourceStrings.SetDefaultAutomationHelpText(
+            button, string.IsNullOrWhiteSpace(help) ? shortcut?.ToString() ?? strings.UnassignedText : help);
     }
 
     private readonly record struct DraftReview(
@@ -461,7 +459,8 @@ public sealed partial class ShortcutEditor : Control
                         review with
                         {
                             Message = strings => WinUIResourceStrings.Format(
-                                strings.ReplacementFailedMessageFormat, nameof(ShortcutEditorStrings.ReplacementFailedMessageFormat), owner),
+                                strings.ReplacementFailedMessageFormat, nameof(ShortcutEditorStrings.ReplacementFailedMessageFormat),
+                                owner),
                         }, KeyVisualState.Error);
                     return false;
                 }

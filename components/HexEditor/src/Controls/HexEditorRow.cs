@@ -33,13 +33,25 @@ internal readonly record struct HexEditorRow(int Digits, int BytesPerRow = HexEd
         };
     }
 
-    public long RowIndex(long offset) => offset / this.BytesPerRow;
+    public long RowIndex(long offset)
+    {
+        return offset / this.BytesPerRow;
+    }
 
-    public int Column(long offset) => (int)(offset % this.BytesPerRow);
+    public int Column(long offset)
+    {
+        return (int)(offset % this.BytesPerRow);
+    }
 
-    public long RowOffset(long index) => index * this.BytesPerRow;
+    public long RowOffset(long index)
+    {
+        return index * this.BytesPerRow;
+    }
 
-    public static char Printable(byte value) => value is >= 0x20 and <= 0x7E ? (char)value : '.';
+    public static char Printable(byte value)
+    {
+        return value is >= 0x20 and <= 0x7E ? (char)value : '.';
+    }
 
     public string Format(ReadOnlySpan<byte> bytes, long offset)
     {

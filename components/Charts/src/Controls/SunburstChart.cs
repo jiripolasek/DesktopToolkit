@@ -82,11 +82,12 @@ public sealed partial class SunburstChart : HierarchyChartBase
     public SunburstChart()
     {
         this.DefaultStyleKey = typeof(SunburstChart);
-        WinUIResourceStrings.ObserveChanges(this, () =>
-        {
-            this._inline?.RefreshLabel();
-            this._presenter?.Render();
-        });
+        WinUIResourceStrings.ObserveChanges(
+            this, () =>
+            {
+                this._inline?.RefreshLabel();
+                this._presenter?.Render();
+            });
         ChartPalette.RegisterCallbacks(this, this.OnAppearanceChanged);
         this.ActualThemeChanged += (_, _) => this._presenter?.Render();
         this.RegisterPropertyChangedCallback(ForegroundProperty, this.OnAppearanceChanged);

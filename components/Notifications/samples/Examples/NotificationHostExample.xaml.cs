@@ -42,48 +42,46 @@ public sealed partial class NotificationHostExample : Page
 
     private void OnShowSuccess(object sender, RoutedEventArgs args)
     {
-        this._session.Show(new Notification
-        {
-            Title = "Draft saved",
-            Message = "Your changes were saved locally.",
-            Severity = NotificationSeverity.Success,
-        });
+        this._session.Show(
+            new Notification
+            {
+                Title = "Draft saved", Message = "Your changes were saved locally.", Severity = NotificationSeverity.Success,
+            });
     }
 
     private void OnShowAlert(object sender, RoutedEventArgs args)
     {
-        this._session.Show(new Notification
-        {
-            Key = "sync",
-            Title = "Sync paused",
-            Message = "Retry to sync your draft.",
-            Severity = NotificationSeverity.Warning,
-            Duration = null,
-            DismissLabel = "Later",
-            Actions = new[]
+        this._session.Show(
+            new Notification
             {
-                new NotificationAction("Retry", _ =>
+                Key = "sync",
+                Title = "Sync paused",
+                Message = "Retry to sync your draft.",
+                Severity = NotificationSeverity.Warning,
+                Duration = null,
+                DismissLabel = "Later",
+                Actions = new[]
                 {
-                    this._session.Show(new Notification
-                    {
-                        Title = "Draft synced",
-                        Severity = NotificationSeverity.Success,
-                    });
-                    return Task.CompletedTask;
-                }) { IsDefault = true },
-                new NotificationAction("Details", async _ =>
-                {
-                    var details = new ContentDialog
-                    {
-                        XamlRoot = this.XamlRoot,
-                        Title = "Sync paused",
-                        Content = "The draft is saved on this device. The last upload timed out.",
-                        CloseButtonText = "Close",
-                    };
-                    await details.ShowAsync();
-                }) { DismissOnSuccess = false },
-            },
-        });
+                    new NotificationAction(
+                        "Retry", _ =>
+                        {
+                            this._session.Show(new Notification { Title = "Draft synced", Severity = NotificationSeverity.Success, });
+                            return Task.CompletedTask;
+                        }) { IsDefault = true },
+                    new NotificationAction(
+                        "Details", async _ =>
+                        {
+                            var details = new ContentDialog
+                            {
+                                XamlRoot = this.XamlRoot,
+                                Title = "Sync paused",
+                                Content = "The draft is saved on this device. The last upload timed out.",
+                                CloseButtonText = "Close",
+                            };
+                            await details.ShowAsync();
+                        }) { DismissOnSuccess = false },
+                },
+            });
     }
 
     private void OnUpdateProgress(object sender, RoutedEventArgs args)
@@ -91,15 +89,16 @@ public sealed partial class NotificationHostExample : Page
         const int fileCount = 4;
         this._filesExported++;
         var isComplete = this._filesExported == fileCount;
-        this._session.Show(new Notification
-        {
-            Key = "export",
-            Title = isComplete ? "Export complete" : "Exporting files",
-            Message = $"{this._filesExported} of {fileCount} files exported.",
-            Severity = isComplete ? NotificationSeverity.Success : NotificationSeverity.Informational,
-            DismissLabel = isComplete ? null : "Hide progress",
-            Progress = isComplete ? null : new NotificationProgress((double)this._filesExported / fileCount),
-        });
+        this._session.Show(
+            new Notification
+            {
+                Key = "export",
+                Title = isComplete ? "Export complete" : "Exporting files",
+                Message = $"{this._filesExported} of {fileCount} files exported.",
+                Severity = isComplete ? NotificationSeverity.Success : NotificationSeverity.Informational,
+                DismissLabel = isComplete ? null : "Hide progress",
+                Progress = isComplete ? null : new NotificationProgress((double)this._filesExported / fileCount),
+            });
 
         if (isComplete)
         {
@@ -111,12 +110,13 @@ public sealed partial class NotificationHostExample : Page
     {
         for (var index = 1; index <= 4; index++)
         {
-            this._session.Show(new Notification
-            {
-                Title = $"Report {index} is ready",
-                Message = "The generated report is available to review.",
-                Duration = TimeSpan.FromSeconds(10),
-            });
+            this._session.Show(
+                new Notification
+                {
+                    Title = $"Report {index} is ready",
+                    Message = "The generated report is available to review.",
+                    Duration = TimeSpan.FromSeconds(10),
+                });
         }
     }
 

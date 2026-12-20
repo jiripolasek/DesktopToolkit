@@ -481,8 +481,10 @@ internal sealed partial class MarkdownCanvasSession
             }
 
             var letter = char.IsLetterOrDigit(text[stops[index]]);
-            while (index > 0 && !this.Document.IsTokenEdge(stops[index])
-                   && !char.IsWhiteSpace(text[stops[index - 1]]) && char.IsLetterOrDigit(text[stops[index - 1]]) == letter)
+            while (index > 0
+                   && !this.Document.IsTokenEdge(stops[index])
+                   && !char.IsWhiteSpace(text[stops[index - 1]])
+                   && char.IsLetterOrDigit(text[stops[index - 1]]) == letter)
             {
                 index--;
             }

@@ -42,8 +42,7 @@ internal sealed class SankeyFeedbackLayout
         {
             var index = this._ordered[i];
             var weight = data.Edges[index].Link.Value / maximum;
-            var top = placement == SankeyFeedbackLinkPlacement.Above
-                || placement != SankeyFeedbackLinkPlacement.Below && above <= below;
+            var top = placement == SankeyFeedbackLinkPlacement.Above || placement != SankeyFeedbackLinkPlacement.Below && above <= below;
             this.Turns[index] = new Turn(top ? i - this._ordered.Length : this._ordered.Length - i);
             if (top)
             {
@@ -67,8 +66,10 @@ internal sealed class SankeyFeedbackLayout
         this._maxScale = (available / 2 - count * (this._gap + this._radius)) / this._weight;
     }
 
-    public double Scale(double weight, double spacing) =>
-        Math.Min(this._maxScale, (this._height - spacing) / (weight + this._weight));
+    public double Scale(double weight, double spacing)
+    {
+        return Math.Min(this._maxScale, (this._height - spacing) / (weight + this._weight));
+    }
 
     public Rect Arrange(SankeyChartData data, Rect bounds, double width, Func<int, double> thickness)
     {

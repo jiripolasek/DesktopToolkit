@@ -383,7 +383,7 @@ public sealed partial class ColumnListView : Control
         };
         this.Items.ItemTemplate = this.RowTemplate;
         this.Items.RegisterPropertyChangedCallback(ListView.ItemContainerStyleProperty, this.InvalidateChrome);
-        this.Items.RegisterPropertyChangedCallback(ListView.PaddingProperty, this.InvalidateChrome);
+        this.Items.RegisterPropertyChangedCallback(PaddingProperty, this.InvalidateChrome);
         this.Loaded += (_, _) =>
         {
             this.ObserveColumnLabels(true);
@@ -671,7 +671,8 @@ public sealed partial class ColumnListView : Control
         }
 
         this._specs = this.Columns.Select(column => column.ToSpec()).ToArray();
-        this.Header.Rebuild(this, this.Columns, this.EffectiveColumnHeaderStyle, (Style)this.Resources["ColumnListViewColumnHeaderSortIconStyle"]);
+        this.Header.Rebuild(
+            this, this.Columns, this.EffectiveColumnHeaderStyle, (Style)this.Resources["ColumnListViewColumnHeaderSortIconStyle"]);
         this.ObserveColumnLabels(this.IsLoaded);
         this._layout = (this.Layout as ColumnLayout ?? ColumnLayout.Default(this._specs)).Normalize(this._specs);
         this.Arrange();

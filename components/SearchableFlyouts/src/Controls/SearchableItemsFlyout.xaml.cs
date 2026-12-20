@@ -388,8 +388,9 @@ public sealed partial class SearchableItemsFlyout : Flyout
         }
 
         this.LayoutRoot.Width = double.IsFinite(this.FlyoutWidth) ? Math.Max(160, this.FlyoutWidth) : 280;
-        this.ItemsList.ItemContainerStyle
-            = this.IsSelectionOnly ? (Style)this.LayoutRoot.Resources["SearchableFlyoutChoiceItemStyle"] : this._menuItemStyle;
+        this.ItemsList.ItemContainerStyle = this.IsSelectionOnly
+            ? (Style)this.LayoutRoot.Resources["SearchableFlyoutChoiceItemStyle"]
+            : this._menuItemStyle;
         if (this.IsSelectionOnly)
         {
             // Add to the 2-DIP row margin to match the 5-DIP side inset.
@@ -491,21 +492,28 @@ public sealed partial class SearchableItemsFlyout : Flyout
         this.UpdateSurfaceHeight();
     }
 
-    private double GetContentHeight() =>
-        this.DropDown?.ItemTemplate is not null
+    private double GetContentHeight()
+    {
+        return this.DropDown?.ItemTemplate is not null
             ? this.ItemsList.MaxHeight
             : Math.Min(
                 this.ItemsList.MaxHeight,
                 Math.Max(
                     40,
                     this._sourceItems.Where(item => item.IsVisible).Sum(item => item.IsSeparator ? 9 : this.IsSelectionOnly ? 37 : 32)));
+    }
 
-    private double GetChromeHeight() => 48 + (this.IsResultCountVisible ? 24 : 0);
+    private double GetChromeHeight()
+    {
+        return 48 + (this.IsResultCountVisible ? 24 : 0);
+    }
 
-    private void UpdateSurfaceHeight() =>
+    private void UpdateSurfaceHeight()
+    {
         this.MenuSurface.MaxHeight = this.ReserveListSpaceOnOpen && this._sourceItems.Length > 0
             ? Math.Min(this.LayoutRoot.Height, this.GetContentHeight() + this.GetChromeHeight())
             : this.LayoutRoot.Height;
+    }
 
     private void OnOpened()
     {

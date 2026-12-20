@@ -161,10 +161,10 @@ internal readonly record struct CanvasParagraphRemoval(int From, int To, int Wra
 
 internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
 {
+    private readonly List<CanvasMarkup> _markup = [];
     private StringBuilder? _builder;
     private int _length;
     private string? _codeBody;
-    private readonly List<CanvasMarkup> _markup = [];
     private (CanvasMarkup Link, int MinimumStart)[]? _linkRanges;
 
     internal int From { get; } = from;
@@ -183,30 +183,6 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
 
     internal List<CanvasTextRun> Runs { get; } = [];
 
-    internal IEnumerable<CanvasTextRun> RunsIn(int start, int end)
-    {
-        var first = 0;
-        var hi = this.Runs.Count;
-        while (first < hi)
-        {
-            var middle = first + (hi - first) / 2;
-            var run = this.Runs[middle];
-            if (run.Start + run.Text.Length <= start)
-            {
-                first = middle + 1;
-            }
-            else
-            {
-                hi = middle;
-            }
-        }
-
-        for (var index = first; index < this.Runs.Count && this.Runs[index].Start < end; index++)
-        {
-            yield return this.Runs[index];
-        }
-    }
-
     internal List<CanvasBlockPreview>? Previews { get; set; }
 
     internal bool HasPictures { get; private set; }
@@ -218,76 +194,6 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
     internal bool HasLinks { get; private set; }
 
     internal bool HasTokens { get; private set; }
-
-    internal void AddMarkup(CanvasMarkup markup)
-    {
-        this._markup.Add(markup);
-        if (markup.Address is not null || markup.Token is not null)
-        {
-            this.HasLinks |= markup.Address is not null;
-            this._linkRanges = null;
-        }
-    }
-
-    internal IEnumerable<CanvasMarkup> LinksIn(int start, int end, bool includeTokens = false)
-    {
-        if (start >= end || !this.HasLinks && !(includeTokens && this.HasTokens))
-        {
-            yield break;
-        }
-
-        var ranges = this._linkRanges ??= this.IndexLinks();
-        var first = 0;
-        var hi = ranges.Length;
-        while (first < hi)
-        {
-            var middle = first + (hi - first) / 2;
-            if (ranges[middle].Link.End <= start)
-            {
-                first = middle + 1;
-            }
-            else
-            {
-                hi = middle;
-            }
-        }
-
-        for (var index = first; index < ranges.Length && ranges[index].MinimumStart < end; index++)
-        {
-            var link = ranges[index].Link;
-            if (link.Start < end && (includeTokens || link.Address is not null))
-            {
-                yield return link;
-            }
-        }
-    }
-
-    private (CanvasMarkup Link, int MinimumStart)[] IndexLinks()
-    {
-        // Link marks are added as they close, so their ends are in ascending order.
-        var ranges = this._markup.Where(link => (link.Address is not null || link.Token is not null) && link.Start < link.End)
-            .Select(link => (Link: link, MinimumStart: link.Start)).ToArray();
-        for (var index = ranges.Length - 2; index >= 0; index--)
-        {
-            ranges[index].MinimumStart = Math.Min(ranges[index].MinimumStart, ranges[index + 1].MinimumStart);
-        }
-
-        return ranges;
-    }
-
-    internal string LinkLabel(CanvasMarkup link)
-    {
-        var label = this.Text[link.Start..link.End];
-        if (!label.Contains('\uFFFC'))
-        {
-            return label;
-        }
-
-        return string.Concat(this.Runs.Where(r => r.Start < link.End && r.Start + r.Text.Length > link.Start).Select(r =>
-            r.Image is { } img
-                ? (img.Label.Length > 0 ? img.Label : WinUIResourceStrings.Get("Image"))
-                : r.Text[Math.Max(0, link.Start - r.Start)..Math.Min(r.Text.Length, link.End - r.Start)]));
-    }
 
     internal CanvasParagraphKind Kind { get; set; }
 
@@ -419,6 +325,101 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
 
     internal int Length => this._length;
 
+    internal IEnumerable<CanvasTextRun> RunsIn(int start, int end)
+    {
+        var first = 0;
+        var hi = this.Runs.Count;
+        while (first < hi)
+        {
+            var middle = first + (hi - first) / 2;
+            var run = this.Runs[middle];
+            if (run.Start + run.Text.Length <= start)
+            {
+                first = middle + 1;
+            }
+            else
+            {
+                hi = middle;
+            }
+        }
+
+        for (var index = first; index < this.Runs.Count && this.Runs[index].Start < end; index++)
+        {
+            yield return this.Runs[index];
+        }
+    }
+
+    internal void AddMarkup(CanvasMarkup markup)
+    {
+        this._markup.Add(markup);
+        if (markup.Address is not null || markup.Token is not null)
+        {
+            this.HasLinks |= markup.Address is not null;
+            this._linkRanges = null;
+        }
+    }
+
+    internal IEnumerable<CanvasMarkup> LinksIn(int start, int end, bool includeTokens = false)
+    {
+        if (start >= end || !this.HasLinks && !(includeTokens && this.HasTokens))
+        {
+            yield break;
+        }
+
+        var ranges = this._linkRanges ??= this.IndexLinks();
+        var first = 0;
+        var hi = ranges.Length;
+        while (first < hi)
+        {
+            var middle = first + (hi - first) / 2;
+            if (ranges[middle].Link.End <= start)
+            {
+                first = middle + 1;
+            }
+            else
+            {
+                hi = middle;
+            }
+        }
+
+        for (var index = first; index < ranges.Length && ranges[index].MinimumStart < end; index++)
+        {
+            var link = ranges[index].Link;
+            if (link.Start < end && (includeTokens || link.Address is not null))
+            {
+                yield return link;
+            }
+        }
+    }
+
+    private (CanvasMarkup Link, int MinimumStart)[] IndexLinks()
+    {
+        // Link marks are added as they close, so their ends are in ascending order.
+        var ranges = this._markup.Where(link => (link.Address is not null || link.Token is not null) && link.Start < link.End)
+            .Select(link => (Link: link, MinimumStart: link.Start)).ToArray();
+        for (var index = ranges.Length - 2; index >= 0; index--)
+        {
+            ranges[index].MinimumStart = Math.Min(ranges[index].MinimumStart, ranges[index + 1].MinimumStart);
+        }
+
+        return ranges;
+    }
+
+    internal string LinkLabel(CanvasMarkup link)
+    {
+        var label = this.Text[link.Start..link.End];
+        if (!label.Contains('\uFFFC'))
+        {
+            return label;
+        }
+
+        return string.Concat(
+            this.Runs.Where(r => r.Start < link.End && r.Start + r.Text.Length > link.Start).Select(r =>
+                r.Image is { } img
+                    ? (img.Label.Length > 0 ? img.Label : WinUIResourceStrings.Get("Image"))
+                    : r.Text[Math.Max(0, link.Start - r.Start)..Math.Min(r.Text.Length, link.End - r.Start)]));
+    }
+
     private string GetCodeBody()
     {
         if (this.CodeLines is not { Count: > 1 } lines || this.Block is null)
@@ -446,8 +447,10 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
         this.HasTokens = true;
         this.Add(token.Label, from, to, link is null ? style : style | MarkdownStyle.LinkLabel, token: token);
         // An enclosing link owns the interaction of its entire label.
-        this.AddMarkup(new(first, this.Length, from, to, Token: style.HasFlag(MarkdownStyle.LinkLabel) ? null : token,
-            LinkAddress: link, Title: title));
+        this.AddMarkup(
+            new(
+                first, this.Length, from, to, Token: style.HasFlag(MarkdownStyle.LinkLabel) ? null : token, LinkAddress: link,
+                Title: title));
     }
 
     internal void Add(
@@ -579,39 +582,6 @@ internal sealed partial class MarkdownCanvasDocument
             return this._graphemes;
         }
     }
-
-    private int[] GraphemeStarts()
-    {
-        if (this._tokenEdges is null)
-        {
-            return StringInfo.ParseCombiningCharacters(this.Text);
-        }
-
-        // Segment the gaps independently so combining marks cannot join a token to its neighbors.
-        var stops = new List<int>();
-        var at = 0;
-        for (var i = 0; i < this._tokenEdges.Count; i += 2)
-        {
-            var start = this._tokenEdges[i];
-            AppendUntil(start);
-            stops.Add(start);
-            at = this._tokenEdges[i + 1];
-        }
-
-        AppendUntil(this.Text.Length);
-        return stops.ToArray();
-
-        void AppendUntil(int end)
-        {
-            while (at < end)
-            {
-                stops.Add(at);
-                at += StringInfo.GetNextTextElementLength(this.Text.AsSpan(at, end - at));
-            }
-        }
-    }
-
-    internal bool IsTokenEdge(int position) => this._tokenEdges?.BinarySearch(position) >= 0;
 
     internal bool Editing { get; }
 
@@ -822,6 +792,42 @@ internal sealed partial class MarkdownCanvasDocument
         this.Text = text.ToString();
         this._insideObject = insideObject;
         this._sourceOrder ??= sourceOrdered ? this.Parts : this.Parts.OrderBy(p => p.From).ToArray();
+    }
+
+    private int[] GraphemeStarts()
+    {
+        if (this._tokenEdges is null)
+        {
+            return StringInfo.ParseCombiningCharacters(this.Text);
+        }
+
+        // Segment the gaps independently so combining marks cannot join a token to its neighbors.
+        var stops = new List<int>();
+        var at = 0;
+        for (var i = 0; i < this._tokenEdges.Count; i += 2)
+        {
+            var start = this._tokenEdges[i];
+            AppendUntil(start);
+            stops.Add(start);
+            at = this._tokenEdges[i + 1];
+        }
+
+        AppendUntil(this.Text.Length);
+        return stops.ToArray();
+
+        void AppendUntil(int end)
+        {
+            while (at < end)
+            {
+                stops.Add(at);
+                at += StringInfo.GetNextTextElementLength(this.Text.AsSpan(at, end - at));
+            }
+        }
+    }
+
+    internal bool IsTokenEdge(int position)
+    {
+        return this._tokenEdges?.BinarySearch(position) >= 0;
     }
 
     internal bool SimpleBoundary(int position)
@@ -1651,8 +1657,10 @@ internal sealed partial class MarkdownCanvasDocument
                 AutolinkInline auto => auto.IsEmail ? "mailto:" + auto.Url : auto.Url,
                 _ => null,
             };
-            if (destination is { Length: > 0 } && this.Snapshot.Registry is { LinkTokenPatterns.Count: > 0 }
-                && !style.HasFlag(MarkdownStyle.LinkLabel) && this.Snapshot.MatchLinkToken(node, destination) is { } badge)
+            if (destination is { Length: > 0 }
+                && this.Snapshot.Registry is { LinkTokenPatterns.Count: > 0 }
+                && !style.HasFlag(MarkdownStyle.LinkLabel)
+                && this.Snapshot.MatchLinkToken(node, destination) is { } badge)
             {
                 part.AddToken(badge, from, to, style, destination, (node as LinkInline)?.Title);
                 continue;

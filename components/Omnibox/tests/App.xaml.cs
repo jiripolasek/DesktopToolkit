@@ -4,8 +4,8 @@
 
 using System.Collections.Specialized;
 using System.Runtime.InteropServices;
-using JPSoftworks.DesktopToolkit.Controls.Testing;
 using System.Windows.Input;
+using JPSoftworks.DesktopToolkit.Controls.Testing;
 using JPSoftworks.DesktopToolkit.Localization;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
@@ -45,8 +45,8 @@ public partial class App : Application
         host.Loaded += this.RunChecks;
         this._window = new Window { Content = host };
         ControlTestTrace.Start(this._window);
-        ControlTestHelpers.OnStep = ControlTestTrace.Record;
-        ControlTestHelpers.OnFailure = ControlTestTrace.Fail;
+        OnStep = ControlTestTrace.Record;
+        OnFailure = ControlTestTrace.Fail;
         this._window.AppWindow.IsShownInSwitchers = false;
         this._window.AppWindow.Show(false);
     }
@@ -157,8 +157,14 @@ public partial class App : Application
             locked.SetResult(opened);
             if (opened)
             {
-                try { release.Wait(TimeSpan.FromSeconds(10)); }
-                finally { CloseClipboard(); }
+                try
+                {
+                    release.Wait(TimeSpan.FromSeconds(10));
+                }
+                finally
+                {
+                    CloseClipboard();
+                }
             }
         });
         try
@@ -197,7 +203,8 @@ public partial class App : Application
         BeginEdit(box);
         await WaitForLayoutAsync(second);
         ObserveEdit(box, "before wait");
-        await WaitUntilAsync(() => box.IsLoaded && box.IsEditing && FindOpen<TextBox>(box, "OmniboxInput") is not null,
+        await WaitUntilAsync(
+            () => box.IsLoaded && box.IsEditing && FindOpen<TextBox>(box, "OmniboxInput") is not null,
             "The moved editor did not stay open.");
         Check(popup.Child is null && popup.PlacementTarget is null, "The old popup still owns the editor.");
         CancelEdit(box);
@@ -210,7 +217,8 @@ public partial class App : Application
         first.Children.Add(box);
         this._window.Content = first;
         await WaitForLayoutAsync(first);
-        await WaitUntilAsync(() => box.IsLoaded && secondPopup.Child is null && secondPopup.PlacementTarget is null,
+        await WaitUntilAsync(
+            () => box.IsLoaded && secondPopup.Child is null && secondPopup.PlacementTarget is null,
             "The previous root retained the suspended editor.");
         Check(!box.IsEditing, "Moving the suspended editor reopened it.");
     }
@@ -233,8 +241,7 @@ public partial class App : Application
         var input = FindOpen<TextBox>(box, "OmniboxInput")!;
         input.ApplyTemplate();
         var clear = FindPart<Button>(input, "DeleteButton");
-        Check(clear.IsHitTestVisible && clear.Width != 0 && clear.Opacity > 0,
-            "The native clear button was hidden without a replacement.");
+        Check(clear.IsHitTestVisible && clear.Width != 0 && clear.Opacity > 0, "The native clear button was hidden without a replacement.");
         CancelEdit(box);
     }
 
@@ -262,13 +269,15 @@ public partial class App : Application
         this._window.Content = second;
         await WaitForLayoutAsync(second);
         ObserveEdit(box, "before wait");
-        await WaitUntilAsync(() => box.IsLoaded && box.IsEditing && FindOpen<TextBox>(box, "OmniboxInput")?.Text == "Home",
+        await WaitUntilAsync(
+            () => box.IsLoaded && box.IsEditing && FindOpen<TextBox>(box, "OmniboxInput")?.Text == "Home",
             "The previous panel's unload canceled the new edit.");
 
         var popup = VisualTreeHelper.GetOpenPopupsForXamlRoot(box.XamlRoot)
             .Single(p => FindElement<TextBox>(p.Child, "OmniboxInput") is not null);
         second.Children.Remove(box);
-        await WaitUntilAsync(() => !box.IsEditing && !popup.IsOpen && popup.Child is null && popup.PlacementTarget is null,
+        await WaitUntilAsync(
+            () => !box.IsEditing && !popup.IsOpen && popup.Child is null && popup.PlacementTarget is null,
             "Removing the editor did not release its popup.");
     }
 
@@ -284,10 +293,7 @@ public partial class App : Application
         };
         var parent = new Grid
         {
-            RequestedTheme = ElementTheme.Dark,
-            FlowDirection = FlowDirection.RightToLeft,
-            Language = "ar-SA",
-            Children = { box },
+            RequestedTheme = ElementTheme.Dark, FlowDirection = FlowDirection.RightToLeft, Language = "ar-SA", Children = { box },
         };
         FrameworkElement root = panelRoot ? new Grid { Children = { parent } } : new Border { Child = parent };
         root.RequestedTheme = ElementTheme.Light;
@@ -306,12 +312,18 @@ public partial class App : Application
         await CheckContextAsync();
         CancelEdit(box);
 
-        Task CheckContextAsync() => WaitUntilAsync(() =>
-            input.ActualTheme == parent.ActualTheme && list.ActualTheme == parent.ActualTheme &&
-            input.Language == parent.Language && list.Language == parent.Language &&
-            input.FlowDirection == parent.FlowDirection && list.FlowDirection == parent.FlowDirection,
-            $"Expected {parent.ActualTheme}/{parent.Language}/{parent.FlowDirection} with panel root {panelRoot}. " +
-            $"Input: {input.ActualTheme}/{input.Language}/{input.FlowDirection}. List: {list.ActualTheme}/{list.Language}/{list.FlowDirection}.");
+        Task CheckContextAsync()
+        {
+            return WaitUntilAsync(
+                () => input.ActualTheme == parent.ActualTheme
+                      && list.ActualTheme == parent.ActualTheme
+                      && input.Language == parent.Language
+                      && list.Language == parent.Language
+                      && input.FlowDirection == parent.FlowDirection
+                      && list.FlowDirection == parent.FlowDirection,
+                $"Expected {parent.ActualTheme}/{parent.Language}/{parent.FlowDirection} with panel root {panelRoot}. "
+                + $"Input: {input.ActualTheme}/{input.Language}/{input.FlowDirection}. List: {list.ActualTheme}/{list.Language}/{list.FlowDirection}.");
+        }
     }
 
     private async Task VerifySuggestionIconsAsync(bool windowed)
@@ -319,10 +331,7 @@ public partial class App : Application
         ControlTestTrace.Begin();
         var host = new Omnibox
         {
-            Width = 340,
-            ShowSuggestionsOnOpen = true,
-            IsDisplayModeEnabled = windowed,
-            IsWindowedEditorEnabled = windowed,
+            Width = 340, ShowSuggestionsOnOpen = true, IsDisplayModeEnabled = windowed, IsWindowedEditorEnabled = windowed,
         };
         var plain = new OmniboxSuggestion("Recent");
         var document = new OmniboxSuggestion("Document") { IconSource = new FontIconSource { Glyph = "\uE8A5", FontSize = 14 } };
@@ -330,8 +339,7 @@ public partial class App : Application
         host.SuggestionProvider = (query, _) =>
         {
             requests++;
-            return Task.FromResult<IReadOnlyList<OmniboxSuggestion>>(
-                query.Text == "recent" ? new[] { plain } : new[] { document, plain });
+            return Task.FromResult<IReadOnlyList<OmniboxSuggestion>>(query.Text == "recent" ? new[] { plain } : new[] { document, plain });
         };
         Check(host.SuggestionIconColumnMode == OmniboxSuggestionIconColumnMode.Auto, "The default icon column mode changed.");
         this._window.Content = host;
@@ -365,7 +373,8 @@ public partial class App : Application
         var before = requests;
         host.SuggestionIconColumnMode = OmniboxSuggestionIconColumnMode.Auto;
         await VerifyIconColumnAsync(list, 0, visible: true);
-        Check(requests == before && list.SelectedIndex == 0 && FindOpen<ListView>(host, "SuggestionsList") == list,
+        Check(
+            requests == before && list.SelectedIndex == 0 && FindOpen<ListView>(host, "SuggestionsList") == list,
             "Changing the icon column refreshed the query, lost selection or closed the list.");
         CancelEdit(host);
     }
@@ -376,28 +385,29 @@ public partial class App : Application
     [WinRT.DynamicWindowsRuntimeCast(typeof(BitmapIconSource))]
     private static async Task VerifyIconColumnAsync(ListView list, int index, bool visible)
     {
-        await WaitUntilAsync(() =>
-        {
-            list.UpdateLayout();
-            if (list.ContainerFromIndex(index) is not ListViewItem { ContentTemplateRoot: Grid row } || row.ActualWidth == 0)
+        await WaitUntilAsync(
+            () =>
             {
-                return false;
-            }
+                list.UpdateLayout();
+                if (list.ContainerFromIndex(index) is not ListViewItem { ContentTemplateRoot: Grid row } || row.ActualWidth == 0)
+                {
+                    return false;
+                }
 
-            var icon = row.Children.OfType<IconSourceElement>().SingleOrDefault();
-            var label = row.Children.OfType<TextBlock>().FirstOrDefault();
-            if (icon is null || label is null || list.Items[index] is not OmniboxSuggestion item)
-            {
-                return false;
-            }
+                var icon = row.Children.OfType<IconSourceElement>().SingleOrDefault();
+                var label = row.Children.OfType<TextBlock>().FirstOrDefault();
+                if (icon is null || label is null || list.Items[index] is not OmniboxSuggestion item)
+                {
+                    return false;
+                }
 
-            var matches = item.IconSource is null
-                ? icon.IconSource is BitmapIconSource { UriSource: null }
-                : icon.IconSource == item.IconSource;
-            var offset = label.TransformToVisual(row).TransformPoint(default).X - row.Padding.Left;
-            var expected = visible ? icon.Width + icon.Margin.Right : 0;
-            return matches && (icon.Visibility == Visibility.Visible) == visible && Math.Abs(offset - expected) < 1;
-        }, $"Row {index} did not match the shared icon column (visible={visible}).");
+                var matches = item.IconSource is null
+                    ? icon.IconSource is BitmapIconSource { UriSource: null }
+                    : icon.IconSource == item.IconSource;
+                var offset = label.TransformToVisual(row).TransformPoint(default).X - row.Padding.Left;
+                var expected = visible ? icon.Width + icon.Margin.Right : 0;
+                return matches && (icon.Visibility == Visibility.Visible) == visible && Math.Abs(offset - expected) < 1;
+            }, $"Row {index} did not match the shared icon column (visible={visible}).");
     }
 
     private async Task VerifySuggestionGroupsAsync(bool display, bool windowed)
@@ -405,46 +415,48 @@ public partial class App : Application
         ControlTestTrace.Begin();
         var host = new Omnibox
         {
-            Width = 340,
-            IsDisplayModeEnabled = display,
-            IsWindowedEditorEnabled = windowed,
-            ShowSuggestionsOnOpen = true,
+            Width = 340, IsDisplayModeEnabled = display, IsWindowedEditorEnabled = windowed, ShowSuggestionsOnOpen = true,
         };
         AutomationProperties.SetName(host, "Search packages");
         var group = new OmniboxSuggestionGroup("Packages", 1);
-        host.SuggestionProvider = (_, _) => Task.FromResult<IReadOnlyList<OmniboxSuggestion>>(new OmniboxSuggestion[]
-        {
-            new("First") { Group = group },
-            new("Second") { Group = group, IconSource = new SymbolIconSource { Symbol = Symbol.Document } },
-        });
+        host.SuggestionProvider = (_, _) => Task.FromResult<IReadOnlyList<OmniboxSuggestion>>(
+            new OmniboxSuggestion[]
+            {
+                new("First") { Group = group },
+                new("Second") { Group = group, IconSource = new SymbolIconSource { Symbol = Symbol.Document } },
+            });
         this._window.Content = host;
         BeginEdit(host);
-        await WaitUntilAsync(() => FindOpen<Button>(host, "OmniboxShowMore") is not null,
-            $"No group preview (display={display}, windowed={windowed}).");
+        await WaitUntilAsync(
+            () => FindOpen<Button>(host, "OmniboxShowMore") is not null, $"No group preview (display={display}, windowed={windowed}).");
         var list = FindOpen<ListView>(host, "SuggestionsList")!;
         Check(list.SelectedIndex == -1, "Showing a grouped view selected the first row.");
         await VerifyIconColumnAsync(list, 1, visible: false);
         host.SuggestionIconColumnMode = OmniboxSuggestionIconColumnMode.Always;
         await VerifyIconColumnAsync(list, 1, visible: true);
         host.Strings = new() { QueryInput = "Query", ShowMoreFormat = "Expand {0}", ShowMore = "See all" };
-        await WaitUntilAsync(() => FindOpen<Button>(host, "OmniboxShowMore") is { } header &&
-            AutomationProperties.GetName(header) == "Expand Packages", "The visible group kept its old accessible name.");
+        await WaitUntilAsync(
+            () => FindOpen<Button>(host, "OmniboxShowMore") is { } header && AutomationProperties.GetName(header) == "Expand Packages",
+            "The visible group kept its old accessible name.");
         var input = FindOpen<TextBox>(host, "OmniboxInput") ?? Find<TextBox>(host, "OmniboxInput");
         Check(AutomationProperties.GetName(input) == "Search packages", "The focused input lost the app label.");
         var label = new TextBlock { Text = "Package name" };
         AutomationProperties.SetLabeledBy(host, label);
         host.ClearValue(AutomationProperties.NameProperty);
-        Check(AutomationProperties.GetLabeledBy(input) == label && string.IsNullOrEmpty(AutomationProperties.GetName(input)),
+        Check(
+            AutomationProperties.GetLabeledBy(input) == label && string.IsNullOrEmpty(AutomationProperties.GetName(input)),
             "The default query name masked the app's LabeledBy relationship.");
         host.ClearValue(AutomationProperties.LabeledByProperty);
-        Check(AutomationProperties.GetLabeledBy(input) is null && AutomationProperties.GetName(input) == "Query",
+        Check(
+            AutomationProperties.GetLabeledBy(input) is null && AutomationProperties.GetName(input) == "Query",
             "Clearing LabeledBy did not restore the localized name.");
         host.SuggestionIconColumnMode = OmniboxSuggestionIconColumnMode.Never;
         var more = FindOpen<Button>(host, "OmniboxShowMore")!;
         var peer = FrameworkElementAutomationPeer.CreatePeerForElement(more);
         ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
-        await WaitUntilAsync(() => FindOpen<ListView>(host, "SuggestionsList") is { Items.Count: 2 } expanded &&
-            expanded.Items[1] is OmniboxSuggestion { Label: "Second" }, "Invoking Show more did not reveal the hidden item.");
+        await WaitUntilAsync(
+            () => FindOpen<ListView>(host, "SuggestionsList") is { Items.Count: 2 } expanded
+                  && expanded.Items[1] is OmniboxSuggestion { Label: "Second" }, "Invoking Show more did not reveal the hidden item.");
         await VerifyIconColumnAsync(list, 1, visible: false);
         host.ClearValue(Omnibox.SuggestionIconColumnModeProperty);
         await VerifyIconColumnAsync(list, 0, visible: true);
@@ -459,10 +471,8 @@ public partial class App : Application
         ControlTestTrace.Begin();
         var command = new TestCommand();
         var host = new Omnibox { Width = 340, Text = "Original", IsDisplayModeEnabled = true, ShowSuggestionsOnOpen = true };
-        host.SuggestionProvider = (_, _) => Task.FromResult<IReadOnlyList<OmniboxSuggestion>>(new OmniboxSuggestion[]
-        {
-            new("Action") { Command = command, CommandParameter = "Expected" },
-        });
+        host.SuggestionProvider = (_, _) => Task.FromResult<IReadOnlyList<OmniboxSuggestion>>(
+            new OmniboxSuggestion[] { new("Action") { Command = command, CommandParameter = "Expected" }, });
         var validation = new TaskCompletionSource<OmniboxSubmissionResult>(TaskCreationOptions.RunContinuationsAsynchronously);
         var submitted = false;
         host.SubmissionHandler = (_, _) =>
@@ -474,8 +484,8 @@ public partial class App : Application
         host.InteractionFailed += (_, error) => failures.Add(error.Message);
         this._window.Content = host;
         BeginEdit(host);
-        await WaitUntilAsync(() => FindOpen<ListView>(host, "SuggestionsList")?.ContainerFromIndex(0) is ListViewItem,
-            "The command row was not realized.");
+        await WaitUntilAsync(
+            () => FindOpen<ListView>(host, "SuggestionsList")?.ContainerFromIndex(0) is ListViewItem, "The command row was not realized.");
         var list = FindOpen<ListView>(host, "SuggestionsList")!;
         var row = (ListViewItem)list.ContainerFromIndex(0);
         Check(!row.IsEnabled, "An unavailable command appeared enabled.");
@@ -488,14 +498,15 @@ public partial class App : Application
         var checks = command.Checks;
         validation.SetResult(new(true, "Expired"));
         await WaitUntilAsync(() => command.Checks > checks, "The command was not rechecked after validation.");
-        Check(host.IsEditing && host.Text == "Original" && command.Executions == 0,
+        Check(
+            host.IsEditing && host.Text == "Original" && command.Executions == 0,
             "A command disabled during validation was committed or executed.");
 
         command.SetEnabled(true);
         host.SubmissionHandler = null;
         BeginEdit(host);
-        await WaitUntilAsync(() => FindOpen<ListView>(host, "SuggestionsList")?.ContainerFromIndex(0) is ListViewItem,
-            "The command row did not reopen.");
+        await WaitUntilAsync(
+            () => FindOpen<ListView>(host, "SuggestionsList")?.ContainerFromIndex(0) is ListViewItem, "The command row did not reopen.");
         InvokeResult(FindOpen<ListView>(host, "SuggestionsList")!);
         await WaitUntilAsync(() => failures.Contains("Execute failed"), "Command failure was not reported.");
         Check(command.Executions == 1 && !command.IsObserved, "Command execution or cleanup failed.");
@@ -508,17 +519,16 @@ public partial class App : Application
         ControlTestTrace.Begin();
         var command = new TestCommand { ThrowOnCheck = true };
         var host = new Omnibox { Width = 340, IsDisplayModeEnabled = true, ShowSuggestionsOnOpen = true };
-        host.SuggestionProvider = (_, _) => Task.FromResult<IReadOnlyList<OmniboxSuggestion>>(new OmniboxSuggestion[]
-        {
-            new("Action") { Command = command, CommandParameter = "Expected" },
-        });
+        host.SuggestionProvider = (_, _) => Task.FromResult<IReadOnlyList<OmniboxSuggestion>>(
+            new OmniboxSuggestion[] { new("Action") { Command = command, CommandParameter = "Expected" }, });
         var failures = new List<string>();
         host.InteractionFailed += (_, error) => failures.Add(error.Message);
         this._window.Content = host;
         BeginEdit(host);
         await WaitUntilAsync(() => failures.Contains("CanExecute failed"), "Command availability failure was not reported.");
         var list = FindOpen<ListView>(host, "SuggestionsList");
-        Check(list?.ContainerFromIndex(0) is ListViewItem { IsEnabled: false },
+        Check(
+            list?.ContainerFromIndex(0) is ListViewItem { IsEnabled: false },
             "A command that failed its availability check appeared enabled.");
         Check(host.IsEditing && command.Executions == 0, "An availability error ended the edit or ran the command.");
         Check(command.IsObserved, "The active edit lost its command subscription.");
@@ -549,10 +559,16 @@ public partial class App : Application
         InvokeResult(FindOpen<ListView>(host, "SuggestionsList")!);
         await WaitUntilAsync(() => submission is not null, "The preview was not submitted.");
         await WaitForLayoutAsync(host);
-        Check(submission!.Query.Text == "design" && ReferenceEquals(submission.Suggestion, suggestion),
+        Check(
+            submission!.Query.Text == "design" && ReferenceEquals(submission.Suggestion, suggestion),
             "Submission lost the original query or suggestion.");
-        Check(host.IsEditing && input.FocusState != FocusState.Unfocused && host.Text == "Home" && host.QueryText == "design" &&
-            editor.Text == "design" && input.Text == "design",
+        Check(
+            host.IsEditing
+            && input.FocusState != FocusState.Unfocused
+            && host.Text == "Home"
+            && host.QueryText == "design"
+            && editor.Text == "design"
+            && input.Text == "design",
             $"Rejection did not restore the draft. Text='{host.Text}', query='{host.QueryText}', editor='{editor.Text}', input='{input.Text}'.");
     }
 
@@ -579,9 +595,14 @@ public partial class App : Application
         this._window.Content = new StackPanel { Children = { host, after } };
         BeginEdit(host, scope);
         await WaitUntilAsync(() => FindOpen<ListView>(host, "SuggestionsList")?.Items.Count == 1, "Missing scoped results.");
-        Check(!host.IsTabCompletionEnabled && host.IsEditing && host.QueryText.Length == 0 && host.ActiveScope == scope &&
-            changes.Contains(nameof(Omnibox.IsEditing)) && changes.Contains(nameof(Omnibox.ActiveScope)) &&
-            changes.Contains(nameof(Omnibox.QueryText)), "Entering a scope did not report all changes.");
+        Check(
+            !host.IsTabCompletionEnabled
+            && host.IsEditing
+            && host.QueryText.Length == 0
+            && host.ActiveScope == scope
+            && changes.Contains(nameof(Omnibox.IsEditing))
+            && changes.Contains(nameof(Omnibox.ActiveScope))
+            && changes.Contains(nameof(Omnibox.QueryText)), "Entering a scope did not report all changes.");
         changes.Clear();
         InvokeResult(FindOpen<ListView>(host, "SuggestionsList")!);
         await WaitUntilAsync(() => pending, "Validation did not start.");
@@ -590,9 +611,13 @@ public partial class App : Application
         ControlTestTrace.Record("reject delayed submission");
         validation.SetResult(new(false));
         await WaitUntilAsync(() => !host.IsEditing, "The blurred display editor did not close after rejection.");
-        Check(after.FocusState != FocusState.Unfocused && host.ActiveScope is null && host.QueryText == "Home" &&
-            changes.Contains(nameof(Omnibox.IsEditing)) && changes.Contains(nameof(Omnibox.ActiveScope)) &&
-            changes.Contains(nameof(Omnibox.QueryText)), "Rejection took focus or failed to restore the edit state.");
+        Check(
+            after.FocusState != FocusState.Unfocused
+            && host.ActiveScope is null
+            && host.QueryText == "Home"
+            && changes.Contains(nameof(Omnibox.IsEditing))
+            && changes.Contains(nameof(Omnibox.ActiveScope))
+            && changes.Contains(nameof(Omnibox.QueryText)), "Rejection took focus or failed to restore the edit state.");
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(ListViewItem))]
@@ -614,23 +639,25 @@ public partial class App : Application
         host.QuerySubmitted += (_, args) => selected = args.Suggestion;
         this._window.Content = host;
         BeginEdit(host);
-        await WaitUntilAsync(() => FindOpen<ListView>(host, "SuggestionsList")?.ContainerFromIndex(0)
-            is ListViewItem { ContentTemplateRoot: Grid }, "No action row.");
+        await WaitUntilAsync(
+            () => FindOpen<ListView>(host, "SuggestionsList")?.ContainerFromIndex(0) is ListViewItem { ContentTemplateRoot: Grid },
+            "No action row.");
         var list = FindOpen<ListView>(host, "SuggestionsList")!;
         list.SelectedIndex = 0;
         var row = (Grid)((ListViewItem)list.ContainerFromIndex(0)).ContentTemplateRoot;
         var button = (Button)row.FindName("PART_SuggestionActionsButton");
         host.Strings = new() { MoreActions = "Actions: {0}" };
-        await WaitUntilAsync(() => AutomationProperties.GetName(button) == "Actions: Recent",
-            "Changing language did not update the action name.");
-        Check(ToolTipService.GetToolTip(button) as string == "Actions: Recent" && ReferenceEquals(list.SelectedItem, original),
+        await WaitUntilAsync(
+            () => AutomationProperties.GetName(button) == "Actions: Recent", "Changing language did not update the action name.");
+        Check(
+            ToolTipService.GetToolTip(button) as string == "Actions: Recent" && ReferenceEquals(list.SelectedItem, original),
             "A language change lost the original selection or its tooltip.");
         ((IInvokeProvider)FrameworkElementAutomationPeer.CreatePeerForElement(button).GetPattern(PatternInterface.Invoke)).Invoke();
         await WaitUntilAsync(() => action is not null, "The action provider did not run.");
         InvokeResult(list);
         await WaitUntilAsync(() => selected is not null, "The suggestion was not submitted.");
-        Check(ReferenceEquals(action, original) && ReferenceEquals(selected, original),
-            "The application received a copy of the suggestion.");
+        Check(
+            ReferenceEquals(action, original) && ReferenceEquals(selected, original), "The application received a copy of the suggestion.");
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(AutoSuggestBox))]
@@ -647,7 +674,8 @@ public partial class App : Application
         host.QuerySubmitted += (_, args) => submissions.Add(args);
         this._window.Content = new StackPanel { Children = { host, after } };
         BeginEdit(host);
-        await WaitUntilAsync(() => FindOpen<ListView>(host, "SuggestionsList")?.ContainerFromIndex(1) is ListViewItem,
+        await WaitUntilAsync(
+            () => FindOpen<ListView>(host, "SuggestionsList")?.ContainerFromIndex(1) is ListViewItem,
             "The second suggestion did not appear.");
         var list = FindOpen<ListView>(host, "SuggestionsList")!;
         var editor = FindPart<AutoSuggestBox>(host, "PART_Editor");
@@ -665,9 +693,12 @@ public partial class App : Application
         ((IInvokeProvider)row.GetPattern(PatternInterface.Invoke)).Invoke();
         await WaitUntilAsync(() => submissions.Count > 0, "The invoked item was not submitted.");
         await WaitForLayoutAsync(host);
-        Check(moved && submissions.Count == 1 && ReferenceEquals(submissions[0].Suggestion, item) &&
-            submissions[0].Query.Text == "design" && host.Text == item.Label,
-            "Focus transfer lost or duplicated the chosen suggestion.");
+        Check(
+            moved
+            && submissions.Count == 1
+            && ReferenceEquals(submissions[0].Suggestion, item)
+            && submissions[0].Query.Text == "design"
+            && host.Text == item.Label, "Focus transfer lost or duplicated the chosen suggestion.");
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(AutoSuggestBox))]
@@ -679,18 +710,20 @@ public partial class App : Application
         host.SuggestionProvider = (_, _) => Task.FromResult<IReadOnlyList<OmniboxSuggestion>>(items);
         this._window.Content = host;
         BeginEdit(host);
-        await WaitUntilAsync(() => FindOpen<ListView>(host, "SuggestionsList")?.Items.Count == items.Length,
-            "Large suggestion list did not load.");
+        await WaitUntilAsync(
+            () => FindOpen<ListView>(host, "SuggestionsList")?.Items.Count == items.Length, "Large suggestion list did not load.");
         var list = FindOpen<ListView>(host, "SuggestionsList")!;
         var rows = (INotifyCollectionChanged)FindPart<AutoSuggestBox>(host, "PART_Editor").ItemsSource;
         var changes = new List<NotifyCollectionChangedAction>();
         rows.CollectionChanged += (_, args) => changes.Add(args.Action);
         Array.Reverse(items);
         BeginEdit(host);
-        await WaitUntilAsync(() => list.Items.Count == items.Length && ReferenceEquals(list.Items[0], items[0]),
+        await WaitUntilAsync(
+            () => list.Items.Count == items.Length && ReferenceEquals(list.Items[0], items[0]),
             "Reordered results did not reach the list.");
-        Check(changes is [NotifyCollectionChangedAction.Reset] &&
-              items.Select((item, index) => ReferenceEquals(item, list.Items[index])).All(same => same),
+        Check(
+            changes is [NotifyCollectionChangedAction.Reset]
+            && items.Select((item, index) => ReferenceEquals(item, list.Items[index])).All(same => same),
             "A large reorder lost identity or raised per-item notifications.");
         changes.Clear();
         items[0] = items[0] with { };
@@ -767,44 +800,19 @@ public partial class App : Application
         ((IInvokeProvider)row.GetPattern(PatternInterface.Invoke)).Invoke();
     }
 
-    private static T? FindOpen<T>(Omnibox host, string id) where T : UIElement
+    private static T? FindOpen<T>(Omnibox host, string id)
+        where T : UIElement
     {
-        var result = host.XamlRoot is { } root ? VisualTreeHelper.GetOpenPopupsForXamlRoot(root)
-            .Select(popup => FindElement<T>(popup.Child, id)).FirstOrDefault(element => element is not null) : null;
+        var result = host.XamlRoot is { } root
+            ? VisualTreeHelper.GetOpenPopupsForXamlRoot(root).Select(popup => FindElement<T>(popup.Child, id))
+                .FirstOrDefault(element => element is not null)
+            : null;
         if (ControlTestTrace.Enabled)
         {
             ControlTestTrace.Record("popup lookup", $"{id} found={result is not null} editing={host.IsEditing}");
         }
+
         return result;
-    }
-
-    private sealed partial class TestCommand : ICommand
-    {
-        private bool _enabled;
-        public event EventHandler? CanExecuteChanged;
-        internal bool IsObserved => this.CanExecuteChanged is not null;
-        internal int Executions { get; private set; }
-        internal int Checks { get; private set; }
-        internal bool ThrowOnCheck { get; set; }
-
-        public bool CanExecute(object? parameter)
-        {
-            this.Checks++;
-            return this.ThrowOnCheck ? throw new InvalidOperationException("CanExecute failed") :
-                this._enabled && parameter is "Expected";
-        }
-
-        internal void SetEnabled(bool enabled)
-        {
-            this._enabled = enabled;
-            this.CanExecuteChanged?.Invoke(this, EventArgs.Empty);
-        }
-
-        public void Execute(object? parameter)
-        {
-            this.Executions++;
-            throw new InvalidOperationException("Execute failed");
-        }
     }
 
     private async Task VerifyWindowedSuggestionsAsync()
@@ -827,11 +835,8 @@ public partial class App : Application
         host.SuggestionProvider = (query, _) =>
         {
             opened.TrySetResult(query);
-            return Task.FromResult<IReadOnlyList<OmniboxSuggestion>>(new OmniboxSuggestion[]
-            {
-                new("First project") { Group = group },
-                new("Second project") { Group = group },
-            });
+            return Task.FromResult<IReadOnlyList<OmniboxSuggestion>>(
+                new OmniboxSuggestion[] { new("First project") { Group = group }, new("Second project") { Group = group }, });
         };
 
         this._window.Content = new StackPanel { Children = { host } };
@@ -839,7 +844,8 @@ public partial class App : Application
         host.UpdateLayout();
         BeginEdit(host);
         var query = await opened.Task.WaitAsync(TimeSpan.FromSeconds(5));
-        Check(query.Reason == OmniboxSuggestionReason.Opened && query.Text == "Current location",
+        Check(
+            query.Reason == OmniboxSuggestionReason.Opened && query.Text == "Current location",
             "Opening suggestions lost the committed text or their trigger.");
 
         var deadline = DateTime.UtcNow.AddSeconds(5);
@@ -865,12 +871,15 @@ public partial class App : Application
             await Task.Delay(20);
         }
 
-        Check(list?.Items.Count == 2 && list.Items[0] is OmniboxSuggestion { Label: "Projects" } &&
-              list.Items[1] is OmniboxSuggestion { Label: "First project" },
+        Check(
+            list?.Items.Count == 2
+            && list.Items[0] is OmniboxSuggestion { Label: "Projects" }
+            && list.Items[1] is OmniboxSuggestion { Label: "First project" },
             "The windowed editor did not display the configured group preview.");
         Check(ReferenceEquals(accessory, popupAccessory), "The trailing accessory was outside the windowed address row.");
         CancelEdit(host);
-        Check(ReferenceEquals(Find<Button>(host, "TrailingAccessory"), accessory),
+        Check(
+            ReferenceEquals(Find<Button>(host, "TrailingAccessory"), accessory),
             "Closing the windowed editor did not restore the trailing accessory to the display row.");
 
         var window = this._window.AppWindow;
@@ -907,11 +916,12 @@ public partial class App : Application
             foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(host.XamlRoot))
             {
                 var list = FindElement<ListView>(popup.Child, "SuggestionsList");
-                state = $"{popup.DesiredPlacement}/{popup.ActualPlacement}, offset {popup.VerticalOffset}, " +
-                    $"editor height {editor.MinHeight}, list height {list?.ActualHeight}, rows {list?.Items.Count}";
+                state = $"{popup.DesiredPlacement}/{popup.ActualPlacement}, offset {popup.VerticalOffset}, "
+                        + $"editor height {editor.MinHeight}, list height {list?.ActualHeight}, rows {list?.Items.Count}";
                 ControlTestTrace.Record("placement", state);
-                if (popup.ActualPlacement == placement && list is { Items.Count: 2, ActualHeight: > 0 } &&
-                    popup.VerticalOffset == (placement == PopupPlacementMode.TopEdgeAlignedLeft ? editor.MinHeight : 0))
+                if (popup.ActualPlacement == placement
+                    && list is { Items.Count: 2, ActualHeight: > 0 }
+                    && popup.VerticalOffset == (placement == PopupPlacementMode.TopEdgeAlignedLeft ? editor.MinHeight : 0))
                 {
                     CancelEdit(host);
                     return;
@@ -931,7 +941,8 @@ public partial class App : Application
     private async Task VerifyItemBindingsAsync(StackPanel host)
     {
         ControlTestTrace.Begin();
-        Check(this._omnibox.SuggestionIconColumnMode == OmniboxSuggestionIconColumnMode.Always,
+        Check(
+            this._omnibox.SuggestionIconColumnMode == OmniboxSuggestionIconColumnMode.Always,
             "The XAML icon column setting was not applied.");
         var editor = Find<AutoSuggestBox>(this._omnibox, "OmniboxInput");
         var suggestion = (Grid)editor.ItemTemplate.LoadContent();
@@ -940,16 +951,19 @@ public partial class App : Application
         host.Children.Add(suggestion);
         host.UpdateLayout();
         await Task.Yield();
-        Check(suggestion.Children.OfType<TextBlock>().Select(text => text.Text)
-            .SequenceEqual(new[] { "Suggested project", "Project description" }),
+        Check(
+            suggestion.Children.OfType<TextBlock>().Select(text => text.Text)
+                .SequenceEqual(new[] { "Suggested project", "Project description" }),
             "The default suggestion template could not read the generated text properties.");
-        Check(suggestion.Children.OfType<IconSourceElement>().Single().IconSource == icon,
+        Check(
+            suggestion.Children.OfType<IconSourceElement>().Single().IconSource == icon,
             "The default suggestion template could not read the generated icon property.");
         host.Children.Remove(suggestion);
 
         var scope = new OmniboxScope("@projects", "Projects");
         this._omnibox.Scopes = new[] { scope };
-        Check(ReferenceEquals(this._omnibox.Scopes.Single(), scope),
+        Check(
+            ReferenceEquals(this._omnibox.Scopes.Single(), scope),
             "The scope collection did not round-trip through the dependency property.");
         this._omnibox.ClearValue(Omnibox.ScopesProperty);
     }
@@ -1002,7 +1016,8 @@ public partial class App : Application
         editor.ApplyTemplate();
         var textBox = FindPart<TextBox>(editor, "TextBox");
         Check(textBox.TextAlignment == TextAlignment.Start, "Query text did not align to the start of the field.");
-        Check(editor.QueryIcon is not null && this._omnibox.QueryIconSource is FontIconSource { FontSize: 14 },
+        Check(
+            editor.QueryIcon is not null && this._omnibox.QueryIconSource is FontIconSource { FontSize: 14 },
             "The default submit action does not use a compact icon.");
         this._omnibox.QueryIconSource = null;
         Check(editor.QueryIcon is null, "The app cannot hide the submit action.");
@@ -1013,15 +1028,51 @@ public partial class App : Application
         this._omnibox.ApplyTemplate();
         var customEditor = FindPart<AutoSuggestBox>(this._omnibox, "PART_Editor");
         ToolkitLocalization.InvalidateStringResources();
-        Check(customEditor.Text == "Projects" && AutomationProperties.GetName(customEditor) == "App editor",
+        Check(
+            customEditor.Text == "Projects" && AutomationProperties.GetName(customEditor) == "App editor",
             "An editor-only template lost its committed text or its explicit accessible name.");
+    }
+
+    private sealed partial class TestCommand : ICommand
+    {
+        private bool _enabled;
+
+        internal bool IsObserved => this.CanExecuteChanged is not null;
+
+        internal int Executions { get; private set; }
+
+        internal int Checks { get; private set; }
+
+        internal bool ThrowOnCheck { get; set; }
+
+        public event EventHandler? CanExecuteChanged;
+
+        public bool CanExecute(object? parameter)
+        {
+            this.Checks++;
+            return this.ThrowOnCheck ? throw new InvalidOperationException("CanExecute failed") : this._enabled && parameter is "Expected";
+        }
+
+        public void Execute(object? parameter)
+        {
+            this.Executions++;
+            throw new InvalidOperationException("Execute failed");
+        }
+
+        internal void SetEnabled(bool enabled)
+        {
+            this._enabled = enabled;
+            this.CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private sealed class TestLoader : IStringResourceLoader
     {
         public string Prefix { get; set; } = string.Empty;
 
-        public string? GetString(string resourceName, string key) =>
-            resourceName == "JPSoftworks.DesktopToolkit.Omnibox" ? $"{this.Prefix} {key}" : null;
+        public string? GetString(string resourceName, string key)
+        {
+            return resourceName == "JPSoftworks.DesktopToolkit.Omnibox" ? $"{this.Prefix} {key}" : null;
+        }
     }
 }

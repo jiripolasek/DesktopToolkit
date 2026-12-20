@@ -8,13 +8,15 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 
 internal sealed class ChartLegendHighlight
 {
-    internal Microsoft.UI.Xaml.Controls.Control? Owner { get; set; }
-
-    private double Opacity(int series, int selected) =>
-        this.Owner is { } chart ? ChartSelection.Opacity(chart, series, selected) : OpacityFor(series, selected);
-
     private readonly List<(UIElement Visual, int Series, double Opacity)> _marks = [];
     private int _selected = -1;
+
+    internal Microsoft.UI.Xaml.Controls.Control? Owner { get; set; }
+
+    private double Opacity(int series, int selected)
+    {
+        return this.Owner is { } chart ? ChartSelection.Opacity(chart, series, selected) : OpacityFor(series, selected);
+    }
 
     public void ClearMarks()
     {
@@ -37,7 +39,10 @@ internal sealed class ChartLegendHighlight
         }
     }
 
-    public double GetOpacity(int series) => this.Opacity(series, this._selected);
+    public double GetOpacity(int series)
+    {
+        return this.Opacity(series, this._selected);
+    }
 
     public static double OpacityFor(int series, int selected)
     {

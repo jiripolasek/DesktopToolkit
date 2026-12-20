@@ -19,16 +19,20 @@ public sealed partial class FluentPropertyGridExample : Page
         text.Description = "The text displayed in the preview.";
         var fontSize = PropertyEntry.Number("fontSize", "Font size", () => preview.FontSize, value => preview.FontSize = value, 12, 36);
         fontSize.Description = "The size of the preview text in effective pixels.";
-        var alignment = PropertyEntry.Choice("alignment", "Alignment", () => preview.TextAlignment, value => preview.TextAlignment = value,
+        var alignment = PropertyEntry.Choice(
+            "alignment", "Alignment", () => preview.TextAlignment, value => preview.TextAlignment = value,
             new[] { (TextAlignment.Left, "Left"), (TextAlignment.Center, "Center"), (TextAlignment.Right, "Right") });
         alignment.Description = "The horizontal alignment of the text within the preview.";
-        var horizontal = PropertyEntry.Number("horizontal", "Horizontal", () => frame.Padding.Left,
+        var horizontal = PropertyEntry.Number(
+            "horizontal", "Horizontal", () => frame.Padding.Left,
             value => frame.Padding = new Thickness(value, frame.Padding.Top, value, frame.Padding.Bottom), 0, 32);
         horizontal.Description = "The space on the left and right of the text.";
-        var vertical = PropertyEntry.Number("vertical", "Vertical", () => frame.Padding.Top,
+        var vertical = PropertyEntry.Number(
+            "vertical", "Vertical", () => frame.Padding.Top,
             value => frame.Padding = new Thickness(frame.Padding.Left, value, frame.Padding.Right, value), 0, 32);
         vertical.Description = "The space above and below the text.";
-        var padding = PropertyEntry.Expandable("padding", "Padding", () => frame, new[] { horizontal, vertical },
+        var padding = PropertyEntry.Expandable(
+            "padding", "Padding", () => frame, new[] { horizontal, vertical },
             border => $"{border.Padding.Left:g} horizontal, {border.Padding.Top:g} vertical");
         padding.Description = "The space between the text and the edge of the preview.";
         padding.IsExpanded = true;

@@ -26,8 +26,13 @@ internal static partial class ChartStrokeOutline
         pen?.ApplyPattern(outline);
     }
 
-    internal static void Draw(CanvasDrawingSession session, CanvasGeometry centerline, float innerWidth,
-        ICanvasBrush brush, ChartPen pen, CanvasStrokeStyle? style)
+    internal static void Draw(
+        CanvasDrawingSession session,
+        CanvasGeometry centerline,
+        float innerWidth,
+        ICanvasBrush brush,
+        ChartPen pen,
+        CanvasStrokeStyle? style)
     {
         var thickness = (float)(pen.Thickness ?? 1.5);
         if (pen.DashStyle is not { Dashes.Count: > 0 })
@@ -75,9 +80,11 @@ internal static partial class ChartStrokeOutline
                         builder.AddCubicBezier(curve.Point1.ToVector2(), curve.Point2.ToVector2(), curve.Point3.ToVector2());
                         break;
                     case ArcSegment arc:
-                        builder.AddArc(arc.Point.ToVector2(), (float)arc.Size.Width, (float)arc.Size.Height, 0,
-                            arc.SweepDirection == SweepDirection.Clockwise ? CanvasSweepDirection.Clockwise : CanvasSweepDirection.CounterClockwise,
-                            arc.IsLargeArc ? CanvasArcSize.Large : CanvasArcSize.Small);
+                        builder.AddArc(
+                            arc.Point.ToVector2(), (float)arc.Size.Width, (float)arc.Size.Height, 0,
+                            arc.SweepDirection == SweepDirection.Clockwise
+                                ? CanvasSweepDirection.Clockwise
+                                : CanvasSweepDirection.CounterClockwise, arc.IsLargeArc ? CanvasArcSize.Large : CanvasArcSize.Small);
                         break;
                 }
             }
@@ -88,9 +95,7 @@ internal static partial class ChartStrokeOutline
         var endCap = cap == PenLineCap.Round ? CanvasCapStyle.Round : CanvasCapStyle.Flat;
         using var style = new CanvasStrokeStyle
         {
-            StartCap = endCap,
-            EndCap = endCap,
-            LineJoin = join == PenLineJoin.Round ? CanvasLineJoin.Round : CanvasLineJoin.Miter,
+            StartCap = endCap, EndCap = endCap, LineJoin = join == PenLineJoin.Round ? CanvasLineJoin.Round : CanvasLineJoin.Miter,
         };
         using var path = CanvasGeometry.CreatePath(builder);
         using var perimeter = Perimeter(path, width, style);
@@ -113,7 +118,10 @@ internal static partial class ChartStrokeOutline
             this._figure = new PathFigure { StartPoint = startPoint.ToPoint(), IsFilled = false, Segments = { this._line } };
         }
 
-        public void AddLine(Vector2 endPoint) => this._line.Points.Add(endPoint.ToPoint());
+        public void AddLine(Vector2 endPoint)
+        {
+            this._line.Points.Add(endPoint.ToPoint());
+        }
 
         public void EndFigure(CanvasFigureLoop figureLoop)
         {
@@ -125,11 +133,25 @@ internal static partial class ChartStrokeOutline
 
         public void SetSegmentOptions(CanvasFigureSegmentOptions options) { }
 
-        public void AddArc(Vector2 endPoint, float radiusX, float radiusY, float rotationAngle,
-            CanvasSweepDirection sweepDirection, CanvasArcSize arcSize) => throw new NotSupportedException();
+        public void AddArc(
+            Vector2 endPoint,
+            float radiusX,
+            float radiusY,
+            float rotationAngle,
+            CanvasSweepDirection sweepDirection,
+            CanvasArcSize arcSize)
+        {
+            throw new NotSupportedException();
+        }
 
-        public void AddCubicBezier(Vector2 controlPoint1, Vector2 controlPoint2, Vector2 endPoint) => throw new NotSupportedException();
+        public void AddCubicBezier(Vector2 controlPoint1, Vector2 controlPoint2, Vector2 endPoint)
+        {
+            throw new NotSupportedException();
+        }
 
-        public void AddQuadraticBezier(Vector2 controlPoint, Vector2 endPoint) => throw new NotSupportedException();
+        public void AddQuadraticBezier(Vector2 controlPoint, Vector2 endPoint)
+        {
+            throw new NotSupportedException();
+        }
     }
 }

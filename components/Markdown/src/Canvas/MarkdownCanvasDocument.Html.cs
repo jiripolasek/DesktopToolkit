@@ -759,7 +759,8 @@ internal sealed partial class MarkdownCanvasDocument
         while (start < to)
         {
             var end = start;
-            if (tokens is not null && this.Source[start] == '{'
+            if (tokens is not null
+                && this.Source[start] == '{'
                 && MarkdownTokenParser.TryRead(this.Source, start, to, tokens, out var tokenEnd, out var token))
             {
                 if (token is null)

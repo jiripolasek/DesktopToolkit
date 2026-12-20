@@ -27,14 +27,8 @@ public sealed partial class LinePoint : DependencyObject, IInlineChartElement
 
     /// <summary>Identifies the <see cref="Appearance"/> dependency property.</summary>
     public static readonly DependencyProperty AppearanceProperty = DependencyProperty.Register(
-        nameof(Appearance), typeof(ChartAppearance), typeof(LinePoint), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
-
-    /// <summary>Gets or sets the optional stable point key, unique within this series.</summary>
-    public string? Key
-    {
-        get => (string?)this.GetValue(KeyProperty);
-        set => this.SetValue(KeyProperty, value);
-    }
+        nameof(Appearance), typeof(ChartAppearance), typeof(LinePoint),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Gets or sets the numeric coordinate. NaN uses the zero-based position in Points.</summary>
     public double X
@@ -62,6 +56,13 @@ public sealed partial class LinePoint : DependencyObject, IInlineChartElement
     {
         get => (ChartAppearance?)this.GetValue(AppearanceProperty);
         set => this.SetValue(AppearanceProperty, value);
+    }
+
+    /// <summary>Gets or sets the optional stable point key, unique within this series.</summary>
+    public string? Key
+    {
+        get => (string?)this.GetValue(KeyProperty);
+        set => this.SetValue(KeyProperty, value);
     }
 
     object IInlineChartElement.Identity => (this.Key, this.X, this.Timestamp);

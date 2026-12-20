@@ -62,7 +62,9 @@ internal static class FunnelChartRenderer
             var bottom = top + height;
             var middle = (top + bottom) / 2;
             var width = Width(stage.Value);
-            var nextWidth = owner.StageShape == FunnelStageShape.Tapered && index + 1 < stages.Count ? Math.Min(width, Width(stages[index + 1].Value)) : width;
+            var nextWidth = owner.StageShape == FunnelStageShape.Tapered && index + 1 < stages.Count
+                ? Math.Min(width, Width(stages[index + 1].Value))
+                : width;
             var (start, end) = Span(width);
             var (nextStart, nextEnd) = Span(nextWidth);
             var geometry = CreateBand(
@@ -75,8 +77,11 @@ internal static class FunnelChartRenderer
             if (labels is { Visible: true } && (labels.Position != ChartLabelPosition.Auto || labels.Formatter is not null))
             {
                 var mark = new Rect((start + nextStart) / 2, top, (width + nextWidth) / 2, height);
-                presenter.AddDataLabel(labels, mark, bounds, labels.Format(stage.Label, stage.Value, owner.ValueFormat,
-                    labels.Formatter is null ? null : ChartDataPoint.Stage(stage, index)), fill, inside: true);
+                presenter.AddDataLabel(
+                    labels, mark, bounds,
+                    labels.Format(
+                        stage.Label, stage.Value, owner.ValueFormat, labels.Formatter is null ? null : ChartDataPoint.Stage(stage, index)),
+                    fill, inside: true);
             }
             else
             {

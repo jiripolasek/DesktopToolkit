@@ -23,12 +23,12 @@ public sealed partial class SelectedObjectExample : Page
 [GeneratePropertySheet]
 public sealed partial class CaptionOptions : INotifyPropertyChanged
 {
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     public string Text { get; set => this.SetProperty(ref field, value); } = "Sample caption";
 
     [DisplayName("Font size"), Range(12d, 36d)]
     public double FontSize { get; set => this.SetProperty(ref field, value); } = 20;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 
     private void SetProperty<T>(ref T field, T value, [CallerMemberName] string? name = null)
     {

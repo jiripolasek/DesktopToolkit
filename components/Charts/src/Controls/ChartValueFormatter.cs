@@ -11,22 +11,30 @@ public delegate string? ChartValueFormatter(ChartDataPoint point, string default
 
 internal static class ChartFormatting
 {
-    internal static ChartValueFormatter? Inspection(Control owner) => owner switch
+    internal static ChartValueFormatter? Inspection(Control owner)
     {
-        ChartBase chart => chart.InspectionFormatter,
-        ChartRangeBase range => range.InspectionFormatter,
-        _ => null,
-    };
+        return owner switch
+        {
+            ChartBase chart => chart.InspectionFormatter,
+            ChartRangeBase range => range.InspectionFormatter,
+            _ => null,
+        };
+    }
 
-    internal static ChartValueFormatter? Automation(Control owner) => owner switch
+    internal static ChartValueFormatter? Automation(Control owner)
     {
-        ChartBase chart => chart.AutomationFormatter,
-        ChartRangeBase range => range.AutomationFormatter,
-        _ => null,
-    };
+        return owner switch
+        {
+            ChartBase chart => chart.AutomationFormatter,
+            ChartRangeBase range => range.AutomationFormatter,
+            _ => null,
+        };
+    }
 
-    internal static string Apply(this ChartValueFormatter formatter, ChartDataPoint point, string text) =>
-        formatter(point, text) ?? text;
+    internal static string Apply(this ChartValueFormatter formatter, ChartDataPoint point, string text)
+    {
+        return formatter(point, text) ?? text;
+    }
 
     internal static ChartInspectionItem Format(this ChartInspectionItem item, ChartValueFormatter formatter, ChartDataPoint[] points)
     {

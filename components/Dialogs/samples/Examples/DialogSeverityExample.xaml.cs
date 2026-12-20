@@ -80,7 +80,8 @@ public sealed partial class DialogSeverityExample : Page
             {
                 Title = "Open offline copy?",
                 Content = "The saved copy may be out of date.",
-                HelpButtonCommandParameter = "The server is offline. To get the latest version, cancel and reopen the report after reconnecting.",
+                HelpButtonCommandParameter
+                    = "The server is offline. To get the latest version, cancel and reopen the report after reconnecting.",
                 Severity = DialogSeverity.Custom,
                 HeaderIconSource = new SymbolIconSource { Symbol = Symbol.Sync },
                 SeverityLabel = "Offline",
@@ -103,12 +104,7 @@ public sealed partial class DialogSeverityExample : Page
         var help = new XamlUICommand();
         help.ExecuteRequested += (_, request) => new Flyout
         {
-            Content = new TextBlock
-            {
-                Text = (string)request.Parameter,
-                TextWrapping = TextWrapping.Wrap,
-                MaxWidth = 240
-            }
+            Content = new TextBlock { Text = (string)request.Parameter, TextWrapping = TextWrapping.Wrap, MaxWidth = 240 }
         }.ShowAt(layout);
         layout.HelpButtonCommand = help;
 

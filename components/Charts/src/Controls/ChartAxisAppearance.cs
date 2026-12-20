@@ -12,8 +12,8 @@ public static class ChartAxisAppearance
 {
     /// <summary>Identifies the GridLinePen attached property.</summary>
     public static readonly DependencyProperty GridLinePenProperty = DependencyProperty.RegisterAttached(
-        "GridLinePen", typeof(ChartPen), typeof(ChartAxisAppearance),
-        ChartProperty.Metadata(null, static target => target switch
+        "GridLinePen", typeof(ChartPen), typeof(ChartAxisAppearance), ChartProperty.Metadata(
+            null, static target => target switch
             {
                 CartesianChartBase => CartesianChartBase.GridLinePenProperty,
                 SpiderChart => SpiderChart.GridLinePenProperty,
@@ -22,32 +22,20 @@ public static class ChartAxisAppearance
                 _ => null,
             }));
 
-    /// <summary>Gets the pen for grid lines and spider rings.</summary>
-    public static ChartPen? GetGridLinePen(DependencyObject chart) => (ChartPen?)chart.GetValue(GridLinePenProperty);
-
-    /// <summary>Sets the pen for grid lines and spider rings. Null restores the default.</summary>
-    public static void SetGridLinePen(DependencyObject chart, ChartPen? value) => chart.SetValue(GridLinePenProperty, value);
-
     /// <summary>Identifies the LinePen attached property.</summary>
     public static readonly DependencyProperty LinePenProperty = DependencyProperty.RegisterAttached(
-        "LinePen", typeof(ChartPen), typeof(ChartAxisAppearance),
-        ChartProperty.Metadata(null, static target => target switch
+        "LinePen", typeof(ChartPen), typeof(ChartAxisAppearance), ChartProperty.Metadata(
+            null, static target => target switch
             {
                 CartesianChartBase => CartesianChartBase.AxisLinePenProperty,
                 SpiderChart => SpiderChart.AxisLinePenProperty,
                 _ => null,
             }));
 
-    /// <summary>Gets the pen for axes, baselines and spider spokes.</summary>
-    public static ChartPen? GetLinePen(DependencyObject chart) => (ChartPen?)chart.GetValue(LinePenProperty);
-
-    /// <summary>Sets the pen for axes, baselines and spider spokes. Null restores the default.</summary>
-    public static void SetLinePen(DependencyObject chart, ChartPen? value) => chart.SetValue(LinePenProperty, value);
-
     /// <summary>Identifies the Presentation attached property.</summary>
     public static readonly DependencyProperty PresentationProperty = DependencyProperty.RegisterAttached(
-        "Presentation", typeof(ChartAxisPresentation), typeof(ChartAxisAppearance),
-        ChartProperty.Metadata(ChartAxisPresentation.Standard, static target => target switch
+        "Presentation", typeof(ChartAxisPresentation), typeof(ChartAxisAppearance), ChartProperty.Metadata(
+            ChartAxisPresentation.Standard, static target => target switch
             {
                 CartesianChartBase => CartesianChartBase.AxisPresentationProperty,
                 HeatmapChart => HeatmapChart.AxisPresentationProperty,
@@ -57,8 +45,8 @@ public static class ChartAxisAppearance
 
     /// <summary>Identifies the LabelBrush attached property.</summary>
     public static readonly DependencyProperty LabelBrushProperty = DependencyProperty.RegisterAttached(
-        "LabelBrush", typeof(Brush), typeof(ChartAxisAppearance),
-        ChartProperty.Metadata(null, static target => target switch
+        "LabelBrush", typeof(Brush), typeof(ChartAxisAppearance), ChartProperty.Metadata(
+            null, static target => target switch
             {
                 CartesianChartBase => CartesianChartBase.AxisLabelBrushProperty,
                 HeatmapChart => HeatmapChart.AxisLabelBrushProperty,
@@ -68,8 +56,8 @@ public static class ChartAxisAppearance
 
     /// <summary>Identifies the LineBrush attached property.</summary>
     public static readonly DependencyProperty LineBrushProperty = DependencyProperty.RegisterAttached(
-        "LineBrush", typeof(Brush), typeof(ChartAxisAppearance),
-        ChartProperty.Metadata(null, static target => target switch
+        "LineBrush", typeof(Brush), typeof(ChartAxisAppearance), ChartProperty.Metadata(
+            null, static target => target switch
             {
                 CartesianChartBase => CartesianChartBase.AxisLineBrushProperty,
                 SpiderChart => SpiderChart.AxisLineBrushProperty,
@@ -80,6 +68,30 @@ public static class ChartAxisAppearance
     public static readonly DependencyProperty GridLineBrushProperty = DependencyProperty.RegisterAttached(
         "GridLineBrush", typeof(Brush), typeof(ChartAxisAppearance),
         ChartProperty.Metadata(null, static target => target is CartesianChartBase ? CartesianChartBase.GridLineBrushProperty : null));
+
+    /// <summary>Gets the pen for grid lines and spider rings.</summary>
+    public static ChartPen? GetGridLinePen(DependencyObject chart)
+    {
+        return (ChartPen?)chart.GetValue(GridLinePenProperty);
+    }
+
+    /// <summary>Sets the pen for grid lines and spider rings. Null restores the default.</summary>
+    public static void SetGridLinePen(DependencyObject chart, ChartPen? value)
+    {
+        chart.SetValue(GridLinePenProperty, value);
+    }
+
+    /// <summary>Gets the pen for axes, baselines and spider spokes.</summary>
+    public static ChartPen? GetLinePen(DependencyObject chart)
+    {
+        return (ChartPen?)chart.GetValue(LinePenProperty);
+    }
+
+    /// <summary>Sets the pen for axes, baselines and spider spokes. Null restores the default.</summary>
+    public static void SetLinePen(DependencyObject chart, ChartPen? value)
+    {
+        chart.SetValue(LinePenProperty, value);
+    }
 
     /// <summary>Gets the Cartesian grid brush. Null uses the chart border brush.</summary>
     [WinRT.DynamicWindowsRuntimeCast(typeof(Brush))]

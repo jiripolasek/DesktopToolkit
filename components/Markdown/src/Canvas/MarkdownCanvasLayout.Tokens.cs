@@ -21,7 +21,12 @@ internal sealed partial class MarkdownCanvasLayout
     private TokenRenderer Tokens => this._tokens ??= new(this);
 
     private readonly record struct TokenAppearance(
-        MarkdownInlineTokenStyle Style, float Em, FontWeight Weight, Thickness Padding, MarkdownLinkIcon? Icon, float IconSize)
+        MarkdownInlineTokenStyle Style,
+        float Em,
+        FontWeight Weight,
+        Thickness Padding,
+        MarkdownLinkIcon? Icon,
+        float IconSize)
     {
         internal float IconWidth => this.IconSize > 0 ? this.IconSize + this.Em * .3f : 0;
     }
@@ -30,6 +35,7 @@ internal sealed partial class MarkdownCanvasLayout
     {
         private readonly MarkdownInlineTokenStyle _fallback = owner._configuration?.InlineTokenStyle ?? new();
         private readonly Dictionary<(string Label, float Em, ushort Weight), (float Width, CanvasLineMetrics Line)> _metrics = [];
+
         private readonly CanvasTextFormat _label = new()
         {
             FontFamily = owner._font,
@@ -39,6 +45,7 @@ internal sealed partial class MarkdownCanvasLayout
             TrimmingSign = CanvasTrimmingSign.Ellipsis,
             Options = CanvasDrawTextOptions.Clip | CanvasDrawTextOptions.EnableColorFont,
         };
+
         private readonly CanvasTextFormat _glyph = new()
         {
             WordWrapping = CanvasWordWrapping.NoWrap,
@@ -47,8 +54,12 @@ internal sealed partial class MarkdownCanvasLayout
             Options = CanvasDrawTextOptions.Clip | CanvasDrawTextOptions.EnableColorFont,
         };
 
-        internal (CanvasDrawingSession Drawing, double Height, int Start, int End, Color Foreground, LinkCharacterRange Hover,
-            Color? HoverInk, Func<MarkdownImageSource, double, (CanvasBitmap Bitmap, Size Intrinsic)?>? Bitmap)? Session { get; set; }
+        internal (CanvasDrawingSession Drawing, double Height, int Start, int End, Color Foreground, LinkCharacterRange Hover, Color?
+            HoverInk, Func<MarkdownImageSource, double, (CanvasBitmap Bitmap, Size Intrinsic)?>? Bitmap)? Session
+        {
+            get;
+            set;
+        }
 
         public void Dispose()
         {
@@ -56,7 +67,10 @@ internal sealed partial class MarkdownCanvasLayout
             this._glyph.Dispose();
         }
 
-        internal void ClearMetrics() => this._metrics.Clear();
+        internal void ClearMetrics()
+        {
+            this._metrics.Clear();
+        }
 
         private static float Dimension(double value, float fallback, float limit)
         {
@@ -69,14 +83,18 @@ internal sealed partial class MarkdownCanvasLayout
             var size = Math.Max(1f, em * (style.FontScale > 0 ? Dimension(style.FontScale, 1, 16) : 1));
             var weight = style.FontWeight is { Weight: > 0 and <= 999 } custom ? custom : FontWeights.Normal;
             var padding = style.Padding is { } p
-                ? new Thickness(Dimension(p.Left, 0, 1024), Dimension(p.Top, 0, 1024), Dimension(p.Right, 0, 1024), Dimension(p.Bottom, 0, 1024))
+                ? new Thickness(
+                    Dimension(p.Left, 0, 1024), Dimension(p.Top, 0, 1024), Dimension(p.Right, 0, 1024), Dimension(p.Bottom, 0, 1024))
                 : new Thickness(size * .4f, size * .12f, size * .4f, size * .12f);
             var icon = !string.IsNullOrWhiteSpace(token.Glyph) ? new MarkdownLinkIcon(token.Glyph) { FontScale = .9 } : style.Icon;
             var iconSize = 0f;
-            if (icon is { } art && (art.Image is not null || !string.IsNullOrWhiteSpace(art.Glyph) && !string.IsNullOrWhiteSpace(art.FontFamily)))
+            if (icon is { } art
+                && (art.Image is not null || !string.IsNullOrWhiteSpace(art.Glyph) && !string.IsNullOrWhiteSpace(art.FontFamily)))
             {
-                iconSize = size * Dimension(art.FontScale > 0 ? art.FontScale : MarkdownLinkIcon.DefaultFontScale,
-                    (float)MarkdownLinkIcon.DefaultFontScale, 16);
+                iconSize = size
+                           * Dimension(
+                               art.FontScale > 0 ? art.FontScale : MarkdownLinkIcon.DefaultFontScale,
+                               (float)MarkdownLinkIcon.DefaultFontScale, 16);
             }
 
             return new(style, size, weight, padding, icon, iconSize);
@@ -103,7 +121,7 @@ internal sealed partial class MarkdownCanvasLayout
             if (look.Em != em || look.Weight.Weight != FontWeights.Normal.Weight)
             {
                 width += this.MeasureLabel(token.Label, look.Em, look.Weight).Width
-                    - this.MeasureLabel(token.Label, em, FontWeights.Normal).Width;
+                         - this.MeasureLabel(token.Label, em, FontWeights.Normal).Width;
             }
 
             return width;
@@ -135,8 +153,12 @@ internal sealed partial class MarkdownCanvasLayout
             var selected = session.Start <= run.Start && run.Start < session.End;
             var hover = session.Hover.Start <= run.Start && run.Start < session.Hover.End;
             var link = !string.IsNullOrWhiteSpace(token.Target) || run.Style.HasFlag(MarkdownStyle.LinkLabel);
-            var foreground = ink.IsHighContrast ? null : token.Foreground ?? owner.ThemeColor(style.ForegroundResourceKey, style.Foreground);
-            var background = ink.IsHighContrast ? null : token.Background ?? owner.ThemeColor(style.BackgroundResourceKey, style.Background);
+            var foreground = ink.IsHighContrast
+                ? null
+                : token.Foreground ?? owner.ThemeColor(style.ForegroundResourceKey, style.Foreground);
+            var background = ink.IsHighContrast
+                ? null
+                : token.Background ?? owner.ThemeColor(style.BackgroundResourceKey, style.Background);
             var inherited = hover ? session.HoverInk ?? ink.Link : link ? ink.Link : session.Foreground;
             if (hover && !ink.IsHighContrast)
             {
@@ -156,7 +178,8 @@ internal sealed partial class MarkdownCanvasLayout
 
             if (stroke > 0)
             {
-                var outline = selected || hover || ink.IsHighContrast ? color
+                var outline = selected || hover || ink.IsHighContrast
+                    ? color
                     : owner.ThemeColor(style.BorderColorResourceKey, style.BorderColor) ?? ink.Stroke;
                 drawing.DrawRoundedRectangle(panel, radius, radius, outline, stroke);
             }
@@ -164,13 +187,14 @@ internal sealed partial class MarkdownCanvasLayout
             var padding = look.Padding;
             var left = Math.Min(padding.Left, bounds.Width / 3);
             var right = Math.Min(padding.Right, bounds.Width / 3);
-            var text = new Rect(bounds.X + left, bounds.Y + padding.Top, bounds.Width - left - right,
-                bounds.Height - padding.Top - padding.Bottom);
+            var text = new Rect(
+                bounds.X + left, bounds.Y + padding.Top, bounds.Width - left - right, bounds.Height - padding.Top - padding.Bottom);
             if (look.Icon is { } icon && look.IconSize > 0 && text.Width > look.IconWidth)
             {
                 var after = (icon.Placement == MarkdownLinkIconPlacement.AfterLabel) != rtl;
-                var area = new Rect(after ? text.Right - look.IconSize : text.Left, text.Top + (text.Height - look.IconSize) / 2,
-                    look.IconSize, look.IconSize);
+                var area = new Rect(
+                    after ? text.Right - look.IconSize : text.Left, text.Top + (text.Height - look.IconSize) / 2, look.IconSize,
+                    look.IconSize);
                 if (icon.Image is { } image)
                 {
                     DrawIconImage(drawing, image, area, session.Bitmap);
@@ -197,11 +221,17 @@ internal sealed partial class MarkdownCanvasLayout
         : ICanvasTextInlineObject
     {
         internal MarkdownImageSource? Image => look.Icon?.Image;
+
         public Size Size => size;
+
         public float Baseline => baseline;
+
         public bool SupportsSideways => false;
+
         public Rect DrawBounds => new(0, 0, size.Width, size.Height);
+
         public CanvasLineBreakCondition BreakBefore => CanvasLineBreakCondition.Neutral;
+
         public CanvasLineBreakCondition BreakAfter => CanvasLineBreakCondition.Neutral;
 
         public void Draw(ICanvasTextRenderer renderer, Vector2 point, bool sideways, bool rtl, object brush)

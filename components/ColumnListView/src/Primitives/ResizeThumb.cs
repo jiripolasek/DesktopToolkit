@@ -15,15 +15,15 @@ namespace JPSoftworks.DesktopToolkit.Controls.Primitives;
 [TemplatePart(Name = GripPart, Type = typeof(Thumb))]
 public sealed partial class ResizeThumb : Control
 {
-    private const string GripPart = "PART_Grip";
-    private Thumb? _grip;
-    private Orientation _direction;
-
     /// <summary>Occurs as the user drags the grip.</summary>
     public event DragDeltaEventHandler? DragDelta;
 
     /// <summary>Occurs when the drag finishes.</summary>
     public event DragCompletedEventHandler? DragCompleted;
+
+    private const string GripPart = "PART_Grip";
+    private Thumb? _grip;
+    private Orientation _direction;
 
     /// <summary>Gets or sets the direction indicated by the resize cursor.</summary>
     public Orientation ResizeDirection
@@ -67,11 +67,20 @@ public sealed partial class ResizeThumb : Control
         }
     }
 
-    internal void SetAutomationName(string name) => AutomationProperties.SetName(this, name);
+    internal void SetAutomationName(string name)
+    {
+        AutomationProperties.SetName(this, name);
+    }
 
-    private void GripDragDelta(object sender, DragDeltaEventArgs args) => this.DragDelta?.Invoke(sender, args);
+    private void GripDragDelta(object sender, DragDeltaEventArgs args)
+    {
+        this.DragDelta?.Invoke(sender, args);
+    }
 
-    private void GripDragCompleted(object sender, DragCompletedEventArgs args) => this.DragCompleted?.Invoke(sender, args);
+    private void GripDragCompleted(object sender, DragCompletedEventArgs args)
+    {
+        this.DragCompleted?.Invoke(sender, args);
+    }
 
     private void UpdateGripAutomation(DependencyObject sender, DependencyProperty property)
     {

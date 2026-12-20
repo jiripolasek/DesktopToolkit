@@ -49,24 +49,24 @@
                         x:Name="HeapHistory"
                         Height="215"
                         AutomationProperties.Name="Heap timeline by generation"
-                        ViewportInteractions="All"
                         Mode="StackedArea"
                         RangeSelectionChanged="OnTimelineSelectionChanged"
                         ValueFormat="0.#' MiB'"
                         ViewportChanged="OnTimelineViewportChanged"
                         ViewportGroup="{StaticResource MemoryTimeline}"
+                        ViewportInteractions="All"
                         XValueFormat="HH:mm:ss" />
                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Workload buffer size" />
                     <charts:LineChart
                         x:Name="BufferHistory"
                         Height="130"
-                        AutomationProperties.Name="Workload buffer timeline"
-                        ViewportInteractions="All"
-                        RangeSelectionChanged="OnTimelineSelectionChanged"
                         AreaFillMode="Zero"
+                        AutomationProperties.Name="Workload buffer timeline"
+                        RangeSelectionChanged="OnTimelineSelectionChanged"
                         ShowLegend="False"
                         ValueFormat="0.#' MiB'"
                         ViewportGroup="{StaticResource MemoryTimeline}"
+                        ViewportInteractions="All"
                         XValueFormat="HH:mm:ss" />
                     <charts:LineChartOverview
                         AutomationProperties.Name="Heap timeline overview"
@@ -113,7 +113,7 @@
                     </ComboBox>
                 </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>
-            <HyperlinkButton Content="{x:Bind demo:ChartStrings.Get('RangeLink')}" Click="OnOpenLine" />
+            <HyperlinkButton Click="OnOpenLine" Content="{x:Bind demo:ChartStrings.Get('RangeLink')}" />
             <sample:ExampleCard x:Name="DeltaExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/MemoryAnalysisDeltaExample">
                 <charts:BarChart
                     x:Name="HeapDelta"

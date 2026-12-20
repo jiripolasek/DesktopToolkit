@@ -81,9 +81,10 @@ public sealed partial class DialogLayoutExample : Page
             Content = form,
             PrimaryButtonText = "Export",
             WindowTitle = "Desktop Toolkit Gallery",
-            WindowIconSource = windowed && this.ShowAppIcon.IsChecked == true
-                ? new BitmapIconSource { UriSource = new Uri("ms-appx:///Assets/Square44x44Logo.png"), ShowAsMonochrome = false }
-                : null,
+            WindowIconSource
+                = windowed && this.ShowAppIcon.IsChecked == true
+                    ? new BitmapIconSource { UriSource = new Uri("ms-appx:///Assets/Square44x44Logo.png"), ShowAsMonochrome = false }
+                    : null,
             AutoSizeWindowHeight = true,
             HelpButtonCommand = help,
             InitialFocusElement = field,
@@ -112,9 +113,7 @@ public sealed partial class DialogLayoutExample : Page
         ContentDialogResult result;
         try
         {
-            result = windowed
-                ? await presenter.ShowWindowAsync(layout, size)
-                : await presenter.ShowAsync(layout, size.Width);
+            result = windowed ? await presenter.ShowWindowAsync(layout, size) : await presenter.ShowAsync(layout, size.Width);
         }
         catch (InvalidOperationException error)
         {

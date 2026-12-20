@@ -31,10 +31,8 @@ internal sealed partial class MarkdownCanvasLayout
     // Direct2D expands color glyphs even when they are far outside the viewport.
     internal sealed partial class EmojiLineCache(bool styled, string codeFont) : IDisposable
     {
-        private const MarkdownStyle SupportedStyles = MarkdownStyle.Bold | MarkdownStyle.Italic | MarkdownStyle.Strike
-                                                       | MarkdownStyle.Underline | MarkdownStyle.Code;
-
-        private readonly record struct Line(string? Text, int Start, int SelectionStart, int SelectionLength, float BaselineOffset);
+        private const MarkdownStyle SupportedStyles
+            = MarkdownStyle.Bold | MarkdownStyle.Italic | MarkdownStyle.Strike | MarkdownStyle.Underline | MarkdownStyle.Code;
 
         private readonly Dictionary<Line, CanvasCommandList> _commands = [];
         private readonly HashSet<Line> _visible = [];
@@ -43,12 +41,21 @@ internal sealed partial class MarkdownCanvasLayout
 
         internal int Count => this._commands.Count;
 
+        public void Dispose()
+        {
+            this.ClearCommands();
+        }
+
         internal static EmojiLineCache? Create(CanvasParagraph part, CanvasTextLayout layout, string codeFont)
         {
             // Contextual ordering and custom drawing require the original paragraph.
-            if (part.Length < 1024 || !part.Text.AsSpan().ContainsAnyInRange('\u2000', '\uffff')
+            if (part.Length < 1024
+                || !part.Text.AsSpan().ContainsAnyInRange('\u2000', '\uffff')
                 || part.Kind is CanvasParagraphKind.Code or CanvasParagraphKind.Source
-                || part.HasLinks || part.HasPictures || part.HasTokens || part.Runs.Any(run => (run.Style & ~SupportedStyles) != 0))
+                || part.HasLinks
+                || part.HasPictures
+                || part.HasTokens
+                || part.Runs.Any(run => (run.Style & ~SupportedStyles) != 0))
             {
                 return null;
             }
@@ -58,7 +65,8 @@ internal sealed partial class MarkdownCanvasLayout
                 if (rune.Value == 0xfe0f || Rune.GetUnicodeCategory(rune) == UnicodeCategory.OtherSymbol)
                 {
                     return layout.MaximumBidiReorderingDepth == 1 && layout.LineCount > 1
-                        ? new(part.Runs.Any(run => run.Style != MarkdownStyle.Plain), codeFont) : null;
+                        ? new(part.Runs.Any(run => run.Style != MarkdownStyle.Plain), codeFont)
+                        : null;
                 }
             }
 
@@ -66,7 +74,14 @@ internal sealed partial class MarkdownCanvasLayout
         }
 
         internal void Draw(
-            CanvasDrawingSession drawing, Box box, Vector2 origin, double height, Color foreground, Color selected, int from, int to)
+            CanvasDrawingSession drawing,
+            Box box,
+            Vector2 origin,
+            double height,
+            Color foreground,
+            Color selected,
+            int from,
+            int to)
         {
             var lines = box.TextLines;
             // Keep a neighboring line on each side for overhanging ink.
@@ -97,8 +112,9 @@ internal sealed partial class MarkdownCanvasLayout
                     var baseline = (origin.Y + (float)top + line.Baseline) * scale;
                     var snapped = MathF.Round(baseline);
                     // Plain lines can share commands. Styled lines need their own runs and fractional strike position.
-                    var key = new Line(styled ? null : box.Part.Text[start..line.End], styled ? start : 0,
-                        a < b ? a - start : 0, Math.Max(0, b - a), styled ? (baseline - snapped) / scale : 0);
+                    var key = new Line(
+                        styled ? null : box.Part.Text[start..line.End], styled ? start : 0, a < b ? a - start : 0, Math.Max(0, b - a),
+                        styled ? (baseline - snapped) / scale : 0);
                     this._visible.Add(key);
                     if (!this._commands.TryGetValue(key, out var commands))
                     {
@@ -178,6 +194,6 @@ internal sealed partial class MarkdownCanvasLayout
             this.Trim();
         }
 
-        public void Dispose() => this.ClearCommands();
+        private readonly record struct Line(string? Text, int Start, int SelectionStart, int SelectionLength, float BaselineOffset);
     }
 }

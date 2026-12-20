@@ -49,7 +49,10 @@ public sealed partial class BarChart
         this._presenter?.Render();
     }
 
-    private BarChartData? CreateSnapshot() => InlineChartSource.Snapshot(this.BuildSnapshot);
+    private BarChartData? CreateSnapshot()
+    {
+        return InlineChartSource.Snapshot(this.BuildSnapshot);
+    }
 
     private BarChartData? BuildSnapshot()
     {

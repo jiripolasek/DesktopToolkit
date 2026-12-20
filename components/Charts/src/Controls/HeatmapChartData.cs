@@ -40,40 +40,25 @@ public sealed class HeatmapChartData
     /// <summary>Gets stable column identities when supplied.</summary>
     public IReadOnlyList<string>? ColumnKeys { get; }
 
+    internal int Count => this._cells.Length;
+
+    internal bool HasValues { get; }
+
+    internal double Minimum { get; }
+
+    internal double Maximum { get; }
+
     /// <summary>Copies a labeled matrix with stable axis identities.</summary>
-    public HeatmapChartData(HeatmapChartCell?[,] cells, string?[]? rowLabels, string?[]? columnLabels, string[]? rowKeys, string[]? columnKeys)
+    public HeatmapChartData(
+        HeatmapChartCell?[,] cells,
+        string?[]? rowLabels,
+        string?[]? columnLabels,
+        string[]? rowKeys,
+        string[]? columnKeys)
         : this(cells, rowLabels, columnLabels)
     {
         this.RowKeys = CopyKeys(rowKeys, this.RowCount, nameof(rowKeys));
         this.ColumnKeys = CopyKeys(columnKeys, this.ColumnCount, nameof(columnKeys));
-    }
-
-    private static IReadOnlyList<string>? CopyKeys(string[]? keys, int count, string parameter)
-    {
-        if (keys is null)
-        {
-            return null;
-        }
-
-        if (keys.Length != count || Array.Exists(keys, string.IsNullOrWhiteSpace))
-        {
-            throw new ArgumentException("Supply one nonempty key per axis entry.", parameter);
-        }
-
-        ChartDataPoint.ValidateKeys(keys, static key => key, parameter);
-        return Array.AsReadOnly((string[])keys.Clone());
-    }
-
-    /// <summary>Returns a snapshot with one cell inserted, replaced or cleared.</summary>
-    public HeatmapChartData WithCell(int row, int column, HeatmapChartCell? cell)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(row);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, this.RowCount);
-        ArgumentOutOfRangeException.ThrowIfNegative(column);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(column, this.ColumnCount);
-        var cells = (HeatmapChartCell?[,])this._cells.Clone();
-        cells[row, column] = cell;
-        return new HeatmapChartData(cells, this);
     }
 
     private HeatmapChartData(HeatmapChartCell?[,] cells, HeatmapChartData source)
@@ -84,14 +69,6 @@ public sealed class HeatmapChartData
         this.RowKeys = source.RowKeys;
         this.ColumnKeys = source.ColumnKeys;
     }
-
-    internal int Count => this._cells.Length;
-
-    internal bool HasValues { get; }
-
-    internal double Minimum { get; }
-
-    internal double Maximum { get; }
 
     /// <summary>Copies numeric cells and optional axis labels. Null cells are blank.</summary>
     public HeatmapChartData(double?[,] values, string?[]? rowLabels = null, string?[]? columnLabels = null)
@@ -139,6 +116,34 @@ public sealed class HeatmapChartData
         this.HasValues = double.IsFinite(minimum);
         this.Minimum = this.HasValues ? minimum : 0;
         this.Maximum = this.HasValues ? maximum : 1;
+    }
+
+    private static IReadOnlyList<string>? CopyKeys(string[]? keys, int count, string parameter)
+    {
+        if (keys is null)
+        {
+            return null;
+        }
+
+        if (keys.Length != count || Array.Exists(keys, string.IsNullOrWhiteSpace))
+        {
+            throw new ArgumentException("Supply one nonempty key per axis entry.", parameter);
+        }
+
+        ChartDataPoint.ValidateKeys(keys, static key => key, parameter);
+        return Array.AsReadOnly((string[])keys.Clone());
+    }
+
+    /// <summary>Returns a snapshot with one cell inserted, replaced or cleared.</summary>
+    public HeatmapChartData WithCell(int row, int column, HeatmapChartCell? cell)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(row);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, this.RowCount);
+        ArgumentOutOfRangeException.ThrowIfNegative(column);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(column, this.ColumnCount);
+        var cells = (HeatmapChartCell?[,])this._cells.Clone();
+        cells[row, column] = cell;
+        return new HeatmapChartData(cells, this);
     }
 
     private static IReadOnlyList<string?> CopyLabels(string?[]? labels, int count, string name)

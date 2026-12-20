@@ -15,28 +15,36 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 public partial class HexEditor
 {
     /// <summary>Identifies the <see cref="CurrentRowBackground"/> dependency property.</summary>
-    public static readonly DependencyProperty CurrentRowBackgroundProperty = RegisterCurrentStyle(nameof(CurrentRowBackground), typeof(Brush), null);
+    public static readonly DependencyProperty CurrentRowBackgroundProperty = RegisterCurrentStyle(
+        nameof(CurrentRowBackground), typeof(Brush), null);
 
     /// <summary>Identifies the <see cref="CurrentRowForeground"/> dependency property.</summary>
-    public static readonly DependencyProperty CurrentRowForegroundProperty = RegisterCurrentStyle(nameof(CurrentRowForeground), typeof(Brush), null);
+    public static readonly DependencyProperty CurrentRowForegroundProperty = RegisterCurrentStyle(
+        nameof(CurrentRowForeground), typeof(Brush), null);
 
     /// <summary>Identifies the <see cref="CurrentColumnBackground"/> dependency property.</summary>
-    public static readonly DependencyProperty CurrentColumnBackgroundProperty = RegisterCurrentStyle(nameof(CurrentColumnBackground), typeof(Brush), null);
+    public static readonly DependencyProperty CurrentColumnBackgroundProperty
+        = RegisterCurrentStyle(nameof(CurrentColumnBackground), typeof(Brush), null);
 
     /// <summary>Identifies the <see cref="CurrentColumnForeground"/> dependency property.</summary>
-    public static readonly DependencyProperty CurrentColumnForegroundProperty = RegisterCurrentStyle(nameof(CurrentColumnForeground), typeof(Brush), null);
+    public static readonly DependencyProperty CurrentColumnForegroundProperty
+        = RegisterCurrentStyle(nameof(CurrentColumnForeground), typeof(Brush), null);
 
     /// <summary>Identifies the <see cref="CurrentRowFontStyle"/> dependency property.</summary>
-    public static readonly DependencyProperty CurrentRowFontStyleProperty = RegisterCurrentStyle(nameof(CurrentRowFontStyle), typeof(FontStyle), FontStyle.Normal);
+    public static readonly DependencyProperty CurrentRowFontStyleProperty = RegisterCurrentStyle(
+        nameof(CurrentRowFontStyle), typeof(FontStyle), FontStyle.Normal);
 
     /// <summary>Identifies the <see cref="CurrentRowFontWeight"/> dependency property.</summary>
-    public static readonly DependencyProperty CurrentRowFontWeightProperty = RegisterCurrentStyle(nameof(CurrentRowFontWeight), typeof(FontWeight), FontWeights.Normal);
+    public static readonly DependencyProperty CurrentRowFontWeightProperty = RegisterCurrentStyle(
+        nameof(CurrentRowFontWeight), typeof(FontWeight), FontWeights.Normal);
 
     /// <summary>Identifies the <see cref="CurrentColumnFontStyle"/> dependency property.</summary>
-    public static readonly DependencyProperty CurrentColumnFontStyleProperty = RegisterCurrentStyle(nameof(CurrentColumnFontStyle), typeof(FontStyle), FontStyle.Normal);
+    public static readonly DependencyProperty CurrentColumnFontStyleProperty
+        = RegisterCurrentStyle(nameof(CurrentColumnFontStyle), typeof(FontStyle), FontStyle.Normal);
 
     /// <summary>Identifies the <see cref="CurrentColumnFontWeight"/> dependency property.</summary>
-    public static readonly DependencyProperty CurrentColumnFontWeightProperty = RegisterCurrentStyle(nameof(CurrentColumnFontWeight), typeof(FontWeight), FontWeights.Normal);
+    public static readonly DependencyProperty CurrentColumnFontWeightProperty = RegisterCurrentStyle(
+        nameof(CurrentColumnFontWeight), typeof(FontWeight), FontWeights.Normal);
 
     /// <summary>Gets or sets the background of the caret row.</summary>
     public Brush? CurrentRowBackground
@@ -100,9 +108,11 @@ public partial class HexEditor
         set => this.SetValue(CurrentColumnFontWeightProperty, value);
     }
 
-    private static DependencyProperty RegisterCurrentStyle(string name, Type type, object? defaultValue) =>
-        DependencyProperty.Register(name, type, typeof(HexEditor),
-            new PropertyMetadata(defaultValue, (sender, _) => ((HexEditor)sender).UpdateViewport()));
+    private static DependencyProperty RegisterCurrentStyle(string name, Type type, object? defaultValue)
+    {
+        return DependencyProperty.Register(
+            name, type, typeof(HexEditor), new PropertyMetadata(defaultValue, (sender, _) => ((HexEditor)sender).UpdateViewport()));
+    }
 
     private void UpdateCurrentText(RichTextBlock row, long offset)
     {
@@ -117,8 +127,10 @@ public partial class HexEditor
         var hasByte = ascii < content.Text.Length;
         content.ApplyColumnStyle(hasByte ? hex : -1, ascii, this.CurrentColumnFontStyle, this.CurrentColumnFontWeight);
 
-        SetCurrentForeground(row, row.TextHighlighters[CurrentRowHighlight], currentRow ? this.CurrentRowForeground : null, 0, content.Text.Length);
-        SetCurrentForeground(row, row.TextHighlighters[CurrentColumnHighlight], hasByte ? this.CurrentColumnForeground : null, hex, 2, ascii);
+        SetCurrentForeground(
+            row, row.TextHighlighters[CurrentRowHighlight], currentRow ? this.CurrentRowForeground : null, 0, content.Text.Length);
+        SetCurrentForeground(
+            row, row.TextHighlighters[CurrentColumnHighlight], hasByte ? this.CurrentColumnForeground : null, hex, 2, ascii);
     }
 
     private static void SetCurrentForeground(RichTextBlock row, TextHighlighter layer, Brush? brush, int start, int length, int ascii = -1)
@@ -135,8 +147,10 @@ public partial class HexEditor
             return;
         }
 
-        if (layer.Foreground == brush && ranges.Count == (ascii < 0 ? 1 : 2)
-            && ranges[0].StartIndex == start && ranges[0].Length == length
+        if (layer.Foreground == brush
+            && ranges.Count == (ascii < 0 ? 1 : 2)
+            && ranges[0].StartIndex == start
+            && ranges[0].Length == length
             && (ascii < 0 || ranges[1].StartIndex == ascii))
         {
             return;
@@ -155,8 +169,10 @@ public partial class HexEditor
 
     private void PositionCurrentBackgrounds()
     {
-        if (this.CurrentPositionLayer is not { } layer || this.CurrentRowFill is not { } rowFill
-            || this.CurrentHexColumnFill is not { } hexFill || this.CurrentAsciiColumnFill is not { } asciiFill)
+        if (this.CurrentPositionLayer is not { } layer
+            || this.CurrentRowFill is not { } rowFill
+            || this.CurrentHexColumnFill is not { } hexFill
+            || this.CurrentAsciiColumnFill is not { } asciiFill)
         {
             return;
         }
@@ -187,10 +203,8 @@ public partial class HexEditor
             var column = this._layout.Column(this._buffer.Caret);
             var cell = this.CellWidth;
             var height = this.Rows.ActualHeight;
-            Position(hexFill, columnBrush,
-                new Rect((this._layout.HexStart + column * 3 - 0.5) * cell, 0, cell * 3, height));
-            Position(asciiFill, columnBrush,
-                new Rect((this._layout.AsciiStart + column) * cell, 0, cell, height));
+            Position(hexFill, columnBrush, new Rect((this._layout.HexStart + column * 3 - 0.5) * cell, 0, cell * 3, height));
+            Position(asciiFill, columnBrush, new Rect((this._layout.AsciiStart + column) * cell, 0, cell, height));
         }
         else
         {

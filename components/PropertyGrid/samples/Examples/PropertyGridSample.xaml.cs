@@ -181,10 +181,7 @@ public sealed partial class PropertyGridSample : Page, INotifyPropertyChanged, I
         panel.Children.Add(code);
         await new ContentDialog
         {
-            XamlRoot = this.XamlRoot,
-            Title = "PropertyGrid sample source",
-            Content = panel,
-            CloseButtonText = "Close"
+            XamlRoot = this.XamlRoot, Title = "PropertyGrid sample source", Content = panel, CloseButtonText = "Close"
         }.ShowAsync();
     }
 }

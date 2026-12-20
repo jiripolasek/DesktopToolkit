@@ -106,7 +106,8 @@ public partial class App : Application
 
         button.ClearValue(AutomationProperties.NameProperty);
         ToolkitLocalization.InvalidateStringResources();
-        Check(AutomationProperties.GetName(button) == picker.Strings.PickerName, "Clearing the binding did not restore the localized name.");
+        Check(
+            AutomationProperties.GetName(button) == picker.Strings.PickerName, "Clearing the binding did not restore the localized name.");
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(ControlTemplate))]

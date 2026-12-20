@@ -13,17 +13,47 @@ public sealed partial class LiveAreaGraph
         nameof(LegendLayout), typeof(ChartLegendLayout), typeof(LiveAreaGraph),
         ChartProperty.Metadata(ChartLegendLayout.Auto, static _ => ChartLegend.LayoutProperty));
 
+    /// <summary>Identifies the <see cref="LegendAlignment"/> dependency property.</summary>
+    public static readonly DependencyProperty LegendAlignmentProperty = DependencyProperty.Register(
+        nameof(LegendAlignment), typeof(HorizontalAlignment), typeof(LiveAreaGraph),
+        ChartProperty.Metadata(HorizontalAlignment.Left, static _ => ChartLegend.AlignmentProperty));
+
+    /// <summary>Identifies the <see cref="LegendItemSpacing"/> dependency property.</summary>
+    public static readonly DependencyProperty LegendItemSpacingProperty = DependencyProperty.Register(
+        nameof(LegendItemSpacing), typeof(double), typeof(LiveAreaGraph),
+        ChartProperty.Metadata(12d, static _ => ChartLegend.ItemSpacingProperty));
+
+    /// <summary>Identifies the <see cref="LegendItemTemplate"/> dependency property.</summary>
+    public static readonly DependencyProperty LegendItemTemplateProperty = DependencyProperty.Register(
+        nameof(LegendItemTemplate), typeof(DataTemplate), typeof(LiveAreaGraph),
+        ChartProperty.Metadata(null, static _ => ChartLegend.ItemTemplateProperty));
+
+    /// <summary>Identifies the <see cref="LegendHoverEffect"/> dependency property.</summary>
+    public static readonly DependencyProperty LegendHoverEffectProperty = DependencyProperty.Register(
+        nameof(LegendHoverEffect), typeof(ChartHighlightEffect), typeof(LiveAreaGraph),
+        ChartProperty.Metadata(ChartHighlightEffect.None, static _ => ChartLegend.HoverEffectProperty));
+
+    /// <summary>Identifies the <see cref="LegendValueMode"/> dependency property.</summary>
+    public static readonly DependencyProperty LegendValueModeProperty = DependencyProperty.Register(
+        nameof(LegendValueMode), typeof(ChartLegendValueMode), typeof(LiveAreaGraph),
+        ChartProperty.Metadata(ChartLegendValueMode.Default, static _ => ChartLegend.ValueModeProperty));
+
+    /// <summary>Identifies the <see cref="GridLinePen"/> dependency property.</summary>
+    public static readonly DependencyProperty GridLinePenProperty = DependencyProperty.Register(
+        nameof(GridLinePen), typeof(ChartPen), typeof(LiveAreaGraph),
+        ChartProperty.Metadata(null, static _ => ChartAxisAppearance.GridLinePenProperty));
+
+    /// <summary>Identifies the <see cref="CrosshairPen"/> dependency property.</summary>
+    public static readonly DependencyProperty CrosshairPenProperty = DependencyProperty.Register(
+        nameof(CrosshairPen), typeof(ChartPen), typeof(LiveAreaGraph),
+        ChartProperty.Metadata(null, static _ => ChartInspection.CrosshairPenProperty));
+
     /// <summary>Gets or sets the arrangement of legend entries.</summary>
     public ChartLegendLayout LegendLayout
     {
         get => (ChartLegendLayout)this.GetValue(LegendLayoutProperty);
         set => this.SetValue(LegendLayoutProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="LegendAlignment"/> dependency property.</summary>
-    public static readonly DependencyProperty LegendAlignmentProperty = DependencyProperty.Register(
-        nameof(LegendAlignment), typeof(HorizontalAlignment), typeof(LiveAreaGraph),
-        ChartProperty.Metadata(HorizontalAlignment.Left, static _ => ChartLegend.AlignmentProperty));
 
     /// <summary>Gets or sets the alignment of legend content.</summary>
     public HorizontalAlignment LegendAlignment
@@ -33,22 +63,12 @@ public sealed partial class LiveAreaGraph
         set => this.SetValue(LegendAlignmentProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="LegendItemSpacing"/> dependency property.</summary>
-    public static readonly DependencyProperty LegendItemSpacingProperty = DependencyProperty.Register(
-        nameof(LegendItemSpacing), typeof(double), typeof(LiveAreaGraph),
-        ChartProperty.Metadata(12d, static _ => ChartLegend.ItemSpacingProperty));
-
     /// <summary>Gets or sets the spacing between legend entries in DIPs.</summary>
     public double LegendItemSpacing
     {
         get => (double)this.GetValue(LegendItemSpacingProperty);
         set => this.SetValue(LegendItemSpacingProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="LegendItemTemplate"/> dependency property.</summary>
-    public static readonly DependencyProperty LegendItemTemplateProperty = DependencyProperty.Register(
-        nameof(LegendItemTemplate), typeof(DataTemplate), typeof(LiveAreaGraph),
-        ChartProperty.Metadata(null, static _ => ChartLegend.ItemTemplateProperty));
 
     /// <summary>Gets or sets the template used to display a legend entry.</summary>
     public DataTemplate? LegendItemTemplate
@@ -58,22 +78,12 @@ public sealed partial class LiveAreaGraph
         set => this.SetValue(LegendItemTemplateProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="LegendHoverEffect"/> dependency property.</summary>
-    public static readonly DependencyProperty LegendHoverEffectProperty = DependencyProperty.Register(
-        nameof(LegendHoverEffect), typeof(ChartHighlightEffect), typeof(LiveAreaGraph),
-        ChartProperty.Metadata(ChartHighlightEffect.None, static _ => ChartLegend.HoverEffectProperty));
-
     /// <summary>Gets or sets the effect for hovering over a series legend entry. The default is None.</summary>
     public ChartHighlightEffect LegendHoverEffect
     {
         get => (ChartHighlightEffect)this.GetValue(LegendHoverEffectProperty);
         set => this.SetValue(LegendHoverEffectProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="LegendValueMode"/> dependency property.</summary>
-    public static readonly DependencyProperty LegendValueModeProperty = DependencyProperty.Register(
-        nameof(LegendValueMode), typeof(ChartLegendValueMode), typeof(LiveAreaGraph),
-        ChartProperty.Metadata(ChartLegendValueMode.Default, static _ => ChartLegend.ValueModeProperty));
 
     /// <summary>Gets or sets how values appear in legend entries.</summary>
     public ChartLegendValueMode LegendValueMode
@@ -82,22 +92,12 @@ public sealed partial class LiveAreaGraph
         set => this.SetValue(LegendValueModeProperty, value);
     }
 
-    /// <summary>Identifies the <see cref="GridLinePen"/> dependency property.</summary>
-    public static readonly DependencyProperty GridLinePenProperty = DependencyProperty.Register(
-        nameof(GridLinePen), typeof(ChartPen), typeof(LiveAreaGraph),
-        ChartProperty.Metadata(null, static _ => ChartAxisAppearance.GridLinePenProperty));
-
     /// <summary>Gets or sets the grid pen. In dot mode its thickness sets the dot diameter.</summary>
     public ChartPen? GridLinePen
     {
         get => (ChartPen?)this.GetValue(GridLinePenProperty);
         set => this.SetValue(GridLinePenProperty, value);
     }
-
-    /// <summary>Identifies the <see cref="CrosshairPen"/> dependency property.</summary>
-    public static readonly DependencyProperty CrosshairPenProperty = DependencyProperty.Register(
-        nameof(CrosshairPen), typeof(ChartPen), typeof(LiveAreaGraph),
-        ChartProperty.Metadata(null, static _ => ChartInspection.CrosshairPenProperty));
 
     /// <summary>Gets or sets the pen used for inspection guides.</summary>
     public ChartPen? CrosshairPen

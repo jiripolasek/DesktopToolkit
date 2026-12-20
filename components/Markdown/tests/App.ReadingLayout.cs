@@ -36,7 +36,9 @@ public partial class App
         var limited = Box("Alpha");
         var right = view.ActualWidth - limited.Right;
         Check(
-            limited.Width == view.MaxContentWidth && limited.Left > full.Left + 200 && limited.Height > full.Height
+            limited.Width == view.MaxContentWidth
+            && limited.Left > full.Left + 200
+            && limited.Height > full.Height
             && Math.Abs(limited.Left - MarkdownCanvasLayout.GripSize - right) <= 1,
             $"The limited column was not centered: {limited} in {view.ActualWidth}");
         view.HoverDocument(new(limited.Left + 20, limited.Top + 4));
@@ -55,8 +57,10 @@ public partial class App
         var readerColumn = surface.Layout!.Boxes[0].Bounds;
         var readerRight = reader.ActualWidth - readerColumn.Right;
         Check(
-            Math.Abs(readerColumn.Left - readerRight) <= 1 && readerColumn.Width == limited.Width
-            && readerColumn.Height == limited.Height && readerColumn.Top == limited.Top,
+            Math.Abs(readerColumn.Left - readerRight) <= 1
+            && readerColumn.Width == limited.Width
+            && readerColumn.Height == limited.Height
+            && readerColumn.Top == limited.Top,
             $"The viewer column {readerColumn} should be centered in {reader.ActualWidth} DIPs with the editor's text metrics {limited}.");
         reader.MaxContentWidth = double.PositiveInfinity;
         await WaitFor(

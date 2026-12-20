@@ -17,10 +17,13 @@ public enum ChartMarkerShape
 {
     /// <summary>A round marker.</summary>
     Circle,
+
     /// <summary>A square marker.</summary>
     Square,
+
     /// <summary>A diamond marker.</summary>
     Diamond,
+
     /// <summary>An upward-pointing triangle.</summary>
     Triangle,
 }
@@ -30,16 +33,22 @@ public enum ChartLabelPosition
 {
     /// <summary>Hide labels.</summary>
     None,
+
     /// <summary>Place above the mark.</summary>
     Above,
+
     /// <summary>Place below the mark.</summary>
     Below,
+
     /// <summary>Place over the center.</summary>
     Center,
+
     /// <summary>Place before the mark.</summary>
     Left,
+
     /// <summary>Place after the mark.</summary>
     Right,
+
     /// <summary>Choose a placement that fits the plot.</summary>
     Auto,
 }
@@ -48,9 +57,17 @@ internal sealed class ChartMark(Canvas plot, Control owner)
 {
     private readonly ChartLabelLayout _labels = new();
 
-    public void Reset() => this._labels.Reset();
+    private Windows.UI.ViewManagement.AccessibilitySettings? _accessibility;
 
-    public void Reserve(Rect area) => this._labels.Reserve(area);
+    public void Reset()
+    {
+        this._labels.Reset();
+    }
+
+    public void Reserve(Rect area)
+    {
+        this._labels.Reserve(area);
+    }
 
     public static double HitRadius(double radius, ChartMarkerShape? shape, double dx, double dy)
     {
@@ -100,11 +117,16 @@ internal sealed class ChartMark(Canvas plot, Control owner)
         return geometry;
     }
 
-    private Windows.UI.ViewManagement.AccessibilitySettings? _accessibility;
-
-    public TextBlock? Label(ChartLabel? options, Rect mark, Rect bounds, string? text,
-        ChartLabelPosition? position = null, ChartLabelPosition preferred = ChartLabelPosition.Center,
-        Brush? fill = null, bool inside = false, Brush? foreground = null)
+    public TextBlock? Label(
+        ChartLabel? options,
+        Rect mark,
+        Rect bounds,
+        string? text,
+        ChartLabelPosition? position = null,
+        ChartLabelPosition preferred = ChartLabelPosition.Center,
+        Brush? fill = null,
+        bool inside = false,
+        Brush? foreground = null)
     {
         position ??= options?.Position;
         if (position is null or ChartLabelPosition.None || options is { Visible: false } || string.IsNullOrEmpty(text))
@@ -121,15 +143,21 @@ internal sealed class ChartMark(Canvas plot, Control owner)
             IsHitTestVisible = false,
         };
         label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        if (this._labels.Place(mark, bounds, label.DesiredSize, position.Value, preferred, inside, adjustEdges: options is not null) is not { } area)
+        if (this._labels.Place(mark, bounds, label.DesiredSize, position.Value, preferred, inside, adjustEdges: options is not null) is not
+            { } area)
         {
             return null;
         }
 
         var brush = foreground ?? owner.Foreground;
-        label.Foreground = options is { ContrastMode: ChartLabelContrastMode.Auto } && area.Left >= mark.Left && area.Right <= mark.Right
-            && area.Top >= mark.Top && area.Bottom <= mark.Bottom
-            ? HierarchyChartPalette.LabelBrush(owner, brush, fill) : brush;
+        label.Foreground
+            = options is { ContrastMode: ChartLabelContrastMode.Auto }
+              && area.Left >= mark.Left
+              && area.Right <= mark.Right
+              && area.Top >= mark.Top
+              && area.Bottom <= mark.Bottom
+                ? HierarchyChartPalette.LabelBrush(owner, brush, fill)
+                : brush;
         if (options?.TextColor is { } color && !(this._accessibility ??= new()).HighContrast)
         {
             label.Foreground = new SolidColorBrush(color);

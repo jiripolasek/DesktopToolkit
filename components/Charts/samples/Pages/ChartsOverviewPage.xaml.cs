@@ -26,23 +26,29 @@ public sealed partial class ChartsOverviewPage : Page
 
         this.AddRow(this.ChartIndex, "ChartTrends", (typeof(LineChartPage), "LineChart"), (typeof(LiveAreaGraphPage), "LiveAreaGraph"));
         this.AddRow(this.ChartIndex, "ChartComparisons", (typeof(BarChartPage), "BarChart"), (typeof(SpiderChartPage), "SpiderChart"));
-        this.AddRow(this.ChartIndex, "ChartPatterns", (typeof(ScatterChartPage), "ScatterChart"), (typeof(HeatmapChartPage), "HeatmapChart"));
+        this.AddRow(
+            this.ChartIndex, "ChartPatterns", (typeof(ScatterChartPage), "ScatterChart"), (typeof(HeatmapChartPage), "HeatmapChart"));
         this.AddRow(this.ChartIndex, "ChartShares", (typeof(DoughnutGraphPage), "Doughnut"));
         this.AddRow(this.ChartIndex, "ChartFlows", (typeof(FunnelChartPage), "FunnelChart"), (typeof(SankeyChartPage), "SankeyChart"));
-        this.AddRow(this.ChartIndex, "ChartHierarchies",
-            (typeof(TreemapChartPage), "Treemap"), (typeof(IcicleChartPage), "Icicle"), (typeof(SunburstChartPage), "Sunburst"));
+        this.AddRow(
+            this.ChartIndex, "ChartHierarchies", (typeof(TreemapChartPage), "Treemap"), (typeof(IcicleChartPage), "Icicle"),
+            (typeof(SunburstChartPage), "Sunburst"));
         this.AddRow(this.ChartIndex, "ChartCapacity", (typeof(VerticalUsageBarPage), "UsageBar"), (typeof(RadialGaugePage), "RadialGauge"));
 
-        this.AddRow(this.ScenarioIndex, "ChartDashboards",
-            (typeof(DashboardWidgetsPage), null), (typeof(SalesPerformancePage), "SalesPerformance"), (typeof(WebAnalyticsPage), "LineChart"));
-        this.AddRow(this.ScenarioIndex, "ChartMonitoring", (typeof(SystemMonitorPage), "SystemMonitor"), (typeof(MemoryAnalysisPage), "MemoryAnalysis"));
+        this.AddRow(
+            this.ScenarioIndex, "ChartDashboards", (typeof(DashboardWidgetsPage), null), (typeof(SalesPerformancePage), "SalesPerformance"),
+            (typeof(WebAnalyticsPage), "LineChart"));
+        this.AddRow(
+            this.ScenarioIndex, "ChartMonitoring", (typeof(SystemMonitorPage), "SystemMonitor"),
+            (typeof(MemoryAnalysisPage), "MemoryAnalysis"));
     }
 
     private void AddGuides()
     {
         var bars = new BarChart
         {
-            Data = new BarChartData(["Mon", "Tue", "Wed", "Thu", "Fri"],
+            Data = new BarChartData(
+                ["Mon", "Tue", "Wed", "Thu", "Fri"],
                 [new("Web", [48, 65, 53, 78, 64]), new("App", [68, 42, 84, 55, 92]), new("API", [32, 54, 41, 64, 46])]),
             ShowLegend = false,
             Maximum = 100,
@@ -53,7 +59,8 @@ public sealed partial class ChartsOverviewPage : Page
 
         var trend = new LineChart
         {
-            Data = new LineChartData([
+            Data = new LineChartData(
+            [
                 new("Web", [new(0, 25), new(1, 58), new(2, 42), new(3, 74), new(4, 56), new(5, 90)]),
                 new("App", [new(0, 8), new(1, 30), new(2, 16), new(3, 38), new(4, 26), new(5, 58)]),
             ]),
@@ -69,7 +76,8 @@ public sealed partial class ChartsOverviewPage : Page
 
         var points = new ScatterChart
         {
-            Data = new ScatterChartData([
+            Data = new ScatterChartData(
+            [
                 new("Web", [new(6, 9), new(14, 17), new(22, 38), new(32, 32), new(41, 49), new(54, 52), new(61, 70)]),
                 new("App", [new(8, 41), new(16, 55), new(25, 50), new(36, 74), new(47, 64), new(51, 84), new(65, 88)]),
             ]),
@@ -106,8 +114,7 @@ public sealed partial class ChartsOverviewPage : Page
         AutomationProperties.SetAccessibilityView(preview, AccessibilityView.Raw);
         var button = new Button
         {
-            Style = (Style)this.Resources["GuideStyle"],
-            Content = new ChartGuide(title, description, icon, preview, tint),
+            Style = (Style)this.Resources["GuideStyle"], Content = new ChartGuide(title, description, icon, preview, tint),
         };
         this.Link(button, page, title);
         AutomationProperties.SetHelpText(button, description);
@@ -159,11 +166,20 @@ public sealed partial class ChartsOverviewPage : Page
         link.Click += (_, _) => this.Frame.Navigate(page);
     }
 
-    private void OnInlineSourceClick(object sender, RoutedEventArgs args) => this.FirstChart.ShowSource();
+    private void OnInlineSourceClick(object sender, RoutedEventArgs args)
+    {
+        this.FirstChart.ShowSource();
+    }
 
-    private void OnSnapshotClick(object sender, RoutedEventArgs args) => this.Frame.Navigate(typeof(BarChartPage));
+    private void OnSnapshotClick(object sender, RoutedEventArgs args)
+    {
+        this.Frame.Navigate(typeof(BarChartPage));
+    }
 
-    private void OnLiveClick(object sender, RoutedEventArgs args) => this.Frame.Navigate(typeof(LiveAreaGraphPage));
+    private void OnLiveClick(object sender, RoutedEventArgs args)
+    {
+        this.Frame.Navigate(typeof(LiveAreaGraphPage));
+    }
 
     private void OnBodySizeChanged(object sender, SizeChangedEventArgs args)
     {

@@ -58,7 +58,10 @@ public sealed partial class ColumnListView
     }
 
     // A zero-length range refreshes the native selection properties and containers.
-    private void RefreshLocalSelection() => this.Items.SelectRange(new ItemIndexRange(0, 0));
+    private void RefreshLocalSelection()
+    {
+        this.Items.SelectRange(new ItemIndexRange(0, 0));
+    }
 
     private sealed partial class LocalSelectionOwner : Collection<object>, ISelectionInfo
     {
@@ -66,7 +69,10 @@ public sealed partial class ColumnListView
 
         internal int ItemCount { get; set; }
 
-        public IReadOnlyList<ItemIndexRange> GetSelectedRanges() => this._ranges;
+        public IReadOnlyList<ItemIndexRange> GetSelectedRanges()
+        {
+            return this._ranges;
+        }
 
         public bool IsSelected(int index)
         {
@@ -133,7 +139,10 @@ public sealed partial class ColumnListView
             this._ranges = next;
         }
 
-        internal void ClearSelection() => this._ranges = new SelectionRanges();
+        internal void ClearSelection()
+        {
+            this._ranges = new SelectionRanges();
+        }
 
         internal bool OnItemsChanged(CollectionChange change, int index, int itemCount)
         {
@@ -149,8 +158,7 @@ public sealed partial class ColumnListView
                 return true;
             }
 
-            if (index >= EndOf(this._ranges[^1])
-                || (change == CollectionChange.ItemChanged && !this.IsSelected(index)))
+            if (index >= EndOf(this._ranges[^1]) || (change == CollectionChange.ItemChanged && !this.IsSelected(index)))
             {
                 return false;
             }
@@ -182,7 +190,10 @@ public sealed partial class ColumnListView
             return true;
         }
 
-        private static int EndOf(ItemIndexRange range) => (int)Math.Min(int.MaxValue, (long)range.FirstIndex + range.Length);
+        private static int EndOf(ItemIndexRange range)
+        {
+            return (int)Math.Min(int.MaxValue, (long)range.FirstIndex + range.Length);
+        }
 
         private static void Append(SelectionRanges ranges, int first, int after)
         {

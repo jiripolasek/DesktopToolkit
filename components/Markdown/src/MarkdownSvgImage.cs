@@ -44,7 +44,9 @@ internal sealed record MarkdownSvgDocument(byte[] Content, Size Viewport)
                 natural, availableWidth > 0 ? availableWidth : natural.Width, thumbnail, placement, measure, recovery: recovery);
         }
 
-        var measured = fitBounds is null && measure is not null && request.Image.EmojiShortcode is null ? Desired(this.Viewport) : (Size?)null;
+        var measured = fitBounds is null && measure is not null && request.Image.EmojiShortcode is null
+            ? Desired(this.Viewport)
+            : (Size?)null;
         var options = new MarkdownSvgRenderOptions
         {
             SourceUri = request.ResolvedUri,

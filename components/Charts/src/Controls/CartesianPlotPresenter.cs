@@ -18,7 +18,10 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
     private readonly ChartLegendHighlight _highlight = new() { Owner = owner };
     private ChartLegendHost? _legendHost;
 
-    public void HighlightSeries(int index) => this._highlight.Select(index);
+    public void HighlightSeries(int index)
+    {
+        this._highlight.Select(index);
+    }
 
     public void ClearSeriesVisuals()
     {
@@ -73,7 +76,8 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
         }
 
         var layout = new CartesianPlotLayout(new Rect(left, top, right - left, bottom - top), xScale, yScale);
-        this.DrawAxes(layout, xLabels, yLabels, xLabelWidth, yLabelWidth, labelHeight, showXGrid, showYGrid, showXAxis, showYAxis, highContrast);
+        this.DrawAxes(
+            layout, xLabels, yLabels, xLabelWidth, yLabelWidth, labelHeight, showXGrid, showYGrid, showXAxis, showYAxis, highContrast);
         return layout;
     }
 
@@ -191,10 +195,11 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
     {
         var foreground = this._owner.Foreground;
         ChartReferenceLineRenderer.Draw(
-            this._owner, this._plot, layout.Bounds, layout.Y, yOptions?.ReferenceLines, false, foreground, this._owner.FontFamily, highContrast);
+            this._owner, this._plot, layout.Bounds, layout.Y, yOptions?.ReferenceLines, false, foreground, this._owner.FontFamily,
+            highContrast);
         ChartReferenceLineRenderer.Draw(
-            this._owner, this._plot, layout.Bounds, layout.X, xOptions?.ReferenceLines, true, foreground, this._owner.FontFamily, highContrast,
-            timeOriginTicks);
+            this._owner, this._plot, layout.Bounds, layout.X, xOptions?.ReferenceLines, true, foreground, this._owner.FontFamily,
+            highContrast, timeOriginTicks);
     }
 
     public void RebuildLegend(
@@ -211,9 +216,9 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
         for (var index = 0; index < entries.Length; index++)
         {
             entries[index] = new(
-                names![index], brushes[index], value?.Invoke(index),
-                Pen: pens?[index],
-                Marker: markerStyles?[index].GetMarker(ChartPalette.GetEffectiveColors(this._owner), this._owner.ActualTheme, highContrast));
+                names![index], brushes[index], value?.Invoke(index), Pen: pens?[index],
+                Marker: markerStyles?[index].GetMarker(
+                    ChartPalette.GetEffectiveColors(this._owner), this._owner.ActualTheme, highContrast));
             if (!highContrast && markerStroke is not null && markerStyles is not null)
             {
                 entries[index] = entries[index].WithPaint(this._owner, markerStyles[index], markerStroke(index));

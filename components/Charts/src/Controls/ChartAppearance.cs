@@ -33,6 +33,11 @@ public enum ChartStrokeMode
 /// <summary>Optional appearance overrides. An unset property inherits its enclosing value.</summary>
 public sealed record ChartAppearance
 {
+    private readonly double? _markerSize;
+    private double? _fillOpacity;
+    private double? _strokeThickness;
+    private int? _paletteIndex;
+
     /// <summary>Gets marker overrides. Use ChartMarker.None to hide the symbols.</summary>
     public ChartMarker? Marker { get; init; }
 
@@ -48,11 +53,6 @@ public sealed record ChartAppearance
 
     /// <summary>Gets the position of value labels relative to each mark.</summary>
     public ChartLabelPosition? LabelPosition { get; init; }
-
-    private readonly double? _markerSize;
-    private double? _fillOpacity;
-    private double? _strokeThickness;
-    private int? _paletteIndex;
 
     /// <summary>Gets the palette for this series or branch and its descendants.</summary>
     public ChartColorSet? Palette { get; init; }
@@ -90,7 +90,8 @@ public sealed record ChartAppearance
     public double? StrokeThickness
     {
         get => this._strokeThickness;
-        init => this._strokeThickness = value is null or (>= 0 and <= float.MaxValue) ? value : throw new ArgumentOutOfRangeException(nameof(value));
+        init => this._strokeThickness
+            = value is null or (>= 0 and <= float.MaxValue) ? value : throw new ArgumentOutOfRangeException(nameof(value));
     }
 
     /// <summary>Gets the interior treatment. Null inherits the chart setting.</summary>
@@ -100,7 +101,8 @@ public sealed record ChartAppearance
 
     internal Color? OutlineColor => this.OutlinePen?.Color ?? this.StrokeColor;
 
-    internal ChartStrokeMode? OutlineMode => this.OutlinePen?.Brush is null && this.OutlinePen?.Color is null ? this.StrokeMode : ChartStrokeMode.Custom;
+    internal ChartStrokeMode? OutlineMode =>
+        this.OutlinePen?.Brush is null && this.OutlinePen?.Color is null ? this.StrokeMode : ChartStrokeMode.Custom;
 
     internal static ChartAppearance Empty { get; } = new();
 
@@ -110,34 +112,49 @@ public sealed record ChartAppearance
         var result = Expand(style, style?.Marker);
         return Expand(result, marker);
 
-        static ChartAppearance? Expand(ChartAppearance? parent, ChartMarker? value) =>
-            value is null ? parent : Resolve(parent, new ChartAppearance
-            {
-                Marker = value,
-                MarkerShape = value.Shape,
-                MarkerSize = value.Size,
-                Fill = value.Fill,
-                OutlinePen = value.OutlinePen,
-            });
+        static ChartAppearance? Expand(ChartAppearance? parent, ChartMarker? value)
+        {
+            return value is null
+                ? parent
+                : Resolve(
+                    parent, new ChartAppearance
+                    {
+                        Marker = value,
+                        MarkerShape = value.Shape,
+                        MarkerSize = value.Size,
+                        Fill = value.Fill,
+                        OutlinePen = value.OutlinePen,
+                    });
+        }
     }
 
     // The marker was already expanded. Keep visibility without applying its properties a second time.
-    internal ChartAppearance WithInlineMarker(ChartMarkerShape? shape, double size) => this with
+    internal ChartAppearance WithInlineMarker(ChartMarkerShape? shape, double size)
     {
-        Marker = this.Marker is null ? null : this.Marker.IsVisible ? ChartMarker.Visible : ChartMarker.None,
-        MarkerShape = shape is { } value && Enum.IsDefined(value) ? value : this.MarkerShape,
-        MarkerSize = size is > 0 and <= 48 ? size : this.MarkerSize,
-    };
+        return this with
+        {
+            Marker = this.Marker is null ? null : this.Marker.IsVisible ? ChartMarker.Visible : ChartMarker.None,
+            MarkerShape = shape is { } value && Enum.IsDefined(value) ? value : this.MarkerShape,
+            MarkerSize = size is > 0 and <= 48 ? size : this.MarkerSize,
+        };
+    }
 
-    internal ChartAppearance WithSeriesStroke(Brush? stroke) => stroke is null ? this : this with
+    internal ChartAppearance WithSeriesStroke(Brush? stroke)
     {
-        OutlinePen = this.OutlinePen is null ? null : this.OutlinePen with { Brush = null, Color = null },
-        StrokeMode = null,
-        StrokeColor = null,
-    };
+        return stroke is null
+            ? this
+            : this with
+            {
+                OutlinePen = this.OutlinePen is null ? null : this.OutlinePen with { Brush = null, Color = null },
+                StrokeMode = null,
+                StrokeColor = null,
+            };
+    }
 
-    internal static ChartAppearance MarkerStyle(Control owner, ChartAppearance? series, ChartMarker? marker) =>
-        Resolve(ForMarkers(ChartPalette.GetAppearance(owner)), ForMarkers(series, marker));
+    internal static ChartAppearance MarkerStyle(Control owner, ChartAppearance? series, ChartMarker? marker)
+    {
+        return Resolve(ForMarkers(ChartPalette.GetAppearance(owner)), ForMarkers(series, marker));
+    }
 
     internal ChartMarker? GetMarker(ChartColorSet? palette, ElementTheme theme, bool highContrast)
     {
@@ -177,7 +194,9 @@ public sealed record ChartAppearance
             Palette = local.Palette ?? parent.Palette,
             PaletteIndex = local.PaletteIndex ?? parent.PaletteIndex,
             Fill = local.Fill ?? (local.FillColor is null && local.Palette is null && local.PaletteIndex is null ? parent.Fill : null),
-            FillColor = local.FillColor ?? (local.Fill is null && local.Palette is null && local.PaletteIndex is null ? parent.FillColor : null),
+            FillColor
+                = local.FillColor
+                  ?? (local.Fill is null && local.Palette is null && local.PaletteIndex is null ? parent.FillColor : null),
             FillOpacity = local.FillOpacity ?? parent.FillOpacity,
             OutlinePen = ResolveOutline(parent.OutlinePen, local),
             StrokeMode = local.StrokeMode ?? (local.StrokeColor is null ? parent.StrokeMode : ChartStrokeMode.Custom),
@@ -212,12 +231,25 @@ public sealed record ChartAppearance
         };
     }
 
-    internal Brush CreateBrush(ChartColorSet fallback, int index, ElementTheme theme, bool horizontal = false) =>
-        this.Fill?.CreateBrush(this.Palette ?? fallback, theme) ?? (this.FillColor is { } color ? new SolidColorBrush(color)
-            : (this.Palette ?? fallback).CreateBrush(this.PaletteIndex ?? index, theme, horizontal));
+    internal Brush CreateBrush(ChartColorSet fallback, int index, ElementTheme theme, bool horizontal = false)
+    {
+        return this.Fill?.CreateBrush(this.Palette ?? fallback, theme)
+               ?? (this.FillColor is { } color
+                   ? new SolidColorBrush(color)
+                   : (this.Palette ?? fallback).CreateBrush(this.PaletteIndex ?? index, theme, horizontal));
+    }
 
-    internal Brush? GetAreaBrush(Control owner, int index, ChartBrush? fill, Brush? native, Color? color,
-        ChartPen? pen, Color? lineColor, double strokeOpacity, bool stacked = false, Brush? nativeStroke = null)
+    internal Brush? GetAreaBrush(
+        Control owner,
+        int index,
+        ChartBrush? fill,
+        Brush? native,
+        Color? color,
+        ChartPen? pen,
+        Color? lineColor,
+        double strokeOpacity,
+        bool stacked = false,
+        Brush? nativeStroke = null)
     {
         var palette = this.Palette ?? ChartPalette.GetEffectiveColors(owner);
         var theme = owner.ActualTheme;
@@ -243,8 +275,11 @@ public sealed record ChartAppearance
             return area;
         }
 
-        return pen?.Color is null && lineColor is null && palette.GetAreaGradient(this.PaletteIndex ?? index, theme, stacked) is { } gradient
-            ? ChartColorSet.CreateGradient(gradient.Start, gradient.End, horizontal: false) : null;
+        return pen?.Color is null
+               && lineColor is null
+               && palette.GetAreaGradient(this.PaletteIndex ?? index, theme, stacked) is { } gradient
+            ? ChartColorSet.CreateGradient(gradient.Start, gradient.End, horizontal: false)
+            : null;
     }
 
     internal double HollowWidth(Control owner, bool highContrast)
@@ -259,7 +294,11 @@ public sealed record ChartAppearance
     }
 
     internal (Brush? Fill, Brush? Stroke, double Width) Paint(
-        Control owner, Brush fill, Brush? defaultStroke = null, double defaultWidth = 0, Brush? seriesStroke = null)
+        Control owner,
+        Brush fill,
+        Brush? defaultStroke = null,
+        double defaultWidth = 0,
+        Brush? seriesStroke = null)
     {
         var edgeBrush = this.OutlinePen?.Brush?.CreateBrush(this.Palette ?? ChartPalette.GetEffectiveColors(owner), owner.ActualTheme);
         var hollow = this.HollowWidth(owner, false);
@@ -268,17 +307,24 @@ public sealed record ChartAppearance
             return (null, edgeBrush ?? (this.OutlinePen?.Color is { } edge ? new SolidColorBrush(edge) : seriesStroke ?? fill), hollow);
         }
 
-        var stroke = edgeBrush ?? this.OutlineMode switch
-        {
-            ChartStrokeMode.None => null,
-            ChartStrokeMode.Contrast => new SolidColorBrush(owner.ActualTheme == ElementTheme.Dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black),
-            ChartStrokeMode.SeriesColor => fill,
-            ChartStrokeMode.Background => owner.Background ?? new SolidColorBrush(HierarchyChartPalette.Surface(owner.ActualTheme)),
-            ChartStrokeMode.Custom => this.OutlineColor is { } custom ? new SolidColorBrush(custom) : null,
-            _ => this.OutlineColor is { } color ? new SolidColorBrush(color) : seriesStroke ?? ChartPalette.GetOutlineBrush(owner) ?? defaultStroke
-                ?? (this.OutlinePen is null ? null : owner.Foreground),
-        };
-        var width = this.OutlineWidth ?? (defaultStroke is not null && stroke == defaultStroke ? defaultWidth : ChartPalette.GetOutlineThickness(owner));
+        var stroke = edgeBrush
+                     ?? this.OutlineMode switch
+                     {
+                         ChartStrokeMode.None => null,
+                         ChartStrokeMode.Contrast => new SolidColorBrush(
+                             owner.ActualTheme == ElementTheme.Dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black),
+                         ChartStrokeMode.SeriesColor => fill,
+                         ChartStrokeMode.Background => owner.Background
+                                                       ?? new SolidColorBrush(HierarchyChartPalette.Surface(owner.ActualTheme)),
+                         ChartStrokeMode.Custom => this.OutlineColor is { } custom ? new SolidColorBrush(custom) : null,
+                         _ => this.OutlineColor is { } color
+                             ? new SolidColorBrush(color)
+                             : seriesStroke
+                               ?? ChartPalette.GetOutlineBrush(owner)
+                               ?? defaultStroke ?? (this.OutlinePen is null ? null : owner.Foreground),
+                     };
+        var width = this.OutlineWidth
+                    ?? (defaultStroke is not null && stroke == defaultStroke ? defaultWidth : ChartPalette.GetOutlineThickness(owner));
         var visible = stroke is not null && width is > 0 and <= float.MaxValue;
         return (this.Fade(fill), visible ? stroke : null, visible ? width : 0);
     }
@@ -314,7 +360,10 @@ public sealed record ChartAppearance
         return new Path { Data = ChartGeometry.Copy(path.Data), Fill = fill, Opacity = this.FillOpacity.Value, IsHitTestVisible = false };
     }
 
-    internal Brush Fade(Brush brush) => Fade(brush, this.FillOpacity ?? 1);
+    internal Brush Fade(Brush brush)
+    {
+        return Fade(brush, this.FillOpacity ?? 1);
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(LinearGradientBrush))]
@@ -340,10 +389,13 @@ public sealed record ChartAppearance
         {
             var copy = new LinearGradientBrush
             {
-                StartPoint = gradient.StartPoint, EndPoint = gradient.EndPoint,
-                MappingMode = gradient.MappingMode, SpreadMethod = gradient.SpreadMethod,
+                StartPoint = gradient.StartPoint,
+                EndPoint = gradient.EndPoint,
+                MappingMode = gradient.MappingMode,
+                SpreadMethod = gradient.SpreadMethod,
                 ColorInterpolationMode = gradient.ColorInterpolationMode,
-                Transform = gradient.Transform, RelativeTransform = gradient.RelativeTransform,
+                Transform = gradient.Transform,
+                RelativeTransform = gradient.RelativeTransform,
                 Opacity = opacity * gradient.Opacity,
             };
             foreach (var stop in gradient.GradientStops)

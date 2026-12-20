@@ -19,8 +19,8 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI.Text;
-using SelectionPath = Microsoft.UI.Xaml.Shapes.Path;
 using ByteEditor = JPSoftworks.DesktopToolkit.Controls.HexEditor;
+using SelectionPath = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace JPSoftworks.DesktopToolkit.Controls.HexEditorDevApp;
 
@@ -48,8 +48,10 @@ public partial class App
         var row = ((StackPanel)editor.GetTemplatePart("PART_Rows")).Children.OfType<RichTextBlock>().First();
         var layout = new HexEditorRow(last > uint.MaxValue ? 16 : 8, editor.BytesPerRow);
         var firstBandedDigit = layout.HexStart + 4 * 3;
-        var expected = ByteEditor.RowTextPosition(row, firstBandedDigit, LogicalDirection.Forward)!.GetCharacterRect(LogicalDirection.Forward).X;
-        var gap = ByteEditor.RowTextPosition(row, firstBandedDigit - 1, LogicalDirection.Forward)!.GetCharacterRect(LogicalDirection.Forward).X;
+        var expected = ByteEditor.RowTextPosition(row, firstBandedDigit, LogicalDirection.Forward)!
+            .GetCharacterRect(LogicalDirection.Forward).X;
+        var gap = ByteEditor.RowTextPosition(row, firstBandedDigit - 1, LogicalDirection.Forward)!
+            .GetCharacterRect(LogicalDirection.Forward).X;
         var label = header.Children.OfType<TextBlock>().Single(b => b.Text == "04");
         var headerX = label.TransformToVisual(row).TransformPoint(default).X;
         var bandStart = bands.Children.Count == 4 ? Canvas.GetLeft((Border)bands.Children[0]) : double.PositiveInfinity;
@@ -215,8 +217,7 @@ public partial class App
         viewer.SelectionChanged += (_, _) => changes.Add((viewer.SelectionStart, viewer.SelectionLength));
         var draftChanges = new List<(long Offset, long Removed, long Inserted, long Selection)>();
         var userEdits = 0;
-        document.Changed += (_, args) =>
-            draftChanges.Add((args.Offset, args.RemovedLength, args.InsertedLength, viewer.SelectionStart));
+        document.Changed += (_, args) => draftChanges.Add((args.Offset, args.RemovedLength, args.InsertedLength, viewer.SelectionStart));
         viewer.Edited += (_, _) => userEdits++;
         viewer.Document = document;
         viewer.Highlight(17, 5);
@@ -242,7 +243,8 @@ public partial class App
             (long Offset, long Removed, long Inserted, long Selection)[] expectedDraftChanges = [(21, 1, 1, 21), (0, 0, 1, 22)];
             if (!draftChanges.SequenceEqual(expectedDraftChanges) || userEdits != 1)
             {
-                throw new InvalidOperationException("The document should notify after shared views update, while the control only reports its own edits.");
+                throw new InvalidOperationException(
+                    "The document should notify after shared views update, while the control only reports its own edits.");
             }
         }
         finally
@@ -288,8 +290,10 @@ public partial class App
                 first.SelectionChanged -= throwingHandler;
             }
 
-            if (!ReferenceEquals(failure, viewFailure) || first.SelectionStart != 18
-                || second.SelectionStart != 46 || !peerSelections.SequenceEqual(new[] { 46L }))
+            if (!ReferenceEquals(failure, viewFailure)
+                || first.SelectionStart != 18
+                || second.SelectionStart != 46
+                || !peerSelections.SequenceEqual(new[] { 46L }))
             {
                 throw new InvalidOperationException("A failing view must not prevent a peer's rebase or the document event.");
             }
@@ -356,8 +360,12 @@ public partial class App
             }
 
             if (notificationFailure?.InnerExceptions.SequenceEqual(new[] { documentFailure, selectionFailure, editFailure }) != true
-                || document.IsModified || first.SelectionStart != 17 || second.SelectionStart != 0
-                || viewEdits != 3 || laterSelections != 1 || laterEdits != 1)
+                || document.IsModified
+                || first.SelectionStart != 17
+                || second.SelectionStart != 0
+                || viewEdits != 3
+                || laterSelections != 1
+                || laterEdits != 1)
             {
                 throw new InvalidOperationException("The committed undo must deliver all notifications and report each handler failure.");
             }
@@ -397,16 +405,24 @@ public partial class App
             }
 
             var bytes = new byte[2];
-            if (!ReferenceEquals(failure, observerFailure) || document.Read(0, bytes) != 2
-                || bytes[0] != 0xAB || bytes[1] != 0x20 || documentEvents != 1 || editEvents != 1)
+            if (!ReferenceEquals(failure, observerFailure)
+                || document.Read(0, bytes) != 2
+                || bytes[0] != 0xAB
+                || bytes[1] != 0x20
+                || documentEvents != 1
+                || editEvents != 1)
             {
                 throw new InvalidOperationException("Paste must commit and notify before propagating an observer failure.");
             }
 
             var status = (TextBlock)editor.GetTemplatePart("PART_Status");
             await editor.PasteFromInputAsync(() => Task.FromResult<string?>("CD"), overwrite: true);
-            if (status.Text != observerFailure.Message || document.Read(0, bytes) != 2
-                || bytes[0] != 0xAB || bytes[1] != 0xCD || documentEvents != 2 || editEvents != 2)
+            if (status.Text != observerFailure.Message
+                || document.Read(0, bytes) != 2
+                || bytes[0] != 0xAB
+                || bytes[1] != 0xCD
+                || documentEvents != 2
+                || editEvents != 2)
             {
                 throw new InvalidOperationException("The UI paste command must report an observer failure after committing the edit.");
             }
@@ -503,18 +519,24 @@ public partial class App
             viewer.ScrollToOffset(257);
             await NextFrameAsync();
             if ((long)((RichTextBlock)rows.Children[0]).Tag != 256
-                || viewer.SelectionStart != 13 || viewer.SelectionLength != 5
-                || value.Value != "0D" || changes != 0
-                || viewport.HorizontalOffset != horizontalOffset || viewer.FocusState != focus)
+                || viewer.SelectionStart != 13
+                || viewer.SelectionLength != 5
+                || value.Value != "0D"
+                || changes != 0
+                || viewport.HorizontalOffset != horizontalOffset
+                || viewer.FocusState != focus)
             {
-                throw new InvalidOperationException("Scrolling to the containing row should preserve the caret, selection, focus and horizontal position.");
+                throw new InvalidOperationException(
+                    "Scrolling to the containing row should preserve the caret, selection, focus and horizontal position.");
             }
 
             viewer.IsReadOnly = true;
             viewer.IsFixedLength = true;
             await NextFrameAsync();
             if ((long)((RichTextBlock)rows.Children[0]).Tag != 256
-                || viewer.SelectionStart != 13 || viewer.SelectionLength != 5 || changes != 0
+                || viewer.SelectionStart != 13
+                || viewer.SelectionLength != 5
+                || changes != 0
                 || viewport.HorizontalOffset != horizontalOffset)
             {
                 throw new InvalidOperationException("Changing editing modes should preserve a viewport scrolled away from the caret.");
@@ -596,28 +618,37 @@ public partial class App
                 var next = rows.Children.OfType<RichTextBlock>().Single(row => (long)row.Tag == 32);
                 var lastLabel = labels.Children.OfType<TextBlock>().Single(label => label.Text == (width - 1).ToString("X2"));
                 var lastHex = 11 + (width - 1) * 3;
-                var lastX = ByteEditor.RowTextPosition(first, lastHex, LogicalDirection.Forward)!.GetCharacterRect(LogicalDirection.Forward).X;
+                var lastX = ByteEditor.RowTextPosition(first, lastHex, LogicalDirection.Forward)!.GetCharacterRect(LogicalDirection.Forward)
+                    .X;
                 var headerX = lastLabel.TransformToVisual(first).TransformPoint(default).X;
                 var labelCount = labels.Children.OfType<TextBlock>().Count(label => label.Text.Length == 2);
                 var ascii = 13 + width * 3;
-                if (editor.BytesPerRow != width || ruler.Text.Length != ascii + width
+                if (editor.BytesPerRow != width
+                    || ruler.Text.Length != ascii + width
                     || ByteEditor.RowText(first).Length != ruler.Text.Length
-                    || Math.Abs(headerX - lastX) > 1 || labelCount != width
-                    || bands.Children.Count != width / 4 || separators.Children.Count != width / 4 - 1)
+                    || Math.Abs(headerX - lastX) > 1
+                    || labelCount != width
+                    || bands.Children.Count != width / 4
+                    || separators.Children.Count != width / 4 - 1)
                 {
                     throw new InvalidOperationException(
-                        $"Expected {width} columns. Got {editor.BytesPerRow} bytes, {labelCount} labels, {bands.Children.Count} bands, " +
-                        $"{separators.Children.Count} separators, row/ruler lengths {ByteEditor.RowText(first).Length}/{ruler.Text.Length}, " +
-                        $"last header at {headerX}, digit at {lastX}, scale {editor.XamlRoot.RasterizationScale}.");
+                        $"Expected {width} columns. Got {editor.BytesPerRow} bytes, {labelCount} labels, {bands.Children.Count} bands, "
+                        + $"{separators.Children.Count} separators, row/ruler lengths {ByteEditor.RowText(first).Length}/{ruler.Text.Length}, "
+                        + $"last header at {headerX}, digit at {lastX}, scale {editor.XamlRoot.RasterizationScale}.");
                 }
 
                 var hexRange = first.TextHighlighters[ByteEditor.ActiveHighlight].Ranges.Single();
                 var asciiRange = next.TextHighlighters[ByteEditor.InactiveHighlight].Ranges.Single();
-                if (editor.SelectionStart != 30 || editor.SelectionLength != 5 || value.Value != "1E" || changes != 0
+                if (editor.SelectionStart != 30
+                    || editor.SelectionLength != 5
+                    || value.Value != "1E"
+                    || changes != 0
                     || (hexRange.StartIndex, hexRange.Length) != (lastHex - 3, 5)
                     || (asciiRange.StartIndex, asciiRange.Length) != (ascii, 3)
-                    || marks.Children.Count != 4 || document.Revision != 0
-                    || other.BytesPerRow != 8 || (long)((RichTextBlock)otherRows.Children[1]).Tag != 8)
+                    || marks.Children.Count != 4
+                    || document.Revision != 0
+                    || other.BytesPerRow != 8
+                    || (long)((RichTextBlock)otherRows.Children[1]).Tag != 8)
                 {
                     throw new InvalidOperationException($"Changing to {width} columns moved a byte range or affected the other view.");
                 }
@@ -717,16 +748,26 @@ public partial class App
             {
                 await NextFrameAsync();
                 host.UpdateLayout();
-                if (editor.ActualBytesPerRow != expected || ruler.Text.Length != 13 + 4 * expected
+                if (editor.ActualBytesPerRow != expected
+                    || ruler.Text.Length != 13 + 4 * expected
                     || (long)((RichTextBlock)rows.Children[1]).Tag - (long)((RichTextBlock)rows.Children[0]).Tag != expected
-                    || editor.SelectionStart != 29 || editor.SelectionLength != 5 || changes != 0)
+                    || editor.SelectionStart != 29
+                    || editor.SelectionLength != 5
+                    || changes != 0)
                 {
-                    throw new InvalidOperationException($"Expected {expected} columns for {editor.BytesPerRowMode}, got {editor.ActualBytesPerRow}.");
+                    throw new InvalidOperationException(
+                        $"Expected {expected} columns for {editor.BytesPerRowMode}, got {editor.ActualBytesPerRow}.");
                 }
             }
 
-            double WidthFor(int columns) => editor.ActualWidth - viewport.ActualWidth + editor.Padding.Left + editor.Padding.Right
-                + (13 + 4 * columns + 2) * ruler.ActualWidth / ruler.Text.Length;
+            double WidthFor(int columns)
+            {
+                return editor.ActualWidth
+                       - viewport.ActualWidth
+                       + editor.Padding.Left
+                       + editor.Padding.Right
+                       + (13 + 4 * columns + 2) * ruler.ActualWidth / ruler.Text.Length;
+            }
 
             editor.Width = WidthFor(13);
             await CheckWidthAsync(13);
@@ -771,7 +812,8 @@ public partial class App
 
             editor.BytesPerRowMode = HexEditorBytesPerRowMode.Auto;
             await CheckWidthAsync(7);
-            editor.Padding = new Thickness(editor.Padding.Left + ruler.ActualWidth / ruler.Text.Length * 4, 3,
+            editor.Padding = new Thickness(
+                editor.Padding.Left + ruler.ActualWidth / ruler.Text.Length * 4, 3,
                 editor.Padding.Right + ruler.ActualWidth / ruler.Text.Length * 4, 3);
             await CheckWidthAsync(5);
             editor.CharacterSpacing = 300;
@@ -814,7 +856,8 @@ public partial class App
             var row = rows.Children.OfType<RichTextBlock>().Single(item => (long)item.Tag == offset - 7);
             if (!ByteEditor.RowText(row).StartsWith("0000000140000018", StringComparison.Ordinal)
                 || row.TextHighlighters[ByteEditor.InactiveHighlight].Ranges.Single().StartIndex != 52
-                || editor.SelectionStart != offset || editor.SelectionLength != 2)
+                || editor.SelectionStart != offset
+                || editor.SelectionLength != 2)
             {
                 throw new InvalidOperationException("The caret or its ASCII selection shifted above 4 GiB.");
             }
@@ -827,7 +870,8 @@ public partial class App
                 await NextFrameAsync();
                 var last = (RichTextBlock)rows.Children[^1];
                 if ((long)last.Tag != long.MaxValue - long.MaxValue % width
-                    || editor.SelectionStart != long.MaxValue || editor.SelectionLength != 0)
+                    || editor.SelectionStart != long.MaxValue
+                    || editor.SelectionLength != 0)
                 {
                     throw new InvalidOperationException($"The final insertion row overflowed at {width} bytes per row.");
                 }
@@ -837,21 +881,6 @@ public partial class App
         {
             editor.Document = null;
             host.Children.Remove(editor);
-        }
-    }
-
-    private sealed class LargeByteSource : MemoryStream
-    {
-        public override long Length => long.MaxValue;
-
-        public override long Position { get; set; }
-
-        public override int Read(Span<byte> buffer)
-        {
-            var count = (int)Math.Min(buffer.Length, this.Length - this.Position);
-            buffer[..count].Clear();
-            this.Position += count;
-            return count;
         }
     }
 
@@ -904,12 +933,15 @@ public partial class App
                 || !row.TextHighlighters.Any(layer => layer.Foreground == rowBrush && layer.Ranges[0].StartIndex == 0)
                 || !otherRow.TextHighlighters.Any(layer => layer.Foreground == columnBrush && layer.Ranges[0].StartIndex == hexIndex))
             {
-                throw new InvalidOperationException($"Caret styling should apply row and column font and foreground overrides independently. Row {row.Tag} weight {row.FontWeight.Weight}, other row {otherRow.Tag} weight {otherRow.FontWeight.Weight}, runs {inlines.Count}.");
+                throw new InvalidOperationException(
+                    $"Caret styling should apply row and column font and foreground overrides independently. Row {row.Tag} weight {row.FontWeight.Weight}, other row {otherRow.Tag} weight {otherRow.FontWeight.Weight}, runs {inlines.Count}.");
             }
 
-            var asciiX = ByteEditor.RowTextPosition(row, asciiIndex, LogicalDirection.Forward)!
-                .GetCharacterRect(LogicalDirection.Forward).X;
-            if (rowFill.Background != rowBrush || hexFill.Background != columnBrush || asciiFill.Background != columnBrush
+            var asciiX = ByteEditor.RowTextPosition(row, asciiIndex, LogicalDirection.Forward)!.GetCharacterRect(LogicalDirection.Forward)
+                .X;
+            if (rowFill.Background != rowBrush
+                || hexFill.Background != columnBrush
+                || asciiFill.Background != columnBrush
                 || Math.Abs(Canvas.GetLeft(asciiFill) - asciiX) > 1
                 || Math.Abs(((PathGeometry)outline.Data).Figures[0].StartPoint.X - asciiX) > 1
                 || row.TextHighlighters[ByteEditor.ActiveHighlight].Ranges[0].StartIndex != hexIndex
@@ -917,7 +949,8 @@ public partial class App
                 || separators.Children.Count != 3
                 || Math.Abs(Canvas.GetLeft((Border)separators.Children[0]) + 0.5 - (layout.HexStart + 11.5) * cell) > 1)
             {
-                throw new InvalidOperationException("Column guides and selection should align with styled glyphs and byte-group boundaries.");
+                throw new InvalidOperationException(
+                    "Column guides and selection should align with styled glyphs and byte-group boundaries.");
             }
 
             viewer.Highlight(37, 1);
@@ -970,7 +1003,8 @@ public partial class App
                 || layers.IndexOf(layer) >= layers.IndexOf(rows)
                 || layer.IsHitTestVisible)
             {
-                throw new InvalidOperationException("Host highlights should be drawn between the banding and selection without intercepting input.");
+                throw new InvalidOperationException(
+                    "Host highlights should be drawn between the banding and selection without intercepting input.");
             }
 
             viewer.Highlight(15, 2);
@@ -992,9 +1026,12 @@ public partial class App
             await NextFrameAsync();
             if (layer.Children.Count != 4
                 || layer.Children.OfType<Border>().Any(mark => mark.Background != replacementBackground)
-                || viewer.SelectionStart != 15 || viewer.SelectionLength != 2 || document.Revision != 0)
+                || viewer.SelectionStart != 15
+                || viewer.SelectionLength != 2
+                || document.Revision != 0)
             {
-                throw new InvalidOperationException("Changing highlights or their default brush should refresh the overlay and preserve editor state.");
+                throw new InvalidOperationException(
+                    "Changing highlights or their default brush should refresh the overlay and preserve editor state.");
             }
 
             var scroll = (ScrollBar)viewer.GetTemplatePart("PART_RowScroll");
@@ -1008,7 +1045,8 @@ public partial class App
                 || Math.Abs(endMarks[0].Width - 2 * cellWidth) > 1
                 || Math.Abs(endMarks[1].Width - cellWidth) > 1)
             {
-                throw new InvalidOperationException("Scrolling should clip the last range to the single existing byte before the append slot.");
+                throw new InvalidOperationException(
+                    "Scrolling should clip the last range to the single existing byte before the append slot.");
             }
 
             viewer.Highlights[1] = new HexEditorHighlight(length, 16, brush);
@@ -1029,12 +1067,7 @@ public partial class App
     {
         const int length = HexEditorRow.DefaultBytesPerRow + 1;
         using var source = new MemoryStream(new byte[length], writable: false);
-        var viewer = new ByteEditor
-        {
-            FontSize = 8,
-            CharacterSpacing = 0,
-            Document = new HexDocument(source),
-        };
+        var viewer = new ByteEditor { FontSize = 8, CharacterSpacing = 0, Document = new HexDocument(source), };
         Grid.SetRow(viewer, 1);
         host.Children.Add(viewer);
         try
@@ -1211,7 +1244,8 @@ public partial class App
             document.Replace(0, 0, [0xFF]);
             if (editor.SelectionStart != 14 || editor.SelectionLength != 5)
             {
-                throw new InvalidOperationException("Replacing a visual template must preserve the editor's document subscription and selection.");
+                throw new InvalidOperationException(
+                    "Replacing a visual template must preserve the editor's document subscription and selection.");
             }
 
             editor.ClearValue(Control.TemplateProperty);
@@ -1220,10 +1254,13 @@ public partial class App
             var viewport = (ScrollViewer)editor.GetTemplatePart("PART_Viewport");
             await NextFrameAsync(() => rows.Children.Count > 0 && Math.Abs(viewport.HorizontalOffset - horizontalOffset) <= 1);
             oldScroll.Value = 0;
-            if (ReferenceEquals(oldViewport, viewport) || (long)((RichTextBlock)rows.Children[0]).Tag != 512
-                || editor.SelectionStart != 14 || editor.SelectionLength != 5)
+            if (ReferenceEquals(oldViewport, viewport)
+                || (long)((RichTextBlock)rows.Children[0]).Tag != 512
+                || editor.SelectionStart != 14
+                || editor.SelectionLength != 5)
             {
-                throw new InvalidOperationException("The new template must preserve browsing and ignore events from discarded template parts.");
+                throw new InvalidOperationException(
+                    "The new template must preserve browsing and ignore events from discarded template parts.");
             }
 
             viewport.ChangeView(0, null, null, disableAnimation: true);
@@ -1237,7 +1274,8 @@ public partial class App
             await NextFrameAsync(() => viewport.HorizontalOffset > 0);
             if (editor.SelectionStart != 15 || editor.SelectionLength != 1)
             {
-                throw new InvalidOperationException("Highlight between templates must reveal its selected byte when the new viewport is ready.");
+                throw new InvalidOperationException(
+                    "Highlight between templates must reveal its selected byte when the new viewport is ready.");
             }
         }
         finally
@@ -1262,8 +1300,7 @@ public partial class App
             oldPrompt.Visibility = Visibility.Visible;
             var replacements = 0;
             var token = oldPrompt.RegisterPropertyChangedCallback(
-                UIElement.VisibilityProperty,
-                (_, _) =>
+                UIElement.VisibilityProperty, (_, _) =>
                 {
                     if (oldPrompt.Visibility == Visibility.Collapsed)
                     {
@@ -1329,7 +1366,8 @@ public partial class App
             var bytes = new byte[2];
             if (document.Read(0, bytes) != 2 || bytes[0] != 0xCD || document.Revision != 1)
             {
-                throw new InvalidOperationException("Host paste should still edit the same document while a visual template is unavailable.");
+                throw new InvalidOperationException(
+                    "Host paste should still edit the same document while a visual template is unavailable.");
             }
         }
         finally
@@ -1433,14 +1471,20 @@ public partial class App
         catch (TimeoutException error)
         {
             var firstRow = (RichTextBlock)rows.Children[0];
-            var glyph = ByteEditor.RowTextPosition(firstRow, new HexEditorRow(8).HexStart, LogicalDirection.Forward)!
-                .GetCharacterRect(LogicalDirection.Forward);
+            var glyph = ByteEditor.RowTextPosition(firstRow, new HexEditorRow(8).HexStart, LogicalDirection.Forward)!.GetCharacterRect(
+                LogicalDirection.Forward);
             throw new InvalidOperationException(
-                $"Could not scroll back to the first byte. Horizontal offset {viewport.HorizontalOffset}, prior offset {farColumn}, first glyph {glyph.X}, scrollable width {viewport.ScrollableWidth}.", error);
+                $"Could not scroll back to the first byte. Horizontal offset {viewport.HorizontalOffset}, prior offset {farColumn}, first glyph {glyph.X}, scrollable width {viewport.ScrollableWidth}.",
+                error);
         }
+
         viewer.Highlight(15, 1);
         var labelGrid = (Grid)viewer.GetTemplatePart("PART_ColumnLabels");
-        double HeaderOffset() => labelGrid.TransformToVisual(rows).TransformPoint(default).X;
+
+        double HeaderOffset()
+        {
+            return labelGrid.TransformToVisual(rows).TransformPoint(default).X;
+        }
 
         try
         {
@@ -1449,8 +1493,8 @@ public partial class App
         catch (TimeoutException error)
         {
             throw new InvalidOperationException(
-                $"The column header should track the byte viewport after horizontal scrolling. " +
-                $"Horizontal offset {viewport.HorizontalOffset}, prior offset {farColumn}, header-to-rows offset {HeaderOffset()}.",
+                $"The column header should track the byte viewport after horizontal scrolling. "
+                + $"Horizontal offset {viewport.HorizontalOffset}, prior offset {farColumn}, header-to-rows offset {HeaderOffset()}.",
                 error);
         }
 
@@ -1479,8 +1523,9 @@ public partial class App
         await DetachViewerAsync();
         var shared = editor.Document!;
         shared.Replace(0, 0, [0xFF]);
-        if (viewer.SelectionLength != 0 || !((IValueProvider)FrameworkElementAutomationPeer.CreatePeerForElement(viewer)!
-                .GetPattern(PatternInterface.Value)).IsReadOnly)
+        if (viewer.SelectionLength != 0
+            || !((IValueProvider)FrameworkElementAutomationPeer.CreatePeerForElement(viewer)!.GetPattern(PatternInterface.Value))
+                .IsReadOnly)
         {
             throw new InvalidOperationException("A detached viewer should expose neither a stale selection nor an editable value.");
         }
@@ -1507,7 +1552,11 @@ public partial class App
         async Task DetachViewerAsync()
         {
             var unloaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            void OnUnloaded(object sender, RoutedEventArgs args) => unloaded.TrySetResult();
+
+            void OnUnloaded(object sender, RoutedEventArgs args)
+            {
+                unloaded.TrySetResult();
+            }
 
             viewer.Unloaded += OnUnloaded;
             try
@@ -1558,7 +1607,8 @@ public partial class App
         var scrollBar = (ScrollBar)editor.GetTemplatePart("PART_RowScroll");
         var peer = FrameworkElementAutomationPeer.CreatePeerForElement(editor)!;
         var defaultHelp = peer.GetHelpText();
-        if (offsetLabel.Text != "Offset" || AutomationProperties.GetName(editor) != "Hex editor"
+        if (offsetLabel.Text != "Offset"
+            || AutomationProperties.GetName(editor) != "Hex editor"
             || string.IsNullOrEmpty(defaultHelp)
             || WinUIResourceStrings.Get("SampleShowHighlights") != "Show highlighted ranges")
         {
@@ -1576,17 +1626,15 @@ public partial class App
                 || WinUIResourceStrings.Get("SampleShowHighlights") != "Show marked fields"
                 || !AutomationProperties.GetItemStatus(editor).Contains("Location", StringComparison.Ordinal))
             {
-                throw new InvalidOperationException("Toolkit localization should refresh the editor's labels, menu, and automation status.");
+                throw new InvalidOperationException(
+                    "Toolkit localization should refresh the editor's labels, menu, and automation status.");
             }
 
             AutomationProperties.SetName(editor, "Owner bytes");
             var helpSource = new TextBlock { Text = defaultHelp };
-            editor.SetBinding(AutomationProperties.HelpTextProperty, new Binding
-            {
-                Mode = BindingMode.OneWay,
-                Source = helpSource,
-                Path = new PropertyPath(nameof(TextBlock.Text)),
-            });
+            editor.SetBinding(
+                AutomationProperties.HelpTextProperty,
+                new Binding { Mode = BindingMode.OneWay, Source = helpSource, Path = new PropertyPath(nameof(TextBlock.Text)), });
             ToolkitLocalization.InvalidateStringResources();
             if (AutomationProperties.GetName(editor) != "Owner bytes" || peer.GetHelpText() != defaultHelp)
             {
@@ -1605,24 +1653,6 @@ public partial class App
             editor.ClearValue(AutomationProperties.HelpTextProperty);
             ToolkitLocalization.StringResourceLoader = previous;
         }
-    }
-
-    private sealed class HexEditorTestLoader : IStringResourceLoader
-    {
-        public string? GetString(string catalogName, string key) =>
-            catalogName == "JPSoftworks.DesktopToolkit.HexEditor"
-                ? key switch
-                {
-                    "OffsetColumn" => "Address",
-                    "SampleShowHighlights" => "Show marked fields",
-                    "GoToOffsetMenu" => "Jump",
-                    "EditorName" => "Binary editor",
-                    "ScrollRows" => "Scroll bytes",
-                    "KeyboardHelp" => "Edit the binary data.",
-                    "StatusByte" => "{0}, Location {1:X}, byte {2}",
-                    _ => null,
-                }
-                : null;
     }
 
     private static async Task CheckEditorAsync(Grid host, ByteEditor editor, Brush overrideBrush)
@@ -1665,15 +1695,22 @@ public partial class App
                 var seam = ((FrameworkElement)rows.Children[1]).TransformToVisual(rows).TransformPoint(default).Y;
                 var interior = ((PathGeometry)selectionFill.Data).Figures.Single();
                 var interiorPoints = ((PolyLineSegment)interior.Segments.Single()).Points;
-                if (!joined.IsClosed || joined.IsFilled || !interior.IsClosed || !interior.IsFilled
-                    || interior.StartPoint != joined.StartPoint || !interiorPoints.SequenceEqual(points)
+                if (!joined.IsClosed
+                    || joined.IsFilled
+                    || !interior.IsClosed
+                    || !interior.IsFilled
+                    || interior.StartPoint != joined.StartPoint
+                    || !interiorPoints.SequenceEqual(points)
                     || points.Count != 7
-                    || Math.Abs(points[1].Y - seam) > 1 || Math.Abs(points[2].Y - seam) > 1
-                    || Math.Abs(points[5].Y - seam) > 1 || Math.Abs(points[6].Y - seam) > 1
+                    || Math.Abs(points[1].Y - seam) > 1
+                    || Math.Abs(points[2].Y - seam) > 1
+                    || Math.Abs(points[5].Y - seam) > 1
+                    || Math.Abs(points[6].Y - seam) > 1
                     || Math.Abs(points[2].X - ((ascii + 8) * cellWidth)) > 1
                     || Math.Abs(points[6].X - ((ascii + 4) * cellWidth)) > 1)
                 {
-                    throw new InvalidOperationException("Overlapping rows should have one stepped outline with no line through the overlap.");
+                    throw new InvalidOperationException(
+                        "Overlapping rows should have one stepped outline with no line through the overlap.");
                 }
             }
         }
@@ -1840,8 +1877,7 @@ public partial class App
             throw new InvalidOperationException("The default column band text should match the editor foreground in both themes.");
         }
 
-        if (!new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast
-            && light == dark)
+        if (!new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast && light == dark)
         {
             throw new InvalidOperationException("The editor text should follow the host theme.");
         }
@@ -1879,6 +1915,7 @@ public partial class App
                 throw new InvalidOperationException(
                     $"The selection brushes in {theme} should match the native selection. Active {((SolidColorBrush?)highlight.Background)?.Color}, text {((SolidColorBrush?)highlight.Foreground)?.Color}, native {input.SelectionHighlightColor?.Color}, inactive border {(outline.Stroke as SolidColorBrush)?.Color}, fill {(selectionFill.Fill as SolidColorBrush)?.Color}, opacity {selectionFill.Opacity}.");
             }
+
             editor.Focus(FocusState.Keyboard);
             await NextFrameAsync(() => states.CurrentState?.Name == "Focused");
             if (states.CurrentState?.Name != "Focused"
@@ -2036,7 +2073,9 @@ public partial class App
 
         var rowTop = row.TransformToVisual(rows).TransformPoint(default).Y;
         var points = ((PolyLineSegment)outline.Segments.Single()).Points;
-        if (!outline.IsClosed || outline.IsFilled || points.Count != 3
+        if (!outline.IsClosed
+            || outline.IsFilled
+            || points.Count != 3
             || ((SolidColorBrush)row.TextHighlighters[ByteEditor.InactiveHighlight].Background).Color.A != 0
             || Math.Abs(outline.StartPoint.X - (asciiStart * cellWidth)) > 1
             || Math.Abs(outline.StartPoint.Y - rowTop) > 1
@@ -2044,6 +2083,41 @@ public partial class App
             || Math.Abs(points[2].Y - rowTop - row.ActualHeight) > 1)
         {
             throw new InvalidOperationException($"The mirrored outline did not match the selected ASCII range in row {row.Tag:X}.");
+        }
+    }
+
+    private sealed class LargeByteSource : MemoryStream
+    {
+        public override long Length => long.MaxValue;
+
+        public override long Position { get; set; }
+
+        public override int Read(Span<byte> buffer)
+        {
+            var count = (int)Math.Min(buffer.Length, this.Length - this.Position);
+            buffer[..count].Clear();
+            this.Position += count;
+            return count;
+        }
+    }
+
+    private sealed class HexEditorTestLoader : IStringResourceLoader
+    {
+        public string? GetString(string catalogName, string key)
+        {
+            return catalogName == "JPSoftworks.DesktopToolkit.HexEditor"
+                ? key switch
+                {
+                    "OffsetColumn" => "Address",
+                    "SampleShowHighlights" => "Show marked fields",
+                    "GoToOffsetMenu" => "Jump",
+                    "EditorName" => "Binary editor",
+                    "ScrollRows" => "Scroll bytes",
+                    "KeyboardHelp" => "Edit the binary data.",
+                    "StatusByte" => "{0}, Location {1:X}, byte {2}",
+                    _ => null,
+                }
+                : null;
         }
     }
 }

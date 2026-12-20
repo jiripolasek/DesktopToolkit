@@ -2,9 +2,9 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Markup;
-using System.Collections.ObjectModel;
 using Windows.UI;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
@@ -31,7 +31,10 @@ public sealed partial class HierarchyNode : DependencyObject, IInlineChartElemen
 
     /// <summary>Identifies the <see cref="Appearance"/> dependency property.</summary>
     public static readonly DependencyProperty AppearanceProperty = DependencyProperty.Register(
-        nameof(Appearance), typeof(ChartAppearance), typeof(HierarchyNode), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+        nameof(Appearance), typeof(ChartAppearance), typeof(HierarchyNode),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+
+    private string? _generatedKey;
 
     /// <summary>Gets the children in declaration order. This is the default XAML content.</summary>
     public ObservableCollection<HierarchyNode> Children { get; } = new InlineChartCollection<HierarchyNode>();
@@ -41,13 +44,6 @@ public sealed partial class HierarchyNode : DependencyObject, IInlineChartElemen
     {
         get => (string?)this.GetValue(LabelProperty);
         set => this.SetValue(LabelProperty, value);
-    }
-
-    /// <summary>Gets or sets the stable key.</summary>
-    public string? Key
-    {
-        get => (string?)this.GetValue(KeyProperty);
-        set => this.SetValue(KeyProperty, value);
     }
 
     /// <summary>Gets or sets the leaf weight. Branches sum their children.</summary>
@@ -73,9 +69,17 @@ public sealed partial class HierarchyNode : DependencyObject, IInlineChartElemen
 
     internal string EffectiveKey => this.Key ?? (this._generatedKey ??= Guid.NewGuid().ToString("N"));
 
-    private string? _generatedKey;
+    /// <summary>Gets or sets the stable key.</summary>
+    public string? Key
+    {
+        get => (string?)this.GetValue(KeyProperty);
+        set => this.SetValue(KeyProperty, value);
+    }
 
-    void IInlineChartElement.ObserveChildren(InlineChartSource source) => source.Observe(this.Children);
+    void IInlineChartElement.ObserveChildren(InlineChartSource source)
+    {
+        source.Observe(this.Children);
+    }
 
     Action<InlineChange>? IInlineChartElement.Changed { get; set; }
 }

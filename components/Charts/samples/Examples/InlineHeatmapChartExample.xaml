@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.InlineHeatmapChartExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -7,17 +7,23 @@
         x:Name="InlineChart"
         Height="150"
         AutomationProperties.Name="Service load by time of day">
-        <charts:HeatmapRow Label="API" Key="api">
+        <charts:HeatmapRow Key="api" Label="API">
             <charts:HeatmapCell ColumnLabel="06:00" Value="18" />
-            <charts:HeatmapCell ColumnLabel="12:00" Key="noon" Value="{x:Bind NoonLoad, Mode=OneWay}" />
+            <charts:HeatmapCell
+                Key="noon"
+                ColumnLabel="12:00"
+                Value="{x:Bind NoonLoad, Mode=OneWay}" />
             <charts:HeatmapCell ColumnLabel="18:00" Value="86" />
             <charts:HeatmapCell ColumnLabel="00:00" Value="12" />
         </charts:HeatmapRow>
-        <charts:HeatmapRow Label="Queue" Key="queue">
+        <charts:HeatmapRow Key="queue" Label="Queue">
             <charts:HeatmapCell Value="5" />
             <charts:HeatmapCell Value="45" />
             <charts:HeatmapCell Value="32" />
-            <charts:HeatmapCell Label="Maintenance" Value="0" Color="#858585" />
+            <charts:HeatmapCell
+                Label="Maintenance"
+                Color="#858585"
+                Value="0" />
         </charts:HeatmapRow>
     </charts:HeatmapChart>
 </Page>

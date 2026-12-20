@@ -9,7 +9,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Gallery.UI/ExperimentalBadgeBrushes.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <!-- Keep one template as commands move between the bar and its overflow menu. -->
+            <!--  Keep one template as commands move between the bar and its overflow menu.  -->
             <Style
                 x:Key="ResourceLinkButtonStyle"
                 BasedOn="{StaticResource DefaultAppBarButtonStyle}"
@@ -29,7 +29,10 @@
         </ResourceDictionary>
     </UserControl.Resources>
     <StackPanel>
-        <Grid MinHeight="48" ColumnDefinitions="Auto,*,Auto,Auto" SizeChanged="OnHeaderSizeChanged">
+        <Grid
+            MinHeight="48"
+            ColumnDefinitions="Auto,*,Auto,Auto"
+            SizeChanged="OnHeaderSizeChanged">
             <Grid
                 x:Name="Heading"
                 VerticalAlignment="Center"
@@ -42,9 +45,7 @@
                     Margin="0,0,10,0"
                     AutomationProperties.AccessibilityView="Raw">
                     <ContentPresenter x:Name="HeaderIcon" AutomationProperties.AccessibilityView="Raw">
-                        <FontIcon
-                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                            Glyph="{x:Bind Glyph, Mode=OneWay}" />
+                        <FontIcon Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="{x:Bind Glyph, Mode=OneWay}" />
                     </ContentPresenter>
                 </Viewbox>
                 <TextBlock
@@ -94,7 +95,7 @@
                     </StackPanel>
                 </DropDownButton>
             </Grid>
-            <!-- WinUI 1.8 can crash (0xC000027B) when UI Automation disconnects a CommandBar or MenuFlyout popup during rendering. -->
+            <!--  WinUI 1.8 can crash (0xC000027B) when UI Automation disconnects a CommandBar or MenuFlyout popup during rendering.  -->
             <CommandBar
                 x:Name="ResourceLinks"
                 Grid.Column="1"

@@ -154,7 +154,9 @@ public sealed partial class FunnelChart : LegendChartBase
             return;
         }
 
-        var series = this.Presentation == FunnelChartPresentation.Flow && this.EffectiveData is { Stages.Count: > 0 } data ? data.Series : [];
+        var series = this.Presentation == FunnelChartPresentation.Flow && this.EffectiveData is { Stages.Count: > 0 } data
+            ? data.Series
+            : [];
         var showValue = ChartLegend.GetValueMode(this) == ChartLegendValueMode.Value;
         var entries = new ChartLegendEntry[series.Count];
         for (var index = 0; index < series.Count; index++)
@@ -164,12 +166,12 @@ public sealed partial class FunnelChart : LegendChartBase
             if (text is not null && this.LegendValueFormatter is { } formatter)
             {
                 var context = new ChartContextValue(cohort.Label, cohort.Values[^1], cohort, index, cohort.Values.Count - 1);
-                text = formatter.Apply(new ChartDataPoint(ChartDataPointKind.FunnelCohort, context, context.CategoryIndex, cohort.Key, null), text);
+                text = formatter.Apply(
+                    new ChartDataPoint(ChartDataPointKind.FunnelCohort, context, context.CategoryIndex, cohort.Key, null), text);
             }
 
             entries[index] = new(
-                cohort.Label, this._presenter.Fill(index, cohort.Fill, cohort.Brush, cohort.Appearance),
-                text,
+                cohort.Label, this._presenter.Fill(index, cohort.Fill, cohort.Brush, cohort.Appearance), text,
                 FillOpacity: ChartPalette.Resolve(this, cohort.Appearance).FillOpacity ?? 1);
         }
 

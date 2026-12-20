@@ -40,7 +40,8 @@ public sealed partial class HeatmapChart
         previous ??= this._inlineData;
         this._inline?.SetEnabled(this.Data is null);
         this._inlineData = this._inline is not null && this.Data is null && this.IsLoaded
-            ? InlineChartSource.Snapshot(this.CreateSnapshot) : null;
+            ? InlineChartSource.Snapshot(this.CreateSnapshot)
+            : null;
         ChartSelection.OnDataChanged(this, previous, this.EffectiveData);
     }
 
@@ -76,14 +77,14 @@ public sealed partial class HeatmapChart
                 {
                     cells[row, column] = new HeatmapChartCell(cell.Value, cell.Label, cell.Timestamp)
                     {
-                        Key = cell.Key,
-                        Appearance = InlineChartSource.WithColor(cell.Appearance, cell.Color),
+                        Key = cell.Key, Appearance = InlineChartSource.WithColor(cell.Appearance, cell.Color),
                     };
                 }
             }
         }
 
-        return new HeatmapChartData(cells, this.Rows.Select(row => row.Label).ToArray(), labels,
+        return new HeatmapChartData(
+            cells, this.Rows.Select(row => row.Label).ToArray(), labels,
             this.Rows.All(row => !string.IsNullOrWhiteSpace(row.Key)) ? this.Rows.Select(row => row.Key!).ToArray() : null,
             Array.Exists(keys, string.IsNullOrWhiteSpace) ? null : keys);
     }

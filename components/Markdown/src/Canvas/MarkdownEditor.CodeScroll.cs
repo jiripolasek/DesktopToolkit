@@ -91,8 +91,10 @@ public sealed partial class MarkdownEditor
 
     private void CodePointerWheelChanged(object sender, PointerRoutedEventArgs args)
     {
-        if (args.Handled || args.KeyModifiers is not (VirtualKeyModifiers.None or VirtualKeyModifiers.Shift)
-            || this._layout?.CodeScrollBars is not { Count: > 0 } boxes || this._arranged != this.Session.Document)
+        if (args.Handled
+            || args.KeyModifiers is not (VirtualKeyModifiers.None or VirtualKeyModifiers.Shift)
+            || this._layout?.CodeScrollBars is not { Count: > 0 } boxes
+            || this._arranged != this.Session.Document)
         {
             return;
         }
@@ -106,7 +108,8 @@ public sealed partial class MarkdownEditor
 
         foreach (var box in boxes)
         {
-            if (box.CodeViewport.Contains(point.Position) || box.CodeScrollBounds.Contains(point.Position)
+            if (box.CodeViewport.Contains(point.Position)
+                || box.CodeScrollBounds.Contains(point.Position)
                 || box.CodeGutterWidth > 0 && box.CodeGutter.Contains(point.Position))
             {
                 var before = box.CodeOffset;

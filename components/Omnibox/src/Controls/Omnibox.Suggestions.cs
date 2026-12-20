@@ -28,15 +28,20 @@ public sealed partial class Omnibox
     private (string Draft, bool Backwards)? _pendingTab;
     private bool _rowsCurrent;
     private bool _invokingSuggestion;
-    private string? PreviewText => this._preview?.Scope?.Keyword ?? (this._preview is { } preview ? preview.Text ?? preview.Label : null);
-    private string InputText => this._input?.Text ?? this._editor?.Text ?? this._draft;
-    private bool HasCurrentRows => this._rowsCurrent && (this.InputText == this._draft || this.InputText == this.PreviewText);
-    private bool IsResultListOpen => (this._suggestionPanel?.Visibility == Visibility.Visible) || this._editor?.IsSuggestionListOpen == true;
 
     private CancellationTokenSource? _submission;
     private CancellationTokenSource? _actionRequest;
     private MenuFlyout? _actionMenu;
     private VirtualKey? _actionKey;
+
+    private string? PreviewText => this._preview?.Scope?.Keyword ?? (this._preview is { } preview ? preview.Text ?? preview.Label : null);
+
+    private string InputText => this._input?.Text ?? this._editor?.Text ?? this._draft;
+
+    private bool HasCurrentRows => this._rowsCurrent && (this.InputText == this._draft || this.InputText == this.PreviewText);
+
+    private bool IsResultListOpen =>
+        (this._suggestionPanel?.Visibility == Visibility.Visible) || this._editor?.IsSuggestionListOpen == true;
 
     private async Task RequestSuggestionsAsync(OmniboxSuggestionReason reason)
     {
@@ -49,13 +54,10 @@ public sealed partial class Omnibox
         var query = new OmniboxQuery(this._draft, this._activeScope) { Reason = reason };
         if (reason != OmniboxSuggestionReason.Opened && query.Scope is null && query.Text.Length > 0)
         {
-            var scopes = this.Scopes.Where(scope => MatchesScopePrefix(scope, query.Text))
-                .Select(scope => new OmniboxSuggestion(scope.Keyword)
+            var scopes = this.Scopes.Where(scope => MatchesScopePrefix(scope, query.Text)).Select(scope =>
+                new OmniboxSuggestion(scope.Keyword)
                 {
-                    Scope = scope,
-                    Description = scope.PlaceholderText,
-                    SecondaryText = scope.Alias,
-                    IconSource = scope.IconSource,
+                    Scope = scope, Description = scope.PlaceholderText, SecondaryText = scope.Alias, IconSource = scope.IconSource,
                 }).ToArray();
             if (scopes.Length > 0)
             {
@@ -91,8 +93,10 @@ public sealed partial class Omnibox
             }
 
             var items = await provider(query, request.Token);
-            if (ReferenceEquals(this._suggestionsRequest, request) && this.IsEditing && this.HasFocus(this._editorHost) &&
-                this.InputText == query.Text)
+            if (ReferenceEquals(this._suggestionsRequest, request)
+                && this.IsEditing
+                && this.HasFocus(this._editorHost)
+                && this.InputText == query.Text)
             {
                 this.SetSuggestions(items);
             }
@@ -164,8 +168,8 @@ public sealed partial class Omnibox
         this.SetSuggestionListOpen(this._results.Count > 0);
         if (this._results.Count > 0 || this.SuggestionProvider is not null)
         {
-            this.AnnounceSuggestions(this._results is [{ IsStatus: true } status]
-                ? status.Label : this.Strings.FormatSuggestionCount(this._results.Count));
+            this.AnnounceSuggestions(
+                this._results is [{ IsStatus: true } status] ? status.Label : this.Strings.FormatSuggestionCount(this._results.Count));
         }
 
         if (this._pendingTab is { } pending)
@@ -223,21 +227,24 @@ public sealed partial class Omnibox
     {
         if (this._editor is { } editor)
         {
-            editor.ItemTemplate = this.UseWindowedPresentation || grouped || this._results.Any(item => item.HasActions || item.SecondaryText is not null)
-                ? null : this.SuggestionItemTemplate ?? this._defaultSuggestionTemplate;
+            editor.ItemTemplate
+                = this.UseWindowedPresentation || grouped || this._results.Any(item => item.HasActions || item.SecondaryText is not null)
+                    ? null
+                    : this.SuggestionItemTemplate ?? this._defaultSuggestionTemplate;
         }
     }
 
     private void UpdateSuggestionIconColumn()
     {
-        this._presentationResources?.UpdateIconColumn(this.SuggestionIconColumnMode switch
-        {
-            OmniboxSuggestionIconColumnMode.Always => true,
-            OmniboxSuggestionIconColumnMode.Never => false,
-            _ => this._groups.Length == 0
-                ? this._results.Any(item => item.IconSource is not null)
-                : this._groups.Any(group => group.Any(item => item.IconSource is not null)),
-        });
+        this._presentationResources?.UpdateIconColumn(
+            this.SuggestionIconColumnMode switch
+            {
+                OmniboxSuggestionIconColumnMode.Always => true,
+                OmniboxSuggestionIconColumnMode.Never => false,
+                _ => this._groups.Length == 0
+                    ? this._results.Any(item => item.IconSource is not null)
+                    : this._groups.Any(group => group.Any(item => item.IconSource is not null)),
+            });
     }
 
     private void UpdateSuggestionRows()
@@ -268,9 +275,9 @@ public sealed partial class Omnibox
                 return;
             }
 
-            this._rows.Update(groups.SelectMany(group => group.Label.Length > 0
-                ? group.Prepend(new OmniboxSuggestion(group.Label) { IsStatus = true })
-                : group).ToArray());
+            this._rows.Update(
+                groups.SelectMany(group =>
+                    group.Label.Length > 0 ? group.Prepend(new OmniboxSuggestion(group.Label) { IsStatus = true }) : group).ToArray());
         }
         else
         {
@@ -291,8 +298,7 @@ public sealed partial class Omnibox
         }
     }
 
-    private OmniboxSuggestionRows UpdateGroup(IGrouping<OmniboxSuggestionGroup?, OmniboxSuggestion> grouping,
-        OmniboxSuggestionRows? group)
+    private OmniboxSuggestionRows UpdateGroup(IGrouping<OmniboxSuggestionGroup?, OmniboxSuggestion> grouping, OmniboxSuggestionRows? group)
     {
         var key = grouping.Key;
         group ??= new OmniboxSuggestionRows(key);
@@ -358,8 +364,9 @@ public sealed partial class Omnibox
 
     internal void ExpandSuggestionGroup(OmniboxSuggestion header)
     {
-        if (!this.HasCurrentRows || header is not { Group: { } group, FirstHiddenResult: { } firstHidden } ||
-            !this._expandedGroups.Add(group))
+        if (!this.HasCurrentRows
+            || header is not { Group: { } group, FirstHiddenResult: { } firstHidden }
+            || !this._expandedGroups.Add(group))
         {
             return;
         }
@@ -372,20 +379,24 @@ public sealed partial class Omnibox
         this.UpdateSuggestionRows();
         this.SetSuggestionListOpen(true);
         var results = this._results;
-        this.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
-        {
-            if (ReferenceEquals(this._results, results) && this.HasCurrentRows && this._suggestionsList is { } list)
+        this.DispatcherQueue.TryEnqueue(
+            Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
             {
-                var index = list.Items.IndexOf(firstHidden);
-                list.SelectedIndex = index >= 0 && this.IsSelectable(firstHidden) ? index : -1;
-            }
-        });
+                if (ReferenceEquals(this._results, results) && this.HasCurrentRows && this._suggestionsList is { } list)
+                {
+                    var index = list.Items.IndexOf(firstHidden);
+                    list.SelectedIndex = index >= 0 && this.IsSelectable(firstHidden) ? index : -1;
+                }
+            });
     }
 
     private void OnSuggestionChosen(AutoSuggestBox editor, AutoSuggestBoxSuggestionChosenEventArgs args)
     {
-        if ((this.IsDisplayModeEnabled || this.IsTabCompletionEnabled) && this._activeScope is null && this.HasCurrentRows &&
-            args.SelectedItem is OmniboxSuggestion { IsStatus: false, FirstHiddenResult: null } item && this.IsSelectable(item))
+        if ((this.IsDisplayModeEnabled || this.IsTabCompletionEnabled)
+            && this._activeScope is null
+            && this.HasCurrentRows
+            && args.SelectedItem is OmniboxSuggestion { IsStatus: false, FirstHiddenResult: null } item
+            && this.IsSelectable(item))
         {
             this._preview = item;
             editor.Text = this.PreviewText!;
@@ -396,9 +407,17 @@ public sealed partial class Omnibox
     private void HandleSuggestionKeys(KeyRoutedEventArgs args)
     {
         var list = this._suggestionsList;
-        var focusedRow = list is not null && args.OriginalSource is DependencyObject source &&
-            OmniboxEditorResources.FindSuggestionRow(source) is { } row && list.IndexFromContainer(row) >= 0 ? row : null;
-        if (args.Key is VirtualKey.Up or VirtualKey.Down && this.IsResultListOpen && !NavigationVisuals.HasNavigationModifier() && list is not null)
+        var focusedRow
+            = list is not null
+              && args.OriginalSource is DependencyObject source
+              && OmniboxEditorResources.FindSuggestionRow(source) is { } row
+              && list.IndexFromContainer(row) >= 0
+                ? row
+                : null;
+        if (args.Key is VirtualKey.Up or VirtualKey.Down
+            && this.IsResultListOpen
+            && !NavigationVisuals.HasNavigationModifier()
+            && list is not null)
         {
             args.Handled = !this.HasCurrentRows || this.MoveSelection(list, args.Key == VirtualKey.Up, wrap: true, focusedRow);
         }
@@ -415,21 +434,30 @@ public sealed partial class Omnibox
             this.ExpandSuggestionGroup(header);
             args.Handled = true;
         }
-        else if (args.Key == VirtualKey.Enter && this.HasCurrentRows && this.IsResultListOpen &&
-            list?.SelectedItem is OmniboxSuggestion { IsStatus: false } selected)
+        else if (args.Key == VirtualKey.Enter
+                 && this.HasCurrentRows
+                 && this.IsResultListOpen
+                 && list?.SelectedItem is OmniboxSuggestion { IsStatus: false } selected)
         {
             args.Handled = true;
             this.SubmitSelection(selected);
         }
-        else if (args.Key == VirtualKey.Z && list is not null && this.IsResultListOpen && this.PreviewText == this.InputText &&
-            this.HasFocus(this._input) && NavigationVisuals.IsKeyDown(VirtualKey.Control) &&
-            !NavigationVisuals.IsKeyDown(VirtualKey.Shift) && !NavigationVisuals.IsKeyDown(VirtualKey.Menu))
+        else if (args.Key == VirtualKey.Z
+                 && list is not null
+                 && this.IsResultListOpen
+                 && this.PreviewText == this.InputText
+                 && this.HasFocus(this._input)
+                 && NavigationVisuals.IsKeyDown(VirtualKey.Control)
+                 && !NavigationVisuals.IsKeyDown(VirtualKey.Shift)
+                 && !NavigationVisuals.IsKeyDown(VirtualKey.Menu))
         {
             this.RestoreDraft(list);
             args.Handled = true;
         }
-        else if (args.Key == VirtualKey.Tab && this.HasFocus(this._input) &&
-            !NavigationVisuals.IsKeyDown(VirtualKey.Control) && !NavigationVisuals.IsKeyDown(VirtualKey.Menu))
+        else if (args.Key == VirtualKey.Tab
+                 && this.HasFocus(this._input)
+                 && !NavigationVisuals.IsKeyDown(VirtualKey.Control)
+                 && !NavigationVisuals.IsKeyDown(VirtualKey.Menu))
         {
             var backwards = NavigationVisuals.IsKeyDown(VirtualKey.Shift);
             if (!this.IsTabCompletionEnabled)
@@ -456,18 +484,25 @@ public sealed partial class Omnibox
         }
     }
 
-    private OmniboxScope? FindCompletionScope(string text) => this.FindScope(text) ??
-        (this.Scopes.Where(scope => MatchesScopePrefix(scope, text)).Take(2).ToArray() is [var match]
-            ? match : null);
+    private OmniboxScope? FindCompletionScope(string text)
+    {
+        return this.FindScope(text)
+               ?? (this.Scopes.Where(scope => MatchesScopePrefix(scope, text)).Take(2).ToArray() is [var match] ? match : null);
+    }
 
-    private static bool MatchesScopePrefix(OmniboxScope scope, string text) => text.Length > 0 &&
-        (scope.Keyword.StartsWith(text, StringComparison.OrdinalIgnoreCase) ||
-         string.Equals(scope.Alias, text, StringComparison.OrdinalIgnoreCase));
+    private static bool MatchesScopePrefix(OmniboxScope scope, string text)
+    {
+        return text.Length > 0
+               && (scope.Keyword.StartsWith(text, StringComparison.OrdinalIgnoreCase)
+                   || string.Equals(scope.Alias, text, StringComparison.OrdinalIgnoreCase));
+    }
 
     private bool NavigateByTab(bool backwards)
     {
-        if (this._suggestionsList is { } list && this.IsResultListOpen && this.HasCurrentRows &&
-            this.MoveSelection(list, backwards, wrap: false))
+        if (this._suggestionsList is { } list
+            && this.IsResultListOpen
+            && this.HasCurrentRows
+            && this.MoveSelection(list, backwards, wrap: false))
         {
             return true;
         }
@@ -502,20 +537,25 @@ public sealed partial class Omnibox
                 QueueFocus();
             }
 
-            bool QueueFocus() => this.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+            bool QueueFocus()
             {
-                if (edit != this._focusRequest || !this.IsLoaded || this._editButton is not { } target)
-                {
-                    return;
-                }
+                return this.DispatcherQueue.TryEnqueue(
+                    Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+                    {
+                        if (edit != this._focusRequest || !this.IsLoaded || this._editButton is not { } target)
+                        {
+                            return;
+                        }
 
-                this.UpdateLayout();
-                if (target.Focus(FocusState.Keyboard))
-                {
-                    FocusManager.TryMoveFocus(backwards ? FocusNavigationDirection.Previous : FocusNavigationDirection.Next,
-                        new FindNextElementOptions { SearchRoot = root });
-                }
-            });
+                        this.UpdateLayout();
+                        if (target.Focus(FocusState.Keyboard))
+                        {
+                            FocusManager.TryMoveFocus(
+                                backwards ? FocusNavigationDirection.Previous : FocusNavigationDirection.Next,
+                                new FindNextElementOptions { SearchRoot = root });
+                        }
+                    });
+            }
         }
 
         return false;
@@ -652,7 +692,10 @@ public sealed partial class Omnibox
         await this.SubmitAsync(args.ChosenSuggestion as OmniboxSuggestion);
     }
 
-    private async void SubmitSelection(OmniboxSuggestion selected) => await this.SubmitAsync(selected);
+    private async void SubmitSelection(OmniboxSuggestion selected)
+    {
+        await this.SubmitAsync(selected);
+    }
 
     private async Task SubmitAsync(OmniboxSuggestion? selected)
     {
@@ -686,7 +729,10 @@ public sealed partial class Omnibox
             return;
         }
 
-        if (chosen is null && this.HasCurrentRows && this._activeScope is { SelectFirstOnSubmit: true } && !string.IsNullOrWhiteSpace(draft))
+        if (chosen is null
+            && this.HasCurrentRows
+            && this._activeScope is { SelectFirstOnSubmit: true }
+            && !string.IsNullOrWhiteSpace(draft))
         {
             chosen = this._results.FirstOrDefault(this.IsSelectable);
         }
@@ -814,8 +860,8 @@ public sealed partial class Omnibox
         if (this._actionKey == args.Key)
         {
             this._actionKey = null;
-            if (this._suggestionsList is { SelectedItem: OmniboxSuggestion selected } list &&
-                list.ContainerFromIndex(list.SelectedIndex) is FrameworkElement row)
+            if (this._suggestionsList is { SelectedItem: OmniboxSuggestion selected } list
+                && list.ContainerFromIndex(list.SelectedIndex) is FrameworkElement row)
             {
                 this.ShowSuggestionActions(row, selected);
             }
@@ -826,7 +872,9 @@ public sealed partial class Omnibox
 
     private void OnActionAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        if (this.HasCurrentRows && this.SuggestionActionProvider is not null && this._suggestionsList?.SelectedItem is OmniboxSuggestion { HasActions: true })
+        if (this.HasCurrentRows
+            && this.SuggestionActionProvider is not null
+            && this._suggestionsList?.SelectedItem is OmniboxSuggestion { HasActions: true })
         {
             this._actionKey = sender.Key;
             args.Handled = true;
@@ -835,8 +883,10 @@ public sealed partial class Omnibox
 
     internal bool ShowSuggestionActions(FrameworkElement row, OmniboxSuggestion item)
     {
-        if (this._actionMenu is not null || !this.HasCurrentRows || this.SuggestionActionProvider is not { } provider ||
-            !this.IsSelectable(item))
+        if (this._actionMenu is not null
+            || !this.HasCurrentRows
+            || this.SuggestionActionProvider is not { } provider
+            || !this.IsSelectable(item))
         {
             return false;
         }
@@ -965,6 +1015,19 @@ internal sealed partial class OmniboxSuggestionRows(OmniboxSuggestionGroup? key)
 
     internal OmniboxSuggestionGroup? Key { get; } = key;
 
+    public string Label
+    {
+        get => this._label;
+        set
+        {
+            if (this._label != value)
+            {
+                this._label = value;
+                this.OnPropertyChanged(new PropertyChangedEventArgs(nameof(this.Label)));
+            }
+        }
+    }
+
     internal void Update(IReadOnlyList<OmniboxSuggestion> next)
     {
         // Keep small changes incremental and bound the work for large reorders.
@@ -1017,19 +1080,6 @@ internal sealed partial class OmniboxSuggestionRows(OmniboxSuggestionGroup? key)
             this.Add(next[i]);
         }
     }
-
-    public string Label
-    {
-        get => this._label;
-        set
-        {
-            if (this._label != value)
-            {
-                this._label = value;
-                this.OnPropertyChanged(new PropertyChangedEventArgs(nameof(Label)));
-            }
-        }
-    }
 }
 
 internal sealed partial class OmniboxSuggestionTemplateSelector : DataTemplateSelector
@@ -1040,8 +1090,13 @@ internal sealed partial class OmniboxSuggestionTemplateSelector : DataTemplateSe
 
     internal DataTemplate? Override { get; set; }
 
-    protected override DataTemplate SelectTemplateCore(object item) => item is OmniboxSuggestion { FirstHiddenResult: not null }
-        ? this.PreviewHeader : this.Override ?? this.Result;
+    protected override DataTemplate SelectTemplateCore(object item)
+    {
+        return item is OmniboxSuggestion { FirstHiddenResult: not null } ? this.PreviewHeader : this.Override ?? this.Result;
+    }
 
-    protected override DataTemplate SelectTemplateCore(object item, DependencyObject container) => this.SelectTemplateCore(item);
+    protected override DataTemplate SelectTemplateCore(object item, DependencyObject container)
+    {
+        return this.SelectTemplateCore(item);
+    }
 }

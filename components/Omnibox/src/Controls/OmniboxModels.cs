@@ -45,10 +45,13 @@ public enum OmniboxSuggestionReason
 {
     /// <summary>The draft changed.</summary>
     Input,
+
     /// <summary>The editor opened. Text contains the initial draft.</summary>
     Opened,
+
     /// <summary>The active scope changed.</summary>
     ScopeChanged,
+
     /// <summary>A result action finished and the suggestions need refreshing.</summary>
     ActionCompleted,
 }
@@ -58,8 +61,10 @@ public enum OmniboxSuggestionIconColumnMode
 {
     /// <summary>Reserve space if any result in the current list has an icon, including results outside the viewport.</summary>
     Auto,
+
     /// <summary>Reserve space even when no result has an icon, keeping labels aligned as the query changes.</summary>
     Always,
+
     /// <summary>Hide suggestion icons and remove the space reserved for them.</summary>
     Never,
 }
@@ -82,13 +87,18 @@ public sealed record OmniboxSubmissionResult(bool Accepted, string? Text = null)
 
 /// <summary>Describes a selectable omnibox result.</summary>
 /// <param name="Label">The result's display label.</param>
-[WinRT.GeneratedBindableCustomProperty([nameof(Label), nameof(Text), nameof(Description), nameof(IconSource), nameof(Value), nameof(SecondaryText)], [])]
+[WinRT.GeneratedBindableCustomProperty(
+    [nameof(Label), nameof(Text), nameof(Description), nameof(IconSource), nameof(Value), nameof(SecondaryText)], [])]
 public sealed partial record OmniboxSuggestion(string Label)
 {
     internal OmniboxScope? Scope { get; init; }
+
     internal OmniboxSuggestion? FirstHiddenResult { get; init; }
+
     internal bool IsStatus { get; init; }
+
     internal string? StatusLabel { get; init; }
+
     internal string? AutomationLabel { get; init; }
 
     /// <summary>Gets the text to submit for this result, or null to use its label.</summary>
@@ -119,20 +129,15 @@ public sealed partial record OmniboxSuggestion(string Label)
     public object? CommandParameter { get; init; }
 
     /// <summary>Returns the display label.</summary>
-    public override string ToString() => this.Label;
+    public override string ToString()
+    {
+        return this.Label;
+    }
 }
 
 /// <summary>Describes a submission before the control commits text or invokes a command.</summary>
 public sealed partial class OmniboxQuerySubmittedEventArgs : EventArgs
 {
-    internal OmniboxQuerySubmittedEventArgs(OmniboxQuery query, OmniboxSuggestion? suggestion)
-    {
-        this.Query = query;
-        this.Suggestion = suggestion;
-        this.Text = suggestion?.Text ?? suggestion?.Label ?? query.Text;
-        this.UpdateText = suggestion?.Command is null;
-    }
-
     /// <summary>Gets the draft and active scope at submission time.</summary>
     public OmniboxQuery Query { get; }
 
@@ -147,4 +152,12 @@ public sealed partial class OmniboxQuerySubmittedEventArgs : EventArgs
 
     /// <summary>Gets or sets whether to keep the draft open and skip committing text and running the command.</summary>
     public bool Cancel { get; set; }
+
+    internal OmniboxQuerySubmittedEventArgs(OmniboxQuery query, OmniboxSuggestion? suggestion)
+    {
+        this.Query = query;
+        this.Suggestion = suggestion;
+        this.Text = suggestion?.Text ?? suggestion?.Label ?? query.Text;
+        this.UpdateText = suggestion?.Command is null;
+    }
 }

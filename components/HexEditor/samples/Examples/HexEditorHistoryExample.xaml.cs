@@ -50,13 +50,25 @@ public sealed partial class HexEditorHistoryExample : Page, IDisposable
         this.Editor.Document!.Replace(StatusOffset, remove: 5, insert: "FINAL"u8);
     }
 
-    private void OnUndo(object sender, RoutedEventArgs args) => this.Editor.Undo();
+    private void OnUndo(object sender, RoutedEventArgs args)
+    {
+        this.Editor.Undo();
+    }
 
-    private void OnRedo(object sender, RoutedEventArgs args) => this.Editor.Redo();
+    private void OnRedo(object sender, RoutedEventArgs args)
+    {
+        this.Editor.Redo();
+    }
 
-    private void OnReset(object sender, RoutedEventArgs args) => this.ResetDraft();
+    private void OnReset(object sender, RoutedEventArgs args)
+    {
+        this.ResetDraft();
+    }
 
-    private void OnDocumentChanged(object? sender, HexDocumentChangedEventArgs args) => this.UpdateHistory();
+    private void OnDocumentChanged(object? sender, HexDocumentChangedEventArgs args)
+    {
+        this.UpdateHistory();
+    }
 
     private void UpdateHistory()
     {

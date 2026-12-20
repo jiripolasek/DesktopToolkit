@@ -47,10 +47,12 @@ internal sealed class HexEditorBuffer
 
     public long LastPosition => this.CanResize ? this.Length : Math.Max(0, this.Length - 1);
 
-    public bool CanWriteByte(long offset) => this.CanWrite
-                                             && offset >= 0
-                                             && (offset < this.Length
-                                                 || (offset == this.Length && this.CanResize && this.GrowthAvailable > 0));
+    public bool CanWriteByte(long offset)
+    {
+        return this.CanWrite
+               && offset >= 0
+               && (offset < this.Length || (offset == this.Length && this.CanResize && this.GrowthAvailable > 0));
+    }
 
     public void Load(HexDocument? document)
     {
@@ -159,10 +161,12 @@ internal sealed class HexEditorBuffer
         return true;
     }
 
-    public bool CanReplayHistory(bool redo) => !this.IsReadOnly
-                                               && this.Document?.NextHistoryChange(redo) is { } change
-                                               && (change.Inserted == change.Removed
-                                                   || (this.CanResize && change.Inserted - change.Removed <= this.GrowthAvailable));
+    public bool CanReplayHistory(bool redo)
+    {
+        return !this.IsReadOnly
+               && this.Document?.NextHistoryChange(redo) is { } change
+               && (change.Inserted == change.Removed || (this.CanResize && change.Inserted - change.Removed <= this.GrowthAvailable));
+    }
 
     public bool ReplayHistory(bool redo)
     {
@@ -212,12 +216,19 @@ internal sealed class HexEditorBuffer
         return true;
     }
 
-    internal PasteTarget CapturePasteTarget() =>
-        new(this.Document, this.Document?.Revision ?? 0, this.Caret, this._anchor, this.HasSelection, this.LowNibble,
-            this.IsReadOnly, this.CanResize, this.MaxLength);
+    internal PasteTarget CapturePasteTarget()
+    {
+        return new(
+            this.Document, this.Document?.Revision ?? 0, this.Caret, this._anchor, this.HasSelection, this.LowNibble, this.IsReadOnly,
+            this.CanResize, this.MaxLength);
+    }
 
     public bool TryPaste(
-        string text, bool ascii, out PasteNotice? message, bool overwrite = false, HexPasteReader? readCustom = null,
+        string text,
+        bool ascii,
+        out PasteNotice? message,
+        bool overwrite = false,
+        HexPasteReader? readCustom = null,
         Func<bool>? canApply = null)
     {
         message = null;
@@ -227,7 +238,11 @@ internal sealed class HexEditorBuffer
         }
 
         var target = this.CapturePasteTarget();
-        bool TargetIsCurrent() => target == this.CapturePasteTarget() && (canApply?.Invoke() ?? true);
+
+        bool TargetIsCurrent()
+        {
+            return target == this.CapturePasteTarget() && (canApply?.Invoke() ?? true);
+        }
 
         var byteCount = ascii ? (text.AsSpan().ContainsAnyExceptInRange(' ', '~') ? 0 : text.Length) : CountHexBytes(text);
         if (ascii || byteCount > 0)
@@ -298,21 +313,6 @@ internal sealed class HexEditorBuffer
         return true;
     }
 
-    internal readonly record struct PasteTarget(
-        HexDocument? Document, long Revision, long Caret, long Anchor, bool HasSelection, bool LowNibble,
-        bool IsReadOnly, bool CanResize, long MaxLength);
-
-    internal enum PasteNoticeKind
-    {
-        PasteInvalidAscii,
-        PasteInvalidHex,
-        PasteBeyondEnd,
-        PasteMaximumLength,
-        PasteDecodeFailed,
-    }
-
-    internal readonly record struct PasteNotice(PasteNoticeKind Kind, int BytesPasted = 0, long MaximumLength = 0);
-
     private static int CountHexBytes(string text)
     {
         var digits = 0;
@@ -331,8 +331,10 @@ internal sealed class HexEditorBuffer
         return digits % 2 == 0 ? digits / 2 : 0;
     }
 
-    private static int HexDigit(char character) =>
-        char.IsAsciiDigit(character) ? character - '0' : char.ToUpperInvariant(character) - 'A' + 10;
+    private static int HexDigit(char character)
+    {
+        return char.IsAsciiDigit(character) ? character - '0' : char.ToUpperInvariant(character) - 'A' + 10;
+    }
 
     private static void DecodeHex(string text, Span<byte> bytes)
     {
@@ -353,4 +355,26 @@ internal sealed class HexEditorBuffer
             bytes[i] = (byte)((NextDigit() << 4) | NextDigit());
         }
     }
+
+    internal readonly record struct PasteTarget(
+        HexDocument? Document,
+        long Revision,
+        long Caret,
+        long Anchor,
+        bool HasSelection,
+        bool LowNibble,
+        bool IsReadOnly,
+        bool CanResize,
+        long MaxLength);
+
+    internal enum PasteNoticeKind
+    {
+        PasteInvalidAscii,
+        PasteInvalidHex,
+        PasteBeyondEnd,
+        PasteMaximumLength,
+        PasteDecodeFailed,
+    }
+
+    internal readonly record struct PasteNotice(PasteNoticeKind Kind, int BytesPasted = 0, long MaximumLength = 0);
 }

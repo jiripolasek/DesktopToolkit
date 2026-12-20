@@ -19,7 +19,9 @@ public sealed partial class MarkdownEditor
 
     private void UpdateInlineHint(CanvasMarkup mark)
     {
-        if (this._pointer is not null || this._openMenus.Count > 0 || !this.IsLoaded
+        if (this._pointer is not null
+            || this._openMenus.Count > 0
+            || !this.IsLoaded
             || mark.Hint(this.Configuration) is not { Length: > 0 } text)
         {
             this.HideInlineHint();
@@ -46,8 +48,12 @@ public sealed partial class MarkdownEditor
     private void ShowInlineHint(object? sender, object args)
     {
         this._hintDelay!.Stop();
-        if (this._hintTarget is not { } target || this._mouseViewport is not { } point
-            || !this.IsLoaded || this._pointer is not null || this._openMenus.Count > 0 || !this.InViewport(point))
+        if (this._hintTarget is not { } target
+            || this._mouseViewport is not { } point
+            || !this.IsLoaded
+            || this._pointer is not null
+            || this._openMenus.Count > 0
+            || !this.InViewport(point))
         {
             return;
         }

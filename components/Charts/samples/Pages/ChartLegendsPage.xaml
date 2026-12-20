@@ -7,8 +7,7 @@
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
     <sample:GalleryPageLayout>
         <sample:GalleryPageLayout.Header>
-            <demo:SamplePageHeader
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartLegendsPage" />
+            <demo:SamplePageHeader x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartLegendsPage" />
         </sample:GalleryPageLayout.Header>
         <StackPanel Spacing="24">
 
@@ -16,13 +15,13 @@
                 <charts:LineChart
                     x:Name="ThroughputChart"
                     Height="245"
-                    LegendTapAction="ToggleVisibility"
+                    AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionThroughput')}"
+                    Data="{x:Bind ThroughputData}"
                     LegendHoverEffect="DimOthers"
                     LegendLayout="{x:Bind GetLegendLayout(BuiltInLayout.SelectedIndex), Mode=OneWay}"
                     LegendPlacement="Bottom"
+                    LegendTapAction="ToggleVisibility"
                     LegendValueMode="Value"
-                    AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionThroughput')}"
-                    Data="{x:Bind ThroughputData}"
                     ShowLegend="True"
                     ValueFormat="0' req/s'" />
                 <sample:ExampleCard.SampleControls>
@@ -50,21 +49,23 @@
                             <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionWrap')}" />
                             <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionColumn')}" />
                         </ComboBox>
-                        <ComboBox x:Name="LegendAction" Header="{x:Bind demo:ChartStrings.Get('OptionTapItem')}" SelectedIndex="0"
-                                  HorizontalAlignment="Stretch" SelectionChanged="OnLegendAction">
+                        <ComboBox
+                            x:Name="LegendAction"
+                            HorizontalAlignment="Stretch"
+                            Header="{x:Bind demo:ChartStrings.Get('OptionTapItem')}"
+                            SelectedIndex="0"
+                            SelectionChanged="OnLegendAction">
                             <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionToggle')}" />
                             <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionSelectSeries')}" />
                             <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionIsolateSeries')}" />
                             <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionNone')}" />
                         </ComboBox>
-                        <Button Content="{x:Bind demo:ChartStrings.Get('OptionShowAll')}" Click="OnShowAll" />
+                        <Button Click="OnShowAll" Content="{x:Bind demo:ChartStrings.Get('OptionShowAll')}" />
                     </StackPanel>
                 </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>
 
-            <sample:ExampleCard
-                x:Name="DetachedExample"
-                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartLegendsDetachedExample">
+            <sample:ExampleCard x:Name="DetachedExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartLegendsDetachedExample">
                 <Grid
                     x:Name="StorageLayout"
                     ColumnDefinitions="Auto,*,Auto"
@@ -74,10 +75,10 @@
                         x:Name="StorageChart"
                         Grid.Column="1"
                         Height="220"
+                        AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionStorage')}"
                         LegendHoverEffect="DimOthers"
                         LegendLayout="{x:Bind GetLegendLayout(DetachedLayout.SelectedIndex), Mode=OneWay}"
                         LegendValueMode="Value"
-                        AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionStorage')}"
                         ShowLegend="False"
                         ValueFormat="0' GB'" />
                     <Border

@@ -23,7 +23,8 @@ internal sealed class LineChartOverviewPresenter
 {
     private static readonly DependencyProperty[] PreviewProperties =
     [
-        LineChart.DataProperty, LineChart.ModeProperty, ChartPalette.ColorsProperty, ChartPalette.AppearanceProperty, ChartSelection.RevisionProperty,
+        LineChart.DataProperty, LineChart.ModeProperty, ChartPalette.ColorsProperty, ChartPalette.AppearanceProperty,
+        ChartSelection.RevisionProperty,
     ];
 
     private readonly LineChartOverview _owner;
@@ -413,7 +414,10 @@ internal sealed class LineChartOverviewPresenter
         this.RefreshWindow();
     }
 
-    private void OnOverviewChanged(object? sender, EventArgs e) => this.Render();
+    private void OnOverviewChanged(object? sender, EventArgs e)
+    {
+        this.Render();
+    }
 
     private void OnNavigationExtentChanged(object? sender, EventArgs e)
     {

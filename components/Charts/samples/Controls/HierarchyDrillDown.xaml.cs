@@ -99,7 +99,10 @@ public sealed partial class HierarchyDrillDown : UserControl
         this.UpdateHint();
     }
 
-    private void OnSelectionChanged(object? sender, ChartSelectionChangedEventArgs args) => this.UpdateHint();
+    private void OnSelectionChanged(object? sender, ChartSelectionChangedEventArgs args)
+    {
+        this.UpdateHint();
+    }
 
     private void UpdateHint()
     {
@@ -110,13 +113,14 @@ public sealed partial class HierarchyDrillDown : UserControl
 
         var root = this._data.FindNode(this._path[^1])!;
         var item = chart.SelectedItem;
-        var node = item?.Point?.Key is { } key ? this._data.FindNode(key)
-            : item?.SeriesIndex is int index ? root.Children.ElementAtOrDefault(index) : null;
+        var node = item?.Point?.Key is { } key ? this._data.FindNode(key) :
+            item?.SeriesIndex is int index ? root.Children.ElementAtOrDefault(index) : null;
         var path = new List<string> { this._data.Root.Key };
         if (node is not null && FindRoute(this._data.Root, node.Key, path))
         {
             var labels = path.Select(part => this._data.FindNode(part)!.Label);
-            this.FolderHint.Text = $"{string.Join(" / ", labels)}  -  {node.Value:0.#} GB  ({ChartStrings.Format("OptionShare", (node.Value / root.Value).ToString("P0"))})";
+            this.FolderHint.Text
+                = $"{string.Join(" / ", labels)}  -  {node.Value:0.#} GB  ({ChartStrings.Format("OptionShare", (node.Value / root.Value).ToString("P0"))})";
             return;
         }
 

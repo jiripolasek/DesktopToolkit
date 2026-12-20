@@ -2,10 +2,10 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
-using System.Collections.ObjectModel;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
@@ -27,7 +27,8 @@ public sealed partial class FunnelSeries : DependencyObject, IInlineChartElement
 
     /// <summary>Identifies the <see cref="Appearance"/> dependency property.</summary>
     public static readonly DependencyProperty AppearanceProperty = DependencyProperty.Register(
-        nameof(Appearance), typeof(ChartAppearance), typeof(FunnelSeries), new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
+        nameof(Appearance), typeof(ChartAppearance), typeof(FunnelSeries),
+        new PropertyMetadata(null, IInlineChartElement.OnAppearanceChanged));
 
     /// <summary>Gets the stages in declaration order. This is the default XAML content.</summary>
     public ObservableCollection<FunnelStage> Stages { get; } = new InlineChartCollection<FunnelStage>();
@@ -37,13 +38,6 @@ public sealed partial class FunnelSeries : DependencyObject, IInlineChartElement
     {
         get => (string?)this.GetValue(TitleProperty);
         set => this.SetValue(TitleProperty, value);
-    }
-
-    /// <summary>Gets or sets the stable key.</summary>
-    public string? Key
-    {
-        get => (string?)this.GetValue(KeyProperty);
-        set => this.SetValue(KeyProperty, value);
     }
 
     /// <summary>Gets or sets the WinUI fill brush.</summary>
@@ -61,7 +55,17 @@ public sealed partial class FunnelSeries : DependencyObject, IInlineChartElement
         set => this.SetValue(AppearanceProperty, value);
     }
 
-    void IInlineChartElement.ObserveChildren(InlineChartSource source) => source.Observe(this.Stages);
+    /// <summary>Gets or sets the stable key.</summary>
+    public string? Key
+    {
+        get => (string?)this.GetValue(KeyProperty);
+        set => this.SetValue(KeyProperty, value);
+    }
+
+    void IInlineChartElement.ObserveChildren(InlineChartSource source)
+    {
+        source.Observe(this.Stages);
+    }
 
     Action<InlineChange>? IInlineChartElement.Changed { get; set; }
 }
