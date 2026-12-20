@@ -56,11 +56,14 @@ internal sealed class InlineChartCollection<T> : ObservableCollection<T> where T
     }
 }
 
-// Subscribe only while the chart is displaying inline data.
+// Live columns also need to be ready for producers before the chart loads.
 internal sealed class InlineChartSource
 {
     private readonly FrameworkElement _owner;
     private readonly Action<InlineChange> _refresh;
+    private readonly bool _liveColumns;
+    private readonly Action<InlineChange> _elementChanged;
+    private readonly NotifyCollectionChangedEventHandler _structureChanged;
     private readonly List<INotifyCollectionChanged> _collections = [];
     private readonly HashSet<IInlineChartElement> _elements = new(ReferenceEqualityComparer.Instance);
     private readonly List<(IInlineChartElement Element, object? Identity, int Parent)> _order = [];
@@ -69,13 +72,36 @@ internal sealed class InlineChartSource
     private bool _queued;
     private InlineChange? _pending;
 
-    internal InlineChartSource(FrameworkElement owner, bool enabled, Action<InlineChange> refresh, bool usesPalette = false)
+    internal InlineChartSource(FrameworkElement owner, bool enabled, Action<InlineChange> refresh,
+        bool usesPalette = false, bool liveColumns = false)
     {
         this._owner = owner;
         this._refresh = refresh;
         this._enabled = enabled;
+        this._liveColumns = liveColumns;
         owner.Loaded += this.OnLoaded;
-        owner.Unloaded += this.OnUnloaded;
+        if (liveColumns)
+        {
+            // A trace retained by the app must not keep an unloaded graph alive.
+            var weak = new WeakReference<InlineChartSource>(this);
+            void Publish(InlineChange change)
+            {
+                if (weak.TryGetTarget(out var source) && source._enabled)
+                {
+                    source.ApplyChange(change);
+                }
+            }
+
+            this._elementChanged = Publish;
+            this._structureChanged = (_, _) => Publish(InlineChange.Structure);
+        }
+        else
+        {
+            this._elementChanged = this.QueueRefresh;
+            this._structureChanged = (_, _) => this.QueueRefresh(InlineChange.Structure);
+            owner.Unloaded += this.OnUnloaded;
+        }
+
         if (usesPalette)
         {
             owner.ActualThemeChanged += (_, _) => this.RefreshPalette();
@@ -117,7 +143,7 @@ internal sealed class InlineChartSource
     {
         var collection = new InlineChartCollection<T>();
         this._observeRoots += () => this.Observe(collection);
-        if (this._enabled && this._owner.IsLoaded)
+        if (this._enabled && (this._liveColumns || this._owner.IsLoaded))
         {
             this.Observe(collection);
         }
@@ -129,41 +155,13 @@ internal sealed class InlineChartSource
     {
         this.StopObserving();
         this._enabled = enabled;
-        if (enabled && this._owner.IsLoaded)
+        if (enabled && (this._liveColumns || this._owner.IsLoaded))
         {
             this._observeRoots?.Invoke();
         }
     }
 
-    // A live producer may append its first sample before Loaded or before the queued refresh.
-    internal void FlushColumns()
-    {
-        if (!this._enabled)
-        {
-            return;
-        }
-
-        if (this._owner.IsLoaded)
-        {
-            if (this._collections.Count == 0)
-            {
-                this.Reload();
-            }
-            else if (this._pending is not null)
-            {
-                this.Refresh();
-            }
-
-            return;
-        }
-
-        this.Reload();
-        this.StopObserving(keepOrder: true);
-    }
-
-    private void OnLoaded(object sender, RoutedEventArgs args) => this.Reload();
-
-    private void Reload()
+    private void OnLoaded(object sender, RoutedEventArgs args)
     {
         if (!this._enabled)
         {
@@ -191,13 +189,13 @@ internal sealed class InlineChartSource
     {
         var parent = this._collections.Count;
         this._collections.Add(collection);
-        collection.CollectionChanged += this.OnStructureChanged;
+        collection.CollectionChanged += this._structureChanged;
         foreach (var item in collection)
         {
             this._order.Add((item, item.Identity, parent));
             if (this._elements.Add(item))
             {
-                item.Changed += this.QueueRefresh;
+                item.Changed += this._elementChanged;
                 item.ObserveChildren(this);
             }
         }
@@ -208,12 +206,12 @@ internal sealed class InlineChartSource
         this._pending = null;
         foreach (var collection in this._collections)
         {
-            collection.CollectionChanged -= this.OnStructureChanged;
+            collection.CollectionChanged -= this._structureChanged;
         }
 
         foreach (var item in this._elements)
         {
-            item.Changed -= this.QueueRefresh;
+            item.Changed -= this._elementChanged;
         }
 
         this._collections.Clear();
@@ -223,9 +221,6 @@ internal sealed class InlineChartSource
             this._order.Clear();
         }
     }
-
-    private void OnStructureChanged(object? sender, NotifyCollectionChangedEventArgs args) =>
-        this.QueueRefresh(InlineChange.Structure);
 
     private void QueueRefresh(InlineChange change)
     {
@@ -249,6 +244,11 @@ internal sealed class InlineChartSource
         }
 
         this._pending = null;
+        this.ApplyChange(change);
+    }
+
+    private void ApplyChange(InlineChange change)
+    {
         if (change == InlineChange.Structure)
         {
             this.StopObserving();

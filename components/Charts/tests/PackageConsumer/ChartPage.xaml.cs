@@ -67,6 +67,12 @@ public sealed partial class ChartPage : Page
         }
     }
 
+    internal Task AppendBeforeLoadAsync()
+    {
+        var graph = InlineHistory;
+        return Task.Run(() => graph.AppendSample(12));
+    }
+
     private async Task VerifyDataLabelsAsync()
     {
         await WaitForAsync(() => InlineBars.ValueAxisDefinition is { Maximum: 18, GridLineVisibility: ChartGridLineVisibility.Collapsed }
@@ -125,6 +131,20 @@ public sealed partial class ChartPage : Page
         labels.Mode = ChartLabelMode.Value;
         await WaitForAsync(() => HasLabel(InlineMeter));
         await WaitForAsync(() => HasLabel(InlineGauge) && HasLabel(InlineTree) && HasLabel(InlineIcicle) && HasLabel(InlineSunburst));
+        if (!new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            labels.ContrastMode = ChartLabelContrastMode.Light;
+            foreach (var owner in new Control[] { InlineGauge, InlineTree, InlineIcicle })
+            {
+                var label = FindDescendant<TextBlock>(owner, item => item.Text.EndsWith(" units", StringComparison.Ordinal));
+                if (label?.Foreground is not SolidColorBrush brush || brush.Color != Microsoft.UI.Colors.White)
+                {
+                    throw new InvalidOperationException($"The {owner.Name} label did not use the requested light text.");
+                }
+            }
+
+            labels.ContrastMode = ChartLabelContrastMode.Auto;
+        }
     }
 
     internal async Task VerifyAsync()

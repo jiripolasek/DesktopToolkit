@@ -10,6 +10,8 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
+using Windows.UI;
+using Windows.UI.ViewManagement;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
@@ -154,6 +156,7 @@ public sealed partial class RadialGauge : ChartRangeBase
     public static readonly DependencyProperty ValueFormatProperty = DependencyProperty.Register(
         nameof(ValueFormat), typeof(string), typeof(RadialGauge), new PropertyMetadata(DefaultValueFormat, OnFormatChanged));
 
+    private readonly AccessibilitySettings _accessibility = new();
     private IReadOnlyList<RadialGaugeBand> _bands = [];
     private RadialGaugePresenter? _presenter;
     private TextBlock? _valueLabel;
@@ -280,6 +283,13 @@ public sealed partial class RadialGauge : ChartRangeBase
     {
         this.DefaultStyleKey = typeof(RadialGauge);
         WinUIResourceStrings.ObserveChanges(this, this.UpdateLabels);
+        var colors = new UISettings();
+        var dispatcher = this.DispatcherQueue;
+        void OnColorsChanged(UISettings sender, object args) => dispatcher.TryEnqueue(this.RefreshLabelContrast);
+        ElementLifetime.Observe(this,
+            () => colors.ColorValuesChanged += OnColorsChanged,
+            () => colors.ColorValuesChanged -= OnColorsChanged,
+            this.RefreshLabelContrast);
         this.ActualThemeChanged += (_, _) => this._presenter?.Render();
         ChartPalette.RegisterCallbacks(this, (_, _) => this._presenter?.Render(), (_, _) =>
         {
@@ -289,6 +299,14 @@ public sealed partial class RadialGauge : ChartRangeBase
         });
         this.RegisterPropertyChangedCallback(FontSizeProperty, (_, _) => this.UpdateLabels());
         this.RegisterPropertyChangedCallback(ForegroundProperty, (_, _) => this._presenter?.Render());
+    }
+
+    private void RefreshLabelContrast()
+    {
+        if (this.IsLoaded && this.DataLabel?.TextColor is not null)
+        {
+            this.UpdateLabels();
+        }
     }
 
     /// <summary>
@@ -357,7 +375,7 @@ public sealed partial class RadialGauge : ChartRangeBase
         {
             this._presenter = new RadialGaugePresenter(
                 this, plot, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup,
-                this.GetTemplateChild(LabelsPartName) as FrameworkElement);
+                this.GetTemplateChild(LabelsPartName) as FrameworkElement, this._accessibility);
             this._presenter.Render();
         }
 
@@ -464,7 +482,8 @@ public sealed partial class RadialGauge : ChartRangeBase
             else
             {
                 this.ApplyValueLabelOverride(this._valueLabel, labels.Size(this),
-                    string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible);
+                    string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible,
+                    this._accessibility.HighContrast ? null : labels.TextColor);
             }
         }
 
@@ -501,16 +520,16 @@ public sealed partial class RadialGauge : ChartRangeBase
         this._valueLabelOverride = null;
     }
 
-    private void ApplyValueLabelOverride(TextBlock label, double size, Visibility visibility)
+    private void ApplyValueLabelOverride(TextBlock label, double size, Visibility visibility, Color? color)
     {
-        if (this._valueLabelOverride is not null && label.FontSize == size && label.Visibility == visibility)
+        if (this._valueLabelOverride is { } current && current.TextColor == color && label.FontSize == size && label.Visibility == visibility)
         {
             return;
         }
 
         // A zero-duration storyboard overrides the template without replacing its bindings or theme resources.
         this.ClearValueLabelOverride();
-        this._valueLabelOverride = new LabelOverride(label, visibility, size);
+        this._valueLabelOverride = new LabelOverride(label, visibility, size, color);
     }
 
     // WinUI can replace a held animation value when a template binding updates.
@@ -520,11 +539,15 @@ public sealed partial class RadialGauge : ChartRangeBase
         private readonly Storyboard _storyboard = new();
         private readonly Visibility _visibility;
         private readonly double? _size;
+        private readonly SolidColorBrush? _foreground;
         private readonly long _visibilityToken;
         private readonly long? _fontToken;
+        private readonly long? _foregroundToken;
         private bool _applying;
 
-        internal LabelOverride(TextBlock label, Visibility visibility, double? size = null)
+        internal Color? TextColor => this._foreground?.Color;
+
+        internal LabelOverride(TextBlock label, Visibility visibility, double? size = null, Color? color = null)
         {
             this._label = label;
             this._visibility = visibility;
@@ -537,11 +560,22 @@ public sealed partial class RadialGauge : ChartRangeBase
                 this._storyboard.Children.Add(font);
             }
 
-            var display = new ObjectAnimationUsingKeyFrames { Duration = TimeSpan.Zero, EnableDependentAnimation = true };
-            display.KeyFrames.Add(new DiscreteObjectKeyFrame { KeyTime = TimeSpan.Zero, Value = visibility });
-            Storyboard.SetTarget(display, label);
-            Storyboard.SetTargetProperty(display, nameof(TextBlock.Visibility));
-            this._storyboard.Children.Add(display);
+            void Override(string property, object value)
+            {
+                var animation = new ObjectAnimationUsingKeyFrames { Duration = TimeSpan.Zero, EnableDependentAnimation = true };
+                animation.KeyFrames.Add(new DiscreteObjectKeyFrame { KeyTime = TimeSpan.Zero, Value = value });
+                Storyboard.SetTarget(animation, label);
+                Storyboard.SetTargetProperty(animation, property);
+                this._storyboard.Children.Add(animation);
+            }
+
+            Override(nameof(TextBlock.Visibility), visibility);
+            if (color is { } textColor)
+            {
+                this._foreground = new SolidColorBrush(textColor);
+                Override(nameof(TextBlock.Foreground), this._foreground);
+            }
+
             this.Apply();
 
             var weak = new WeakReference<LabelOverride>(this);
@@ -558,10 +592,16 @@ public sealed partial class RadialGauge : ChartRangeBase
             {
                 this._fontToken = label.RegisterPropertyChangedCallback(TextBlock.FontSizeProperty, Restore);
             }
+
+            if (color.HasValue)
+            {
+                this._foregroundToken = label.RegisterPropertyChangedCallback(TextBlock.ForegroundProperty, Restore);
+            }
         }
 
         private bool IsApplied() => this._label.Visibility == this._visibility
-            && (!this._size.HasValue || this._label.FontSize == this._size);
+            && (!this._size.HasValue || this._label.FontSize == this._size)
+            && (this._foreground is null || this._label.Foreground == this._foreground);
 
         private void Apply()
         {
@@ -583,6 +623,11 @@ public sealed partial class RadialGauge : ChartRangeBase
             if (this._fontToken is long token)
             {
                 this._label.UnregisterPropertyChangedCallback(TextBlock.FontSizeProperty, token);
+            }
+
+            if (this._foregroundToken is long foregroundToken)
+            {
+                this._label.UnregisterPropertyChangedCallback(TextBlock.ForegroundProperty, foregroundToken);
             }
 
             this._storyboard.Stop();

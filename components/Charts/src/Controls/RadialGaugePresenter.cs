@@ -31,7 +31,7 @@ internal sealed class RadialGaugePresenter
     private readonly List<Path> _bands = [];
     private readonly List<BandMark> _bandMarks = [];
     private readonly ChartInspectorPresenter _inspector;
-    private readonly AccessibilitySettings _accessibility = new();
+    private readonly AccessibilitySettings _accessibility;
     private SolidColorBrush? _activeBandBrush;
     private Point _center;
     private double _radius;
@@ -44,9 +44,10 @@ internal sealed class RadialGaugePresenter
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(TranslateTransform))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
-    public RadialGaugePresenter(RadialGauge owner, Canvas plot, Popup? popup, FrameworkElement? labels)
+    public RadialGaugePresenter(RadialGauge owner, Canvas plot, Popup? popup, FrameworkElement? labels, AccessibilitySettings accessibility)
     {
         this._owner = owner;
+        this._accessibility = accessibility;
         this._plot = plot;
         if (labels?.RenderTransform is TranslateTransform offset)
         {

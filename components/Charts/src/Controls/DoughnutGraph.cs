@@ -475,7 +475,7 @@ public sealed partial class DoughnutGraph : LegendChartBase
             }
         }
 
-        if (change != InlineChange.Appearance)
+        if (change != InlineChange.Appearance || (previous is null) != (data is null))
         {
             ChartSelection.OnDataChanged(chart, previous, data, preserveIndices: change != InlineChange.Structure);
         }

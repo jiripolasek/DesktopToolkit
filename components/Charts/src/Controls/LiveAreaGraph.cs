@@ -692,9 +692,9 @@ public sealed partial class LiveAreaGraph : ChartBase
     }
 
     /// <summary>
-    /// Appends one timestamped value for every configured series. This method is safe to
-    /// call from a producer thread; sample updates and rendering synchronize through a short lock.
+    /// Appends one value per configured series using the graph clock.
     /// </summary>
+    /// <remarks>A producer thread can append before Loaded once the UI thread has configured the series.</remarks>
     public void AppendSample(params double[] values)
     {
         this.AppendSample(this._clock.Now, values);
@@ -703,14 +703,10 @@ public sealed partial class LiveAreaGraph : ChartBase
     /// <summary>
     /// Appends one timestamped value for every configured series.
     /// </summary>
+    /// <remarks>A producer thread can append before Loaded once the UI thread has configured the series.</remarks>
     public void AppendSample(DateTimeOffset timestamp, params double[] values)
     {
         ArgumentNullException.ThrowIfNull(values);
-        if (Environment.CurrentManagedThreadId == this._ownerThread)
-        {
-            this._inline?.FlushColumns();
-        }
-
         lock (this._syncRoot)
         {
             if (this._isPaused)

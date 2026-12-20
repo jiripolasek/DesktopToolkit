@@ -13,8 +13,10 @@ public sealed partial class LiveAreaGraph
     private ObservableCollection<LiveSeries>? _inlineTraces;
 
     /// <summary>Gets the inline traces used when SeriesSource is null. This is the default XAML content.</summary>
+    /// <remarks>Configure traces on the UI thread before starting a producer. The columns are available before Loaded.</remarks>
     public ObservableCollection<LiveSeries> Traces =>
-        this._inlineTraces ??= (this._inline ??= new(this, this.SeriesSource is null, this.RefreshInline, usesPalette: true)).Create<LiveSeries>();
+        this._inlineTraces ??= (this._inline ??= new(this, this.SeriesSource is null, this.RefreshInline,
+            usesPalette: true, liveColumns: true)).Create<LiveSeries>();
 
     private void RefreshInline(InlineChange change)
     {
@@ -25,7 +27,7 @@ public sealed partial class LiveAreaGraph
     private void UpdateSource()
     {
         this._inline?.SetEnabled(this.SeriesSource is null);
-        this._inlineData = this._inline is not null && this.SeriesSource is null && this.IsLoaded
+        this._inlineData = this._inline is not null && this.SeriesSource is null
             ? InlineChartSource.Snapshot(this.CreateSnapshot) : null;
         this.ApplySeriesSource(this.SeriesSource ?? this._inlineData);
     }

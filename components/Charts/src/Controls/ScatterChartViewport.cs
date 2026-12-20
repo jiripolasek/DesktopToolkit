@@ -194,12 +194,41 @@ public sealed partial class ScatterChart
                 return (minimum.Value, maximum.Value);
             }
 
-            var first = scale.Normalize(minimum ?? scale.Minimum);
-            var last = scale.Normalize(maximum ?? scale.Maximum);
-            var span = last - first;
-            var size = Math.Min(1, span / factor);
-            var start = Math.Clamp(first + (span - size) * anchor + span * shift, 0, 1 - size);
-            return (scale.Interpolate(start), scale.Interpolate(start + size));
+            // Measure the requested window before clipping it, halving only ranges that overflow.
+            var first = minimum ?? scale.Minimum;
+            var last = maximum ?? scale.Maximum;
+            var divisor = double.IsFinite(last - first) && double.IsFinite(scale.Maximum - scale.Minimum) ? 1d : 2d;
+            var lower = scale.Minimum / divisor;
+            var upper = scale.Maximum / divisor;
+            var start = first / divisor;
+            var end = last / divisor;
+            var span = end - start;
+            var size = span / factor;
+            if (size >= upper - lower)
+            {
+                return (scale.Minimum, scale.Maximum);
+            }
+
+            if (factor == 1)
+            {
+                start = Math.FusedMultiplyAdd(span, shift, start);
+                end = Math.FusedMultiplyAdd(span, shift, end);
+            }
+            else
+            {
+                var pivot = ChartScale.Interpolate(start, end, anchor);
+                start = pivot - size * anchor;
+                end = pivot + size * (1 - anchor);
+            }
+
+            if (start < lower)
+            {
+                return (scale.Minimum, (lower + size) * divisor);
+            }
+
+            return end > upper
+                ? ((upper - size) * divisor, scale.Maximum)
+                : (start * divisor, end * divisor);
         }
     }
 

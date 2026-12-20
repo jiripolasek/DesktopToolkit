@@ -139,20 +139,22 @@ after the chart recovers.
 ```
 
 Update inline properties and collections on the UI thread. Changes are batched
-on the dispatcher. Use stable keys for selection or drill-down across data
-replacements. A non-null `Data`, `BandsSource` or `SeriesSource` overrides the
-corresponding inline collection. Clearing the source restores the latest
-inline definitions. The public source property stays null during inline use.
+on the dispatcher except for live graph traces. Use stable keys for selection
+or drill-down across data replacements. A non-null `Data`, `BandsSource` or
+`SeriesSource` overrides the corresponding inline collection. Clearing the
+source restores the latest inline definitions. The public source property
+stays null during inline use.
 
 Use unique titles for named series. Supply nonnegative finite contributions
 for flows, slices, segments and hierarchy leaves. If bindings temporarily
 produce an invalid snapshot, such as a link with no target or overlapping
 thresholds, the chart clears that snapshot and retries on the next change.
 
-For a live graph, configure traces before starting a background producer.
-The UI thread can append immediately after `InitializeComponent`. Wait for
-the chart to load before starting a worker. Changing the inline column
-structure clears history so a sample cannot move to another trace.
+Configure `LiveAreaGraph.Traces` on the UI thread before starting a producer.
+Once the traces are configured, a worker can call `AppendSample` before
+`Loaded`, including from a task started in `OnNavigatedTo`. Coordinate column
+changes with the producer. Changing the inline column structure clears
+history so a sample cannot move to another trace.
 Keep using `AddSeries` and `SetValues` for programmatically configured meters
 and doughnuts. With inline content, bind each segment or slice instead.
 
@@ -2064,9 +2066,9 @@ Bind `LiveAreaGraph.SeriesSource` to a `LiveGraphSeriesCollection` to define
 the sample columns from a view model. Replace the snapshot on the UI thread.
 Keep names, keys and order unchanged to restyle existing history. Changing
 any of them clears history. Coordinate changes with the producer so its next
-sample uses the new column order. Clearing `SeriesSource` returns to
-imperative `AddSeries` setup. `AppendSample` works on a producer thread with
-either setup.
+sample uses the new column order. Clearing `SeriesSource` restores inline
+`Traces` if present or lets you configure columns with `AddSeries`.
+`AppendSample` works on a producer thread with all three setups.
 
 ```xml
 <charts:LiveAreaGraph x:Name="Graph"

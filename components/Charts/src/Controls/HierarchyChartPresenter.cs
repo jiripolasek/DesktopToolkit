@@ -110,6 +110,7 @@ internal sealed class HierarchyChartPresenter
         var selection = ChartSelection.SelectionBrush(this._owner, highContrast);
         var valueOpacity = highContrast ? 1 : this._treemap?.EffectiveValueLabelOpacity ?? 1;
         var labels = this._owner.DataLabel;
+        var fixedText = !highContrast && labels?.TextColor is { } color ? new SolidColorBrush(color) : text;
         var mode = ChartLabel.AutomaticMode(labels, ChartLabelMode.LabelAndValue);
         var showValues = mode == ChartLabelMode.LabelAndValue && valueOpacity > 0;
         var surface = highContrast ? this.SystemBrush(UIElementType.Window) : new SolidColorBrush(HierarchyChartPalette.Surface(theme));
@@ -165,7 +166,7 @@ internal sealed class HierarchyChartPresenter
             var firstVisual = this._plot.Children.Count;
             style.OutlinePen?.ApplyPattern(block);
             this.Place(block, tile.Bounds);
-            var labelBrush = labels is { ContrastMode: not ChartLabelContrastMode.Auto } ? text : tileBrushes.Text;
+            var labelBrush = labels is { ContrastMode: not ChartLabelContrastMode.Auto } ? fixedText : tileBrushes.Text;
             if (marks is not null && labels is not null)
             {
                 var area = tile.Bounds;

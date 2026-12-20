@@ -88,7 +88,10 @@ internal static partial class PackageSmokeTests
             await VerifyInlineBarsAsync((Grid)root);
             await VerifyInlineLinesAsync((Grid)root);
             await VerifyInlineScatterAsync((Grid)root);
+            await VerifyInlineDoughnutAsync((Grid)root);
+            await VerifyInlineLiveGraphAsync((Grid)root);
             await VerifyInlineFamiliesAsync((Grid)root);
+            await VerifyHierarchyLabelContrastAsync((Grid)root);
             await VerifySankeyInteractionsAsync((Grid)root);
             await VerifyInteractiveRefreshAsync((Grid)root);
             await VerifySourceHoverRefreshAsync((Grid)root);
@@ -1985,12 +1988,15 @@ internal static partial class PackageSmokeTests
     private static void VerifyReferenceLineOptions()
     {
         var references = new[] { new ChartReferenceLine(80, "Budget") };
+        var bands = new[] { new ChartReferenceBand(10, 30) };
         var axis = new ChartAxisOptions { ReferenceLines = references };
-        var marks = new ChartAxisReferences(references, [new ChartReferenceBand(10, 30)]);
+        var marks = new ChartAxisReferences(references, bands);
         references[0] = new ChartReferenceLine(20);
-        Assert(marks.Lines.Single().Value == 80 && marks.Bands.Count == 1,
+        bands[0] = new ChartReferenceBand(40, 60);
+        Assert(marks.Lines.Single().Value == 80 && marks.Bands is [{ Start.Value: 10, End.Value: 30 }],
             "A bindable axis reference snapshot copies the source collections");
-        Throws<ArgumentException>(() => new ChartAxisReferences([null!]), "Null axis references are rejected");
+        Throws<ArgumentException>(() => new ChartAxisReferences((ChartReferenceLine[])[null!]), "Null axis reference lines are rejected");
+        Throws<ArgumentException>(() => new ChartAxisReferences(bands: (ChartReferenceBand[])[null!]), "Null axis reference bands are rejected");
         Assert(
             axis.ReferenceLines.Single() is { Value: 80, Label: "Budget", Pen: null, StrokeThickness: 1 },
             "Reference lines are copied into axis options with a dashed stroke by default");
@@ -3270,6 +3276,45 @@ internal static partial class PackageSmokeTests
             () => new HierarchyChartNode(
                 "overflow", "Overflow", new HierarchyChartNode("first", "First", double.MaxValue),
                 new HierarchyChartNode("second", "Second", double.MaxValue)), "Hierarchy branch totals must be finite");
+    }
+
+    private static async Task VerifyHierarchyLabelContrastAsync(Grid host)
+    {
+        var leaf = new HierarchyChartNode("leaf", "Leaf", 8);
+        var branch = new HierarchyChartNode("branch", "Branch", leaf);
+        var data = new HierarchyChartData(new HierarchyChartNode("root", "Root", branch));
+        var highContrast = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast;
+        var windowText = new Windows.UI.ViewManagement.UISettings().UIElementColor(Windows.UI.ViewManagement.UIElementType.WindowText);
+        foreach (var chart in new HierarchyChartBase[] { new TreemapChart { Data = data }, new IcicleChart { Data = data } })
+        {
+            chart.Width = 360;
+            chart.Height = 300;
+            chart.Foreground = new SolidColorBrush(Microsoft.UI.Colors.Red);
+            chart.DataLabel = new ChartLabel { Mode = ChartLabelMode.LabelAndValue };
+            host.Children.Add(chart);
+            try
+            {
+                await WaitForAsync(() => chart.IsLoaded && Descendants(chart).OfType<TextBlock>().Any(label => label.Text == "Leaf"));
+                var plot = Descendants(chart).OfType<Canvas>().Single(canvas => canvas.Name == "PART_Plot");
+                foreach (var (mode, color) in new[]
+                {
+                    (ChartLabelContrastMode.Light, Microsoft.UI.Colors.White),
+                    (ChartLabelContrastMode.Dark, Microsoft.UI.Colors.Black),
+                    (ChartLabelContrastMode.Foreground, Microsoft.UI.Colors.Red),
+                })
+                {
+                    chart.DataLabel.ContrastMode = mode;
+                    var labels = Descendants(plot).OfType<TextBlock>().ToArray();
+                    Assert(labels.Any(label => label.Text == "Leaf") && labels.Any(label => label.Text == "Branch")
+                        && labels.All(label => label.Foreground is SolidColorBrush brush && brush.Color == (highContrast ? windowText : color)),
+                        $"{chart.GetType().Name} automatic node labels and values honor {mode} and system contrast");
+                }
+            }
+            finally
+            {
+                host.Children.Remove(chart);
+            }
+        }
     }
 
     private static void VerifyTreemapLayouts()
@@ -5149,6 +5194,30 @@ internal static partial class PackageSmokeTests
             "A one-way scatter viewport binding still updates after zoom and reset");
         chart.Viewport = new(25, 75, 50, 150);
         Assert(changes == 8, "Equal scatter bounds do not notify twice");
+
+        chart.Viewport = new(90, 110, 20, 40);
+        Assert(chart.PanBy(-0.5, 0) && chart.VisibleViewport == new ScatterChartViewport(80, 100, 20, 40),
+            "Panning a partially visible scatter viewport preserves its full width");
+        chart.Viewport = new(110, 130, -40, -20);
+        Assert(chart.PanBy(-2, 3) && chart.VisibleViewport == new ScatterChartViewport(70, 90, 20, 40),
+            "Scatter panning can return a disjoint viewport to both axes");
+        chart.Viewport = new(90, 110, -40, -20);
+        Assert(chart.ZoomBy(2) && chart.VisibleViewport == new ScatterChartViewport(90, 100, 0, 10),
+            "Scatter zoom constrains the window after scaling the full requested span");
+
+        chart.XAxis = new(-100, 100);
+        chart.Viewport = new(-100, 0, 20, 40);
+        Assert(chart.ZoomBy(3, anchorX: 1) && chart.VisibleViewport?.MaximumX == 0,
+            "Right-anchored scatter zoom keeps the exact endpoint visible");
+        var unit = Math.ScaleB(1, 1022);
+        chart.XAxis = new(0, 3 * unit);
+        chart.Viewport = new(-3 * unit, -2 * unit, 20, 40);
+        Assert(chart.PanBy(4, 0) && chart.VisibleViewport == new ScatterChartViewport(unit, 2 * unit, 20, 40),
+            "Scatter panning keeps finite endpoints even when the displacement exceeds double.MaxValue");
+        chart.XAxis = new(-double.MaxValue, double.MaxValue);
+        chart.Viewport = new(-double.MaxValue, double.MaxValue, 20, 40);
+        Assert(chart.ZoomBy(2) && chart.VisibleViewport == new ScatterChartViewport(-double.MaxValue / 2, double.MaxValue / 2, 25, 35),
+            "Scatter zoom supports finite endpoints whose span exceeds double.MaxValue");
     }
 
     private static async Task VerifyAxisContractsAsync(Grid host)
@@ -5593,6 +5662,42 @@ internal static partial class PackageSmokeTests
         }
     }
 
+    private static async Task VerifyInlineDoughnutAsync(Grid host)
+    {
+        var slice = new DoughnutSlice { Key = "one", Value = 10 };
+        var chart = new DoughnutGraph
+        {
+            Slices = { slice },
+            SelectionMode = ListViewSelectionMode.Single,
+            SelectionEffect = ChartSelectionEffect.None,
+        };
+        host.Children.Add(chart);
+        try
+        {
+            await WaitForAsync(() => chart.Series.Count == 1);
+            Assert(chart.TrySelectSeriesByKey("one"), "A keyed inline doughnut slice can be selected without a visual effect");
+            var changes = new List<ChartSelectionChangedEventArgs>();
+            chart.SelectionChanged += (_, change) => changes.Add(change);
+            slice.Offset = 4;
+            await WaitForAsync(() => chart.Series is [{ Offset: 4 }]);
+            Assert(chart.SelectedIndex == 0 && chart.SelectedItem?.SeriesKey == "one" && changes.Count == 0,
+                "A valid offset preserves selection without a notification");
+            slice.Offset = -1;
+            await WaitForAsync(() => chart.Series.Count == 0);
+            Assert(chart.SelectedIndex == -1 && chart.SelectedItem is null && chart.SelectedItems.Count == 0
+                && changes is [{ Reason: ChartSelectionChangeReason.DataRefresh, RemovedItems.Count: 1 }],
+                "An invalid offset clears the unavailable slice selection exactly once");
+            slice.Offset = 0;
+            await WaitForAsync(() => chart.Series.Count == 1);
+            Assert(chart.SelectedIndex == -1 && changes.Count == 1 && chart.TrySelectSeriesByKey("one"),
+                "A corrected offset restores the slice without reviving its previous selection");
+        }
+        finally
+        {
+            host.Children.Remove(chart);
+        }
+    }
+
     private static async Task VerifyInlineFamiliesAsync(Grid host)
     {
         foreach (var property in new[] { ChartBase.SelectionUnitProperty, ChartSelection.UnitProperty })
@@ -5629,32 +5734,6 @@ internal static partial class PackageSmokeTests
             {
                 host.Children.Remove(sankey);
             }
-        }
-
-        var live = new LiveAreaGraph { Traces = { new LiveSeries { Key = "cpu" }, new LiveSeries { Key = "ram" } } };
-        live.AppendSample(10, 90);
-        Assert(live.Series.Count == 2, "Inline traces accept a sample before Loaded");
-        live.Traces.Move(1, 0);
-        live.AppendSample(70, 30);
-        Assert(live.Series[0].Key == "ram", "An immediate append uses the new inline column order");
-
-        var onLoad = new LiveAreaGraph();
-        var appended = false;
-        onLoad.Loaded += (_, _) =>
-        {
-            onLoad.AppendSample(10);
-            appended = true;
-        };
-        onLoad.Traces.Add(new LiveSeries());
-        host.Children.Add(onLoad);
-        try
-        {
-            await WaitForAsync(() => appended);
-            Assert(onLoad.Series.Count == 1, "An application Loaded handler can append before the chart observes its traces");
-        }
-        finally
-        {
-            host.Children.Remove(onLoad);
         }
 
         var leaf = new HierarchyNode { Label = "Leaf", Value = 8 };
@@ -5699,6 +5778,64 @@ internal static partial class PackageSmokeTests
             host.Children.Remove(tree);
             host.Children.Remove(meter);
             host.Children.Remove(funnel);
+        }
+    }
+
+    private static async Task VerifyInlineLiveGraphAsync(Grid host)
+    {
+        var live = new LiveAreaGraph { Traces = { new LiveSeries { Key = "cpu" }, new LiveSeries { Key = "ram" } } };
+        live.AppendSample(10, 90);
+        Assert(live.Series.Count == 2, "Inline traces accept a sample before Loaded");
+        live.Traces.Move(1, 0);
+        live.AppendSample(70, 30);
+        Assert(live.Series[0].Key == "ram" && LiveSamples(live).Count == 1,
+            "An immediate append uses the new inline column order and starts fresh history");
+
+        live.SeriesSource = new(new LiveGraphSeries("External", Microsoft.UI.Colors.Blue, Microsoft.UI.Colors.Blue));
+        live.Traces.RemoveAt(0);
+        Assert(live.Series is [{ Name: "External" }], "SeriesSource takes precedence over inline edits before Loaded");
+        live.SeriesSource = null;
+        live.Traces[0].Title = "CPU";
+        await Task.Run(() => live.AppendSample(25));
+        Assert(live.Series is [{ Key: "cpu", Name: "CPU" }] && HasCpuSample(live, 25),
+            "Clearing SeriesSource restores the current inline columns for a worker before Loaded");
+
+        var producer = new LiveAreaGraph { Traces = { new LiveSeries { Title = "CPU", Key = "cpu" } } };
+        await Task.Run(() => producer.AppendSample(42));
+        Assert(!producer.IsLoaded && HasCpuSample(producer, 42),
+            "A worker can append the first inline sample before Loaded without a UI-thread append");
+        host.Children.Add(producer);
+        try
+        {
+            await WaitForAsync(() => producer.IsLoaded);
+            Assert(HasCpuSample(producer, 42) && producer.Series is [{ Key: "cpu" }],
+                "Loading a live graph preserves the worker's first sample and its column");
+            await Task.Run(() => producer.AppendSample(51));
+            Assert(LiveSamples(producer).Count == 2 && HasCpuSample(producer, 51),
+                "A worker continues the same inline history after Loaded");
+        }
+        finally
+        {
+            host.Children.Remove(producer);
+        }
+
+        var onLoad = new LiveAreaGraph();
+        var appended = false;
+        onLoad.Loaded += (_, _) =>
+        {
+            onLoad.AppendSample(10);
+            appended = true;
+        };
+        onLoad.Traces.Add(new LiveSeries());
+        host.Children.Add(onLoad);
+        try
+        {
+            await WaitForAsync(() => appended);
+            Assert(onLoad.Series.Count == 1 && HasCpuSample(onLoad, 10), "An application Loaded handler can append to inline traces");
+        }
+        finally
+        {
+            host.Children.Remove(onLoad);
         }
     }
 
@@ -8015,7 +8152,8 @@ internal static partial class PackageSmokeTests
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="Control">
                 <Grid>
-                    <TextBlock x:Name="PART_ValueLabel" FontSize="{TemplateBinding FontSize}" Visibility="{Binding Visibility}" />
+                    <TextBlock x:Name="PART_ValueLabel" FontSize="{TemplateBinding FontSize}"
+                               Foreground="{TemplateBinding Foreground}" Visibility="{Binding Visibility}" />
                     <TextBlock x:Name="PART_StatusLabel" Visibility="{Binding Visibility}" />
                 </Grid>
             </ControlTemplate>
@@ -8023,6 +8161,8 @@ internal static partial class PackageSmokeTests
 
         var source = new Border { Visibility = Visibility.Collapsed };
         var gauge = new RadialGauge { Template = LabelTemplate(), Maximum = 100, FontSize = 32, DataContext = source, IsHitTestVisible = false };
+        gauge.Foreground = new SolidColorBrush(Microsoft.UI.Colors.Red);
+        var highContrast = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast;
         TextBlock? Label() => Descendants(gauge).OfType<TextBlock>().SingleOrDefault(item => item.Name == "PART_ValueLabel");
         TextBlock Status() => Descendants(gauge).OfType<TextBlock>().Single(item => item.Name == "PART_StatusLabel");
         host.Children.Add(gauge);
@@ -8047,6 +8187,16 @@ internal static partial class PackageSmokeTests
             gauge.DataLabel = options;
             Assert(label.FontSize == 17 && label.Visibility == Visibility.Visible,
                 "DataLabel temporarily controls the custom gauge label");
+            options.ContrastMode = ChartLabelContrastMode.Light;
+            Assert(label.Foreground is SolidColorBrush light && light.Color == (highContrast ? Microsoft.UI.Colors.Red : Microsoft.UI.Colors.White),
+                "Light gauge labels override the template foreground outside high contrast");
+            options.ContrastMode = ChartLabelContrastMode.Dark;
+            gauge.Foreground = new SolidColorBrush(Microsoft.UI.Colors.Blue);
+            Assert(label.Foreground is SolidColorBrush dark && dark.Color == (highContrast ? Microsoft.UI.Colors.Blue : Microsoft.UI.Colors.Black),
+                "Dark gauge labels survive foreground binding updates outside high contrast");
+            options.ContrastMode = ChartLabelContrastMode.Foreground;
+            Assert(label.Foreground == gauge.Foreground, "Switching back to Foreground restores the current gauge brush");
+            options.ContrastMode = ChartLabelContrastMode.Dark;
             gauge.FontSize = 24;
             source.Visibility = Visibility.Visible;
             Assert(Status().Visibility == Visibility.Collapsed, "DataLabel hides the separate status without replacing its binding");
@@ -8054,7 +8204,8 @@ internal static partial class PackageSmokeTests
             Assert(label.FontSize == 17 && label.Visibility == Visibility.Collapsed,
                 "DataLabel responds to changes while the template bindings remain active");
             gauge.ClearValue(ChartRangeBase.DataLabelProperty);
-            Assert(label.FontSize == 24 && label.Visibility == Visibility.Visible && Status().Visibility == Visibility.Visible,
+            Assert(label.FontSize == 24 && label.Visibility == Visibility.Visible && Status().Visibility == Visibility.Visible
+                && label.Foreground == gauge.Foreground,
                 "Clearing DataLabel reveals the latest template values");
             gauge.FontSize = 26;
             source.Visibility = Visibility.Collapsed;
@@ -8067,9 +8218,11 @@ internal static partial class PackageSmokeTests
             gauge.ApplyTemplate();
             await WaitForAsync(() => Label() is { IsLoaded: true } current && current != label);
             var replacement = Label()!;
-            Assert(replacement != label && replacement.FontSize == 17 && replacement.Visibility == Visibility.Visible,
+            Assert(replacement != label && replacement.FontSize == 17 && replacement.Visibility == Visibility.Visible
+                && replacement.Foreground is SolidColorBrush current && current.Color == (highContrast ? Microsoft.UI.Colors.Blue : Microsoft.UI.Colors.Black),
                 "A replacement gauge template receives the current label settings");
             gauge.DataLabel = null;
+            gauge.Foreground = new SolidColorBrush(Microsoft.UI.Colors.Green);
             gauge.FontSize = 22;
             Assert(Status().Visibility == Visibility.Collapsed, "A new status template keeps its own visibility binding");
             source.Visibility = Visibility.Visible;
@@ -8078,7 +8231,7 @@ internal static partial class PackageSmokeTests
             gauge.SetBands(new RadialGaugeBand(0, 100, Microsoft.UI.Colors.Blue, "Active"));
             Assert(Status().Visibility == Visibility.Visible, "Repopulating the status restores the binding");
             source.Visibility = Visibility.Collapsed;
-            Assert(replacement.FontSize == 22 && replacement.Visibility == Visibility.Collapsed,
+            Assert(replacement.FontSize == 22 && replacement.Visibility == Visibility.Collapsed && replacement.Foreground == gauge.Foreground,
                 "Clearing DataLabel restores the replacement template's bindings");
         }
         finally
