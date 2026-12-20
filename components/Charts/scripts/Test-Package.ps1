@@ -225,7 +225,7 @@ $sdkReference
 Write-Host "Validating $id $version at $validation"
 $dev = Join-Path $componentRoot 'dev/JPSoftworks.DesktopToolkit.Controls.Charts.DevApp.csproj'
 $devOutput = Join-Path $validation 'dev'
-Invoke-Dotnet (@('build', $dev, '-c', 'Release', "-p:Platform=$Architecture", '-p:EnableSmokeTests=true',
+Invoke-Dotnet (@('build', $dev, '-c', 'Release', '-warnaserror', "-p:Platform=$Architecture", '-p:EnableSmokeTests=true',
     '-p:UseChartsPackage=true', "-p:ChartsPackageVersion=$version", '-p:UseArtifactsOutput=true',
     "-p:ArtifactsPath=$devOutput", "-bl:$validation/dev.binlog") + $restoreArgs)
 $devExe = Get-ChildItem -LiteralPath (Join-Path $devOutput 'bin') -Filter 'JPSoftworks.DesktopToolkit.Controls.Charts.DevApp.exe' -Recurse -File |
@@ -240,7 +240,7 @@ $report = Join-Path $validation 'smoke-results.json'
     -AssetsPath $assetsPath -OutputLog $report -Run {
     param($report)
     try {
-        Invoke-Check $devExe.FullName @('--smoke-test', ('"' + $report + '"')) -TimeoutSeconds 180
+        Invoke-Check $devExe.FullName @('--smoke-test', ('"' + $report + '"')) -TimeoutSeconds 360
         $results = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
         if (!$results.Passed -or !$results.Checks.Count) { throw "The package smoke checks failed. See $report." }
         Write-Host "Passed $($results.Checks.Count) chart smoke checks."

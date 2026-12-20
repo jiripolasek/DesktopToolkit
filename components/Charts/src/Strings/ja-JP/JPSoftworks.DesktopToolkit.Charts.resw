@@ -181,6 +181,10 @@
   <data name="HierarchyPathSeparator" xml:space="preserve">
     <value> / </value>
   </data>
+  <data name="LegendIsolateFormat" xml:space="preserve">
+    <value>{0} のみを表示</value>
+    <comment>{0} is the series to show in isolation.</comment>
+  </data>
   <data name="LegendVisibilityFormat" xml:space="preserve">
     <value>{0} を表示</value>
   </data>
@@ -195,5 +199,17 @@
   </data>
   <data name="ItemsSelectedFormat" xml:space="preserve">
     <value>{0} 項目を選択しました</value>
+  </data>
+  <data name="DoughnutGraphName" xml:space="preserve">
+    <value>ドーナツ グラフ</value>
+  </data>
+  <data name="PieChartName" xml:space="preserve">
+    <value>円グラフ</value>
+  </data>
+  <data name="LiveAreaGraphName" xml:space="preserve">
+    <value>リアルタイム面グラフ</value>
+  </data>
+  <data name="UsageBarName" xml:space="preserve">
+    <value>使用量メーター</value>
   </data>
 </root>

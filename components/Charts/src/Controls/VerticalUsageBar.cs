@@ -3,6 +3,7 @@
 // ------------------------------------------------------------
 
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
@@ -30,7 +31,8 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 [TemplateVisualState(Name = "Horizontal", GroupName = "OrientationStates")]
 [TemplateVisualState(Name = "Standard", GroupName = "PresentationStates")]
 [TemplateVisualState(Name = "Compact", GroupName = "PresentationStates")]
-public sealed partial class VerticalUsageBar : RangeBase
+[Microsoft.UI.Xaml.Markup.ContentProperty(Name = nameof(Segments))]
+public sealed partial class VerticalUsageBar : ChartRangeBase
 {
     private const string TrackPartName = "PART_Track";
     private const string TrackFramePartName = "PART_TrackFrame";
@@ -62,9 +64,9 @@ public sealed partial class VerticalUsageBar : RangeBase
     public static readonly DependencyProperty GridSpacingProperty = DependencyProperty.Register(
         nameof(GridSpacing), typeof(double), typeof(VerticalUsageBar), new PropertyMetadata(12d, OnGridPropertyChanged));
 
-    /// <summary>Identifies the <see cref="ShowGrid"/> dependency property.</summary>
-    public static readonly DependencyProperty ShowGridProperty = DependencyProperty.Register(
-        nameof(ShowGrid), typeof(bool), typeof(VerticalUsageBar), new PropertyMetadata(true, OnGridPropertyChanged));
+    /// <summary>Identifies the <see cref="GridLineVisibility"/> dependency property.</summary>
+    public static readonly DependencyProperty GridLineVisibilityProperty = DependencyProperty.Register(
+        nameof(GridLineVisibility), typeof(ChartGridLineVisibility), typeof(VerticalUsageBar), new PropertyMetadata(ChartGridLineVisibility.Auto, OnGridPropertyChanged));
 
     /// <summary>Identifies the <see cref="FillOpacity"/> dependency property.</summary>
     public static readonly DependencyProperty FillOpacityProperty = DependencyProperty.Register(
@@ -86,9 +88,9 @@ public sealed partial class VerticalUsageBar : RangeBase
     public static readonly DependencyProperty DataProperty = DependencyProperty.Register(
         nameof(Data), typeof(VerticalUsageBarData), typeof(VerticalUsageBar), new PropertyMetadata(null, OnDataChanged));
 
-    /// <summary>Identifies the <see cref="IsCompact"/> dependency property.</summary>
-    public static readonly DependencyProperty IsCompactProperty = DependencyProperty.Register(
-        nameof(IsCompact), typeof(bool), typeof(VerticalUsageBar), new PropertyMetadata(false, OnPresentationChanged));
+    /// <summary>Identifies the <see cref="Presentation"/> dependency property.</summary>
+    public static readonly DependencyProperty PresentationProperty = DependencyProperty.Register(
+        nameof(Presentation), typeof(UsageBarPresentation), typeof(VerticalUsageBar), new PropertyMetadata(UsageBarPresentation.Standard, OnPresentationChanged));
 
     /// <summary>Identifies the <see cref="TrackThickness"/> dependency property.</summary>
     public static readonly DependencyProperty TrackThicknessProperty = DependencyProperty.Register(
@@ -101,20 +103,6 @@ public sealed partial class VerticalUsageBar : RangeBase
     /// <summary>Identifies the <see cref="ShowLegend"/> dependency property.</summary>
     public static readonly DependencyProperty ShowLegendProperty = DependencyProperty.Register(
         nameof(ShowLegend), typeof(bool), typeof(VerticalUsageBar), new PropertyMetadata(false, OnLegendChanged));
-
-    /// <summary>Identifies the <see cref="LegendOrientation"/> dependency property.</summary>
-    public static readonly DependencyProperty LegendOrientationProperty = DependencyProperty.Register(
-        nameof(LegendOrientation), typeof(Orientation), typeof(VerticalUsageBar),
-        new PropertyMetadata(Orientation.Horizontal, OnLegendChanged));
-
-    /// <summary>Identifies the <see cref="LegendPlacement"/> dependency property.</summary>
-    public static readonly DependencyProperty LegendPlacementProperty = DependencyProperty.Register(
-        nameof(LegendPlacement), typeof(UsageBarLegendPlacement), typeof(VerticalUsageBar),
-        new PropertyMetadata(UsageBarLegendPlacement.End, OnLegendChanged));
-
-    /// <summary>Identifies the <see cref="ShowLegendValues"/> dependency property.</summary>
-    public static readonly DependencyProperty ShowLegendValuesProperty = DependencyProperty.Register(
-        nameof(ShowLegendValues), typeof(bool), typeof(VerticalUsageBar), new PropertyMetadata(true, OnLegendChanged));
 
     /// <summary>Identifies the <see cref="ValueFormat"/> dependency property.</summary>
     public static readonly DependencyProperty ValueFormatProperty = DependencyProperty.Register(
@@ -135,6 +123,7 @@ public sealed partial class VerticalUsageBar : RangeBase
     private Grid? _meterRoot;
     private Border? _trackFrame;
     private Canvas? _indicatorHost;
+    private readonly List<TextBlock> _dataLabels = [];
     private FrameworkElement? _inactiveSegment;
     private Canvas? _gridCanvas;
     private TextBlock? _valueTextBlock;
@@ -166,11 +155,13 @@ public sealed partial class VerticalUsageBar : RangeBase
         set => this.SetValue(OrientationProperty, value);
     }
 
-    /// <summary>Gets or sets whether to show a compact track with solid segments and no grid.</summary>
-    public bool IsCompact
+    private bool IsCompact => this.Presentation == UsageBarPresentation.Compact;
+
+    /// <summary>Gets or sets the meter layout. Defaults to Standard.</summary>
+    public UsageBarPresentation Presentation
     {
-        get => (bool)this.GetValue(IsCompactProperty);
-        set => this.SetValue(IsCompactProperty, value);
+        get => (UsageBarPresentation)this.GetValue(PresentationProperty);
+        set => this.SetValue(PresentationProperty, value);
     }
 
     /// <summary>Gets or sets the track thickness in DIPs, or NaN for its presentation default.</summary>
@@ -210,28 +201,6 @@ public sealed partial class VerticalUsageBar : RangeBase
     {
         get => (bool)this.GetValue(ShowLegendProperty);
         set => this.SetValue(ShowLegendProperty, value);
-    }
-
-    /// <summary>Gets or sets whether legend entries wrap in rows or stack in a column.</summary>
-    public Orientation LegendOrientation
-    {
-        [WinRT.DynamicWindowsRuntimeCast(typeof(Orientation))]
-        get => (Orientation)this.GetValue(LegendOrientationProperty);
-        set => this.SetValue(LegendOrientationProperty, value);
-    }
-
-    /// <summary>Gets or sets where the legend appears relative to the track.</summary>
-    public UsageBarLegendPlacement LegendPlacement
-    {
-        get => (UsageBarLegendPlacement)this.GetValue(LegendPlacementProperty);
-        set => this.SetValue(LegendPlacementProperty, value);
-    }
-
-    /// <summary>Gets or sets whether the legend includes the raw contribution values.</summary>
-    public bool ShowLegendValues
-    {
-        get => (bool)this.GetValue(ShowLegendValuesProperty);
-        set => this.SetValue(ShowLegendValuesProperty, value);
     }
 
     /// <summary>Gets or sets the number format for legend and inspector values.</summary>
@@ -293,11 +262,11 @@ public sealed partial class VerticalUsageBar : RangeBase
         }
     }
 
-    /// <summary>Gets or sets whether the cross-grid overlay is visible.</summary>
-    public bool ShowGrid
+    /// <summary>Gets or sets the grid line visibility. Auto uses the chart default.</summary>
+    public ChartGridLineVisibility GridLineVisibility
     {
-        get => (bool)this.GetValue(ShowGridProperty);
-        set => this.SetValue(ShowGridProperty, value);
+        get => (ChartGridLineVisibility)this.GetValue(GridLineVisibilityProperty);
+        set => this.SetValue(GridLineVisibilityProperty, value);
     }
 
     /// <summary>
@@ -383,13 +352,19 @@ public sealed partial class VerticalUsageBar : RangeBase
             CornerRadiusProperty, static (sender, _) => ((VerticalUsageBar)sender).UpdateTrackCornerRadius());
         this.RegisterPropertyChangedCallback(ForegroundProperty, static (sender, _) => ((VerticalUsageBar)sender).UpdateLegend());
         ChartLegend.RegisterCallbacks(this, static (sender, _) => ((VerticalUsageBar)sender).UpdateLegend());
-        ChartPalette.RegisterCallbacks(this, (_, _) => this.RefreshPalette());
+        ChartPalette.RegisterCallbacks(this, (_, _) =>
+        {
+            this.RefreshPalette();
+            this.RebuildGrid();
+        });
+        this.RegisterPropertyChangedCallback(FontSizeProperty, (_, _) => this.RefreshLabels());
+        this.RegisterPropertyChangedCallback(FontFamilyProperty, (_, _) => this.RefreshLabels());
+        this.RegisterPropertyChangedCallback(ForegroundProperty, (_, _) => this.RefreshLabels());
+        this.RegisterPropertyChangedCallback(ChartAxisAppearance.GridLinePenProperty, (_, _) => this.RebuildGrid());
         this.ActualThemeChanged += (_, _) =>
         {
-            if (ChartPalette.GetColors(this) is not null || ChartSelection.GetSelectedIndex(this) >= 0)
-            {
-                this.RefreshPalette();
-            }
+            this.RefreshPalette();
+            this.RebuildGrid();
         };
 
         this._animationTimer = new DispatcherTimer { Interval = RenderInterval, };
@@ -476,8 +451,11 @@ public sealed partial class VerticalUsageBar : RangeBase
 
     private static void OnDataChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
-        var chart = (VerticalUsageBar)sender;
-        var data = (VerticalUsageBarData?)args.NewValue;
+        ((VerticalUsageBar)sender).UpdateSource((VerticalUsageBarData?)args.OldValue);
+    }
+
+    private static void ApplyData(VerticalUsageBar chart, VerticalUsageBarData? previous, VerticalUsageBarData? data, InlineChange change)
+    {
         var series = data?.Series ?? Array.Empty<VerticalUsageBarSeries>();
         bool seriesChanged;
         lock (chart._syncRoot)
@@ -514,7 +492,11 @@ public sealed partial class VerticalUsageBar : RangeBase
             chart.UpdateLegend();
         }
 
-        ChartSelection.OnDataChanged(chart, args.OldValue, data);
+        if (change != InlineChange.Appearance)
+        {
+            ChartSelection.OnDataChanged(chart, previous, data, preserveIndices: change != InlineChange.Structure);
+        }
+
         chart.SetValuesCore(series.Count == 0 ? [chart.Value] : data!.ValueArray);
     }
 
@@ -557,6 +539,7 @@ public sealed partial class VerticalUsageBar : RangeBase
         this._track = this.GetTemplateChild(TrackPartName) as FrameworkElement;
         this._meterRoot = this.GetTemplateChild(MeterRootPartName) as Grid;
         this._trackFrame = this.GetTemplateChild(TrackFramePartName) as Border;
+        this._dataLabels.Clear();
         this._indicatorHost = this.GetTemplateChild(IndicatorHostPartName) as Canvas;
         this._inactiveSegment = this.GetTemplateChild(InactiveSegmentPartName) as FrameworkElement;
         this._gridCanvas = this.GetTemplateChild(GridPartName) as Canvas;
@@ -595,6 +578,8 @@ public sealed partial class VerticalUsageBar : RangeBase
         {
             this.BeginTransition([newValue], animate: this.IsLoaded);
         }
+
+        this.NotifyAutomation(RangeValuePatternIdentifiers.ValueProperty, oldValue, newValue);
     }
 
     /// <inheritdoc />
@@ -602,6 +587,7 @@ public sealed partial class VerticalUsageBar : RangeBase
     {
         base.OnMinimumChanged(oldMinimum, newMinimum);
         this.UpdateForCurrentMode(animate: false);
+        this.NotifyAutomation(RangeValuePatternIdentifiers.MinimumProperty, oldMinimum, newMinimum);
     }
 
     /// <inheritdoc />
@@ -609,6 +595,7 @@ public sealed partial class VerticalUsageBar : RangeBase
     {
         base.OnMaximumChanged(oldMaximum, newMaximum);
         this.UpdateForCurrentMode(animate: false);
+        this.NotifyAutomation(RangeValuePatternIdentifiers.MaximumProperty, oldMaximum, newMaximum);
     }
 
     private static void OnGridPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -690,6 +677,7 @@ public sealed partial class VerticalUsageBar : RangeBase
         bar.UpdateLegend();
         if (args.Property == ValueFormatProperty)
         {
+            bar.RefreshLabels();
             bar._inspector?.Refresh();
         }
     }
@@ -700,13 +688,9 @@ public sealed partial class VerticalUsageBar : RangeBase
         if (this._trackFrame is not null)
         {
             var placement = this._legend?.IsVisible == true ? UsageBarLegendPresenter.ResolvePlacement(this) : ChartLegendPlacement.Auto;
-            var legacyPlacement = placement != ChartLegendPlacement.Auto && ChartLegend.GetPlacement(this) == ChartLegendPlacement.Auto;
-            var leading = this.LegendPlacement == UsageBarLegendPlacement.Start;
-            var horizontalPlacement = legacyPlacement ? leading ? ChartLegendPlacement.Start : ChartLegendPlacement.End : placement;
-            var verticalPlacement = legacyPlacement ? leading ? ChartLegendPlacement.Top : ChartLegendPlacement.Bottom : placement;
             this._trackFrame.HorizontalAlignment = double.IsNaN(this._trackFrame.Width)
                 ? HorizontalAlignment.Stretch
-                : horizontalPlacement switch
+                : placement switch
                 {
                     ChartLegendPlacement.Start => HorizontalAlignment.Left,
                     ChartLegendPlacement.End => HorizontalAlignment.Right,
@@ -714,7 +698,7 @@ public sealed partial class VerticalUsageBar : RangeBase
                 };
             this._trackFrame.VerticalAlignment = double.IsNaN(this._trackFrame.Height)
                 ? VerticalAlignment.Stretch
-                : verticalPlacement switch
+                : placement switch
                 {
                     ChartLegendPlacement.Top => VerticalAlignment.Top,
                     ChartLegendPlacement.Bottom => VerticalAlignment.Bottom,
@@ -741,6 +725,7 @@ public sealed partial class VerticalUsageBar : RangeBase
     {
         var bar = (VerticalUsageBar)sender;
         bar.UpdateValueTextVisibility();
+        bar.RefreshLabels();
         bar._inspector?.Refresh();
     }
 
@@ -855,6 +840,14 @@ public sealed partial class VerticalUsageBar : RangeBase
         return values;
     }
 
+    private void RefreshLabels()
+    {
+        if (this.DataLabel is not null)
+        {
+            this.LayoutSeries(this._displayedValues);
+        }
+    }
+
     [WinRT.DynamicWindowsRuntimeCast(typeof(Border))]
     private void LayoutSeries(double[] values)
     {
@@ -863,13 +856,16 @@ public sealed partial class VerticalUsageBar : RangeBase
             return;
         }
 
+        foreach (var label in this._dataLabels)
+        {
+            this._indicatorHost.Children.Remove(label);
+        }
+
+        this._dataLabels.Clear();
         if (this._seriesVisuals.Count != values.Length)
         {
             this.RebuildSeriesVisuals();
-            if (this._seriesVisuals.Count != values.Length)
-            {
-                return;
-            }
+            return;
         }
 
         var width = this._track.ActualWidth;
@@ -945,6 +941,7 @@ public sealed partial class VerticalUsageBar : RangeBase
         var endInsetPixels = gapPixels - startInsetPixels;
         var cumulative = 0d;
         var crossSize = horizontal ? height : width;
+        var marks = this.DataLabel is { Visible: true } ? new ChartMark(this._indicatorHost, this) : null;
         for (var index = 0; index < values.Length; index++)
         {
             var (offset, limit, startsStack, endsStack) = MeasureSegment(values[index], ref cumulative);
@@ -956,6 +953,8 @@ public sealed partial class VerticalUsageBar : RangeBase
 
             var segmentLength = limit - offset;
             var (visual, fill) = this._seriesVisuals[index];
+            visual.Width = horizontal ? segmentLength : width;
+            visual.Height = horizontal ? height : segmentLength;
             if (segmentLength > MinimumVisibleSegmentLength)
             {
                 var maxRadius = Math.Min(segmentLength, crossSize) / 2;
@@ -966,7 +965,7 @@ public sealed partial class VerticalUsageBar : RangeBase
                     ? new CornerRadius(startRadius, endRadius, endRadius, startRadius)
                     : new CornerRadius(startRadius, startRadius, endRadius, endRadius);
                 var selection = visual.Children.Count > (this.IsCompact ? 1 : 2) ? visual.Children[^1] as Border : null;
-                if (fill.BorderThickness.Left > 0 || selection is not null)
+                if (ChartBorder.Width(fill) > 0 || selection is not null)
                 {
                     corners = this.AlignTrackCorners(corners, horizontal, offset <= MinimumVisibleSegmentLength,
                         limit >= length - MinimumVisibleSegmentLength, maxRadius);
@@ -977,20 +976,30 @@ public sealed partial class VerticalUsageBar : RangeBase
                     fill.CornerRadius = corners;
                 }
 
+                ChartBorder.Layout(fill, visual.Width, visual.Height);
                 if (selection is not null)
                 {
                     var inset = selection.Margin.Left;
-                    selection.CornerRadius = new CornerRadius(
-                        Math.Max(0, corners.TopLeft - inset), Math.Max(0, corners.TopRight - inset),
-                        Math.Max(0, corners.BottomRight - inset), Math.Max(0, corners.BottomLeft - inset));
+                    selection.CornerRadius = ChartBorder.Inset(corners, inset);
+                    ChartBorder.Layout(selection, Math.Max(0, visual.Width - 2 * inset), Math.Max(0, visual.Height - 2 * inset));
                 }
             }
 
-            visual.Width = horizontal ? segmentLength : width;
-            visual.Height = horizontal ? height : segmentLength;
             visual.Visibility = segmentLength > MinimumVisibleSegmentLength ? Visibility.Visible : Visibility.Collapsed;
             Canvas.SetLeft(visual, horizontal ? offset : 0);
             Canvas.SetTop(visual, horizontal ? 0 : offset);
+            if (marks is not null && this.DataLabel is { } labels && segmentLength > MinimumVisibleSegmentLength)
+            {
+                var name = hasSeries ? this._series[index].Name : this.ValueText;
+                var text = labels.Format(name, values[index], this.ValueFormat,
+                labels.Formatter is null ? null : this.ReadContext(index)[0]);
+                var rect = new Rect(horizontal ? offset : 0, horizontal ? 0 : offset, visual.Width, visual.Height);
+                var brush = this._accessibility.HighContrast ? null : ChartBorder.Fill(fill);
+                if (marks.Label(labels, rect, new Rect(0, 0, width, height), text, fill: brush, inside: true) is { } label)
+                {
+                    this._dataLabels.Add(label);
+                }
+            }
         }
 
         this.LayoutInactiveSegment(width, height, horizontal, usedEdge, hasInactiveGap ? gapPixels / scale : 0);
@@ -1103,11 +1112,12 @@ public sealed partial class VerticalUsageBar : RangeBase
             .WithSwatch(this.GetSeriesBrush(index));
     }
 
-    private ChartContextValue[] ReadContext(int index)
+    private ChartDataPoint[] ReadContext(int index)
     {
         return this._series.Count == 0
-            ? [new ChartContextValue(WinUIResourceStrings.Get("ValueLabel"), this.Value)]
-            : [new ChartContextValue(this._series[index].Name, this._animationTargetValues[index], this._series[index], index)];
+            ? [new(ChartDataPointKind.UsageValue, new ChartContextValue(WinUIResourceStrings.Get("ValueLabel"), this.Value), null, null, null)]
+            : [new(ChartDataPointKind.UsageSegment, new ChartContextValue(this._series[index].Name, this._animationTargetValues[index], this._series[index], index),
+                null, this._series[index].Key, null)];
     }
 
     private void HighlightSegment(int index)
@@ -1149,10 +1159,15 @@ public sealed partial class VerticalUsageBar : RangeBase
         this._isAnimating = false;
     }
 
+    internal double GetSeriesFillOpacity(int index) =>
+        index < this._seriesVisuals.Count ? ChartBorder.FillOpacity(this._seriesVisuals[index].Fill)
+            : this._accessibility.HighContrast || ChartPalette.GetHollowWidth(this, false) > 0
+                ? 1 : ChartPalette.Resolve(this, this._series[index].Appearance).FillOpacity ?? 1;
+
     internal Brush? GetSeriesBrush(int index)
     {
         return index < this._seriesVisuals.Count
-            ? this._seriesVisuals[index].Fill.Background ?? this._seriesVisuals[index].Fill.BorderBrush
+            ? ChartBorder.Fill(this._seriesVisuals[index].Fill) ?? this._seriesVisuals[index].Fill.BorderBrush
             : this.ResolveBrush(index);
     }
 
@@ -1167,20 +1182,20 @@ public sealed partial class VerticalUsageBar : RangeBase
         for (var index = 0; index < this._seriesVisuals.Count; index++)
         {
             var (root, fill) = this._seriesVisuals[index];
-            this.ApplyBrush(fill, this.ResolveBrush(index));
+            this.ApplyBrush(fill, this.ResolveBrush(index), index);
             if (!this.IsCompact && root.Children.Count > 1 && root.Children[1] is Border edge)
             {
-                edge.Background = fill.Background;
+                edge.Background = ChartBorder.Fill(fill);
             }
 
-            this.ApplySelection(root, index);
+            this.ApplySelection(root, fill, index);
         }
 
         this.UpdateLegend();
         this.LayoutSeries(this._displayedValues);
     }
 
-    private void ApplySelection(Grid root, int index)
+    private void ApplySelection(Grid root, Border fill, int index)
     {
         var count = this.IsCompact ? 1 : 2;
         if (root.Children.Count > count)
@@ -1190,15 +1205,18 @@ public sealed partial class VerticalUsageBar : RangeBase
 
         if (ChartSelection.Outline(this, index, this._accessibility.HighContrast) is { } selected)
         {
-            root.Children.Add(new Border
+            var pen = ChartSelection.Pen(this, this._accessibility.HighContrast);
+            var border = new Border
             {
-                BorderBrush = selected, BorderThickness = new Thickness(2),
-                Margin = new Thickness(ChartPalette.GetHollowWidth(this, this._accessibility.HighContrast)),
-            });
+                BorderBrush = selected, BorderThickness = new Thickness(pen?.Thickness ?? 2),
+                Margin = new Thickness(ChartBorder.Fill(fill) is null ? ChartBorder.Width(fill) : 0),
+            };
+            ChartBorder.ApplyPen(border, pen);
+            root.Children.Add(border);
         }
     }
 
-    private void ApplyBrush(Border fill, Brush? brush)
+    private void ApplyBrush(Border fill, Brush? brush, int index)
     {
         var highContrast = this._accessibility.HighContrast;
         var hollow = ChartPalette.GetHollowWidth(this, highContrast);
@@ -1206,6 +1224,17 @@ public sealed partial class VerticalUsageBar : RangeBase
         fill.Background = hollow > 0 ? null : brush;
         fill.BorderBrush = hollow > 0 ? brush : outline.Brush;
         fill.BorderThickness = new Thickness(hollow > 0 ? hollow : outline.Width);
+        var style = ChartPalette.Resolve(this, this._series.Count == 0 ? null : this._series[index].Appearance);
+        var pen = highContrast ? null : style.OutlinePen;
+        if (pen is not null)
+        {
+            fill.BorderBrush = pen.Brush?.CreateBrush(style.Palette ?? ChartPalette.GetEffectiveColors(this), this.ActualTheme)
+                ?? (pen.Color is { } edge ? new SolidColorBrush(edge) : fill.BorderBrush ?? this.Foreground);
+            fill.BorderThickness = new Thickness(pen.Thickness ?? (fill.BorderThickness.Left > 0 ? fill.BorderThickness.Left : 1));
+        }
+
+        ChartBorder.ApplyPen(fill, pen);
+        ChartBorder.ApplyOpacity(fill, highContrast ? null : style.FillOpacity);
         fill.Opacity = hollow > 0 || this.IsCompact ? 1 : this.FillOpacity;
     }
 
@@ -1219,13 +1248,13 @@ public sealed partial class VerticalUsageBar : RangeBase
         }
 
         var style = ChartPalette.Resolve(this, single ? null : this._series[index].Appearance);
-        if ((style.Palette is not null || style.FillColor is not null || ChartPalette.GetColors(this) is not null)
+        if ((style.Fill is not null || style.Palette is not null || style.FillColor is not null || ChartPalette.GetColors(this) is not null)
             && (!single || this.ReadLocalValue(IndicatorBrushProperty) == DependencyProperty.UnsetValue))
         {
             brush = style.CreateBrush(ChartPalette.GetEffectiveColors(this), index, this.ActualTheme, this.Orientation == Orientation.Horizontal);
         }
 
-        return brush is null ? null : style.Fade(brush);
+        return brush;
     }
 
     private void RebuildSeriesVisuals()
@@ -1235,6 +1264,7 @@ public sealed partial class VerticalUsageBar : RangeBase
             return;
         }
 
+        this._dataLabels.Clear();
         this._indicatorHost.Children.Clear();
         this._seriesVisuals.Clear();
 
@@ -1258,7 +1288,7 @@ public sealed partial class VerticalUsageBar : RangeBase
         {
             CornerRadius = new CornerRadius(this.IsCompact ? 0 : DefaultSegmentCornerRadius),
         };
-        this.ApplyBrush(fill, brush);
+        this.ApplyBrush(fill, brush, this._seriesVisuals.Count);
         visual.Children.Add(fill);
         if (!this.IsCompact)
         {
@@ -1269,12 +1299,12 @@ public sealed partial class VerticalUsageBar : RangeBase
                     Height = horizontal ? double.NaN : this.EdgeLineThickness,
                     HorizontalAlignment = horizontal ? HorizontalAlignment.Right : HorizontalAlignment.Stretch,
                     VerticalAlignment = horizontal ? VerticalAlignment.Stretch : VerticalAlignment.Top,
-                    Background = fill.Background,
+                    Background = ChartBorder.Fill(fill),
                     CornerRadius = new CornerRadius(1),
                 });
         }
 
-        this.ApplySelection(visual, this._seriesVisuals.Count);
+        this.ApplySelection(visual, fill, this._seriesVisuals.Count);
         this._seriesVisuals.Add((visual, fill));
         this._indicatorHost?.Children.Add(visual);
     }
@@ -1317,9 +1347,11 @@ public sealed partial class VerticalUsageBar : RangeBase
         var width = this._track.ActualWidth;
         var height = this._track.ActualHeight;
         var spacing = this.GridSpacing;
-        var brush = this.GridBrush ?? this.BorderBrush;
+        var pen = this._accessibility.HighContrast ? null : ChartAxisAppearance.GetGridLinePen(this);
+        var fallback = this.GridBrush ?? this.BorderBrush;
+        var brush = pen?.GetBrush(this, fallback) ?? fallback;
 
-        if (this.IsCompact || !this.ShowGrid || brush is null || width <= 0 || height <= 0 || !double.IsFinite(spacing) || spacing < 6)
+        if (this.IsCompact || this.GridLineVisibility == ChartGridLineVisibility.Collapsed || brush is null || width <= 0 || height <= 0 || !double.IsFinite(spacing) || spacing < 6)
         {
             return;
         }
@@ -1349,17 +1381,18 @@ public sealed partial class VerticalUsageBar : RangeBase
 
         void AddGridLine(double x1, double y1, double x2, double y2)
         {
-            this._gridCanvas.Children.Add(
-                new Line
-                {
-                    X1 = x1,
-                    X2 = x2,
-                    Y1 = y1,
-                    Y2 = y2,
-                    Stroke = brush,
-                    StrokeThickness = 1,
-                    Opacity = 0.72,
-                });
+            var line = new Line
+            {
+                X1 = x1,
+                X2 = x2,
+                Y1 = y1,
+                Y2 = y2,
+                Stroke = brush,
+                StrokeThickness = pen?.Thickness ?? 1,
+                Opacity = pen?.Brush is null && pen?.Color is null ? 0.72 : 1,
+            };
+            pen?.ApplyPattern(line);
+            this._gridCanvas.Children.Add(line);
         }
     }
 
@@ -1388,6 +1421,12 @@ public sealed partial class VerticalUsageBar : RangeBase
         protected override string GetClassNameCore()
         {
             return nameof(VerticalUsageBar);
+        }
+
+        protected override string GetNameCore()
+        {
+            var name = base.GetNameCore();
+            return string.IsNullOrWhiteSpace(name) ? WinUIResourceStrings.Get("UsageBarName") : name;
         }
 
         protected override AutomationControlType GetAutomationControlTypeCore()

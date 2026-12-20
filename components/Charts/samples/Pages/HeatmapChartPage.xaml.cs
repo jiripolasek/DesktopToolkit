@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using JPSoftworks.DesktopToolkit.Charts;
+using JPSoftworks.DesktopToolkit.Controls.Demo.Controls;
 using JPSoftworks.DesktopToolkit.Controls.Demo.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -13,6 +14,8 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Pages;
 
 public sealed partial class HeatmapChartPage : Page
 {
+    private double AspectRatio(bool square) => square ? 1 : double.NaN;
+
     private static readonly double[] ContributionStops = [0, 1, 3, 5, 8];
     private static readonly ChartColorSet LatencyRamp = ChartPalette.CreateRamp(Color.FromArgb(255, 209, 103, 40), 4);
 
@@ -56,30 +59,40 @@ public sealed partial class HeatmapChartPage : Page
         this.CalendarData = CreateCalendar(start, end);
         this.CalendarRange = $"{start:d} to {end:d}";
         this.InitializeComponent();
-        this.MatrixUnit.SelectedIndex = (int)ChartSelection.GetUnit(this.Latency);
+        this.InlineExample.UseEmbeddedSource(typeof(Examples.InlineHeatmapChartExample));
+        this.LabelsExample.UseEmbeddedSource(typeof(Examples.HeatmapLabelsExample));
+        this.CellLabelsBox.ItemsSource = ChartSampleOptions.Names("OptionNone", "OptionValues", "OptionLabels", "OptionLabelsAndValues");
+        this.CellLabelsBox.SelectedIndex = (int)this.LabelsPreview.LabelMode;
+        this.CellLabelsBox.SelectionChanged += (_, _) =>
+        {
+            if (this.CellLabelsBox.SelectedIndex >= 0)
+            {
+                this.LabelsPreview.LabelMode = (ChartLabelMode)this.CellLabelsBox.SelectedIndex;
+            }
+        };
+        this.MatrixUnit.SelectedIndex = (int)this.Latency.SelectionUnit;
         this.MatrixUnit.SelectionChanged += (_, _) =>
         {
             if (this.MatrixUnit.SelectedIndex >= 0)
             {
-                ChartSelection.SetUnit(this.Latency, (ChartSelectionUnit)this.MatrixUnit.SelectedIndex);
+                this.Latency.SelectionUnit = (ChartSelectionUnit)this.MatrixUnit.SelectedIndex;
                 this.LatencyOptions.UpdateFromTarget();
             }
         };
-        this.Latency.RegisterPropertyChangedCallback(ChartSelection.UnitProperty,
-            (_, _) => this.MatrixUnit.SelectedIndex = (int)ChartSelection.GetUnit(this.Latency));
-        this.Latency.RegisterPropertyChangedCallback(ChartSelection.ModeProperty,
-            (_, _) => this.MatrixUnit.IsEnabled = ChartSelection.GetMode(this.Latency) != ListViewSelectionMode.None);
-        ChartSelection.GetModel(this.Temperature).SelectionChanged += this.OnTemperatureChanged;
-        ChartContextMenu.SetProvider(this.Temperature, ChartDetailsMenuProvider.Instance);
+        this.Latency.RegisterPropertyChangedCallback(ChartBase.SelectionUnitProperty,
+            (_, _) => this.MatrixUnit.SelectedIndex = (int)this.Latency.SelectionUnit);
+        this.Latency.RegisterPropertyChangedCallback(ChartBase.SelectionModeProperty,
+            (_, _) => this.MatrixUnit.IsEnabled = this.Latency.SelectionMode != ListViewSelectionMode.None);
+        this.Temperature.SelectionChanged += this.OnTemperatureChanged;
+        this.Temperature.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.TemperatureExample.Xaml = """
                                        <StackPanel Spacing="8">
                                            <charts:HeatmapChart
                                                x:Name="Temperature"
                                                Height="300"
-                                               charts:ChartSelection.Mode="Single"
-                                               charts:ChartSelection.SelectionEffect="None"
-                                               charts:ChartSelection.ShowOutline="True"
-                                               charts:ChartSelection.Unit="DataPoint"
+                                               SelectionMode="Single"
+                                               SelectionEffect="Outline"
+                                               SelectionUnit="DataPoint"
                                                AutomationProperties.Name="Hourly temperatures by month in degrees Celsius"
                                                CellCornerRadius="4"
                                                CellSpacing="3"
@@ -124,11 +137,11 @@ public sealed partial class HeatmapChartPage : Page
 
                                          // Call ConnectTemperature after InitializeComponent.
                                          private void ConnectTemperature() =>
-                                             ChartSelection.GetModel(this.Temperature).SelectionChanged += this.OnTemperatureChanged;
+                                             this.Temperature.SelectionChanged += this.OnTemperatureChanged;
 
                                          private void OnTemperatureChanged(object? sender, ChartSelectionChangedEventArgs args)
                                          {
-                                             this.TemperatureDetails.Text = ChartSelection.GetSelectedPoint(this.Temperature) is { Context: var cell }
+                                             this.TemperatureDetails.Text = this.Temperature.SelectedPoint is { Context: var cell }
                                                  ? $"{cell.Label}  /  {cell.Value:0} \u00b0C"
                                                  : "Select a cell to see the temperature.";
                                          }
@@ -136,16 +149,16 @@ public sealed partial class HeatmapChartPage : Page
         this.UpdateCalendarScale();
         this.Calendar.ActualThemeChanged += (_, _) => this.UpdateCalendarScale();
         this.Latency.ActualThemeChanged += (_, _) => this.UpdateLatencyScale();
-        ChartContextMenu.SetProvider(this.Calendar, ChartDetailsMenuProvider.Instance);
-        ChartContextMenu.SetProvider(this.Latency, ChartDetailsMenuProvider.Instance);
-        ChartContextMenu.SetProvider(this.LatencyTiles, ChartDetailsMenuProvider.Instance);
+        this.Calendar.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.Latency.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.LatencyTiles.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.CalendarExample.Xaml = """
                                     <charts:HeatmapChart Height="180" Data="{x:Bind CalendarData}" ColorScale="{x:Bind ContributionScale}"
-                                        KeepCellsSquare="True" ValueFormat="0" />
+                                        CellAspectRatio="1" ValueFormat="0" />
                                     """;
         this.CalendarExample.CSharp = """
                                       public HeatmapColorScale ContributionScale { get; } =
-                                          HeatmapColorScale.FromPalette(ChartPalette.ActivityGreen, [0, 1, 3, 5, 8], isStepped: true);
+                                          HeatmapColorScale.FromPalette(ChartPalette.ActivityGreen, [0, 1, 3, 5, 8], interpolation: ChartColorInterpolationMode.Stepped);
 
                                       public HeatmapChartData CalendarData { get; } = CreateCalendar();
 
@@ -183,11 +196,11 @@ public sealed partial class HeatmapChartPage : Page
 
                                     public HeatmapColorScale LatencyBands { get; } = HeatmapColorScale.FromPalette(
                                         ChartPalette.CreateRamp(Windows.UI.Color.FromArgb(255, 209, 103, 40), 4),
-                                        [20, 40, 60, 80], isStepped: true);
+                                        [20, 40, 60, 80], interpolation: ChartColorInterpolationMode.Stepped);
                                     """;
         this.TilesExample.Xaml = """
                                  <charts:HeatmapChart Height="154" Data="{x:Bind LatencyData}"
-                                     charts:ChartAxisAppearance.Presentation="Hidden" CellSpacing="5" CellCornerRadius="6"
+                                     AxisPresentation="Hidden" CellSpacing="5" CellCornerRadius="6"
                                      ValueFormat="0' ms'" AutomationProperties.Name="Compact heatmap of request latency by region and period" />
                                  """;
         this.TilesExample.CSharp = """
@@ -199,7 +212,7 @@ public sealed partial class HeatmapChartPage : Page
 
     private void OnTemperatureChanged(object? sender, ChartSelectionChangedEventArgs args)
     {
-        this.TemperatureDetails.Text = ChartSelection.GetSelectedPoint(this.Temperature) is { Context: var cell }
+        this.TemperatureDetails.Text = this.Temperature.SelectedPoint is { Context: var cell }
             ? $"{cell.Label}  /  {cell.Value:0} \u00b0C"
             : "Select a cell to see the temperature.";
     }
@@ -207,7 +220,7 @@ public sealed partial class HeatmapChartPage : Page
     private void UpdateCalendarScale()
     {
         this.Calendar.ColorScale = HeatmapColorScale.FromPalette(
-            ChartPalette.ActivityGreen, ContributionStops, this.Calendar.ActualTheme, isStepped: true);
+            ChartPalette.ActivityGreen, ContributionStops, this.Calendar.ActualTheme, interpolation: ChartColorInterpolationMode.Stepped);
     }
 
     private void OnScaleChanged(object sender, SelectionChangedEventArgs args)
@@ -220,7 +233,7 @@ public sealed partial class HeatmapChartPage : Page
         if (this.Latency is not null && this.ScaleBox is not null)
         {
             this.Latency.ColorScale = this.ScaleBox.SelectedIndex == 1
-                ? HeatmapColorScale.FromPalette(LatencyRamp, [20, 40, 60, 80], this.Latency.ActualTheme, isStepped: true)
+                ? HeatmapColorScale.FromPalette(LatencyRamp, [20, 40, 60, 80], this.Latency.ActualTheme, interpolation: ChartColorInterpolationMode.Stepped)
                 : null;
             this.LatencyOptions?.UpdateFromTarget();
         }

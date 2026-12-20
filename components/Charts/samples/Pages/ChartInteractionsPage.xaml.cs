@@ -11,8 +11,8 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Pages;
 
 public sealed partial class ChartInteractionsPage : Page
 {
-    private readonly ChartInteractionGroup _group = new() { LinkInspection = true };
-    private Control? _source;
+    private readonly ChartInteractionGroup _group = new() { Links = ChartInteractionLinks.All };
+    private CartesianChartBase? _source;
     private bool _updating;
 
     public ChartInteractionsPage()
@@ -47,12 +47,12 @@ public sealed partial class ChartInteractionsPage : Page
         this.OutlineSelection.Unchecked += this.OnOptionsChanged;
         this.LinkViews.Checked += this.OnOptionsChanged;
         this.LinkViews.Unchecked += this.OnOptionsChanged;
-        foreach (Control chart in new Control[] { this.Requests, this.Latency })
+        foreach (CartesianChartBase chart in new CartesianChartBase[] { this.Requests, this.Latency })
         {
-            ChartPalette.SetColors(chart, ChartPalette.Sunset);
-            ChartSelection.GetModel(chart).SelectionChanged += (_, change) =>
+            chart.Palette = ChartPalette.Sunset;
+            chart.SelectionChanged += (_, change) =>
             {
-                if (this._source == chart || !change.IsLinked && !change.IsLocalChange)
+                if (this._source == chart || change.Reason is ChartSelectionChangeReason.UserInteraction or ChartSelectionChangeReason.Programmatic)
                 {
                     this.ShowSelection(chart);
                 }
@@ -79,7 +79,7 @@ public sealed partial class ChartInteractionsPage : Page
         this.SelectUnit.SelectedIndex = 1;
         this.SelectionModeBox.SelectedIndex = 0;
         this.HoverEffect.SelectedIndex = (int)ChartHighlightEffect.Emphasize;
-        this.SelectionEffect.SelectedIndex = (int)ChartHighlightEffect.None;
+        this.SelectionEffect.SelectedIndex = (int)ChartSelectionEffect.None;
         this.OutlineSelection.IsChecked = this.LinkViews.IsChecked = true;
         this._updating = false;
         this.ApplyOptions();
@@ -104,37 +104,37 @@ public sealed partial class ChartInteractionsPage : Page
         };
         var hover = unit == ChartSelectionUnit.Series ? (ChartHighlightEffect)this.HoverEffect.SelectedIndex : ChartHighlightEffect.None;
         this.SelectionEffect.IsEnabled = this.HoverEffect.IsEnabled = unit == ChartSelectionUnit.Series;
-        var effect = this.SelectionEffect.IsEnabled ? (ChartHighlightEffect)this.SelectionEffect.SelectedIndex : ChartHighlightEffect.None;
+        var effect = this.SelectionEffect.IsEnabled ? (ChartSelectionEffect)this.SelectionEffect.SelectedIndex : ChartSelectionEffect.None;
         var linked = this.LinkViews.IsChecked == true;
         var outline = this.OutlineSelection.IsChecked == true;
-        if (ChartSelection.GetUnit(this.Requests) != unit || ChartSelection.GetMode(this.Requests) != mode
+        var selectionCode = outline && effect == ChartSelectionEffect.None ? nameof(ChartSelectionEffect.Outline)
+            : effect + (outline ? " | ChartSelectionEffect.Outline" : "");
+        if (this.Requests.SelectionUnit != unit || this.Requests.SelectionMode != mode
             || (linked && ChartInteractionGroup.GetGroup(this.Requests) is null))
         {
             this.Clear();
         }
 
-        foreach (Control chart in new Control[] { this.Requests, this.Latency })
+        foreach (CartesianChartBase chart in new CartesianChartBase[] { this.Requests, this.Latency })
         {
             ChartInteractionGroup.SetGroup(chart, linked ? this._group : null);
             if (!linked && this._source != chart)
             {
-                ChartSelection.Clear(chart);
+                chart.ClearSelection();
             }
 
-            ChartSelection.SetUnit(chart, unit);
-            ChartSelection.SetMode(chart, mode);
-            ChartSelection.SetHighlightOnHover(chart, hover != ChartHighlightEffect.None);
-            ChartLegend.SetHighlightOnHover(chart, hover != ChartHighlightEffect.None);
-            ChartSelection.SetHoverEffect(chart, hover);
-            ChartSelection.SetSelectionEffect(chart, effect);
-            ChartSelection.SetShowOutline(chart, outline);
+            chart.SelectionUnit = unit;
+            chart.SelectionMode = mode;
+            chart.LegendHoverEffect = hover;
+            chart.HoverEffect = hover;
+            chart.SelectionEffect = outline ? effect | ChartSelectionEffect.Outline : effect;
         }
 
         this.LinkedExample.Xaml = """
             <StackPanel Spacing="12">
                 <charts:BarChart x:Name="Requests" Height="218" Maximum="100" />
                 <TextBlock x:Name="Details" TextWrapping="Wrap" />
-                <charts:LineChart x:Name="Latency" Height="218" IsSelectionEnabled="False"
+                <charts:LineChart x:Name="Latency" Height="218" IsRangeSelectionEnabled="False"
                                   Interpolation="Monotone" ValueFormat="0' ms'" />
             </StackPanel>
             """;
@@ -155,23 +155,21 @@ public sealed partial class ChartInteractionsPage : Page
             {
                 TickFormatter = x => x == (int)x && x is >= 1 and <= 5 ? visitors.Categories[(int)x - 1] : string.Empty,
             };
-            var group = new ChartInteractionGroup { LinkInspection = true };
-            foreach (Control chart in new Control[] { Requests, Latency })
+            var group = new ChartInteractionGroup { Links = ChartInteractionLinks.All };
+            foreach (CartesianChartBase chart in new CartesianChartBase[] { Requests, Latency })
             {
-                ChartPalette.SetColors(chart, ChartPalette.Sunset);
-                ChartSelection.SetMode(chart, ListViewSelectionMode.{{mode}});
-                ChartSelection.SetUnit(chart, ChartSelectionUnit.{{unit}});
-                ChartSelection.SetHighlightOnHover(chart, {{(hover != ChartHighlightEffect.None ? "true" : "false")}});
-                ChartLegend.SetHighlightOnHover(chart, {{(hover != ChartHighlightEffect.None ? "true" : "false")}});
-                ChartSelection.SetHoverEffect(chart, ChartHighlightEffect.{{hover}});
-                ChartSelection.SetSelectionEffect(chart, ChartHighlightEffect.{{effect}});
-                ChartSelection.SetShowOutline(chart, {{(outline ? "true" : "false")}});
+                chart.Palette = ChartPalette.Sunset;
+                chart.SelectionMode = ListViewSelectionMode.{{mode}};
+                chart.SelectionUnit = ChartSelectionUnit.{{unit}};
+                chart.LegendHoverEffect = ChartHighlightEffect.{{hover}};
+                chart.HoverEffect = ChartHighlightEffect.{{hover}};
+                chart.SelectionEffect = ChartSelectionEffect.{{selectionCode}};
                 ChartInteractionGroup.SetGroup(chart, {{(linked ? "group" : "null")}});
-                ChartSelection.GetModel(chart).SelectionChanged += (_, change) =>
+                chart.SelectionChanged += (_, change) =>
                 {
-                    if (!change.IsLinked && !change.IsLocalChange)
+                    if (change.Reason is ChartSelectionChangeReason.UserInteraction or ChartSelectionChangeReason.Programmatic)
                     {
-                        var selected = ChartSelection.GetSelectedItem(chart);
+                        var selected = chart.SelectedItem;
                         Details.Text = selected?.SeriesIndex is int i
                             ? selected.Point?.Index is int day
                                 ? $"{visitors.Series[i].Name}, {visitors.Categories[day]}: {visitors.Series[i].Values[day]}k requests, {trends.Series[i].Points[day].Y} ms"
@@ -182,19 +180,19 @@ public sealed partial class ChartInteractionsPage : Page
             }
 
             // Restore a saved selection without changing how the next click works.
-            {{(unit == ChartSelectionUnit.Series ? "ChartSelection.TrySelectSeriesByKey(Requests, \"mobile\");" : "ChartSelection.TrySelectPoint(Requests, \"mobile\", \"wed\");")}}
+            {{(unit == ChartSelectionUnit.Series ? "Requests.TrySelectSeriesByKey(\"mobile\");" : "Requests.TrySelectPoint(\"mobile\", \"wed\");")}}
             """;
     }
 
     private void OnRestore(object sender, RoutedEventArgs args)
     {
-        if (ChartSelection.GetUnit(this.Requests) == ChartSelectionUnit.Series)
+        if (this.Requests.SelectionUnit == ChartSelectionUnit.Series)
         {
-            ChartSelection.TrySelectSeriesByKey(this.Requests, "mobile");
+            this.Requests.TrySelectSeriesByKey("mobile");
         }
         else
         {
-            ChartSelection.TrySelectPoint(this.Requests, "mobile", "wed");
+            this.Requests.TrySelectPoint("mobile", "wed");
         }
     }
 
@@ -202,16 +200,16 @@ public sealed partial class ChartInteractionsPage : Page
 
     private void Clear()
     {
-        ChartSelection.Clear(this.Requests);
-        ChartSelection.Clear(this.Latency);
+        this.Requests.ClearSelection();
+        this.Latency.ClearSelection();
         this._source = null;
         this.ClearSelection.IsEnabled = false;
         this.SelectionDetails.Text = ChartStrings.Get("OptionCompare");
     }
 
-    private void ShowSelection(Control chart)
+    private void ShowSelection(CartesianChartBase chart)
     {
-        if (ChartSelection.GetSelectedItem(chart) is not { SeriesIndex: int series } item)
+        if (chart.SelectedItem is not { SeriesIndex: int series } item)
         {
             if (chart == this._source)
             {
@@ -225,14 +223,14 @@ public sealed partial class ChartInteractionsPage : Page
 
         if (this.LinkViews.IsChecked != true && this._source is { } previous && chart != previous)
         {
-            ChartSelection.Clear(previous);
+            previous.ClearSelection();
         }
 
         this._source = chart;
         this.ClearSelection.IsEnabled = true;
         var requests = this.Requests.Data!.Series[series];
         var latency = this.Latency.Data!.Series[series];
-        var count = ChartSelection.GetSelectedItems(chart).Count;
+        var count = chart.SelectedItems.Count;
         var prefix = count > 1 ? ChartStrings.Format("OptionCount", count.ToString()) + "  /  " : string.Empty;
         if (item.Point is { Index: int day })
         {

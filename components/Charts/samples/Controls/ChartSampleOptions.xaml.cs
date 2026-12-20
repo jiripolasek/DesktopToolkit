@@ -40,10 +40,16 @@ public sealed partial class ChartSampleOptions : UserControl
 
     internal static string[] SelectionModes => Names("OptionSingle", "OptionMultiple", "OptionExtended");
 
+    internal static string[] GridVisibilityOptions => Names("OptionAuto", "OptionVisible", "OptionHidden");
+
+    internal static string[] AnimationOptions => Names("OptionSystem", "OptionAlways", "OptionNever");
+
     internal static string[] Names(params string[] keys) => Array.ConvertAll(keys, ChartStrings.Get);
 
     private static readonly ListViewSelectionMode[] Modes =
         [ListViewSelectionMode.None, ListViewSelectionMode.Single, ListViewSelectionMode.Multiple, ListViewSelectionMode.Extended];
+
+    private readonly (string Name, ChartColorSet? Colors)[] _palettes = Palettes;
 
     private DependencyProperty? _legendProperty;
     private DependencyProperty? _gridProperty;
@@ -59,9 +65,17 @@ public sealed partial class ChartSampleOptions : UserControl
     {
         this.InitializeComponent();
         this.PaletteBox.ItemsSource = PaletteNames;
-        this.HoverEffectBox.ItemsSource = this.SelectionEffectBox.ItemsSource = Effects;
+        this.LegendHoverEffectBox.ItemsSource = this.HoverEffectBox.ItemsSource = this.SelectionEffectBox.ItemsSource = Effects;
+        this.GridVisibilityBox.ItemsSource = GridVisibilityOptions;
+        this.AnimationModeBox.ItemsSource = AnimationOptions;
         this._updating = false;
         this.Loaded += (_, _) => this.UpdateFromTarget();
+    }
+
+    internal ChartSampleOptions(string name, ChartColorSet palette) : this()
+    {
+        this._palettes = [.. Palettes, (name, palette)];
+        this.PaletteBox.ItemsSource = PaletteNames.Append(name).ToArray();
     }
 
     internal void UpdateFromTarget()
@@ -74,34 +88,35 @@ public sealed partial class ChartSampleOptions : UserControl
         this._updating = true;
         (this._legendProperty, this._gridProperty) = chart switch
         {
-            BarChart => (BarChart.ShowLegendProperty, BarChart.ShowGridProperty),
-            LineChart => (LineChart.ShowLegendProperty, LineChart.ShowGridProperty),
-            ScatterChart => (ScatterChart.ShowLegendProperty, ScatterChart.ShowGridProperty),
+            BarChart => (BarChart.ShowLegendProperty, BarChart.GridLineVisibilityProperty),
+            LineChart => (LineChart.ShowLegendProperty, LineChart.GridLineVisibilityProperty),
+            ScatterChart => (ScatterChart.ShowLegendProperty, ScatterChart.GridLineVisibilityProperty),
             SpiderChart => (SpiderChart.ShowLegendProperty, null),
             HeatmapChart => (HeatmapChart.ShowLegendProperty, null),
-            VerticalUsageBar => (VerticalUsageBar.ShowLegendProperty, null),
+            VerticalUsageBar meter => (VerticalUsageBar.ShowLegendProperty,
+                meter.Presentation == UsageBarPresentation.Compact ? null : VerticalUsageBar.GridLineVisibilityProperty),
             DoughnutGraph => (DoughnutGraph.ShowLegendProperty, null),
             FunnelChart { Presentation: FunnelChartPresentation.Flow } => (FunnelChart.ShowLegendProperty, null),
             _ => (null, null),
         };
         var hasAxes = chart is BarChart or LineChart or ScatterChart or SpiderChart or HeatmapChart;
         var hasPalette = chart is not HeatmapChart { ColorScale: not null };
-        this.OutlineSwitch.IsOn = ChartPalette.GetIsOutlineOnly(chart);
-        this.MotionSwitch.IsOn = ChartMotion.GetIsEnabled(chart);
-        this.HoverEffectBox.SelectedIndex = ChartSelection.GetHighlightOnHover(chart) ? (int)ChartSelection.GetHoverEffect(chart) : 0;
+        this.OutlineSwitch.IsOn = ChartPalette.GetFillMode(chart) == ChartFillMode.OutlineOnly;
+        this.AnimationModeBox.SelectedIndex = (int)ChartMotion.GetMode(chart);
+        this.HoverEffectBox.SelectedIndex = (int)ChartSelection.GetHoverEffect(chart);
         this.SelectionModeBox.SelectedIndex = Array.IndexOf(Modes, ChartSelection.GetMode(chart));
         string[] units = chart switch
         {
             BarChart => Names("OptionSeries", "OptionBar", "OptionCategory"),
             HeatmapChart => Names("OptionRow", "OptionCell", "OptionColumn"),
             LineChart or ScatterChart => Names("OptionSeries", "OptionPoint"),
+            SankeyChart => Names("OptionSourceNode", "OptionNodeOrLink"),
             IcicleChart or TreemapChart or SunburstChart => Names("OptionBranch", "OptionNode"),
             _ => [],
         };
         this.SelectionUnitBox.ItemsSource = units;
         this.SelectionUnitBox.Visibility = VisibilityFor(units.Length > 0);
         this.SelectionUnitBox.SelectedIndex = units.Length > 0 ? (int)ChartSelection.GetUnit(chart) : -1;
-        this.SelectionEffectBox.SelectedIndex = (int)ChartSelection.GetSelectionEffect(chart);
         this.UpdateSelectionOptions(chart);
         this.AxesBox.Visibility = VisibilityFor(hasAxes);
         this.SubtleAxesItem.Visibility = VisibilityFor(chart is not HeatmapChart);
@@ -120,14 +135,14 @@ public sealed partial class ChartSampleOptions : UserControl
         var hasSeriesLegend = chart is not HeatmapChart;
         this.LegendLayoutBox.Visibility = VisibilityFor(hasSeriesLegend);
         this.LegendSpacingSlider.Visibility = VisibilityFor(hasSeriesLegend);
-        this.LegendHighlightSwitch.Visibility = VisibilityFor(hasSeriesLegend);
+        this.LegendHoverEffectBox.Visibility = VisibilityFor(hasSeriesLegend);
         this.LegendValueBox.Visibility = VisibilityFor(hasSeriesLegend && chart is not SpiderChart);
 
         var axes = ChartAxisAppearance.GetPresentation(chart);
         this.AxesBox.SelectedIndex = (int)axes;
         this.UpdateGridVisibility(axes);
-        this.GridSwitch.IsOn = this._gridProperty is { } grid && (bool)chart.GetValue(grid);
-        this.PaletteBox.SelectedIndex = Array.FindIndex(Palettes, palette => palette.Colors == ChartPalette.GetColors(chart));
+        this.GridVisibilityBox.SelectedIndex = this._gridProperty is { } grid ? (int)(ChartGridLineVisibility)chart.GetValue(grid) : -1;
+        this.PaletteBox.SelectedIndex = Array.FindIndex(this._palettes, palette => palette.Colors == ChartPalette.GetColors(chart));
         this.LegendSwitch.IsOn = this._legendProperty is { } legend && (bool)chart.GetValue(legend);
         this.LegendLayoutBox.SelectedIndex = (int)ChartLegend.GetLayout(chart);
         this.LegendAlignmentBox.SelectedIndex = ChartLegend.GetAlignment(chart) switch
@@ -138,9 +153,9 @@ public sealed partial class ChartSampleOptions : UserControl
         };
         this.LegendSpacingSlider.Value = ChartLegend.GetItemSpacing(chart);
         this.LegendValueBox.SelectedIndex = (int)ChartLegend.GetValueMode(chart);
-        this.LegendHighlightSwitch.IsOn = ChartLegend.GetHighlightOnHover(chart);
+        this.LegendHoverEffectBox.SelectedIndex = (int)ChartLegend.GetHoverEffect(chart);
         this.LegendToggleSwitch.Visibility = VisibilityFor(chart is BarChart or LineChart or ScatterChart);
-        this.LegendToggleSwitch.IsOn = ChartSeriesVisibility.GetToggleOnLegendTap(chart);
+        this.LegendToggleSwitch.IsOn = ChartSeriesVisibility.GetLegendTapAction(chart) == ChartLegendTapAction.ToggleVisibility;
         this.InspectorSwitch.IsOn = ChartInspection.GetIsEnabled(chart);
         this.HoverDelaySlider.Value = ChartInspection.GetHoverDelay(chart).TotalMilliseconds;
         this.SlideDurationSlider.Value = ChartInspection.GetTransitionDuration(chart).TotalMilliseconds;
@@ -175,25 +190,35 @@ public sealed partial class ChartSampleOptions : UserControl
 
     private void OnOutlineToggled(object sender, RoutedEventArgs args)
     {
-        this.ChangeToggle(ChartPalette.IsOutlineOnlyProperty, this.OutlineSwitch);
+        if (!this._updating && this.Target is { } chart)
+        {
+            ChartPalette.SetFillMode(chart, this.OutlineSwitch.IsOn ? ChartFillMode.OutlineOnly : ChartFillMode.Filled);
+        }
     }
 
     private void OnPaletteChanged(object sender, SelectionChangedEventArgs args)
     {
         if (!this._updating && this.Target is { } chart && this.PaletteBox.SelectedIndex >= 0)
         {
-            ChartPalette.SetColors(chart, Palettes[this.PaletteBox.SelectedIndex].Colors);
+            ChartPalette.SetColors(chart, this._palettes[this.PaletteBox.SelectedIndex].Colors);
         }
     }
 
-    private void OnGridToggled(object sender, RoutedEventArgs args)
+    private void OnGridVisibilityChanged(object sender, SelectionChangedEventArgs args)
     {
-        this.ChangeToggle(this._gridProperty, (ToggleSwitch)sender);
+        var index = this.GridVisibilityBox.SelectedIndex;
+        if (!this._updating && this.Target is { } chart && this._gridProperty is { } grid && index >= 0)
+        {
+            chart.SetValue(grid, (ChartGridLineVisibility)index);
+        }
     }
 
     private void OnLegendToggled(object sender, RoutedEventArgs args)
     {
-        this.ChangeToggle(this._legendProperty, (ToggleSwitch)sender);
+        if (!this._updating && this.Target is { } chart && this._legendProperty is { } legend)
+        {
+            chart.SetValue(legend, this.LegendSwitch.IsOn);
+        }
     }
 
     private void OnLegendLayoutChanged(object sender, SelectionChangedEventArgs args)
@@ -234,17 +259,25 @@ public sealed partial class ChartSampleOptions : UserControl
         }
     }
 
-    private void OnMotionToggled(object sender, RoutedEventArgs args)
+    private void OnAnimationModeChanged(object sender, SelectionChangedEventArgs args)
     {
-        this.ChangeToggle(ChartMotion.IsEnabledProperty, this.MotionSwitch);
+        var index = this.AnimationModeBox.SelectedIndex;
+        if (!this._updating && this.Target is { } chart && index >= 0)
+        {
+            ChartMotion.SetMode(chart, (ChartAnimationMode)index);
+        }
     }
 
     private void OnLegendToggleChanged(object sender, RoutedEventArgs args)
     {
-        this.ChangeToggle(ChartSeriesVisibility.ToggleOnLegendTapProperty, this.LegendToggleSwitch);
-        if (!this._updating && !this.LegendToggleSwitch.IsOn && this.Target is { } chart)
+        if (!this._updating && this.Target is { } chart)
         {
-            ChartSeriesVisibility.ShowAll(chart);
+            ChartSeriesVisibility.SetLegendTapAction(chart,
+                this.LegendToggleSwitch.IsOn ? ChartLegendTapAction.ToggleVisibility : ChartLegendTapAction.Auto);
+            if (!this.LegendToggleSwitch.IsOn)
+            {
+                ChartSeriesVisibility.ShowAll(chart);
+            }
         }
     }
 
@@ -253,18 +286,17 @@ public sealed partial class ChartSampleOptions : UserControl
         if (!this._updating && this.Target is { } chart && this.HoverEffectBox.SelectedIndex >= 0)
         {
             ChartSelection.SetHoverEffect(chart, (ChartHighlightEffect)this.HoverEffectBox.SelectedIndex);
-            ChartSelection.SetHighlightOnHover(chart, this.HoverEffectBox.SelectedIndex > 0);
         }
     }
 
     private void OnSelectionOutlineToggled(object sender, RoutedEventArgs args)
     {
-        if (!this._updating && this.Target is { } chart && ChartSelection.GetUnit(chart) != ChartSelectionUnit.Series)
+        if (!this._updating && this.Target is { } chart)
         {
-            this.SelectionEffectBox.SelectedIndex = (int)ChartHighlightEffect.None;
+            var effect = HasSelectionEffect(chart) ? ChartSelection.GetSelectionEffect(chart) : ChartSelectionEffect.None;
+            ChartSelection.SetSelectionEffect(chart, this.SelectionOutlineSwitch.IsOn
+                ? effect | ChartSelectionEffect.Outline : effect & ~ChartSelectionEffect.Outline);
         }
-
-        this.ChangeToggle(ChartSelection.ShowOutlineProperty, this.SelectionOutlineSwitch);
     }
 
     private void OnSelectionModeChanged(object sender, SelectionChangedEventArgs args)
@@ -276,11 +308,6 @@ public sealed partial class ChartSampleOptions : UserControl
             if (mode == ListViewSelectionMode.None)
             {
                 ChartSelection.Clear(chart);
-                ChartSelection.SetUnit(chart, ChartSelectionUnit.Series);
-            }
-            else if (this.SelectionUnitBox.SelectedIndex >= 0)
-            {
-                ChartSelection.SetUnit(chart, (ChartSelectionUnit)this.SelectionUnitBox.SelectedIndex);
             }
 
             this.UpdateSelectionOptions(chart);
@@ -300,33 +327,36 @@ public sealed partial class ChartSampleOptions : UserControl
     {
         if (!this._updating && this.Target is { } chart && this.SelectionEffectBox.SelectedIndex >= 0)
         {
-            ChartSelection.SetSelectionEffect(chart, (ChartHighlightEffect)this.SelectionEffectBox.SelectedIndex);
+            var outline = ChartSelection.GetSelectionEffect(chart) & ChartSelectionEffect.Outline;
+            ChartSelection.SetSelectionEffect(chart, (ChartSelectionEffect)this.SelectionEffectBox.SelectedIndex | outline);
         }
     }
+
+    private static bool HasSelectionEffect(Control chart) =>
+        chart is SankeyChart || ChartSelection.GetUnit(chart) == ChartSelectionUnit.Series;
 
     private void UpdateSelectionOptions(Control chart)
     {
         var enabled = ChartSelection.GetMode(chart) != ListViewSelectionMode.None;
-        var series = ChartSelection.GetUnit(chart) == ChartSelectionUnit.Series;
+        var hasEffect = HasSelectionEffect(chart);
         this.SelectionUnitBox.IsEnabled = this.SelectionOutlineSwitch.IsEnabled = this.SelectionEffectBox.IsEnabled = enabled;
-        this.HoverEffectBox.Visibility = this.SelectionEffectBox.Visibility = VisibilityFor(series);
+        this.HoverEffectBox.Visibility = VisibilityFor(ChartSelection.GetUnit(chart) == ChartSelectionUnit.Series);
+        this.SelectionEffectBox.Visibility = VisibilityFor(hasEffect);
         var updating = this._updating;
         this._updating = true;
-        this.SelectionOutlineSwitch.IsOn = ChartSelection.GetShowOutline(chart)
-            || (!series && ChartSelection.GetSelectionEffect(chart) != ChartHighlightEffect.None);
+        var effect = ChartSelection.GetSelectionEffect(chart);
+        this.SelectionEffectBox.SelectedIndex = (int)(effect & ChartSelectionEffect.EmphasizeAndDimOthers);
+        this.SelectionOutlineSwitch.IsOn = (effect & ChartSelectionEffect.Outline) != 0
+            || (!hasEffect && effect != ChartSelectionEffect.None);
         this._updating = updating;
     }
 
-    private void OnLegendHighlightToggled(object sender, RoutedEventArgs args)
+    private void OnLegendHoverEffectChanged(object sender, SelectionChangedEventArgs args)
     {
-        this.ChangeToggle(ChartLegend.HighlightOnHoverProperty, (ToggleSwitch)sender);
-    }
-
-    private void ChangeToggle(DependencyProperty? property, ToggleSwitch toggle)
-    {
-        if (!this._updating && this.Target is { } chart && property is not null)
+        var index = this.LegendHoverEffectBox.SelectedIndex;
+        if (!this._updating && this.Target is { } chart && index >= 0)
         {
-            chart.SetValue(property, toggle.IsOn);
+            ChartLegend.SetHoverEffect(chart, (ChartHighlightEffect)index);
         }
     }
 
@@ -356,7 +386,7 @@ public sealed partial class ChartSampleOptions : UserControl
 
     private void UpdateGridVisibility(ChartAxisPresentation axes)
     {
-        this.GridSwitch.Visibility = VisibilityFor(this._gridProperty is not null && axes == ChartAxisPresentation.Standard);
+        this.GridVisibilityBox.Visibility = VisibilityFor(this._gridProperty is not null && axes == ChartAxisPresentation.Standard);
     }
 
     private static Visibility VisibilityFor(bool visible)

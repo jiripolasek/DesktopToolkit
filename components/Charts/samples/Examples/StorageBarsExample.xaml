@@ -1,0 +1,25 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.StorageBarsExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
+    <charts:BarChart
+        x:Name="StorageChart"
+        Height="245"
+        AutomationProperties.Name="Grouped weekly storage changes by category"
+        Orientation="Horizontal"
+        ValueFormat="0.#' GB'">
+        <charts:BarSeries Title="Previous week">
+            <charts:BarItem Label="Apps" Value="6" />
+            <charts:BarItem Label="Documents" Value="2" />
+            <charts:BarItem Label="Downloads" Value="-7" />
+            <charts:BarItem Label="Media" Value="3" />
+        </charts:BarSeries>
+        <charts:BarSeries Title="This week">
+            <charts:BarItem Value="3" />
+            <charts:BarItem Value="8" />
+            <charts:BarItem Value="-4" />
+            <charts:BarItem Value="-5" />
+        </charts:BarSeries>
+    </charts:BarChart>
+</Page>

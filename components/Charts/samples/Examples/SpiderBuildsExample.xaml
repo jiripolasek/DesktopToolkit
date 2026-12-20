@@ -6,13 +6,13 @@
     <charts:SpiderChart
         x:Name="BuildsChart"
         Height="354"
-        charts:ChartPalette.Colors="{x:Bind charts:ChartPalette.Sunset}"
-        charts:ChartSelection.Mode="Single"
+        Palette="{x:Bind charts:ChartPalette.Sunset}"
+        SelectionMode="Single"
         AutomationProperties.Name="Scout and Guardian abilities on a ten-point scale"
         Data="{x:Bind Builds}"
-        charts:ChartLegend.HighlightOnHover="True"
-        charts:ChartSelection.SelectionEffect="Emphasize"
+        LegendHoverEffect="DimOthers"
+        SelectionEffect="Emphasize"
         RingCount="5"
-        ShowAreaFill="True"
+        FillMode="Filled"
         ShowLegend="True" />
 </Page>

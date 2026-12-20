@@ -13,7 +13,8 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Displays a weighted hierarchy as concentric rings.</summary>
 [TemplatePart(Name = PlotPartName, Type = typeof(Canvas))]
 [TemplatePart(Name = ChartInspectorPresenter.PartName, Type = typeof(Popup))]
-public sealed partial class SunburstChart : Control
+[Microsoft.UI.Xaml.Markup.ContentProperty(Name = nameof(Nodes))]
+public sealed partial class SunburstChart : HierarchyChartBase
 {
     /// <summary>Occurs when a segment is tapped or its keyboard inspection selection is activated with Enter.</summary>
     public event EventHandler<HierarchyNodeInvokedEventArgs>? NodeInvoked;
@@ -81,7 +82,11 @@ public sealed partial class SunburstChart : Control
     public SunburstChart()
     {
         this.DefaultStyleKey = typeof(SunburstChart);
-        WinUIResourceStrings.ObserveChanges(this, () => this._presenter?.Render());
+        WinUIResourceStrings.ObserveChanges(this, () =>
+        {
+            this._inline?.RefreshLabel();
+            this._presenter?.Render();
+        });
         ChartPalette.RegisterCallbacks(this, this.OnAppearanceChanged);
         this.ActualThemeChanged += (_, _) => this._presenter?.Render();
         this.RegisterPropertyChangedCallback(ForegroundProperty, this.OnAppearanceChanged);
@@ -126,8 +131,7 @@ public sealed partial class SunburstChart : Control
     {
         if (args.Property == DataProperty)
         {
-            ChartHierarchy.Refresh((SunburstChart)sender, (HierarchyChartData?)args.NewValue);
-            ChartSelection.OnDataChanged((SunburstChart)sender, args.OldValue, args.NewValue);
+            ((SunburstChart)sender).UpdateSource((HierarchyChartData?)args.OldValue);
         }
 
         ((SunburstChart)sender)._presenter?.Render();

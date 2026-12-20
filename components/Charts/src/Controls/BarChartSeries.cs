@@ -9,6 +9,9 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Defines a named series with one value per category. Null values leave a gap.</summary>
 public sealed class BarChartSeries
 {
+    /// <summary>Gets the fill that takes precedence over the existing brush or color.</summary>
+    public ChartBrush? Fill { get; init; }
+
     /// <summary>Gets the optional appearance overrides for this series.</summary>
     public ChartAppearance? Appearance { get; init; }
 
@@ -29,6 +32,10 @@ public sealed class BarChartSeries
         : this(name, values, brush, copy: true)
     {
     }
+
+    internal Brush? Stroke { get; init; }
+
+    internal (Brush? Fill, ChartAppearance? Appearance)[]? ItemStyles { get; init; }
 
     internal BarChartSeries(string name, double?[] values, Brush? brush, bool copy)
     {

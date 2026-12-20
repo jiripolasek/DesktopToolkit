@@ -1,4 +1,4 @@
-﻿<Page
+<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.RadialGaugePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -27,11 +27,11 @@
                     BandPlacement="{x:Bind GetBandPlacement(BandLocation.SelectedIndex), Mode=OneWay}"
                     BandsSource="{x:Bind GetBatteryBands(BandLocation.SelectedIndex), Mode=OneWay}"
                     IsDirectionReversed="{x:Bind ReverseDirectionSwitch.IsOn, Mode=OneWay}"
-                    IsValueLabelCentered="{x:Bind CenterLabelSwitch.IsOn, Mode=OneWay}"
+                    CenterContentPosition="{x:Bind CenterPosition(CenterLabelSwitch.IsOn), Mode=OneWay}"
                     Maximum="100"
                     StartAngle="{x:Bind StartAngleSlider.Value, Mode=OneWay}"
                     SweepAngle="{x:Bind SweepAngleSlider.Value, Mode=OneWay}"
-                    UseActiveBandColor="{x:Bind BandColorSwitch.IsOn, Mode=OneWay}"
+                    IndicatorColorMode="{x:Bind IndicatorMode(BandColorSwitch.IsOn), Mode=OneWay}"
                     ValueFormat="0'%'"
                     Value="{x:Bind ChargeSlider.Value, Mode=OneWay}" />
                 <sample:ExampleCard.SampleControls>
@@ -90,6 +90,19 @@
                         Maximum="1200"
                         StepFrequency="25"
                         Value="{x:Bind SavingsPreview.SavingsChart.Value, Mode=TwoWay}" />
+                </sample:ExampleCard.SampleControls>
+            </sample:ExampleCard>
+            <sample:ExampleCard
+                x:Name="InlineExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInlineExample">
+                <examples:InlineRadialGaugeExample Utilization="{x:Bind Input.Value, Mode=OneWay}" />
+                <sample:ExampleCard.SampleControls>
+                    <Slider
+                        x:Name="Input"
+                        Header="Processor utilization (%)"
+                        Maximum="100"
+                        Minimum="10"
+                        Value="68" />
                 </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>
         </StackPanel>

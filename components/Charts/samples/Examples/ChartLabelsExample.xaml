@@ -1,0 +1,39 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.ChartLabelsExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
+    <charts:ScatterChart
+        x:Name="RegionalLatency"
+        Height="288"
+        AutomationProperties.Name="Request size and latency at five server locations"
+        InspectionFormatter="{x:Bind FlagSlowRequest}"
+        XValueFormat="0' KB'"
+        YValueFormat="0' ms'">
+        <charts:ScatterChart.XAxisDefinition>
+            <charts:ChartAxis Minimum="0" Maximum="96" />
+        </charts:ScatterChart.XAxisDefinition>
+        <charts:ScatterChart.YAxisDefinition>
+            <charts:ChartAxis
+                Minimum="0"
+                Maximum="{x:Bind LatencyLimit, Mode=OneWay}"
+                BoundsMode="Exact"
+                GridLineVisibility="Visible" />
+        </charts:ScatterChart.YAxisDefinition>
+        <charts:ScatterChart.DataLabel>
+            <charts:ChartLabel
+                Mode="{x:Bind LabelMode, Mode=OneWay}"
+                Position="{x:Bind LabelPosition, Mode=OneWay}"
+                FontSize="13"
+                Formatter="{x:Bind FlagSlowRequest}"
+                ValueFormat="0' ms'" />
+        </charts:ScatterChart.DataLabel>
+        <charts:ScatterSeries Title="Latency" Fill="#138779" MarkerSize="12">
+            <charts:ScatterPoint Label="Oslo" X="16" Y="28" />
+            <charts:ScatterPoint Label="Prague" X="32" Y="62" />
+            <charts:ScatterPoint Label="Berlin" X="48" Y="40" />
+            <charts:ScatterPoint Label="Madrid" X="64" Y="74" />
+            <charts:ScatterPoint Label="Dublin" X="80" Y="53" />
+        </charts:ScatterSeries>
+    </charts:ScatterChart>
+</Page>

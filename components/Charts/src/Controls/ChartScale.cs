@@ -43,10 +43,27 @@ internal sealed class ChartScale
         return Math.Clamp(scaled, -100_000, 100_000);
     }
 
+    public double Interpolate(double fraction) => Interpolate(this.Minimum, this.Maximum, fraction);
+
+    internal static double Interpolate(double minimum, double maximum, double fraction)
+    {
+        return double.IsFinite(maximum - minimum)
+            ? fraction <= 0.5 ? minimum + (maximum - minimum) * fraction : maximum - (maximum - minimum) * (1 - fraction)
+            : minimum * (1 - fraction) + maximum * fraction;
+    }
+
     public double Normalize(double value)
     {
         return Normalize(value, this._minimum, this._maximum);
     }
+
+    internal static double FillFraction(ChartAreaFillMode mode, double baseline, double minimum, double maximum) =>
+        mode switch
+        {
+            ChartAreaFillMode.Minimum => 0,
+            ChartAreaFillMode.Maximum => 1,
+            _ => Normalize(mode == ChartAreaFillMode.Baseline && double.IsFinite(baseline) ? baseline : 0, minimum, maximum),
+        };
 
     public static double Normalize(double value, double minimum, double maximum)
     {
@@ -60,7 +77,7 @@ internal sealed class ChartScale
         return double.IsFinite(span) ? (clamped - minimum) / span : (clamped / 2 - minimum / 2) / (maximum / 2 - minimum / 2);
     }
 
-    public static ChartScale ForBars(double dataMinimum, double dataMaximum, double minimum, double maximum, int intervals)
+    public static ChartScale ForBars(double dataMinimum, double dataMaximum, double minimum, double maximum, int intervals, ChartAxisBoundsMode boundsMode)
     {
         var autoMinimum = !double.IsFinite(minimum) || minimum > 0;
         var autoMaximum = !double.IsFinite(maximum) || maximum < 0;
@@ -71,7 +88,8 @@ internal sealed class ChartScale
             maximum = 1;
         }
 
-        return Create(minimum, maximum, intervals, autoMinimum, autoMaximum);
+        var round = boundsMode != ChartAxisBoundsMode.Exact;
+        return Create(minimum, maximum, intervals, autoMinimum && round, autoMaximum && round);
     }
 
     public static ChartScale ForLine(double minimum, double maximum, int intervals, bool roundBounds = true)
@@ -88,7 +106,7 @@ internal sealed class ChartScale
 
     public static ChartScale ForAxis(double minimum, double maximum, int intervals, ChartAxisOptions? options)
     {
-        if (options?.ScaleMode == ChartScaleMode.IncludeZero)
+        if (options?.BoundsMode == ChartAxisBoundsMode.IncludeZero)
         {
             minimum = Math.Min(0, minimum);
             maximum = Math.Max(0, maximum);
@@ -96,7 +114,7 @@ internal sealed class ChartScale
 
         if (options?.Minimum is null && options?.Maximum is null)
         {
-            return ForLine(minimum, maximum, intervals, options?.ScaleMode != ChartScaleMode.Exact);
+            return ForLine(minimum, maximum, intervals, options?.BoundsMode != ChartAxisBoundsMode.Exact);
         }
 
         var lower = options.Minimum ?? minimum;
@@ -113,8 +131,8 @@ internal sealed class ChartScale
             }
         }
 
-        return Create(lower, upper, intervals, options.Minimum is null && options.ScaleMode != ChartScaleMode.Exact,
-            options.Maximum is null && options.ScaleMode != ChartScaleMode.Exact);
+        return Create(lower, upper, intervals, options.Minimum is null && options.BoundsMode != ChartAxisBoundsMode.Exact,
+            options.Maximum is null && options.BoundsMode != ChartAxisBoundsMode.Exact);
     }
 
     public static ChartScale ForTime(double duration, int intervals)

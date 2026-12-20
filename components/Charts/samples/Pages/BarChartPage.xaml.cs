@@ -3,6 +3,7 @@
 // ------------------------------------------------------------
 
 using JPSoftworks.DesktopToolkit.Charts;
+using JPSoftworks.DesktopToolkit.Controls.Demo.Controls;
 using JPSoftworks.DesktopToolkit.Controls.Demo.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -24,24 +25,21 @@ public sealed partial class BarChartPage : Page
             new BarChartSeries("Kernel", [32, 22, 14, 17, 12, 9]),
         ]);
 
-    private ChartAxisOptions CpuAxis { get; } = new() { ReferenceLines = (ChartReferenceLine[])[new(85, "85% threshold")] };
+    private ChartAxisOptions CpuAxis { get; } = new() { BoundsMode = ChartAxisBoundsMode.Exact, ReferenceLines = (ChartReferenceLine[])[new(85, "85% threshold")] };
 
     private ChartAxisOptions PercentCpuAxis { get; } = new() { ReferenceLines = (ChartReferenceLine[])[new(0.85, "85% share")] };
 
     public BarChartPage()
     {
         this.InitializeComponent();
-        ChartPalette.SetColors(this.SunsetChart, ChartPalette.Sunset);
-        ChartPalette.SetColors(this.PapayaChart, ChartPalette.Papaya);
-        ChartContextMenu.SetProvider(this.CpuChart, ChartDetailsMenuProvider.Instance);
-        ChartContextMenu.SetProvider(this.CompactCpuChart, ChartDetailsMenuProvider.Instance);
-        ChartContextMenu.SetProvider(this.PercentStackChart, ChartDetailsMenuProvider.Instance);
-        ChartPalette.SetColors(this.PercentStackChart, ChartPalette.Sunset);
-        this.StorageChart.Data = new BarChartData(
-            ["Apps", "Documents", "Downloads", "Media"], [
-                new BarChartSeries("Previous week", [6, 2, -7, 3]),
-                new BarChartSeries("This week", [3, 8, -4, -5]),
-            ]);
+        this.InlineExample.UseEmbeddedSource(typeof(Examples.InlineBarsExample));
+        this.StorageExample.UseEmbeddedSource(typeof(Examples.StorageBarsExample));
+        this.SunsetChart.Palette = ChartPalette.Sunset;
+        this.PapayaChart.Palette = ChartPalette.Papaya;
+        this.CpuChart.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.CompactCpuChart.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.PercentStackChart.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.PercentStackChart.Palette = ChartPalette.Sunset;
         this.SignedStackChart.Data = new BarChartData(
             ["January", "February", "March"], [
                 new BarChartSeries("Retail", [40, 32, 56]),
@@ -83,8 +81,8 @@ public sealed partial class BarChartPage : Page
                                      public BarChartPage()
                                      {
                                          InitializeComponent();
-                                         ChartPalette.SetColors(SunsetChart, ChartPalette.Sunset);
-                                         ChartPalette.SetColors(PapayaChart, ChartPalette.Papaya);
+                                         SunsetChart.Palette = ChartPalette.Sunset;
+                                         PapayaChart.Palette = ChartPalette.Papaya;
                                      }
 
                                      private void OnPaletteLayoutChanged(object sender, SizeChangedEventArgs args)
@@ -117,31 +115,19 @@ public sealed partial class BarChartPage : Page
         this.CpuExample.CSharp = """
                                  private static readonly ChartReferenceLine[] CpuThreshold = [new(85, "85% threshold")];
 
-                                 private ChartAxisOptions CpuAxis { get; } = new() { ReferenceLines = CpuThreshold };
-                                 private ChartAxisOptions CpuAxisWithoutLabels { get; } = new(showLabels: false) { ReferenceLines = CpuThreshold };
+                                 private ChartAxisOptions CpuAxis { get; } = new() { BoundsMode = ChartAxisBoundsMode.Exact, ReferenceLines = CpuThreshold };
+                                 private ChartAxisOptions CpuAxisWithoutLabels { get; } = new(showLabels: false) { BoundsMode = ChartAxisBoundsMode.Exact, ReferenceLines = CpuThreshold };
                                  private ChartAxisOptions CategoryAxisWithoutLabels { get; } = new(showLabels: false);
                                  """
                                  + "\n\n"
                                  + cpuDataSource;
         this.CompactCpuExample.Xaml = """
                                       <charts:BarChart Height="128" Data="{x:Bind CpuData}" Maximum="100"
-                                          charts:ChartAxisAppearance.Presentation="Hidden"
-                                          charts:ChartLegend.Layout="Vertical" charts:ChartLegend.ItemSpacing="4" ValueFormat="0'%'"
+                                          AxisPresentation="Hidden"
+                                          LegendLayout="Vertical" LegendItemSpacing="4" ValueFormat="0'%'"
                                           AutomationProperties.Name="Compact CPU comparison by logical processor" />
                                       """;
         this.CompactCpuExample.CSharp = cpuDataSource;
-        this.StorageExample.Xaml = """
-                                   <charts:BarChart x:Name="StorageChart" Height="245" Orientation="Horizontal"
-                                       ValueFormat="0.#' GB'" AutomationProperties.Name="Weekly storage changes" />
-                                   """;
-        this.StorageExample.CSharp = """
-                                     StorageChart.Data = new BarChartData(
-                                         ["Apps", "Documents", "Downloads", "Media"],
-                                         [
-                                             new BarChartSeries("Previous week", [6, 2, -7, 3]),
-                                             new BarChartSeries("This week", [3, 8, -4, -5]),
-                                         ]);
-                                     """;
         this.SignedStackExample.Xaml = """
                                        <charts:BarChart x:Name="RevenueChart" Height="245" Mode="Stacked" SegmentCornerRadius="4"
                                            ValueFormat="0'k'" AutomationProperties.Name="Monthly revenue and deductions in thousands" />
@@ -166,10 +152,10 @@ public sealed partial class BarChartPage : Page
     private void UpdateOutlinedSegment()
     {
         var index = this.OutlinedSegment.SelectedIndex - 1;
-        var outline = new ChartAppearance { IsOutlineOnly = true, StrokeThickness = 2 };
-        ChartPalette.SetAppearanceSelector(this.PercentStackChart, index < 0 ? null : value => value.SeriesIndex == index ? outline : null);
+        var outline = new ChartAppearance { FillMode = ChartFillMode.OutlineOnly, StrokeThickness = 2 };
+        this.PercentStackChart.AppearanceSelector = index < 0 ? null : value => value.SeriesIndex == index ? outline : null;
         this.PercentStackExample.CSharp = """
-                                          ChartPalette.SetColors(SignUpChart, ChartPalette.Sunset);
+                                          SignUpChart.Palette = ChartPalette.Sunset;
                                           SignUpChart.Data = new BarChartData(
                                               ["January", "February", "March"],
                                               [
@@ -178,8 +164,8 @@ public sealed partial class BarChartPage : Page
                                                   new BarChartSeries("Mobile", [10, 20, 20]),
                                               ]);
                                           """ + (index < 0 ? string.Empty : "\n" + $$"""
-                var outline = new ChartAppearance { IsOutlineOnly = true, StrokeThickness = 2 };
-                ChartPalette.SetAppearanceSelector(SignUpChart, value => value.SeriesIndex == {{index}} ? outline : null);
+                var outline = new ChartAppearance { FillMode = ChartFillMode.OutlineOnly, StrokeThickness = 2 };
+                SignUpChart.AppearanceSelector = value => value.SeriesIndex == {{index}} ? outline : null;
                 """);
     }
 
@@ -201,7 +187,7 @@ public sealed partial class BarChartPage : Page
     private ChartAxisOptions GetCpuAxis(int index, bool horizontal, bool horizontalLabelsOnly)
     {
         var axis = this.GetMode(index) == BarChartMode.Stacked100 ? this.PercentCpuAxis : this.CpuAxis;
-        return horizontalLabelsOnly && !horizontal ? new(showLabels: false) { ReferenceLines = axis.ReferenceLines } : axis;
+        return horizontalLabelsOnly && !horizontal ? new(showLabels: false) { BoundsMode = axis.BoundsMode, ReferenceLines = axis.ReferenceLines } : axis;
     }
 
     private BarChartMode GetMode(int index)

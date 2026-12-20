@@ -17,7 +17,7 @@ internal sealed class ChartDetailsMenuProvider(Func<HierarchyChartNode, Action?>
     public FlyoutBase CreateFlyout(ChartContextMenuRequest request)
     {
         var menu = new MenuFlyout();
-        if (request.Values is [{ Item: HierarchyChartNode node }])
+        if (request.Points is [{ Kind: ChartDataPointKind.HierarchyNode, Context.Item: HierarchyChartNode node }])
         {
             if ((node.Children.Count > 0 || node.IsDeferred) && getOpenFolder?.Invoke(node) is { } openFolder)
             {

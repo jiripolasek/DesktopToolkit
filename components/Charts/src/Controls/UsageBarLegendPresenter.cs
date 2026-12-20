@@ -38,26 +38,27 @@ internal sealed class UsageBarLegendPresenter
             return placement;
         }
 
-        var leading = owner.LegendPlacement == UsageBarLegendPlacement.Start;
-        return owner.Orientation == Orientation.Horizontal ? leading ? ChartLegendPlacement.Top : ChartLegendPlacement.Bottom :
-            leading ? ChartLegendPlacement.Start : ChartLegendPlacement.End;
+        return owner.Orientation == Orientation.Horizontal ? ChartLegendPlacement.Bottom : ChartLegendPlacement.End;
     }
 
     public void Update(IReadOnlyList<VerticalUsageBarSeries> series, double[] values)
     {
         var entries = new ChartLegendEntry[series.Count];
-        var showValues = ChartLegend.GetValueMode(this._owner) switch
-        {
-            ChartLegendValueMode.Value => true,
-            ChartLegendValueMode.Hidden => false,
-            _ => this._owner.ShowLegendValues,
-        };
+        var showValues = ChartLegend.GetValueMode(this._owner) != ChartLegendValueMode.Hidden;
         for (var index = 0; index < series.Count; index++)
         {
             var value = showValues
                 ? ChartInspectorPresenter.FormatValue(index < values.Length ? values[index] : 0, this._owner.ValueFormat)
                 : null;
-            entries[index] = new(series[index].Name, this._owner.GetSeriesBrush(index) ?? series[index].IndicatorBrush, value);
+            if (value is not null && this._owner.LegendValueFormatter is { } formatter)
+            {
+                var item = series[index];
+                var context = new ChartContextValue(item.Name, index < values.Length ? values[index] : 0, item, index);
+                value = formatter.Apply(new ChartDataPoint(ChartDataPointKind.UsageSegment, context, null, item.Key, null), value);
+            }
+
+            entries[index] = new(series[index].Name, this._owner.GetSeriesBrush(index) ?? series[index].IndicatorBrush, value,
+                FillOpacity: this._owner.GetSeriesFillOpacity(index));
         }
 
         this._source.Update(ChartLegendSwatch.Dot, entries, this._highlight);
@@ -69,8 +70,8 @@ internal sealed class UsageBarLegendPresenter
 
         var placement = ResolvePlacement(this._owner);
         var beside = ChartLegend.IsSide(placement);
-        var orientation = ChartLegend.GetPlacement(this._owner) == ChartLegendPlacement.Auto ? this._owner.LegendOrientation :
-            beside ? Orientation.Vertical : Orientation.Horizontal;
+        var orientation = beside && ChartLegend.GetPlacement(this._owner) != ChartLegendPlacement.Auto
+            ? Orientation.Vertical : Orientation.Horizontal;
         this._host.Visibility = this._legend.Update(this._owner.ShowLegend, orientation) ? Visibility.Visible : Visibility.Collapsed;
         Grid.SetRow(
             this._host, placement switch

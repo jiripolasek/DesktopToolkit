@@ -1,9 +1,10 @@
-﻿<Page
+<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.LiveAreaGraphPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
+    xmlns:examples="using:JPSoftworks.DesktopToolkit.Controls.Demo.Examples"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
     <sample:GalleryPageLayout>
         <sample:GalleryPageLayout.Header>
@@ -21,8 +22,8 @@
                     <charts:LiveAreaGraph
                         x:Name="Graph"
                         Height="260"
-                        charts:ChartLegend.Layout="Horizontal"
-                        charts:ChartLegend.ValueMode="Value"
+                        LegendLayout="Horizontal"
+                        LegendValueMode="Value"
                         AutomationProperties.Name="Sample CPU and memory history"
                         Interpolation="Smooth"
                         SeriesSource="{x:Bind LiveSeries}"
@@ -85,9 +86,9 @@
                     <charts:LiveAreaGraph
                         x:Name="EdgeGraph"
                         Height="200"
-                        charts:ChartLegend.Layout="Horizontal"
+                        LegendLayout="Horizontal"
                         AutomationProperties.Name="Examples of series edge styles"
-                        IsTooltipEnabled="False" />
+                        IsInspectionEnabled="False" />
                     <charts:ChartLegendView x:Name="EdgeLegend" Chart="{x:Bind EdgeGraph}" />
                 </StackPanel>
             </sample:ExampleCard>
@@ -113,14 +114,14 @@
                         <charts:LiveAreaGraph
                             x:Name="SparklineGraph"
                             Height="56"
-                            charts:ChartInspection.IsEnabled="False"
+                            IsInspectionEnabled="False"
                             AutomationProperties.Name="CPU usage over the last 60 seconds"
                             Background="Transparent"
                             BorderThickness="0"
                             Interpolation="Smooth"
-                            IsSparkline="True"
+                            Presentation="Sparkline"
                             IsTabStop="False"
-                            ShowLatestValueMarker="True" />
+                            MarkerPlacement="Last" />
                     </StackPanel>
                 </Border>
                 <sample:ExampleCard.SampleControls>
@@ -136,6 +137,19 @@
                             Content="Show latest value marker"
                             IsChecked="True" />
                     </StackPanel>
+                </sample:ExampleCard.SampleControls>
+            </sample:ExampleCard>
+            <sample:ExampleCard
+                x:Name="InlineExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInlineExample">
+                <examples:InlineLiveAreaGraphExample CpuSample="{x:Bind Input.Value, Mode=OneWay}" />
+                <sample:ExampleCard.SampleControls>
+                    <Slider
+                        x:Name="Input"
+                        Header="Append a CPU sample (%)"
+                        Maximum="100"
+                        Minimum="10"
+                        Value="68" />
                 </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>
         </StackPanel>

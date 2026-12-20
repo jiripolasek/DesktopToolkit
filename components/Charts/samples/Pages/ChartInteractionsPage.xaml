@@ -23,7 +23,7 @@
                         <StackPanel x:Name="Duration" Grid.Column="1" Spacing="6">
                             <TextBlock Text="{x:Bind demo:ChartStrings.Get('OptionResponse')}" Style="{StaticResource BodyStrongTextBlockStyle}" />
                             <charts:LineChart x:Name="Latency" AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionResponseName')}"
-                                              Height="218" IsSelectionEnabled="False" Interpolation="Monotone" ValueFormat="0' ms'" />
+                                              Height="218" IsRangeSelectionEnabled="False" Interpolation="Monotone" ValueFormat="0' ms'" />
                         </StackPanel>
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">

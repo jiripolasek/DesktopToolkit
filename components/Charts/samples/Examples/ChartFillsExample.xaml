@@ -1,0 +1,64 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.ChartFillsExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
+    <Grid ColumnSpacing="16" RowSpacing="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+            <TextBlock Text="Solid" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+            <charts:LineChart
+                x:Name="SolidFillChart"
+                Height="114"
+                AxisPresentation="Hidden"
+                AutomationProperties.Name="Solid fill"
+                Data="{x:Bind CreateData(Solid, AreaOpacity), Mode=OneWay}"
+                Interpolation="Monotone"
+                AreaFillMode="Zero"
+                ShowLegend="False" />
+        </StackPanel>
+        <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4">
+            <TextBlock Text="Linear gradient" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+            <charts:LineChart
+                x:Name="LinearFillChart"
+                Height="114"
+                AxisPresentation="Hidden"
+                AutomationProperties.Name="Linear gradient fill"
+                Data="{x:Bind CreateData(Linear, AreaOpacity), Mode=OneWay}"
+                Interpolation="Monotone"
+                AreaFillMode="Zero"
+                ShowLegend="False" />
+        </StackPanel>
+        <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4">
+            <TextBlock Text="Custom stops" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+            <charts:LineChart
+                x:Name="StopsFillChart"
+                Height="114"
+                AxisPresentation="Hidden"
+                AutomationProperties.Name="Custom stops fill"
+                Data="{x:Bind CreateData(Stops, AreaOpacity), Mode=OneWay}"
+                Interpolation="Monotone"
+                AreaFillMode="Zero"
+                ShowLegend="False" />
+        </StackPanel>
+        <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+            <TextBlock Text="Palette" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+            <charts:LineChart
+                x:Name="PaletteFillChart"
+                Height="114"
+                AxisPresentation="Hidden"
+                AutomationProperties.Name="Palette fill"
+                Data="{x:Bind CreateData(Palette, AreaOpacity), Mode=OneWay}"
+                Interpolation="Monotone"
+                AreaFillMode="Zero"
+                ShowLegend="False" />
+        </StackPanel>
+    </Grid>
+</Page>

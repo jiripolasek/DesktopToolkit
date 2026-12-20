@@ -97,7 +97,7 @@ internal sealed class LineChartStack(StackedAreaLayer[] layers, double minimum, 
                 var top = Accumulate(sample.Y!.Value, ref positive, ref negative);
                 var hasPrevious = column > 0 && available[column - 1] > index;
                 var hasNext = column + 1 < positions.Length && available[column + 1] > index;
-                layers[index].Samples.Add(new StackedAreaSample(sample, positions[column], top, !hasPrevious && !hasNext, column));
+                layers[index].Samples.Add(new StackedAreaSample(sample, positions[column], top, !hasPrevious && !hasNext, series[index].SourceIndex(column)));
             }
 
             minimum = Math.Min(minimum, negative);

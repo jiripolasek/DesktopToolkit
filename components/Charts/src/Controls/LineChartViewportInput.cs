@@ -29,7 +29,14 @@ internal sealed class LineChartViewportInput
 
     public bool IsInteracting => this._activePointer is not null || this._pinch.IsPinching;
 
-    private bool CanNavigate => this._owner.IsEnabled && this._owner.IsViewportInteractionEnabled && this._owner.NavigationExtent is not null;
+    private bool CanPan => (this._owner.ViewportInteractions & ChartViewportInteractions.Pan) != 0;
+
+    private bool CanZoom => (this._owner.ViewportInteractions & ChartViewportInteractions.Zoom) != 0;
+
+    private bool CanSelectRange => this._owner.IsRangeSelectionEnabled
+        && (this._owner.ViewportInteractions & ChartViewportInteractions.RangeSelection) != 0;
+
+    private bool CanNavigate => this._owner.IsEnabled && this._owner.ViewportInteractions != ChartViewportInteractions.None && this._owner.NavigationExtent is not null;
 
     public LineChartViewportInput(
         LineChart owner,
@@ -108,7 +115,7 @@ internal sealed class LineChartViewportInput
 
     public void RefreshCursor()
     {
-        this._pinch.SetEnabled(this.CanNavigate && this._owner.IsZoomEnabled && this._owner.IsLoaded);
+        this._pinch.SetEnabled(this.CanNavigate && this.CanZoom && this._owner.IsLoaded);
         InputSystemCursorShape? cursor = null;
         if (this.CanNavigate)
         {
@@ -116,7 +123,7 @@ internal sealed class LineChartViewportInput
             {
                 cursor = this._selectionEdit is { } edit ? GetCursor(edit.Part) : InputSystemCursorShape.SizeAll;
             }
-            else if (this._owner.IsSelectionEnabled
+            else if (this.CanSelectRange
                      && this._hover is { } hover
                      && this._bounds() is { Width: > 0 } bounds
                      && bounds.Contains(hover))
@@ -155,14 +162,14 @@ internal sealed class LineChartViewportInput
         var steps = Math.Clamp(point.Properties.MouseWheelDelta / 120d, -16, 16);
         if ((e.KeyModifiers & VirtualKeyModifiers.Control) != 0 && !point.Properties.IsHorizontalMouseWheel)
         {
-            if (this._owner.IsZoomEnabled)
+            if (this.CanZoom)
             {
                 var anchor = Math.Clamp((point.Position.X - bounds.Left) / bounds.Width, 0, 1);
                 this._owner.ZoomBy(Math.Pow(1.35, steps), anchor);
                 e.Handled = true;
             }
         }
-        else if (point.Properties.IsHorizontalMouseWheel || (e.KeyModifiers & VirtualKeyModifiers.Shift) != 0)
+        else if (this.CanPan && (point.Properties.IsHorizontalMouseWheel || (e.KeyModifiers & VirtualKeyModifiers.Shift) != 0))
         {
             var fraction = (point.Properties.IsHorizontalMouseWheel ? steps : -steps) * 0.15;
             e.Handled = this._owner.PanBy(fraction);
@@ -179,8 +186,8 @@ internal sealed class LineChartViewportInput
         var point = e.GetCurrentPoint(this._plot);
         var bounds = this._bounds();
         var kind = point.Properties.PointerUpdateKind;
-        var selects = this._owner.IsSelectionEnabled && kind == PointerUpdateKind.LeftButtonPressed;
-        var pans = kind == PointerUpdateKind.MiddleButtonPressed && this._owner.VisibleViewport is not null;
+        var selects = this.CanSelectRange && kind == PointerUpdateKind.LeftButtonPressed;
+        var pans = this.CanPan && kind == PointerUpdateKind.MiddleButtonPressed && this._owner.VisibleViewport is not null;
         if ((selects || pans) && bounds.Width > 0 && bounds.Contains(point.Position) && this._plot.CapturePointer(e.Pointer))
         {
             this._activePointer = e.Pointer;
@@ -270,13 +277,13 @@ internal sealed class LineChartViewportInput
                     : null;
                 this._owner.SetSelectedRange(range ?? (selection.Part == LineChartSelectionPart.Plot ? null : this._owner.SelectedRange));
             }
-            else if (this._owner.IsZoomEnabled && selection.Part == LineChartSelectionPart.Body && selection.Range.Contains(position))
+            else if (this.CanZoom && selection.Part == LineChartSelectionPart.Body && selection.Range.Contains(position))
             {
-                this._owner.ZoomToSelection();
+                this._owner.ZoomToRangeSelection();
             }
             else if (selection.Part == LineChartSelectionPart.Plot)
             {
-                this._owner.ClearSelection();
+                this._owner.ClearRangeSelection();
             }
         }
 
@@ -367,14 +374,14 @@ internal sealed class LineChartViewportInput
             }
             else
             {
-                this._owner.ClearSelection();
+                this._owner.ClearRangeSelection();
             }
 
             e.Handled = true;
             return;
         }
 
-        if (!this.IsInteracting && this._owner.IsZoomEnabled && e.Key == VirtualKey.Enter && this._owner.ZoomToSelection())
+        if (!this.IsInteracting && this.CanZoom && e.Key == VirtualKey.Enter && this._owner.ZoomToRangeSelection())
         {
             e.Handled = true;
             return;
@@ -385,13 +392,13 @@ internal sealed class LineChartViewportInput
             return;
         }
 
-        switch (e.Key)
+        switch (ChartInspection.NavigationKey(this._owner, e.Key))
         {
-            case VirtualKey.Up when this._owner.IsZoomEnabled: this._owner.ZoomBy(1.5); break;
-            case VirtualKey.Down when this._owner.IsZoomEnabled: this._owner.ZoomBy(1 / 1.5); break;
-            case VirtualKey.Left: this._owner.PanBy(-0.2); break;
-            case VirtualKey.Right: this._owner.PanBy(0.2); break;
-            case VirtualKey.Home: this._owner.ResetViewport(); break;
+            case VirtualKey.Up when this.CanZoom: this._owner.ZoomBy(1.5); break;
+            case VirtualKey.Down when this.CanZoom: this._owner.ZoomBy(1 / 1.5); break;
+            case VirtualKey.Left when this.CanPan: this._owner.PanBy(-0.2); break;
+            case VirtualKey.Right when this.CanPan: this._owner.PanBy(0.2); break;
+            case VirtualKey.Home when this.CanPan || this.CanZoom: this._owner.ResetViewport(); break;
             default: return;
         }
 

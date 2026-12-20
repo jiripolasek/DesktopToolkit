@@ -14,13 +14,16 @@ public sealed partial class LineChartPage : Page
 {
     private static readonly DateTimeOffset TemperatureStart = new(2026, 1, 12, 9, 0, 0, TimeSpan.Zero);
 
+    private ChartAxisOptions TemperatureAxis { get; } = new() { TimeTickFormatter = time => time.ToString("HH:mm", System.Globalization.CultureInfo.CurrentCulture) };
+
     public LineChartData NumericData { get; } = new(
     [
         new LineChartSeries("Before tuning", [new(0, 32), new(10, 39), new(40, 66), new(70, 92), new(100, 110)]),
         new LineChartSeries("After tuning", [new(0, 21), new(20, 29), new(50, 41), new(80, 64), new(100, 76)]),
     ]);
 
-    private bool ZoomEnabled(bool? enabled) => enabled == true;
+    private ChartViewportInteractions Gestures(bool? zoom) => zoom == true
+        ? ChartViewportInteractions.All : ChartViewportInteractions.Pan | ChartViewportInteractions.RangeSelection;
 
     private LineChartData GetNumericData(bool? missing)
     {
@@ -37,7 +40,7 @@ public sealed partial class LineChartPage : Page
 
     private void OnFit(object sender, RoutedEventArgs args)
     {
-        this.NumericChart.ClearSelection();
+        this.NumericChart.ClearRangeSelection();
         this.NumericChart.ResetViewport();
     }
 
@@ -60,9 +63,13 @@ public sealed partial class LineChartPage : Page
     public LineChartPage()
     {
         this.InitializeComponent();
-        ChartContextMenu.SetProvider(this.NumericChart, ChartDetailsMenuProvider.Instance);
-        ChartContextMenu.SetProvider(this.CompactLatencyChart, ChartDetailsMenuProvider.Instance);
-        ChartContextMenu.SetProvider(this.TemperatureChart, ChartDetailsMenuProvider.Instance);
+        this.InlineExample.UseEmbeddedSource(typeof(Examples.InlineLinesExample));
+        this.StylesExample.UseEmbeddedSource(typeof(Examples.LineStylesExample));
+        this.MarkersExample.UseEmbeddedSource(typeof(Examples.ChartMarkersExample));
+        this.FillsExample.UseEmbeddedSource(typeof(Examples.ChartFillsExample));
+        this.NumericChart.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.CompactLatencyChart.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.TemperatureChart.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.NumericExample.Xaml = """
                                    <StackPanel Spacing="12">
                                        <StackPanel.Resources>
@@ -83,9 +90,9 @@ public sealed partial class LineChartPage : Page
                                        </StackPanel.Resources>
                                        <charts:LineChart Height="250" Data="{x:Bind NumericData}"
                                            YAxis="{x:Bind GetLatencyAxis(LatencyBudgetSwitch.IsOn, YAxisLabelsSwitch.IsOn), Mode=OneWay}"
-                                           IsViewportInteractionEnabled="True" IsSelectionEnabled="True" IsZoomEnabled="True"
-                                           charts:ChartLegend.ItemTemplate="{StaticResource LatencyLegendTemplate}"
-                                           charts:ChartInspection.ContentTemplate="{StaticResource LatencyInspectorTemplate}"
+                                           ViewportInteractions="All"
+                                           LegendItemTemplate="{StaticResource LatencyLegendTemplate}"
+                                           InspectionTemplate="{StaticResource LatencyInspectorTemplate}"
                                            XValueFormat="0' r/s'" ValueFormat="0' ms'"
                                            AutomationProperties.Name="Latency by request rate" />
                                        <ToggleSwitch x:Name="LatencyBudgetSwitch" Header="Latency budget" IsOn="True" />
@@ -134,11 +141,11 @@ public sealed partial class LineChartPage : Page
         this.TimeExample.Xaml = """
                                 <StackPanel Spacing="12">
                                     <charts:LineChart x:Name="TemperatureChart" Height="250" Data="{x:Bind TemperatureData}"
-                                        Milestones="{x:Bind TemperatureMilestones}"
-                                        charts:ChartLegend.ValueMode="Value" charts:ChartLegend.HighlightOnHover="True"
-                                        charts:ChartPalette.Colors="{x:Bind TemperatureColors}"
-                                        charts:ChartSelection.HighlightOnHover="True" charts:ChartSelection.HoverEffect="Emphasize"
-                                        XValueFormat="HH:mm" ValueFormat="0.#' C'" ShowAreaFill="True"
+                                        XAxis="{x:Bind TemperatureAxis}" Milestones="{x:Bind TemperatureMilestones}"
+                                        LegendValueMode="Value" LegendHoverEffect="Emphasize"
+                                        Palette="{x:Bind TemperatureColors}"
+                                        HoverEffect="Emphasize"
+                                        XValueFormat="HH:mm" ValueFormat="0.#' C'" AreaFillMode="Zero"
                                         AutomationProperties.Name="Sensor temperatures over one hour in UTC" />
                                     <ToggleSwitch Header="Interpolation" OffContent="Straight" OnContent="Monotone"
                                         Toggled="OnInterpolationToggled" />
@@ -148,6 +155,8 @@ public sealed partial class LineChartPage : Page
                                   public ChartColorSet TemperatureColors { get; } = ChartPalette.Sunset;
 
                                   private static readonly DateTimeOffset TemperatureStart = new(2026, 1, 12, 9, 0, 0, TimeSpan.Zero);
+
+                                  private ChartAxisOptions TemperatureAxis { get; } = new() { TimeTickFormatter = time => time.ToString("HH:mm", System.Globalization.CultureInfo.CurrentCulture) };
 
                                   public LineChartData TemperatureData { get; } = CreateTemperatureData();
 
@@ -178,7 +187,7 @@ public sealed partial class LineChartPage : Page
                                   """;
         this.StackedExample.Xaml = """
                                    <charts:LineChart Height="250" Mode="StackedArea" Interpolation="Monotone"
-                                       charts:ChartPalette.Colors="{x:Bind StackedColors}"
+                                       Palette="{x:Bind StackedColors}"
                                        Data="{x:Bind RequestData}" XValueFormat="HH:mm" ValueFormat="0"
                                        AutomationProperties.Name="Stacked hourly requests by service in UTC" />
                                    """;
@@ -231,8 +240,8 @@ public sealed partial class LineChartPage : Page
     private void OnCustomReadoutsToggled(object sender, RoutedEventArgs args)
     {
         var enabled = ((ToggleSwitch)sender).IsOn;
-        ChartLegend.SetItemTemplate(this.NumericChart, enabled ? (DataTemplate)this.Resources["LatencyLegendTemplate"] : null);
-        ChartInspection.SetContentTemplate(this.NumericChart, enabled ? (DataTemplate)this.Resources["LatencyInspectorTemplate"] : null);
+        this.NumericChart.LegendItemTemplate = enabled ? (DataTemplate)this.Resources["LatencyLegendTemplate"] : null;
+        this.NumericChart.InspectionTemplate = enabled ? (DataTemplate)this.Resources["LatencyInspectorTemplate"] : null;
     }
 
     private static LineChartData CreateTemperatureData()
@@ -257,7 +266,7 @@ public sealed partial class LineChartPage : Page
 
     private void OnAreaFillClick(object sender, RoutedEventArgs e)
     {
-        this.TemperatureChart.ShowAreaFill = ((CheckBox)sender).IsChecked == true;
+        this.TemperatureChart.AreaFillMode = ((CheckBox)sender).IsChecked == true ? ChartAreaFillMode.Zero : ChartAreaFillMode.None;
     }
 
     internal static LineChartData CreateRequestData(bool includeGaps = true)

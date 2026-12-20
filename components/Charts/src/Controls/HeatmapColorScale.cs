@@ -18,11 +18,11 @@ public sealed class HeatmapColorScale
     /// <summary>Gets the stops in ascending order.</summary>
     public IReadOnlyList<HeatmapColorStop> Stops { get; }
 
-    /// <summary>Gets whether a stop defines a discrete band beginning at its value.</summary>
-    public bool IsStepped { get; }
+    /// <summary>Gets the interpolation between color stops.</summary>
+    public ChartColorInterpolationMode Interpolation { get; }
 
     /// <summary>Copies stops in ascending order. In stepped mode each stop starts a band.</summary>
-    public HeatmapColorScale(HeatmapColorStop[] stops, bool isStepped = false)
+    public HeatmapColorScale(HeatmapColorStop[] stops, ChartColorInterpolationMode interpolation = ChartColorInterpolationMode.Linear)
     {
         ArgumentNullException.ThrowIfNull(stops);
         if (stops.Length == 0)
@@ -40,7 +40,7 @@ public sealed class HeatmapColorScale
         }
 
         this.Stops = Array.AsReadOnly(this._stops);
-        this.IsStepped = isStepped;
+        this.Interpolation = Enum.IsDefined(interpolation) ? interpolation : throw new ArgumentOutOfRangeException(nameof(interpolation));
     }
 
     /// <summary>Pairs an ordered color set with the same number of ascending stop values.</summary>
@@ -49,7 +49,7 @@ public sealed class HeatmapColorScale
         ChartColorSet colors,
         double[] values,
         ElementTheme theme = ElementTheme.Default,
-        bool isStepped = false)
+        ChartColorInterpolationMode interpolation = ChartColorInterpolationMode.Linear)
     {
         ArgumentNullException.ThrowIfNull(colors);
         ArgumentNullException.ThrowIfNull(values);
@@ -64,7 +64,7 @@ public sealed class HeatmapColorScale
             stops[index] = new HeatmapColorStop(values[index], colors.GetColor(index, theme));
         }
 
-        return new HeatmapColorScale(stops, isStepped);
+        return new HeatmapColorScale(stops, interpolation);
     }
 
     /// <summary>Gets the color for a measurement, clamped to the available stops.</summary>
@@ -97,8 +97,18 @@ public sealed class HeatmapColorScale
 
         var left = this._stops[low];
         var right = this._stops[high];
-        return value >= right.Value ? right.Color :
-            this.IsStepped ? left.Color : Interpolate(left.Color, right.Color, ChartScale.Normalize(value, left.Value, right.Value));
+        if (value >= right.Value)
+        {
+            return right.Color;
+        }
+
+        var amount = ChartScale.Normalize(value, left.Value, right.Value);
+        return this.Interpolation switch
+        {
+            ChartColorInterpolationMode.Stepped => left.Color,
+            ChartColorInterpolationMode.Nearest => amount < 0.5 ? left.Color : right.Color,
+            _ => Interpolate(left.Color, right.Color, amount),
+        };
     }
 
     internal static Color Interpolate(Color low, Color high, double fraction)

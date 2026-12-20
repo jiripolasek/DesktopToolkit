@@ -2,6 +2,7 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -23,7 +24,8 @@ public enum ScatterChartDragMode
 }
 
 /// <summary>Numeric limits of a scatter plot viewport.</summary>
-public sealed class ScatterChartViewport
+[WinRT.GeneratedBindableCustomProperty]
+public sealed partial record ScatterChartViewport
 {
     /// <summary>Gets the left coordinate.</summary>
     public double MinimumX { get; }
@@ -66,34 +68,211 @@ public sealed class ScatterChartViewport
 
 public sealed partial class ScatterChart
 {
-    /// <summary>Identifies the visible numeric bounds.</summary>
+    private static readonly PropertyChangedEventArgs VisibleViewportChangedArgs = new(nameof(VisibleViewport));
+
+    /// <summary>Raised after the visible bounds change, including navigation and reset.</summary>
+    public event EventHandler? ViewportChanged;
+
+    /// <summary>Identifies the requested numeric bounds.</summary>
     public static readonly DependencyProperty ViewportProperty = DependencyProperty.Register(
-        nameof(Viewport), typeof(ScatterChartViewport), typeof(ScatterChart), new PropertyMetadata(null, OnChartPropertyChanged));
+        nameof(Viewport), typeof(ScatterChartViewport), typeof(ScatterChart),
+        new PropertyMetadata(null, static (sender, args) => ((ScatterChart)sender).ApplyViewport((ScatterChartViewport?)args.NewValue)));
 
     /// <summary>Identifies the pointer drag action.</summary>
     public static readonly DependencyProperty DragModeProperty = DependencyProperty.Register(
         nameof(DragMode), typeof(ScatterChartDragMode), typeof(ScatterChart), new PropertyMetadata(ScatterChartDragMode.None, OnChartPropertyChanged));
 
-    /// <summary>Gets or sets the visible bounds. Null uses the configured axes and data.</summary>
+    /// <summary>Gets or sets the requested bounds. Navigation leaves this property and its binding intact.</summary>
     public ScatterChartViewport? Viewport
     {
         get => (ScatterChartViewport?)this.GetValue(ViewportProperty);
-        set => this.SetValue(ViewportProperty, value);
+        set
+        {
+            if (this.Viewport == value)
+            {
+                this.ApplyViewport(value);
+            }
+            else
+            {
+                this.SetValue(ViewportProperty, value);
+            }
+        }
     }
 
-    /// <summary>Gets or sets the drag action. Selection requires Multiple or Extended selection.</summary>
+    /// <summary>Gets the visible bounds, or null when the chart fits its configured axes and data.</summary>
+    public ScatterChartViewport? VisibleViewport { get; private set; }
+
+    /// <summary>Gets or sets the drag action. Selection requires DataPoint and Multiple or Extended selection.</summary>
     public ScatterChartDragMode DragMode
     {
         get => (ScatterChartDragMode)this.GetValue(DragModeProperty);
         set => this.SetValue(DragModeProperty, value);
     }
 
-    /// <summary>Returns to the configured axes and data bounds.</summary>
-    public void ResetViewport() => this.Viewport = null;
+    /// <summary>Fits the configured axes and data without replacing the requested viewport.</summary>
+    public void ResetViewport() => this.ApplyViewport(null);
+
+    /// <summary>Zooms both axes around a relative position measured from the left and bottom.</summary>
+    /// <param name="factor">A positive finite factor. Values greater than one zoom in.</param>
+    /// <param name="anchorX">The horizontal anchor, from zero at the left to one at the right.</param>
+    /// <param name="anchorY">The vertical anchor, from zero at the bottom to one at the top.</param>
+    /// <returns>Whether the viewport changed.</returns>
+    public bool ZoomBy(double factor, double anchorX = 0.5, double anchorY = 0.5)
+    {
+        if (!double.IsFinite(factor) || factor <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(factor));
+        }
+
+        if (!double.IsFinite(anchorX) || anchorX is < 0 or > 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(anchorX));
+        }
+
+        if (!double.IsFinite(anchorY) || anchorY is < 0 or > 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(anchorY));
+        }
+
+        return factor != 1 && this.Navigate(factor, anchorX, anchorY, 0, 0);
+    }
+
+    /// <summary>Pans by fractions of the visible width and height. Positive values move toward larger coordinates.</summary>
+    /// <returns>Whether the viewport changed.</returns>
+    public bool PanBy(double fractionX, double fractionY)
+    {
+        if (!double.IsFinite(fractionX))
+        {
+            throw new ArgumentOutOfRangeException(nameof(fractionX));
+        }
+
+        if (!double.IsFinite(fractionY))
+        {
+            throw new ArgumentOutOfRangeException(nameof(fractionY));
+        }
+
+        return (fractionX != 0 || fractionY != 0) && this.Navigate(1, 0, 0, fractionX, fractionY);
+    }
+
+    internal bool ApplyViewport(ScatterChartViewport? viewport)
+    {
+        if (this.VisibleViewport == viewport)
+        {
+            return false;
+        }
+
+        this.VisibleViewport = viewport;
+        this._presenter?.Render();
+        this.NotifyPropertyChanged(VisibleViewportChangedArgs);
+        this.ViewportChanged?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    private bool Navigate(double factor, double anchorX, double anchorY, double shiftX, double shiftY)
+    {
+        if (this.EffectiveData is not { } data ||
+            (this._presenter?.Extent ?? this.GetScales(data, this.ActualWidth, this.ActualHeight)) is not { } extent)
+        {
+            return false;
+        }
+
+        var current = this.VisibleViewport;
+        var (left, right) = Move(extent.X, current?.MinimumX, current?.MaximumX, anchorX, shiftX);
+        var (bottom, top) = Move(extent.Y, current?.MinimumY, current?.MaximumY, anchorY, shiftY);
+        if (left >= right || bottom >= top)
+        {
+            return false;
+        }
+
+        var fit = left == extent.X.Minimum && right == extent.X.Maximum && bottom == extent.Y.Minimum && top == extent.Y.Maximum;
+        return this.ApplyViewport(fit ? null : new ScatterChartViewport(left, right, bottom, top));
+
+        (double, double) Move(ChartScale scale, double? minimum, double? maximum, double anchor, double shift)
+        {
+            if (factor == 1 && shift == 0 && minimum.HasValue && maximum.HasValue)
+            {
+                return (minimum.Value, maximum.Value);
+            }
+
+            // Measure the requested window before clipping it, halving only ranges that overflow.
+            var first = minimum ?? scale.Minimum;
+            var last = maximum ?? scale.Maximum;
+            var divisor = double.IsFinite(last - first) && double.IsFinite(scale.Maximum - scale.Minimum) ? 1d : 2d;
+            var lower = scale.Minimum / divisor;
+            var upper = scale.Maximum / divisor;
+            var start = first / divisor;
+            var end = last / divisor;
+            var span = end - start;
+            var size = span / factor;
+            if (size >= upper - lower)
+            {
+                return (scale.Minimum, scale.Maximum);
+            }
+
+            if (factor == 1)
+            {
+                start = Math.FusedMultiplyAdd(span, shift, start);
+                end = Math.FusedMultiplyAdd(span, shift, end);
+            }
+            else
+            {
+                var pivot = ChartScale.Interpolate(start, end, anchor);
+                start = pivot - size * anchor;
+                end = pivot + size * (1 - anchor);
+            }
+
+            if (start < lower)
+            {
+                return (scale.Minimum, (lower + size) * divisor);
+            }
+
+            return end > upper
+                ? ((upper - size) * divisor, scale.Maximum)
+                : (start * divisor, end * divisor);
+        }
+    }
+
+    internal (ChartScale X, ChartScale Y)? GetScales(ScatterChartData data, double width, double height)
+    {
+        var xMin = double.PositiveInfinity;
+        var xMax = double.NegativeInfinity;
+        var yMin = double.PositiveInfinity;
+        var yMax = double.NegativeInfinity;
+        for (var index = 0; index < data.Series.Count; index++)
+        {
+            if (!ChartSeriesVisibility.IsNotHidden(this, index))
+            {
+                continue;
+            }
+
+            var series = data.Series[index];
+            for (var i = 0; i < series.Points.Count; i++)
+            {
+                if (!series.IsMissing(i))
+                {
+                    var point = series.Points[i];
+                    xMin = Math.Min(xMin, point.X);
+                    xMax = Math.Max(xMax, point.X);
+                    yMin = Math.Min(yMin, point.Y);
+                    yMax = Math.Max(yMax, point.Y);
+                }
+            }
+        }
+
+        return !double.IsFinite(xMin) ? null : (
+            ChartScale.ForAxis(xMin, xMax, (int)Math.Clamp(width / 88, 2, 7), this.EffectiveXAxis),
+            ChartScale.ForAxis(yMin, yMax, (int)Math.Clamp(height / 38, 2, 6), this.EffectiveYAxis));
+    }
 }
 
 internal sealed partial class ScatterChartPresenter
 {
+    internal (ChartScale X, ChartScale Y)? Extent { get; private set; }
+
+    private bool CanSelectRectangle => this._owner.IsEnabled
+        && ChartSelection.EffectiveUnit(this._owner) == ChartSelectionUnit.DataPoint
+        && ChartSelection.GetMode(this._owner) is ListViewSelectionMode.Multiple or ListViewSelectionMode.Extended;
+
     private CartesianPlotLayout? _layout;
     private readonly Rectangle _rectangle = new() { StrokeThickness = 1.5, IsHitTestVisible = false };
     private Pointer? _pointer;
@@ -134,8 +313,7 @@ internal sealed partial class ScatterChartPresenter
         var current = args.GetCurrentPoint(this._plot);
         if (this._pointer is not null || this._layout is not { } layout || this._owner.DragMode == ScatterChartDragMode.None
             || !current.Properties.IsLeftButtonPressed || !layout.Bounds.Contains(current.Position)
-            || (this._owner.DragMode == ScatterChartDragMode.Select
-                && ChartSelection.GetMode(this._owner) is not (ListViewSelectionMode.Multiple or ListViewSelectionMode.Extended))
+            || (this._owner.DragMode == ScatterChartDragMode.Select && !this.CanSelectRectangle)
             || !this._plot.CapturePointer(args.Pointer))
         {
             return;
@@ -197,24 +375,21 @@ internal sealed partial class ScatterChartPresenter
 
     private void CommitRectangle(CartesianPlotLayout layout, Rect rect)
     {
-        if (this._owner.DragMode == ScatterChartDragMode.Select && this._owner.IsEnabled
-            && ChartSelection.GetMode(this._owner) is ListViewSelectionMode.Multiple or ListViewSelectionMode.Extended)
+        if (this._owner.DragMode == ScatterChartDragMode.Select && this.CanSelectRectangle)
         {
             ChartSelection.TrySelectPointsByIndex(this._owner, this._points.Where(point => rect.Contains(point.Center))
-                .Select(point => (point.SeriesIndex, point.SourceIndex)).ToArray());
+                .Select(point => (point.SeriesIndex, point.SourceIndex)).ToArray(), ChartSelectionChangeReason.UserInteraction);
         }
-        else if (this._owner.DragMode == ScatterChartDragMode.Zoom)
+        else if (this._owner.DragMode == ScatterChartDragMode.Zoom && this._owner.IsEnabled)
         {
             var bounds = layout.Bounds;
-            double X(double x) => Interpolate(layout.X, (x - bounds.Left) / bounds.Width);
-            double Y(double y) => Interpolate(layout.Y, (bounds.Bottom - y) / bounds.Height);
+            double X(double x) => layout.X.Interpolate((x - bounds.Left) / bounds.Width);
+            double Y(double y) => layout.Y.Interpolate((bounds.Bottom - y) / bounds.Height);
             if (X(rect.Left) < X(rect.Right) && Y(rect.Bottom) < Y(rect.Top))
             {
-                this._owner.Viewport = new ScatterChartViewport(X(rect.Left), X(rect.Right), Y(rect.Bottom), Y(rect.Top));
+                this._owner.ApplyViewport(new ScatterChartViewport(X(rect.Left), X(rect.Right), Y(rect.Bottom), Y(rect.Top)));
             }
         }
-
-        static double Interpolate(ChartScale scale, double fraction) => scale.Minimum * (1 - fraction) + scale.Maximum * fraction;
     }
 
     private void LostDrag(object sender, PointerRoutedEventArgs args)

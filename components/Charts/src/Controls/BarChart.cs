@@ -6,10 +6,12 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Markup;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
 /// <summary>Compares categories on a common value axis using grouped or stacked bars.</summary>
+[ContentProperty(Name = nameof(Series))]
 [TemplatePart(Name = PlotPartName, Type = typeof(Canvas))]
 [TemplatePart(Name = LegendPartName, Type = typeof(Panel))]
 [TemplatePart(Name = DetailsPartName, Type = typeof(TextBlock))]
@@ -18,7 +20,7 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 [TemplateVisualState(Name = "LegendAbove", GroupName = "LegendStates")]
 [TemplateVisualState(Name = "LegendStart", GroupName = "LegendStates")]
 [TemplateVisualState(Name = "LegendBeside", GroupName = "LegendStates")]
-public sealed partial class BarChart : Control
+public sealed partial class BarChart : CartesianChartBase
 {
     private const string PlotPartName = "PART_Plot";
     private const string LegendPartName = "PART_Legend";
@@ -70,9 +72,9 @@ public sealed partial class BarChart : Control
     public static readonly DependencyProperty ValueFormatProperty = DependencyProperty.Register(
         nameof(ValueFormat), typeof(string), typeof(BarChart), new PropertyMetadata("G4", OnPlotPropertyChanged));
 
-    /// <summary>Identifies the <see cref="ShowGrid"/> dependency property.</summary>
-    public static readonly DependencyProperty ShowGridProperty = DependencyProperty.Register(
-        nameof(ShowGrid), typeof(bool), typeof(BarChart), new PropertyMetadata(true, OnPlotPropertyChanged));
+    /// <summary>Identifies the <see cref="GridLineVisibility"/> dependency property.</summary>
+    public static readonly DependencyProperty GridLineVisibilityProperty = DependencyProperty.Register(
+        nameof(GridLineVisibility), typeof(ChartGridLineVisibility), typeof(BarChart), new PropertyMetadata(ChartGridLineVisibility.Auto, OnPlotPropertyChanged));
 
     /// <summary>Identifies the <see cref="CategoryAxis"/> dependency property.</summary>
     public static readonly DependencyProperty CategoryAxisProperty = DependencyProperty.Register(
@@ -88,7 +90,7 @@ public sealed partial class BarChart : Control
 
     private BarChartPresenter? _presenter;
 
-    /// <summary>Gets or sets the category and series snapshot. Null clears the chart.</summary>
+    /// <summary>Gets or sets the snapshot. Null uses the inline series, or clears the chart if there are none.</summary>
     public BarChartData? Data
     {
         get => (BarChartData?)this.GetValue(DataProperty);
@@ -169,12 +171,38 @@ public sealed partial class BarChart : Control
         set => this.SetValue(ValueFormatProperty, value);
     }
 
-    /// <summary>Gets or sets whether to display grid lines in addition to the zero baseline.</summary>
-    public bool ShowGrid
+    /// <summary>Gets or sets the grid line visibility. Auto uses the chart default.</summary>
+    public ChartGridLineVisibility GridLineVisibility
     {
-        get => (bool)this.GetValue(ShowGridProperty);
-        set => this.SetValue(ShowGridProperty, value);
+        get => (ChartGridLineVisibility)this.GetValue(GridLineVisibilityProperty);
+        set => this.SetValue(GridLineVisibilityProperty, value);
     }
+
+    /// <summary>Identifies the <see cref="ValueAxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty ValueAxisDefinitionProperty = DependencyProperty.Register(
+        nameof(ValueAxisDefinition), typeof(ChartAxis), typeof(BarChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
+    /// <summary>Bindable axis settings. When set, these take precedence over <see cref="ValueAxis"/>.</summary>
+    public ChartAxis? ValueAxisDefinition
+    {
+        get => (ChartAxis?)this.GetValue(ValueAxisDefinitionProperty);
+        set => this.SetValue(ValueAxisDefinitionProperty, value);
+    }
+
+    internal ChartAxisOptions? EffectiveValueAxis => this.ValueAxisDefinition?.Snapshot ?? this.ValueAxis;
+
+    /// <summary>Identifies the <see cref="CategoryAxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty CategoryAxisDefinitionProperty = DependencyProperty.Register(
+        nameof(CategoryAxisDefinition), typeof(ChartAxis), typeof(BarChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
+    /// <summary>Bindable axis settings. When set, these take precedence over <see cref="CategoryAxis"/>.</summary>
+    public ChartAxis? CategoryAxisDefinition
+    {
+        get => (ChartAxis?)this.GetValue(CategoryAxisDefinitionProperty);
+        set => this.SetValue(CategoryAxisDefinitionProperty, value);
+    }
+
+    internal ChartAxisOptions? EffectiveCategoryAxis => this.CategoryAxisDefinition?.Snapshot ?? this.CategoryAxis;
 
     /// <summary>Gets or sets visibility and opacity for category labels.</summary>
     public ChartAxisOptions? CategoryAxis
@@ -239,11 +267,18 @@ public sealed partial class BarChart : Control
         return new BarChartAutomationPeer(this);
     }
 
+    private static void OnAxisDefinitionChanged(Control owner, DependencyProperty property)
+    {
+        var chart = (BarChart)owner;
+        chart._presenter?.ClearInspection();
+        chart._presenter?.Render();
+    }
+
     private static void OnPlotPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         if (args.Property == DataProperty)
         {
-            ChartSelection.OnDataChanged((BarChart)sender, args.OldValue, args.NewValue);
+            ((BarChart)sender).OnDataSourceChanged((BarChartData?)args.OldValue);
         }
 
         var presenter = ((BarChart)sender)._presenter;
@@ -270,6 +305,11 @@ public sealed partial class BarChart : Control
         protected override string GetClassNameCore()
         {
             return nameof(BarChart);
+        }
+
+        protected override AutomationControlType GetAutomationControlTypeCore()
+        {
+            return AutomationControlType.Group;
         }
 
         protected override string GetNameCore()

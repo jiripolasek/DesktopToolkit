@@ -163,6 +163,7 @@ public sealed partial class GalleryPageHeader : UserControl
             {
                 Icon = new FontIcon { Glyph = GetLinkGlyph(link.Kind), FontSize = 16 },
                 Label = link.Label,
+                Style = this.ApiInformationButton.Style,
             };
             AutomationProperties.SetName(button, link.Label);
             ToolTipService.SetToolTip(button, link.Label);

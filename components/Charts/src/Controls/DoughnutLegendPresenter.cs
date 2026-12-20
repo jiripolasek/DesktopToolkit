@@ -38,10 +38,10 @@ internal sealed class DoughnutLegendPresenter
 
     public void Update(DoughnutGraphSeries[] series, double[] shares, double[] values)
     {
-        var palette = this._owner.Palette;
+        var palette = this._owner.EffectivePalette;
         var theme = this._owner.ActualTheme;
         var appearance = ChartPalette.GetAppearance(this._owner);
-        var outline = (ChartPalette.GetIsOutlineOnly(this._owner), ChartPalette.GetOutlineThickness(this._owner));
+        var outline = (ChartPalette.GetFillMode(this._owner) == ChartFillMode.OutlineOnly, ChartPalette.GetOutlineThickness(this._owner));
         if (this._series != series || this._palette != palette || this._theme != theme || this._appearance != appearance || this._outline != outline)
         {
             this._outline = outline;
@@ -63,6 +63,13 @@ internal sealed class DoughnutLegendPresenter
                     index < values.Length ? values[index] : 0, this._owner.ValueFormat),
                 _ => (index < shares.Length ? shares[index] : 0).ToString("0.#%", CultureInfo.CurrentCulture),
             };
+            if (value is not null && this._owner.LegendValueFormatter is { } formatter)
+            {
+                var item = series[index];
+                var context = new ChartContextValue(item.Name, index < values.Length ? values[index] : 0, item, index);
+                value = formatter.Apply(new ChartDataPoint(ChartDataPointKind.DoughnutSlice, context, null, item.Key, null), value);
+            }
+
             entries[index] = new(series[index].Name, this._brushes[index], value);
         }
 

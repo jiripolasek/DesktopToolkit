@@ -16,11 +16,11 @@
                 <charts:LineChart
                     x:Name="ThroughputChart"
                     Height="245"
-                    charts:ChartSeriesVisibility.ToggleOnLegendTap="True"
-                    charts:ChartLegend.HighlightOnHover="True"
-                    charts:ChartLegend.Layout="{x:Bind GetLegendLayout(BuiltInLayout.SelectedIndex), Mode=OneWay}"
-                    charts:ChartLegend.Placement="Bottom"
-                    charts:ChartLegend.ValueMode="Value"
+                    LegendTapAction="ToggleVisibility"
+                    LegendHoverEffect="DimOthers"
+                    LegendLayout="{x:Bind GetLegendLayout(BuiltInLayout.SelectedIndex), Mode=OneWay}"
+                    LegendPlacement="Bottom"
+                    LegendValueMode="Value"
                     AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionThroughput')}"
                     Data="{x:Bind ThroughputData}"
                     ShowLegend="True"
@@ -54,6 +54,8 @@
                                   HorizontalAlignment="Stretch" SelectionChanged="OnLegendAction">
                             <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionToggle')}" />
                             <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionSelectSeries')}" />
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionIsolateSeries')}" />
+                            <ComboBoxItem Content="{x:Bind demo:ChartStrings.Get('OptionNone')}" />
                         </ComboBox>
                         <Button Content="{x:Bind demo:ChartStrings.Get('OptionShowAll')}" Click="OnShowAll" />
                     </StackPanel>
@@ -72,9 +74,9 @@
                         x:Name="StorageChart"
                         Grid.Column="1"
                         Height="220"
-                        charts:ChartLegend.HighlightOnHover="True"
-                        charts:ChartLegend.Layout="{x:Bind GetLegendLayout(DetachedLayout.SelectedIndex), Mode=OneWay}"
-                        charts:ChartLegend.ValueMode="Value"
+                        LegendHoverEffect="DimOthers"
+                        LegendLayout="{x:Bind GetLegendLayout(DetachedLayout.SelectedIndex), Mode=OneWay}"
+                        LegendValueMode="Value"
                         AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('OptionStorage')}"
                         ShowLegend="False"
                         ValueFormat="0' GB'" />

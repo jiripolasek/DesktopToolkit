@@ -1,0 +1,18 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.InlineSpiderChartExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
+    <charts:SpiderChart
+        x:Name="InlineChart"
+        Height="240"
+        AutomationProperties.Name="Build quality by category">
+        <charts:SpiderSeries Title="Current build" LineColor="#138779" Fill="#48138779">
+            <charts:SpiderPoint Label="Reliability" Value="{x:Bind Reliability, Mode=OneWay}" />
+            <charts:SpiderPoint Label="Speed" Value="75" />
+            <charts:SpiderPoint Label="Coverage" Value="58" />
+            <charts:SpiderPoint Label="Size" Value="84" />
+            <charts:SpiderPoint Label="Accessibility" Value="92" />
+        </charts:SpiderSeries>
+    </charts:SpiderChart>
+</Page>

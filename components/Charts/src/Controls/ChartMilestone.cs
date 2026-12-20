@@ -9,6 +9,12 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Marks an event at an X coordinate or a specific point in a plot.</summary>
 public sealed class ChartMilestone
 {
+    /// <summary>Gets the symbol at this milestone. None keeps only the label.</summary>
+    public ChartMarker? Marker { get; init; }
+
+    /// <summary>Gets the fill that takes precedence over the existing brush or color.</summary>
+    public ChartBrush? Fill { get; init; }
+
     /// <summary>Gets the coordinate on a numeric X axis.</summary>
     public double? X { get; }
 

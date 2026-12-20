@@ -10,6 +10,9 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Defines a named series, with points ordered by X coordinate.</summary>
 public sealed class LineChartSeries
 {
+    /// <summary>Gets marker overrides. Use ChartMarker.None to hide the symbols.</summary>
+    public ChartMarker? Marker { get; init; }
+
     /// <summary>Gets the optional appearance overrides for this series.</summary>
     public ChartAppearance? Appearance { get; init; }
 
@@ -24,11 +27,33 @@ public sealed class LineChartSeries
     /// <summary>Gets the ordered points, including gaps.</summary>
     public IReadOnlyList<LineChartPoint> Points { get; }
 
+    internal double MinimumY { get; } = double.PositiveInfinity;
+
+    internal double MaximumY { get; } = double.NegativeInfinity;
+
+    internal bool HasGaps { get; }
+
+    internal bool HasPointAppearance { get; }
+
+    internal LineChartPoint[]? SourcePoints { get; init; }
+
+    internal int[]? SourceIndices { get; init; }
+
+    internal IReadOnlyList<LineChartPoint> SelectionPoints => this.SourcePoints ?? this.Points;
+
+    internal int SourceIndex(int index) => this.SourceIndices?[index] ?? index;
+
+    /// <summary>Gets the line pen. Specified values override LineColor and StrokeThickness.</summary>
+    public ChartPen? Pen { get; init; }
+
     /// <summary>Gets the line color, or null to use the default palette.</summary>
     public Color? LineColor { get; }
 
     /// <summary>Gets the solid area color, or null to derive the fill from the line or palette.</summary>
     public Color? FillColor { get; }
+
+    /// <summary>Gets the fill that takes precedence over the existing brush or color.</summary>
+    public ChartBrush? Fill { get; init; }
 
     /// <summary>Gets or sets the area brush, which takes precedence over FillColor and the palette.</summary>
     /// <remarks>Create the brush on the UI thread. Contrast themes use system colors.</remarks>
@@ -41,11 +66,8 @@ public sealed class LineChartSeries
         init => this._strokeThickness = double.IsFinite(value) && value > 0 ? value : throw new ArgumentOutOfRangeException(nameof(value));
     }
 
-    /// <summary>Gets whether to use a dashed stroke.</summary>
-    public bool IsStrokeDashed { get; init; }
-
     /// <summary>Gets the fill override for ordinary lines. Null follows the chart setting.</summary>
-    public bool? ShowAreaFill { get; init; }
+    public ChartAreaFillMode? AreaFillMode { get; init; }
 
     /// <summary>Takes a snapshot of the supplied points. Equal X values are allowed.</summary>
     public LineChartSeries(string name, LineChartPoint[] points, Color? lineColor = null, Color? fillColor = null)
@@ -53,19 +75,33 @@ public sealed class LineChartSeries
     {
     }
 
+    internal Brush? StrokeBrush { get; init; }
+
+    internal double? AreaOpacity { get; init; }
+
     internal LineChartSeries(string name, LineChartPoint[] points, Color? lineColor, Color? fillColor, bool copy)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(points);
-        ChartDataPoint.ValidateKeys(points, static point => point.Key, nameof(points));
-
         var snapshot = copy ? (LineChartPoint[])points.Clone() : points;
+        ChartDataPoint.ValidateKeys(snapshot, static point => point.Key, nameof(points));
         for (var index = 0; index < snapshot.Length; index++)
         {
             var point = snapshot[index];
             if (point.X is null && point.Timestamp is null)
             {
                 throw new ArgumentException("Every point must have an X coordinate.", nameof(points));
+            }
+
+            this.HasPointAppearance |= point.Appearance is not null;
+            if (point.Y is double value)
+            {
+                this.MinimumY = Math.Min(this.MinimumY, value);
+                this.MaximumY = Math.Max(this.MaximumY, value);
+            }
+            else
+            {
+                this.HasGaps = true;
             }
 
             if (index == 0)

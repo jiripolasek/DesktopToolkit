@@ -11,7 +11,13 @@ public static class ChartContextMenu
 {
     /// <summary>Identifies the context menu provider attached property.</summary>
     public static readonly DependencyProperty ProviderProperty = DependencyProperty.RegisterAttached(
-        "Provider", typeof(IChartContextMenuProvider), typeof(ChartContextMenu), new PropertyMetadata(null));
+        "Provider", typeof(IChartContextMenuProvider), typeof(ChartContextMenu),
+        ChartProperty.Metadata(null, static target => target switch
+            {
+                ChartBase => ChartBase.ContextMenuProviderProperty,
+                ChartRangeBase => ChartRangeBase.ContextMenuProviderProperty,
+                _ => null,
+            }));
 
     /// <summary>Gets the provider for the chart's data items.</summary>
     public static IChartContextMenuProvider? GetProvider(DependencyObject chart)

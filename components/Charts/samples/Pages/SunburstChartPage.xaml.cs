@@ -12,12 +12,13 @@ public sealed partial class SunburstChartPage : Page
     public SunburstChartPage()
     {
         this.InitializeComponent();
+        this.InlineExample.UseEmbeddedSource(typeof(Examples.InlineSunburstChartExample));
         this.ListeningExample.UseEmbeddedSource(typeof(Examples.SunburstListeningExample));
         this.FolderExample.Xaml = """
             <StackPanel Spacing="8">
                 <charts:SunburstChart x:Name="Folders" Height="400" Data="{x:Bind FolderData}"
                     MaxDepth="3" StartAngle="-90" ValueFormat="0.#' GB'"
-                    charts:ChartHierarchy.IsDrillDownEnabled="True" AutomationProperties.Name="Workspace folder sizes" />
+                    IsDrillDownEnabled="True" AutomationProperties.Name="Workspace folder sizes" />
                 <Button Content="Back" Click="OnBack" />
             </StackPanel>
             """;
@@ -28,7 +29,7 @@ public sealed partial class SunburstChartPage : Page
                                             HierarchyChartNode.CreateDeferredBranch("packages", "Packages", 40)));
 
                                     private void OnBack(object sender, RoutedEventArgs args) =>
-                                        ChartHierarchy.TryNavigateBack(Folders);
+                                        Folders.TryNavigateBack();
                                     """;
     }
 

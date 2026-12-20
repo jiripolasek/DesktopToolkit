@@ -22,19 +22,19 @@ public sealed partial class MemoryAnalysisPage : Page
     public MemoryAnalysisPage()
     {
         this.InitializeComponent();
-        ChartContextMenu.SetProvider(this.HeapHistory, ChartDetailsMenuProvider.Instance);
-        ChartContextMenu.SetProvider(this.BufferHistory, ChartDetailsMenuProvider.Instance);
-        ChartContextMenu.SetProvider(this.HeapDelta, ChartDetailsMenuProvider.Instance);
-        ChartContextMenu.SetProvider(this.RetainedPayload, ChartDetailsMenuProvider.Instance);
+        this.HeapHistory.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.BufferHistory.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.HeapDelta.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
+        this.RetainedPayload.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.TimelineExample.Xaml = """
                                     <!-- Page resource -->
-                                    <charts:LineChartViewportGroup x:Key="MemoryTimeline" IsSelectionSynchronized="True" />
+                                    <charts:LineChartViewportGroup x:Key="MemoryTimeline" IsRangeSelectionSynchronized="True" />
 
                                     <charts:LineChart x:Name="HeapHistory" Height="215" Mode="StackedArea"
-                                        ViewportGroup="{StaticResource MemoryTimeline}" IsViewportInteractionEnabled="True" IsZoomEnabled="True"
+                                        ViewportGroup="{StaticResource MemoryTimeline}" ViewportInteractions="All"
                                         XValueFormat="HH:mm:ss" ValueFormat="0.#' MiB'" />
-                                    <charts:LineChart x:Name="BufferHistory" Height="130" ShowAreaFill="True" ShowLegend="False"
-                                        ViewportGroup="{StaticResource MemoryTimeline}" IsViewportInteractionEnabled="True" IsZoomEnabled="True"
+                                    <charts:LineChart x:Name="BufferHistory" Height="130" AreaFillMode="Zero" ShowLegend="False"
+                                        ViewportGroup="{StaticResource MemoryTimeline}" ViewportInteractions="All"
                                         XValueFormat="HH:mm:ss" ValueFormat="0.#' MiB'" />
                                     <charts:LineChartOverview Target="{x:Bind HeapHistory}" />
                                     """;

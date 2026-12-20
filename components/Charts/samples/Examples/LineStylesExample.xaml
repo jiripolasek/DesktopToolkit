@@ -1,0 +1,75 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.LineStylesExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
+    <charts:LineChart
+        x:Name="StylesChart"
+        Height="280"
+        AxisPresentation="Hidden"
+        LegendHoverEffect="DimOthers"
+        LegendTapAction="ToggleVisibility"
+        AutomationProperties.Name="Line styles from solid to custom"
+        Interpolation="Monotone"
+        ShowLegend="True">
+        <charts:LineSeries
+            Title="Solid"
+            StrokeThickness="{x:Bind PenThickness, Mode=OneWay}">
+            <charts:LinePoint Y="90" />
+            <charts:LinePoint Y="95" />
+            <charts:LinePoint Y="87" />
+            <charts:LinePoint Y="94" />
+            <charts:LinePoint Y="90" />
+        </charts:LineSeries>
+        <charts:LineSeries
+            Title="Dashed"
+            DashStyle="{x:Bind charts:ChartDashStyle.Dashed}"
+            StrokeThickness="{x:Bind PenThickness, Mode=OneWay}">
+            <charts:LinePoint Y="74" />
+            <charts:LinePoint Y="79" />
+            <charts:LinePoint Y="71" />
+            <charts:LinePoint Y="78" />
+            <charts:LinePoint Y="74" />
+        </charts:LineSeries>
+        <charts:LineSeries
+            Title="Dotted"
+            DashStyle="{x:Bind charts:ChartDashStyle.Dotted}"
+            StrokeThickness="{x:Bind PenThickness, Mode=OneWay}">
+            <charts:LinePoint Y="58" />
+            <charts:LinePoint Y="63" />
+            <charts:LinePoint Y="55" />
+            <charts:LinePoint Y="62" />
+            <charts:LinePoint Y="58" />
+        </charts:LineSeries>
+        <charts:LineSeries
+            Title="DashDot"
+            DashStyle="{x:Bind charts:ChartDashStyle.DashDot}"
+            StrokeThickness="{x:Bind PenThickness, Mode=OneWay}">
+            <charts:LinePoint Y="42" />
+            <charts:LinePoint Y="47" />
+            <charts:LinePoint Y="39" />
+            <charts:LinePoint Y="46" />
+            <charts:LinePoint Y="42" />
+        </charts:LineSeries>
+        <charts:LineSeries
+            Title="DashDotDot"
+            DashStyle="{x:Bind charts:ChartDashStyle.DashDotDot}"
+            StrokeThickness="{x:Bind PenThickness, Mode=OneWay}">
+            <charts:LinePoint Y="26" />
+            <charts:LinePoint Y="31" />
+            <charts:LinePoint Y="23" />
+            <charts:LinePoint Y="30" />
+            <charts:LinePoint Y="26" />
+        </charts:LineSeries>
+        <charts:LineSeries
+            Title="Custom"
+            Pen="{x:Bind CustomPen}"
+            StrokeThickness="{x:Bind PenThickness, Mode=OneWay}">
+            <charts:LinePoint Y="10" />
+            <charts:LinePoint Y="15" />
+            <charts:LinePoint Y="7" />
+            <charts:LinePoint Y="14" />
+            <charts:LinePoint Y="10" />
+        </charts:LineSeries>
+    </charts:LineChart>
+</Page>

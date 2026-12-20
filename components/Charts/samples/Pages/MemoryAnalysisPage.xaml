@@ -6,7 +6,7 @@
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
     <Page.Resources>
-        <charts:LineChartViewportGroup x:Key="MemoryTimeline" IsSelectionSynchronized="True" />
+        <charts:LineChartViewportGroup x:Key="MemoryTimeline" IsRangeSelectionSynchronized="True" />
     </Page.Resources>
     <sample:GalleryPageLayout>
         <sample:GalleryPageLayout.Header>
@@ -49,10 +49,9 @@
                         x:Name="HeapHistory"
                         Height="215"
                         AutomationProperties.Name="Heap timeline by generation"
-                        IsViewportInteractionEnabled="True"
-                        IsZoomEnabled="True"
+                        ViewportInteractions="All"
                         Mode="StackedArea"
-                        SelectionChanged="OnTimelineSelectionChanged"
+                        RangeSelectionChanged="OnTimelineSelectionChanged"
                         ValueFormat="0.#' MiB'"
                         ViewportChanged="OnTimelineViewportChanged"
                         ViewportGroup="{StaticResource MemoryTimeline}"
@@ -62,10 +61,9 @@
                         x:Name="BufferHistory"
                         Height="130"
                         AutomationProperties.Name="Workload buffer timeline"
-                        IsViewportInteractionEnabled="True"
-                        IsZoomEnabled="True"
-                        SelectionChanged="OnTimelineSelectionChanged"
-                        ShowAreaFill="True"
+                        ViewportInteractions="All"
+                        RangeSelectionChanged="OnTimelineSelectionChanged"
+                        AreaFillMode="Zero"
                         ShowLegend="False"
                         ValueFormat="0.#' MiB'"
                         ViewportGroup="{StaticResource MemoryTimeline}"

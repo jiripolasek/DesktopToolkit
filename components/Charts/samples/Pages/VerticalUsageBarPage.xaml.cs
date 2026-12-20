@@ -3,6 +3,7 @@
 // ------------------------------------------------------------
 
 using JPSoftworks.DesktopToolkit.Charts;
+using JPSoftworks.DesktopToolkit.Controls.Demo.Controls;
 using JPSoftworks.DesktopToolkit.Controls.Demo.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -19,6 +20,7 @@ public sealed partial class VerticalUsageBarPage : Page
     public VerticalUsageBarPage()
     {
         this.InitializeComponent();
+        this.InlineExample.UseEmbeddedSource(typeof(Examples.InlineVerticalUsageBarExample));
         this.CompactStorageMeter.Data = new VerticalUsageBarData(
         [
             new("Apps", new SolidColorBrush(SamplePalette.Blue)),
@@ -33,14 +35,14 @@ public sealed partial class VerticalUsageBarPage : Page
         ], [34, 12, 6]);
         this.SegmentedExample.Xaml = """
                                      <StackPanel Spacing="24">
-                                         <charts:VerticalUsageBar Orientation="Horizontal" IsCompact="True" TrackThickness="8"
+                                         <charts:VerticalUsageBar Orientation="Horizontal" Presentation="Compact" TrackThickness="8"
                                              Maximum="256" Value="164" SegmentGap="2"
-                                             ShowLegend="True" LegendPlacement="Start" ValueFormat="0' GB'"
+                                             ShowLegend="True" LegendPlacement="Top" ValueFormat="0' GB'"
                                              Data="{x:Bind StorageData}" AutomationProperties.Name="Workspace drive capacity" />
-                                         <charts:VerticalUsageBar Orientation="Vertical" IsCompact="True" TrackThickness="8"
+                                         <charts:VerticalUsageBar Orientation="Vertical" Presentation="Compact" TrackThickness="8"
                                              Height="112" HorizontalAlignment="Left"
                                              Maximum="80" Value="52" SegmentGap="2"
-                                             ShowLegend="True" LegendOrientation="Vertical" ValueFormat="0' jobs'"
+                                             ShowLegend="True" LegendLayout="Vertical" ValueFormat="0' jobs'"
                                              Data="{x:Bind QueueData}" AutomationProperties.Name="Build queue capacity" />
                                      </StackPanel>
                                      """;
@@ -61,6 +63,7 @@ public sealed partial class VerticalUsageBarPage : Page
                                             new("Blocked", new SolidColorBrush(Color.FromArgb(255, 156, 93, 216)))],
                                            [34, 12, 6]);
                                        """;
+        this.SingleBar.TransitionDuration = this.CompactBar.TransitionDuration = TimeSpan.FromMilliseconds(420);
         this.SingleBar.IndicatorBrush = new SolidColorBrush(SamplePalette.Blue);
         this.CompactBar.IndicatorBrush = new SolidColorBrush(SamplePalette.Teal);
         foreach (var bar in new[] { this.StackedBar, this.HorizontalStackedBar })
@@ -77,14 +80,15 @@ public sealed partial class VerticalUsageBarPage : Page
         this.SingleExample.CSharp = """
                                     Meter.Value = 42;
                                     Meter.ValueText = "42%";
-                                    Meter.ShowGrid = true;
+                                    Meter.GridLineVisibility = ChartGridLineVisibility.Auto;
+                                    Meter.AnimationMode = ChartAnimationMode.System;
                                     Meter.TransitionDuration = TimeSpan.FromMilliseconds(420);
                                     // Null or empty ValueText removes the footer.
                                     """;
         this.StackedExample.Xaml = """
                                    <charts:VerticalUsageBar x:Name="Meter" Height="54" Orientation="Horizontal"
                                        Minimum="0" Maximum="256"
-                                       ShowGrid="False"
+                                       GridLineVisibility="Collapsed"
                                        AutomationProperties.Name="Storage used by apps and media" />
                                    """;
         this.StackedExample.CSharp = """
@@ -99,6 +103,10 @@ public sealed partial class VerticalUsageBarPage : Page
                                      Meter.Value = 64 + 96;
                                      Meter.ValueText = "160 GB";
                                      """;
+        this.GridBox.ItemsSource = ChartSampleOptions.GridVisibilityOptions;
+        this.AnimationBox.ItemsSource = ChartSampleOptions.AnimationOptions;
+        this.GridBox.SelectedIndex = (int)this.SingleBar.GridLineVisibility;
+        this.AnimationBox.SelectedIndex = (int)this.SingleBar.AnimationMode;
         this._initialized = true;
         this.UpdateValues();
         this.UpdateStackedValues();
@@ -112,9 +120,9 @@ public sealed partial class VerticalUsageBarPage : Page
         }
     }
 
-    private UsageBarLegendPlacement GetLegendPlacement(int index)
+    private ChartLegendPlacement GetLegendPlacement(int index)
     {
-        return index == 0 ? UsageBarLegendPlacement.Start : UsageBarLegendPlacement.End;
+        return index < 0 ? ChartLegendPlacement.Auto : (ChartLegendPlacement)index;
     }
 
     private void UpdateValues()
@@ -155,12 +163,17 @@ public sealed partial class VerticalUsageBarPage : Page
         this.FreeSpaceLegend.Text = $"Free · {capacity - used:0} GB";
     }
 
-    private void OnOptionsClick(object sender, RoutedEventArgs e)
+    private void OnOptionsChanged(object sender, SelectionChangedEventArgs args)
     {
+        if (!this._initialized || this.GridBox.SelectedIndex < 0 || this.AnimationBox.SelectedIndex < 0)
+        {
+            return;
+        }
+
         foreach (var bar in new[] { this.SingleBar, this.CompactBar })
         {
-            bar.ShowGrid = this.GridBox.IsChecked == true;
-            bar.TransitionDuration = this.AnimationBox.IsChecked == true ? TimeSpan.FromMilliseconds(420) : TimeSpan.Zero;
+            bar.GridLineVisibility = (ChartGridLineVisibility)this.GridBox.SelectedIndex;
+            bar.AnimationMode = (ChartAnimationMode)this.AnimationBox.SelectedIndex;
         }
     }
 }

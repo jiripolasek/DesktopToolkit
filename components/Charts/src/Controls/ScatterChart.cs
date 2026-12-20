@@ -6,10 +6,12 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Markup;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
 /// <summary>Plots points on numeric X and Y axes.</summary>
+[ContentProperty(Name = nameof(Series))]
 [TemplatePart(Name = PlotPartName, Type = typeof(Canvas))]
 [TemplatePart(Name = LegendPartName, Type = typeof(Panel))]
 [TemplatePart(Name = DetailsPartName, Type = typeof(TextBlock))]
@@ -18,7 +20,7 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 [TemplateVisualState(Name = "LegendAbove", GroupName = "LegendStates")]
 [TemplateVisualState(Name = "LegendStart", GroupName = "LegendStates")]
 [TemplateVisualState(Name = "LegendBeside", GroupName = "LegendStates")]
-public sealed partial class ScatterChart : Control
+public sealed partial class ScatterChart : CartesianChartBase
 {
     private const string PlotPartName = "PART_Plot";
     private const string LegendPartName = "PART_Legend";
@@ -40,9 +42,9 @@ public sealed partial class ScatterChart : Control
     public static readonly DependencyProperty YValueFormatProperty = DependencyProperty.Register(
         nameof(YValueFormat), typeof(string), typeof(ScatterChart), new PropertyMetadata("G6", OnChartPropertyChanged));
 
-    /// <summary>Identifies the <see cref="ShowGrid"/> dependency property.</summary>
-    public static readonly DependencyProperty ShowGridProperty = DependencyProperty.Register(
-        nameof(ShowGrid), typeof(bool), typeof(ScatterChart), new PropertyMetadata(true, OnChartPropertyChanged));
+    /// <summary>Identifies the <see cref="GridLineVisibility"/> dependency property.</summary>
+    public static readonly DependencyProperty GridLineVisibilityProperty = DependencyProperty.Register(
+        nameof(GridLineVisibility), typeof(ChartGridLineVisibility), typeof(ScatterChart), new PropertyMetadata(ChartGridLineVisibility.Auto, OnChartPropertyChanged));
 
     /// <summary>Identifies the <see cref="ShowLegend"/> dependency property.</summary>
     public static readonly DependencyProperty ShowLegendProperty = DependencyProperty.Register(
@@ -61,6 +63,32 @@ public sealed partial class ScatterChart : Control
         nameof(YAxis), typeof(ChartAxisOptions), typeof(ScatterChart), new PropertyMetadata(null, OnChartPropertyChanged));
 
     private ScatterChartPresenter? _presenter;
+
+    /// <summary>Identifies the <see cref="XAxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty XAxisDefinitionProperty = DependencyProperty.Register(
+        nameof(XAxisDefinition), typeof(ChartAxis), typeof(ScatterChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
+    /// <summary>Bindable axis settings. When set, these take precedence over <see cref="XAxis"/>.</summary>
+    public ChartAxis? XAxisDefinition
+    {
+        get => (ChartAxis?)this.GetValue(XAxisDefinitionProperty);
+        set => this.SetValue(XAxisDefinitionProperty, value);
+    }
+
+    internal ChartAxisOptions? EffectiveXAxis => this.XAxisDefinition?.Snapshot ?? this.XAxis;
+
+    /// <summary>Identifies the <see cref="YAxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty YAxisDefinitionProperty = DependencyProperty.Register(
+        nameof(YAxisDefinition), typeof(ChartAxis), typeof(ScatterChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
+    /// <summary>Bindable axis settings. When set, these take precedence over <see cref="YAxis"/>.</summary>
+    public ChartAxis? YAxisDefinition
+    {
+        get => (ChartAxis?)this.GetValue(YAxisDefinitionProperty);
+        set => this.SetValue(YAxisDefinitionProperty, value);
+    }
+
+    internal ChartAxisOptions? EffectiveYAxis => this.YAxisDefinition?.Snapshot ?? this.YAxis;
 
     /// <summary>Gets or sets the X-axis settings. Null uses automatic settings.</summary>
     public ChartAxisOptions? XAxis
@@ -83,7 +111,7 @@ public sealed partial class ScatterChart : Control
         set => this.SetValue(YAxisProperty, value);
     }
 
-    /// <summary>Gets or sets the series snapshot. Null clears the chart.</summary>
+    /// <summary>Gets or sets the snapshot. Null uses the inline series, or clears the chart if there are none.</summary>
     public ScatterChartData? Data
     {
         get => (ScatterChartData?)this.GetValue(DataProperty);
@@ -111,11 +139,11 @@ public sealed partial class ScatterChart : Control
         set => this.SetValue(YValueFormatProperty, value);
     }
 
-    /// <summary>Gets or sets whether to show the rectangular grid.</summary>
-    public bool ShowGrid
+    /// <summary>Gets or sets the grid line visibility. Auto uses the chart default.</summary>
+    public ChartGridLineVisibility GridLineVisibility
     {
-        get => (bool)this.GetValue(ShowGridProperty);
-        set => this.SetValue(ShowGridProperty, value);
+        get => (ChartGridLineVisibility)this.GetValue(GridLineVisibilityProperty);
+        set => this.SetValue(GridLineVisibilityProperty, value);
     }
 
     /// <summary>Gets or sets whether to show the series legend.</summary>
@@ -166,12 +194,22 @@ public sealed partial class ScatterChart : Control
         return new ScatterChartAutomationPeer(this);
     }
 
+    private static void OnAxisDefinitionChanged(Control owner, DependencyProperty property)
+    {
+        var chart = (ScatterChart)owner;
+        chart._presenter?.ClearInspection();
+        chart._presenter?.Render();
+    }
+
     private static void OnChartPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var chart = (ScatterChart)sender;
         if (args.Property == DataProperty)
         {
-            ChartSelection.OnDataChanged(chart, args.OldValue, args.NewValue);
+            var previous = (ScatterChartData?)args.OldValue ?? chart._inlineData;
+            chart._inline?.SetEnabled(chart.Data is null);
+            chart._inlineData = chart._inline is not null && chart.Data is null && chart.IsLoaded ? chart.CreateSnapshot() : null;
+            ChartSelection.OnDataChanged(chart, previous, chart.EffectiveData);
         }
 
         var presenter = chart._presenter;
@@ -181,7 +219,10 @@ public sealed partial class ScatterChart : Control
             presenter?.ClearInspection();
         }
 
-        presenter?.Render();
+        if (args.Property != DataProperty || !chart.ApplyViewport(chart.Viewport))
+        {
+            presenter?.Render();
+        }
     }
 
     internal void RefreshPointSelection() => this._presenter?.RefreshPointSelection();

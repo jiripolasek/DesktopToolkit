@@ -12,16 +12,45 @@ internal static class SankeyChartRenderer
 {
     public static void Draw(SankeyChart owner, FlowChartPresenter presenter, Rect bounds)
     {
-        if (owner.Data is not { Layers.Length: > 1 } data)
+        if (owner.EffectiveData is not { Layers.Length: > 0 } data)
         {
             return;
         }
 
-        var labelWidth = owner.ShowLabels && bounds.Width >= 160 ? Math.Min(130, bounds.Width * 0.19) : 0;
+        var inNode = owner.NodeLabelPlacement == SankeyNodeLabelPlacement.InNode;
+        var nodes = owner.NodeLabel ?? owner.DataLabel ?? (inNode ? new ChartLabel { Mode = ChartLabelMode.Label } : null);
+        var links = owner.LinkLabel ?? owner.DataLabel;
+        var mode = ChartLabel.AutomaticMode(nodes, ChartLabelMode.Label);
+        var fontSize = nodes?.Size(owner) ?? owner.FontSize;
+        var lines = mode == ChartLabelMode.LabelAndValue ? 2 : 1;
+        var inside = mode != ChartLabelMode.None && owner.NodeLabelPlacement == SankeyNodeLabelPlacement.BetweenNodes;
+        var reserveSides = (!inNode && !inside && mode != ChartLabelMode.None)
+            || !inNode && nodes is { Visible: true, Position: ChartLabelPosition.Left or ChartLabelPosition.Right };
+        var labelWidth = reserveSides && bounds.Width >= 160 ? Math.Min(130, bounds.Width * 0.19) : 0;
         var gutter = labelWidth + 3;
         var layout = SankeyLayout.Create(
-            data, new Rect(gutter, 4, bounds.Width - 2 * gutter, bounds.Height - 8), owner.NodeWidth, owner.NodeSpacing);
-        var fills = data.Nodes.Select((node, index) => presenter.Fill(index, node.Brush)).ToArray();
+            data, new Rect(gutter, 4, bounds.Width - 2 * gutter, bounds.Height - 8), owner.NodeWidth, owner.NodeSpacing, owner.FeedbackLinkPlacement);
+        var fills = data.Nodes.Select((node, index) => presenter.Fill(index, node.Fill, node.Brush)).ToArray();
+        var modeForLinks = presenter.HighContrast ? SankeyLinkFillMode.Source : owner.LinkFillMode;
+        var opacity = owner.EffectiveLinkOpacity;
+        var endpoint = owner.LinkEndpointOpacity is >= 0 and <= 1 ? owner.LinkEndpointOpacity : 1;
+        var selectedLinks = new HashSet<int>();
+        var selectedNodes = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var point in ChartSelection.VisiblePoints(owner))
+        {
+            if (point.Context.Item is SankeyChartLink link && point.Index is int linkIndex)
+            {
+                selectedLinks.Add(linkIndex);
+                selectedNodes.Add(link.SourceKey);
+                selectedNodes.Add(link.TargetKey);
+            }
+            else if (point.Context.Item is SankeyChartNode node)
+            {
+                selectedNodes.Add(node.Key);
+            }
+        }
+
+        var fade = !presenter.HighContrast && owner.LinkOpacityMode == SankeyLinkOpacityMode.FadeMiddle;
         for (var index = 0; index < layout.Ribbons.Length; index++)
         {
             var ribbon = layout.Ribbons[index];
@@ -31,12 +60,30 @@ internal static class SankeyChartRenderer
             }
 
             var edge = data.Edges[index];
-            var label = WinUIResourceStrings.FormatDefault("SankeyLinkFormat", data.Nodes[edge.Source].Label, data.Nodes[edge.Target].Label);
-            var fill = edge.Link.Brush is null ? fills[edge.Source] : presenter.Fill(edge.Source, edge.Link.Brush);
+            var point = data.LinkPoint(edge);
+            var automatic = edge.Link.Fill is null && edge.Link.Brush is null;
+            var fill = automatic ? SankeyLinkBrush.Resolve(modeForLinks, fills, layout, edge, ribbon)
+                : presenter.Fill(edge.Source, edge.Link.Fill, edge.Link.Brush);
+            var faded = fade ? SankeyLinkBrush.FadeMiddle(fill, opacity, endpoint) : null;
+            if (ribbon.Feedback is not null)
+            {
+                if (automatic && modeForLinks == SankeyLinkFillMode.Gradient && !ReferenceEquals(fill, fills[edge.Source]))
+                {
+                    SankeyLinkBrush.AlignFeedback(fill, ribbon);
+                }
+
+                if (faded is not null)
+                {
+                    SankeyLinkBrush.AlignFeedback(faded, ribbon);
+                }
+            }
+
             var value = ChartInspectorPresenter.FormatValue(edge.Link.Value, owner.ValueFormat);
             presenter.AddMark(
-                CreateRibbon(ribbon), ribbon.Bounds, fill, new ChartInspectionItem(ribbon.Anchor, WinUIResourceStrings.FormatDefault("LabelValueFormat", label, value)).WithSwatch(fill),
-                new ChartContextValue(label, edge.Link.Value, edge.Link), 0.46, ribbon.Contains, edge.Source);
+                CreateRibbon(ribbon), ribbon.Bounds, fill, new ChartInspectionItem(ribbon.Anchor, WinUIResourceStrings.FormatDefault("LabelValueFormat", point.Context.Label, value)).WithSwatch(fill),
+                point.Context, opacity, ribbon.Contains, edge.Source,
+                faded, point,
+                selectedNodes.Count == 0 ? null : selectedLinks.Contains(edge.Index));
         }
 
         for (var layerIndex = 0; layerIndex < data.Layers.Length; layerIndex++)
@@ -68,19 +115,64 @@ internal static class SankeyChartRenderer
 
                 presenter.AddMark(
                     new RectangleGeometry { Rect = rect }, rect, fill, new ChartInspectionItem(new Point(rect.Right, middle), rows),
-                    new ChartContextValue(node.Label, value, node), series: index);
-                if (labelWidth > 0 && rect.Height >= owner.FontSize * 1.4)
+                    new ChartContextValue(node.Label, value, node), series: index, point: data.NodePoint(index),
+                    selected: selectedNodes.Count == 0 ? null : selectedNodes.Contains(node.Key));
+                if (nodes is { Visible: true } && (inNode || nodes.Position != ChartLabelPosition.Auto))
                 {
-                    if (layerIndex == 0)
+                    presenter.AddDataLabel(nodes, rect, bounds, nodes.Format(node.Label, value, owner.ValueFormat,
+                        nodes.Formatter is null ? null : data.NodePoint(index)), fill, inside: inNode);
+                }
+                else if ((inside || labelWidth > 0) && rect.Height >= fontSize * 1.4 * lines)
+                {
+                    var caption = nodes?.Format(node.Label, value, owner.ValueFormat,
+                        nodes.Formatter is null ? null : data.NodePoint(index)) ?? node.Label;
+                    if (inside && data.Layers.Length == 1)
                     {
-                        presenter.AddLabel(node.Label, 0, middle, rect.Left - 7, TextAlignment.Right);
+                        presenter.AddLabel(caption, rect.Right + 6, middle, bounds.Right - rect.Right - 12,
+                            TextAlignment.Left, fontSize, lines, backdrop: true, availableHeight: rect.Height, options: nodes);
+                    }
+                    else if (inside)
+                    {
+                        // Facing captions share the gap so neither can run into the opposite node or label.
+                        var last = data.Layers.Length - 1;
+                        var right = layerIndex <= last / 2;
+                        var neighbor = right ? layerIndex + 1 : layerIndex - 1;
+                        var other = layout.Nodes[data.Layers[neighbor][0]];
+                        var gap = right ? other.Left - rect.Right : rect.Left - other.Right;
+                        var shared = right != (neighbor <= last / 2);
+                        var width = (shared ? gap / 2 : gap) - 12;
+                        presenter.AddLabel(caption, right ? rect.Right + 6 : rect.Left - 6 - width, middle, width,
+                            right ? TextAlignment.Left : TextAlignment.Right, fontSize, lines,
+                            backdrop: nodes is null or { ContrastMode: ChartLabelContrastMode.Auto } || presenter.HighContrast, availableHeight: rect.Height, options: nodes);
+                    }
+                    else if (layerIndex == 0)
+                    {
+                        presenter.AddLabel(caption, 0, middle, Math.Min(labelWidth, rect.Left - 7), TextAlignment.Right, fontSize, lines, options: nodes);
                     }
                     else
                     {
                         var nextX = layerIndex + 1 < data.Layers.Length ? layout.Nodes[data.Layers[layerIndex + 1][0]].Left : bounds.Right;
                         presenter.AddLabel(
-                            node.Label, rect.Right + 7, middle, Math.Min(labelWidth, nextX - rect.Right - 10), TextAlignment.Left);
+                            caption, Math.Max(rect.Right + 7, layerIndex == data.Layers.Length - 1 ? bounds.Right - labelWidth : 0),
+                            middle, Math.Min(labelWidth, nextX - rect.Right - 10), TextAlignment.Left, fontSize, lines, options: nodes);
                     }
+                }
+            }
+        }
+
+        if (links is { Visible: true })
+        {
+            for (var index = 0; index < layout.Ribbons.Length; index++)
+            {
+                var ribbon = layout.Ribbons[index];
+                if (ribbon.Thickness > 0)
+                {
+                    var edge = data.Edges[index];
+                    var name = WinUIResourceStrings.FormatDefault("SankeyLinkFormat", data.Nodes[edge.Source].Label, data.Nodes[edge.Target].Label);
+                    var anchor = ribbon.Anchor;
+                    presenter.AddDataLabel(links, new Rect(anchor.X, anchor.Y, 0, 0), bounds,
+                        links.Format(name, edge.Link.Value, owner.ValueFormat,
+                        links.Formatter is null ? null : data.LinkPoint(edge)), null);
                 }
             }
         }
@@ -88,9 +180,23 @@ internal static class SankeyChartRenderer
 
     private static PathGeometry CreateRibbon(SankeyRibbon ribbon)
     {
-        var third = (ribbon.Right - ribbon.Left) / 3;
-        var firstX = ribbon.Left + third;
-        var lastX = ribbon.Right - third;
+        if (ribbon.Feedback is { } path)
+        {
+            var outline = new PolyLineSegment();
+            for (var i = 1; i < path.Points.Length; i++)
+            {
+                outline.Points.Add(path.Points[i]);
+            }
+
+            return new PathGeometry
+            {
+                Figures = { new PathFigure { StartPoint = path.Points[0], IsClosed = true, Segments = { outline } } },
+            };
+        }
+
+        var third = (ribbon.TargetX - ribbon.SourceX) / 3;
+        var firstX = ribbon.SourceX + third;
+        var lastX = ribbon.TargetX - third;
         var sourceBottom = ribbon.SourceTop + ribbon.Thickness;
         var targetBottom = ribbon.TargetTop + ribbon.Thickness;
         return new PathGeometry
@@ -99,7 +205,7 @@ internal static class SankeyChartRenderer
             {
                 new PathFigure
                 {
-                    StartPoint = new Point(ribbon.Left, ribbon.SourceTop),
+                    StartPoint = new Point(ribbon.SourceX, ribbon.SourceTop),
                     IsClosed = true,
                     Segments =
                     {
@@ -107,14 +213,14 @@ internal static class SankeyChartRenderer
                         {
                             Point1 = new Point(firstX, ribbon.SourceTop),
                             Point2 = new Point(lastX, ribbon.TargetTop),
-                            Point3 = new Point(ribbon.Right, ribbon.TargetTop),
+                            Point3 = new Point(ribbon.TargetX, ribbon.TargetTop),
                         },
-                        new LineSegment { Point = new Point(ribbon.Right, targetBottom) },
+                        new LineSegment { Point = new Point(ribbon.TargetX, targetBottom) },
                         new BezierSegment
                         {
                             Point1 = new Point(lastX, targetBottom),
                             Point2 = new Point(firstX, sourceBottom),
-                            Point3 = new Point(ribbon.Left, sourceBottom),
+                            Point3 = new Point(ribbon.SourceX, sourceBottom),
                         },
                     },
                 },

@@ -1,4 +1,4 @@
-﻿<Page
+<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.ChartsOverviewPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -73,6 +73,14 @@
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="ContentTemplate" Value="{StaticResource GuideContent}" />
             </Style>
+            <Style x:Key="ApproachStyle" TargetType="Grid">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="16,12" />
+                <Setter Property="RowSpacing" Value="6" />
+            </Style>
             <Style x:Key="IndexStyle" TargetType="StackPanel">
                 <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
@@ -103,6 +111,66 @@
                 SetupCommand="dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --prerelease">
                 <examples:FirstChartExample />
             </sample:ExampleCard>
+            <StackPanel Spacing="12">
+                <TextBlock
+                    x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartApproaches"
+                    AutomationProperties.HeadingLevel="Level2"
+                    Style="{ThemeResource SubtitleTextBlockStyle}"
+                    TextWrapping="Wrap" />
+                <Grid x:Name="Approaches" ColumnSpacing="12" RowSpacing="12">
+                    <Grid RowDefinitions="Auto,*,Auto" Style="{StaticResource ApproachStyle}">
+                        <TextBlock
+                            Style="{ThemeResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind controls:ChartStrings.Get('ApproachInline')}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Grid.Row="1"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="{x:Bind controls:ChartStrings.Get('ApproachInlineDescription')}"
+                            TextWrapping="Wrap" />
+                        <HyperlinkButton
+                            Grid.Row="2"
+                            Padding="0,4"
+                            Click="OnInlineSourceClick">
+                            <TextBlock Text="{x:Bind controls:ChartStrings.Get('InlineSource')}" TextWrapping="Wrap" />
+                        </HyperlinkButton>
+                    </Grid>
+                    <Grid RowDefinitions="Auto,*,Auto" Style="{StaticResource ApproachStyle}">
+                        <TextBlock
+                            Style="{ThemeResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind controls:ChartStrings.Get('ApproachSnapshot')}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Grid.Row="1"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="{x:Bind controls:ChartStrings.Get('ApproachSnapshotDescription')}"
+                            TextWrapping="Wrap" />
+                        <HyperlinkButton
+                            Grid.Row="2"
+                            Padding="0,4"
+                            Click="OnSnapshotClick">
+                            <TextBlock Text="{x:Bind controls:ChartStrings.Get('BarChartCpuExample.Header')}" TextWrapping="Wrap" />
+                        </HyperlinkButton>
+                    </Grid>
+                    <Grid RowDefinitions="Auto,*,Auto" Style="{StaticResource ApproachStyle}">
+                        <TextBlock
+                            Style="{ThemeResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind controls:ChartStrings.Get('ApproachLive')}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Grid.Row="1"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="{x:Bind controls:ChartStrings.Get('ApproachLiveDescription')}"
+                            TextWrapping="Wrap" />
+                        <HyperlinkButton
+                            Grid.Row="2"
+                            Padding="0,4"
+                            Click="OnLiveClick">
+                            <TextBlock Text="{x:Bind controls:ChartStrings.Get('LiveAreaGraphPage.Title')}" TextWrapping="Wrap" />
+                        </HyperlinkButton>
+                    </Grid>
+                </Grid>
+            </StackPanel>
             <StackPanel Spacing="12">
                 <TextBlock
                     x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartScenarios"

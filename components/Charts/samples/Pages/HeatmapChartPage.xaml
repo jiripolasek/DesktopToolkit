@@ -1,9 +1,10 @@
-﻿<Page
+<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.HeatmapChartPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
+    xmlns:examples="using:JPSoftworks.DesktopToolkit.Controls.Demo.Examples"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
     <sample:GalleryPageLayout>
         <sample:GalleryPageLayout.Header>
@@ -18,10 +19,9 @@
                     <charts:HeatmapChart
                         x:Name="Temperature"
                         Height="300"
-                        charts:ChartSelection.Mode="Single"
-                        charts:ChartSelection.SelectionEffect="None"
-                        charts:ChartSelection.ShowOutline="True"
-                        charts:ChartSelection.Unit="DataPoint"
+                        SelectionMode="Single"
+                        SelectionEffect="Outline"
+                        SelectionUnit="DataPoint"
                         AutomationProperties.Name="Hourly temperatures by month in degrees Celsius"
                         CellCornerRadius="4"
                         CellSpacing="3"
@@ -36,6 +36,17 @@
                         Text="Select a cell to see the temperature." />
                 </StackPanel>
             </sample:ExampleCard>
+            <sample:ExampleCard
+                x:Name="LabelsExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/HeatmapChartLabelsExample">
+                <examples:HeatmapLabelsExample x:Name="LabelsPreview" />
+                <sample:ExampleCard.SampleControls>
+                    <ComboBox
+                        x:Name="CellLabelsBox"
+                        x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/HeatmapCellLabelsBox"
+                        HorizontalAlignment="Stretch" />
+                </sample:ExampleCard.SampleControls>
+            </sample:ExampleCard>
             <sample:ExampleCard x:Name="CalendarExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/HeatmapChartCalendarExample">
                 <StackPanel Spacing="8">
                     <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="{x:Bind CalendarRange}" />
@@ -44,7 +55,7 @@
                         Height="180"
                         AutomationProperties.Name="Daily contributions, by week and weekday"
                         Data="{x:Bind CalendarData}"
-                        KeepCellsSquare="True"
+                        CellAspectRatio="1"
                         ValueFormat="0" />
                 </StackPanel>
             </sample:ExampleCard>
@@ -54,16 +65,15 @@
                 PreviewVerticalAlignment="Top">
                 <charts:HeatmapChart
                     x:Name="Latency"
-                    charts:ChartSelection.Mode="Single"
-                    charts:ChartSelection.Unit="DataPoint"
-                    charts:ChartSelection.ShowOutline="True"
-                    charts:ChartSelection.SelectionEffect="None"
+                    SelectionMode="Single"
+                    SelectionUnit="DataPoint"
+                    SelectionEffect="Outline"
                     Height="230"
                     AutomationProperties.Name="Median request latency by region and period"
                     CellCornerRadius="{x:Bind CellRadiusSlider.Value, Mode=OneWay}"
                     CellSpacing="{x:Bind CellSpacingSlider.Value, Mode=OneWay}"
                     Data="{x:Bind LatencyData}"
-                    KeepCellsSquare="{x:Bind SquareCellsSwitch.IsOn, Mode=OneWay}"
+                    CellAspectRatio="{x:Bind AspectRatio(SquareCellsSwitch.IsOn), Mode=OneWay}"
                     ValueFormat="0' ms'" />
                 <sample:ExampleCard.SampleControls>
                     <StackPanel Spacing="12">
@@ -104,7 +114,7 @@
                 <charts:HeatmapChart
                     x:Name="LatencyTiles"
                     Height="154"
-                    charts:ChartAxisAppearance.Presentation="Hidden"
+                    AxisPresentation="Hidden"
                     AutomationProperties.Name="Compact heatmap of request latency by region and period"
                     CellCornerRadius="6"
                     CellSpacing="5"
@@ -113,6 +123,19 @@
                 <sample:ExampleCard.Options>
                     <demo:ChartSampleOptions Target="{x:Bind LatencyTiles}" />
                 </sample:ExampleCard.Options>
+            </sample:ExampleCard>
+            <sample:ExampleCard
+                x:Name="InlineExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/ChartInlineExample">
+                <examples:InlineHeatmapChartExample NoonLoad="{x:Bind Input.Value, Mode=OneWay}" />
+                <sample:ExampleCard.SampleControls>
+                    <Slider
+                        x:Name="Input"
+                        Header="API load at noon"
+                        Maximum="100"
+                        Minimum="10"
+                        Value="68" />
+                </sample:ExampleCard.SampleControls>
             </sample:ExampleCard>
         </StackPanel>
     </sample:GalleryPageLayout>

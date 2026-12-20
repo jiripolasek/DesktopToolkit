@@ -1,0 +1,53 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.InlineScatterExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
+    <charts:ScatterChart
+        x:Name="LatencyChart"
+        Height="280"
+        LegendHoverEffect="DimOthers"
+        LegendTapAction="ToggleVisibility"
+        AutomationProperties.Name="Request size and latency by cache status"
+        ShowLegend="True"
+        XValueFormat="0' KB'"
+        YValueFormat="0' ms'">
+        <charts:ScatterSeries
+            Title="Cached"
+            Key="cached"
+            Fill="#138779"
+            MarkerShape="Circle"
+            MarkerSize="{x:Bind CachedSize, Mode=OneWay}">
+            <charts:ScatterPoint X="4" Y="14" />
+            <charts:ScatterPoint X="16" Y="24" />
+            <charts:ScatterPoint X="16" Y="16" />
+            <charts:ScatterPoint X="32" Y="30" />
+            <charts:ScatterPoint X="48" Y="24" />
+            <charts:ScatterPoint X="64" Y="41" />
+            <charts:ScatterPoint X="96" Y="45" />
+            <charts:ScatterPoint X="128" Y="60" />
+        </charts:ScatterSeries>
+        <charts:ScatterSeries
+            Title="Uncached"
+            Key="uncached"
+            Fill="#8764C5"
+            MarkerShape="Diamond"
+            MarkerSize="12">
+            <charts:ScatterPoint X="4" Y="42" />
+            <charts:ScatterPoint X="16" Y="60" />
+            <charts:ScatterPoint X="32" Y="56" />
+            <charts:ScatterPoint X="48" Y="75" />
+            <charts:ScatterPoint X="64" Y="82" />
+            <charts:ScatterPoint X="96" Y="102" />
+            <charts:ScatterPoint X="128" Y="120" />
+            <charts:ScatterPoint
+                X="80"
+                Y="{x:Bind RetryLatency, Mode=OneWay}"
+                Key="retry"
+                Fill="#D48135"
+                Label="Retry"
+                MarkerShape="Triangle"
+                MarkerSize="16" />
+        </charts:ScatterSeries>
+    </charts:ScatterChart>
+</Page>

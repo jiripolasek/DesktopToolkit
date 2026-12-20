@@ -12,38 +12,54 @@ public sealed class ChartInteractionGroup
 {
     private readonly List<WeakReference<Control>> _members = [];
     private bool _publishing;
-    private bool _linkHighlight = true;
-    private bool _linkInspection;
+    private ChartInteractionLinks _links = ChartInteractionLinks.Selection | ChartInteractionLinks.Highlight;
     private WeakReference<Control>? _previewSource;
     private string? _highlightKey;
     private ChartDataPoint.Identity _measurement;
 
-    /// <summary>Gets or sets whether to copy committed selection.</summary>
-    public bool LinkSelection { get; set; } = true;
-
-    /// <summary>Gets or sets whether to preview the corresponding series.</summary>
-    public bool LinkHighlight
+    /// <summary>Gets or sets the linked behaviors. Selection and highlight are linked by default.</summary>
+    public ChartInteractionLinks Links
     {
-        get => this._linkHighlight;
-        set => this.SetPreviewOption(ref this._linkHighlight, value);
-    }
-
-    /// <summary>Gets or sets whether to inspect the corresponding measurement.</summary>
-    public bool LinkInspection
-    {
-        get => this._linkInspection;
-        set => this.SetPreviewOption(ref this._linkInspection, value);
-    }
-
-    private void SetPreviewOption(ref bool option, bool value)
-    {
-        if (option && !value && this._previewSource?.TryGetTarget(out var source) == true)
+        get => this._links;
+        set
         {
-            this.Preview(source, null, -1);
-        }
+            var changed = this._links ^ value;
+            this._links = value;
+            if ((changed & (ChartInteractionLinks.Inspection | ChartInteractionLinks.Highlight)) == 0 || this._previewSource is null)
+            {
+                return;
+            }
 
-        option = value;
+            if (this._previewSource.TryGetTarget(out var source))
+            {
+                this.SendPreview(source);
+                if (this.LinkHighlight || this.LinkInspection)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                foreach (var member in this._members.ToArray())
+                {
+                    if (member.TryGetTarget(out var target))
+                    {
+                        ChartLegendSource.For(target).Interaction?.PreviewLinked(null, -1);
+                    }
+                }
+            }
+
+            this._previewSource = null;
+            this._highlightKey = null;
+            this._measurement = default;
+        }
     }
+
+    internal bool LinkSelection => (this.Links & ChartInteractionLinks.Selection) != 0;
+
+    internal bool LinkHighlight => (this.Links & ChartInteractionLinks.Highlight) != 0;
+
+    internal bool LinkInspection => (this.Links & ChartInteractionLinks.Inspection) != 0;
 
     /// <summary>Identifies the interaction group attached property.</summary>
     public static readonly DependencyProperty GroupProperty = DependencyProperty.RegisterAttached(
@@ -86,7 +102,7 @@ public sealed class ChartInteractionGroup
             var resolved = source.Select(item => Resolve(target, item)).OfType<ChartSelectionItem>().ToArray();
             if (source.Count == 0 || source.Any(item => (item.Point?.Key ?? item.SeriesKey ?? item.CategoryKey) is not null))
             {
-                ChartSelection.GetModel(target).Replace(target, resolved, isLinked: true);
+                ChartSelection.GetModel(target).Replace(target, resolved, ChartSelectionChangeReason.Linked);
             }
         });
     }
@@ -118,7 +134,7 @@ public sealed class ChartInteractionGroup
 
         // Keep only source keys and lookup hints. A point can retain an entire snapshot.
         this._highlightKey = series >= 0 ? ChartSelection.KeyAt(chart, series)
-            : point?.SeriesKey ?? ChartSelection.KeyAt(chart, point?.SeriesIndex ?? -1);
+            : point?.SourceKey ?? point?.SeriesKey ?? ChartSelection.KeyAt(chart, point?.SeriesIndex ?? -1);
         this._measurement = point?.GetIdentity() ?? default;
         this.SendPreview(chart);
     }
@@ -179,7 +195,7 @@ public sealed class ChartInteractionGroup
         }
 
         var point = this.ResolveInspection(chart);
-        var key = point?.RowIndex is not null ? point.SeriesKey : this._highlightKey;
+        var key = point?.Kind == ChartDataPointKind.HeatmapCell ? point.SeriesKey : this._highlightKey;
         var index = key is null ? -1 : ChartSelection.FindSeries(chart, key);
         if (index < 0 && point is null)
         {
@@ -243,7 +259,7 @@ public sealed class ChartInteractionGroup
     private static ChartDataPoint? ResolvePoint(Control chart, ChartDataPoint.Identity source)
     {
         var data = ChartSelection.Data(chart);
-        if (source.Key is null || source.SeriesKey is not null || data is HierarchyChartData or HeatmapChartData)
+        if (source.Key is null || source.SeriesLookupKey is not null || data is HierarchyChartData or HeatmapChartData or SankeyChartData)
         {
             return ChartDataPoint.Resolve(chart, data, source);
         }

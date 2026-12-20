@@ -8,10 +8,12 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Markup;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
 /// <summary>Plots supplied series on a shared numeric or time X axis.</summary>
+[ContentProperty(Name = nameof(Series))]
 [TemplatePart(Name = PlotPartName, Type = typeof(Canvas))]
 [TemplatePart(Name = LegendPartName, Type = typeof(Panel))]
 [TemplatePart(Name = DetailsPartName, Type = typeof(TextBlock))]
@@ -21,15 +23,17 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 [TemplateVisualState(Name = "LegendAbove", GroupName = "LegendStates")]
 [TemplateVisualState(Name = "LegendStart", GroupName = "LegendStates")]
 [TemplateVisualState(Name = "LegendBeside", GroupName = "LegendStates")]
-public sealed partial class LineChart : Control, INotifyPropertyChanged
+public sealed partial class LineChart : CartesianChartBase, INotifyPropertyChanged
 {
     /// <summary>Occurs when the current X viewport changes.</summary>
     public event EventHandler? ViewportChanged;
 
     /// <summary>Occurs when <see cref="SelectedRange"/> changes, including after a shared range is edited or cleared.</summary>
-    public event EventHandler? SelectionChanged;
+    public event EventHandler? RangeSelectionChanged;
 
     internal event EventHandler? NavigationExtentChanged;
+
+    internal event EventHandler? OverviewChanged;
 
     private const string PlotPartName = "PART_Plot";
     private const string LegendPartName = "PART_Legend";
@@ -48,18 +52,29 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
         nameof(Interpolation), typeof(LineChartInterpolation), typeof(LineChart),
         new PropertyMetadata(LineChartInterpolation.Linear, OnChartPropertyChanged));
 
-    /// <summary>Identifies the <see cref="InspectionTransitionDuration"/> dependency property.</summary>
-    public static readonly DependencyProperty InspectionTransitionDurationProperty = DependencyProperty.Register(
-        nameof(InspectionTransitionDuration), typeof(TimeSpan), typeof(LineChart),
-        new PropertyMetadata(TimeSpan.FromMilliseconds(120), OnInspectionTransitionDurationChanged));
+    /// <summary>Identifies the <see cref="InspectionGuideTransitionDuration"/> dependency property.</summary>
+    public static readonly DependencyProperty InspectionGuideTransitionDurationProperty = DependencyProperty.Register(
+        nameof(InspectionGuideTransitionDuration), typeof(TimeSpan), typeof(LineChart),
+        new PropertyMetadata(TimeSpan.FromMilliseconds(120), OnInspectionGuideTransitionDurationChanged));
 
-    /// <summary>Identifies the <see cref="ShowAreaFill"/> dependency property.</summary>
-    public static readonly DependencyProperty ShowAreaFillProperty = DependencyProperty.Register(
-        nameof(ShowAreaFill), typeof(bool), typeof(LineChart), new PropertyMetadata(false, OnChartPropertyChanged));
+    /// <summary>Identifies the <see cref="AreaFillBaseline"/> dependency property.</summary>
+    public static readonly DependencyProperty AreaFillBaselineProperty = DependencyProperty.Register(
+        nameof(AreaFillBaseline), typeof(double), typeof(LineChart), new PropertyMetadata(0d, OnChartPropertyChanged));
 
-    /// <summary>Identifies the <see cref="ShowGrid"/> dependency property.</summary>
-    public static readonly DependencyProperty ShowGridProperty = DependencyProperty.Register(
-        nameof(ShowGrid), typeof(bool), typeof(LineChart), new PropertyMetadata(true, OnChartPropertyChanged));
+    /// <summary>Gets or sets the Y value for Baseline fills. Nonfinite values fall back to zero.</summary>
+    public double AreaFillBaseline
+    {
+        get => (double)this.GetValue(AreaFillBaselineProperty);
+        set => this.SetValue(AreaFillBaselineProperty, value);
+    }
+
+    /// <summary>Identifies the <see cref="AreaFillMode"/> dependency property.</summary>
+    public static readonly DependencyProperty AreaFillModeProperty = DependencyProperty.Register(
+        nameof(AreaFillMode), typeof(ChartAreaFillMode), typeof(LineChart), new PropertyMetadata(ChartAreaFillMode.None, OnChartPropertyChanged));
+
+    /// <summary>Identifies the <see cref="GridLineVisibility"/> dependency property.</summary>
+    public static readonly DependencyProperty GridLineVisibilityProperty = DependencyProperty.Register(
+        nameof(GridLineVisibility), typeof(ChartGridLineVisibility), typeof(LineChart), new PropertyMetadata(ChartGridLineVisibility.Auto, OnChartPropertyChanged));
 
     /// <summary>Identifies the <see cref="ShowLegend"/> dependency property.</summary>
     public static readonly DependencyProperty ShowLegendProperty = DependencyProperty.Register(
@@ -93,18 +108,13 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
     public static readonly DependencyProperty ViewportGroupProperty = DependencyProperty.Register(
         nameof(ViewportGroup), typeof(LineChartViewportGroup), typeof(LineChart), new PropertyMetadata(null, OnViewportGroupChanged));
 
-    /// <summary>Identifies the <see cref="IsViewportInteractionEnabled"/> dependency property.</summary>
-    public static readonly DependencyProperty IsViewportInteractionEnabledProperty = DependencyProperty.Register(
-        nameof(IsViewportInteractionEnabled), typeof(bool), typeof(LineChart), new PropertyMetadata(false, OnViewportInteractionChanged));
+    /// <summary>Identifies the <see cref="ViewportInteractions"/> dependency property.</summary>
+    public static readonly DependencyProperty ViewportInteractionsProperty = DependencyProperty.Register(
+        nameof(ViewportInteractions), typeof(ChartViewportInteractions), typeof(LineChart), new PropertyMetadata(ChartViewportInteractions.None, OnViewportInteractionChanged));
 
-    /// <summary>Identifies the <see cref="IsSelectionEnabled"/> dependency property.</summary>
-    public static readonly DependencyProperty IsSelectionEnabledProperty = DependencyProperty.Register(
-        nameof(IsSelectionEnabled), typeof(bool), typeof(LineChart), new PropertyMetadata(true, OnSelectionEnabledChanged));
-
-    /// <summary>Identifies the <see cref="IsZoomEnabled"/> dependency property.</summary>
-    public static readonly DependencyProperty IsZoomEnabledProperty = DependencyProperty.Register(
-        nameof(IsZoomEnabled), typeof(bool), typeof(LineChart),
-        new PropertyMetadata(false, static (sender, _) => ((LineChart)sender)._presenter?.RefreshViewportInput()));
+    /// <summary>Identifies the <see cref="IsRangeSelectionEnabled"/> dependency property.</summary>
+    public static readonly DependencyProperty IsRangeSelectionEnabledProperty = DependencyProperty.Register(
+        nameof(IsRangeSelectionEnabled), typeof(bool), typeof(LineChart), new PropertyMetadata(true, OnRangeSelectionEnabledChanged));
 
     private static readonly PropertyChangedEventArgs VisibleViewportChangedArgs = new(nameof(VisibleViewport));
     private static readonly PropertyChangedEventArgs SelectedRangeChangedArgs = new(nameof(SelectedRange));
@@ -114,6 +124,32 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
     private LineChartPresenter? _presenter;
     private LineChartViewport? _visibleViewport;
     private LineChartViewport? _sharedExtent;
+
+    /// <summary>Identifies the <see cref="XAxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty XAxisDefinitionProperty = DependencyProperty.Register(
+        nameof(XAxisDefinition), typeof(ChartAxis), typeof(LineChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
+    /// <summary>Bindable axis settings. When set, these take precedence over <see cref="XAxis"/>.</summary>
+    public ChartAxis? XAxisDefinition
+    {
+        get => (ChartAxis?)this.GetValue(XAxisDefinitionProperty);
+        set => this.SetValue(XAxisDefinitionProperty, value);
+    }
+
+    internal ChartAxisOptions? EffectiveXAxis => this.XAxisDefinition?.Snapshot ?? this.XAxis;
+
+    /// <summary>Identifies the <see cref="YAxisDefinition"/> dependency property.</summary>
+    public static readonly DependencyProperty YAxisDefinitionProperty = DependencyProperty.Register(
+        nameof(YAxisDefinition), typeof(ChartAxis), typeof(LineChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+
+    /// <summary>Bindable axis settings. When set, these take precedence over <see cref="YAxis"/>.</summary>
+    public ChartAxis? YAxisDefinition
+    {
+        get => (ChartAxis?)this.GetValue(YAxisDefinitionProperty);
+        set => this.SetValue(YAxisDefinitionProperty, value);
+    }
+
+    internal ChartAxisOptions? EffectiveYAxis => this.YAxisDefinition?.Snapshot ?? this.YAxis;
 
     /// <summary>Gets or sets the X-axis settings. Null uses automatic settings. Numeric bounds apply to numeric data.</summary>
     public ChartAxisOptions? XAxis
@@ -164,34 +200,25 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
     /// <summary>Gets the current X viewport, or null when the chart uses its usual axis bounds independently.</summary>
     public LineChartViewport? VisibleViewport => this._visibleViewport;
 
-    /// <summary>Gets or sets whether pointer and keyboard gestures can navigate or select a range.</summary>
-    /// <remarks>Defaults to false. Programmatic navigation and an attached overview are available independently.</remarks>
-    public bool IsViewportInteractionEnabled
+    /// <summary>Gets or sets enabled plot gestures. Programmatic navigation and overview controls remain available independently.</summary>
+    public ChartViewportInteractions ViewportInteractions
     {
-        get => (bool)this.GetValue(IsViewportInteractionEnabledProperty);
-        set => this.SetValue(IsViewportInteractionEnabledProperty, value);
+        get => (ChartViewportInteractions)this.GetValue(ViewportInteractionsProperty);
+        set => this.SetValue(ViewportInteractionsProperty, value);
     }
 
     /// <summary>Gets or sets whether this chart supports range selection, including synchronized selections.</summary>
-    /// <remarks>Defaults to true. Selecting a range on the plot also requires <see cref="IsViewportInteractionEnabled"/>.</remarks>
-    public bool IsSelectionEnabled
+    /// <remarks>Defaults to true. Plot gestures also require the RangeSelection flag in ViewportInteractions.</remarks>
+    public bool IsRangeSelectionEnabled
     {
-        get => (bool)this.GetValue(IsSelectionEnabledProperty);
-        set => this.SetValue(IsSelectionEnabledProperty, value);
-    }
-
-    /// <summary>Gets or sets whether pointer and keyboard gestures on the plot can zoom.</summary>
-    /// <remarks>Defaults to false. Zoom gestures also require <see cref="IsViewportInteractionEnabled"/>.</remarks>
-    public bool IsZoomEnabled
-    {
-        get => (bool)this.GetValue(IsZoomEnabledProperty);
-        set => this.SetValue(IsZoomEnabledProperty, value);
+        get => (bool)this.GetValue(IsRangeSelectionEnabledProperty);
+        set => this.SetValue(IsRangeSelectionEnabledProperty, value);
     }
 
     /// <summary>Gets the committed X selection, or null when there is no selection.</summary>
     public LineChartViewport? SelectedRange { get; private set; }
 
-    /// <summary>Gets or sets the series snapshot. Null clears the chart.</summary>
+    /// <summary>Gets or sets the snapshot. Null uses the inline series, or clears the chart if there are none.</summary>
     public LineChartData? Data
     {
         get => (LineChartData?)this.GetValue(DataProperty);
@@ -213,9 +240,9 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
     }
 
     /// <summary>Gets or sets the inspection guide travel time. Defaults to 120 milliseconds. Use zero for instant movement.</summary>
-    public TimeSpan InspectionTransitionDuration
+    public TimeSpan InspectionGuideTransitionDuration
     {
-        get => (TimeSpan)this.GetValue(InspectionTransitionDurationProperty);
+        get => (TimeSpan)this.GetValue(InspectionGuideTransitionDurationProperty);
         set
         {
             if (value < TimeSpan.Zero)
@@ -223,22 +250,22 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
                 throw new ArgumentOutOfRangeException(nameof(value));
             }
 
-            this.SetValue(InspectionTransitionDurationProperty, value);
+            this.SetValue(InspectionGuideTransitionDurationProperty, value);
         }
     }
 
-    /// <summary>Gets or sets whether to fill ordinary lines to the visible zero baseline. Stacked area always fills its bands.</summary>
-    public bool ShowAreaFill
+    /// <summary>Gets or sets the fill boundary for ordinary lines. Stacked areas always fill their bands.</summary>
+    public ChartAreaFillMode AreaFillMode
     {
-        get => (bool)this.GetValue(ShowAreaFillProperty);
-        set => this.SetValue(ShowAreaFillProperty, value);
+        get => (ChartAreaFillMode)this.GetValue(AreaFillModeProperty);
+        set => this.SetValue(AreaFillModeProperty, value);
     }
 
-    /// <summary>Gets or sets whether to draw grid lines.</summary>
-    public bool ShowGrid
+    /// <summary>Gets or sets the grid line visibility. Auto uses the chart default.</summary>
+    public ChartGridLineVisibility GridLineVisibility
     {
-        get => (bool)this.GetValue(ShowGridProperty);
-        set => this.SetValue(ShowGridProperty, value);
+        get => (ChartGridLineVisibility)this.GetValue(GridLineVisibilityProperty);
+        set => this.SetValue(GridLineVisibilityProperty, value);
     }
 
     /// <summary>Gets or sets whether to display the series legend.</summary>
@@ -270,7 +297,7 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
 
     private void MeasureVisibleSeries()
     {
-        var data = this.Data;
+        var data = this.EffectiveData;
         this.VisibleExtent = data is null || ChartSeriesVisibility.GetModel(this).Hidden.Count == 0
             ? data?.Extent
             : LineChartData.Measure(data.Series.Where((_, i) => ChartSeriesVisibility.IsNotHidden(this, i))).Extent;
@@ -303,7 +330,7 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
     internal bool HasViewportGesture => this._presenter?.HasViewportGesture == true;
 
     internal bool SharesSelection =>
-        this.IsSelectionEnabled && this._sharedExtent is not null && this.ViewportGroup?.IsSelectionSynchronized == true;
+        this.IsRangeSelectionEnabled && this._sharedExtent is not null && this.ViewportGroup?.IsRangeSelectionSynchronized == true;
 
     /// <summary>Initializes a line chart with automatic axis bounds and a series legend.</summary>
     public LineChart()
@@ -322,11 +349,15 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
     }
 
     /// <summary>Occurs when the visible viewport or committed selection changes.</summary>
-    public event PropertyChangedEventHandler? PropertyChanged;
+    public new event PropertyChangedEventHandler? PropertyChanged
+    {
+        add => base.PropertyChanged += value;
+        remove => base.PropertyChanged -= value;
+    }
 
     /// <summary>Clears the selected range and cancels a selection drag on this chart.</summary>
     /// <remarks>Clears the range on other members when this chart participates in selection synchronization.</remarks>
-    public void ClearSelection()
+    public void ClearRangeSelection()
     {
         this._presenter?.CancelSelectionDrag();
         this.SetSelectedRange(null);
@@ -334,7 +365,7 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
 
     /// <summary>Zooms to the selected X range and clears the selection.</summary>
     /// <returns>Whether there was a selection to zoom to.</returns>
-    public bool ZoomToSelection()
+    public bool ZoomToRangeSelection()
     {
         if (this.SelectedRange is not { } range)
         {
@@ -342,7 +373,7 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
         }
 
         this.RequestViewport(range);
-        this.ClearSelection();
+        this.ClearRangeSelection();
         return true;
     }
 
@@ -351,7 +382,7 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
     {
         if (this._visibleViewport is null)
         {
-            this.ClearSelection();
+            this.ClearRangeSelection();
         }
         else
         {
@@ -435,7 +466,7 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
     internal void SetSharedViewport(LineChartViewport? extent, LineChartViewport? viewport, bool visibilityChanged = false)
     {
         var previous = this._sharedExtent;
-        this._sharedExtent = extent?.IsTimeBased == this.Data?.IsTimeBased ? extent : null;
+        this._sharedExtent = extent?.IsTimeBased == this.EffectiveData?.IsTimeBased ? extent : null;
         this.ApplyViewport(
             this._sharedExtent is null ? previous is null ? this.VisibleViewport : this.Viewport : viewport ?? this._sharedExtent,
             visibilityChanged);
@@ -471,18 +502,18 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
 
     internal void ApplySelectionPreview(LineChartViewport? range)
     {
-        this._presenter?.ShowSelectionPreview(this.IsSelectionEnabled ? range : null);
+        this._presenter?.ShowSelectionPreview(this.IsRangeSelectionEnabled ? range : null);
     }
 
     internal void ApplySelectedRange(LineChartViewport? range)
     {
-        range = this.IsSelectionEnabled ? range : null;
+        range = this.IsRangeSelectionEnabled ? range : null;
         if (this.SelectedRange != range)
         {
             this.SelectedRange = range;
             this._presenter?.RefreshSelection();
-            this.PropertyChanged?.Invoke(this, SelectedRangeChangedArgs);
-            this.SelectionChanged?.Invoke(this, EventArgs.Empty);
+            this.NotifyPropertyChanged(SelectedRangeChangedArgs);
+            this.RangeSelectionChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 
@@ -517,6 +548,19 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
         var nextWidth = Math.Min(1, width / factor);
         var nextStart = Math.Clamp(first + (width - nextWidth) * anchor + width * shift, 0, 1 - nextWidth);
         return this.SetNavigationWindow(nextStart, nextStart + nextWidth);
+    }
+
+    private static void OnAxisDefinitionChanged(Control owner, DependencyProperty property)
+    {
+        var chart = (LineChart)owner;
+        chart._presenter?.ClearInspection();
+        chart._presenter?.CancelGesture();
+        if (property == XAxisDefinitionProperty)
+        {
+            chart.ClearRangeSelection();
+        }
+
+        chart._presenter?.Render();
     }
 
     private static void OnViewportChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -554,13 +598,13 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
     {
         var chart = (LineChart)sender;
         chart._presenter?.CancelGesture();
-        chart.ClearSelection();
+        chart._presenter?.RefreshViewportInput();
     }
 
-    private static void OnSelectionEnabledChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    private static void OnRangeSelectionEnabledChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var chart = (LineChart)sender;
-        if (chart.IsSelectionEnabled)
+        if (chart.IsRangeSelectionEnabled)
         {
             chart._presenter?.RefreshViewportInput();
             if (chart.SharesSelection)
@@ -579,7 +623,7 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
 
     private void ApplyViewport(LineChartViewport? viewport, bool visibilityChanged = false)
     {
-        if (viewport?.IsTimeBased != this.Data?.IsTimeBased)
+        if (viewport?.IsTimeBased != this.EffectiveData?.IsTimeBased)
         {
             viewport = null;
         }
@@ -610,48 +654,54 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
         }
 
         this._presenter?.QueueViewportRender();
-        this.PropertyChanged?.Invoke(this, VisibleViewportChangedArgs);
+        this.NotifyPropertyChanged(VisibleViewportChangedArgs);
         this.ViewportChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private static void OnChartPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
-        if (args.Property == DataProperty)
-        {
-            ((LineChart)sender).MeasureVisibleSeries();
-            ChartSelection.OnDataChanged((LineChart)sender, args.OldValue, args.NewValue);
-        }
-
         var chart = (LineChart)sender;
-        var presenter = chart._presenter;
-        if (args.Property == DataProperty
-            || args.Property == ModeProperty
-            || args.Property == XAxisProperty
-            || args.Property == YAxisProperty)
-        {
-            if (args.Property != DataProperty || !ChartInteractionGroup.HasPreview(chart))
-            {
-                presenter?.ClearInspection();
-            }
-
-            presenter?.CancelGesture();
-        }
-
-        if (args.Property == DataProperty || args.Property == XAxisProperty)
-        {
-            chart.ClearSelection();
-        }
-
         if (args.Property == DataProperty)
         {
-            chart.ViewportGroup?.Refresh();
-            if (chart._sharedExtent is null)
-            {
-                chart.ApplyViewport(chart.Viewport);
-            }
+            var previous = (LineChartData?)args.OldValue ?? chart._inlineData;
+            chart._inline?.SetEnabled(chart.Data is null);
+            chart._inlineData = chart._inline is not null && chart.Data is null && chart.IsLoaded ? chart.CreateSnapshot() : null;
+            chart.OnDataChanged(previous);
+            return;
         }
 
-        presenter?.Render();
+        if (args.Property == ModeProperty || args.Property == XAxisProperty || args.Property == YAxisProperty)
+        {
+            chart._presenter?.ClearInspection();
+            chart._presenter?.CancelGesture();
+        }
+
+        if (args.Property == XAxisProperty)
+        {
+            chart.ClearRangeSelection();
+        }
+
+        chart._presenter?.Render();
+    }
+
+    private void OnDataChanged(LineChartData? previous)
+    {
+        this.MeasureVisibleSeries();
+        ChartSelection.OnDataChanged(this, previous, this.EffectiveData);
+        if (!ChartInteractionGroup.HasPreview(this))
+        {
+            this._presenter?.ClearInspection();
+        }
+
+        this._presenter?.CancelGesture();
+        this.ClearRangeSelection();
+        this.ViewportGroup?.Refresh();
+        if (this._sharedExtent is null)
+        {
+            this.ApplyViewport(this.Viewport);
+        }
+
+        this._presenter?.Render();
     }
 
     internal void RefreshPointSelection() => this._presenter?.RefreshPointSelection();
@@ -661,7 +711,7 @@ public sealed partial class LineChart : Control, INotifyPropertyChanged
         this._presenter?.Render();
     }
 
-    private static void OnInspectionTransitionDurationChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    private static void OnInspectionGuideTransitionDurationChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         ((LineChart)sender)._presenter?.FinishGuideTransition();
     }

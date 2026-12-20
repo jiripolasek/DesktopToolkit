@@ -12,11 +12,24 @@ public static class ChartHierarchy
 {
     /// <summary>Identifies automatic navigation for an unhandled node invocation.</summary>
     public static readonly DependencyProperty IsDrillDownEnabledProperty = DependencyProperty.RegisterAttached(
-        "IsDrillDownEnabled", typeof(bool), typeof(ChartHierarchy), new PropertyMetadata(false));
+        "IsDrillDownEnabled", typeof(bool), typeof(ChartHierarchy),
+        ChartProperty.Metadata(false, static chart => chart is HierarchyChartBase ? HierarchyChartBase.IsDrillDownEnabledProperty : null));
 
     /// <summary>Identifies the visible root. Null shows the complete hierarchy.</summary>
     public static readonly DependencyProperty CurrentRootKeyProperty = DependencyProperty.RegisterAttached(
-        "CurrentRootKey", typeof(string), typeof(ChartHierarchy), new PropertyMetadata(null, OnRootChanged));
+        "CurrentRootKey", typeof(string), typeof(ChartHierarchy),
+        ChartProperty.Metadata(null, static chart => chart is HierarchyChartBase ? HierarchyChartBase.CurrentRootKeyProperty : null));
+
+    /// <summary>Identifies the display label of the implicit root for inline nodes.</summary>
+    public static readonly DependencyProperty RootLabelProperty = DependencyProperty.RegisterAttached(
+        "RootLabel", typeof(string), typeof(ChartHierarchy),
+        ChartProperty.Metadata(null, static chart => chart is HierarchyChartBase ? HierarchyChartBase.RootLabelProperty : null));
+
+    /// <summary>Gets the label of the implicit root, or null for the localized chart name.</summary>
+    public static string? GetRootLabel(DependencyObject chart) => (string?)chart.GetValue(RootLabelProperty);
+
+    /// <summary>Labels the implicit root of inline nodes. An explicit data source supplies its own root.</summary>
+    public static void SetRootLabel(DependencyObject chart, string? value) => chart.SetValue(RootLabelProperty, value);
 
     /// <summary>Gets whether invocation navigates to child nodes.</summary>
     public static bool GetIsDrillDownEnabled(DependencyObject chart) => (bool)chart.GetValue(IsDrillDownEnabledProperty);
@@ -54,17 +67,22 @@ public static class ChartHierarchy
     {
         if (GetCurrentRootKey(owner) is { } key && (data?.FindNode(key) is not { Children.Count: > 0 } || data.Root.Key == key))
         {
+            ChartSelection.GetModel(owner).Replace(owner, [], ChartSelectionChangeReason.DataRefresh);
             owner.ClearValue(CurrentRootKeyProperty);
         }
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Control))]
-    private static void OnRootChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    internal static void OnRootChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         if (sender is Control chart)
         {
             ChartSelection.Clear(chart);
             ChartSelection.Invalidate(chart);
+            if (chart is HierarchyChartBase hierarchy)
+            {
+                hierarchy.NotifyPropertyChanged(new(nameof(HierarchyChartBase.CanNavigateBack)));
+            }
         }
     }
 }

@@ -10,10 +10,26 @@ The chart and indicator controls share a XAML namespace.
 
 - `JPSoftworks.DesktopToolkit.Charts`
     - `BarChart`, `LineChart`, `ScatterChart`, `SpiderChart`, and `HeatmapChart` for comparisons and trends.
+    - `BarSeries` and `BarItem` for declaring bars and binding individual values in XAML.
+    - `LineSeries` and `LinePoint` for declaring numeric or time-based lines and binding individual points in XAML.
+    - `ScatterSeries` and `ScatterPoint` for declaring X/Y coordinates and binding marker styles in XAML.
+    - `SpiderSeries`, `SpiderPoint`, `HeatmapRow` and `HeatmapCell` for profiles and grids.
+    - `FunnelStage`, `FunnelSeries`, `SankeyNode`, `SankeyLink` and `HierarchyNode` for flows and trees.
+    - `LiveSeries`, `DoughnutSlice`, `UsageSegment` and `GaugeBand` for live graphs, proportions and indicators.
     - `SankeyChart`, `FunnelChart`, `TreemapChart`, `IcicleChart`, and `SunburstChart` for flows and hierarchies.
     - `LiveAreaGraph` and `DoughnutGraph` for changing values and proportions.
     - `VerticalUsageBar` and `RadialGauge` for meters and gauges.
     - `ChartLegendView` and `LineChartOverview` for legends and navigation.
+    - `ChartBrush`, `ChartPen`, `ChartDashStyle`, and `ChartMarker` for fills, strokes, patterns, and point symbols.
+    - `ChartAxis` for bound axis settings and `ChartLabel` for formatted captions.
+
+Set `Palette`, `SelectionMode` and `SelectionEffect` directly in XAML or a style.
+Combine `ChartSelectionEffect` flags to add an outline. Choose `HoverEffect` and `LegendHoverEffect` independently.
+Use `LegendPlacement` and `LegendLayout` on series legends, including usage bars. Replace `ShowGrid` with `GridLineVisibility`. Leave `AnimationMode` at `System` to follow Windows.
+Use `SelectedItem` and `SelectionChanged` for chart items, including individual Sankey links.
+Read `Points` in inspectors and context menus for typed identities. Use `ChartValueFormatter` to customize captions, readouts, legend values and accessible text.
+For a line chart's X range, use `SelectedRange` and `RangeSelectionChanged`.
+Rebuild preview consumers after [migrating the selection and appearance settings](https://desktoptoolkit.jiripolasek.com/components/charts/#migrating-from-preview5).
 
 ## Documentation
 

@@ -9,10 +9,16 @@
     <value>Porovnejte skupiny hodnot, součty nebo procentuální podíly. Hodnotu zobrazíte najetím na pruh nebo pomocí šipek, když má graf fokus.</value>
   </data>
   <data name="BarChartPage.ApiNotes" xml:space="preserve">
-    <value>Vytvořte vazbu na BarChartData a pro svislou nebo vodorovnou orientaci zvolte Grouped, Stacked nebo Stacked100. SegmentCornerRadius zaoblí konce skládaného pruhu. Pomocí SegmentRounding můžete zaoblit každý segment. Barvy řad nastavíte pomocí ChartPalette.Colors. Volbou InspectionMode určíte, zda chcete porovnat pruhy, kategorie nebo řady.</value>
+    <value>V XAML použijte BarSeries a BarItem nebo vytvořte vazbu na BarChartData. Pro svislou nebo vodorovnou orientaci zvolte Grouped, Stacked nebo Stacked100. SegmentCornerRadius zaoblí konce skládaného pruhu. Pomocí SegmentRounding můžete zaoblit každý segment. Barvy řad nastavíte pomocí Palette. Volbou InspectionMode určíte, zda chcete porovnat pruhy, kategorie nebo řady.</value>
   </data>
   <data name="BarChartPaletteExample.Header" xml:space="preserve">
     <value>Palety s barevnými přechody</value>
+  </data>
+  <data name="BarChartInlineExample.Header" xml:space="preserve">
+    <value>Sloupce definované v XAML</value>
+  </data>
+  <data name="BarChartInlineExample.Description" xml:space="preserve">
+    <value>Posuvníkem změňte počet pátečních online objednávek. Přepínačem zobrazíte obrysy sloupců prodejny. Obě nastavení používají jednosměrnou vazbu.</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>Vytížení jednotlivých logických procesorů</value>
@@ -78,7 +84,37 @@
     <value>Vytvořte první graf</value>
   </data>
   <data name="FirstChart.Description" xml:space="preserve">
-    <value>Přidejte do projektu WinUI balíček Charts. Vlastnost Data propojte s objektem BarChartData, ve kterém má každá řada jednu hodnotu pro každou kategorii. Zdrojový kód obsahuje jmenný prostor XAML a data v C#.</value>
+    <value>Přidejte do projektu WinUI balíček Charts. Ve zdrojovém kódu uvidíte, jak celý graf vytvořit v XAML.</value>
+  </data>
+  <data name="ChartApproaches.Text" xml:space="preserve">
+    <value>Jak zadat data</value>
+  </data>
+  <data name="ApproachInline" xml:space="preserve">
+    <value>Přímo v XAML</value>
+  </data>
+  <data name="ChartInlineExample.Header" xml:space="preserve">
+    <value>Deklarace prvků grafu v XAML</value>
+  </data>
+  <data name="ChartInlineExample.Description" xml:space="preserve">
+    <value>Posunutím posuvníku aktualizujete graf. Ve zdrojovém kódu uvidíte deklaraci dat a stylů.</value>
+  </data>
+  <data name="ApproachInlineDescription" xml:space="preserve">
+    <value>Deklarujte v XAML prvky grafu od jednotlivých bodů po vnořené větve. Hodnoty a styly propojte pomocí x:Bind.</value>
+  </data>
+  <data name="InlineSource" xml:space="preserve">
+    <value>Zobrazit XAML</value>
+  </data>
+  <data name="ApproachSnapshot" xml:space="preserve">
+    <value>C# a datové vazby</value>
+  </data>
+  <data name="ApproachSnapshotDescription" xml:space="preserve">
+    <value>Vytvořte v C# snímek dat BarChartData. Přiřaďte ho do Data nebo vytvořte vazbu Data na vlastnost modelu zobrazení.</value>
+  </data>
+  <data name="ApproachLive" xml:space="preserve">
+    <value>Živá data</value>
+  </data>
+  <data name="ApproachLiveDescription" xml:space="preserve">
+    <value>Pro průběžné zobrazení historie volejte při každém novém měření metodu AppendSample na LiveAreaGraph.</value>
   </data>
   <data name="ChartScenarios.Text" xml:space="preserve">
     <value>Grafy v aplikacích</value>
@@ -90,7 +126,7 @@
     <value>Sledování prostředků</value>
   </data>
   <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
-    <value>BarChart.Data, BarChartData, BarChartSeries, ChartPalette.Colors, ChartLegend.Placement, ChartSelection.Mode</value>
+    <value>BarChart.Series, BarSeries, BarItem, LineChart.Series, LineSeries, LinePoint, ScatterChart.Series, ScatterSeries, ScatterPoint, BarChart.Data, BarChartData, BarChartSeries, Palette, LegendPlacement, SelectionMode</value>
   </data>
   <data name="ChartInteractionsPage.Title" xml:space="preserve">
     <value>Interakce s grafy</value>
@@ -99,7 +135,7 @@
     <value>Propojte dva grafy a vyberte řadu nebo bod v obou zobrazeních.</value>
   </data>
   <data name="ChartInteractionsPage.ApiNotes" xml:space="preserve">
-    <value>ChartInteractionGroup.LinkInspection, ChartSelection.Mode, ChartSelection.Unit, ChartSelection.GetModel, ChartSelectionModel.SelectionChanged</value>
+    <value>ChartInteractionGroup.LinkInspection, SelectionMode, SelectionUnit, SelectedItems, ChartBase.SelectionChanged</value>
   </data>
   <data name="ChartInteractionsExample.Header" xml:space="preserve">
     <value>Požadavky a doba odezvy</value>
@@ -121,6 +157,18 @@
   </data>
   <data name="TreemapBudgetExample.Description" xml:space="preserve">
     <value>Výběrem projektu zvýrazníte obrysem jeho podíl na rozpočtu 100 milionů dolarů.</value>
+  </data>
+  <data name="SankeyFeedbackExample.Header" xml:space="preserve">
+    <value>Opakované kontroly článků</value>
+  </data>
+  <data name="SankeyFeedbackExample.Description" xml:space="preserve">
+    <value>Výběrem pásu zjistíte, kolik článků se vrací k úpravám a kolik jich čeká na další kontrolu.</value>
+  </data>
+  <data name="SankeyFeedbackPlacementBox.Header" xml:space="preserve">
+    <value>Umístění zpětných spojů</value>
+  </data>
+  <data name="SankeyReturnedSlider.Header" xml:space="preserve">
+    <value>Vráceno k úpravám</value>
   </data>
   <data name="SankeyEnergyExample.Header" xml:space="preserve">
     <value>Elektřina z obnovitelných zdrojů (Papaya)</value>
@@ -153,7 +201,7 @@
     <value>Vyberte paletu pro každý sloupec a porovnejte stejná data v různých typech grafů.</value>
   </data>
   <data name="ChartPalettesPage.ApiNotes" xml:space="preserve">
-    <value>Pro automatické barvy řad použijte ChartPalette.Colors. Pro vlastní barvy použijte GetColor s hodnotou ActualTheme grafu. Teplotní mapy používají seřazenou škálu.</value>
+    <value>Pro automatické barvy řad použijte Palette. Pro vlastní barvy použijte GetColor s hodnotou ActualTheme grafu. Teplotní mapy používají seřazenou škálu.</value>
   </data>
   <data name="ChartLegendsPage.Title" xml:space="preserve">
     <value>Legendy grafů</value>
@@ -162,7 +210,7 @@
     <value>Vyzkoušejte zalamování řádků a uspořádání do jednoho sloupce ve vestavěné i samostatné legendě. Najetím na položku zvýrazníte příslušnou řadu nebo výseč.</value>
   </data>
   <data name="ChartLegendsPage.ApiNotes" xml:space="preserve">
-    <value>Uspořádání položek na grafu nastavíte pomocí ChartLegend.Layout. Umístění vestavěné legendy určuje ChartLegend.Placement. Pro samostatnou legendu vytvořte vazbu mezi ChartLegendView.Chart a zdrojovým grafem a na grafu nastavte ShowLegend na False.</value>
+    <value>Uspořádání položek na grafu nastavíte pomocí LegendLayout. Umístění vestavěné legendy určuje LegendPlacement. Pro samostatnou legendu vytvořte vazbu mezi ChartLegendView.Chart a zdrojovým grafem a na grafu nastavte ShowLegend na False.</value>
   </data>
   <data name="ChartLegendsBuiltInExample.Header" xml:space="preserve">
     <value>Vestavěná legenda</value>
@@ -180,7 +228,7 @@
     <value>Zobrazte aktuální hodnotu na první pohled a podrobnosti nabídněte při procházení grafu.</value>
   </data>
   <data name="DashboardWidgetsPage.ApiNotes" xml:space="preserve">
-    <value>Vzhled celého grafu zjednodušíte pomocí ChartAxisAppearance.Presentation. Pro jednotlivé osy můžete v ChartAxisOptions nastavit číselné meze a snížit krytí popisků. BarSpacing určuje mezery mezi sloupci a umožňuje krajním sloupcům dosáhnout až k okrajům grafu.</value>
+    <value>Vzhled celého grafu zjednodušíte pomocí AxisPresentation. Pro jednotlivé osy můžete v ChartAxisOptions nastavit číselné meze a snížit krytí popisků. BarSpacing určuje mezery mezi sloupci a umožňuje krajním sloupcům dosáhnout až k okrajům grafu.</value>
   </data>
   <data name="DashboardWidgetsWidgetExample.Header" xml:space="preserve">
     <value>Ukazatele paměti a služeb</value>
@@ -233,6 +281,18 @@
   <data name="HeatmapChartTemperatureExample.Header" xml:space="preserve">
     <value>Teplota podle měsíce a hodiny</value>
   </data>
+  <data name="HeatmapChartLabelsExample.Header" xml:space="preserve">
+    <value>Popisky buněk teplotní mapy</value>
+  </data>
+  <data name="HeatmapChartLabelsExample.Description" xml:space="preserve">
+    <value>Porovnejte vytížení procesoru ve třech serverových stojanech. Zobrazte identifikátory serverů, procenta nebo obojí.</value>
+  </data>
+  <data name="HeatmapCellLabelsBox.Header" xml:space="preserve">
+    <value>Popisky buněk</value>
+  </data>
+  <data name="OptionLabelsAndValues" xml:space="preserve">
+    <value>Popisky a hodnoty</value>
+  </data>
   <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
     <value>Příspěvky po dnech</value>
   </data>
@@ -264,13 +324,37 @@
     <value>Zobrazte naměřené hodnoty na číselné nebo časové ose. Každá řada může mít vzorky v jiných bodech.</value>
   </data>
   <data name="LineChartPage.ApiNotes" xml:space="preserve">
-    <value>Vytvořte vazbu vlastnosti Data na LineChartData. V každé řadě seřaďte hodnoty X vzestupně. Hodnota null u Y přeruší čáru i výplň. V ukázce doby odezvy vyberte tažením rozsah. Potom ho můžete přesunout nebo upravit tažením za kterýkoli okraj.</value>
+    <value>V XAML použijte LineSeries a LinePoint nebo vytvořte vazbu vlastnosti Data na LineChartData. V každé řadě seřaďte hodnoty X vzestupně. Hodnota null u Y přeruší čáru i výplň. V ukázce doby odezvy vyberte tažením rozsah. Potom ho můžete přesunout nebo upravit tažením za kterýkoli okraj.</value>
   </data>
   <data name="LineChartNumericExample.Header" xml:space="preserve">
     <value>Doba odezvy podle počtu požadavků za sekundu</value>
   </data>
   <data name="LineChartNumericExample.Description" xml:space="preserve">
     <value>Vypněte Y-axis labels. V grafu zůstanou popisky vodorovné osy, mřížka a přerušovaná čára označující limit 80 ms.</value>
+  </data>
+  <data name="LineChartInlineExample.Header" xml:space="preserve">
+    <value>Čárový graf v XAML</value>
+  </data>
+  <data name="LineChartInlineExample.Description" xml:space="preserve">
+    <value>Posuvníkem změňte poslední počet návštěvníků. Přepínejte výplň a porovnejte průběh s čárkovanou cílovou čárou.</value>
+  </data>
+  <data name="LineChartStylesExample.Header" xml:space="preserve">
+    <value>Styly čar pomocí ChartPen</value>
+  </data>
+  <data name="LineChartStylesExample.Description" xml:space="preserve">
+    <value>Změňte tloušťku a porovnejte pět přednastavených stylů ChartDashStyle s vlastním vzorem. Výběrem položky v legendě čáru skryjete nebo zobrazíte.</value>
+  </data>
+  <data name="LineChartMarkersExample.Header" xml:space="preserve">
+    <value>Styly značek s ChartMarker</value>
+  </data>
+  <data name="LineChartMarkersExample.Description" xml:space="preserve">
+    <value>Upravte velikost kruhů, čtverců, kosočtverců a trojúhelníků. Výběrem položky v legendě skryjete nebo zobrazíte její řadu.</value>
+  </data>
+  <data name="LineChartFillsExample.Header" xml:space="preserve">
+    <value>Výplně ploch s ChartBrush</value>
+  </data>
+  <data name="LineChartFillsExample.Description" xml:space="preserve">
+    <value>Porovnejte plnou barvu, lineární přechod, vlastní zarážky a položku palety. Posuvníkem změníte krytí výplně. Čáry zůstanou neprůhledné.</value>
   </data>
   <data name="LineChartCompactLatencyExample.Header" xml:space="preserve">
     <value>Kompaktní graf vývoje doby odezvy</value>
@@ -312,7 +396,7 @@
     <value>Sledujte import fotografií, porovnejte velikost haldy ve dvou okamžicích a prozkoumejte zbývající vyrovnávací paměti.</value>
   </data>
   <data name="MemoryAnalysisPage.ApiNotes" xml:space="preserve">
-    <value>LineChartViewportGroup synchronizuje časové okno a při zapnuté vlastnosti IsSelectionSynchronized také vybraný rozsah. Posouvejte okno v přehledu tažením a měňte jeho velikost pomocí úchytů. Na obou časových osách i v přehledu můžete měnit přiblížení pomocí Ctrl a kolečka myši nebo gestem dvěma prsty. Vybraný interval určuje porovnání haldy i obsah grafu Sunburst.</value>
+    <value>LineChartViewportGroup synchronizuje časové okno a při zapnuté vlastnosti IsRangeSelectionSynchronized také vybraný rozsah. Posouvejte okno v přehledu tažením a měňte jeho velikost pomocí úchytů. Na obou časových osách i v přehledu můžete měnit přiblížení pomocí Ctrl a kolečka myši nebo gestem dvěma prsty. Vybraný interval určuje porovnání haldy i obsah grafu Sunburst.</value>
   </data>
   <data name="MemoryAnalysisTimelineExample.Header" xml:space="preserve">
     <value>Vývoj využití paměti v čase</value>
@@ -330,7 +414,7 @@
     <value>Zobrazte aktuální hodnotu a její stav. Najetím na měřidlo zjistíte rozsah, najetím na pásmo jeho meze.</value>
   </data>
   <data name="RadialGaugePage.ApiNotes" xml:space="preserve">
-    <value>StartAngle určuje začátek oblouku ve směru hodinových ručiček od pravého okraje. SweepAngle určuje jeho délku ve stupních. IsDirectionReversed prohodí polohu minima a maxima. Pro prahová pásma vytvořte vazbu na BandsSource. Chcete-li výplň obarvit podle aktivního pásma, zapněte UseActiveBandColor.</value>
+    <value>StartAngle určuje začátek oblouku ve směru hodinových ručiček od pravého okraje. SweepAngle určuje jeho délku ve stupních. IsDirectionReversed prohodí polohu minima a maxima. Pro prahová pásma vytvořte vazbu na BandsSource. Chcete-li výplň obarvit podle aktivního pásma, zapněte IndicatorColorMode=ActiveBand.</value>
   </data>
   <data name="RadialGaugeBatteryExample.Header" xml:space="preserve">
     <value>Stav nabití baterie</value>
@@ -360,7 +444,64 @@
     <value>Sledujte cestu návštěvníků od zdrojů návštěvnosti přes vstupní stránky až po výsledné akce.</value>
   </data>
   <data name="SankeyChartPage.ApiNotes" xml:space="preserve">
-    <value>Vytvořte vazbu na SankeyChartData s jedinečnými klíči uzlů a váženými spoji. Spoje s kladnou váhou musí tvořit orientovaný graf bez cyklů. Tok prozkoumáte najetím na uzel nebo pás, případně pomocí šipek.</value>
+    <value>Vytvořte vazbu na SankeyChartData s jedinečnými klíči uzlů a váženými spoji. Graf automaticky rozpozná smyčky. Polohu zpětných spojů nastavíte pomocí FeedbackLinkPlacement. Tok prozkoumáte najetím na uzel nebo pás, případně pomocí šipek.</value>
+  </data>
+  <data name="SankeyLinkFillBox.Header" xml:space="preserve">
+    <value>Výplň spojnic</value>
+  </data>
+  <data name="SankeyLinkOpacityModeBox.Header" xml:space="preserve">
+    <value>Režim krytí</value>
+  </data>
+  <data name="SankeyLinkOpacitySlider.Header" xml:space="preserve">
+    <value>Krytí spojnic</value>
+  </data>
+  <data name="OptionSourceNode" xml:space="preserve">
+    <value>Zdrojový uzel (Series)</value>
+  </data>
+  <data name="OptionNodeOrLink" xml:space="preserve">
+    <value>Uzel nebo spoj (DataPoint)</value>
+  </data>
+  <data name="SankeyRouteHint.Text" xml:space="preserve">
+    <value>Výběrem uzlu porovnáte trasy. V režimu DataPoint vyberte pás a zobrazí se jeho podíl na návštěvnosti ze zdrojového uzlu.</value>
+  </data>
+  <data name="OptionSource" xml:space="preserve">
+    <value>Zdroj</value>
+  </data>
+  <data name="OptionTarget" xml:space="preserve">
+    <value>Cíl</value>
+  </data>
+  <data name="OptionGradient" xml:space="preserve">
+    <value>Přechod</value>
+  </data>
+  <data name="OptionUniform" xml:space="preserve">
+    <value>Rovnoměrné</value>
+  </data>
+  <data name="OptionFadeMiddle" xml:space="preserve">
+    <value>Zeslabit uprostřed</value>
+  </data>
+  <data name="SankeyEndpointSlider.Header" xml:space="preserve">
+    <value>Krytí na koncích</value>
+  </data>
+  <data name="SankeyPlacementBox.Header" xml:space="preserve">
+    <value>Umístění popisků uzlů</value>
+  </data>
+  <data name="OptionOutsidePlot" xml:space="preserve">
+    <value>Mimo graf</value>
+  </data>
+  <data name="OptionBetweenNodes" xml:space="preserve">
+    <value>Mezi uzly</value>
+  </data>
+  <data name="OptionInNode" xml:space="preserve">
+    <value>Uvnitř uzlu</value>
+  </data>
+  <data name="OptionIsolateSeries" xml:space="preserve">
+    <value>Izolovat řadu</value>
+  </data>
+  <data name="SankeyNodeLabelsSwitch.Header" xml:space="preserve">
+    <value>Popisky uzlů</value>
+  </data>
+  <data name="SankeyLinkLabelsSwitch.Header" xml:space="preserve">
+    <value>Hodnoty spojení</value>
   </data>
   <data name="SankeyChartFlowExample.Header" xml:space="preserve">
     <value>Cesty návštěvníků na webu</value>
@@ -372,10 +513,34 @@
     <value>Porovnejte dvojice měření a zjistěte, jak velikost požadavku souvisí s dobou odezvy.</value>
   </data>
   <data name="ScatterChartPage.ApiNotes" xml:space="preserve">
-    <value>Vytvořte vazbu na ScatterChartData. Body mohou mít libovolné konečné číselné souřadnice X a Y a můžete je zadat v libovolném pořadí. Podrobnosti zobrazíte najetím na bod nebo pomocí šipek, když má graf fokus.</value>
+    <value>Deklarujte ScatterSeries a ScatterPoint v XAML nebo vytvořte vazbu na ScatterChartData. Body mohou mít libovolné konečné číselné souřadnice X a Y a můžete je zadat v libovolném pořadí. Podrobnosti zobrazíte najetím na bod nebo pomocí šipek, když má graf fokus.</value>
   </data>
   <data name="ScatterChartRequestExample.Header" xml:space="preserve">
     <value>Velikost požadavku a doba odezvy</value>
+  </data>
+  <data name="ScatterChartInlineExample.Header" xml:space="preserve">
+    <value>Deklarace bodů v XAML</value>
+  </data>
+  <data name="ScatterChartInlineExample.Description" xml:space="preserve">
+    <value>Posuňte bod opakovaného požadavku a změňte velikost značek pro požadavky z mezipaměti. Oba posuvníky používají jednosměrnou vazbu.</value>
+  </data>
+  <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
+    <value>Popisky dat pomocí ChartLabel</value>
+  </data>
+  <data name="ScatterChartLabelsExample.Description" xml:space="preserve">
+    <value>Porovnejte latenci v pěti městech. Zvolte obsah a umístění popisků u jednotlivých bodů.</value>
+  </data>
+  <data name="ChartLabelModeBox.Header" xml:space="preserve">
+    <value>Obsah popisku</value>
+  </data>
+  <data name="ChartLatencyLimit.Header" xml:space="preserve">
+    <value>Maximum osy Y (ms)</value>
+  </data>
+  <data name="ChartLabelPositionBox.Header" xml:space="preserve">
+    <value>Umístění popisku</value>
+  </data>
+  <data name="OptionAbove" xml:space="preserve">
+    <value>Nad</value>
   </data>
   <data name="ScatterChartSubtleExample.Header" xml:space="preserve">
     <value>Bodový graf s nenápadnými osami</value>
@@ -438,7 +603,7 @@
     <value>Zobrazte míru využití prostředku nebo rozdělení jeho kapacity mezi několik položek. Najetím na část ukazatele zjistíte její hodnotu.</value>
   </data>
   <data name="VerticalUsageBarPage.ApiNotes" xml:space="preserve">
-    <value>Pomocí IsCompact získáte kompaktní ukazatel vhodný na řídicí panel. SegmentGap odděluje jednotlivé položky i neutrální část pro zbývající kapacitu. ShowLegend přidá názvy a hodnoty položek. Hlavní údaj nastavíte nezávisle pomocí Value a ValueText.</value>
+    <value>Pomocí Presentation=Compact získáte kompaktní ukazatel vhodný na řídicí panel. SegmentGap odděluje jednotlivé položky i neutrální část pro zbývající kapacitu. ShowLegend přidá názvy a hodnoty položek. Hlavní údaj nastavíte nezávisle pomocí Value a ValueText.</value>
   </data>
   <data name="VerticalUsageBarSegmentedExample.Header" xml:space="preserve">
     <value>Kompaktní ukazatele kapacity</value>
@@ -521,6 +686,18 @@
   </data>
   <data name="OptionColorPalette" xml:space="preserve">
     <value>Paleta barev</value>
+  </data>
+  <data name="OptionVisible" xml:space="preserve">
+    <value>Viditelné</value>
+  </data>
+  <data name="OptionSystem" xml:space="preserve">
+    <value>Podle systému</value>
+  </data>
+  <data name="OptionAlways" xml:space="preserve">
+    <value>Vždy</value>
+  </data>
+  <data name="OptionNever" xml:space="preserve">
+    <value>Nikdy</value>
   </data>
   <data name="OptionAnimations" xml:space="preserve">
     <value>Animace</value>

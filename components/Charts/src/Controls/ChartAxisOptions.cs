@@ -5,7 +5,7 @@
 namespace JPSoftworks.DesktopToolkit.Charts;
 
 /// <summary>Controls automatic numeric bounds.</summary>
-public enum ChartScaleMode
+public enum ChartAxisBoundsMode
 {
     /// <summary>Round automatic bounds to readable ticks.</summary>
     Automatic,
@@ -21,8 +21,11 @@ public sealed class ChartAxisOptions
     /// <summary>Gets an optional numeric tick formatter, independent of readouts.</summary>
     public Func<double, string>? TickFormatter { get; init; }
 
-    /// <summary>Gets the scale strategy used on numeric axes.</summary>
-    public ChartScaleMode ScaleMode { get; init; }
+    /// <summary>Gets the UTC tick formatter for a time axis. Numeric axes ignore this formatter.</summary>
+    public Func<DateTimeOffset, string>? TimeTickFormatter { get; init; }
+
+    /// <summary>Gets how automatic numeric bounds are determined.</summary>
+    public ChartAxisBoundsMode BoundsMode { get; init; }
 
     private readonly IReadOnlyList<ChartReferenceBand> _bands = Array.Empty<ChartReferenceBand>();
 

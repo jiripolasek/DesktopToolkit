@@ -13,7 +13,8 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Displays the levels of a weighted hierarchy in rows or columns.</summary>
 [TemplatePart(Name = PlotPartName, Type = typeof(Canvas))]
 [TemplatePart(Name = ChartInspectorPresenter.PartName, Type = typeof(Popup))]
-public sealed partial class IcicleChart : Control
+[Microsoft.UI.Xaml.Markup.ContentProperty(Name = nameof(Nodes))]
+public sealed partial class IcicleChart : HierarchyChartBase
 {
     /// <summary>Occurs when a tile is tapped or its keyboard inspection selection is activated with Enter.</summary>
     public event EventHandler<HierarchyNodeInvokedEventArgs>? NodeInvoked;
@@ -36,18 +37,7 @@ public sealed partial class IcicleChart : Control
     public static readonly DependencyProperty ValueFormatProperty = DependencyProperty.Register(
         nameof(ValueFormat), typeof(string), typeof(IcicleChart), new PropertyMetadata("G6", OnChartPropertyChanged));
 
-    /// <summary>Identifies the <see cref="ShowValueLabels"/> dependency property.</summary>
-    public static readonly DependencyProperty ShowValueLabelsProperty = DependencyProperty.Register(
-        nameof(ShowValueLabels), typeof(bool), typeof(IcicleChart), new PropertyMetadata(true, OnChartPropertyChanged));
-
     private HierarchyChartPresenter? _presenter;
-
-    /// <summary>Gets or sets whether space permitting, tiles display their values below their names.</summary>
-    public bool ShowValueLabels
-    {
-        get => (bool)this.GetValue(ShowValueLabelsProperty);
-        set => this.SetValue(ShowValueLabelsProperty, value);
-    }
 
     /// <summary>Gets or sets the hierarchy to plot. Null clears the chart.</summary>
     public HierarchyChartData? Data
@@ -82,7 +72,11 @@ public sealed partial class IcicleChart : Control
     public IcicleChart()
     {
         this.DefaultStyleKey = typeof(IcicleChart);
-        WinUIResourceStrings.ObserveChanges(this, () => this._presenter?.Render());
+        WinUIResourceStrings.ObserveChanges(this, () =>
+        {
+            this._inline?.RefreshLabel();
+            this._presenter?.Render();
+        });
         ChartPalette.RegisterCallbacks(this, this.OnAppearanceChanged);
         this.ActualThemeChanged += (_, _) => this._presenter?.Render();
         this.RegisterPropertyChangedCallback(ForegroundProperty, this.OnAppearanceChanged);
@@ -110,7 +104,7 @@ public sealed partial class IcicleChart : Control
         if (this.GetTemplateChild(PlotPartName) is Canvas plot)
         {
             this._presenter = new HierarchyChartPresenter(
-                this, plot, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup, () => this.Data, () => this.ValueFormat,
+                this, plot, this.GetTemplateChild(ChartInspectorPresenter.PartName) as Popup, () => this.EffectiveData, () => this.ValueFormat,
                 (root, bounds, _) => IcicleTileLayout.Create(root, bounds, Math.Clamp(this.MaxDepth, 1, 32), this.Orientation),
                 this.InvokeNode);
             this._presenter.Render();
@@ -127,8 +121,7 @@ public sealed partial class IcicleChart : Control
     {
         if (args.Property == DataProperty)
         {
-            ChartHierarchy.Refresh((IcicleChart)sender, (HierarchyChartData?)args.NewValue);
-            ChartSelection.OnDataChanged((IcicleChart)sender, args.OldValue, args.NewValue);
+            ((IcicleChart)sender).UpdateSource((HierarchyChartData?)args.OldValue);
         }
 
         ((IcicleChart)sender)._presenter?.Render();

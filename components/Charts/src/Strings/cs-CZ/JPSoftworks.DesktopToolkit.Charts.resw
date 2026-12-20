@@ -181,6 +181,10 @@
   <data name="HierarchyPathSeparator" xml:space="preserve">
     <value> / </value>
   </data>
+  <data name="LegendIsolateFormat" xml:space="preserve">
+    <value>Zobrazit pouze řadu {0}</value>
+    <comment>{0} is the series to show in isolation.</comment>
+  </data>
   <data name="LegendVisibilityFormat" xml:space="preserve">
     <value>Zobrazit {0}</value>
   </data>
@@ -195,5 +199,17 @@
   </data>
   <data name="ItemsSelectedFormat" xml:space="preserve">
     <value>Počet vybraných položek: {0}</value>
+  </data>
+  <data name="DoughnutGraphName" xml:space="preserve">
+    <value>Prstencový graf</value>
+  </data>
+  <data name="PieChartName" xml:space="preserve">
+    <value>Výsečový graf</value>
+  </data>
+  <data name="LiveAreaGraphName" xml:space="preserve">
+    <value>Živý plošný graf</value>
+  </data>
+  <data name="UsageBarName" xml:space="preserve">
+    <value>Ukazatel využití</value>
   </data>
 </root>

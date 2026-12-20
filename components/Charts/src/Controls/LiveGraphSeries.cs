@@ -11,11 +11,22 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// </summary>
 public sealed class LiveGraphSeries
 {
+    /// <summary>Gets marker overrides. Use ChartMarker.None to hide the symbols.</summary>
+    public ChartMarker? Marker { get; init; }
+
+    /// <summary>Gets the fill that takes precedence over the existing brush or color.</summary>
+    public ChartBrush? Fill { get; init; }
+
     /// <summary>Gets the optional appearance overrides for this series.</summary>
     public ChartAppearance? Appearance { get; init; }
 
+    /// <summary>Gets upper-edge overrides. A pen makes a hidden edge visible.</summary>
+    public ChartPen? Pen { get; init; }
+
     /// <summary>Gets the stable series identity across snapshots.</summary>
     public string? Key { get; init; }
+
+    internal float HollowWidth { get; init; }
 
     /// <summary>Gets the unique name displayed in the legend and inspection tooltip.</summary>
     public string Name { get; }

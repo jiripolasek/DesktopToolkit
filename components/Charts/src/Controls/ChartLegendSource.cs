@@ -13,17 +13,22 @@ internal readonly record struct ChartLegendEntry(
     Brush Fill,
     string? Value = null,
     Brush? Stroke = null,
-    ChartLegendDashes? Dashes = null,
+    ChartPen? Pen = null,
     ChartLegendSwatch? Swatch = null,
-    double LineThickness = 2);
-
-internal readonly record struct ChartLegendDashes(double Dash, double Gap)
+    ChartMarker? Marker = null,
+    double StrokeThickness = 1,
+    double FillOpacity = 1)
 {
-    public static ChartLegendDashes Standard => new(3, 2);
-
-    public DoubleCollection ToCollection()
+    internal ChartLegendEntry WithPaint(Control owner, ChartAppearance style, Brush? stroke)
     {
-        return [this.Dash, this.Gap];
+        var paint = (style with { FillOpacity = null }).Paint(owner, this.Fill, seriesStroke: stroke);
+        return this with
+        {
+            Fill = paint.Fill ?? new SolidColorBrush(Microsoft.UI.Colors.Transparent),
+            Stroke = paint.Stroke,
+            StrokeThickness = paint.Width,
+            FillOpacity = style.FillOpacity ?? 1,
+        };
     }
 }
 

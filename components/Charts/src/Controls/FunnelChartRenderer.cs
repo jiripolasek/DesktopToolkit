@@ -12,7 +12,7 @@ internal static class FunnelChartRenderer
 {
     public static void Draw(FunnelChart owner, FlowChartPresenter presenter, Rect bounds)
     {
-        if (owner.Data is not { Stages.Count: > 0 } data)
+        if (owner.EffectiveData is not { Stages.Count: > 0 } data)
         {
             return;
         }
@@ -27,9 +27,12 @@ internal static class FunnelChartRenderer
         var slot = (bounds.Height - 8) / stages.Count;
         var spacing = Math.Clamp(double.IsFinite(owner.StageSpacing) ? owner.StageSpacing : 6, 0, slot / 2);
         var height = (bounds.Height - 8 - spacing * (stages.Count - 1)) / stages.Count;
-        var showLabels = owner.ShowLabels && bounds.Width >= 160 && height >= owner.FontSize * 1.4;
-        var labelWidth = showLabels ? Math.Min(148, bounds.Width * 0.25) : 0;
-        var valueWidth = showLabels ? Math.Min(104, bounds.Width * 0.20) : 0;
+        var labels = owner.DataLabel;
+        var mode = labels?.Formatter is null ? ChartLabel.AutomaticMode(labels, ChartLabelMode.LabelAndValue) : ChartLabelMode.None;
+        var fontSize = labels?.Size(owner) ?? owner.FontSize;
+        var fits = bounds.Width >= 160 && height >= fontSize * 1.4;
+        var labelWidth = fits && mode is ChartLabelMode.Label or ChartLabelMode.LabelAndValue ? Math.Min(148, bounds.Width * 0.25) : 0;
+        var valueWidth = fits && mode is ChartLabelMode.Value or ChartLabelMode.LabelAndValue ? Math.Min(104, bounds.Width * 0.20) : 0;
         var left = bounds.Left + labelWidth + 6;
         var right = bounds.Right - valueWidth - 6;
         var center = (left + right) / 2;
@@ -59,21 +62,34 @@ internal static class FunnelChartRenderer
             var bottom = top + height;
             var middle = (top + bottom) / 2;
             var width = Width(stage.Value);
-            var nextWidth = owner.IsTapered && index + 1 < stages.Count ? Math.Min(width, Width(stages[index + 1].Value)) : width;
+            var nextWidth = owner.StageShape == FunnelStageShape.Tapered && index + 1 < stages.Count ? Math.Min(width, Width(stages[index + 1].Value)) : width;
             var (start, end) = Span(width);
             var (nextStart, nextEnd) = Span(nextWidth);
             var geometry = CreateBand(
                 new Point(start, top), new Point(end, top), new Point(nextStart, bottom), new Point(nextEnd, bottom), radius);
-            var value = ChartInspectorPresenter.FormatValue(stage.Value, owner.ValueFormat);
-            var fill = presenter.Fill(index, stage.Brush);
+            var fill = presenter.Fill(index, stage.Fill, stage.Brush);
             presenter.AddMark(
                 geometry, new Rect(bounds.Left, top, bounds.Width, height), fill,
                 ReadStage(owner, data, index, new Point(end, middle), fill),
                 new ChartContextValue(stage.Label, stage.Value, stage, CategoryIndex: index), series: index);
-            if (showLabels)
+            if (labels is { Visible: true } && (labels.Position != ChartLabelPosition.Auto || labels.Formatter is not null))
             {
-                presenter.AddLabel(stage.Label, bounds.Left + 2, middle, labelWidth - 4, TextAlignment.Left);
-                presenter.AddLabel(value, right + 8, middle, valueWidth - 4, TextAlignment.Right);
+                var mark = new Rect((start + nextStart) / 2, top, (width + nextWidth) / 2, height);
+                presenter.AddDataLabel(labels, mark, bounds, labels.Format(stage.Label, stage.Value, owner.ValueFormat,
+                    labels.Formatter is null ? null : ChartDataPoint.Stage(stage, index)), fill, inside: true);
+            }
+            else
+            {
+                if (labelWidth > 0)
+                {
+                    presenter.AddLabel(stage.Label, bounds.Left + 2, middle, labelWidth - 4, TextAlignment.Left, fontSize, options: labels);
+                }
+
+                if (valueWidth > 0)
+                {
+                    var value = ChartInspectorPresenter.FormatValue(stage.Value, labels?.ValueFormat ?? owner.ValueFormat);
+                    presenter.AddLabel(value, right + 8, middle, valueWidth - 4, TextAlignment.Right, fontSize, options: labels);
+                }
             }
         }
     }

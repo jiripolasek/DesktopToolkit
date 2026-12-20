@@ -2,6 +2,7 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
@@ -9,6 +10,9 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>A named set of points with an optional marker color.</summary>
 public sealed class ScatterChartSeries
 {
+    /// <summary>Gets marker overrides. Use ChartMarker.None to hide the symbols.</summary>
+    public ChartMarker? Marker { get; init; }
+
     /// <summary>Gets the optional appearance overrides for this series.</summary>
     public ChartAppearance? Appearance { get; init; }
 
@@ -30,14 +34,25 @@ public sealed class ScatterChartSeries
     {
     }
 
+    internal Brush? FillBrush { get; init; }
+
+    internal Brush? StrokeBrush { get; init; }
+
+    internal Brush?[]? PointFills { get; init; }
+
+    internal HashSet<int>? MissingPoints { get; init; }
+
+    internal bool IsMissing(int index) => this.MissingPoints?.Contains(index) == true;
+
     internal ScatterChartSeries(string name, ScatterChartPoint[] points, Color? markerColor, bool copy)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(points);
-        ChartDataPoint.ValidateKeys(points, static point => point.Key, nameof(points));
+        var snapshot = copy ? (ScatterChartPoint[])points.Clone() : points;
+        ChartDataPoint.ValidateKeys(snapshot, static point => point.Key, nameof(points));
 
         this.Name = name;
-        this.Points = Array.AsReadOnly(copy ? (ScatterChartPoint[])points.Clone() : points);
+        this.Points = Array.AsReadOnly(snapshot);
         this.MarkerColor = markerColor;
     }
 }

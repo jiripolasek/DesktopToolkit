@@ -4,7 +4,7 @@
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
-/// <summary>A measurement with optional label and timestamp for inspection.</summary>
+/// <summary>A measurement with an optional display label and inspection timestamp.</summary>
 public readonly record struct HeatmapChartCell(double Value, string? Label = null, DateTimeOffset? Timestamp = null)
 {
     /// <summary>Gets the optional cell key, unique within this grid.</summary>

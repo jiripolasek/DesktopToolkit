@@ -1,0 +1,33 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.SankeyFeedbackExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
+    <charts:SankeyChart
+        x:Name="FeedbackChart"
+        Height="320"
+        AutomationProperties.Name="Articles returned for edits, reviewed again or published"
+        FeedbackLinkPlacement="{x:Bind Placement, Mode=OneWay}"
+        LinkEndpointOpacity="0.75"
+        LinkFillMode="Gradient"
+        LinkOpacity="0.38"
+        LinkOpacityMode="FadeMiddle"
+        NodeLabelPlacement="InNode"
+        NodeWidth="88"
+        Palette="{x:Bind Sorbet}"
+        SelectionEffect="EmphasizeAndDimOthers"
+        SelectionMode="Single">
+        <charts:SankeyChart.LinkLabel>
+            <charts:ChartLabel Mode="Value" />
+        </charts:SankeyChart.LinkLabel>
+        <charts:SankeyNode Key="draft" Label="Draft">
+            <charts:SankeyLink TargetKey="review" Value="100" />
+        </charts:SankeyNode>
+        <charts:SankeyNode Key="review" Label="Review">
+            <charts:SankeyLink TargetKey="live" Value="{x:Bind Published(Returned), Mode=OneWay}" />
+            <charts:SankeyLink Key="edits" TargetKey="draft" Direction="Return" Value="{x:Bind Returned, Mode=OneWay}" />
+            <charts:SankeyLink Key="recheck" TargetKey="review" Value="8" />
+        </charts:SankeyNode>
+        <charts:SankeyNode Key="live" Label="Live" />
+    </charts:SankeyChart>
+</Page>

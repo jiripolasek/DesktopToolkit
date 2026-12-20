@@ -15,7 +15,7 @@ internal static class LineChartOverviewTrace
 {
     public static void Draw(LineChart target, Canvas track, bool highContrast, UISettings settings)
     {
-        if (target.Data is not { } data || target.NavigationExtent is not { } extent || track.ActualWidth < 1 || track.ActualHeight < 1)
+        if (target.EffectiveData is not { } data || target.NavigationExtent is not { } extent || track.ActualWidth < 1 || track.ActualHeight < 1)
         {
             return;
         }
@@ -77,19 +77,24 @@ internal static class LineChartOverviewTrace
                 }
             }
 
-            var appearance = ChartPalette.Resolve(target, data.Series[index].Appearance);
+            var series = data.Series[index];
+            var appearance = ChartPalette.Resolve(target, series.Appearance);
             var color = highContrast
                 ? settings.UIElementColor(index % 2 == 0 ? UIElementType.WindowText : UIElementType.Highlight)
-                : data.Series[index].LineColor ?? (appearance.Palette ?? palette).GetColor(appearance.PaletteIndex ?? index, target.ActualTheme);
-            track.Children.Add(
-                new Path
-                {
-                    Data = trace.Build(),
-                    Stroke = new SolidColorBrush(color),
-                    StrokeThickness = 1.25,
-                    IsHitTestVisible = false,
-                    Stretch = Stretch.None,
-                });
+                : series.Pen?.Color ?? series.LineColor ?? (appearance.Palette ?? palette).GetColor(appearance.PaletteIndex ?? index, target.ActualTheme);
+            var path = new Path
+            {
+                Data = trace.Build(),
+                Stroke = highContrast ? new SolidColorBrush(color)
+                    : series.StrokeBrush ?? series.Pen?.Brush?.CreateBrush(appearance.Palette ?? palette, target.ActualTheme) ?? new SolidColorBrush(color),
+                StrokeThickness = series.Pen?.Thickness ?? 1.25,
+                IsHitTestVisible = false,
+                Stretch = Stretch.None,
+            };
+            ChartPen.ResolveLine(series.Pen, color, path.StrokeThickness, ChartDashStyle.Solid,
+                PenLineJoin.Round, highContrast, index).ApplyPattern(path);
+
+            track.Children.Add(path);
 
             void Add(LineChartPoint point, double y)
             {

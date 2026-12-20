@@ -181,6 +181,10 @@
   <data name="HierarchyPathSeparator" xml:space="preserve">
     <value> / </value>
   </data>
+  <data name="LegendIsolateFormat" xml:space="preserve">
+    <value>Alleen {0} weergeven</value>
+    <comment>{0} is the series to show in isolation.</comment>
+  </data>
   <data name="LegendVisibilityFormat" xml:space="preserve">
     <value>{0} tonen</value>
   </data>
@@ -195,5 +199,17 @@
   </data>
   <data name="ItemsSelectedFormat" xml:space="preserve">
     <value>{0} items geselecteerd</value>
+  </data>
+  <data name="DoughnutGraphName" xml:space="preserve">
+    <value>Ringdiagram</value>
+  </data>
+  <data name="PieChartName" xml:space="preserve">
+    <value>Cirkeldiagram</value>
+  </data>
+  <data name="LiveAreaGraphName" xml:space="preserve">
+    <value>Realtime vlakdiagram</value>
+  </data>
+  <data name="UsageBarName" xml:space="preserve">
+    <value>Gebruiksmeter</value>
   </data>
 </root>

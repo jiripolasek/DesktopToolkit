@@ -1,9 +1,10 @@
-﻿<Page
+<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Pages.LineChartPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     xmlns:demo="using:JPSoftworks.DesktopToolkit.Controls.Demo.Controls"
+    xmlns:examples="using:JPSoftworks.DesktopToolkit.Controls.Demo.Examples"
     xmlns:sample="using:JPSoftworks.DesktopToolkit.Gallery.UI">
     <Page.Resources>
         <Style x:Key="CompactTrend" TargetType="charts:LineChart">
@@ -11,10 +12,10 @@
             <Setter Property="Padding" Value="0" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="ShowAreaFill" Value="True" />
+            <Setter Property="AreaFillMode" Value="Zero" />
             <Setter Property="Interpolation" Value="Monotone" />
             <Setter Property="ShowLegend" Value="False" />
-            <Setter Property="charts:ChartAxisAppearance.Presentation" Value="Hidden" />
+            <Setter Property="AxisPresentation" Value="Hidden" />
         </Style>
         <DataTemplate x:Key="LatencyLegendTemplate" x:DataType="charts:ChartLegendItem">
             <StackPanel Orientation="Horizontal" Spacing="6">
@@ -50,9 +51,8 @@
                         Height="250"
                         AutomationProperties.Name="Latency in milliseconds by requests per second"
                         Data="{x:Bind GetNumericData(GapsSwitch.IsChecked), Mode=OneWay}"
-                        IsZoomEnabled="{x:Bind ZoomEnabled(ZoomSwitch.IsChecked), Mode=OneWay}"
-                        IsSelectionEnabled="{x:Bind RangeSelectionSwitch.IsOn, Mode=OneWay}"
-                        IsViewportInteractionEnabled="True"
+                        ViewportInteractions="{x:Bind Gestures(ZoomSwitch.IsChecked), Mode=OneWay}"
+                        IsRangeSelectionEnabled="{x:Bind RangeSelectionSwitch.IsOn, Mode=OneWay}"
                         ValueFormat="0' ms'"
                         XValueFormat="0' r/s'"
                         YAxis="{x:Bind GetLatencyAxis(LatencyBudgetSwitch.IsOn, YAxisLabelsSwitch.IsOn), Mode=OneWay}" />
@@ -100,6 +100,70 @@
                 </sample:ExampleCard.Options>
             </sample:ExampleCard>
             <sample:ExampleCard
+                x:Name="InlineExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LineChartInlineExample">
+                <examples:InlineLinesExample
+                    LatestCount="{x:Bind LatestCount.Value, Mode=OneWay}"
+                    FillVisitors="{x:Bind FillVisitors.IsOn, Mode=OneWay}" />
+                <sample:ExampleCard.SampleControls>
+                    <StackPanel Spacing="12">
+                        <Slider
+                            x:Name="LatestCount"
+                            Header="Visitors at 14:00"
+                            Maximum="100"
+                            Minimum="10"
+                            StepFrequency="1"
+                            Value="84" />
+                        <ToggleSwitch
+                            x:Name="FillVisitors"
+                            Header="Fill area"
+                            IsOn="True" />
+                    </StackPanel>
+                </sample:ExampleCard.SampleControls>
+            </sample:ExampleCard>
+            <sample:ExampleCard
+                x:Name="StylesExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LineChartStylesExample">
+                <examples:LineStylesExample PenThickness="{x:Bind PenThickness.Value, Mode=OneWay}" />
+                <sample:ExampleCard.SampleControls>
+                    <Slider
+                        x:Name="PenThickness"
+                        Header="Thickness (DIPs)"
+                        Maximum="4"
+                        Minimum="1"
+                        StepFrequency="0.5"
+                        Value="2.5" />
+                </sample:ExampleCard.SampleControls>
+            </sample:ExampleCard>
+            <sample:ExampleCard
+                x:Name="MarkersExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LineChartMarkersExample">
+                <examples:ChartMarkersExample SymbolSize="{x:Bind SymbolSize.Value, Mode=OneWay}" />
+                <sample:ExampleCard.SampleControls>
+                    <Slider
+                        x:Name="SymbolSize"
+                        Header="Marker size (DIPs)"
+                        Minimum="6"
+                        Maximum="20"
+                        StepFrequency="1"
+                        Value="12" />
+                </sample:ExampleCard.SampleControls>
+            </sample:ExampleCard>
+            <sample:ExampleCard
+                x:Name="FillsExample"
+                x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LineChartFillsExample">
+                <examples:ChartFillsExample AreaOpacity="{x:Bind AreaOpacity.Value, Mode=OneWay}" />
+                <sample:ExampleCard.SampleControls>
+                    <Slider
+                        x:Name="AreaOpacity"
+                        Header="Fill opacity (%)"
+                        Maximum="100"
+                        Minimum="0"
+                        StepFrequency="5"
+                        Value="65" />
+                </sample:ExampleCard.SampleControls>
+            </sample:ExampleCard>
+            <sample:ExampleCard
                 x:Name="CompactLatencyExample"
                 x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/LineChartCompactLatencyExample">
                 <charts:LineChart
@@ -122,15 +186,15 @@
                 <charts:LineChart
                     x:Name="TemperatureChart"
                     Height="250"
-                    charts:ChartLegend.HighlightOnHover="True"
-                    charts:ChartLegend.ValueMode="Value"
-                    charts:ChartPalette.Colors="{x:Bind TemperatureColors}"
-                    charts:ChartSelection.HighlightOnHover="True"
-                    charts:ChartSelection.HoverEffect="Emphasize"
+                    LegendHoverEffect="Emphasize"
+                    LegendValueMode="Value"
+                    Palette="{x:Bind TemperatureColors}"
+                    HoverEffect="Emphasize"
                     AutomationProperties.Name="Sensor temperatures in Celsius over one hour in UTC"
                     Data="{x:Bind TemperatureData}"
+                    XAxis="{x:Bind TemperatureAxis}"
                     Milestones="{x:Bind GetTemperatureMilestones(MilestoneSwitch.IsOn), Mode=OneWay}"
-                    ShowAreaFill="True"
+                    AreaFillMode="Zero"
                     ValueFormat="0.#' C'"
                     XValueFormat="HH:mm" />
                 <sample:ExampleCard.SampleControls>
@@ -160,7 +224,7 @@
                     <charts:LineChart
                         x:Name="StackedChart"
                         Height="250"
-                        charts:ChartPalette.Colors="{x:Bind StackedColors}"
+                        Palette="{x:Bind StackedColors}"
                         AutomationProperties.Name="Stacked hourly requests by service in UTC"
                         Data="{x:Bind RequestData}"
                         Interpolation="Monotone"

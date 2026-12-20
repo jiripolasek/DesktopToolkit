@@ -20,7 +20,7 @@ public sealed partial class DoughnutGraphPage : Page
         new("Available", SamplePalette.Slate)
         {
             Offset = availableOffset,
-            Appearance = outline ? new ChartAppearance { IsOutlineOnly = true, StrokeThickness = 2 } : null,
+            Appearance = outline ? new ChartAppearance { FillMode = ChartFillMode.OutlineOnly, StrokeThickness = 2 } : null,
         },
     ];
 
@@ -30,14 +30,15 @@ public sealed partial class DoughnutGraphPage : Page
     public DoughnutGraphPage()
     {
         this.InitializeComponent();
+        this.InlineExample.UseEmbeddedSource(typeof(Examples.InlineDoughnutGraphExample));
         foreach (var series in StorageSeries(false))
         {
             this.ShapeGraph.AddSeries(series.Name, series.Color);
         }
 
         this.Graph.RingThickness = 18;
-        ChartPalette.SetColors(this.Graph, ChartPalette.Sunset);
-        ChartPalette.SetColors(this.PieGraph, ChartPalette.Papaya);
+        this.Graph.Palette = ChartPalette.Sunset;
+        this.PieGraph.Palette = ChartPalette.Papaya;
         this.ShapeGraph.RingThickness = this.ThicknessSlider.Value;
         this.ShapeGraph.GapAngle = this.GapSlider.Value;
         this.ShapeGraph.TransitionDuration = TimeSpan.FromMilliseconds(420);
@@ -81,8 +82,8 @@ public sealed partial class DoughnutGraphPage : Page
     {
         this.PieExample.Xaml = FormattableString.Invariant($$"""
             <charts:DoughnutGraph x:Name="Pie" MaxWidth="540" Height="270"
-                charts:ChartPalette.Colors="{x:Bind charts:ChartPalette.Papaya}"
-                charts:ChartSelection.Mode="Single" SelectedOffset="{{this.SliceOffset.Value}}"
+                Palette="{x:Bind charts:ChartPalette.Papaya}"
+                SelectionMode="Single" SelectedOffset="{{this.SliceOffset.Value}}"
                 Mode="Pie" TransitionDuration="0:0:0" ShowLegend="True"
                 Data="{x:Bind StorageData}" ValueFormat="0.#' GB'"
                 AutomationProperties.Name="Storage composition pie" />
@@ -114,8 +115,8 @@ public sealed partial class DoughnutGraphPage : Page
         this.OutlineAvailable.IsChecked = false;
         this.OffsetAvailable.IsChecked = false;
         this.SliceOffset.Value = 12;
-        ChartSelection.Clear(this.Graph);
-        ChartSelection.Clear(this.PieGraph);
+        this.Graph.ClearSelection();
+        this.PieGraph.ClearSelection();
         this._initialized = true;
         this.UpdateValues();
     }
@@ -137,8 +138,8 @@ public sealed partial class DoughnutGraphPage : Page
         this.Graph.CenterValue = total == 0 ? "0%" : $"{(apps + docs) / total:0%}";
         this.ValuesExample.Xaml = $$"""
                                   <charts:DoughnutGraph x:Name="Graph" Width="240" Height="285" RingThickness="18" ShowLegend="True"
-                                      charts:ChartPalette.Colors="{x:Bind charts:ChartPalette.Sunset}"
-                                      charts:ChartSelection.Mode="Single" SelectedOffset="8"
+                                      Palette="{x:Bind charts:ChartPalette.Sunset}"
+                                      SelectionMode="Single" SelectedOffset="8"
                                       Data="{x:Bind StorageData}" ValueFormat="0.#' GB'" CenterValue="{{this.Graph.CenterValue}}" CenterLabel="used"
                                       AutomationProperties.Name="Storage composition" />
                                   """;
@@ -156,7 +157,7 @@ public sealed partial class DoughnutGraphPage : Page
 
             if (outline)
             {
-                properties.Add("Appearance = new ChartAppearance { IsOutlineOnly = true, StrokeThickness = 2 }");
+                properties.Add("Appearance = new ChartAppearance { FillMode = ChartFillMode.OutlineOnly, StrokeThickness = 2 }");
             }
 
             var initializer = properties.Count == 0 ? string.Empty : $" {{ {string.Join(", ", properties)} }}";

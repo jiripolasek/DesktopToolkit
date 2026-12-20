@@ -73,6 +73,7 @@ internal sealed class LineChartOverviewPresenter
         if (this._target is { } previous)
         {
             previous.ViewportChanged -= this.OnViewportChanged;
+            previous.OverviewChanged -= this.OnOverviewChanged;
             previous.NavigationExtentChanged -= this.OnNavigationExtentChanged;
             previous.ActualThemeChanged -= this.OnTargetThemeChanged;
             previous.IsEnabledChanged -= this.OnTargetEnabledChanged;
@@ -86,6 +87,7 @@ internal sealed class LineChartOverviewPresenter
         if (target is not null)
         {
             target.ViewportChanged += this.OnViewportChanged;
+            target.OverviewChanged += this.OnOverviewChanged;
             target.NavigationExtentChanged += this.OnNavigationExtentChanged;
             target.ActualThemeChanged += this.OnTargetThemeChanged;
             target.IsEnabledChanged += this.OnTargetEnabledChanged;
@@ -389,7 +391,7 @@ internal sealed class LineChartOverviewPresenter
             return;
         }
 
-        var next = e.Key switch
+        var next = ChartInspection.NavigationKey(this._owner, e.Key) switch
         {
             VirtualKey.Left => start - width * LineChartOverview.SmallPanFraction,
             VirtualKey.Right => start + width * LineChartOverview.SmallPanFraction,
@@ -410,6 +412,8 @@ internal sealed class LineChartOverviewPresenter
     {
         this.RefreshWindow();
     }
+
+    private void OnOverviewChanged(object? sender, EventArgs e) => this.Render();
 
     private void OnNavigationExtentChanged(object? sender, EventArgs e)
     {

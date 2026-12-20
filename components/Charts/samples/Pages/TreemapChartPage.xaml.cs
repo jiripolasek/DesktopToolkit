@@ -10,18 +10,25 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Pages;
 
 public sealed partial class TreemapChartPage : Page
 {
+    private ChartLabelMode GetLabelMode(bool show) => show ? ChartLabelMode.LabelAndValue : ChartLabelMode.Label;
+
     public TreemapChartPage()
     {
         this.InitializeComponent();
+        this.InlineExample.UseEmbeddedSource(typeof(Examples.InlineTreemapChartExample));
         this.BudgetExample.UseEmbeddedSource(typeof(Examples.TreemapBudgetExample));
         this.FolderExample.Xaml = """
             <StackPanel Spacing="8">
                 <charts:TreemapChart x:Name="Folders" Height="360" Data="{x:Bind FolderData}"
                     ValueFormat="0.#' GB'" MaxDepth="3"
                     TileSpacing="4" BranchPadding="10" TileCornerRadius="5"
-                    ShowValueLabels="True" ValueLabelOpacity="0.83"
-                    charts:ChartHierarchy.IsDrillDownEnabled="True"
-                    AutomationProperties.Name="Workspace folder sizes in gigabytes" />
+                    ValueLabelOpacity="0.83"
+                    IsDrillDownEnabled="True"
+                    AutomationProperties.Name="Workspace folder sizes in gigabytes">
+                    <charts:TreemapChart.DataLabel>
+                        <charts:ChartLabel Mode="LabelAndValue" />
+                    </charts:TreemapChart.DataLabel>
+                </charts:TreemapChart>
                 <Button Content="Back" Click="OnBack" />
             </StackPanel>
             """;
@@ -33,7 +40,7 @@ public sealed partial class TreemapChartPage : Page
                                             new("tools", "Tools", 8)));
 
                                     private void OnBack(object sender, RoutedEventArgs args) =>
-                                        ChartHierarchy.TryNavigateBack(Folders);
+                                        Folders.TryNavigateBack();
                                     """;
     }
 

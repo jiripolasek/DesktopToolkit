@@ -8,6 +8,7 @@ using JPSoftworks.DesktopToolkit.Localization;
 using Microsoft.Graphics.Canvas.UI.Xaml;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
@@ -19,7 +20,23 @@ public sealed partial class ChartPage : Page
     private static readonly Color SeriesColor = Color.FromArgb(255, 48, 128, 224);
 
     public LiveGraphSeriesCollection TimelineSeries { get; }
-        = new(new LiveGraphSeries("Used", SeriesColor, Color.FromArgb(80, 48, 128, 224)));
+        = new(new LiveGraphSeries("Used", SeriesColor, Color.FromArgb(80, 48, 128, 224))
+        {
+            Fill = ChartBrush.LinearGradient([new(0, SeriesColor), new(0.7, Microsoft.UI.Colors.SkyBlue), new(1, Microsoft.UI.Colors.Transparent)]),
+            Marker = new ChartMarker
+            {
+                Shape = ChartMarkerShape.Triangle, Size = 12, Fill = ChartBrush.FromPalette(0),
+                OutlinePen = new ChartPen { Color = SeriesColor, Thickness = 2 },
+            },
+            Pen = new ChartPen { Brush = ChartBrush.FromPalette(0), DashStyle = ChartDashStyle.Custom(5, 2, 1, 2), Thickness = 3 },
+        });
+
+    private ChartValueFormatter FormatOrders { get; } = static (point, text) =>
+        point is { Kind: ChartDataPointKind.Bar, Key: "mon", SeriesKey: "orders" } ? text + "*" : null;
+
+    private DateTimeOffset StartTime { get; } = new(2026, 1, 2, 9, 0, 0, TimeSpan.Zero);
+
+    private DateTimeOffset EndTime => StartTime.AddHours(1);
 
     public ChartPage()
     {
@@ -27,9 +44,107 @@ public sealed partial class ChartPage : Page
         Bindings.Update();
         Doughnut.AddSeries("Used", SeriesColor);
         Doughnut.SetValues(42);
+        Timeline.MarkerPlacement = ChartMarkerPlacement.Last;
+        Timeline.GridLinePen = new ChartPen { DashStyle = ChartDashStyle.Dotted, Thickness = 2 };
+        ChartAxisAppearance.SetGridLinePen(Line, Timeline.GridLinePen);
+        ChartInspection.SetCrosshairPen(Line, new ChartPen { DashStyle = ChartDashStyle.Dashed });
         Timeline.AppendSample(42);
         Bars.Data = new BarChartData(["Memory"], [new("Used", [42]), new("Free", [18])]);
-        Line.Data = new LineChartData([new LineChartSeries("Memory", [new LineChartPoint(0, 42), new LineChartPoint(10, 50)])]);
+        Line.Data = new LineChartData([new LineChartSeries("Memory", [new LineChartPoint(0, 42), new LineChartPoint(10, 50)])
+        {
+            Pen = new ChartPen { DashStyle = ChartDashStyle.Dotted },
+            Marker = new ChartMarker { Shape = ChartMarkerShape.Square, Size = 9 },
+        }]);
+    }
+
+    private int _profileChanges;
+
+    private void OnProfileSelectionChanged(object? sender, ChartSelectionChangedEventArgs args)
+    {
+        if (ReferenceEquals(sender, InlineSpider) && args.AddedItems.Count == 1)
+        {
+            _profileChanges++;
+        }
+    }
+
+    internal Task AppendBeforeLoadAsync()
+    {
+        var graph = InlineHistory;
+        return Task.Run(() => graph.AppendSample(12));
+    }
+
+    private async Task VerifyDataLabelsAsync()
+    {
+        await WaitForAsync(() => InlineBars.ValueAxisDefinition is { Maximum: 18, GridLineVisibility: ChartGridLineVisibility.Collapsed }
+            && FindDescendant<TextBlock>(InlineBars, item => item.Text == "Mon\n012*") is not null);
+        await WaitForAsync(() => FindDescendant<TextBlock>(InlineBars, item => item.Text == "Tue\n018" && item.FontSize == 18) is not null);
+        await WaitForAsync(() => InlineHeat.DataLabel?.Mode == ChartLabelMode.LabelAndValue
+            && InlineFlow.NodeLabel?.Mode == ChartLabelMode.Label && InlineFlow.LinkLabel?.Mode == ChartLabelMode.Value
+            && FindDescendant<TextBlock>(InlineFlow, item => item.Text == "18 flow") is not null);
+        await WaitForAsync(() => InlineFlow.NodeLabelPlacement == SankeyNodeLabelPlacement.BetweenNodes
+            && InlineFlow.LinkFillMode == SankeyLinkFillMode.Gradient
+            && InlineFlow.LinkOpacityMode == SankeyLinkOpacityMode.FadeMiddle && Math.Abs(InlineFlow.LinkOpacity - 0.4) < 0.0001
+            && FindDescendant<Microsoft.UI.Xaml.Shapes.Path>(InlineFlow, path =>
+                path.Fill is LinearGradientBrush { GradientStops.Count: 3 } brush
+                && brush.GradientStops[0].Color.A == 153 && brush.GradientStops[0].Color.G == Microsoft.UI.Colors.Teal.G && brush.GradientStops[1].Color.A == 102
+                && brush.GradientStops[2].Color.A == 153 && brush.GradientStops[2].Color.G == Microsoft.UI.Colors.Orange.G) is not null);
+        if (InlineBars.DataLabel?.ContrastMode != ChartLabelContrastMode.Light || InlineHeat.CellAspectRatio != 1.5
+            || InlineHistory.MarkerPlacement != ChartMarkerPlacement.Endpoints || InlineLine.AreaFillMode != ChartAreaFillMode.Baseline
+            || InlineLine.ViewportInteractions != ChartViewportInteractions.All
+            || !InlineFlow.TrySelectLink("start", "end") || InlineFlow.SelectedPoint is not { Kind: ChartDataPointKind.SankeyLink, Key: "delivery", SourceKey: "start", TargetKey: "end" })
+        {
+            throw new InvalidOperationException("The declarative chart modes or link identity did not round-trip.");
+        }
+
+        if (InlineFlow.SelectionUnit != ChartSelectionUnit.DataPoint || ChartSelection.GetUnit(InlineFlow) != ChartSelectionUnit.DataPoint
+            || InlineFlow.Nodes[0].Links[0].Direction != SankeyLinkDirection.Forward
+            || InlineFlow.Nodes[1].Links[0].Direction != SankeyLinkDirection.Return
+            || InlineFlow.FeedbackLinkPlacement != SankeyFeedbackLinkPlacement.Below
+            || !InlineFlow.TrySelectLink("retry") || InlineFlow.SelectedPoint?.Index != 1
+            || FindDescendant<Microsoft.UI.Xaml.Shapes.Path>(InlineFlow, path =>
+                path.Fill is LinearGradientBrush brush && brush.StartPoint.X > brush.EndPoint.X) is null)
+        {
+            throw new InvalidOperationException("The inline feedback link did not render or select.");
+        }
+
+        InlineFlow.ClearSelection();
+        InlineFlow.NodeWidth = 100;
+        InlineFlow.NodeLabelPlacement = SankeyNodeLabelPlacement.InNode;
+        await WaitForAsync(() => FindDescendant<TextBlock>(InlineFlow, item => item.Text == "Start") is not null);
+        InlineFlow.ClearValue(SankeyChart.NodeLabelProperty);
+        InlineFlow.ClearValue(SankeyChart.LinkLabelProperty);
+        var labels = new ChartLabel { ValueFormat = "0' units'", FontSize = 10 };
+        ChartBase[] charts = [InlineLine, InlineScatter, InlineHeat, InlineSpider, InlineFlow, InlineFunnel,
+            InlineTree, InlineIcicle, InlineSunburst, InlinePie, InlineHistory, Doughnut, Timeline];
+        foreach (var chart in charts)
+        {
+            chart.DataLabel = labels;
+        }
+
+        InlineMeter.DataLabel = labels;
+        InlineGauge.DataLabel = labels;
+        bool HasLabel(Control owner) => FindDescendant<TextBlock>(owner, item => item.Text.EndsWith(" units", StringComparison.Ordinal)) is not null;
+        await WaitForAsync(() => HasLabel(InlineGauge) && HasLabel(InlineLine) && HasLabel(InlineScatter)
+            && HasLabel(InlineFunnel) && HasLabel(InlineSpider) && HasLabel(InlineFlow));
+        labels.Mode = ChartLabelMode.None;
+        await WaitForAsync(() => !HasLabel(InlineGauge) && !HasLabel(InlineLine) && !HasLabel(InlineScatter));
+        labels.Mode = ChartLabelMode.Value;
+        await WaitForAsync(() => HasLabel(InlineMeter));
+        await WaitForAsync(() => HasLabel(InlineGauge) && HasLabel(InlineTree) && HasLabel(InlineIcicle) && HasLabel(InlineSunburst));
+        if (!new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            labels.ContrastMode = ChartLabelContrastMode.Light;
+            foreach (var owner in new Control[] { InlineGauge, InlineTree, InlineIcicle })
+            {
+                var label = FindDescendant<TextBlock>(owner, item => item.Text.EndsWith(" units", StringComparison.Ordinal));
+                if (label?.Foreground is not SolidColorBrush brush || brush.Color != Microsoft.UI.Colors.White)
+                {
+                    throw new InvalidOperationException($"The {owner.Name} label did not use the requested light text.");
+                }
+            }
+
+            labels.ContrastMode = ChartLabelContrastMode.Auto;
+        }
     }
 
     internal async Task VerifyAsync()
@@ -41,6 +156,124 @@ public sealed partial class ChartPage : Page
             && Bars.Template is not null
             && Bars.ActualWidth > 0
             && Line.Template is not null);
+        await WaitForAsync(() => InlineBars.IsLoaded && FindDescendant<Border>(InlineBars, mark =>
+            mark.Background is SolidColorBrush fill && fill.Color == Microsoft.UI.Colors.Teal
+            && mark.BorderBrush is SolidColorBrush stroke && stroke.Color == Microsoft.UI.Colors.Orange
+            && mark.BorderThickness.Left == 2) is not null);
+        await VerifyDataLabelsAsync();
+        if (!ChartSelection.TrySelectPoint(InlineBars, "orders", "tue")
+            || ChartSelection.GetSelectedPoint(InlineBars)?.Context.Value != 18)
+        {
+            throw new InvalidOperationException("The inline series did not load its initial bound value.");
+        }
+
+        await WaitForAsync(() => FindDescendant<Microsoft.UI.Xaml.Shapes.Path>(InlineLine, path =>
+            path.Stroke is SolidColorBrush brush && brush.Color == Microsoft.UI.Colors.Teal
+            && path.StrokeThickness == 3 && path.StrokeDashCap == PenLineCap.Round) is not null);
+        if (!ChartSelection.TrySelectPoint(InlineLine, "orders", "latest")
+            || ChartSelection.GetSelectedPoint(InlineLine)?.Context is not { Value: 18 } sample || sample.Timestamp != EndTime)
+        {
+            throw new InvalidOperationException("The inline line did not load its bound time and value.");
+        }
+
+        await WaitForAsync(() => FindDescendant<Microsoft.UI.Xaml.Shapes.Path>(InlineScatter, path =>
+            path.Data is GeometryGroup && path.Stroke is SolidColorBrush brush
+            && brush.Color == Microsoft.UI.Colors.Orange && path.StrokeThickness == 2) is not null);
+        var viewportChanges = 0;
+        InlineScatter.ViewportChanged += (_, _) => viewportChanges++;
+        if (!InlineScatter.ZoomBy(2) || InlineScatter.VisibleViewport is null || InlineScatter.Viewport is not null || !InlineScatter.PanBy(0.1, 0))
+        {
+            throw new InvalidOperationException("The scatter chart could not navigate both axes.");
+        }
+
+        InlineScatter.ResetViewport();
+        if (viewportChanges != 3 || InlineScatter.VisibleViewport is not null)
+        {
+            throw new InvalidOperationException("The scatter viewport did not reset.");
+        }
+
+        if (!InlineScatter.TrySelectPoint("orders", "latest")
+            || ChartSelection.GetSelectedPoint(InlineScatter)?.Context is not { X: 1, Value: 18 })
+        {
+            throw new InvalidOperationException("The inline scatter chart did not load its bound coordinates.");
+        }
+
+        await WaitForAsync(() => InlineHistory.Series.Count == 1 && InlineGauge.Bands.Count == 1
+            && InlineMeter.Series.Count == 1 && InlinePie.Series.Count == 1);
+        InlineHistory.AppendSample(Orders.Value);
+        if (InlineHeat.DataLabel?.Mode != ChartLabelMode.Value
+            || InlineSpider.SelectionMode != ListViewSelectionMode.Single || InlineSpider.LegendHoverEffect != ChartHighlightEffect.Emphasize
+            || InlineSpider.SelectionEffect != (ChartSelectionEffect.Emphasize | ChartSelectionEffect.Outline)
+            || ChartPalette.GetColors(InlineSpider) != ChartPalette.Sunset
+            || InlineTree.RootLabel != "Week" || !ChartHierarchy.GetIsDrillDownEnabled(InlineTree)
+            || InlineMeter.OutlineThickness != 18 || InlineGauge.OutlineThickness != 18 || InlineMeter.SelectionMode != ListViewSelectionMode.Single
+            || ChartLegend.GetPlacement(InlineMeter) != ChartLegendPlacement.Start || InlineMeter.LegendLayout != ChartLegendLayout.Vertical
+            || InlineBars.LegendTapAction != ChartLegendTapAction.ToggleVisibility || InlineBars.AxisPresentation != ChartAxisPresentation.Hidden
+            || Bars.SelectionMode != ListViewSelectionMode.Single || Bars.HoverEffect != ChartHighlightEffect.DimOthers
+            || Bars.GridLineVisibility != ChartGridLineVisibility.Visible)
+        {
+            throw new InvalidOperationException("The chart base properties, style or legacy settings did not load.");
+        }
+
+        var themeBrush = InlineBars.AxisLabelBrush;
+        InlineBars.AxisLabelBrush = null;
+        InlineBars.ClearValue(CartesianChartBase.AxisLabelBrushProperty);
+        if (themeBrush is null || InlineBars.AxisLabelBrush != themeBrush || ChartAxisAppearance.GetLabelBrush(InlineBars) != themeBrush)
+        {
+            throw new InvalidOperationException("Clearing an axis brush failed to restore the default theme resource.");
+        }
+
+        var labelBrush = new SolidColorBrush(Microsoft.UI.Colors.Orange);
+        InlineBars.Style = new Style(typeof(BarChart))
+        {
+            Setters = { new Setter(CartesianChartBase.AxisLabelBrushProperty, labelBrush) },
+        };
+        if (InlineBars.AxisLabelBrush != labelBrush || ChartAxisAppearance.GetLabelBrush(InlineBars) != labelBrush)
+        {
+            throw new InvalidOperationException("Changing the style after load did not update the axis brush.");
+        }
+
+        var attachedBrush = new SolidColorBrush(Microsoft.UI.Colors.SteelBlue);
+        InlineLine.Style = new Style(typeof(LineChart))
+        {
+            Setters = { new Setter(ChartAxisAppearance.LabelBrushProperty, attachedBrush) },
+        };
+        if (InlineLine.AxisLabelBrush != attachedBrush || ChartAxisAppearance.GetLabelBrush(InlineLine) != attachedBrush)
+        {
+            throw new InvalidOperationException("The legacy axis brush style was masked by a local default.");
+        }
+
+        ChartAxisAppearance.SetLabelBrush(InlineScatter, null);
+        InlineScatter.ClearValue(ChartAxisAppearance.LabelBrushProperty);
+        if (InlineScatter.AxisLabelBrush is null || ChartAxisAppearance.GetLabelBrush(InlineScatter) != InlineScatter.AxisLabelBrush)
+        {
+            throw new InvalidOperationException("Clearing an attached override did not restore the theme brush.");
+        }
+
+        if (!InlineSpider.TrySelectSeriesByKey("quality") || _profileChanges != 1
+            || !ChartSelection.TrySelectSeriesByKey(InlineFlow, "end")
+            || !ChartSelection.TrySelectSeriesByKey(InlineFunnel, "paid")
+            || !InlineHeat.TrySelectCell("orders")
+            || !InlineTree.TrySelectNode("tue")
+            || !ChartSelection.TrySelectNode(InlineIcicle, "orders")
+            || !ChartSelection.TrySelectNode(InlineSunburst, "orders"))
+        {
+            throw new InvalidOperationException("Inline chart data was unavailable for selection.");
+        }
+
+        if (!InlineFlow.TrySelectLink("delivery"))
+        {
+            throw new InvalidOperationException("The inline link key did not resolve.");
+        }
+
+        Orders.Value = 32;
+        await WaitForAsync(() => InlineFlow.SelectedPoint?.Context.Item is SankeyChartLink { Key: "delivery", Value: 32 });
+        await WaitForAsync(() => InlineBars.DataLabel?.FontSize == 32 && InlineBars.ValueAxisDefinition?.Maximum == 32);
+        await WaitForAsync(() => ChartSelection.GetSelectedPoint(InlineHeat)?.Context.Value == 32
+            && ChartSelection.GetSelectedPoint(InlineTree)?.Context.Value == 32 && InlineGauge.Value == 32);
+        await WaitForAsync(() => InlineScatter.SelectedPoint?.Context.Value == 32 && InlineGauge.OutlineThickness == 32 && InlineMeter.OutlineThickness == 32);
+        await WaitForAsync(() => ChartSelection.GetSelectedPoint(InlineLine)?.Context.Value == 32);
+        await WaitForAsync(() => ChartSelection.GetSelectedPoint(InlineBars)?.Context.Value == 32);
         Line.Viewport = new LineChartViewport(2, 8);
         await WaitForAsync(() => ViewportReadout.Content is LineChartViewport { Minimum: 2, Maximum: 8 });
         Line.ResetViewport();
@@ -50,18 +283,22 @@ public sealed partial class ChartPage : Page
             element => element.Content is ChartLegendItem { Name: "Used" }
                        && FindDescendant<TextBlock>(element, label => label.Text == "Used") is not null) is not null);
         await VerifyLegendAfterMoveAsync();
-        if (!ChartSelection.GetHighlightOnHover(Bars) || ChartSelection.GetMode(Bars) != ListViewSelectionMode.Single)
+        if (ChartSelection.GetHoverEffect(Bars) != ChartHighlightEffect.DimOthers || ChartSelection.GetMode(Bars) != ListViewSelectionMode.Single)
         {
             throw new InvalidOperationException("The series interaction properties were not applied.");
         }
 
-        ChartSelection.SetSelectedIndex(Bars, 1);
+        Bars.SelectedIndex = 1;
         await WaitForAsync(() => FindDescendant<Border>(Bars, mark => mark.Opacity is > 0.34 and < 0.36) is not null);
         var selectionBrush = new SolidColorBrush(SeriesColor);
         ChartSelection.SetOutlineBrush(Bars, selectionBrush);
-        ChartSelection.SetShowOutline(Bars, true);
+        Bars.SelectionEffect |= ChartSelectionEffect.Outline;
         await WaitForAsync(() => FindDescendant<Border>(Bars, mark => mark.BorderBrush == selectionBrush) is not null);
-        ChartSelection.SetShowOutline(Bars, false);
+        Bars.SelectionOutlinePen = new ChartPen { Thickness = 3, DashStyle = ChartDashStyle.Dotted };
+        await WaitForAsync(() => FindDescendant<Microsoft.UI.Xaml.Shapes.Path>(Bars, mark =>
+            mark.Stroke == selectionBrush && mark.StrokeThickness == 3 && mark.StrokeDashCap == PenLineCap.Round) is not null);
+        ChartSelection.SetOutlinePen(Bars, null);
+        ChartSelection.SetSelectionEffect(Bars, Bars.SelectionEffect & ~ChartSelectionEffect.Outline);
         if (ChartSelection.GetSelectedIndex(Bars) != 1 || FindDescendant<Border>(Bars, mark => mark.BorderBrush == selectionBrush) is not null)
         {
             throw new InvalidOperationException("The selection and its outline must be independent.");
@@ -73,11 +310,33 @@ public sealed partial class ChartPage : Page
         var generated = ChartPalette.CreateGradientFromAccent(SeriesColor, 3);
         ChartPalette.SetColors(Doughnut, generated);
         ChartPalette.SetColors(Timeline, generated);
-        ChartPalette.SetIsOutlineOnly(Doughnut, true);
+        ChartPalette.SetFillMode(Doughnut, ChartFillMode.OutlineOnly);
         var outline = new SolidColorBrush(SeriesColor);
         ChartPalette.SetOutlineBrush(Doughnut, outline);
         ChartPalette.SetOutlineBrush(Timeline, outline);
         ChartPalette.SetOutlineThickness(Timeline, 1.5);
+        Timeline.AppendSample(55);
+        foreach (var chart in new Control[] { Line, Doughnut, Timeline })
+        {
+            ChartSelection.SetOutlinePen(chart, new ChartPen { Thickness = 2, DashStyle = ChartDashStyle.Dotted, DashOffset = 0.5 });
+            ChartSelection.SetSelectionEffect(chart, ChartSelection.GetSelectionEffect(chart) | ChartSelectionEffect.Outline);
+            ChartSelection.SetSelectedIndex(chart, 0);
+        }
+
+        await WaitForAsync(() => FindDescendant<Microsoft.UI.Xaml.Shapes.Path>(Line, path =>
+            path.StrokeDashOffset == 0.5 && path.StrokeThickness == 2 && path.StrokeDashCap == PenLineCap.Round
+            && path.Data is PathGeometry { Figures.Count: > 0 }) is not null);
+        var points = InlineLine.Series[0].Points;
+        points[0].Key = "latest";
+        await WaitForAsync(() => InlineLine.SelectedPoint is null);
+        if (ChartSelection.TrySelectPoint(InlineLine, "orders", "latest"))
+        {
+            throw new InvalidOperationException("An ambiguous key selected a line point.");
+        }
+
+        points[0].Key = "first";
+        await WaitForAsync(() => ChartSelection.TrySelectPoint(InlineLine, "orders", "latest"));
+        InlinePie.Mode = DoughnutGraphMode.Pie;
         VerifyLocalizedAutomationNames();
         VerifyLocalizedDateTicks();
         var doughnut = FindDescendant<CanvasControl>(Doughnut)
@@ -107,7 +366,7 @@ public sealed partial class ChartPage : Page
     private async Task VerifyInteractionContractsAsync()
     {
         await WaitForAsync(() => FindDescendant<TextBlock>(Doughnut, label => label.Text == "Capacity") is not null);
-        if (ChartMotion.GetIsEnabled(Line) || ChartSelection.GetMode(Line) != ListViewSelectionMode.Extended
+        if (ChartMotion.GetMode(Line) != ChartAnimationMode.Never || ChartSelection.GetMode(Line) != ListViewSelectionMode.Extended
             || ChartSelection.GetUnit(Line) != ChartSelectionUnit.DataPoint)
         {
             throw new InvalidOperationException("The XAML interaction and reduced motion options did not apply.");
@@ -150,11 +409,13 @@ public sealed partial class ChartPage : Page
         Line.Data = old;
         ChartPalette.SetAppearanceSelector(Bars, point => point.Value > 30
             ? new ChartAppearance { FillColor = SeriesColor, FillOpacity = 0.6, StrokeMode = ChartStrokeMode.Contrast } : null);
-        await WaitForAsync(() => FindDescendant<Border>(Bars, mark => mark.Background is SolidColorBrush brush
-            && brush.Color == SeriesColor && Math.Abs(brush.Opacity - 0.6) < 0.01 && mark.BorderBrush is not null) is not null);
+        await WaitForAsync(() => FindDescendant<Border>(Bars, mark =>
+            mark.Child is Grid { Background: SolidColorBrush brush } fill && brush.Color == SeriesColor
+            && brush.Opacity == 1 && Math.Abs(fill.Opacity - 0.6) < 0.01
+            && mark.BorderBrush is { Opacity: 1 } && mark.Opacity == 1) is not null);
         ChartPalette.SetAppearanceSelector(Bars, null);
-        if (!ChartSeriesVisibility.SetVisible(Bars, 1, false) || ChartSeriesVisibility.IsVisible(Bars, 1)
-            || !ChartSeriesVisibility.SetVisible(Bars, 1, true))
+        if (!Bars.SetSeriesVisible(1, false) || ChartSeriesVisibility.IsVisible(Bars, 1)
+            || !Bars.SetSeriesVisible(1, true))
         {
             throw new InvalidOperationException("Series visibility did not round-trip.");
         }
@@ -165,10 +426,11 @@ public sealed partial class ChartPage : Page
         var originalTheme = Bars.RequestedTheme;
         var originalPalette = ChartPalette.GetColors(Bars);
         var originalLinePalette = ChartPalette.GetColors(Line);
-        var originalAreaFill = Line.ShowAreaFill;
+        var originalAppearance = ChartPalette.GetAppearance(Bars);
+        var originalAreaFill = Line.AreaFillMode;
         try
         {
-            Line.ShowAreaFill = true;
+            Line.AreaFillMode = ChartAreaFillMode.Zero;
             ChartPalette.SetOutlineBrush(Bars, new SolidColorBrush(SeriesColor));
             ChartPalette.SetOutlineThickness(Bars, 2);
             ChartPalette.SetColors(Line, ChartPalette.Papaya);
@@ -181,16 +443,27 @@ public sealed partial class ChartPage : Page
             ChartPalette.SetColors(Bars, ChartPalette.Papaya);
             await CheckAsync(ElementTheme.Dark, 0xFF9892, 0xF7537A);
             await CheckAsync(ElementTheme.Light, 0xF25B67, 0xCE305D);
-            ChartPalette.SetIsOutlineOnly(Bars, true);
+            var paint = ChartBrush.LinearGradient(SeriesColor, Microsoft.UI.Colors.Orange) with { EndPoint = new(1, 0) };
+            ChartPalette.SetAppearance(Bars, new ChartAppearance
+            {
+                Fill = paint with { Opacity = 0.5 },
+                OutlinePen = new ChartPen { Brush = paint, Thickness = 3 },
+            });
+            await WaitForAsync(() => FindDescendant<Border>(Bars, bar =>
+                bar.Background is LinearGradientBrush { Opacity: 0.5 } && bar.BorderBrush is LinearGradientBrush { Opacity: 1 }
+                && bar.BorderThickness.Left == 3) is not null);
+            ChartPalette.SetAppearance(Bars, originalAppearance);
+            ChartPalette.SetFillMode(Bars, ChartFillMode.OutlineOnly);
             await WaitForAsync(() => FindDescendant<Border>(
                 Bars, bar => bar.Background is null && bar.BorderBrush is LinearGradientBrush && bar.BorderThickness.Left == 2) is not null);
         }
         finally
         {
+            ChartPalette.SetAppearance(Bars, originalAppearance);
             ChartPalette.SetColors(Line, originalLinePalette);
-            Line.ShowAreaFill = originalAreaFill;
+            Line.AreaFillMode = originalAreaFill;
             ChartPalette.SetColors(Bars, originalPalette);
-            ChartPalette.SetIsOutlineOnly(Bars, false);
+            ChartPalette.SetFillMode(Bars, ChartFillMode.Filled);
             ChartPalette.SetOutlineBrush(Bars, null);
             ChartPalette.SetOutlineThickness(Bars, 1);
             Bars.RequestedTheme = originalTheme;
@@ -260,6 +533,14 @@ public sealed partial class ChartPage : Page
 
         void CheckNames(string language)
         {
+            if (FrameworkElementAutomationPeer.CreatePeerForElement(Doughnut)?.GetName() != language + " doughnut"
+                || FrameworkElementAutomationPeer.CreatePeerForElement(InlinePie)?.GetName() != language + " pie"
+                || FrameworkElementAutomationPeer.CreatePeerForElement(InlineMeter)?.GetName() != language + " usage"
+                || FrameworkElementAutomationPeer.CreatePeerForElement(Timeline)?.GetName() != language + " live")
+            {
+                throw new InvalidOperationException("Chart automation peers did not follow the language change.");
+            }
+
             if (AutomationProperties.GetName(scroll) != language + " legend"
                 || AutomationProperties.GetName(slices) != language + " slices"
                 || !AutomationProperties.GetName(bar).StartsWith(language + " Used / Memory / 42", StringComparison.Ordinal))
@@ -317,6 +598,10 @@ public sealed partial class ChartPage : Page
         public string? GetString(string catalogName, string key) => key switch
         {
             "ChartLegendName" => Language + " legend",
+            "DoughnutGraphName" => Language + " doughnut",
+            "PieChartName" => Language + " pie",
+            "LiveAreaGraphName" => Language + " live",
+            "UsageBarName" => Language + " usage",
             "SliceLegendName" => Language + " slices",
             "MinuteTickFormat" => "'" + Language + "' yyyy-MM-dd",
             "BarDescriptionFormat" => Language + " {1} / {0} / {2}",
@@ -324,7 +609,9 @@ public sealed partial class ChartPage : Page
         };
     }
 
-    private static async Task WaitForAsync(Func<bool> condition)
+    private static async Task WaitForAsync(
+        Func<bool> condition,
+        [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(condition))] string? expression = null)
     {
         for (var attempt = 0; attempt < 100; attempt++)
         {
@@ -336,7 +623,7 @@ public sealed partial class ChartPage : Page
             await Task.Delay(50);
         }
 
-        throw new InvalidOperationException("The chart templates did not load.");
+        throw new InvalidOperationException($"Timed out waiting for {expression}.");
     }
 
     private static T? FindDescendant<T>(DependencyObject element, Func<T, bool>? matches = null)

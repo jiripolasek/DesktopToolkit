@@ -30,6 +30,7 @@ public sealed partial class App : Application
             for (var iteration = 0; iteration < 2; iteration++)
             {
                 var page = new ChartPage();
+                await page.AppendBeforeLoadAsync();
                 window.Content = page;
                 await page.VerifyAsync();
                 window.Content = null;

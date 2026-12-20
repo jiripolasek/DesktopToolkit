@@ -37,13 +37,13 @@
                 Width="240"
                 Height="240"
                 Padding="0"
-                charts:ChartAxisAppearance.LineBrush="#A62DA44E"
+                AxisLineBrush="#A62DA44E"
                 AutomationProperties.Name="Contributions by activity type"
                 AxisOptions="{x:Bind Spokes}"
                 Background="Transparent"
                 BorderThickness="0"
                 Data="{x:Bind Activity}"
-                ShowAreaFill="True"
+                FillMode="Filled"
                 ShowLegend="False" />
         </Viewbox>
     </Grid>

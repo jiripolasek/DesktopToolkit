@@ -6,13 +6,12 @@
     <charts:IcicleChart
         x:Name="ScheduleChart"
         Height="344"
-        charts:ChartPalette.Colors="{x:Bind charts:ChartPalette.Papaya}"
-        charts:ChartSelection.Mode="Single"
+        Palette="{x:Bind charts:ChartPalette.Papaya}"
+        SelectionMode="Single"
         AutomationProperties.Name="Conference minutes by track and session"
         Data="{x:Bind Schedule}"
-        charts:ChartSelection.HighlightOnHover="True"
+        HoverEffect="DimOthers"
         MaxDepth="2"
         Orientation="Horizontal"
-        ShowValueLabels="True"
         ValueFormat="0' min'" />
 </Page>

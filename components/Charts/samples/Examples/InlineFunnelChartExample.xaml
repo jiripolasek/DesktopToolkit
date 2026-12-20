@@ -1,0 +1,14 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.InlineFunnelChartExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
+    <charts:FunnelChart
+        x:Name="InlineChart"
+        Height="240"
+        AutomationProperties.Name="From invitation to activation">
+        <charts:FunnelStage Label="Invited" Value="160" Fill="#4265B4" />
+        <charts:FunnelStage Label="Registered" Value="108" Fill="#357FA7" />
+        <charts:FunnelStage Label="Activated" Key="activated" Value="{x:Bind Activations, Mode=OneWay}" Fill="#138779" />
+    </charts:FunnelChart>
+</Page>

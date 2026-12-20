@@ -19,7 +19,7 @@ public partial class App : Application
             UnhandledException += (_, error) =>
             {
                 System.IO.File.WriteAllText(arguments[2], System.Text.Json.JsonSerializer.Serialize(
-                    new { Passed = false, Error = error.Exception.ToString(), error.Message }));
+                    new { Passed = false, Error = error.Exception.ToString(), error.Message, Checks = Diagnostics.PackageSmokeTests.CompletedChecks }));
                 Environment.Exit(1);
             };
         }

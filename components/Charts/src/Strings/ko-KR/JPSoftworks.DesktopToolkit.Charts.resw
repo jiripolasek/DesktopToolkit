@@ -181,6 +181,10 @@
   <data name="HierarchyPathSeparator" xml:space="preserve">
     <value> / </value>
   </data>
+  <data name="LegendIsolateFormat" xml:space="preserve">
+    <value>{0}만 표시</value>
+    <comment>{0} is the series to show in isolation.</comment>
+  </data>
   <data name="LegendVisibilityFormat" xml:space="preserve">
     <value>{0} 표시</value>
   </data>
@@ -195,5 +199,17 @@
   </data>
   <data name="ItemsSelectedFormat" xml:space="preserve">
     <value>{0}개 항목 선택됨</value>
+  </data>
+  <data name="DoughnutGraphName" xml:space="preserve">
+    <value>도넛형 차트</value>
+  </data>
+  <data name="PieChartName" xml:space="preserve">
+    <value>원형 차트</value>
+  </data>
+  <data name="LiveAreaGraphName" xml:space="preserve">
+    <value>실시간 영역 차트</value>
+  </data>
+  <data name="UsageBarName" xml:space="preserve">
+    <value>사용량 측정기</value>
   </data>
 </root>

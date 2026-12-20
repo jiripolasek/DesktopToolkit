@@ -17,7 +17,8 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 [TemplateVisualState(Name = "LegendAbove", GroupName = "LegendStates")]
 [TemplateVisualState(Name = "LegendStart", GroupName = "LegendStates")]
 [TemplateVisualState(Name = "LegendBeside", GroupName = "LegendStates")]
-public sealed partial class FunnelChart : Control
+[Microsoft.UI.Xaml.Markup.ContentProperty(Name = nameof(Stages))]
+public sealed partial class FunnelChart : LegendChartBase
 {
     /// <summary>Identifies the <see cref="Data"/> dependency property.</summary>
     public static readonly DependencyProperty DataProperty = DependencyProperty.Register(
@@ -37,9 +38,9 @@ public sealed partial class FunnelChart : Control
     public static readonly DependencyProperty ShowLegendProperty = DependencyProperty.Register(
         nameof(ShowLegend), typeof(bool), typeof(FunnelChart), new PropertyMetadata(true, OnChartChanged));
 
-    /// <summary>Identifies the <see cref="IsTapered"/> dependency property.</summary>
-    public static readonly DependencyProperty IsTaperedProperty = DependencyProperty.Register(
-        nameof(IsTapered), typeof(bool), typeof(FunnelChart), new PropertyMetadata(true, OnChartChanged));
+    /// <summary>Identifies the <see cref="StageShape"/> dependency property.</summary>
+    public static readonly DependencyProperty StageShapeProperty = DependencyProperty.Register(
+        nameof(StageShape), typeof(FunnelStageShape), typeof(FunnelChart), new PropertyMetadata(FunnelStageShape.Tapered, OnChartChanged));
 
     /// <summary>Identifies the <see cref="StageSpacing"/> dependency property.</summary>
     public static readonly DependencyProperty StageSpacingProperty = DependencyProperty.Register(
@@ -48,10 +49,6 @@ public sealed partial class FunnelChart : Control
     /// <summary>Identifies the <see cref="StageCornerRadius"/> dependency property.</summary>
     public static readonly DependencyProperty StageCornerRadiusProperty = DependencyProperty.Register(
         nameof(StageCornerRadius), typeof(double), typeof(FunnelChart), new PropertyMetadata(0d, OnChartChanged));
-
-    /// <summary>Identifies the <see cref="ShowLabels"/> dependency property.</summary>
-    public static readonly DependencyProperty ShowLabelsProperty = DependencyProperty.Register(
-        nameof(ShowLabels), typeof(bool), typeof(FunnelChart), new PropertyMetadata(true, OnChartChanged));
 
     /// <summary>Identifies the <see cref="ValueFormat"/> dependency property.</summary>
     public static readonly DependencyProperty ValueFormatProperty = DependencyProperty.Register(
@@ -90,11 +87,11 @@ public sealed partial class FunnelChart : Control
         set => this.SetValue(ShowLegendProperty, value);
     }
 
-    /// <summary>Gets or sets whether separate stage bands taper toward the next smaller stage. Defaults to true.</summary>
-    public bool IsTapered
+    /// <summary>Gets or sets the shape of separate stages. Defaults to Tapered.</summary>
+    public FunnelStageShape StageShape
     {
-        get => (bool)this.GetValue(IsTaperedProperty);
-        set => this.SetValue(IsTaperedProperty, value);
+        get => (FunnelStageShape)this.GetValue(StageShapeProperty);
+        set => this.SetValue(StageShapeProperty, value);
     }
 
     /// <summary>Gets or sets the vertical space between separate stage bands in DIPs. Defaults to six.</summary>
@@ -109,13 +106,6 @@ public sealed partial class FunnelChart : Control
     {
         get => (double)this.GetValue(StageCornerRadiusProperty);
         set => this.SetValue(StageCornerRadiusProperty, value);
-    }
-
-    /// <summary>Gets or sets whether stage names and values appear beside the funnel.</summary>
-    public bool ShowLabels
-    {
-        get => (bool)this.GetValue(ShowLabelsProperty);
-        set => this.SetValue(ShowLabelsProperty, value);
     }
 
     /// <summary>Gets or sets the numeric format for stage values and inspection.</summary>
@@ -164,15 +154,23 @@ public sealed partial class FunnelChart : Control
             return;
         }
 
-        var series = this.Presentation == FunnelChartPresentation.Flow && this.Data is { Stages.Count: > 0 } data ? data.Series : [];
+        var series = this.Presentation == FunnelChartPresentation.Flow && this.EffectiveData is { Stages.Count: > 0 } data ? data.Series : [];
         var showValue = ChartLegend.GetValueMode(this) == ChartLegendValueMode.Value;
         var entries = new ChartLegendEntry[series.Count];
         for (var index = 0; index < series.Count; index++)
         {
             var cohort = series[index];
+            var text = showValue ? ChartInspectorPresenter.FormatValue(cohort.Values[^1], this.ValueFormat) : null;
+            if (text is not null && this.LegendValueFormatter is { } formatter)
+            {
+                var context = new ChartContextValue(cohort.Label, cohort.Values[^1], cohort, index, cohort.Values.Count - 1);
+                text = formatter.Apply(new ChartDataPoint(ChartDataPointKind.FunnelCohort, context, context.CategoryIndex, cohort.Key, null), text);
+            }
+
             entries[index] = new(
-                cohort.Label, this._presenter.Fill(index, cohort.Brush),
-                showValue ? ChartInspectorPresenter.FormatValue(cohort.Values[^1], this.ValueFormat) : null);
+                cohort.Label, this._presenter.Fill(index, cohort.Fill, cohort.Brush, cohort.Appearance),
+                text,
+                FillOpacity: ChartPalette.Resolve(this, cohort.Appearance).FillOpacity ?? 1);
         }
 
         ChartLegendSource.For(this).Update(ChartLegendSwatch.Box, entries, this._presenter.HighlightSeries);
@@ -191,7 +189,15 @@ public sealed partial class FunnelChart : Control
         var chart = (FunnelChart)sender;
         if (args.Property == DataProperty || args.Property == PresentationProperty)
         {
-            ChartSelection.OnDataChanged(chart, args.OldValue, args.NewValue);
+            if (args.Property == DataProperty)
+            {
+                chart.UpdateSource((FunnelChartData?)args.OldValue);
+            }
+            else
+            {
+                ChartSelection.OnDataChanged(chart, args.OldValue, args.NewValue);
+            }
+
             if (args.Property == PresentationProperty || !ChartInteractionGroup.HasPreview(chart))
             {
                 chart._presenter?.ClearInspection();

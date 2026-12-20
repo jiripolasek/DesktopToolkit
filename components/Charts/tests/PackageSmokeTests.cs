@@ -37,9 +37,10 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Diagnostics;
 
 // Linked only when EnableSmokeTests=true. No test types are shipped in the library
 // or compiled into the ordinary demo.
-internal static class PackageSmokeTests
+internal static partial class PackageSmokeTests
 {
     private static readonly List<string> Checks = [];
+    internal static IReadOnlyList<string> CompletedChecks => Checks;
     private const string ChartCatalog = "JPSoftworks.DesktopToolkit.Controls.Charts/JPSoftworks.DesktopToolkit.Charts";
     private static GalleryStrings? _chartText;
     private static GalleryStrings ChartText => _chartText ??= new(ChartCatalog);
@@ -73,16 +74,29 @@ internal static class PackageSmokeTests
             Assert(menu[0] == "overview" && Array.IndexOf(menu, "palettes") > Array.IndexOf(menu, "gauge")
                 && menu.Skip(15).Take(3).SequenceEqual(new[] { "palettes", "legends", "interactions" }),
                 "Controls sit between the overview and the three guides in the Charts list");
+            await VerifyChartResilienceAsync((Grid)root);
             await VerifyInitiallyPausedGraphAsync(root);
             await VerifyCompactSparklineAsync(root);
             VerifyFilledPieRenderer();
             VerifySelectionContracts();
+            VerifyScatterNavigation();
+            await VerifyAxisContractsAsync((Grid)root);
+            await VerifySelectionFallbackAsync((Grid)root);
             VerifyKeyedSelectionAndVisibility();
             VerifyVisibleNavigation();
             VerifyRangeVisibility();
+            await VerifyInlineBarsAsync((Grid)root);
+            await VerifyInlineLinesAsync((Grid)root);
+            await VerifyInlineScatterAsync((Grid)root);
+            await VerifyInlineDoughnutAsync((Grid)root);
+            await VerifyInlineLiveGraphAsync((Grid)root);
+            await VerifyInlineFamiliesAsync((Grid)root);
+            await VerifyHierarchyLabelContrastAsync((Grid)root);
+            await VerifySankeyInteractionsAsync((Grid)root);
             await VerifyInteractiveRefreshAsync((Grid)root);
             await VerifySourceHoverRefreshAsync((Grid)root);
             await VerifyGaugeBrushPrecedenceAsync((Grid)root);
+            await VerifyGaugeLabelTemplateAsync((Grid)root);
             await VerifyChartLifetimeAsync((Grid)root);
             await VerifyResponsiveDoughnutLegendAsync(root);
             foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
@@ -166,6 +180,11 @@ internal static class PackageSmokeTests
                         }
                     }
 
+                    if (controls.Any(item => item.Name == "InlineChart"))
+                    {
+                        await VerifyInlineExampleAsync(controls);
+                    }
+
                     if (tag is "treemap" or "icicle" or "sunburst" or "sankey" or "spider-chart" or "gauge")
                     {
                         VerifyPaletteExample(tag, controls);
@@ -177,8 +196,7 @@ internal static class PackageSmokeTests
                         var folder = controls.Single(chart => chart.Name == "Folders");
                         Assert(ChartSelection.GetMode(folder) == ListViewSelectionMode.None, "Folders open in browse mode");
                         modes.SelectedIndex = 1;
-                        Assert(ChartSelection.TrySelectNode(folder, "packages") && ChartSelection.GetShowOutline(folder)
-                            && ChartSelection.GetSelectionEffect(folder) == ChartHighlightEffect.None
+                        Assert(ChartSelection.TrySelectNode(folder, "packages") && ChartSelection.GetSelectionEffect(folder) == ChartSelectionEffect.Outline
                             && Descendants(page).OfType<TextBlock>().Single(text => text.Name == "FolderHint").Text.Contains("40 GB", StringComparison.Ordinal),
                             "A node reports its size without dimming siblings");
                         modes.SelectedIndex = 0;
@@ -192,6 +210,7 @@ internal static class PackageSmokeTests
                     }
                     else if (tag == "bar-chart")
                     {
+                        await VerifyInlineGalleryAsync(controls);
                         VerifyBarChartGallery(controls);
                     }
                     else if (tag == "line-chart")
@@ -214,7 +233,8 @@ internal static class PackageSmokeTests
                     }
                     else if (tag == "sankey")
                     {
-                        VerifySankeyGallery(controls.OfType<SankeyChart>().Single(chart => chart.Name == "Diagram"));
+                        VerifySankeyGallery(controls);
+                        await VerifySankeyFeedbackAsync(controls);
                     }
                     else if (tag == "funnel")
                     {
@@ -270,17 +290,17 @@ internal static class PackageSmokeTests
                     else if (tag == "live")
                     {
                         await VerifyLiveGraphLegendsAsync((Page)frame.Content);
-                        var sparkline = controls.OfType<LiveAreaGraph>().Single(graph => graph.IsSparkline);
+                        var sparkline = controls.OfType<LiveAreaGraph>().Single(graph => graph.Presentation == LiveGraphPresentation.Sparkline);
                         Assert(
                             Near(sparkline.ActualHeight, 56)
                             && sparkline.Series.Count == 1
-                            && sparkline.ShowAreaFill
-                            && sparkline.ShowLatestValueMarker,
+                            && sparkline.AreaFillMode == ChartAreaFillMode.Minimum
+                            && sparkline.MarkerPlacement == ChartMarkerPlacement.Last,
                             $"{theme}: the dashboard tile displays a compact CPU sparkline with fill and marker");
                     }
                     else if (tag == "doughnut")
                     {
-                        var charts = controls.OfType<DoughnutGraph>().Where(chart => chart.ShowLegend).ToArray();
+                        var charts = controls.OfType<DoughnutGraph>().Where(chart => chart.ShowLegend && chart.Data is not null).ToArray();
                         Assert(
                             charts.Length == 2
                             && charts.Any(chart => chart.Mode == DoughnutGraphMode.Doughnut)
@@ -292,7 +312,7 @@ internal static class PackageSmokeTests
                         var offset = controls.OfType<CheckBox>().Single(box => box.Name == "OffsetAvailable");
                         var pie = charts.Single(chart => chart.Mode == DoughnutGraphMode.Pie);
                         var pieCard = controls.OfType<ExampleCard>().Single(card => card.Name == "PieExample");
-                        Assert(charts.All(chart => chart.Data!.Series.All(series => series.Appearance?.IsOutlineOnly != true)),
+                        Assert(charts.All(chart => chart.Data!.Series.All(series => series.Appearance?.FillMode != ChartFillMode.OutlineOnly)),
                             "Storage charts start filled");
                         offset.IsChecked = true;
                         Assert(ChartSelection.GetSelectedIndex(pie) == -1 && pie.Data!.Series[2].Offset == 10
@@ -300,13 +320,13 @@ internal static class PackageSmokeTests
                             && pieCard.CSharp.Contains("Offset = 10", StringComparison.Ordinal),
                             "A fixed offset moves Available on the pie without requiring selection or affecting the ring");
                         available.IsChecked = true;
-                        Assert(pie.Data!.Series[2].Offset == 10 && pieCard.CSharp.Contains("IsOutlineOnly = true", StringComparison.Ordinal),
+                        Assert(pie.Data!.Series[2].Offset == 10 && pieCard.CSharp.Contains("FillMode = ChartFillMode.OutlineOnly", StringComparison.Ordinal),
                             "The fixed offset combines with the available space outline");
                         offset.IsChecked = false;
                         Assert(pie.Data!.Series[2].Offset == 0 && !pieCard.CSharp.Contains("Offset =", StringComparison.Ordinal),
                             "Clearing the fixed offset restores selection-only movement and the matching snippet");
-                        Assert(charts.All(chart => chart.Data!.Series[2].Appearance is { IsOutlineOnly: true, StrokeThickness: 2 }
-                            && chart.Data.Series.Take(2).All(series => series.Appearance?.IsOutlineOnly != true)),
+                        Assert(charts.All(chart => chart.Data!.Series[2].Appearance is { FillMode: ChartFillMode.OutlineOnly, StrokeThickness: 2 }
+                            && chart.Data.Series.Take(2).All(series => series.Appearance?.FillMode != ChartFillMode.OutlineOnly)),
                             "Only available space is outlined in the storage examples");
                         available.IsChecked = false;
                         Assert(charts.All(chart => chart.Data!.Series[2].Appearance is null), "Disabling the override restores both fills");
@@ -375,8 +395,17 @@ internal static class PackageSmokeTests
             await WaitForAsync(() => frame.Content is ChartsOverviewPage { IsLoaded: true, ActualWidth: > 0 });
             var home = (ChartsOverviewPage)frame.Content;
             var guides = (Grid)home.FindName("Guides");
+            var approaches = (Grid)home.FindName("Approaches");
             Assert(((GalleryPageLayout)home.Content).Scroll.ScrollableWidth == 0
-                && (home.ActualWidth >= 780 || guides.RowDefinitions.Count == 3), "Overview guides stack at narrow widths");
+                && (home.ActualWidth >= 780 || (guides.RowDefinitions.Count == 3 && approaches.RowDefinitions.Count == 3)),
+                "Overview guides and data choices stack at narrow widths");
+            var sourceLink = Descendants(approaches).OfType<HyperlinkButton>().First();
+            var source = (IInvokeProvider)FrameworkElementAutomationPeer.CreatePeerForElement(sourceLink)!.GetPattern(PatternInterface.Invoke)!;
+            source.Invoke();
+            var starter = (ExampleCard)home.FindName("FirstChart");
+            await WaitForAsync(() => ((Expander)starter.FindName("SourceExpander")).IsExpanded);
+            Assert(ReferenceEquals(((SelectorBar)starter.FindName("SourceLanguage")).SelectedItem, starter.FindName("XamlSourceItem"))
+                && ((Button)starter.FindName("CopySource")).IsEnabled, "View XAML opens the copyable starter source");
             var legends = Descendants(guides).OfType<Button>().Single(item => AutomationProperties.GetAutomationId(item) == nameof(ChartLegendsPage));
             var open = (IInvokeProvider)FrameworkElementAutomationPeer.CreatePeerForElement(legends)!.GetPattern(PatternInterface.Invoke)!;
             open.Invoke();
@@ -478,13 +507,61 @@ internal static class PackageSmokeTests
 
         var top = header.TransformToVisual(layout).TransformPoint(default).Y;
         scroll.ChangeView(null, description.ActualHeight + 1, null, disableAnimation: true);
-        await WaitForAsync(() => divider.Visibility == Visibility.Visible);
+        double DescriptionBottom() => description.TransformToVisual(scroll).TransformPoint(new Point(0, description.ActualHeight)).Y;
+        await WaitForAsync(() => divider.Visibility == Visibility.Visible && DescriptionBottom() <= 1);
         Assert(Math.Abs(header.TransformToVisual(layout).TransformPoint(default).Y - top) <= 1
-            && picker.Visibility == expected && description.TransformToVisual(scroll).TransformPoint(new Point(0, description.ActualHeight)).Y <= 1,
+            && picker.Visibility == expected && DescriptionBottom() <= 1,
             $"{tag} pins the compact header and scrolls the description away");
         scroll.ChangeView(null, 0, null, disableAnimation: true);
-        await WaitForAsync(() => divider.Visibility == Visibility.Collapsed);
+        await WaitForAsync(() => divider.Visibility == Visibility.Collapsed && scroll.VerticalOffset == 0);
         Assert(scroll.VerticalOffset == 0 && picker.Visibility == expected, $"{tag} restores the expanded header at the top");
+    }
+
+    private static async Task VerifyHeaderOverflowAsync(GalleryPageLayout layout)
+    {
+        var header = layout.PageHeader;
+        var bar = (CommandBar)header.FindName("ResourceLinks");
+        var buttons = bar.PrimaryCommands.Cast<AppBarButton>().ToArray();
+        Assert(buttons.Length == 4, "Web analytics exposes all four header commands");
+
+        static TextBlock? VisibleLabel(AppBarButton button) => Descendants(button).OfType<TextBlock>()
+            .FirstOrDefault(text => text.Text == button.Label && text.Visibility == Visibility.Visible && text.ActualWidth > 0);
+
+        header.Width = 240;
+        try
+        {
+            await WaitForAsync(() => header.ActualWidth == 240);
+            var overflow = buttons.Where(button => button.IsInOverflow).ToArray();
+            Assert(overflow.Length >= 2, "A narrow header moves multiple commands into the menu");
+            bar.IsOpen = true;
+            await WaitForAsync(() => overflow.All(button => button.IsLoaded && VisibleLabel(button) != null));
+            foreach (var button in overflow)
+            {
+                var label = VisibleLabel(button)!;
+                Assert(
+                    !label.IsTextTrimmed && double.IsNaN(button.Width)
+                    && Math.Abs(button.ActualWidth - overflow[0].ActualWidth) <= 1
+                    && Math.Abs(button.ActualHeight - label.ActualHeight) <= 1,
+                    $"{button.Label} uses a full-width, compact overflow row with a visible label");
+            }
+        }
+        finally
+        {
+            bar.IsOpen = false;
+            header.ClearValue(FrameworkElement.WidthProperty);
+        }
+
+        layout.Width = 1126;
+        await WaitForAsync(() => bar.DefaultLabelPosition == CommandBarDefaultLabelPosition.Right
+            && buttons.All(button => !button.IsInOverflow && button.IsLoaded && VisibleLabel(button) != null));
+        foreach (var button in buttons)
+        {
+            var label = VisibleLabel(button)!;
+            var textCenter = label.TransformToVisual(button).TransformPoint(new Point(0, label.ActualHeight / 2));
+            var icon = button.Icon;
+            var iconCenter = icon.TransformToVisual(button).TransformPoint(new Point(0, icon.ActualHeight / 2));
+            Assert(Math.Abs(textCenter.Y - iconCenter.Y) <= 1, $"{button.Label} returns from overflow aligned with its icon");
+        }
     }
 
     private static void VerifySharedSampleHeader(Page page)
@@ -565,11 +642,16 @@ internal static class PackageSmokeTests
             && choices.Concat(scenarios).Select(AutomationProperties.GetAutomationId).Distinct().Count() == 19,
             "The overview links to each chart and scenario once");
         var card = controls.OfType<ExampleCard>().Single();
+        var approaches = (Grid)page.FindName("Approaches");
+        var links = Descendants(approaches).OfType<HyperlinkButton>().ToArray();
+        Assert(links.Length == 3 && links.All(link => link.IsTabStop && link.Content is TextBlock { Text.Length: > 0 })
+            && approaches.TransformToVisual(page).TransformPoint(default).Y >= card.TransformToVisual(page).TransformPoint(default).Y + card.ActualHeight,
+            "The starter chart is followed by links to inline XAML, snapshot binding and live data");
         var first = Descendants(card).OfType<BarChart>().Single();
         var resources = page.GetType().Assembly.GetManifestResourceNames();
-        Assert(first.Data is { Series.Count: 2, Categories.Count: 5 }
+        Assert(first.Data is null && first.Series.Count == 1 && first.Series[0].Items.Count == 5 && GetChartBars(first).Length == 5
             && resources.Contains("ExampleSource.FirstChartExample.xaml") && resources.Contains("ExampleSource.FirstChartExample.xaml.cs"),
-            "The first chart has working data and embedded XAML and C#");
+            "The starter chart renders five bars declared entirely in the embedded XAML");
         var toggle = (ToggleButton)controls.OfType<GalleryPageHeader>().Single().FindName("PreviewThemeToggle");
         toggle.IsChecked = true;
         await WaitForAsync(() => first.ActualTheme != page.ActualTheme);
@@ -585,9 +667,58 @@ internal static class PackageSmokeTests
         await WaitForAsync(() => first.ActualTheme == page.ActualTheme);
     }
 
+    private static System.Collections.IList LiveSamples(LiveAreaGraph graph) =>
+        (System.Collections.IList)typeof(LiveAreaGraph).GetField(
+            "_samples", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(graph)!;
+
+    private static bool HasCpuSample(LiveAreaGraph graph, double value)
+    {
+        var samples = LiveSamples(graph);
+        return samples.Count > 0 && samples[^1] is { } last
+            && last.GetType().GetProperty("TargetValues")!.GetValue(last) is double[] values
+            && values.Length == 1 && values[0] == value;
+    }
+
+    private static async Task VerifyInlineExampleAsync(Control[] controls)
+    {
+        VerifyEmbeddedExample(controls, "Inline");
+        var chart = controls.Single(item => item.Name == "InlineChart");
+        var input = controls.OfType<Slider>().Single(slider => slider.Name == "Input");
+        var read = typeof(ChartSelection).GetMethod("Data", BindingFlags.Static | BindingFlags.NonPublic)!;
+        bool Updated(double value) => read.Invoke(null, [chart]) switch
+        {
+            SpiderChartData spider => spider.Axes.Count == 5 && spider.Series[0].Values[0] == value,
+            HeatmapChartData heat => heat[0, 1]?.Value == value && heat[1, 3]?.Appearance?.FillColor is not null,
+            SankeyChartData sankey => sankey.Links[0].Value == value && sankey.Nodes.Count == 3,
+            FunnelChartData funnel => funnel.Stages[^1].Value == value,
+            HierarchyChartData tree => tree.Root.Children.SelectMany(child => child.Children).Any(child => child.Value == value),
+            DoughnutGraphData ring => ring.Values[0] == value && ring.Series[^1].Offset == 4,
+            VerticalUsageBarData usage => usage.Values[0] == value && usage.Series.Count == 3,
+            IReadOnlyList<RadialGaugeBand> bands => bands.Count == 3 && ((RadialGauge)chart).Value == value,
+            IReadOnlyList<LiveGraphSeries> live => live.Count == 1 && live[0].Key == "cpu"
+                && HasCpuSample((LiveAreaGraph)chart, value),
+            _ => false,
+        };
+
+        await WaitForAsync(() => Updated(68));
+        Assert(Updated(68), $"The inline {chart.GetType().Name} example loads its data and styles");
+        input.Value = 53;
+        await WaitForAsync(() => Updated(53));
+        input.Value = 68;
+        await WaitForAsync(() => Updated(68));
+        Assert(Updated(68), $"The inline {chart.GetType().Name} example responds to slider changes");
+    }
+
     private static void VerifyEmbeddedExample(Control[] controls, string name)
     {
         var card = controls.OfType<ExampleCard>().Single(item => item.Name == name + "Example");
+        if (name is "Inline" or "Feedback" or "Styles" or "Markers" or "Fills" or "Labels")
+        {
+            Assert(card.SampleControls is not null && card.Example is DependencyObject example
+                && !Descendants(example).Any(item => item is Slider or ToggleSwitch or ComboBox),
+                $"The {name} example hosts its inputs in the sample sidebar");
+        }
+
         var preview = card.Example!.GetType();
         var resources = preview.Assembly.GetManifestResourceNames();
         Assert(card.Header.Length > 0 && card.Description.Length > 0
@@ -610,7 +741,7 @@ internal static class PackageSmokeTests
         VerifyEmbeddedExample(controls, name);
         var chart = controls.Single(item => item.Name == name + "Chart");
         var plot = Descendants(chart).OfType<Canvas>().Single(canvas => canvas.Name == "PART_Plot");
-        Assert(ChartPalette.GetColors(chart) == palette && !ChartPalette.GetIsOutlineOnly(chart)
+        Assert(ChartPalette.GetColors(chart) == palette && ChartPalette.GetFillMode(chart) != ChartFillMode.OutlineOnly
             && (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast
                 || plot.Children.OfType<Shape>().Any(shape => chart is RadialGauge
                     ? shape.Stroke is LinearGradientBrush : shape.Fill is LinearGradientBrush)),
@@ -634,7 +765,7 @@ internal static class PackageSmokeTests
         else if (chart is SunburstChart or TreemapChart)
         {
             Assert(ChartSelection.TrySelectNode(chart, chart is SunburstChart ? "ember" : "rail")
-                && ChartSelection.GetShowOutline(chart) && ChartSelection.GetSelectionEffect(chart) == ChartHighlightEffect.None,
+                && ChartSelection.GetSelectionEffect(chart) == ChartSelectionEffect.Outline,
                 $"{name} allows outlining an individual leaf without fading siblings");
         }
         else
@@ -748,7 +879,7 @@ internal static class PackageSmokeTests
         var previousLoader = ToolkitLocalization.StringResourceLoader;
         var previousCulture = CultureInfo.CurrentCulture;
         var previousFormat = chart.XValueFormat;
-        var previousGrid = chart.ShowGrid;
+        var previousGrid = chart.GridLineVisibility;
         var loader = new ChartStringLoader();
         try
         {
@@ -759,7 +890,8 @@ internal static class PackageSmokeTests
             {
                 for (var redraw = 0; redraw < 4; redraw++)
                 {
-                    chart.ShowGrid = !chart.ShowGrid;
+                    chart.GridLineVisibility = chart.GridLineVisibility == ChartGridLineVisibility.Collapsed
+                        ? ChartGridLineVisibility.Visible : ChartGridLineVisibility.Collapsed;
                 }
             });
             Assert(
@@ -778,7 +910,8 @@ internal static class PackageSmokeTests
             var culture = (CultureInfo)previousCulture.Clone();
             culture.DateTimeFormat.TimeSeparator = "~";
             CultureInfo.CurrentCulture = culture;
-            chart.ShowGrid = !chart.ShowGrid;
+            chart.GridLineVisibility = chart.GridLineVisibility == ChartGridLineVisibility.Collapsed
+                        ? ChartGridLineVisibility.Visible : ChartGridLineVisibility.Collapsed;
             Assert(HasTickLabels(custom), "A cached date pattern uses the current culture for each tick");
         }
         finally
@@ -786,7 +919,7 @@ internal static class PackageSmokeTests
             CultureInfo.CurrentCulture = previousCulture;
             ToolkitLocalization.StringResourceLoader = previousLoader;
             chart.XValueFormat = previousFormat;
-            chart.ShowGrid = previousGrid;
+            chart.GridLineVisibility = previousGrid;
         }
 
         bool HasTickLabels(string pattern)
@@ -802,7 +935,7 @@ internal static class PackageSmokeTests
         var previousCulture = CultureInfo.CurrentCulture;
         var previousData = chart.Data;
         var previousFormat = chart.XValueFormat;
-        var previousGrid = chart.ShowGrid;
+        var previousGrid = chart.GridLineVisibility;
         try
         {
             var culture = new CultureInfo("ar-SA", useUserOverride: false);
@@ -817,7 +950,8 @@ internal static class PackageSmokeTests
                 var exceptions = CountFormattingExceptions(() =>
                 {
                     chart.Data = new LineChartData([new("Series", [new(start, 1), new(end, 2)])]);
-                    chart.ShowGrid = !chart.ShowGrid;
+                    chart.GridLineVisibility = chart.GridLineVisibility == ChartGridLineVisibility.Collapsed
+                        ? ChartGridLineVisibility.Visible : ChartGridLineVisibility.Collapsed;
                 });
                 var expectedCulture = year == 2026 ? culture : CultureInfo.InvariantCulture;
                 var labels = GetLinePlot(chart).Children.OfType<TextBlock>().Select(label => label.Text).ToArray();
@@ -833,7 +967,7 @@ internal static class PackageSmokeTests
             CultureInfo.CurrentCulture = previousCulture;
             chart.Data = previousData;
             chart.XValueFormat = previousFormat;
-            chart.ShowGrid = previousGrid;
+            chart.GridLineVisibility = previousGrid;
         }
     }
 
@@ -919,8 +1053,12 @@ internal static class PackageSmokeTests
 
     private static async Task VerifyContractsAsync()
     {
+        VerifyChartBase();
         VerifyLineChartDataContracts();
         VerifyViewportContracts();
+        VerifyPenContracts();
+        VerifyBrushContracts();
+        VerifyMarkerContracts();
         VerifyScatterChartDataContracts();
         await VerifyBindableMetersAsync();
         VerifyMatrixAndSpiderData();
@@ -1014,6 +1152,83 @@ internal static class PackageSmokeTests
         Throws<ArgumentException>(
             () => new LineChartSeries("Mixed", [new(0, 0), new(start, 0)]), "LineChartSeries rejects mixed axis types");
         Throws<ArgumentException>(() => new LineChartData([series, timed]), "LineChartData rejects mixed axis types across series");
+    }
+
+    private static void VerifyMarkerContracts()
+    {
+        Throws<ArgumentOutOfRangeException>(() => new ChartMarker { Shape = (ChartMarkerShape)42 }, "Unknown marker shapes are rejected");
+        Throws<ArgumentOutOfRangeException>(() => new ChartMarker { Size = 0 }, "Zero marker size is rejected");
+        Throws<ArgumentOutOfRangeException>(() => new ChartMarker { Size = double.NaN }, "Nonfinite marker sizes are rejected");
+        Throws<ArgumentOutOfRangeException>(() => new ChartMarker { Size = 49 }, "Oversized markers are rejected");
+        var marker = new ChartMarker { Size = 12, Shape = ChartMarkerShape.Diamond, Fill = ChartBrush.FromPalette(1) };
+        var line = new LineChartData([new("Load", [new(0, 4)]) { Marker = marker }]);
+        var scatter = new ScatterChartData([new ScatterChartSeries("Load", [new(0, 4)]) { Marker = marker }]);
+        Assert(line.AppendPoints(0, new LineChartPoint(1, 2)).Series.Single().Marker == marker
+            && scatter.AppendPoints(0, new ScatterChartPoint(1, 2)).Series.Single().Marker == marker,
+            "Line and scatter snapshots retain marker overrides when appending");
+        Assert(marker.IsVisible && !ChartMarker.None.IsVisible && (marker with { Size = 20 }).Size == 20 && marker.Size == 12,
+            "Markers can be hidden or resized without changing shared definitions");
+    }
+
+    private static void VerifyBrushContracts()
+    {
+        var blue = Microsoft.UI.Colors.SteelBlue;
+        var orange = Microsoft.UI.Colors.Orange;
+        var stops = new ChartGradientStop[] { new(0, blue), new(0.5, blue), new(0.5, orange), new(1, orange) };
+        var paint = ChartBrush.LinearGradient(stops) with { EndPoint = new(1, 0) };
+        stops[0] = new(0, orange);
+        var faded = paint with { Opacity = 0.5 };
+        var gradient = (LinearGradientBrush)faded.CreateBrush();
+        Assert(gradient.Opacity == 0.5 && paint.Opacity == 1 && gradient.EndPoint == new Point(1, 0)
+            && gradient.GradientStops[0].Color == blue && gradient.GradientStops[1].Offset == gradient.GradientStops[2].Offset,
+            "Chart brushes snapshot their stops and preserve hard edges");
+        var diagonal = ChartBrush.FromPalette(0, ChartPalette.Sunset) with { StartPoint = new(1, 0), EndPoint = new(0, 1) };
+        Assert(diagonal.CreateBrush() is LinearGradientBrush angled && angled.StartPoint == new Point(1, 0)
+            && angled.EndPoint == new Point(0, 1), "Palette references retain arbitrary gradient coordinates");
+        Throws<ArgumentOutOfRangeException>(() => _ = paint with { StartPoint = new(double.NaN, 0) }, "Reject nonfinite gradient points");
+        gradient.GradientStops.Clear();
+        Assert(paint.CreateBrush() is LinearGradientBrush fresh && fresh.GradientStops.Count == 4,
+            "Each WinUI brush owns its stops");
+        var colors = new ChartColorSet([blue], [orange]);
+        Assert(ChartBrush.FromPalette(2).CreateBrush(colors, ElementTheme.Dark) is SolidColorBrush dark && dark.Color == orange
+            && ChartBrush.FromPalette(1, colors).CreateBrush(ChartPalette.Sunset, ElementTheme.Light) is SolidColorBrush light && light.Color == blue,
+            "Palette references cycle and use the explicit palette or the target theme");
+        Throws<ArgumentException>(() => ChartBrush.LinearGradient([new(0, blue)]), "A gradient needs two stops");
+        Throws<ArgumentException>(() => ChartBrush.LinearGradient([new(1, blue), new(0, orange)]), "Gradient stops must be ordered");
+        Throws<ArgumentOutOfRangeException>(() => new ChartGradientStop(double.NaN, blue), "NaN stop offsets are rejected");
+        Throws<ArgumentOutOfRangeException>(() => new ChartGradientStop(1.1, blue), "Out of range stop offsets are rejected");
+        Throws<ArgumentOutOfRangeException>(() => ChartBrush.FromPalette(-1), "Palette references require a nonnegative slot");
+        Throws<ArgumentOutOfRangeException>(() => _ = paint with { Opacity = double.NaN }, "NaN brush opacity is rejected");
+        Throws<ArgumentOutOfRangeException>(() => _ = paint with { Opacity = -1 }, "Negative brush opacity is rejected");
+        var line = new LineChartData([new("Load", [new(0, 4)]) { Fill = faded, Pen = new ChartPen { Brush = paint } }]);
+        var trace = line.AppendPoints(0, new LineChartPoint(1, 8)).Series.Single();
+        var bars = new BarChartData(["Monday"], [new("Load", [4]) { Fill = paint }]);
+        Assert(trace.Fill == faded && trace.Pen?.Brush == paint && bars.WithValue(0, 0, 8).Series.Single().Fill == paint,
+            "Immutable data updates retain chart brushes");
+    }
+
+    private static void VerifyPenContracts()
+    {
+        var lengths = new[] { 5d, 2, 1 };
+        var style = ChartDashStyle.Custom(lengths);
+        lengths[0] = 9;
+        Assert(style.Dashes.SequenceEqual(new double[] { 5, 2, 1, 5, 2, 1 }), "Custom patterns snapshot and normalize odd arrays");
+        Throws<ArgumentException>(() => ChartDashStyle.Custom(), "Empty patterns are rejected");
+        Throws<ArgumentException>(() => ChartDashStyle.Custom(0, 0), "All-zero patterns are rejected");
+        Throws<ArgumentException>(() => ChartDashStyle.Custom(1, -2), "Negative dash lengths are rejected");
+        Throws<ArgumentException>(() => ChartDashStyle.Custom(double.NaN, 2), "Nonfinite dash lengths are rejected");
+        Throws<ArgumentOutOfRangeException>(() => new ChartPen { Thickness = 0 }, "Zero pen thickness is rejected");
+        Throws<ArgumentOutOfRangeException>(() => new ChartPen { DashOffset = double.PositiveInfinity }, "Infinite dash offset is rejected");
+        var pen = new ChartPen { DashStyle = style, Thickness = 3 };
+        var data = new LineChartData([new("Load", [new(0, 10)]) { Pen = pen }]);
+        Assert(data.AppendPoints(0, new LineChartPoint(1, 20)).Series[0].Pen == pen, "Appending points preserves the pen");
+
+        var graph = new LiveAreaGraph();
+        var series = new LiveGraphSeries("Used", default, default) { Key = "cpu", Pen = pen };
+        Assert(graph.AddSeries(series) == series && graph.Series.Single().Pen == pen, "AddSeries accepts a configured edge");
+        Throws<ArgumentException>(() => graph.AddSeries(new LiveGraphSeries("Free", default, default) { Key = "cpu" }),
+            "Configured live series require unique keys");
+        Assert(graph.Series.Count == 1, "An invalid series leaves the live graph unchanged");
     }
 
     private static void VerifyScatterChartDataContracts()
@@ -1186,14 +1401,14 @@ internal static class PackageSmokeTests
             && buffers.SelectedRange == timeSelection
             && line.VisibleViewport == extent
             && buffers.VisibleViewport == extent, "A reversed drag selects the same absolute time range on both timelines");
-        buffers.IsSelectionEnabled = false;
-        buffers.ClearSelection();
+        buffers.IsRangeSelectionEnabled = false;
+        buffers.ClearRangeSelection();
         Assert(
             buffers.SelectedRange is null && line.SelectedRange == timeSelection && buffers.VisibleViewport == line.VisibleViewport,
             "Disabling selection on a linked chart preserves the shared selection and viewport for the group");
-        buffers.IsSelectionEnabled = true;
+        buffers.IsRangeSelectionEnabled = true;
         Assert(buffers.SelectedRange == timeSelection, "Re-enabling synchronized selection restores the current shared range");
-        buffers.ClearSelection();
+        buffers.ClearRangeSelection();
         Assert(line.SelectedRange is null && buffers.SelectedRange is null, "Clearing a linked range clears both timelines");
         const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
         var preview = typeof(LineChart).GetMethod("SetSelectionPreview", fields)!;
@@ -1203,14 +1418,14 @@ internal static class PackageSmokeTests
         Assert(
             buffers.SelectedRange is null && bufferOverlay.Visibility == Visibility.Visible,
             "A drag preview appears on the linked chart before committing");
-        buffers.IsSelectionEnabled = false;
+        buffers.IsRangeSelectionEnabled = false;
         Assert(bufferOverlay.Visibility == Visibility.Collapsed, "Disabling selection hides the linked drag preview");
-        buffers.IsSelectionEnabled = true;
+        buffers.IsRangeSelectionEnabled = true;
         preview.Invoke(line, [null]);
         Assert(bufferOverlay.Visibility == Visibility.Collapsed, "Canceling the drag removes the linked preview");
         SelectRange(buffers, 0.25, 0.75);
         Assert(
-            line.ZoomToSelection()
+            line.ZoomToRangeSelection()
             && line.VisibleViewport == timeSelection
             && line.SelectedRange is null
             && buffers.SelectedRange is null
@@ -1470,12 +1685,39 @@ internal static class PackageSmokeTests
             metricGrid.Children.OfType<ToggleButton>().Select(item => (Grid.GetRow(item), Grid.GetColumn(item))).Distinct().Count() == 4,
             "Each overview metric occupies its own grid cell");
         var workspace = Part<GalleryPageLayout>("Workspace");
-        workspace.Width = 610;
-        await WaitForAsync(() => Grid.GetRow(Part<Border>("DeviceSurface")) == 1);
-        Assert(
-            metricGrid.ColumnDefinitions.Count == 2 && Grid.GetRow(Part<ToggleButton>("PurchaseRateMetric")) == 1,
-            "The overview reflows metrics and stacks charts at compact widths");
-        VerifyTileEdges();
+        foreach (var width in new[] { 610, 345 })
+        {
+            workspace.Width = 1126;
+            workspace.UpdateLayout();
+
+            // Collect after the first narrow measure, before the header recomputes overflow.
+            var collected = false;
+            void CollectOnShrink(object sender, SizeChangedEventArgs args)
+            {
+                if (!collected && args.NewSize.Width < args.PreviousSize.Width)
+                {
+                    collected = true;
+                    GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
+                }
+            }
+
+            workspace.PageHeader.SizeChanged += CollectOnShrink;
+            try
+            {
+                workspace.Width = width;
+                await WaitForAsync(() => Grid.GetRow(Part<Border>("DeviceSurface")) == 1);
+                Assert(
+                    collected && metricGrid.ColumnDefinitions.Count == 2 && Grid.GetRow(Part<ToggleButton>("PurchaseRateMetric")) == 1,
+                    $"The overview reflows metrics and stacks charts at {width} after collection during resize");
+                VerifyTileEdges();
+            }
+            finally
+            {
+                workspace.PageHeader.SizeChanged -= CollectOnShrink;
+            }
+        }
+
+        await VerifyHeaderOverflowAsync(workspace);
         workspace.ClearValue(FrameworkElement.WidthProperty);
         workspace.UpdateLayout();
         Part<ToggleButton>("EngagementMetric").IsChecked = true;
@@ -1746,10 +1988,17 @@ internal static class PackageSmokeTests
     private static void VerifyReferenceLineOptions()
     {
         var references = new[] { new ChartReferenceLine(80, "Budget") };
+        var bands = new[] { new ChartReferenceBand(10, 30) };
         var axis = new ChartAxisOptions { ReferenceLines = references };
+        var marks = new ChartAxisReferences(references, bands);
         references[0] = new ChartReferenceLine(20);
+        bands[0] = new ChartReferenceBand(40, 60);
+        Assert(marks.Lines.Single().Value == 80 && marks.Bands is [{ Start.Value: 10, End.Value: 30 }],
+            "A bindable axis reference snapshot copies the source collections");
+        Throws<ArgumentException>(() => new ChartAxisReferences((ChartReferenceLine[])[null!]), "Null axis reference lines are rejected");
+        Throws<ArgumentException>(() => new ChartAxisReferences(bands: (ChartReferenceBand[])[null!]), "Null axis reference bands are rejected");
         Assert(
-            axis.ReferenceLines.Single() is { Value: 80, Label: "Budget", IsStrokeDashed: true, StrokeThickness: 1 },
+            axis.ReferenceLines.Single() is { Value: 80, Label: "Budget", Pen: null, StrokeThickness: 1 },
             "Reference lines are copied into axis options with a dashed stroke by default");
         Throws<ArgumentOutOfRangeException>(() => new ChartReferenceLine(double.NaN), "Reference coordinates must be finite");
         Throws<ArgumentOutOfRangeException>(
@@ -1774,18 +2023,93 @@ internal static class PackageSmokeTests
             () => new ChartMilestone(1, "Invalid", double.PositiveInfinity), "A numeric milestone Y must be finite when supplied");
     }
 
+    private static async Task VerifyDataLabelsAsync(Control[] controls)
+    {
+        VerifyEmbeddedExample(controls, "Labels");
+        var chart = controls.OfType<ScatterChart>().Single(item => item.Name == "RegionalLatency");
+        var modes = controls.OfType<ComboBox>().Single(box => box.Name == "LabelModeBox");
+        var positions = controls.OfType<ComboBox>().Single(box => box.Name == "LabelPositionBox");
+        var canvas = Descendants(chart).OfType<Canvas>().Single(item => item.Name == "PART_Plot");
+        TextBlock? Find(string text) => canvas.Children.OfType<TextBlock>()
+            .FirstOrDefault(item => Canvas.GetZIndex(item) == 3 && item.Text == text);
+        const string combined = "Berlin\n40 ms";
+        await WaitForAsync(() => Find(combined) is not null);
+        Assert(modes.Items.Count == 4 && positions.Items.Count == 6 && chart.DataLabel is
+            { Mode: ChartLabelMode.LabelAndValue, Position: ChartLabelPosition.Auto, FontSize: 13, ContrastMode: ChartLabelContrastMode.Auto },
+            "ChartLabel starts with automatic placement and both lines of text");
+        var slider = controls.OfType<Slider>().Single(item => item.Name == "LatencyLimitSlider");
+        Assert(chart.YAxisDefinition is { Maximum: 100, BoundsMode: ChartAxisBoundsMode.Exact } && Find("Prague\n62 ms !") is not null,
+            "The sample uses a bound axis and only flags slow readings");
+        slider.Value = 140;
+        await WaitForAsync(() => chart.YAxisDefinition?.Maximum == 140);
+        slider.Value = 100;
+        await WaitForAsync(() => chart.YAxisDefinition?.Maximum == 100);
+        var original = chart.DataLabel!.Formatter;
+        chart.DataLabel.Formatter = (point, text) =>
+            point is { Kind: ChartDataPointKind.ScatterPoint, Index: 2, Context.X: 48 } ? text + "*" : null;
+        await WaitForAsync(() => Find(combined + "*") is not null && Find("Prague\n62 ms") is not null);
+        chart.DataLabel.Formatter = original;
+        await WaitForAsync(() => Find(combined) is not null);
+        modes.SelectedIndex = (int)ChartLabelMode.Label;
+        await WaitForAsync(() => Find("Berlin") is not null && Find(combined) is null);
+        var above = Canvas.GetTop(Find("Berlin")!);
+        positions.SelectedIndex = 2;
+        await WaitForAsync(() => chart.DataLabel?.Position == ChartLabelPosition.Below && Canvas.GetTop(Find("Berlin")!) > above);
+        positions.SelectedIndex = 4;
+        await WaitForAsync(() => chart.DataLabel?.Position == ChartLabelPosition.Left);
+        var left = Canvas.GetLeft(Find("Berlin")!);
+        positions.SelectedIndex = 5;
+        await WaitForAsync(() => chart.DataLabel?.Position == ChartLabelPosition.Right && Canvas.GetLeft(Find("Berlin")!) > left);
+        positions.SelectedIndex = 3;
+        modes.SelectedIndex = (int)ChartLabelMode.Value;
+        await WaitForAsync(() => chart.DataLabel?.Position == ChartLabelPosition.Center && Find("40 ms") is not null);
+        modes.SelectedIndex = (int)ChartLabelMode.None;
+        await WaitForAsync(() => Find("40 ms") is null);
+        positions.SelectedIndex = 0;
+        modes.SelectedIndex = (int)ChartLabelMode.LabelAndValue;
+        await WaitForAsync(() => Find(combined) is { IsHitTestVisible: false });
+        Assert(chart.Data is null && chart.Series.Count == 1, "The sidebar moves and hides inline labels without replacing the data");
+    }
+
     private static async Task VerifyScatterChartGalleryAsync(Control[] controls)
     {
+        await VerifyDataLabelsAsync(controls);
+        VerifyEmbeddedExample(controls, "Inline");
+        var inline = controls.OfType<ScatterChart>().Single(view => view.Name == "LatencyChart");
+        var latency = controls.OfType<Slider>().Single(view => view.Name == "RetryLatency");
+        var size = controls.OfType<Slider>().Single(view => view.Name == "CachedSize");
+        var inlinePlot = Descendants(inline).OfType<Canvas>().Single(canvas => canvas.Name == "PART_Plot");
+        bool HasRadius(double radius) => inlinePlot.Children.OfType<ChartPath>().Any(path =>
+            path.Data is GeometryGroup group && group.Children.OfType<EllipseGeometry>().Count(ellipse => ellipse.RadiusX == radius) == 8);
+        Assert(inline.Data is null && inline.Series.Count == 2 && HasRadius(5)
+            && ChartSelection.TrySelectPoint(inline, "uncached", "retry")
+            && ChartSelection.GetSelectedPoint(inline)?.Context.Value == 108,
+            "The scatter sample plots two inline series with a bound retry point");
+        latency.Value = 49;
+        size.Value = 16;
+        await WaitForAsync(() => ChartSelection.GetSelectedPoint(inline)?.Context.Value == 49 && HasRadius(8));
+        Assert(inline.Series[1].Points[^1].MarkerShape == ChartMarkerShape.Triangle && inline.Series[0].MarkerSize == 16,
+            "Compiled bindings update scatter coordinates and series styling independently");
+        ChartSelection.Clear(inline);
+        latency.Value = 108;
+        size.Value = 10;
+        await WaitForAsync(() => HasRadius(5));
+
         var chart = controls.OfType<ScatterChart>().Single(item => item.Name == "Requests");
         var drag = controls.OfType<ComboBox>().Single(box => box.Name == "DragBox");
         var options = controls.OfType<ChartSampleOptions>().Single(item => item.Target == chart);
         var mode = (ComboBox)options.FindName("SelectionModeBox");
         Assert(chart.DragMode == ScatterChartDragMode.Select && ChartSelection.GetMode(chart) == ListViewSelectionMode.Extended
-            && ChartSelection.GetUnit(chart) == ChartSelectionUnit.DataPoint && ChartSelection.GetShowOutline(chart),
+            && ChartSelection.GetUnit(chart) == ChartSelectionUnit.DataPoint && (ChartSelection.GetSelectionEffect(chart) & ChartSelectionEffect.Outline) != 0,
             "The scatter gallery opens with visible rectangle selection");
+        var grid = (ComboBox)options.FindName("GridVisibilityBox");
+        var previousGrid = chart.GridLineVisibility;
+        grid.SelectedIndex = (int)ChartGridLineVisibility.Collapsed;
+        Assert(chart.GridLineVisibility == ChartGridLineVisibility.Collapsed, "The Gallery grid picker can hide the scatter grid");
+        grid.SelectedIndex = (int)previousGrid;
         var pointOutline = (ToggleSwitch)options.FindName("SelectionOutlineSwitch");
         pointOutline.IsOn = false;
-        Assert(!ChartSelection.GetShowOutline(chart) && ChartSelection.GetSelectionEffect(chart) == ChartHighlightEffect.None
+        Assert(ChartSelection.GetSelectionEffect(chart) == ChartSelectionEffect.None
             && ((ComboBox)options.FindName("SelectionEffectBox")).Visibility == Visibility.Collapsed,
             "The point outline switch controls the complete point indicator");
         pointOutline.IsOn = true;
@@ -1798,6 +2122,16 @@ internal static class PackageSmokeTests
         Assert(drag.SelectedIndex == 0 && chart.DragMode == ScatterChartDragMode.None, "Single selection disables rectangle selection");
         drag.SelectedIndex = 1;
         Assert(chart.DragMode == ScatterChartDragMode.Zoom, "Scatter drag can switch to zoom");
+        var zoom = controls.OfType<Button>().Single(item => item.Name == "ZoomInButton");
+        var pan = controls.OfType<Button>().Single(item => item.Name == "PanRightButton");
+        Assert(!pan.IsEnabled, "Scatter pan starts disabled while the plot fits");
+        ((IInvokeProvider)FrameworkElementAutomationPeer.CreatePeerForElement(zoom)!.GetPattern(PatternInterface.Invoke)!).Invoke();
+        await WaitForAsync(() => chart.VisibleViewport is not null && pan.IsEnabled);
+        var left = chart.VisibleViewport!.MinimumX;
+        ((IInvokeProvider)FrameworkElementAutomationPeer.CreatePeerForElement(pan)!.GetPattern(PatternInterface.Invoke)!).Invoke();
+        await WaitForAsync(() => chart.VisibleViewport?.MinimumX > left);
+        chart.ResetViewport();
+        Assert(!pan.IsEnabled && chart.Viewport is null, "Scatter sidebar navigation leaves the requested viewport unchanged");
         drag.SelectedIndex = 2;
         Assert(ChartSelection.TrySelectPointsByIndex(chart, [(0, 0), (1, 0)]) && ChartSelection.GetSelectedItems(chart).Count == 2,
             "Choosing rectangle selection restores multi-point input");
@@ -1807,7 +2141,7 @@ internal static class PackageSmokeTests
             .ToArray();
         Assert(
             ReferenceEquals(subtle.Data, chart.Data)
-            && !subtle.ShowGrid
+            && subtle.GridLineVisibility == ChartGridLineVisibility.Collapsed
             && ChartAxisAppearance.GetPresentation(subtle) == ChartAxisPresentation.Subtle
             && subtleLabels.Length > 0
             && subtleLabels.All(label => label.Opacity < 1),
@@ -1856,7 +2190,7 @@ internal static class PackageSmokeTests
         {
             XAxis = new ChartAxisOptions(12, 100, "0' ticks'")
             {
-                ReferenceLines = (ChartReferenceLine[])[new(64) { IsStrokeDashed = false, StrokeThickness = 2 }, new(101)],
+                ReferenceLines = (ChartReferenceLine[])[new(64) { Pen = new ChartPen { DashStyle = ChartDashStyle.Solid }, StrokeThickness = 2 }, new(101)],
             },
         };
         BindTo(chart, ScatterChart.XAxisProperty, source, nameof(ScatterChart.XAxis));
@@ -1940,8 +2274,7 @@ internal static class PackageSmokeTests
         await WaitForAsync(() => graph.Series.Count == 2);
         Assert(graph.Series[0].Name == "CPU", "A bound live series snapshot owns its column definitions");
         await Task.Run(() => graph.AppendSample(42, 68));
-        var samples = (System.Collections.ICollection)typeof(LiveAreaGraph).GetField(
-            "_samples", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(graph)!;
+        var samples = LiveSamples(graph);
         Assert(samples.Count == 1, "A producer can append to bound live series");
         graphSource.SeriesSource = new(new("CPU", color, color, 3), new("Memory", color, color));
         await WaitForAsync(() => graph.Series[0].EdgeLineThickness == 3);
@@ -1973,7 +2306,10 @@ internal static class PackageSmokeTests
         var low = Color.FromArgb(255, 0, 0, 0);
         var high = Color.FromArgb(255, 200, 100, 50);
         var stops = new HeatmapColorStop[] { new(0, low), new(4, high) };
-        var stepped = new HeatmapColorScale(stops, isStepped: true);
+        var stepped = new HeatmapColorScale(stops, interpolation: ChartColorInterpolationMode.Stepped);
+        var nearest = new HeatmapColorScale(stops, ChartColorInterpolationMode.Nearest);
+        Assert(nearest.GetColor(1.9) == low && nearest.GetColor(2) == high && nearest.GetColor(10) == high,
+            "Nearest heatmap colors choose the higher stop at the midpoint");
         var linear = new HeatmapColorScale(stops);
         stops[0] = new(0, high);
         Assert(
@@ -2046,7 +2382,7 @@ internal static class PackageSmokeTests
             && ramp.DarkColors.Zip(ramp.DarkColors.Skip(1)).All(pair => pair.First.R < pair.Second.R),
             "Generated ramps increase intensity on both light and dark backgrounds");
         var thresholds = new[] { 0d, 1d, 3d, 5d, 8d };
-        var scale = HeatmapColorScale.FromPalette(ChartPalette.ActivityGreen, thresholds, ElementTheme.Dark, isStepped: true);
+        var scale = HeatmapColorScale.FromPalette(ChartPalette.ActivityGreen, thresholds, ElementTheme.Dark, interpolation: ChartColorInterpolationMode.Stepped);
         thresholds[2] = 2;
         Assert(
             scale.GetColor(2) == ChartPalette.ActivityGreen.DarkColors[1] && scale.GetColor(3) == ChartPalette.ActivityGreen.DarkColors[2],
@@ -2060,7 +2396,7 @@ internal static class PackageSmokeTests
         VerifyEmbeddedExample(controls, "Activity");
         var activity = controls.OfType<SpiderChart>().Single(item => item.Name == "ActivityChart");
         var activityPlot = Descendants(activity).OfType<Canvas>().Single(item => item.Name == "PART_Plot");
-        Assert(activity is { ShowLegend: false, ShowAreaFill: true, AxisOptions: { ShowGridLines: false, ShowLabels: false } }
+        Assert(activity is { ShowLegend: false, FillMode: ChartFillMode.Filled, AxisOptions: { ShowGridLines: false, ShowLabels: false } }
             && activity.Data!.Axes.Select(axis => axis.Name).SequenceEqual(new[] { "Code review", "Issues", "Pull requests", "Commits" })
             && activity.Data.Axes.Select(axis => axis.Maximum).Distinct().Count() == 1
             && activity.Data.Series.Single().Values.Sum() == 200,
@@ -2072,6 +2408,9 @@ internal static class PackageSmokeTests
             "The activity labels show each share of the total contribution count");
         Assert(ReadChartContext(activity, new Point(activityPlot.ActualWidth / 4, activityPlot.ActualHeight / 2)) is
             [{ Category: "Commits", Value: 80 }], "Inspecting the left spoke returns the contribution count");
+        Assert(ReadChartPoints(activity, new Point(activityPlot.ActualWidth / 4, activityPlot.ActualHeight / 2)) is
+            [{ Kind: ChartDataPointKind.SpiderValue, CategoryIndex: not null, SeriesIndex: 0 }],
+            "A series-only chart exposes the inspected axis and series independently of selection");
 
         var chart = controls.OfType<SpiderChart>().Single(item => item.Name == "ComparisonChart");
         var plot = Descendants(chart).OfType<Canvas>().Single(canvas => canvas.Name == "PART_Plot");
@@ -2082,19 +2421,38 @@ internal static class PackageSmokeTests
             && plot.Children.OfType<ChartPath>().Count(path => path.Data is PathGeometry && path.Fill is not null) == 2,
             "Spider renders the two filled profiles and six spoke labels");
         toggle.IsOn = false;
-        await WaitForAsync(() => !chart.ShowAreaFill);
+        await WaitForAsync(() => chart.FillMode == ChartFillMode.OutlineOnly);
         Assert(
             !plot.Children.OfType<ChartPath>().Any(path => path.Data is PathGeometry && path.Fill is not null),
             "The bound Spider fill switch clears polygon fills");
         var original = chart.Data!;
-        var source = new SpiderChart { Data = new SpiderChartData(original.Axes.ToArray(), [new("Gap", [15, null, 5, 6, 3, 2])]) };
+        var pen = new ChartPen { Brush = ChartBrush.FromPalette(0, ChartPalette.Sunset), DashStyle = ChartDashStyle.DashDot, Thickness = 3 };
+        var source = new SpiderChart
+        {
+            Data = new SpiderChartData(original.Axes.ToArray(),
+            [
+                new("Gap", [15, null, 5, 6, 3, 2])
+                {
+                    Pen = pen,
+                    Marker = new ChartMarker { Shape = ChartMarkerShape.Square, Size = 12 },
+                    Appearance = new ChartAppearance { OutlinePen = pen with { DashStyle = ChartDashStyle.Dotted, Thickness = 1 } },
+                },
+            ]),
+        };
         toggle.IsOn = true;
         BindTo(chart, SpiderChart.DataProperty, source, nameof(SpiderChart.Data));
-        await WaitForAsync(() => chart.ShowAreaFill && chart.Data?.Series.Count == 1);
+        await WaitForAsync(() => chart.FillMode == ChartFillMode.Filled && chart.Data?.Series.Count == 1);
         var gaps = plot.Children.OfType<ChartPath>().Where(path => path.Data is PathGeometry).Last();
         Assert(
             gaps.Fill is null && ((PathGeometry)gaps.Data).Figures.Count == 4,
             "Replacing bound Spider data leaves a gap on both sides of a missing measurement");
+        var markers = plot.Children.OfType<ChartPath>().Single(path => path.Data is GeometryGroup);
+        Assert(((GeometryGroup)markers.Data).Children.All(item => item is RectangleGeometry square && square.Rect.Width == 12),
+            "Spider marker geometry follows the series marker and skips missing values");
+        Assert(gaps.Stroke is LinearGradientBrush && markers.Stroke is LinearGradientBrush
+            && gaps.StrokeThickness == 3 && gaps.StrokeDashArray.SequenceEqual(pen.DashStyle.Dashes)
+            && markers.StrokeThickness == 1 && markers.StrokeDashArray.SequenceEqual(ChartDashStyle.Dotted.Dashes),
+            "Spider profiles and marker outlines use independent pens");
         source.Data = null;
         await WaitForAsync(() => chart.Data is null);
         Assert(plot.Children.Count == 0, "Clearing bound Spider data clears the plot");
@@ -2103,11 +2461,11 @@ internal static class PackageSmokeTests
     private static async Task VerifyHeatmapGalleryAsync(Control[] controls)
     {
         var temperature = controls.OfType<HeatmapChart>().Single(item => item.Name == "Temperature");
-        Assert(temperature is { ShowLegend: true, ColorScale: { IsStepped: false, Stops.Count: 7 } scale }
+        Assert(temperature is { ShowLegend: true, ColorScale: { Interpolation: ChartColorInterpolationMode.Linear, Stops.Count: 7 } scale }
             && scale.GetColor(-12).B > scale.GetColor(-12).R && scale.GetColor(36).R > scale.GetColor(36).B
             && scale.GetColor(0) != scale.GetColor(-4) && scale.GetColor(0) != scale.GetColor(4),
             "Temperature colors interpolate from cold blue to hot red");
-        Assert(ChartSelection.GetUnit(temperature) == ChartSelectionUnit.DataPoint && ChartSelection.GetShowOutline(temperature)
+        Assert(ChartSelection.GetUnit(temperature) == ChartSelectionUnit.DataPoint && (ChartSelection.GetSelectionEffect(temperature) & ChartSelectionEffect.Outline) != 0
             && ChartSelection.TrySelectPoint(temperature, 5, 6) && ChartSelection.GetSelectedPoint(temperature)?.Context.Value == 36,
             "The temperature sample keeps the selected cell outlined");
         ChartSelection.Clear(temperature);
@@ -2127,6 +2485,7 @@ internal static class PackageSmokeTests
             && tiles.ShowLegend
             && ChartAxisAppearance.GetPresentation(tiles) == ChartAxisPresentation.Hidden,
             "The latency tiles share the data and retain their color scale with axis labels hidden");
+        await VerifyHeatmapLabelsAsync(controls, tiles);
         var data = chart.Data!;
         var dates = new List<DateTimeOffset>();
         for (var column = 0; column < data.ColumnCount; column++)
@@ -2147,7 +2506,7 @@ internal static class PackageSmokeTests
         var surface = plot.Children.OfType<CanvasControl>().Single();
         await WaitForDrawAsync(surface);
         Assert(
-            plot.Children.Count < 25 && chart.ColorScale is { IsStepped: true },
+            plot.Children.Count < 25 && chart.ColorScale is { Interpolation: ChartColorInterpolationMode.Stepped },
             "A continuous surface draws the calendar cells with few XAML visuals");
         var presenter = typeof(HeatmapChart).GetField("_presenter", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(chart)!;
         var move = presenter.GetType().GetMethod("Move", BindingFlags.Instance | BindingFlags.NonPublic)!;
@@ -2155,7 +2514,10 @@ internal static class PackageSmokeTests
         var index = 2 * data.ColumnCount + 20;
         var nextRow = (int)move.Invoke(presenter, [index, Windows.System.VirtualKey.Down])!;
         var nextWeek = (int)move.Invoke(presenter, [index, Windows.System.VirtualKey.Right])!;
-        var context = ((ChartContextValue[])read.Invoke(presenter, [index])!).Single();
+        var cellPoint = ((ChartDataPoint[])read.Invoke(presenter, [index])!).Single();
+        Assert(cellPoint is { Kind: ChartDataPointKind.HeatmapCell, RowIndex: 2, ColumnIndex: 20 },
+            "Calendar inspection exposes typed cell coordinates");
+        var context = cellPoint.Context;
         Assert(
             nextRow == index + data.ColumnCount
             && nextWeek == index + 1
@@ -2171,6 +2533,118 @@ internal static class PackageSmokeTests
         source.Data = null;
         await WaitForAsync(() => chart.Data is null);
         Assert(plot.Children.Count == 2, "Clearing a bound Heatmap leaves its blank surface and hidden selection");
+    }
+
+    private static async Task VerifyHeatmapLabelsAsync(Control[] controls, HeatmapChart tiles)
+    {
+        VerifyEmbeddedExample(controls, "Labels");
+        var card = controls.OfType<ExampleCard>().Single(item => item.Name == "LabelsExample");
+        var picker = (ComboBox)card.SampleControls!;
+        var chart = controls.OfType<HeatmapChart>().Single(item => item.Name == "ServerLoad");
+        var plot = Descendants(chart).OfType<Canvas>().Single(item => item.Name == "PART_Plot");
+        var surface = plot.Children.OfType<CanvasControl>().Single();
+        Assert(tiles.DataLabel is null && picker.Items.Count == 4 && picker.SelectedIndex == 3
+            && chart.DataLabel?.Mode == ChartLabelMode.LabelAndValue && chart.ValueFormat == "0'%'",
+            "The heatmap sidebar starts with both labels and values while existing charts have no cell text");
+        foreach (var mode in Enum.GetValues<ChartLabelMode>())
+        {
+            picker.SelectedIndex = (int)mode;
+            await WaitForAsync(() => chart.DataLabel?.Mode == mode);
+            Assert(surface.IsLoaded && plot.Children.Count == 2 && chart.TrySelectPoint(2, 3)
+                && chart.SelectedPoint?.Context is { Label: "C04", Value: 0 },
+                $"Heatmap {mode} preserves cell inspection and draws without per-cell XAML");
+            chart.ClearSelection();
+        }
+
+        VerifyHeatmapLabelPixels(tiles);
+    }
+
+    private static void VerifyHeatmapLabelPixels(HeatmapChart chart)
+    {
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var presenter = typeof(HeatmapChart).GetField("_presenter", flags)!.GetValue(chart)!;
+        var draw = presenter.GetType().GetMethod("DrawCells", flags)!;
+        var plot = Descendants(chart).OfType<Canvas>().Single(item => item.Name == "PART_Plot");
+        var width = (int)Math.Ceiling(plot.ActualWidth);
+        var height = (int)Math.Ceiling(plot.ActualHeight);
+        using var target = new CanvasRenderTarget(CanvasDevice.GetSharedDevice(), width, height, 96);
+        var original = chart.Data;
+        var format = chart.ValueFormat;
+        var options = new ChartLabel();
+        try
+        {
+            chart.Data = new HeatmapChartData(new HeatmapChartCell?[,]
+            {
+                { new(0, "A"), new(99, "B"), new(5), null },
+            });
+            chart.ValueFormat = "0";
+            chart.DataLabel = options;
+            var empty = Render(ChartLabelMode.None);
+            var labels = Render(ChartLabelMode.Label);
+            var values = Render(ChartLabelMode.Value);
+            var both = Render(ChartLabelMode.LabelAndValue);
+            Assert(Math.Sign(TextDelta(empty, labels, 0)) * Math.Sign(TextDelta(empty, labels, 1)) == -1,
+                "Low and high heatmap values use opposite text contrast");
+            Assert(!Changed(empty, labels, 2) && !Changed(empty, both, 3),
+                "The heatmap never synthesizes labels for missing text or cells");
+            Assert(Changed(empty, values, 0) && Changed(values, labels, 0)
+                && Changed(labels, both, 0) && Changed(values, both, 0) && !Changed(values, both, 2),
+                "A zero value renders, both lines fit, and a missing label leaves the formatted value");
+            options.Position = ChartLabelPosition.Left;
+            var moved = Render(ChartLabelMode.LabelAndValue);
+            Assert(!moved.SequenceEqual(both) && Changed(empty, moved, 0), "Moving the shared label redraws text inside its heatmap cell");
+            options.Position = ChartLabelPosition.Auto;
+            chart.ClearValue(ChartBase.DataLabelProperty);
+            Assert(Render(ChartLabelMode.Value).SequenceEqual(empty), "Clearing DataLabel restores the unlabeled heatmap");
+            chart.DataLabel = options;
+            chart.ValueFormat = "0.0";
+            Assert(Changed(values, Render(ChartLabelMode.Value), 0), "ValueFormat updates heatmap cell text");
+            chart.Data = chart.Data!.WithCell(0, 0, new HeatmapChartCell(0, new string('W', width)));
+            Assert(!Changed(empty, Render(ChartLabelMode.Label), 0), "An oversized label is omitted instead of spilling across cells");
+            chart.Data = new HeatmapChartData(new double?[1, width]).WithCell(0, 0, new HeatmapChartCell(7, "A"));
+            Assert(Render(ChartLabelMode.None).SequenceEqual(Render(ChartLabelMode.LabelAndValue)),
+                "Tiny cells retain their colors without labels");
+        }
+        finally
+        {
+            chart.ClearValue(ChartBase.DataLabelProperty);
+            chart.ValueFormat = format;
+            chart.Data = original;
+        }
+
+        Color[] Render(ChartLabelMode mode)
+        {
+            options.Mode = mode;
+            using (var session = target.CreateDrawingSession())
+            {
+                session.Clear(Microsoft.UI.Colors.Transparent);
+                draw.Invoke(presenter, [session]);
+            }
+
+            return target.GetPixelColors();
+        }
+
+        bool Changed(Color[] before, Color[] after, int column) => TextDelta(before, after, column) != 0;
+
+        int TextDelta(Color[] before, Color[] after, int column)
+        {
+            var strongest = 0;
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = width * column / 4; x < width * (column + 1) / 4; x++)
+                {
+                    var fill = before[y * width + x];
+                    var ink = after[y * width + x];
+                    var delta = ink.R + ink.G + ink.B - fill.R - fill.G - fill.B;
+                    if (Math.Abs(delta) > Math.Abs(strongest))
+                    {
+                        strongest = delta;
+                    }
+                }
+            }
+
+            return strongest;
+        }
     }
 
     private static void VerifyOpenHeatmapReadoutRefreshes(object presenter)
@@ -2203,9 +2677,178 @@ internal static class PackageSmokeTests
         }
     }
 
-    private static void VerifySankeyGallery(SankeyChart chart)
+    private static void VerifySankeyLinkFills(Control[] controls, SankeyChart chart, Canvas plot)
     {
+        var defaults = new SankeyChart();
+        Assert(defaults.NodeLabelPlacement == SankeyNodeLabelPlacement.OutsidePlot
+            && defaults.LinkFillMode == SankeyLinkFillMode.Source && defaults.LinkOpacity == 0.46
+            && defaults.LinkOpacityMode == SankeyLinkOpacityMode.Uniform, "Sankey defaults preserve source fills and uniform opacity");
+        Throws<ArgumentOutOfRangeException>(() => defaults.LinkOpacity = double.NaN, "Sankey rejects NaN opacity");
+        Throws<ArgumentOutOfRangeException>(() => defaults.LinkOpacity = -0.01, "Sankey rejects negative opacity");
+        Throws<ArgumentOutOfRangeException>(() => defaults.LinkOpacity = 1.01, "Sankey rejects opacity above one");
+
+        var fill = controls.OfType<ComboBox>().Single(item => item.Name == "LinkFillBox");
+        var mode = controls.OfType<ComboBox>().Single(item => item.Name == "LinkOpacityModeBox");
+        var slider = controls.OfType<Slider>().Single(item => item.Name == "LinkOpacitySlider");
+        ChartPath Ribbon(int index = 0) => plot.Children.OfType<ChartPath>().Where(path => path.Data is PathGeometry).ElementAt(index);
+        Brush Node(int index) => plot.Children.OfType<ChartPath>().Where(path => path.Data is RectangleGeometry).ElementAt(index).Fill;
+
+        Assert(chart.LinkFillMode == SankeyLinkFillMode.Gradient && chart.LinkOpacityMode == SankeyLinkOpacityMode.FadeMiddle
+            && Ribbon().Opacity == 1 && Ribbon().Fill is LinearGradientBrush { GradientStops.Count: 3 } fade
+            && fade.GradientStops[0].Color.A == 165 && fade.GradientStops[2].Color.A == 165
+            && fade.GradientStops[1].Offset == 0.5 && fade.GradientStops[1].Color.A == 63,
+            "The Gallery starts with a visible step from each node and a lighter center");
+        var endpoint = controls.OfType<Slider>().Single(item => item.Name == "EndpointSlider");
+        endpoint.Value = 1;
+        Throws<ArgumentOutOfRangeException>(() => defaults.LinkEndpointOpacity = double.NaN, "Reject NaN endpoint opacity");
+        slider.Value = 0;
+        Assert(Ribbon().Fill is LinearGradientBrush clear && clear.GradientStops[1].Color.A == 0
+            && clear.GradientStops[0].Color.A == 255, "Zero middle opacity preserves the attachment colors");
+        mode.SelectedIndex = 0;
+        slider.Value = 0.25;
+        Assert(Ribbon().Opacity == 0.25 && Ribbon().Fill is LinearGradientBrush { GradientStops.Count: 2 },
+            "Uniform opacity applies once to the whole gradient");
+        fill.SelectedIndex = 1;
+        Assert(ReferenceEquals(Ribbon().Fill, Node(3)), "Target fills reuse the destination node brush");
+        fill.SelectedIndex = 0;
+        ChartPalette.SetColors(chart, ChartPalette.Sunset);
+        Assert(Node(0) is LinearGradientBrush && ReferenceEquals(Ribbon().Fill, Node(0)),
+            "Sunset Sankey links share the source node gradient");
+        fill.SelectedIndex = 2;
+        Assert(Ribbon().Fill is LinearGradientBrush gradient
+            && gradient.GradientStops[0].Color == ((LinearGradientBrush)Node(0)).GradientStops[1].Color
+            && gradient.GradientStops[1].Color == ((LinearGradientBrush)Node(3)).GradientStops[0].Color,
+            "Gradient links use the facing edges of horizontal palette gradients");
+        ChartPalette.SetColors(chart, null);
+
+        var original = chart.Data;
+        var red = Color.FromArgb(200, 200, 0, 0);
+        var green = Color.FromArgb(200, 0, 200, 0);
+        var blue = Color.FromArgb(200, 0, 0, 200);
+        var vertical = ChartBrush.LinearGradient([new(0, red), new(0.5, green), new(1, blue)]) with { Opacity = 0.5 };
+        var custom = new SolidColorBrush(blue) { Opacity = 0.5 };
+        chart.Data = new SankeyChartData(
+            [new("a", "A") { Fill = vertical }, new("b", "B", custom), new("c", "C") { Fill = vertical }],
+            [new("a", "b", 1), new("a", "c", 1)]);
+        Assert(Ribbon().Fill is LinearGradientBrush upper && Ribbon(1).Fill is LinearGradientBrush lower
+            && upper.GradientStops[0].Color == Color.FromArgb(100, 100, 100, 0)
+            && lower.GradientStops[0].Color == Color.FromArgb(100, 0, 100, 100)
+            && upper.GradientStops[1].Color == Color.FromArgb(100, 0, 0, 200)
+            && lower.GradientStops[1].Color == Color.FromArgb(100, 0, 200, 0),
+            "Each ribbon samples the midpoint of its own vertical contact and retains brush alpha");
+        var image = new ImageBrush();
+        chart.Data = new SankeyChartData(
+            [new("a", "A", custom), new("b", "B", image)],
+            [new("a", "b", 1), new("a", "b", 1, image), new("a", "b", 1, image) { Fill = ChartBrush.Solid(red) }]);
+        Assert(ReferenceEquals(Ribbon().Fill, custom) && ReferenceEquals(Ribbon(1).Fill, image)
+            && Ribbon(2).Fill is SolidColorBrush paint && paint.Color == red,
+            "Unavailable endpoint colors fall back to source and explicit link paints take priority");
+        mode.SelectedIndex = 1;
+        Assert(Ribbon().Fill is LinearGradientBrush { Opacity: 0.5 } solidFade
+            && solidFade.GradientStops[1].Color.A == 50 && custom.Color == blue && custom.Opacity == 0.5
+            && ReferenceEquals(Ribbon(1).Fill, image) && Ribbon(1).Opacity == 0.25,
+            "Fading preserves the original brush and keeps unsupported fills at uniform opacity");
+        var accent = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0), EndPoint = new Point(1, 0),
+            GradientStops = { new GradientStop { Offset = 0.25, Color = red }, new GradientStop { Offset = 0.75, Color = blue } },
+        };
+        chart.Data = new SankeyChartData([new("a", "A"), new("b", "B")], [new("a", "b", 1, accent)]);
+        Assert(Ribbon().Fill is LinearGradientBrush { GradientStops.Count: 5 } multi
+            && multi.GradientStops[0].Color == red && multi.GradientStops[4].Color == blue
+            && multi.GradientStops[1].Color.A == 125 && multi.GradientStops[2].Color == Color.FromArgb(50, 100, 0, 100)
+            && accent.GradientStops.Count == 2 && accent.GradientStops[0].Color == red,
+            "An explicit gradient keeps its interior color stops and gains independent opacity anchors");
+        slider.Value = 1;
+        Assert(ReferenceEquals(Ribbon().Fill, accent) && Ribbon().Opacity == 1, "Full opacity preserves the supplied brush");
+        mode.SelectedIndex = 0;
+        chart.SetValue(SankeyChart.LinkOpacityProperty, double.NaN);
+        Assert(Math.Abs(Ribbon().Opacity - 0.46) < 0.0001, "A nonfinite bound opacity falls back to the default");
+        mode.SelectedIndex = 1;
+        chart.Data = original;
+        slider.Value = 0.25;
+        endpoint.Value = 0.65;
+    }
+
+    private static void VerifySankeyGallery(Control[] controls)
+    {
+        ComboBox SelectionUnitBox(SankeyChart sample)
+        {
+            var options = controls.OfType<ChartSampleOptions>().Single(item => item.Target == sample);
+            return (ComboBox)options.FindName("SelectionUnitBox");
+        }
+
+        foreach (var sample in controls.OfType<SankeyChart>())
+        {
+            var picker = SelectionUnitBox(sample);
+            var expected = sample.Name == "EnergyChart" ? ChartSelectionUnit.Series : ChartSelectionUnit.DataPoint;
+            Assert(picker.Visibility == Visibility.Visible && picker.IsEnabled && picker.Items.Count == 2
+                && picker.SelectedIndex == (int)expected && sample.SelectionUnit == expected && ChartSelection.GetUnit(sample) == expected,
+                $"{sample.Name} offers both selection units (expected {expected}, chart {sample.SelectionUnit}, picker {picker.SelectedIndex})");
+        }
+
+        var chart = controls.OfType<SankeyChart>().Single(item => item.Name == "Diagram");
+        Assert(chart.ReadLocalValue(ChartBase.SelectionUnitProperty) == DependencyProperty.UnsetValue,
+            "The acquisition sample uses the Sankey style's DataPoint default");
+        chart.SelectionUnit = ChartSelectionUnit.Series;
+        Assert(ChartSelection.GetUnit(chart) == ChartSelectionUnit.Series, "An explicit source selection overrides the Sankey style");
+        chart.ClearValue(ChartBase.SelectionUnitProperty);
+        Assert(chart.SelectionUnit == ChartSelectionUnit.DataPoint && ChartSelection.GetUnit(chart) == ChartSelectionUnit.DataPoint,
+            "Clearing a local selection unit restores the Sankey default for both APIs");
+        ChartSelection.SetUnit(chart, ChartSelectionUnit.Series);
+        Assert(chart.SelectionUnit == ChartSelectionUnit.Series, "The attached selection unit still enables source selection");
+        chart.ClearValue(ChartSelection.UnitProperty);
+        Assert(chart.SelectionUnit == ChartSelectionUnit.DataPoint && ChartSelection.GetUnit(chart) == ChartSelectionUnit.DataPoint,
+            "Clearing the attached selection unit also restores individual ribbon selection");
+
+        var options = controls.OfType<ChartSampleOptions>().Single(item => item.Target == chart);
+        var mode = (ComboBox)options.FindName("SelectionModeBox");
+        var effect = (ComboBox)options.FindName("SelectionEffectBox");
+        var outline = (ToggleSwitch)options.FindName("SelectionOutlineSwitch");
+        mode.SelectedIndex = 0;
+        Assert(chart.SelectionUnit == ChartSelectionUnit.DataPoint && !SelectionUnitBox(chart).IsEnabled,
+            "Disabling selection preserves the configured Sankey unit");
+        mode.SelectedIndex = 1;
+        Assert(chart.SelectionUnit == ChartSelectionUnit.DataPoint && effect.Visibility == Visibility.Visible
+            && effect.IsEnabled && outline.IsOn == ((chart.SelectionEffect & ChartSelectionEffect.Outline) != 0),
+            "Re-enabling node and link selection exposes separate effect and outline controls");
+        outline.IsOn = !outline.IsOn;
+        outline.IsOn = !outline.IsOn;
+        Assert(chart.SelectionEffect == ChartSelectionEffect.EmphasizeAndDimOthers,
+            "Toggling a Sankey outline preserves the dimming effect");
+        outline.IsOn = true;
+        effect.SelectedIndex = (int)ChartSelectionEffect.DimOthers;
+        Assert(chart.SelectionEffect == (ChartSelectionEffect.DimOthers | ChartSelectionEffect.Outline),
+            "Changing a Sankey effect preserves the outline flag");
+        outline.IsOn = false;
+        Assert(chart.SelectionEffect == ChartSelectionEffect.DimOthers, "The Sankey point effect picker controls dimming");
+        effect.SelectedIndex = (int)ChartSelectionEffect.EmphasizeAndDimOthers;
+
+        var nodeSwitch = controls.OfType<ToggleSwitch>().Single(item => item.Name == "LabelsSwitch");
+        var linkSwitch = controls.OfType<ToggleSwitch>().Single(item => item.Name == "LinkLabelsSwitch");
         var plot = Descendants(chart).OfType<Canvas>().Single(canvas => canvas.Name == "PART_Plot");
+        var card = controls.OfType<ExampleCard>().Single(item => item.Name == "FlowExample");
+        var details = Descendants(card).OfType<TextBlock>().Single(item => item.Name == "RouteDetails");
+        var fill = controls.OfType<ComboBox>().Single(item => item.Name == "LinkFillBox");
+        double FillTop() => fill.TransformToVisual(card).TransformPoint(default).Y;
+        var initial = (card.ActualHeight, Plot: plot.ActualHeight, Top: FillTop(), details.Text);
+        void VerifyStableLayout()
+        {
+            card.UpdateLayout();
+            Assert(Near(card.ActualHeight, initial.ActualHeight) && Near(plot.ActualHeight, initial.Plot) && Near(FillTop(), initial.Top),
+                $"Sankey selection keeps the card, plot and controls stable (plot {initial.Plot} to {plot.ActualHeight})");
+        }
+
+        Assert(chart.TrySelectNode("product") && details.Text.Contains("Browse only", StringComparison.Ordinal),
+            "Selecting the product page lists its three routes");
+        VerifyStableLayout();
+        Assert(chart.TrySelectLink("search", "product") && details.Text.Contains("490", StringComparison.Ordinal),
+            "Selecting a ribbon replaces the route list with its share");
+        VerifyStableLayout();
+        chart.ClearSelection();
+        VerifyStableLayout();
+        Assert(details.Text == initial.Text, "Clearing Sankey selection restores the prompt");
+
         var shapes = plot.Children.OfType<ChartPath>().ToArray();
         var nodes = shapes.Select(shape => shape.Data).OfType<RectangleGeometry>().ToArray();
         var ribbons = shapes.Select(shape => shape.Data).OfType<PathGeometry>().ToArray();
@@ -2223,21 +2866,275 @@ internal static class PackageSmokeTests
             && ReadChartContext(chart, mid) is [{ Label: "Search to Product page", Value: 490, Item: SankeyChartLink }],
             "Sankey inspection resolves both a node total and the weighted link under its ribbon");
 
-        ChartPalette.SetColors(chart, ChartPalette.Sunset);
-        var gradients = plot.Children.OfType<ChartPath>().ToArray();
-        Assert(
-            gradients.Length == shapes.Length && gradients.All(shape => shape.Fill is LinearGradientBrush)
-            && ReferenceEquals(gradients.First(path => path.Data is RectangleGeometry).Fill, gradients[0].Fill),
-            "Sunset Sankey links share the source node gradient");
-        ChartPalette.SetColors(chart, null);
+        var inside = controls.OfType<ComboBox>().Single(item => item.Name == "PlacementBox");
+        var search = plot.Children.OfType<TextBlock>().Single(label => label.Text == "Search");
+        var trial = plot.Children.OfType<TextBlock>().Single(label => label.Text == "Trial");
+        var destination = nodes[5].Rect;
+        Assert(chart.NodeLabelPlacement == SankeyNodeLabelPlacement.BetweenNodes && node.Left <= 4 && destination.Right >= plot.ActualWidth - 4
+            && Canvas.GetLeft(search) > node.Right && Canvas.GetLeft(search) + search.DesiredSize.Width < nodes[3].Rect.Left
+            && Canvas.GetLeft(trial) > nodes[3].Rect.Right && Canvas.GetLeft(trial) + trial.DesiredSize.Width < destination.Left,
+            "Inside node labels face the flows and leave both outer columns at the plot edges");
+        inside.SelectedIndex = 0;
+        var outside = plot.Children.OfType<ChartPath>().Select(path => path.Data).OfType<RectangleGeometry>().ToArray();
+        search = plot.Children.OfType<TextBlock>().Single(label => label.Text == "Search");
+        trial = plot.Children.OfType<TextBlock>().Single(label => label.Text == "Trial");
+        Assert(chart.NodeLabelPlacement == SankeyNodeLabelPlacement.OutsidePlot && outside[0].Rect.Left > node.Left
+            && outside[5].Rect.Right < destination.Right
+            && Canvas.GetLeft(search) + search.DesiredSize.Width < outside[0].Rect.Left
+            && Canvas.GetLeft(trial) > outside[5].Rect.Right, "Switching back to outside labels restores the margins");
+        inside.SelectedIndex = 2;
+        var wide = plot.Children.OfType<ChartPath>().Select(path => path.Data).OfType<RectangleGeometry>().First().Rect;
+        search = plot.Children.OfType<TextBlock>().Single(label => label.Text == "Search");
+        Assert(chart.NodeLabelPlacement == SankeyNodeLabelPlacement.InNode && Canvas.GetLeft(search) >= wide.Left
+            && Canvas.GetLeft(search) + search.DesiredSize.Width <= wide.Right, "In-node labels fit inside the rectangle");
+        chart.Appearance = new ChartAppearance { FillMode = ChartFillMode.OutlineOnly };
+        search = plot.Children.OfType<TextBlock>().Single(label => label.Text == "Search");
+        Assert(ReferenceEquals(search.Foreground, chart.Foreground)
+            && plot.Children.OfType<ChartPath>().First(path => path.Data is RectangleGeometry).Fill is null,
+            "In-node contrast honors a hollow appearance even on a filled chart");
+        chart.Appearance = null;
+        controls.OfType<Slider>().Single(item => item.Name == "NodeWidthSlider").Value = 16;
+        Assert(!plot.Children.OfType<TextBlock>().Any(label => label.Text == "Search"), "Narrow nodes omit oversized captions");
+        inside.SelectedIndex = 1;
+        VerifySankeyLinkFills(controls, chart, plot);
+        Assert(chart.TrySelectLink("search", "product")
+            && chart.SelectedPoint is { Kind: ChartDataPointKind.SankeyLink, SourceKey: "search", TargetKey: "product", Context.Value: 490 }
+            && chart.SelectedIndex == -1, "Exact link selection does not select the whole source");
+        var paths = plot.Children.OfType<ChartPath>().Where(path => path.Data is PathGeometry).ToArray();
+        var ends = plot.Children.OfType<ChartPath>().Where(path => path.Data is RectangleGeometry).ToArray();
+        Assert(paths[0].Opacity > paths[1].Opacity && paths[0].Stroke is not null
+            && ends[0].Opacity == 1 && ends[3].Opacity == 1 && ends[1].Opacity < 1
+            && paths[0].Fill is LinearGradientBrush selected && selected.GradientStops[0].Color.A == 165,
+            "Selection distinguishes links with the same source and retains the fade and both endpoints");
+        chart.ClearSelection();
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var presenter = typeof(SankeyChart).GetField("_presenter", flags)!.GetValue(chart)!;
+        var inspector = presenter.GetType().GetField("_inspector", flags)!.GetValue(presenter)!;
+        var series = inspector.GetType().GetField("_series", flags)!.GetValue(inspector)!;
+        var hit = (int)presenter.GetType().GetMethod("HitTest", flags)!.Invoke(presenter, [mid])!;
+        series.GetType().GetMethod("Tap")!.Invoke(series, [hit, mid]);
+        Assert(chart.SelectedPoint?.Context.Item is SankeyChartLink { Value: 490 }, "Tapping a ribbon selects that flow");
+        series.GetType().GetMethod("TogglePoint")!.Invoke(series, [1, null]);
+        Assert(chart.SelectedPoint?.Context.Item is SankeyChartLink { Value: 150 }, "Keyboard selection uses the focused ribbon");
+        chart.ClearSelection();
+        var units = SelectionUnitBox(chart);
+        units.SelectedIndex = (int)ChartSelectionUnit.Series;
+        series.GetType().GetMethod("Tap")!.Invoke(series, [hit, mid]);
+        Assert(chart.SelectionUnit == ChartSelectionUnit.Series && chart.SelectedIndex == 0 && chart.SelectedPoint is null
+            && details.Text.Contains("Pricing page", StringComparison.Ordinal) && details.Text.Contains("Product page", StringComparison.Ordinal),
+            "Source selection in the sidebar shows all routes from the tapped ribbon's source");
+        units.SelectedIndex = (int)ChartSelectionUnit.DataPoint;
+        series.GetType().GetMethod("Tap")!.Invoke(series, [hit, mid]);
+        Assert(chart.SelectionUnit == ChartSelectionUnit.DataPoint && chart.SelectedPoint?.Context.Item is SankeyChartLink { Value: 490 }
+            && details.Text.Contains("490", StringComparison.Ordinal) && !details.Text.Contains("Pricing page", StringComparison.Ordinal),
+            "Switching back to DataPoint selects only the tapped ribbon and shows its share");
+        chart.ClearSelection();
+
+        bool Has(string text) => plot.Children.OfType<TextBlock>().Any(item => item.Text == text);
+        Assert(Has("Search") && !Has("490"), "The Sankey chart starts with node names only");
+        linkSwitch.IsOn = true;
+        Assert(Has("Search") && Has("490"), "Link values can be enabled alongside node names");
+        nodeSwitch.IsOn = false;
+        Assert(!Has("Search") && Has("490"), "Disabling node labels keeps link values");
+        linkSwitch.IsOn = false;
+        Assert(!plot.Children.OfType<TextBlock>().Any(), "Disabling both Sankey label settings leaves the flows");
+        nodeSwitch.IsOn = true;
+
+        var originalNodes = chart.NodeLabel;
+        var originalLinks = chart.LinkLabel;
+        var shared = new ChartLabel { ValueFormat = "0' units'" };
+        chart.NodeLabel = chart.LinkLabel = shared;
+        Assert(Has("640 units") && Has("490 units"), "Nodes and links accept a shared label and numeric format");
+        chart.NodeLabel = originalNodes;
+        shared.Mode = ChartLabelMode.None;
+        Assert(Has("Search") && !Has("490 units"), "Replacing one label keeps the remaining shared label live");
+        chart.LinkLabel = originalLinks;
 
         SankeyChartNode[] keys = [new("a", "A"), new("b", "B")];
-        Throws<ArgumentException>(
-            () => new SankeyChartData(keys, [new("a", "b", 1), new("b", "a", 1)]), "Sankey data rejects cycles of positive links");
+        Throws<ArgumentException>(() => new SankeyChartData(keys, [new("a", "missing", 1)]), "Reject unknown link targets");
+        Throws<ArgumentException>(() => new SankeyChartData(keys, [new("a", "a", -1)]), "Reject negative self-loop values");
         var original = chart.Data;
+        chart.Data = new SankeyChartData([new("a", "A"), new("b", "B"), new("c", "C")],
+            [new("a", "b", 25), new("b", "c", 25)]);
+        linkSwitch.IsOn = true;
+        Assert(Has("B") && plot.Children.OfType<TextBlock>().Count(label => label.Text == "25") == 2,
+            "A short node caption leaves the unused column width available for both centered link values");
+        linkSwitch.IsOn = false;
+        SankeyChartLink firstLink = new("a", "b", 25) { Key = "one" };
+        SankeyChartLink second = new("a", "b", 15) { Key = "two" };
+        Throws<ArgumentException>(() => new SankeyChartData(keys, [firstLink, firstLink]), "Reject duplicate link keys");
+        chart.Data = new SankeyChartData(keys, [firstLink, second]);
+        Assert(!chart.TrySelectLink("a", "b") && chart.TrySelectLink("two") && chart.SelectedPoint?.Index == 1,
+            "Parallel flows require an unambiguous key");
+        chart.Data = new SankeyChartData(keys, [second, firstLink]);
+        Assert(chart.SelectedPoint is { Kind: ChartDataPointKind.SankeyLink, Index: 0, SourceKey: "a", TargetKey: "b" }
+            && ReferenceEquals(chart.SelectedPoint.Context.Item, second), "Flow selection survives reordering");
+        Assert(chart.TrySelectNode("b") && chart.SelectedPoint is { Kind: ChartDataPointKind.SankeyNode, Key: "b", SourceKey: null, TargetKey: null }, "Select the target node alone");
         chart.Data = new SankeyChartData(keys, [new("a", "b", 0)]);
+        Assert(chart.SelectedPoint is null && !chart.TrySelectLink("a", "b"), "Zero links have no selection target");
         Assert(!plot.Children.OfType<ChartPath>().Any(), "A Sankey snapshot with no active flows clears the plot");
         chart.Data = original;
+    }
+
+    private static async Task VerifySankeyFeedbackAsync(Control[] controls)
+    {
+        VerifyEmbeddedExample(controls, "Feedback");
+        var chart = controls.OfType<SankeyChart>().Single(item => item.Name == "FeedbackChart");
+        var plot = Descendants(chart).OfType<Canvas>().Single(item => item.Name == "PART_Plot");
+        var placement = controls.OfType<ComboBox>().Single(item => item.Name == "FeedbackPlacementBox");
+        var returned = controls.OfType<Slider>().Single(item => item.Name == "ReturnedSlider");
+        ChartPath[] Loops() => plot.Children.OfType<ChartPath>().Where(path =>
+            path.Data is PathGeometry geometry && geometry.Figures[0].Segments[0] is PolyLineSegment).ToArray();
+
+        Point Midpoint(ChartPath path, bool above)
+        {
+            var figure = ((PathGeometry)path.Data).Figures.Single();
+            var points = ((PolyLineSegment)figure.Segments.Single()).Points;
+            var half = Math.Abs(points[^1].Y - figure.StartPoint.Y) / 2;
+            Assert(half > 0 && points.All(p => p.X >= 0 && p.X <= plot.ActualWidth && p.Y >= 0 && p.Y <= plot.ActualHeight),
+                "The full return ribbon fits inside the plot");
+            return new Point((points.Min(p => p.X) + points.Max(p => p.X)) / 2,
+                above ? points.Min(p => p.Y) + half : points.Max(p => p.Y) - half);
+        }
+
+        Assert(new SankeyChart().FeedbackLinkPlacement == SankeyFeedbackLinkPlacement.Auto
+            && chart.FeedbackLinkPlacement == SankeyFeedbackLinkPlacement.Auto,
+            "The review sample starts with the default automatic return placement");
+        var paths = Loops();
+        Assert(paths.Length == 2 && plot.Children.OfType<ChartPath>().Count(path => path.Data is PathGeometry) == 4,
+            "Two ordinary links, one return and a self-loop share the review plot");
+        var edits = Midpoint(paths[0], false);
+        var recheck = Midpoint(paths[1], true);
+        var review = plot.Children.OfType<ChartPath>().Select(path => path.Data).OfType<RectangleGeometry>().ElementAt(1).Rect;
+        Assert(edits.Y > review.Bottom && recheck.Y < review.Top
+            && ReadChartPoints(chart, edits) is [{ Kind: ChartDataPointKind.SankeyLink, Key: "edits", SourceKey: not null, TargetKey: not null,
+                Context: { Value: 20, Item: SankeyChartLink { Key: "edits", Direction: SankeyLinkDirection.Return } } }]
+            && ReadChartContext(chart, recheck) is [{ Value: 8, Item: SankeyChartLink { Key: "recheck" } }]
+            && ReadChartContext(chart, new Point(recheck.X, review.Top - 2)) is not { Length: > 0 },
+            "Inspection hits each return lane but ignores the open space inside a loop");
+        Assert(ReadChartContext(chart, new Point(review.Left + 1, review.Top + 1)) is [{ Value: 108, Item: SankeyChartNode }],
+            "A self-loop contributes once to each side of the node");
+        var options = controls.OfType<ChartSampleOptions>().Single(item => item.Target == chart);
+        var palette = (ComboBox)options.FindName("PaletteBox");
+        var sorbet = chart.Palette!;
+        var source = sorbet.GetColor(1, chart.ActualTheme);
+        var target = sorbet.GetColor(0, chart.ActualTheme);
+        static bool SameRgb(Color a, Color b) => a.R == b.R && a.G == b.G && a.B == b.B;
+        Assert(paths[0].Fill is LinearGradientBrush { GradientStops.Count: 3 } paint
+            && paint.StartPoint.X > paint.EndPoint.X && SameRgb(paint.GradientStops[0].Color, source)
+            && SameRgb(paint.GradientStops[2].Color, target) && paint.GradientStops[1].Color.A < paint.GradientStops[0].Color.A,
+            "The return gradient runs from the right source to the left target and fades in the middle");
+        var card = controls.OfType<ExampleCard>().Single(item => item.Name == "FeedbackExample");
+        var button = (Button)card.FindName("OptionsButton");
+        button.Flyout.ShowAt(button);
+        try
+        {
+            await WaitForAsync(() => options.IsLoaded);
+            Assert(palette.SelectedItem is "Sorbet", "The loopback palette is selected when the options open");
+            palette.SelectedIndex = 0;
+            Assert(chart.Palette is null && Loops()[0].Fill is LinearGradientBrush changed
+                && !SameRgb(changed.GradientStops[0].Color, source), "Changing the palette recolors return ribbons");
+            palette.SelectedItem = "Sorbet";
+            Assert(chart.Palette == sorbet && Loops()[0].Fill is LinearGradientBrush reset
+                && SameRgb(reset.GradientStops[0].Color, source), "The picker restores the sample palette for the current theme");
+        }
+        finally
+        {
+            button.Flyout.Hide();
+        }
+
+        Assert(chart.TrySelectLink("edits") && chart.SelectedPoint?.Index == 2 && Loops()[0].Stroke is not null,
+            "Selection keeps the original return link index");
+        foreach (var side in new[] { SankeyFeedbackLinkPlacement.Above, SankeyFeedbackLinkPlacement.Below })
+        {
+            placement.SelectedIndex = (int)side;
+            paths = Loops();
+            var first = Midpoint(paths[0], side == SankeyFeedbackLinkPlacement.Above);
+            var second = Midpoint(paths[1], side == SankeyFeedbackLinkPlacement.Above);
+            Assert(chart.FeedbackLinkPlacement == side && chart.SelectedPoint?.Key == "edits"
+                && ReadChartContext(chart, first) is [{ Item: SankeyChartLink { Key: "edits" } }]
+                && ReadChartContext(chart, second) is [{ Item: SankeyChartLink { Key: "recheck" } }],
+                $"Moving both feedback ribbons {side} preserves selection and distinct hit targets");
+        }
+
+        returned.Value = 30;
+        await WaitForAsync(() => chart.SelectedPoint?.Context.Value == 30);
+        Assert(chart.SelectedPoint?.Key == "edits", "A bound edit count updates the selected return");
+        const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+        var presenter = typeof(SankeyChart).GetField("_presenter", fields)!.GetValue(chart)!;
+        var inspector = presenter.GetType().GetField("_inspector", fields)!.GetValue(presenter)!;
+        var focus = inspector.GetType().GetMethod("TrySelectFromKeyboard", fields)!;
+        int FocusedIndex() => (int)inspector.GetType().GetProperty("FocusedIndex")!.GetValue(inspector)!;
+        focus.Invoke(inspector, [3]);
+        returned.Value = 0;
+        await WaitForAsync(() => Loops().Length == 1);
+        Assert(FocusedIndex() == 2, "Keyboard inspection follows the recheck as an earlier ribbon disappears");
+        Assert(chart.SelectedPoint is null && !chart.TrySelectLink("edits"),
+            "A zero return clears its selection and frees its lane");
+        returned.Value = 20;
+        await WaitForAsync(() => Loops().Length == 2);
+        Assert(FocusedIndex() == 3, "Restoring the earlier return preserves keyboard focus on the self-loop");
+        focus.Invoke(inspector, [2]);
+        returned.Value = 0;
+        await WaitForAsync(() => Loops().Length == 1);
+        Assert(FocusedIndex() == -1, "Removing a focused ribbon cannot transfer Enter to another flow");
+        returned.Value = 20;
+        await WaitForAsync(() => Loops().Length == 2);
+        placement.SelectedIndex = 0;
+        Assert(chart.TrySelectLink("edits") && chart.SelectedPoint?.Context.Value == 20,
+            "A bound link becomes a selectable return again when its value becomes positive");
+
+        SankeyChartNode[] nodes = [new("a", "A"), new("b", "B"), new("c", "C")];
+        chart.Data = new SankeyChartData(nodes, [new("a", "a", 5)]);
+        chart.NodeLabelPlacement = SankeyNodeLabelPlacement.BetweenNodes;
+        Assert(Loops().Length == 1 && chart.TrySelectLink("a", "a")
+            && ReadChartContext(chart, Midpoint(Loops()[0], true)) is [{ Value: 5 }],
+            "A snapshot containing only a self-loop renders a selectable return in one column");
+        placement.SelectedIndex = (int)SankeyFeedbackLinkPlacement.Below;
+        Assert(Midpoint(Loops()[0], false).Y > plot.ActualHeight / 2 && chart.SelectedPoint?.Context.Value == 5,
+            "Changing return placement moves the selected self-loop below the node without replacing the snapshot");
+        chart.Data = new SankeyChartData(nodes, [
+            new("a", "b", 50), new("b", "c", 30), new("c", "a", 0),
+            new("c", "a", 10) { Key = "one" }, new("c", "a", 20) { Key = "two" }]);
+        Assert(Loops().Length == 2 && !chart.TrySelectLink("c", "a") && chart.TrySelectLink("two")
+            && chart.SelectedPoint?.Index == 4, "Parallel long returns retain input indices across omitted zeros");
+        chart.Data = new SankeyChartData(nodes, [new("c", "a", 10), new("a", "b", 10), new("b", "c", 0)]);
+        Assert(Loops().Length == 0 && chart.TrySelectLink("c", "a"),
+            "A zero link does not close a cycle and a later source can still have a forward link");
+        var back = new SankeyChartLink("a", "b", 7) { Key = "back", Direction = SankeyLinkDirection.Return };
+        var forward = new SankeyChartLink("b", "a", 19) { Direction = SankeyLinkDirection.Forward };
+        foreach (var order in new[] { nodes, nodes.Reverse().ToArray() })
+        {
+            chart.Data = new SankeyChartData(order, [back, forward with { Direction = SankeyLinkDirection.Auto }]);
+            Assert(Loops().Length == 1 && ReadChartContext(chart, Midpoint(Loops()[0], false)) is [{ Value: 7 }]
+                && chart.TrySelectLink("back") && chart.SelectedPoint?.Index == 0,
+                "A forced return survives reordering and retains its original link identity");
+            chart.Data = new SankeyChartData(order, [back with { Direction = SankeyLinkDirection.Auto }, forward]);
+            Assert(Loops().Length == 1 && ReadChartContext(chart, Midpoint(Loops()[0], false)) is [{ Value: 7 }],
+                "A forced forward link moves the automatic return to the opposite edge");
+        }
+
+        chart.Data = new SankeyChartData(nodes,
+            [back with { Direction = SankeyLinkDirection.Auto }, new("a", "c", 5), forward]);
+        Assert(Loops().Length == 1 && ReadChartContext(chart, Midpoint(Loops()[0], false)) is [{ Value: 7 }]
+            && plot.Children.OfType<ChartPath>().Select(path => path.Data).OfType<RectangleGeometry>()
+                .Select(rect => rect.Rect.Left).Distinct().Count() == 3,
+            "Forcing a forward link in a cycle keeps the unrelated outgoing branch in the next column");
+        chart.Data = new SankeyChartData(nodes, [back, forward with { Value = 0 }]);
+        Assert(Loops().Length == 1 && ReadChartContext(chart, Midpoint(Loops()[0], false)) is [{ Value: 7 }],
+            "A standalone return lays out its target before its source");
+        Throws<ArgumentException>(() => new SankeyChartData(nodes, [back, forward with { Direction = SankeyLinkDirection.Return }]),
+            "Conflicting explicit directions are rejected");
+        Throws<ArgumentException>(() => new SankeyChartData(nodes, [forward with { TargetKey = "b" }]),
+            "A positive self-loop cannot be forced forward");
+        Throws<ArgumentException>(() => new SankeyChartData(nodes, [back with { Direction = (SankeyLinkDirection)99 }]),
+            "Unknown directions are rejected");
+        chart.Data = new SankeyChartData(nodes, [back with { TargetKey = "a" }, forward with { TargetKey = "b", Value = 0 }]);
+        Assert(Loops().Length == 1, "A self-return is valid and zero links impose no column constraints");
+        placement.SelectedIndex = 0;
+        chart.NodeLabelPlacement = SankeyNodeLabelPlacement.InNode;
+        chart.Data = null;
+        Assert(Loops().Length == 2 && chart.TrySelectLink("recheck"), "Clearing Data restores the inline returns");
     }
 
     private static void VerifyFunnelGallery(Control[] controls)
@@ -2251,6 +3148,11 @@ internal static class PackageSmokeTests
         Assert(
             stages.Length == 5 && plot.Children.OfType<TextBlock>().Any(label => label.Text == "Paid"),
             "The funnel renders all five stages with their labels");
+        var switchLabels = controls.OfType<ToggleSwitch>().Single(item => item.Name == "LabelsSwitch");
+        switchLabels.IsOn = false;
+        Assert(!plot.Children.OfType<TextBlock>().Any(), "Funnel label mode None hides both side columns");
+        switchLabels.IsOn = true;
+        Assert(plot.Children.OfType<TextBlock>().Count() == 10, "Automatic funnel labels keep names and values separate");
         var top = ((PathGeometry)stages[0].Data).Figures.Single();
         Assert(
             top.Segments.OfType<QuadraticBezierSegment>().Count() == 4 && top.Segments.OfType<BezierSegment>().Count() == 1,
@@ -2288,7 +3190,7 @@ internal static class PackageSmokeTests
             "Centered stages ease both edges around their shared midpoint");
         taper.IsOn = false;
         top = ((PathGeometry)plot.Children.OfType<ChartPath>().First().Data).Figures.Single();
-        Assert(!chart.IsTapered && top.Segments.All(segment => segment is LineSegment), "The gallery toggle produces rectangular bands");
+        Assert(chart.StageShape == FunnelStageShape.Rectangle && top.Segments.All(segment => segment is LineSegment), "The gallery toggle produces rectangular bands");
         radius.Value = originalRadius;
         top = ((PathGeometry)plot.Children.OfType<ChartPath>().First().Data).Figures.Single();
         Assert(
@@ -2308,6 +3210,14 @@ internal static class PackageSmokeTests
             && stops.Length == 5
             && ribbons.All(ribbon => ribbon.Figures.Single().Segments.OfType<BezierSegment>().Count() == 8),
             "Cohort data sums stage totals and draws three continuous ribbons across five stages");
+        flow.DataLabel = new ChartLabel { Mode = ChartLabelMode.Label };
+        Assert(flowPlot.Children.OfType<TextBlock>().Count() == 5 && flowPlot.Children.OfType<TextBlock>().Any(label => label.Text == "Closed"),
+            "The flow presentation can show a single row of stage names");
+        flow.DataLabel.Mode = ChartLabelMode.Value;
+        flow.DataLabel.ValueFormat = "0' tickets'";
+        Assert(flowPlot.Children.OfType<TextBlock>().Any(label => label.Text == "774 tickets"),
+            "Automatic flow captions support value-only mode and label formatting");
+        flow.ClearValue(ChartBase.DataLabelProperty);
         var closed = stops[^1].Rect;
         Assert(
             ReadChartContext(flow, new Point(closed.Left + closed.Width / 2, closed.Top + closed.Height / 2)) is
@@ -2366,6 +3276,45 @@ internal static class PackageSmokeTests
             () => new HierarchyChartNode(
                 "overflow", "Overflow", new HierarchyChartNode("first", "First", double.MaxValue),
                 new HierarchyChartNode("second", "Second", double.MaxValue)), "Hierarchy branch totals must be finite");
+    }
+
+    private static async Task VerifyHierarchyLabelContrastAsync(Grid host)
+    {
+        var leaf = new HierarchyChartNode("leaf", "Leaf", 8);
+        var branch = new HierarchyChartNode("branch", "Branch", leaf);
+        var data = new HierarchyChartData(new HierarchyChartNode("root", "Root", branch));
+        var highContrast = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast;
+        var windowText = new Windows.UI.ViewManagement.UISettings().UIElementColor(Windows.UI.ViewManagement.UIElementType.WindowText);
+        foreach (var chart in new HierarchyChartBase[] { new TreemapChart { Data = data }, new IcicleChart { Data = data } })
+        {
+            chart.Width = 360;
+            chart.Height = 300;
+            chart.Foreground = new SolidColorBrush(Microsoft.UI.Colors.Red);
+            chart.DataLabel = new ChartLabel { Mode = ChartLabelMode.LabelAndValue };
+            host.Children.Add(chart);
+            try
+            {
+                await WaitForAsync(() => chart.IsLoaded && Descendants(chart).OfType<TextBlock>().Any(label => label.Text == "Leaf"));
+                var plot = Descendants(chart).OfType<Canvas>().Single(canvas => canvas.Name == "PART_Plot");
+                foreach (var (mode, color) in new[]
+                {
+                    (ChartLabelContrastMode.Light, Microsoft.UI.Colors.White),
+                    (ChartLabelContrastMode.Dark, Microsoft.UI.Colors.Black),
+                    (ChartLabelContrastMode.Foreground, Microsoft.UI.Colors.Red),
+                })
+                {
+                    chart.DataLabel.ContrastMode = mode;
+                    var labels = Descendants(plot).OfType<TextBlock>().ToArray();
+                    Assert(labels.Any(label => label.Text == "Leaf") && labels.Any(label => label.Text == "Branch")
+                        && labels.All(label => label.Foreground is SolidColorBrush brush && brush.Color == (highContrast ? windowText : color)),
+                        $"{chart.GetType().Name} automatic node labels and values honor {mode} and system contrast");
+                }
+            }
+            finally
+            {
+                host.Children.Remove(chart);
+            }
+        }
     }
 
     private static void VerifyTreemapLayouts()
@@ -2444,7 +3393,8 @@ internal static class PackageSmokeTests
             new Point(packageTile.Left + packageTile.Width / 2, packageTile.Top + packageTile.Height / 2));
         Assert(
             ChartContextMenu.GetProvider(chart) is not null
-            && ReadChartContext(chart, packageCenter) is [{ Item: HierarchyChartNode { Key: "packages", IsDeferred: true }, Value: 40 }],
+            && ReadChartPoints(chart, packageCenter) is [{ Kind: ChartDataPointKind.HierarchyNode, Key: "packages",
+                Context: { Item: HierarchyChartNode { Key: "packages", IsDeferred: true }, Value: 40 } }],
             "The Treemap context menu targets the deferred node and its raw value");
         var projectFrame = Tiles()[0];
         var valueOpacity = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast ? 1 : 0.83;
@@ -2498,7 +3448,7 @@ internal static class PackageSmokeTests
             "Treemap applies custom size label opacity with full opacity in contrast themes");
 
         showValues.IsOn = false;
-        await WaitForAsync(() => !chart.ShowValueLabels);
+        await WaitForAsync(() => chart.DataLabel?.Mode == ChartLabelMode.Label);
         Assert(
             !Descendants(plot).OfType<TextBlock>().Any(label => label.Text.EndsWith(" GB", StringComparison.Ordinal))
             && Descendants(plot).OfType<TextBlock>().Any(label => label.Text == "Projects"),
@@ -2514,7 +3464,7 @@ internal static class PackageSmokeTests
             chart.TileSpacing == 2
             && chart.BranchPadding == 8
             && double.IsNaN(chart.TileCornerRadius)
-            && chart.ShowValueLabels
+            && chart.DataLabel?.Mode == ChartLabelMode.LabelAndValue
             && Math.Abs(chart.ValueLabelOpacity - 0.83) < 0.001);
 
         levels.SelectedIndex = 0;
@@ -2585,13 +3535,13 @@ internal static class PackageSmokeTests
         var plot = Descendants(chart).OfType<Canvas>().Single(canvas => canvas.Name == "PART_Plot");
         var values = controls.OfType<ToggleSwitch>().Single(item => item.Name == "ValueLabelsSwitch");
         Assert(
-            chart.ShowValueLabels && plot.Children.OfType<TextBlock>().Any(label => label.Text.EndsWith(" GB", StringComparison.Ordinal)),
+            chart.DataLabel?.Mode == ChartLabelMode.LabelAndValue && plot.Children.OfType<TextBlock>().Any(label => label.Text.EndsWith(" GB", StringComparison.Ordinal)),
             "The default icicle presentation includes value labels inside large tiles");
         var levels = controls.OfType<ComboBox>().Single(item => item.Name == "LevelsBox");
         levels.SelectedIndex = 2;
         await WaitForAsync(() => chart.MaxDepth == 3);
         values.IsOn = false;
-        await WaitForAsync(() => !chart.ShowValueLabels);
+        await WaitForAsync(() => chart.DataLabel?.Mode == ChartLabelMode.Label);
         Assert(
             plot.Children.OfType<TextBlock>().Any()
             && !plot.Children.OfType<TextBlock>().Any(label => label.Text.EndsWith(" GB", StringComparison.Ordinal)),
@@ -2810,7 +3760,7 @@ internal static class PackageSmokeTests
         var graph = new LiveAreaGraph { Interpolation = LiveGraphInterpolation.Smooth };
         if (disableMotion)
         {
-            ChartMotion.SetIsEnabled(graph, false);
+            ChartMotion.SetMode(graph, ChartAnimationMode.Never);
         }
 
         var animationsEnabled = !disableMotion && new Windows.UI.ViewManagement.UISettings().AnimationsEnabled;
@@ -2869,9 +3819,100 @@ internal static class PackageSmokeTests
         Assert(At(1150) == 77, "Zero duration still applies immediate samples at duplicate timestamps");
     }
 
+    private static async Task VerifyMarkersAsync(Control[] controls)
+    {
+        VerifyEmbeddedExample(controls, "Markers");
+        var chart = controls.OfType<LineChart>().Single(item => item.Name == "MarkersChart");
+        var slider = controls.OfType<Slider>().Single(item => item.Name == "SymbolSize");
+        var plot = GetLinePlot(chart);
+        var legend = Descendants(chart).OfType<Grid>().Single(grid => grid.Name == "PART_Legend");
+        var original = chart.Data!;
+        ChartPath[] Symbols() => plot.Children.OfType<ChartPath>().Where(path => path.Fill is not null).ToArray();
+        var symbols = Symbols();
+        Assert(symbols.Length == 28 && symbols.Count(path => path.Data is EllipseGeometry) == 7
+            && symbols.Count(path => path.Data is RectangleGeometry) == 7
+            && symbols.Count(path => path.Data is PathGeometry polygon && polygon.Figures[0].Segments.Count == 3) == 7
+            && symbols.Count(path => path.Data is PathGeometry triangle && triangle.Figures[0].Segments.Count == 2) == 7,
+            "The marker example renders four distinct shapes on the same plot");
+        Assert(Descendants(legend).OfType<ChartPath>().Count(path => path.Fill is not null) == 4,
+            "Legend symbols follow the marker shapes");
+        Assert(plot.Children.OfType<Line>().Any(line => line.StrokeThickness == 1.5 && line.StrokeDashCap == PenLineCap.Round)
+            && plot.Children.OfType<Line>().Any(line => line.StrokeDashArray is { Count: 2 } dashes && dashes[0] == 3 && dashes[1] == 2),
+            "Dotted grid lines and the dashed inspection guide use independent pens");
+        slider.Value = 16;
+        await WaitForAsync(() => Symbols().Any(path => path.Data is EllipseGeometry { RadiusX: 8 }));
+        Assert(Symbols().Any(path => path.Data is RectangleGeometry square && square.Rect.Width == 16)
+            && Symbols().All(path => path.StrokeThickness == 1.5), "Resizing markers preserves their outline pens");
+        ChartSeriesVisibility.SetVisible(chart, 1, false);
+        Assert(Symbols().Length == 21 && !Symbols().Any(path => path.Data is RectangleGeometry),
+            "Hiding the square series removes its markers");
+        ChartSeriesVisibility.SetVisible(chart, 1, true);
+        slider.Value = 12;
+        await WaitForAsync(() => chart.Data!.Series[0].Marker?.Size == original.Series[0].Marker?.Size);
+    }
+
+    private static async Task VerifyChartFillsAsync(Control[] controls)
+    {
+        VerifyEmbeddedExample(controls, "Fills");
+        var slider = controls.OfType<Slider>().Single(item => item.Name == "AreaOpacity");
+        Canvas Plot(string name) => GetLinePlot(controls.OfType<LineChart>().Single(chart => chart.Name == name + "FillChart"));
+        Brush Fill(string name) => Plot(name).Children.OfType<ChartPath>().Single(path => path.Fill is not null).Fill;
+        Brush Stroke() => Plot("Stops").Children.OfType<ChartPath>().Single(path => path.Stroke is not null).Stroke;
+        Assert(Fill("Solid") is SolidColorBrush && Fill("Linear") is LinearGradientBrush linear && linear.EndPoint == new Point(0, 1)
+            && Fill("Stops") is LinearGradientBrush custom && custom.GradientStops.Count == 4 && custom.EndPoint == new Point(1, 0)
+            && Fill("Palette") is LinearGradientBrush palette && palette.GradientStops.Count == 2,
+            "The fill sample shows solid, vertical gradient, horizontal stops and palette brushes");
+        Assert(Stroke() is LinearGradientBrush edge && edge.GradientStops.Count == 4 && edge.Opacity == 1,
+            "The pen uses the same gradient at full opacity");
+        slider.Value = 25;
+        await WaitForAsync(() => Fill("Stops").Opacity == 0.25);
+        Assert(Fill("Solid").Opacity == 0.25 && Fill("Palette").Opacity == 0.25 && Stroke().Opacity == 1,
+            "Adjusting area opacity preserves line opacity");
+        slider.Value = 65;
+    }
+
+    private static async Task VerifyLineStylesAsync(Control[] controls)
+    {
+        VerifyEmbeddedExample(controls, "Styles");
+        var chart = controls.OfType<LineChart>().Single(item => item.Name == "StylesChart");
+        var slider = controls.OfType<Slider>().Single(item => item.Name == "PenThickness");
+        var legend = Descendants(chart).OfType<Grid>().Single(grid => grid.Name == "PART_Legend");
+        var plot = GetLinePlot(chart);
+        Assert(chart.Data is null && chart.Series.Count == 6 && chart.Series.All(series => series.Points.Count == 5),
+            "The stroke gallery declares its traces inline with implicit X coordinates");
+        var lines = plot.Children.OfType<ChartPath>().ToArray();
+        var keys = Descendants(legend).OfType<Line>().ToArray();
+        Assert(lines.Length == 6 && keys.Length == 6 && lines[2].StrokeDashCap == PenLineCap.Round
+            && lines[2].StrokeDashArray.SequenceEqual(new double[] { 0, 2 })
+            && lines[5].StrokeDashArray.SequenceEqual(new double[] { 6, 2, 1, 2 }),
+            "The line styles card draws round dots and the custom pattern");
+        for (var index = 0; index < lines.Length; index++)
+        {
+            var line = lines[index];
+            var key = keys[index];
+            Assert(line.StrokeThickness == slider.Value && key.StrokeThickness == line.StrokeThickness
+                && key.StrokeDashCap == line.StrokeDashCap
+                && (key.StrokeDashArray ?? []).SequenceEqual(line.StrokeDashArray ?? []),
+                $"The legend matches the {chart.Series[index].Title} stroke");
+        }
+
+        slider.Value = 3.5;
+        await WaitForAsync(() => plot.Children.OfType<ChartPath>().First().StrokeThickness == 3.5);
+        Assert(keys.All(key => key.StrokeThickness == 3.5), "Moving the slider updates existing swatches");
+        slider.Value = 2.5;
+        await WaitForAsync(() => plot.Children.OfType<ChartPath>().First().StrokeThickness == 2.5);
+        ChartSeriesVisibility.SetVisible(chart, 1, false);
+        Assert(plot.Children.OfType<ChartPath>().Count() == 5, "The styles chart can hide a single pattern");
+        ChartSeriesVisibility.SetVisible(chart, 1, true);
+    }
+
     private static async Task VerifyLineChartGalleryAsync(Control[] controls)
     {
         var charts = controls.OfType<LineChart>().ToArray();
+        await VerifyInlineLineGalleryAsync(controls);
+        await VerifyLineStylesAsync(controls);
+        await VerifyChartFillsAsync(controls);
+        await VerifyMarkersAsync(controls);
         var numeric = charts.Single(chart => chart.Name == "NumericChart");
         var compact = charts.Single(chart => chart.Name == "CompactLatencyChart");
         Assert(
@@ -2914,7 +3955,7 @@ internal static class PackageSmokeTests
         Assert(
             ReferenceEquals(compact.Data, numeric.Data)
             && compact.Interpolation == LineChartInterpolation.Monotone
-            && compact.ShowAreaFill
+            && compact.AreaFillMode == ChartAreaFillMode.Zero
             && GetLinePlot(compact).Children.OfType<TextBlock>().Select(label => label.Text).SequenceEqual(new[] { "80 ms budget" })
             && GetReferenceLines(GetLinePlot(compact)).Length == 1,
             "The compact latency chart keeps its reference and label visible with axes hidden");
@@ -2945,19 +3986,19 @@ internal static class PackageSmokeTests
         VerifyLineInspectorGuide(numeric, origin, origin + width);
 
         Assert(
-            numeric.IsViewportInteractionEnabled
-            && numeric.IsSelectionEnabled
-            && !numeric.IsZoomEnabled
+            numeric.ViewportInteractions.HasFlag(ChartViewportInteractions.Pan)
+            && numeric.IsRangeSelectionEnabled
+            && !numeric.ViewportInteractions.HasFlag(ChartViewportInteractions.Zoom)
             && (numericPlot.ManipulationMode & Microsoft.UI.Xaml.Input.ManipulationModes.Scale) == 0,
             "Plot zoom defaults off even when the chart supports viewport gestures and range selection");
         var zoom = controls.OfType<CheckBox>().Single(box => box.Name == "ZoomSwitch");
         zoom.IsChecked = true;
-        await WaitForAsync(() => numeric.IsZoomEnabled);
+        await WaitForAsync(() => numeric.ViewportInteractions.HasFlag(ChartViewportInteractions.Zoom));
         Assert(
             (numericPlot.ManipulationMode & Microsoft.UI.Xaml.Input.ManipulationModes.Scale) != 0,
             "Enabling plot zoom enables pinch input on a loaded chart");
         zoom.IsChecked = false;
-        await WaitForAsync(() => !numeric.IsZoomEnabled);
+        await WaitForAsync(() => !numeric.ViewportInteractions.HasFlag(ChartViewportInteractions.Zoom));
         Assert(
             (numericPlot.ManipulationMode & Microsoft.UI.Xaml.Input.ManipulationModes.Scale) == 0,
             "Disabling plot zoom restores the plot manipulation mode");
@@ -2965,20 +4006,34 @@ internal static class PackageSmokeTests
         var rangeSelection = controls.OfType<ToggleSwitch>().Single(toggle => toggle.Name == "RangeSelectionSwitch");
         SelectRange(numeric, 0.25, 0.75);
         rangeSelection.IsOn = false;
-        await WaitForAsync(() => !numeric.IsSelectionEnabled);
+        await WaitForAsync(() => !numeric.IsRangeSelectionEnabled);
         Assert(
             numeric.SelectedRange is null && numeric.VisibleViewport is null,
             "The selection toggle clears the selected range and preserves the full viewport");
         rangeSelection.IsOn = true;
-        await WaitForAsync(() => numeric.IsSelectionEnabled);
+        await WaitForAsync(() => numeric.IsRangeSelectionEnabled);
 
-        numeric.ShowAreaFill = true;
+        numeric.AreaFillMode = ChartAreaFillMode.Zero;
         var fill = GetLinePlot(numeric).Children.OfType<ChartPath>().First(path => path.Fill is not null);
         var fillRuns = ((PathGeometry)fill.Data).Figures;
         Assert(
             fillRuns.Count == 2 && fillRuns.All(run => run.IsClosed && run.IsFilled),
             "Area fill closes each numeric run separately across a gap");
-        numeric.ShowAreaFill = false;
+        double FillY(ChartAreaFillMode mode)
+        {
+            numeric.AreaFillMode = mode;
+            var area = GetLinePlot(numeric).Children.OfType<ChartPath>().First(path => path.Fill is not null);
+            return ((PathGeometry)area.Data).Figures[0].StartPoint.Y;
+        }
+
+        var bottom = FillY(ChartAreaFillMode.Minimum);
+        var topEdge = FillY(ChartAreaFillMode.Maximum);
+        numeric.AreaFillBaseline = 50;
+        var middleY = FillY(ChartAreaFillMode.Baseline);
+        Assert(topEdge < middleY && middleY < bottom, "Custom area baselines follow the visible Y scale");
+        numeric.AreaFillBaseline = double.MaxValue;
+        Assert(Near(FillY(ChartAreaFillMode.Baseline), topEdge), "Area baselines clamp to the visible maximum");
+        numeric.AreaFillMode = ChartAreaFillMode.None;
         gaps.IsChecked = false;
 
         var timePaths = GetLinePlot(time).Children.OfType<ChartPath>().ToArray();
@@ -3003,6 +4058,9 @@ internal static class PackageSmokeTests
             timeLabels.Contains(start.ToString("HH:mm", CultureInfo.CurrentCulture))
             && timeLabels.Contains(start.AddHours(1).ToString("HH:mm", CultureInfo.CurrentCulture)),
             "Time-axis labels use the configured format and UTC");
+        Assert(time.XAxis?.TimeTickFormatter is not null, "The temperature example supplies a typed UTC tick formatter");
+        // Exercise the built-in localized format fallback without the sample's custom formatter.
+        time.XAxis = null;
         VerifyMalformedDateTickFormats(time, start);
         VerifyCalendarRangeTickFormats(time);
 
@@ -3056,6 +4114,14 @@ internal static class PackageSmokeTests
         Assert(
             replaced.Data is GeometryGroup { Children.Count: 2 },
             "Replacing the bound snapshot redraws two isolated points without connecting across the gap");
+        source.Data = new LineChartData([new LineChartSeries("Gaps",
+        [
+            new(0, 5), new(1, null), new(2, 7), new(3, null), new(4, 6),
+        ]) { Marker = ChartMarker.None }]);
+        await WaitForAsync(() => numeric.Data?.Series[0].Name == "Gaps");
+        Assert(GetLinePlot(numeric).Children.OfType<ChartPath>().Single().Data is GeometryGroup { Children.Count: 3 } group
+            && group.Children.All(item => item is EllipseGeometry { RadiusX: 2.5 }),
+            "Hiding line symbols preserves exactly one trace dot for each isolated measurement");
         source.Data = null;
         await WaitForAsync(() => numeric.Data is null);
         Assert(!GetLinePlot(numeric).Children.OfType<ChartPath>().Any(), "Clearing the bound snapshot clears the plotted series");
@@ -3064,7 +4130,7 @@ internal static class PackageSmokeTests
         [
             new LineChartSeries("Forecast", [new(-2, 0), new(1, 3), new(4, 4)])
             {
-                IsStrokeDashed = true, StrokeThickness = 3, ShowAreaFill = true,
+                Pen = new ChartPen { DashStyle = ChartDashStyle.Dashed }, StrokeThickness = 3, AreaFillMode = ChartAreaFillMode.Zero,
             }
         ]);
         numeric.XAxis = new(0, 2, "0' units'");
@@ -3078,6 +4144,21 @@ internal static class PackageSmokeTests
             && strokeStart.X < clip.Rect.Left
             && fixedPaths.Count(path => path.Fill is not null) == 1,
             "Line series style applies and fixed axis bounds clip a crossing segment at the plot edge");
+        var pen = new ChartPen
+        {
+            Color = Microsoft.UI.Colors.Orange, Thickness = 4, DashStyle = ChartDashStyle.Solid, LineJoin = PenLineJoin.Bevel,
+        };
+        numeric.Data = new LineChartData([new("Pen", [new(0, 2), new(1, 3)]) { Pen = pen }]);
+        numeric.XAxis = new(0, 2)
+        {
+            ReferenceLines = (ChartReferenceLine[])[new(1) { Pen = pen with { DashStyle = ChartDashStyle.Dotted, DashOffset = 1 } }],
+        };
+        var trace = GetLinePlot(numeric).Children.OfType<ChartPath>().Single(path => path.Stroke is not null);
+        var reference = GetReferenceLines(GetLinePlot(numeric)).Single();
+        Assert(trace.StrokeThickness == 4 && trace.StrokeLineJoin == PenLineJoin.Bevel && trace.StrokeDashArray is null or { Count: 0 }
+            && trace.Stroke is SolidColorBrush ink && ink.Color == pen.Color && reference.StrokeThickness == 4
+            && reference.StrokeDashCap == PenLineCap.Round && reference.StrokeDashOffset == 1,
+            "Explicit pen values override the legacy pattern and can be reused on a reference line");
         numeric.ClearValue(LineChart.XAxisProperty);
         var customFill = new LinearGradientBrush
         {
@@ -3090,15 +4171,73 @@ internal static class PackageSmokeTests
         var solid = Color.FromArgb(90, 12, 72, 132);
         ChartPalette.SetColors(numeric, ChartPalette.Papaya);
         numeric.Data = new LineChartData([
-            new("Custom", [new(0, 1), new(1, 3)], fillColor: solid) { FillBrush = customFill, ShowAreaFill = true },
-            new("Solid", [new(0, 3), new(1, 4)], fillColor: solid) { ShowAreaFill = true },
-            new("Hidden", [new(0, 4), new(1, 5)]) { FillBrush = customFill, ShowAreaFill = false }
+            new("Custom", [new(0, 1), new(1, 3)], fillColor: solid) { FillBrush = customFill, AreaFillMode = ChartAreaFillMode.Zero },
+            new("Solid", [new(0, 3), new(1, 4)], fillColor: solid) { AreaFillMode = ChartAreaFillMode.Zero },
+            new("Hidden", [new(0, 4), new(1, 5)]) { FillBrush = customFill, AreaFillMode = ChartAreaFillMode.None }
         ]);
         var areaOverrides = GetLinePlot(numeric).Children.OfType<ChartPath>().Where(path => path.Fill is not null).ToArray();
         Assert(areaOverrides.Length == 2 && areaOverrides.Any(path => ReferenceEquals(path.Fill, customFill))
             && areaOverrides.Any(path => path.Fill is SolidColorBrush fillBrush && fillBrush.Color == solid),
-            "A custom area brush overrides FillColor, and ShowAreaFill can suppress the brush");
+            "A custom area brush overrides FillColor, and AreaFillMode can suppress the brush");
+        var paint = ChartBrush.FromPalette(0) with { EndPoint = new(1, 0) };
+        numeric.Data = new LineChartData([new LineChartSeries("Gradient", [new(0, 2), new(1, 3)], fillColor: solid)
+        {
+            Pen = pen with { Brush = paint },
+            Fill = paint with { Opacity = 0.5 },
+            FillBrush = customFill,
+            AreaFillMode = ChartAreaFillMode.Zero,
+            Appearance = new ChartAppearance { FillOpacity = 0.5 },
+        }]);
+        numeric.XAxis = new(0, 2)
+        {
+            ReferenceLines = (ChartReferenceLine[])[new(1) { Pen = pen with { Brush = paint } }],
+        };
+        Assert(GetReferenceLines(GetLinePlot(numeric)).Single().Stroke is LinearGradientBrush,
+            "Reference pens resolve a brush from the chart palette before the pen color");
+        numeric.ClearValue(LineChart.XAxisProperty);
+        var paths = GetLinePlot(numeric).Children.OfType<ChartPath>().ToArray();
+        Assert(paths.Any(path => path.Fill is LinearGradientBrush { Opacity: 0.5 } area && path.Opacity == 0.5 && area.EndPoint == new Point(1, 0))
+            && paths.Any(path => path.Stroke is LinearGradientBrush { Opacity: 1 }) && customFill.Opacity == 1,
+            "Chart brushes take priority over legacy colors and brushes and multiply fill opacity once");
         ChartPalette.SetColors(numeric, null);
+        var symbol = new ChartMarker
+        {
+            Shape = ChartMarkerShape.Square, Size = 10, Fill = ChartBrush.Solid(Microsoft.UI.Colors.Orange),
+            OutlinePen = new ChartPen { Thickness = 2, DashStyle = ChartDashStyle.Dotted },
+        };
+        ChartPalette.SetAppearance(numeric, new ChartAppearance { Marker = symbol });
+        numeric.Data = new LineChartData([new LineChartSeries("Overrides",
+        [
+            new(0, 2), new(1, 3) { Appearance = new() { Marker = ChartMarker.None } },
+            new(2, 4) { Appearance = new() { Marker = new ChartMarker { Size = 14 } } },
+        ]) { Marker = new ChartMarker { OutlinePen = new ChartPen { Color = solid } } }]);
+        var squares = GetLinePlot(numeric).Children.OfType<ChartPath>().Where(path => path.Data is RectangleGeometry).ToArray();
+        Assert(squares.Length == 2 && ((RectangleGeometry)squares[0].Data).Rect.Width == 10
+            && ((RectangleGeometry)squares[1].Data).Rect.Width == 14 && squares.All(path =>
+                path.StrokeThickness == 2 && path.StrokeDashCap == PenLineCap.Round
+                && path.Fill is SolidColorBrush fill && fill.Color == Microsoft.UI.Colors.Orange),
+            "Point size and visibility override the inherited marker without losing its fill or border");
+        ChartPalette.SetAppearance(numeric, null);
+        numeric.SelectionEffect |= ChartSelectionEffect.Outline;
+        ChartSelection.SetOutlinePen(numeric, new ChartPen { Thickness = 2, DashStyle = ChartDashStyle.Dashed, DashOffset = 0.5 });
+        ChartSelection.SetSelectedIndex(numeric, 0);
+        var halo = GetLinePlot(numeric).Children.OfType<ChartPath>().Single(path => path.StrokeDashOffset == 0.5);
+        Assert(halo.StrokeThickness == 2 && halo.StrokeDashArray.SequenceEqual(ChartDashStyle.Dashed.Dashes)
+            && halo.Data is PathGeometry { Figures.Count: > 0 } contour && contour.Figures.All(figure => figure.IsClosed),
+            "A selected trace draws dashes around the line at the selection pen width and offset");
+        ChartSelection.Clear(numeric);
+        ChartSelection.SetOutlinePen(numeric, null);
+        numeric.SelectionEffect &= ~ChartSelectionEffect.Outline;
+        ChartAxisAppearance.SetLinePen(numeric, new ChartPen { Thickness = 3.25, DashStyle = ChartDashStyle.DashDot });
+        ChartInspection.SetCrosshairPen(numeric, new ChartPen { Thickness = 4.25, DashStyle = ChartDashStyle.Solid });
+        Assert(GetLinePlot(numeric).Children.OfType<Line>().Any(line => line.StrokeThickness == 3.25 && line.StrokeDashArray.Count == 4)
+            && GetLinePlot(numeric).Children.OfType<Line>().Any(line => line.StrokeThickness == 4.25 && line.StrokeDashArray is null or { Count: 0 }),
+            "The axis pen and crosshair pen can be changed independently");
+        ChartAxisAppearance.SetLinePen(numeric, null);
+        ChartInspection.SetCrosshairPen(numeric, null);
+        Assert(GetLinePlot(numeric).Children.OfType<Line>().Any(line => line.StrokeThickness == 1
+            && line.StrokeDashArray is { Count: 2 } pattern && pattern[0] == 3 && pattern[1] == 3),
+            "Clearing the crosshair pen restores the original dash pattern");
         await VerifyBoundViewportAsync(numeric);
         numeric.Data = original;
 
@@ -3135,9 +4274,9 @@ internal static class PackageSmokeTests
             && Near(max, 55)
             && chart.VisibleViewport == source.Viewport, "The selection follows the current numeric viewport");
         VerifySelectionEditing(chart);
-        chart.ClearSelection();
+        chart.ClearRangeSelection();
         Assert(
-            !chart.ZoomToSelection() && chart.SelectedRange is null && chart.VisibleViewport == source.Viewport,
+            !chart.ZoomToRangeSelection() && chart.SelectedRange is null && chart.VisibleViewport == source.Viewport,
             "Clearing a selection leaves the viewport in place");
         Assert(
             chart.PanBy(0.5) && chart.VisibleViewport?.Minimum == 50 && chart.Viewport == source.Viewport,
@@ -3159,9 +4298,9 @@ internal static class PackageSmokeTests
             presenter, [bounds.Left + bounds.Width * first, bounds.Left + bounds.Width * last])!;
         var changes = 0;
         EventHandler handler = (_, _) => changes++;
-        chart.SelectionChanged += handler;
+        chart.RangeSelectionChanged += handler;
         typeof(LineChart).GetMethod("SetSelectedRange", flags)!.Invoke(chart, [range]);
-        chart.SelectionChanged -= handler;
+        chart.RangeSelectionChanged -= handler;
         var overlay = (Grid)presenter.GetType().GetField("_selectionOverlay", flags)!.GetValue(presenter)!;
         Assert(
             changes == 1
@@ -3202,8 +4341,8 @@ internal static class PackageSmokeTests
             && fence.Children.OfType<Rectangle>().Count(grip => grip.Width > 0 && grip.Height > 0) == 2,
             "The selection is rendered as two vertical fences with grips");
 
-        var interaction = chart.IsViewportInteractionEnabled;
-        chart.IsViewportInteractionEnabled = true;
+        var interaction = chart.ViewportInteractions;
+        chart.ViewportInteractions = ChartViewportInteractions.All;
         typeof(LineChart).GetMethod("SetSelectedRange", flags)!.Invoke(chart, [original]);
         Assert(
             CursorAt(selection.Left) == "SizeWestEast"
@@ -3211,7 +4350,7 @@ internal static class PackageSmokeTests
             && CursorAt(selection.Left + selection.Width / 2) == "SizeAll"
             && CursorAt(plot.Left + 1) == "Cross"
             && CursorAt(plot.Left - 1) is null, "Selection cursor shows resize, move, or draw according to its hit target");
-        chart.IsViewportInteractionEnabled = interaction;
+        chart.ViewportInteractions = interaction;
 
         LineChartViewport Edit(string part, double anchor, double x)
         {
@@ -3231,7 +4370,7 @@ internal static class PackageSmokeTests
     private static void VerifyLineInspectorGuide(LineChart chart, double firstX, double lastX)
     {
         Assert(
-            chart.InspectionTransitionDuration == TimeSpan.FromMilliseconds(120),
+            chart.InspectionGuideTransitionDuration == TimeSpan.FromMilliseconds(120),
             "Line chart inspection uses a short guide transition by default");
         var guide = GetLinePlot(chart).Children.OfType<Line>().Single(line => line.RenderTransform is TranslateTransform);
         var offset = (TranslateTransform)guide.RenderTransform;
@@ -3244,7 +4383,7 @@ internal static class PackageSmokeTests
         var lastColumn = chart.Data!.Series.SelectMany(series => series.Points).Where(point => point.Y.HasValue).Select(point => point.X)
                              .Distinct().Count()
                          - 1;
-        chart.InspectionTransitionDuration = TimeSpan.FromSeconds(10);
+        chart.InspectionGuideTransitionDuration = TimeSpan.FromSeconds(10);
 
         Inspect(0);
         var motion = inspector.GetType().GetField("_cardMotion", fields)!.GetValue(inspector)!;
@@ -3286,7 +4425,7 @@ internal static class PackageSmokeTests
             Assert(
                 Near(popup.HorizontalOffset, firstCardX) && !cardTimer.IsRunning,
                 "The inspector lands at its new anchor and stops ticking");
-            AdvanceGuide(chart.InspectionTransitionDuration);
+            AdvanceGuide(chart.InspectionGuideTransitionDuration);
             Assert(Near(offset.X, firstX), "The guide settles at the new target");
         }
         else
@@ -3298,7 +4437,7 @@ internal static class PackageSmokeTests
         }
 
         Inspect(lastColumn);
-        chart.InspectionTransitionDuration = TimeSpan.Zero;
+        chart.InspectionGuideTransitionDuration = TimeSpan.Zero;
         Assert(Near(offset.X, lastX), "A zero duration settles the guide immediately");
         Inspect(0);
         Assert(Near(offset.X, firstX), "Zero duration applies to subsequent selections");
@@ -3306,7 +4445,7 @@ internal static class PackageSmokeTests
         Assert(guide.Visibility == Visibility.Collapsed, "Disabling inspection hides the guide");
         Assert(!popup.IsOpen && !cardTimer.IsRunning, "Disabling inspection cancels the card motion");
         chart.ClearValue(ChartInspection.IsEnabledProperty);
-        chart.ClearValue(LineChart.InspectionTransitionDurationProperty);
+        chart.ClearValue(LineChart.InspectionGuideTransitionDurationProperty);
 
         var customTemplate = CreateInspectorTemplate();
         ChartInspection.SetContentTemplate(chart, customTemplate);
@@ -3314,12 +4453,16 @@ internal static class PackageSmokeTests
         var custom = (ContentPresenter)inspector.GetType().GetField("_customPresenter", fields)!.GetValue(inspector)!;
         Assert(
             ReferenceEquals(custom.ContentTemplate, customTemplate)
-            && custom.Content is ChartInspectionContent { Rows.Count: > 0, Values: [{ Value: 32 }, { Value: 21 }] },
+            && custom.Content is ChartInspectionContent { Rows.Count: > 0, Values: [{ Value: 32 }, { Value: 21 }],
+                Points: [{ Kind: ChartDataPointKind.LinePoint, SeriesIndex: 0 }, { Kind: ChartDataPointKind.LinePoint, SeriesIndex: 1 }] },
             "The inspector template receives typed sample values and rows");
         Inspect(lastColumn);
         Assert(
             ReferenceEquals(custom, inspector.GetType().GetField("_customPresenter", fields)!.GetValue(inspector))
             && ((ChartInspectionContent)custom.Content).Text == lastReadout, "Moving inspection refreshes the existing custom readout");
+        chart.InspectionFormatter = (point, text) => point.SeriesIndex == 1 ? text + "*" : null;
+        Assert(Inspect(lastColumn) == lastReadout + "*", "A custom inspector preserves the heading and untouched rows");
+        chart.InspectionFormatter = null;
         chart.ClearValue(ChartInspection.ContentTemplateProperty);
 
         string Inspect(int index)
@@ -3667,6 +4810,14 @@ internal static class PackageSmokeTests
             "Both built-in and detached legend toggles track visibility");
         ChartSeriesVisibility.ShowAll(line);
         Assert(legendButton.IsChecked == true, "Show all synchronizes the toggle state");
+        line.LegendTapAction = ChartLegendTapAction.Isolate;
+        ((IToggleProvider)peer.GetPattern(PatternInterface.Toggle)!).Toggle();
+        await WaitForAsync(() => line.HiddenSeriesIndices.Count == 4);
+        Assert(line.IsSeriesVisible(0) && !line.IsSeriesVisible(1), "Isolate leaves only the chosen legend series visible");
+        ((IToggleProvider)peer.GetPattern(PatternInterface.Toggle)!).Toggle();
+        await WaitForAsync(() => line.HiddenSeriesIndices.Count == 0);
+        Assert(line.IsSeriesVisible(1), "Activating the isolated series again shows all series");
+        line.LegendTapAction = ChartLegendTapAction.ToggleVisibility;
         line.IsEnabled = false;
         await WaitForAsync(() => !((Panel)scroll.Content).Children.OfType<ToggleButton>().First().IsEnabled);
         Assert(!((Panel)scroll.Content).Children.OfType<ToggleButton>().First().IsEnabled,
@@ -3683,7 +4834,13 @@ internal static class PackageSmokeTests
             ((FrameworkElement)panel.Children[1]).TransformToVisual(panel).TransformPoint(new Point());
     }
 
-    private static ChartContextValue[]? ReadChartContext(Control chart, Point? plotPoint)
+    private static ChartContextValue[]? ReadChartContext(Control chart, Point? plotPoint) =>
+        ReadChartRequest(chart, plotPoint)?.Values.ToArray();
+
+    private static ChartDataPoint[]? ReadChartPoints(Control chart, Point? plotPoint) =>
+        ReadChartRequest(chart, plotPoint)?.Points.ToArray();
+
+    private static ChartContextMenuRequest? ReadChartRequest(Control chart, Point? plotPoint)
     {
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var presenter = chart.GetType().GetField("_presenter", flags)!.GetValue(chart)!;
@@ -3691,7 +4848,146 @@ internal static class PackageSmokeTests
         var menu = inspector.GetType().GetField("_contextMenu", flags)!.GetValue(inspector)!;
         var read = (Delegate)menu.GetType().GetField("_read", flags)!.GetValue(menu)!;
         var target = read.DynamicInvoke([plotPoint]);
-        return target?.GetType().GetProperty("Values")?.GetValue(target) as ChartContextValue[];
+        if (target?.GetType().GetProperty("Points")?.GetValue(target) is not ChartDataPoint[] points)
+        {
+            return null;
+        }
+
+        var constructor = typeof(ChartContextMenuRequest).GetConstructors(flags).Single();
+        return (ChartContextMenuRequest)constructor.Invoke([chart, plotPoint ?? default, plotPoint.HasValue, string.Empty, points]);
+    }
+
+    private static void VerifyChartBase()
+    {
+        ChartBase[] charts =
+        [
+            new BarChart(), new LineChart(), new ScatterChart(), new SpiderChart(), new HeatmapChart(),
+            new FunnelChart(), new SankeyChart(), new TreemapChart(), new SunburstChart(), new IcicleChart(),
+            new DoughnutGraph(), new LiveAreaGraph(),
+        ];
+        foreach (var chart in charts)
+        {
+            var name = chart.GetType().Name;
+            Assert(chart.DataLabel is null && chart.SelectionMode == ListViewSelectionMode.None && chart.SelectedIndex == -1
+                && chart.SelectedItem is null && chart.SelectedItems.Count == 0 && chart.IsInspectionEnabled,
+                $"{name} has the shared chart defaults");
+            chart.SelectionMode = ListViewSelectionMode.None;
+            Assert(chart.ReadLocalValue(ChartBase.SelectionModeProperty) is ListViewSelectionMode.None,
+                $"{name} stores a local default even when the effective value is unchanged");
+            chart.Palette = ChartPalette.Papaya;
+            ChartSelection.SetMode(chart, ListViewSelectionMode.Multiple);
+            Assert(ReferenceEquals(ChartPalette.GetColors(chart), chart.Palette)
+                && chart.SelectionMode == ListViewSelectionMode.Multiple,
+                $"{name} shares its palette and selection mode with the attached API");
+            chart.ClearValue(ChartPalette.ColorsProperty);
+            chart.ClearValue(ChartBase.SelectionModeProperty);
+            Assert(chart.Palette is null && ChartSelection.GetMode(chart) == ListViewSelectionMode.None,
+                $"{name} clears both property spellings together");
+        }
+
+        var styled = new BarChart
+        {
+            Style = new Style(typeof(BarChart))
+            {
+                Setters = { new Setter(ChartBase.SelectionModeProperty, ListViewSelectionMode.Single) },
+            },
+        };
+        styled.ClearValue(ChartSelection.ModeProperty);
+        Assert(styled.SelectionMode == ListViewSelectionMode.Single && ChartSelection.GetMode(styled) == styled.SelectionMode,
+            "Clearing a compatibility value retains a selection mode supplied by a style");
+        styled.SelectionMode = ListViewSelectionMode.None;
+        styled.ClearValue(ChartBase.SelectionModeProperty);
+        Assert(styled.SelectionMode == ListViewSelectionMode.Single && ChartSelection.GetMode(styled) == styled.SelectionMode,
+            "Clearing an instance override restores the style on both properties");
+        var explicitMode = new BarChart
+        {
+            SelectionMode = ListViewSelectionMode.None,
+            Style = new Style(typeof(BarChart))
+            {
+                Setters = { new Setter(ChartSelection.ModeProperty, ListViewSelectionMode.Single) },
+            },
+        };
+        Assert(explicitMode.SelectionMode == ListViewSelectionMode.None && ChartSelection.GetMode(explicitMode) == explicitMode.SelectionMode,
+            "An attached style does not overwrite an explicit default on the instance");
+
+        ChartRangeBase[] meters = [new VerticalUsageBar(), new RadialGauge()];
+        foreach (var meter in meters)
+        {
+            meter.Maximum = 100;
+            meter.Value = 42;
+            meter.SelectionMode = ListViewSelectionMode.Single;
+            ChartPalette.SetColors(meter, ChartPalette.Sunset);
+            var events = 0;
+            meter.SelectionChanged += (sender, _) => events += ReferenceEquals(sender, meter) ? 1 : 100;
+            meter.SelectedIndex = 0;
+            Assert(meter.SelectedItem?.SeriesIndex == 0 && ChartSelection.GetSelectedIndex(meter) == 0
+                && meter.Palette == ChartPalette.Sunset && events == 1, "Range charts expose the same selection and palette");
+            meter.ClearSelection();
+            Assert(events == 2 && meter.SelectedIndex == -1 && meter.Value == 42, "Clearing selection preserves the range value");
+        }
+
+        var source = new BarChart { Palette = ChartPalette.Sunset };
+        var bars = new BarChart
+        {
+            Data = new BarChartData(["Mon"], [new("Orders", [12]) { Key = "orders" }], ["mon"]),
+            SelectionMode = ListViewSelectionMode.Multiple,
+        };
+        BindTo(bars, ChartBase.PaletteProperty, source, nameof(ChartBase.Palette));
+        ChartPalette.SetColors(source, ChartPalette.Papaya);
+        Assert(bars.Palette == ChartPalette.Papaya, "A palette binding observes attached changes on its source");
+
+        var changes = 0;
+        var visibility = 0;
+        void Observe(object? sender, ChartSelectionChangedEventArgs args)
+        {
+            changes += ReferenceEquals(sender, bars) && args.AddedItems.Count + args.RemovedItems.Count == 1 ? 1 : 100;
+        }
+
+        bars.SelectionChanged += Observe;
+        bars.SeriesVisibilityChanged += (sender, args) =>
+            visibility += ReferenceEquals(sender, bars) && args.HiddenIndices.SequenceEqual(bars.HiddenSeriesIndices) ? 1 : 100;
+        Assert(bars.TrySelectPoint("orders", "mon") && bars.SelectedPoint?.Context.Value == 12
+            && !bars.TrySelectSeriesByIndex(7) && changes == 1, "Chart events report committed selection once and ignore invalid indices");
+        Assert(bars.SetSeriesVisible(0, false) && !bars.IsSeriesVisible(0) && bars.SelectedItem is null
+            && changes == 2 && visibility == 1, "Hiding a selected series updates both events with the chart as sender");
+        bars.SelectionChanged -= Observe;
+        Assert(bars.ShowAllSeries() && bars.TrySelectCategory("mon") && changes == 2 && visibility == 2,
+            "Unsubscribing stops chart events while series visibility remains observable");
+
+        var nested = new BarChart { Data = bars.Data };
+        var selections = new List<int>();
+        var hidden = new List<int>();
+        var properties = new List<string?>();
+        nested.PropertyChanged += (_, args) => properties.Add(args.PropertyName);
+        ChartSelection.GetModel(nested).SelectionChanged += (_, args) =>
+        {
+            if (args.AddedItems.Count != 0)
+            {
+                nested.ClearSelection();
+            }
+        };
+        nested.SelectionChanged += (_, args) => selections.Add(args.AddedItems.Count);
+        ChartSeriesVisibility.GetModel(nested).VisibilityChanged += (_, _) => nested.ShowAllSeries();
+        nested.SeriesVisibilityChanged += (_, args) => hidden.Add(args.HiddenIndices.Count);
+        nested.TrySelectPoint(0, 0);
+        nested.SetSeriesVisible(0, false);
+        Assert(selections is [1, 0] && hidden is [1, 0]
+            && nested.SelectedItems.Count == 0 && nested.HiddenSeriesIndices.Count == 0,
+            "Chart events retain commit order when model subscribers immediately undo changes");
+        Assert(properties.Contains(nameof(nested.SelectedItems)) && properties.Contains(nameof(nested.SelectedPoint))
+            && properties.Contains(nameof(nested.HiddenSeriesIndices)), "Computed chart properties notify live bindings");
+
+        var line = new LineChart { Data = new LineChartData([new("Orders", [new(0, 5), new(1, 7)])]) };
+        var ranges = 0;
+        var items = 0;
+        line.RangeSelectionChanged += (_, _) => ranges++;
+        line.SelectionChanged += (_, _) => items++;
+        Assert(line.TrySelectPoint(0, 1), "Select a line measurement independently of an X range");
+        line.ClearRangeSelection();
+        Assert(line.SelectedPoint?.Context.Value == 7 && items == 1 && ranges == 0,
+            "The shipped line range API does not clear a point or raise a range event for it");
+        line.ClearSelection();
+        Assert(line.SelectedItems.Count == 0 && items == 2 && ranges == 0, "Item selection on a line has its own clear method");
     }
 
     private static void VerifyKeyedSelectionAndVisibility()
@@ -3701,6 +4997,8 @@ internal static class PackageSmokeTests
             new("Mobile", [21, 22]) { Key = "mobile" }], ["mon", "tue"]);
         var source = new BarChart { Data = data };
         var view = new BarChart { Data = data };
+        ChartSelectionChangeReason? viewReason = null;
+        view.SelectionChanged += (_, change) => viewReason = change.Reason;
         var group = new ChartInteractionGroup();
         var button = new Button();
         ChartInteractionGroup.SetGroup(button, group);
@@ -3719,7 +5017,7 @@ internal static class PackageSmokeTests
         model.SelectionChanged += (_, _) => changes++;
         view.RegisterPropertyChangedCallback(ChartSelection.UnitProperty, (_, _) => unitChanges++);
         Assert(ChartSelection.TrySelectPoint(source, "desktop", "tue")
-            && ChartSelection.GetSelectedPoint(view) is { CategoryIndex: 1, ColumnIndex: null }
+            && ChartSelection.GetSelectedPoint(view) is { Kind: ChartDataPointKind.Bar, CategoryIndex: 1, ColumnIndex: null }
             && ChartSelection.GetUnit(source) == ChartSelectionUnit.Series, "Keyed points do not change series input");
         ChartSelection.SetSelectedIndex(source, -1);
         Assert(ChartSelection.GetSelectedPoint(source)?.CategoryIndex == 1, "An unchanged series index preserves a point");
@@ -3752,7 +5050,8 @@ internal static class PackageSmokeTests
             && changes == before && model.SelectedItems == snapshot && ChartSelection.GetSelectedIndex(source) == 0,
             "Invalid indices and failed batches preserve the model and raise no events");
         ChartSelection.SetMode(view, ListViewSelectionMode.Single);
-        Assert(model.SelectedItems.Count == 2 && ChartSelection.GetSelectedItems(view).Count == 1 && changes == before,
+        Assert(viewReason == ChartSelectionChangeReason.SelectionModeChanged && model.SelectedItems.Count == 2
+            && ChartSelection.GetSelectedItems(view).Count == 1 && changes == before,
             "Changing a linked receiver to single selection only limits that view");
         ChartSelection.SetMode(view, ListViewSelectionMode.Extended);
         Assert(ChartSelection.TrySelectPointsByKey(source, ("mobile", "mon"), ("desktop", "tue"))
@@ -3810,7 +5109,7 @@ internal static class PackageSmokeTests
         ChartSelection.GetModel(heat).SelectionChanged += (_, args) => moved = args;
         heat.Data = new HeatmapChartData(new HeatmapChartCell?[,] { { null }, { cell } },
             ["A", "B"], ["Monday"], ["first", "second"], ["mon"]);
-        Assert(ChartSelection.GetSelectedPoint(heat) is { RowIndex: 1, ColumnIndex: 0, CategoryIndex: null }
+        Assert(ChartSelection.GetSelectedPoint(heat) is { Kind: ChartDataPointKind.HeatmapCell, RowIndex: 1, ColumnIndex: 0, CategoryIndex: null }
             && moved is { AddedItems.Count: 0, RemovedItems.Count: 0 }, "A keyed cell can move between keyed rows without changing identity");
 
         var originalHeat = heat.Data;
@@ -3851,6 +5150,248 @@ internal static class PackageSmokeTests
         Throws<ArgumentOutOfRangeException>(() => new LineChartData([]).AppendPoints(0), "Line series index is checked");
     }
 
+    private static void VerifyScatterNavigation()
+    {
+        var chart = new ScatterChart { XAxis = new(0, 100), YAxis = new(0, 200) };
+        Assert(!chart.ZoomBy(2) && !chart.PanBy(1, 0), "Navigation without scatter data has no effect");
+        chart.Data = new ScatterChartData([new("Series", [new(10, 10), new(80, 90)])]);
+        var changes = 0;
+        var properties = 0;
+        chart.ViewportChanged += (_, _) => changes++;
+        chart.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(ScatterChart.VisibleViewport))
+            {
+                properties++;
+            }
+        };
+        Assert(chart.ZoomBy(2, 0, 1) && chart.VisibleViewport == new ScatterChartViewport(0, 50, 100, 200)
+            && chart.Viewport is null, "Scatter zoom honors both anchors before loading the template");
+        Assert(chart.PanBy(0.5, -0.5) && chart.VisibleViewport == new ScatterChartViewport(25, 75, 50, 150),
+            "Scatter pan uses fractions of the visible width and height");
+        Assert(chart.PanBy(12, -9) && chart.VisibleViewport == new ScatterChartViewport(50, 100, 0, 100)
+            && !chart.PanBy(1, -1), "Scatter panning stops at both configured limits");
+        Assert(chart.ZoomBy(0.5) && chart.VisibleViewport is null && changes == 4 && properties == 4,
+            "Returning to the full extent reports one visible viewport change");
+        Throws<ArgumentOutOfRangeException>(() => chart.ZoomBy(0), "Reject a zero scatter zoom factor");
+        Throws<ArgumentOutOfRangeException>(() => chart.ZoomBy(2, double.NaN), "Reject an invalid scatter X anchor");
+        Throws<ArgumentOutOfRangeException>(() => chart.ZoomBy(2, 0, 2), "Reject an invalid scatter Y anchor");
+        Throws<ArgumentOutOfRangeException>(() => chart.PanBy(0, double.PositiveInfinity), "Reject an infinite scatter pan");
+
+        var source = new ScatterChart { Viewport = new(10, 90, 20, 180) };
+        BindTo(chart, ScatterChart.ViewportProperty, source, nameof(ScatterChart.Viewport));
+        Assert(chart.VisibleViewport == source.Viewport, "A scatter viewport binding sets the initial visible bounds");
+        Assert(chart.ZoomBy(2) && chart.Viewport == source.Viewport, "Scatter zoom preserves the bound request");
+        Assert(chart.VisibleViewport is { } zoomed && Math.Abs(zoomed.MinimumX - 30) < 1e-10
+            && Math.Abs(zoomed.MaximumX - 70) < 1e-10 && Math.Abs(zoomed.MinimumY - 60) < 1e-10
+            && Math.Abs(zoomed.MaximumY - 140) < 1e-10, $"Scatter zoom halves the bound range around its center ({chart.VisibleViewport})");
+        chart.ResetViewport();
+        chart.ResetViewport();
+        Assert(chart.VisibleViewport is null && chart.Viewport == source.Viewport && changes == 7,
+            "Scatter reset fits data without writing the bound property or sending duplicate notifications");
+        source.Viewport = new(25, 75, 50, 150);
+        Assert(chart.VisibleViewport == source.Viewport && changes == 8 && properties == changes,
+            "A one-way scatter viewport binding still updates after zoom and reset");
+        chart.Viewport = new(25, 75, 50, 150);
+        Assert(changes == 8, "Equal scatter bounds do not notify twice");
+
+        chart.Viewport = new(90, 110, 20, 40);
+        Assert(chart.PanBy(-0.5, 0) && chart.VisibleViewport == new ScatterChartViewport(80, 100, 20, 40),
+            "Panning a partially visible scatter viewport preserves its full width");
+        chart.Viewport = new(110, 130, -40, -20);
+        Assert(chart.PanBy(-2, 3) && chart.VisibleViewport == new ScatterChartViewport(70, 90, 20, 40),
+            "Scatter panning can return a disjoint viewport to both axes");
+        chart.Viewport = new(90, 110, -40, -20);
+        Assert(chart.ZoomBy(2) && chart.VisibleViewport == new ScatterChartViewport(90, 100, 0, 10),
+            "Scatter zoom constrains the window after scaling the full requested span");
+
+        chart.XAxis = new(-100, 100);
+        chart.Viewport = new(-100, 0, 20, 40);
+        Assert(chart.ZoomBy(3, anchorX: 1) && chart.VisibleViewport?.MaximumX == 0,
+            "Right-anchored scatter zoom keeps the exact endpoint visible");
+        var unit = Math.ScaleB(1, 1022);
+        chart.XAxis = new(0, 3 * unit);
+        chart.Viewport = new(-3 * unit, -2 * unit, 20, 40);
+        Assert(chart.PanBy(4, 0) && chart.VisibleViewport == new ScatterChartViewport(unit, 2 * unit, 20, 40),
+            "Scatter panning keeps finite endpoints even when the displacement exceeds double.MaxValue");
+        chart.XAxis = new(-double.MaxValue, double.MaxValue);
+        chart.Viewport = new(-double.MaxValue, double.MaxValue, 20, 40);
+        Assert(chart.ZoomBy(2) && chart.VisibleViewport == new ScatterChartViewport(-double.MaxValue / 2, double.MaxValue / 2, 25, 35),
+            "Scatter zoom supports finite endpoints whose span exceeds double.MaxValue");
+    }
+
+    private static async Task VerifyAxisContractsAsync(Grid host)
+    {
+        var ticks = new List<double>();
+        var bars = new BarChart
+        {
+            Data = new BarChartData(["A", "B"], [new("Orders", [7, 23])]),
+            Minimum = -30, Maximum = 70, Height = 220,
+            ValueAxis = new ChartAxisOptions { BoundsMode = ChartAxisBoundsMode.Exact, TickFormatter = Tick },
+        };
+        string Tick(double value)
+        {
+            ticks.Add(value);
+            return value.ToString(CultureInfo.InvariantCulture);
+        }
+
+        host.Children.Add(bars);
+        try
+        {
+            await WaitForAsync(() => ticks.Count > 0);
+            Assert(ticks.Min() == -30 && ticks.Max() == 70, "Exact bar bounds inherit both chart limits");
+            ticks.Clear();
+            bars.ValueAxis = new ChartAxisOptions(maximum: 41) { BoundsMode = ChartAxisBoundsMode.Exact, TickFormatter = Tick };
+            Assert(ticks.Min() == -30 && ticks.Max() == 41, "An axis limit overrides only its side of an exact bar scale");
+            ticks.Clear();
+            bars.Minimum = double.NaN;
+            Assert(ticks.Min() == 0 && ticks.Max() == 41, "Automatic exact bar bounds retain the zero baseline");
+            var options = bars.ValueAxis;
+            var axis = new ChartAxis { Minimum = -15, Maximum = 35, BoundsMode = ChartAxisBoundsMode.Exact, TickFormatter = Tick };
+            ticks.Clear();
+            bars.ValueAxisDefinition = axis;
+            Assert(ticks.Min() == -15 && ticks.Max() == 35 && bars.ValueAxis == options,
+                "A live axis takes precedence without replacing the snapshot");
+            int Guides() => GetPlot(bars).Children.OfType<Line>().Count();
+            var guides = Guides();
+            bars.GridLineVisibility = ChartGridLineVisibility.Collapsed;
+            var baseline = Guides();
+            Assert(guides > baseline, "An automatic value axis inherits the chart grid setting");
+            axis.GridLineVisibility = ChartGridLineVisibility.Visible;
+            Assert(Guides() == guides, "An explicit axis grid overrides a hidden chart grid");
+            bars.GridLineVisibility = ChartGridLineVisibility.Visible;
+            axis.GridLineVisibility = ChartGridLineVisibility.Collapsed;
+            Assert(Guides() == baseline, "An axis can suppress a visible chart grid without hiding the baseline");
+            axis.GridLineVisibility = ChartGridLineVisibility.Auto;
+            bars.ClearValue(BarChart.GridLineVisibilityProperty);
+            Assert(bars.GridLineVisibility == ChartGridLineVisibility.Auto && Guides() == guides,
+                "Clearing chart and axis overrides restores the default grid");
+            ticks.Clear();
+            axis.Maximum = 49;
+            Assert(ticks.Min() == -15 && ticks.Max() == 49, "Editing a bound redraws the bar scale");
+            axis.Minimum = 50;
+            ticks.Clear();
+            axis.Minimum = -7;
+            Assert(ticks.Min() == -7 && ticks.Max() == 49, "The axis recovers from temporarily reversed bindings");
+            var second = new BarChart { Data = bars.Data, ValueAxisDefinition = axis, Height = 220 };
+            host.Children.Add(second);
+            try
+            {
+                await WaitForAsync(() => second.IsLoaded && second.ActualHeight > 0);
+                ticks.Clear();
+                bars.ClearValue(BarChart.ValueAxisDefinitionProperty);
+                Assert(ticks.Min() == 0 && ticks.Max() == 41 && bars.ValueAxis == options,
+                    "Removing the definition restores the original axis options");
+                ticks.Clear();
+                axis.Maximum = 53;
+                Assert(ticks.Min() == -7 && ticks.Max() == 53 && !ticks.Contains(41),
+                    "A shared axis continues to update the remaining chart");
+                second.ValueAxisDefinition = null;
+                ticks.Clear();
+                axis.Maximum = 55;
+                Assert(ticks.Count == 0, "A detached definition does not redraw previous owners");
+            }
+            finally
+            {
+                host.Children.Remove(second);
+            }
+
+            ChartDataPoint? legendPoint = null;
+            bars.LegendValueFormatter = (point, _) =>
+            {
+                legendPoint = point;
+                return "last";
+            };
+            bars.LegendValueMode = ChartLegendValueMode.Value;
+            Assert(legendPoint is { Kind: ChartDataPointKind.Bar, CategoryIndex: 1, Context.Value: 23 },
+                "The legend formatter gets the last source bar");
+            bars.LegendValueFormatter = null;
+            ticks.Clear();
+            bars.Mode = BarChartMode.Stacked100;
+            Assert(ticks.Min() == 0 && ticks.Max() == 1, "Stacked percentages ignore numeric axis and chart limits");
+        }
+        finally
+        {
+            host.Children.Remove(bars);
+        }
+
+        ticks.Clear();
+        var times = new List<DateTimeOffset>();
+        var start = new DateTimeOffset(2026, 1, 1, 10, 0, 0, TimeSpan.FromHours(1));
+        var end = start.AddMinutes(10);
+        var line = new LineChart
+        {
+            Height = 220,
+            XAxis = new ChartAxisOptions
+            {
+                TickFormatter = Tick,
+                TimeTickFormatter = time =>
+                {
+                    times.Add(time);
+                    return time.ToString("HH:mm", CultureInfo.InvariantCulture);
+                },
+            },
+            Data = new LineChartData([new("Time", [new(start, 1), new(end, 2)])]),
+            Viewport = new(start, end),
+        };
+        host.Children.Add(line);
+        try
+        {
+            await WaitForAsync(() => times.Count > 0 || ticks.Count > 0);
+            Assert(ticks.Count == 0 && times.Count > 0 && times.All(t => t.Offset == TimeSpan.Zero && t >= start && t <= end),
+                "Time ticks use UTC timestamps and bypass the numeric formatter");
+            var expected = times.Distinct().ToArray();
+            times.Clear();
+            line.XAxisDefinition = new ChartAxis { TickFormatter = Tick, TimeTickFormatter = line.XAxis!.TimeTickFormatter };
+            Assert(times.Distinct().SequenceEqual(expected) && ticks.Count == 0,
+                "Bindable axes preserve absolute UTC time formatting");
+            times.Clear();
+            line.Data = new LineChartData([new("Time", [new(start.AddHours(-1), 0), new(start, 1), new(end, 2)])]);
+            Assert(times.Distinct().SequenceEqual(expected) && ticks.Count == 0,
+                "Prepending older data keeps tick timestamps stable in the same viewport");
+            times.Clear();
+            line.Data = new LineChartData([new("Numeric", [new(0, 1), new(10, 2)])]);
+            Assert(times.Count == 0 && ticks.Count > 0, "Numeric axes use only the numeric formatter");
+        }
+        finally
+        {
+            host.Children.Remove(line);
+        }
+    }
+
+    private static async Task VerifySelectionFallbackAsync(Grid host)
+    {
+        var pie = new DoughnutGraph
+        {
+            Height = 200, SelectionMode = ListViewSelectionMode.Single, SelectionUnit = ChartSelectionUnit.DataPoint,
+            Data = new DoughnutGraphData([new("Slice", Microsoft.UI.Colors.Red)], [1]),
+        };
+        host.Children.Add(pie);
+        try
+        {
+            var sourceType = typeof(ChartLegend).Assembly.GetType("JPSoftworks.DesktopToolkit.Charts.ChartLegendSource")!;
+            var source = sourceType.GetMethod("For")!.Invoke(null, [pie]);
+            var interaction = sourceType.GetProperty("Interaction")!;
+            await WaitForAsync(() => interaction.GetValue(source) is not null);
+            var presenter = interaction.GetValue(source)!;
+            ChartSelectionChangeReason? reason = null;
+            pie.SelectionChanged += (_, args) => reason = args.Reason;
+            foreach (var unit in new[] { ChartSelectionUnit.DataPoint, ChartSelectionUnit.Category })
+            {
+                pie.SelectionUnit = unit;
+                Assert((bool)presenter.GetType().GetMethod("Toggle")!.Invoke(presenter, [0])!
+                    && pie.SelectedIndex == 0 && pie.SelectedItem?.Unit == ChartSelectionUnit.Series
+                    && pie.SelectionUnit == unit && reason == ChartSelectionChangeReason.UserInteraction,
+                    $"Unsupported {unit} input selects a series and preserves the requested unit");
+                pie.ClearSelection();
+            }
+        }
+        finally
+        {
+            host.Children.Remove(pie);
+        }
+    }
+
     private static void VerifySelectionContracts()
     {
         var scatter = new ScatterChart();
@@ -3869,15 +5410,15 @@ internal static class PackageSmokeTests
             "Repeating a point batch preserves the selection without raising another change");
         var replacement = new ScatterChartPoint(1, 15) { Key = "one" };
         scatter.Data = new ScatterChartData([new("Repeated", [first]), new ScatterChartSeries("Repeated", [second, replacement]) { Key = "A" }]);
-        Assert(previous[0].Point?.Context.Value == 5 && model.SelectedItems[0].Point is { SeriesIndex: 1, Index: 1, Context.Value: 15 }
-            && changes is [_, { AddedItems.Count: 0, RemovedItems.Count: 0 }], "Reorder updates the selection without inventing changes");
+        Assert(previous[0].Point?.Context.Value == 5 && model.SelectedItems[0].Point is { Kind: ChartDataPointKind.ScatterPoint, SeriesIndex: 1, Index: 1, Context.Value: 15 }
+            && changes is [_, { Reason: ChartSelectionChangeReason.DataRefresh, AddedItems.Count: 0, RemovedItems.Count: 0 }], "Reorder updates the selection without inventing changes");
         Assert(!ChartSelection.TrySelectPointsByIndex(scatter, [(0, 0), (1, 9)]) && changes.Count == 2, "Invalid batches leave selection intact");
         var old = scatter.Data;
         scatter.Data = old.AppendPoints(1, new ScatterChartPoint(3, 5));
         Assert(old.Series[1].Points.Count == 2 && scatter.Data.Series[1].Points.Count == 3 && model.SelectedItems.Count == 2,
             "Appending to a snapshot preserves selected keys and the old array");
         Assert(ChartSeriesVisibility.SetVisible(scatter, 1, false) && model.SelectedItems.Count == 0
-            && changes[^1].RemovedItems.Count == 2, "Hiding a series removes its selected points as one change");
+            && changes[^1] is { Reason: ChartSelectionChangeReason.SeriesVisibilityChanged, RemovedItems.Count: 2 }, "Hiding a series removes its selected points as one change");
         ChartSelection.SetSelectedIndex(scatter, 1);
         Assert(ChartSelection.GetSelectedIndex(scatter) == -1 && ChartSelection.GetSelectedItem(scatter) is null,
             "The legacy selected index cannot refer to a hidden series");
@@ -3894,14 +5435,14 @@ internal static class PackageSmokeTests
         {
             Data = new HeatmapChartData(new HeatmapChartCell?[,] { { null, new HeatmapChartCell(4) { Key = "one" } } }),
         };
-        var group = new ChartInteractionGroup { LinkInspection = true, LinkHighlight = false };
+        var group = new ChartInteractionGroup { Links = ChartInteractionLinks.Selection | ChartInteractionLinks.Inspection };
         ChartInteractionGroup.SetGroup(scatter, group);
         ChartInteractionGroup.SetGroup(heat, group);
         ChartSelectionChangedEventArgs? received = null;
         ChartSelection.GetModel(heat).SelectionChanged += (_, change) => received = change;
         Assert(ChartSelection.TrySelectPoint(scatter, 1, 1) && ChartSelection.GetSelectedPoint(heat) is { Index: 1, Key: "one", Context.Value: 4 }
             && !ChartSelection.TrySelectPoint(heat, 0, 0), "Linked cell selection uses exact source keys and ignores missing cells");
-        Assert(received is { IsLinked: true } && !changes[^1].IsLinked, "Only the receiving view reports a linked selection");
+        Assert(received?.Reason == ChartSelectionChangeReason.Linked && changes[^1].Reason == ChartSelectionChangeReason.Programmatic, "Only the receiving view reports a linked selection");
         ChartInteractionGroup.SetGroup(heat, null);
         ChartSelection.Clear(scatter);
         Assert(ChartSelection.GetSelectedPoint(heat)?.Key == "one", "Leaving the group stops propagation");
@@ -3913,6 +5454,22 @@ internal static class PackageSmokeTests
         single.Data = single.Data.AppendPoints(1, new ScatterChartPoint(7, 9));
         Assert(model.SelectedItems.Count == 2 && ChartSelection.GetSelectedPoint(single)?.Key == "one",
             "A keyed refresh on the receiving view cannot change the source selection");
+        var beforeRemoval = changes.Count;
+        single.SelectionChanged += (_, change) => received = change;
+        single.Data = new ScatterChartData([new ScatterChartSeries("Repeated", [second]) { Key = "A" }]);
+        Assert(single.SelectedItems.Count == 0 && received is { Reason: ChartSelectionChangeReason.DataRefresh, RemovedItems.Count: 1 }
+            && model.SelectedItems.Count == 2 && changes.Count == beforeRemoval,
+            "Dropping the receiver's selected key clears only the receiver");
+        single.SelectionMode = ListViewSelectionMode.Multiple;
+        single.Data = scatter.Data;
+        scatter.ClearSelection();
+        scatter.TrySelectPointsByIndex((1, 0), (1, 1));
+        single.Data = new ScatterChartData([new ScatterChartSeries("Repeated", [second]) { Key = "A" }]);
+        Assert(single.SelectedItems.Count == 1 && model.SelectedItems.Count == 2 && received?.Reason == ChartSelectionChangeReason.DataRefresh,
+            "A partial data refresh cannot prune another chart's batch");
+        single.ClearSelection();
+        Assert(model.SelectedItems.Count == 0 && changes[^1].Reason == ChartSelectionChangeReason.Linked,
+            "An explicit programmatic clear still propagates");
         ChartInteractionGroup.SetGroup(single, null);
         heat.Data = heat.Data.WithCell(0, 1, null);
         Assert(ChartSelection.GetSelectedItem(heat) is null, "Removing a selected heatmap cell clears stale details");
@@ -3926,13 +5483,22 @@ internal static class PackageSmokeTests
             Data = new HierarchyChartData(new HierarchyChartNode("root", "Disk",
                 new HierarchyChartNode("s", "Small", 1), new HierarchyChartNode("b", "Big", new HierarchyChartNode("p", "Photo", 9)))),
         };
-        ChartSelection.SetSelectionEffect(tree, ChartHighlightEffect.None);
-        Assert(ChartSelection.TrySelectNode(tree, "p") && ChartSelection.GetSelectedPoint(tree)?.Context.Value == 9,
+        ChartSelection.SetSelectionEffect(tree, ChartSelectionEffect.None);
+        Assert(ChartSelection.TrySelectNode(tree, "p") && ChartSelection.GetSelectedPoint(tree) is { Kind: ChartDataPointKind.HierarchyNode, Context.Value: 9 },
             "An exact node can drive a detail panel with no dimming");
-        Assert(ChartHierarchy.TryNavigateTo(tree, "b") && ChartHierarchy.CanNavigateBack(tree) && ChartHierarchy.TryNavigateBack(tree)
-            && !ChartHierarchy.CanNavigateBack(tree) && !ChartHierarchy.TryNavigateTo(tree, "p"), "Hierarchy navigation uses branches and current parents");
+        var backStates = new List<bool>();
+        tree.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(tree.CanNavigateBack))
+            {
+                backStates.Add(tree.CanNavigateBack);
+            }
+        };
+        Assert(tree.TryNavigateTo("b") && ChartHierarchy.CanNavigateBack(tree) && ChartHierarchy.TryNavigateBack(tree)
+            && !tree.CanNavigateBack && !tree.TryNavigateTo("p") && backStates is [true, false],
+            "Hierarchy navigation updates the back command for both chart and attached calls");
         var pie = new DoughnutGraph { Data = new DoughnutGraphData([new("Slice", Microsoft.UI.Colors.Red)], [1]) };
-        ChartSelection.SetSelectionEffect(pie, ChartHighlightEffect.None);
+        ChartSelection.SetSelectionEffect(pie, ChartSelectionEffect.None);
         ChartSelection.SetSelectedIndex(pie, 0);
         pie.Data = null;
         Assert(ChartSelection.GetSelectedIndex(pie) == -1, "An empty doughnut clears selection even with feedback disabled");
@@ -3991,7 +5557,7 @@ internal static class PackageSmokeTests
         var near = new LineChartViewport(2, 5);
         var far = new LineChartViewport(92, 95);
         var changes = 0;
-        chart.SelectionChanged += (_, _) => changes++;
+        chart.RangeSelectionChanged += (_, _) => changes++;
         select.Invoke(chart, [near]);
         changes = 0;
         ChartSeriesVisibility.SetVisible(chart, 1, false);
@@ -4012,11 +5578,11 @@ internal static class PackageSmokeTests
             "A fixed viewport cannot keep a range beyond all remaining data");
         chart.Viewport = null;
         ChartSeriesVisibility.ShowAll(chart);
-        var group = new LineChartViewportGroup { IsSelectionSynchronized = true };
+        var group = new LineChartViewportGroup { IsRangeSelectionSynchronized = true };
         chart.ViewportGroup = group;
         var peer = new LineChart { Data = new LineChartData([new("Other", [new(0, 1), new(20, 2)])]), ViewportGroup = group };
         var peerChanges = 0;
-        peer.SelectionChanged += (_, _) => peerChanges++;
+        peer.RangeSelectionChanged += (_, _) => peerChanges++;
         var shared = new LineChartViewport(12, 16);
         select.Invoke(chart, [shared]);
         changes = peerChanges = 0;
@@ -4029,7 +5595,7 @@ internal static class PackageSmokeTests
         ChartSeriesVisibility.SetVisible(chart, 1, false);
         Assert(chart.SelectedRange is null && peer.SelectedRange is null && changes == 1 && peerChanges == 1,
             "A range outside the shared extent clears once per synchronized chart");
-        group.IsSelectionSynchronized = false;
+        group.IsRangeSelectionSynchronized = false;
         ChartSeriesVisibility.ShowAll(chart);
         select.Invoke(chart, [shared]);
         select.Invoke(peer, [shared]);
@@ -4037,6 +5603,533 @@ internal static class PackageSmokeTests
         ChartSeriesVisibility.SetVisible(chart, 1, false);
         Assert(chart.SelectedRange is null && peer.SelectedRange == shared && changes == 1 && peerChanges == 0,
             "Independent ranges use each member's visible data even with a shared viewport");
+    }
+
+    private static async Task VerifySankeyInteractionsAsync(Grid host)
+    {
+        SankeyChartNode[] nodes = [new("a", "A"), new("unused", "Unused"), new("b", "B")];
+        var link = new SankeyChartLink("a", "b", 7) { Key = "b" };
+        var parallel = link with { Key = "other", Value = 9 };
+        var zero = new SankeyChartLink("a", "unused", 0);
+        var source = new SankeyChart { Data = new(nodes, [link, parallel]), Height = 200 };
+        var target = new SankeyChart { Data = new(nodes, [zero, parallel, link]), Height = 200 };
+        var group = new ChartInteractionGroup { Links = ChartInteractionLinks.Inspection };
+        ChartInteractionGroup.SetGroup(source, group);
+        ChartInteractionGroup.SetGroup(target, group);
+        var views = new Grid { IsHitTestVisible = false, Children = { source, target } };
+        host.Children.Add(views);
+        try
+        {
+            await WaitForAsync(() => target.IsLoaded && source.IsLoaded
+                && Descendants(target).OfType<ChartPath>().Count(path => path.Data is PathGeometry) == 2);
+            const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            static object Field(object owner, string name) => owner.GetType().GetField(name, fields)!.GetValue(owner)!;
+            var inspector = Field(Field(target, "_presenter"), "_inspector");
+            var preview = typeof(ChartInteractionGroup).GetMethod("PublishPreview", BindingFlags.NonPublic | BindingFlags.Static)!;
+            Assert(source.TrySelectLink("b"), "The linked source has a keyed ribbon");
+            preview.Invoke(null, [source, source.SelectedPoint, -1]);
+            Assert((int)Field(inspector, "_selected") == 1
+                && Field(inspector, "_linked") is ChartDataPoint { Index: 2, Context.Item: SankeyChartLink { Key: "b" } },
+                "Linked inspection resolves parallel ribbons across reordered inputs and omitted zeros");
+            target.Data = new(nodes, [link with { Value = 12 }, parallel]);
+            Assert((int)Field(inspector, "_selected") == 0 && Field(inspector, "_linked") is ChartDataPoint { Context.Value: 12 },
+                "A linked ribbon moves and refreshes by key");
+            target.Data = new(nodes, [parallel]);
+            Assert((int)Field(inspector, "_selected") == -1, "A removed linked ribbon cannot match a node with the same key");
+            Assert(source.TrySelectNode("b"), "The linked source has a keyed node");
+            preview.Invoke(null, [source, source.SelectedPoint, -1]);
+            Assert((int)Field(inspector, "_selected") == 2 && Field(inspector, "_linked") is ChartDataPoint { Context.Item: SankeyChartNode { Key: "b" } },
+                "Linked inspection finds nodes after the rendered ribbons");
+            preview.Invoke(null, [source, null, -1]);
+
+            target.SelectionUnit = ChartSelectionUnit.Series;
+            target.SelectionMode = ListViewSelectionMode.Single;
+            Assert(target.TrySelectSeriesByIndex(2) && !target.TrySelectSeriesByIndex(1) && !target.TrySelectSeriesByKey("unused")
+                && target.SelectedIndex == 2, "Selecting an inactive node leaves the selected series unchanged");
+            target.SelectedIndex = 1;
+            Assert(target.SelectedIndex == 2, "SelectedIndex rejects omitted nodes");
+            var indices = typeof(ChartSeriesVisibility).GetMethod("VisibleIndices", BindingFlags.NonPublic | BindingFlags.Static)!;
+            Assert(indices.Invoke(null, [target, nodes.Length]) is int[] visible && visible is [0, 2],
+                "Sankey keyboard navigation skips inactive nodes without renumbering the rest");
+            target.Data = new(nodes, [zero with { Value = 5 }]);
+            Assert(target.SelectedIndex == -1 && target.SelectedItem is null, "A series selection clears when its node disappears");
+        }
+        finally
+        {
+            ChartInteractionGroup.SetGroup(source, null);
+            ChartInteractionGroup.SetGroup(target, null);
+            host.Children.Remove(views);
+        }
+    }
+
+    private static async Task VerifyInlineDoughnutAsync(Grid host)
+    {
+        var slice = new DoughnutSlice { Key = "one", Value = 10 };
+        var chart = new DoughnutGraph
+        {
+            Slices = { slice },
+            SelectionMode = ListViewSelectionMode.Single,
+            SelectionEffect = ChartSelectionEffect.None,
+        };
+        host.Children.Add(chart);
+        try
+        {
+            await WaitForAsync(() => chart.Series.Count == 1);
+            Assert(chart.TrySelectSeriesByKey("one"), "A keyed inline doughnut slice can be selected without a visual effect");
+            var changes = new List<ChartSelectionChangedEventArgs>();
+            chart.SelectionChanged += (_, change) => changes.Add(change);
+            slice.Offset = 4;
+            await WaitForAsync(() => chart.Series is [{ Offset: 4 }]);
+            Assert(chart.SelectedIndex == 0 && chart.SelectedItem?.SeriesKey == "one" && changes.Count == 0,
+                "A valid offset preserves selection without a notification");
+            slice.Offset = -1;
+            await WaitForAsync(() => chart.Series.Count == 0);
+            Assert(chart.SelectedIndex == -1 && chart.SelectedItem is null && chart.SelectedItems.Count == 0
+                && changes is [{ Reason: ChartSelectionChangeReason.DataRefresh, RemovedItems.Count: 1 }],
+                "An invalid offset clears the unavailable slice selection exactly once");
+            slice.Offset = 0;
+            await WaitForAsync(() => chart.Series.Count == 1);
+            Assert(chart.SelectedIndex == -1 && changes.Count == 1 && chart.TrySelectSeriesByKey("one"),
+                "A corrected offset restores the slice without reviving its previous selection");
+        }
+        finally
+        {
+            host.Children.Remove(chart);
+        }
+    }
+
+    private static async Task VerifyInlineFamiliesAsync(Grid host)
+    {
+        foreach (var property in new[] { ChartBase.SelectionUnitProperty, ChartSelection.UnitProperty })
+        {
+            var fresh = new SankeyChart();
+            Assert(fresh.SelectionUnit == ChartSelectionUnit.DataPoint && ChartSelection.GetUnit(fresh) == ChartSelectionUnit.DataPoint
+                && fresh.ReadLocalValue(property) == DependencyProperty.UnsetValue,
+                "Sankey reports the point default before the theme loads without writing a local value");
+            fresh.SetValue(property, ChartSelectionUnit.Series);
+            Assert(fresh.SelectionUnit == ChartSelectionUnit.Series && ChartSelection.GetUnit(fresh) == ChartSelectionUnit.Series,
+                "Explicit source selection takes precedence before loading");
+            fresh.ClearValue(property);
+            Assert(fresh.SelectionUnit == ChartSelectionUnit.DataPoint && ChartSelection.GetUnit(fresh) == ChartSelectionUnit.DataPoint,
+                "Clearing source selection before loading restores the default");
+            var sourceStyle = new Style(typeof(SankeyChart))
+            {
+                Setters = { new Setter(property, ChartSelectionUnit.Series) },
+            };
+            var sankey = new SankeyChart { Style = sourceStyle };
+            host.Children.Add(sankey);
+            try
+            {
+                await WaitForAsync(() => sankey.IsLoaded);
+                Assert(sankey.SelectionUnit == ChartSelectionUnit.Series && ChartSelection.GetUnit(sankey) == ChartSelectionUnit.Series,
+                    "A source selection style set before loading takes precedence over the Sankey theme");
+                sankey.ClearValue(FrameworkElement.StyleProperty);
+                Assert(sankey.SelectionUnit == ChartSelectionUnit.DataPoint && ChartSelection.GetUnit(sankey) == ChartSelectionUnit.DataPoint,
+                    "Removing the app style restores the Sankey theme");
+                sankey.Style = sourceStyle;
+                Assert(sankey.SelectionUnit == ChartSelectionUnit.Series && ChartSelection.GetUnit(sankey) == ChartSelectionUnit.Series,
+                    "A source selection style set after loading replaces the Sankey theme default");
+            }
+            finally
+            {
+                host.Children.Remove(sankey);
+            }
+        }
+
+        var leaf = new HierarchyNode { Label = "Leaf", Value = 8 };
+        var branch = new HierarchyNode { Label = "A", Children = { leaf } };
+        var tree = new TreemapChart { Nodes = { branch } };
+        var segment = new UsageSegment { Value = 20 };
+        var meter = new VerticalUsageBar { Segments = { segment } };
+        var funnel = new FunnelChart
+        {
+            Series = { new FunnelSeries { Title = "Cohort", Stages = { new FunnelStage { Key = "stage", Value = 4 } } } },
+        };
+        host.Children.Add(tree);
+        host.Children.Add(meter);
+        host.Children.Add(funnel);
+        try
+        {
+            var read = typeof(ChartSelection).GetMethod("Data", BindingFlags.Static | BindingFlags.NonPublic)!;
+            HierarchyChartData? Tree() => (HierarchyChartData?)read.Invoke(null, [tree]);
+            await WaitForAsync(() => Tree() is not null && meter.Series.Count == 1 && funnel.IsLoaded);
+            var rootKey = Tree()!.Root.Key;
+            ChartHierarchy.SetRootLabel(tree, "Storage");
+            await WaitForAsync(() => Tree()?.Root.Label == "Storage");
+            Assert(Tree()!.Root.Key == rootKey, "Changing the inline root label preserves its identity");
+            var first = Tree()!.Root.Children[0];
+            var brush = meter.Series[0].IndicatorBrush;
+            Assert(ChartHierarchy.TryNavigateTo(tree, first.Key) && ChartSelection.TrySelectSeriesByKey(funnel, "stage"),
+                "Inline branches support drill-down and summed stages retain keys");
+            tree.Nodes.Insert(0, new HierarchyNode { Label = "B", Value = 11 });
+            leaf.Value = 13;
+            segment.Value = 44;
+            await WaitForAsync(() => Tree()?.Root.Value == 24 && ((VerticalUsageBarData?)read.Invoke(null, [meter]))?.Values[0] == 44);
+            Assert(ChartHierarchy.GetCurrentRootKey(tree) == first.Key && Tree()!.Root.Children[1].Key == first.Key
+                && brush == meter.Series[0].IndicatorBrush, "Unkeyed branches keep their identity and meter value changes reuse automatic brushes");
+            tree.Data = new HierarchyChartData(new HierarchyChartNode("external", "External", 3));
+            leaf.Value = 20;
+            Assert(Tree() == tree.Data, "An external tree overrides nested inline nodes");
+            tree.Data = null;
+            await WaitForAsync(() => Tree()?.Root.Value == 31);
+        }
+        finally
+        {
+            host.Children.Remove(tree);
+            host.Children.Remove(meter);
+            host.Children.Remove(funnel);
+        }
+    }
+
+    private static async Task VerifyInlineLiveGraphAsync(Grid host)
+    {
+        var live = new LiveAreaGraph { Traces = { new LiveSeries { Key = "cpu" }, new LiveSeries { Key = "ram" } } };
+        live.AppendSample(10, 90);
+        Assert(live.Series.Count == 2, "Inline traces accept a sample before Loaded");
+        live.Traces.Move(1, 0);
+        live.AppendSample(70, 30);
+        Assert(live.Series[0].Key == "ram" && LiveSamples(live).Count == 1,
+            "An immediate append uses the new inline column order and starts fresh history");
+
+        live.SeriesSource = new(new LiveGraphSeries("External", Microsoft.UI.Colors.Blue, Microsoft.UI.Colors.Blue));
+        live.Traces.RemoveAt(0);
+        Assert(live.Series is [{ Name: "External" }], "SeriesSource takes precedence over inline edits before Loaded");
+        live.SeriesSource = null;
+        live.Traces[0].Title = "CPU";
+        await Task.Run(() => live.AppendSample(25));
+        Assert(live.Series is [{ Key: "cpu", Name: "CPU" }] && HasCpuSample(live, 25),
+            "Clearing SeriesSource restores the current inline columns for a worker before Loaded");
+
+        var producer = new LiveAreaGraph { Traces = { new LiveSeries { Title = "CPU", Key = "cpu" } } };
+        await Task.Run(() => producer.AppendSample(42));
+        Assert(!producer.IsLoaded && HasCpuSample(producer, 42),
+            "A worker can append the first inline sample before Loaded without a UI-thread append");
+        host.Children.Add(producer);
+        try
+        {
+            await WaitForAsync(() => producer.IsLoaded);
+            Assert(HasCpuSample(producer, 42) && producer.Series is [{ Key: "cpu" }],
+                "Loading a live graph preserves the worker's first sample and its column");
+            await Task.Run(() => producer.AppendSample(51));
+            Assert(LiveSamples(producer).Count == 2 && HasCpuSample(producer, 51),
+                "A worker continues the same inline history after Loaded");
+        }
+        finally
+        {
+            host.Children.Remove(producer);
+        }
+
+        var onLoad = new LiveAreaGraph();
+        var appended = false;
+        onLoad.Loaded += (_, _) =>
+        {
+            onLoad.AppendSample(10);
+            appended = true;
+        };
+        onLoad.Traces.Add(new LiveSeries());
+        host.Children.Add(onLoad);
+        try
+        {
+            await WaitForAsync(() => appended);
+            Assert(onLoad.Series.Count == 1 && HasCpuSample(onLoad, 10), "An application Loaded handler can append to inline traces");
+        }
+        finally
+        {
+            host.Children.Remove(onLoad);
+        }
+    }
+
+    private static async Task VerifyInlineScatterAsync(Grid host)
+    {
+        var teal = new SolidColorBrush(Microsoft.UI.Colors.Teal);
+        var gold = new SolidColorBrush(Microsoft.UI.Colors.Gold);
+        var pending = new ScatterPoint { X = 8 };
+        var retry = new ScatterPoint { X = 2, Y = 4, Key = "retry", Fill = gold, MarkerShape = ChartMarkerShape.Triangle };
+        var series = new ScatterSeries
+        {
+            Title = "Requests", Key = "requests", Fill = teal, MarkerSize = 12,
+            Points = { pending, new ScatterPoint { X = 6, Y = 8 }, new ScatterPoint { X = 2, Y = 3 }, retry },
+        };
+        var chart = new ScatterChart { Height = 240, Series = { series } };
+        var source = new ScatterChart();
+        chart.SetBinding(ScatterChart.DataProperty, new Binding
+        {
+            Source = source, Path = new PropertyPath(nameof(ScatterChart.Data)), Mode = BindingMode.OneWay,
+        });
+        host.Children.Add(chart);
+        try
+        {
+            await WaitForAsync(() => chart.IsLoaded && chart.ActualWidth > 0);
+            var plot = Descendants(chart).OfType<Canvas>().Single(canvas => canvas.Name == "PART_Plot");
+            IEnumerable<ChartPath> Marks() => plot.Children.OfType<ChartPath>().Where(path => path.Data is GeometryGroup);
+            await WaitForAsync(() => Marks().Any(path => path.Fill == gold));
+            Assert(chart.Data is null && Marks().Any(path => path.Fill == teal && path.Data is GeometryGroup { Children.Count: 2 })
+                && !ChartSelection.TrySelectPoint(chart, 0, 0) && ChartSelection.TrySelectPoint(chart, "requests", "retry")
+                && ChartSelection.GetSelectedPoint(chart) is { Index: 3, Context.X: 2, Context.Value: 4 },
+                "Inline scatter skips incomplete bindings, groups shared fills and keeps source indices for repeated X values");
+            pending.Y = 10;
+            retry.Y = 7;
+            await WaitForAsync(() => ChartSelection.GetSelectedPoint(chart)?.Context.Value == 7);
+            Assert(ChartSelection.TrySelectPoint(chart, 0, 0), "Completing the missing coordinate makes the point selectable");
+            var notifications = 0;
+            ChartSelection.GetModel(chart).SelectionChanged += (_, _) => notifications++;
+            series.Stroke = gold;
+            series.StrokeThickness = 2;
+            series.FillMode = ChartFillMode.OutlineOnly;
+            await WaitForAsync(() => Marks().Any(path => path.Stroke == gold && path.StrokeThickness == 2 && path.Fill is null));
+            Assert(notifications == 0 && ChartSelection.GetSelectedPoint(chart)?.Index == 0,
+                "A style-only refresh keeps unkeyed selection without raising SelectionChanged");
+            series.FillMode = ChartFillMode.Filled;
+            series.FillOpacity = 0.4;
+            await WaitForAsync(() => Marks().Any(path => path.Fill == teal && Math.Abs(path.Opacity - 0.4) < 0.001));
+            Assert(Marks().Any(path => path.Stroke == gold && path.Opacity == 1) && teal.Opacity == 1,
+                "Faded scatter interiors keep their native brushes and a full strength stroke");
+            pending.X = double.PositiveInfinity;
+            await WaitForAsync(() => ChartSelection.GetSelectedPoint(chart) is null);
+            Assert(!ChartSelection.TrySelectPoint(chart, 0, 0) && ChartSelection.TrySelectPoint(chart, "requests", "retry"),
+                "Invalidating a coordinate drops just that point from selection");
+            series.Points.Move(3, 0);
+            await WaitForAsync(() => ChartSelection.GetSelectedPoint(chart)?.Index == 0);
+            Assert(ChartSeriesVisibility.SetVisible(chart, 0, false) && !Marks().Any(),
+                "The scatter legend can hide inline points");
+            ChartSeriesVisibility.ShowAll(chart);
+            source.Data = new ScatterChartData([new("External", [new(1, 2)])]);
+            await WaitForAsync(() => chart.Data == source.Data);
+            retry.Y = 12;
+            Assert(!ChartSelection.TrySelectPoint(chart, "requests", "retry"), "Bound scatter data overrides inline points");
+            source.Data = null;
+            await WaitForAsync(() => chart.Data is null && ChartSelection.TrySelectPoint(chart, "requests", "retry"));
+            Assert(ChartSelection.GetSelectedPoint(chart)?.Context.Value == 12, "Clearing Data restores the latest inline scatter points");
+            chart.Series.Clear();
+            await WaitForAsync(() => !Marks().Any());
+        }
+        finally
+        {
+            host.Children.Remove(chart);
+        }
+    }
+
+    private static async Task VerifyInlineLinesAsync(Grid host)
+    {
+        var teal = new SolidColorBrush(Microsoft.UI.Colors.Teal);
+        var start = new LinePoint { X = 0, Key = "start", Y = 6 };
+        var middle = new LinePoint { X = 1, Key = "mid" };
+        var end = new LinePoint { X = 2, Key = "end", Y = 18 };
+        var trace = new LineSeries
+        {
+            Title = "Response", Key = "response", Stroke = teal, AreaFillMode = ChartAreaFillMode.Zero,
+            Pen = new ChartPen { DashStyle = ChartDashStyle.Dotted, Thickness = 3 },
+            Points = { start, middle, end },
+        };
+        var chart = new LineChart { Height = 220, Series = { trace } };
+        var overview = new LineChartOverview { Height = 60, Target = chart };
+        var source = new LineChart();
+        chart.SetBinding(LineChart.DataProperty, new Binding
+        {
+            Source = source, Path = new PropertyPath(nameof(LineChart.Data)), Mode = BindingMode.OneWay,
+        });
+        host.Children.Add(chart);
+        host.Children.Add(overview);
+        try
+        {
+            await WaitForAsync(() => chart.IsLoaded && overview.IsLoaded && overview.ActualWidth > 0);
+            var track = Descendants(overview).OfType<Canvas>().Single(canvas => canvas.Name == "PART_Track");
+            var plot = GetLinePlot(chart);
+            IEnumerable<ChartPath> Paths() => plot.Children.OfType<ChartPath>();
+            await WaitForAsync(() => track.Children.OfType<ChartPath>().Any());
+            Assert(chart.Data is null && ChartSelection.TrySelectPoint(chart, "response", "end")
+                && !ChartSelection.TrySelectPoint(chart, "response", "mid") && !Paths().Any(path => path.Stroke == teal),
+                "A missing Y breaks the inline line and cannot be selected");
+            middle.Y = 10;
+            end.Y = 25;
+            trace.StrokeThickness = 4;
+            await WaitForAsync(() => track.Children.OfType<ChartPath>().Any(path => path.StrokeThickness == 4));
+            Assert(Paths().Any(path => path.Stroke == teal && path.StrokeDashCap == PenLineCap.Round)
+                && Paths().Any(path => path.Fill == teal && Math.Abs(path.Opacity - 0.22) < 0.001) && teal.Opacity == 1
+                && ChartSelection.GetSelectedPoint(chart) is { Index: 2, Context.Value: 25 },
+                "Inline changes refresh the line, derived area, point selection and overview without modifying the source brush");
+            trace.Points.Insert(0, new LinePoint { X = 1.5, Y = 9 });
+            await WaitForAsync(() => ChartSelection.GetSelectedPoint(chart)?.Index == 3);
+            Assert(ChartSelection.TrySelectPoint(chart, 0, 0) && ChartSelection.GetSelectedPoint(chart)?.Context.X == 1.5
+                && trace.Points[0].X == 1.5 && chart.ZoomBy(2, 0) && chart.VisibleViewport == new LineChartViewport(0, 1),
+                "Numeric points are sorted for display, keep their declaration order and support zoom");
+            host.Children.Remove(chart);
+            await WaitForAsync(() => !chart.IsLoaded);
+            host.Children.Add(chart);
+            await WaitForAsync(() => chart.IsLoaded && chart.ActualWidth > 0);
+            Assert(ChartSelection.GetSelectedPoint(chart) is { Index: 0, Context.X: 1.5 }
+                && chart.VisibleViewport == new LineChartViewport(0, 1), "Reloading an unchanged line preserves unkeyed selection and zoom");
+            trace.Fill = teal;
+            trace.AreaFillMode = ChartAreaFillMode.None;
+            trace.StrokeThickness = 5;
+            await WaitForAsync(() => Paths().Any(path => path.Stroke == teal && path.StrokeThickness == 5));
+            Assert(chart.VisibleViewport == new LineChartViewport(0, 1) && !Paths().Any(path => path.Fill == teal)
+                && ChartSelection.GetSelectedPoint(chart) is { Index: 0, Context.X: 1.5 },
+                "Restyling preserves zoom and source indices, and false overrides an explicit area brush");
+            trace.ClearValue(LineSeries.AreaFillModeProperty);
+            await WaitForAsync(() => Paths().Any(path => path.Fill == teal));
+            trace.Points.RemoveAt(0);
+            var time = new DateTimeOffset(2026, 1, 2, 9, 0, 0, TimeSpan.Zero);
+            start.Timestamp = time;
+            await WaitForAsync(() => !track.Children.OfType<ChartPath>().Any());
+            middle.Timestamp = time.AddHours(1);
+            end.Timestamp = time.AddHours(2);
+            await WaitForAsync(() => track.Children.OfType<ChartPath>().Any());
+            Assert(ChartSelection.TrySelectPoint(chart, "response", "end")
+                && ChartSelection.GetSelectedPoint(chart)?.Context.Timestamp == end.Timestamp
+                && chart.VisibleViewport is null, "The chart resumes on a time axis when all timestamp bindings arrive");
+            source.Data = new LineChartData([new("External", [new(0, 3), new(1, 9)])]);
+            await WaitForAsync(() => chart.Data == source.Data);
+            end.Y = 48;
+            Assert(!ChartSelection.TrySelectPoint(chart, "response", "end"), "Bound line data overrides inline points");
+            source.Data = null;
+            await WaitForAsync(() => chart.Data is null && ChartSelection.TrySelectPoint(chart, "response", "end"));
+            Assert(ChartSelection.GetSelectedPoint(chart)?.Context.Value == 48, "Clearing Data restores the latest inline line");
+            chart.Series.Clear();
+            await WaitForAsync(() => !track.Children.OfType<ChartPath>().Any());
+            Assert(!Paths().Any(), "Clearing the inline series clears both chart and overview");
+        }
+        finally
+        {
+            host.Children.Remove(overview);
+            host.Children.Remove(chart);
+        }
+    }
+
+    private static async Task VerifyInlineLineGalleryAsync(Control[] controls)
+    {
+        VerifyEmbeddedExample(controls, "Inline");
+        var chart = controls.OfType<LineChart>().Single(view => view.Name == "VisitorsChart");
+        var slider = controls.OfType<Slider>().Single(view => view.Name == "LatestCount");
+        var toggle = controls.OfType<ToggleSwitch>().Single(view => view.Name == "FillVisitors");
+        IEnumerable<ChartPath> Paths() => GetLinePlot(chart).Children.OfType<ChartPath>();
+        Assert(chart.Data is null && chart.Series.Count == 2 && Paths().Count(path => path.Data is EllipseGeometry) == 6
+            && Paths().Any(path => path.Fill is LinearGradientBrush)
+            && Paths().Any(path => path.StrokeDashArray?.SequenceEqual(new double[] { 3, 2 }) == true)
+            && ChartSelection.TrySelectPoint(chart, "visitors", "latest")
+            && ChartSelection.GetSelectedPoint(chart)?.Context.Value == 84,
+            "The inline line sample plots a gradient, six markers, a dashed target and a bound final point");
+        slider.Value = 42;
+        toggle.IsOn = false;
+        await WaitForAsync(() => ChartSelection.GetSelectedPoint(chart)?.Context.Value == 42
+            && !Paths().Any(path => path.Fill is LinearGradientBrush));
+        Assert(chart.Series[0].Points[^1].Y == 42 && chart.Series[0].AreaFillMode == ChartAreaFillMode.None,
+            "Compiled bindings change the last point and the area without replacing the trace");
+        ChartSelection.Clear(chart);
+        slider.Value = 84;
+        toggle.IsOn = true;
+        await WaitForAsync(() => Paths().Any(path => path.Fill is LinearGradientBrush));
+    }
+
+    private static async Task VerifyInlineBarsAsync(Grid host)
+    {
+        var teal = new SolidColorBrush(Microsoft.UI.Colors.Teal);
+        var gold = new SolidColorBrush(Microsoft.UI.Colors.Gold);
+        var monday = new BarItem { Key = "mon", Label = "Monday", Value = 12 };
+        var tuesday = new BarItem { Key = "tue", Label = "Tuesday", Fill = gold };
+        var sales = new BarSeries { Key = "sales", Title = "Sales", Fill = teal, Items = { monday, tuesday } };
+        var chart = new BarChart { Height = 240, Series = { sales } };
+        var source = new BarChart();
+        chart.SetBinding(BarChart.DataProperty, new Binding
+        {
+            Source = source, Path = new PropertyPath(nameof(BarChart.Data)), Mode = BindingMode.OneWay,
+        });
+        host.Children.Add(chart);
+        try
+        {
+            await WaitForAsync(() => chart.IsLoaded && GetChartBars(chart).Length == 1);
+            Assert(chart.Data is null && GetChartBars(chart)[0].Background == teal
+                && ChartSelection.TrySelectPoint(chart, "sales", "mon") && !ChartSelection.TrySelectPoint(chart, "sales", "tue"),
+                "Inline series use the palette or explicit brush and skip an omitted measurement");
+            tuesday.Value = 7;
+            monday.Value = 18;
+            sales.Items.Move(1, 0);
+            await WaitForAsync(() => GetChartBars(chart).Length == 2);
+            Assert(GetChartBars(chart)[0].Background == gold
+                && ChartSelection.GetSelectedPoint(chart) is { Index: 1, Key: "mon", Context.Value: 18 },
+                "Item fills override the series and keyed selection follows batched changes");
+            var second = new BarSeries { Title = "Returns", Key = "returns", Items = { new BarItem { Value = 3 } } };
+            chart.Series.Insert(0, second);
+            await WaitForAsync(() => GetChartBars(chart).Length == 3);
+            Assert(ChartSelection.GetSelectedPoint(chart) is { SeriesIndex: 1, Context.Category: "Monday" }
+                && ChartSeriesVisibility.SetVisible(chart, 0, false) && GetChartBars(chart).Length == 2,
+                "Shorter series leave gaps and participate in visibility and selection");
+            ChartSeriesVisibility.ShowAll(chart);
+            chart.Series.Remove(second);
+            sales.Title = "Orders";
+            sales.Stroke = gold;
+            sales.StrokeThickness = 3;
+            sales.FillOpacity = 0.5;
+            await WaitForAsync(() => GetChartBars(chart).Any(bar => bar.BorderThickness.Left == 3));
+            Assert(GetChartBars(chart).All(bar => bar.BorderBrush == gold && bar.Child is Grid { Opacity: 0.5 }
+                && AutomationProperties.GetName(bar).Contains("Orders", StringComparison.Ordinal)) && teal.Opacity == 1,
+                "Bound series styling updates the rendered bars and leaves caller brushes intact");
+            var radial = new RadialGradientBrush();
+            sales.Fill = radial;
+            await WaitForAsync(() => GetChartBars(chart).Any(bar => bar.Child is Grid { Opacity: 0.5 } layer && layer.Background == radial));
+            Assert(radial.Opacity == 1 && GetChartBars(chart).All(bar => bar.BorderBrush == gold),
+                "A native radial brush remains live and the opacity multiplier leaves the stroke intact");
+            sales.Fill = teal;
+            sales.FillMode = ChartFillMode.OutlineOnly;
+            await WaitForAsync(() => GetChartBars(chart).All(bar => bar.Background is null && bar.Child is null && bar.BorderBrush == gold));
+            sales.FillMode = ChartFillMode.Filled;
+            sales.FillOpacity = 1;
+            tuesday.Appearance = new ChartAppearance { OutlinePen = new ChartPen { Thickness = 1, DashStyle = ChartDashStyle.Dashed } };
+            await WaitForAsync(() => GetChartBars(chart)[0].Child is ChartPath { StrokeThickness: 1 });
+            source.Data = new BarChartData(["Override"], [new("External", [42])]);
+            await WaitForAsync(() => chart.Data == source.Data && GetChartBars(chart).Length == 1);
+            sales.Items.Clear();
+            sales.Items.Add(new BarItem { Label = "Friday", Value = 33 });
+            Assert(AutomationProperties.GetName(GetChartBars(chart).Single()).Contains("Override", StringComparison.Ordinal),
+                "A bound data snapshot takes precedence while inline items change");
+            source.Data = null;
+            await WaitForAsync(() => chart.Data is null && AutomationProperties.GetName(GetChartBars(chart).Single()).Contains("Friday", StringComparison.Ordinal));
+            source.Data = new BarChartData(["Again"], [new("External", [11])]);
+            await WaitForAsync(() => chart.Data == source.Data);
+            Assert(GetChartBars(chart).Single().BorderBrush != gold, "Restoring inline bars leaves the Data binding connected");
+            source.Data = null;
+            await WaitForAsync(() => chart.Data is null);
+            var unloaded = false;
+            chart.Unloaded += (_, _) => unloaded = true;
+            host.Children.Remove(chart);
+            await WaitForAsync(() => !chart.IsLoaded);
+            sales.Items[0].Label = "Saturday";
+            host.Children.Add(chart);
+            await WaitForAsync(() => unloaded && chart.IsLoaded && GetChartBars(chart).Any(bar =>
+                AutomationProperties.GetName(bar).Contains("Saturday", StringComparison.Ordinal)));
+            chart.Series.Clear();
+            await WaitForAsync(() => GetChartBars(chart).Length == 0);
+            Assert(chart.Data is null, "Reload picks up offline edits and clearing inline series empties the plot");
+        }
+        finally
+        {
+            host.Children.Remove(chart);
+        }
+    }
+
+    private static async Task VerifyInlineGalleryAsync(Control[] controls)
+    {
+        var chart = controls.OfType<BarChart>().Single(view => view.Name == "OrdersChart");
+        var slider = controls.OfType<Slider>().Single(view => view.Name == "FridayOrders");
+        var outline = controls.OfType<ToggleSwitch>().Single(view => view.Name == "OutlineStore");
+        VerifyEmbeddedExample(controls, "Inline");
+        await WaitForAsync(() => chart.IsLoaded && GetChartBars(chart).Length == 10);
+        Assert(chart.Data is null && chart.Series.Count == 2 && chart.Series[0].Items.Count == 5
+            && GetChartBars(chart).Count(bar => bar.Background is LinearGradientBrush) == 5
+            && GetChartBars(chart).Count(bar => bar.Background is null && bar.BorderThickness.Left == 2) == 5,
+            "The embedded XAML declares both series, the gradient, the outline and the slider binding");
+        Assert(ChartSelection.TrySelectPoint(chart, "online", "fri") && ChartSelection.GetSelectedPoint(chart)?.Context.Value == 84,
+            "The last online bar takes its initial value from the slider");
+        slider.Value = 48;
+        outline.IsOn = false;
+        await WaitForAsync(() => ChartSelection.GetSelectedPoint(chart)?.Context.Value == 48
+            && GetChartBars(chart).All(bar => bar.Background is not null));
+        Assert(chart.Series[0].Items[4].Value == 48 && chart.Series[1].FillMode == ChartFillMode.Filled,
+            "Compiled bindings update inline values and series styling in place");
+        ChartSelection.Clear(chart);
+        slider.Value = 84;
+        outline.IsOn = true;
+        await WaitForAsync(() => GetChartBars(chart).Count(bar => bar.Background is null) == 5);
     }
 
     private static async Task VerifyInteractiveRefreshAsync(Grid host)
@@ -4047,11 +6140,11 @@ internal static class PackageSmokeTests
             new("Desktop", [1, 2]) { Key = "desktop" }, new("Mobile", [3, 4]) { Key = "mobile" }], ["mon", "tue"]) };
         var bars = new BarChart { Data = source.Data, Height = 240 };
         var legend = new ChartLegendView { Chart = bars };
-        var group = new ChartInteractionGroup { LinkInspection = true };
+        var group = new ChartInteractionGroup { Links = ChartInteractionLinks.All };
         ChartSelection.TrySelectPoint(source, 1, 1);
         ChartInteractionGroup.SetGroup(source, group);
         ChartInteractionGroup.SetGroup(bars, group);
-        ChartSeriesVisibility.SetToggleOnLegendTap(bars, true);
+        ChartSeriesVisibility.SetLegendTapAction(bars, ChartLegendTapAction.ToggleVisibility);
         var line = new LineChart
         {
             Height = 320, Width = 480, ShowLegend = false, Interpolation = LineChartInterpolation.Monotone,
@@ -4075,7 +6168,15 @@ internal static class PackageSmokeTests
             var preview = typeof(ChartInteractionGroup).GetMethod("PublishPreview", BindingFlags.NonPublic | BindingFlags.Static)!;
             preview.Invoke(null, [source, ChartSelection.GetSelectedPoint(source), 1]);
             Assert((int)Field(inspector, "_selected") >= 0 && (int)Field(series, "_linked") == 1, "The linked bar preview is active");
-            Assert((int)inspector.GetType().GetProperty("FocusedIndex")!.GetValue(inspector)! == -1,
+            group.Links &= ~ChartInteractionLinks.Inspection;
+        Assert((int)Field(inspector, "_selected") == -1 && (int)Field(series, "_linked") == 1,
+            "Disabling inspection preserves the active series highlight");
+        group.Links = ChartInteractionLinks.All;
+        group.Links &= ~ChartInteractionLinks.Highlight;
+        Assert((int)Field(inspector, "_selected") >= 0 && (int)Field(series, "_linked") == -1,
+            "Disabling highlight preserves linked inspection");
+        group.Links = ChartInteractionLinks.All;
+        Assert((int)inspector.GetType().GetProperty("FocusedIndex")!.GetValue(inspector)! == -1,
                 "A linked preview is not a local keyboard target");
             inspector.GetType().GetMethod("TrySelectFromKeyboard", fields)!.Invoke(inspector, [0]);
             preview.Invoke(null, [source, ChartSelection.GetSelectedPoint(source), 1]);
@@ -4107,7 +6208,7 @@ internal static class PackageSmokeTests
             Assert((int)Field(inspector, "_selected") == -1, "A later snapshot cannot revive a cleared preview");
             var pair = new BarChartData(["Mon"], [
                 new("Desktop", [1]) { Key = "desktop" }, new("Mobile", [2]) { Key = "mobile" }]);
-            group.LinkInspection = false;
+            group.Links &= ~ChartInteractionLinks.Inspection;
             ChartSelection.TrySelectPoint(source, 0, 0);
             preview.Invoke(null, [source, ChartSelection.GetSelectedPoint(source), 0]);
             source.Data = new BarChartData(["Mon"], [new("Mobile", [3]) { Key = "mobile" }], ["mon"]);
@@ -4116,7 +6217,7 @@ internal static class PackageSmokeTests
             preview.Invoke(null, [source, null, -1]);
             source.Data = pair;
             ChartSelection.SetUnit(source, ChartSelectionUnit.Series);
-            ChartSelection.SetHighlightOnHover(source, true);
+            ChartSelection.SetHoverEffect(source, ChartHighlightEffect.DimOthers);
             ChartInspection.SetHoverDelay(source, TimeSpan.Zero);
             ChartSelection.TrySelectSeriesByKey(source, "mobile");
             mark = GetChartBars(source).MinBy(bar => Canvas.GetLeft(bar))!;
@@ -4146,7 +6247,7 @@ internal static class PackageSmokeTests
                 "A point readout in category mode cannot switch series on reorder");
             source.InspectionMode = BarChartInspectionMode.Bar;
             ChartSelection.SetUnit(source, ChartSelectionUnit.Series);
-            group.LinkInspection = true;
+            group.Links |= ChartInteractionLinks.Inspection;
             source.Data = bars.Data;
             ChartSelection.TrySelectPoint(bars, 0, 0);
             preview.Invoke(null, [source, ChartSelection.GetSelectedPoint(source), 0]);
@@ -4182,9 +6283,19 @@ internal static class PackageSmokeTests
                 : mark.Fill is LinearGradientBrush gradient
                     && gradient.GradientStops.Any(stop => stop.Color == ChartPalette.Sunset.GetColor(2, line.ActualTheme))),
                 "A marker palette index uses the chart palette");
+            var areaBrush = new SolidColorBrush(Microsoft.UI.Colors.Teal);
+            line.Data = new LineChartData([new("Edge", [new(0, 5), new(2, 5)])
+            {
+                Marker = new ChartMarker { Shape = ChartMarkerShape.Square, Size = 40 },
+                AreaFillMode = ChartAreaFillMode.Zero, FillBrush = areaBrush,
+            }]);
+            Assert(SeriesAt(-12 / bounds.Width, 0.5 - 12 / bounds.Height) == 0 && SeriesAt(0.5, 0.8) == 0,
+                "Visible marker corners at explicit axis bounds and filled interiors accept input");
+            areaBrush.Opacity = 0;
+            Assert(highContrast || SeriesAt(0.5, 0.8) == -1, "A live brush becoming transparent releases its area hits");
             var renderer = Field(heat, "_presenter");
             Assert(renderer.GetType().GetMethod("GetCellColor", fields)!.Invoke(renderer,
-                [heat.Data, cell, null, Microsoft.UI.Colors.Black, Microsoft.UI.Colors.White, 0, 0]) is Color color
+                [heat.Data, cell, null, Microsoft.UI.Colors.Black, Microsoft.UI.Colors.White, 0, 0, null, null]) is Color color
                 && color == (highContrast ? Microsoft.UI.Colors.Black : ChartPalette.Sunset.GetColor(2, heat.ActualTheme)),
                 "A cell palette index overrides the heat ramp except in high contrast");
             ChartInteractionGroup.SetGroup(heat, group);
@@ -4219,7 +6330,7 @@ internal static class PackageSmokeTests
             await WaitForAsync(() => heat.IsLoaded && !(bool)Field(heatInspector, "_refreshLinked"));
             Assert((int)Field(heatInspector, "_selected") == 3 && Field(heatInspector, "_linked") is ChartDataPoint { Key: "tue" },
                 "A new heatmap plot restores the linked cell once the plot and owner have loaded");
-            group.LinkInspection = false;
+            group.Links &= ~ChartInteractionLinks.Inspection;
             heat.Data = heat.Data.WithCell(1, 1, new(9) { Key = "tue" });
             Assert((int)Field(heatInspector, "_selected") == -1, "Disabling inspection prevents linked snapshot replay");
             line.Data = new LineChartData([new("A", [new(0, 2), new(1, 4)]), new("B", [new(0, 6), new(1, 8)])]);
@@ -4280,7 +6391,7 @@ internal static class PackageSmokeTests
         ChartInteractionGroup.SetGroup(bars, group);
         ChartInspection.SetHoverDelay(ring, TimeSpan.Zero);
         ChartInspection.SetHoverDelay(bars, TimeSpan.Zero);
-        ChartSelection.SetHighlightOnHover(ring, true);
+        ChartSelection.SetHoverEffect(ring, ChartHighlightEffect.DimOthers);
         var views = new Grid { IsHitTestVisible = false, Children = { ring, bars } };
         host.Children.Add(views);
         try
@@ -4343,7 +6454,7 @@ internal static class PackageSmokeTests
                 new("B", [new(1, 3) { Key = "first" }, new(2, 7) { Key = "last" }]) { Key = "b" },
             ]),
         };
-        var group = new ChartInteractionGroup { LinkInspection = true, LinkHighlight = false };
+        var group = new ChartInteractionGroup { Links = ChartInteractionLinks.Selection | ChartInteractionLinks.Inspection };
         ChartSelection.TrySelectPoint(source, 1, 1);
         ChartInteractionGroup.SetGroup(source, group);
         var references = AddViews(host, source, group);
@@ -4459,7 +6570,7 @@ internal static class PackageSmokeTests
         var trend = controls.OfType<LineChart>().Single();
         var details = (TextBlock)page.FindName("SelectionDetails");
         var link = (CheckBox)page.FindName("LinkViews");
-        Assert(link.IsChecked == true && !trend.IsSelectionEnabled, "Linked points do not compete with range selection");
+        Assert(link.IsChecked == true && !trend.IsRangeSelectionEnabled, "Linked points do not compete with range selection");
         Assert(ChartSelection.TrySelectPoint(bars, 1, 2) && ChartSelection.GetSelectedPoint(trend)?.Key == "wed"
             && details.Text.Contains("Wed", StringComparison.Ordinal)
             && details.Text.Contains(ChartStylingGuide.Strings.Format("OptionRequestCount", "84"), StringComparison.Ordinal)
@@ -4493,7 +6604,7 @@ internal static class PackageSmokeTests
         Assert(ChartSelection.GetSelectedItem(trend) is null, "Relinking clears independent selections");
         ((ComboBox)page.FindName("SelectUnit")).SelectedIndex = 0;
         Assert(ChartSelection.TrySelectPoint(bars, "mobile", "wed")
-            && ChartSelection.GetUnit(trend) == ChartSelectionUnit.Series,
+            && ChartSelection.GetUnit(trend) == ChartSelectionUnit.Series && trend.SelectedPoint?.Kind == ChartDataPointKind.LinePoint,
             "A linked measurement preserves series input for the next gesture");
         ChartSelection.Clear(bars);
         var sourceType = typeof(ChartLegend).Assembly.GetType("JPSoftworks.DesktopToolkit.Charts.ChartLegendSource")!;
@@ -4519,8 +6630,8 @@ internal static class PackageSmokeTests
         var code = ((ChartPalettesPage)page).GetPaletteCode();
         Assert(first.SelectedItem as string == ChartStrings.Get("OptionDefault")
             && second.SelectedItem as string == ChartStrings.Get("OptionIndigoGradient")
-            && code.Contains("firstChart, ChartPalette.Default)", StringComparison.Ordinal)
-            && code.Contains("secondChart, ChartPalette.CreateGradientFromAccent(", StringComparison.Ordinal),
+            && code.Contains("firstChart.Palette = ChartPalette.Default;", StringComparison.Ordinal)
+            && code.Contains("secondChart.Palette = ChartPalette.CreateGradientFromAccent(", StringComparison.Ordinal),
             "Localized palette choices produce stable C# identifiers");
         second.SelectedItem = nameof(ChartPalette.Papaya);
         first.SelectedItem = nameof(ChartPalette.Vivid);
@@ -4535,7 +6646,7 @@ internal static class PackageSmokeTests
         Assert(GetChartBars(bars).All(bar => bar.Background is null && bar.BorderBrush is LinearGradientBrush && bar.BorderThickness.Left == 2)
             && GetChartBars(firstBars).All(bar => bar.BorderBrush is null), "Outlined bars use the series gradient around an empty interior");
         var outlined = controls.Where(chart => PaletteIndex(chart) == 1 && ChartPalette.GetColors(chart) is not null).ToArray();
-        Assert(outlined.Length == 16 && outlined.All(ChartPalette.GetIsOutlineOnly), "The entire second column uses hollow marks");
+        Assert(outlined.Length == 16 && outlined.All(chart => ChartPalette.GetFillMode(chart) == ChartFillMode.OutlineOnly), "The entire second column uses hollow marks");
         foreach (var chart in outlined.Where(chart => chart is IcicleChart or TreemapChart or SunburstChart or FunnelChart or SankeyChart
                      or ScatterChart or SpiderChart or LineChart or RadialGauge))
         {
@@ -4553,7 +6664,7 @@ internal static class PackageSmokeTests
         mix.IsChecked = true;
         Assert(GetChartBars(firstBars).Count(bar => bar.Background is null && bar.BorderBrush is SolidColorBrush) == 5
             && GetChartBars(bars).Count(bar => bar.Background is LinearGradientBrush) == 5
-            && controls.OfType<DoughnutGraph>().All(ring => ring.Data!.Series[1].Appearance?.IsOutlineOnly == (PaletteIndex(ring) == 0)),
+            && controls.OfType<DoughnutGraph>().All(ring => ring.Data!.Series[1].Appearance?.FillMode == (PaletteIndex(ring) == 0 ? ChartFillMode.OutlineOnly : ChartFillMode.Filled)),
             "Mixed palettes invert only the middle series in both filled and hollow charts");
         foreach (var scatter in controls.OfType<ScatterChart>())
         {
@@ -4585,12 +6696,12 @@ internal static class PackageSmokeTests
         var contrast = theme == ElementTheme.Dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
         Border[] SelectionBorders() => GetPlot(bars).Children.OfType<Canvas>()
             .SelectMany(canvas => canvas.Children.OfType<Border>()).Where(border => border.BorderThickness.Left == 2).ToArray();
-        Assert(!ChartSelection.GetShowOutline(bars) && SelectionBorders().Length == 0, "Selection outlines are opt-in");
+        Assert((bars.SelectionEffect & ChartSelectionEffect.Outline) == 0 && SelectionBorders().Length == 0, "Selection outlines are opt-in");
         outlineSelection.IsChecked = true;
         Assert(SelectionBorders().Length == 5 && SelectionBorders().All(border => border.BorderBrush is SolidColorBrush brush && brush.Color == contrast),
             $"{theme}: enabling the selection outline marks every selected bar in the contrasting theme color "
             + $"(count={SelectionBorders().Length}, active={ChartSelection.GetSelectedIndex(bars)}, "
-            + $"items={ChartSelection.GetSelectedItems(bars).Count}, outline={ChartSelection.GetShowOutline(bars)}, "
+            + $"items={ChartSelection.GetSelectedItems(bars).Count}, effect={bars.SelectionEffect}, "
             + $"actual={bars.ActualTheme}, color={(SelectionBorders().FirstOrDefault()?.BorderBrush as SolidColorBrush)?.Color})");
         var selected = GetChartBars(bars).Where(bar => bar.Opacity == 1).ToArray();
         hover.Invoke(interaction, [0]);
@@ -4609,8 +6720,17 @@ internal static class PackageSmokeTests
         inspector.GetType().GetMethod("Clear")!.Invoke(inspector, null);
         Assert(mark.Opacity < 1 && selected.All(bar => bar.Opacity == 1), "Clearing inspection restores persistent selection");
         preview.IsChecked = false;
-        Assert(!ChartSelection.GetHighlightOnHover(bars) && ChartSelection.GetSelectedIndex(bars) == 1,
+        Assert(bars.HoverEffect == ChartHighlightEffect.None && ChartSelection.GetSelectedIndex(bars) == 1,
             "Hover highlighting and selection are independent");
+        bars.LegendHoverEffect = ChartHighlightEffect.DimOthers;
+        hover.Invoke(interaction, [0]);
+        Assert(bars.HoverEffect == ChartHighlightEffect.None && selected.All(bar => bar.Opacity < 1)
+            && ChartLegend.GetHoverEffect(bars) == ChartHighlightEffect.DimOthers && SelectionBorders().Length == 5,
+            "Legend hover works with plot hover disabled and keeps the selected outline");
+        ChartLegend.SetHoverEffect(bars, ChartHighlightEffect.None);
+        Assert(bars.LegendHoverEffect == ChartHighlightEffect.None && selected.All(bar => bar.Opacity == 1)
+            && bars.SelectedIndex == 1, "Disabling an active legend preview restores selection immediately");
+        hover.Invoke(interaction, [-1]);
         var accent = new SolidColorBrush(Microsoft.UI.Colors.Orange);
         ChartSelection.SetOutlineBrush(bars, accent);
         Assert(SelectionBorders().Length == 5 && SelectionBorders().All(border => border.BorderBrush == accent),
@@ -4935,6 +7055,8 @@ internal static class PackageSmokeTests
             ], "A bar context menu follows category inspection and captures both raw series values");
         vertical.InspectionMode = BarChartInspectionMode.Bar;
 
+        Assert(horizontal.Data is null && horizontal.Series.Count == 2 && horizontal.Series[1].Items.Count == 4,
+            "The horizontal storage example declares both series in XAML");
         var rows = GetChartBars(horizontal);
         Assert(
             rows.Length == 8
@@ -5101,6 +7223,26 @@ internal static class PackageSmokeTests
         Assert(
             GetChartBars(chart).Single().CornerRadius.Equals(new CornerRadius(originalRadius, originalRadius, 0, 0)),
             "A lone visible segment rounds its tip and keeps the visible baseline edge square");
+        var dashed = new ChartPen { DashStyle = ChartDashStyle.Dashed, Thickness = 3 };
+        var lone = chart.Data;
+        radius.Value = 8;
+        chart.Data = new BarChartData(["Mix"], [new("Main", [100]) { Appearance = new() { FillMode = ChartFillMode.OutlineOnly, OutlinePen = dashed } }]);
+        chart.SelectionEffect |= ChartSelectionEffect.Outline;
+        ChartSelection.SetOutlinePen(chart, dashed with { Thickness = 2, DashStyle = ChartDashStyle.Dotted });
+        ChartSelection.SetSelectedIndex(chart, 0);
+        var bar = GetChartBars(chart).Single();
+        var ring = GetPlot(chart).Children.OfType<Canvas>().SelectMany(canvas => canvas.Children.OfType<Border>()).Single();
+        Assert(bar.Child is ChartPath { StrokeThickness: 3, Data: PathGeometry edge }
+            && edge.Figures.Single().Segments.OfType<ArcSegment>().Select(arc => arc.Size.Width).SequenceEqual(new[] { 6.5, 6.5 })
+            && Near(ring.Width, bar.Width - 6) && Near(ring.Height, bar.Height - 6)
+            && ring.Child is ChartPath { StrokeThickness: 2, StrokeDashCap: PenLineCap.Round, Data: PathGeometry inside }
+            && inside.Figures.Single().Segments.OfType<ArcSegment>().Select(arc => arc.Size.Width).SequenceEqual(new[] { 4d, 4d }),
+            "A hollow dashed bar rounds only its tip and insets the dotted selection by the full border width");
+        ChartSelection.Clear(chart);
+        ChartSelection.SetOutlinePen(chart, null);
+        chart.SelectionEffect &= ~ChartSelectionEffect.Outline;
+        radius.Value = originalRadius;
+        chart.Data = lone;
         ChartAxisAppearance.SetPresentation(chart, ChartAxisPresentation.Hidden);
         Assert(
             GetChartBars(chart).Single().CornerRadius.Equals(new CornerRadius(originalRadius)),
@@ -5167,8 +7309,25 @@ internal static class PackageSmokeTests
         meter.Orientation = Orientation.Horizontal;
 
         var duration = meter.TransitionDuration;
-        meter.TransitionDuration = TimeSpan.Zero;
+        var allows = typeof(ChartMotion).GetMethod("AllowsAnimations", BindingFlags.Static | BindingFlags.NonPublic)!;
+        bool Animations(bool system) => (bool)allows.Invoke(null, [meter, system])!;
+        Assert(meter.AnimationMode == ChartAnimationMode.System && !Animations(false) && Animations(true),
+            "Default motion follows both Windows preferences");
+        meter.AnimationMode = ChartAnimationMode.Always;
+        meter.TransitionDuration = TimeSpan.FromSeconds(5);
         meter.SetValues(0, 96);
+        Assert(Animations(false) && ((FrameworkElement)host.Children[0]).Visibility == Visibility.Visible,
+            "Always allows a transition even with system motion disabled");
+        ChartMotion.SetMode(meter, ChartAnimationMode.Never);
+        Assert(meter.AnimationMode == ChartAnimationMode.Never && !Animations(true)
+            && ((FrameworkElement)host.Children[0]).Visibility == Visibility.Collapsed,
+            "Never finishes an active transition immediately");
+        meter.AnimationMode = ChartAnimationMode.Always;
+        meter.TransitionDuration = TimeSpan.Zero;
+        meter.SetValues(64, 96);
+        meter.SetValues(0, 96);
+        meter.ClearValue(VerticalUsageBar.AnimationModeProperty);
+        Assert(ChartMotion.GetMode(meter) == ChartAnimationMode.System, "Clearing the instance motion setting restores System");
         Assert(
             ((FrameworkElement)host.Children[0]).Visibility == Visibility.Collapsed && FillCorners(1).Equals(new CornerRadius(5)),
             "A zero contribution leaves both ends of the visible segment rounded");
@@ -5182,6 +7341,15 @@ internal static class PackageSmokeTests
     {
         var meter = controls.OfType<VerticalUsageBar>().Single(bar => bar.Name == "CompactStorageMeter");
         var queue = controls.OfType<VerticalUsageBar>().Single(bar => bar.Name == "CompactQueueMeter");
+        var gridPicker = controls.OfType<ComboBox>().Single(box => box.Name == "GridBox");
+        var motionPicker = controls.OfType<ComboBox>().Single(box => box.Name == "AnimationBox");
+        var single = controls.OfType<VerticalUsageBar>().Single(bar => bar.Name == "SingleBar");
+        gridPicker.SelectedIndex = (int)ChartGridLineVisibility.Collapsed;
+        motionPicker.SelectedIndex = (int)ChartAnimationMode.Always;
+        Assert(single.GridLineVisibility == ChartGridLineVisibility.Collapsed && single.AnimationMode == ChartAnimationMode.Always,
+            "The single meter sidebar controls grid visibility and motion independently");
+        gridPicker.SelectedIndex = (int)ChartGridLineVisibility.Auto;
+        motionPicker.SelectedIndex = (int)ChartAnimationMode.System;
         var frame = Part<Border>(meter, "PART_TrackFrame");
         var queueFrame = Part<Border>(queue, "PART_TrackFrame");
         var inactive = Part<Border>(meter, "PART_InactiveSegment");
@@ -5231,6 +7399,10 @@ internal static class PackageSmokeTests
         var originalQueueGap = queue.SegmentGap;
         queue.SegmentGap = 3.25 * pixel;
         var queueSegments = queueHost.Children.OfType<Grid>().Reverse().ToArray();
+        // Wait for the new dependency property values to reach the arranged segment bounds.
+        await WaitForAsync(() => Math.Abs(queueInactive.ActualHeight - queueInactive.Height) < 0.001
+            && queueSegments.All(segment => Math.Abs(segment.ActualHeight - segment.Height) < 0.001
+                && Math.Abs(segment.TransformToVisual(queueHost).TransformPoint(default).Y - Canvas.GetTop(segment)) < 0.001));
         var verticalGaps = MeasureVerticalGaps();
         Assert(
             verticalGaps.All(edges =>
@@ -5238,7 +7410,12 @@ internal static class PackageSmokeTests
                 && Math.Abs((edges.End - edges.Start) / pixel - 3) < 0.001),
             "Fractional gap requests align all vertical separator edges to physical pixels");
         var (queueBitmap, queuePixels) = await CaptureFrameAsync(queueFrame);
-        Assert(verticalGaps.All(IsSharpGap), "The vertical meter renders three clear pixels per gap with crisp edges");
+        foreach (var separator in verticalGaps)
+        {
+            var row = (int)Math.Round(separator.Start / pixel);
+            var alpha = string.Join(", ", Enumerable.Range(row - 2, 6).Select(QueueAlphaAt));
+            Assert(IsSharpGap(separator), $"The vertical meter renders three clear pixels per gap with crisp edges (row {row}, alpha {alpha})");
+        }
 
         var originalQueueData = queue.Data!;
         var queueDuration = queue.TransitionDuration;
@@ -5265,8 +7442,8 @@ internal static class PackageSmokeTests
                 LegendRows(items).First().Children.OfType<Ellipse>().Single().Fill, meter.Data!.Series[0].IndicatorBrush),
             "The built-in legend shows matching swatches and formatted contributions");
         var thickness = controls.OfType<Slider>().Single(item => item.Name == "ThicknessSlider");
-        ChartPalette.SetIsOutlineOnly(meter, true);
-        ChartPalette.SetIsOutlineOnly(queue, true);
+        ChartPalette.SetFillMode(meter, ChartFillMode.OutlineOnly);
+        ChartPalette.SetFillMode(queue, ChartFillMode.OutlineOnly);
         if (highContrast)
         {
             Assert(first.Children[0] is Border { Background: not null, BorderBrush: null }, "High contrast keeps a solid compact meter");
@@ -5276,7 +7453,7 @@ internal static class PackageSmokeTests
             await VerifyHollowCapAsync(frame, false);
             await VerifyHollowCapAsync(queueFrame, true);
         }
-        ChartPalette.SetIsOutlineOnly(queue, false);
+        ChartPalette.SetFillMode(queue, ChartFillMode.Filled);
         thickness.Value = 30;
         await WaitForAsync(() => Near(host.ActualHeight, 30));
         Assert(frame.CornerRadius.Equals(meter.CornerRadius), "The thick track retains its configured corner radius");
@@ -5285,9 +7462,14 @@ internal static class PackageSmokeTests
             await VerifyHollowCapAsync(frame, false);
             Assert(((Border)first.Children[0]).CornerRadius.Equals(new CornerRadius(8, 0, 0, 8))
                 && ((Border)second.Children[0]).CornerRadius.Equals(new CornerRadius(0)), "Only the outside end follows the track clip");
+            ChartPalette.SetAppearance(meter, new ChartAppearance { OutlinePen = new ChartPen { DashStyle = ChartDashStyle.Dashed, Thickness = 2 } });
+            Assert(first.Children[0] is Border { CornerRadius.TopLeft: 8, Child: ChartPath { Data: PathGeometry edge } }
+                && edge.Figures.Single().Segments.OfType<ArcSegment>().Select(arc => arc.Size.Width).SequenceEqual(new[] { 7d, 7d }),
+                "Dashed meter borders follow both track-facing corners without a selection");
+            ChartPalette.SetAppearance(meter, null);
         }
 
-        ChartPalette.SetIsOutlineOnly(meter, false);
+        ChartPalette.SetFillMode(meter, ChartFillMode.Filled);
         Assert(((Border)first.Children[0]).CornerRadius.Equals(new CornerRadius(0)), "The normal compact fill returns after outlining");
         thickness.Value = 12;
         await WaitForAsync(() => Near(host.ActualHeight, 12));
@@ -5322,8 +7504,29 @@ internal static class PackageSmokeTests
         Assert(highlight.Visibility == Visibility.Collapsed, "Remaining capacity has no highlight");
         meter.ClearValue(ChartInspection.HoverDelayProperty);
 
-        controls.OfType<ComboBox>().Single(item => item.Name == "LegendPlacementBox").SelectedIndex = 1;
+        var placement = controls.OfType<ComboBox>().Single(item => item.Name == "LegendPlacementBox");
+        placement.SelectedIndex = (int)ChartLegendPlacement.Start;
+        await WaitForAsync(() => Grid.GetColumn(legend) == 0 && Grid.GetRow(legend) == 1);
+        Assert(meter.LegendPlacement == ChartLegendPlacement.Start && ChartLegend.GetPlacement(meter) == ChartLegendPlacement.Start,
+            "Start places a horizontal meter legend beside the plot");
+        placement.SelectedIndex = (int)ChartLegendPlacement.End;
+        await WaitForAsync(() => Grid.GetColumn(legend) == 2);
+        placement.SelectedIndex = (int)ChartLegendPlacement.Auto;
+        await WaitForAsync(() => Grid.GetColumn(legend) == 1 && Grid.GetRow(legend) == 2);
+        Assert(meter.LegendPlacement == ChartLegendPlacement.Auto && queue.LegendPlacement == ChartLegendPlacement.Auto
+            && Grid.GetColumn(Part<ContentControl>(queue, "PART_Legend")) == 2,
+            "Automatic legends go below horizontal meters and beside vertical meters");
+        placement.SelectedIndex = (int)ChartLegendPlacement.Bottom;
         var options = controls.OfType<ChartSampleOptions>().Single(panel => panel.Target == meter);
+        var motion = (ComboBox)options.FindName("AnimationModeBox");
+        motion.SelectedIndex = (int)ChartAnimationMode.Never;
+        Assert(meter.AnimationMode == ChartAnimationMode.Never, "The Gallery motion picker sets the range control policy");
+        motion.SelectedIndex = (int)ChartAnimationMode.System;
+        var hoverEffect = (ComboBox)options.FindName("LegendHoverEffectBox");
+        hoverEffect.SelectedIndex = (int)ChartHighlightEffect.Emphasize;
+        Assert(meter.LegendHoverEffect == ChartHighlightEffect.Emphasize && meter.HoverEffect == ChartHighlightEffect.None,
+            "The Gallery legend effect picker is independent of plot hover");
+        hoverEffect.SelectedIndex = (int)ChartHighlightEffect.None;
         ((ComboBox)options.FindName("LegendLayoutBox")).SelectedIndex = (int)ChartLegendLayout.Vertical;
         await WaitForAsync(() => Grid.GetRow(legend) == 2 && items.Children[1].TransformToVisual(items).TransformPoint(new Point()).Y > 0);
         Assert(
@@ -5392,13 +7595,13 @@ internal static class PackageSmokeTests
         Assert(inactive.Visibility == Visibility.Collapsed, "A full compact meter has no inactive segment");
         if (!highContrast)
         {
-            ChartPalette.SetIsOutlineOnly(meter, true);
+            ChartPalette.SetFillMode(meter, ChartFillMode.OutlineOnly);
             Assert(((Border)last.Children[0]).CornerRadius.Equals(new CornerRadius(0, 6, 6, 0)), "A full meter closes the far end of the outline");
             meter.CornerRadius = new CornerRadius(2, 3, 4, 5);
             Assert(((Border)first.Children[0]).CornerRadius.Equals(new CornerRadius(2, 0, 0, 5))
                 && ((Border)last.Children[0]).CornerRadius.Equals(new CornerRadius(0, 3, 4, 0)), "Outlined caps follow live changes to each corner");
             meter.ClearValue(Control.CornerRadiusProperty);
-            ChartPalette.SetIsOutlineOnly(meter, false);
+            ChartPalette.SetFillMode(meter, ChartFillMode.Filled);
         }
 
         meter.Data = new VerticalUsageBarData(series, [0, 0, 0]);
@@ -5408,7 +7611,7 @@ internal static class PackageSmokeTests
         meter.Data = originalData;
         meter.TransitionDuration = duration;
 
-        meter.IsCompact = false;
+        meter.Presentation = UsageBarPresentation.Standard;
         Assert(frame.CornerRadius.Equals(meter.CornerRadius), "Standard tracks use the configured corner radius");
         Assert(
             inactive.Visibility == Visibility.Collapsed && ReferenceEquals(frame.Background, customBackground),
@@ -5435,7 +7638,7 @@ internal static class PackageSmokeTests
             </ResourceDictionary>
             """);
         meter.Template = (ControlTemplate)replacements["TrackOnly"];
-        meter.IsCompact = true;
+        meter.Presentation = UsageBarPresentation.Compact;
         meter.CornerRadius = new CornerRadius(16);
         meter.ApplyTemplate();
         meter.UpdateLayout();
@@ -5517,6 +7720,7 @@ internal static class PackageSmokeTests
 
         static async Task<(RenderTargetBitmap Bitmap, byte[] Pixels)> CaptureFrameAsync(FrameworkElement target)
         {
+            target.UpdateLayout();
             var image = new RenderTargetBitmap();
             await image.RenderAsync(target);
             var buffer = await image.GetPixelsAsync();
@@ -5576,6 +7780,36 @@ internal static class PackageSmokeTests
             await Task.Run(() => probe.AppendSample(73.5));
             await WaitForAsync(() => Value().Text == $"{73.5:0.0}%");
             Assert(ReferenceEquals(initialRow, panel.Children[0]), "A producer thread updates the existing legend row");
+            var pen = new ChartPen { Color = Microsoft.UI.Colors.Tomato, Thickness = 3, DashStyle = ChartDashStyle.DashDot };
+            probe.SeriesSource = new(new LiveGraphSeries("Load", color, color) { Pen = pen });
+            Assert(((Grid)panel.Children[0]).Children[0] is Line { StrokeThickness: 3, Stroke: SolidColorBrush ink } line
+                && ink.Color == pen.Color && line.StrokeDashArray.SequenceEqual(pen.DashStyle.Dashes)
+                && line.StrokeDashCap == PenLineCap.Round, "The live legend follows edge pen overrides");
+            var paint = ChartBrush.LinearGradient(color, Microsoft.UI.Colors.Tomato) with { EndPoint = new(1, 0) };
+            probe.SeriesSource = new(new LiveGraphSeries("Load", color, color) { Pen = pen with { Brush = paint } });
+            Assert(((Grid)panel.Children[0]).Children[0] is Line { Stroke: LinearGradientBrush edge } && edge.EndPoint == new Point(1, 0),
+                "A live gradient edge takes precedence over the pen color");
+            probe.SeriesSource = new(new LiveGraphSeries("Load", color, color, edgeLineStyle: LiveGraphEdgeLineStyle.None)
+            {
+                Fill = paint with { Opacity = 0.5 }, Appearance = new ChartAppearance { FillOpacity = 0.5 },
+            });
+            Assert(((Grid)panel.Children[0]).Children[0] is Rectangle { Fill: LinearGradientBrush { Opacity: 0.25 } },
+                "The live legend shows the resolved fill and opacity");
+            var hollowSeries = new LiveGraphSeries("Load", color, color, edgeLineStyle: LiveGraphEdgeLineStyle.None)
+            {
+                Appearance = new ChartAppearance { FillMode = ChartFillMode.OutlineOnly, StrokeThickness = 3 },
+            };
+            probe.SeriesSource = new(hollowSeries);
+            Assert(((Grid)panel.Children[0]).Children[0] is Line,
+                "A hollow live series uses a stroke even when the chart and its siblings are filled");
+            probe.FillMode = ChartFillMode.OutlineOnly;
+            probe.SeriesSource = new(new LiveGraphSeries("Load", color, color, edgeLineStyle: LiveGraphEdgeLineStyle.None)
+            {
+                Appearance = new() { FillMode = ChartFillMode.Filled },
+            });
+            Assert(((Grid)panel.Children[0]).Children[0] is Rectangle,
+                "A filled live series can override a hollow chart");
+            probe.FillMode = ChartFillMode.Filled;
             probe.SeriesSource = new(new LiveGraphSeries("Load", color, color, edgeLineStyle: LiveGraphEdgeLineStyle.None));
             Assert(
                 ((Grid)panel.Children[0]).Children[0] is Rectangle && Value().Text == $"{73.5:0.0}%",
@@ -5683,7 +7917,7 @@ internal static class PackageSmokeTests
             show.Invoke(graph, [162d, 118d]);
             var presenter = rows.Children.OfType<ContentPresenter>().Single();
             Assert(
-                presenter.Content is ChartInspectionContent { Rows.Count: 2, Values.Count: 1 },
+                presenter.Content is ChartInspectionContent { Rows.Count: 2, Values.Count: 1, Points: [{ Kind: ChartDataPointKind.LiveSample }] },
                 "The live inspector template receives typed values and swatches");
             show.Invoke(graph, [95d, 80d]);
             Assert(ReferenceEquals(presenter, rows.Children[0]), "Moving live inspection reuses its custom presenter");
@@ -5706,14 +7940,14 @@ internal static class PackageSmokeTests
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Top,
             BorderThickness = new Thickness(0),
-            IsTooltipEnabled = false,
+            IsInspectionEnabled = false,
         };
         Assert(
-            !graph.IsSparkline && graph.ShowAreaFill && !graph.ShowLatestValueMarker,
+            graph.Presentation == LiveGraphPresentation.Standard && graph.AreaFillMode != ChartAreaFillMode.None && graph.MarkerPlacement == ChartMarkerPlacement.None,
             "LiveAreaGraph defaults to the standard filled presentation");
-        graph.IsSparkline = true;
-        graph.ShowAreaFill = false;
-        graph.ShowLatestValueMarker = true;
+        graph.Presentation = LiveGraphPresentation.Sparkline;
+        graph.AreaFillMode = ChartAreaFillMode.None;
+        graph.MarkerPlacement = ChartMarkerPlacement.Last;
         var edge = Color.FromArgb(255, 0, 120, 212);
         graph.AddSeries("CPU", edge, Color.FromArgb(48, 0, 120, 212));
         graph.AppendSample(100);
@@ -5744,16 +7978,16 @@ internal static class PackageSmokeTests
                 "A paused sparkline draws at tile height and keeps the configured grid mode");
 
             var previous = Volatile.Read(ref draws);
-            graph.ShowAreaFill = true;
+            graph.AreaFillMode = ChartAreaFillMode.Minimum;
             await WaitForAsync(() => Volatile.Read(ref draws) > previous);
-            Assert(graph.ShowLatestValueMarker, "Changing area fill redraws a paused sparkline independently of its marker");
+            Assert(graph.MarkerPlacement == ChartMarkerPlacement.Last, "Changing area fill redraws a paused sparkline independently of its marker");
 
             previous = Volatile.Read(ref draws);
-            graph.ShowLatestValueMarker = false;
+            graph.MarkerPlacement = ChartMarkerPlacement.None;
             await WaitForAsync(() => Volatile.Read(ref draws) > previous);
-            Assert(graph.ShowAreaFill, "Changing the marker redraws a paused sparkline independently of its area fill");
+            Assert(graph.AreaFillMode != ChartAreaFillMode.None, "Changing the marker redraws a paused sparkline independently of its area fill");
 
-            graph.IsSparkline = false;
+            graph.Presentation = LiveGraphPresentation.Standard;
             graph.MinHeight = 0;
             graph.Height = 90;
             await WaitForAsync(() => Near(Volatile.Read(ref drawHeight), 90));
@@ -5774,7 +8008,7 @@ internal static class PackageSmokeTests
     {
         var gauge = new RadialGauge();
         Assert(
-            gauge.StartAngle == 180 && gauge.SweepAngle == 180 && !gauge.IsValueLabelCentered && !gauge.IsDirectionReversed,
+            gauge.StartAngle == 180 && gauge.SweepAngle == 180 && gauge.CenterContentPosition == ChartLabelPosition.Auto && !gauge.IsDirectionReversed,
             "The gauge defaults to a forward upper semicircle with the standard label position");
         Throws<ArgumentOutOfRangeException>(() => gauge.StartAngle = double.NaN, "The start angle must be finite");
         Throws<ArgumentOutOfRangeException>(() => gauge.SweepAngle = 0, "The sweep must be greater than zero");
@@ -5800,7 +8034,7 @@ internal static class PackageSmokeTests
         var scatter = controls.OfType<ScatterChart>().First();
         ChartSelection.SetMode(scatter, ListViewSelectionMode.Extended);
         ChartSelection.SetUnit(scatter, ChartSelectionUnit.DataPoint);
-        ChartSelection.SetSelectionEffect(scatter, ChartHighlightEffect.Emphasize);
+        ChartSelection.SetSelectionEffect(scatter, ChartSelectionEffect.Emphasize);
         ChartPalette.SetAppearance(scatter, new ChartAppearance
         {
             MarkerShape = ChartMarkerShape.Square, MarkerSize = 10, LabelPosition = ChartLabelPosition.Above,
@@ -5821,11 +8055,21 @@ internal static class PackageSmokeTests
         var bounds = (Rect)layout.GetType().GetProperty("Bounds")!.GetValue(layout)!;
         var commit = renderer.GetType().GetMethod("CommitRectangle", fields)!;
         var notifications = 0;
-        ChartSelection.GetModel(scatter).SelectionChanged += (_, _) => notifications++;
+        ChartSelectionChangeReason? reason = null;
+        ChartSelection.GetModel(scatter).SelectionChanged += (_, change) =>
+        {
+            reason = change.Reason;
+            notifications++;
+        };
         scatter.DragMode = ScatterChartDragMode.Select;
+        scatter.SelectionUnit = ChartSelectionUnit.Series;
+        commit.Invoke(renderer, [layout, bounds]);
+        Assert(notifications == 0 && scatter.SelectedPoint is null, "A scatter rectangle cannot select points under Series");
+        scatter.SelectionUnit = ChartSelectionUnit.DataPoint;
         var marks = plot.Children.OfType<ChartPath>().First(mark => mark.Data is GeometryGroup group && group.Children[0] is RectangleGeometry);
         commit.Invoke(renderer, [layout, bounds]);
-        Assert(ChartSelection.GetSelectedItems(scatter).Count >= 18 && notifications == 1 && scatter.Viewport is null,
+        Assert(ChartSelection.GetSelectedItems(scatter).Count >= 18 && notifications == 1
+            && reason == ChartSelectionChangeReason.UserInteraction && scatter.VisibleViewport is null,
             "Scatter rectangle selection commits one batch without zooming");
         Assert(plot.Children.Contains(marks) && plot.Children.OfType<ChartPath>().Single(mark => Canvas.GetZIndex(mark) == 6).Data
                 is GeometryGroup rings && rings.Children.Count == ChartSelection.GetSelectedItems(scatter).Count,
@@ -5833,20 +8077,18 @@ internal static class PackageSmokeTests
         scatter.DragMode = ScatterChartDragMode.Zoom;
         var center = new Rect(bounds.Left + bounds.Width / 4, bounds.Top + bounds.Height / 4, bounds.Width / 2, bounds.Height / 2);
         commit.Invoke(renderer, [layout, center]);
-        Assert(scatter.Viewport is { MinimumY: > 24 and < 26, MaximumY: > 74 and < 76 } && notifications == 1,
+        Assert(scatter.Viewport is null && scatter.VisibleViewport is { MinimumY: > 24 and < 26, MaximumY: > 74 and < 76 } && notifications == 1,
             "Scatter zoom projects the rectangle to both numeric axes without changing selection");
         scatter.ResetViewport();
         ChartSelection.Clear(scatter);
         var tree = controls.OfType<TreemapChart>().First();
-        ChartSelection.SetSelectionEffect(tree, ChartHighlightEffect.None);
-        ChartSelection.SetShowOutline(tree, true);
+        ChartSelection.SetSelectionEffect(tree, ChartSelectionEffect.Outline);
         Assert(ChartSelection.TrySelectNode(tree, "apps") && Descendants(tree).OfType<Rectangle>().All(rect => rect.Opacity == 1),
             "An outlined treemap selection leaves the other branches fully visible");
         ChartSelection.Clear(tree);
         var line = controls.OfType<LineChart>().First(chart => chart.Mode != LineChartMode.StackedArea);
         var linePlot = GetLinePlot(line);
-        ChartSelection.SetShowOutline(line, false);
-        ChartSelection.SetSelectionEffect(line, ChartHighlightEffect.Emphasize);
+        ChartSelection.SetSelectionEffect(line, ChartSelectionEffect.Emphasize);
         var initialWidth = line.Data!.Series[1].StrokeThickness;
         ChartSelection.SetSelectedIndex(line, 1);
         var traces = linePlot.Children.OfType<ChartPath>().Where(path => path.Stroke is SolidColorBrush).ToArray();
@@ -5903,6 +8145,101 @@ internal static class PackageSmokeTests
         }
     }
 
+    private static async Task VerifyGaugeLabelTemplateAsync(Grid host)
+    {
+        static ControlTemplate LabelTemplate() => (ControlTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load(
+            """
+            <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="Control">
+                <Grid>
+                    <TextBlock x:Name="PART_ValueLabel" FontSize="{TemplateBinding FontSize}"
+                               Foreground="{TemplateBinding Foreground}" Visibility="{Binding Visibility}" />
+                    <TextBlock x:Name="PART_StatusLabel" Visibility="{Binding Visibility}" />
+                </Grid>
+            </ControlTemplate>
+            """);
+
+        var source = new Border { Visibility = Visibility.Collapsed };
+        var gauge = new RadialGauge { Template = LabelTemplate(), Maximum = 100, FontSize = 32, DataContext = source, IsHitTestVisible = false };
+        gauge.Foreground = new SolidColorBrush(Microsoft.UI.Colors.Red);
+        var highContrast = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast;
+        TextBlock? Label() => Descendants(gauge).OfType<TextBlock>().SingleOrDefault(item => item.Name == "PART_ValueLabel");
+        TextBlock Status() => Descendants(gauge).OfType<TextBlock>().Single(item => item.Name == "PART_StatusLabel");
+        host.Children.Add(gauge);
+        try
+        {
+            await WaitForAsync(() => gauge.IsLoaded && Label() is { IsLoaded: true });
+            var label = Label()!;
+            gauge.SetBands(new RadialGaugeBand(0, 100, Microsoft.UI.Colors.Blue, "Active"));
+            Assert(Status().Visibility == Visibility.Collapsed && Status().Text == "Active",
+                "A populated status respects a custom visibility binding");
+            gauge.FontSize = 20;
+            gauge.Value = 42;
+            gauge.AutomationFormatter = (point, _) => point is { Kind: ChartDataPointKind.GaugeValue, Context.Value: 42 } ? "Reading 42" : null;
+            var itemStatus = FrameworkElementAutomationPeer.CreatePeerForElement(gauge)?.GetItemStatus();
+            Assert(gauge.Value == 42 && itemStatus == "Reading 42",
+                $"The gauge exposes the formatted reading to automation (value {gauge.Value}, status {itemStatus})");
+            gauge.AutomationFormatter = null;
+            Assert(label.FontSize == 20 && label.Visibility == Visibility.Collapsed,
+                "Gauge value updates respect template font size and bound visibility without a DataLabel");
+
+            var options = new ChartLabel { FontSize = 17 };
+            gauge.DataLabel = options;
+            Assert(label.FontSize == 17 && label.Visibility == Visibility.Visible,
+                "DataLabel temporarily controls the custom gauge label");
+            options.ContrastMode = ChartLabelContrastMode.Light;
+            Assert(label.Foreground is SolidColorBrush light && light.Color == (highContrast ? Microsoft.UI.Colors.Red : Microsoft.UI.Colors.White),
+                "Light gauge labels override the template foreground outside high contrast");
+            options.ContrastMode = ChartLabelContrastMode.Dark;
+            gauge.Foreground = new SolidColorBrush(Microsoft.UI.Colors.Blue);
+            Assert(label.Foreground is SolidColorBrush dark && dark.Color == (highContrast ? Microsoft.UI.Colors.Blue : Microsoft.UI.Colors.Black),
+                "Dark gauge labels survive foreground binding updates outside high contrast");
+            options.ContrastMode = ChartLabelContrastMode.Foreground;
+            Assert(label.Foreground == gauge.Foreground, "Switching back to Foreground restores the current gauge brush");
+            options.ContrastMode = ChartLabelContrastMode.Dark;
+            gauge.FontSize = 24;
+            source.Visibility = Visibility.Visible;
+            Assert(Status().Visibility == Visibility.Collapsed, "DataLabel hides the separate status without replacing its binding");
+            options.Mode = ChartLabelMode.None;
+            Assert(label.FontSize == 17 && label.Visibility == Visibility.Collapsed,
+                "DataLabel responds to changes while the template bindings remain active");
+            gauge.ClearValue(ChartRangeBase.DataLabelProperty);
+            Assert(label.FontSize == 24 && label.Visibility == Visibility.Visible && Status().Visibility == Visibility.Visible
+                && label.Foreground == gauge.Foreground,
+                "Clearing DataLabel reveals the latest template values");
+            gauge.FontSize = 26;
+            source.Visibility = Visibility.Collapsed;
+            Assert(label.FontSize == 26 && label.Visibility == Visibility.Collapsed,
+                "Gauge label bindings keep updating after the override is cleared");
+
+            options.Mode = ChartLabelMode.Value;
+            gauge.DataLabel = options;
+            gauge.Template = LabelTemplate();
+            gauge.ApplyTemplate();
+            await WaitForAsync(() => Label() is { IsLoaded: true } current && current != label);
+            var replacement = Label()!;
+            Assert(replacement != label && replacement.FontSize == 17 && replacement.Visibility == Visibility.Visible
+                && replacement.Foreground is SolidColorBrush current && current.Color == (highContrast ? Microsoft.UI.Colors.Blue : Microsoft.UI.Colors.Black),
+                "A replacement gauge template receives the current label settings");
+            gauge.DataLabel = null;
+            gauge.Foreground = new SolidColorBrush(Microsoft.UI.Colors.Green);
+            gauge.FontSize = 22;
+            Assert(Status().Visibility == Visibility.Collapsed, "A new status template keeps its own visibility binding");
+            source.Visibility = Visibility.Visible;
+            gauge.SetBands();
+            Assert(Status().Visibility == Visibility.Collapsed, "Empty status is hidden even when the template is visible");
+            gauge.SetBands(new RadialGaugeBand(0, 100, Microsoft.UI.Colors.Blue, "Active"));
+            Assert(Status().Visibility == Visibility.Visible, "Repopulating the status restores the binding");
+            source.Visibility = Visibility.Collapsed;
+            Assert(replacement.FontSize == 22 && replacement.Visibility == Visibility.Collapsed && replacement.Foreground == gauge.Foreground,
+                "Clearing DataLabel restores the replacement template's bindings");
+        }
+        finally
+        {
+            host.Children.Remove(gauge);
+        }
+    }
+
     private static async Task VerifyRadialGaugeGalleryAsync(Control[] controls)
     {
         var gauge = controls.OfType<RadialGauge>().Single(item => item.Name == "Gauge");
@@ -5926,6 +8263,17 @@ internal static class PackageSmokeTests
             && range is { IsReadOnly: true, Minimum: 0, Maximum: 100, Value: 68 },
             "The battery gauge exposes its formatted value, active band and read-only range through UI Automation");
         Throws<InvalidOperationException>(() => range.SetValue(5), "UI Automation cannot change the gauge value");
+        var gaugeLabels = new ChartLabel { Mode = ChartLabelMode.LabelAndValue, ValueFormat = "000", FontSize = 17 };
+        var originalFont = valueText.FontSize;
+        gauge.DataLabel = gaugeLabels;
+        Assert(valueText.Text == "Normal\n068" && valueText.FontSize == 17 && statusText.Visibility == Visibility.Collapsed,
+            "The gauge formats the active band and value without repeating the old status");
+        gaugeLabels.Mode = ChartLabelMode.None;
+        Assert(valueText.Visibility == Visibility.Collapsed && peer.GetItemStatus() == "68%, Normal",
+            "Hiding gauge labels preserves the automation status");
+        gauge.ClearValue(ChartRangeBase.DataLabelProperty);
+        Assert(valueText.Text == "68%" && valueText.FontSize == originalFont && statusText.Visibility == Visibility.Visible,
+            "Clearing DataLabel restores the gauge template labels");
 
         var paths = plot.Children.OfType<ChartPath>().ToArray();
         var defaultIndicator = paths[1].Stroke;
@@ -5981,7 +8329,7 @@ internal static class PackageSmokeTests
         await WaitForAsync(() => gauge.Value == 68);
 
         colorSwitch.IsOn = true;
-        await WaitForAsync(() => gauge.UseActiveBandColor);
+        await WaitForAsync(() => gauge.IndicatorColorMode == GaugeIndicatorColorMode.ActiveBand);
         slider.Value = 20;
         await WaitForAsync(() => gauge.Value == 20);
         var highContrast = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast;
@@ -6009,7 +8357,7 @@ internal static class PackageSmokeTests
         gauge.IsMirrored = false;
         colorSwitch.IsOn = false;
         slider.Value = 68;
-        await WaitForAsync(() => gauge.Value == 68 && !gauge.IsMirrored && !gauge.UseActiveBandColor);
+        await WaitForAsync(() => gauge.Value == 68 && !gauge.IsMirrored && gauge.IndicatorColorMode == GaugeIndicatorColorMode.Fixed);
 
         var startAngle = controls.OfType<Slider>().Single(control => control.Name == "StartAngleSlider");
         var sweepAngle = controls.OfType<Slider>().Single(control => control.Name == "SweepAngleSlider");
@@ -6110,7 +8458,7 @@ internal static class PackageSmokeTests
         var centerSwitch = controls.OfType<ToggleSwitch>().Single(control => control.Name == "CenterLabelSwitch");
         var labels = (FrameworkElement)VisualTreeHelper.GetParent(valueText);
         centerSwitch.IsOn = true;
-        await WaitForAsync(() => gauge.IsValueLabelCentered && Near(plot.ActualHeight, 240));
+        await WaitForAsync(() => gauge.CenterContentPosition == ChartLabelPosition.Center && Near(plot.ActualHeight, 240));
         var centeredCircle = Track();
         var halfway = ((ArcSegment)centeredCircle.Segments[0]).Point;
         Assert(
@@ -6131,7 +8479,7 @@ internal static class PackageSmokeTests
         await WaitForAsync(() => statusText.Visibility == Visibility.Collapsed && LabelsAt(QuarterCenter()));
         Assert(peer.GetItemStatus() == "100%", "The centered value stays in place when the status label is removed");
         centerSwitch.IsOn = false;
-        await WaitForAsync(() => !gauge.IsValueLabelCentered && Near(plot.ActualHeight, 186));
+        await WaitForAsync(() => gauge.CenterContentPosition == ChartLabelPosition.Auto && Near(plot.ActualHeight, 186));
         Assert(!LabelsAt(QuarterCenter()), "Disabling centering restores the custom arc footer");
         placement.SelectedIndex = 1;
         await WaitForAsync(() => gauge.Bands.Count == 3);
@@ -6152,6 +8500,27 @@ internal static class PackageSmokeTests
         gauge.Value = previousValue;
         Assert(onTrack[1].Data is not null && onTrack[1].StrokeThickness < onTrack[0].StrokeThickness
             && needle.Visibility == Visibility.Collapsed, "A separate progress indicator leaves track thresholds visible");
+        var dashed = new ChartPen { Thickness = 1, DashStyle = ChartDashStyle.Dashed, DashOffset = 0.75 };
+        ChartPalette.SetAppearance(gauge, new ChartAppearance { OutlinePen = dashed });
+        var edges = plot.Children.OfType<ChartPath>().Where(path => path.StrokeDashOffset == 0.75).ToArray();
+        Assert(edges.Length == 4 && edges.All(edge => edge.StrokeThickness == 1
+            && edge.StrokeDashArray.SequenceEqual(ChartDashStyle.Dashed.Dashes)
+            && edge.Data is PathGeometry { Figures.Count: > 0 } contour && contour.Figures.All(figure => figure.IsClosed)),
+            "Gauge bands and the inset indicator use one-DIP dashes along their perimeters");
+        ChartSelection.SetOutlinePen(gauge, new ChartPen { Thickness = 2, DashStyle = ChartDashStyle.Dotted });
+        gauge.SelectionEffect |= ChartSelectionEffect.Outline;
+        foreach (var index in new[] { 0, 2 })
+        {
+            ChartSelection.SetSelectedIndex(gauge, index);
+            var dotted = plot.Children.OfType<ChartPath>().Single(path => path.StrokeDashCap == PenLineCap.Round);
+            Assert(dotted.StrokeThickness == 2 && dotted.StrokeDashArray.SequenceEqual(ChartDashStyle.Dotted.Dashes),
+                $"Gauge selection {index} keeps dots at the selection pen diameter");
+        }
+
+        ChartSelection.Clear(gauge);
+        gauge.SelectionEffect &= ~ChartSelectionEffect.Outline;
+        ChartSelection.SetOutlinePen(gauge, null);
+        ChartPalette.SetAppearance(gauge, null);
         gauge.IndicatorMode = RadialGaugeIndicatorMode.Needle;
         ChartSelection.SetSelectedIndex(gauge, 2);
         Assert(needle.Visibility == Visibility.Visible && needle.Opacity < 1, "Selecting a threshold dims the needle");
@@ -6220,12 +8589,31 @@ internal static class PackageSmokeTests
         var gradient = Render(DoughnutGraphMode.Pie, [0.5, 0.5, 0], palette: ChartPalette.Papaya);
         Assert(gradient[24 * size + 56] != gradient[72 * size + 56] && gradient[24 * size + 56] != gradient[24 * size + 40],
             "Win2D renders distinct gradients across and within pie sectors");
+        var paint = ChartBrush.LinearGradient([new(0, red), new(0.5, green), new(1, blue)]) with { EndPoint = new(1, 0) };
+        series[0] = series[0] with
+        {
+            Appearance = new ChartAppearance
+            {
+                Fill = paint with { Opacity = 0.5 },
+                FillOpacity = 0.5,
+                OutlinePen = new ChartPen { Brush = paint, Thickness = 8 },
+            },
+        };
+        var painted = Render(DoughnutGraphMode.Pie, [1, 0, 0], palette: ChartPalette.Sunset);
+        var left = painted[48 * size + 18];
+        var middle = painted[48 * size + 48];
+        var right = painted[48 * size + 78];
+        Assert(left.R > left.B && middle.G > middle.R && middle.G > middle.B && right.B > right.R
+            && Math.Abs(middle.A - 64) <= 1, "Win2D uses all horizontal stops and multiplies fill opacity once");
+        var rim = painted[48 * size + 93];
+        Assert(rim.A > 240 && rim.B > rim.R, "The gradient outline remains opaque around a translucent pie");
+        series[0] = series[0] with { Appearance = null };
         foreach (var mode in new[] { DoughnutGraphMode.Pie, DoughnutGraphMode.Doughnut })
         {
             var hollow = Render(mode, [0.5, 0.5, 0], palette: ChartPalette.Sunset, hollowWidth: 2);
             Assert(hollow[48 * size + 86].A == 0 && hollow.Any(pixel => pixel.A > 200 && pixel.R > 200),
                 $"{mode} outline mode keeps the colored perimeter and clears the interior");
-            var hollowStyle = new ChartAppearance { IsOutlineOnly = true, StrokeThickness = 6, FillOpacity = 0 };
+            var hollowStyle = new ChartAppearance { FillMode = ChartFillMode.OutlineOnly, StrokeThickness = 6, FillOpacity = 0 };
             series[0] = series[0] with { Appearance = hollowStyle };
             var mixed = Render(mode, [0.5, 0.5, 0], track: green);
             Assert(mixed[48 * size + 86].A == 0 && mixed[48 * size + 10].Equals(blue) && mixed[48 * size + 92].Equals(red),
@@ -6239,7 +8627,7 @@ internal static class PackageSmokeTests
             Assert(selected[48 * size + 5].G > selected[48 * size + 5].B && selected[48 * size + 5].A > 150,
                 $"{mode} a filled slice in a mixed chart keeps its selection outline");
             type.GetProperty("Selection")!.SetValue(renderer, (new HashSet<int>(), new HashSet<int>(), transparent));
-            series[0] = series[0] with { Appearance = new ChartAppearance { IsOutlineOnly = false } };
+            series[0] = series[0] with { Appearance = new ChartAppearance { FillMode = ChartFillMode.Filled } };
             var inverse = Render(mode, [0.5, 0.5, 0], hollowWidth: 3, track: green);
             Assert(inverse[48 * size + 86].Equals(red) && inverse[48 * size + 10].A == 0,
                 $"{mode} an explicit filled slice overrides the chart's hollow default");
@@ -6417,12 +8805,14 @@ internal static class PackageSmokeTests
         }
     }
 
-    private static async Task WaitForAsync(Func<bool> condition)
+    private static async Task WaitForAsync(
+        Func<bool> condition,
+        [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(condition))] string? expression = null)
     {
         var deadline = DateTime.UtcNow.AddSeconds(3);
         while (!condition())
         {
-            if (DateTime.UtcNow > deadline) throw new TimeoutException("Win2D did not draw within three seconds.");
+            if (DateTime.UtcNow > deadline) throw new TimeoutException($"Timed out after three seconds waiting for {expression}.");
             await Task.Delay(50);
         }
     }

@@ -9,10 +9,16 @@
     <value>Vergleichen Sie gruppierte Balken, gestapelte Summen oder prozentuale Anteile. Zeigen Sie auf einen Balken oder setzen Sie den Fokus auf das Diagramm und verwenden Sie die Pfeiltasten, um einen Wert zu prüfen.</value>
   </data>
   <data name="BarChartPage.ApiNotes" xml:space="preserve">
-    <value>Binden Sie eine Momentaufnahme vom Typ BarChartData und wählen Sie in beiden Ausrichtungen Grouped, Stacked oder Stacked100. SegmentCornerRadius rundet die Enden der Stapel ab, SegmentRounding auf Wunsch jedes Segment. Legen Sie die Reihenfarben mit ChartPalette.Colors fest und vergleichen Sie mit InspectionMode Balken, Kategorien oder Reihen.</value>
+    <value>Verwenden Sie BarSeries und BarItem in XAML oder binden Sie eine Momentaufnahme vom Typ BarChartData. Wählen Sie in beiden Ausrichtungen Grouped, Stacked oder Stacked100. SegmentCornerRadius rundet die Enden der Stapel ab, SegmentRounding auf Wunsch jedes Segment. Legen Sie die Reihenfarben mit Palette fest und vergleichen Sie mit InspectionMode Balken, Kategorien oder Reihen.</value>
   </data>
   <data name="BarChartPaletteExample.Header" xml:space="preserve">
     <value>Paletten mit Farbverläufen</value>
+  </data>
+  <data name="BarChartInlineExample.Header" xml:space="preserve">
+    <value>Balken in XAML deklarieren</value>
+  </data>
+  <data name="BarChartInlineExample.Description" xml:space="preserve">
+    <value>Ändern Sie mit dem Schieberegler die Onlinebestellungen am Freitag. Der Schalter zeigt die Umrisse der Balken für den Laden an. Beide Einstellungen verwenden unidirektionale Bindungen.</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>CPU-Auslastung nach logischem Prozessor</value>
@@ -78,7 +84,37 @@
     <value>Erstes Diagramm erstellen</value>
   </data>
   <data name="FirstChart.Description" xml:space="preserve">
-    <value>Fügen Sie das Paket Charts zum WinUI-Projekt hinzu. Binden Sie Data an ein BarChartData-Objekt mit einem Wert pro Kategorie und Reihe. Der Quellcode enthält den XAML-Namespace und die C#-Daten.</value>
+    <value>Fügen Sie das Paket Charts zum WinUI-Projekt hinzu. Der Quellcode zeigt, wie Sie dieses Diagramm vollständig in XAML erstellen.</value>
+  </data>
+  <data name="ChartApproaches.Text" xml:space="preserve">
+    <value>Daten bereitstellen</value>
+  </data>
+  <data name="ApproachInline" xml:space="preserve">
+    <value>Direkt in XAML</value>
+  </data>
+  <data name="ChartInlineExample.Header" xml:space="preserve">
+    <value>Diagrammelemente in XAML deklarieren</value>
+  </data>
+  <data name="ChartInlineExample.Description" xml:space="preserve">
+    <value>Bewegen Sie den Schieberegler, um das Diagramm zu aktualisieren. Im Quellcode sehen Sie die Deklaration der Daten und Stile.</value>
+  </data>
+  <data name="ApproachInlineDescription" xml:space="preserve">
+    <value>Deklarieren Sie Diagrammelemente von Punkten bis zu verschachtelten Zweigen in XAML. Binden Sie Werte und Stile mit x:Bind.</value>
+  </data>
+  <data name="InlineSource" xml:space="preserve">
+    <value>XAML anzeigen</value>
+  </data>
+  <data name="ApproachSnapshot" xml:space="preserve">
+    <value>C# und Datenbindung</value>
+  </data>
+  <data name="ApproachSnapshotDescription" xml:space="preserve">
+    <value>Erstellen Sie in C# eine Momentaufnahme mit BarChartData. Weisen Sie diese Data zu oder binden Sie Data an eine Eigenschaft des ViewModels.</value>
+  </data>
+  <data name="ApproachLive" xml:space="preserve">
+    <value>Livedaten</value>
+  </data>
+  <data name="ApproachLiveDescription" xml:space="preserve">
+    <value>Rufen Sie für einen fortlaufenden Verlauf bei jedem neuen Messwert AppendSample für LiveAreaGraph auf.</value>
   </data>
   <data name="ChartScenarios.Text" xml:space="preserve">
     <value>Diagramme in Apps</value>
@@ -90,7 +126,7 @@
     <value>Ressourcenüberwachung</value>
   </data>
   <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
-    <value>BarChart.Data, BarChartData, BarChartSeries, ChartPalette.Colors, ChartLegend.Placement, ChartSelection.Mode</value>
+    <value>BarChart.Series, BarSeries, BarItem, LineChart.Series, LineSeries, LinePoint, ScatterChart.Series, ScatterSeries, ScatterPoint, BarChart.Data, BarChartData, BarChartSeries, Palette, LegendPlacement, SelectionMode</value>
   </data>
   <data name="ChartInteractionsPage.Title" xml:space="preserve">
     <value>Diagramminteraktionen</value>
@@ -99,7 +135,7 @@
     <value>Verbinden Sie zwei Diagramme und wählen Sie in beiden Ansichten eine Reihe oder einen Punkt aus.</value>
   </data>
   <data name="ChartInteractionsPage.ApiNotes" xml:space="preserve">
-    <value>ChartInteractionGroup.LinkInspection, ChartSelection.Mode, ChartSelection.Unit, ChartSelection.GetModel, ChartSelectionModel.SelectionChanged</value>
+    <value>ChartInteractionGroup.LinkInspection, SelectionMode, SelectionUnit, SelectedItems, ChartBase.SelectionChanged</value>
   </data>
   <data name="ChartInteractionsExample.Header" xml:space="preserve">
     <value>Anfragen und Antwortzeit</value>
@@ -121,6 +157,18 @@
   </data>
   <data name="TreemapBudgetExample.Description" xml:space="preserve">
     <value>Wählen Sie ein Projekt, um seinen Anteil am Budget von 100 Millionen Dollar zu umranden.</value>
+  </data>
+  <data name="SankeyFeedbackExample.Header" xml:space="preserve">
+    <value>Korrekturschleifen bei Artikeln</value>
+  </data>
+  <data name="SankeyFeedbackExample.Description" xml:space="preserve">
+    <value>Wählen Sie ein Band aus, um zu sehen, wie viele Artikel zur Überarbeitung zurückgehen oder erneut geprüft werden.</value>
+  </data>
+  <data name="SankeyFeedbackPlacementBox.Header" xml:space="preserve">
+    <value>Position der Rückflüsse</value>
+  </data>
+  <data name="SankeyReturnedSlider.Header" xml:space="preserve">
+    <value>Zur Überarbeitung zurückgegeben</value>
   </data>
   <data name="SankeyEnergyExample.Header" xml:space="preserve">
     <value>Strom aus erneuerbaren Energien (Papaya)</value>
@@ -153,7 +201,7 @@
     <value>Wählen Sie für jede Spalte eine Palette und vergleichen Sie dieselben Daten in verschiedenen Diagrammtypen.</value>
   </data>
   <data name="ChartPalettesPage.ApiNotes" xml:space="preserve">
-    <value>ChartPalette.Colors legt die Reihenfarben automatisch fest. Verwenden Sie für explizite Farben GetColor mit ActualTheme des Diagramms. Heatmaps verwenden eine abgestufte Farbskala.</value>
+    <value>Palette legt die Reihenfarben automatisch fest. Verwenden Sie für explizite Farben GetColor mit ActualTheme des Diagramms. Heatmaps verwenden eine abgestufte Farbskala.</value>
   </data>
   <data name="ChartLegendsPage.Title" xml:space="preserve">
     <value>Diagrammlegenden</value>
@@ -162,7 +210,7 @@
     <value>Probieren Sie in einer integrierten oder separaten Legende den Zeilenumbruch und die einspaltige Ansicht aus. Zeigen Sie auf einen Eintrag, um die zugehörige Reihe oder das Segment hervorzuheben.</value>
   </data>
   <data name="ChartLegendsPage.ApiNotes" xml:space="preserve">
-    <value>Legen Sie am Diagramm mit ChartLegend.Layout die Anordnung der Einträge fest. ChartLegend.Placement positioniert eine integrierte Legende. Binden Sie für eine separate Legende ChartLegendView.Chart an das Quelldiagramm und setzen Sie dort ShowLegend auf False.</value>
+    <value>Legen Sie am Diagramm mit LegendLayout die Anordnung der Einträge fest. LegendPlacement positioniert eine integrierte Legende. Binden Sie für eine separate Legende ChartLegendView.Chart an das Quelldiagramm und setzen Sie dort ShowLegend auf False.</value>
   </data>
   <data name="ChartLegendsBuiltInExample.Header" xml:space="preserve">
     <value>Integrierte Legende</value>
@@ -180,7 +228,7 @@
     <value>Zeigen Sie den aktuellen Messwert auf einen Blick und lassen Sie den Diagramminspektor die Details einblenden.</value>
   </data>
   <data name="DashboardWidgetsPage.ApiNotes" xml:space="preserve">
-    <value>Vereinfachen Sie mit ChartAxisAppearance.Presentation das gesamte Diagramm. Mit ChartAxisOptions können Sie weiterhin für eine Achse die numerischen Grenzen festlegen und die Deckkraft der Beschriftungen verringern. BarSpacing bestimmt den Säulenabstand und lässt die erste und letzte Säule bis zum Rand der Zeichenfläche reichen.</value>
+    <value>Vereinfachen Sie mit AxisPresentation das gesamte Diagramm. Mit ChartAxisOptions können Sie weiterhin für eine Achse die numerischen Grenzen festlegen und die Deckkraft der Beschriftungen verringern. BarSpacing bestimmt den Säulenabstand und lässt die erste und letzte Säule bis zum Rand der Zeichenfläche reichen.</value>
   </data>
   <data name="DashboardWidgetsWidgetExample.Header" xml:space="preserve">
     <value>Arbeitsspeicher- und Dienstmetriken</value>
@@ -233,6 +281,18 @@
   <data name="HeatmapChartTemperatureExample.Header" xml:space="preserve">
     <value>Temperatur nach Monat und Uhrzeit</value>
   </data>
+  <data name="HeatmapChartLabelsExample.Header" xml:space="preserve">
+    <value>Zellbeschriftungen in der Heatmap</value>
+  </data>
+  <data name="HeatmapChartLabelsExample.Description" xml:space="preserve">
+    <value>Vergleichen Sie die CPU-Auslastung in drei Serverracks. Zeigen Sie Server-IDs, Prozentwerte oder beides an.</value>
+  </data>
+  <data name="HeatmapCellLabelsBox.Header" xml:space="preserve">
+    <value>Zellbeschriftungen</value>
+  </data>
+  <data name="OptionLabelsAndValues" xml:space="preserve">
+    <value>Beschriftungen und Werte</value>
+  </data>
   <data name="HeatmapChartCalendarExample.Header" xml:space="preserve">
     <value>Tägliche Beiträge</value>
   </data>
@@ -264,13 +324,37 @@
     <value>Tragen Sie die Messwerte über numerischen Koordinaten oder Zeitstempeln auf. Die Messpunkte können je nach Reihe an unterschiedlichen Stellen liegen.</value>
   </data>
   <data name="LineChartPage.ApiNotes" xml:space="preserve">
-    <value>Binden Sie Data an eine Momentaufnahme vom Typ LineChartData. Geben Sie die X-Werte jeder Reihe in aufsteigender Reihenfolge an. Ein Y-Wert von „null“ unterbricht die Linie und ihre Füllung. Wählen Sie im Latenzbeispiel durch Ziehen einen Bereich aus. Verschieben Sie ihn oder ziehen Sie an einem Rand, um seine Größe zu ändern.</value>
+    <value>Deklarieren Sie LineSeries und LinePoint in XAML oder binden Sie Data an eine Momentaufnahme vom Typ LineChartData. Geben Sie die X-Werte jeder Reihe in aufsteigender Reihenfolge an. Ein Y-Wert von „null“ unterbricht die Linie und ihre Füllung. Wählen Sie im Latenzbeispiel durch Ziehen einen Bereich aus. Verschieben Sie ihn oder ziehen Sie an einem Rand, um seine Größe zu ändern.</value>
   </data>
   <data name="LineChartNumericExample.Header" xml:space="preserve">
     <value>Latenz nach Anfragerate</value>
   </data>
   <data name="LineChartNumericExample.Description" xml:space="preserve">
     <value>Deaktivieren Sie „Y-axis labels“. Die horizontalen Beschriftungen, das Raster und die gestrichelte Linie für den Grenzwert von 80 ms bleiben sichtbar.</value>
+  </data>
+  <data name="LineChartInlineExample.Header" xml:space="preserve">
+    <value>Linien in XAML deklarieren</value>
+  </data>
+  <data name="LineChartInlineExample.Description" xml:space="preserve">
+    <value>Ändern Sie die letzte Besucherzahl mit dem Schieberegler. Schalten Sie die Füllung um und vergleichen Sie den Verlauf mit der gestrichelten Ziellinie.</value>
+  </data>
+  <data name="LineChartStylesExample.Header" xml:space="preserve">
+    <value>Linienstile mit ChartPen</value>
+  </data>
+  <data name="LineChartStylesExample.Description" xml:space="preserve">
+    <value>Ändern Sie die Linienstärke und vergleichen Sie fünf ChartDashStyle-Vorgaben mit einem eigenen Muster. Wählen Sie einen Legendeneintrag aus, um die Linie ein- oder auszublenden.</value>
+  </data>
+  <data name="LineChartMarkersExample.Header" xml:space="preserve">
+    <value>Markierungen mit ChartMarker</value>
+  </data>
+  <data name="LineChartMarkersExample.Description" xml:space="preserve">
+    <value>Ändern Sie die Größe der Kreise, Quadrate, Rauten und Dreiecke. Wählen Sie einen Legendeneintrag aus, um die Datenreihe ein- oder auszublenden.</value>
+  </data>
+  <data name="LineChartFillsExample.Header" xml:space="preserve">
+    <value>Flächenfüllungen mit ChartBrush</value>
+  </data>
+  <data name="LineChartFillsExample.Description" xml:space="preserve">
+    <value>Vergleichen Sie eine Volltonfarbe, einen linearen Verlauf, eigene Farbverlaufstopps und einen Paletteneintrag. Die Deckkraft der Füllung lässt sich unabhängig von den Linien ändern.</value>
   </data>
   <data name="LineChartCompactLatencyExample.Header" xml:space="preserve">
     <value>Kompakter Latenzverlauf</value>
@@ -312,7 +396,7 @@
     <value>Verfolgen Sie einen Fotoimport, vergleichen Sie die Heap-Größe zu zwei Zeitpunkten und untersuchen Sie die verbleibenden Puffer.</value>
   </data>
   <data name="MemoryAnalysisPage.ApiNotes" xml:space="preserve">
-    <value>LineChartViewportGroup synchronisiert das Zeitfenster und bei aktiviertem IsSelectionSynchronized auch den ausgewählten Bereich. Ziehen Sie das Fenster in der Übersicht zum Verschieben oder einen der Griffe zum Ändern der Größe. Zoomen Sie auf beiden Zeitachsen oder in der Übersicht mit Ctrl und dem Mausrad oder mit einer Zweifingergeste. Das gewählte Intervall steuert den Heap-Vergleich und das Sunburst-Diagramm.</value>
+    <value>LineChartViewportGroup synchronisiert das Zeitfenster und bei aktiviertem IsRangeSelectionSynchronized auch den ausgewählten Bereich. Ziehen Sie das Fenster in der Übersicht zum Verschieben oder einen der Griffe zum Ändern der Größe. Zoomen Sie auf beiden Zeitachsen oder in der Übersicht mit Ctrl und dem Mausrad oder mit einer Zweifingergeste. Das gewählte Intervall steuert den Heap-Vergleich und das Sunburst-Diagramm.</value>
   </data>
   <data name="MemoryAnalysisTimelineExample.Header" xml:space="preserve">
     <value>Arbeitsspeicher im Zeitverlauf</value>
@@ -330,7 +414,7 @@
     <value>Zeigen Sie einen aktuellen Wert und seinen Status an. Zeigen Sie auf das Instrument, um den Messbereich zu prüfen, oder auf ein Schwellenband, um dessen Grenzen abzulesen.</value>
   </data>
   <data name="RadialGaugePage.ApiNotes" xml:space="preserve">
-    <value>StartAngle legt den Anfang des Bogens fest, von rechts aus im Uhrzeigersinn gemessen. SweepAngle bestimmt die Winkelweite in Grad. IsDirectionReversed vertauscht die Positionen von Minimum und Maximum. Binden Sie BandsSource für die Schwellenwerte und aktivieren Sie UseActiveBandColor, um die Füllung einzufärben.</value>
+    <value>StartAngle legt den Anfang des Bogens fest, von rechts aus im Uhrzeigersinn gemessen. SweepAngle bestimmt die Winkelweite in Grad. IsDirectionReversed vertauscht die Positionen von Minimum und Maximum. Binden Sie BandsSource für die Schwellenwerte und aktivieren Sie IndicatorColorMode=ActiveBand, um die Füllung einzufärben.</value>
   </data>
   <data name="RadialGaugeBatteryExample.Header" xml:space="preserve">
     <value>Akkuladestand</value>
@@ -360,7 +444,64 @@
     <value>Verfolgen Sie den Weg der Besucher von den Akquisekanälen über die Einstiegsseiten bis zu den Ergebnissen.</value>
   </data>
   <data name="SankeyChartPage.ApiNotes" xml:space="preserve">
-    <value>Binden Sie SankeyChartData mit eindeutigen Knotenschlüsseln und gewichteten Verbindungen. Verbindungen mit positivem Gewicht müssen ein gerichtetes, azyklisches Netzwerk bilden. Zeigen Sie auf einen Knoten oder ein Band oder verwenden Sie die Pfeiltasten, um den Fluss zu untersuchen.</value>
+    <value>Binden Sie SankeyChartData mit eindeutigen Knotenschlüsseln und gewichteten Verbindungen. Das Diagramm erkennt Schleifen automatisch. Mit FeedbackLinkPlacement legen Sie die Position der Rückflüsse fest. Zeigen Sie auf einen Knoten oder ein Band oder verwenden Sie die Pfeiltasten, um den Fluss zu untersuchen.</value>
+  </data>
+  <data name="SankeyLinkFillBox.Header" xml:space="preserve">
+    <value>Füllung der Verbindungen</value>
+  </data>
+  <data name="SankeyLinkOpacityModeBox.Header" xml:space="preserve">
+    <value>Deckkraftmodus</value>
+  </data>
+  <data name="SankeyLinkOpacitySlider.Header" xml:space="preserve">
+    <value>Deckkraft der Verbindungen</value>
+  </data>
+  <data name="OptionSourceNode" xml:space="preserve">
+    <value>Quellknoten (Series)</value>
+  </data>
+  <data name="OptionNodeOrLink" xml:space="preserve">
+    <value>Knoten oder Band (DataPoint)</value>
+  </data>
+  <data name="SankeyRouteHint.Text" xml:space="preserve">
+    <value>Wählen Sie einen Knoten aus, um Routen zu vergleichen. Wählen Sie im Modus DataPoint ein Band aus, um dessen Anteil am Datenverkehr der Quelle zu sehen.</value>
+  </data>
+  <data name="OptionSource" xml:space="preserve">
+    <value>Quelle</value>
+  </data>
+  <data name="OptionTarget" xml:space="preserve">
+    <value>Ziel</value>
+  </data>
+  <data name="OptionGradient" xml:space="preserve">
+    <value>Farbverlauf</value>
+  </data>
+  <data name="OptionUniform" xml:space="preserve">
+    <value>Gleichmäßig</value>
+  </data>
+  <data name="OptionFadeMiddle" xml:space="preserve">
+    <value>Mitte ausblenden</value>
+  </data>
+  <data name="SankeyEndpointSlider.Header" xml:space="preserve">
+    <value>Deckkraft an den Enden</value>
+  </data>
+  <data name="SankeyPlacementBox.Header" xml:space="preserve">
+    <value>Position der Knotenbeschriftung</value>
+  </data>
+  <data name="OptionOutsidePlot" xml:space="preserve">
+    <value>Außerhalb des Diagramms</value>
+  </data>
+  <data name="OptionBetweenNodes" xml:space="preserve">
+    <value>Zwischen den Knoten</value>
+  </data>
+  <data name="OptionInNode" xml:space="preserve">
+    <value>Im Knoten</value>
+  </data>
+  <data name="OptionIsolateSeries" xml:space="preserve">
+    <value>Datenreihe isolieren</value>
+  </data>
+  <data name="SankeyNodeLabelsSwitch.Header" xml:space="preserve">
+    <value>Knotenbeschriftungen</value>
+  </data>
+  <data name="SankeyLinkLabelsSwitch.Header" xml:space="preserve">
+    <value>Verbindungswerte</value>
   </data>
   <data name="SankeyChartFlowExample.Header" xml:space="preserve">
     <value>Besucherpfade auf der Website</value>
@@ -372,10 +513,34 @@
     <value>Vergleichen Sie Messwertpaare, um den Zusammenhang zwischen Anfragegröße und Latenz zu erkennen.</value>
   </data>
   <data name="ScatterChartPage.ApiNotes" xml:space="preserve">
-    <value>Binden Sie eine Momentaufnahme vom Typ ScatterChartData. Geben Sie Punkte mit endlichen numerischen X- und Y-Werten in beliebiger Reihenfolge an. Zeigen Sie auf einen Punkt oder verwenden Sie bei fokussiertem Diagramm die Pfeiltasten, um ihn zu untersuchen.</value>
+    <value>Deklarieren Sie ScatterSeries und ScatterPoint in XAML oder binden Sie eine Momentaufnahme vom Typ ScatterChartData. Geben Sie Punkte mit endlichen numerischen X- und Y-Werten in beliebiger Reihenfolge an. Zeigen Sie auf einen Punkt oder verwenden Sie bei fokussiertem Diagramm die Pfeiltasten, um ihn zu untersuchen.</value>
   </data>
   <data name="ScatterChartRequestExample.Header" xml:space="preserve">
     <value>Anfragegröße und Latenz</value>
+  </data>
+  <data name="ScatterChartInlineExample.Header" xml:space="preserve">
+    <value>Punkte in XAML deklarieren</value>
+  </data>
+  <data name="ScatterChartInlineExample.Description" xml:space="preserve">
+    <value>Verschieben Sie den Punkt für den erneuten Versuch und ändern Sie die Größe der Cache-Marker. Beide Schieberegler verwenden eine unidirektionale Bindung.</value>
+  </data>
+  <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
+    <value>Datenbeschriftungen mit ChartLabel</value>
+  </data>
+  <data name="ScatterChartLabelsExample.Description" xml:space="preserve">
+    <value>Vergleichen Sie die Latenz an fünf Standorten. Wählen Sie Inhalt und Position der Beschriftungen für die Punkte.</value>
+  </data>
+  <data name="ChartLabelModeBox.Header" xml:space="preserve">
+    <value>Inhalt der Beschriftung</value>
+  </data>
+  <data name="ChartLatencyLimit.Header" xml:space="preserve">
+    <value>Maximum der Y-Achse (ms)</value>
+  </data>
+  <data name="ChartLabelPositionBox.Header" xml:space="preserve">
+    <value>Position der Beschriftung</value>
+  </data>
+  <data name="OptionAbove" xml:space="preserve">
+    <value>Oberhalb</value>
   </data>
   <data name="ScatterChartSubtleExample.Header" xml:space="preserve">
     <value>Punktdiagramm mit dezenten Achsen</value>
@@ -438,7 +603,7 @@
     <value>Zeigen Sie die Auslastung einer Ressource oder die Aufteilung einer Kapazität auf mehrere Anteile an. Zeigen Sie auf ein Segment, um seinen Wert zu prüfen.</value>
   </data>
   <data name="VerticalUsageBarPage.ApiNotes" xml:space="preserve">
-    <value>Mit IsCompact erhalten Sie einen durchgehenden Balken für das Dashboard. SegmentGap trennt die Anteile und das neutrale Segment für die Restkapazität voneinander. ShowLegend ergänzt Namen und Werte der Anteile. Mit Value und ValueText legen Sie die Hauptanzeige unabhängig davon fest.</value>
+    <value>Mit Presentation=Compact erhalten Sie einen durchgehenden Balken für das Dashboard. SegmentGap trennt die Anteile und das neutrale Segment für die Restkapazität voneinander. ShowLegend ergänzt Namen und Werte der Anteile. Mit Value und ValueText legen Sie die Hauptanzeige unabhängig davon fest.</value>
   </data>
   <data name="VerticalUsageBarSegmentedExample.Header" xml:space="preserve">
     <value>Kompakte Kapazitätsanzeigen</value>
@@ -521,6 +686,18 @@
   </data>
   <data name="OptionColorPalette" xml:space="preserve">
     <value>Farbpalette</value>
+  </data>
+  <data name="OptionVisible" xml:space="preserve">
+    <value>Sichtbar</value>
+  </data>
+  <data name="OptionSystem" xml:space="preserve">
+    <value>Systemeinstellung</value>
+  </data>
+  <data name="OptionAlways" xml:space="preserve">
+    <value>Immer</value>
+  </data>
+  <data name="OptionNever" xml:space="preserve">
+    <value>Nie</value>
   </data>
   <data name="OptionAnimations" xml:space="preserve">
     <value>Animationen</value>

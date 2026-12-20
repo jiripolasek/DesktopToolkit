@@ -10,17 +10,24 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Pages;
 
 public sealed partial class IcicleChartPage : Page
 {
+    private ChartLabelMode GetLabelMode(bool show) => show ? ChartLabelMode.LabelAndValue : ChartLabelMode.Label;
+
     public IcicleChartPage()
     {
         this.InitializeComponent();
+        this.InlineExample.UseEmbeddedSource(typeof(Examples.InlineIcicleChartExample));
         this.ScheduleExample.UseEmbeddedSource(typeof(Examples.IcicleScheduleExample));
         this.Loaded += this.OnFirstLoad;
         this.FolderExample.Xaml = """
             <StackPanel Spacing="8">
                 <charts:IcicleChart x:Name="Folders" Height="360" Data="{x:Bind FolderData}"
-                    Orientation="Vertical" MaxDepth="3" ShowValueLabels="True" ValueFormat="0.#' GB'"
-                    charts:ChartHierarchy.IsDrillDownEnabled="True"
-                    AutomationProperties.Name="Workspace folder sizes by hierarchy level" />
+                    Orientation="Vertical" MaxDepth="3" ValueFormat="0.#' GB'"
+                    IsDrillDownEnabled="True"
+                    AutomationProperties.Name="Workspace folder sizes by hierarchy level">
+                    <charts:IcicleChart.DataLabel>
+                        <charts:ChartLabel Mode="LabelAndValue" />
+                    </charts:IcicleChart.DataLabel>
+                </charts:IcicleChart>
                 <Button Content="Back" Click="OnBack" />
             </StackPanel>
             """;
@@ -32,7 +39,7 @@ public sealed partial class IcicleChartPage : Page
                                             new("tools", "Tools", 8)));
 
                                     private void OnBack(object sender, RoutedEventArgs args) =>
-                                        ChartHierarchy.TryNavigateBack(Folders);
+                                        Folders.TryNavigateBack();
                                     """;
     }
 
