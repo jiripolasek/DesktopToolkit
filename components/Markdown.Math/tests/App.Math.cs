@@ -177,6 +177,32 @@ public partial class App
                 "A literal dollar changed subsequent prose formatting.");
         }
 
+        foreach (var text in new[] { "$HOME/*:$PATH/*:$X", "$a*b*c$z", "$a_b_c$2", @"$x\_1+y_i$z" })
+        {
+            editor.LoadSource("");
+            Type(text[..^1]);
+            Check(editor.Session.Document.Parts.Single().HasMath, "Expected temporary math in " + editor.Text);
+            Type(text[^1..]);
+            Check(editor.Session.Document.Text == text && !editor.Session.Document.Parts.Single().HasMath
+                && editor.Session.Document.Parts.Single().Runs.All(r => r.Style == MarkdownStyle.Plain),
+                "A temporary equation changed literal input: " + editor.Text);
+            Check(editor.Undo() && editor.Session.Document.Parts.Single().HasMath
+                && editor.Redo() && editor.Session.Document.Text == text, "Undo or redo changed " + text);
+        }
+
+        editor.LoadSource("");
+        Type("$a*b*c$x");
+        editor.Session.Delete(false);
+        Check(editor.Text == "$a*b*c$" && editor.Session.Document.Parts.Single().HasMath,
+            "Backspace did not complete the formula again: " + editor.Text);
+        Type("z");
+        Check(editor.Session.Document.Text == "$a*b*c$z", "Reopening a formula lost the literal asterisks.");
+
+        editor.LoadSource(@"$a\_b*c*d$");
+        editor.SetCaretFromSourceOffset(editor.Text.Length);
+        Type("z");
+        Check(editor.Text == @"$a\_b*c*d$z", "Typing after loaded math rewrote authored markup.");
+
         foreach (var batch in new[] { "A $x_1$ B $y_2$", @"$x_1$ ", @"$\sqrt{x_i}$ and $x+\$5$." })
         {
             editor.LoadSource("Replace me");
@@ -323,6 +349,22 @@ public partial class App
             Check(editor.Undo() && editor.Text == price, "Undo lost the currency symbol.");
         }
 
+        var ordinary = new MarkdownEditor();
+        foreach (var prose in new[] { "Set $HOME to ", "Costs $5 ", "Find $PATH in " })
+        {
+            foreach (var markup in new[] { @"<code>C:\Users\me</code>", "<code>${HOME}/bin</code>", @"<h2>C:\Docs</h2>",
+                         "<ul><li>{name}</li></ul>", "<strong>a^b</strong>" })
+            {
+                editor.LoadSource(prose);
+                ordinary.LoadSource(prose);
+                editor.SetCaretFromSourceOffset(prose.Length);
+                ordinary.SetCaretFromSourceOffset(prose.Length);
+                var data = Browser(markup).GetView();
+                Check(await ordinary.PasteAsync(data) && await editor.PasteAsync(data) && editor.Text == ordinary.Text,
+                    $"Math changed web formatting after {prose} for {markup}: {editor.Text} vs {ordinary.Text}");
+            }
+        }
+
         foreach (var prefix in new[] { "Set $HOME to ", "Costs $5 ", "$y = " })
         {
             foreach (var loaded in new[] { true, false })
@@ -352,6 +394,7 @@ public partial class App
                      ("$", "<code>x_1</code>", "x_1"),
                      ("$y_2 = ", "<span>x_1</span>", "x_1"),
                      ("$y = ", "<i>x^2</i>", "x^2"),
+                     ("$y + ", @"<code>\alpha</code>", @"\alpha"),
                      ("$", "<b>x_{12}</b>", "x_{12}"),
                      ("$$", @"<section>\alpha</section>", @"\alpha")
                  })
@@ -418,6 +461,46 @@ public partial class App
                 && editor.Text == source.Insert(at, flat) && editor.Session.Document.Parts.Any(p => p.HasMath),
                 "Multiline LaTeX split an equation: " + editor.Text);
             Check(editor.Undo() && editor.Text == source, "Undo did not restore the equation.");
+        }
+
+        const string comments = "\\begin{matrix}% start\r\n10\\% & b \\\\% row\n% skip\rc & d% end\n\\end{matrix}% done";
+        editor.LoadSource("$x+y$");
+        editor.SetCaretFromSourceOffset(3);
+        Check(await editor.PasteAsync(Browser("<pre>" + comments + "</pre>", comments).GetView())
+            && editor.Text == @"$x+\begin{matrix}10\% & b \\c & d\end{matrix}y$"
+            && editor.Session.Document.Parts.Single().HasMath, "A comment hid pasted LaTeX: " + editor.Text);
+        var expressionAfterPaste = editor.Session.Document.Parts.Single().Runs.Single().Math!.Expression;
+        using var rendered = renderer.CreateGeometry(CanvasDevice.GetSharedDevice(), expressionAfterPaste, new() { FontSize = 16 });
+        Check(rendered is not null, "A matrix with comments fell back to source.");
+        Check(editor.Undo() && editor.Text == "$x+y$", "Undo lost the text after a comment.");
+        editor.Session.Select(1, 4);
+        Check(!await editor.PasteAsync(Browser("<code>% omit</code>").GetView()) && editor.Text == "$x+y$",
+            "A comment-only paste deleted the selected equation.");
+
+        foreach (var style in new[] { MarkdownStyle.Bold, MarkdownStyle.Italic })
+        {
+            foreach (var (markup, text) in new[] { ("", "x_1"), ("<span>x_1</span>", "x_1"), (@"<i>\sqrt{x_1}</i>", @"\sqrt{x_1}") })
+            {
+                editor.LoadSource("");
+                Check(editor.Session.ToggleStyle(style), "Could not set equation formatting.");
+                Type("$k = ");
+                var before = editor.Text;
+                var data = new DataPackage();
+                data.SetText(text);
+                if (markup.Length > 0)
+                {
+                    data.SetHtmlFormat(HtmlFormatHelper.CreateHtmlFormat(markup));
+                }
+
+                Check(await editor.PasteAsync(data.GetView()), "Could not paste into a styled equation.");
+                Type("$");
+                Check(editor.Session.Document.Parts.Single().Runs is [{ Math: { } math } run]
+                    && math.Expression == "k = " + text && run.Style.HasFlag(style),
+                    $"Paste interrupted {style} math: {editor.Text}");
+                var after = editor.Text;
+                Check(editor.Undo() && editor.Undo() && editor.Text == before
+                    && editor.Redo() && editor.Redo() && editor.Text == after, "Styled math paste broke undo or redo.");
+            }
         }
 
         foreach (var ending in new[] { "\r\n", "\n\n", "\r" })

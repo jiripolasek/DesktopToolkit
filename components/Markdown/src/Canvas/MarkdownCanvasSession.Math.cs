@@ -13,8 +13,56 @@ internal sealed partial class MarkdownCanvasSession
         part.HasMath && !this._wholeDocument && part.Runs.Any(r => r.Math is not null
             && this.Selection.Start > part.Start + r.Start && this.Selection.End < part.Start + r.Start + r.Text.Length);
 
+    internal static string EquationPasteText(string text)
+    {
+        text = text.TrimEnd('\r', '\n');
+        if (!text.Contains('%'))
+        {
+            return text.ReplaceLineEndings(" ");
+        }
+
+        // A LaTeX comment consumes its line ending. An escaped percent is literal.
+        var result = new StringBuilder(text.Length);
+        var space = false;
+        foreach (var line in text.AsSpan().EnumerateLines())
+        {
+            if (space)
+            {
+                result.Append(' ');
+            }
+
+            var end = 0;
+            while (end < line.Length && line[end] != '%')
+            {
+                end += line[end] == '\\' && end + 1 < line.Length ? 2 : 1;
+            }
+
+            result.Append(line[..end]);
+            space = end == line.Length;
+        }
+
+        return result.ToString();
+    }
+
     internal bool ShouldPasteMathText(CanvasParagraph part, string text, MarkdownHtmlPaste? html)
     {
+        var line = text.AsSpan().TrimEnd("\r\n");
+        if (!this.HasMathOpening(part, out var immediate) || line.IsEmpty || line.ContainsAny('\r', '\n'))
+        {
+            return false;
+        }
+
+        if (line.ContainsAny('\\', '^', '{'))
+        {
+            return html is null || !html.ContainsLink && !html.ContainsImageOrTable;
+        }
+
+        return (immediate || this.CurrentTypingFormat is not null) && (html is null || html.IsText(allowCode: immediate));
+    }
+
+    private bool HasMathOpening(CanvasParagraph part, out bool immediate)
+    {
+        immediate = false;
         if (this.Document.Snapshot.Registry?.MathRenderer is null || !this.Selection.Empty || this._wholeDocument || part.UsesHtmlInlines)
         {
             return false;
@@ -35,8 +83,7 @@ internal sealed partial class MarkdownCanvasSession
         }
 
         var body = prefix[(dollar + 1)..];
-        var line = text.AsSpan().TrimEnd("\r\n");
-        if (line.IsEmpty || line.ContainsAny('\r', '\n') || body.ContainsAny('\r', '\n'))
+        if (body.ContainsAny('\r', '\n'))
         {
             return false;
         }
@@ -51,10 +98,10 @@ internal sealed partial class MarkdownCanvasSession
             return false;
         }
 
-        // A dollar earlier in prose is too ambiguous to discard formatting on its own.
-        return line.ContainsAny('\\', '^', '{')
-            ? html is null || !html.ContainsLink && !html.ContainsImageOrTable
-            : body.IsEmpty && (html is null || html.IsTextOrCode);
+        // Use the visible operator so trailing emphasis markers do not hide it.
+        immediate = body.IsEmpty;
+        var before = part.Text.AsSpan(0, this.Selection.Start - part.Start).TrimEnd();
+        return immediate || before is [.., '=' or '+' or '-' or '*' or '/' or '^' or '_' or '(' or '[' or '{' or '<' or '>'];
     }
 
     // Track escapes added to literal input. Loaded and pasted Markdown is already source.
@@ -202,8 +249,9 @@ internal sealed partial class MarkdownCanvasSession
 
     // Wait for a complete equation before removing any Markdown escapes from its body.
     private MarkdownCanvasDocument CompleteEquations(MarkdownCanvasDocument next, int offset, ref int caret,
-        ref ImmutableList<int> escapes)
+        ref ImmutableList<int> escapes, out ImmutableList<int>? closingEscapes)
     {
+        closingEscapes = null;
         var end = caret;
         var spans = EquationSpans(next, offset, end).OrderBy(s => s.From).ToArray();
         if (spans.Length == 0)
@@ -213,6 +261,7 @@ internal sealed partial class MarkdownCanvasSession
 
         var source = new StringBuilder(next.Source.Length);
         var remaining = ImmutableList.CreateBuilder<int>();
+        var closing = ImmutableList.CreateBuilder<int>();
         var copied = 0;
         var span = 0;
         var removed = 0;
@@ -234,6 +283,11 @@ internal sealed partial class MarkdownCanvasSession
             {
                 remaining.Add(position - removed);
                 continue;
+            }
+
+            if (spans[span].To == end)
+            {
+                closing.Add(position - removed);
             }
 
             source.Append(next.Source, copied, position - copied);
@@ -261,9 +315,39 @@ internal sealed partial class MarkdownCanvasSession
             return next;
         }
 
+        closingEscapes = closing.Count == 0 ? null : closing.ToImmutable();
         escapes = remaining.ToImmutable();
         caret -= beforeCaret;
         return restored;
+    }
+
+    // A letter after a closing dollar can turn a just-completed equation back into prose.
+    private MarkdownCanvasDocument RestoreClosingEscapes(CanvasParagraph part, MarkdownCanvasDocument next,
+        ref int offset, ref int caret, out ImmutableList<int>? escapes)
+    {
+        escapes = null;
+        var end = offset;
+        if (this._undo.Count == 0 || this._undo[^1] is not { ClosingEscapes: { } closing } last
+            || last.After != this.Selection || !part.Runs.Any(r => r.Math is not null && r.To == end && r.From <= closing[0])
+            || EquationSpans(next, offset, offset).Any(s => s.From <= closing[0]))
+        {
+            return next;
+        }
+
+        escapes = this.MoveEscapes(offset, caret - offset + closing.Count, []);
+        var source = new StringBuilder(next.Source.Length + closing.Count);
+        var copied = 0;
+        foreach (var position in closing)
+        {
+            source.Append(next.Source, copied, position - copied);
+            escapes = AddEscape(escapes, source.Length);
+            source.Append('\\');
+            copied = position;
+        }
+
+        offset += closing.Count;
+        caret += closing.Count;
+        return this.Project(source.Append(next.Source.AsSpan(copied)).ToString());
     }
 
     private static IEnumerable<(int From, int To)> EquationSpans(MarkdownCanvasDocument document, int start, int end)

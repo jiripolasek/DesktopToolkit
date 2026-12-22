@@ -648,8 +648,8 @@ internal sealed partial class MarkdownCanvasSession
             }
 
             if (this.CurrentTypingFormat is { } pending
-                && pending.Mask.HasFlag(MarkdownStyle.Code)
                 && !value.AsSpan().ContainsAny('\r', '\n')
+                && (pending.Mask.HasFlag(MarkdownStyle.Code) || !value.Contains('$') && this.HasMathOpening(block, out _))
                 && this.TypeWithFormat(pending, value, true, joinTyping: false))
             {
                 return;
@@ -1207,10 +1207,16 @@ internal sealed partial class MarkdownCanvasSession
         }
 
         ImmutableList<int>? escapes = null;
+        ImmutableList<int>? closingEscapes = null;
         if (mathInput && updated.Source == next
             && caretSource == offset + inserted.Length && next.AsSpan(offset).StartsWith(inserted, StringComparison.Ordinal))
         {
-            escapes = this.MoveEscapes(at, inserted.Length, merged);
+            if (typed && before.Empty && part.HasMath)
+            {
+                updated = this.RestoreClosingEscapes(part, updated, ref offset, ref caretSource, out escapes);
+            }
+
+            escapes ??= this.MoveEscapes(at, inserted.Length, merged);
             if (browserMarkup)
             {
                 escapes = TrackBrowserEscapes(escapes, updated, offset, caretSource);
@@ -1222,7 +1228,7 @@ internal sealed partial class MarkdownCanvasSession
 
             if (escapes.Count > 0 && (value.Contains('$') || part.Text.Contains('$')))
             {
-                updated = this.CompleteEquations(updated, offset, ref caretSource, ref escapes);
+                updated = this.CompleteEquations(updated, offset, ref caretSource, ref escapes, out closingEscapes);
             }
         }
 
@@ -1232,7 +1238,7 @@ internal sealed partial class MarkdownCanvasSession
         if (record)
         {
             this.Record(doc.Source, updated.Source, before, after, joinTyping, separator, keepSelectAll: false,
-                proseEscapes: escapes);
+                proseEscapes: escapes, closingEscapes: closingEscapes);
         }
 
         this.Document = updated;
@@ -1808,7 +1814,8 @@ internal sealed partial class MarkdownCanvasSession
         (int From, int To)? indentedItems = null,
         bool keepSelectAll = true,
         int? afterBlock = null,
-        ImmutableList<int>? proseEscapes = null)
+        ImmutableList<int>? proseEscapes = null,
+        ImmutableList<int>? closingEscapes = null)
     {
         var left = before.AsSpan().CommonPrefixLength(after);
         var limit = Math.Min(before.Length, after.Length) - left;
@@ -1829,7 +1836,7 @@ internal sealed partial class MarkdownCanvasSession
             whole && keepSelectAll, this.Document.Snapshot.ReadFeatures, this.Document.Snapshot.EmojiProvider,
             this.Document.Snapshot.Registry, this.Document.ShowFrontMatter, this.Document.DetailsState,
             afterDetails ?? this.Document.DetailsState.ForEdit(before, after), listSeparator, indentedItems,
-            this.SelectedBlock?.Preview?.Block.SourceStart, afterBlock, proseEscapes);
+            this.SelectedBlock?.Preview?.Block.SourceStart, afterBlock, proseEscapes, closingEscapes);
         if (typing
             && this._typing
             && this._undo.Count > 0
@@ -1846,7 +1853,8 @@ internal sealed partial class MarkdownCanvasSession
                     After = newSelection,
                     AfterSelectAll = edit.AfterSelectAll,
                     AfterDetails = edit.AfterDetails,
-                    ProseEscapes = edit.ProseEscapes
+                    ProseEscapes = edit.ProseEscapes,
+                    ClosingEscapes = edit.ClosingEscapes
                 });
         }
         else
@@ -1880,5 +1888,6 @@ internal sealed partial class MarkdownCanvasSession
         (int From, int To)? IndentedItems = null,
         int? BeforeBlock = null,
         int? AfterBlock = null,
-        ImmutableList<int>? ProseEscapes = null);
+        ImmutableList<int>? ProseEscapes = null,
+        ImmutableList<int>? ClosingEscapes = null);
 }

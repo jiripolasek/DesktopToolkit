@@ -25,8 +25,9 @@ internal sealed class MarkdownHtmlPaste(HtmlNode root, Uri? sourceUri)
 
     internal bool ContainsImageOrTable => root.Descendants().Any(n => n.Name is "img" or "table");
 
-    internal bool IsTextOrCode => root.Descendants().All(n => n.NodeType != HtmlNodeType.Element
-        || n.Name is "html" or "body" or "p" or "div" or "br" or "pre" or "code"
+    internal bool IsText(bool allowCode) => root.Descendants().All(n => n.NodeType != HtmlNodeType.Element
+        || n.Name is "html" or "body" or "p" or "div" or "br"
+        || allowCode && n.Name is ("pre" or "code")
         || n.Name == "span" && CssStyle(Attribute(n, "style")) == MarkdownStyle.Plain);
 
     internal string Text => VisibleText(root);

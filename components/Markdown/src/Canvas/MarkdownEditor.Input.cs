@@ -2119,8 +2119,8 @@ public sealed partial class MarkdownEditor
 
             if (math)
             {
-                var value = text?.TrimEnd('\r', '\n').ReplaceLineEndings(" ");
-                return !string.IsNullOrEmpty(value) && session.Paste(value, markdown: false, plainText: true);
+                var value = MarkdownCanvasSession.EquationPasteText(text ?? "");
+                return value.Length > 0 && session.Paste(value, markdown: false, plainText: true);
             }
 
             if (rich && text is not null && !content.IsTabular && session.ShouldPasteMathText(part, text, content.Html))

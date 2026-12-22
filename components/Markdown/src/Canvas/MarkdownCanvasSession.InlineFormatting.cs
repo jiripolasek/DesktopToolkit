@@ -205,6 +205,7 @@ internal sealed partial class MarkdownCanvasSession
                         AfterDetails = last.AfterDetails,
                         AfterBlock = last.AfterBlock,
                         ProseEscapes = last.ProseEscapes,
+                        ClosingEscapes = last.ClosingEscapes,
                     });
             }
 
@@ -464,7 +465,7 @@ internal sealed partial class MarkdownCanvasSession
                 escapes = TrackEscapes(escapes, doc.Source[open.From..close.From], start);
             }
 
-            next = this.CompleteEquations(next, start, ref end, ref escapes);
+            next = this.CompleteEquations(next, start, ref end, ref escapes, out _);
         }
 
         if (next.Text != doc.Text)
