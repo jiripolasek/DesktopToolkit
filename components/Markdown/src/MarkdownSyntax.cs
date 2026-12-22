@@ -32,7 +32,7 @@ internal sealed class MarkdownReadContext(IMarkdownEmojiProvider? provider, IRea
 
 internal static class MarkdownSyntax
 {
-    private static readonly ConcurrentDictionary<(MarkdownFeatures Features, bool Clipboard, bool Tokens), MarkdownPipeline> Pipelines
+    private static readonly ConcurrentDictionary<(MarkdownFeatures Features, bool Clipboard, bool Tokens, bool Math), MarkdownPipeline> Pipelines
         = new();
 
     internal static MarkdownStyle EmphasisStyle(EmphasisInline emphasis)
@@ -46,16 +46,18 @@ internal static class MarkdownSyntax
             };
     }
 
-    private static MarkdownPipeline PipelineFor(MarkdownFeatures features, bool clipboard = false, bool tokens = false)
+    private static MarkdownPipeline PipelineFor(MarkdownFeatures features, bool clipboard = false, bool tokens = false, bool math = false)
     {
-        return Pipelines.GetOrAdd((features, clipboard, tokens), static key => Build(key.Features, key.Clipboard, tokens: key.Tokens));
+        return Pipelines.GetOrAdd((features, clipboard, tokens, math),
+            static key => Build(key.Features, key.Clipboard, tokens: key.Tokens, math: key.Math));
     }
 
     internal static MarkdownPipeline Build(
         MarkdownFeatures features,
         bool clipboard,
         MarkdownBlockExtension[]? grammar = null,
-        bool tokens = false)
+        bool tokens = false,
+        bool math = false)
     {
         var builder = new MarkdownPipelineBuilder().UsePreciseSourceLocation().UseAutoIdentifiers(AutoIdentifierOptions.GitHub);
         if (!clipboard && features.HasFlag(MarkdownFeatures.FrontMatter))
@@ -81,6 +83,11 @@ internal static class MarkdownSyntax
         if (features.HasFlag(MarkdownFeatures.Strikethrough))
         {
             builder.Extensions.Add(new MarkdownStrikethroughExtension());
+        }
+
+        if (math)
+        {
+            builder.InlineParsers.Insert(0, new MarkdownMathParser());
         }
 
         if (tokens)
@@ -301,8 +308,8 @@ internal static class MarkdownSyntax
             }
 
             var tokens = registry?.Tokens;
-            return Markdown.Parse(
-                source, PipelineFor(dialect, tokens: tokens is { Count: > 0 }), MarkdownReadContext.For(emojiProvider, tokens));
+            var fallback = PipelineFor(dialect, tokens: tokens is { Count: > 0 }, math: registry?.MathRenderer is not null);
+            return Markdown.Parse(source, fallback, MarkdownReadContext.For(emojiProvider, tokens));
         }
 
         try
@@ -316,7 +323,8 @@ internal static class MarkdownSyntax
 
             if (features.HasFlag(MarkdownFeatures.Html)
                 && (features.HasFlag(MarkdownFeatures.EmojiShortcodes) && source.Contains(':')
-                    || registry?.Tokens.Count > 0 && source.Contains("{{", StringComparison.Ordinal))
+                    || registry?.Tokens.Count > 0 && source.Contains("{{", StringComparison.Ordinal)
+                    || registry?.MathRenderer is not null && source.Contains('$'))
                 && (source.Contains("<code", StringComparison.OrdinalIgnoreCase)
                     || source.Contains("<kbd", StringComparison.OrdinalIgnoreCase)))
             {
@@ -430,7 +438,7 @@ internal static class MarkdownSyntax
                         depth++;
                     }
                 }
-                else if (depth > 0 && inline is EmojiInline or MarkdownTokenInline)
+                else if (depth > 0 && inline is EmojiInline or MarkdownTokenInline or MarkdownMathInline)
                 {
                     literal.Add((LiteralInline)inline);
                 }

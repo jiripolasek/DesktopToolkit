@@ -293,6 +293,8 @@ Set `IsReadOnly` to read the same layout. `Document` exposes the blocks, inlines
 
 The canvas displays GitHub task items, alerts, fenced code, inline formatting, links, pictures, pipe tables and common README HTML. HTML table cells support `rowspan`, `colspan`, rich text and breaks. The editor keeps the original markup and edits the affected source ranges. Each fenced `MarkdownBlock` exposes its language, arguments and body, including Mermaid diagrams shown as editable code.
 
+To render [LaTeX equations](../../Markdown.Math/src/README.md), reference the optional Markdown.Math package and set `MathRenderer = new MarkdownMathRenderer()` on the shared configuration before loading text. The editor reveals the source of the active inline equation. Use `editor.TryInsertBlock("math")` to insert a display equation. Existing configurations leave dollar syntax alone.
+
 To render Mermaid diagrams, [install the optional Markdown.Mermaid package](../../Markdown.Mermaid/src/README.md#installation) (**preview.6 or later**). Add `MermaidBlockExtension.Create()` to `BlockExtensions` before loading the document. The editor shows the diagram below the source. The viewer keeps the code header and falls back to selectable code when a diagram cannot render. Both controls can expand a scaled-down diagram for zooming and panning.
 
 Set `CodeHighlighter = new MermaidCodeHighlighter()` to color the source and add Mermaid to the language picker. Use `new MermaidCodeHighlighter(new LexillaCodeHighlighter())` to include Lexilla's languages too.

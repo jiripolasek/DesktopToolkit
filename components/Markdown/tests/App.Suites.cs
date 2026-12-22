@@ -84,6 +84,7 @@ public partial class App
             new("extension-grammar", _ => Sync(BlockExtensionGrammar), "public-api", "extensions"),
             new("extension-editing", _ => Sync(BlockExtensionEditing), "public-api", "extensions"),
             new("extension-rendering", app => app.BlockExtensionRendering(), "public-api", "extensions"),
+            new("math", app => app.MathEquations(), "extensions"),
             new("mermaid", app => app.MermaidDiagrams(), "extensions"),
             new("extension-viewport", app => app.BlockExtensionViewport(), "public-api", "extensions"),
             new("extension-viewport-editing", app => app.BlockExtensionViewportEditing(), "public-api", "extensions"),

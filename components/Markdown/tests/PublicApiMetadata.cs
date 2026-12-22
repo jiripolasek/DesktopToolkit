@@ -27,7 +27,7 @@ internal sealed class PublicApiMetadata(MetadataReader metadata) : ISignatureTyp
         if (this._checkedSignature is not null
             && scope.Kind == HandleKind.AssemblyReference
             && reader.GetString(reader.GetAssemblyReference((AssemblyReferenceHandle)scope).Name) is "Markdig" or "HtmlAgilityPack"
-                or "YamlDotNet")
+                or "YamlDotNet" or "CSharpMath" or "CSharpMath.Rendering" or "CSharpMath.Editor")
         {
             throw new InvalidOperationException($"{this._checkedSignature} exposes {name}.");
         }

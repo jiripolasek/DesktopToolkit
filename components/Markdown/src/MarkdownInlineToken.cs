@@ -86,7 +86,7 @@ public sealed partial class MarkdownConfiguration
                 }
             }
 
-            this.Registry = MarkdownExtensionRegistry.Create(this.BlockExtensions, tokens, this.LinkTokenPatterns);
+            this.Registry = MarkdownExtensionRegistry.Create(this.BlockExtensions, tokens, this.LinkTokenPatterns, this.MathRenderer);
             this.Changed(nameof(this.InlineTokens));
         }
     }

@@ -1,1 +1,7 @@
 #nullable enable
+JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer
+JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer.CreateGeometry(Microsoft.Graphics.Canvas.CanvasDevice! device, string! expression, float fontSize, bool displayStyle, out Windows.Foundation.Size size, out float baseline) -> Microsoft.Graphics.Canvas.Geometry.CanvasGeometry?
+JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer.CreatePreview(JPSoftworks.DesktopToolkit.Controls.MarkdownBlockContext! context) -> Microsoft.UI.Xaml.FrameworkElement?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MathRenderer.get -> JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MathRenderer.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Math = 13 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind

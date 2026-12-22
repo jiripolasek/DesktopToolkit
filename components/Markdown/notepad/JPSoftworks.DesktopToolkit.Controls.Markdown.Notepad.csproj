@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+    <Content Include="../../Markdown.Math/src/ThirdParty/*.LICENSE.txt" Link="ThirdParty/Markdown.Math/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../Markdown.Mermaid/src/ThirdParty/*.LICENSE.txt" Link="ThirdParty/Markdown.Mermaid/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- The window lives in the samples library so the Gallery can open it too. -->
     <ProjectReference Include="../samples/JPSoftworks.DesktopToolkit.Controls.Markdown.Samples.csproj" />

@@ -1,0 +1,31 @@
+<Page
+    x:Class="MarkdownMathDemo.MathPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <Grid
+        x:Name="Surface"
+        Padding="24"
+        Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+        ColumnDefinitions="*,*"
+        ColumnSpacing="16"
+        RowDefinitions="Auto,Auto,*"
+        RowSpacing="12">
+        <Grid Grid.ColumnSpan="2" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+            <TextBlock VerticalAlignment="Center" Style="{StaticResource TitleTextBlockStyle}" Text="Markdown math" />
+            <Button x:Name="Insert" Grid.Column="1" Content="Insert equation" Style="{StaticResource AccentButtonStyle}" />
+            <Button x:Name="Reset" Grid.Column="2" Content="Reset example" />
+            <Button x:Name="Theme" Grid.Column="3" Content="Switch theme" />
+        </Grid>
+        <TextBlock Grid.Row="1" Style="{StaticResource SubtitleTextBlockStyle}" Text="Editor" />
+        <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource SubtitleTextBlockStyle}" Text="Live preview" />
+        <Border Grid.Row="2" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8">
+            <controls:MarkdownEditor x:Name="Editor" AutomationProperties.Name="Markdown editor" FontSize="17" />
+        </Border>
+        <Border Grid.Row="2" Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8">
+            <controls:MarkdownViewer x:Name="Viewer" AutomationProperties.Name="Live preview" FontSize="17" />
+        </Border>
+    </Grid>
+</Page>

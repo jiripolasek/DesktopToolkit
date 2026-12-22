@@ -216,11 +216,11 @@ public sealed partial class MarkdownConfiguration
     /// <exception cref="ArgumentException">An entry is null or multiple entries have the same identifier ignoring case.</exception>
     public IReadOnlyList<MarkdownBlockExtension> BlockExtensions
     {
-        get => this.Registry?.Entries ?? [];
+        get => this.Registry?.ConfiguredEntries ?? [];
         init
         {
             ArgumentNullException.ThrowIfNull(value);
-            this.Registry = MarkdownExtensionRegistry.Create(value, this.InlineTokens, this.LinkTokenPatterns);
+            this.Registry = MarkdownExtensionRegistry.Create(value, this.InlineTokens, this.LinkTokenPatterns, this.MathRenderer);
         }
     }
 }
@@ -229,6 +229,10 @@ internal sealed class MarkdownExtensionRegistry
 {
     private readonly ConcurrentDictionary<MarkdownFeatures, MarkdownPipeline> _pipelines = new();
     private readonly MarkdownBlockExtension[] _structural;
+
+    internal IMarkdownMathRenderer? MathRenderer { get; }
+
+    internal IReadOnlyList<MarkdownBlockExtension> ConfiguredEntries { get; }
 
     internal IReadOnlyList<MarkdownBlockExtension> Entries { get; }
 
@@ -241,10 +245,12 @@ internal sealed class MarkdownExtensionRegistry
     private MarkdownExtensionRegistry(
         IReadOnlyList<MarkdownBlockExtension> extensions,
         IReadOnlyDictionary<string, MarkdownInlineToken> tokens,
-        IReadOnlyList<MarkdownLinkTokenPattern> patterns)
+        IReadOnlyList<MarkdownLinkTokenPattern> patterns,
+        IMarkdownMathRenderer? mathRenderer)
     {
         this.Tokens = tokens;
         this.LinkTokenPatterns = patterns;
+        this.MathRenderer = mathRenderer;
         var entries = extensions.ToArray();
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in entries)
@@ -255,7 +261,28 @@ internal sealed class MarkdownExtensionRegistry
             }
         }
 
-        this.Entries = Array.AsReadOnly(entries);
+        this.ConfiguredEntries = Array.AsReadOnly(entries);
+        if (mathRenderer is not null)
+        {
+            // Explicit host registrations take precedence over the built-in previews.
+            var combined = new List<MarkdownBlockExtension>(entries);
+            if (!ids.Contains("math"))
+            {
+                combined.Add(new("math", MarkdownBlockSyntax.CodeFence("math").WithoutResources(), mathRenderer.CreatePreview)
+                {
+                    InsertionTemplate = "```math\nE=mc^2\n```"
+                });
+            }
+
+            if (!ids.Contains("math-display"))
+            {
+                combined.Add(new("math-display", MarkdownBlockSyntax.Delimited("$$", "$$").WithoutResources(), mathRenderer.CreatePreview));
+            }
+
+            entries = combined.ToArray();
+        }
+
+        this.Entries = mathRenderer is null ? this.ConfiguredEntries : Array.AsReadOnly(entries);
         this._structural = entries.Where(e => e.Syntax.Match is not null).ToArray();
         this.Grammar = entries.Where(e => e.Syntax.Match is null).OrderByDescending(e => e.Syntax.Marker.Length).ToArray();
     }
@@ -263,14 +290,17 @@ internal sealed class MarkdownExtensionRegistry
     internal static MarkdownExtensionRegistry? Create(
         IReadOnlyList<MarkdownBlockExtension> extensions,
         IReadOnlyDictionary<string, MarkdownInlineToken> tokens,
-        IReadOnlyList<MarkdownLinkTokenPattern> patterns)
+        IReadOnlyList<MarkdownLinkTokenPattern> patterns,
+        IMarkdownMathRenderer? mathRenderer)
     {
-        return extensions.Count == 0 && tokens.Count == 0 && patterns.Count == 0 ? null : new(extensions, tokens, patterns);
+        return extensions.Count == 0 && tokens.Count == 0 && patterns.Count == 0 && mathRenderer is null
+            ? null : new(extensions, tokens, patterns, mathRenderer);
     }
 
     internal MarkdownPipeline Pipeline(MarkdownFeatures features)
     {
-        return this._pipelines.GetOrAdd(features, key => MarkdownSyntax.Build(key, false, this.Grammar, this.Tokens.Count > 0));
+        return this._pipelines.GetOrAdd(features, key =>
+            MarkdownSyntax.Build(key, false, this.Grammar, this.Tokens.Count > 0, this.MathRenderer is not null));
     }
 
     internal bool CanMatch(Block block)

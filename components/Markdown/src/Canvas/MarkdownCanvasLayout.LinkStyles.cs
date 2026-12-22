@@ -269,6 +269,11 @@ internal sealed partial class MarkdownCanvasLayout
 
         try
         {
+            if (box.Part.HasMath)
+            {
+                this._mathSession = (drawing, foreground, start, end);
+            }
+
             SetLinkStyles(restore: false);
             if (start < end)
             {
@@ -295,6 +300,8 @@ internal sealed partial class MarkdownCanvasLayout
             {
                 this._tokens.Session = null;
             }
+
+            this._mathSession = null;
 
             if (start < end)
             {

@@ -223,6 +223,7 @@ internal sealed class GalleryCatalog
             ], [
                 new("MarkdownEditorExample", () => new MarkdownEditorExample()),
                 new("MarkdownPreviewExample", () => new MarkdownPreviewExample(), EstimatedHeight: 770),
+                new("MarkdownMathExample", () => new MarkdownMathExample(), EstimatedHeight: 470),
                 new("MarkdownPadExample", () => new MarkdownPadExample()),
             ], IsExperimental: true),
         new(

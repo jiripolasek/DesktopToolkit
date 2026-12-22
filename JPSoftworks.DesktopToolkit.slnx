@@ -64,6 +64,10 @@
   <Folder Name="/components/Markdown.Lexilla/">
     <Project Path="components/Markdown.Lexilla/src/JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla.csproj"><Platform Project="*" /></Project>
   </Folder>
+  <Folder Name="/components/Markdown.Math/">
+    <Project Path="components/Markdown.Math/src/JPSoftworks.DesktopToolkit.Controls.Markdown.Math.csproj"><Platform Project="*" /></Project>
+    <Project Path="components/Markdown.Math/dev/JPSoftworks.DesktopToolkit.Controls.Markdown.Math.DevApp.csproj"><Platform Project="*" /></Project>
+  </Folder>
   <Folder Name="/components/Markdown.Mermaid/">
     <Project Path="components/Markdown.Mermaid/src/JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid.csproj"><Platform Project="*" /></Project>
   </Folder>

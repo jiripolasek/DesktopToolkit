@@ -105,7 +105,8 @@ internal sealed record CanvasTextRun(
     FootnoteLink? FootnoteLink = null,
     int ScriptDepth = 1,
     EmojiInline? Emoji = null,
-    MarkdownInlineToken? Token = null)
+    MarkdownInlineToken? Token = null,
+    MarkdownMathInline? Math = null)
 {
     internal MarkdownImageSource? EmojiArtwork => (this.Emoji as MarkdownArtworkInline)?.Artwork;
 }
@@ -194,6 +195,8 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
     internal bool HasLinks { get; private set; }
 
     internal bool HasTokens { get; private set; }
+
+    internal bool HasMath { get; private set; }
 
     internal CanvasParagraphKind Kind { get; set; }
 
@@ -461,7 +464,8 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
         MarkdownImageSource? image = null,
         FootnoteLink? footnote = null,
         EmojiInline? emoji = null,
-        MarkdownInlineToken? token = null)
+        MarkdownInlineToken? token = null,
+        MarkdownMathInline? math = null)
     {
         if (value.Length == 0)
         {
@@ -470,7 +474,8 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
 
         this.HasPictures |= image is not null || emoji is MarkdownArtworkInline;
         this.HasSearchObjects |= this.HasPictures || footnote is not null;
-        this.Runs.Add(new(this.Length, value, left, right, style, image, footnote, Emoji: emoji, Token: token));
+        this.HasMath |= math is not null;
+        this.Runs.Add(new(this.Length, value, left, right, style, image, footnote, Emoji: emoji, Token: token, Math: math));
         if (this.Runs.Count > 1)
         {
             this._builder ??= new StringBuilder(this.Runs[0].Text);
@@ -1705,6 +1710,9 @@ internal sealed partial class MarkdownCanvasDocument
                 case EmojiInline emoji:
                     part.Add(emoji.Content.ToString(), from, to, style, emoji: emoji);
                     break;
+                case MarkdownMathInline math:
+                    part.Add(this.Source[from..to], from, to, style | MarkdownStyle.LiteralSource, math: math);
+                    break;
                 case MarkdownTokenInline token:
                     part.AddToken(token.Token, from, to, style);
                     break;
@@ -1732,7 +1740,8 @@ internal sealed partial class MarkdownCanvasDocument
                         && this.Source.AsSpan(from + 1, value.Length).SequenceEqual(value))
                     {
                         part.Add(value[..1], from, from + 2, style);
-                        if (value[0] == ':' || value[0] == '{' && this.Snapshot.Registry?.Tokens.Count > 0)
+                        if (value[0] == ':' || value[0] == '{' && this.Snapshot.Registry?.Tokens.Count > 0
+                            || value[0] == '$' && this.Snapshot.Registry?.MathRenderer is not null)
                         {
                             part.AddMarkup(new(first, first + 1, from, from + 2));
                         }

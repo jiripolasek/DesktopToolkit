@@ -53,6 +53,11 @@ public sealed partial class MarkdownEditor
         {
             this._mouseClick = null;
             this.FlushInput();
+            if (this._layout?.EditingMath is not null)
+            {
+                this.ArrangeDocument();
+            }
+
             this._blink.Stop();
             this._canvas?.Invalidate();
         };

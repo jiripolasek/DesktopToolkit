@@ -95,13 +95,15 @@ public sealed partial class MarkdownConfiguration
     {
         try
         {
-            return this._codeHighlighter?.Languages
-                       .Where(c => c is not null
-                                   && !string.IsNullOrWhiteSpace(c.DisplayName)
-                                   && !MarkdownCodeLanguage.IsPlainText(c.Id)
-                                   && MarkdownCodeLanguage.IsValidId(c.Id)).DistinctBy(c => c.Id, StringComparer.OrdinalIgnoreCase)
-                       .ToArray()
-                   ?? [];
+            var languages = this._codeHighlighter?.Languages
+                .Where(c => c is not null
+                            && !string.IsNullOrWhiteSpace(c.DisplayName)
+                            && !MarkdownCodeLanguage.IsPlainText(c.Id)
+                            && MarkdownCodeLanguage.IsValidId(c.Id)).DistinctBy(c => c.Id, StringComparer.OrdinalIgnoreCase)
+                .ToArray() ?? [];
+            return this.MathRenderer is not null && !languages.Any(language => language.Matches("math"))
+                ? [.. languages, new MarkdownCodeLanguage("math", "LaTeX")]
+                : languages;
         }
         catch (Exception ex) when (MarkdownRecoveryLog.CanRecover(ex))
         {

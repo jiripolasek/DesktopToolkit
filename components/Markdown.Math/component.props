@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <PackageId>JPSoftworks.DesktopToolkit.Controls.Markdown.Math</PackageId>
+    <Version>0.1.0-preview.6</Version>
+    <Title>Math for Markdown</Title>
+    <Description>Typesets LaTeX equations offline in the WinUI Markdown editor and viewer.</Description>
+    <PackageTags>markdown;math;latex;WinUI</PackageTags>
+    <ComponentSlug>markdown-math</ComponentSlug>
+    <ComponentStage>preview</ComponentStage>
+    <ComponentPackageCheck>scripts/Test-Package.ps1</ComponentPackageCheck>
+  </PropertyGroup>
+</Project>

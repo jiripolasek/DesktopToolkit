@@ -94,7 +94,9 @@ internal static class MarkdownLiteral
         return unordered || heading || rule ? 0 : -1;
     }
 
-    internal static string Escape(string text)
+    internal static bool NeedsEscape(char c) => c is '\\' or '*' or '_' or '[' or ']' or '<' or '>' or '~' or (char)96;
+
+    internal static string Escape(string text, bool escapeDollars = false)
     {
         var output = new StringBuilder(text.Length);
         for (var i = 0; i < text.Length; i++)
@@ -102,8 +104,7 @@ internal static class MarkdownLiteral
             var c = text[i];
             var entity = new StringSlice(text, i, text.Length - 1);
             if (c == '&' && HtmlEntityParser.TryParse(ref entity, out _, out _)
-                || c is '\\' or '*' or '_' or '[' or ']' or '<' or '>' or '~'
-                || c == (char)96)
+                || NeedsEscape(c) || escapeDollars && c == '$')
             {
                 output.Append('\\');
             }
