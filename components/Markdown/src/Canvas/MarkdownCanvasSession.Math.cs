@@ -9,14 +9,42 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 internal sealed partial class MarkdownCanvasSession
 {
+    internal bool IsMathPaste(CanvasParagraph part)
+    {
+        if (this.Document.Snapshot.Registry?.MathRenderer is null || this._wholeDocument || part.UsesHtmlInlines)
+        {
+            return false;
+        }
+
+        var start = this.Selection.Start - part.Start;
+        var end = this.Selection.End - part.Start;
+        if (part.HasMath && part.Runs.Any(r => r.Math is not null && start > r.Start && end < r.Start + r.Text.Length))
+        {
+            return true;
+        }
+
+        // A freshly typed opening dollar does not have a math run yet.
+        if (!this.Selection.Empty || start == 0 || part.Text[start - 1] != '$' || this._undo.Count == 0)
+        {
+            return false;
+        }
+
+        var at = part.SourceAt(start);
+        var edit = this._undo[^1];
+        return at > edit.At && at <= edit.At + edit.Added.Length && this.Document.Source[at - 1] == '$'
+            && (at == 1 || this.Document.Source[at - 2] is not ('$' or '\\') && !char.IsLetterOrDigit(this.Document.Source[at - 2]))
+            && !part.Runs.Any(r => r.Math is not null && r.Start + r.Text.Length == start);
+    }
+
     // Keep only escapes inserted by prose typing. Loaded and pasted Markdown is already source.
-    private ImmutableList<int> MoveEscapes(int start, int end, int delta)
+    private ImmutableList<int> MoveEscapes(int at, int inserted, List<(int From, int To)> removed)
     {
         if (this._undo.Count == 0 || this._undo[^1].ProseEscapes is not { Count: > 0 } previous)
         {
             return [];
         }
 
+        var start = removed.Count == 0 ? at : Math.Min(at, removed[0].From);
         if (previous[^1] + 1 < start)
         {
             return previous;
@@ -25,22 +53,69 @@ internal sealed partial class MarkdownCanvasSession
         var first = previous.BinarySearch(Math.Max(0, start - 1));
         first = first < 0 ? ~first : first;
         var moved = previous.RemoveRange(first, previous.Count - first);
+        var range = 0;
+        var deleted = 0;
         for (var i = first; i < previous.Count; i++)
         {
-            if (previous[i] >= end)
+            var position = previous[i];
+            while (range < removed.Count && removed[range].To <= position)
             {
-                moved = moved.Add(previous[i] + delta);
+                deleted += removed[range].To - removed[range].From;
+                range++;
             }
+
+            // Formatting delimiters and table separators can separate the removed spans.
+            if (range < removed.Count && removed[range].From <= position + 1 || inserted > 0 && at == position + 1)
+            {
+                continue;
+            }
+
+            moved = moved.Add(position - deleted + (position >= at ? inserted : 0));
         }
 
         return moved;
     }
 
+    private ImmutableList<int> FormattingEscapes(List<(int From, int To, string Text, bool Opening)> edits)
+    {
+        if (this._undo.Count == 0 || this._undo[^1].ProseEscapes is not { Count: > 0 } previous)
+        {
+            return [];
+        }
+
+        // Formatting changes delimiters on both sides of the retained text.
+        var changes = edits.OrderBy(e => e.From).ToArray();
+        var moved = ImmutableList.CreateBuilder<int>();
+        var index = 0;
+        var delta = 0;
+        var removedTo = 0;
+        foreach (var position in previous)
+        {
+            while (index < changes.Length && changes[index].From <= position)
+            {
+                var edit = changes[index++];
+                delta += edit.Text.Length - (edit.To - edit.From);
+                removedTo = Math.Max(removedTo, edit.To);
+            }
+
+            if (position >= removedTo && (index == changes.Length || changes[index].From > position + 1))
+            {
+                moved.Add(position + delta);
+            }
+        }
+
+        return moved.ToImmutable();
+    }
+
+    private static bool IsProseEscape(string source, int position) =>
+        position >= 0 && position + 1 < source.Length && source[position] == '\\'
+        && (MarkdownLiteral.NeedsEscape(source[position + 1]) || source[position + 1] is '$' or '&' or '^');
+
     private static ImmutableList<int> TrackEscapes(ImmutableList<int> escapes, string inserted, int offset)
     {
         for (var i = 0; i + 1 < inserted.Length; i++)
         {
-            if (inserted[i] == '\\' && (MarkdownLiteral.NeedsEscape(inserted[i + 1]) || inserted[i + 1] is '$' or '&' or '^'))
+            if (IsProseEscape(inserted, i))
             {
                 var index = escapes.BinarySearch(offset + i);
                 if (index < 0)
@@ -94,6 +169,11 @@ internal sealed partial class MarkdownCanvasSession
         var beforeStart = 0;
         foreach (var position in escapes)
         {
+            if (!IsProseEscape(next.Source, position))
+            {
+                continue;
+            }
+
             while (span < spans.Length && position >= spans[span].To)
             {
                 span++;

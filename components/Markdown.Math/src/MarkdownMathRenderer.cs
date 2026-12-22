@@ -8,7 +8,6 @@ using CSharpMath.Rendering.BackEnd;
 using Microsoft.Graphics.Canvas;
 using Microsoft.Graphics.Canvas.Geometry;
 using Microsoft.UI.Xaml;
-using Windows.Foundation;
 using Windows.UI.ViewManagement;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
@@ -22,13 +21,12 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 public sealed partial class MarkdownMathRenderer : IMarkdownMathRenderer
 {
     /// <inheritdoc />
-    public CanvasGeometry? CreateGeometry(CanvasDevice device, string expression, float fontSize, bool displayStyle,
-        out Size size, out float baseline)
+    public MarkdownMathGeometry? CreateGeometry(CanvasDevice device, string expression, MarkdownMathRenderOptions options)
     {
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(expression);
-        size = default;
-        baseline = 0;
+        ArgumentNullException.ThrowIfNull(options);
+        var fontSize = options.FontSize;
         if (!WithinLimits(expression) || !(fontSize > 0 && fontSize <= 512))
         {
             return null;
@@ -44,7 +42,8 @@ public sealed partial class MarkdownMathRenderer : IMarkdownMathRenderer
 
             // CSharpMath expects points. Win2D uses DIPs.
             var fonts = new Fonts([], fontSize * .75f);
-            var line = Typesetter.CreateLine(list, fonts, TypesettingContext.Instance, displayStyle ? LineStyle.Display : LineStyle.Text);
+            var line = Typesetter.CreateLine(list, fonts, TypesettingContext.Instance,
+                options.IsDisplayStyle ? LineStyle.Display : LineStyle.Text);
             var width = line.Width + 2;
             var height = line.Ascent + line.Descent + 2;
             if (!(width is > 2 and <= 32768 && height is > 2 and <= 4096))
@@ -52,12 +51,11 @@ public sealed partial class MarkdownMathRenderer : IMarkdownMathRenderer
                 return null;
             }
 
-            baseline = Math.Clamp(line.Ascent + 1, 0, height);
+            var baseline = Math.Clamp(line.Ascent + 1, 0, height);
             using var path = new CanvasPathBuilder(device);
             path.SetFilledRegionDetermination(CanvasFilledRegionDetermination.Winding);
             line.Draw(new GraphicsContext(new MathCanvas(path, baseline, width, height), null));
-            size = new(width, height);
-            return CanvasGeometry.CreatePath(path);
+            return new(CanvasGeometry.CreatePath(path), new(width, height), baseline);
         }
         catch (Exception error) when (error is not OutOfMemoryException && !device.IsDeviceLost(error.HResult))
         {
@@ -91,6 +89,12 @@ public sealed partial class MarkdownMathRenderer : IMarkdownMathRenderer
         {
             var c = source[i];
             if (c == '{' && ++depth > 32 || c == '}' && --depth < 0 || c is '\\' or '^' or '_' && ++commands > 128)
+            {
+                return false;
+            }
+
+            // A monochrome outline cannot separate a background fill from its text.
+            if (c == '\\' && source.AsSpan(i).StartsWith(@"\colorbox", StringComparison.Ordinal))
             {
                 return false;
             }

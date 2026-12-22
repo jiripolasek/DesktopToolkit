@@ -811,7 +811,8 @@ internal sealed partial class MarkdownCanvasSession
                            && (part.Kind == CanvasParagraphKind.Paragraph
                                || part.IsHtml && part.Kind is CanvasParagraphKind.List or CanvasParagraphKind.DefinitionDescription)
                            ? MarkdownSyntax.HtmlFragment(
-                               value, doc.Snapshot.ReadFeatures, doc.Snapshot.EmojiProvider, markdownCell: !part.IsHtml)
+                               value, doc.Snapshot.ReadFeatures, doc.Snapshot.EmojiProvider, markdownCell: !part.IsHtml,
+                               math: doc.Snapshot.Registry?.MathRenderer is not null)
                            : null);
         var equation = !markdown && !this._wholeDocument && part.HasMath
             && part.Runs.Any(r => r.Math is not null && at > r.From && at + before.End - before.Start < r.To);
@@ -1208,8 +1209,7 @@ internal sealed partial class MarkdownCanvasSession
         if (mathInput && updated.Source == next
             && caretSource == offset + inserted.Length && next.AsSpan(offset).StartsWith(inserted, StringComparison.Ordinal))
         {
-            var delta = next.Length - doc.Source.Length;
-            escapes = this.MoveEscapes(offset, caretSource - delta, delta);
+            escapes = this.MoveEscapes(at, inserted.Length, merged);
             if (!equation)
             {
                 escapes = TrackEscapes(escapes, inserted, offset);
@@ -1342,7 +1342,9 @@ internal sealed partial class MarkdownCanvasSession
         if (part.IsHtml)
         {
             var html = markup
-                ? cellHtml ?? MarkdownSyntax.HtmlFragment(value, this.Document.Snapshot.ReadFeatures, this.Document.Snapshot.EmojiProvider)
+                ? cellHtml ?? MarkdownSyntax.HtmlFragment(
+                    value, this.Document.Snapshot.ReadFeatures, this.Document.Snapshot.EmojiProvider,
+                    math: this.Document.Snapshot.Registry?.MathRenderer is not null)
                 : MarkdownInlineHtml.EncodeText(value);
             if (markup
                 && html.StartsWith("<p>", StringComparison.Ordinal)
@@ -1813,7 +1815,7 @@ internal sealed partial class MarkdownCanvasSession
 
         if (proseEscapes is null && this.Document.Snapshot.Registry?.MathRenderer is not null)
         {
-            proseEscapes = this.MoveEscapes(left, before.Length - suffix, after.Length - before.Length);
+            proseEscapes = this.MoveEscapes(left, after.Length - suffix - left, [(left, before.Length - suffix)]);
         }
 
         var whole = this.WholeDocumentSelected && oldSelection == this.Selection;

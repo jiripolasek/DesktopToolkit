@@ -4,7 +4,7 @@
 
 using System.Numerics;
 using Microsoft.Graphics.Canvas;
-using Microsoft.Graphics.Canvas.Geometry;
+using Microsoft.Graphics.Canvas.Brushes;
 using Microsoft.Graphics.Canvas.Text;
 using Windows.Foundation;
 using Windows.UI;
@@ -20,7 +20,7 @@ internal sealed partial class MarkdownCanvasLayout
     private int EditingOffset(CanvasParagraph part) =>
         part.HasMath && this.EditingMath is { } run && part.Runs.Any(item => ReferenceEquals(item, run)) ? run.Start : -1;
 
-    private MathSlot? MeasureMath(CanvasTextRun run, float em, float width)
+    private MathSlot? MeasureMath(CanvasTextRun run, float em, float? width = null)
     {
         if (width <= 0 || this._document?.Snapshot.Registry?.MathRenderer is not { } renderer || run.Math is not { } math)
         {
@@ -29,24 +29,23 @@ internal sealed partial class MarkdownCanvasLayout
 
         try
         {
-            var outline = renderer.CreateGeometry(this._device, math.Expression, em, math.Display, out var natural, out var baseline);
+            if ((run.Style & MarkdownInlineHtml.Scripts) != 0)
+            {
+                em *= MarkdownInlineHtml.ScaleAt(run.ScriptDepth);
+            }
+
+            var outline = renderer.CreateGeometry(this._device, math.Expression, new() { FontSize = em, IsDisplayStyle = math.Display });
             if (outline is null)
             {
                 return null;
             }
 
-            if (!(natural.Width is > 0 and <= float.MaxValue && natural.Height is > 0 and <= float.MaxValue
-                  && baseline >= 0 && baseline <= natural.Height))
-            {
-                outline.Dispose();
-                return null;
-            }
-
-            var scale = (float)Math.Min(1, width / natural.Width);
-            var slotWidth = math.Display ? width : natural.Width * scale;
+            var natural = outline.IntrinsicSize;
+            var scale = width is { } available ? (float)Math.Min(1, available / natural.Width) : 1;
+            var slotWidth = math.Display && width.HasValue ? width.Value : natural.Width * scale;
             var padding = math.Display ? em * .4f : 0;
-            return new(this, run.Start, run.Text.Length, outline, new(slotWidth, natural.Height * scale + 2 * padding),
-                baseline * scale + padding, scale, new((float)(slotWidth - natural.Width * scale) / 2, padding));
+            return new(this, run, outline, new(slotWidth, natural.Height * scale + 2 * padding),
+                outline.Baseline * scale + padding, scale, new((float)(slotWidth - natural.Width * scale) / 2, padding));
         }
         catch (Exception error) when (MarkdownRecoveryLog.CanRecover(error))
         {
@@ -55,9 +54,11 @@ internal sealed partial class MarkdownCanvasLayout
         }
     }
 
-    internal sealed partial class MathSlot(MarkdownCanvasLayout owner, int start, int length, CanvasGeometry outline,
+    internal sealed partial class MathSlot(MarkdownCanvasLayout owner, CanvasTextRun run, MarkdownMathGeometry geometry,
         Size size, float baseline, float scale, Vector2 inset) : ICanvasTextInlineObject, IDisposable
     {
+        internal CanvasTextRun Run => run;
+
         public Size Size => size;
         public float Baseline => baseline;
         public bool SupportsSideways => false;
@@ -65,6 +66,7 @@ internal sealed partial class MarkdownCanvasLayout
         public CanvasLineBreakCondition BreakBefore => CanvasLineBreakCondition.Neutral;
         public CanvasLineBreakCondition BreakAfter => CanvasLineBreakCondition.Neutral;
 
+        [WinRT.DynamicWindowsRuntimeCast(typeof(CanvasSolidColorBrush))]
         public void Draw(ICanvasTextRenderer renderer, Vector2 point, bool sideways, bool rtl, object brush)
         {
             if (owner._mathSession is not { } frame)
@@ -72,13 +74,15 @@ internal sealed partial class MarkdownCanvasLayout
                 return;
             }
 
-            var selected = frame.Start < start + length && frame.End > start;
+            var selected = frame.Start < run.Start + run.Text.Length && frame.End > run.Start;
+            var ink = selected ? owner._ink.SelectedText :
+                run.Style.HasFlag(MarkdownStyle.LinkLabel) ? (brush as CanvasSolidColorBrush)?.Color ?? owner._ink.Link : frame.Ink;
             var previous = frame.Drawing.Transform;
             try
             {
                 point.X -= rtl ? (float)size.Width : 0;
                 frame.Drawing.Transform = Matrix3x2.CreateScale(scale) * Matrix3x2.CreateTranslation(point + inset) * previous;
-                frame.Drawing.FillGeometry(outline, selected ? owner._ink.SelectedText : frame.Ink);
+                frame.Drawing.FillGeometry(geometry.Outline, ink);
             }
             finally
             {
@@ -86,6 +90,6 @@ internal sealed partial class MarkdownCanvasLayout
             }
         }
 
-        public void Dispose() => outline.Dispose();
+        public void Dispose() => geometry.Dispose();
     }
 }

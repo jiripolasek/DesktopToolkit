@@ -33,8 +33,7 @@ public sealed partial class MarkdownMathRenderer
             this._source = context.Content;
             this.Children.Add(this._image);
             AutomationProperties.SetAutomationId(this._image, "MarkdownEquation");
-            this.Loaded += this.OnLoaded;
-            this.Unloaded += this.OnUnloaded;
+            ElementLifetime.Observe(this, this.Attach, this.Detach, this.RefreshAppearance);
             this.Render();
         }
 
@@ -51,11 +50,15 @@ public sealed partial class MarkdownMathRenderer
             }
         }
 
-        [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
-        private void OnLoaded(object sender, RoutedEventArgs args)
+        private void Attach()
         {
             this._root = this.XamlRoot;
             this._root.Changed += this.RootChanged;
+        }
+
+        [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
+        private void RefreshAppearance()
+        {
             // The editor recreates previews when its font, foreground or theme changes.
             for (DependencyObject? parent = this; parent is not null; parent = VisualTreeHelper.GetParent(parent))
             {
@@ -70,7 +73,7 @@ public sealed partial class MarkdownMathRenderer
             this.Render(refresh: true);
         }
 
-        private void OnUnloaded(object sender, RoutedEventArgs args)
+        private void Detach()
         {
             if (this._root is { } root)
             {
@@ -112,12 +115,13 @@ public sealed partial class MarkdownMathRenderer
             try
             {
                 var device = CanvasDevice.GetSharedDevice();
-                using var outline = this._renderer.CreateGeometry(device, this._source, fontSize, true, out var size, out _);
+                using var outline = this._renderer.CreateGeometry(device, this._source, new() { FontSize = fontSize, IsDisplayStyle = true });
                 if (outline is null)
                 {
                     return false;
                 }
 
+                var size = outline.IntrinsicSize;
                 var scale = Math.Min(this._scale, 4096 / Math.Max(size.Width, size.Height));
                 var dpi = (float)(96 * Math.Min(scale, Math.Sqrt(4_000_000 / (size.Width * size.Height))));
                 using var target = new CanvasRenderTarget(device, (float)size.Width, (float)size.Height, dpi);
@@ -127,7 +131,7 @@ public sealed partial class MarkdownMathRenderer
                     var color = new AccessibilitySettings().HighContrast
                         ? new UISettings().GetColorValue(UIColorType.Foreground)
                         : this._foreground ?? (this.ActualTheme == ElementTheme.Dark ? Colors.White : Colors.Black);
-                    drawing.FillGeometry(outline, color);
+                    drawing.FillGeometry(outline.Outline, color);
                 }
 
                 var image = new WriteableBitmap((int)target.SizeInPixels.Width, (int)target.SizeInPixels.Height);

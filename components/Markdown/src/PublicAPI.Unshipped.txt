@@ -1,7 +1,19 @@
 #nullable enable
 JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer
-JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer.CreateGeometry(Microsoft.Graphics.Canvas.CanvasDevice! device, string! expression, float fontSize, bool displayStyle, out Windows.Foundation.Size size, out float baseline) -> Microsoft.Graphics.Canvas.Geometry.CanvasGeometry?
+JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer.CreateGeometry(Microsoft.Graphics.Canvas.CanvasDevice! device, string! expression, JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions! options) -> JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry?
 JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer.CreatePreview(JPSoftworks.DesktopToolkit.Controls.MarkdownBlockContext! context) -> Microsoft.UI.Xaml.FrameworkElement?
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MathRenderer.get -> JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer?
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MathRenderer.init -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Math = 13 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry.Baseline.get -> float
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry.Dispose() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry.IntrinsicSize.get -> Windows.Foundation.Size
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry.MarkdownMathGeometry(Microsoft.Graphics.Canvas.Geometry.CanvasGeometry! outline, Windows.Foundation.Size intrinsicSize, float baseline) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry.Outline.get -> Microsoft.Graphics.Canvas.Geometry.CanvasGeometry!
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions.FontSize.get -> float
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions.FontSize.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions.IsDisplayStyle.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions.IsDisplayStyle.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions.MarkdownMathRenderOptions() -> void

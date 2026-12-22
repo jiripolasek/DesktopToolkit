@@ -57,7 +57,8 @@ internal sealed partial class MarkdownCanvasSession
             var html = body.Length == 0
                 ? ""
                 : MarkdownSyntax.HtmlFragment(
-                    body + doc.Snapshot.ReferenceDefinitions, doc.Snapshot.ReadFeatures, doc.Snapshot.EmojiProvider);
+                    body + doc.Snapshot.ReferenceDefinitions, doc.Snapshot.ReadFeatures, doc.Snapshot.EmojiProvider,
+                    math: doc.Snapshot.Registry?.MathRenderer is not null);
             if (html.StartsWith("<p>", StringComparison.Ordinal) && html.EndsWith("</p>", StringComparison.Ordinal))
             {
                 html = html[3..^4];

@@ -46,7 +46,7 @@ internal sealed partial class MarkdownCanvasSession
             whole ? [] : part.Markup.Where(g => g.Start < selection.End - part.Start && selection.End - part.Start < g.End));
         var prefix = left.Closing + doc.Source[left.Left..from] + doc.MissingBlockSeparator(from, before: true);
         var suffix = doc.MissingBlockSeparator(to, before: false) + doc.Source[to..right.Right] + right.Opening;
-        var table = grid.ToPipeTable(doc.Newline);
+        var table = grid.ToPipeTable(doc.Newline, doc.Snapshot.Registry?.MathRenderer is not null);
         var start = left.Left + prefix.Length;
         var source = doc.Source[..left.Left] + prefix + table + suffix + doc.Source[right.Right..];
         var next = this.Project(source);
@@ -133,7 +133,7 @@ internal sealed partial class MarkdownCanvasSession
 
             var encoded = html
                 ? MarkdownInlineHtml.EncodeText(value).ReplaceLineEndings(MarkdownTable.LineBreak)
-                : MarkdownTable.EscapePipes(MarkdownLiteral.Escape(value));
+                : MarkdownTable.EscapePipes(this.EscapeProse(value, literalPaste: true));
             result.Append(doc.Source.AsSpan(cursor, from - cursor)).Append(encoded);
             cursor = to;
             written++;

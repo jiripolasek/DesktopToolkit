@@ -95,6 +95,56 @@ public partial class App
             }
         }
 
+        const string webText = "Let $x_1$ be given and keep $foo_bar$";
+        var fragment = new MarkdownHtmlPaste(MarkdownContentLimits.ParseHtml("<p>" + webText + "</p>")!.DocumentNode, null);
+        editor.LoadSource("");
+        Check(editor.Session.PasteBrowserMarkup(editor.Session.BrowserMarkup(fragment, config), false)
+            && editor.Session.Document.Text == webText && !editor.Session.Document.Parts.Single().HasMath,
+            "Browser paste interpreted literal dollars as equations: " + editor.Text);
+        Check(editor.Undo() && editor.Text == "", "Browser paste did not undo as one edit.");
+        editor.Session.Paste(webText, markdown: true);
+        Check(editor.Session.Document.Parts.Single().HasMath && editor.Text == webText, "Explicit Markdown paste lost math.");
+
+        foreach (var markup in new[] { "<img alt='$x_1$'>", "<table><tr><td colspan='2'>$x_1$</td></tr></table>",
+                     "<table><tr><td>$x_1$</td></tr></table>" })
+        {
+            var item = new MarkdownHtmlPaste(MarkdownContentLimits.ParseHtml(markup)!.DocumentNode, null);
+            string Convert(MarkdownConfiguration? settings) => item.ToMarkdown(
+                MarkdownFeatures.GitHub & ~MarkdownFeatures.PipeTables, settings, MarkdownStyle.Plain, MarkdownCodeFenceStyle.Tilde);
+            Check(Convert(config) == @"\$x\_1\$" && Convert(null) == @"$x\_1$", "Incorrect dollar escaping in " + markup);
+        }
+
+        foreach (var nested in new[] { "> $$\n> a_1*b*c\n> $$", "- $$\n  a_1*b*c\n  $$", "Note[^1]\n\n[^1]: $$\n    a_1*b*c\n    $$" })
+        {
+            var copied = MarkdownSyntax.ClipboardHtml(nested, null, configuration: config);
+            Check(copied.ReplaceLineEndings("\n").Contains("<code>$$\na_1*b*c\n$$\n</code>"),
+                "Nested markers leaked into the copied equation: " + copied);
+        }
+
+        foreach (var prefix in new[] { "word", "7", "word ", "(" })
+        {
+            editor.LoadSource("");
+            Type(prefix);
+            Check(editor.ToggleBold(), "Could not enable bold after " + prefix);
+            Type("$x_1$");
+            var styled = editor.Session.Document.Parts.Single().Runs.Last();
+            Check(styled.Style.HasFlag(MarkdownStyle.Bold) && styled.Math is not null && styled.Text == "$x_1$"
+                && editor.Session.Document.Text == prefix + "$x_1$", "Typing a bold equation lost formatting: " + editor.Text);
+            Check(editor.Undo() && editor.Text == prefix && editor.Redo() && editor.Session.Document.Parts.Single().HasMath,
+                "Undo or redo changed the formatted equation: " + editor.Text);
+        }
+
+        editor.LoadSource("");
+        Type("word");
+        Type("$x_1$");
+        Check(!editor.Session.Document.Parts.Single().HasMath, "An unformatted word started an equation.");
+        editor.LoadSource("word");
+        editor.SetCaretFromSourceOffset(editor.Text.Length);
+        Check(editor.ToggleBold(), "Could not enable bold for a literal underscore.");
+        Type(@"$\alpha_1 + \_$");
+        Check(editor.Text.Contains(@"$\alpha_1 + \_$") && editor.Session.Document.Parts.Single().HasMath,
+            "Formatting rewrote a deliberate LaTeX escape: " + editor.Text);
+
         foreach (var formula in new[] { "$`a*b_1`$", "$a*b*c$", @"$x+\$5+y_i$", @"$x \$ \alpha$", @"$$\sqrt{x_1}$$",
                      @"$\begin{pmatrix}a&b\\c&d\end{pmatrix}$", @"$\frac{x_1}{y_2}$" })
         {
@@ -173,20 +223,271 @@ public partial class App
         editor.LoadSource("");
         Type("$$\n\\frac{x_1}{y}\n$$");
         Check(editor.Document.Blocks.Single().ExtensionContent?.Trim() == @"\frac{x_1}{y}", "Typing a display escaped its LaTeX.");
+        editor.LoadSource("***word*** and");
+        editor.SetCaretFromSourceOffset(editor.Text.Length);
+        Type(" $a_b+c");
+        editor.Session.Select(0, 4);
+        Check(editor.ClearFormatting(), "Clear Formatting did not remove the two styles.");
+        editor.SetCaretFromSourceOffset(editor.Text.Length);
+        Type("$");
+        Check(editor.Text == "word and $a_b+c$", "Clear Formatting corrupted the pending formula: " + editor.Text);
+        Check(editor.Undo() && editor.Undo() && editor.Text == @"***word*** and $a\_b+c"
+            && editor.Redo() && editor.Redo() && editor.Text == "word and $a_b+c$", "Formula history lost the prose escapes.");
+
+        foreach (var source in new[] { "**left** and *right*", "| left | right |\n| --- | --- |" })
+        {
+            editor.LoadSource(source);
+            var last = editor.Session.Document.Parts.Last(p => p.Text.Contains("right"));
+            editor.Session.Select(last.End, last.End);
+            Type(" $a_b+c");
+            var document = editor.Session.Document;
+            var first = document.Parts.First(p => p.Text.Contains("left"));
+            last = document.Parts.Last(p => p.Text.Contains("right"));
+            editor.Session.Select(first.Start + 1, last.Start + last.Text.IndexOf("right", StringComparison.Ordinal) + 1);
+            editor.Session.Replace("X", typing: true);
+            var end = editor.Text.IndexOf("+c", StringComparison.Ordinal) + 2;
+            editor.SetCaretFromSourceOffset(end);
+            Type("$");
+            Check(editor.Text.Contains("$a_b+c$"), "A selection across markup damaged the pending equation: " + editor.Text);
+        }
+
+        const string expression = @"$a*b*c$ and $\begin{matrix}a&b\\c&d\end{matrix}$";
+        var html = MarkdownSyntax.ClipboardHtml("**bold** and " + expression, null, configuration: config);
+        Check(html.Contains("<strong>bold</strong>") && System.Net.WebUtility.HtmlDecode(html).Contains(expression),
+            "Clipboard HTML interpreted LaTeX as Markdown: " + html);
+        Check(MarkdownSyntax.ClipboardHtml("$a*b*c$", null).Contains("<em>b</em>"), "Clipboard math was enabled by default.");
+
+        editor.LoadSource("$a*b*c$ term");
+        Check(editor.InsertDefinitionList() && editor.Text.Contains("<dt>$a*b*c$ term</dt>")
+            && editor.Undo() && editor.Text == "$a*b*c$ term", "Definition list conversion changed the equation: " + editor.Text);
+
+        var cells = MarkdownPasteGrid.FromText("$x_1$\t$y$")!;
+        editor.LoadSource("");
+        Check(editor.Session.PasteNewTable(cells) && editor.Session.Document.Parts.All(p => !p.HasMath)
+            && editor.Session.Document.Text.Contains("$x_1$"), "A new spreadsheet table converted cell text into math.");
+        editor.LoadSource("| A | B |\n|---|---|\n| 1 | 2 |");
+        var firstCell = editor.Session.Document.Parts.First(p => p.Cell?.Row == 1);
+        editor.Session.Select(firstCell.Start, firstCell.Start);
+        Check(editor.Session.PasteGrid(cells) && editor.Session.Document.Parts.All(p => !p.HasMath)
+            && editor.Session.Document.Text.Contains("$x_1$"), "Spreadsheet cells became equations in an existing table.");
+
         var device = CanvasDevice.GetSharedDevice();
-        using var braces = renderer.CreateGeometry(device, @"\left\{ x \right.", 16, false, out _, out _);
+        var options = new MarkdownMathRenderOptions { FontSize = 16 };
+        using var braces = renderer.CreateGeometry(device, @"\left\{ x \right.", options);
         Check(braces is not null, "A visible brace was mistaken for a group.");
-        foreach (var invalid in new[] { @"\badcommand{", new string('x', 2049), new string('{', 33) + "x" + new string('}', 33),
+        foreach (var invalid in new[] { @"\badcommand{", @"\colorbox{red}{x}", new string('x', 2049), new string('{', 33) + "x" + new string('}', 33),
                      string.Concat(Enumerable.Repeat(@"\alpha ", 129)) })
         {
-            using var rejected = renderer.CreateGeometry(device, invalid, 16, false, out _, out _);
+            using var rejected = renderer.CreateGeometry(device, invalid, options);
             Check(rejected is null, "Invalid or oversized input did not fall back to source.");
+        }
+    }
+
+    private static async Task MathClipboardAndFormatting()
+    {
+        var renderer = new MarkdownMathRenderer();
+        var editor = new MarkdownEditor { Configuration = new() { MathRenderer = renderer } };
+        void Type(string text)
+        {
+            foreach (var character in text)
+            {
+                editor.Session.Replace(character.ToString(), typing: true);
+            }
+        }
+
+        const string latex = @"\frac{a_1}{b_2}";
+        foreach (var markup in new[] { "<p>" + latex + "</p>", "<code>" + latex + "</code>", "<pre>" + latex + "</pre>" })
+        {
+            editor.LoadSource("$y+z$");
+            editor.SetCaretFromSourceOffset(3);
+            Check(await editor.PasteAsync(Browser(markup, latex).GetView()) && editor.Text == "$y+" + latex + "z$"
+                && editor.Session.Document.Parts.Single().HasMath, "Browser paste changed LaTeX: " + editor.Text);
+            Check(editor.Undo() && editor.Text == "$y+z$", "Equation paste was not a single edit.");
+
+            editor.LoadSource("");
+            Type("$");
+            Check(await editor.PasteAsync(Browser(markup, latex).GetView()), "Browser paste failed after an opening dollar.");
+            Type("$");
+            Check(editor.Text == "$" + latex + "$" && editor.Session.Document.Parts.Single().HasMath,
+                "Closing a pasted formula left prose escapes: " + editor.Text);
+        }
+
+        foreach (var style in new[] { MarkdownStyle.Bold, MarkdownStyle.Italic })
+        {
+            foreach (var edit in new[] { "delete", "move", "wrap" })
+            {
+                editor.LoadSource("");
+                if (edit != "wrap")
+                {
+                    Check(editor.Session.ToggleStyle(style), "Could not set typing format.");
+                }
+
+                Type("$x_1");
+                if (edit == "delete")
+                {
+                    Type("2");
+                    editor.Session.Delete(false);
+                }
+                else
+                {
+                    editor.Session.Select(0, edit == "wrap" ? 4 : 0);
+                    if (edit == "wrap")
+                    {
+                        Check(editor.Session.ToggleStyle(style), "Could not format the unfinished equation.");
+                    }
+
+                    editor.Session.Select(4, 4);
+                }
+
+                Type("$");
+                var run = editor.Session.Document.Parts.Single().Runs.Single();
+                Check(run.Math?.Expression == "x_1" && run.Style.HasFlag(style),
+                    $"A {style} {edit} left an extra escape: {editor.Text}");
+                Check(editor.Undo() && editor.Redo() && editor.Text.Contains("$x_1$"), "Redo changed formatted math.");
+            }
+        }
+
+        foreach (var text in new[] { "$x_1$", "$x$" })
+        {
+            foreach (var clear in new[] { false, true })
+            {
+                editor.LoadSource("`" + text + "`");
+                editor.Session.Select(0, text.Length);
+                Check((clear ? editor.ClearFormatting() : editor.ToggleInlineCode()) && editor.Session.Document.Text == text
+                    && !editor.Session.Document.Parts.Single().HasMath && !editor.Text.Contains('`'),
+                    "Removing code changed literal dollars: " + editor.Text);
+            }
+
+            var limited = new MarkdownEditor
+            {
+                Configuration = new()
+                {
+                    MathRenderer = renderer,
+                    FormattingPolicy = new(MarkdownTextFormat.All & ~MarkdownTextFormat.InlineCode, MarkdownBlockFormatOptions.All)
+                }
+            };
+            limited.Session.Paste("`" + text + "`", markdown: true);
+            Check(limited.Session.Document.Text == text && !limited.Session.Document.Parts.Single().HasMath
+                && !limited.Text.Contains('`'), "The formatting policy created math: " + limited.Text);
+        }
+
+        editor.LoadSource(@"word$x\_1$");
+        editor.Session.Select(4, 9);
+        Check(editor.ToggleBold() && editor.Session.Document.Text == "word$x_1$"
+            && editor.Session.Document.Parts.Single().Runs.Last().Style.HasFlag(MarkdownStyle.Bold),
+            "Could not bold loaded text beside a word: " + editor.Text);
+        editor.LoadSource("word<strong>$a*b*c$</strong>");
+        editor.Session.Select(4, 11);
+        Check(editor.ToggleBold() && editor.Session.Document.Text == "word$a*b*c$"
+            && editor.Session.Document.Parts.Single().Runs.Last() is { Math: not null } formula
+            && !formula.Style.HasFlag(MarkdownStyle.Bold), "Removing bold broke the math boundary: " + editor.Text);
+    }
+
+    private async Task MathLayout()
+    {
+        var view = new MarkdownEditor
+        {
+            Width = 480, Height = 500, FontSize = 16,
+            Configuration = new()
+            {
+                MathRenderer = new MarkdownMathRenderer(),
+                LinkStyle = new() { HoverForeground = Microsoft.UI.Colors.OrangeRed }
+            }
+        };
+        this._window.Content = view;
+        await WaitFor(() => view.IsLoaded && view.Layout is not null, () => "The math editor did not load.");
+        view.FocusDocument();
+
+        async Task Load(string source)
+        {
+            view.LoadSource(source);
+            view.SetCaretFromSourceOffset(0);
+            await WaitFor(() => view.Layout is { EditingMath: null, Boxes.Count: > 0 } layout
+                && layout.Boxes[0].Part == view.Session.Document.Parts[0] && layout.Boxes.Any(b => b.Part.HasMath),
+                () => "No math layout for " + source);
+        }
+
+        foreach (var resource in new[] { "", "BodyLineHeight", "LineSpacingScale" })
+        {
+            view.RenderResources = resource.Length == 0 ? null : new ResourceDictionary { [resource] = 1.5d };
+            var prefix = resource.Length == 0 ? "> " : "";
+            var lines = string.Join("  \n", Enumerable.Range(1, 8).Select(i => prefix + (i == 4 ? "A $x$ value" : "Line " + i)));
+            await Load(lines + "\n\nAfter");
+            var top = view.Layout!.Boxes.Last().Bounds.Top;
+            var line = view.Layout.Boxes[0].Layout.GetLineMetrics()[0];
+            view.SetCaretFromSourceOffset(lines.IndexOf('$') + 1);
+            await WaitFor(() => view.Layout?.EditingMath is not null, () => "The source did not open.");
+            var editedTop = view.Layout!.Boxes.Last().Bounds.Top;
+            Check(Math.Abs(editedTop - top) < .5, $"Editing a short equation shifted {resource} from {top} to {editedTop}.");
+            if (resource.Length == 0)
+            {
+                await Load(lines.Replace("$x$", @"$\frac{\frac{a}{b}}{\frac{c}{d}}$"));
+                var metrics = view.Layout!.Boxes[0].Layout.GetLineMetrics();
+                Check(metrics.Length == 8 && metrics[3].Height > line.Height
+                    && metrics.Where((_, i) => i != 3).All(m => Math.Abs(m.Height - line.Height) < .5
+                        && Math.Abs(m.Baseline - line.Baseline) < .5), "A tall fraction changed the spacing of other lines.");
+            }
+        }
+
+        view.RenderResources = null;
+        await Load("| A | B |" + "\n| --- | --- |\n" + @"| $\frac{1}{2}$ | A long sentence that needs room in the second column. |");
+        var cell = view.Session.Document.Parts.Single(p => p.HasMath);
+        var width = view.Layout!.CellBounds(cell).Width;
+        Check(width < 90, $"The narrow fraction took {width} DIPs of the table.");
+        view.SetCaretFromSourceOffset(view.Text.IndexOf('$') + 1);
+        await WaitFor(() => view.Layout?.EditingMath is not null, () => "The table equation did not open.");
+        Check(Math.Abs(view.Layout!.CellBounds(cell).Width - width) < .5, "Editing a formula resized its column.");
+
+        const string expression = "$x+x+x$";
+        await Load("First " + expression + " <sup>" + expression + "</sup> <sub>" + expression + "</sub>");
+        var box = view.Layout!.Boxes.Single();
+        var runs = box.Part.Runs.Where(r => r.Math is not null).ToArray();
+        var sizes = runs.Select(r => box.Layout.GetInlineObject(r.Start).Size.Width).ToArray();
+        Check(sizes.Length == 3 && sizes[1] < sizes[0] * .85 && Math.Abs(sizes[1] - sizes[2]) < .5
+            && box.Scripts is { Count: 3 }, "Equation scripts did not use the surrounding scale and baseline.");
+
+        foreach (var markup in new[] { "[" + expression + "](https://e.com)", "<u>" + expression + "</u>", "~~" + expression + "~~" })
+        {
+            await Load("Look " + markup + " here");
+            var layout = view.Layout!;
+            box = layout.Boxes.Single();
+            var run = box.Part.Runs.Single(r => r.Math is not null);
+            var bounds = box.Layout.GetCharacterRegions(run.Start, run.Text.Length)[0].LayoutBounds;
+            using var pixels = RenderLinkSample(view, _ => null);
+            var left = (int)Math.Ceiling(box.Origin.X + bounds.Left + 2);
+            var top = (int)Math.Ceiling(box.Origin.Y + bounds.Top);
+            var columns = (int)Math.Floor(box.Origin.X + bounds.Right - 2) - left;
+            var height = (int)Math.Floor(box.Origin.Y + bounds.Bottom) - top;
+            var colors = pixels.GetPixelColors(left, top, columns, height);
+            var baseline = box.Origin.Y + bounds.Top + box.Layout.GetLineMetrics()[0].Baseline;
+            var stroke = Enumerable.Range(0, height).Where(y =>
+                Enumerable.Range(0, columns).All(x => colors[y * columns + x].A > 64)).ToArray();
+            var strike = run.Style.HasFlag(MarkdownStyle.Strike);
+            Check(stroke.Any(y => strike ? y + top < baseline : y + top >= baseline),
+                "Missing equation decoration in " + markup);
+            if (run.Style.HasFlag(MarkdownStyle.LinkLabel))
+            {
+                Check(colors.Take(columns * (int)(baseline - top)).Contains(layout.Ink.Link), "The equation did not use the link color.");
+                if (!layout.Ink.IsHighContrast)
+                {
+                    var hover = new MarkdownCanvasLayout.LinkHover(box.Part, box.Part.Markup.Single(m => m.Address is not null));
+                    using var hovered = RenderLinkSample(view, _ => null, hover: hover);
+                    Check(hovered.GetPixelColors(left, top, columns, (int)(baseline - top)).Contains(Microsoft.UI.Colors.OrangeRed),
+                        "The equation did not use the hover color.");
+                }
+
+                using var selected = RenderLinkSample(view, _ => null, new(run.Start, run.Start + run.Text.Length));
+                Check(selected.GetPixelColors(left, top, columns, (int)(baseline - top)).Contains(layout.Ink.SelectedText),
+                    "The equation did not use the selected text color.");
+            }
         }
     }
 
     private async Task MathEquations()
     {
         MathSyntax();
+        await MathClipboardAndFormatting();
+        await this.MathLayout();
         var page = new MarkdownMathExample { Width = 740 };
         this._window.Content = page;
         var editor = (MarkdownEditor)page.FindName("Editor");
@@ -247,6 +548,17 @@ public partial class App
             viewer.ClearValue(Control.FontSizeProperty);
         }
 
+        const string displaySource = "**Before**\n\n$$\n\\begin{matrix}a&b\\\\c&d\\end{matrix}\n$$\n\n*After*";
+        editor.LoadSource(displaySource);
+        editor.Session.Select(0, editor.Session.Document.Text.Length, entireDocument: true);
+        var data = editor.Session.Copy()!.Package(null, configuration: editor.Configuration).GetView();
+        var copied = System.Net.WebUtility.HtmlDecode(await data.GetHtmlFormatAsync());
+        Check(copied.Contains("<strong>Before</strong>") && copied.Contains("<em>After</em>")
+            && copied.Contains(@"\begin{matrix}a&b\\c&d\end{matrix}"), "Clipboard HTML changed a display matrix: " + copied);
+
+        editor.LoadSource("~~~math\n\\colorbox{red}{x}\n~~~");
+        await WaitFor(() => Equation(reader) is null && reader.Layout?.Boxes is [{ IsReplacement: false }],
+            () => "A background fill hid the source behind a monochrome block.");
         editor.LoadSource("~~~math\nx^2\n~~~");
         bool ShowsFence() => (Equation(reader) is null) == highContrast
             && reader.Layout?.Boxes is [{ IsReplacement: var replaced }] && replaced != highContrast;
@@ -266,5 +578,30 @@ public partial class App
         editor.LoadSource("");
         Check(editor.TryInsertBlock("math") && editor.Document.Blocks.Single().ExtensionId == "math"
             && editor.Undo() && editor.Text == "", "Equation insertion did not undo as one edit.");
+
+        if (!highContrast)
+        {
+            var block = MarkdownDocumentSnapshot.Parse("~~~math\nx^2\n~~~", editor.Configuration!).Blocks.Single();
+            var element = block.CreatePreview(editor: false) ?? throw new InvalidOperationException("Could not create a math preview.");
+            var image = Visuals<Image>(element).Single();
+            var initial = image.Source;
+            var left = new Grid();
+            var right = new Grid();
+            var panel = new Grid { Children = { left, right } };
+            this._window.Content = panel;
+            await WaitFor(() => panel.IsLoaded, () => "The preview host did not load.");
+            left.Children.Add(element);
+            left.Children.Remove(element);
+            right.Children.Add(element);
+            await WaitFor(() => element.IsLoaded && image.Source is not null && image.Source != initial,
+                () => "The preview did not refresh after moving before its first load.");
+            var moved = image.Source;
+            right.Children.Remove(element);
+            await WaitFor(() => !element.IsLoaded, () => "The preview did not detach.");
+            left.Children.Add(element);
+            await WaitFor(() => element.IsLoaded && image.Source is not null && image.Source != moved,
+                () => "The preview did not refresh after reattachment.");
+            left.Children.Remove(element);
+        }
     }
 }

@@ -172,6 +172,7 @@ internal sealed class MarkdownHtmlPaste(HtmlNode root, Uri? sourceUri)
         Guid? ownerId = null)
     {
         var canHtml = features.HasFlag(MarkdownFeatures.Html);
+        var escapeDollars = configuration?.MathRenderer is not null;
         return Render(root, inherited).Trim('\n');
 
         string Children(HtmlNode parent, MarkdownStyle ambient)
@@ -308,7 +309,7 @@ internal sealed class MarkdownHtmlPaste(HtmlNode root, Uri? sourceUri)
             if (node is HtmlTextNode text)
             {
                 var literal = CollapseSpace(WebUtility.HtmlDecode(text.Text));
-                return MarkdownLiteral.EscapeBlockStarts(MarkdownLiteral.Escape(literal), true);
+                return MarkdownLiteral.EscapeBlockStarts(MarkdownLiteral.Escape(literal, escapeDollars), true);
             }
 
             if (node.Name == "br")
@@ -330,7 +331,7 @@ internal sealed class MarkdownHtmlPaste(HtmlNode root, Uri? sourceUri)
 
             if (node.Name == "img")
             {
-                return Link(node, MarkdownLiteral.Escape(Attribute(node, "alt")), true);
+                return Link(node, MarkdownLiteral.Escape(Attribute(node, "alt"), escapeDollars), true);
             }
 
             if (node.Name is "ol" or "ul")
@@ -350,15 +351,16 @@ internal sealed class MarkdownHtmlPaste(HtmlNode root, Uri? sourceUri)
             {
                 if (MarkdownPasteGrid.FromTable(node) is not { } grid)
                 {
-                    return Block(MarkdownLiteral.Escape(VisibleText(node)));
+                    return Block(MarkdownLiteral.Escape(VisibleText(node), escapeDollars));
                 }
 
                 if (!features.HasFlag(MarkdownFeatures.PipeTables))
                 {
-                    return Block(MarkdownLiteral.Escape(string.Join("\n", grid.Rows.Select(r => string.Join("\t", r)))));
+                    var values = string.Join("\n", grid.Rows.Select(r => string.Join("\t", r)));
+                    return Block(MarkdownLiteral.Escape(values, escapeDollars));
                 }
 
-                return Block(grid.ToPipeTable("\n"));
+                return Block(grid.ToPipeTable("\n", escapeDollars));
             }
 
             var inner = Children(node, ambient);

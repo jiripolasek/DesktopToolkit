@@ -1997,7 +1997,9 @@ public sealed partial class MarkdownEditor
         var part = document.PartAt(selection.Start);
         var metadata = part.TableRoot?.IsFrontMatter == true
                        && !(selection.Start == 0 && selection.End == document.Text.Length && !selection.Empty);
+        var math = session.IsMathPaste(part);
         var rich = !plainText
+                   && !math
                    && !metadata
                    && part.Kind is not (CanvasParagraphKind.Code or CanvasParagraphKind.Source)
                    && !this.Formatting.ActiveFormats.HasFlag(MarkdownTextFormat.InlineCode);
@@ -2155,7 +2157,7 @@ public sealed partial class MarkdownEditor
                 }
             }
 
-            return text is not null && session.Paste(text, markdown: false, plainText: plainText, shouldLink: shouldLink);
+            return text is not null && session.Paste(text, markdown: false, plainText: plainText || math, shouldLink: shouldLink);
         }
         catch (Exception error) when (MarkdownRecoveryLog.CanRecover(error))
         {

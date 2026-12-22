@@ -267,9 +267,9 @@ public static class MarkdownFormatting
             }
         }
 
-        private static string Literal(string value, bool inTable)
+        private string Literal(string value, bool inTable)
         {
-            var escaped = MarkdownLiteral.EscapeBlockStarts(MarkdownLiteral.Escape(value), true);
+            var escaped = MarkdownLiteral.EscapeBlockStarts(MarkdownLiteral.Escape(value, registry?.MathRenderer is not null), true);
             return inTable ? MarkdownTable.EscapePipes(escaped) : escaped;
         }
 

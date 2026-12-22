@@ -34,19 +34,21 @@ public sealed partial class MathPage
             var device = CanvasDevice.GetSharedDevice();
             foreach (var tex in new[] { @"\sqrt{3x-1}", @"\frac{a}{b}", @"\sum_{k=1}^n a_k", @"\begin{pmatrix}1&2\\3&4\end{pmatrix}" })
             {
-                using var outline = config.MathRenderer!.CreateGeometry(device, tex, 18, true, out var size, out var baseline);
-                Check(outline is not null && baseline > 0 && baseline <= size.Height, "Measure " + tex);
+                using var geometry = config.MathRenderer!.CreateGeometry(device, tex, new() { FontSize = 18, IsDisplayStyle = true })
+                    ?? throw new InvalidOperationException("No geometry for " + tex);
+                var size = geometry.IntrinsicSize;
+                Check(geometry.Baseline > 0 && geometry.Baseline <= size.Height, "Measure " + tex);
                 using var bitmap = new CanvasRenderTarget(device, (float)size.Width, (float)size.Height, 96);
                 using (var drawing = bitmap.CreateDrawingSession())
                 {
                     drawing.Clear(Colors.Transparent);
-                    drawing.FillGeometry(outline, Colors.Black);
+                    drawing.FillGeometry(geometry.Outline, Colors.Black);
                 }
 
                 Check(bitmap.GetPixelColors().Count(c => c.A > 100) > 15, "Draw " + tex);
             }
 
-            using var invalid = config.MathRenderer!.CreateGeometry(device, @"\unknowncommand{", 16, false, out _, out _);
+            using var invalid = config.MathRenderer!.CreateGeometry(device, @"\unknowncommand{", new() { FontSize = 16 });
             Check(invalid is null, "Invalid LaTeX falls back to source");
             const string sample = @"Pay $5 and $10. \$x$ and `$y$` then $x_i$ or $`a*b_1`$.";
             var inlines = MarkdownDocumentSnapshot.Parse(sample, config).Blocks[0].Inlines.Where(i => i.Kind == MarkdownInlineKind.Math).ToArray();
@@ -90,6 +92,39 @@ public sealed partial class MathPage
             const string batch = @" then $a_i$ and $\frac{x}{y}$.";
             input.Text = batch;
             await WaitFor(() => editor.Text == "Formula " + typed + batch, "Commit multiple formulas with punctuation");
+            editor.ReplaceSource("word");
+            editor.SetCaretFromSourceOffset(editor.Text.Length);
+            Check(editor.ToggleBold(), "Turn on bold after a word");
+            foreach (var character in "$x_1$")
+            {
+                input.Text = character.ToString();
+                await WaitFor(() => input.Text.Length == 0, "Commit formatted character", logSuccess: false);
+            }
+
+            var subscript = editor.Text.IndexOf("x_1", StringComparison.Ordinal);
+            Check(subscript >= 0 && editor.TrySetSelection(new(editor.Document, subscript, subscript + 3))
+                && editor.Formatting.ActiveFormats.HasFlag(MarkdownTextFormat.Bold)
+                && editor.Document.Blocks[0].Inlines.Any(i => i.Kind == MarkdownInlineKind.Math && i.Text == "x_1"),
+                "Keep bold and the subscript after a word");
+
+            editor.ReplaceSource("Linked [$x^2+1$](https://example.com) and <u>$x+x$</u> or ~~$x+x$~~\n\n"
+                + "Compare $x+1$ with <sup>$x+1$</sup> and <sub>$x+1$</sub>.\n\n"
+                + "> The next line contains an equation.  \n> A short $x$ fits the line.  \n> The last line has the same spacing.\n\n"
+                + "| Value | Description |\n| --- | --- |\n| $\\frac{1}{2}$ | A compact fraction next to a longer explanation. |");
+            editor.SetCaretFromSourceOffset(0);
+            await Capture("formatting");
+            Check(viewer.Document == editor.Document && editor.Document.Blocks[0].Inlines.Any(i => i.Kind == MarkdownInlineKind.Link),
+                "Render linked, decorated and nested equations");
+
+            editor.ReplaceSource("***word*** and");
+            editor.SetCaretFromSourceOffset(editor.Text.Length);
+            input.Text = " $a_b+c";
+            await WaitFor(() => input.Text.Length == 0, "Start a formula beside formatted text");
+            Check(editor.TrySetSelection(new(editor.Document, 3, 7)) && editor.ClearFormatting(), "Clear both word styles");
+            editor.SetCaretFromSourceOffset(editor.Text.Length);
+            input.Text = "$";
+            await WaitFor(() => editor.Text == "word and $a_b+c$", "Finish the formula without losing its subscript");
+
             if (!highContrast)
             {
                 editor.ReplaceSource("~~~math\nx^2\n~~~");

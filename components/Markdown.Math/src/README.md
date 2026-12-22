@@ -49,7 +49,8 @@ configuration it was parsed with. Parse again without the renderer to disable ma
 
 The renderer uses [CSharpMath.Rendering](https://www.nuget.org/packages/CSharpMath.Rendering/0.5.1)
 for a subset of LaTeX. Glyphs follow the current foreground. Expressions that cannot be
-typeset retain their source. Each expression is limited to 2,048 UTF-16 code units,
+typeset retain their source. This includes `\colorbox`, since a single foreground
+color would hide the text against the box. Each expression is limited to 2,048 UTF-16 code units,
 32 nested groups and 128 command or script markers. Use trusted documents in this preview.
 
 Inline selection and accessibility use source text. Block previews expose the LaTeX
@@ -58,9 +59,11 @@ The preview does not provide structured mathematical speech or equation navigati
 
 ## Customize the renderer
 
-Implement `IMarkdownMathRenderer` to supply a different typesetter. The canvas takes
-ownership of each Win2D outline returned by `CreateGeometry`. Supply dimensions and
-baseline in DIPs and leave the borrowed device open. Return a new element from
-`CreatePreview` for each block. Return null from either method to retain the source.
+Implement `IMarkdownMathRenderer` to supply a different typesetter. In `CreateGeometry`,
+read `FontSize` and `IsDisplayStyle` from `MarkdownMathRenderOptions`. Return a fresh
+`MarkdownMathGeometry` with the Win2D outline, natural size and baseline in DIPs.
+The control disposes the result, which owns the outline. Leave the borrowed device open.
+Return a new element from `CreatePreview` for each block. Return null from either method
+to retain the source.
 
 [Run the example and Native AOT checks](../README.md)

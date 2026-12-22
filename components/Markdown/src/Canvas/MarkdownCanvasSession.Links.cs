@@ -44,7 +44,8 @@ internal sealed partial class MarkdownCanvasSession
         if (part.Table?.Syntax is not null
             && this.CanAuthor(MarkdownPipeCellBlocks.Features)
             && part.Cell == doc.PartAt(this.Selection.End).Cell
-            && MarkdownPipeCellBlocks.BrowserBlocks(markup, this.AuthoringFeatures, doc.Snapshot.EmojiProvider) is { } blocks)
+            && MarkdownPipeCellBlocks.BrowserBlocks(
+                markup, this.AuthoringFeatures, doc.Snapshot.EmojiProvider, doc.Snapshot.Registry?.MathRenderer is not null) is { } blocks)
         {
             this._typingFormat = null;
             this.ReplaceSelection(markup, true, false, true, 0, pipeCellHtml: blocks);

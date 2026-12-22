@@ -1,5 +1,5 @@
 #nullable enable
 JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderer
 JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderer.MarkdownMathRenderer() -> void
-JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderer.CreateGeometry(Microsoft.Graphics.Canvas.CanvasDevice! device, string! expression, float fontSize, bool displayStyle, out Windows.Foundation.Size size, out float baseline) -> Microsoft.Graphics.Canvas.Geometry.CanvasGeometry?
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderer.CreateGeometry(Microsoft.Graphics.Canvas.CanvasDevice! device, string! expression, JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions! options) -> JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry?
 JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderer.CreatePreview(JPSoftworks.DesktopToolkit.Controls.MarkdownBlockContext! context) -> Microsoft.UI.Xaml.FrameworkElement?

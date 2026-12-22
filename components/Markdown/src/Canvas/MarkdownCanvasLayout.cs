@@ -1333,13 +1333,6 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         {
             var start = run.Start;
             var length = run.Text.Length;
-            if (run.Math is not null && !ReferenceEquals(run, this.EditingMath) && this.MeasureMath(run, format.FontSize, width) is { } formula)
-            {
-                (formulas ??= []).Add(formula);
-                layout.SetInlineObject(start, length, formula);
-                continue;
-            }
-
             if (run.Token is not null)
             {
                 var slot = this.Tokens.Measure(run, format.FontSize, width);
@@ -1381,6 +1374,11 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
                 layout.SetColor(start, length, this._ink.Link);
                 layout.SetUnderline(start, length, true);
             }
+
+            if (run.Math is not null && !ReferenceEquals(run, this.EditingMath) && this.MeasureMath(run, format.FontSize, width) is { } formula)
+            {
+                (formulas ??= []).Add(formula);
+            }
         }
 
         // Quotes use the body line height; other prose scales its natural spacing when the host asks for it.
@@ -1389,14 +1387,33 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         var lineHeight = code ? this._metrics.CodeLineHeight :
             p.Heading > 0 ? this._metrics.HeadingLineHeight :
             quoted || this._metrics.HasBodyLineHeight ? this._metrics.BodyLineHeight : 0;
-        if ((lineHeight > 0 || !code && scale != 1) && pictures.Count == 0 && formulas is null && layout.GetLineMetrics() is { Length: > 0 } lines)
+        if ((lineHeight > 0 || !code && scale != 1) && pictures.Count == 0 && layout.GetLineMetrics() is { Length: > 0 } lines)
         {
             var ascent = lines.Max(line => line.Baseline);
             var natural = ascent + lines.Max(line => line.Height - line.Baseline);
             var height = Math.Max(natural, format.FontSize * lineHeight) * (code ? 1 : scale);
-            layout.LineSpacingMode = CanvasLineSpacingMode.Uniform;
-            layout.LineSpacing = height;
-            layout.LineSpacingBaseline = ascent + (height - natural) / 2;
+            var baseline = ascent + (height - natural) / 2;
+            if (formulas is null || formulas.All(f => f.Baseline <= baseline && f.Size.Height - f.Baseline <= height - baseline))
+            {
+                layout.LineSpacingMode = CanvasLineSpacingMode.Uniform;
+                layout.LineSpacing = height;
+                layout.LineSpacingBaseline = baseline;
+            }
+            else if (height >= natural && ascent > 0)
+            {
+                // Expand only lines that need the extra space for tall equations.
+                layout.LineSpacingMode = CanvasLineSpacingMode.Proportional;
+                layout.LineSpacing = height / natural;
+                layout.LineSpacingBaseline = baseline / ascent;
+            }
+        }
+
+        if (formulas is not null)
+        {
+            foreach (var formula in formulas)
+            {
+                layout.SetInlineObject(formula.Run.Start, formula.Run.Text.Length, formula);
+            }
         }
 
         var spans = p.Kind == CanvasParagraphKind.Code

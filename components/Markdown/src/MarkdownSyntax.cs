@@ -150,9 +150,10 @@ internal static class MarkdownSyntax
         string source,
         MarkdownFeatures features = MarkdownFeatures.GitHub,
         IMarkdownEmojiProvider? emojiProvider = null,
-        bool markdownCell = false)
+        bool markdownCell = false,
+        bool math = false)
     {
-        var tree = Parse(source, features, emojiProvider);
+        var tree = Parse(source, features, emojiProvider, math: math);
         if (tree is null)
         {
             return System.Net.WebUtility.HtmlEncode(source);
@@ -184,7 +185,7 @@ internal static class MarkdownSyntax
         if (markdownCell)
         {
             // The generated paragraph text is parsed as Markdown again inside the cell.
-            foreach (var literal in tree.Descendants<LiteralInline>().Where(l => l is not EmojiInline).ToArray())
+            foreach (var literal in tree.Descendants<LiteralInline>().Where(l => l is not (EmojiInline or MarkdownMathInline)).ToArray())
             {
                 var encoded = new System.Text.StringBuilder();
                 foreach (var c in literal.Content.AsSpan())
@@ -217,8 +218,36 @@ internal static class MarkdownSyntax
         try
         {
             var tokens = configuration?.InlineTokens;
-            var pipeline = PipelineFor(features, clipboard: true, tokens: tokens is { Count: > 0 });
-            var tree = Markdown.Parse(source, pipeline, MarkdownReadContext.For(emojiProvider, tokens));
+            var hasTokens = tokens is { Count: > 0 };
+            var math = configuration?.MathRenderer is not null;
+            var pipeline = PipelineFor(features, clipboard: true, tokens: hasTokens, math: math);
+            MarkdownDocument? tree = null;
+            if (math && source.Contains("$$", StringComparison.Ordinal)
+                && configuration?.Registry?.Grammar.FirstOrDefault(
+                    e => e.Id == "math-display" && e.Syntax.Marker == "$$" && e.Syntax.Close == "$$") is { } display)
+            {
+                var blocks = Build(features, clipboard: true, [display], hasTokens, math: true);
+                tree = ParseWithGrammar(source, blocks, new(emojiProvider, tokens));
+                if (tree is not null)
+                {
+                    // Parsed lines exclude the surrounding quote or list markers.
+                    foreach (var leaf in tree.Descendants<ExtensionLeaf>().ToArray())
+                    {
+                        var code = new CodeBlock(leaf.Parser!) { Span = leaf.Span, Lines = new StringLineGroup(leaf.Lines.Count + 2) };
+                        code.Lines.Add(new StringSlice("$$"));
+                        for (var i = 0; i < leaf.Lines.Count; i++)
+                        {
+                            code.Lines.Add(leaf.Lines.Lines[i].Slice);
+                        }
+
+                        code.Lines.Add(new StringSlice("$$"));
+                        var parent = leaf.Parent!;
+                        parent[parent.IndexOf(leaf)] = code;
+                    }
+                }
+            }
+
+            tree ??= Markdown.Parse(source, pipeline, MarkdownReadContext.For(emojiProvider, tokens));
             MarkdownGithubAutolinks.Apply(tree, source, features);
             foreach (var auto in tree.Descendants<AutolinkInline>().ToArray())
             {
@@ -282,33 +311,40 @@ internal static class MarkdownSyntax
             : null;
     }
 
+    private static MarkdownDocument? ParseWithGrammar(string source, MarkdownPipeline pipeline, MarkdownReadContext context)
+    {
+        // Reparse unfinished pairs as ordinary Markdown. Bound retries for hostile input.
+        for (var pass = 0; pass < 3; pass++)
+        {
+            var skipped = context.Incomplete?.Count ?? 0;
+            var parsed = Markdown.Parse(source, pipeline, context);
+            if ((context.Incomplete?.Count ?? 0) == skipped)
+            {
+                return parsed;
+            }
+        }
+
+        return null;
+    }
+
     public static MarkdownDocument? Parse(
         string source,
         MarkdownFeatures features = MarkdownFeatures.GitHub,
         IMarkdownEmojiProvider? emojiProvider = null,
         MarkdownExtensionRegistry? registry = null,
-        Action<Exception>? failed = null)
+        Action<Exception>? failed = null,
+        bool math = false)
     {
         MarkdownDocument Read(MarkdownFeatures dialect)
         {
-            if (registry is { Grammar.Length: > 0 })
+            if (registry is { Grammar.Length: > 0 }
+                && ParseWithGrammar(source, registry.Pipeline(dialect), new(emojiProvider, registry.Tokens)) is { } parsed)
             {
-                var context = new MarkdownReadContext(emojiProvider, registry.Tokens);
-                var pipeline = registry.Pipeline(dialect);
-                // Reparse unfinished pairs as ordinary Markdown. Bound retries for hostile input.
-                for (var pass = 0; pass < 3; pass++)
-                {
-                    var skipped = context.Incomplete?.Count ?? 0;
-                    var parsed = Markdown.Parse(source, pipeline, context);
-                    if ((context.Incomplete?.Count ?? 0) == skipped)
-                    {
-                        return parsed;
-                    }
-                }
+                return parsed;
             }
 
             var tokens = registry?.Tokens;
-            var fallback = PipelineFor(dialect, tokens: tokens is { Count: > 0 }, math: registry?.MathRenderer is not null);
+            var fallback = PipelineFor(dialect, tokens: tokens is { Count: > 0 }, math: math || registry?.MathRenderer is not null);
             return Markdown.Parse(source, fallback, MarkdownReadContext.For(emojiProvider, tokens));
         }
 

@@ -22,18 +22,59 @@ public interface IMarkdownMathRenderer
     /// <summary>Creates a fresh outline relative to its top left, or null to display the original source.</summary>
     /// <param name="device">Borrowed Win2D device. The renderer must leave it open.</param>
     /// <param name="expression">LaTeX without Markdown delimiters.</param>
-    /// <param name="fontSize">Surrounding text size in DIPs.</param>
-    /// <param name="displayStyle">True for a double-dollar equation on its own line.</param>
-    /// <param name="size">Natural dimensions in DIPs.</param>
-    /// <param name="baseline">Distance in DIPs from the top to the text baseline.</param>
-    /// <returns>An outline owned and disposed by the control, or null.</returns>
-    CanvasGeometry? CreateGeometry(CanvasDevice device, string expression, float fontSize, bool displayStyle,
-        out Size size, out float baseline);
+    /// <param name="options">The surrounding text size and math style.</param>
+    /// <returns>A fresh result owned and disposed by the control, or null.</returns>
+    MarkdownMathGeometry? CreateGeometry(CanvasDevice device, string expression, MarkdownMathRenderOptions options);
 
     /// <summary>Creates a fresh preview for a math fence or multiline dollar block, or null to keep the source.</summary>
     /// <param name="context">The block, its literal content, and the target surface.</param>
     /// <returns>A new unattached element, or null. A fence can implement <see cref="IMarkdownCodePreview"/> for live updates.</returns>
     FrameworkElement? CreatePreview(MarkdownBlockContext context);
+}
+
+/// <summary>Specifies how to typeset one Markdown equation.</summary>
+public sealed class MarkdownMathRenderOptions
+{
+    /// <summary>Gets the surrounding font size in DIPs.</summary>
+    public float FontSize { get; init; } = 14;
+
+    /// <summary>Gets whether to use display math spacing and operator sizes.</summary>
+    public bool IsDisplayStyle { get; init; }
+}
+
+/// <summary>A typeset equation with its natural dimensions and baseline.</summary>
+public sealed partial class MarkdownMathGeometry : IDisposable
+{
+    /// <summary>Gets the owned Win2D outline relative to its top left.</summary>
+    public CanvasGeometry Outline { get; }
+
+    /// <summary>Gets the natural dimensions in DIPs.</summary>
+    public Size IntrinsicSize { get; }
+
+    /// <summary>Gets the distance in DIPs from the top to the text baseline.</summary>
+    public float Baseline { get; }
+
+    /// <summary>Creates a result and takes ownership of the supplied outline.</summary>
+    public MarkdownMathGeometry(CanvasGeometry outline, Size intrinsicSize, float baseline)
+    {
+        ArgumentNullException.ThrowIfNull(outline);
+        if (!(intrinsicSize.Width is > 0 and <= float.MaxValue && intrinsicSize.Height is > 0 and <= float.MaxValue))
+        {
+            throw new ArgumentOutOfRangeException(nameof(intrinsicSize));
+        }
+
+        if (!(baseline >= 0 && baseline <= intrinsicSize.Height))
+        {
+            throw new ArgumentOutOfRangeException(nameof(baseline));
+        }
+
+        this.Outline = outline;
+        this.IntrinsicSize = intrinsicSize;
+        this.Baseline = baseline;
+    }
+
+    /// <summary>Releases the Win2D outline.</summary>
+    public void Dispose() => this.Outline.Dispose();
 }
 
 public sealed partial class MarkdownConfiguration
