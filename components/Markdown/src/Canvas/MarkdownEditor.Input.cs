@@ -1997,7 +1997,7 @@ public sealed partial class MarkdownEditor
         var part = document.PartAt(selection.Start);
         var metadata = part.TableRoot?.IsFrontMatter == true
                        && !(selection.Start == 0 && selection.End == document.Text.Length && !selection.Empty);
-        var math = session.IsMathPaste(part);
+        var math = session.IsInsideEquation(part);
         var rich = !plainText
                    && !math
                    && !metadata
@@ -2116,6 +2116,15 @@ public sealed partial class MarkdownEditor
             }
 
             var text = content.PlainText;
+
+            // Route unfinished equations through literal paste so closing the formula can undo prose escapes.
+            if (math || rich && text is not null && !content.IsTabular && session.HasMathOpening(part)
+                && (content.Html is null || content.Html.IsTextOrCode))
+            {
+                var value = text?.TrimEnd('\r', '\n');
+                return !string.IsNullOrEmpty(value) && session.Paste(value, markdown: false, plainText: true);
+            }
+
             if (rich
                 && options.HasFlag(MarkdownPasteOptions.BrowserFormatting)
                 && content.Html is { } fragment
@@ -2157,7 +2166,7 @@ public sealed partial class MarkdownEditor
                 }
             }
 
-            return text is not null && session.Paste(text, markdown: false, plainText: plainText || math, shouldLink: shouldLink);
+            return text is not null && session.Paste(text, markdown: false, plainText: plainText, shouldLink: shouldLink);
         }
         catch (Exception error) when (MarkdownRecoveryLog.CanRecover(error))
         {

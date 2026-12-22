@@ -8,6 +8,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.Storage;
+using Windows.Storage.Streams;
 using Windows.UI.ViewManagement;
 
 namespace JPSoftworks.DesktopToolkit.Controls.MarkdownControlTests;
@@ -295,6 +298,44 @@ public partial class App
             }
         }
 
+        const string price = "Costs $";
+        var file = await StorageFile.GetFileFromPathAsync(Path.Combine(AppContext.BaseDirectory, "Assets", "StoreLogo.png"));
+        var bitmap = new DataPackage();
+        bitmap.SetBitmap(RandomAccessStreamReference.CreateFromFile(file));
+        var files = new DataPackage();
+        files.SetStorageItems(new[] { file });
+        editor.Configuration!.ImportImageAsync = (_, _) => Task.FromResult<MarkdownImageSource?>(new("image.png", "Cost"));
+        foreach (var (data, expected) in new[]
+                 {
+                     (bitmap, "![Cost](image.png)"),
+                     (files, "![Cost](image.png)"),
+                     (Browser("<a href='https://example.com/'>price</a>", "price"), "[price](https://example.com/)"),
+                     (Browser("<strong>total</strong>", "total"), "**total**"),
+                     (Browser("<table><tr><td>A</td><td>B</td></tr></table>", "A\tB"), "| A | B |"),
+                     (new MarkdownClipboard("total", "**total**").Package(null), "**total**")
+                 })
+        {
+            editor.LoadSource("");
+            Type(price);
+            Check(await editor.PasteAsync(data.GetView()) && editor.Text.StartsWith(price, StringComparison.Ordinal)
+                && editor.Text.Contains(expected), "Paste after a currency symbol lost " + expected + ": " + editor.Text);
+            Check(editor.Undo() && editor.Text == price, "Undo lost the currency symbol.");
+        }
+
+        foreach (var prose in new[] { @"Escaped \$", "Paid $5 for ", "After $x$ ", "See [link](https://example.com/$x) " })
+        {
+            editor.LoadSource(prose);
+            editor.SetCaretFromSourceOffset(prose.Length);
+            Check(await editor.PasteAsync(Browser("<code>total</code>", "total").GetView())
+                && editor.Session.Document.Parts.Single().Runs.Last().Style.HasFlag(MarkdownStyle.Code),
+                "A literal or closed dollar suppressed code formatting: " + editor.Text);
+        }
+
+        editor.LoadSource("$x+y$");
+        editor.Session.Select(1, 4);
+        Check(!await editor.PasteAsync(Browser("<pre></pre>", "\r\n").GetView()) && editor.Text == "$x+y$",
+            "A newline-only paste deleted the selected equation.");
+
         const string latex = @"\frac{a_1}{b_2}";
         foreach (var markup in new[] { "<p>" + latex + "</p>", "<code>" + latex + "</code>", "<pre>" + latex + "</pre>" })
         {
@@ -304,12 +345,25 @@ public partial class App
                 && editor.Session.Document.Parts.Single().HasMath, "Browser paste changed LaTeX: " + editor.Text);
             Check(editor.Undo() && editor.Text == "$y+z$", "Equation paste was not a single edit.");
 
-            editor.LoadSource("");
-            Type("$");
-            Check(await editor.PasteAsync(Browser(markup, latex).GetView()), "Browser paste failed after an opening dollar.");
-            Type("$");
-            Check(editor.Text == "$" + latex + "$" && editor.Session.Document.Parts.Single().HasMath,
-                "Closing a pasted formula left prose escapes: " + editor.Text);
+            foreach (var prefix in new[] { "$", "$x = ", "$$" })
+            {
+                editor.LoadSource("");
+                Type(prefix);
+                Check(await editor.PasteAsync(Browser(markup, latex).GetView()), "Browser paste failed after " + prefix);
+                var close = prefix == "$$" ? "$$" : "$";
+                Type(close);
+                Check(editor.Text == prefix + latex + close && editor.Session.Document.Parts.Single().HasMath,
+                    "Closing a pasted formula left prose escapes: " + editor.Text);
+            }
+        }
+
+        foreach (var ending in new[] { "\r\n", "\n\n", "\r" })
+        {
+            editor.LoadSource("$y+z$");
+            editor.SetCaretFromSourceOffset(3);
+            var code = Browser("<pre><code>" + latex + "</code></pre>", latex + ending);
+            Check(await editor.PasteAsync(code.GetView()) && editor.Text == "$y+" + latex + "z$",
+                "A trailing line break split the equation: " + editor.Text);
         }
 
         foreach (var style in new[] { MarkdownStyle.Bold, MarkdownStyle.Italic })
@@ -381,6 +435,27 @@ public partial class App
         Check(editor.ToggleBold() && editor.Session.Document.Text == "word$a*b*c$"
             && editor.Session.Document.Parts.Single().Runs.Last() is { Math: not null } formula
             && !formula.Style.HasFlag(MarkdownStyle.Bold), "Removing bold broke the math boundary: " + editor.Text);
+
+        foreach (var equation in new[] { "$x$", "$a*b*c$" })
+        {
+            foreach (var (left, lead, tail, right) in new[] { ("word", "", " tail", ""), ("", "lead ", "", "word") })
+            {
+                var source = left + "<strong>" + lead + equation + tail + "</strong>" + right;
+                foreach (var entire in new[] { false, true })
+                {
+                    editor.LoadSource(source);
+                    var start = left.Length + lead.Length;
+                    editor.Session.Select(entire ? left.Length : start, start + equation.Length + (entire ? tail.Length : 0));
+                    Check(editor.ToggleBold() && editor.Session.Document.Text == left + lead + equation + tail + right,
+                        "Removing bold changed the text: " + editor.Text);
+                    var runs = editor.Session.Document.Parts.Single().Runs;
+                    Check(runs.SingleOrDefault(r => r.Math is not null) is { } unstyled && !unstyled.Style.HasFlag(MarkdownStyle.Bold)
+                        && runs.Any(r => r.Style.HasFlag(MarkdownStyle.Bold)) == !entire,
+                        "Removing bold changed the equation or its neighbors: " + editor.Text);
+                    Check(editor.Undo() && editor.Text == source, "Undo did not restore the formatted equation.");
+                }
+            }
+        }
     }
 
     private async Task MathLayout()

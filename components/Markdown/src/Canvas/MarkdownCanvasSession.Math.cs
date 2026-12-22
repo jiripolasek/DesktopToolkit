@@ -9,34 +9,47 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 internal sealed partial class MarkdownCanvasSession
 {
-    internal bool IsMathPaste(CanvasParagraph part)
+    internal bool IsInsideEquation(CanvasParagraph part) =>
+        part.HasMath && !this._wholeDocument && part.Runs.Any(r => r.Math is not null
+            && this.Selection.Start > part.Start + r.Start && this.Selection.End < part.Start + r.Start + r.Text.Length);
+
+    internal bool HasMathOpening(CanvasParagraph part)
     {
-        if (this.Document.Snapshot.Registry?.MathRenderer is null || this._wholeDocument || part.UsesHtmlInlines)
+        if (this.Document.Snapshot.Registry?.MathRenderer is null || !this.Selection.Empty || this._wholeDocument || part.UsesHtmlInlines)
         {
             return false;
         }
 
-        var start = this.Selection.Start - part.Start;
-        var end = this.Selection.End - part.Start;
-        if (part.HasMath && part.Runs.Any(r => r.Math is not null && start > r.Start && end < r.Start + r.Text.Length))
-        {
-            return true;
-        }
-
-        // A freshly typed opening dollar does not have a math run yet.
-        if (!this.Selection.Empty || start == 0 || part.Text[start - 1] != '$' || this._undo.Count == 0)
+        var at = part.SourceAt(this.Selection.Start - part.Start);
+        if (at <= part.From)
         {
             return false;
         }
 
-        var at = part.SourceAt(start);
-        var edit = this._undo[^1];
-        return at > edit.At && at <= edit.At + edit.Added.Length && this.Document.Source[at - 1] == '$'
-            && (at == 1 || this.Document.Source[at - 2] is not ('$' or '\\') && !char.IsLetterOrDigit(this.Document.Source[at - 2]))
-            && !part.Runs.Any(r => r.Math is not null && r.Start + r.Text.Length == start);
+        var prefix = this.Document.Source.AsSpan(0, at);
+        var dollar = prefix[part.From..].LastIndexOf('$') + part.From;
+        if (dollar < part.From || !part.Runs.Any(r => r.From <= dollar && dollar < r.To
+            && r.Math is null && !r.Style.HasFlag(MarkdownStyle.Code)))
+        {
+            return false;
+        }
+
+        var body = prefix[(dollar + 1)..];
+        if (body.ContainsAny('\r', '\n'))
+        {
+            return false;
+        }
+
+        if (dollar > part.From && prefix[dollar - 1] == '$')
+        {
+            return prefix[part.From..(dollar - 1)].Trim().IsEmpty;
+        }
+
+        return (dollar == 0 || prefix[dollar - 1] != '\\' && !char.IsLetterOrDigit(prefix[dollar - 1]))
+            && (body.IsEmpty || !char.IsWhiteSpace(body[0]) && !MarkdownMathParser.LooksLikePrice(body));
     }
 
-    // Keep only escapes inserted by prose typing. Loaded and pasted Markdown is already source.
+    // Track escapes added to literal input. Loaded and pasted Markdown is already source.
     private ImmutableList<int> MoveEscapes(int at, int inserted, List<(int From, int To)> removed)
     {
         if (this._undo.Count == 0 || this._undo[^1].ProseEscapes is not { Count: > 0 } previous)

@@ -305,15 +305,20 @@ internal sealed partial class MarkdownCanvasSession
                     continue;
                 }
 
-                // A neutral boundary keeps adjacent words from absorbing the opening or closing dollar.
-                if (!apply && part.HasMath && left <= group.Start && right >= group.End && this.CanAuthor(MarkdownFeatures.Html)
-                    && (group.From > 0 && char.IsLetterOrDigit(doc.Source[group.From - 1])
-                        || group.To < doc.Source.Length && char.IsLetterOrDigit(doc.Source[group.To]))
-                    && part.Runs.Any(r => r.Math is not null && r.From == group.OpenEnd && r.To == group.CloseStart))
+                // Keep a neutral boundary only around equations that would touch an adjacent word.
+                if (!apply && part.HasMath && this.CanAuthor(MarkdownFeatures.Html))
                 {
-                    edits.Add((group.From, group.OpenEnd, "<span>", false));
-                    edits.Add((group.CloseStart, group.To, "</span>", false));
-                    continue;
+                    var before = group.From > 0 && char.IsLetterOrDigit(doc.Source[group.From - 1]);
+                    var after = group.To < doc.Source.Length && char.IsLetterOrDigit(doc.Source[group.To]);
+                    foreach (var run in part.RunsIn(group.Start, group.End))
+                    {
+                        if (run.Math is not null && left <= run.Start && right >= run.Start + run.Text.Length
+                            && (before && run.From == group.OpenEnd || after && run.To == group.CloseStart))
+                        {
+                            edits.Add((run.From, run.From, "<span>", true));
+                            edits.Add((run.To, run.To, "</span>", false));
+                        }
+                    }
                 }
 
                 var closing = doc.Source[group.CloseStart..group.To];
