@@ -23,6 +23,8 @@ internal sealed class MarkdownHtmlPaste(HtmlNode root, Uri? sourceUri)
 
     internal bool IsPicture => SingleElement(root, "img") is not null;
 
+    internal bool ContainsImageOrTable => root.Descendants().Any(n => n.Name is "img" or "table");
+
     internal bool IsTextOrCode => root.Descendants().All(n => n.NodeType != HtmlNodeType.Element
         || n.Name is "html" or "body" or "p" or "div" or "br" or "pre" or "code"
         || n.Name == "span" && CssStyle(Attribute(n, "style")) == MarkdownStyle.Plain);

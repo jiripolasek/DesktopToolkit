@@ -2117,12 +2117,15 @@ public sealed partial class MarkdownEditor
 
             var text = content.PlainText;
 
-            // Route unfinished equations through literal paste so closing the formula can undo prose escapes.
-            if (math || rich && text is not null && !content.IsTabular && session.HasMathOpening(part)
-                && (content.Html is null || content.Html.IsTextOrCode))
+            if (math)
             {
-                var value = text?.TrimEnd('\r', '\n');
+                var value = text?.TrimEnd('\r', '\n').ReplaceLineEndings(" ");
                 return !string.IsNullOrEmpty(value) && session.Paste(value, markdown: false, plainText: true);
+            }
+
+            if (rich && text is not null && !content.IsTabular && session.ShouldPasteMathText(part, text, content.Html))
+            {
+                return session.Paste(text.TrimEnd('\r', '\n'), markdown: false, plainText: true);
             }
 
             if (rich

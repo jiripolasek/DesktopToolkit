@@ -13,7 +13,7 @@ internal sealed partial class MarkdownCanvasSession
         part.HasMath && !this._wholeDocument && part.Runs.Any(r => r.Math is not null
             && this.Selection.Start > part.Start + r.Start && this.Selection.End < part.Start + r.Start + r.Text.Length);
 
-    internal bool HasMathOpening(CanvasParagraph part)
+    internal bool ShouldPasteMathText(CanvasParagraph part, string text, MarkdownHtmlPaste? html)
     {
         if (this.Document.Snapshot.Registry?.MathRenderer is null || !this.Selection.Empty || this._wholeDocument || part.UsesHtmlInlines)
         {
@@ -35,18 +35,26 @@ internal sealed partial class MarkdownCanvasSession
         }
 
         var body = prefix[(dollar + 1)..];
-        if (body.ContainsAny('\r', '\n'))
+        var line = text.AsSpan().TrimEnd("\r\n");
+        if (line.IsEmpty || line.ContainsAny('\r', '\n') || body.ContainsAny('\r', '\n'))
         {
             return false;
         }
 
-        if (dollar > part.From && prefix[dollar - 1] == '$')
+        var display = dollar > part.From && prefix[dollar - 1] == '$';
+        var opening = display
+            ? prefix[part.From..(dollar - 1)].Trim().IsEmpty
+            : (dollar == 0 || prefix[dollar - 1] != '\\' && !char.IsLetterOrDigit(prefix[dollar - 1]))
+              && (body.IsEmpty || !char.IsWhiteSpace(body[0]) && !MarkdownMathParser.LooksLikePrice(body));
+        if (!opening)
         {
-            return prefix[part.From..(dollar - 1)].Trim().IsEmpty;
+            return false;
         }
 
-        return (dollar == 0 || prefix[dollar - 1] != '\\' && !char.IsLetterOrDigit(prefix[dollar - 1]))
-            && (body.IsEmpty || !char.IsWhiteSpace(body[0]) && !MarkdownMathParser.LooksLikePrice(body));
+        // A dollar earlier in prose is too ambiguous to discard formatting on its own.
+        return line.ContainsAny('\\', '^', '{')
+            ? html is null || !html.ContainsLink && !html.ContainsImageOrTable
+            : body.IsEmpty && (html is null || html.IsTextOrCode);
     }
 
     // Track escapes added to literal input. Loaded and pasted Markdown is already source.
@@ -130,17 +138,47 @@ internal sealed partial class MarkdownCanvasSession
         {
             if (IsProseEscape(inserted, i))
             {
-                var index = escapes.BinarySearch(offset + i);
-                if (index < 0)
-                {
-                    escapes = escapes.Insert(~index, offset + i);
-                }
-
+                escapes = AddEscape(escapes, offset + i);
                 i++;
             }
         }
 
         return escapes;
+    }
+
+    private static ImmutableList<int> TrackBrowserEscapes(ImmutableList<int> escapes, MarkdownCanvasDocument doc, int start, int end)
+    {
+        // Only track backslashes that the parser consumed as prose escapes.
+        if (!doc.Source.AsSpan(start, end - start).Contains('\\'))
+        {
+            return escapes;
+        }
+
+        foreach (var part in doc.Parts)
+        {
+            if (part.To <= start || part.From >= end || part.Kind is CanvasParagraphKind.Code or CanvasParagraphKind.Source)
+            {
+                continue;
+            }
+
+            foreach (var run in part.Runs)
+            {
+                if (run.From >= start && run.To <= end && run.To == run.From + 2 && run.Text.Length == 1
+                    && !run.Style.HasFlag(MarkdownStyle.Code) && IsProseEscape(doc.Source, run.From)
+                    && run.Text[0] == doc.Source[run.From + 1])
+                {
+                    escapes = AddEscape(escapes, run.From);
+                }
+            }
+        }
+
+        return escapes;
+    }
+
+    private static ImmutableList<int> AddEscape(ImmutableList<int> escapes, int position)
+    {
+        var index = escapes.BinarySearch(position);
+        return index < 0 ? escapes.Insert(~index, position) : escapes;
     }
 
     private static string EscapeTypedDollars(string encoded, ReadOnlySpan<char> prefix)

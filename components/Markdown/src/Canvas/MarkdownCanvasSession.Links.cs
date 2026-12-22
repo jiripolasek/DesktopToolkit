@@ -54,7 +54,8 @@ internal sealed partial class MarkdownCanvasSession
 
         if (!containsLink || this.EnclosingLink(part) is not { } link)
         {
-            this.Replace(markup, markdown: true);
+            this._typingFormat = null;
+            this.ReplaceSelection(markup, true, false, true, 0, browserMarkup: true);
             return;
         }
 

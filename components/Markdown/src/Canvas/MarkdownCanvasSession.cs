@@ -718,7 +718,8 @@ internal sealed partial class MarkdownCanvasSession
         bool? asCode = null,
         int? insertionSource = null,
         bool literalPaste = false,
-        string? pipeCellHtml = null)
+        string? pipeCellHtml = null,
+        bool browserMarkup = false)
     {
         var doc = this.Document;
         var before = this.Selection;
@@ -767,7 +768,7 @@ internal sealed partial class MarkdownCanvasSession
         }
 
         var typed = !markdown && asCode != true && (typing || this.IsComposing);
-        var mathInput = !markdown && asCode != true
+        var mathInput = (!markdown || browserMarkup) && asCode != true
             && doc.Snapshot.Registry?.MathRenderer is not null
             && (this._wholeDocument || !part.UsesHtmlInlines && part.Kind is not (CanvasParagraphKind.Code or CanvasParagraphKind.Source));
         if (mathInput && typed && before.Empty && value.StartsWith('$'))
@@ -1210,7 +1211,11 @@ internal sealed partial class MarkdownCanvasSession
             && caretSource == offset + inserted.Length && next.AsSpan(offset).StartsWith(inserted, StringComparison.Ordinal))
         {
             escapes = this.MoveEscapes(at, inserted.Length, merged);
-            if (!equation)
+            if (browserMarkup)
+            {
+                escapes = TrackBrowserEscapes(escapes, updated, offset, caretSource);
+            }
+            else if (!equation)
             {
                 escapes = TrackEscapes(escapes, inserted, offset);
             }

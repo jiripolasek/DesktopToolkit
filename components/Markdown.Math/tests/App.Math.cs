@@ -310,6 +310,7 @@ public partial class App
                      (bitmap, "![Cost](image.png)"),
                      (files, "![Cost](image.png)"),
                      (Browser("<a href='https://example.com/'>price</a>", "price"), "[price](https://example.com/)"),
+                     (Browser("<a href='https://example.com/'>x^2</a>", "x^2"), "[x^2](https://example.com/)"),
                      (Browser("<strong>total</strong>", "total"), "**total**"),
                      (Browser("<table><tr><td>A</td><td>B</td></tr></table>", "A\tB"), "| A | B |"),
                      (new MarkdownClipboard("total", "**total**").Package(null), "**total**")
@@ -320,6 +321,50 @@ public partial class App
             Check(await editor.PasteAsync(data.GetView()) && editor.Text.StartsWith(price, StringComparison.Ordinal)
                 && editor.Text.Contains(expected), "Paste after a currency symbol lost " + expected + ": " + editor.Text);
             Check(editor.Undo() && editor.Text == price, "Undo lost the currency symbol.");
+        }
+
+        foreach (var prefix in new[] { "Set $HOME to ", "Costs $5 ", "$y = " })
+        {
+            foreach (var loaded in new[] { true, false })
+            {
+                editor.LoadSource(loaded ? prefix : "");
+                if (loaded)
+                {
+                    editor.SetCaretFromSourceOffset(prefix.Length);
+                }
+                else
+                {
+                    Type(prefix);
+                }
+
+                Check(await editor.PasteAsync(Browser("<code>x_1</code>", "x_1").GetView())
+                    && editor.Session.Document.Parts.Single().Runs.Last().Style.HasFlag(MarkdownStyle.Code),
+                    "A preceding dollar suppressed inline code: " + editor.Text);
+                Check(editor.Undo() && editor.Text == prefix, "Undo lost the text before the code.");
+                Check(await editor.PasteAsync(Browser("<pre>one\ntwo</pre>", "one\r\ntwo").GetView())
+                    && editor.Session.Document.Parts.Any(p => p.Kind == CanvasParagraphKind.Code && p.Text.Contains("two")),
+                    "A preceding dollar suppressed a code block: " + editor.Text);
+            }
+        }
+
+        foreach (var (prefix, markup, expression) in new[]
+                 {
+                     ("$", "<code>x_1</code>", "x_1"),
+                     ("$y_2 = ", "<span>x_1</span>", "x_1"),
+                     ("$y = ", "<i>x^2</i>", "x^2"),
+                     ("$", "<b>x_{12}</b>", "x_{12}"),
+                     ("$$", @"<section>\alpha</section>", @"\alpha")
+                 })
+        {
+            editor.LoadSource("");
+            Type(prefix);
+            Check(await editor.PasteAsync(Browser(markup).GetView()), "Could not paste " + expression);
+            var close = prefix == "$$" ? "$$" : "$";
+            Type(close);
+            Check(editor.Text == prefix + expression + close && editor.Session.Document.Parts.Single().HasMath,
+                "Closing math changed the expression: " + editor.Text);
+            Check(editor.Undo() && editor.Redo() && editor.Text == prefix + expression + close,
+                "Redo changed a pasted expression: " + editor.Text);
         }
 
         foreach (var prose in new[] { @"Escaped \$", "Paid $5 for ", "After $x$ ", "See [link](https://example.com/$x) " })
@@ -337,7 +382,12 @@ public partial class App
             "A newline-only paste deleted the selected equation.");
 
         const string latex = @"\frac{a_1}{b_2}";
-        foreach (var markup in new[] { "<p>" + latex + "</p>", "<code>" + latex + "</code>", "<pre>" + latex + "</pre>" })
+        foreach (var markup in new[]
+                 {
+                     "<p>" + latex + "</p>", "<code>" + latex + "</code>", "<pre>" + latex + "</pre>",
+                     "<em>" + latex + "</em>", "<section>" + latex + "</section>",
+                     "<p class='MsoNormal'><i>" + latex + "<o:p></o:p></i></p>"
+                 })
         {
             editor.LoadSource("$y+z$");
             editor.SetCaretFromSourceOffset(3);
@@ -355,6 +405,19 @@ public partial class App
                 Check(editor.Text == prefix + latex + close && editor.Session.Document.Parts.Single().HasMath,
                     "Closing a pasted formula left prose escapes: " + editor.Text);
             }
+        }
+
+        const string matrix = "\\begin{matrix}\r\na & b \\\\\nc & d\r\\end{matrix}\r\n";
+        const string flat = @"\begin{matrix} a & b \\ c & d \end{matrix}";
+        foreach (var source in new[] { "$y+z$", "| A | B |\n| --- | --- |\n| $y+z$ | text |" })
+        {
+            editor.LoadSource(source);
+            var at = source.IndexOf("$y+", StringComparison.Ordinal) + 3;
+            editor.SetCaretFromSourceOffset(at);
+            Check(await editor.PasteAsync(Browser("<pre>" + matrix + "</pre>", matrix).GetView())
+                && editor.Text == source.Insert(at, flat) && editor.Session.Document.Parts.Any(p => p.HasMath),
+                "Multiline LaTeX split an equation: " + editor.Text);
+            Check(editor.Undo() && editor.Text == source, "Undo did not restore the equation.");
         }
 
         foreach (var ending in new[] { "\r\n", "\n\n", "\r" })
