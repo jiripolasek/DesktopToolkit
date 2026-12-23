@@ -345,6 +345,39 @@ public partial class App
         }
     }
 
+    private static void MathTableBarEditing()
+    {
+        var editor = new MarkdownEditor { Configuration = new() { MathRenderer = new MarkdownMathRenderer() } };
+        const string source = "| A | B |\n| --- | --- |\n| $\\|x\\|$ | tail |";
+        foreach (var at in new[] { source.IndexOf('\\'), source.LastIndexOf('\\') })
+        {
+            editor.LoadSource(source);
+            var session = editor.Session;
+            editor.SetCaretFromSourceOffset(at);
+            var start = session.Selection.Active;
+            foreach (var forward in new[] { true, false })
+            {
+                editor.SetCaretFromSourceOffset(forward ? at : at + 2);
+                session.Delete(forward);
+                Check(editor.Text == source.Remove(at, 2) && session.Document.Parts.Last().Text == "tail",
+                    "Deleting a bar split the table row: " + editor.Text);
+                Check(editor.Undo() && editor.Text == source, "Undo did not restore the escaped bar.");
+            }
+
+            Check(session.Step(start, true) == start + 2 && session.Step(start + 2, false) == start,
+                "Arrow movement stopped inside an escaped table bar.");
+            editor.SetCaretFromSourceOffset(at + 1);
+            Check(editor.Selection.ActiveSourceOffset == at, "The caret split an escaped table bar.");
+            session.Replace("y", typing: true);
+            Check(editor.Text == source.Insert(at, "y") && session.Document.Parts.Last().Text == "tail",
+                "Typing split the table row: " + editor.Text);
+        }
+
+        editor.LoadSource(@"$\|x\|$");
+        editor.SetCaretFromSourceOffset(2);
+        Check(editor.Selection.ActiveSourceOffset == 2, "A LaTeX command outside a table lost a caret stop.");
+    }
+
     private static async Task MathClipboardAndFormatting()
     {
         var renderer = new MarkdownMathRenderer();
@@ -839,6 +872,7 @@ public partial class App
     private async Task MathEquations()
     {
         MathSyntax();
+        MathTableBarEditing();
         await MathClipboardAndFormatting();
         await this.MathLayout();
         var page = new MarkdownMathExample { Width = 740 };

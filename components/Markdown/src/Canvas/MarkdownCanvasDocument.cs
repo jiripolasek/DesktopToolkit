@@ -779,14 +779,19 @@ internal sealed partial class MarkdownCanvasDocument
                     continue;
                 }
 
-                if (run.FootnoteLink is null && run.EmojiArtwork is null)
+                var tableMath = run.Math is not null && part.Table?.Syntax is not null;
+                if (!tableMath && run.FootnoteLink is null && run.EmojiArtwork is null)
                 {
                     continue;
                 }
 
                 for (var i = 1; i < run.Text.Length; i++)
                 {
-                    (insideObject ??= []).Add(part.Start + run.Start + i);
+                    // In table equations only the pipe and its escape must stay together.
+                    if (!tableMath || run.Text[i - 1] == '\\' && run.Text[i] == '|')
+                    {
+                        (insideObject ??= []).Add(part.Start + run.Start + i);
+                    }
                 }
             }
 
