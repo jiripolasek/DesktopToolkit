@@ -521,8 +521,22 @@ public partial class App
         Check(!await editor.PasteAsync(Browser("<code>% omit</code>").GetView()) && editor.Text == "$x+y$",
             "A comment-only paste deleted the selected equation.");
 
-        foreach (var style in new[] { MarkdownStyle.Bold, MarkdownStyle.Italic })
+        foreach (var style in new[] { MarkdownStyle.Bold, MarkdownStyle.Italic, MarkdownStyle.Strike })
         {
+            foreach (var prefix in new[] { "Set $env:TEMP = ", "Costs $5 / " })
+            {
+                editor.LoadSource("");
+                Check(editor.Session.ToggleStyle(style), "Could not set prose formatting.");
+                Type(prefix);
+                var before = editor.Text;
+                const string path = @"C:\Users\me";
+                Check(await editor.PasteAsync(Browser("<code>" + path + "</code>", path).GetView())
+                    && editor.Session.Document.Text == prefix + path
+                    && editor.Session.Document.Parts.Single().Runs.Last().Style.HasFlag(MarkdownStyle.Code),
+                    $"Paste lost inline code after {style} prose: {editor.Text}");
+                Check(editor.Undo() && editor.Text == before, "Undo lost the styled prefix.");
+            }
+
             foreach (var (prefix, markup, text) in new[]
                      {
                          ("$k = ", "", "x_1"), ("$k = ", "<span>x_1</span>", "x_1"), ("$k = ", @"<i>\sqrt{x_1}</i>", @"\sqrt{x_1}"),

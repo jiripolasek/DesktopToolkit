@@ -60,7 +60,7 @@ internal sealed partial class MarkdownCanvasSession
     internal bool ShouldPasteMathText(CanvasParagraph part, string text, MarkdownHtmlPaste? html)
     {
         var line = text.AsSpan().TrimEnd("\r\n");
-        if (!this.HasMathOpening(part, out var immediate) || line.IsEmpty || line.ContainsAny('\r', '\n'))
+        if (!this.HasMathOpening(part, out var immediate, html) || line.IsEmpty || line.ContainsAny('\r', '\n'))
         {
             return false;
         }
@@ -73,7 +73,7 @@ internal sealed partial class MarkdownCanvasSession
         return (immediate || this.CurrentTypingFormat is not null) && (html is null || html.IsText(allowCode: immediate));
     }
 
-    private bool HasMathOpening(CanvasParagraph part, out bool immediate)
+    private bool HasMathOpening(CanvasParagraph part, out bool immediate, MarkdownHtmlPaste? html = null)
     {
         immediate = false;
         if (this.Document.Snapshot.Registry?.MathRenderer is null || !this.Selection.Empty || this._wholeDocument || part.UsesHtmlInlines)
@@ -113,14 +113,14 @@ internal sealed partial class MarkdownCanvasSession
 
         // Prefer rich paste after variable names and prices such as "$HOME/bin/" and "Costs $5 / ".
         var typingStyle = this.CurrentTypingFormat?.Desired ?? MarkdownStyle.Plain;
-        if (!display && (typingStyle & (MarkdownStyle.Bold | MarkdownStyle.Italic)) == 0
-            && body.Length >= 3 && char.IsLetter(body[0]) && char.IsLetter(body[1]) && char.IsLetter(body[2]))
+        if (!display && body.Length >= 3 && char.IsLetter(body[0]) && char.IsLetter(body[1]) && char.IsLetter(body[2])
+            && ((typingStyle & Emphasis) == 0 || html is not null && !html.IsText(allowCode: false)))
         {
             return false;
         }
 
         if (!display && !body.IsEmpty && char.IsDigit(body[0]) && !prefix[part.From..dollar].Trim().IsEmpty
-            && body.TrimStart("0123456789.,").Trim() is ['/'])
+            && body.TrimStart("0123456789.,").Trim(" \t*_~") is ['/'])
         {
             return false;
         }
