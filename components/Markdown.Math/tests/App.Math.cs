@@ -494,7 +494,8 @@ public partial class App
         foreach (var (pasted, expected) in new[]
                  {
                      ("\\alpha% note\nb", @"\alpha b"), ("\\alpha% first\r\n% second\rz", @"\alpha z"),
-                     ("100%", @"100\%"), (@"12.5\% + 50%", @"12.5\% + 50\%")
+                     ("100%", @"100\%"), ("100%\r\n", @"100\%"), (@"12.5\% + 50%", @"12.5\% + 50\%"),
+                     ("3% note\n+4", "3+4")
                  })
         {
             editor.LoadSource("$x+y$");
@@ -506,11 +507,11 @@ public partial class App
             Check(geometry is not null, "Pasted LaTeX did not render: " + expression);
         }
 
-        const string comments = "\\begin{matrix}% start\r\n10\\% & b \\\\% row\n% skip\rc & d% end\n\\end{matrix}% done";
+        const string comments = "\\begin{matrix}% start\r\n10\\% & b \\\\% row\n% skip\r3 & 4% bottom\n\\end{matrix}% done";
         editor.LoadSource("$x+y$");
         editor.SetCaretFromSourceOffset(3);
         Check(await editor.PasteAsync(Browser("<pre>" + comments + "</pre>", comments).GetView())
-            && editor.Text == @"$x+\begin{matrix}10\% & b \\c & d\end{matrix}y$"
+            && editor.Text == @"$x+\begin{matrix}10\% & b \\3 & 4\end{matrix}y$"
             && editor.Session.Document.Parts.Single().HasMath, "A comment hid pasted LaTeX: " + editor.Text);
         var expressionAfterPaste = editor.Session.Document.Parts.Single().Runs.Single().Math!.Expression;
         using var rendered = renderer.CreateGeometry(CanvasDevice.GetSharedDevice(), expressionAfterPaste, new() { FontSize = 16 });
@@ -525,6 +526,7 @@ public partial class App
             foreach (var (prefix, markup, text) in new[]
                      {
                          ("$k = ", "", "x_1"), ("$k = ", "<span>x_1</span>", "x_1"), ("$k = ", @"<i>\sqrt{x_1}</i>", @"\sqrt{x_1}"),
+                         ("$max = ", "", "x_1"), ("$max = ", "<span>x_1</span>", "x_1"),
                          ("$f(x, ", "", "x_1"), ("$f(x, ", @"<code>\alpha</code>", @"\alpha")
                      })
             {

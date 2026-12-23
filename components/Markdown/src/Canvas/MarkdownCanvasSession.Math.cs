@@ -36,7 +36,8 @@ internal sealed partial class MarkdownCanvasSession
             {
                 if (line[i] == '%')
                 {
-                    if (i == 0 || !char.IsDigit(line[i - 1]))
+                    // Infer a percentage only for single-line input such as "100%".
+                    if (line.Length != text.Length || i == 0 || !char.IsDigit(line[i - 1]))
                     {
                         space = false;
                         break;
@@ -111,7 +112,9 @@ internal sealed partial class MarkdownCanvasSession
         }
 
         // Prefer rich paste after variable names and prices such as "$HOME/bin/" and "Costs $5 / ".
-        if (!display && body.Length >= 3 && char.IsLetter(body[0]) && char.IsLetter(body[1]) && char.IsLetter(body[2]))
+        var typingStyle = this.CurrentTypingFormat?.Desired ?? MarkdownStyle.Plain;
+        if (!display && (typingStyle & (MarkdownStyle.Bold | MarkdownStyle.Italic)) == 0
+            && body.Length >= 3 && char.IsLetter(body[0]) && char.IsLetter(body[1]) && char.IsLetter(body[2]))
         {
             return false;
         }
