@@ -26,19 +26,31 @@ internal sealed partial class MarkdownCanvasSession
         var space = false;
         foreach (var line in text.AsSpan().EnumerateLines())
         {
-            if (space)
+            if (space || result.Length > 0 && !line.IsEmpty && char.IsLetter(result[^1]) && char.IsLetter(line[0]))
             {
                 result.Append(' ');
             }
 
-            var end = 0;
-            while (end < line.Length && line[end] != '%')
+            space = true;
+            for (var i = 0; i < line.Length; i++)
             {
-                end += line[end] == '\\' && end + 1 < line.Length ? 2 : 1;
-            }
+                if (line[i] == '%')
+                {
+                    if (i == 0 || !char.IsDigit(line[i - 1]))
+                    {
+                        space = false;
+                        break;
+                    }
 
-            result.Append(line[..end]);
-            space = end == line.Length;
+                    result.Append('\\');
+                }
+
+                result.Append(line[i]);
+                if (line[i] == '\\' && i + 1 < line.Length)
+                {
+                    result.Append(line[++i]);
+                }
+            }
         }
 
         return result.ToString();
@@ -98,10 +110,24 @@ internal sealed partial class MarkdownCanvasSession
             return false;
         }
 
+        // Prefer rich paste after variable names and prices such as "$HOME/bin/" and "Costs $5 / ".
+        if (!display && body.Length >= 3 && char.IsLetter(body[0]) && char.IsLetter(body[1]) && char.IsLetter(body[2]))
+        {
+            return false;
+        }
+
+        if (!display && !body.IsEmpty && char.IsDigit(body[0]) && !prefix[part.From..dollar].Trim().IsEmpty
+            && body.TrimStart("0123456789.,").Trim() is ['/'])
+        {
+            return false;
+        }
+
         // Use the visible operator so trailing emphasis markers do not hide it.
         immediate = body.IsEmpty;
         var before = part.Text.AsSpan(0, this.Selection.Start - part.Start).TrimEnd();
-        return immediate || before is [.., '=' or '+' or '-' or '*' or '/' or '^' or '_' or '(' or '[' or '{' or '<' or '>'];
+        return immediate || before is [.., '=' or '+' or '-' or '*' or '/' or '^' or '_' or '(' or '[' or '{' or '<' or '>']
+            || before is [.., ','] && (body.Count('(') > body.Count(')') || body.Count('[') > body.Count(']')
+                || body.Count('{') > body.Count('}'));
     }
 
     // Track escapes added to literal input. Loaded and pasted Markdown is already source.

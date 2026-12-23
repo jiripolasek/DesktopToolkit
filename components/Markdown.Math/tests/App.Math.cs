@@ -349,8 +349,25 @@ public partial class App
             Check(editor.Undo() && editor.Text == price, "Undo lost the currency symbol.");
         }
 
+        var letter = new DataPackage();
+        letter.SetText("z");
+        foreach (var data in new[] { letter, Browser("<span>z</span>", "z"), new MarkdownClipboard("z", "z").Package(null) })
+        {
+            editor.LoadSource("");
+            Type("$a*b*c$");
+            Check(await editor.PasteAsync(data.GetView()) && editor.Session.Document.Text == "$a*b*c$z"
+                && editor.Session.Document.Parts.Single().Runs.All(r => r.Style == MarkdownStyle.Plain),
+                "A pasted letter exposed formatting in literal text: " + editor.Text);
+            Check(editor.Undo() && editor.Text == "$a*b*c$" && editor.Session.Document.Parts.Single().HasMath
+                && editor.Redo() && editor.Session.Document.Text == "$a*b*c$z", "Paste history lost the asterisks.");
+        }
+
         var ordinary = new MarkdownEditor();
-        foreach (var prose in new[] { "Set $HOME to ", "Costs $5 ", "Find $PATH in " })
+        foreach (var prose in new[]
+                 {
+                     "Set $HOME to ", "Costs $5 ", "Find $PATH in ", "Set $env:TEMP = ", "Copy to $HOME/bin/ ", "Costs $5 / ",
+                     "After $x, ", "After $f(x), "
+                 })
         {
             foreach (var markup in new[] { @"<code>C:\Users\me</code>", "<code>${HOME}/bin</code>", @"<h2>C:\Docs</h2>",
                          "<ul><li>{name}</li></ul>", "<strong>a^b</strong>" })
@@ -395,6 +412,10 @@ public partial class App
                      ("$y_2 = ", "<span>x_1</span>", "x_1"),
                      ("$y = ", "<i>x^2</i>", "x^2"),
                      ("$y + ", @"<code>\alpha</code>", @"\alpha"),
+                     ("$5 / ", @"<code>\alpha</code>", @"\alpha"),
+                     ("$f(g(x), ", @"<i>\alpha</i>", @"\alpha"),
+                     ("$[x, ", @"<code>\beta</code>", @"\beta"),
+                     ("${x, ", @"<em>\gamma</em>", @"\gamma"),
                      ("$", "<b>x_{12}</b>", "x_{12}"),
                      ("$$", @"<section>\alpha</section>", @"\alpha")
                  })
@@ -402,7 +423,14 @@ public partial class App
             editor.LoadSource("");
             Type(prefix);
             Check(await editor.PasteAsync(Browser(markup).GetView()), "Could not paste " + expression);
-            var close = prefix == "$$" ? "$$" : "$";
+            var close = prefix switch
+            {
+                "$$" => "$$",
+                "$f(g(x), " => ")$",
+                "$[x, " => "]$",
+                "${x, " => "}$",
+                _ => "$"
+            };
             Type(close);
             Check(editor.Text == prefix + expression + close && editor.Session.Document.Parts.Single().HasMath,
                 "Closing math changed the expression: " + editor.Text);
@@ -463,6 +491,21 @@ public partial class App
             Check(editor.Undo() && editor.Text == source, "Undo did not restore the equation.");
         }
 
+        foreach (var (pasted, expected) in new[]
+                 {
+                     ("\\alpha% note\nb", @"\alpha b"), ("\\alpha% first\r\n% second\rz", @"\alpha z"),
+                     ("100%", @"100\%"), (@"12.5\% + 50%", @"12.5\% + 50\%")
+                 })
+        {
+            editor.LoadSource("$x+y$");
+            editor.SetCaretFromSourceOffset(3);
+            Check(await editor.PasteAsync(Browser("<pre>" + pasted + "</pre>", pasted).GetView())
+                && editor.Text == "$x+" + expected + "y$", "Pasted LaTeX changed: " + editor.Text);
+            var expression = editor.Session.Document.Parts.Single().Runs.Single().Math!.Expression;
+            using var geometry = renderer.CreateGeometry(CanvasDevice.GetSharedDevice(), expression, new() { FontSize = 16 });
+            Check(geometry is not null, "Pasted LaTeX did not render: " + expression);
+        }
+
         const string comments = "\\begin{matrix}% start\r\n10\\% & b \\\\% row\n% skip\rc & d% end\n\\end{matrix}% done";
         editor.LoadSource("$x+y$");
         editor.SetCaretFromSourceOffset(3);
@@ -479,11 +522,15 @@ public partial class App
 
         foreach (var style in new[] { MarkdownStyle.Bold, MarkdownStyle.Italic })
         {
-            foreach (var (markup, text) in new[] { ("", "x_1"), ("<span>x_1</span>", "x_1"), (@"<i>\sqrt{x_1}</i>", @"\sqrt{x_1}") })
+            foreach (var (prefix, markup, text) in new[]
+                     {
+                         ("$k = ", "", "x_1"), ("$k = ", "<span>x_1</span>", "x_1"), ("$k = ", @"<i>\sqrt{x_1}</i>", @"\sqrt{x_1}"),
+                         ("$f(x, ", "", "x_1"), ("$f(x, ", @"<code>\alpha</code>", @"\alpha")
+                     })
             {
                 editor.LoadSource("");
                 Check(editor.Session.ToggleStyle(style), "Could not set equation formatting.");
-                Type("$k = ");
+                Type(prefix);
                 var before = editor.Text;
                 var data = new DataPackage();
                 data.SetText(text);
@@ -493,9 +540,10 @@ public partial class App
                 }
 
                 Check(await editor.PasteAsync(data.GetView()), "Could not paste into a styled equation.");
-                Type("$");
+                var suffix = prefix.Contains('(') ? ")" : "";
+                Type(suffix + "$");
                 Check(editor.Session.Document.Parts.Single().Runs is [{ Math: { } math } run]
-                    && math.Expression == "k = " + text && run.Style.HasFlag(style),
+                    && math.Expression == prefix[1..] + text + suffix && run.Style.HasFlag(style),
                     $"Paste interrupted {style} math: {editor.Text}");
                 var after = editor.Text;
                 Check(editor.Undo() && editor.Undo() && editor.Text == before

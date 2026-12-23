@@ -1208,14 +1208,16 @@ internal sealed partial class MarkdownCanvasSession
 
         ImmutableList<int>? escapes = null;
         ImmutableList<int>? closingEscapes = null;
-        if (mathInput && updated.Source == next
-            && caretSource == offset + inserted.Length && next.AsSpan(offset).StartsWith(inserted, StringComparison.Ordinal))
+        var followsMath = before.Empty && part.HasMath && inserted.Length > 0;
+        var directEdit = (mathInput || followsMath) && updated.Source == next && caretSource == offset + inserted.Length
+            && next.AsSpan(offset).StartsWith(inserted, StringComparison.Ordinal);
+        if (directEdit && followsMath)
         {
-            if (typed && before.Empty && part.HasMath)
-            {
-                updated = this.RestoreClosingEscapes(part, updated, ref offset, ref caretSource, out escapes);
-            }
+            updated = this.RestoreClosingEscapes(part, updated, ref offset, ref caretSource, out escapes);
+        }
 
+        if (directEdit && mathInput)
+        {
             escapes ??= this.MoveEscapes(at, inserted.Length, merged);
             if (browserMarkup)
             {
