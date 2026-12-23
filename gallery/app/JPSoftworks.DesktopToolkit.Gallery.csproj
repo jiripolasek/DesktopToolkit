@@ -55,6 +55,7 @@
     <Content Include="../../components/Markdown/src/ThirdParty/*.LICENSE.txt" Link="ThirdParty/Markdown/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../components/Markdown.GEmojiSharp/src/ThirdParty/*.LICENSE.txt" Link="ThirdParty/Markdown.GEmojiSharp/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../components/Markdown.Lexilla/src/ThirdParty/*.LICENSE.txt" Link="ThirdParty/Markdown.Lexilla/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../components/Markdown.Math/src/ThirdParty/*.LICENSE.txt" Link="ThirdParty/Markdown.Math/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../components/Markdown.Mermaid/src/ThirdParty/*.LICENSE.txt" Link="ThirdParty/Markdown.Mermaid/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../components/Markdown.Skia/src/ThirdParty/*.LICENSE.txt" Link="ThirdParty/Markdown.Skia/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

@@ -690,6 +690,7 @@ public sealed partial class MarkdownConfiguration : INotifyPropertyChanged
         next?._controls.AddOrUpdate(owner, changed);
         var readingChanged = (previous?.ReadFeatures ?? MarkdownFeatures.GitHub) != (next?.ReadFeatures ?? MarkdownFeatures.GitHub)
                              || !ReferenceEquals(previous?.EmojiProvider, next?.EmojiProvider)
+                             || !ReferenceEquals(previous?.MathRenderer, next?.MathRenderer)
                              || !SameTokens(previous?.InlineTokens, next?.InlineTokens)
                              || !(previous?.LinkTokenPatterns ?? []).SequenceEqual(next?.LinkTokenPatterns ?? [])
                              || !(previous?.BlockExtensions ?? Array.Empty<MarkdownBlockExtension>()).SequenceEqual(

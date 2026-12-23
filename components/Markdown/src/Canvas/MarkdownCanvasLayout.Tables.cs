@@ -14,7 +14,7 @@ internal sealed partial class MarkdownCanvasLayout
 {
     private readonly Dictionary<ShapeKey, float> _cellHeights = [];
     private readonly Dictionary<CanvasTableCell, Rect> _cellBounds = [];
-    private Dictionary<string, CellWidth> _cellWidths = [];
+    private Dictionary<CellWidthKey, CellWidth> _cellWidths = [];
     private CanvasTextFormat? _cellWidthFormat;
 
     internal Rect CellBounds(CanvasParagraph part)
@@ -31,7 +31,7 @@ internal sealed partial class MarkdownCanvasLayout
         CanvasTable table,
         float width,
         Func<CanvasParagraph, float, float> measureHeight,
-        Dictionary<string, CellWidth> previousWidths)
+        Dictionary<CellWidthKey, CellWidth> previousWidths)
     {
         var cells = table.Cells;
         var columns = Math.Max(1, cells.Select(c => c.Column + c.ColumnSpan).DefaultIfEmpty().Max());
@@ -149,7 +149,7 @@ internal sealed partial class MarkdownCanvasLayout
         return new(table, width, edges, tops, starts, content, captionHeight);
     }
 
-    private CellWidth MeasureCellWidth(CanvasParagraph part, float width, Dictionary<string, CellWidth> previous)
+    private CellWidth MeasureCellWidth(CanvasParagraph part, float width, Dictionary<CellWidthKey, CellWidth> previous)
     {
         List<(int Start, MarkdownImageSource Image, Size Size)>? pictures = null;
         var limit = 360f;
@@ -171,7 +171,10 @@ internal sealed partial class MarkdownCanvasLayout
             limit = Math.Max(limit, (float)size.Width + 26);
         }
 
-        var measured = this._cellWidths.GetValueOrDefault(part.Text) ?? previous.GetValueOrDefault(part.Text);
+        var key = part.HasMath
+            ? new CellWidthKey(this._document!.Source[part.From..part.To], this._document.Snapshot.Registry?.MathRenderer)
+            : new CellWidthKey(part.Text, null);
+        var measured = this._cellWidths.GetValueOrDefault(key) ?? previous.GetValueOrDefault(key);
         if (measured is null || !CollectionsMarshal.AsSpan(pictures).SequenceEqual(CollectionsMarshal.AsSpan(measured.Pictures)))
         {
             this._cellWidthFormat ??= new CanvasTextFormat
@@ -187,10 +190,30 @@ internal sealed partial class MarkdownCanvasLayout
                 }
             }
 
-            measured = new((float)natural.LayoutBounds.Width, limit, pictures);
+            List<MathSlot>? formulas = null;
+            try
+            {
+                if (part.HasMath)
+                {
+                    foreach (var run in part.Runs)
+                    {
+                        if (run.Math is not null && this.MeasureMath(run, this._size) is { } formula)
+                        {
+                            (formulas ??= []).Add(formula);
+                            natural.SetInlineObject(run.Start, run.Text.Length, formula);
+                        }
+                    }
+                }
+
+                measured = new((float)natural.LayoutBounds.Width, limit, pictures);
+            }
+            finally
+            {
+                formulas?.ForEach(slot => slot.Dispose());
+            }
         }
 
-        this._cellWidths[part.Text] = measured;
+        this._cellWidths[key] = measured;
         return tokenSpacing != 0 ? measured with { Natural = Math.Max(1, measured.Natural + tokenSpacing) } : measured;
     }
 
@@ -256,6 +279,8 @@ internal sealed partial class MarkdownCanvasLayout
     {
         internal float Height => this.CaptionHeight + this.Rows[^1];
     }
+
+    private readonly record struct CellWidthKey(string Text, IMarkdownMathRenderer? Renderer);
 
     private sealed record CellWidth(float Natural, float Limit, List<(int Start, MarkdownImageSource Image, Size Size)>? Pictures);
 }

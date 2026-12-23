@@ -17,14 +17,14 @@ internal sealed class MarkdownPasteGrid
 
     internal bool HasLineBreaks => this.Rows.Any(row => row.Any(value => value.AsSpan().ContainsAny('\r', '\n')));
 
-    internal string ToPipeTable(string newline)
+    internal string ToPipeTable(string newline, bool escapeDollars)
     {
         static string Row(IEnumerable<string> fields)
         {
             return "| " + string.Join(" | ", fields) + " |";
         }
 
-        var lines = this.Rows.Select(cells => Row(cells.Select(value => MarkdownTable.EscapePipes(MarkdownLiteral.Escape(value)))))
+        var lines = this.Rows.Select(cells => Row(cells.Select(value => MarkdownTable.EscapePipes(MarkdownLiteral.Escape(value, escapeDollars)))))
             .ToList();
         lines.Insert(1, Row(Enumerable.Repeat("---", this.Columns)));
         return string.Join(newline, lines);

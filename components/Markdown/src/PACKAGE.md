@@ -41,12 +41,20 @@ For [deferred image saving](https://github.com/jiripolasek/DesktopToolkit/blob/m
 
 The base package includes the Windows renderer for basic SVG artwork. To use your own renderer, implement `IMarkdownSvgRenderer` and assign it to `MarkdownConfiguration.SvgRenderer`. Both controls use that renderer.
 
+## Upgrading
+
+This preview requires YamlDotNet 18.1.2 or later for YAML front matter.
+It updates the dependency for [GHSA-r5w3-c3gf-w53h](https://github.com/advisories/GHSA-r5w3-c3gf-w53h).
+If your app pins YamlDotNet 16, update or remove that pin before restoring
+to avoid a NuGet package downgrade error (NU1605).
+
 ## Optional providers
 
 | Package | Configuration |
 | --- | --- |
 | [JPSoftworks.DesktopToolkit.Controls.Markdown.Lexilla](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown.Lexilla/src/PACKAGE.md) | Set `CodeHighlighter = new LexillaCodeHighlighter()` for C#, C++, JavaScript, JSON, HTML, XML/XAML and YAML. |
 | [JPSoftworks.DesktopToolkit.Controls.Markdown.GEmojiSharp](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown.GEmojiSharp/src/PACKAGE.md) | Set `EmojiProvider = new GEmojiSharpProvider()` for GitHub shortcodes and artwork such as `:shipit:`. |
+| [JPSoftworks.DesktopToolkit.Controls.Markdown.Math](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown.Math/src/PACKAGE.md) | Set `MathRenderer = new MarkdownMathRenderer()` for inline and display LaTeX equations. |
 | [JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown.Mermaid/src/PACKAGE.md) | Add `MermaidBlockExtension.Create()` to `BlockExtensions` for offline diagrams and use `MermaidCodeHighlighter` to color their source. |
 | [JPSoftworks.DesktopToolkit.Controls.Markdown.Skia](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown.Skia/src/PACKAGE.md) | Set `SvgRenderer = new SkiaSvgRenderer()` for SVGs with text, including Shields badges. |
 

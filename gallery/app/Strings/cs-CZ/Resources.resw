@@ -435,6 +435,12 @@
   <data name="MarkdownPreviewExampleDescription" xml:space="preserve">
     <value>Rozbalte náhled jen pro čtení a ve zdrojovém kódu Mermaid přepište Count na Photograph. Vývojový diagram se aktualizuje.</value>
   </data>
+  <data name="MarkdownMathExampleTitle" xml:space="preserve">
+    <value>Matematické rovnice</value>
+  </data>
+  <data name="MarkdownMathExampleDescription" xml:space="preserve">
+    <value>Při úpravě rovnice se zobrazí její zdrojový zápis v LaTeXu. Vypnutím vykreslování zobrazíte stejný dokument bez formátování rovnic.</value>
+  </data>
   <data name="MarkdownPadExampleTitle" xml:space="preserve">
     <value>Markdown Pad</value>
   </data>
@@ -688,7 +694,7 @@
     <value>Upravte soubor README v nativním editoru založeném na Win2D.</value>
   </data>
   <data name="MarkdownEditorSearchTerms" xml:space="preserve">
-    <value>text formátování syntaxe osnova nadpisy seznamy odkazy obrázky tabulky diagram přístupnost poznámkový blok</value>
+    <value>text formátování syntaxe osnova nadpisy seznamy odkazy obrázky tabulky diagram přístupnost poznámkový blok LaTeX matematika rovnice</value>
   </data>
   <data name="MarkdownEditorApiNotes" xml:space="preserve">
     <value>Pro úpravy dokumentu použijte obousměrnou vazbu na MarkdownEditor.Text.</value>

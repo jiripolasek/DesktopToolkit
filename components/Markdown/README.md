@@ -16,6 +16,8 @@ Preview the link and badge styles in the [light theme](docs/inline-tokens-light.
 
 The **Community Toolkit Markdown sample** on the viewer page opens the [original example document](samples/Documents/CommunityToolkit.md) in either the reader or the canvas editor. Its host loads the original raster and SVG assets from local resources and offers a natural-size image override.
 
+In **Markdown editor > Math equations**, move the caret into the distance formula to edit the LaTeX. Switch **Render equations** off and on to compare the same document. Choose **Insert equation** to add a code fence and edit its preview. [Math example](samples/Examples/MarkdownMathExample.xaml.cs)
+
 The **Live preview** sample registers a `:::visit` container and recognizes task lists with at least three items. Toggle a task to update the native progress bar in both controls. [Registration and custom syntax](src/README.md#register-custom-blocks)
 
 **Markdown editor > Markdown Pad** opens Markdown Pad, a notepad-style README editor, in its own window. The same window runs as a standalone `MarkdownPad.exe` from the [notepad project](notepad/JPSoftworks.DesktopToolkit.Controls.Markdown.Notepad.csproj). Pass a Markdown file path to open it at startup. [Window source](samples/MarkdownPad/MarkdownPadWindow.xaml.cs)
@@ -23,6 +25,7 @@ The **Live preview** sample registers a `:::visit` container and recognizes task
 - [Control and usage guide](src/README.md)
 - [Optional Lexilla highlighting](../Markdown.Lexilla/src/PACKAGE.md)
 - [Optional Mermaid diagrams](../Markdown.Mermaid/src/README.md)
+- [Optional LaTeX equations](../Markdown.Math/src/README.md)
 - [Optional GEmojiSharp provider](../Markdown.GEmojiSharp/src/PACKAGE.md)
 - [Optional Skia renderer for SVG badges and labels](../Markdown.Skia/src/PACKAGE.md)
 - [Staging and saving images](src/README.md#stage-and-export-images)
@@ -40,6 +43,7 @@ The native control tests use the toolkit's baseline WinUI runtime by default. To
 | `--suite public-api` | Checks editor retemplating, command results, source bindings, configuration replacement, directed selection, toolbar state, the document tree, renderer and outline identity, parser isolation, XML documentation, resource callbacks and validation, image retries, viewer styling, Find selection, feature reporting and configured-window process exit. |
 | `--suite extensions` | Checks registration isolation, custom syntax, structural matches, editable leaf and container bodies, insertion, undo, and native previews in both controls. Includes preview selection, moving blocks across containers, source preservation, viewport realization, resizing and distant search. |
 | `--suite inline-tokens` | Checks token registration, atomic edits, copy formats, link and badge styles, tooltips, menus, UI Automation, activation and image loading in a large table. |
+| `--suite math` | Tests the opt-in math grammar, literal paste, live Gallery example, invalid input, editing and undo. |
 | `--suite mermaid` | Checks syntax highlighting, language choices, live diagrams, placement, resizing, expanded view, zoom, panning, error recovery, theme changes, accessible labels, Copy, insertion, undo, and source fallback. |
 | `--suite code-wrapping` | Checks Word wrap in the code block menu, independent horizontal scrolling, caret positioning, selection, resizing, undo and viewer isolation. |
 | `--suite code-line-numbers` | Checks the Line numbers menu item, wrapped lines, blank lines, horizontal scrolling, independent editor and viewer settings and undo history. |

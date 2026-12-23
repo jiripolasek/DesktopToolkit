@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../../eng/WinUI.ControlTests.props" />
+  <PropertyGroup>
+    <TargetFrameworks>net11.0-windows10.0.19041</TargetFrameworks>
+    <OutputType>WinExe</OutputType>
+    <CsWinRTAotWarningLevel>3</CsWinRTAotWarningLevel>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/JPSoftworks.DesktopToolkit.Controls.Markdown.Math.csproj" Condition="'$(MathPackageVersion)' == ''" />
+    <PackageReference Include="JPSoftworks.DesktopToolkit.Controls.Markdown.Math" VersionOverride="$(MathPackageVersion)" Condition="'$(MathPackageVersion)' != ''" />
+  </ItemGroup>
+</Project>

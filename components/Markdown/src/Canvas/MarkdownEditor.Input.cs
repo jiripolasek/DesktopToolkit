@@ -53,6 +53,11 @@ public sealed partial class MarkdownEditor
         {
             this._mouseClick = null;
             this.FlushInput();
+            if (this._layout?.EditingMath is not null)
+            {
+                this.ArrangeDocument();
+            }
+
             this._blink.Stop();
             this._canvas?.Invalidate();
         };
@@ -1992,7 +1997,9 @@ public sealed partial class MarkdownEditor
         var part = document.PartAt(selection.Start);
         var metadata = part.TableRoot?.IsFrontMatter == true
                        && !(selection.Start == 0 && selection.End == document.Text.Length && !selection.Empty);
+        var math = session.IsInsideEquation(part);
         var rich = !plainText
+                   && !math
                    && !metadata
                    && part.Kind is not (CanvasParagraphKind.Code or CanvasParagraphKind.Source)
                    && !this.Formatting.ActiveFormats.HasFlag(MarkdownTextFormat.InlineCode);
@@ -2109,6 +2116,18 @@ public sealed partial class MarkdownEditor
             }
 
             var text = content.PlainText;
+
+            if (math)
+            {
+                var value = MarkdownCanvasSession.EquationPasteText(text ?? "");
+                return value.Length > 0 && session.Paste(value, markdown: false, plainText: true);
+            }
+
+            if (rich && text is not null && !content.IsTabular && session.ShouldPasteMathText(part, text, content.Html))
+            {
+                return session.Paste(text.TrimEnd('\r', '\n'), markdown: false, plainText: true);
+            }
+
             if (rich
                 && options.HasFlag(MarkdownPasteOptions.BrowserFormatting)
                 && content.Html is { } fragment

@@ -327,7 +327,8 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
     {
         return new(
             this._document!.Source[p.From..p.To], p.Text, width, p.Kind, p.Heading, p.Table is not null, p.HeaderCell, align, p.FenceInfo,
-            this.UnwrappedCode(p), decorateLinks ? this.LinkPart(p) : null, p.HasTokens ? this._tokenRevision : 0);
+            this.UnwrappedCode(p), decorateLinks ? this.LinkPart(p) : null, p.HasTokens ? this._tokenRevision : 0,
+            p.HasMath ? this._document.Snapshot.Registry?.MathRenderer : null, this.EditingOffset(p));
     }
 
     private bool UnwrappedCode(CanvasParagraph part)
@@ -1324,6 +1325,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         var layout = new CanvasTextLayout(this._device, p.Text, format, width, 1000000) { Options = CanvasDrawTextOptions.EnableColorFont };
         LimitShapingRuns(layout, p.Text);
         var pictures = new List<Picture>();
+        List<MathSlot>? formulas = null;
         List<MarkdownImageSource>? tokenImages = null;
         var hasScripts = false;
         var hasInlineCode = false;
@@ -1372,6 +1374,11 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
                 layout.SetColor(start, length, this._ink.Link);
                 layout.SetUnderline(start, length, true);
             }
+
+            if (run.Math is not null && !ReferenceEquals(run, this.EditingMath) && this.MeasureMath(run, format.FontSize, width) is { } formula)
+            {
+                (formulas ??= []).Add(formula);
+            }
         }
 
         // Quotes use the body line height; other prose scales its natural spacing when the host asks for it.
@@ -1385,9 +1392,28 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
             var ascent = lines.Max(line => line.Baseline);
             var natural = ascent + lines.Max(line => line.Height - line.Baseline);
             var height = Math.Max(natural, format.FontSize * lineHeight) * (code ? 1 : scale);
-            layout.LineSpacingMode = CanvasLineSpacingMode.Uniform;
-            layout.LineSpacing = height;
-            layout.LineSpacingBaseline = ascent + (height - natural) / 2;
+            var baseline = ascent + (height - natural) / 2;
+            if (formulas is null || formulas.All(f => f.Baseline <= baseline && f.Size.Height - f.Baseline <= height - baseline))
+            {
+                layout.LineSpacingMode = CanvasLineSpacingMode.Uniform;
+                layout.LineSpacing = height;
+                layout.LineSpacingBaseline = baseline;
+            }
+            else if (height >= natural && ascent > 0)
+            {
+                // Expand only lines that need the extra space for tall equations.
+                layout.LineSpacingMode = CanvasLineSpacingMode.Proportional;
+                layout.LineSpacing = height / natural;
+                layout.LineSpacingBaseline = baseline / ascent;
+            }
+        }
+
+        if (formulas is not null)
+        {
+            foreach (var formula in formulas)
+            {
+                layout.SetInlineObject(formula.Run.Start, formula.Run.Text.Length, formula);
+            }
         }
 
         var spans = p.Kind == CanvasParagraphKind.Code
@@ -1428,6 +1454,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
                 CodeSpans = spans ?? [],
                 LinkGlyphs = glyphs,
                 TokenImages = tokenImages,
+                Formulas = formulas,
                 LinkTextClip = CreateLinkTextClip(layout, glyphs),
                 EmojiLines = EmojiLineCache.Create(p, layout, this._metrics.CodeFont),
                 LinkCharacters = linkCharacters,
@@ -1437,6 +1464,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         catch
         {
             layout.Dispose();
+            formulas?.ForEach(slot => slot.Dispose());
             throw;
         }
     }
@@ -2210,7 +2238,9 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         string? Language,
         bool Unwrapped,
         CanvasParagraph? LinkPart,
-        int TokenRevision);
+        int TokenRevision,
+        IMarkdownMathRenderer? MathRenderer,
+        int EditingOffset);
 
     internal sealed partial record Shape(
         CanvasTextLayout Layout,
@@ -2227,6 +2257,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         internal LinkGlyph[] LinkGlyphs { get; init; } = [];
 
         internal EmojiLineCache? EmojiLines { get; init; }
+        internal List<MathSlot>? Formulas { get; init; }
 
         internal List<MarkdownImageSource>? TokenImages { get; init; }
 
@@ -2247,6 +2278,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         {
             this.Layout.Dispose();
             this.EmojiLines?.Dispose();
+            this.Formulas?.ForEach(slot => slot.Dispose());
             this.LinkTextClip?.Dispose();
             if (this.Scripts is { } layers)
             {

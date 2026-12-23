@@ -204,6 +204,8 @@ internal sealed partial class MarkdownCanvasSession
                         AfterSelectAll = last.AfterSelectAll,
                         AfterDetails = last.AfterDetails,
                         AfterBlock = last.AfterBlock,
+                        ProseEscapes = last.ProseEscapes,
+                        ClosingEscapes = last.ClosingEscapes,
                     });
             }
 
@@ -231,7 +233,8 @@ internal sealed partial class MarkdownCanvasSession
             }
 
             this._typing = false;
-            this._typingFormat = new(this.Document, selection, mask, desired & mask, "", this.Document, selection);
+            var prior = this._undo.Count > 0 && this._undo[^1].ProseEscapes is { Count: > 0 } ? this._undo[^1] : null;
+            this._typingFormat = new(this.Document, selection, mask, desired & mask, "", this.Document, selection, prior);
             this.Notify(this.SelectionChanged, nameof(this.SelectionChanged));
             return true;
         }
@@ -301,6 +304,22 @@ internal sealed partial class MarkdownCanvasSession
                 if (existing == style ? apply : !apply || !scripts || (existing & MarkdownInlineHtml.Scripts) == 0)
                 {
                     continue;
+                }
+
+                // Keep a neutral boundary only around equations that would touch an adjacent word.
+                if (!apply && part.HasMath && this.CanAuthor(MarkdownFeatures.Html))
+                {
+                    var before = group.From > 0 && char.IsLetterOrDigit(doc.Source[group.From - 1]);
+                    var after = group.To < doc.Source.Length && char.IsLetterOrDigit(doc.Source[group.To]);
+                    foreach (var run in part.RunsIn(group.Start, group.End))
+                    {
+                        if (run.Math is not null && left <= run.Start && right >= run.Start + run.Text.Length
+                            && (before && run.From == group.OpenEnd || after && run.To == group.CloseStart))
+                        {
+                            edits.Add((run.From, run.From, "<span>", true));
+                            edits.Add((run.To, run.To, "</span>", false));
+                        }
+                    }
                 }
 
                 var closing = doc.Source[group.CloseStart..group.To];
@@ -432,8 +451,23 @@ internal sealed partial class MarkdownCanvasSession
             result.Remove(edit.From, edit.To - edit.From).Insert(edit.From, edit.Text);
         }
 
-        var updated = result.ToString();
-        var next = this.Project(updated);
+        var next = this.Project(result.ToString());
+        var escapes = this.FormattingEscapes(edits);
+        if (next.Text != doc.Text && apply && doc.Snapshot.Registry?.MathRenderer is not null
+            && edits is [{ Opening: true } open, { Opening: false } close])
+        {
+            // Wrapping a dollar next to a word can turn prose into a complete equation.
+            var start = open.From + open.Text.Length;
+            var end = close.From + open.Text.Length;
+            var selected = doc.Text[selection.Start..selection.End];
+            if (selected is ['$', .., '$'] && doc.Source.AsSpan(open.From, close.From - open.From).SequenceEqual(MarkdownLiteral.Escape(selected)))
+            {
+                escapes = TrackEscapes(escapes, doc.Source[open.From..close.From], start);
+            }
+
+            next = this.CompleteEquations(next, start, ref end, ref escapes, out _);
+        }
+
         if (next.Text != doc.Text)
         {
             if (marker.Length != 0 && !useHtml && this.CanAuthor(MarkdownFeatures.Html))
@@ -444,7 +478,7 @@ internal sealed partial class MarkdownCanvasSession
             return;
         }
 
-        this.Record(doc.Source, updated, selection, selection, false);
+        this.Record(doc.Source, next.Source, selection, selection, false, proseEscapes: escapes);
         this.Document = next;
         this.Changed?.Invoke(this, EventArgs.Empty);
     }
@@ -454,7 +488,13 @@ internal sealed partial class MarkdownCanvasSession
         var text = format.Text + value;
         var staged = this.Stage(format.Base, format.Start);
         var code = format.Mask.HasFlag(MarkdownStyle.Code) ? format.Desired.HasFlag(MarkdownStyle.Code) : (bool?)null;
-        staged.ReplaceSelection(text, false, true, false, 0, code);
+        if (format.Prior is { } prior)
+        {
+            staged._undo = [prior];
+        }
+
+        var trackEscapes = format.Prior is not null || format.Base.Snapshot.Registry?.MathRenderer is not null && text.Contains('$');
+        staged.ReplaceSelection(text, false, true, record: trackEscapes, 0, code);
         var end = staged.Selection.Active;
         if (end < text.Length || !staged.Document.Text.AsSpan(end - text.Length, text.Length).SequenceEqual(text))
         {
@@ -487,7 +527,8 @@ internal sealed partial class MarkdownCanvasSession
                 before = last.Before;
             }
 
-            this.Record(previous, staged.Document.Source, before, caret, false);
+            this.Record(previous, staged.Document.Source, before, caret, false,
+                proseEscapes: staged._undo.Count > 0 ? staged._undo[^1].ProseEscapes : null);
         }
 
         this.Document = staged.Document;
@@ -508,5 +549,6 @@ internal sealed partial class MarkdownCanvasSession
         string Text,
         MarkdownCanvasDocument Current,
         CanvasSelection Caret,
+        Edit? Prior,
         Edit? LastEdit = null);
 }

@@ -103,7 +103,7 @@ internal sealed partial class MarkdownCanvasSession
             }
         }
 
-        var text = markdown ? value : MarkdownLiteral.Escape(value);
+        var text = markdown ? value : this.EscapeProse(value, literalPaste);
         if (literalPaste)
         {
             text = MarkdownLiteral.EscapeBlockStarts(text, true);

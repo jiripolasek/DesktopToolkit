@@ -1164,6 +1164,9 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             canvas.Device, this.ColorsForTheme(), this.BlockMetrics(), this.FontSize, this.FontFamily?.Source ?? "Segoe UI",
             this.MeasureImage, this.CodeHeaderOptions, this.CodeTabSize, this.Configuration, this.CodeColor, this.CanPickCodeLanguage,
             this.DocumentUri, this.ResourceOwnerId, this.RenderBrushColor) { Recovery = this.Recovery };
+        var editingMath = this.ActiveMathRun();
+        var mathChanged = !ReferenceEquals(this._layout.EditingMath, editingMath);
+        this._layout.EditingMath = editingMath;
         var picturesResized = this._resizedPictures.Count != 0;
         if (picturesResized)
         {
@@ -1177,6 +1180,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         var codeDisplayChanged = this._layout.WrapCodeLines != wrap || this._layout.ShowCodeLineNumbers != lineNumbers;
         if (destination is null
             && !codeDisplayChanged
+            && !mathChanged
             && !picturesResized
             && !this._previewMeasureDirty
             && this._arranged == this.Session.Document
@@ -2030,6 +2034,20 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         });
     }
 
+    private CanvasTextRun? ActiveMathRun()
+    {
+        if (this.IsReadOnly || this.IsViewerSurface || this.Session.Document.Snapshot.Registry?.MathRenderer is null
+            || this._input.FocusState == FocusState.Unfocused)
+        {
+            return null;
+        }
+
+        var selection = this.Session.Selection;
+        var part = this.Session.Document.PartAt(selection.Start);
+        return part.HasMath ? part.Runs.FirstOrDefault(r => r.Math is not null
+            && part.Start + r.Start <= selection.Start && part.Start + r.Start + r.Text.Length >= selection.End) : null;
+    }
+
     private void OnSelectionChanged(bool revealCaret = true)
     {
         this.OnSelectionChanged(revealCaret, this._formatting);
@@ -2050,6 +2068,11 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         if (this._blockHandle.Visibility == Visibility.Visible)
         {
             this.RefreshHandles(true);
+        }
+
+        if (this._layout is { } layout && !ReferenceEquals(layout.EditingMath, this.ActiveMathRun()))
+        {
+            this.ArrangeDocument();
         }
 
         this._caret = true;

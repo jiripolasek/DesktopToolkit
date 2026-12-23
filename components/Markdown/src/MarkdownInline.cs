@@ -50,6 +50,9 @@ public enum MarkdownInlineKind
 
     /// <summary>A registered host-defined inline token.</summary>
     Token,
+
+    /// <summary>A dollar-delimited mathematical expression.</summary>
+    Math,
 }
 
 /// <summary>Read-only inline content, including nested formatting and link labels.</summary>
@@ -66,9 +69,10 @@ public sealed class MarkdownInline : MarkdownNode
         ? this._children ?? LazyInitializer.EnsureInitialized(ref this._children, () => ReadChildren(this.Document, container))
         : [];
 
-    /// <summary>Gets decoded text for literal text, code, emoji, tokens, or an automatic link.</summary>
+    /// <summary>Gets decoded text for literal text, code, emoji, tokens, math, or an automatic link.</summary>
     public string? Text => this._syntax switch
     {
+        MarkdownMathInline math => math.Expression,
         LiteralInline literal => literal.Content.ToString(),
         HtmlEntityInline entity => entity.Transcoded.ToString(),
         CodeInline code => code.Content,
@@ -116,6 +120,7 @@ public sealed class MarkdownInline : MarkdownNode
         {
             EmojiInline => MarkdownInlineKind.Emoji,
             MarkdownTokenInline => MarkdownInlineKind.Token,
+            MarkdownMathInline => MarkdownInlineKind.Math,
             LiteralInline or HtmlEntityInline => MarkdownInlineKind.Text,
             EmphasisInline => MarkdownInlineKind.Emphasis,
             CodeInline => MarkdownInlineKind.Code,

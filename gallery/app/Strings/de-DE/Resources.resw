@@ -435,6 +435,12 @@
   <data name="MarkdownPreviewExampleDescription" xml:space="preserve">
     <value>Klappen Sie die schreibgeschützte Ansicht auf und ändern Sie im Mermaid-Quelltext „Count“ in „Photograph“, um das Flussdiagramm zu aktualisieren.</value>
   </data>
+  <data name="MarkdownMathExampleTitle" xml:space="preserve">
+    <value>Mathematische Gleichungen</value>
+  </data>
+  <data name="MarkdownMathExampleDescription" xml:space="preserve">
+    <value>Bearbeiten Sie eine Gleichung, um den LaTeX-Quelltext zu sehen. Schalten Sie die Darstellung aus, um dasselbe Dokument ohne Formelformatierung zu sehen.</value>
+  </data>
   <data name="MarkdownPadExampleTitle" xml:space="preserve">
     <value>Markdown Pad</value>
   </data>
@@ -688,7 +694,7 @@
     <value>Bearbeiten Sie eine README-Datei auf einer nativen Win2D-Dokumentoberfläche.</value>
   </data>
   <data name="MarkdownEditorSearchTerms" xml:space="preserve">
-    <value>MarkdownEditor Win2D GitHub formatierter Text Editor Syntax Gliederung Überschriften Listen Links Bilder Tabellen Mermaid Diagramm Flussdiagramm Barrierefreiheit Notizblock</value>
+    <value>MarkdownEditor Win2D GitHub formatierter Text Editor Syntax Gliederung Überschriften Listen Links Bilder Tabellen Mermaid Diagramm Flussdiagramm Barrierefreiheit Notizblock LaTeX Mathematik Gleichungen</value>
   </data>
   <data name="MarkdownEditorApiNotes" xml:space="preserve">
     <value>Binden Sie MarkdownEditor.Text im Modus TwoWay, um ein Dokument zu bearbeiten.</value>

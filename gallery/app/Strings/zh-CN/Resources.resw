@@ -435,6 +435,12 @@
   <data name="MarkdownPreviewExampleDescription" xml:space="preserve">
     <value>展开只读查看器，在 Mermaid 源代码中将“Count”改为“Photograph”以更新流程图。</value>
   </data>
+  <data name="MarkdownMathExampleTitle" xml:space="preserve">
+    <value>数学公式</value>
+  </data>
+  <data name="MarkdownMathExampleDescription" xml:space="preserve">
+    <value>编辑公式即可查看其 LaTeX 源码。关闭公式渲染可查看同一文档中未设置数学格式的内容。</value>
+  </data>
   <data name="MarkdownPadExampleTitle" xml:space="preserve">
     <value>Markdown 记事本</value>
   </data>
@@ -688,7 +694,7 @@
     <value>在原生 Win2D 文档界面中编辑 README。</value>
   </data>
   <data name="MarkdownEditorSearchTerms" xml:space="preserve">
-    <value>MarkdownEditor Win2D GitHub 富文本 编辑器 语法 大纲 标题 列表 链接 图片 表格 Mermaid 图表 流程图 辅助功能 记事本</value>
+    <value>MarkdownEditor Win2D GitHub 富文本 编辑器 语法 大纲 标题 列表 链接 图片 表格 Mermaid 图表 流程图 辅助功能 记事本 LaTeX 数学 公式</value>
   </data>
   <data name="MarkdownEditorApiNotes" xml:space="preserve">
     <value>双向绑定 MarkdownEditor.Text 以编辑文档。</value>

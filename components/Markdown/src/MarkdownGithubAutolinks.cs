@@ -113,13 +113,13 @@ internal static class MarkdownGithubAutolinks
         for (var node = container.FirstChild; node is not null;)
         {
             var next = node.NextSibling;
-            if (node is LiteralInline first
+            if (node is LiteralInline first and not MarkdownMathInline
                 && first.Span.Start >= 0
                 && first.Span.End < source.Length
                 && source.AsSpan(first.Span.Start, first.Span.Length).SequenceEqual(first.Content.AsSpan()))
             {
                 var last = first;
-                while (last.NextSibling is LiteralInline literal
+                while (last.NextSibling is LiteralInline literal and not MarkdownMathInline
                        && literal.Span.Start == last.Span.End + 1
                        && literal.Span.End < source.Length
                        && source.AsSpan(literal.Span.Start, literal.Span.Length).SequenceEqual(literal.Content.AsSpan()))

@@ -1,0 +1,36 @@
+CSharpMath, CSharpMath.Editor and CSharpMath.Rendering 0.5.1
+https://github.com/verybadcat/CSharpMath/tree/69fb790c40693ae85d2d8679655ee04e88f35aea
+
+MIT License
+
+Copyright (c) 2017 William Jockusch, Hadrian Tang
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Rendering dependencies listed by CSharpMath
+https://github.com/verybadcat/CSharpMath/blob/69fb790c40693ae85d2d8679655ee04e88f35aea/ReadMe.md#license
+
+Typography (MIT)
+https://github.com/LayoutFarm/Typography/blob/d331968f3ee714332a8ea4fa95a21c15812a8d93/LICENSE.md
+
+Latin Modern Math (GUST Font License)
+https://www.gust.org.pl/projects/e-foundry/licenses/GUST-FONT-LICENSE.txt/view
+
+Cyrillic Modern and AMS Capital Blackboard Bold (SIL Open Font License)
+https://openfontlicense.org/open-font-license-official-text/

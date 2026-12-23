@@ -81,7 +81,7 @@ public sealed partial class MarkdownConfiguration
                 throw new ArgumentException("Link token patterns cannot be null.", nameof(value));
             }
 
-            this.Registry = MarkdownExtensionRegistry.Create(this.BlockExtensions, this.InlineTokens, Array.AsReadOnly(rules));
+            this.Registry = MarkdownExtensionRegistry.Create(this.BlockExtensions, this.InlineTokens, Array.AsReadOnly(rules), this.MathRenderer);
             this.Changed(nameof(this.LinkTokenPatterns));
         }
     }

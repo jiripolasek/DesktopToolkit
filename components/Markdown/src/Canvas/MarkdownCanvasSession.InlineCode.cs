@@ -23,7 +23,7 @@ internal sealed partial class MarkdownCanvasSession
 
     private string CodeToProse(string text, CanvasParagraph part)
     {
-        var plain = this.Encode(text, false, part, this.Document.Newline);
+        var plain = this.Encode(text, false, part, this.Document.Newline, literalPaste: true);
         if (part.UsesHtmlInlines)
         {
             return plain;

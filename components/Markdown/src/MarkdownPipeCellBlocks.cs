@@ -121,9 +121,9 @@ internal sealed class MarkdownPipeCellBlocks(int start, int end, HtmlDocument ht
         return new(from, to, html, content.ToArray());
     }
 
-    internal static string? BrowserBlocks(string markdown, MarkdownFeatures features, IMarkdownEmojiProvider? emoji)
+    internal static string? BrowserBlocks(string markdown, MarkdownFeatures features, IMarkdownEmojiProvider? emoji, bool math)
     {
-        var html = MarkdownSyntax.HtmlFragment(markdown, features, emoji, markdownCell: true);
+        var html = MarkdownSyntax.HtmlFragment(markdown, features, emoji, markdownCell: true, math: math);
         if (html.StartsWith("<p>", StringComparison.Ordinal) && html.IndexOf("</p>", StringComparison.Ordinal) == html.Length - 4)
         {
             return null;

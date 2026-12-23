@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../component.props" />
+  <Import Project="../../../eng/WinUI.Package.props" />
+  <Import Project="../../../eng/TrackPublicApi.props" />
+  <PropertyGroup>
+    <TargetFrameworks>$(DesktopToolkitWinUITargetFrameworks)</TargetFrameworks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Markdown/src/JPSoftworks.DesktopToolkit.Controls.Markdown.csproj" />
+    <PackageReference Include="CSharpMath.Rendering" PrivateAssets="compile;contentfiles;analyzers;build" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+    <None Include="ThirdParty/CSharpMath.LICENSE.txt" Exclude="@(None)" />
+    <None Update="ThirdParty/CSharpMath.LICENSE.txt" Pack="true" PackagePath="licenses/CSharpMath.LICENSE.txt" />
+  </ItemGroup>
+</Project>

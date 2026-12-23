@@ -31,15 +31,27 @@ internal static class MarkdownTable
         return string.Join(newline, lines);
     }
 
-    internal static string EscapePipes(string value)
+    // A pipe table consumes the escape before a bar. Terminate the command before any following letter.
+    internal const string DoubleBar = @"\Vert{}";
+
+    internal static string EscapePipes(string value, ReadOnlySpan<char> equationPrefix = default)
     {
         var output = new StringBuilder();
-        var slashes = 0;
+        var slashes = equationPrefix.Length - equationPrefix.TrimEnd('\\').Length;
         foreach (var c in value.ReplaceLineEndings(LineBreak).Replace("\v", LineBreak))
         {
-            if (c == '|' && slashes % 2 == 0)
+            if (c == '|')
             {
-                output.Append('\\');
+                if (slashes % 2 == 0)
+                {
+                    output.Append('\\');
+                }
+                else if (!equationPrefix.IsEmpty)
+                {
+                    output.Append(DoubleBar.AsSpan(1));
+                    slashes = 0;
+                    continue;
+                }
             }
 
             output.Append(c);

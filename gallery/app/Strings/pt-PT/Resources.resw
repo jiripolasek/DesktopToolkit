@@ -435,6 +435,12 @@
   <data name="MarkdownPreviewExampleDescription" xml:space="preserve">
     <value>Expanda o visualizador só de leitura e substitua Count por Photograph no código fonte Mermaid para atualizar o fluxograma.</value>
   </data>
+  <data name="MarkdownMathExampleTitle" xml:space="preserve">
+    <value>Equações matemáticas</value>
+  </data>
+  <data name="MarkdownMathExampleDescription" xml:space="preserve">
+    <value>Edite uma equação para ver o código LaTeX. Desative a composição das equações para ver o mesmo documento sem formatação matemática.</value>
+  </data>
   <data name="MarkdownPadExampleTitle" xml:space="preserve">
     <value>Markdown Pad</value>
   </data>
@@ -688,7 +694,7 @@
     <value>Edite um README numa superfície de documento nativa do Win2D.</value>
   </data>
   <data name="MarkdownEditorSearchTerms" xml:space="preserve">
-    <value>MarkdownEditor Win2D GitHub editor texto formatado sintaxe estrutura títulos listas ligações imagens tabelas Mermaid diagrama fluxograma acessibilidade bloco de notas</value>
+    <value>MarkdownEditor Win2D GitHub editor texto formatado sintaxe estrutura títulos listas ligações imagens tabelas Mermaid diagrama fluxograma acessibilidade bloco de notas LaTeX matemática equações</value>
   </data>
   <data name="MarkdownEditorApiNotes" xml:space="preserve">
     <value>Crie uma ligação bidirecional a MarkdownEditor.Text para editar um documento.</value>
