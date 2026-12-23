@@ -42,8 +42,8 @@ public sealed partial class MarkdownMathRenderer : IMarkdownMathRenderer
 
             // CSharpMath expects points. Win2D uses DIPs.
             var fonts = new Fonts([], fontSize * .75f);
-            var line = Typesetter.CreateLine(list, fonts, TypesettingContext.Instance,
-                options.IsDisplayStyle ? LineStyle.Display : LineStyle.Text);
+            var line = Typesetter.CreateLine(
+                list, fonts, TypesettingContext.Instance, options.IsDisplayStyle ? LineStyle.Display : LineStyle.Text);
             var width = line.Width + 2;
             var height = line.Ascent + line.Descent + 2;
             if (!(width is > 2 and <= 32768 && height is > 2 and <= 4096))

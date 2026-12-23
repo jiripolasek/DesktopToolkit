@@ -35,7 +35,7 @@ public sealed partial class MathPage
             foreach (var tex in new[] { @"\sqrt{3x-1}", @"\frac{a}{b}", @"\sum_{k=1}^n a_k", @"\begin{pmatrix}1&2\\3&4\end{pmatrix}" })
             {
                 using var geometry = config.MathRenderer!.CreateGeometry(device, tex, new() { FontSize = 18, IsDisplayStyle = true })
-                    ?? throw new InvalidOperationException("No geometry for " + tex);
+                                     ?? throw new InvalidOperationException("No geometry for " + tex);
                 var size = geometry.IntrinsicSize;
                 Check(geometry.Baseline > 0 && geometry.Baseline <= size.Height, "Measure " + tex);
                 using var bitmap = new CanvasRenderTarget(device, (float)size.Width, (float)size.Height, 96);
@@ -51,30 +51,36 @@ public sealed partial class MathPage
             using var invalid = config.MathRenderer!.CreateGeometry(device, @"\unknowncommand{", new() { FontSize = 16 });
             Check(invalid is null, "Invalid LaTeX falls back to source");
             const string sample = @"Pay $5 and $10. \$x$ and `$y$` then $x_i$ or $`a*b_1`$.";
-            var inlines = MarkdownDocumentSnapshot.Parse(sample, config).Blocks[0].Inlines.Where(i => i.Kind == MarkdownInlineKind.Math).ToArray();
-            Check(inlines.Length == 2 && inlines[0].Text == "x_i" && inlines[1].Text == "a*b_1"
-                && inlines[1].GetSourceText() == "$`a*b_1`$", "Inline syntax, currency, escapes and code");
-            Check(MarkdownDocumentSnapshot.Parse(@"<code>$x$</code> and $5 (USD$).", config).Blocks[0].Inlines
-                .All(i => i.Kind != MarkdownInlineKind.Math), "HTML code and ambiguous prices");
+            var inlines = MarkdownDocumentSnapshot.Parse(sample, config).Blocks[0].Inlines.Where(i => i.Kind == MarkdownInlineKind.Math)
+                .ToArray();
+            Check(
+                inlines.Length == 2 && inlines[0].Text == "x_i" && inlines[1].Text == "a*b_1" && inlines[1].GetSourceText() == "$`a*b_1`$",
+                "Inline syntax, currency, escapes and code");
+            Check(
+                MarkdownDocumentSnapshot.Parse(@"<code>$x$</code> and $5 (USD$).", config).Blocks[0].Inlines
+                    .All(i => i.Kind != MarkdownInlineKind.Math), "HTML code and ambiguous prices");
             Check(MarkdownDocumentSnapshot.Parse(sample).Blocks[0].Inlines.All(i => i.Kind != MarkdownInlineKind.Math), "Opt-in syntax");
             Check(MarkdownDocumentSnapshot.Parse("$$\nunfinished\n\n# Next", config).Outline.Count == 1, "Incomplete block recovery");
             Check(editor.Document.Blocks.Count(b => b.ExtensionId is "math" or "math-display") == 2, "Both display block forms");
-            Check(editor.Document.Blocks.SelectMany(b => b.Inlines).Count(i => i.Kind == MarkdownInlineKind.Math) == 4,
+            Check(
+                editor.Document.Blocks.SelectMany(b => b.Inlines).Count(i => i.Kind == MarkdownInlineKind.Math) == 4,
                 "Inline and single-line display equations");
 
             root.RequestedTheme = ElementTheme.Light;
             var highContrast = new AccessibilitySettings().HighContrast;
             var expected = highContrast ? 0 : 2;
-            await WaitFor(() => PreviewCount(viewer) == expected && PreviewCount(editor) == expected,
+            await WaitFor(
+                () => PreviewCount(viewer) == expected && PreviewCount(editor) == expected,
                 highContrast ? "Source fallback in high contrast" : "Two live previews in both controls");
             await Capture("light");
             var offset = Example.IndexOf("ax^2", StringComparison.Ordinal) + 1;
             editor.FocusDocument();
-            Check(editor.TrySetSelection(new(editor.Document, offset, offset)) && editor.Selection.ActiveSourceOffset == offset,
+            Check(
+                editor.TrySetSelection(new(editor.Document, offset, offset)) && editor.Selection.ActiveSourceOffset == offset,
                 "Caret inside original source");
             await Capture("editing");
             var input = Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(root.XamlRoot) as TextBox
-                ?? throw new InvalidOperationException("The input surface lost focus.");
+                        ?? throw new InvalidOperationException("The input surface lost focus.");
             input.Text = @"\alpha_i";
             await WaitFor(() => editor.Text == Example.Insert(offset, @"\alpha_i"), "Edit LaTeX without Markdown escaping");
             Check(editor.Undo() && editor.Text == Example, "Undo formula edit");
@@ -87,7 +93,8 @@ public sealed partial class MathPage
                 await WaitFor(() => input.Text.Length == 0, "Commit character", logSuccess: false);
             }
 
-            Check(editor.Text == "Formula " + typed && editor.Document.Blocks[0].Inlines.Count(i => i.Kind == MarkdownInlineKind.Math) == 4,
+            Check(
+                editor.Text == "Formula " + typed && editor.Document.Blocks[0].Inlines.Count(i => i.Kind == MarkdownInlineKind.Math) == 4,
                 "Type formulas one character at a time, including quoted math and paired asterisks");
             const string batch = @" then $a_i$ and $\frac{x}{y}$.";
             input.Text = batch;
@@ -102,18 +109,22 @@ public sealed partial class MathPage
             }
 
             var subscript = editor.Text.IndexOf("x_1", StringComparison.Ordinal);
-            Check(subscript >= 0 && editor.TrySetSelection(new(editor.Document, subscript, subscript + 3))
+            Check(
+                subscript >= 0
+                && editor.TrySetSelection(new(editor.Document, subscript, subscript + 3))
                 && editor.Formatting.ActiveFormats.HasFlag(MarkdownTextFormat.Bold)
                 && editor.Document.Blocks[0].Inlines.Any(i => i.Kind == MarkdownInlineKind.Math && i.Text == "x_1"),
                 "Keep bold and the subscript after a word");
 
-            editor.ReplaceSource("Linked [$x^2+1$](https://example.com) and <u>$x+x$</u> or ~~$x+x$~~\n\n"
+            editor.ReplaceSource(
+                "Linked [$x^2+1$](https://example.com) and <u>$x+x$</u> or ~~$x+x$~~\n\n"
                 + "Compare $x+1$ with <sup>$x+1$</sup> and <sub>$x+1$</sub>.\n\n"
                 + "> The next line contains an equation.  \n> A short $x$ fits the line.  \n> The last line has the same spacing.\n\n"
                 + "| Value | Description |\n| --- | --- |\n| $\\frac{1}{2}$ | A compact fraction next to a longer explanation. |");
             editor.SetCaretFromSourceOffset(0);
             await Capture("formatting");
-            Check(viewer.Document == editor.Document && editor.Document.Blocks[0].Inlines.Any(i => i.Kind == MarkdownInlineKind.Link),
+            Check(
+                viewer.Document == editor.Document && editor.Document.Blocks[0].Inlines.Any(i => i.Kind == MarkdownInlineKind.Link),
                 "Render linked, decorated and nested equations");
 
             editor.ReplaceSource("***word*** and");
@@ -190,8 +201,9 @@ public sealed partial class MathPage
             await bitmap.RenderAsync(root, (int)root.ActualWidth, 0);
             using var stream = new InMemoryRandomAccessStream();
             var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, stream);
-            encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, (uint)bitmap.PixelWidth, (uint)bitmap.PixelHeight,
-                96, 96, (await bitmap.GetPixelsAsync()).ToArray());
+            encoder.SetPixelData(
+                BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, (uint)bitmap.PixelWidth, (uint)bitmap.PixelHeight, 96, 96,
+                (await bitmap.GetPixelsAsync()).ToArray());
             await encoder.FlushAsync();
             stream.Seek(0);
             using var output = File.Create(Path.Combine(directory, name + ".png"));

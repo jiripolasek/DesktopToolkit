@@ -82,7 +82,10 @@ public sealed partial class MarkdownMathRenderer
             }
         }
 
-        private void RootChanged(XamlRoot sender, XamlRootChangedEventArgs args) => this.RefreshScale(sender);
+        private void RootChanged(XamlRoot sender, XamlRootChangedEventArgs args)
+        {
+            this.RefreshScale(sender);
+        }
 
         private void RefreshScale(XamlRoot sender)
         {
@@ -115,7 +118,8 @@ public sealed partial class MarkdownMathRenderer
             try
             {
                 var device = CanvasDevice.GetSharedDevice();
-                using var outline = this._renderer.CreateGeometry(device, this._source, new() { FontSize = fontSize, IsDisplayStyle = true });
+                using var outline = this._renderer.CreateGeometry(
+                    device, this._source, new() { FontSize = fontSize, IsDisplayStyle = true });
                 if (outline is null)
                 {
                     return false;

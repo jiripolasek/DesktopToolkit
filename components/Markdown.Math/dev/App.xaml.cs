@@ -12,7 +12,10 @@ public partial class App : Application
 {
     private Window _window = null!;
 
-    public App() => this.InitializeComponent();
+    public App()
+    {
+        this.InitializeComponent();
+    }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
@@ -36,8 +39,8 @@ public partial class App : Application
         var scale = page.XamlRoot.RasterizationScale;
         var width = Math.Min(area.Width - 48, (int)(1160 * scale));
         var height = Math.Min(area.Height - 48, (int)(880 * scale));
-        this._window.AppWindow.MoveAndResize(new RectInt32(
-            area.X + (area.Width - width) / 2, area.Y + (area.Height - height) / 2, width, height));
+        this._window.AppWindow.MoveAndResize(
+            new RectInt32(area.X + (area.Width - width) / 2, area.Y + (area.Height - height) / 2, width, height));
         if (Environment.GetCommandLineArgs() is [_, "--verify", var directory])
         {
             page.Verify(directory);

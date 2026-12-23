@@ -74,7 +74,10 @@ public sealed partial class MarkdownMathGeometry : IDisposable
     }
 
     /// <summary>Releases the Win2D outline.</summary>
-    public void Dispose() => this.Outline.Dispose();
+    public void Dispose()
+    {
+        this.Outline.Dispose();
+    }
 }
 
 public sealed partial class MarkdownConfiguration
@@ -94,13 +97,18 @@ public sealed partial class MarkdownConfiguration
 internal sealed class MarkdownMathInline(string source, string expression, bool display, int delimiterLength) : LiteralInline(source)
 {
     internal string Expression => expression;
+
     internal bool Display => display;
+
     internal int DelimiterLength => delimiterLength;
 }
 
 internal sealed class MarkdownMathParser : InlineParser
 {
-    internal MarkdownMathParser() => this.OpeningCharacters = ['$'];
+    internal MarkdownMathParser()
+    {
+        this.OpeningCharacters = ['$'];
+    }
 
     // Avoid pairing a price with the next dollar in prose, including while typing.
     internal static bool LooksLikePrice(ReadOnlySpan<char> body)
@@ -111,8 +119,10 @@ internal sealed class MarkdownMathParser : InlineParser
         }
 
         var tail = body.TrimStart("0123456789.,");
-        return !tail.IsEmpty && char.IsWhiteSpace(tail[0]) && tail.TrimStart() is [var first, ..]
-            && (char.IsLetter(first) || first == '(' || tail.TrimStart().StartsWith(@"\$"));
+        return !tail.IsEmpty
+               && char.IsWhiteSpace(tail[0])
+               && tail.TrimStart() is [var first, ..]
+               && (char.IsLetter(first) || first == '(' || tail.TrimStart().StartsWith(@"\$"));
     }
 
     public override bool Match(InlineProcessor processor, ref StringSlice slice)
@@ -146,15 +156,18 @@ internal sealed class MarkdownMathParser : InlineParser
         for (var i = length; i < text.Length && text[i] is not ('\r' or '\n'); i++)
         {
             // A partial command at the end of an edited equation must not escape its existing delimiter.
-            if (text[i] == '\\' && i + 1 < text.Length && text[i + 1] is not ('\n' or '\r')
+            if (text[i] == '\\'
+                && i + 1 < text.Length
+                && text[i + 1] is not ('\n' or '\r')
                 && !(processor.Context is MarkdownReadContext { MathEnd: >= 0 } context
-                    && processor.GetSourcePosition(slice.Start + i + 1) == context.MathEnd))
+                     && processor.GetSourcePosition(slice.Start + i + 1) == context.MathEnd))
             {
                 i++;
                 continue;
             }
 
-            if (!quoted && text[i] == '`' || quoted && text[i] == '$'
+            if (!quoted && text[i] == '`'
+                || quoted && text[i] == '$'
                 || text[i] == '<' && MarkdownInlineHtml.Name(text[i..]) is "code" or "kbd")
             {
                 return false;
@@ -169,7 +182,9 @@ internal sealed class MarkdownMathParser : InlineParser
             var next = slice.PeekCharExtra(end);
             var body = text[length..i].Trim();
             var remaining = display ? text[end..].TrimStart(" \t") : default;
-            if (body.IsEmpty || next == '$' || char.IsLetterOrDigit(next)
+            if (body.IsEmpty
+                || next == '$'
+                || char.IsLetterOrDigit(next)
                 || (!display && !quoted && char.IsWhiteSpace(text[i - 1]))
                 || (!remaining.IsEmpty && remaining[0] is not ('\r' or '\n')))
             {
@@ -178,7 +193,8 @@ internal sealed class MarkdownMathParser : InlineParser
 
             var inline = new MarkdownMathInline(text[..end].ToString(), body.ToString(), display, length)
             {
-                Span = new(processor.GetSourcePosition(slice.Start, out var line, out var column),
+                Span = new(
+                    processor.GetSourcePosition(slice.Start, out var line, out var column),
                     processor.GetSourcePosition(slice.Start + end - 1)),
                 Line = line,
                 Column = column

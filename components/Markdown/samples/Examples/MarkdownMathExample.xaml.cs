@@ -16,18 +16,18 @@ public sealed partial class MarkdownMathExample : Page
         this.InitializeComponent();
         this.Editor.Configuration = this.Reader.Configuration = this._math;
         this.Editor.Text = """
-            ## Distance between points
+                           ## Distance between points
 
-            For $P=(x_1,y_1)$ and $Q=(x_2,y_2)$,
+                           For $P=(x_1,y_1)$ and $Q=(x_2,y_2)$,
 
-            $$d=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$$
+                           $$d=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$$
 
-            The distance from $(0,0)$ to $(3,4)$ is
+                           The distance from $(0,0)$ to $(3,4)$ is
 
-            ```math
-            d=\sqrt{3^2+4^2}=5
-            ```
-            """;
+                           ```math
+                           d=\sqrt{3^2+4^2}=5
+                           ```
+                           """;
         this.Reader.Document = this.Editor.Document;
         this.Editor.DocumentChanged += (_, _) => this.Reader.Document = this.Editor.Document;
         this.Insert.Click += (_, _) => this.Editor.TryInsertBlock("math");

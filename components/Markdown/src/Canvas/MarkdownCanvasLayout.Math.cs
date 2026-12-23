@@ -17,8 +17,10 @@ internal sealed partial class MarkdownCanvasLayout
 
     internal CanvasTextRun? EditingMath { get; set; }
 
-    private int EditingOffset(CanvasParagraph part) =>
-        part.HasMath && this.EditingMath is { } run && part.Runs.Any(item => ReferenceEquals(item, run)) ? run.Start : -1;
+    private int EditingOffset(CanvasParagraph part)
+    {
+        return part.HasMath && this.EditingMath is { } run && part.Runs.Any(item => ReferenceEquals(item, run)) ? run.Start : -1;
+    }
 
     private MathSlot? MeasureMath(CanvasTextRun run, float em, float? width = null)
     {
@@ -44,26 +46,39 @@ internal sealed partial class MarkdownCanvasLayout
             var scale = width is { } available ? (float)Math.Min(1, available / natural.Width) : 1;
             var slotWidth = math.Display && width.HasValue ? width.Value : natural.Width * scale;
             var padding = math.Display ? em * .4f : 0;
-            return new(this, run, outline, new(slotWidth, natural.Height * scale + 2 * padding),
-                outline.Baseline * scale + padding, scale, new((float)(slotWidth - natural.Width * scale) / 2, padding));
+            return new(
+                this, run, outline, new(slotWidth, natural.Height * scale + 2 * padding), outline.Baseline * scale + padding, scale,
+                new((float)(slotWidth - natural.Width * scale) / 2, padding));
         }
         catch (Exception error) when (MarkdownRecoveryLog.CanRecover(error))
         {
-            this.Recovery?.Report(MarkdownFailureStage.Host, "CreateGeometry", MarkdownRecovery.Skipped, error, run.From, run.To - run.From);
+            this.Recovery?.Report(
+                MarkdownFailureStage.Host, "CreateGeometry", MarkdownRecovery.Skipped, error, run.From, run.To - run.From);
             return null;
         }
     }
 
-    internal sealed partial class MathSlot(MarkdownCanvasLayout owner, CanvasTextRun run, MarkdownMathGeometry geometry,
-        Size size, float baseline, float scale, Vector2 inset) : ICanvasTextInlineObject, IDisposable
+    internal sealed partial class MathSlot(
+        MarkdownCanvasLayout owner,
+        CanvasTextRun run,
+        MarkdownMathGeometry geometry,
+        Size size,
+        float baseline,
+        float scale,
+        Vector2 inset) : ICanvasTextInlineObject, IDisposable
     {
         internal CanvasTextRun Run => run;
 
         public Size Size => size;
+
         public float Baseline => baseline;
+
         public bool SupportsSideways => false;
+
         public Rect DrawBounds => new(0, 0, size.Width, size.Height);
+
         public CanvasLineBreakCondition BreakBefore => CanvasLineBreakCondition.Neutral;
+
         public CanvasLineBreakCondition BreakAfter => CanvasLineBreakCondition.Neutral;
 
         [WinRT.DynamicWindowsRuntimeCast(typeof(CanvasSolidColorBrush))]
@@ -90,6 +105,9 @@ internal sealed partial class MarkdownCanvasLayout
             }
         }
 
-        public void Dispose() => geometry.Dispose();
+        public void Dispose()
+        {
+            geometry.Dispose();
+        }
     }
 }

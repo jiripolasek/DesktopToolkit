@@ -9,9 +9,17 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 internal sealed partial class MarkdownCanvasSession
 {
-    internal bool IsInsideEquation(CanvasParagraph part) =>
-        part.HasMath && !this._wholeDocument && part.Runs.Any(r => r.Math is not null
-            && this.Selection.Start > part.Start + r.Start && this.Selection.End < part.Start + r.Start + r.Text.Length);
+    private const string EscapedBar = @"\\\|";
+
+    internal bool IsInsideEquation(CanvasParagraph part)
+    {
+        return part.HasMath
+               && !this._wholeDocument
+               && part.Runs.Any(r =>
+                   r.Math is not null
+                   && this.Selection.Start > part.Start + r.Start
+                   && this.Selection.End < part.Start + r.Start + r.Text.Length);
+    }
 
     internal static string EquationPasteText(string text)
     {
@@ -89,8 +97,8 @@ internal sealed partial class MarkdownCanvasSession
 
         var prefix = this.Document.Source.AsSpan(0, at);
         var dollar = prefix[part.From..].LastIndexOf('$') + part.From;
-        if (dollar < part.From || !part.Runs.Any(r => r.From <= dollar && dollar < r.To
-            && r.Math is null && !r.Style.HasFlag(MarkdownStyle.Code)))
+        if (dollar < part.From
+            || !part.Runs.Any(r => r.From <= dollar && dollar < r.To && r.Math is null && !r.Style.HasFlag(MarkdownStyle.Code)))
         {
             return false;
         }
@@ -113,13 +121,20 @@ internal sealed partial class MarkdownCanvasSession
 
         // Prefer rich paste after variable names and prices such as "$HOME/bin/" and "Costs $5 / ".
         var typingStyle = this.CurrentTypingFormat?.Desired ?? MarkdownStyle.Plain;
-        if (!display && body.Length >= 3 && char.IsLetter(body[0]) && char.IsLetter(body[1]) && char.IsLetter(body[2])
+        if (!display
+            && body.Length >= 3
+            && char.IsLetter(body[0])
+            && char.IsLetter(body[1])
+            && char.IsLetter(body[2])
             && ((typingStyle & Emphasis) == 0 || html is not null && !html.IsText(allowCode: false)))
         {
             return false;
         }
 
-        if (!display && !body.IsEmpty && char.IsDigit(body[0]) && !prefix[part.From..dollar].Trim().IsEmpty
+        if (!display
+            && !body.IsEmpty
+            && char.IsDigit(body[0])
+            && !prefix[part.From..dollar].Trim().IsEmpty
             && body.TrimStart("0123456789.,").Trim(" \t*_~") is ['/'])
         {
             return false;
@@ -128,9 +143,10 @@ internal sealed partial class MarkdownCanvasSession
         // Use the visible operator so trailing emphasis markers do not hide it.
         immediate = body.IsEmpty;
         var before = part.Text.AsSpan(0, this.Selection.Start - part.Start).TrimEnd();
-        return immediate || before is [.., '=' or '+' or '-' or '*' or '/' or '^' or '_' or '(' or '[' or '{' or '<' or '>']
-            || before is [.., ','] && (body.Count('(') > body.Count(')') || body.Count('[') > body.Count(']')
-                || body.Count('{') > body.Count('}'));
+        return immediate
+               || before is [.., '=' or '+' or '-' or '*' or '/' or '^' or '_' or '(' or '[' or '{' or '<' or '>']
+               || before is [.., ',']
+               && (body.Count('(') > body.Count(')') || body.Count('[') > body.Count(']') || body.Count('{') > body.Count('}'));
     }
 
     // Track escapes added to literal input. Loaded and pasted Markdown is already source.
@@ -204,9 +220,13 @@ internal sealed partial class MarkdownCanvasSession
         return moved.ToImmutable();
     }
 
-    private static bool IsProseEscape(string source, int position) =>
-        position >= 0 && position + 1 < source.Length && source[position] == '\\'
-        && (MarkdownLiteral.NeedsEscape(source[position + 1]) || source[position + 1] is '$' or '&' or '^');
+    private static bool IsProseEscape(string source, int position)
+    {
+        return position >= 0
+               && position + 1 < source.Length
+               && source[position] == '\\'
+               && (MarkdownLiteral.NeedsEscape(source[position + 1]) || source[position + 1] is '$' or '&' or '^');
+    }
 
     private static ImmutableList<int> TrackEscapes(ImmutableList<int> escapes, string inserted, int offset)
     {
@@ -239,8 +259,12 @@ internal sealed partial class MarkdownCanvasSession
 
             foreach (var run in part.Runs)
             {
-                if (run.From >= start && run.To <= end && run.To == run.From + 2 && run.Text.Length == 1
-                    && !run.Style.HasFlag(MarkdownStyle.Code) && IsProseEscape(doc.Source, run.From)
+                if (run.From >= start
+                    && run.To <= end
+                    && run.To == run.From + 2
+                    && run.Text.Length == 1
+                    && !run.Style.HasFlag(MarkdownStyle.Code)
+                    && IsProseEscape(doc.Source, run.From)
                     && run.Text[0] == doc.Source[run.From + 1])
                 {
                     escapes = AddEscape(escapes, run.From);
@@ -276,18 +300,13 @@ internal sealed partial class MarkdownCanvasSession
         return result.ToString();
     }
 
-    private const string EscapedBar = @"\\\|";
-
-    private readonly record struct EquationEscape(int Position, bool Bar)
-    {
-        internal string Prose => this.Bar ? EscapedBar : @"\";
-        internal string Latex => this.Bar ? MarkdownTable.DoubleBar : string.Empty;
-        internal int Removed => this.Prose.Length - this.Latex.Length;
-    }
-
     // Wait for a complete equation before removing any Markdown escapes from its body.
-    private MarkdownCanvasDocument CompleteEquations(MarkdownCanvasDocument next, int offset, ref int caret,
-        ref ImmutableList<int> escapes, out ImmutableList<EquationEscape>? closingEscapes)
+    private MarkdownCanvasDocument CompleteEquations(
+        MarkdownCanvasDocument next,
+        int offset,
+        ref int caret,
+        ref ImmutableList<int> escapes,
+        out ImmutableList<EquationEscape>? closingEscapes)
     {
         closingEscapes = null;
         var end = caret;
@@ -325,8 +344,9 @@ internal sealed partial class MarkdownCanvasSession
 
             source.Append(next.Source, copied, position - copied);
             // In prose each pair of literal backslashes takes four source characters.
-            var bar = spans[span].PipeCell && next.Source.AsSpan(position).StartsWith(EscapedBar, StringComparison.Ordinal)
-                && (position - next.Source.AsSpan(0, position).TrimEnd('\\').Length) % 4 == 0;
+            var bar = spans[span].PipeCell
+                      && next.Source.AsSpan(position).StartsWith(EscapedBar, StringComparison.Ordinal)
+                      && (position - next.Source.AsSpan(0, position).TrimEnd('\\').Length) % 4 == 0;
             var escape = new EquationEscape(source.Length, bar);
             if (spans[span].To == end)
             {
@@ -365,13 +385,19 @@ internal sealed partial class MarkdownCanvasSession
     }
 
     // A letter after a closing dollar can turn a just-completed equation back into prose.
-    private MarkdownCanvasDocument RestoreClosingEscapes(CanvasParagraph part, MarkdownCanvasDocument next,
-        ref int offset, ref int caret, out ImmutableList<int>? escapes)
+    private MarkdownCanvasDocument RestoreClosingEscapes(
+        CanvasParagraph part,
+        MarkdownCanvasDocument next,
+        ref int offset,
+        ref int caret,
+        out ImmutableList<int>? escapes)
     {
         escapes = null;
         var end = offset;
-        if (this._undo.Count == 0 || this._undo[^1] is not { ClosingEscapes: { } closing } last
-            || last.After != this.Selection || !part.Runs.Any(r => r.Math is not null && r.To == end && r.From <= closing[0].Position)
+        if (this._undo.Count == 0
+            || this._undo[^1] is not { ClosingEscapes: { } closing } last
+            || last.After != this.Selection
+            || !part.Runs.Any(r => r.Math is not null && r.To == end && r.From <= closing[0].Position)
             || EquationSpans(next, offset, offset).Any(s => s.From <= closing[0].Position))
         {
             return next;
@@ -399,7 +425,9 @@ internal sealed partial class MarkdownCanvasSession
         foreach (var part in document.Parts)
         {
             if (part.Block?.Syntax is ExtensionLeaf { Extension.Id: "math-display" } block
-                && block.Extension.Syntax.Marker == "$$" && block.ClosingStart + 2 >= start && block.Span.Start <= end)
+                && block.Extension.Syntax.Marker == "$$"
+                && block.ClosingStart + 2 >= start
+                && block.Span.Start <= end)
             {
                 yield return (block.Span.Start, block.ClosingStart + 2, false);
             }
@@ -415,5 +443,14 @@ internal sealed partial class MarkdownCanvasSession
                 }
             }
         }
+    }
+
+    private readonly record struct EquationEscape(int Position, bool Bar)
+    {
+        internal string Prose => this.Bar ? EscapedBar : @"\";
+
+        internal string Latex => this.Bar ? MarkdownTable.DoubleBar : string.Empty;
+
+        internal int Removed => this.Prose.Length - this.Latex.Length;
     }
 }
