@@ -316,9 +316,17 @@ internal sealed partial class MarkdownCanvasLayout
                     }
                 }
 
-                foreach (var run in box.Part.Runs.Where(run => run.Style.HasFlag(MarkdownStyle.LinkLabel)))
+                foreach (var run in box.Part.RunsIn(start, end))
                 {
-                    layout.SetColor(run.Start, run.Text.Length, this._ink.Link);
+                    if (run.Style.HasFlag(MarkdownStyle.LinkLabel))
+                    {
+                        layout.SetColor(run.Start, run.Text.Length, this._ink.Link);
+                    }
+                    else if (box.InlineCode is not null && run.Style.HasFlag(MarkdownStyle.Code)
+                             && this._metrics.InlineCode.Foreground is { } codeColor)
+                    {
+                        layout.SetColor(run.Start, run.Text.Length, codeColor);
+                    }
                 }
             }
 

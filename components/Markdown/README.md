@@ -4,7 +4,9 @@ Open **Markdown editor** in the Desktop Toolkit Gallery and choose **Open Markdo
 
 ![The editor and viewer displaying the same field notes, with a GitHub alert, a table and a code block.](docs/editor-and-viewer.png)
 
-In **Markdown viewer > Read a README**, go to **Example entry** and choose **... > Line numbers** above the sample text. Markdown Pad and the Gallery's live previews also offer this option. Try turning on line numbers in the preview while leaving them off in the editor. [Code block settings](src/README.md#editing-code-blocks)
+In **Markdown viewer > Read a README**, change **Reading style** from **GitHub** to **Fluent** for tighter spacing and WinUI colors. **Compact** shows how to [override individual settings](src/README.md#customize-the-viewer). [Compare GitHub and Fluent in light and dark themes](docs/github-and-fluent.png)
+
+In the same example, go to **Example entry** and choose **... > Line numbers** above the sample text. Markdown Pad and the Gallery's live previews also offer this option. Try turning on line numbers in the preview while leaving them off in the editor. [Code block settings](src/README.md#editing-code-blocks)
 
 To try deferred saving, paste an image or drop a picture file into **Markdown editor**. The status shows **1 image to save**, **1 in memory** and the size of the stored image data. Open **Image properties** to see the original filename. Leave **Replace address** empty to keep the attachment. **Edit Markdown source** shows the planned file path under `assets/`. Undo the insertion, then use **Save a copy** in the toolbar overflow and choose a fresh folder. Only the Markdown file appears. Redo and save again. Open the saved file to check the relative image under `assets/`. The [in-memory store](samples/Examples/MarkdownImageDraft.cs) keeps the encoded bytes once per import until you replace the draft or close the sample. This includes images whose redo entry has been cleared.
 

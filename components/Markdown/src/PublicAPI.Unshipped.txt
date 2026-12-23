@@ -1,4 +1,6 @@
 #nullable enable
+JPSoftworks.DesktopToolkit.Controls.FluentMarkdownResources
+JPSoftworks.DesktopToolkit.Controls.FluentMarkdownResources.FluentMarkdownResources() -> void
 JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer
 JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer.CreateGeometry(Microsoft.Graphics.Canvas.CanvasDevice! device, string! expression, JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions! options) -> JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry?
 JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer.CreatePreview(JPSoftworks.DesktopToolkit.Controls.MarkdownBlockContext! context) -> Microsoft.UI.Xaml.FrameworkElement?

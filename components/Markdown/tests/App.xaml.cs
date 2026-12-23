@@ -320,8 +320,27 @@ public partial class App : Application
         Check(
             viewer.RenderResources is not null && ReferenceEquals(viewer.Document, example.Document),
             "The compact preset replaced the README snapshot.");
+        var reader = await WaitForReader(viewer);
+        await WaitFor(
+            () => reader.Layout?.Boxes.Any(b => b.Part.Text == "Count open flowers." && b.Marker.Symbol == "\u2013") == true
+                  && reader.Layout.Boxes.Any(b => b.Part.Heading == 3
+                     && b.Layout.GetFontWeight(0).Weight == Microsoft.UI.Text.FontWeights.Medium.Weight),
+            () => "The compact preset did not style nested bullets and level 3 headings.");
+        var date = reader.Layout!.Boxes.Single(b => b.Part.Text.Contains("YYYY-MM-DD"));
+        Check(
+            date.InlineCode?.Count > 0 && date.Layout.GetFontSize(date.Part.Text.IndexOf("YYYY-MM-DD", StringComparison.Ordinal)) == 14
+            && reader.Layout.Metrics.InlineCode.CornerRadius == new CornerRadius(2)
+            && reader.Layout.Metrics.InlineCode.BorderThickness == new Thickness(1),
+            "The compact preset lost its inline code resources.");
+        style.SelectedIndex = 2;
+        await WaitFor(
+            () => reader.Layout?.Metrics.CodeRadius == 8 && reader.Layout.Metrics.InlineCode.CornerRadius == new CornerRadius(4),
+            () => "The Gallery did not apply the Fluent reading style.");
         style.SelectedIndex = 0;
         Check(viewer.RenderResources is null, "The GitHub preset did not restore the built-in presentation.");
+        await WaitFor(
+            () => reader.Layout?.Metrics.CodeRadius == 6 && reader.Layout.Metrics.InlineCode.CornerRadius == new CornerRadius(6),
+            () => "The Gallery did not restore GitHub code corners.");
         await WaitFor(() => tree.ContainerFromItem(target) is not null, () => $"The tree did not show {target.Title}");
         var item = (TreeViewItem)tree.ContainerFromItem(target);
         var scroll = ViewerScroll(viewer);

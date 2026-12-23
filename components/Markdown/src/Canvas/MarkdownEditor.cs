@@ -16,7 +16,9 @@ using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 using Windows.Graphics.Imaging;
 using Windows.UI;
+using Windows.UI.Text;
 using Windows.UI.ViewManagement;
+using FontWeights = Microsoft.UI.Text.FontWeights;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
@@ -1442,42 +1444,103 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                ?? MarkdownConfiguration.FindResource(this.Configuration?.Theme, key, theme);
     }
 
+    private (string? Symbol, Color? Foreground) BulletStyle(int level)
+    {
+        static string? Symbol(object? value)
+        {
+            return value is string text && !string.IsNullOrWhiteSpace(text)
+                   && !text.Any(c => char.IsControl(c) || c is '\u2028' or '\u2029') ? text : null;
+        }
+
+        var symbol = Symbol(this.RenderValue($"List{level}BulletSymbol")) ?? Symbol(this.RenderValue("ListBulletSymbol"));
+        var foreground = this._highContrast ? null :
+            this.RenderBrushColor($"List{level}BulletForeground") ?? this.RenderBrushColor("ListBulletForeground");
+        return (symbol, foreground);
+    }
+
     [WinRT.DynamicWindowsRuntimeCast(typeof(FontFamily))]
     private CanvasBlockMetrics BlockMetrics()
     {
-        float Metric(string key, float fallback)
+        float? OptionalMetric(string key)
         {
-            return this.RenderValue(key) is double n && double.IsFinite(n) && n >= 0 ? (float)n : fallback;
+            return this.RenderValue(key) is double n and >= 0 and <= float.MaxValue ? (float)n : null;
         }
 
-        var paragraphGap = Metric("ParagraphSpacing", this.IsCompact ? 4 : 16);
-        var scales = new float[7];
-        scales[0] = 1;
-        for (var level = 1; level < scales.Length; level++)
+        float Metric(string key, float fallback) => OptionalMetric(key) ?? fallback;
+
+        FontWeight Weight(string key, FontWeight fallback)
         {
-            scales[level] = MarkdownSyntax.HeadingScale(level, this.RenderValue($"Heading{level}Scale"));
+            return this.RenderValue(key) is FontWeight { Weight: > 0 and <= 999 } weight ? weight : fallback;
+        }
+
+        static bool Valid(double value) => value is >= 0 and <= 32768;
+
+        Thickness Edges(string key, Thickness fallback = default)
+        {
+            return this.RenderValue(key) switch
+            {
+                Thickness t when Valid(t.Left) && Valid(t.Top) && Valid(t.Right) && Valid(t.Bottom) => t,
+                double n when Valid(n) => new(n),
+                _ => fallback,
+            };
+        }
+
+        var radius = this.RenderValue("InlineCodeCornerRadius") switch
+        {
+            CornerRadius r when Valid(r.TopLeft) && Valid(r.TopRight) && Valid(r.BottomLeft) && Valid(r.BottomRight) => r,
+            double n when Valid(n) => new CornerRadius(n),
+            _ => new CornerRadius(CanvasBlockMetrics.DefaultCodeRadius),
+        };
+        var border = this.RenderBrushColor("InlineCodeBorderBrush");
+        var inlineWeight = Weight("InlineCodeFontWeight", default);
+        var paragraphGap = Metric("ParagraphSpacing", this.IsCompact ? 4 : 16);
+        var headingGap = Metric("HeadingSpacing", this.IsCompact ? 8 : 24);
+        var headingGapAfter = Metric("HeadingSpacingAfter", paragraphGap);
+        var headingWeight = Weight("HeadingFontWeight", FontWeights.SemiBold);
+        var headingLineHeight = Metric("HeadingLineHeight", 0);
+        var headingForeground = this._highContrast ? null : this.RenderBrushColor("HeadingForeground");
+        var headings = new CanvasHeadingStyle[7];
+        headings[0] = new(1, FontWeights.Normal, 0, 0, 0);
+        for (var level = 1; level < headings.Length; level++)
+        {
+            headings[level] = new(
+                MarkdownSyntax.HeadingScale(level, this.RenderValue($"Heading{level}Scale")),
+                Weight($"Heading{level}FontWeight", headingWeight),
+                Metric($"Heading{level}Spacing", headingGap),
+                Metric($"Heading{level}SpacingAfter", headingGapAfter),
+                Metric($"Heading{level}LineHeight", headingLineHeight),
+                this._highContrast ? null : this.RenderBrushColor($"Heading{level}Foreground") ?? headingForeground);
         }
 
         return
             new(
-                paragraphGap, Metric("HeadingSpacing", this.IsCompact ? 8 : 24), Metric("ListItemSpacing", this.IsCompact ? 2 : 4),
+                paragraphGap, headingGap, Metric("ListItemSpacing", this.IsCompact ? 2 : 4),
                 Metric("HeadingRuleThickness", 1), Metric("HeadingRulePaddingScale", .3f), Metric("QuoteInset", (float)this.FontSize),
                 Metric("QuoteRailWidth", (float)this.FontSize / 4), Metric("AlertVerticalPadding", 8),
                 Metric("AlertTitleSpacing", paragraphGap), Metric("AlertIconSize", (float)this.FontSize), Metric("AlertIconSpacing", 8),
-                Metric("BodyLineHeight", 1.5f), this.IsCompact, scales, Math.Clamp(Metric("LineSpacingScale", 1), .5f, 4),
+                Metric("BodyLineHeight", 1.5f), this.IsCompact, headings, Math.Clamp(Metric("LineSpacingScale", 1), .5f, 4),
                 this.MaxContentWidth is > 0 and var width ? width : double.PositiveInfinity)
             {
                 ViewerPadding = this._viewerPadding,
                 CodePadding = this.RenderValue("CodePadding") is Thickness codePadding ? codePadding : new(10),
                 CellPadding = this.RenderValue("TableCellPadding") is Thickness cellPadding ? cellPadding : new(8, 7, 8, 7),
                 CodeFont = (this.RenderValue("CodeFontFamily") as FontFamily)?.Source ?? "Consolas",
+                BoldFontWeight = Weight("BoldFontWeight", FontWeights.SemiBold),
                 HasBodyLineHeight = this.RenderValue("BodyLineHeight") is double,
                 CodeScale = Metric("CodeFontScale", 1),
                 CodeLineHeight = Metric("CodeLineHeight", 0),
-                HeadingLineHeight = Metric("HeadingLineHeight", 0),
-                CodeRadius = Metric("CodeCornerRadius", 6),
+                CodeRadius = Metric("CodeCornerRadius", CanvasBlockMetrics.DefaultCodeRadius),
+                InlineCode = new(
+                    OptionalMetric("InlineCodeFontSize") is > 0 and <= 32768 and var size ? size : null,
+                    inlineWeight.Weight > 0 ? inlineWeight : null,
+                    this._highContrast ? null : this.RenderBrushColor("InlineCodeForeground"),
+                    Edges("InlineCodePadding"), radius, Edges("InlineCodeBorderThickness", new(border is null ? 0 : 1)),
+                    this._highContrast ? null : border),
                 TaskSize = Metric("TaskCheckBoxSize", Math.Min(16, (float)this.FontSize)),
                 ListIndent = Metric("ListIndent", MarkdownCanvasLayout.NestingIndent),
+                BulletIndent = Metric("ListBulletIndent", this.IsCompact ? 0 : (float)this.FontSize),
+                BulletSpacing = OptionalMetric("ListBulletSpacing"),
+                BulletStyle = this.RenderResources is null && this.Configuration?.Theme is null ? null : this.BulletStyle,
                 RuleHeight = Metric("ThematicBreakThickness", 2),
                 InlineImageSize = Metric("InlineImageMaxSize", (float)MarkdownMedia.InlineImageSize),
                 CellImageSize = Metric("TableImageMaxSize", (float)MarkdownMedia.CellImageSize),

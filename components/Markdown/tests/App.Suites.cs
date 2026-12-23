@@ -121,7 +121,13 @@ public partial class App
             new("code-line-numbers", app => app.CodeLineNumbers(), "code-block-headers"),
             new("viewer-code-line-numbers", app => app.ViewerCodeLineNumbers(), "code-block-headers"),
             new("viewer-styles", app => app.ViewerAppliesReadmeStylesAndOverrides(), "viewer", "code-block-headers"),
+            new("viewer-typography", app => app.ViewerReleaseNoteTypography(), "viewer"),
+            new("viewer-level-styles", app => app.ViewerLevelStyles(), "viewer"),
+            new("viewer-level-colors", app => app.ViewerLevelColors(), "viewer"),
+            new("inline-code-styles", app => app.InlineCodeStyles(), "viewer", "code-styles"),
+            new("inline-code-layout", app => app.InlineCodeLayout(), "viewer", "code-styles"),
             new("viewer-theme-scope", app => app.ViewerStylesAreScopedPerInstance(), "viewer"),
+            new("fluent-resources", app => app.FluentReadingStyle(), "viewer", "canvas"),
             new("viewer-elements", app => app.ViewerDisplaysImagesTablesAndAnchors(), "viewer"),
             new("viewer-headings", app => app.ViewerNavigatesDuplicateHeadings(), "viewer"),
             new("contents-tree", app => app.ContentsTreeNavigatesViewer(), "viewer"),
@@ -184,6 +190,7 @@ public partial class App
             new("emoji-paragraphs", app => app.CanvasEmojiParagraphs(), "canvas"),
             new("corpus", app => app.WithCanvas(v => Sync(() => app.CanvasCorpus(v))), "canvas", "gfm"),
             new("details", app => app.WithCanvas(app.DisclosureSections), "canvas"),
+            new("details-layout", app => app.DisclosureLayout(), "canvas", "viewer"),
             new("block-visuals", app => app.WithCanvas(app.BlockVisualsAndAlignment), "canvas"),
         ];
     }

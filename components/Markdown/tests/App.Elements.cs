@@ -54,7 +54,7 @@ public partial class App
             && cells[0].Layout.GetFontWeight(0).Weight > cells[3].Layout.GetFontWeight(0).Weight
             && cells[1].Layout.HorizontalAlignment == Microsoft.Graphics.Canvas.Text.CanvasHorizontalAlignment.Right
             && cells[3].Part.Markup.Any(m => m.Address == "https://example.org/2")
-            && cells[2].Layout.GetFontWeight(0).Weight >= 700
+            && cells[2].Layout.GetFontWeight(0).Weight == Microsoft.UI.Text.FontWeights.SemiBold.Weight
             && cells[2].Part.Text == "Rain\nsnow\n<br>"
             && cells[2].InlineCode?.Count > 0
             && cells[3].Bounds.Right <= viewer.Width, "The table lost alignment, wrapping, styles, or a cell link.");

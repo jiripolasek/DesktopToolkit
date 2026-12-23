@@ -96,7 +96,7 @@ public partial class App
     private async Task ViewerAndEditorShareCanvasLayout()
     {
         const string body = "# Field notes\n\nRead the **bold** and [linked](https://example.org) words across a line that wraps.\n\n"
-                            + "> [!TIP]\n> A quote.\n\n| Header | Count |\n| --- | ---: |\n| Rain | 4 |";
+                            + "- A list item that wraps.\n\n> [!TIP]\n> A quote.\n\n| Header | Count |\n| --- | ---: |\n| Rain | 4 |";
         var editor = new MarkdownEditor { Text = body, Width = 318, Height = 190 };
         var viewer = new MarkdownViewer { Document = editor.Document, Width = 318, Height = 190 };
         this._window.Content = new StackPanel { Children = { editor, viewer } };
@@ -163,14 +163,24 @@ public partial class App
             Theme = new ResourceDictionary
             {
                 ["Heading1Scale"] = 1.3d,
+                ["Heading1FontWeight"] = Microsoft.UI.Text.FontWeights.Medium,
+                ["Heading1SpacingAfter"] = 2d,
+                ["HeadingSpacingAfter"] = 4d,
+                ["List1BulletSymbol"] = "\u25C6",
+                ["ListBulletIndent"] = 3d,
+                ["ListBulletSpacing"] = 6d,
+                ["BoldFontWeight"] = Microsoft.UI.Text.FontWeights.Bold,
                 ["TableCellPadding"] = new Thickness(13, 5, 9, 3),
+                ["InlineCodePadding"] = new Thickness(4, 2, 5, 3),
+                ["InlineCodeBorderThickness"] = 1d,
+                ["InlineCodeFontSize"] = 18d,
                 ["CodePadding"] = new Thickness(11, 6, 9, 8),
                 ["BodyLineHeight"] = 1.7d
             },
         };
         editor.Height = viewer.Height = 365;
         editor.Configuration = viewer.Configuration = settings;
-        editor.Text = body + "\n\n~~~cs\nreturn 1;\n~~~";
+        editor.Text = body + "\n\nUse `value` here.\n\n~~~cs\nreturn 1;\n~~~";
         viewer.Document = editor.Document;
         viewer.ViewportRenderingThreshold = 1;
         await WaitForReader(viewer);
@@ -180,6 +190,14 @@ public partial class App
         Compare();
         Check(
             editor.Layout!.Metrics.CellPadding == reader.Layout!.Metrics.CellPadding
+            && editor.Layout.Boxes[^2].InlineCode is [var code]
+            && reader.Layout.Boxes[^2].InlineCode is [var viewerCode] && code == viewerCode
+            && editor.Layout.Boxes[^2].Layout.GetFontSize(4) == 18
+            && editor.Layout.Boxes[0].Layout.GetFontWeight(0).Weight == Microsoft.UI.Text.FontWeights.Medium.Weight
+            && reader.Layout.Boxes[0].Layout.GetFontWeight(0).Weight == Microsoft.UI.Text.FontWeights.Medium.Weight
+            && editor.Layout.Boxes[2].Marker.Symbol == "\u25C6" && reader.Layout.Boxes[2].Marker.Symbol == "\u25C6"
+            && editor.Layout.Boxes[1].Layout.GetFontWeight(9).Weight == Microsoft.UI.Text.FontWeights.Bold.Weight
+            && reader.Layout.Boxes[1].Layout.GetFontWeight(9).Weight == Microsoft.UI.Text.FontWeights.Bold.Weight
             && SameDocumentBounds(editor.Layout.CodeHeaders.Single().Bounds, reader.Layout.CodeHeaders.Single().Bounds),
             "The shared theme or code header geometry diverged.");
         var peer = FrameworkElementAutomationPeer.CreatePeerForElement(reader);

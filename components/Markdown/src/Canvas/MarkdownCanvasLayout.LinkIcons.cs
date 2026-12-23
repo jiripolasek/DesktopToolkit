@@ -157,7 +157,10 @@ internal sealed partial class MarkdownCanvasLayout
                 && float.IsFinite(fontSize)
                 && region.LayoutBounds.Width + slotWidth <= layout.RequestedSize.Width + .1)
             {
-                (spacing ??= []).Add(new(cluster, region.CharacterCount, link.Start, icon, slotWidth, fontSize, region.LayoutBounds.Width));
+                (spacing ??= []).Add(
+                    new(
+                        cluster, region.CharacterCount, link.Start, icon, slotWidth, fontSize, region.LayoutBounds.Width,
+                        layout.GetLeadingCharacterSpacing(cluster), layout.GetTrailingCharacterSpacing(cluster)));
             }
         }
 
@@ -172,7 +175,8 @@ internal sealed partial class MarkdownCanvasLayout
         foreach (var slot in spacing)
         {
             var after = slot.Icon.Placement == MarkdownLinkIconPlacement.AfterLabel;
-            layout.SetCharacterSpacing(slot.Start, slot.Length, after ? 0 : slot.Width, after ? slot.Width : 0, 0);
+            layout.SetCharacterSpacing(
+                slot.Start, slot.Length, slot.Leading + (after ? 0 : slot.Width), slot.Trailing + (after ? slot.Width : 0), 0);
         }
 
         if (plainLines is not null
@@ -182,7 +186,7 @@ internal sealed partial class MarkdownCanvasLayout
         {
             foreach (var slot in spacing)
             {
-                layout.SetCharacterSpacing(slot.Start, slot.Length, 0, 0, 0);
+                layout.SetCharacterSpacing(slot.Start, slot.Length, slot.Leading, slot.Trailing, 0);
             }
 
             return null;
@@ -457,7 +461,9 @@ internal sealed partial class MarkdownCanvasLayout
         MarkdownLinkIcon Icon,
         float Width,
         float FontSize,
-        double OriginalWidth);
+        double OriginalWidth,
+        float Leading,
+        float Trailing);
 
     internal readonly record struct LinkCharacterRange(int Start, int End)
     {

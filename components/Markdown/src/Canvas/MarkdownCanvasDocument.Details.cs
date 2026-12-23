@@ -49,12 +49,12 @@ internal sealed partial class MarkdownCanvasDocument
         if (group.Expanded)
         {
             var first = this.Parts.Count;
-            this.AddDetailsBody(node, label, offset, tag, group, depth + 1, markdown, visit);
+            this.AddDetailsBody(node, label, offset, tag, group, depth, markdown, visit);
             if (this.Editing)
             {
                 if (this.Parts.Count == first)
                 {
-                    this.Parts.Add(new(tag.CloseStart, tag.CloseStart) { Depth = depth + 1 });
+                    this.Parts.Add(new(tag.CloseStart, tag.CloseStart) { Depth = depth });
                 }
                 else
                 {
@@ -68,7 +68,7 @@ internal sealed partial class MarkdownCanvasDocument
                     this.AddEmptyParagraphs(last, tag.CloseStart, true);
                     for (var i = slots; i < this.Parts.Count; i++)
                     {
-                        this.Parts[i].Depth = depth + 1;
+                        this.Parts[i].Depth = depth;
                     }
                 }
             }

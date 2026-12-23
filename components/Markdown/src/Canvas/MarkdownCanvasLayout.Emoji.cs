@@ -29,7 +29,7 @@ internal sealed partial class MarkdownCanvasLayout
     }
 
     // Direct2D expands color glyphs even when they are far outside the viewport.
-    internal sealed partial class EmojiLineCache(bool styled, string codeFont) : IDisposable
+    internal sealed partial class EmojiLineCache(bool styled, MarkdownCanvasLayout owner) : IDisposable
     {
         private const MarkdownStyle SupportedStyles
             = MarkdownStyle.Bold | MarkdownStyle.Italic | MarkdownStyle.Strike | MarkdownStyle.Underline | MarkdownStyle.Code;
@@ -46,7 +46,7 @@ internal sealed partial class MarkdownCanvasLayout
             this.ClearCommands();
         }
 
-        internal static EmojiLineCache? Create(CanvasParagraph part, CanvasTextLayout layout, string codeFont)
+        internal static EmojiLineCache? Create(CanvasParagraph part, CanvasTextLayout layout, MarkdownCanvasLayout owner)
         {
             // Contextual ordering and custom drawing require the original paragraph.
             if (part.Length < 1024
@@ -65,7 +65,7 @@ internal sealed partial class MarkdownCanvasLayout
                 if (rune.Value == 0xfe0f || Rune.GetUnicodeCategory(rune) == UnicodeCategory.OtherSymbol)
                 {
                     return layout.MaximumBidiReorderingDepth == 1 && layout.LineCount > 1
-                        ? new(part.Runs.Any(run => run.Style != MarkdownStyle.Plain), codeFont)
+                        ? new(part.Runs.Any(run => run.Style != MarkdownStyle.Plain), owner)
                         : null;
                 }
             }
@@ -162,7 +162,12 @@ internal sealed partial class MarkdownCanvasLayout
                 {
                     var first = Math.Max(line.Start, run.Start);
                     var last = Math.Min(end, run.Start + run.Text.Length);
-                    ApplyInlineStyle(layout, first - line.Start, last - first, run.Style, codeFont);
+                    owner.ApplyInlineStyle(layout, first - line.Start, last - first, run.Style);
+                    if (run.Style.HasFlag(MarkdownStyle.Code) && owner._metrics.InlineCode.HasHorizontalInsets)
+                    {
+                        CopySpacing(first);
+                        CopySpacing(last - 1);
+                    }
                 }
             }
 
@@ -172,6 +177,14 @@ internal sealed partial class MarkdownCanvasLayout
             }
 
             drawing.DrawTextLayout(layout, this._offsetX, line.BaselineOffset - layout.GetLineMetrics()[0].Baseline, foreground);
+
+            void CopySpacing(int index)
+            {
+                _ = original.GetCaretPosition(index, false, out var cluster);
+                layout.SetCharacterSpacing(
+                    cluster.CharacterIndex - line.Start, cluster.CharacterCount,
+                    original.GetLeadingCharacterSpacing(index), original.GetTrailingCharacterSpacing(index), 0);
+            }
         }
 
         internal void Trim()

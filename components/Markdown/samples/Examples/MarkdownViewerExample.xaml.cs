@@ -32,7 +32,7 @@ public sealed partial class MarkdownViewerExample : Page
 
                                   ### Photographs
 
-                                  Keep a close-up of each species and a wider view with a fixed landmark. Use the date in both filenames.
+                                  Keep a close-up of each species and a wider view with a fixed landmark. Start both filenames with `YYYY-MM-DD`.
 
                                   <img src="ms-appx:///Assets/Markdown/RedSquirrel.jpg" width="320" alt="A tuft-eared red squirrel eating a hazelnut on a tree stump">
 

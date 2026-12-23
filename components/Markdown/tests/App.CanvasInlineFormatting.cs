@@ -356,6 +356,16 @@ public partial class App
             Check(Draw(2, selection).SequenceEqual(Draw(32, selection)), "Cached emoji lines lost formatting or selection.");
         }
 
+        view.RenderResources = new ResourceDictionary
+        {
+            ["InlineCodeFontSize"] = 14d,
+            ["InlineCodeFontWeight"] = Microsoft.UI.Text.FontWeights.SemiBold,
+            ["InlineCodeForeground"] = new SolidColorBrush(Microsoft.UI.Colors.Teal),
+            ["InlineCodePadding"] = new Thickness(5, 0, 3, 0),
+        };
+        Check(Draw(2, default).SequenceEqual(Draw(32, default)), "Cached emoji lines lost inline code spacing or ink.");
+        view.RenderResources = null;
+
         var paragraph = string.Concat(Enumerable.Repeat(text + " ", 150));
         foreach (var prefix in new[] { "\u05d0\u05d1 123 ", "[link](https://example.org) ", "x<sup>2</sup> " })
         {

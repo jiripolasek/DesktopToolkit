@@ -350,6 +350,8 @@ Open the current `Text` in a multiline source editor. Read `editor.Selection.Act
 
 `MarkdownViewer` uses GitHub README typography and spacing by default. The first two heading levels have a divider. Quotes have a rail, and GitHub alerts have a colored title, rail, and Octicon. Inline code has a shaded background. Fenced and indented code share a rounded panel, preserve literal text, and wrap to the available width. Prose, code and table cells share one selectable canvas. Pipe tables wrap cell content to the available width and preserve inline formatting, alternating body rows, and column alignment. A linked image opens its destination. The viewer reads image widths and heights from HTML tags in prose, pipe tables, and HTML table cells. Percentage widths follow the available space in the document or table cell. [GitHub Markdown styles](https://github.com/primer/css/tree/main/src/markdown)
 
+In both controls, only `<summary>` reserves space for the disclosure arrow. Lists inside an expanded `<details>` section align with surrounding lists at the same nesting level.
+
 Set `DocumentUri` to the document URI or a directory URI ending in a slash to resolve relative addresses. Links support HTTP, HTTPS, email, and GitHub-style heading fragments within the document. Images support HTTP, HTTPS, packaged assets (`ms-appx`), and local images with an explicit local file base.
 
 ```xml
@@ -361,7 +363,27 @@ Set `DocumentUri` to the document URI or a directory URI ending in a slash to re
 
 ## Customize the viewer
 
-Use the normal WinUI `FontFamily`, `FontSize`, `Foreground`, `Background`, and `Padding` properties for the reading surface. Assign a `ResourceDictionary` to `RenderResources` for element-specific overrides. A dictionary can be shared by multiple viewers. Omitted keys inherit the built-in presentation.
+The viewer and editor use GitHub styling by default. To use WinUI spacing, heading sizes, accent links and neutral code backgrounds, assign `FluentMarkdownResources` to either control. This preset requires a build newer than preview.6.
+
+```xml
+<controls:MarkdownViewer Text="{x:Bind ViewModel.Markdown}">
+    <controls:MarkdownViewer.RenderResources>
+        <controls:FluentMarkdownResources />
+    </controls:MarkdownViewer.RenderResources>
+</controls:MarkdownViewer>
+```
+
+Fluent keeps the control's font, foreground and background. At the default 16-DIP font size, the first two headings use 28 and 20 DIPs. To customize the preset, set individual keys on the dictionary. Clear `RenderResources` to return to the shared theme or GitHub defaults.
+
+```csharp
+viewer.RenderResources = new FluentMarkdownResources
+{
+    ["CodeCornerRadius"] = 6d,
+    ["InlineCodeCornerRadius"] = new CornerRadius(2),
+};
+```
+
+Use the normal WinUI `FontFamily`, `FontSize`, `Foreground`, `Background`, and `Padding` properties for the reading surface. Assign a `ResourceDictionary` to `RenderResources` for element-specific overrides. The viewer and editor look up each key in `RenderResources` first, then in `MarkdownConfiguration.Theme`.
 
 ```xml
 <controls:MarkdownViewer Text="{x:Bind ViewModel.Markdown}">
@@ -382,16 +404,83 @@ Use the normal WinUI `FontFamily`, `FontSize`, `Foreground`, `Background`, and `
 | Element | Resource keys |
 | --- | --- |
 | Inline images | `InlineImageMaxSize`, `TableImageMaxSize` (34 and 20 DIPs by default) |
-| Body and lists | `ParagraphSpacing`, `BodyLineHeight`, `LineSpacingScale` (a 0.5 to 4 multiplier for prose line height), `ListIndent`, `ListItemSpacing`, `TaskCheckBoxSize`, `TaskBackground`, `TaskCheckedBackground`, `TaskBorderBrush`, `TaskMarkForeground` |
-| Headings | `Heading1Scale` through `Heading6Scale`, `HeadingSpacing`, `HeadingLineHeight`, `HeadingRulePaddingScale`, `HeadingRuleThickness`, `HeadingRuleBrush`, `MutedHeadingForeground` |
+| Body | `BodyForeground`, `BoldFontWeight`, `ParagraphSpacing`, `BodyLineHeight`, `LineSpacingScale` (a 0.5 to 4 multiplier for prose line height) |
+| Lists | `ListIndent`, `ListItemSpacing`, `ListBulletIndent`, `ListBulletSpacing`, `ListBulletSymbol`, `ListBulletForeground` |
+| List levels starting at 1 | `List1BulletSymbol`, `List1BulletForeground` (replace `1` with the nesting level) |
+| Tasks | `TaskCheckBoxSize`, `TaskBackground`, `TaskCheckedBackground`, `TaskBorderBrush`, `TaskMarkForeground` |
+| Headings | `HeadingForeground`, `HeadingFontWeight`, `HeadingSpacing`, `HeadingSpacingAfter`, `HeadingLineHeight`, `HeadingRulePaddingScale`, `HeadingRuleThickness`, `HeadingRuleBrush`, `MutedHeadingForeground` |
+| Heading levels 1 through 6 | `Heading1Scale`, `Heading1Foreground`, `Heading1FontWeight`, `Heading1Spacing`, `Heading1SpacingAfter`, `Heading1LineHeight` (replace `1` with the level) |
 | Quotes and rules | `QuoteInset`, `QuoteRailWidth`, `QuoteForeground`, `QuoteBorderBrush`, `ThematicBreakThickness`, `ThematicBreakBrush` |
 | Alerts | `AlertVerticalPadding`, `AlertTitleSpacing`, `AlertIconSize`, `AlertIconSpacing`, and a foreground brush and icon template for each kind, such as `TipForeground` and `TipIcon`. Kind prefixes are `Note`, `Tip`, `Important`, `Warning`, and `Caution`. |
-| Code | `CodeFontFamily`, `CodeFontScale`, `CodeLineHeight`, `CodePadding`, `CodeCornerRadius`, `CodeBlockBackground`, `InlineCodeBackground` |
+| Code blocks | `CodeFontFamily` (shared with inline code), `CodeFontScale`, `CodeLineHeight`, `CodePadding`, `CodeCornerRadius`, `CodeBlockBackground` |
+| Inline code | `InlineCodeBackground`, `InlineCodeForeground`, `InlineCodeFontSize`, `InlineCodeFontWeight`, `InlineCodePadding`, `InlineCodeBorderBrush`, `InlineCodeBorderThickness`, `InlineCodeCornerRadius` |
 | Tables and links | `TableCellPadding`, `TableBorderBrush`, `TableAlternateRowBackground`, `LinkForeground` |
 
-Supply metrics as `x:Double`, padding as `Thickness`, and colors as brushes. Inline highlights use solid brushes. Line heights and font scales are multipliers. Spacing, insets, radii, and thicknesses use device-independent pixels. A heading rule thickness of zero hides the rule and its padding. Each alert's foreground also colors its rail and native icon.
+Supply metrics as `x:Double`, padding as `Thickness`, and colors as `SolidColorBrush`. Line heights and font scales are multipliers. Spacing, insets, radii, and thicknesses use device-independent pixels. A heading rule thickness of zero hides the rule and its padding. Each alert's foreground also colors its rail and native icon.
 
-Use `ThemeDictionaries` for `Light`, `Dark` (or `Default`), and `HighContrast` variants. Replacing `RenderResources` applies the new settings immediately. Call `RefreshRendering()` after editing entries in a dictionary in place. The **Reading style** selector in the Gallery switches the same document between the default and a compact layout.
+Use `ThemeDictionaries` for `Light`, `Dark` (or `Default`), and `HighContrast` variants. Replacing `RenderResources` applies the new settings immediately. Call `RefreshRendering()` after editing entries in a dictionary in place. The Gallery's **Reading style** selector switches between **GitHub**, **Compact** (a sample dictionary) and **Fluent**.
+
+For compact release notes, use these entries in the editor or viewer's `RenderResources`. The new weights, heading gaps after a heading, per-level styles beyond scale, and bullet settings require a build newer than preview.6.
+
+```xml
+<ResourceDictionary>
+    <x:Double x:Key="HeadingSpacing">16</x:Double>
+    <x:Double x:Key="HeadingSpacingAfter">4</x:Double>
+    <FontWeight x:Key="Heading3FontWeight">Medium</FontWeight>
+    <x:Double x:Key="Heading3Spacing">8</x:Double>
+    <x:Double x:Key="Heading3SpacingAfter">2</x:Double>
+    <x:Double x:Key="ParagraphSpacing">8</x:Double>
+    <x:Double x:Key="ListBulletIndent">0</x:Double>
+    <x:Double x:Key="ListBulletSpacing">6</x:Double>
+    <x:String x:Key="List2BulletSymbol">&#x2013;</x:String>
+    <FontWeight x:Key="BoldFontWeight">SemiBold</FontWeight>
+</ResourceDictionary>
+```
+
+- Each level overrides individual settings. Here H3 uses `Medium` with 8 DIPs before and 2 after. Other headings keep the default `SemiBold` weight and use the shared gaps of 16 and 4 DIPs. Missing or invalid level values fall back to the shared setting.
+- Use `HeadingForeground` for all headings and `Heading2Foreground` for just H2. Without either a level or shared brush, H6 uses `MutedHeadingForeground` and the other levels use the body foreground. Links keep their own colors.
+- `ListBulletForeground` colors the bullet alone. For example, `List2BulletForeground` colors the second-level dash above. Numbers and task checkboxes keep their own colors. In high contrast the viewer and editor ignore the new heading and bullet foreground overrides.
+- `HeadingSpacing` controls the gap before a heading or horizontal rule. `HeadingSpacingAfter` controls the gap from a heading to its body, including a list. It defaults to `ParagraphSpacing`. Between two headings the next heading's leading gap wins.
+- Set `ListBulletSymbol` to a nonblank, single-line `x:String` for all bullet levels. The example uses an en dash at level 2. Count enclosing lists starting at 1, including numbered lists. A quote around a list adds no level. Numbers and task checkboxes retain their markers. Clearing the overrides restores the Markdown or HTML markers without editing the document.
+- By default, bulleted text starts two body font sizes from the paragraph edge (32 DIPs at a font size of 16). The first half indents the bullet and the second holds the bullet and its gap. Wrapped lines align with the text. An editor with `IsCompact` keeps its flush bullets.
+- `ListBulletIndent` sets the space before the bullet. Use zero to align markers with the paragraph edge. `ListBulletSpacing` sets the gap after the measured bullet. `ListIndent` still controls each additional nesting level. Numbered lists and task checkboxes keep their own spacing. Spacing values accept zero. Negative or nonfinite values fall back to the defaults.
+- Strong text such as `**important**` now uses `SemiBold` (600) in both controls. Line breaks can change. Set `BoldFontWeight` to `Bold` (700) to restore the previous weight. Use a WinUI `FontWeight` between 1 and 999. Invalid weights fall back to `SemiBold`. Headings and syntax highlighting have their own weights.
+
+### Style code corners and inline code
+
+GitHub uses 6-DIP corners for both code blocks and inline code. Fluent uses WinUI's overlay radius for blocks (8 DIPs) and control radius for inline code (4 DIPs). Set `CodeCornerRadius` with an `x:Double` and `InlineCodeCornerRadius` with a `CornerRadius` or `x:Double`. Set either to zero for square corners. To restore the previous inline corners, set `InlineCodeCornerRadius` to 3.
+
+The GitHub preset uses the code font family, surrounding text size, weight and foreground, a subtle background, no border and no extra padding. The overrides below apply to inline code in both controls. All except `InlineCodeBackground` require a build newer than preview.6.
+
+For example, put this dictionary in `RenderResources` to style filenames and shortcuts. The Gallery's **Compact** preset uses the same sizing with the default brushes.
+
+```xml
+<ResourceDictionary>
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="InlineCodeBackground" Color="#EFF6FC" />
+            <SolidColorBrush x:Key="InlineCodeForeground" Color="#16456B" />
+            <SolidColorBrush x:Key="InlineCodeBorderBrush" Color="#90B6D1" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="InlineCodeBackground" Color="#152C3B" />
+            <SolidColorBrush x:Key="InlineCodeForeground" Color="#B6E3FF" />
+            <SolidColorBrush x:Key="InlineCodeBorderBrush" Color="#427A9B" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+    <x:Double x:Key="InlineCodeFontSize">14</x:Double>
+    <FontWeight x:Key="InlineCodeFontWeight">SemiBold</FontWeight>
+    <Thickness x:Key="InlineCodePadding">3,0,3,1</Thickness>
+    <Thickness x:Key="InlineCodeBorderThickness">1</Thickness>
+    <CornerRadius x:Key="InlineCodeCornerRadius">2</CornerRadius>
+</ResourceDictionary>
+```
+
+Use a positive font size in DIPs and a WinUI font weight from 1 to 999. Padding and borders reserve space in the text layout. A border brush alone gives a 1-DIP stroke. A thickness alone uses the theme stroke color. Set thickness to zero to hide the border. Padding, border thickness and corner radius also accept a uniform `x:Double` value. Negative or nonfinite dimensions fall back to defaults.
+
+Links and selection keep their own text colors. High contrast uses the surrounding foreground and system stroke color. Inline code styling leaves code blocks and the Markdown source unchanged.
+
+### Replace a rendered block
 
 Handle `viewer.BlockRendering` and set `args.Element` for blocks you want to replace. Leaving it null delegates to the registered extension or built-in renderer. Subscribe the same handler on multiple viewers to share behavior. Read `block.Document` for the owning snapshot. Supply a fresh WinUI element for each block you handle. The following example displays a `progress` fence containing a percentage as a native progress bar.
 
