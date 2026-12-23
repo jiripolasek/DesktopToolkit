@@ -14,6 +14,7 @@ $families = @{
     Dialogs = '(?:Compact|StretchedButtons)?Dialog'
     HexEditor = '(?:Default|Plain)?HexEditor'
     KeyVisual = '(?:Capture|Default|Subtle|Accent|Small|Large|TextOnly)?KeyVisual'
+    Markdown = '(?:Markdown|(?:Form|Workspace)MarkdownEditor)'
     Notifications = '(?:Default|Fluent2|AccentRail|Compact|Native|Minimal|Acrylic)?Notification'
     SearchableFlyouts = 'Searchable(?:Flyout|Menu)'
     Styles = '(?:PillSearchBox|StoreNavigationView)'
@@ -95,7 +96,7 @@ function Test-ResourceKey($Node, $Family, $File) {
         $issues.Add("$File resource '$key' needs the suffix '$suffix'.")
     }
     $target = $Node.GetAttribute('TargetType').Split(':')[-1]
-    if ($target -in 'DialogLayout', 'HexEditor', 'KeyVisual', 'NotificationCard', 'NotificationHost' -and
+    if ($target -in 'DialogLayout', 'HexEditor', 'KeyVisual', 'MarkdownEditor', 'NotificationCard', 'NotificationHost' -and
         !$key.EndsWith("$target$suffix", [StringComparison]::Ordinal)) {
         $issues.Add("$File resource '$key' must put the variant before '$target$suffix'.")
     }

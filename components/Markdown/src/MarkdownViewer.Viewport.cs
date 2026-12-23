@@ -341,7 +341,7 @@ public sealed partial class MarkdownViewer
 
         var viewport = this._viewport;
         AutomationProperties.SetName(viewport, AutomationProperties.GetName(this));
-        viewport.FontSize = this.FontSize;
+        viewport.SetViewerFontSize(this.FontSize, this.ReadLocalValue(FontSizeProperty) != DependencyProperty.UnsetValue);
         viewport.FontFamily = this.FontFamily;
         viewport.Foreground = this.Foreground;
         viewport.Background = this.Background;

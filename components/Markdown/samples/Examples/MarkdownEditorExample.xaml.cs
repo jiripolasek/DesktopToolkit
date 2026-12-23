@@ -9,6 +9,7 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Data;
 using Windows.Storage;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
@@ -81,6 +82,8 @@ public sealed partial class MarkdownEditorExample : Page
                                   [^count]: Count only flowers that have opened fully.
                                   """;
 
+    private readonly FluentMarkdownResources _fluent = new();
+
     private readonly MarkdownConfiguration _configuration = new()
     {
         SvgRenderer = new SkiaSvgRenderer(),
@@ -96,6 +99,7 @@ public sealed partial class MarkdownEditorExample : Page
     public MarkdownEditorExample()
     {
         this.InitializeComponent();
+        this._configuration.Theme = this._fluent;
         this._configuration.HandleLink = this.HandleDocumentLink;
         this._configuration.ImportImageAsync = this.ImportImage;
         this.BindDraft();
@@ -169,7 +173,7 @@ public sealed partial class MarkdownEditorExample : Page
     [WinRT.DynamicWindowsRuntimeCast(typeof(ResourceDictionary))]
     private void ChangeTheme(object sender, RoutedEventArgs args)
     {
-        this._configuration.Theme = ((AppBarToggleButton)sender).IsChecked == true
+        this.Reader.RenderResources = this.Editor.RenderResources = ((AppBarToggleButton)sender).IsChecked == true
             ? (ResourceDictionary)this.Resources["JournalMarkdownTheme"]
             : null;
     }
@@ -178,6 +182,31 @@ public sealed partial class MarkdownEditorExample : Page
     {
         var enabled = ((ToggleSwitch)sender).IsOn;
         this.SetFeature(MarkdownFeatures.DefinitionLists, enabled, enabled);
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ComboBoxItem))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
+    private void EditorStyleChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (((ComboBox)sender).SelectedItem is not ComboBoxItem { Tag: Style style } item)
+        {
+            return;
+        }
+
+        this.Editor.Style = style;
+        if (item == this.GitHubStyle)
+        {
+            this._configuration.Theme = null;
+            this.Reader.ClearValue(StyleProperty);
+            this.Editor.SetBinding(
+                BackgroundProperty, new Binding { Source = this.Reader, Path = new PropertyPath(nameof(MarkdownViewer.Background)) });
+        }
+        else
+        {
+            this.Editor.ClearValue(BackgroundProperty);
+            this.Reader.Style = (Style)this.Resources["FluentPreviewStyle"];
+            this._configuration.Theme = this._fluent;
+        }
     }
 
     private void CodeFenceStyleChanged(object sender, SelectionChangedEventArgs args)

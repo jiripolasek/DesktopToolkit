@@ -60,7 +60,7 @@ public sealed partial class MarkdownEditor
                 var bounds = box.CodeScrollBounds;
                 bar.Maximum = box.CodeMaximum;
                 bar.ViewportSize = bar.LargeChange = box.CodeViewport.Width;
-                bar.SmallChange = this.FontSize;
+                bar.SmallChange = this._bodyFontSize;
                 bar.Value = box.CodeOffset;
                 bar.Width = bounds.Width;
                 bar.Height = bounds.Height;
@@ -114,7 +114,7 @@ public sealed partial class MarkdownEditor
             {
                 var before = box.CodeOffset;
                 var steps = point.Properties.MouseWheelDelta / 120d;
-                this.SetCodeOffset(box, before + (horizontal ? steps : -steps) * 3 * this.FontSize);
+                this.SetCodeOffset(box, before + (horizontal ? steps : -steps) * 3 * this._bodyFontSize);
                 args.Handled = before != box.CodeOffset;
                 return;
             }
@@ -126,11 +126,11 @@ public sealed partial class MarkdownEditor
         var viewport = box.CodeViewport;
         if (caret.Left < viewport.Left)
         {
-            this.SetCodeOffset(box, box.CodeOffset + caret.Left - viewport.Left - this.FontSize);
+            this.SetCodeOffset(box, box.CodeOffset + caret.Left - viewport.Left - this._bodyFontSize);
         }
         else if (caret.Right > viewport.Right)
         {
-            this.SetCodeOffset(box, box.CodeOffset + caret.Right - viewport.Right + this.FontSize);
+            this.SetCodeOffset(box, box.CodeOffset + caret.Right - viewport.Right + this._bodyFontSize);
         }
     }
 

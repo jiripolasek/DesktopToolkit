@@ -21,6 +21,48 @@ public partial class App
             .GetPattern(PatternInterface.ExpandCollapse);
     }
 
+    private async Task DisclosureLayout()
+    {
+        const string source = "Outside\n\n- Before\n  - Before child\n\n<details open>\n<summary>More</summary>\n\n"
+                              + "Inside\n\n- After\n  - After child\n\n> - Quoted\n\n</details>";
+        var editor = new MarkdownEditor { Text = source, Width = 430, Height = 400 };
+        this._window.Content = editor;
+        await WaitFor(() => editor.Layout?.Boxes.Count > 0 && editor.DisclosureButtons.Any(), () => "Missing editor disclosure.");
+        CheckLayout(editor.Layout!);
+
+        var viewer = new MarkdownViewer
+        {
+            Document = editor.Document, Width = 430, Height = 400,
+            RenderResources = new() { ["ListBulletIndent"] = 0d, ["ListIndent"] = 28d },
+        };
+        this._window.Content = viewer;
+        var reader = await WaitForReader(viewer);
+        DisclosureControl(viewer, "More").Collapse();
+        DisclosureControl(viewer, "More").Expand();
+        CheckLayout(reader.Layout!);
+        Console.WriteLine("PASS DisclosureLayout");
+
+        static void CheckLayout(MarkdownCanvasLayout layout)
+        {
+            MarkdownCanvasLayout.Box Box(string text) => layout.Boxes.Single(b => b.Part.Text == text);
+
+            var before = Box("Before");
+            var after = Box("After");
+            Check(
+                after.Marker.Left == before.Marker.Left && after.Origin.X == before.Origin.X && after.Bounds.Width == before.Bounds.Width,
+                $"List text moved from {before.Origin.X} to {after.Origin.X} inside details.");
+            Check(
+                Box("After child").Origin.X == Box("Before child").Origin.X
+                && Box("After child").Origin.X == after.Origin.X + layout.Metrics.ListIndent,
+                "A nested list lost its own indentation.");
+            var left = Box("Outside").Origin.X;
+            Check(
+                Box("Inside").Origin.X == left && layout.BlockBounds(Box("Quoted").Part.Quote!).Left == left
+                && Box("More").Origin.X == left + MarkdownCanvasLayout.DisclosureIndent,
+                "Only the summary should reserve space for the disclosure button.");
+        }
+    }
+
     private async Task DisclosureSections(MarkdownEditor editor)
     {
         const string source = "Before\r\n\r\n<details open='false'><summary><strong>Install</strong></summary>Visible</details>\r\n\r\n"

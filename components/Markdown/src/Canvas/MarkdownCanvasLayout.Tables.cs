@@ -113,7 +113,7 @@ internal sealed partial class MarkdownCanvasLayout
             {
                 if (item is CanvasParagraph p)
                 {
-                    var indent = Math.Min(inner / 3, this.CellIndent(p));
+                    var indent = this.CellIndent(p, inner);
                     var body = measureHeight(p, Math.Max(1, inner - indent));
                     content[slot] = new(body + this.CodeHeaderHeight(p), indent, null);
                 }
@@ -154,8 +154,13 @@ internal sealed partial class MarkdownCanvasLayout
         List<(int Start, MarkdownImageSource Image, Size Size)>? pictures = null;
         var limit = 360f;
         var tokenSpacing = 0f;
+        var inline = this._metrics.InlineCode;
+        var styleCode = part.Kind is not (CanvasParagraphKind.Code or CanvasParagraphKind.Source)
+                        && (inline.FontSize.HasValue || inline.FontWeight.HasValue || inline.HasHorizontalInsets);
+        var measureCode = false;
         foreach (var run in part.Runs)
         {
+            measureCode |= styleCode && run.Style.HasFlag(MarkdownStyle.Code);
             if (run.Token is { } token)
             {
                 tokenSpacing += this.Tokens.AdditionalWidth(token, this._size);
@@ -174,7 +179,9 @@ internal sealed partial class MarkdownCanvasLayout
         var key = part.HasMath
             ? new CellWidthKey(this._document!.Source[part.From..part.To], this._document.Snapshot.Registry?.MathRenderer)
             : new CellWidthKey(part.Text, null);
-        var measured = this._cellWidths.GetValueOrDefault(key) ?? previous.GetValueOrDefault(key);
+
+        // A plain cell and a styled code cell can contain identical text.
+        var measured = measureCode ? null : this._cellWidths.GetValueOrDefault(key) ?? previous.GetValueOrDefault(key);
         if (measured is null || !CollectionsMarshal.AsSpan(pictures).SequenceEqual(CollectionsMarshal.AsSpan(measured.Pictures)))
         {
             this._cellWidthFormat ??= new CanvasTextFormat
@@ -187,6 +194,19 @@ internal sealed partial class MarkdownCanvasLayout
                 foreach (var (start, image, size) in pictures)
                 {
                     natural.SetInlineObject(start, 1, new Picture(start, image, size));
+                }
+            }
+
+            if (measureCode)
+            {
+                foreach (var run in part.Runs.Where(r => r.Style.HasFlag(MarkdownStyle.Code)))
+                {
+                    this.ApplyInlineStyle(natural, run.Start, run.Text.Length, run.Style);
+                }
+
+                if (inline.HasHorizontalInsets)
+                {
+                    this.ReserveInlineCodeSpace(part, natural);
                 }
             }
 
@@ -213,15 +233,27 @@ internal sealed partial class MarkdownCanvasLayout
             }
         }
 
-        this._cellWidths[key] = measured;
+        if (!measureCode)
+        {
+            this._cellWidths[key] = measured;
+        }
+
         return tokenSpacing != 0 ? measured with { Natural = Math.Max(1, measured.Natural + tokenSpacing) } : measured;
     }
 
-    private float CellIndent(CanvasParagraph part)
+    private float CellIndent(CanvasParagraph part, float inner = float.PositiveInfinity)
     {
-        return part.CellIndent * this._metrics.ListIndent
-               + (part.IsSummary ? DisclosureIndent :
-                   part.Marker.Length > 0 ? Math.Max(2, part.Marker.Length * this._size * .57f + 4 - this._metrics.ListIndent) : 0);
+        if (part.Kind == CanvasParagraphKind.List)
+        {
+            var marker = this.ListMarker(part);
+            var indent = this.ListIndent(part, Math.Max(0, part.CellIndent - 1)) + marker.Text;
+            // Shrink the leading indent before taking space from the marker.
+            return Math.Min(inner - 1, Math.Min(indent, Math.Max(inner / 3, marker.Text - marker.Left)));
+        }
+
+        var extra = part.IsSummary ? DisclosureIndent :
+            part.Marker.Length > 0 ? Math.Max(2, part.Marker.Length * this._size * .57f + 4 - this._metrics.ListIndent) : 0;
+        return Math.Min(inner / 3, part.CellIndent * this._metrics.ListIndent + extra);
     }
 
     private void PlaceTable(TableLayout grid, float x, float y, Action<CanvasParagraph, float, Vector2, Rect> add)

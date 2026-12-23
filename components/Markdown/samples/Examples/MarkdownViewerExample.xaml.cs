@@ -32,7 +32,7 @@ public sealed partial class MarkdownViewerExample : Page
 
                                   ### Photographs
 
-                                  Keep a close-up of each species and a wider view with a fixed landmark. Use the date in both filenames.
+                                  Keep a close-up of each species and a wider view with a fixed landmark. Start both filenames with `YYYY-MM-DD`.
 
                                   <img src="ms-appx:///Assets/Markdown/RedSquirrel.jpg" width="320" alt="A tuft-eared red squirrel eating a hazelnut on a tree stump">
 
@@ -91,14 +91,21 @@ public sealed partial class MarkdownViewerExample : Page
         this.Viewer.Configuration = configuration;
     }
 
-    [WinRT.DynamicWindowsRuntimeCast(typeof(ResourceDictionary))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(ComboBox))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(ComboBoxItem))]
     private void OnReadingStyleChanged(object sender, SelectionChangedEventArgs args)
     {
         if (this.Viewer is { } viewer)
         {
-            viewer.RenderResources = (((ComboBox)sender).SelectedItem as ComboBoxItem)?.Tag as ResourceDictionary;
+            if (((ComboBox)sender).SelectedItem is ComboBoxItem { Tag: Style style })
+            {
+                viewer.Style = style;
+            }
+            else
+            {
+                viewer.ClearValue(StyleProperty);
+            }
         }
     }
 

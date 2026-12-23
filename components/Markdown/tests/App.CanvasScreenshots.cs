@@ -1071,6 +1071,9 @@ public partial class App
         Border frame,
         Func<string, Task> save)
     {
+        // Compare the unstyled editor with the native source box.
+        editor.ClearValue(FrameworkElement.StyleProperty);
+        editor.ApplyTemplate();
         var surface = (Grid)VisualTreeHelper.GetChild(editor, 0);
         var toolbar = (DropDownButton)page.FindName("ParagraphStyles");
         var open = Visuals<AppBarButton>(page)

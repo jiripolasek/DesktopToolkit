@@ -3,18 +3,49 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
+    <Page.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.Markdown/Themes/MarkdownEditorStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Page.Resources>
     <StackPanel Spacing="12">
-        <ComboBox
-            AutomationProperties.AutomationId="PreviewMetadataVisibility"
-            AutomationProperties.Name="Show document metadata in"
-            Header="Show document metadata in"
-            SelectedIndex="0"
-            SelectionChanged="MetadataVisibilityChanged">
-            <ComboBoxItem Content="Editor and viewer" />
-            <ComboBoxItem Content="Editor only" />
-            <ComboBoxItem Content="Viewer only" />
-            <ComboBoxItem Content="Neither" />
-        </ComboBox>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <ComboBox
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="PreviewMetadataVisibility"
+                AutomationProperties.Name="Show document metadata in"
+                Header="Show document metadata in"
+                SelectedIndex="0"
+                SelectionChanged="MetadataVisibilityChanged">
+                <ComboBoxItem Content="Editor and viewer" />
+                <ComboBoxItem Content="Editor only" />
+                <ComboBoxItem Content="Viewer only" />
+                <ComboBoxItem Content="Neither" />
+            </ComboBox>
+            <ComboBox
+                x:Name="ReadingStyle"
+                Grid.Column="1"
+                HorizontalAlignment="Stretch"
+                Header="Reading style"
+                SelectedIndex="0">
+                <ComboBoxItem Content="GitHub" />
+                <ComboBoxItem Content="Fluent">
+                    <ComboBoxItem.Tag>
+                        <Style TargetType="controls:MarkdownViewer">
+                            <Setter Property="Background" Value="{ThemeResource SolidBackgroundFillColorBaseBrush}" />
+                            <Setter Property="FontSize" Value="{ThemeResource BodyTextBlockFontSize}" />
+                            <Setter Property="RenderResources">
+                                <Setter.Value>
+                                    <controls:FluentMarkdownResources />
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ComboBoxItem.Tag>
+                </ComboBoxItem>
+            </ComboBox>
+        </Grid>
         <Grid ColumnSpacing="12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -48,6 +79,10 @@
             x:Name="Editor"
             Height="420"
             AutomationProperties.AutomationId="MarkdownPreviewExample"
+            Background="{x:Bind Reader.Background, Mode=OneWay}"
+            FontSize="{x:Bind Reader.FontSize, Mode=OneWay}"
+            RenderResources="{x:Bind Reader.RenderResources, Mode=OneWay}"
+            Style="{StaticResource WorkspaceMarkdownEditorStyle}"
             Text="{x:Bind InitialMarkdown, Mode=OneTime}" />
         <Expander
             x:Name="Preview"

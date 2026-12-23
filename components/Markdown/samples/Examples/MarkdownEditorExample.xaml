@@ -5,6 +5,14 @@
     xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
     <Page.Resources>
         <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.Markdown/Themes/MarkdownEditorStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="FluentPreviewStyle" TargetType="controls:MarkdownViewer">
+                <Setter Property="Background" Value="{ThemeResource TextControlBackgroundFocused}" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                <Setter Property="FontSize" Value="{ThemeResource BodyTextBlockFontSize}" />
+            </Style>
             <ResourceDictionary x:Key="JournalMarkdownTheme">
                 <ResourceDictionary.ThemeDictionaries>
                     <ResourceDictionary x:Key="Light">
@@ -256,7 +264,9 @@
                         x:Name="Editor"
                         AutomationProperties.AutomationId="CanvasReadmeEditor"
                         AutomationProperties.Name="README editor"
-                        FontSize="16" />
+                        FontSize="{x:Bind Reader.FontSize, Mode=OneWay}"
+                        Foreground="{x:Bind Reader.Foreground, Mode=OneWay}"
+                        Style="{StaticResource WorkspaceMarkdownEditorStyle}" />
                     <TextBox
                         x:Name="SourceEditor"
                         Padding="12"
@@ -292,6 +302,7 @@
                 MaxHeight="320"
                 AutomationProperties.Name="Document preview"
                 CanToggleCodeLineNumbers="True"
+                Style="{StaticResource FluentPreviewStyle}"
                 ViewportRenderingThreshold="65536" />
         </Expander>
         <StackPanel
@@ -317,6 +328,19 @@
                 SelectionChanged="CodeFenceStyleChanged">
                 <ComboBoxItem Content="Tildes (~~~)" />
                 <ComboBoxItem Content="Backticks (```)" />
+            </ComboBox>
+            <ComboBox
+                x:Name="EditorStyle"
+                AutomationProperties.AutomationId="MarkdownEditorStyle"
+                Header="Editor style"
+                SelectedIndex="0"
+                SelectionChanged="EditorStyleChanged">
+                <ComboBoxItem Content="Workspace" Tag="{StaticResource WorkspaceMarkdownEditorStyle}" />
+                <ComboBoxItem Content="Form" Tag="{StaticResource FormMarkdownEditorStyle}" />
+                <ComboBoxItem
+                    x:Name="GitHubStyle"
+                    Content="GitHub"
+                    Tag="{StaticResource WorkspaceMarkdownEditorStyle}" />
             </ComboBox>
         </StackPanel>
         <StackPanel

@@ -75,10 +75,24 @@ public sealed partial class MarkdownPreviewExample : Page
                                                <div align="center">Field journal &amp; specimen log</div>
                                                """;
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ComboBoxItem))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
     public MarkdownPreviewExample()
     {
         this.InitializeComponent();
         this.Reader.Configuration = this.Editor.Configuration = this._configuration;
+        this.ReadingStyle.SelectionChanged += (_, _) =>
+        {
+            if (this.ReadingStyle.SelectedItem is ComboBoxItem { Tag: Style style })
+            {
+                this.Reader.Style = style;
+            }
+            else
+            {
+                this.Reader.ClearValue(StyleProperty);
+            }
+        };
+
         MarkdownSamplePreview.Connect(this.Editor, this.Preview, this.Reader);
     }
 

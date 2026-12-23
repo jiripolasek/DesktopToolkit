@@ -175,7 +175,7 @@ public sealed partial class MarkdownEditor
             {
                 Text = title.Label,
                 FontFamily = this.FontFamily,
-                FontSize = this.FontSize,
+                FontSize = this._bodyFontSize,
                 Foreground = ink,
                 FontWeight = title.Kind is null ? FontWeights.Normal : FontWeights.Medium,
                 VerticalAlignment = VerticalAlignment.Center

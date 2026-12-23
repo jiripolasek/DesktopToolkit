@@ -1,10 +1,14 @@
 # Markdown editor and viewer
 
-Open **Markdown editor** in the Desktop Toolkit Gallery and choose **Open Markdown file** from the toolbar overflow. **Contents** takes you to a heading in that file. Expand **Live preview** to see your edits and relative images. It sits beside the document in a wide window and below it in a narrow window. Open **Markdown viewer** to navigate a sample README with a table of contents bound to the same document snapshot.
+In the Desktop Toolkit Gallery, **Markdown editor > Edit a document** and its live preview use Fluent styling with 14-DIP body text. Under **Editor style**, choose **Workspace** for a steady background, **Form** for a [Markdown field](src/README.md#editor-backgrounds) that responds to focus, or **GitHub** for GitHub colors, spacing and 16-DIP text in both panes.
+
+Choose **Open Markdown file** from the toolbar overflow. **Contents** takes you to a heading in that file. Expand **Live preview** to see your edits and relative images. It sits beside the document in a wide window and below it in a narrow window. Open **Markdown viewer** to navigate a sample README with a table of contents bound to the same document snapshot.
 
 ![The editor and viewer displaying the same field notes, with a GitHub alert, a table and a code block.](docs/editor-and-viewer.png)
 
-In **Markdown viewer > Read a README**, go to **Example entry** and choose **... > Line numbers** above the sample text. Markdown Pad and the Gallery's live previews also offer this option. Try turning on line numbers in the preview while leaving them off in the editor. [Code block settings](src/README.md#editing-code-blocks)
+In **Markdown viewer > Read a README**, change **Reading style** from **GitHub** to **Fluent** for tighter spacing and a WinUI background. The separate **Markdown editor > Live preview** example starts with GitHub styling at 16 DIPs. Its **Reading style** selector updates both controls. **Compact** shows how to [override individual settings](src/README.md#customize-the-viewer). [Compare GitHub and Fluent in light and dark themes](docs/github-and-fluent.png)
+
+In the same example, go to **Example entry** and choose **... > Line numbers** above the sample text. Markdown Pad and the Gallery's live previews also offer this option. Try turning on line numbers in the preview while leaving them off in the editor. [Code block settings](src/README.md#editing-code-blocks)
 
 To try deferred saving, paste an image or drop a picture file into **Markdown editor**. The status shows **1 image to save**, **1 in memory** and the size of the stored image data. Open **Image properties** to see the original filename. Leave **Replace address** empty to keep the attachment. **Edit Markdown source** shows the planned file path under `assets/`. Undo the insertion, then use **Save a copy** in the toolbar overflow and choose a fresh folder. Only the Markdown file appears. Redo and save again. Open the saved file to check the relative image under `assets/`. The [in-memory store](samples/Examples/MarkdownImageDraft.cs) keeps the encoded bytes once per import until you replace the draft or close the sample. This includes images whose redo entry has been cleared.
 
