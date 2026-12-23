@@ -15,6 +15,10 @@ internal static class MarkdownSamplePreview
 
     internal static void Connect(MarkdownEditor editor, Expander preview, MarkdownViewer reader)
     {
+        // A collapsed preview does not inherit theme changes.
+        editor.Loaded += (_, _) => reader.RequestedTheme = editor.ActualTheme;
+        editor.ActualThemeChanged += (_, _) => reader.RequestedTheme = editor.ActualTheme;
+
         DispatcherQueueTimer? timer = null;
         var typingPause = TimeSpan.FromMilliseconds(150);
         var lastRefresh = 0L;

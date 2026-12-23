@@ -35,6 +35,7 @@ public partial class App
             new("recovery-transactions", _ => Sync(RecoveryTransactions), "recovery"),
             new("recovery-sequences", _ => Sync(RecoveryEditSequences), "recovery"),
             new("public-template", app => app.EditorTemplateContract(), "public-api"),
+            new("editor-styles", app => app.EditorSurfaceStyles(), "canvas"),
             new("public-commands", app => app.EditorCommandResults(), "public-api"),
             new("public-source", app => app.PublicSourceContracts(), "public-api"),
             new("public-configuration", _ => Sync(PublicConfigurationReplacement), "public-api"),

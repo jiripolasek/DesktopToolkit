@@ -174,6 +174,8 @@ public partial class App
             () => reader.Document == editor.Document && reader.DocumentUri == uri,
             () => "Opened preview did not use the file and its base URI.");
         await CheckPreviewInset(preview, reader);
+        await CheckFilePreviewStyle(sample, editor, reader);
+
         editor.SetCaretFromSourceOffset(source.IndexOf("Target", StringComparison.Ordinal) + 2);
         editor.Input.Text = "x";
         await WaitFor(
@@ -209,6 +211,41 @@ public partial class App
         await CheckPreviewInset(livePreview, liveReader);
         await this.PreviewRetainsUnchangedBlocks();
         Console.WriteLine("PASS FilePreviewAndNavigation");
+    }
+
+    private static async Task CheckFilePreviewStyle(Samples.MarkdownEditorExample sample, MarkdownEditor editor, MarkdownViewer reader)
+    {
+        Check(editor.Background == reader.Background && editor.Background is not null, "The preview did not match the workspace fill.");
+        var canvas = ReaderCanvas(reader);
+        var journal = Visuals<CommandBar>(sample).SelectMany(bar => bar.SecondaryCommands).OfType<AppBarToggleButton>()
+            .Single(button => AutomationProperties.GetAutomationId(button) == "MarkdownJournalTheme");
+        var toggle = (IToggleProvider)FrameworkElementAutomationPeer.CreatePeerForElement(journal)!.GetPattern(PatternInterface.Toggle);
+        var originalLink = editor.Layout!.Ink.Link;
+        Check(UsesFluent(editor) && UsesFluent(canvas), "The file editor and its preview should start with Fluent typography.");
+        foreach (var enabled in new[] { true, false })
+        {
+            toggle.Toggle();
+            await WaitFor(
+                () => journal.IsChecked == enabled && UsesFluent(editor) && UsesFluent(canvas)
+                      && editor.Layout!.Ink.Link == canvas.Layout!.Ink.Link
+                      && (editor.Layout.Ink.IsHighContrast || (editor.Layout.Ink.Link != originalLink) == enabled),
+                () => $"The Journal theme did not update both palettes while preserving Fluent typography (enabled={enabled}).");
+        }
+
+        var styles = (ComboBox)sample.FindName("EditorStyle");
+        styles.SelectedIndex = 2;
+        await CheckReadingBackground(reader, fluent: false, editor);
+        await WaitFor(
+            () => UsesGitHub(editor) && UsesGitHub(canvas) && editor.Layout!.Ink.Text == canvas.Layout!.Ink.Text,
+            () => "The GitHub preset did not reach both the editor and its open preview.");
+        styles.SelectedIndex = 0;
+        await WaitFor(() => UsesFluent(editor) && UsesFluent(canvas), () => "The Fluent preset did not return.");
+
+        static bool UsesGitHub(MarkdownEditor view) =>
+            view.Layout is { Metrics.RuleThickness: > 0, Boxes.Count: > 1 } layout && layout.Boxes[1].Layout.GetFontSize(0) == 16;
+
+        static bool UsesFluent(MarkdownEditor view) =>
+            view.Layout is { Metrics.RuleThickness: 0, Boxes.Count: > 1 } layout && layout.Boxes[1].Layout.GetFontSize(0) == 14;
     }
 
     private static async Task CheckPreviewInset(Expander preview, MarkdownViewer reader)

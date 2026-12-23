@@ -23,6 +23,7 @@ using FontWeights = Microsoft.UI.Text.FontWeights;
 namespace JPSoftworks.DesktopToolkit.Controls;
 
 /// <summary>A Win2D surface for direct editing and reading of a Markdown document.</summary>
+[TemplatePart(Name = "PART_FieldChrome", Type = typeof(Border))]
 [TemplatePart(Name = "PART_DocumentPresenter", Type = typeof(ContentPresenter))]
 [TemplatePart(Name = "PART_OverlayPresenter", Type = typeof(ContentPresenter))]
 public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
@@ -445,6 +446,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                 this.ObserveModifierKeys(null);
                 this.HideInlineHint();
                 this.SetHoveredLink(null);
+                this._pointerOver = false;
                 this._openMenus.Clear();
                 this._returnFocusAfterMenu = false;
                 this.ShowDocumentFocus(false);

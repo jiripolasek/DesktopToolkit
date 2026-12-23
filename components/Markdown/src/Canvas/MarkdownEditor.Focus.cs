@@ -18,6 +18,8 @@ public sealed partial class MarkdownEditor
 
     private readonly HashSet<DependencyObject> _openMenus = [];
     private bool _returnFocusAfterMenu;
+    private bool _hasFieldChrome;
+    private bool _pointerOver;
 
     /// <summary>Gets the editor associated with a flyout or command bar overflow.</summary>
     /// <param name="menu">The flyout or command bar associated with the editor.</param>
@@ -142,8 +144,51 @@ public sealed partial class MarkdownEditor
         this.ShowDocumentFocus(focused);
     }
 
+    private void SetFieldChrome(bool enabled)
+    {
+        if (this._hasFieldChrome == enabled)
+        {
+            return;
+        }
+
+        this._hasFieldChrome = enabled;
+        if (enabled)
+        {
+            this.PointerEntered += this.FieldPointerEntered;
+            this.PointerExited += this.FieldPointerExited;
+            this.IsEnabledChanged += this.FieldEnabledChanged;
+        }
+        else
+        {
+            this.PointerEntered -= this.FieldPointerEntered;
+            this.PointerExited -= this.FieldPointerExited;
+            this.IsEnabledChanged -= this.FieldEnabledChanged;
+            this._pointerOver = false;
+        }
+    }
+
+    private void FieldPointerEntered(object sender, PointerRoutedEventArgs args)
+    {
+        this._pointerOver = true;
+        this.UpdateDocumentFocus();
+    }
+
+    private void FieldPointerExited(object sender, PointerRoutedEventArgs args)
+    {
+        this._pointerOver = false;
+        this.UpdateDocumentFocus();
+    }
+
+    private void FieldEnabledChanged(object sender, DependencyPropertyChangedEventArgs args)
+    {
+        this.UpdateDocumentFocus();
+    }
+
     private void ShowDocumentFocus(bool focused)
     {
-        VisualStateManager.GoToState(this, focused && !this.IsViewerSurface ? "DocumentFocused" : "DocumentUnfocused", false);
+        var state = this._hasFieldChrome && !this.IsEnabled ? "DocumentDisabled" :
+            focused && !this.IsViewerSurface ? "DocumentFocused" :
+            this._hasFieldChrome && this._pointerOver ? "DocumentPointerOver" : "DocumentUnfocused";
+        VisualStateManager.GoToState(this, state, false);
     }
 }

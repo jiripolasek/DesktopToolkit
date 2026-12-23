@@ -206,11 +206,36 @@ Matches expose `SourceStart` and `SourceLength` in the searched snapshot. Slice 
 
 A custom viewer template needs a stretched `Grid` named `PART_Surface` for the document. Add a `Grid` named `PART_FindHost` above it to host the built-in Find bar.
 
-To restyle the editor, set its `Style` or `Template`. The control template hosts the editing surface in a stretched `ContentPresenter` named `PART_DocumentPresenter`. Add a second presenter named `PART_OverlayPresenter` above it to position the built-in Find bar separately. With only the document presenter, the editor overlays Find there. The default chrome uses the `DocumentFocused` and `DocumentUnfocused` visual states. Replacing the template preserves the document, selection and undo history.
-
 `MarkdownEditor` draws the document, caret, selection, images and tables on one native Win2D surface.
 
-The document surface uses the WinUI `TextControlBackgroundFocused` brush while you edit or use an editor menu. Override that brush in `MarkdownEditor.Resources` to customize the focused fill for one editor. On a host-defined flyout or a formatting command bar, set the attached `MarkdownEditor.MenuOwner` property to the editor to keep that appearance while its menu is open.
+### Editor backgrounds
+
+For a document workspace or a form field, merge the optional styles after `XamlControlsResources` in your app or page resources.
+
+```xml
+<ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.Markdown/Themes/MarkdownEditorStyles.xaml" />
+```
+
+```xml
+<controls:MarkdownEditor Style="{StaticResource WorkspaceMarkdownEditorStyle}" />
+
+<controls:MarkdownEditor
+    Height="120"
+    IsCompact="True"
+    Style="{StaticResource FormMarkdownEditorStyle}" />
+```
+
+- **Workspace** keeps the focused input brush even when focus moves to another control. Set `Background` to keep a custom document color instead.
+- **Form** uses the WinUI `TextBox` and `RichEditBox` fills and borders for idle, pointer-over, focused and disabled states. `IsCompact` is optional and lets Tab move through the form.
+- **Without either style**, the editor keeps its original behavior. It shows the host's `Background` when idle and uses `TextControlBackgroundFocused` while editing.
+
+The styles leave font size and `RenderResources` alone. Override `TextControlBackgroundFocused` in `MarkdownEditor.Resources` for a single editor. Set `MarkdownEditor.MenuOwner` on a host flyout or command bar to keep the focused appearance while its menu is open.
+
+### Editor templates
+
+The editor template hosts the editing surface in a stretched `ContentPresenter` named `PART_DocumentPresenter`. Add a second presenter named `PART_OverlayPresenter` above it to position the built-in Find bar separately. With only the document presenter, the editor overlays Find there. The default chrome uses the `DocumentFocused` and `DocumentUnfocused` visual states. The form template adds an optional `Border` named `PART_FieldChrome` to enable `DocumentPointerOver` and `DocumentDisabled`. Replacing the template preserves the document, selection and undo history.
+
+### Editing a document
 
 Click an image to reveal its corner grip and properties button. Drag the body to move the image or the corner to resize it. Double-click the image or choose **Image properties** from its context menu to edit its address, alternative text, title, width, and height. Width accepts pixels or a percentage. Leaving one dimension empty preserves the original proportions. Sizing a Markdown image writes an HTML `img` tag. **Reset image size** clears the dimensions. These commands also work in table cells.
 

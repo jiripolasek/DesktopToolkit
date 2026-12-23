@@ -7,7 +7,6 @@ using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 
 namespace JPSoftworks.DesktopToolkit.Controls.Samples;
 
@@ -78,7 +77,6 @@ public sealed partial class MarkdownPreviewExample : Page
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(ComboBoxItem))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
-    [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
     public MarkdownPreviewExample()
     {
         this.InitializeComponent();
@@ -95,29 +93,7 @@ public sealed partial class MarkdownPreviewExample : Page
             }
         };
 
-        // Keep the document color while the editor has focus.
-        var paper = new SolidColorBrush();
-        this.Editor.Background = paper;
-        this.Editor.Resources["TextControlBackgroundFocused"] = paper;
-        this.Editor.Loaded += (_, _) => UpdateTheme();
-        this.Editor.ActualThemeChanged += (_, _) => UpdateTheme();
-        this.Reader.RegisterPropertyChangedCallback(BackgroundProperty, (sender, _) => UpdatePaper((MarkdownViewer)sender));
         MarkdownSamplePreview.Connect(this.Editor, this.Preview, this.Reader);
-
-        void UpdateTheme()
-        {
-            // A collapsed preview does not inherit theme changes.
-            this.Reader.RequestedTheme = this.Editor.ActualTheme;
-            UpdatePaper(this.Reader);
-        }
-
-        void UpdatePaper(MarkdownViewer reader)
-        {
-            if (reader.Background is SolidColorBrush brush)
-            {
-                paper.Color = brush.Color;
-            }
-        }
     }
 
     internal static MarkdownBlockExtension[] SampleBlocks()

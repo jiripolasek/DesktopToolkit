@@ -43,6 +43,7 @@ public sealed partial class MarkdownEditor
     }
 
     /// <inheritdoc />
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Border))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(ContentPresenter))]
     protected override void OnApplyTemplate()
     {
@@ -62,6 +63,7 @@ public sealed partial class MarkdownEditor
         }
 
         base.OnApplyTemplate();
+        this.SetFieldChrome(!this.IsViewerSurface && this.GetTemplateChild("PART_FieldChrome") is Border);
         this._documentPresenter = this.GetTemplateChild("PART_DocumentPresenter") as ContentPresenter;
         this._overlayPresenter = this.GetTemplateChild("PART_OverlayPresenter") as ContentPresenter;
         if (this._documentPresenter is not null)
