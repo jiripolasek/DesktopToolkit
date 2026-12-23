@@ -98,6 +98,44 @@ public partial class App
             () => "Restoring defaults did not scale the bullet and text with the body font.");
     }
 
+    private async Task MixedListLayout()
+    {
+        const string text = "- Parent\n  1. Number\n  2. Next\n- Tasks\n  - [x] Child\n\n"
+                            + "<table><tr><td><ul><li>Outer<ol><li>Inner</li></ol></li></ul></td></tr></table>";
+        var viewer = new MarkdownViewer { Text = text, Width = 480 };
+        this._window.Content = viewer;
+        var reader = await WaitForReader(viewer);
+        MarkdownCanvasLayout.Box Box(string text) => reader.Layout!.Boxes.Single(b => b.Part.Text == text);
+
+        foreach (var size in new[] { 16, 20, 32 })
+        {
+            viewer.FontSize = size;
+            await WaitFor(
+                () => reader.Layout?.Boxes.Count > 0 && Box("Parent").Layout.GetFontSize(0) == size,
+                () => "The list did not pick up the new font size.");
+            CheckChild("Parent", "Number");
+            CheckChild("Tasks", "Child");
+            CheckChild("Outer", "Inner");
+        }
+
+        viewer.RenderResources = new() { ["ListIndent"] = 24d, ["List1BulletSymbol"] = ">>>" };
+        await WaitFor(() => reader.Layout?.Boxes.Count > 0 && Box("Parent").Marker.Symbol == ">>>",
+            () => "The custom bullet was not applied.");
+        CheckChild("Parent", "Number");
+        CheckChild("Tasks", "Child");
+        CheckChild("Outer", "Inner");
+
+        void CheckChild(string parent, string child)
+        {
+            var outer = Box(parent);
+            var inner = Box(child);
+            var indent = reader.Layout!.Metrics.ListIndent;
+            Check(
+                inner.Marker.Left > outer.Marker.Left && inner.Origin.X >= outer.Origin.X + indent - .01,
+                $"{child} at {inner.Marker.Left}/{inner.Origin.X} lost its indent below {parent} at {outer.Marker.Left}/{outer.Origin.X}.");
+        }
+    }
+
     private async Task ViewerLevelStyles()
     {
         const string source = "# Title\n\nIntro\n\n## Changes\n\n- First\n\n  Continued\n  - Second\n    - Third\n\n"

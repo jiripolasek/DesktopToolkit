@@ -562,7 +562,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
             OpenQuotes(part.Block, i);
             var quoteDepth = Math.Max(quotes.Count, quote ? 1 : 0);
             var levels = Math.Max(0, part.Depth - quoteDepth - (part.Kind == CanvasParagraphKind.List ? 1 : 0));
-            var leadingIndent = levels * this._metrics.ListIndent + (quoteDepth - (quote ? 1 : 0)) * quotedInset;
+            var leadingIndent = this.ListIndent(part, levels) + (quoteDepth - (quote ? 1 : 0)) * quotedInset;
             var trailingIndent = quoteDepth * this._metrics.QuoteInset;
             var indent = Math.Min(available / 3, leadingIndent);
             var left = this.ContentLeft + indent;
@@ -678,7 +678,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
             }
 
             var inset = part.Kind is CanvasParagraphKind.Code or CanvasParagraphKind.Source ? this._metrics.CodePadding : default;
-            var leading = quote ? quotedInset : this.MarkerInset(part);
+            var leading = quote ? quotedInset : this.ListMarker(part).Text;
             var shapeWidth = Math.Max(1, width - leading - (float)(inset.Left + inset.Right));
             var gutter = this.CodeGutterWidth(part, shapeWidth);
             shapeWidth -= gutter;
@@ -1024,24 +1024,63 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         return previous is { Heading: > 0, Cell: null } ? this._metrics.Headings[previous.Heading].GapAfter : this._metrics.ParagraphGap;
     }
 
-    private float MarkerInset(CanvasParagraph part)
+    private float ListIndent(CanvasParagraph part, int levels)
+    {
+        var indent = levels * this._metrics.ListIndent;
+        if (levels == 0 || part.Kind != CanvasParagraphKind.List)
+        {
+            return indent;
+        }
+
+        // Keep both the marker and its text indented when a child uses a narrower marker.
+        (float Left, float Text)? child = null;
+        for (var block = part.HtmlItem ?? part.Block; block is not null && levels > 0; block = block.Parent)
+        {
+            if (!block.IsItem)
+            {
+                continue;
+            }
+
+            var marker = this.ListMarker(block.Document.Parts[block.First]);
+            if (child is { } nested)
+            {
+                indent += Math.Max(0, Math.Max(marker.Left - nested.Left, marker.Text - nested.Text));
+                levels--;
+            }
+
+            child = marker;
+        }
+
+        return indent;
+    }
+
+    private (float Left, float Text) ListMarker(CanvasParagraph part)
     {
         if (part.IsSummary)
         {
-            return DisclosureIndent;
+            return (0, DisclosureIndent);
         }
 
         if (part.Kind is not (CanvasParagraphKind.List or CanvasParagraphKind.Footnote))
         {
-            return 0;
+            return default;
+        }
+
+        if (part.Marker.Length == 0 && (part.HtmlItem ?? part.Block?.Parent) is { IsItem: true } item)
+        {
+            // Continuation paragraphs use the first line's marker width.
+            part = item.Document.Parts[item.First];
         }
 
         if (this.Bullet(part) is { } bullet)
         {
-            return this._metrics.BulletIndent + bullet.Gutter;
+            return (this._metrics.BulletIndent, this._metrics.BulletIndent + bullet.Gutter);
         }
 
-        return Math.Max(part.TaskOffset >= 0 ? this._metrics.TaskSize + 6 : 18, part.Marker.Length * this._size * .57f + 5);
+        var width = part.Marker.Length * this._size * .57f;
+        return (0, part.Cell is null
+            ? Math.Max(part.TaskOffset >= 0 ? this._metrics.TaskSize + 6 : 18, width + 5)
+            : Math.Max(this._metrics.ListIndent + 2, width + 4));
     }
 
     private (string Symbol, float Gutter, Color Foreground)? Bullet(CanvasParagraph part)
@@ -1052,12 +1091,6 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         }
 
         var marker = part.Marker;
-        if (marker.Length == 0 && (part.HtmlItem ?? part.Block?.Parent) is { IsItem: true } item)
-        {
-            // Align continuation paragraphs with the first line of the item.
-            marker = item.Document.Parts[item.First].Marker;
-        }
-
         if (marker is not ("\u2022" or "\u25E6" or "\u25AA"))
         {
             return null;
@@ -1471,10 +1504,6 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         }
 
         var inset = hasInlineCode ? this._metrics.InlineCode.Insets : default;
-        if (inset.Left + inset.Right > 0)
-        {
-            this.ReserveInlineCodeSpace(p, layout);
-        }
 
         // Quotes use the body line height. Inline code may need extra room above or below the baseline.
         var quoted = p.Kind is CanvasParagraphKind.Quote or CanvasParagraphKind.Alert;
@@ -1483,7 +1512,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
             p.Heading > 0 ? heading.LineHeight :
             quoted || this._metrics.HasBodyLineHeight ? this._metrics.BodyLineHeight : 0;
         var padded = inset.Top + inset.Bottom > 0;
-        if ((padded || (lineHeight > 0 || !code && scale != 1) && pictures.Count == 0)
+        if (pictures.Count == 0 && (padded || lineHeight > 0 || !code && scale != 1)
             && layout.GetLineMetrics() is { Length: > 0 } lines)
         {
             var ascent = lines.Max(line => line.Baseline);
@@ -1554,9 +1583,21 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
 
         try
         {
+            // A table cell only accepts an icon if it preserves the measured line breaks.
+            var padCode = inset.Left + inset.Right > 0;
+            if (padCode && p.TableRoot is not null)
+            {
+                this.ReserveInlineCodeSpace(p, layout);
+            }
+
             var linkCharacters = measureLinks
                                  ?? (linkWindow is { } window ? LinkCharactersIn(previousLayout ?? layout, window, p.Length) : default);
             var iconSpacing = this.AddLinkIconSpacing(p, layout, linkCharacters);
+            if (padCode && p.TableRoot is null)
+            {
+                this.ReserveInlineCodeSpace(p, layout);
+            }
+
             var glyphs = measureLinks is null ? this.PlaceLinkGlyphs(layout, iconSpacing) : [];
             return new(
                 layout, pictures, hasScripts ? CreateScriptLayers(p, layout, format.FontSize) : null,

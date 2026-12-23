@@ -53,18 +53,39 @@ internal sealed partial class MarkdownCanvasLayout
         }
 
         var edges = new List<(int Start, int Length, float Leading, float Trailing)>();
-        Apply(spans);
-        if (layout.LineCount < 2)
+        var size = layout.RequestedSize;
+        var padding = inset.Left + inset.Right;
+        if (layout.WordWrapping == CanvasWordWrapping.NoWrap
+            || layout.LineCount == 1 && layout.LayoutBounds.Width + spans.Count * padding <= size.Width)
         {
+            Apply(spans);
             return;
         }
 
-        // Decorating a continuation can move a wrap. Bound the work for very long unbroken text.
+        // Measure with room for both edges so long spans wrap correctly on every line in one pass.
+        layout.RequestedSize = new(Math.Max(1, size.Width - padding), size.Height);
+        var lines = layout.GetLineMetrics();
+        layout.RequestedSize = size;
+        var current = Split(lines);
+        Apply(current);
+
+        // Surrounding prose can wrap differently once it gets the full width back.
         const int maxPasses = 4;
-        var current = spans;
-        for (var pass = 1; pass <= maxPasses; pass++)
+        for (var pass = 1; pass < maxPasses; pass++)
         {
-            var lines = layout.GetLineMetrics();
+            var fragments = Split(layout.GetLineMetrics());
+            if (fragments.SequenceEqual(current))
+            {
+                return;
+            }
+
+            SetEdges(-1);
+            current = fragments;
+            Apply(current);
+        }
+
+        List<(int Start, int End)> Split(CanvasLineMetrics[] lines)
+        {
             var fragments = new List<(int Start, int End)>();
             var line = 0;
             var lineEnd = lines[0].CharacterCount;
@@ -85,18 +106,7 @@ internal sealed partial class MarkdownCanvasLayout
                 fragments.Add((first, end));
             }
 
-            if (fragments.SequenceEqual(current))
-            {
-                return;
-            }
-
-            foreach (var edge in edges)
-            {
-                layout.SetCharacterSpacing(edge.Start, edge.Length, 0, 0, 0);
-            }
-
-            current = pass == maxPasses ? spans : fragments;
-            Apply(current);
+            return fragments;
         }
 
         void AddEdges(int start, int end)
@@ -119,9 +129,18 @@ internal sealed partial class MarkdownCanvasLayout
                 AddEdges(start, end);
             }
 
+            SetEdges(1);
+        }
+
+        void SetEdges(int direction)
+        {
+            // A link icon may already occupy part of the same cluster.
             foreach (var edge in edges)
             {
-                layout.SetCharacterSpacing(edge.Start, edge.Length, edge.Leading, edge.Trailing, 0);
+                layout.SetCharacterSpacing(
+                    edge.Start, edge.Length,
+                    layout.GetLeadingCharacterSpacing(edge.Start) + direction * edge.Leading,
+                    layout.GetTrailingCharacterSpacing(edge.Start) + direction * edge.Trailing, 0);
             }
         }
 

@@ -11,6 +11,68 @@ namespace JPSoftworks.DesktopToolkit.Controls.MarkdownControlTests;
 
 public partial class App
 {
+    private async Task InlineCodeImages()
+    {
+        var viewer = new MarkdownViewer
+        {
+            Text = "Use `x` <img src='ms-appx:///Assets/StoreLogo.png' width='96' height='80'> here.  \none  \ntwo  \nthree  \nfour",
+            Width = 400,
+            RenderResources = new FluentMarkdownResources(),
+        };
+        this._window.Content = viewer;
+        var reader = await WaitForReader(viewer);
+        var layout = reader.Layout!;
+        Check(
+            layout.Metrics.InlineCode.Padding == new Thickness(4, 1, 4, 1) && layout.Metrics.InlineCode.CornerRadius == new CornerRadius(4)
+            && layout.Metrics.CodeRadius == 8,
+            "The Fluent inline code padding or corner radii were not resolved.");
+        var box = layout.Boxes.Single();
+        var lines = box.Layout.GetLineMetrics();
+        Check(
+            lines.Length == 5 && lines[0].Height >= 80 && lines.Skip(1).All(line => line.Height < 32)
+            && box.InlineCode is [var code] && code.Top >= 0 && code.Bottom <= lines[0].Height + .01,
+            $"Inline code with an image produced line heights {string.Join(", ", lines.Select(line => line.Height))}.");
+    }
+
+    private async Task InlineCodeWrapping()
+    {
+        var identifier = new string('a', 180);
+        foreach (var (text, width, padding) in new[] { (identifier, 117, 8), ("a bc def ghijk lmnopq rstuvw", 85, 9) })
+        {
+            var viewer = new MarkdownViewer
+            {
+                Text = $"`{text}`\n\n[`{text}`](https://example.org)",
+                FontSize = 14,
+                Width = width,
+                RenderResources = new() { ["InlineCodePadding"] = new Thickness(padding, 0, padding, 0) },
+                Configuration = new MarkdownConfiguration
+                {
+                    LinkIcons = new Dictionary<string, MarkdownLinkIcon> { ["https:"] = new("\uE8A7") },
+                },
+            };
+            this._window.Content = viewer;
+            var reader = await WaitForReader(viewer);
+            var boxes = reader.Layout!.Boxes;
+            Check(boxes.Count == 2 && boxes[1].LinkGlyphs.Length == 1, "The linked code lost its icon.");
+            foreach (var box in boxes)
+            {
+                var lines = box.Layout.GetLineMetrics();
+                Check(lines.Length > 1 && box.InlineCode?.Count == lines.Length, "Expected one decoration per wrapped line.");
+                var start = 0;
+                foreach (var line in lines)
+                {
+                    var end = start + line.CharacterCount;
+                    var icon = start == 0 && box == boxes[1] ? box.LinkGlyphs[0].SlotBounds.Width : 0;
+                    Check(
+                        Math.Abs(box.Layout.GetLeadingCharacterSpacing(start) - padding - icon) < .01
+                        && box.Layout.GetTrailingCharacterSpacing(end - 1) == padding,
+                        $"Code fragment {start}..{end} lost its padding at width {width}.");
+                    start = end;
+                }
+            }
+        }
+    }
+
     private async Task InlineCodeLayout()
     {
         var theme = new ResourceDictionary

@@ -243,17 +243,17 @@ internal sealed partial class MarkdownCanvasLayout
 
     private float CellIndent(CanvasParagraph part, float inner = float.PositiveInfinity)
     {
-        if (this.Bullet(part) is { } bullet)
+        if (part.Kind == CanvasParagraphKind.List)
         {
-            var inset = Math.Max(0, part.CellIndent - 1) * this._metrics.ListIndent + this._metrics.BulletIndent;
+            var marker = this.ListMarker(part);
+            var indent = this.ListIndent(part, Math.Max(0, part.CellIndent - 1)) + marker.Text;
             // Shrink the leading indent before taking space from the marker.
-            return Math.Min(inner - 1, bullet.Gutter + Math.Min(inset, Math.Max(0, inner / 3 - bullet.Gutter)));
+            return Math.Min(inner - 1, Math.Min(indent, Math.Max(inner / 3, marker.Text - marker.Left)));
         }
 
-        var indent = part.CellIndent * this._metrics.ListIndent
-                     + (part.IsSummary ? DisclosureIndent :
-                         part.Marker.Length > 0 ? Math.Max(2, part.Marker.Length * this._size * .57f + 4 - this._metrics.ListIndent) : 0);
-        return Math.Min(inner / 3, indent);
+        var extra = part.IsSummary ? DisclosureIndent :
+            part.Marker.Length > 0 ? Math.Max(2, part.Marker.Length * this._size * .57f + 4 - this._metrics.ListIndent) : 0;
+        return Math.Min(inner / 3, part.CellIndent * this._metrics.ListIndent + extra);
     }
 
     private void PlaceTable(TableLayout grid, float x, float y, Action<CanvasParagraph, float, Vector2, Rect> add)
