@@ -91,10 +91,11 @@ public sealed partial class MarkdownConfiguration
     }
 }
 
-internal sealed class MarkdownMathInline(string source, string expression, bool display) : LiteralInline(source)
+internal sealed class MarkdownMathInline(string source, string expression, bool display, int delimiterLength) : LiteralInline(source)
 {
     internal string Expression => expression;
     internal bool Display => display;
+    internal int DelimiterLength => delimiterLength;
 }
 
 internal sealed class MarkdownMathParser : InlineParser
@@ -144,7 +145,10 @@ internal sealed class MarkdownMathParser : InlineParser
         var closing = display ? "$$" : quoted ? "`$" : "$";
         for (var i = length; i < text.Length && text[i] is not ('\r' or '\n'); i++)
         {
-            if (text[i] == '\\' && i + 1 < text.Length && text[i + 1] is not ('\n' or '\r'))
+            // A partial command at the end of an edited equation must not escape its existing delimiter.
+            if (text[i] == '\\' && i + 1 < text.Length && text[i + 1] is not ('\n' or '\r')
+                && !(processor.Context is MarkdownReadContext { MathEnd: >= 0 } context
+                    && processor.GetSourcePosition(slice.Start + i + 1) == context.MathEnd))
             {
                 i++;
                 continue;
@@ -166,13 +170,13 @@ internal sealed class MarkdownMathParser : InlineParser
             var body = text[length..i].Trim();
             var remaining = display ? text[end..].TrimStart(" \t") : default;
             if (body.IsEmpty || next == '$' || char.IsLetterOrDigit(next)
-                || (!display && char.IsWhiteSpace(text[i - 1]))
+                || (!display && !quoted && char.IsWhiteSpace(text[i - 1]))
                 || (!remaining.IsEmpty && remaining[0] is not ('\r' or '\n')))
             {
                 return false;
             }
 
-            var inline = new MarkdownMathInline(text[..end].ToString(), body.ToString(), display)
+            var inline = new MarkdownMathInline(text[..end].ToString(), body.ToString(), display, length)
             {
                 Span = new(processor.GetSourcePosition(slice.Start, out var line, out var column),
                     processor.GetSourcePosition(slice.Start + end - 1)),

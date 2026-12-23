@@ -15,18 +15,22 @@ using Markdig.Syntax.Inlines;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
-internal sealed class MarkdownReadContext(IMarkdownEmojiProvider? provider, IReadOnlyDictionary<string, MarkdownInlineToken>? tokens)
+internal sealed class MarkdownReadContext(
+    IMarkdownEmojiProvider? provider, IReadOnlyDictionary<string, MarkdownInlineToken>? tokens, int mathEnd = -1)
     : MarkdownParserContext
 {
     internal IMarkdownEmojiProvider? Provider { get; } = provider;
 
     internal IReadOnlyDictionary<string, MarkdownInlineToken>? Tokens { get; } = tokens;
 
+    internal int MathEnd { get; } = mathEnd;
+
     internal HashSet<int>? Incomplete { get; set; }
 
-    internal static MarkdownReadContext? For(IMarkdownEmojiProvider? provider, IReadOnlyDictionary<string, MarkdownInlineToken>? tokens)
+    internal static MarkdownReadContext? For(
+        IMarkdownEmojiProvider? provider, IReadOnlyDictionary<string, MarkdownInlineToken>? tokens, int mathEnd = -1)
     {
-        return provider is null && tokens is not { Count: > 0 } ? null : new(provider, tokens);
+        return provider is null && tokens is not { Count: > 0 } && mathEnd < 0 ? null : new(provider, tokens, mathEnd);
     }
 }
 
@@ -333,19 +337,20 @@ internal static class MarkdownSyntax
         IMarkdownEmojiProvider? emojiProvider = null,
         MarkdownExtensionRegistry? registry = null,
         Action<Exception>? failed = null,
-        bool math = false)
+        bool math = false,
+        int mathEnd = -1)
     {
         MarkdownDocument Read(MarkdownFeatures dialect)
         {
             if (registry is { Grammar.Length: > 0 }
-                && ParseWithGrammar(source, registry.Pipeline(dialect), new(emojiProvider, registry.Tokens)) is { } parsed)
+                && ParseWithGrammar(source, registry.Pipeline(dialect), new(emojiProvider, registry.Tokens, mathEnd)) is { } parsed)
             {
                 return parsed;
             }
 
             var tokens = registry?.Tokens;
             var fallback = PipelineFor(dialect, tokens: tokens is { Count: > 0 }, math: math || registry?.MathRenderer is not null);
-            return Markdown.Parse(source, fallback, MarkdownReadContext.For(emojiProvider, tokens));
+            return Markdown.Parse(source, fallback, MarkdownReadContext.For(emojiProvider, tokens, mathEnd));
         }
 
         try

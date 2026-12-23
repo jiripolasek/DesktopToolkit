@@ -70,7 +70,8 @@ public sealed partial class MarkdownDocumentSnapshot
         MarkdownFeatures features,
         IMarkdownEmojiProvider? emojiProvider = null,
         MarkdownExtensionRegistry? registry = null,
-        object? editGroup = null)
+        object? editGroup = null,
+        int mathEnd = -1)
     {
         this.Text = text;
         this.ReadFeatures = features;
@@ -80,7 +81,7 @@ public sealed partial class MarkdownDocumentSnapshot
         this.ReadEmojiProvider = emojiProvider is null ? null : new EmojiReader(emojiProvider);
         this._resources = new(() => MarkdownResourceDiscovery.Read(this));
         this._tree = new(() => MarkdownSyntax.Parse(
-            text, features, this.ReadEmojiProvider, registry, error => this.ParseError = error.GetType().Name));
+            text, features, this.ReadEmojiProvider, registry, error => this.ParseError = error.GetType().Name, mathEnd: mathEnd));
         if (registry is { Entries.Count: > 0 })
         {
             this._hasExtensions = new(() =>
@@ -227,10 +228,10 @@ public sealed partial class MarkdownDocumentSnapshot
         return Parse(text, configuration.ReadFeatures, configuration.EmojiProvider, configuration.Registry);
     }
 
-    internal MarkdownDocumentSnapshot WithText(string source, bool edit = false)
+    internal MarkdownDocumentSnapshot WithText(string source, bool edit = false, int mathEnd = -1)
     {
         return edit && this.EditGroup is not null
-            ? new(source, this.ReadFeatures, this.EmojiProvider, this.Registry, this.EditGroup)
+            ? new(source, this.ReadFeatures, this.EmojiProvider, this.Registry, this.EditGroup, mathEnd)
             : Parse(source, this.ReadFeatures, this.EmojiProvider, this.Registry);
     }
 

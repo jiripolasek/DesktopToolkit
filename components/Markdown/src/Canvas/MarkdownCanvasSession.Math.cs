@@ -276,9 +276,18 @@ internal sealed partial class MarkdownCanvasSession
         return result.ToString();
     }
 
+    private const string EscapedBar = @"\\\|";
+
+    private readonly record struct EquationEscape(int Position, bool Bar)
+    {
+        internal string Prose => this.Bar ? EscapedBar : @"\";
+        internal string Latex => this.Bar ? MarkdownTable.DoubleBar : string.Empty;
+        internal int Removed => this.Prose.Length - this.Latex.Length;
+    }
+
     // Wait for a complete equation before removing any Markdown escapes from its body.
     private MarkdownCanvasDocument CompleteEquations(MarkdownCanvasDocument next, int offset, ref int caret,
-        ref ImmutableList<int> escapes, out ImmutableList<int>? closingEscapes)
+        ref ImmutableList<int> escapes, out ImmutableList<EquationEscape>? closingEscapes)
     {
         closingEscapes = null;
         var end = caret;
@@ -290,7 +299,7 @@ internal sealed partial class MarkdownCanvasSession
 
         var source = new StringBuilder(next.Source.Length);
         var remaining = ImmutableList.CreateBuilder<int>();
-        var closing = ImmutableList.CreateBuilder<int>();
+        var closing = ImmutableList.CreateBuilder<EquationEscape>();
         var copied = 0;
         var span = 0;
         var removed = 0;
@@ -314,26 +323,31 @@ internal sealed partial class MarkdownCanvasSession
                 continue;
             }
 
+            source.Append(next.Source, copied, position - copied);
+            // In prose each pair of literal backslashes takes four source characters.
+            var bar = spans[span].PipeCell && next.Source.AsSpan(position).StartsWith(EscapedBar, StringComparison.Ordinal)
+                && (position - next.Source.AsSpan(0, position).TrimEnd('\\').Length) % 4 == 0;
+            var escape = new EquationEscape(source.Length, bar);
             if (spans[span].To == end)
             {
-                closing.Add(position - removed);
+                closing.Add(escape);
             }
 
-            source.Append(next.Source, copied, position - copied);
-            copied = position + 1;
-            removed++;
+            source.Append(escape.Latex);
+            copied = position + escape.Prose.Length;
+            removed += escape.Removed;
             if (position < offset)
             {
-                beforeStart++;
+                beforeStart += escape.Removed;
             }
 
             if (position < end)
             {
-                beforeCaret++;
+                beforeCaret += escape.Removed;
             }
         }
 
-        if (removed == 0)
+        if (copied == 0)
         {
             return next;
         }
@@ -357,36 +371,37 @@ internal sealed partial class MarkdownCanvasSession
         escapes = null;
         var end = offset;
         if (this._undo.Count == 0 || this._undo[^1] is not { ClosingEscapes: { } closing } last
-            || last.After != this.Selection || !part.Runs.Any(r => r.Math is not null && r.To == end && r.From <= closing[0])
-            || EquationSpans(next, offset, offset).Any(s => s.From <= closing[0]))
+            || last.After != this.Selection || !part.Runs.Any(r => r.Math is not null && r.To == end && r.From <= closing[0].Position)
+            || EquationSpans(next, offset, offset).Any(s => s.From <= closing[0].Position))
         {
             return next;
         }
 
-        escapes = this.MoveEscapes(offset, caret - offset + closing.Count, []);
-        var source = new StringBuilder(next.Source.Length + closing.Count);
+        var delta = closing.Sum(escape => escape.Removed);
+        escapes = this.MoveEscapes(offset, caret - offset + delta, []);
+        var source = new StringBuilder(next.Source.Length + delta);
         var copied = 0;
-        foreach (var position in closing)
+        foreach (var escape in closing)
         {
-            source.Append(next.Source, copied, position - copied);
+            source.Append(next.Source, copied, escape.Position - copied);
             escapes = AddEscape(escapes, source.Length);
-            source.Append('\\');
-            copied = position;
+            source.Append(escape.Prose);
+            copied = escape.Position + escape.Latex.Length;
         }
 
-        offset += closing.Count;
-        caret += closing.Count;
+        offset += delta;
+        caret += delta;
         return this.Project(source.Append(next.Source.AsSpan(copied)).ToString());
     }
 
-    private static IEnumerable<(int From, int To)> EquationSpans(MarkdownCanvasDocument document, int start, int end)
+    private static IEnumerable<(int From, int To, bool PipeCell)> EquationSpans(MarkdownCanvasDocument document, int start, int end)
     {
         foreach (var part in document.Parts)
         {
             if (part.Block?.Syntax is ExtensionLeaf { Extension.Id: "math-display" } block
                 && block.Extension.Syntax.Marker == "$$" && block.ClosingStart + 2 >= start && block.Span.Start <= end)
             {
-                yield return (block.Span.Start, block.ClosingStart + 2);
+                yield return (block.Span.Start, block.ClosingStart + 2, false);
             }
 
             if (part.HasMath)
@@ -395,7 +410,7 @@ internal sealed partial class MarkdownCanvasSession
                 {
                     if (run.Math is not null && run.From <= end && run.To >= start)
                     {
-                        yield return (run.From, run.To);
+                        yield return (run.From, run.To, part.Table?.Syntax is not null);
                     }
                 }
             }

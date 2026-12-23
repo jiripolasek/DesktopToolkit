@@ -104,10 +104,10 @@ internal sealed partial class MarkdownCanvasSession
         };
     }
 
-    private MarkdownCanvasDocument Project(string source, MarkdownDetailsState? state = null)
+    private MarkdownCanvasDocument Project(string source, MarkdownDetailsState? state = null, int mathEnd = -1)
     {
         return MarkdownCanvasDocument.Build(
-            this.Document.Snapshot.WithText(source, edit: true), this.Document.Editing, this.Recovery,
+            this.Document.Snapshot.WithText(source, edit: true, mathEnd: mathEnd), this.Document.Editing, this.Recovery,
             detailsState: state ?? this.Document.DetailsState.ForEdit(this.Document.Source, source),
             showFrontMatter: this.Document.ShowFrontMatter);
     }
@@ -815,8 +815,11 @@ internal sealed partial class MarkdownCanvasSession
                                value, doc.Snapshot.ReadFeatures, doc.Snapshot.EmojiProvider, markdownCell: !part.IsHtml,
                                math: doc.Snapshot.Registry?.MathRenderer is not null)
                            : null);
-        var equation = !markdown && !this._wholeDocument && part.HasMath
-            && part.Runs.Any(r => r.Math is not null && at > r.From && at + before.End - before.Start < r.To);
+        var editEnd = at + (before.End - before.Start);
+        var formula = !markdown && !this._wholeDocument && part.HasMath
+            ? part.Runs.FirstOrDefault(r => r.Math is not null && at > r.From && editEnd < r.To)
+            : null;
+        var equation = formula is not null;
         string inserted;
         if (startsBullet)
         {
@@ -828,7 +831,8 @@ internal sealed partial class MarkdownCanvasSession
             var writeCode = asCode == true && !this.InlineState().Active.HasFlag(MarkdownStyle.Code);
             inserted = writeCode
                 ? WriteCode(value, part)
-                : this.Encode(value, markdown || equation, part, doc.Newline, cellHtml, literalPaste, part.Text.AsSpan(0, local).Trim().IsEmpty);
+                : this.Encode(value, markdown || equation, part, doc.Newline, cellHtml, literalPaste,
+                    part.Text.AsSpan(0, local).Trim().IsEmpty, formula is null ? default : doc.Source.AsSpan(formula.From, at - formula.From));
             if (before.Empty && this.NeedsListMarkerSpace(part, at, value, typed))
             {
                 inserted = " " + inserted;
@@ -1124,7 +1128,9 @@ internal sealed partial class MarkdownCanvasSession
               && value.Contains(' ')
                 ? this.TryTypedListMarker(next, offset + (before.Empty ? part.Prefix.Length : 0), ref caretSource)
                 : null;
-        updated ??= this.Project(next);
+        var mathEnd = formula?.Math is { } math && editEnd == formula.To - math.DelimiterLength
+            && caretSource > 0 && next[caretSource - 1] == '\\' ? caretSource : -1;
+        updated ??= this.Project(next, mathEnd: mathEnd);
         if (typed && this.FormattingPolicy.BlockFormats != MarkdownBlockFormatOptions.All)
         {
             updated = this.ProtectTypedBlock(part, updated, ref caretSource, ref mapped);
@@ -1207,7 +1213,7 @@ internal sealed partial class MarkdownCanvasSession
         }
 
         ImmutableList<int>? escapes = null;
-        ImmutableList<int>? closingEscapes = null;
+        ImmutableList<EquationEscape>? closingEscapes = null;
         var followsMath = before.Empty && part.HasMath && inserted.Length > 0;
         var directEdit = (mathInput || followsMath) && updated.Source == next && caretSource == offset + inserted.Length
             && next.AsSpan(offset).StartsWith(inserted, StringComparison.Ordinal);
@@ -1240,7 +1246,7 @@ internal sealed partial class MarkdownCanvasSession
         if (record)
         {
             this.Record(doc.Source, updated.Source, before, after, joinTyping, separator, keepSelectAll: false,
-                proseEscapes: escapes, closingEscapes: closingEscapes);
+                proseEscapes: escapes, closingEscapes: closingEscapes, mathEnd: mathEnd);
         }
 
         this.Document = updated;
@@ -1344,12 +1350,13 @@ internal sealed partial class MarkdownCanvasSession
         string newline,
         string? cellHtml = null,
         bool literalPaste = false,
-        bool atLineStart = false)
+        bool atLineStart = false,
+        ReadOnlySpan<char> equationPrefix = default)
     {
         if (part.Table?.Syntax is not null)
         {
             var content = markup ? value : this.EscapeProse(value, literalPaste);
-            return MarkdownTable.EscapePipes(content.ReplaceLineEndings(this.InlineBreak));
+            return MarkdownTable.EscapePipes(content.ReplaceLineEndings(this.InlineBreak), equationPrefix);
         }
 
         if (part.IsHtml)
@@ -1772,7 +1779,8 @@ internal sealed partial class MarkdownCanvasSession
         int? blockStart = null)
     {
         var current = this.Document.Snapshot;
-        this.Document = this.Project(source, restoreState ? selectionState : null);
+        this.Document = this.Project(source, restoreState ? selectionState : null,
+            mathEnd: this._undo.Count == 0 ? -1 : this._undo[^1].MathEnd);
         if (originalMode is { } mode
             && (originalRegistry != current.Registry
                 || originalVisibility != this.Document.ShowFrontMatter
@@ -1817,7 +1825,8 @@ internal sealed partial class MarkdownCanvasSession
         bool keepSelectAll = true,
         int? afterBlock = null,
         ImmutableList<int>? proseEscapes = null,
-        ImmutableList<int>? closingEscapes = null)
+        ImmutableList<EquationEscape>? closingEscapes = null,
+        int mathEnd = -1)
     {
         var left = before.AsSpan().CommonPrefixLength(after);
         var limit = Math.Min(before.Length, after.Length) - left;
@@ -1838,7 +1847,7 @@ internal sealed partial class MarkdownCanvasSession
             whole && keepSelectAll, this.Document.Snapshot.ReadFeatures, this.Document.Snapshot.EmojiProvider,
             this.Document.Snapshot.Registry, this.Document.ShowFrontMatter, this.Document.DetailsState,
             afterDetails ?? this.Document.DetailsState.ForEdit(before, after), listSeparator, indentedItems,
-            this.SelectedBlock?.Preview?.Block.SourceStart, afterBlock, proseEscapes, closingEscapes);
+            this.SelectedBlock?.Preview?.Block.SourceStart, afterBlock, proseEscapes, closingEscapes, mathEnd);
         if (typing
             && this._typing
             && this._undo.Count > 0
@@ -1856,7 +1865,8 @@ internal sealed partial class MarkdownCanvasSession
                     AfterSelectAll = edit.AfterSelectAll,
                     AfterDetails = edit.AfterDetails,
                     ProseEscapes = edit.ProseEscapes,
-                    ClosingEscapes = edit.ClosingEscapes
+                    ClosingEscapes = edit.ClosingEscapes,
+                    MathEnd = edit.MathEnd
                 });
         }
         else
@@ -1891,5 +1901,6 @@ internal sealed partial class MarkdownCanvasSession
         int? BeforeBlock = null,
         int? AfterBlock = null,
         ImmutableList<int>? ProseEscapes = null,
-        ImmutableList<int>? ClosingEscapes = null);
+        ImmutableList<EquationEscape>? ClosingEscapes = null,
+        int MathEnd = -1);
 }

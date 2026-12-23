@@ -98,6 +98,39 @@ public partial class App
             }
         }
 
+        foreach (var source in new[] { "$x+y$", "$`x+y`$", "$$x+y$$", "**$x+y$**", "| A | B |\n| --- | --- |\n| $x+y$ | text |" })
+        {
+            var at = source.IndexOf("x+y", StringComparison.Ordinal) + 3;
+            foreach (var command in new[] { @"\alpha", @"\\", @"\\\beta", @"\$" })
+            {
+                editor.LoadSource(source);
+                editor.SetCaretFromSourceOffset(at);
+                for (var i = 0; i < command.Length; i++)
+                {
+                    Type(command[i].ToString());
+                    Check(editor.Text == source.Insert(at, command[..(i + 1)]) && editor.Session.Document.Parts.Any(p => p.HasMath),
+                        $"Typing {command} at the end of {source} gave {editor.Text}");
+                }
+
+                Check(editor.Undo() && (editor.Text == source || command == @"\$" && editor.Text == source.Insert(at, @"\"))
+                    && editor.Session.Document.Parts.Any(p => p.HasMath) && editor.Redo(), "Undo failed for " + command);
+                for (var i = command.Length - 1; i >= 0; i--)
+                {
+                    editor.Session.Delete(false);
+                    Check(editor.Text == source.Insert(at, command[..i]) && editor.Session.Document.Parts.Any(p => p.HasMath),
+                        $"Deleting {command} damaged {source}: {editor.Text}");
+                }
+            }
+        }
+
+        editor.LoadSource("$`x`$");
+        editor.SetCaretFromSourceOffset(3);
+        Type(" ");
+        Check(editor.Session.Document.Parts.Single().HasMath, "A trailing space closed quoted math.");
+        Type("+ y");
+        Check(editor.Text == "$`x + y`$" && editor.Session.Document.Parts.Single().HasMath,
+            "A space broke quoted math: " + editor.Text);
+
         const string webText = "Let $x_1$ be given and keep $foo_bar$";
         var fragment = new MarkdownHtmlPaste(MarkdownContentLimits.ParseHtml("<p>" + webText + "</p>")!.DocumentNode, null);
         editor.LoadSource("");
@@ -324,6 +357,41 @@ public partial class App
             }
         }
 
+        const string grid = "| A | B |\n| --- | --- |\n| $x$ | text |";
+        foreach (var (input, expected) in new[] { (@"\|v\|", @"\Vert{}v\Vert{}"), ("|v|", "|v|"), (@"\\|v", @"\\|v") })
+        {
+            foreach (var paste in new[] { false, true })
+            {
+                editor.LoadSource(grid);
+                editor.SetCaretFromSourceOffset(grid.IndexOf('x') + 1);
+                if (paste)
+                {
+                    Check(await editor.PasteAsync(Browser("<code>" + input + "</code>", input).GetView()), "Paste failed for " + input);
+                }
+                else
+                {
+                    Type(input);
+                }
+
+                var run = editor.Session.Document.Parts.SelectMany(p => p.Runs).Single(r => r.Math is not null);
+                Check(run.Math!.Expression == "x" + expected && run.Text.EndsWith('$')
+                    && editor.Session.Document.Parts.Last().Text == "text", "Wrong bars in a cell: " + editor.Text);
+                Check(editor.Undo() && editor.Text == grid && editor.Redo(), "Undo failed for table math: " + editor.Text);
+            }
+        }
+
+        editor.LoadSource(grid.Replace("$x$", "x", StringComparison.Ordinal));
+        editor.SetCaretFromSourceOffset(editor.Text.IndexOf('x') + 1);
+        Type(@" $\|v\|$");
+        var norm = editor.Session.Document.Parts.SelectMany(p => p.Runs).Single(r => r.Math is not null).Math!.Expression;
+        var device = CanvasDevice.GetSharedDevice();
+        using var actual = renderer.CreateGeometry(device, norm, new() { FontSize = 16 });
+        using var reference = renderer.CreateGeometry(device, @"\|v\|", new() { FontSize = 16 });
+        Check(actual is not null && reference is not null && actual.IntrinsicSize == reference.IntrinsicSize,
+            "The typed norm changed size in a table: " + norm);
+        Type("z");
+        Check(editor.Session.Document.Text.Contains(@"$\|v\|$z", StringComparison.Ordinal),
+            "An incomplete equation changed literal bars: " + editor.Text);
         const string price = "Costs $";
         var file = await StorageFile.GetFileFromPathAsync(Path.Combine(AppContext.BaseDirectory, "Assets", "StoreLogo.png"));
         var bitmap = new DataPackage();
