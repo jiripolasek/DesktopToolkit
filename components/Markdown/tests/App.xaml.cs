@@ -307,15 +307,32 @@ public partial class App : Application
             "A stale heading navigated the new document.");
     }
 
+    private static async Task CheckReadingBackground(MarkdownViewer viewer, bool fluent, MarkdownEditor? editor = null)
+    {
+        var dark = (editor?.ActualTheme ?? viewer.ActualTheme) == ElementTheme.Dark;
+        var github = dark ? ColorsFromRgb(13, 17, 23) : Microsoft.UI.Colors.White;
+        var native = dark ? ColorsFromRgb(32, 32, 32) : ColorsFromRgb(243, 243, 243);
+        var expected = fluent ? native : github;
+        var highContrast = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast;
+        var chrome = editor is null ? null : (Grid)VisualTreeHelper.GetChild(editor, 0);
+        await WaitFor(
+            () => viewer.FontSize == (fluent ? 14 : 16)
+                  && viewer.Background is SolidColorBrush surface && (highContrast || surface.Color == expected)
+                  && (editor is null || chrome?.Background is SolidColorBrush paper && paper.Color == surface.Color
+                      && editor.FontSize == viewer.FontSize && ReferenceEquals(editor.RenderResources, viewer.RenderResources)),
+            () => $"Expected {expected}, viewer {(viewer.Background as SolidColorBrush)?.Color}, editor {(chrome?.Background as SolidColorBrush)?.Color}.");
+    }
+
     private async Task ContentsTreeNavigatesViewer()
     {
-        var example = new Samples.MarkdownViewerExample { Width = 720, Height = 320 };
+        var example = new Samples.MarkdownViewerExample { Width = 720, Height = 320, RequestedTheme = ElementTheme.Dark };
         this._window.Content = example;
         await WaitFor(() => example.IsLoaded, () => "Viewer sample did not load");
         var tree = (TreeView)example.FindName("Outline");
         var viewer = (MarkdownViewer)example.FindName("Viewer");
         var target = example.Document.Outline[0].Children[^1];
         var style = Visuals<ComboBox>(example).Single();
+        await CheckReadingBackground(viewer, false);
         style.SelectedIndex = 1;
         Check(
             viewer.RenderResources is not null && ReferenceEquals(viewer.Document, example.Document),
@@ -332,11 +349,16 @@ public partial class App : Application
             && reader.Layout.Metrics.InlineCode.CornerRadius == new CornerRadius(2)
             && reader.Layout.Metrics.InlineCode.BorderThickness == new Thickness(1),
             "The compact preset lost its inline code resources.");
+        await CheckReadingBackground(viewer, false);
         style.SelectedIndex = 2;
         await WaitFor(
             () => reader.Layout?.Metrics.CodeRadius == 8 && reader.Layout.Metrics.InlineCode.CornerRadius == new CornerRadius(4),
             () => "The Gallery did not apply the Fluent reading style.");
+        await CheckReadingBackground(viewer, true);
+        example.RequestedTheme = ElementTheme.Light;
+        await CheckReadingBackground(viewer, true);
         style.SelectedIndex = 0;
+        await CheckReadingBackground(viewer, false);
         Check(viewer.RenderResources is null, "The GitHub preset did not restore the built-in presentation.");
         await WaitFor(
             () => reader.Layout?.Metrics.CodeRadius == 6 && reader.Layout.Metrics.InlineCode.CornerRadius == new CornerRadius(6),
@@ -356,13 +378,27 @@ public partial class App : Application
 
     private async Task EditorAndViewerShareEditedSnapshot()
     {
-        var sample = new Samples.MarkdownPreviewExample();
+        var sample = new Samples.MarkdownPreviewExample { RequestedTheme = ElementTheme.Dark };
         this._window.Content = sample;
         var editor = (MarkdownEditor)sample.FindName("Editor");
         var viewer = (MarkdownViewer)sample.FindName("Reader");
+        var style = (ComboBox)sample.FindName("ReadingStyle");
+        await WaitFor(() => editor.IsLoaded, () => "The sample editor did not load.");
+        await CheckReadingBackground(viewer, false, editor);
+        Check(editor.FocusDocument(), "The live editor did not take focus.");
+        style.SelectedIndex = 1;
+        await CheckReadingBackground(viewer, true, editor);
+        sample.RequestedTheme = ElementTheme.Light;
+        await CheckReadingBackground(viewer, true, editor);
+        style.SelectedIndex = 0;
+        await CheckReadingBackground(viewer, false, editor);
+        style.SelectedIndex = 1;
         ((Expander)sample.FindName("Preview")).IsExpanded = true;
         await WaitFor(
             () => editor.IsLoaded && ReferenceEquals(editor.Document, viewer.Document), () => "Live preview missed the initial document.");
+        await CheckReadingBackground(viewer, true, editor);
+        style.SelectedIndex = 0;
+        await CheckReadingBackground(viewer, false, editor);
         var initial = editor.Document;
         Check(initial.Outline[0].Title == "Field notes", "The XAML editor lost its initial Markdown.");
         editor.ReplaceSource(initial.Text.Replace("Field notes", "Bird count", StringComparison.Ordinal));

@@ -4,7 +4,7 @@ Open **Markdown editor** in the Desktop Toolkit Gallery and choose **Open Markdo
 
 ![The editor and viewer displaying the same field notes, with a GitHub alert, a table and a code block.](docs/editor-and-viewer.png)
 
-In **Markdown viewer > Read a README**, change **Reading style** from **GitHub** to **Fluent** for tighter spacing and WinUI colors. **Compact** shows how to [override individual settings](src/README.md#customize-the-viewer). [Compare GitHub and Fluent in light and dark themes](docs/github-and-fluent.png)
+In **Markdown viewer > Read a README**, change **Reading style** from **GitHub** to **Fluent** for tighter spacing and a WinUI background. In **Markdown editor > Live preview**, the same choice updates the editor and its read-only preview together. **Compact** shows how to [override individual settings](src/README.md#customize-the-viewer). [Compare GitHub and Fluent in light and dark themes](docs/github-and-fluent.png)
 
 In the same example, go to **Example entry** and choose **... > Line numbers** above the sample text. Markdown Pad and the Gallery's live previews also offer this option. Try turning on line numbers in the preview while leaving them off in the editor. [Code block settings](src/README.md#editing-code-blocks)
 

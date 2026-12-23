@@ -21,19 +21,21 @@ public sealed partial class FluentMarkdownResources : ResourceDictionary
                        ?? new XamlControlsResources();
         var light = (ResourceDictionary)controls.ThemeDictionaries["Light"];
         var dark = (ResourceDictionary)controls.ThemeDictionaries["Default"];
+        var body = (double)controls["BodyTextBlockFontSize"];
         var defaults = new ResourceDictionary
         {
-            ["Heading1Scale"] = 1.75d,
-            ["Heading2Scale"] = 1.25d,
-            ["Heading3Scale"] = 1d,
-            ["Heading4Scale"] = .875d,
-            ["Heading5Scale"] = .875d,
-            ["Heading6Scale"] = .75d,
+            ["BodyFontSize"] = body,
+            ["Heading1Scale"] = (double)controls["TitleTextBlockFontSize"] / body,
+            ["Heading2Scale"] = (double)controls["SubtitleTextBlockFontSize"] / body,
+            ["Heading3Scale"] = 16d / body,
+            ["Heading4Scale"] = 1d,
+            ["Heading5Scale"] = 1d,
+            ["Heading6Scale"] = (double)controls["CaptionTextBlockFontSize"] / body,
             ["HeadingSpacing"] = 16d,
             ["HeadingSpacingAfter"] = 4d,
             ["HeadingRuleThickness"] = 0d,
             ["ParagraphSpacing"] = 8d,
-            ["BodyLineHeight"] = 1.375d,
+            ["BodyLineHeight"] = 20d / body,
             ["ListBulletIndent"] = 0d,
             ["ListBulletSpacing"] = 6d,
             ["QuoteRailWidth"] = 2d,
@@ -41,13 +43,26 @@ public sealed partial class FluentMarkdownResources : ResourceDictionary
             ["ThematicBreakThickness"] = 1d,
             ["TableCellPadding"] = new Thickness(12, 6, 12, 6),
             ["CodePadding"] = new Thickness(12),
-            ["CodeCornerRadius"] = ((CornerRadius)light["OverlayCornerRadius"]).TopLeft,
+            ["CodeCornerRadius"] = ReadCornerRadius(light["OverlayCornerRadius"]).TopLeft,
             ["InlineCodePadding"] = new Thickness(4, 1, 4, 1),
-            ["InlineCodeCornerRadius"] = light["ControlCornerRadius"],
+            ["InlineCodeCornerRadius"] = ReadCornerRadius(light["ControlCornerRadius"]),
         };
         defaults.ThemeDictionaries["Light"] = Palette(light);
         defaults.ThemeDictionaries["Dark"] = Palette(dark);
         this.MergedDictionaries.Add(defaults);
+    }
+
+    private static CornerRadius ReadCornerRadius(object value)
+    {
+        if (value is CornerRadius radius)
+        {
+            return radius;
+        }
+
+        // Native AOT can return a boxed XAML value. Let WinUI read it through a typed property.
+        var border = new Border();
+        border.SetValue(Border.CornerRadiusProperty, value);
+        return border.CornerRadius;
     }
 
     private static ResourceDictionary Palette(ResourceDictionary theme)

@@ -131,6 +131,8 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
     private int _viewerThreshold;
     private Thickness? _viewerPadding;
+    private bool _viewerHasLocalFontSize;
+    private float _bodyFontSize;
     private double _viewerMeasureWidth;
     private (MarkdownCanvasDocument Document, int Position, bool? AlignTop)? _pendingReveal;
     private CanvasControl? _canvas;
@@ -493,6 +495,17 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                 this.RemoveImage(images, image);
             }
         }
+    }
+
+    internal void SetViewerFontSize(double size, bool isLocal)
+    {
+        if (this._viewerHasLocalFontSize != isLocal)
+        {
+            this._viewerHasLocalFontSize = isLocal;
+            this.ResetLayout();
+        }
+
+        this.FontSize = size;
     }
 
     internal void SetViewerPadding(Thickness padding)
@@ -1162,10 +1175,15 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             return;
         }
 
-        this._layout ??= new(
-            canvas.Device, this.ColorsForTheme(), this.BlockMetrics(), this.FontSize, this.FontFamily?.Source ?? "Segoe UI",
-            this.MeasureImage, this.CodeHeaderOptions, this.CodeTabSize, this.Configuration, this.CodeColor, this.CanPickCodeLanguage,
-            this.DocumentUri, this.ResourceOwnerId, this.RenderBrushColor) { Recovery = this.Recovery };
+        if (this._layout is null)
+        {
+            this._bodyFontSize = this.ResolveBodyFontSize();
+            this._layout = new(
+                canvas.Device, this.ColorsForTheme(), this.BlockMetrics(), this._bodyFontSize, this.FontFamily?.Source ?? "Segoe UI",
+                this.MeasureImage, this.CodeHeaderOptions, this.CodeTabSize, this.Configuration, this.CodeColor, this.CanPickCodeLanguage,
+                this.DocumentUri, this.ResourceOwnerId, this.RenderBrushColor) { Recovery = this.Recovery };
+        }
+
         var editingMath = this.ActiveMathRun();
         var mathChanged = !ReferenceEquals(this._layout.EditingMath, editingMath);
         this._layout.EditingMath = editingMath;
@@ -1403,7 +1421,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             var showWrap = !this.IsViewerSurface && part.Table is null && options.HasFlag(MarkdownCodeBlockHeaderOptions.Language);
             var showNumbersOption = this.CanToggleCodeLineNumbers && part.Table is null && !this._layout!.BoxFor(part).IsReplacement;
             header.Update(
-                options, part.FenceInfo, options.HasFlag(MarkdownCodeBlockHeaderOptions.CopyButton) ? part.CodeBody : "", this.FontSize,
+                options, part.FenceInfo, options.HasFlag(MarkdownCodeBlockHeaderOptions.CopyButton) ? part.CodeBody : "", this._bodyFontSize,
                 this.Configuration, showWrap ? this.WrapCodeLines : null, showNumbersOption ? this.ShowCodeLineNumbers : null, editable,
                 this.Recovery);
             header.Width = bounds.Width;
@@ -1442,6 +1460,14 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         var theme = this._highContrast ? "HighContrast" : this.ActualTheme.ToString();
         return MarkdownConfiguration.FindResource(this.RenderResources, key, theme)
                ?? MarkdownConfiguration.FindResource(this.Configuration?.Theme, key, theme);
+    }
+
+    private float ResolveBodyFontSize()
+    {
+        // Only replace the 16-DIP default from the control styles.
+        var local = this.IsViewerSurface ? this._viewerHasLocalFontSize : this.ReadLocalValue(FontSizeProperty) != DependencyProperty.UnsetValue;
+        return !local && this.FontSize == 16 && this.RenderValue("BodyFontSize") is double size and > 0 and <= 32768
+            ? (float)size : (float)this.FontSize;
     }
 
     private (string? Symbol, Color? Foreground) BulletStyle(int level)
@@ -1515,9 +1541,9 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         return
             new(
                 paragraphGap, headingGap, Metric("ListItemSpacing", this.IsCompact ? 2 : 4),
-                Metric("HeadingRuleThickness", 1), Metric("HeadingRulePaddingScale", .3f), Metric("QuoteInset", (float)this.FontSize),
-                Metric("QuoteRailWidth", (float)this.FontSize / 4), Metric("AlertVerticalPadding", 8),
-                Metric("AlertTitleSpacing", paragraphGap), Metric("AlertIconSize", (float)this.FontSize), Metric("AlertIconSpacing", 8),
+                Metric("HeadingRuleThickness", 1), Metric("HeadingRulePaddingScale", .3f), Metric("QuoteInset", this._bodyFontSize),
+                Metric("QuoteRailWidth", this._bodyFontSize / 4), Metric("AlertVerticalPadding", 8),
+                Metric("AlertTitleSpacing", paragraphGap), Metric("AlertIconSize", this._bodyFontSize), Metric("AlertIconSpacing", 8),
                 Metric("BodyLineHeight", 1.5f), this.IsCompact, headings, Math.Clamp(Metric("LineSpacingScale", 1), .5f, 4),
                 this.MaxContentWidth is > 0 and var width ? width : double.PositiveInfinity)
             {
@@ -1536,9 +1562,9 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                     this._highContrast ? null : this.RenderBrushColor("InlineCodeForeground"),
                     Edges("InlineCodePadding"), radius, Edges("InlineCodeBorderThickness", new(border is null ? 0 : 1)),
                     this._highContrast ? null : border),
-                TaskSize = Metric("TaskCheckBoxSize", Math.Min(16, (float)this.FontSize)),
+                TaskSize = Metric("TaskCheckBoxSize", Math.Min(16, this._bodyFontSize)),
                 ListIndent = Metric("ListIndent", MarkdownCanvasLayout.NestingIndent),
-                BulletIndent = Metric("ListBulletIndent", this.IsCompact ? 0 : (float)this.FontSize),
+                BulletIndent = Metric("ListBulletIndent", this.IsCompact ? 0 : this._bodyFontSize),
                 BulletSpacing = OptionalMetric("ListBulletSpacing"),
                 BulletStyle = this.RenderResources is null && this.Configuration?.Theme is null ? null : this.BulletStyle,
                 RuleHeight = Metric("ThematicBreakThickness", 2),

@@ -72,9 +72,9 @@ public sealed partial class MarkdownEditor
 
             var bounds = this._layout!.Bounds(group.Summary!);
             button.Width = MarkdownCanvasLayout.DisclosureIndent;
-            button.Height = Math.Max(24, this.FontSize * 1.4);
+            button.Height = Math.Max(24, this._bodyFontSize * 1.4);
             Canvas.SetLeft(button, bounds.Left);
-            Canvas.SetTop(button, bounds.Top + (Math.Min(bounds.Height, this.FontSize * 1.4) - button.Height) / 2);
+            Canvas.SetTop(button, bounds.Top + (Math.Min(bounds.Height, this._bodyFontSize * 1.4) - button.Height) / 2);
         }
 
         foreach (var stale in this._disclosureButtons.Keys.Where(k => !present.Contains(k)).ToArray())

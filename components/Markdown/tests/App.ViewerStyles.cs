@@ -342,7 +342,8 @@ public partial class App
         foreach (var layout in new[] { reader.Layout!, editor.Layout! })
         {
             Check(
-                layout.Boxes[0].Layout.GetFontSize(0) == 28 && layout.Metrics.RuleThickness == 0
+                layout.Boxes[0].Layout.GetFontSize(0) == 28 && layout.Boxes[1].Layout.GetFontSize(0) == 14
+                && layout.Metrics.RuleThickness == 0
                 && layout.Metrics.Headings[1].GapAfter == 4 && layout.Metrics.BulletIndent == 0
                 && layout.Metrics.CodeRadius == 8 && layout.Metrics.InlineCode.CornerRadius == new CornerRadius(4),
                 "The Fluent dictionary did not reach both controls.");
@@ -371,6 +372,28 @@ public partial class App
             reader.Layout!.Metrics.RuleThickness == 0 && editor.Layout!.Metrics.CodeRadius == 8
             && editor.Layout.Metrics.InlineCode.CornerRadius == new CornerRadius(4),
             "The local overrides replaced the preset or leaked to the editor.");
+
+        viewer.FontSize = editor.FontSize = 16;
+        viewer.RefreshRendering();
+        editor.RefreshRendering();
+        await WaitFor(
+            () => reader.Layout?.Boxes[1].Layout.GetFontSize(0) == 16 && editor.Layout?.Boxes[1].Layout.GetFontSize(0) == 16,
+            () => "An explicit 16-DIP size was mistaken for the style default.");
+        viewer.FontSize = 19;
+        editor.FontSize = 18;
+        await WaitFor(
+            () => reader.Layout?.Boxes[1].Layout.GetFontSize(0) == 19 && editor.Layout?.Boxes[1].Layout.GetFontSize(0) == 18,
+            () => "The Fluent body size took precedence over FontSize.");
+        viewer.ClearValue(Control.FontSizeProperty);
+        editor.ClearValue(Control.FontSizeProperty);
+        await WaitFor(
+            () => reader.Layout?.Boxes[1].Layout.GetFontSize(0) == 14 && editor.Layout?.Boxes[1].Layout.GetFontSize(0) == 14,
+            () => "Clearing FontSize did not restore Fluent body text.");
+        viewer.RenderResources = null;
+        editor.RenderResources = null;
+        await WaitFor(
+            () => reader.Layout?.Boxes[1].Layout.GetFontSize(0) == 16 && editor.Layout?.Boxes[1].Layout.GetFontSize(0) == 16,
+            () => "Removing Fluent did not restore the GitHub body size.");
     }
 
     private async Task ViewerStylesAreScopedPerInstance()

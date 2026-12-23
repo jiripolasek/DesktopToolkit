@@ -39,33 +39,47 @@
                 <ComboBoxItem Content="GitHub" />
                 <ComboBoxItem Content="Compact">
                     <ComboBoxItem.Tag>
-                        <ResourceDictionary>
-                            <x:Double x:Key="Heading1Scale">1.5</x:Double>
-                            <x:Double x:Key="HeadingRuleThickness">0</x:Double>
-                            <x:Double x:Key="ParagraphSpacing">8</x:Double>
-                            <x:Double x:Key="HeadingSpacing">12</x:Double>
-                            <x:Double x:Key="HeadingSpacingAfter">4</x:Double>
-                            <FontWeight x:Key="Heading3FontWeight">Medium</FontWeight>
-                            <x:Double x:Key="Heading3Spacing">8</x:Double>
-                            <x:Double x:Key="Heading3SpacingAfter">2</x:Double>
-                            <x:Double x:Key="ListBulletIndent">0</x:Double>
-                            <x:Double x:Key="ListBulletSpacing">6</x:Double>
-                            <x:String x:Key="List2BulletSymbol">&#x2013;</x:String>
-                            <FontWeight x:Key="BoldFontWeight">SemiBold</FontWeight>
-                            <x:Double x:Key="BodyLineHeight">1.3</x:Double>
-                            <x:Double x:Key="InlineCodeFontSize">14</x:Double>
-                            <FontWeight x:Key="InlineCodeFontWeight">SemiBold</FontWeight>
-                            <Thickness x:Key="InlineCodePadding">3,0,3,1</Thickness>
-                            <Thickness x:Key="InlineCodeBorderThickness">1</Thickness>
-                            <CornerRadius x:Key="InlineCodeCornerRadius">2</CornerRadius>
-                            <Thickness x:Key="CodePadding">8</Thickness>
-                            <Thickness x:Key="TableCellPadding">8,3</Thickness>
-                        </ResourceDictionary>
+                        <Style TargetType="controls:MarkdownViewer">
+                            <Setter Property="RenderResources">
+                                <Setter.Value>
+                                    <ResourceDictionary>
+                                        <x:Double x:Key="Heading1Scale">1.5</x:Double>
+                                        <x:Double x:Key="HeadingRuleThickness">0</x:Double>
+                                        <x:Double x:Key="ParagraphSpacing">8</x:Double>
+                                        <x:Double x:Key="HeadingSpacing">12</x:Double>
+                                        <x:Double x:Key="HeadingSpacingAfter">4</x:Double>
+                                        <FontWeight x:Key="Heading3FontWeight">Medium</FontWeight>
+                                        <x:Double x:Key="Heading3Spacing">8</x:Double>
+                                        <x:Double x:Key="Heading3SpacingAfter">2</x:Double>
+                                        <x:Double x:Key="ListBulletIndent">0</x:Double>
+                                        <x:Double x:Key="ListBulletSpacing">6</x:Double>
+                                        <x:String x:Key="List2BulletSymbol">&#x2013;</x:String>
+                                        <FontWeight x:Key="BoldFontWeight">SemiBold</FontWeight>
+                                        <x:Double x:Key="BodyLineHeight">1.3</x:Double>
+                                        <x:Double x:Key="InlineCodeFontSize">14</x:Double>
+                                        <FontWeight x:Key="InlineCodeFontWeight">SemiBold</FontWeight>
+                                        <Thickness x:Key="InlineCodePadding">3,0,3,1</Thickness>
+                                        <Thickness x:Key="InlineCodeBorderThickness">1</Thickness>
+                                        <CornerRadius x:Key="InlineCodeCornerRadius">2</CornerRadius>
+                                        <Thickness x:Key="CodePadding">8</Thickness>
+                                        <Thickness x:Key="TableCellPadding">8,3</Thickness>
+                                    </ResourceDictionary>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
                     </ComboBoxItem.Tag>
                 </ComboBoxItem>
                 <ComboBoxItem Content="Fluent">
                     <ComboBoxItem.Tag>
-                        <controls:FluentMarkdownResources />
+                        <Style TargetType="controls:MarkdownViewer">
+                            <Setter Property="Background" Value="{ThemeResource SolidBackgroundFillColorBaseBrush}" />
+                            <Setter Property="FontSize" Value="{ThemeResource BodyTextBlockFontSize}" />
+                            <Setter Property="RenderResources">
+                                <Setter.Value>
+                                    <controls:FluentMarkdownResources />
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
                     </ComboBoxItem.Tag>
                 </ComboBoxItem>
             </ComboBox>

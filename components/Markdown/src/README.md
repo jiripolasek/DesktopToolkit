@@ -365,6 +365,8 @@ Set `DocumentUri` to the document URI or a directory URI ending in a slash to re
 
 The viewer and editor use GitHub styling by default. To use WinUI spacing, heading sizes, accent links and neutral code backgrounds, assign `FluentMarkdownResources` to either control. This preset requires a build newer than preview.6.
 
+GitHub body text defaults to 16 DIPs. Fluent uses WinUI's `BodyTextBlockFontSize` (14 DIPs) and keeps the top two headings at 28 and 20 DIPs. To customize the reading size, set `FontSize` on the control. The preset's `BodyFontSize` affects rendering and leaves the control property intact. If you set or clear a local value equal to the existing 16-DIP default at runtime, call `RefreshRendering()` because WinUI does not report a size change.
+
 ```xml
 <controls:MarkdownViewer Text="{x:Bind ViewModel.Markdown}">
     <controls:MarkdownViewer.RenderResources>
@@ -404,7 +406,7 @@ Use the normal WinUI `FontFamily`, `FontSize`, `Foreground`, `Background`, and `
 | Element | Resource keys |
 | --- | --- |
 | Inline images | `InlineImageMaxSize`, `TableImageMaxSize` (34 and 20 DIPs by default) |
-| Body | `BodyForeground`, `BoldFontWeight`, `ParagraphSpacing`, `BodyLineHeight`, `LineSpacingScale` (a 0.5 to 4 multiplier for prose line height) |
+| Body | `BodyForeground`, `BodyFontSize`, `BoldFontWeight`, `ParagraphSpacing`, `BodyLineHeight`, `LineSpacingScale` (a 0.5 to 4 multiplier for prose line height) |
 | Lists | `ListIndent`, `ListItemSpacing`, `ListBulletIndent`, `ListBulletSpacing`, `ListBulletSymbol`, `ListBulletForeground` |
 | List levels starting at 1 | `List1BulletSymbol`, `List1BulletForeground` (replace `1` with the nesting level) |
 | Tasks | `TaskCheckBoxSize`, `TaskBackground`, `TaskCheckedBackground`, `TaskBorderBrush`, `TaskMarkForeground` |
