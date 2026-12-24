@@ -441,6 +441,12 @@
   <data name="MarkdownMathExampleDescription" xml:space="preserve">
     <value>Bewerk een vergelijking om de LaTeX-broncode te zien. Schakel de weergave van formules uit om hetzelfde document zonder wiskundige opmaak te bekijken.</value>
   </data>
+  <data name="MarkdownStylingExampleTitle" xml:space="preserve">
+    <value>Aangepaste stijl</value>
+  </data>
+  <data name="MarkdownStylingExampleDescription" xml:space="preserve">
+    <value>Schakel tussen Synthwave en Fluent. Verberg de illustratie om koppen, opsommingstekens en inlinecode te vergelijken.</value>
+  </data>
   <data name="MarkdownPadExampleTitle" xml:space="preserve">
     <value>Markdown Pad</value>
   </data>
@@ -694,7 +700,7 @@
     <value>Bewerk een README op een systeemeigen Win2D-documentoppervlak.</value>
   </data>
   <data name="MarkdownEditorSearchTerms" xml:space="preserve">
-    <value>MarkdownEditor Win2D GitHub tekst met opmaak editor syntaxis overzicht koppen lijsten koppelingen afbeeldingen tabellen Mermaid diagram stroomdiagram toegankelijkheid kladblok LaTeX wiskunde vergelijkingen</value>
+    <value>MarkdownEditor Win2D GitHub tekst met opmaak editor syntaxis overzicht koppen lijsten koppelingen afbeeldingen tabellen Mermaid diagram stroomdiagram toegankelijkheid kladblok LaTeX wiskunde vergelijkingen RenderResources Synthwave Fluent aangepaste stijl</value>
   </data>
   <data name="MarkdownEditorApiNotes" xml:space="preserve">
     <value>Gebruik een tweerichtingsbinding voor MarkdownEditor.Text om een document te bewerken.</value>

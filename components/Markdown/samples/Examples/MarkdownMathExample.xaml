@@ -1,10 +1,18 @@
-﻿<Page
+<Page
     x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.MarkdownMathExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls">
-    <StackPanel Spacing="12">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+    <StackPanel x:Name="SampleLayout" Spacing="16">
+        <controls:MarkdownEditor
+            x:Name="Editor"
+            Height="360"
+            AutomationProperties.Name="Edit equations">
+            <controls:MarkdownEditor.RenderResources>
+                <controls:FluentMarkdownResources />
+            </controls:MarkdownEditor.RenderResources>
+        </controls:MarkdownEditor>
+        <StackPanel x:Name="Settings" Spacing="16">
             <ToggleSwitch
                 x:Name="RenderMath"
                 AutomationProperties.AutomationId="RenderMath"
@@ -12,35 +20,9 @@
                 IsOn="True" />
             <Button
                 x:Name="Insert"
-                Grid.Column="1"
-                VerticalAlignment="Bottom"
                 AutomationProperties.AutomationId="InsertEquation"
-                Content="Insert equation" />
-        </Grid>
-        <Grid
-            ColumnDefinitions="*,*"
-            ColumnSpacing="12"
-            RowDefinitions="Auto,Auto"
-            RowSpacing="12"
-            SizeChanged="ArrangePreview">
-            <StackPanel x:Name="EditPane" Spacing="6">
-                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Editor" />
-                <controls:MarkdownEditor
-                    x:Name="Editor"
-                    Height="310"
-                    AutomationProperties.Name="Edit equations"
-                    ShowCodePreviews="False" />
-            </StackPanel>
-            <StackPanel
-                x:Name="ReadPane"
-                Grid.Column="1"
-                Spacing="6">
-                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Live preview" />
-                <controls:MarkdownViewer
-                    x:Name="Reader"
-                    Height="310"
-                    AutomationProperties.Name="Equation preview" />
-            </StackPanel>
-        </Grid>
+                Content="Insert equation"
+                IsEnabled="{x:Bind RenderMath.IsOn, Mode=OneWay}" />
+        </StackPanel>
     </StackPanel>
 </Page>
