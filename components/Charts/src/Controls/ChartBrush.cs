@@ -6,8 +6,10 @@ using System.Numerics;
 using Microsoft.Graphics.Canvas;
 using Microsoft.Graphics.Canvas.Brushes;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
+using Windows.Foundation.Metadata;
 using Windows.UI;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
@@ -30,6 +32,7 @@ public readonly struct ChartGradientStop
 }
 
 /// <summary>Reusable fill or stroke paint, independent of the UI thread and drawing device.</summary>
+[CreateFromString(MethodName = nameof(Parse))]
 public sealed record ChartBrush
 {
     private readonly double _opacity = 1;
@@ -81,6 +84,27 @@ public sealed record ChartBrush
     private static Point ValidatePoint(Point value)
     {
         return double.IsFinite(value.X) && double.IsFinite(value.Y) ? value : throw new ArgumentOutOfRangeException(nameof(value));
+    }
+
+    /// <summary>Parses a WinUI XAML color on the UI thread.</summary>
+    /// <param name="text">A color name or color value such as Teal, #299AB3 or #80299AB3.</param>
+    /// <returns>A solid chart brush that preserves the color's alpha channel.</returns>
+    /// <remarks>Use <see cref="Solid"/> with an existing color on any thread.</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is null.</exception>
+    /// <exception cref="FormatException">WinUI cannot convert the text to a color.</exception>
+    /// <exception cref="System.Runtime.InteropServices.COMException">The call is made outside the WinUI thread.</exception>
+    public static ChartBrush Parse(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        try
+        {
+            return Solid((Color)XamlBindingHelper.ConvertValue(typeof(Color), text));
+        }
+        catch (ArgumentException error)
+        {
+            throw new FormatException($"Invalid XAML color '{text}'.", error);
+        }
     }
 
     /// <summary>Creates a solid brush.</summary>

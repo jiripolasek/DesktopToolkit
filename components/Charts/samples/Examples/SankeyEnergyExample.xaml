@@ -11,7 +11,7 @@
         HoverEffect="DimOthers"
         NodeSpacing="24"
         NodeWidth="20"
-        Palette="{x:Bind charts:ChartPalette.Papaya}"
+        Palette="Papaya"
         SelectionMode="Single"
         SelectionUnit="Series"
         ValueFormat="0' MWh'" />

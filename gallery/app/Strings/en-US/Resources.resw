@@ -802,7 +802,7 @@
     <value>Show live readings or a compact sparkline.</value>
   </data>
   <data name="LiveAreaGraphSearchTerms" xml:space="preserve">
-    <value>live streaming sparkline</value>
+    <value>live streaming sparkline XAML ValueRange LiveGraphRange</value>
   </data>
   <data name="LineChartTitle" xml:space="preserve">
     <value>Line chart</value>
@@ -811,7 +811,7 @@
     <value>Plot numeric or time-based series with zoom and selection.</value>
   </data>
   <data name="LineChartSearchTerms" xml:space="preserve">
-    <value>timeline time series stacked area</value>
+    <value>timeline time series stacked area XAML markup extensions PenExtension BrushExtension MarkerExtension AppearanceExtension DashStyle ChartPen ChartBrush GradientStop GradientStops GradientStopCollection ChartMarker ChartAppearance ChartDashStyle Timestamp TimestampExtension Viewport LineChartViewport ReferenceLineExtension ReferenceBandExtension MilestoneExtension MilestoneItems MilestoneItem ReferenceItems ReferenceLineItem ReferenceBandItem IsVisible PaletteExtension ChartPaletteKind</value>
   </data>
   <data name="ScatterChartTitle" xml:space="preserve">
     <value>Scatter chart</value>
@@ -820,7 +820,7 @@
     <value>Compare paired measurements and spot outliers.</value>
   </data>
   <data name="ScatterChartSearchTerms" xml:space="preserve">
-    <value>points numeric</value>
+    <value>points numeric XAML markup extensions viewport ScatterChartViewport LinearGradientBrush GradientStop GradientStops AxisExtension ChartAxis ReferenceLineExtension ReferenceBandExtension MilestoneExtension ChartAxisReferences ChartReferenceLine ChartReferenceBand ChartMilestones ChartAxisMark ReferenceItems ReferenceLineItem ReferenceBandItem</value>
   </data>
   <data name="SpiderChartTitle" xml:space="preserve">
     <value>Spider chart</value>
@@ -829,7 +829,7 @@
     <value>Compare several metrics on shared radial axes.</value>
   </data>
   <data name="SpiderChartSearchTerms" xml:space="preserve">
-    <value>radar</value>
+    <value>radar XAML palette Sunset ChartColorSet</value>
   </data>
   <data name="HeatmapChartTitle" xml:space="preserve">
     <value>Heatmap</value>
@@ -838,7 +838,7 @@
     <value>Show a matrix of values or a calendar of activity.</value>
   </data>
   <data name="HeatmapChartSearchTerms" xml:space="preserve">
-    <value>matrix calendar contributions</value>
+    <value>matrix calendar contributions XAML TimestampExtension HeatmapCell</value>
   </data>
   <data name="SankeyChartTitle" xml:space="preserve">
     <value>Sankey chart</value>
@@ -847,7 +847,7 @@
     <value>Follow weighted flows between sources and destinations.</value>
   </data>
   <data name="SankeyChartSearchTerms" xml:space="preserve">
-    <value>flow network ribbons</value>
+    <value>flow network ribbons XAML markup extensions LabelExtension ChartLabel IsVisible ChartColorSet Sorbet</value>
   </data>
   <data name="FunnelChartTitle" xml:space="preserve">
     <value>Funnel chart</value>
@@ -856,7 +856,7 @@
     <value>Compare counts and conversion through ordered stages.</value>
   </data>
   <data name="FunnelChartSearchTerms" xml:space="preserve">
-    <value>conversion stages pipeline</value>
+    <value>conversion stages pipeline XAML PaletteExtension ChartPaletteKind Ramp ChartLabel IsVisible</value>
   </data>
   <data name="TreemapTitle" xml:space="preserve">
     <value>Treemap</value>
@@ -892,7 +892,7 @@
     <value>Compare categories with grouped, stacked, or 100% bars.</value>
   </data>
   <data name="BarChartSearchTerms" xml:space="preserve">
-    <value>stacked grouped columns</value>
+    <value>stacked grouped columns XAML PaletteExtension ChartPaletteKind Gradient</value>
   </data>
   <data name="UsageBarTitle" xml:space="preserve">
     <value>Usage bar</value>

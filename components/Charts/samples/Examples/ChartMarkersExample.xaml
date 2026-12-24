@@ -7,9 +7,26 @@
         x:Name="MarkersChart"
         Height="280"
         AutomationProperties.Name="Circle, square, diamond and triangle markers"
+        CrosshairPen="{charts:Pen DashStyle=Dashed}"
         Data="{x:Bind CreateData(SymbolSize), Mode=OneWay}"
+        GridLinePen="{charts:Pen Brush={charts:Brush Color=Gray,
+                                                     Opacity=0.4},
+                                 DashStyle=Dotted,
+                                 Thickness=1.5}"
         Interpolation="Monotone"
         LegendHoverEffect="DimOthers"
         LegendTapAction="ToggleVisibility"
-        ShowLegend="True" />
+        Palette="{charts:Palette Accent=#604ACE,
+                                 Count=4}"
+        ShowLegend="True"
+        XAxisDefinition="{charts:Axis Minimum=0.5,
+                                      Maximum=7.5,
+                                      GridLineVisibility=Collapsed,
+                                      LabelVisibility=Collapsed,
+                                      AxisLineVisibility=Collapsed}"
+        YAxisDefinition="{charts:Axis Minimum=0,
+                                      Maximum=100,
+                                      GridLineVisibility=Visible,
+                                      LabelVisibility=Collapsed,
+                                      AxisLineVisibility=Collapsed}" />
 </Page>

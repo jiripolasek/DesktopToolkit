@@ -53,9 +53,18 @@
                         Data="{x:Bind GetNumericData(GapsSwitch.IsChecked), Mode=OneWay}"
                         IsRangeSelectionEnabled="{x:Bind RangeSelectionSwitch.IsOn, Mode=OneWay}"
                         ValueFormat="0' ms'"
+                        Viewport="10,90"
                         ViewportInteractions="{x:Bind Gestures(ZoomSwitch.IsChecked), Mode=OneWay}"
-                        XValueFormat="0' r/s'"
-                        YAxis="{x:Bind GetLatencyAxis(LatencyBudgetSwitch.IsOn, YAxisLabelsSwitch.IsOn), Mode=OneWay}" />
+                        XValueFormat="0' r/s'">
+                        <charts:LineChart.YAxisDefinition>
+                            <charts:ChartAxis LabelVisibility="{x:Bind YAxisLabelsSwitch.IsOn, Mode=OneWay}">
+                                <charts:ReferenceLineItem
+                                    IsVisible="{x:Bind LatencyBudgetSwitch.IsOn, Mode=OneWay}"
+                                    Label="80 ms budget"
+                                    Value="80" />
+                            </charts:ChartAxis>
+                        </charts:LineChart.YAxisDefinition>
+                    </charts:LineChart>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <TextBlock
                             x:Name="ViewportSummary"
@@ -165,7 +174,8 @@
                     Style="{StaticResource CompactTrend}"
                     ValueFormat="0' ms'"
                     XValueFormat="0' r/s'"
-                    YAxis="{x:Bind LatencyAxis}" />
+                    YAxisDefinition="{charts:Axis References={charts:ReferenceLine Value=80,
+                                                                                   Label='80 ms budget'}}" />
                 <sample:ExampleCard.Options>
                     <demo:ChartSampleOptions Target="{x:Bind CompactLatencyChart}" />
                 </sample:ExampleCard.Options>
@@ -183,11 +193,20 @@
                     HoverEffect="Emphasize"
                     LegendHoverEffect="Emphasize"
                     LegendValueMode="Value"
-                    Milestones="{x:Bind GetTemperatureMilestones(MilestoneSwitch.IsOn), Mode=OneWay}"
-                    Palette="{x:Bind TemperatureColors}"
+                    Palette="Sunset"
                     ValueFormat="0.#' C'"
-                    XAxis="{x:Bind TemperatureAxis}"
-                    XValueFormat="HH:mm" />
+                    XValueFormat="HH:mm">
+                    <charts:LineChart.MilestoneItems>
+                        <charts:MilestoneItem
+                            IsVisible="{x:Bind MilestoneSwitch.IsOn, Mode=OneWay}"
+                            Label="Firmware rollout"
+                            Timestamp="{x:Bind FirmwareRollout}" />
+                        <charts:MilestoneItem
+                            IsVisible="{x:Bind MilestoneSwitch.IsOn, Mode=OneWay}"
+                            Label="Fan curve adjusted"
+                            Timestamp="{x:Bind FanCurveAdjustment}" />
+                    </charts:LineChart.MilestoneItems>
+                </charts:LineChart>
                 <sample:ExampleCard.SampleControls>
                     <StackPanel Spacing="12">
                         <ToggleSwitch
@@ -218,9 +237,17 @@
                         AutomationProperties.Name="Stacked hourly requests by service in UTC"
                         Data="{x:Bind RequestData}"
                         Interpolation="Monotone"
+                        Milestones="{charts:Milestone Timestamp='2026-01-12T15:00+01:00',
+                                                      Label='Media gap'}"
                         Mode="StackedArea"
-                        Palette="{x:Bind StackedColors}"
+                        Palette="Papaya"
                         ValueFormat="0"
+                        XAxisDefinition="{charts:Axis References={charts:ReferenceBand StartTimestamp='2026-01-12T10:00Z',
+                                                                                       EndTimestamp='2026-01-12T12:00Z',
+                                                                                       CrossMinimum=30,
+                                                                                       CrossMaximum=70,
+                                                                                       Label='API gap',
+                                                                                       Fill=#D48135}}"
                         XValueFormat="HH:mm" />
                     <TextBlock Style="{StaticResource ChartsDescriptionStyle}" Text="The gap in API measurements also breaks the Media band above it." />
                 </StackPanel>

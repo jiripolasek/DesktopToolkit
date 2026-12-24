@@ -57,6 +57,7 @@
                     x:Name="RevenueHistory"
                     Height="235"
                     AutomationProperties.Name="Monthly net revenue and plan in thousands of US dollars"
+                    Palette="Soft"
                     ValueFormat="0.#' k USD'"
                     XValueFormat="MMM" />
             </sample:ExampleCard>
@@ -78,6 +79,7 @@
                     Height="235"
                     AutomationProperties.Name="Monthly revenue above or below plan by region"
                     Mode="Stacked"
+                    Palette="Earth"
                     ValueFormat="+0.#' k USD';-0.#' k USD';0' k USD'" />
             </sample:ExampleCard>
             <sample:ExampleCard x:Name="ReturnsExample" x:Uid="/JPSoftworks.DesktopToolkit.Controls.Charts.Samples/Resources/SalesPerformanceReturnsExample">

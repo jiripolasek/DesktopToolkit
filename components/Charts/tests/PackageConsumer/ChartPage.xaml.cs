@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
 using Windows.UI;
 
 namespace ChartsPackageConsumer;
@@ -18,6 +19,10 @@ namespace ChartsPackageConsumer;
 public sealed partial class ChartPage : Page
 {
     private static readonly Color SeriesColor = Color.FromArgb(255, 48, 128, 224);
+
+    public ChartColorSet FlowPalette { get; } = new(
+        lightColors: [Microsoft.UI.Colors.Teal, Color.FromArgb(255, 255, 128, 0)],
+        darkColors: [Color.FromArgb(255, 128, 160, 192), Microsoft.UI.Colors.White]);
 
     public LiveGraphSeriesCollection TimelineSeries { get; } = new(
         new LiveGraphSeries("Used", SeriesColor, Color.FromArgb(80, 48, 128, 224))
@@ -41,9 +46,12 @@ public sealed partial class ChartPage : Page
 
     private DateTimeOffset EndTime => StartTime.AddHours(1);
 
+    private DateTimeOffset StartMarkTime => StartTime.AddMinutes(10);
+
     public ChartPage()
     {
         InitializeComponent();
+        RequestedTheme = Application.Current.RequestedTheme == ApplicationTheme.Light ? ElementTheme.Dark : ElementTheme.Light;
         Bindings.Update();
         Doughnut.AddSeries("Used", SeriesColor);
         Doughnut.SetValues(42);
@@ -51,7 +59,7 @@ public sealed partial class ChartPage : Page
         Timeline.GridLinePen = new ChartPen { DashStyle = ChartDashStyle.Dotted, Thickness = 2 };
         ChartAxisAppearance.SetGridLinePen(Line, Timeline.GridLinePen);
         ChartInspection.SetCrosshairPen(Line, new ChartPen { DashStyle = ChartDashStyle.Dashed });
-        Timeline.AppendSample(42);
+        Timeline.AppendSample(242);
         Bars.Data = new BarChartData(["Memory"], [new("Used", [42]), new("Free", [18])]);
         Line.Data = new LineChartData(
         [
@@ -77,6 +85,201 @@ public sealed partial class ChartPage : Page
     {
         var graph = InlineHistory;
         return Task.Run(() => graph.AppendSample(12));
+    }
+
+    private void VerifyMarkupExtensions()
+    {
+        VerifyTimeMarksAndPalettes();
+        var series = InlineLine.Series[0];
+        if (InlineLine.Palette != ChartPalette.Vivid
+            || InlineLine.YAxisDefinition is not
+                { Minimum: 0, Maximum: 100, LabelOpacity: 0.75, GridLineVisibility: ChartGridLineVisibility.Visible }
+            || InlineHeat.DataLabel is not { Mode: ChartLabelMode.LabelAndValue, Position: ChartLabelPosition.Auto })
+        {
+            throw new InvalidOperationException("The palette, axis or data label did not load from markup.");
+        }
+
+        if (InlineLine.YAxisDefinition.References is not { Lines: [var line], Bands.Count: 0 }
+            || line is not { Value: 80, Label: "80 ms budget" }
+            || line.Pen?.DashStyle != ChartDashStyle.Dashed
+            || InlineScatter.YAxisDefinition?.References is not { Bands: [var band], Lines.Count: 0 }
+            || band is not { Start.Value: 13, End.Value: 17, Label: "Expected" }
+            || band.CrossRange != (1d, 2d)
+            || band.Fill?.Color != Windows.UI.Color.FromArgb(0x80, 0xD4, 0x81, 0x35))
+        {
+            throw new InvalidOperationException("The axis extensions lost a reference mark or its nested style.");
+        }
+
+        if (InlineScatter.Milestones?.Items is not
+                [{ X: 2, Y: 12, Label: "First order", Marker: { Shape: ChartMarkerShape.Square, Size: 9 } } milestone]
+            || milestone.Fill?.GradientStops is not [_, var middle, _]
+            || Math.Abs(middle.Offset - 0.35) >= 0.000001
+            || middle.Color != Microsoft.UI.Colors.MediumSeaGreen
+            || milestone.Marker.Fill?.Color != Windows.UI.Color.FromArgb(0xFF, 0x29, 0x9A, 0xB3)
+            || Timeline is not { Minimum: 200, Maximum: 400, ValueRange: { Minimum: 200, Maximum: 400 } })
+        {
+            throw new InvalidOperationException("The milestone or live range did not load from markup.");
+        }
+
+        if (InlineLine.GridLinePen != new ChartPen { DashStyle = ChartDashStyle.Dotted }
+            || InlineLine.CrosshairPen is not { DashCap: PenLineCap.Square, DashOffset: 0.5, DashStyle.Dashes: [6, 2, 1, 2] }
+            || InlineScatter.GridLinePen?.Brush != ChartBrush.Solid(Microsoft.UI.Colors.Gray) with { Opacity = 0.5 }
+            || InlineScatter.GridLinePen?.DashStyle?.Dashes is not [4, 2]
+            || series.Pen != new ChartPen { Color = Microsoft.UI.Colors.Teal, Thickness = 2, DashStyle = ChartDashStyle.Dashed }
+            || series.DashStyle?.Dashes is not [5, 2.5])
+        {
+            throw new InvalidOperationException("The pen extensions lost a stroke setting or overwrote an inherited value.");
+        }
+
+        if (series.Marker is not { Shape: ChartMarkerShape.Diamond, Size: 8, IsVisible: true, Fill.PaletteIndex: 1 } marker
+            || marker.OutlinePen?.Color != Microsoft.UI.Colors.White
+            || marker.Fill.Palette != ChartPalette.Sunset
+            || marker.Fill.CreateBrush(InlineLine.Palette, ElementTheme.Dark) is not LinearGradientBrush { GradientStops.Count: 2 } fill
+            || fill.GradientStops[0].Color != ChartPalette.Sunset.DarkColors[1]
+            || series.Appearance is not { FillOpacity: 0.5, Fill.GradientStops: [var start, var end] }
+            || start.Color != Microsoft.UI.Colors.Teal
+            || end.Color != Microsoft.UI.Colors.Transparent)
+        {
+            throw new InvalidOperationException("The nested marker, palette brush or area gradient did not load from markup.");
+        }
+    }
+
+    private void VerifyTimeMarksAndPalettes()
+    {
+        if (Line.Viewport != new LineChartViewport(2, 8)
+            || Line.VisibleViewport != Line.Viewport
+            || InlineLine.Viewport != new LineChartViewport(StartTime, EndTime)
+            || InlineLine.VisibleViewport != InlineLine.Viewport
+            || InlineScatter.Viewport != new ScatterChartViewport(0.5, 2.5, 10, 20)
+            || InlineScatter.VisibleViewport != InlineScatter.Viewport)
+        {
+            throw new InvalidOperationException("The line and scatter viewports did not apply after loading chart data.");
+        }
+
+        Line.Viewport = null;
+        InlineScatter.Viewport = null;
+        if (InlineLine.Series[0].Points[0].Timestamp != StartTime
+            || InlineLine.Series[0].Points[0].Timestamp?.Offset != TimeSpan.Zero
+            || InlineHeat.Rows[0].Cells[0].Timestamp != StartTime)
+        {
+            throw new InvalidOperationException("The timestamp extension did not supply UTC coordinates to the line and heatmap.");
+        }
+
+        if (!ReferenceEquals(InlineFlow.Palette, FlowPalette))
+        {
+            throw new InvalidOperationException("The Sankey chart did not receive its bound custom palette.");
+        }
+
+        var checkpoint = (ChartAxis)Resources["CheckpointAxis"];
+        var instant = StartTime.AddMinutes(30);
+        if (checkpoint.References?.Lines is not [{ Label: "Checkpoint", Value: null } line]
+            || line.Timestamp != instant
+            || line.Pen?.DashStyle != ChartDashStyle.Dashed
+            || InlineLine.Milestones?.Items is not [{ X: null, Label: "Deploy", Y: 15 } mark]
+            || mark.Timestamp != instant
+            || mark.Fill?.Color != Microsoft.UI.Colors.Teal
+            || InlineLine.XAxisDefinition?.References?.Bands is not [var window]
+            || window.Start.Timestamp != StartTime.AddMinutes(15)
+            || window.End.Timestamp != StartTime.AddMinutes(45)
+            || window.CrossRange != (10d, 20d)
+            || window.Fill?.PaletteIndex != 1)
+        {
+            throw new InvalidOperationException("The time marks lost their UTC coordinates, cross bounds or styling.");
+        }
+
+        var accent = Color.FromArgb(255, 0, 120, 212);
+        if (InlineScatter.Palette is not { Count: 6, HasGradients: false } categorical
+            || !categorical.LightColors.SequenceEqual(ChartPalette.CreateFromAccent(accent, 6).LightColors)
+            || InlineFunnel.Palette is not { Count: 3, HasGradients: false } ramp
+            || !ramp.DarkColors.SequenceEqual(ChartPalette.CreateRamp(Microsoft.UI.Colors.Teal, 3).DarkColors)
+            || InlineTree.Palette is not { Count: 2, HasGradients: true } gradient
+            || !gradient.LightColors.SequenceEqual(ChartPalette.CreateGradientFromAccent(accent, 2).LightColors))
+        {
+            throw new InvalidOperationException("Generated XAML palettes differ from the chart factories.");
+        }
+    }
+
+    private async Task VerifyInlineMarksAsync()
+    {
+        if (InlineBars.ValueAxisDefinition?.ReferenceItems is not
+                [ReferenceLineItem { Label: "Goal", Value: 12 } line, ReferenceBandItem { Start: 12, End: 18 } band]
+            || line.Pen?.DashStyle != ChartDashStyle.Dotted
+            || InlineLine.MilestoneItems is not [{ Label: "Start" }, { Label: "End", Y: 18, Marker.Shape: ChartMarkerShape.Square }]
+            || InlineScatter.MilestoneItems is not [{ X: 1 }, { X: 2, Y: 12 }]
+            || InlineLine.MilestoneItems[1].Fill is not SolidColorBrush literal
+            || literal.Color != Microsoft.UI.Colors.Teal)
+        {
+            throw new InvalidOperationException("The inline marks lost their order, bound values or nested styles.");
+        }
+
+        if (band.Fill is not LinearGradientBrush
+            {
+                EndPoint: { X: 1, Y: 0 }, Opacity: 0.75,
+                GradientStops: [{ Offset: 0 } first, { Offset: 0.5 } left, { Offset: 0.5 } right, { Offset: 1 } last]
+            }
+            || first.Color != Microsoft.UI.Colors.Teal
+            || left.Color != Color.FromArgb(0x80, 0x29, 0x9A, 0xB3)
+            || right.Color != Microsoft.UI.Colors.Goldenrod
+            || last.Color != Microsoft.UI.Colors.OrangeRed
+            || InlineScatter.MilestoneItems[0].Fill is not LinearGradientBrush { GradientStops.Count: 2 } gradient
+            || !ReferenceEquals(gradient, Resources["MilestoneGradient"]))
+        {
+            throw new InvalidOperationException("The inline or shared gradient lost its stops, direction or opacity.");
+        }
+
+        var axis = InlineLine.XAxisDefinition!;
+        if (axis.ReferenceItems is not [ReferenceLineItem midpoint, ReferenceBandItem window]
+            || midpoint.Timestamp != StartTime.AddMinutes(30)
+            || window.StartTimestamp != StartTime
+            || window.EndTimestamp != EndTime
+            || InlineLine.MilestoneItems[0].Timestamp != StartMarkTime
+            || InlineLine.MilestoneItems[1].Timestamp != EndTime.AddMinutes(-10))
+        {
+            throw new InvalidOperationException("Inline marks lost their bound or literal timestamps.");
+        }
+
+        static bool HasLabel(DependencyObject chart, string label) =>
+            FindDescendant<TextBlock>(chart, item => item.Text == label) is not null;
+
+        await WaitForAsync(() => HasLabel(InlineBars, "Goal") && HasLabel(InlineLine, "Deploy") && HasLabel(InlineScatter, "First order"));
+        axis.References = null;
+        InlineLine.Milestones = null;
+        InlineScatter.Milestones = null;
+        await WaitForAsync(() => HasLabel(InlineLine, "Midpoint") && HasLabel(InlineLine, "Window") && HasLabel(InlineLine, "Start"));
+        await VerifyMarkThemeAsync(window, RequestedTheme);
+        var appTheme = RequestedTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
+        RequestedTheme = ElementTheme.Default;
+        await VerifyMarkThemeAsync(window, appTheme);
+        ShowMarks.IsOn = false;
+        await WaitForAsync(() =>
+            !HasLabel(InlineBars, "Goal")
+            && !HasLabel(InlineLine, "Window")
+            && !HasLabel(InlineLine, "Start")
+            && HasLabel(InlineLine, "Midpoint")
+            && HasLabel(InlineLine, "End"));
+        ShowMarks.IsOn = true;
+        await WaitForAsync(() => HasLabel(InlineBars, "Goal") && HasLabel(InlineLine, "Window"));
+        await WaitForAsync(() =>
+            HasLabel(InlineLine, "Start")
+            && HasLabel(InlineLine, "End")
+            && HasLabel(InlineScatter, "Low")
+            && HasLabel(InlineScatter, "High"));
+    }
+
+    private async Task VerifyMarkThemeAsync(ReferenceBandItem band, ElementTheme theme)
+    {
+        await WaitForAsync(() => MarkBrushReference.ActualTheme == theme
+                                 && MarkBrushReference.Background is SolidColorBrush accent
+                                 && band.Fill == accent
+                                 && InlineLine.MilestoneItems[0].Fill == accent
+                                 && InlineScatter.MilestoneItems[1].Fill == accent);
+        if (!new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            var brush = MarkBrushReference.Background;
+            await WaitForAsync(() => FindDescendant<Rectangle>(InlineLine, shape => shape.Fill == brush) is not null);
+            await WaitForAsync(() => FindDescendant<Polygon>(InlineLine, shape => shape.Stroke == brush) is not null);
+            await WaitForAsync(() => FindDescendant<Polygon>(InlineScatter, shape => shape.Stroke == brush) is not null);
+        }
     }
 
     private async Task VerifyDataLabelsAsync()
@@ -129,6 +332,13 @@ public sealed partial class ChartPage : Page
         InlineFlow.NodeWidth = 100;
         InlineFlow.NodeLabelPlacement = SankeyNodeLabelPlacement.InNode;
         await WaitForAsync(() => FindDescendant<TextBlock>(InlineFlow, item => item.Text == "Start") is not null);
+        ShowFlowLabels.IsOn = false;
+        await WaitForAsync(() => InlineFlow.NodeLabel is { IsVisible: false, Mode: ChartLabelMode.Label }
+                                 && InlineFlow.LinkLabel is { IsVisible: false, Mode: ChartLabelMode.Value }
+                                 && FindDescendant<TextBlock>(InlineFlow, item => item.Text is "Start" or "18 flow") is null);
+        ShowFlowLabels.IsOn = true;
+        await WaitForAsync(() => FindDescendant<TextBlock>(InlineFlow, item => item.Text == "Start") is not null
+                                 && FindDescendant<TextBlock>(InlineFlow, item => item.Text == "18 flow") is not null);
         InlineFlow.ClearValue(SankeyChart.NodeLabelProperty);
         InlineFlow.ClearValue(SankeyChart.LinkLabelProperty);
         var labels = new ChartLabel { ValueFormat = "0' units'", FontSize = 10 };
@@ -194,6 +404,8 @@ public sealed partial class ChartPage : Page
                         && mark.BorderBrush is SolidColorBrush stroke
                         && stroke.Color == Microsoft.UI.Colors.Orange
                         && mark.BorderThickness.Left == 2) is not null);
+        VerifyMarkupExtensions();
+        await VerifyInlineMarksAsync();
         await VerifyDataLabelsAsync();
         if (!ChartSelection.TrySelectPoint(InlineBars, "orders", "tue") || ChartSelection.GetSelectedPoint(InlineBars)?.Context.Value != 18)
         {
@@ -205,7 +417,8 @@ public sealed partial class ChartPage : Page
             path => path.Stroke is SolidColorBrush brush
                     && brush.Color == Microsoft.UI.Colors.Teal
                     && path.StrokeThickness == 3
-                    && path.StrokeDashCap == PenLineCap.Round) is not null);
+                    && path.StrokeDashCap == PenLineCap.Flat
+                    && path.StrokeDashArray is [5, 2.5]) is not null);
         if (!ChartSelection.TrySelectPoint(InlineLine, "orders", "latest")
             || ChartSelection.GetSelectedPoint(InlineLine)?.Context is not { Value: 18 } sample
             || sample.Timestamp != EndTime)
@@ -318,6 +531,8 @@ public sealed partial class ChartPage : Page
         }
 
         Orders.Value = 32;
+        await WaitForAsync(() => InlineBars.ValueAxisDefinition?.ReferenceItems[1] is ReferenceBandItem { End: 32 }
+                                 && InlineLine.MilestoneItems[1].Y == 32);
         await WaitForAsync(() => InlineFlow.SelectedPoint?.Context.Item is SankeyChartLink { Key: "delivery", Value: 32 });
         await WaitForAsync(() => InlineBars.DataLabel?.FontSize == 32 && InlineBars.ValueAxisDefinition?.Maximum == 32);
         await WaitForAsync(() => ChartSelection.GetSelectedPoint(InlineHeat)?.Context.Value == 32
@@ -371,7 +586,7 @@ public sealed partial class ChartPage : Page
         ChartPalette.SetOutlineBrush(Doughnut, outline);
         ChartPalette.SetOutlineBrush(Timeline, outline);
         ChartPalette.SetOutlineThickness(Timeline, 1.5);
-        Timeline.AppendSample(55);
+        Timeline.AppendSample(255);
         foreach (var chart in new Control[] { Line, Doughnut, Timeline })
         {
             ChartSelection.SetOutlinePen(chart, new ChartPen { Thickness = 2, DashStyle = ChartDashStyle.Dotted, DashOffset = 0.5 });

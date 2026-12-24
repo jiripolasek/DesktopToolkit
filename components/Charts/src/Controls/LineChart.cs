@@ -117,11 +117,11 @@ public sealed partial class LineChart : CartesianChartBase, INotifyPropertyChang
 
     /// <summary>Identifies the <see cref="XAxisDefinition"/> dependency property.</summary>
     public static readonly DependencyProperty XAxisDefinitionProperty = DependencyProperty.Register(
-        nameof(XAxisDefinition), typeof(ChartAxis), typeof(LineChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+        nameof(XAxisDefinition), typeof(ChartAxis), typeof(LineChart), ChartAxis.Metadata(OnAxisDefinitionChanged, OnMarksChanged));
 
     /// <summary>Identifies the <see cref="YAxisDefinition"/> dependency property.</summary>
     public static readonly DependencyProperty YAxisDefinitionProperty = DependencyProperty.Register(
-        nameof(YAxisDefinition), typeof(ChartAxis), typeof(LineChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+        nameof(YAxisDefinition), typeof(ChartAxis), typeof(LineChart), ChartAxis.Metadata(OnAxisDefinitionChanged, OnMarksChanged));
 
     private readonly ChartMotionPreference _motion;
 
@@ -161,7 +161,7 @@ public sealed partial class LineChart : CartesianChartBase, INotifyPropertyChang
         set => this.SetValue(XAxisProperty, value);
     }
 
-    /// <summary>Gets or sets the milestone snapshot. Null clears the markers.</summary>
+    /// <summary>Gets or sets the milestone snapshot. Null uses <see cref="MilestoneItems"/>.</summary>
     public ChartMilestones? Milestones
     {
         get => (ChartMilestones?)this.GetValue(MilestonesProperty);
@@ -553,6 +553,11 @@ public sealed partial class LineChart : CartesianChartBase, INotifyPropertyChang
         return this.SetNavigationWindow(nextStart, nextStart + nextWidth);
     }
 
+    private static void OnMarksChanged(Control owner)
+    {
+        ((LineChart)owner)._presenter?.Render(keepSelectionDrag: true);
+    }
+
     private static void OnAxisDefinitionChanged(Control owner, DependencyProperty property)
     {
         var chart = (LineChart)owner;
@@ -663,6 +668,13 @@ public sealed partial class LineChart : CartesianChartBase, INotifyPropertyChang
     private static void OnChartPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var chart = (LineChart)sender;
+        if (args.Property == MilestonesProperty)
+        {
+            chart._inlineMilestones?.SetEnabled(chart.Milestones is null);
+            OnMarksChanged(chart);
+            return;
+        }
+
         if (args.Property == DataProperty)
         {
             var previous = (LineChartData?)args.OldValue ?? chart._inlineData;

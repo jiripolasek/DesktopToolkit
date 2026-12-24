@@ -30,7 +30,7 @@
                     StageSpacing="{x:Bind SpacingSlider.Value, Mode=OneWay}"
                     ValueFormat="N0">
                     <charts:FunnelChart.DataLabel>
-                        <charts:ChartLabel Mode="{x:Bind GetLabelMode(LabelsSwitch.IsOn), Mode=OneWay}" />
+                        <charts:ChartLabel IsVisible="{x:Bind LabelsSwitch.IsOn, Mode=OneWay}" Mode="LabelAndValue" />
                     </charts:FunnelChart.DataLabel>
                 </charts:FunnelChart>
                 <sample:ExampleCard.SampleControls>
@@ -84,7 +84,7 @@
                     AutomationProperties.Name="Support requests by channel and stage"
                     Data="{x:Bind SupportRequests}"
                     LegendHoverEffect="DimOthers"
-                    Palette="{x:Bind SupportColors}"
+                    Palette="Papaya"
                     Presentation="Flow"
                     ValueFormat="N0" />
                 <sample:ExampleCard.Options>

@@ -65,24 +65,28 @@ internal sealed class InlineChartCollection<T> : ObservableCollection<T>
     }
 }
 
-// Live columns also need to be ready for producers before the chart loads.
+// Shared axes have no Loaded event. Live columns must be ready before the chart loads.
 internal sealed class InlineChartSource
 {
-    private readonly FrameworkElement _owner;
+    private static readonly DependencyProperty InlineMarksProperty = DependencyProperty.RegisterAttached(
+        "InlineMarks", typeof(DependencyObjectCollection), typeof(InlineChartSource), new PropertyMetadata(null));
+
+    private readonly FrameworkElement? _owner;
     private readonly Action<InlineChange> _refresh;
-    private readonly bool _liveColumns;
-    private readonly Action<InlineChange> _elementChanged;
+    private readonly WeakReference<InlineChartSource>? _immediateSource;
+    private readonly Action<InlineChange> _queueRefresh;
     private readonly NotifyCollectionChangedEventHandler _structureChanged;
     private readonly List<INotifyCollectionChanged> _collections = [];
-    private readonly HashSet<IInlineChartElement> _elements = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<IInlineChartElement, Action<InlineChange>> _elements = new(ReferenceEqualityComparer.Instance);
     private readonly List<(IInlineChartElement Element, object? Identity, int Parent)> _order = [];
     private Action? _observeRoots;
+    private DependencyObject? _markOwner;
     private bool _enabled;
     private bool _queued;
     private InlineChange? _pending;
 
     internal InlineChartSource(
-        FrameworkElement owner,
+        FrameworkElement? owner,
         bool enabled,
         Action<InlineChange> refresh,
         bool usesPalette = false,
@@ -91,28 +95,26 @@ internal sealed class InlineChartSource
         this._owner = owner;
         this._refresh = refresh;
         this._enabled = enabled;
-        this._liveColumns = liveColumns;
-        owner.Loaded += this.OnLoaded;
-        if (liveColumns)
+        this._queueRefresh = this.QueueRefresh;
+        if (liveColumns || owner is null)
         {
-            // A trace retained by the app must not keep an unloaded graph alive.
-            var weak = new WeakReference<InlineChartSource>(this);
-
-            void Publish(InlineChange change)
-            {
-                if (weak.TryGetTarget(out var source) && source._enabled)
-                {
-                    source.ApplyChange(change);
-                }
-            }
-
-            this._elementChanged = Publish;
-            this._structureChanged = (_, _) => Publish(InlineChange.Structure);
+            // Retaining a mark or trace must not keep its owner alive.
+            this._immediateSource = new(this);
+            this._structureChanged = CreateWeakCollectionHandler(this._immediateSource);
         }
         else
         {
-            this._elementChanged = this.QueueRefresh;
             this._structureChanged = (_, _) => this.QueueRefresh(InlineChange.Structure);
+        }
+
+        if (owner is null)
+        {
+            return;
+        }
+
+        owner.Loaded += this.OnLoaded;
+        if (this._immediateSource is null)
+        {
             owner.Unloaded += this.OnUnloaded;
         }
 
@@ -131,7 +133,7 @@ internal sealed class InlineChartSource
 
     internal void Invalidate(InlineChange change)
     {
-        if (this._enabled && this._owner.IsLoaded && this._order.Count > 0)
+        if (this._enabled && this._owner?.IsLoaded == true && this._order.Count > 0)
         {
             this.QueueRefresh(change);
         }
@@ -161,24 +163,37 @@ internal sealed class InlineChartSource
         }
     }
 
-    internal ObservableCollection<T> Create<T>()
-        where T : class, IInlineChartElement
+    internal ObservableCollection<T> Create<T>(DependencyObject? markOwner = null)
+        where T : DependencyObject, IInlineChartElement
     {
         var collection = new InlineChartCollection<T>();
-        this._observeRoots += () => this.Observe(collection);
-        if (this._enabled && (this._liveColumns || this._owner.IsLoaded))
+        this._observeRoots += ObserveRoot;
+        if (this._enabled && (this._immediateSource is not null || this._owner?.IsLoaded == true))
         {
-            this.Observe(collection);
+            ObserveRoot();
         }
 
         return collection;
+
+        void ObserveRoot()
+        {
+            if (markOwner is not null && collection.Count > 0)
+            {
+                // Assign a populated native collection so WinUI also themes marks added after load.
+                DependencyObjectCollection marks = [.. collection];
+                markOwner.SetValue(InlineMarksProperty, marks);
+                this._markOwner = markOwner;
+            }
+
+            this.Observe(collection);
+        }
     }
 
     internal void SetEnabled(bool enabled)
     {
         this.StopObserving();
         this._enabled = enabled;
-        if (enabled && (this._liveColumns || this._owner.IsLoaded))
+        if (enabled && (this._immediateSource is not null || this._owner?.IsLoaded == true))
         {
             this._observeRoots?.Invoke();
         }
@@ -202,7 +217,7 @@ internal sealed class InlineChartSource
 
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
-        if (!this._owner.IsLoaded)
+        if (this._owner?.IsLoaded == false)
         {
             this.StopObserving(keepOrder: true);
         }
@@ -217,12 +232,33 @@ internal sealed class InlineChartSource
         foreach (var item in collection)
         {
             this._order.Add((item, item.Identity, parent));
-            if (this._elements.Add(item))
+            var handler = this._immediateSource is { } source ? WeakSubscription.Create(item, source) : this._queueRefresh;
+            if (this._elements.TryAdd(item, handler))
             {
-                item.Changed += this._elementChanged;
+                item.Changed += handler;
                 item.ObserveChildren(this);
             }
         }
+    }
+
+    private static NotifyCollectionChangedEventHandler CreateWeakCollectionHandler(WeakReference<InlineChartSource> weak)
+    {
+        void OnChanged(object? sender, NotifyCollectionChangedEventArgs args)
+        {
+            if (!weak.TryGetTarget(out var source))
+            {
+                if (sender is INotifyCollectionChanged collection)
+                {
+                    collection.CollectionChanged -= OnChanged;
+                }
+            }
+            else if (source._enabled)
+            {
+                source.ApplyChange(InlineChange.Structure);
+            }
+        }
+
+        return OnChanged;
     }
 
     private void StopObserving(bool keepOrder = false)
@@ -233,11 +269,13 @@ internal sealed class InlineChartSource
             collection.CollectionChanged -= this._structureChanged;
         }
 
-        foreach (var item in this._elements)
+        foreach (var (item, handler) in this._elements)
         {
-            item.Changed -= this._elementChanged;
+            item.Changed -= handler;
         }
 
+        this._markOwner?.ClearValue(InlineMarksProperty);
+        this._markOwner = null;
         this._collections.Clear();
         this._elements.Clear();
         if (!keepOrder)
@@ -253,7 +291,7 @@ internal sealed class InlineChartSource
             this._pending = change;
         }
 
-        if (!this._queued)
+        if (!this._queued && this._owner is not null)
         {
             this._queued = this._owner.DispatcherQueue.TryEnqueue(this.Refresh);
         }
@@ -262,7 +300,7 @@ internal sealed class InlineChartSource
     private void Refresh()
     {
         this._queued = false;
-        if (!this._enabled || !this._owner.IsLoaded || this._pending is not { } change)
+        if (!this._enabled || this._owner?.IsLoaded != true || this._pending is not { } change)
         {
             return;
         }
@@ -280,5 +318,39 @@ internal sealed class InlineChartSource
         }
 
         this._refresh(change);
+    }
+
+    private sealed class WeakSubscription(IInlineChartElement item, WeakReference<InlineChartSource> source)
+    {
+        private bool IsAlive => source.TryGetTarget(out _);
+
+        internal static Action<InlineChange> Create(IInlineChartElement item, WeakReference<InlineChartSource> source)
+        {
+            // Shared marks can outlive many axes without being edited.
+            if (item.Changed is { } handlers)
+            {
+                foreach (Action<InlineChange> handler in handlers.GetInvocationList())
+                {
+                    if (handler.Target is WeakSubscription subscription && !subscription.IsAlive)
+                    {
+                        item.Changed -= handler;
+                    }
+                }
+            }
+
+            return new WeakSubscription(item, source).OnChanged;
+        }
+
+        private void OnChanged(InlineChange change)
+        {
+            if (!source.TryGetTarget(out var target))
+            {
+                item.Changed -= this.OnChanged;
+            }
+            else if (target._enabled)
+            {
+                target.ApplyChange(change);
+            }
+        }
     }
 }

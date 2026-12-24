@@ -8,7 +8,8 @@
         Height="180"
         AutomationProperties.Name="Processor utilization over time"
         HistoryDuration="00:00:20"
-        MarkerPlacement="Last">
+        MarkerPlacement="Last"
+        ValueRange="0,100">
         <charts:LiveSeries
             Key="cpu"
             Title="CPU"

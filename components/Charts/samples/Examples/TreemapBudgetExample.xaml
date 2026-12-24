@@ -11,7 +11,7 @@
         Data="{x:Bind Budget}"
         Layout="{x:Bind charts:TreemapLayouts.Binary}"
         MaxDepth="2"
-        Palette="{x:Bind charts:ChartPalette.Sunset}"
+        Palette="Sunset"
         SelectionEffect="Outline"
         SelectionMode="Single"
         SelectionUnit="DataPoint"

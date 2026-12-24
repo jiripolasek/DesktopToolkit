@@ -21,7 +21,7 @@
         </charts:LineSeries>
         <charts:LineSeries
             Title="Dashed"
-            DashStyle="{x:Bind charts:ChartDashStyle.Dashed}"
+            DashStyle="Dashed"
             StrokeThickness="{x:Bind PenThickness, Mode=OneWay}">
             <charts:LinePoint Y="74" />
             <charts:LinePoint Y="79" />
@@ -31,7 +31,7 @@
         </charts:LineSeries>
         <charts:LineSeries
             Title="Dotted"
-            DashStyle="{x:Bind charts:ChartDashStyle.Dotted}"
+            DashStyle="Dotted"
             StrokeThickness="{x:Bind PenThickness, Mode=OneWay}">
             <charts:LinePoint Y="58" />
             <charts:LinePoint Y="63" />
@@ -41,7 +41,7 @@
         </charts:LineSeries>
         <charts:LineSeries
             Title="DashDot"
-            DashStyle="{x:Bind charts:ChartDashStyle.DashDot}"
+            DashStyle="DashDot"
             StrokeThickness="{x:Bind PenThickness, Mode=OneWay}">
             <charts:LinePoint Y="42" />
             <charts:LinePoint Y="47" />
@@ -51,7 +51,7 @@
         </charts:LineSeries>
         <charts:LineSeries
             Title="DashDotDot"
-            DashStyle="{x:Bind charts:ChartDashStyle.DashDotDot}"
+            DashStyle="DashDotDot"
             StrokeThickness="{x:Bind PenThickness, Mode=OneWay}">
             <charts:LinePoint Y="26" />
             <charts:LinePoint Y="31" />
@@ -61,7 +61,7 @@
         </charts:LineSeries>
         <charts:LineSeries
             Title="Custom"
-            Pen="{x:Bind CustomPen}"
+            Pen="{charts:Pen DashStyle='6 2 1 2'}"
             StrokeThickness="{x:Bind PenThickness, Mode=OneWay}">
             <charts:LinePoint Y="10" />
             <charts:LinePoint Y="15" />

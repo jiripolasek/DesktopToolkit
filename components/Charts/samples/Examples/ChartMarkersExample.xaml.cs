@@ -23,13 +23,6 @@ public sealed partial class ChartMarkersExample : Page
     public ChartMarkersExample()
     {
         this.InitializeComponent();
-        this.MarkersChart.XAxis = new(0.5, 7.5, showGridLines: false, showLabels: false) { ShowAxisLine = false };
-        this.MarkersChart.YAxis = new(0, 100, showGridLines: true, showLabels: false) { ShowAxisLine = false };
-        this.MarkersChart.GridLinePen = new ChartPen
-        {
-            Brush = ChartBrush.Solid(Colors.Gray) with { Opacity = 0.4 }, DashStyle = ChartDashStyle.Dotted, Thickness = 1.5,
-        };
-        this.MarkersChart.CrosshairPen = new ChartPen { DashStyle = ChartDashStyle.Dashed };
     }
 
     private LineChartData CreateData(double size)

@@ -6,41 +6,53 @@
     <charts:LineChart
         x:Name="VisitorsChart"
         Height="260"
-        AutomationProperties.Name="Hourly visitors compared with the target"
+        AutomationProperties.Name="Hourly visitors in UTC compared with the target"
         Interpolation="Monotone"
         LegendHoverEffect="DimOthers"
         LegendTapAction="ToggleVisibility"
-        XValueFormat="0':00'">
+        XAxisDefinition="{charts:Axis References={charts:ReferenceLine Timestamp='2026-01-12T11:30Z',
+                                                                       Label='Campaign launch'}}"
+        XValueFormat="HH:mm">
+        <charts:LineChart.MilestoneItems>
+            <charts:MilestoneItem
+                Fill="{ThemeResource AccentFillColorDefaultBrush}"
+                Label="First peak"
+                Timestamp="{charts:Timestamp Value='2026-01-12T10:00Z'}"
+                Y="47" />
+            <charts:MilestoneItem
+                Label="Latest"
+                Marker="{charts:Marker Fill=#299AB3}"
+                Timestamp="{charts:Timestamp Value='2026-01-12T14:00Z'}"
+                Y="{x:Bind LatestCount, Mode=OneWay}" />
+        </charts:LineChart.MilestoneItems>
         <charts:LineSeries
             Key="visitors"
             Title="Visitors"
+            Appearance="{charts:Appearance Fill={charts:Brush StartColor=#88299AB3,
+                                                              EndColor=#08299AB3}}"
             AreaFillMode="{x:Bind VisitorFill(FillVisitors), Mode=OneWay}"
-            MarkerShape="Circle"
-            MarkerSize="8"
-            Stroke="#299AB3"
-            StrokeThickness="3">
-            <charts:LineSeries.Fill>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Offset="0" Color="#88299AB3" />
-                    <GradientStop Offset="1" Color="#08299AB3" />
-                </LinearGradientBrush>
-            </charts:LineSeries.Fill>
-            <charts:LinePoint X="9" Y="28" />
-            <charts:LinePoint X="10" Y="47" />
-            <charts:LinePoint X="11" Y="39" />
-            <charts:LinePoint X="12" Y="72" />
-            <charts:LinePoint X="13" Y="56" />
+            Marker="{charts:Marker Shape=Circle,
+                                   Size=8,
+                                   Fill=#299AB3}"
+            Pen="{charts:Pen Color=#299AB3,
+                             Thickness=3}">
+            <charts:LinePoint Timestamp="{charts:Timestamp Value='2026-01-12T09:00Z'}" Y="28" />
+            <charts:LinePoint Timestamp="{charts:Timestamp Value='2026-01-12T10:00Z'}" Y="47" />
+            <charts:LinePoint Timestamp="{charts:Timestamp Value='2026-01-12T11:00Z'}" Y="39" />
+            <charts:LinePoint Timestamp="{charts:Timestamp Value='2026-01-12T12:00Z'}" Y="72" />
+            <charts:LinePoint Timestamp="{charts:Timestamp Value='2026-01-12T13:00Z'}" Y="56" />
             <charts:LinePoint
                 Key="latest"
-                X="14"
+                Timestamp="{charts:Timestamp Value='2026-01-12T14:00Z'}"
                 Y="{x:Bind LatestCount, Mode=OneWay}" />
         </charts:LineSeries>
         <charts:LineSeries
             Title="Target"
-            DashStyle="{x:Bind charts:ChartDashStyle.Dashed}"
-            Stroke="#C48335">
-            <charts:LinePoint X="9" Y="60" />
-            <charts:LinePoint X="14" Y="60" />
+            Marker="None"
+            Pen="{charts:Pen Color=#C48335,
+                             DashStyle=Dashed}">
+            <charts:LinePoint Timestamp="{charts:Timestamp Value='2026-01-12T09:00Z'}" Y="60" />
+            <charts:LinePoint Timestamp="{charts:Timestamp Value='2026-01-12T14:00Z'}" Y="60" />
         </charts:LineSeries>
     </charts:LineChart>
 </Page>

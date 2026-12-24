@@ -104,6 +104,18 @@ public static class ChartPalette
         [Color.FromArgb(50, 120, 128, 136), Rgb(0xADE7C2), Rgb(0x6ECC98), Rgb(0x2B9C66), Rgb(0x176D47)],
         [Color.FromArgb(50, 120, 128, 136), Rgb(0x246B4E), Rgb(0x21955F), Rgb(0x3FBD78), Rgb(0x70DF99)]);
 
+    internal static IReadOnlyDictionary<string, ChartColorSet> BuiltIns { get; }
+        = new Dictionary<string, ChartColorSet>(StringComparer.OrdinalIgnoreCase)
+        {
+            [nameof(Default)] = Default,
+            [nameof(Vivid)] = Vivid,
+            [nameof(Soft)] = Soft,
+            [nameof(Earth)] = Earth,
+            [nameof(Sunset)] = Sunset,
+            [nameof(Papaya)] = Papaya,
+            [nameof(ActivityGreen)] = ActivityGreen,
+        };
+
     /// <summary>Gets the conditional appearance rule.</summary>
     public static ChartAppearanceSelector? GetAppearanceSelector(DependencyObject chart)
     {

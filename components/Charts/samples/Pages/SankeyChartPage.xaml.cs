@@ -92,12 +92,14 @@ public sealed partial class SankeyChartPage : Page
                                         LinkFillMode="Gradient" LinkOpacityMode="FadeMiddle" LinkOpacity="0.25" LinkEndpointOpacity="0.65"
                                         AutomationProperties.Name="Visitors by channel, landing page, and outcome">
                                         <charts:SankeyChart.NodeLabel>
-                                            <charts:ChartLabel Mode="Label" />
+                                            <charts:ChartLabel Mode="Label" IsVisible="{x:Bind LabelsSwitch.IsOn, Mode=OneWay}" />
                                         </charts:SankeyChart.NodeLabel>
                                         <charts:SankeyChart.LinkLabel>
-                                            <charts:ChartLabel Mode="None" Position="Center" />
+                                            <charts:ChartLabel Mode="Value" Position="Center" IsVisible="{x:Bind LinkLabelsSwitch.IsOn, Mode=OneWay}" />
                                         </charts:SankeyChart.LinkLabel>
                                     </charts:SankeyChart>
+                                    <ToggleSwitch x:Name="LabelsSwitch" Header="Show node labels" IsOn="True" />
+                                    <ToggleSwitch x:Name="LinkLabelsSwitch" Header="Show link labels" />
                                     <ScrollViewer
                                         Height="80"
                                         HorizontalScrollBarVisibility="Disabled"
@@ -196,15 +198,5 @@ public sealed partial class SankeyChartPage : Page
     {
         return index == 2 ? SankeyNodeLabelPlacement.InNode :
             index == 1 ? SankeyNodeLabelPlacement.BetweenNodes : SankeyNodeLabelPlacement.OutsidePlot;
-    }
-
-    private ChartLabelMode GetLabelMode(bool show)
-    {
-        return show ? ChartLabelMode.Label : ChartLabelMode.None;
-    }
-
-    private ChartLabelMode GetLinkLabelMode(bool show)
-    {
-        return show ? ChartLabelMode.Value : ChartLabelMode.None;
     }
 }

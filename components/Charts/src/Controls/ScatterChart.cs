@@ -65,11 +65,11 @@ public sealed partial class ScatterChart : CartesianChartBase
 
     /// <summary>Identifies the <see cref="XAxisDefinition"/> dependency property.</summary>
     public static readonly DependencyProperty XAxisDefinitionProperty = DependencyProperty.Register(
-        nameof(XAxisDefinition), typeof(ChartAxis), typeof(ScatterChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+        nameof(XAxisDefinition), typeof(ChartAxis), typeof(ScatterChart), ChartAxis.Metadata(OnAxisDefinitionChanged, OnMarksChanged));
 
     /// <summary>Identifies the <see cref="YAxisDefinition"/> dependency property.</summary>
     public static readonly DependencyProperty YAxisDefinitionProperty = DependencyProperty.Register(
-        nameof(YAxisDefinition), typeof(ChartAxis), typeof(ScatterChart), ChartAxis.Metadata(OnAxisDefinitionChanged));
+        nameof(YAxisDefinition), typeof(ChartAxis), typeof(ScatterChart), ChartAxis.Metadata(OnAxisDefinitionChanged, OnMarksChanged));
 
     private ScatterChartPresenter? _presenter;
 
@@ -98,7 +98,7 @@ public sealed partial class ScatterChart : CartesianChartBase
         set => this.SetValue(XAxisProperty, value);
     }
 
-    /// <summary>Gets or sets the milestone snapshot. Null clears the markers.</summary>
+    /// <summary>Gets or sets the milestone snapshot. Null uses <see cref="MilestoneItems"/>.</summary>
     public ChartMilestones? Milestones
     {
         get => (ChartMilestones?)this.GetValue(MilestonesProperty);
@@ -195,6 +195,11 @@ public sealed partial class ScatterChart : CartesianChartBase
         return new ScatterChartAutomationPeer(this);
     }
 
+    private static void OnMarksChanged(Control owner)
+    {
+        ((ScatterChart)owner)._presenter?.Render(keepDrag: true);
+    }
+
     private static void OnAxisDefinitionChanged(Control owner, DependencyProperty property)
     {
         var chart = (ScatterChart)owner;
@@ -205,6 +210,13 @@ public sealed partial class ScatterChart : CartesianChartBase
     private static void OnChartPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var chart = (ScatterChart)sender;
+        if (args.Property == MilestonesProperty)
+        {
+            chart._inlineMilestones?.SetEnabled(chart.Milestones is null);
+            OnMarksChanged(chart);
+            return;
+        }
+
         if (args.Property == DataProperty)
         {
             var previous = (ScatterChartData?)args.OldValue ?? chart._inlineData;

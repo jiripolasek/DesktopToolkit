@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Shapes;
 using Windows.Foundation;
+using Windows.Foundation.Metadata;
 using Windows.System;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
@@ -26,6 +27,7 @@ public enum ScatterChartDragMode
 }
 
 /// <summary>Numeric limits of a scatter plot viewport.</summary>
+[CreateFromString(MethodName = nameof(Parse))]
 [WinRT.GeneratedBindableCustomProperty]
 public sealed partial record ScatterChartViewport
 {
@@ -65,6 +67,25 @@ public sealed partial record ScatterChartViewport
         }
 
         (this.MinimumX, this.MaximumX, this.MinimumY, this.MaximumY) = (minimumX, maximumX, minimumY, maximumY);
+    }
+
+    /// <summary>Parses the visible X and Y ranges of a scatter chart.</summary>
+    /// <param name="text">Four comma-separated invariant numbers in the order MinimumX, MaximumX, MinimumY, MaximumY.</param>
+    /// <returns>A viewport with finite, increasing bounds on each axis.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is null.</exception>
+    /// <exception cref="FormatException">The bounds are missing, invalid or not increasing on either axis.</exception>
+    public static ScatterChartViewport Parse(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        if (text.Split(',', StringSplitOptions.TrimEntries) is [var minimumX, var maximumX, var minimumY, var maximumY]
+            && ChartValueParser.NumericBounds(minimumX, maximumX) is { } x
+            && ChartValueParser.NumericBounds(minimumY, maximumY) is { } y)
+        {
+            return new ScatterChartViewport(x.Minimum, x.Maximum, y.Minimum, y.Maximum);
+        }
+
+        throw new FormatException(
+            "Supply four comma-separated numbers (MinimumX, MaximumX, MinimumY, MaximumY) with increasing bounds on each axis.");
     }
 }
 

@@ -26,8 +26,6 @@ public sealed partial class DoughnutGraphPage : Page
         }
 
         this.Graph.RingThickness = 18;
-        this.Graph.Palette = ChartPalette.Sunset;
-        this.PieGraph.Palette = ChartPalette.Papaya;
         this.ShapeGraph.RingThickness = this.ThicknessSlider.Value;
         this.ShapeGraph.GapAngle = this.GapSlider.Value;
         this.ShapeGraph.TransitionDuration = TimeSpan.FromMilliseconds(420);
@@ -86,7 +84,7 @@ public sealed partial class DoughnutGraphPage : Page
         this.PieExample.Xaml = FormattableString.Invariant(
             $$"""
               <charts:DoughnutGraph x:Name="Pie" MaxWidth="540" Height="270"
-                  Palette="{x:Bind charts:ChartPalette.Papaya}"
+                  Palette="Papaya"
                   SelectionMode="Single" SelectedOffset="{{this.SliceOffset.Value}}"
                   Mode="Pie" TransitionDuration="0:0:0" ShowLegend="True"
                   Data="{x:Bind StorageData}" ValueFormat="0.#' GB'"
@@ -142,7 +140,7 @@ public sealed partial class DoughnutGraphPage : Page
         this.Graph.CenterValue = total == 0 ? "0%" : $"{(apps + docs) / total:0%}";
         this.ValuesExample.Xaml = $$"""
                                     <charts:DoughnutGraph x:Name="Graph" Width="240" Height="285" RingThickness="18" ShowLegend="True"
-                                        Palette="{x:Bind charts:ChartPalette.Sunset}"
+                                        Palette="Sunset"
                                         SelectionMode="Single" SelectedOffset="8"
                                         Data="{x:Bind StorageData}" ValueFormat="0.#' GB'" CenterValue="{{this.Graph.CenterValue}}" CenterLabel="used"
                                         AutomationProperties.Name="Storage composition" />

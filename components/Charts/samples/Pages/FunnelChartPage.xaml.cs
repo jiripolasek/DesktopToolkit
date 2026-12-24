@@ -15,8 +15,6 @@ public sealed partial class FunnelChartPage : Page
         new("Site visits", 24000), new("Trial starts", 7200), new("Accounts created", 3900), new("Activated trials", 1260),
         new("Paid", 720));
 
-    public ChartColorSet SupportColors { get; } = ChartPalette.Papaya;
-
     public FunnelChartData SupportRequests { get; } = FunnelChartData.FromSeries(
         ["Logged", "Triaged", "Assigned", "Resolved", "Closed"], new("Web", [840, 680, 545, 489, 414]),
         new("Email", [450, 390, 310, 256, 212]), new("Chat", [330, 292, 235, 175, 148]));
@@ -38,9 +36,10 @@ public sealed partial class FunnelChartPage : Page
                                         StageAlignment="Left" StageShape="Tapered" StageSpacing="6" StageCornerRadius="6"
                                         AutomationProperties.Name="Trial to paid subscription conversion stages">
                                         <charts:FunnelChart.DataLabel>
-                                            <charts:ChartLabel Mode="LabelAndValue" />
+                                            <charts:ChartLabel Mode="LabelAndValue" IsVisible="{x:Bind LabelsSwitch.IsOn, Mode=OneWay}" />
                                         </charts:FunnelChart.DataLabel>
                                     </charts:FunnelChart>
+                                    <ToggleSwitch x:Name="LabelsSwitch" Header="Show labels" IsOn="True" />
                                     <TextBlock x:Name="StageDetails" TextWrapping="Wrap" />
                                 </StackPanel>
                                 """;
@@ -73,12 +72,10 @@ public sealed partial class FunnelChartPage : Page
                                   """;
         this.CohortExample.Xaml = """
                                   <charts:FunnelChart Height="290" Data="{x:Bind SupportRequests}" Presentation="Flow"
-                                      Palette="{x:Bind SupportColors}"
+                                      Palette="Papaya"
                                       LegendHoverEffect="DimOthers" ValueFormat="N0" />
                                   """;
         this.CohortExample.CSharp = """
-                                    public ChartColorSet SupportColors { get; } = ChartPalette.Papaya;
-
                                     public FunnelChartData SupportRequests { get; } = FunnelChartData.FromSeries(
                                         ["Logged", "Triaged", "Assigned", "Resolved", "Closed"],
                                         new("Web", [840, 680, 545, 489, 414]),
@@ -99,11 +96,6 @@ public sealed partial class FunnelChartPage : Page
         var name = index == this.Conversion.Stages.Count - 1 ? "Paid subscriptions" : stage.Label;
         var rate = index == 0 ? "Starting audience" : $"{stage.Value / previous.Value:P1} of {previous.Label.ToLowerInvariant()}";
         return $"{name}: {stage.Value:N0}\n{rate}";
-    }
-
-    private ChartLabelMode GetLabelMode(bool show)
-    {
-        return show ? ChartLabelMode.LabelAndValue : ChartLabelMode.None;
     }
 
     private HorizontalAlignment GetStageAlignment(int index)

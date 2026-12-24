@@ -146,7 +146,16 @@ internal sealed class LineChartPresenter
 
     public void Render()
     {
-        this.CancelSelectionDrag();
+        this.Render(keepSelectionDrag: false);
+    }
+
+    internal void Render(bool keepSelectionDrag)
+    {
+        if (!keepSelectionDrag)
+        {
+            this.CancelSelectionDrag();
+        }
+
         this._viewportRenderQueued = false;
         this._hasViewport = false;
         this._plotBounds = default;
@@ -315,7 +324,7 @@ internal sealed class LineChartPresenter
 
         long? timeOriginTicks = data.IsTimeBased ? data.TimeOriginTicks : null;
         this._cartesian.DrawReferenceLines(layout, xOptions, yOptions, highContrast, timeOriginTicks);
-        ChartMilestoneRenderer.Draw(this._plot, this._owner, layout, this._owner.Milestones, highContrast, timeOriginTicks);
+        ChartMilestoneRenderer.Draw(this._plot, this._owner, layout, this._owner.EffectiveMilestones, highContrast, timeOriginTicks);
 
         // Each trace is already ordered by X and then by declaration order.
         if (visible.Length > 1)

@@ -11,7 +11,7 @@
         HoverEffect="DimOthers"
         MaxDepth="2"
         Orientation="Horizontal"
-        Palette="{x:Bind charts:ChartPalette.Papaya}"
+        Palette="Papaya"
         SelectionMode="Single"
         ValueFormat="0' min'" />
 </Page>

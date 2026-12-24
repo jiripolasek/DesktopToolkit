@@ -8,6 +8,9 @@
         Height="245"
         AutomationProperties.Name="Grouped weekly storage changes by category"
         Orientation="Horizontal"
+        Palette="{charts:Palette Accent=#0078D4,
+                                 Count=2,
+                                 Kind=Gradient}"
         ValueFormat="0.#' GB'">
         <charts:BarSeries Title="Previous week">
             <charts:BarItem Label="Apps" Value="6" />

@@ -25,14 +25,6 @@ public sealed partial class ScatterChartPage : Page
             ]),
     ]);
 
-    private ChartMilestones RequestMilestones { get; } = new(new ChartMilestone(16, "Cold start", y: 84));
-
-    private ChartAxisOptions SizeAxis { get; } = new() { ReferenceLines = (ChartReferenceLine[])[new(64, "64 KB target")] };
-
-    private ChartAxisOptions LatencyAxis { get; } = new() { ReferenceLines = (ChartReferenceLine[])[new(80, "80 ms budget")] };
-
-    private ChartAxisOptions SubtleAxis { get; } = new() { LabelOpacity = 0.78 };
-
     public ScatterChartPage()
     {
         this.InitializeComponent();
@@ -83,10 +75,13 @@ public sealed partial class ScatterChartPage : Page
         };
         this.RequestExample.Xaml = """
                                    <StackPanel Spacing="12">
-                                       <charts:ScatterChart x:Name="Requests" Height="280" Data="{x:Bind RequestData}" Milestones="{x:Bind RequestMilestones}"
+                                       <charts:ScatterChart x:Name="Requests" Height="280" Data="{x:Bind RequestData}"
+                                           Milestones="{charts:Milestone X=16, Y=84, Label='Cold start'}"
                                            SelectionMode="Extended" SelectionUnit="DataPoint"
                                            SelectionEffect="Outline" DragMode="Select" MarkerSize="8"
-                                           XAxis="{x:Bind SizeAxis}" YAxis="{x:Bind LatencyAxis}"
+                                           XAxisDefinition="{charts:Axis References={charts:ReferenceLine Value=64, Label='64 KB target'}}"
+                                           YAxisDefinition="{charts:Axis References={charts:ReferenceLine Value=80, Label='80 ms budget',
+                                               Pen={charts:Pen DashStyle=Dashed}}}"
                                            XValueFormat="0' KB'" YValueFormat="0' ms'" />
                                        <TextBlock x:Name="PointCount" Text="No selection" AutomationProperties.LiveSetting="Polite" />
                                        <StackPanel Orientation="Horizontal" Spacing="4">
@@ -153,26 +148,17 @@ public sealed partial class ScatterChartPage : Page
                                          Requests.ClearSelection();
                                      }
 
-                                     private ChartMilestones RequestMilestones { get; } = new(new ChartMilestone(16, "Cold start", y: 84));
-
-                                     private ChartAxisOptions SizeAxis { get; } = new() { ReferenceLines = (ChartReferenceLine[])[new(64, "64 KB target")] };
-                                     private ChartAxisOptions LatencyAxis { get; } = new() { ReferenceLines = (ChartReferenceLine[])[new(80, "80 ms budget")] };
-
 
                                      """
                                      + requestDataSource;
         this.SubtleExample.Xaml = """
                                   <charts:ScatterChart Height="176" Data="{x:Bind RequestData}"
                                       AxisPresentation="Subtle" GridLineVisibility="Collapsed" MarkerSize="6"
-                                      XAxis="{x:Bind SubtleAxis}" YAxis="{x:Bind SubtleAxis}"
+                                      XAxisDefinition="{charts:Axis LabelOpacity=0.78}" YAxisDefinition="{charts:Axis LabelOpacity=0.78}"
                                       XValueFormat="0' KB'" YValueFormat="0' ms'"
                                       AutomationProperties.Name="Compact scatter plot of request size versus latency" />
                                   """;
-        this.SubtleExample.CSharp = requestDataSource
-                                    + """
-
-                                      private ChartAxisOptions SubtleAxis { get; } = new() { LabelOpacity = 0.78 };
-                                      """;
+        this.SubtleExample.CSharp = requestDataSource;
     }
 
     private void OnMarkerChanged(object sender, RoutedEventArgs args)

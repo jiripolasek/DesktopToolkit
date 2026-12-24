@@ -10,7 +10,7 @@
         Data="{x:Bind Builds}"
         FillMode="Filled"
         LegendHoverEffect="DimOthers"
-        Palette="{x:Bind charts:ChartPalette.Sunset}"
+        Palette="Sunset"
         RingCount="5"
         SelectionEffect="Emphasize"
         SelectionMode="Single"

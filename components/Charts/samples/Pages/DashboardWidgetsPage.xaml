@@ -58,7 +58,8 @@
                                 Data="{x:Bind MemorySamples}"
                                 ShowLegend="False"
                                 ValueFormat="0.#' GB'"
-                                XAxis="{x:Bind ElapsedAxis}"
+                                XAxisDefinition="{charts:Axis Minimum=-60,
+                                                              Maximum=0}"
                                 XValueFormat="0' s'"
                                 YAxis="{x:Bind MemoryUsageAxis}" />
                             <Grid Grid.Row="4" ColumnSpacing="8">
@@ -135,9 +136,11 @@
                                     Data="{x:Bind LatencySamples}"
                                     ShowLegend="False"
                                     ValueFormat="0' ms'"
-                                    XAxis="{x:Bind SubtleTimeAxis}"
+                                    XAxisDefinition="{charts:Axis Minimum=-60,
+                                                                  Maximum=0,
+                                                                  LabelOpacity=0.62}"
                                     XValueFormat="0' min'"
-                                    YAxis="{x:Bind UnlabeledAxis}" />
+                                    YAxisDefinition="{charts:Axis LabelVisibility=Collapsed}" />
                             </StackPanel>
                         </Border>
                         <Border Padding="0" Style="{StaticResource WidgetCard}">
@@ -175,9 +178,11 @@
                                     CornerRadius="0,0,11,11"
                                     Data="{x:Bind RequestsSamples}"
                                     Interpolation="Monotone"
+                                    Palette="Earth"
                                     ShowLegend="False"
                                     ValueFormat="N0"
-                                    XAxis="{x:Bind ElapsedAxis}"
+                                    XAxisDefinition="{charts:Axis Minimum=-60,
+                                                                  Maximum=0}"
                                     XValueFormat="0' min'" />
                             </StackPanel>
                         </Border>

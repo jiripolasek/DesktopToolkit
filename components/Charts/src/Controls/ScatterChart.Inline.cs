@@ -13,12 +13,19 @@ public sealed partial class ScatterChart
     private InlineChartSource? _inline;
     private ObservableCollection<ScatterSeries>? _inlineSeries;
     private ScatterChartData? _inlineData;
+    private InlineMilestones? _inlineMilestones;
 
     /// <summary>Gets the inline series used when Data is null. This is the default XAML content.</summary>
     public ObservableCollection<ScatterSeries> Series =>
         this._inlineSeries ??= (this._inline ??= new(this, this.Data is null, this.RefreshInline)).Create<ScatterSeries>();
 
     internal ScatterChartData? EffectiveData => this.Data ?? this._inlineData;
+
+    /// <summary>Gets the inline events used when <see cref="Milestones"/> is null, independently of the series source.</summary>
+    public ObservableCollection<MilestoneItem> MilestoneItems =>
+        (this._inlineMilestones ??= new(this, this.Milestones is null, () => OnMarksChanged(this))).Items;
+
+    internal ChartMilestones? EffectiveMilestones => this.Milestones ?? this._inlineMilestones?.Snapshot;
 
     private void RefreshInline(InlineChange change)
     {

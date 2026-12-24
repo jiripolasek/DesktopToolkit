@@ -21,13 +21,7 @@ public sealed partial class DashboardWidgetsPage : Page
     private const double LatestLatency = 142;
     private const double LatestRequests = 1240;
 
-    private ChartAxisOptions UnlabeledAxis { get; } = new(showLabels: false);
-
-    private ChartAxisOptions ElapsedAxis { get; } = new(minimum: -60, maximum: 0);
-
     private ChartAxisOptions MemoryUsageAxis { get; } = new(minimum: 0, maximum: InstalledMemory);
-
-    private ChartAxisOptions SubtleTimeAxis { get; } = new(minimum: -60, maximum: 0) { LabelOpacity = 0.62 };
 
     private BarChartData MemoryComposition { get; } = new(
         ["Installed memory"],
@@ -88,21 +82,18 @@ public sealed partial class DashboardWidgetsPage : Page
                                   <charts:LineChart Height="74" MinHeight="0" Padding="0" BorderThickness="0"
                                       Background="Transparent" ShowLegend="False" AreaFillMode="Zero"
                                       AxisPresentation="Subtle"
-                                      XAxis="{x:Bind SubtleTimeAxis}" YAxis="{x:Bind UnlabeledAxis}"
+                                      XAxisDefinition="{charts:Axis Minimum=-60, Maximum=0, LabelOpacity=0.62}" YAxisDefinition="{charts:Axis LabelVisibility=Collapsed}"
                                       Data="{x:Bind LatencySamples}" ValueFormat="0' ms'" />
                                   <charts:LineChart Height="78" MinHeight="0" Padding="0" BorderThickness="0" CornerRadius="0,0,11,11"
                                       Background="Transparent" ShowLegend="False" AreaFillMode="Zero"
-                                      AxisPresentation="Hidden" XAxis="{x:Bind ElapsedAxis}"
-                                      Data="{x:Bind RequestsSamples}" />
+                                      AxisPresentation="Hidden" XAxisDefinition="{charts:Axis Minimum=-60, Maximum=0}"
+                                      Data="{x:Bind RequestsSamples}" Palette="Earth" />
                                   <charts:BarChart Height="80" MinHeight="0" Padding="0" BorderThickness="0"
                                       CornerRadius="0,0,11,11" Background="Transparent" BarSpacing="2" ShowLegend="False"
                                       AxisPresentation="Hidden" Data="{x:Bind WeeklyJobCounts}"
                                       ValueFormat="N0" AutomationProperties.Name="Completed jobs by day over the last seven days" />
                                   """;
         this.WidgetExample.CSharp = """
-                                    private ChartAxisOptions UnlabeledAxis { get; } = new(showLabels: false);
-                                    private ChartAxisOptions ElapsedAxis { get; } = new(minimum: -60, maximum: 0);
-                                    private ChartAxisOptions SubtleTimeAxis { get; } = new(minimum: -60, maximum: 0) { LabelOpacity = 0.62 };
                                     private BarChartData MemoryComposition { get; } = new(["Installed memory"],
                                         [new("In use", [23.6]), new("Modified", [0.7]), new("Standby", [5.1]), new("Free", [2.6])]);
 
@@ -121,7 +112,6 @@ public sealed partial class DashboardWidgetsPage : Page
         this.LatencyHistory.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.RequestsHistory.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.WeeklyJobs.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
-        this.RequestsHistory.Palette = ChartPalette.Earth;
     }
 
     private void OnOpenLine(object sender, RoutedEventArgs args)

@@ -2,9 +2,12 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using Windows.Foundation.Metadata;
+
 namespace JPSoftworks.DesktopToolkit.Charts;
 
 /// <summary>Defines the visible X range of a numeric or time-based line chart.</summary>
+[CreateFromString(MethodName = nameof(Parse))]
 [WinRT.GeneratedBindableCustomProperty]
 public sealed partial record LineChartViewport
 {
@@ -45,6 +48,33 @@ public sealed partial record LineChartViewport
 
         this.Start = start.ToUniversalTime();
         this.End = end.ToUniversalTime();
+    }
+
+    /// <summary>Parses the visible X range of a numeric or time-based line chart.</summary>
+    /// <param name="text">Two comma-separated invariant numbers or ISO 8601 timestamps with Z or explicit offsets.</param>
+    /// <returns>A viewport with increasing numeric or UTC bounds.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is null.</exception>
+    /// <exception cref="FormatException">The bounds are missing, invalid, mixed or not increasing.</exception>
+    public static LineChartViewport Parse(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        if (text.Split(',', StringSplitOptions.TrimEntries) is [var lower, var upper])
+        {
+            if (ChartValueParser.NumericBounds(lower, upper) is { } bounds)
+            {
+                return new LineChartViewport(bounds.Minimum, bounds.Maximum);
+            }
+
+            if (ChartValueParser.TryParseTimestamp(lower, out var start)
+                && ChartValueParser.TryParseTimestamp(upper, out var end)
+                && start < end)
+            {
+                return new LineChartViewport(start, end);
+            }
+        }
+
+        throw new FormatException(
+            "Supply two increasing numbers or two increasing ISO 8601 timestamps with offsets, separated by a comma.");
     }
 
     internal bool FitsWithin(LineChartViewport? extent)

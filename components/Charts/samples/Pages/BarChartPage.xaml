@@ -91,6 +91,7 @@
                     AutomationProperties.Name="Share of sign-ups by platform and month"
                     Mode="Stacked100"
                     Orientation="Horizontal"
+                    Palette="Sunset"
                     SegmentCornerRadius="{x:Bind PercentRadiusSlider.Value, Mode=OneWay}"
                     SegmentGap="{x:Bind PercentGapSlider.Value, Mode=OneWay}"
                     SegmentRounding="{x:Bind GetSegmentRounding(PercentRoundingBox.SelectedIndex), Mode=OneWay}"
@@ -194,7 +195,8 @@
                             Height="220"
                             AutomationProperties.Name="Daily visitors by device with Sunset"
                             Data="{x:Bind Visitors}"
-                            Maximum="100" />
+                            Maximum="100"
+                            Palette="Sunset" />
                     </StackPanel>
                     <StackPanel
                         x:Name="PapayaPanel"
@@ -206,7 +208,8 @@
                             Height="220"
                             AutomationProperties.Name="Daily visitors by device with Papaya"
                             Data="{x:Bind Visitors}"
-                            Maximum="100" />
+                            Maximum="100"
+                            Palette="Papaya" />
                     </StackPanel>
                 </Grid>
             </sample:ExampleCard>

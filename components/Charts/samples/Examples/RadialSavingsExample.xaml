@@ -15,7 +15,7 @@
         CenterContentPosition="Center"
         IndicatorMode="Needle"
         Maximum="1200"
-        Palette="{x:Bind charts:ChartPalette.Papaya}"
+        Palette="Papaya"
         StartAngle="135"
         SweepAngle="270"
         ValueFormat="'$'#,0"
