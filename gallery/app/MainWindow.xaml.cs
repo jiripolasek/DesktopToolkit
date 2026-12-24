@@ -2,7 +2,6 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
-using System.Globalization;
 using JPSoftworks.DesktopToolkit.Gallery.UI;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
@@ -26,7 +25,9 @@ public sealed partial class MainWindow : Window
     private const double TitleBarDragWidth = 24;
     private readonly ILogger<MainWindow> _logger;
     private readonly UISettings _colors = new();
-    private readonly Dictionary<string, NavigationViewItem> _destinationItems = new();
+    private readonly Dictionary<string, NavigationViewItem> _sectionItems = new();
+    private readonly Dictionary<string, (NavigationViewItem Section, NavigationViewItem Item)> _destinationItems = new();
+    private string _currentDestinationId = string.Empty;
     private InputNonClientPointerSource? _titleBarInput;
     private XamlRoot? _titleBarRoot;
     private bool _titleBarUpdateQueued;
@@ -64,12 +65,6 @@ public sealed partial class MainWindow : Window
         this.Bindings.Update();
         RefreshSearch(this.GallerySearch);
         RefreshSearch(this.CompactGallerySearch);
-        this._destinationItems.Clear();
-        while (this.Navigation.MenuItems.Count > 1)
-        {
-            this.Navigation.MenuItems.RemoveAt(this.Navigation.MenuItems.Count - 1);
-        }
-
         this.PopulateNavigation();
         if (this.Navigation.SettingsItem is NavigationViewItem settings)
         {
@@ -98,8 +93,16 @@ public sealed partial class MainWindow : Window
     {
         foreach (var section in GalleryCatalog.Current.Sections)
         {
-            this.Navigation.MenuItems.Add(new NavigationViewItemHeader { Content = section.Title.ToUpper(CultureInfo.CurrentUICulture) });
-            this.AddNavigationItems(section.Destinations);
+            if (!this._sectionItems.TryGetValue(section.Key, out var parent))
+            {
+                parent = new NavigationViewItem { SelectsOnInvoked = false };
+                AutomationProperties.SetAutomationId(parent, section.Key);
+                this._sectionItems.Add(section.Key, parent);
+                this.Navigation.MenuItems.Add(parent);
+            }
+
+            parent.Content = section.Title;
+            this.UpdateNavigationItems(parent, section.Destinations);
         }
 
         this.UpdateNavigationIcons();
@@ -107,11 +110,21 @@ public sealed partial class MainWindow : Window
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(InfoBadge))]
-    private void AddNavigationItems(GalleryDestination[] destinations)
+    private void UpdateNavigationItems(NavigationViewItem parent, GalleryDestination[] destinations)
     {
         foreach (var destination in destinations)
         {
-            var item = new NavigationViewItem { Content = destination.Title, Tag = destination, };
+            if (!this._destinationItems.TryGetValue(destination.Id, out var entry))
+            {
+                entry = (parent, new NavigationViewItem());
+                AutomationProperties.SetAutomationId(entry.Item, "Nav_" + destination.Id);
+                this._destinationItems.Add(destination.Id, entry);
+                parent.MenuItems.Add(entry.Item);
+            }
+
+            var item = entry.Item;
+            item.Content = destination.Title;
+            item.Tag = destination;
             if (destination.IsExperimental)
             {
                 var template = (DataTemplate)Application.Current.Resources["ExperimentalBadgeTemplate"];
@@ -119,9 +132,6 @@ public sealed partial class MainWindow : Window
                 AutomationProperties.SetName(item, destination.DisplayTitle);
                 ToolTipService.SetToolTip(item, destination.DisplayTitle);
             }
-
-            this._destinationItems.Add(destination.Id, item);
-            this.Navigation.MenuItems.Add(item);
         }
     }
 
@@ -141,7 +151,14 @@ public sealed partial class MainWindow : Window
         const double iconSize = 20;
         var highContrast = GalleryPreferences.HighContrast;
         this.HomeItem.Icon = highContrast ? new SymbolIcon(Symbol.Home) : GalleryDestination.CreateColorIcon("Home", iconSize);
-        foreach (var item in this._destinationItems.Values)
+        foreach (var section in GalleryCatalog.Current.Sections)
+        {
+            this._sectionItems[section.Key].Icon = highContrast
+                ? new FontIcon { Glyph = section.Glyph }
+                : GalleryDestination.CreateColorIcon(section.Key, iconSize);
+        }
+
+        foreach (var (_, item) in this._destinationItems.Values)
         {
             item.Icon = ((GalleryDestination)item.Tag).CreateIcon(iconSize, highContrast);
         }
@@ -304,8 +321,7 @@ public sealed partial class MainWindow : Window
 
     private void Navigate(Type pageType, string? componentId = null)
     {
-        if (this.PageFrame.CurrentSourcePageType != pageType
-            || this.PageFrame.Content is ControlPage page && page.Component.Id != componentId)
+        if (this._currentDestinationId != (componentId ?? pageType.Name))
         {
             this.PageFrame.Navigate(pageType, componentId);
         }
@@ -319,12 +335,10 @@ public sealed partial class MainWindow : Window
     [WinRT.DynamicWindowsRuntimeCast(typeof(Page))]
     private void OnPageNavigated(object sender, NavigationEventArgs args)
     {
-        this._logger.LogInformation("Navigated to {Page}", args.Parameter as string ?? args.SourcePageType.Name);
-        this.Navigation.SelectedItem = args.Content switch
-        {
-            SettingsPage => this.Navigation.SettingsItem,
-            _ => this._destinationItems.GetValueOrDefault(args.Parameter as string ?? args.SourcePageType.Name, this.HomeItem),
-        };
+        // Selecting a nested item can raise ItemInvoked before ControlPage.OnNavigatedTo.
+        this._currentDestinationId = args.Parameter as string ?? args.SourcePageType.Name;
+        this._logger.LogInformation("Navigated to {Page}", this._currentDestinationId);
+        this.UpdateNavigationSelection();
         if (args.Content is Page page && this.Navigation.SelectedItem is NavigationViewItem { Tag: GalleryDestination destination })
         {
             GalleryPageHeader.SetPageIcon(page, new DestinationIcon { Width = 32, Height = 32, Destination = destination });
@@ -337,6 +351,58 @@ public sealed partial class MainWindow : Window
         {
             this.Navigation.IsPaneOpen = false;
         }
+    }
+
+    private void OnNavigationPaneOpened(NavigationView sender, object args)
+    {
+        this.UpdateNavigationSelection();
+    }
+
+    private void UpdateNavigationSelection()
+    {
+        if (this._currentDestinationId == nameof(SettingsPage))
+        {
+            this.Navigation.SelectedItem = this.Navigation.SettingsItem;
+            return;
+        }
+
+        var item = this.HomeItem;
+        NavigationViewItem? section = null;
+        if (this._destinationItems.TryGetValue(this._currentDestinationId, out var entry))
+        {
+            (section, item) = entry;
+            // A closed compact pane shows expanded sections as flyouts.
+            if (this.Navigation.IsPaneOpen && !section.IsExpanded)
+            {
+                section.IsExpanded = true;
+                // Realize the child before WinUI positions the selection indicator.
+                this.Navigation.UpdateLayout();
+            }
+        }
+
+        this.Navigation.SelectedItem = item;
+        if (this.Navigation.IsPaneOpen && this.Navigation.IsLoaded)
+        {
+            BringNavigationItemIntoView(item, section);
+        }
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(UIElement))]
+    private static void BringNavigationItemIntoView(NavigationViewItem item, NavigationViewItem? section)
+    {
+        if (section is null || VisualTreeHelper.GetParent(section) is not UIElement menu)
+        {
+            item.StartBringIntoView();
+            return;
+        }
+
+        // Sections animate when the pane opens. Scroll to the row's final layout position.
+        var y = section.ActualOffset.Y + item.TransformToVisual(section).TransformPoint(default).Y;
+        menu.StartBringIntoView(new BringIntoViewOptions
+        {
+            TargetRect = new Rect(0, y, item.ActualWidth, item.ActualHeight),
+            AnimationDesired = false,
+        });
     }
 
     private void OnBackRequested(object sender, RoutedEventArgs args)
@@ -422,7 +488,15 @@ public sealed partial class MainWindow : Window
             : GalleryCatalog.Current.Search(args.QueryText).FirstOrDefault();
         if (destination is not null)
         {
-            this.Navigate(destination.PageType, destination.ComponentId);
+            if (this._currentDestinationId == destination.Id)
+            {
+                this.UpdateNavigationSelection();
+            }
+            else
+            {
+                this.Navigate(destination.PageType, destination.ComponentId);
+            }
+
             sender.Text = string.Empty;
             sender.ItemsSource = null;
         }

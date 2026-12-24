@@ -157,37 +157,8 @@
             IsPaneToggleButtonVisible="False"
             IsTitleBarAutoPaddingEnabled="False"
             ItemInvoked="OnNavigationItemInvoked"
-            OpenPaneLength="264">
-            <NavigationView.Resources>
-                <Style TargetType="NavigationViewItemHeader">
-                    <Setter Property="Template">
-                        <Setter.Value>
-                            <ControlTemplate TargetType="NavigationViewItemHeader">
-                                <Grid x:Name="NavigationViewItemHeaderRootGrid">
-                                    <TextBlock
-                                        x:Name="HeaderText"
-                                        Margin="16,12,16,2"
-                                        CharacterSpacing="80"
-                                        FontSize="11"
-                                        FontWeight="Medium"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Text="{TemplateBinding Content}" />
-                                    <VisualStateManager.VisualStateGroups>
-                                        <VisualStateGroup x:Name="PaneStates">
-                                            <VisualState x:Name="HeaderTextVisible" />
-                                            <VisualState x:Name="HeaderTextCollapsed">
-                                                <VisualState.Setters>
-                                                    <Setter Target="HeaderText.Visibility" Value="Collapsed" />
-                                                </VisualState.Setters>
-                                            </VisualState>
-                                        </VisualStateGroup>
-                                    </VisualStateManager.VisualStateGroups>
-                                </Grid>
-                            </ControlTemplate>
-                        </Setter.Value>
-                    </Setter>
-                </Style>
-            </NavigationView.Resources>
+            OpenPaneLength="288"
+            PaneOpened="OnNavigationPaneOpened">
             <NavigationView.MenuItems>
                 <NavigationViewItem x:Name="HomeItem" Content="{x:Bind local:GalleryCatalog.Strings.Get('Home.Content'), Mode=OneTime}" />
             </NavigationView.MenuItems>
