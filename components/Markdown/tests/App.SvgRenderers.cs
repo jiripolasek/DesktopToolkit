@@ -9,6 +9,47 @@ namespace JPSoftworks.DesktopToolkit.Controls.MarkdownControlTests;
 
 public partial class App
 {
+    private async Task SvgSurvivesParagraphReflow()
+    {
+        var source = new TaskCompletionSource<Stream?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var requests = 0;
+        var editor = new MarkdownEditor
+        {
+            Width = 320,
+            Height = 160,
+            Text = "Badge: ![Icon](badge.svg)",
+            Configuration = new()
+            {
+                OpenImageAsync = (_, _) =>
+                {
+                    requests++;
+                    return source.Task;
+                },
+            },
+        };
+        this._window.Content = editor;
+        await WaitFor(() => requests > 0, () => "The editor did not request the inline SVG.");
+        var image = ReaderPictures(editor).Single().Image;
+        editor.SetCaretFromSourceOffset(0);
+        source.SetResult(new MemoryStream("<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'/>"u8.ToArray()));
+
+        // Editing the same paragraph replaces its text layout while the SVG is loading.
+        foreach (var character in "Status ")
+        {
+            await Task.Yield();
+            editor.Session.Replace(character.ToString(), typing: true);
+        }
+
+        await WaitFor(
+            () => editor.LoadedImage(image) is not null || editor.IsImageUnavailable(image),
+            () => "The inline SVG did not finish loading after the paragraph changed.");
+        Check(requests == 1, "Editing the paragraph requested the same SVG again.");
+        Check(
+            editor.LoadedImage(image) is not null && ReaderPictures(editor).Single().Image == image,
+            "Editing the paragraph lost the inline SVG.");
+        Console.WriteLine("PASS SvgSurvivesParagraphReflow");
+    }
+
     private async Task SvgRendererCanBeReplaced()
     {
         const string source = "<img src='badge.asset' alt='Label' width='96' data-kind='badge'>\n\n![Photo](photo.png)";
