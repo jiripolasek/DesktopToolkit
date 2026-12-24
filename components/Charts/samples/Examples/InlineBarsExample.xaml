@@ -45,7 +45,7 @@
         <charts:BarSeries
             Key="store"
             Title="In store"
-            Fill="#9673DA"
+            Fill="{ThemeResource TextFillColorSecondaryBrush}"
             FillMode="{x:Bind StoreMode(OutlineStore), Mode=OneWay}"
             StrokeThickness="2">
             <charts:BarItem Value="54" />

@@ -18,7 +18,7 @@
     <value>Declare bars in XAML</value>
   </data>
   <data name="BarChartInlineExample.Description" xml:space="preserve">
-    <value>Move the slider to change Friday's online orders. Use the switch to outline the in-store bars. Both settings use one-way bindings.</value>
+    <value>Move the slider to change Friday's online orders. Outline the in-store bars, then switch the preview theme to see their brush change.</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>CPU usage by logical processor</value>
@@ -342,7 +342,7 @@
     <value>Line styles with ChartPen</value>
   </data>
   <data name="LineChartStylesExample.Description" xml:space="preserve">
-    <value>Adjust the thickness to compare five ChartDashStyle presets and a custom pattern. Select a legend entry to hide or show its line.</value>
+    <value>Adjust the thickness to compare five dash presets and a custom pattern. Switch the preview theme to see the solid line follow the accent brush.</value>
   </data>
   <data name="LineChartMarkersExample.Header" xml:space="preserve">
     <value>Marker styles with ChartMarker</value>
@@ -522,7 +522,7 @@
     <value>Declare points in XAML</value>
   </data>
   <data name="ScatterChartInlineExample.Description" xml:space="preserve">
-    <value>Move the retry point and resize the cached markers. Each slider uses a one-way binding.</value>
+    <value>Move the retry point and resize the cached markers. Switch the preview theme to see the retry triangle use the system caution color.</value>
   </data>
   <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
     <value>Data labels with ChartLabel</value>

@@ -160,6 +160,12 @@ or drill-down across data replacements. A non-null `Data`, `BandsSource` or
 source restores the latest inline definitions. The public source property
 stays null during inline use.
 
+**Unreleased.** Inline `Fill` and `Stroke` brushes follow the chart's theme
+when you use `{ThemeResource}`. Try `Stroke="{ThemeResource AccentFillColorDefaultBrush}"`
+on a `LineSeries` or `Fill="{ThemeResource SystemFillColorCautionBrush}"` on
+a single `ScatterPoint`. Give charts with different themes their own inline
+elements so each can resolve its brushes independently.
+
 Use unique titles for named series. Supply nonnegative finite contributions
 for flows, slices, segments and hierarchy leaves. If bindings temporarily
 produce an invalid snapshot, such as a link with no target or overlapping

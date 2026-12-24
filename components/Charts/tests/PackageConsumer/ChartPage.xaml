@@ -412,5 +412,108 @@
             MarkerPlacement="Endpoints">
             <charts:LiveSeries Title="Orders" Color="Teal" />
         </charts:LiveAreaGraph>
+        <StackPanel x:Name="BrushHost">
+            <Border
+                x:Name="BrushReference"
+                Background="{ThemeResource AccentFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource TextFillColorPrimaryBrush}" />
+            <charts:LineChart
+                x:Name="ThemedLine"
+                Height="140"
+                ShowLegend="False">
+                <charts:LineChart.MilestoneItems>
+                    <charts:MilestoneItem
+                        Fill="{ThemeResource TextFillColorPrimaryBrush}"
+                        Label="Event"
+                        X="0.5" />
+                </charts:LineChart.MilestoneItems>
+                <charts:LineSeries Stroke="{ThemeResource AccentFillColorDefaultBrush}">
+                    <charts:LinePoint X="0" Y="10" />
+                    <charts:LinePoint X="1" Y="20" />
+                </charts:LineSeries>
+                <charts:LineSeries AreaFillMode="Zero" Fill="{ThemeResource TextFillColorPrimaryBrush}">
+                    <charts:LinePoint X="0" Y="6" />
+                    <charts:LinePoint X="1" Y="3" />
+                </charts:LineSeries>
+            </charts:LineChart>
+            <charts:BarChart
+                x:Name="ThemedBars"
+                Height="140"
+                ShowLegend="False">
+                <charts:BarSeries
+                    Fill="{ThemeResource AccentFillColorDefaultBrush}"
+                    Stroke="{ThemeResource TextFillColorPrimaryBrush}"
+                    StrokeThickness="2">
+                    <charts:BarItem Label="A" Value="10" />
+                    <charts:BarItem
+                        Fill="{ThemeResource TextFillColorPrimaryBrush}"
+                        Label="B"
+                        Value="20" />
+                </charts:BarSeries>
+            </charts:BarChart>
+            <charts:ScatterChart
+                x:Name="ThemedScatter"
+                Height="140"
+                ShowLegend="False">
+                <charts:ScatterSeries
+                    Fill="{ThemeResource AccentFillColorDefaultBrush}"
+                    Stroke="{ThemeResource TextFillColorPrimaryBrush}"
+                    StrokeThickness="2">
+                    <charts:ScatterPoint X="1" Y="10" />
+                    <charts:ScatterPoint
+                        Fill="{ThemeResource TextFillColorPrimaryBrush}"
+                        X="2"
+                        Y="20" />
+                </charts:ScatterSeries>
+            </charts:ScatterChart>
+            <charts:SpiderChart
+                x:Name="ThemedSpider"
+                Height="160"
+                FillMode="Filled">
+                <charts:SpiderSeries Fill="{ThemeResource AccentFillColorDefaultBrush}">
+                    <charts:SpiderPoint Label="A" Value="60" />
+                    <charts:SpiderPoint Label="B" Value="80" />
+                    <charts:SpiderPoint Label="C" Value="70" />
+                </charts:SpiderSeries>
+            </charts:SpiderChart>
+            <charts:FunnelChart x:Name="ThemedFunnel" Height="140">
+                <charts:FunnelChart.Stages>
+                    <charts:FunnelStage
+                        Fill="{ThemeResource AccentFillColorDefaultBrush}"
+                        Label="All"
+                        Value="30" />
+                </charts:FunnelChart.Stages>
+                <charts:FunnelChart.Series>
+                    <charts:FunnelSeries Title="Orders" Fill="{ThemeResource AccentFillColorDefaultBrush}">
+                        <charts:FunnelStage
+                            Fill="{ThemeResource TextFillColorPrimaryBrush}"
+                            Label="Open"
+                            Value="20" />
+                        <charts:FunnelStage Label="Paid" Value="10" />
+                    </charts:FunnelSeries>
+                </charts:FunnelChart.Series>
+            </charts:FunnelChart>
+            <charts:SankeyChart x:Name="ThemedFlow" Height="140">
+                <charts:SankeyNode
+                    Key="start"
+                    Fill="{ThemeResource AccentFillColorDefaultBrush}"
+                    Label="Start">
+                    <charts:SankeyLink
+                        Fill="{ThemeResource TextFillColorPrimaryBrush}"
+                        TargetKey="end"
+                        Value="10" />
+                </charts:SankeyNode>
+                <charts:SankeyNode Key="end" Label="End" />
+            </charts:SankeyChart>
+            <charts:VerticalUsageBar
+                x:Name="ThemedMeter"
+                Height="140"
+                Maximum="100">
+                <charts:UsageSegment
+                    Title="Used"
+                    Fill="{ThemeResource AccentFillColorDefaultBrush}"
+                    Value="40" />
+            </charts:VerticalUsageBar>
+        </StackPanel>
     </StackPanel>
 </Page>
