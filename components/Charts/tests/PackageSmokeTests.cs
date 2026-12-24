@@ -25,6 +25,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Shapes;
@@ -94,6 +95,8 @@ internal static partial class PackageSmokeTests
             await VerifyInlineBarsAsync((Grid)root);
             await VerifyInlineLinesAsync((Grid)root);
             await VerifyInlineScatterAsync((Grid)root);
+            await VerifySharedMarkLifetimeAsync();
+            await VerifyInlineMarksAsync((Grid)root);
             await VerifyInlineDoughnutAsync((Grid)root);
             await VerifyInlineLiveGraphAsync((Grid)root);
             await VerifyInlineFamiliesAsync((Grid)root);
@@ -759,7 +762,10 @@ internal static partial class PackageSmokeTests
             DoughnutGraphData ring => ring.Values[0] == value && ring.Series[^1].Offset == 4,
             VerticalUsageBarData usage => usage.Values[0] == value && usage.Series.Count == 3,
             IReadOnlyList<RadialGaugeBand> bands => bands.Count == 3 && ((RadialGauge)chart).Value == value,
-            IReadOnlyList<LiveGraphSeries> live => live.Count == 1 && live[0].Key == "cpu" && HasCpuSample((LiveAreaGraph)chart, value),
+            IReadOnlyList<LiveGraphSeries> live => live.Count == 1
+                                                   && live[0].Key == "cpu"
+                                                   && chart is LiveAreaGraph { ValueRange: { Minimum: 0, Maximum: 100 } } graph
+                                                   && HasCpuSample(graph, value),
             _ => false,
         };
 
@@ -892,15 +898,27 @@ internal static partial class PackageSmokeTests
             }
 
             axes.SelectedIndex = 2;
-            ChartAxisOptions?[] axisOptions = chart switch
+
+            static IEnumerable<string?> Labels(ChartAxis? definition, ChartAxisOptions? options)
             {
-                BarChart bar => [bar.ValueAxis],
-                LineChart line => [line.XAxis, line.YAxis],
-                ScatterChart scatter => [scatter.XAxis, scatter.YAxis],
+                if (definition is { References: null })
+                {
+                    return definition.ReferenceItems.Where(mark => mark.IsVisible).Select(mark => mark.Label);
+                }
+
+                var lines = definition?.References?.Lines ?? options?.ReferenceLines ?? [];
+                var bands = definition?.References?.Bands ?? options?.ReferenceBands ?? [];
+                return lines.Select(line => line.Label).Concat(bands.Select(band => band.Label));
+            }
+
+            IEnumerable<string?> referenceLabels = chart switch
+            {
+                BarChart bar => Labels(bar.ValueAxisDefinition, bar.ValueAxis),
+                LineChart line => Labels(line.XAxisDefinition, line.XAxis).Concat(Labels(line.YAxisDefinition, line.YAxis)),
+                ScatterChart scatter => Labels(scatter.XAxisDefinition, scatter.XAxis)
+                    .Concat(Labels(scatter.YAxisDefinition, scatter.YAxis)),
                 _ => [],
             };
-            var referenceLabels = axisOptions.SelectMany(axis => axis?.ReferenceLines ?? Array.Empty<ChartReferenceLine>())
-                .Select(reference => reference.Label).ToHashSet();
             Assert(
                 ChartAxisAppearance.GetPresentation(chart) == ChartAxisPresentation.Hidden
                 && plot.Children.OfType<TextBlock>().All(label => referenceLabels.Contains(label.Text)),
@@ -1138,6 +1156,8 @@ internal static partial class PackageSmokeTests
         VerifyPenContracts();
         VerifyBrushContracts();
         VerifyMarkerContracts();
+        VerifyChartValueParsing();
+        VerifyMarkupExtensions();
         VerifyScatterChartDataContracts();
         await VerifyBindableMetersAsync();
         VerifyMatrixAndSpiderData();
@@ -1294,6 +1314,345 @@ internal static partial class PackageSmokeTests
         Assert(
             trace.Fill == faded && trace.Pen?.Brush == paint && bars.WithValue(0, 0, 8).Series.Single().Fill == paint,
             "Immutable data updates retain chart brushes");
+    }
+
+    private static void VerifyGradientStops(Func<MarkupExtension, object> provide)
+    {
+        var first = new GradientStop { Offset = 0, Color = Microsoft.UI.Colors.Teal };
+        var last = new GradientStop { Offset = 1, Color = Microsoft.UI.Colors.OrangeRed };
+        var source = new BrushExtension { GradientStops = { first } };
+        Throws<ArgumentException>(() => provide(source), "A gradient needs at least two stops");
+        source.GradientStops.Add(last);
+        var brush = (ChartBrush)provide(source);
+        first.Offset = 0.75;
+        last.Offset = 0.25;
+        Throws<ArgumentException>(() => provide(source), "Gradient stops must be in order");
+        first.Offset = -0.5;
+        Throws<ArgumentOutOfRangeException>(() => provide(source), "Markup rejects offsets outside zero to one");
+        first.Offset = 0;
+        first.Color = Microsoft.UI.Colors.Blue;
+        var stops = source.GradientStops;
+        Throws<ArgumentException>(
+            () => provide(new BrushExtension { GradientStops = stops, Color = first.Color }), "Stops exclude a solid color");
+        Throws<ArgumentException>(
+            () => provide(new BrushExtension { GradientStops = stops, StartColor = first.Color, EndColor = last.Color }),
+            "Stops exclude a gradient color pair");
+        Throws<ArgumentException>(
+            () => provide(new BrushExtension { GradientStops = stops, PaletteIndex = 0 }), "Stops exclude a palette index");
+        Throws<ArgumentException>(
+            () => provide(new BrushExtension { GradientStops = stops, Palette = ChartPalette.Sunset }), "Stops exclude a palette");
+        stops.Clear();
+        Assert(
+            brush.GradientStops is [{ Offset: 0 } start, { Offset: 1 } end]
+            && start.Color == Microsoft.UI.Colors.Teal
+            && end.Color == Microsoft.UI.Colors.OrangeRed, "A chart brush keeps a snapshot of the WinUI gradient stops");
+    }
+
+    private static void VerifyMarkupExtensions()
+    {
+        // Exercise invalid inputs without aborting XAML loading for the whole test page.
+        var provide = typeof(MarkupExtension).GetMethod("ProvideValue", BindingFlags.Instance | BindingFlags.NonPublic, Type.EmptyTypes)!
+            .CreateDelegate<Func<MarkupExtension, object>>();
+        Assert(
+            (ChartPen)provide(new PenExtension()) == new ChartPen()
+            && (ChartMarker)provide(new MarkerExtension()) == new ChartMarker()
+            && (ChartAppearance)provide(new AppearanceExtension()) == new ChartAppearance(),
+            "Empty chart extensions preserve inherited settings");
+        Assert(provide(new MarkerExtension { IsVisible = false }) is ChartMarker { IsVisible: false }, "Marker markup can hide a symbol");
+        var style = ChartDashStyle.Parse("5 2 1");
+        Assert(
+            provide(new PenExtension { DashStyle = style }) is ChartPen pen
+            && ReferenceEquals(pen.DashStyle, style)
+            && style.Dashes is [5, 2, 1, 5, 2, 1], "A pen preserves the parsed pattern and repeats odd lists twice");
+        Assert(
+            provide(new AxisExtension()) is ChartAxis { Minimum: double.NaN, Maximum: double.NaN, LabelOpacity: 1 }
+            && provide(new AxisExtension { Minimum = 0, LabelOpacity = 0 }) is ChartAxis
+            {
+                Minimum: 0, Maximum: double.NaN, LabelOpacity: 0
+            }
+            && provide(new AxisExtension { Maximum = 0 }) is ChartAxis { Minimum: double.NaN, Maximum: 0 },
+            "Axis markup accepts automatic bounds on either side and both opacity endpoints");
+        Throws<ArgumentException>(() => provide(new AxisExtension { Minimum = 100, Maximum = 0 }), "Axis markup rejects reversed bounds");
+        Throws<ArgumentException>(() => provide(new AxisExtension { Minimum = 1, Maximum = 1 }), "Axis markup rejects equal bounds");
+        Throws<ArgumentOutOfRangeException>(
+            () => provide(new AxisExtension { Minimum = double.PositiveInfinity }), "Axis markup rejects infinite minima");
+        Throws<ArgumentOutOfRangeException>(
+            () => provide(new AxisExtension { Maximum = double.MinValue }), "An automatic minimum needs space below the maximum");
+        foreach (var opacity in new[] { -0.01, 1.01, double.NaN, double.PositiveInfinity })
+        {
+            Throws<ArgumentOutOfRangeException>(
+                () => provide(new AxisExtension { LabelOpacity = opacity }), $"Axis markup rejects label opacity {opacity}");
+        }
+
+        VerifyGradientStops(provide);
+        Throws<ArgumentException>(() => provide(new BrushExtension()), "A brush needs a paint source");
+        Throws<ArgumentException>(
+            () => provide(new BrushExtension { StartColor = Microsoft.UI.Colors.Red }), "A gradient needs both colors");
+        Throws<ArgumentException>(
+            () => provide(new BrushExtension { Color = Microsoft.UI.Colors.Red, PaletteIndex = 0 }), "Brush sources are exclusive");
+        Throws<ArgumentOutOfRangeException>(
+            () => provide(new BrushExtension { PaletteIndex = -1 }), "Brush markup validates the palette index");
+        Throws<ArgumentOutOfRangeException>(() => provide(new PenExtension { Thickness = 0 }), "Pen markup validates thickness");
+        Throws<ArgumentOutOfRangeException>(() => provide(new MarkerExtension { Size = 49 }), "Marker markup validates the size");
+        Throws<ArgumentOutOfRangeException>(
+            () => provide(new AppearanceExtension { FillOpacity = 2 }), "Appearance markup validates opacity");
+
+        Assert(
+            provide(new ReferenceLineExtension { Value = 0 }) is ChartAxisReferences
+            {
+                Lines: [{ Value: 0, Label: null, Pen: null }], Bands.Count: 0
+            }
+            && provide(new ReferenceBandExtension { Start = -1, End = 0 }) is ChartAxisReferences
+            {
+                Lines.Count: 0, Bands: [{ Label: null, Fill: null }]
+            }, "Numeric references accept zero and preserve the chart's default styling");
+        Assert(
+            provide(new MilestoneExtension { X = 0, Label = "Start" }) is ChartMilestones
+            {
+                Items: [{ X: 0, Y: null, Marker: null, Fill: null }]
+            }, "Omitting Y places a milestone at the top of the plot");
+        Throws<ArgumentOutOfRangeException>(() => provide(new ReferenceLineExtension()), "A reference line needs a coordinate");
+        Throws<ArgumentOutOfRangeException>(
+            () => provide(new ReferenceBandExtension { Start = 4, End = 4 }), "A reference band needs a positive width");
+        Throws<ArgumentOutOfRangeException>(
+            () => provide(new ReferenceBandExtension { End = 4 }), "A reference band needs both coordinates");
+        Throws<ArgumentException>(() => provide(new MilestoneExtension { X = 1, Label = " " }), "A milestone needs a nonblank label");
+        Throws<ArgumentOutOfRangeException>(() => provide(new MilestoneExtension { Label = "Start" }), "A milestone needs an X coordinate");
+        Throws<ArgumentOutOfRangeException>(
+            () => provide(new MilestoneExtension { X = 1, Y = double.PositiveInfinity, Label = "Start" }), "Milestone Y must be finite");
+        VerifyMarkerAndLabelValues(provide);
+        VerifyTimeMarks(provide);
+        VerifyPaletteMarkup(provide);
+    }
+
+    private static void VerifyMarkerAndLabelValues(Func<MarkupExtension, object> provide)
+    {
+        foreach (var shape in Enum.GetValues<ChartMarkerShape>())
+        {
+            var marker = ChartMarker.Parse(shape.ToString());
+            Assert(marker.IsVisible && marker.Shape == shape && marker.Size is null, $"The {shape} shorthand sets only the marker shape");
+        }
+
+        Assert(ChartMarker.Parse("None") == ChartMarker.None && ChartMarker.Parse("none") == ChartMarker.None, "None hides a symbol");
+        Assert(
+            ChartMarker.Parse("diamond").Shape == ChartMarkerShape.Diamond
+            && ChartLabel.Parse("labelAndValue").Mode == ChartLabelMode.LabelAndValue, "Marker and label names ignore case");
+        foreach (var mode in Enum.GetValues<ChartLabelMode>())
+        {
+            var label = ChartLabel.Parse(mode.ToString());
+            label.IsVisible = false;
+            Assert(
+                label.Mode == mode && ChartLabel.Parse(mode.ToString()) is { IsVisible: true, Position: ChartLabelPosition.Auto },
+                $"The {mode} shorthand creates independent labels");
+        }
+
+        Throws<ArgumentNullException>(() => ChartMarker.Parse(null!), "A null marker is rejected");
+        Throws<ArgumentNullException>(() => ChartLabel.Parse(null!), "A null label is rejected");
+        foreach (var text in new[] { "", "Unknown", "1", "Square,Triangle", "Value,Label" })
+        {
+            Throws<FormatException>(() => ChartMarker.Parse(text), $"Invalid marker '{text}' is rejected");
+            Throws<FormatException>(() => ChartLabel.Parse(text), $"Invalid label mode '{text}' is rejected");
+        }
+
+        Assert(
+            provide(new LabelExtension()) is ChartLabel { IsVisible: true, FontSize: double.NaN }
+            && provide(new LabelExtension { FontSize = 4096, IsVisible = false }) is ChartLabel { IsVisible: false, FontSize: 4096 },
+            "Label markup supports inherited size, the largest fixed size and independent visibility");
+        foreach (var size in new[] { -1d, 0, 4096.1, double.PositiveInfinity, double.NegativeInfinity })
+        {
+            Throws<ArgumentOutOfRangeException>(
+                () => provide(new LabelExtension { FontSize = size }), $"Label markup rejects font size {size}");
+        }
+    }
+
+    private static void VerifyTimeMarks(Func<MarkupExtension, object> provide)
+    {
+        const string start = "2026-12-21T09:00Z";
+        var instant = new DateTimeOffset(2026, 12, 21, 9, 0, 0, TimeSpan.Zero);
+        Assert(
+            provide(new TimestampExtension { Value = "2026-12-21T03:30:00.1234567-05:30" }) is DateTimeOffset timestamp
+            && timestamp.EqualsExact(instant.AddTicks(1234567)), "Timestamp markup converts an offset to UTC with tick precision");
+        Throws<FormatException>(() => provide(new TimestampExtension()), "A timestamp needs a value");
+        Throws<FormatException>(() => provide(new TimestampExtension { Value = "2026-12-21T09:00" }), "A timestamp needs an offset");
+        var line = (ChartAxisReferences)provide(new ReferenceLineExtension { Timestamp = "2026-12-21T03:30:00.1234567-05:30" });
+        Assert(
+            line.Lines is [{ Value: null, Timestamp: { } time }] && time.EqualsExact(instant.AddTicks(1234567)),
+            "A time reference preserves fractional seconds and converts the offset to UTC");
+        var band = (ChartAxisReferences)provide(
+            new ReferenceBandExtension
+            {
+                StartTimestamp = start, EndTimestamp = "2026-12-21T10:15+01:00", CrossMinimum = -5, CrossMaximum = 0,
+            });
+        Assert(
+            band.Bands is [var window]
+            && window.Start.Timestamp == instant
+            && window.End.Timestamp == instant.AddMinutes(15)
+            && window.CrossRange == (-5d, 0d), "A time band can be limited to a range on the numeric Y axis");
+        var mark = (ChartMilestones)provide(new MilestoneExtension { Timestamp = start, Label = "Deploy" });
+        Assert(
+            mark.Items is [{ X: null, Y: null, Label: "Deploy" } deploy] && deploy.Timestamp == instant,
+            "A UTC milestone can sit at the top of a time plot");
+
+        foreach (var text in new[]
+                 {
+                     "", "2026-12-21", "2026-12-21T09:00", "2026-02-29T09:00Z", "2026-12-21T09:00:00.Z",
+                     "2026-12-21T09:00:00.12345678Z", "2026-12-21T09:00+0100", "2026-12-21T09:00+15:00",
+                 })
+        {
+            Throws<FormatException>(
+                () => provide(new ReferenceLineExtension { Timestamp = text }), $"Invalid timestamp '{text}' is rejected");
+        }
+
+        Throws<ArgumentException>(
+            () => provide(new ReferenceLineExtension { Timestamp = start, Value = 0 }), "A reference line cannot also specify a number");
+        Throws<ArgumentException>(
+            () => provide(new MilestoneExtension { Timestamp = start, X = 0, Label = "Deploy" }),
+            "A milestone accepts only one X coordinate");
+        Throws<ArgumentException>(
+            () => provide(new ReferenceBandExtension { StartTimestamp = start, End = 10 }), "Both band ends must use the same axis type");
+        Throws<ArgumentException>(() => provide(new ReferenceBandExtension { EndTimestamp = start }), "A time band needs both timestamps");
+        foreach (var end in new[] { "2026-12-21T10:00+01:00", "2026-12-21T10:00+02:00" })
+        {
+            Throws<ArgumentOutOfRangeException>(
+                () => provide(new ReferenceBandExtension { StartTimestamp = start, EndTimestamp = end }),
+                "Band times must increase in UTC");
+        }
+
+        Throws<ArgumentException>(
+            () => provide(new ReferenceBandExtension { Start = 0, End = 1, CrossMinimum = 2 }), "A cross minimum needs a maximum");
+        Throws<ArgumentException>(
+            () => provide(new ReferenceBandExtension { Start = 0, End = 1, CrossMaximum = 2 }), "A cross maximum needs a minimum");
+        foreach (var upper in new[] { -1d, 0, double.NaN, double.PositiveInfinity })
+        {
+            Throws<ArgumentOutOfRangeException>(
+                () => provide(new ReferenceBandExtension { Start = 0, End = 1, CrossMinimum = 0, CrossMaximum = upper }),
+                "Cross bounds must be finite and increasing");
+        }
+    }
+
+    private static void VerifyPaletteMarkup(Func<MarkupExtension, object> provide)
+    {
+        var accent = Microsoft.UI.Colors.Teal;
+        Verify(new PaletteExtension { Accent = accent }, ChartPalette.CreateFromAccent(accent, 6));
+        Verify(new PaletteExtension { Accent = accent, Count = 3, Kind = ChartPaletteKind.Ramp }, ChartPalette.CreateRamp(accent, 3));
+        Verify(
+            new PaletteExtension { Accent = accent, Count = 2, Kind = ChartPaletteKind.Gradient },
+            ChartPalette.CreateGradientFromAccent(accent, 2));
+        Throws<ArgumentException>(() => provide(new PaletteExtension()), "A generated palette requires an accent color");
+        Throws<ArgumentOutOfRangeException>(() => provide(new PaletteExtension { Accent = accent, Count = 0 }), "A palette needs entries");
+        Throws<ArgumentOutOfRangeException>(
+            () => provide(new PaletteExtension { Accent = accent, Kind = (ChartPaletteKind)99 }), "Unknown palette kinds are rejected");
+
+        void Verify(PaletteExtension extension, ChartColorSet expected)
+        {
+            var actual = (ChartColorSet)provide(extension);
+            Assert(
+                actual.HasGradients == expected.HasGradients
+                && actual.LightColors.SequenceEqual(expected.LightColors)
+                && actual.DarkColors.SequenceEqual(expected.DarkColors),
+                $"The {extension.Kind} palette matches its factory in both themes");
+        }
+    }
+
+    private static void VerifyChartValueParsing()
+    {
+        Assert(
+            ChartDashStyle.Parse("Solid") == ChartDashStyle.Solid
+            && ChartDashStyle.Parse("Dashed") == ChartDashStyle.Dashed
+            && ChartDashStyle.Parse("Dotted") == ChartDashStyle.Dotted
+            && ChartDashStyle.Parse("DashDot") == ChartDashStyle.DashDot
+            && ChartDashStyle.Parse("DashDotDot") == ChartDashStyle.DashDotDot, "XAML dash names resolve to the shared patterns");
+        Assert(
+            ChartColorSet.Parse("Default") == ChartPalette.Default
+            && ChartColorSet.Parse("Vivid") == ChartPalette.Vivid
+            && ChartColorSet.Parse("Soft") == ChartPalette.Soft
+            && ChartColorSet.Parse("Earth") == ChartPalette.Earth
+            && ChartColorSet.Parse("Sunset") == ChartPalette.Sunset
+            && ChartColorSet.Parse("Papaya") == ChartPalette.Papaya
+            && ChartColorSet.Parse("ActivityGreen") == ChartPalette.ActivityGreen, "XAML palette names preserve the shared theme colors");
+        Assert(
+            ChartBrush.Parse("Teal") == ChartBrush.Solid(Microsoft.UI.Colors.Teal)
+            && ChartBrush.Parse("Transparent").Color == Microsoft.UI.Colors.Transparent
+            && ChartBrush.Parse("#299AB3").Color == Color.FromArgb(255, 41, 154, 179)
+            && ChartBrush.Parse("#80299AB3").Color == Color.FromArgb(128, 41, 154, 179),
+            "Solid chart brushes accept XAML names, RGB and ARGB");
+        var previousCulture = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("tr-TR", useUserOverride: false);
+            Assert(
+                ChartColorSet.Parse("VIVID") == ChartPalette.Vivid
+                && ChartColorSet.Parse("activitygreen") == ChartPalette.ActivityGreen
+                && ChartDashStyle.Parse("dashed") == ChartDashStyle.Dashed
+                && ChartDashStyle.Parse("dashDot") == ChartDashStyle.DashDot,
+                "Palette and dash names ignore case independently of the current culture");
+            Assert(ChartDashStyle.Parse(" 0  2.5, 1 4 ").Dashes is [0, 2.5, 1, 4], "Dash lengths use invariant decimal points");
+            Assert(LiveGraphRange.Parse("-1.5, 2.5") is { Minimum: -1.5, Maximum: 2.5 }, "Live ranges use an invariant separator");
+            Assert(
+                LineChartViewport.Parse(" -1.5, 2.5 ") == new LineChartViewport(-1.5, 2.5),
+                "Numeric viewports use invariant decimal points");
+            Assert(
+                ScatterChartViewport.Parse(" -1.5, 2.5, -12, 0.5 ") == new ScatterChartViewport(-1.5, 2.5, -12, 0.5),
+                "Scatter viewports parse two independent invariant ranges in constructor order");
+            var instant = new DateTimeOffset(2026, 1, 12, 9, 0, 0, TimeSpan.Zero);
+            var window = LineChartViewport.Parse("2026-01-12T10:00+01:00, 2026-01-12T09:00:00.0000001Z");
+            Assert(
+                window.Start == instant && window.Start?.Offset == TimeSpan.Zero && window.End == instant.AddTicks(1),
+                "Time viewports compare offsets in UTC and retain tick precision");
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previousCulture;
+        }
+
+        Throws<ArgumentNullException>(() => ChartDashStyle.Parse(null!), "A null dash pattern is rejected");
+        Throws<ArgumentNullException>(() => ChartColorSet.Parse(null!), "A null palette name is rejected");
+        Throws<ArgumentNullException>(() => ChartBrush.Parse(null!), "A null color is rejected");
+        Throws<ArgumentNullException>(() => LineChartViewport.Parse(null!), "A null line viewport is rejected");
+        Throws<ArgumentNullException>(() => ScatterChartViewport.Parse(null!), "A null scatter viewport is rejected");
+        Throws<ArgumentNullException>(() => LiveGraphRange.Parse(null!), "A null live range is rejected");
+        var paletteError = Throws<FormatException>(() => ChartColorSet.Parse("Ocean"), "An unknown palette is rejected");
+        var palettes = new[] { "Default", "Vivid", "Soft", "Earth", "Sunset", "Papaya", "ActivityGreen" };
+        Assert(
+            paletteError.Message.Contains("Unknown chart palette 'Ocean'", StringComparison.Ordinal)
+            && palettes.All(name => paletteError.Message.Contains(name, StringComparison.Ordinal)),
+            "An unknown palette reports the input and all built-in names");
+        Throws<FormatException>(() => ChartBrush.Parse("NotAColor"), "An unknown color is rejected");
+        Throws<FormatException>(() => ChartBrush.Parse("#12G"), "Malformed hex colors are rejected");
+        var error = Throws<FormatException>(() => ChartDashStyle.Parse("Dashd"), "An unknown dash preset is rejected");
+        var presets = new[] { "Solid", "Dashed", "Dotted", "DashDot", "DashDotDot" };
+        Assert(
+            error.Message.Contains("Unknown chart dash style 'Dashd'", StringComparison.Ordinal)
+            && presets.All(name => error.Message.Contains(name, StringComparison.Ordinal)),
+            "An unknown dash style reports the input and the valid presets");
+        foreach (var pattern in new[] { "", "4 bad", "3,,2", "1,", "-1 2", "0 0", "NaN 2", "1e90 1" })
+        {
+            Throws<FormatException>(() => ChartDashStyle.Parse(pattern), $"Invalid dash pattern '{pattern}' is rejected");
+        }
+
+        foreach (var range in new[] { "", "1", ",1", "1,2,3", "5,5", "400,200", "NaN,10", "0,Infinity" })
+        {
+            Throws<FormatException>(() => LiveGraphRange.Parse(range), $"Invalid graph range '{range}' is rejected");
+            Throws<FormatException>(() => LineChartViewport.Parse(range), $"Invalid viewport '{range}' is rejected");
+        }
+
+        foreach (var range in new[]
+                 {
+                     "", "1,2", "1,2,3", "1,2,3,4,5", "1,,3,4", "1,2,3,", "1,1,3,4", "2,1,3,4", "1,2,4,4", "1,2,4,3", "NaN,2,3,4",
+                     "1,2,3,Infinity", "1,2,2026-01-12T09:00Z,2026-01-12T10:00Z",
+                 })
+        {
+            Throws<FormatException>(() => ScatterChartViewport.Parse(range), $"Invalid scatter viewport '{range}' is rejected");
+        }
+
+        foreach (var range in new[]
+                 {
+                     "1,2026-01-12T09:00Z", "2026-01-12T09:00Z,1", "2026-01-12T09:00,2026-01-12T10:00Z",
+                     "2026-01-12T09:00Z,2026-01-12T10:00+01:00", "2026-01-12T09:00Z,2026-01-12T10:00+02:00",
+                 })
+        {
+            Throws<FormatException>(() => LineChartViewport.Parse(range), $"Invalid time viewport '{range}' is rejected");
+        }
     }
 
     private static void VerifyPenContracts()
@@ -2184,6 +2543,22 @@ internal static partial class PackageSmokeTests
         var latency = controls.OfType<Slider>().Single(view => view.Name == "RetryLatency");
         var size = controls.OfType<Slider>().Single(view => view.Name == "CachedSize");
         var inlinePlot = Descendants(inline).OfType<Canvas>().Single(canvas => canvas.Name == "PART_Plot");
+        Assert(
+            inline.Viewport == new ScatterChartViewport(0, 140, 0, 180) && inline.VisibleViewport == inline.Viewport,
+            "The scatter example loads both axis ranges from XAML");
+        Assert(
+            inline.YAxisDefinition is
+            {
+                References: null,
+                ReferenceItems:
+                [
+                    ReferenceBandItem { Start: 80, End: 180, Fill: LinearGradientBrush { GradientStops.Count: 3 } },
+                    ReferenceLineItem { Value: 80 }
+                ]
+            }
+            && GetReferenceLines(inlinePlot) is [{ IsHitTestVisible: false }]
+            && inlinePlot.Children.OfType<TextBlock>().Any(label => label.Text == "Over budget" && !label.IsHitTestVisible),
+            "The scatter example draws a budget line and band on the same axis without blocking point selection");
 
         bool HasRadius(double radius) => inlinePlot.Children.OfType<ChartPath>().Any(path =>
             path.Data is GeometryGroup group && group.Children.OfType<EllipseGeometry>().Count(ellipse => ellipse.RadiusX == radius) == 8);
@@ -2199,8 +2574,10 @@ internal static partial class PackageSmokeTests
         size.Value = 16;
         await WaitForAsync(() => ChartSelection.GetSelectedPoint(inline)?.Context.Value == 49 && HasRadius(8));
         Assert(
-            inline.Series[1].Points[^1].MarkerShape == ChartMarkerShape.Triangle && inline.Series[0].MarkerSize == 16,
-            "Compiled bindings update scatter coordinates and series styling independently");
+            inline.Series[1].Points[^1].Marker?.Shape == ChartMarkerShape.Triangle
+            && inline.Series[1].Marker?.Shape == ChartMarkerShape.Diamond
+            && inline.VisibleViewport == inline.Viewport
+            && inline.Series[0].MarkerSize == 16, "Compiled bindings update scatter coordinates and series styling independently");
         ChartSelection.Clear(inline);
         latency.Value = 108;
         size.Value = 10;
@@ -2265,11 +2642,12 @@ internal static partial class PackageSmokeTests
         var slider = controls.OfType<Slider>().Single(control => control.Name == "MarkerSizeSlider");
         var plot = Descendants(chart).OfType<Canvas>().Single(canvas => canvas.Name == "PART_Plot");
         var data = chart.Data;
-        var originalX = chart.XAxis;
-        var originalY = chart.YAxis;
+        var originalX = chart.XAxisDefinition;
+        var originalY = chart.YAxisDefinition;
         var references = GetReferenceLines(plot);
         Assert(
             references is [{ IsHitTestVisible: false } horizontal, { IsHitTestVisible: false } vertical]
+            && originalY?.References?.Lines.Single().Pen?.DashStyle == ChartDashStyle.Dashed
             && Near(horizontal.Y1, horizontal.Y2)
             && Near(vertical.X1, vertical.X2)
             && plot.Children.OfType<TextBlock>().Any(label => label.Text == "64 KB target"),
@@ -2310,6 +2688,8 @@ internal static partial class PackageSmokeTests
                     [new(64) { Pen = new ChartPen { DashStyle = ChartDashStyle.Solid }, StrokeThickness = 2 }, new(101)],
             },
         };
+        chart.XAxisDefinition = null;
+        chart.YAxisDefinition = null;
         BindTo(chart, ScatterChart.XAxisProperty, source, nameof(ScatterChart.XAxis));
         chart.YAxis = new ChartAxisOptions(showLabels: false, showGridLines: false);
         await WaitForAsync(() => chart.XAxis?.Minimum == 12);
@@ -2325,8 +2705,9 @@ internal static partial class PackageSmokeTests
             && Near(solid.X1, clip.Rect.Left + clip.Rect.Width * (64 - 12) / (100 - 12)),
             "Scatter uses the fixed axis for bound reference lines and omits out-of-range values");
         chart.ClearValue(ScatterChart.XAxisProperty);
-        chart.XAxis = originalX;
-        chart.YAxis = originalY;
+        chart.ClearValue(ScatterChart.YAxisProperty);
+        chart.XAxisDefinition = originalX;
+        chart.YAxisDefinition = originalY;
         chart.Data = null;
         Assert(!plot.Children.OfType<ChartPath>().Any(), "Clearing scatter data removes the marks");
         chart.Data = data;
@@ -2525,7 +2906,11 @@ internal static partial class PackageSmokeTests
         var activity = controls.OfType<SpiderChart>().Single(item => item.Name == "ActivityChart");
         var activityPlot = Descendants(activity).OfType<Canvas>().Single(item => item.Name == "PART_Plot");
         Assert(
-            activity is { ShowLegend: false, FillMode: ChartFillMode.Filled, AxisOptions: { ShowGridLines: false, ShowLabels: false } }
+            activity is
+            {
+                ShowLegend: false, FillMode: ChartFillMode.Filled,
+                AxisDefinition: { GridLineVisibility: ChartGridLineVisibility.Collapsed, LabelVisibility: Visibility.Collapsed }
+            }
             && activity.Data!.Axes.Select(axis => axis.Name).SequenceEqual(new[] { "Code review", "Issues", "Pull requests", "Commits" })
             && activity.Data.Axes.Select(axis => axis.Maximum).Distinct().Count() == 1
             && activity.Data.Series.Single().Values.Sum() == 200,
@@ -3153,7 +3538,11 @@ internal static partial class PackageSmokeTests
         linkSwitch.IsOn = true;
         Assert(Has("Search") && Has("490"), "Link values can be enabled alongside node names");
         nodeSwitch.IsOn = false;
-        Assert(!Has("Search") && Has("490"), "Disabling node labels keeps link values");
+        Assert(
+            chart.NodeLabel is { IsVisible: false, Mode: ChartLabelMode.Label }
+            && chart.LinkLabel is { IsVisible: true, Mode: ChartLabelMode.Value }
+            && !Has("Search")
+            && Has("490"), "Disabling node labels keeps link values and both modes");
         linkSwitch.IsOn = false;
         Assert(!plot.Children.OfType<TextBlock>().Any(), "Disabling both Sankey label settings leaves the flows");
         nodeSwitch.IsOn = true;
@@ -3404,7 +3793,9 @@ internal static partial class PackageSmokeTests
             "The funnel renders all five stages with their labels");
         var switchLabels = controls.OfType<ToggleSwitch>().Single(item => item.Name == "LabelsSwitch");
         switchLabels.IsOn = false;
-        Assert(!plot.Children.OfType<TextBlock>().Any(), "Funnel label mode None hides both side columns");
+        Assert(
+            chart.DataLabel is { IsVisible: false, Mode: ChartLabelMode.LabelAndValue } && !plot.Children.OfType<TextBlock>().Any(),
+            "Hiding both funnel columns preserves the configured label mode");
         switchLabels.IsOn = true;
         Assert(plot.Children.OfType<TextBlock>().Count() == 10, "Automatic funnel labels keep names and values separate");
         var top = ((PathGeometry)stages[0].Data).Figures.Single();
@@ -4095,6 +4486,7 @@ internal static partial class PackageSmokeTests
     {
         VerifyEmbeddedExample(controls, "Markers");
         var chart = controls.OfType<LineChart>().Single(item => item.Name == "MarkersChart");
+        Assert(chart.Palette is { Count: 4, HasGradients: false }, "The marker example generates four category colors");
         var slider = controls.OfType<Slider>().Single(item => item.Name == "SymbolSize");
         var plot = GetLinePlot(chart);
         var legend = Descendants(chart).OfType<Grid>().Single(grid => grid.Name == "PART_Legend");
@@ -4133,24 +4525,30 @@ internal static partial class PackageSmokeTests
         VerifyEmbeddedExample(controls, "Fills");
         var slider = controls.OfType<Slider>().Single(item => item.Name == "AreaOpacity");
         Canvas Plot(string name) => GetLinePlot(controls.OfType<LineChart>().Single(chart => chart.Name == name + "FillChart"));
-        Brush Fill(string name) => Plot(name).Children.OfType<ChartPath>().Single(path => path.Fill is not null).Fill;
+        ChartPath Area(string name) => Plot(name).Children.OfType<ChartPath>().Single(path => path.Fill is not null);
         Brush Stroke() => Plot("Stops").Children.OfType<ChartPath>().Single(path => path.Stroke is not null).Stroke;
         Assert(
-            Fill("Solid") is SolidColorBrush
-            && Fill("Linear") is LinearGradientBrush linear
+            Area("Solid").Fill is SolidColorBrush
+            && Area("Linear").Fill is LinearGradientBrush linear
             && linear.EndPoint == new Point(0, 1)
-            && Fill("Stops") is LinearGradientBrush custom
+            && Area("Stops").Fill is LinearGradientBrush custom
             && custom.GradientStops.Count == 4
+            && custom.GradientStops[0].Color == Microsoft.UI.Colors.Teal
+            && Math.Abs(custom.GradientStops[1].Offset - 0.35) < 0.000001
+            && custom.GradientStops[1].Color == Microsoft.UI.Colors.MediumSeaGreen
+            && Math.Abs(custom.GradientStops[2].Offset - 0.7) < 0.000001
+            && custom.GradientStops[2].Color == Microsoft.UI.Colors.Goldenrod
+            && custom.GradientStops[3].Color == Microsoft.UI.Colors.OrangeRed
             && custom.EndPoint == new Point(1, 0)
-            && Fill("Palette") is LinearGradientBrush palette
+            && Area("Palette").Fill is LinearGradientBrush palette
             && palette.GradientStops.Count == 2, "The fill sample shows solid, vertical gradient, horizontal stops and palette brushes");
         Assert(
             Stroke() is LinearGradientBrush edge && edge.GradientStops.Count == 4 && edge.Opacity == 1,
             "The pen uses the same gradient at full opacity");
         slider.Value = 25;
-        await WaitForAsync(() => Fill("Stops").Opacity == 0.25);
+        await WaitForAsync(() => Area("Stops").Opacity == 0.25);
         Assert(
-            Fill("Solid").Opacity == 0.25 && Fill("Palette").Opacity == 0.25 && Stroke().Opacity == 1,
+            Area("Solid").Opacity == 0.25 && Area("Linear").Opacity == 0.25 && Area("Palette").Opacity == 0.25 && Stroke().Opacity == 1,
             "Adjusting area opacity preserves line opacity");
         slider.Value = 65;
     }
@@ -4239,6 +4637,15 @@ internal static partial class PackageSmokeTests
         Assert(ChartInspection.GetContentTemplate(numeric) is not null, "The gallery installs custom legend and inspector templates");
         customReadouts.IsOn = false;
         var time = charts.Single(chart => chart.Name == "TemperatureChart");
+        var stacked = charts.Single(chart => chart.Name == "StackedChart");
+        var day = new DateTimeOffset(2026, 1, 12, 0, 0, 0, TimeSpan.Zero);
+        Assert(
+            stacked.XAxisDefinition?.References?.Bands is [{ Label: "API gap" } gap]
+            && gap.Start.Timestamp == day.AddHours(10)
+            && gap.End.Timestamp == day.AddHours(12)
+            && gap.CrossRange == (30d, 70d)
+            && stacked.Milestones?.Items is [{ Label: "Media gap" } mark]
+            && mark.Timestamp == day.AddHours(14), "The stacked request chart marks the two gaps using UTC and offset timestamps");
         Assert(
             numeric.Data is { IsTimeBased: false, Series.Count: 2 } && time.Data is { IsTimeBased: true, Series.Count: 2 },
             "The gallery binds two independent series to both the numeric and time line charts");
@@ -4250,12 +4657,22 @@ internal static partial class PackageSmokeTests
             && GetReferenceLines(GetLinePlot(compact)).Length == 1,
             "The compact latency chart keeps its reference and label visible with axes hidden");
         var budgetSwitch = controls.OfType<ToggleSwitch>().Single(toggle => toggle.Name == "LatencyBudgetSwitch");
-        Assert(GetReferenceLines(GetLinePlot(numeric)).Length == 1, "The numeric line chart starts with a latency budget");
+        var budget = numeric.YAxisDefinition!.ReferenceItems.Single();
+        Assert(
+            numeric.VisibleViewport == new LineChartViewport(10, 90) && budget.IsVisible && GetReferenceLines(numericPlot).Length == 1,
+            "The latency example opens on its requested numeric viewport with the budget visible");
         budgetSwitch.IsOn = false;
-        await WaitForAsync(() => numeric.YAxis is null);
-        Assert(GetReferenceLines(GetLinePlot(numeric)).Length == 0, "Replacing bound axis options removes the budget");
+        await WaitForAsync(() => !budget.IsVisible && GetReferenceLines(numericPlot).Length == 0);
         budgetSwitch.IsOn = true;
-        await WaitForAsync(() => numeric.YAxis is not null);
+        await WaitForAsync(() => budget.IsVisible && GetReferenceLines(numericPlot).Length == 1);
+        Assert(
+            ReferenceEquals(budget, numeric.YAxisDefinition.ReferenceItems.Single()), "The budget switch reuses the same reference line");
+        numeric.ResetViewport();
+        await WaitForViewportRenderAsync(numeric);
+        Assert(
+            numeric.VisibleViewport is null && numeric.Viewport == new LineChartViewport(10, 90),
+            "Fitting the plot preserves the requested XAML viewport");
+        numeric.Viewport = null;
         Assert(numeric.Data!.Series[0].Points.All(point => point.Y.HasValue), "The primary trace starts with every measurement");
         var gaps = controls.OfType<CheckBox>().Single(box => box.Name == "GapsSwitch");
         gaps.IsChecked = true;
@@ -4349,9 +4766,7 @@ internal static partial class PackageSmokeTests
             timeLabels.Contains(start.ToString("HH:mm", CultureInfo.CurrentCulture))
             && timeLabels.Contains(start.AddHours(1).ToString("HH:mm", CultureInfo.CurrentCulture)),
             "Time-axis labels use the configured format and UTC");
-        Assert(time.XAxis?.TimeTickFormatter is not null, "The temperature example supplies a typed UTC tick formatter");
-        // Exercise the built-in localized format fallback without the sample's custom formatter.
-        time.XAxis = null;
+        Assert(time.XAxis is null && time.XValueFormat == "HH:mm", "The temperature example uses the chart's built-in time format");
         VerifyMalformedDateTickFormats(time, start);
         VerifyCalendarRangeTickFormats(time);
 
@@ -4386,10 +4801,13 @@ internal static partial class PackageSmokeTests
         time.Viewport = null;
         var milestoneSwitch = controls.OfType<ToggleSwitch>().Single(toggle => toggle.Name == "MilestoneSwitch");
         milestoneSwitch.IsOn = false;
-        await WaitForAsync(() => time.Milestones is null);
-        Assert(GetMilestoneLayer(GetLinePlot(time)) is null, "A bound milestone snapshot can be cleared");
+        await WaitForAsync(() => GetMilestoneLayer(GetLinePlot(time)) is null);
+        Assert(
+            time.MilestoneItems is [{ IsVisible: false } rollout, { IsVisible: false } fan]
+            && rollout.Timestamp == start.AddMinutes(15)
+            && fan.Timestamp == start.AddMinutes(40), "Hidden milestones retain their bound timestamps");
         milestoneSwitch.IsOn = true;
-        await WaitForAsync(() => time.Milestones?.Items.Count == 2);
+        await WaitForAsync(() => GetMilestoneLayer(GetLinePlot(time))?.Children.OfType<Polygon>().Count() == 2);
 
         var interpolationSwitch = controls.OfType<ToggleSwitch>().Single(toggle => toggle.Name == "InterpolationSwitch");
         VerifyMonotoneGallery(time, interpolationSwitch, timeLines);
@@ -6059,9 +6477,19 @@ internal static partial class PackageSmokeTests
         var peer = new LineChart { Data = new LineChartData([new("Other", [new(0, 1), new(20, 2)])]), ViewportGroup = group };
         var peerChanges = 0;
         peer.RangeSelectionChanged += (_, _) => peerChanges++;
+        var reference = new ReferenceLineItem { Value = 5 };
+        chart.XAxisDefinition = new ChartAxis { ReferenceItems = { reference } };
         var shared = new LineChartViewport(12, 16);
         select.Invoke(chart, [shared]);
         changes = peerChanges = 0;
+        reference.Label = "Target";
+        reference.Value = 8;
+        chart.XAxisDefinition.ReferenceItems.Add(new ReferenceBandItem { Start = 2, End = 7 });
+        chart.XAxisDefinition.References = new ChartAxisReferences();
+        chart.XAxisDefinition.References = null;
+        Assert(
+            chart.SelectedRange == shared && peer.SelectedRange == shared && changes == 0 && peerChanges == 0,
+            "Reference edits, additions and snapshot changes leave a synchronized selection intact");
         ChartSeriesVisibility.SetVisible(chart, 1, false);
         Assert(
             chart.SelectedRange == shared && peer.SelectedRange == shared && changes == 0 && peerChanges == 0,
@@ -6343,6 +6771,216 @@ internal static partial class PackageSmokeTests
         }
     }
 
+    private static async Task VerifySharedMarkLifetimeAsync()
+    {
+        static int HandlerCount(ChartAxisMark mark)
+        {
+            var changed = typeof(ChartAxisMark).GetProperties(BindingFlags.Instance | BindingFlags.NonPublic)
+                .Single(property => property.Name.EndsWith(".Changed", StringComparison.Ordinal));
+            return (changed.GetValue(mark) as Delegate)?.GetInvocationList().Length ?? 0;
+        }
+
+        static WeakReference ObserveTemporarily(ChartAxisMark line, ChartAxisMark band) =>
+            new(new ChartAxis { ReferenceItems = { line, band } });
+
+        var goal = new ReferenceLineItem { Value = 4 };
+        var range = new ReferenceBandItem { Start = 4, End = 7 };
+        var live = new ChartAxis { ReferenceItems = { goal, range } };
+        var temporary = Enumerable.Range(0, 16).Select(_ => ObserveTemporarily(goal, range)).ToArray();
+        for (var attempt = 0; attempt < 8 && temporary.Any(reference => reference.IsAlive); attempt++)
+        {
+            await Task.Delay(50);
+            GC.Collect();
+            await Task.Run(GC.WaitForPendingFinalizers);
+            GC.Collect();
+        }
+
+        Assert(temporary.All(reference => !reference.IsAlive), "Retaining shared marks does not retain their axes");
+        goal.Value = 5;
+        Assert(HandlerCount(goal) == 1, "Editing a shared mark removes handlers for collected axes");
+        var other = new ChartAxis { ReferenceItems = { range } };
+        Assert(HandlerCount(range) == 2, "Reusing a shared mark prunes expired handlers before the next edit");
+        other.ReferenceItems.Clear();
+        live.References = new ChartAxisReferences();
+        Assert(HandlerCount(goal) == 0 && HandlerCount(range) == 0, "Removing or overriding marks detaches the remaining handlers");
+    }
+
+    private static async Task VerifyInlineMarksAsync(Grid host)
+    {
+        var goal = new ReferenceLineItem { Value = 4, Label = "Goal", Pen = new ChartPen { Thickness = 3 } };
+        var band = new ReferenceBandItem
+        {
+            Start = 4,
+            End = 7,
+            Label = "Working range",
+            CrossMinimum = 2,
+            CrossMaximum = 8
+        };
+        var axis = new ChartAxis { Minimum = 0, Maximum = 10, ReferenceItems = { goal, band, new ReferenceLineItem { Value = 8 } } };
+        var paint = new SolidColorBrush(Microsoft.UI.Colors.Teal);
+        var first = new MilestoneItem { X = 2, Label = "First", Fill = paint };
+        var last = new MilestoneItem { X = 7, Y = 6, Label = "Last", Fill = paint };
+        var line = new LineChart
+        {
+            Height = 240,
+            YAxisDefinition = axis,
+            Data = new LineChartData([new("Series", [new(0, 0), new(10, 10)])]),
+            MilestoneItems = { first, last },
+        };
+        var scatter = new ScatterChart
+        {
+            Height = 240,
+            YAxisDefinition = axis,
+            Data = new ScatterChartData([new("Series", [new(0, 0), new(10, 10)])]),
+            MilestoneItems = { last, first },
+        };
+        Throws<ArgumentNullException>(() => axis.ReferenceItems.Add(null!), "Axes reject null marks");
+        Throws<ArgumentNullException>(() => line.MilestoneItems[0] = null!, "Charts reject null milestone replacements");
+        host.Children.Add(line);
+        host.Children.Add(scatter);
+        try
+        {
+            await WaitForAsync(() => line.IsLoaded && scatter.IsLoaded && line.ActualWidth > 0 && scatter.ActualWidth > 0);
+            var plot = GetLinePlot(line);
+            var other = Descendants(scatter).OfType<Canvas>().Single(canvas => canvas.Name == "PART_Plot");
+
+            static string[] Names(Canvas canvas) =>
+                GetMilestoneLayer(canvas)?.Children.OfType<Polygon>().Select(item => AutomationProperties.GetName(item)).ToArray() ?? [];
+
+            static bool HasBand(Canvas canvas) => canvas.Children.OfType<TextBlock>().Any(label => label.Text == "Working range");
+            await WaitForAsync(() => Names(plot).Length == 2 && Names(other).Length == 2);
+            Assert(
+                line.Milestones is null
+                && axis.References is null
+                && Names(plot) is ["First", "Last"]
+                && Names(other) is ["Last", "First"]
+                && GetReferenceLines(plot) is [{ StrokeThickness: 3 }, _]
+                && HasBand(plot)
+                && HasBand(other), "A shared axis draws lines and a band while each chart keeps its own milestone order over bound data");
+
+            var layer = GetMilestoneLayer(plot)!;
+            var markers = layer.Children.OfType<Polygon>().ToArray();
+            var highContrast = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast;
+            Assert(
+                markers[1].Fill is null
+                && (highContrast
+                    || (markers[0].Fill == paint && markers[1].Stroke == paint && layer.Children.OfType<Line>().Single().Stroke == paint)),
+                "Milestone Fill paints the timeline symbol and stem but leaves a point hollow with a colored outline");
+
+            var gradient = new LinearGradientBrush
+            {
+                GradientStops =
+                {
+                    new GradientStop { Color = Microsoft.UI.Colors.Teal },
+                    new GradientStop { Color = Microsoft.UI.Colors.Gold, Offset = 1 }
+                }
+            };
+            band.Fill = gradient;
+            first.Fill = gradient;
+
+            bool UsesGradient(Canvas canvas) =>
+                canvas.Children.OfType<Rectangle>().Any(rectangle => rectangle.Fill == gradient)
+                && GetMilestoneLayer(canvas)?.Children.OfType<Line>().Single().Stroke == gradient;
+
+            await WaitForAsync(() => highContrast || (UsesGradient(plot) && UsesGradient(other)));
+            Assert(
+                UsesGradient(plot) == !highContrast && UsesGradient(other) == !highContrast,
+                "Shared bands and milestones retain the assigned WinUI gradient outside high contrast");
+
+            band.IsVisible = false;
+            goal.IsVisible = false;
+            last.IsVisible = false;
+            await WaitForAsync(() => Names(plot) is ["First"] && Names(other) is ["First"]);
+            Assert(
+                !HasBand(plot)
+                && !HasBand(other)
+                && GetReferenceLines(other).Length == 1
+                && !Descendants(plot).OfType<TextBlock>().Any(label => label.Text is "Goal" or "Last"),
+                "Hiding shared marks removes their symbols and labels from both owners");
+            band.IsVisible = true;
+            goal.IsVisible = true;
+            last.IsVisible = true;
+            await WaitForAsync(() => Names(plot) is ["First", "Last"] && Names(other) is ["Last", "First"]);
+            Assert(HasBand(plot) && HasBand(other) && GetReferenceLines(other).Length == 2, "Showing shared marks restores their order");
+
+            var instant = new DateTimeOffset(2026, 1, 12, 9, 0, 0, TimeSpan.Zero);
+            goal.Timestamp = instant;
+            band.EndTimestamp = instant;
+            last.Timestamp = instant;
+            await WaitForAsync(() => Names(plot) is ["First"]);
+            Assert(
+                !HasBand(plot) && GetReferenceLines(plot).Length == 1, "Conflicting typed and numeric coordinates hide only their marks");
+            goal.Timestamp = null;
+            band.EndTimestamp = null;
+            last.Timestamp = null;
+            await WaitForAsync(() => Names(plot) is ["First", "Last"]);
+            Assert(HasBand(plot) && GetReferenceLines(plot).Length == 2, "Clearing typed coordinates restores numeric marks");
+
+            var previous = GetReferenceLines(plot)[0].Y1;
+            goal.Value = 5;
+            band.CrossMaximum = 1;
+            Assert(
+                !HasBand(plot) && !HasBand(other) && GetReferenceLines(plot) is [var moved, _] && moved.Y1 < previous,
+                "An incomplete cross range hides just its band while the other marks keep updating");
+            band.CrossMaximum = 9;
+            axis.ReferenceItems.Move(2, 0);
+            Assert(
+                HasBand(plot) && GetReferenceLines(other) is [_, { StrokeThickness: 3 }],
+                "Restoring and reordering marks updates both owners");
+            axis.References = new ChartAxisReferences((ChartReferenceLine[])[new(3)]);
+            axis.ReferenceItems.Remove(goal);
+            axis.ReferenceItems.Add(new ReferenceLineItem { Value = 6, Label = "Added" });
+            Assert(GetReferenceLines(plot).Length == 1 && !HasBand(other), "A reference snapshot overrides inline changes");
+            axis.References = null;
+            Assert(
+                HasBand(other)
+                && GetReferenceLines(plot).Length == 2
+                && plot.Children.OfType<TextBlock>().Any(label => label.Text == "Added"), "Clearing References restores the current marks");
+
+            var range = SelectRange(line, 0.2, 0.6);
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var presenter = typeof(LineChart).GetField("_presenter", flags)!.GetValue(line)!;
+            var input = presenter.GetType().GetField("_viewportInput", flags)!.GetValue(presenter)!;
+            var edit = input.GetType().GetField("_selectionEdit", flags)!;
+            edit.SetValue(input, Activator.CreateInstance(Nullable.GetUnderlyingType(edit.FieldType)!));
+            var scatterPresenter = typeof(ScatterChart).GetField("_presenter", flags)!.GetValue(scatter)!;
+            var rectangle = (Rectangle)scatterPresenter.GetType().GetField("_rectangle", flags)!.GetValue(scatterPresenter)!;
+            other.Children.Add(rectangle);
+            first.Label = string.Empty;
+            await WaitForAsync(() => Names(plot) is ["Last"] && Names(other) is ["Last"]);
+            band.Label = "Updated";
+            Assert(
+                line.SelectedRange == range && edit.GetValue(input) is not null && rectangle.Parent == other,
+                "Editing milestones and axis marks preserves a line range edit and a scatter drag rectangle");
+            axis.Maximum = 11;
+            Assert(edit.GetValue(input) is null && rectangle.Parent is null, "A scale change still cancels gestures");
+            line.ClearRangeSelection();
+            line.Milestones = new ChartMilestones(new ChartMilestone(4, "Override"));
+            first.Label = "Edited";
+            line.MilestoneItems.Move(1, 0);
+            await WaitForAsync(() => Names(other) is ["Last", "Edited"]);
+            Assert(Names(plot) is ["Override"], "Milestone overrides affect only the chart that owns them");
+            line.Milestones = null;
+            await WaitForAsync(() => Names(plot) is ["Last", "Edited"]);
+            host.Children.Remove(line);
+            await WaitForAsync(() => !line.IsLoaded);
+            line.MilestoneItems[0] = new MilestoneItem { X = 3, Label = "Replacement" };
+            host.Children.Add(line);
+            await WaitForAsync(() => line.IsLoaded && Names(GetLinePlot(line)) is ["Replacement", "Edited"]);
+            axis.ReferenceItems.Clear();
+            scatter.MilestoneItems.Clear();
+            await WaitForAsync(() => GetMilestoneLayer(other) is null);
+            Assert(
+                GetReferenceLines(other).Length == 0 && !HasBand(other) && Names(GetLinePlot(line)).Length == 2,
+                "Clearing and reloading inline collections preserves unrelated marks");
+        }
+        finally
+        {
+            host.Children.Remove(line);
+            host.Children.Remove(scatter);
+        }
+    }
+
     private static async Task VerifyInlineScatterAsync(Grid host)
     {
         var teal = new SolidColorBrush(Microsoft.UI.Colors.Teal);
@@ -6533,6 +7171,22 @@ internal static partial class PackageSmokeTests
     {
         VerifyEmbeddedExample(controls, "Inline");
         var chart = controls.OfType<LineChart>().Single(view => view.Name == "VisitorsChart");
+        var layer = GetMilestoneLayer(GetLinePlot(chart))!;
+        var highContrast = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast;
+        Assert(
+            chart.Milestones is null
+            && chart.MilestoneItems is [{ Label: "First peak", Y: 47, Fill: SolidColorBrush accent }, { Label: "Latest", Y: 84 }]
+            && layer.Children.OfType<Polygon>().Single() is { Fill: null } first
+            && (highContrast || first.Stroke == accent)
+            && layer.Children.OfType<ChartPath>().Single() is { } latest
+            && (highContrast
+                ? latest.Fill is null
+                : latest.Fill is SolidColorBrush fill && fill.Color == Color.FromArgb(255, 41, 154, 179)),
+            "The visitor sample keeps the first point hollow and fills the latest point with Marker.Fill outside high contrast");
+        Assert(
+            chart.XAxisDefinition?.References?.Lines is [{ Label: "Campaign launch" } launch]
+            && launch.Timestamp == new DateTimeOffset(2026, 1, 12, 11, 30, 0, TimeSpan.Zero)
+            && GetReferenceLines(GetLinePlot(chart)).Length == 1, "The visitor chart renders a time reference between hourly readings");
         var slider = controls.OfType<Slider>().Single(view => view.Name == "LatestCount");
         var toggle = controls.OfType<ToggleSwitch>().Single(view => view.Name == "FillVisitors");
         IEnumerable<ChartPath> Paths() => GetLinePlot(chart).Children.OfType<ChartPath>();
@@ -6548,6 +7202,7 @@ internal static partial class PackageSmokeTests
         slider.Value = 42;
         toggle.IsOn = false;
         await WaitForAsync(() => ChartSelection.GetSelectedPoint(chart)?.Context.Value == 42
+                                 && chart.MilestoneItems[1].Y == 42
                                  && !Paths().Any(path => path.Fill is LinearGradientBrush));
         Assert(
             chart.Series[0].Points[^1].Y == 42 && chart.Series[0].AreaFillMode == ChartAreaFillMode.None,
@@ -9674,17 +10329,17 @@ internal static partial class PackageSmokeTests
         Checks.Add(name);
     }
 
-    private static void Throws<T>(Action action, string name)
+    private static T Throws<T>(Action action, string name)
         where T : Exception
     {
         try
         {
             action();
         }
-        catch (T)
+        catch (T error)
         {
             Checks.Add(name);
-            return;
+            return error;
         }
 
         throw new InvalidOperationException(name);

@@ -10,6 +10,7 @@
         FeedbackLinkPlacement="{x:Bind Placement, Mode=OneWay}"
         LinkEndpointOpacity="0.75"
         LinkFillMode="Gradient"
+        LinkLabel="Value"
         LinkOpacity="0.38"
         LinkOpacityMode="FadeMiddle"
         NodeLabelPlacement="InNode"
@@ -17,9 +18,6 @@
         Palette="{x:Bind Sorbet}"
         SelectionEffect="EmphasizeAndDimOthers"
         SelectionMode="Single">
-        <charts:SankeyChart.LinkLabel>
-            <charts:ChartLabel Mode="Value" />
-        </charts:SankeyChart.LinkLabel>
         <charts:SankeyNode Key="draft" Label="Draft">
             <charts:SankeyLink TargetKey="review" Value="100" />
         </charts:SankeyNode>

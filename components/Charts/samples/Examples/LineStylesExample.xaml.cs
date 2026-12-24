@@ -2,7 +2,6 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
-using JPSoftworks.DesktopToolkit.Charts;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -18,8 +17,6 @@ public sealed partial class LineStylesExample : Page
         get => (double)this.GetValue(PenThicknessProperty);
         set => this.SetValue(PenThicknessProperty, value);
     }
-
-    private ChartPen CustomPen { get; } = new() { DashStyle = ChartDashStyle.Custom(6, 2, 1, 2) };
 
     public LineStylesExample()
     {

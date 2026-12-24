@@ -38,8 +38,9 @@
                 Height="240"
                 Padding="0"
                 AutomationProperties.Name="Contributions by activity type"
+                AxisDefinition="{charts:Axis GridLineVisibility=Collapsed,
+                                             LabelVisibility=Collapsed}"
                 AxisLineBrush="#A62DA44E"
-                AxisOptions="{x:Bind Spokes}"
                 Background="Transparent"
                 BorderThickness="0"
                 Data="{x:Bind Activity}"

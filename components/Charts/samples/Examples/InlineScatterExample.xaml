@@ -10,13 +10,35 @@
         LegendHoverEffect="DimOthers"
         LegendTapAction="ToggleVisibility"
         ShowLegend="True"
+        Viewport="0,140,0,180"
         XValueFormat="0' KB'"
         YValueFormat="0' ms'">
+        <charts:ScatterChart.YAxisDefinition>
+            <charts:ChartAxis>
+                <charts:ReferenceBandItem
+                    End="180"
+                    Label="Over budget"
+                    Start="80">
+                    <charts:ReferenceBandItem.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Offset="0" Color="#C42B1C" />
+                            <GradientStop Offset="0.5" Color="#D48135" />
+                            <GradientStop Offset="1" Color="#80D48135" />
+                        </LinearGradientBrush>
+                    </charts:ReferenceBandItem.Fill>
+                </charts:ReferenceBandItem>
+                <charts:ReferenceLineItem
+                    Label="80 ms"
+                    Pen="{charts:Pen Color=#D48135,
+                                     DashStyle=Dashed}"
+                    Value="80" />
+            </charts:ChartAxis>
+        </charts:ScatterChart.YAxisDefinition>
         <charts:ScatterSeries
             Key="cached"
             Title="Cached"
             Fill="#138779"
-            MarkerShape="Circle"
+            Marker="Circle"
             MarkerSize="{x:Bind CachedSize, Mode=OneWay}">
             <charts:ScatterPoint X="4" Y="14" />
             <charts:ScatterPoint X="16" Y="24" />
@@ -31,7 +53,7 @@
             Key="uncached"
             Title="Uncached"
             Fill="#8764C5"
-            MarkerShape="Diamond"
+            Marker="Diamond"
             MarkerSize="12">
             <charts:ScatterPoint X="4" Y="42" />
             <charts:ScatterPoint X="16" Y="60" />
@@ -44,7 +66,7 @@
                 Key="retry"
                 Fill="#D48135"
                 Label="Retry"
-                MarkerShape="Triangle"
+                Marker="Triangle"
                 MarkerSize="16"
                 X="80"
                 Y="{x:Bind RetryLatency, Mode=OneWay}" />

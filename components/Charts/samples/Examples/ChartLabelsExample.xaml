@@ -8,11 +8,10 @@
         Height="288"
         AutomationProperties.Name="Request size and latency at five server locations"
         InspectionFormatter="{x:Bind FlagSlowRequest}"
+        XAxisDefinition="{charts:Axis Minimum=0,
+                                      Maximum=96}"
         XValueFormat="0' KB'"
         YValueFormat="0' ms'">
-        <charts:ScatterChart.XAxisDefinition>
-            <charts:ChartAxis Maximum="96" Minimum="0" />
-        </charts:ScatterChart.XAxisDefinition>
         <charts:ScatterChart.YAxisDefinition>
             <charts:ChartAxis
                 BoundsMode="Exact"

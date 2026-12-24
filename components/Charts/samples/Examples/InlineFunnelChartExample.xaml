@@ -6,18 +6,14 @@
     <charts:FunnelChart
         x:Name="InlineChart"
         Height="240"
-        AutomationProperties.Name="From invitation to activation">
-        <charts:FunnelStage
-            Fill="#4265B4"
-            Label="Invited"
-            Value="160" />
-        <charts:FunnelStage
-            Fill="#357FA7"
-            Label="Registered"
-            Value="108" />
+        AutomationProperties.Name="From invitation to activation"
+        Palette="{charts:Palette Accent=#138779,
+                                 Count=3,
+                                 Kind=Ramp}">
+        <charts:FunnelStage Label="Invited" Value="160" />
+        <charts:FunnelStage Label="Registered" Value="108" />
         <charts:FunnelStage
             Key="activated"
-            Fill="#138779"
             Label="Activated"
             Value="{x:Bind Activations, Mode=OneWay}" />
     </charts:FunnelChart>

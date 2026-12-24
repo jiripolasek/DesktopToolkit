@@ -91,9 +91,7 @@ public sealed class ChartAxisOptions
     public double LabelOpacity
     {
         get => this._labelOpacity;
-        init => this._labelOpacity = double.IsFinite(value) && value is >= 0 and <= 1
-            ? value
-            : throw new ArgumentOutOfRangeException(nameof(value));
+        init => this._labelOpacity = ValidateLabelOpacity(value);
     }
 
     /// <summary>Creates axis options. Null numeric bounds are calculated from data.</summary>
@@ -103,6 +101,16 @@ public sealed class ChartAxisOptions
         string? tickLabelFormat = null,
         bool? showGridLines = null,
         bool showLabels = true)
+    {
+        ValidateBounds(minimum, maximum);
+        this.Minimum = minimum;
+        this.Maximum = maximum;
+        this.TickLabelFormat = tickLabelFormat;
+        this.ShowGridLines = showGridLines;
+        this.ShowLabels = showLabels;
+    }
+
+    internal static void ValidateBounds(double? minimum, double? maximum)
     {
         if (minimum is double min && (!double.IsFinite(min) || min == double.MaxValue))
         {
@@ -118,11 +126,10 @@ public sealed class ChartAxisOptions
         {
             throw new ArgumentException("Minimum must be lower than maximum.");
         }
+    }
 
-        this.Minimum = minimum;
-        this.Maximum = maximum;
-        this.TickLabelFormat = tickLabelFormat;
-        this.ShowGridLines = showGridLines;
-        this.ShowLabels = showLabels;
+    internal static double ValidateLabelOpacity(double value)
+    {
+        return value is >= 0 and <= 1 ? value : throw new ArgumentOutOfRangeException(nameof(value));
     }
 }

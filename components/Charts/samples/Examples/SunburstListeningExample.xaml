@@ -9,7 +9,7 @@
         AutomationProperties.Name="Listening minutes by genre and artist"
         Data="{x:Bind Listening}"
         MaxDepth="2"
-        Palette="{x:Bind charts:ChartPalette.Sunset}"
+        Palette="Sunset"
         SelectionEffect="Outline"
         SelectionMode="Single"
         SelectionUnit="DataPoint"

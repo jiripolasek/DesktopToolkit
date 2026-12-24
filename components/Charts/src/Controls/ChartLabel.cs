@@ -4,6 +4,7 @@
 
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Windows.Foundation.Metadata;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
@@ -24,8 +25,13 @@ public enum ChartLabelMode
 }
 
 /// <summary>Configures data labels independently of axes, legends and inspection.</summary>
+[CreateFromString(MethodName = nameof(Parse))]
 public sealed partial class ChartLabel : DependencyObject
 {
+    /// <summary>Identifies the <see cref="IsVisible"/> dependency property.</summary>
+    public static readonly DependencyProperty IsVisibleProperty = DependencyProperty.Register(
+        nameof(IsVisible), typeof(bool), typeof(ChartLabel), new PropertyMetadata(true, OnChanged));
+
     /// <summary>Identifies the <see cref="Mode"/> dependency property.</summary>
     public static readonly DependencyProperty ModeProperty = DependencyProperty.Register(
         nameof(Mode), typeof(ChartLabelMode), typeof(ChartLabel), new PropertyMetadata(ChartLabelMode.Value, OnChanged));
@@ -55,6 +61,14 @@ public sealed partial class ChartLabel : DependencyObject
         "LabelRevision", typeof(int), typeof(ChartLabel), new PropertyMetadata(0));
 
     private readonly List<WeakReference<Control>> _owners = [];
+
+    /// <summary>Gets or sets whether to show labels without changing their mode or position. Defaults to true.</summary>
+    /// <remarks>A mode or position of None always hides the labels.</remarks>
+    public bool IsVisible
+    {
+        get => (bool)this.GetValue(IsVisibleProperty);
+        set => this.SetValue(IsVisibleProperty, value);
+    }
 
     /// <summary>Gets or sets the text shown on each mark. The default is Value.</summary>
     public ChartLabelMode Mode
@@ -105,7 +119,20 @@ public sealed partial class ChartLabel : DependencyObject
         _ => null,
     };
 
-    internal bool Visible => this.Mode != ChartLabelMode.None && this.Position != ChartLabelPosition.None;
+    internal bool Visible => this.IsVisible && this.Mode != ChartLabelMode.None && this.Position != ChartLabelPosition.None;
+
+    /// <summary>Parses a label mode on the UI thread. Names are case-insensitive.</summary>
+    /// <param name="text">Value, Label, LabelAndValue or None.</param>
+    /// <returns>A new label with the requested mode.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is null.</exception>
+    /// <exception cref="FormatException">The name is unknown.</exception>
+    public static ChartLabel Parse(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return ChartValueParser.EnumName<ChartLabelMode>(text) is { } mode
+            ? new ChartLabel { Mode = mode }
+            : throw new FormatException($"Unknown chart label mode '{text}'. Use Value, Label, LabelAndValue or None.");
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(Control))]
     internal static void OnDataLabelChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -158,9 +185,14 @@ public sealed partial class ChartLabel : DependencyObject
         owner.SetValue(RevisionProperty, (int)owner.GetValue(RevisionProperty) + 1);
     }
 
+    internal static bool IsValidFontSize(double size)
+    {
+        return size is > 0 and <= 4096;
+    }
+
     internal double Size(Control owner)
     {
-        return this.FontSize is > 0 and <= 4096 ? this.FontSize : owner.FontSize;
+        return IsValidFontSize(this.FontSize) ? this.FontSize : owner.FontSize;
     }
 
     internal static ChartLabelMode AutomaticMode(ChartLabel? labels, ChartLabelMode fallback)
@@ -168,7 +200,7 @@ public sealed partial class ChartLabel : DependencyObject
         return labels switch
         {
             null => fallback,
-            { Position: ChartLabelPosition.Auto } => labels.Mode,
+            { IsVisible: true, Position: ChartLabelPosition.Auto } => labels.Mode,
             _ => ChartLabelMode.None,
         };
     }

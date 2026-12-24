@@ -274,7 +274,7 @@ internal sealed partial class ScatterChartPresenter
         }
 
         this._cartesian.DrawReferenceLines(layout, xOptions, yOptions, highContrast);
-        ChartMilestoneRenderer.Draw(this._plot, this._owner, layout, this._owner.Milestones, highContrast);
+        ChartMilestoneRenderer.Draw(this._plot, this._owner, layout, this._owner.EffectiveMilestones, highContrast);
 
         this._points.Sort(static (left, right) =>
         {

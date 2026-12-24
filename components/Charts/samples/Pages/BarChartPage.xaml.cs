@@ -37,12 +37,9 @@ public sealed partial class BarChartPage : Page
         this.InitializeComponent();
         this.InlineExample.UseEmbeddedSource(typeof(Examples.InlineBarsExample));
         this.StorageExample.UseEmbeddedSource(typeof(Examples.StorageBarsExample));
-        this.SunsetChart.Palette = ChartPalette.Sunset;
-        this.PapayaChart.Palette = ChartPalette.Papaya;
         this.CpuChart.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.CompactCpuChart.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.PercentStackChart.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
-        this.PercentStackChart.Palette = ChartPalette.Sunset;
         this.SignedStackChart.Data = new BarChartData(
             ["January", "February", "March"], [
                 new BarChartSeries("Retail", [40, 32, 56]),
@@ -63,12 +60,12 @@ public sealed partial class BarChartPage : Page
                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="20" RowDefinitions="Auto,Auto" SizeChanged="OnPaletteLayoutChanged">
                                        <StackPanel x:Name="SunsetPanel" Spacing="8">
                                            <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Sunset" />
-                                           <charts:BarChart x:Name="SunsetChart" Height="220" Data="{x:Bind Visitors}"
+                                           <charts:BarChart x:Name="SunsetChart" Palette="Sunset" Height="220" Data="{x:Bind Visitors}"
                                                Maximum="100" AutomationProperties.Name="Daily visitors by device with Sunset" />
                                        </StackPanel>
                                        <StackPanel x:Name="PapayaPanel" Grid.Column="1" Spacing="8">
                                            <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Papaya" />
-                                           <charts:BarChart x:Name="PapayaChart" Height="220" Data="{x:Bind Visitors}"
+                                           <charts:BarChart x:Name="PapayaChart" Palette="Papaya" Height="220" Data="{x:Bind Visitors}"
                                                Maximum="100" AutomationProperties.Name="Daily visitors by device with Papaya" />
                                        </StackPanel>
                                    </Grid>
@@ -80,13 +77,6 @@ public sealed partial class BarChartPage : Page
                                              new BarChartSeries("Mobile", [37, 57, 84, 64, 86]),
                                              new BarChartSeries("Tablet", [24, 38, 42, 33, 54]),
                                          ]);
-
-                                     public BarChartPage()
-                                     {
-                                         InitializeComponent();
-                                         SunsetChart.Palette = ChartPalette.Sunset;
-                                         PapayaChart.Palette = ChartPalette.Papaya;
-                                     }
 
                                      private void OnPaletteLayoutChanged(object sender, SizeChangedEventArgs args)
                                      {
@@ -146,7 +136,7 @@ public sealed partial class BarChartPage : Page
                                              ]);
                                          """;
         this.PercentStackExample.Xaml = """
-                                        <charts:BarChart x:Name="SignUpChart" Height="245" Mode="Stacked100" Orientation="Horizontal"
+                                        <charts:BarChart x:Name="SignUpChart" Palette="Sunset" Height="245" Mode="Stacked100" Orientation="Horizontal"
                                             SegmentGap="0" SegmentCornerRadius="4" SegmentRounding="OuterCorners"
                                             ValueFormat="0" AutomationProperties.Name="Share of sign-ups by platform and month" />
                                         """;
@@ -158,7 +148,6 @@ public sealed partial class BarChartPage : Page
         var outline = new ChartAppearance { FillMode = ChartFillMode.OutlineOnly, StrokeThickness = 2 };
         this.PercentStackChart.AppearanceSelector = index < 0 ? null : value => value.SeriesIndex == index ? outline : null;
         this.PercentStackExample.CSharp = """
-                                          SignUpChart.Palette = ChartPalette.Sunset;
                                           SignUpChart.Data = new BarChartData(
                                               ["January", "February", "March"],
                                               [

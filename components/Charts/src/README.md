@@ -36,7 +36,7 @@ Run this command from your WinUI app project directory to install the latest pub
 dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --prerelease
 ```
 
-The examples in this guide target **preview.6 or later**. Check the version your
+The examples in this guide target **preview.6 or later** unless marked unreleased. Check the version your
 project resolved. If you are upgrading, [rebuild your consumers and update renamed properties](#migrating-from-preview5).
 
 If your feed still offers an earlier preview, build Charts and its dependencies from the toolkit checkout.
@@ -153,8 +153,8 @@ after the chart recovers.
 </StackPanel>
 ```
 
-Update inline properties and collections on the UI thread. Changes are batched
-on the dispatcher except for live graph traces. Use stable keys for selection
+Update inline properties and collections on the UI thread. Changes to inline data are
+batched on the dispatcher except for live graph traces. Use stable keys for selection
 or drill-down across data replacements. A non-null `Data`, `BandsSource` or
 `SeriesSource` overrides the corresponding inline collection. Clearing the
 source restores the latest inline definitions. The public source property
@@ -172,6 +172,208 @@ changes with the producer. Changing the inline column structure clears
 history so a sample cannot move to another trace.
 Keep using `AddSeries` and `SetValues` for programmatically configured meters
 and doughnuts. With inline content, bind each segment or slice instead.
+
+### Chart markup extensions
+
+**Unreleased.** Build Charts from this checkout to use these extensions and
+attribute values. Existing preview.6 XAML and C# continue to work.
+
+Use the `charts` namespace from [Usage](#usage) to set a fixed style in one
+attribute. This chart marks the launch and draws a dashed target at 60
+visitors. The diamond markers use the second color in the chart's palette.
+
+```xml
+<charts:LineChart Height="240" AutomationProperties.Name="Hourly visitors"
+                  Palette="Vivid"
+                  Milestones="{charts:Milestone X=1, Label='Launch', Fill=Teal}"
+                  YAxisDefinition="{charts:Axis Minimum=0, Maximum=100,
+                      References={charts:ReferenceLine Value=60, Label='Target',
+                          Pen={charts:Pen Color=#C48335, DashStyle=Dashed}}}"
+                  GridLinePen="{charts:Pen DashStyle=Dotted}">
+    <charts:LineSeries Title="Visitors"
+                       Pen="{charts:Pen Color=Teal, Thickness=3}"
+                       Marker="{charts:Marker Shape=Diamond, Size=8, Fill={charts:Brush PaletteIndex=1}}">
+        <charts:LinePoint Y="28" />
+        <charts:LinePoint Y="47" />
+        <charts:LinePoint Y="84" />
+    </charts:LineSeries>
+</charts:LineChart>
+```
+
+| Attribute | Result |
+| --- | --- |
+| `Pen="{charts:Pen DashStyle=Dotted}"` | A [ChartPen](#line-styles-with-chartpen) that inherits its color and width. |
+| `DashStyle="6 2 1 2"` | A custom dash pattern in stroke widths. Use `DashStyle="Dotted"` for a preset. |
+| `Marker="{charts:Marker Shape=Circle, Fill=#299AB3}"` | A circular marker with a solid fill. |
+| `Marker="Diamond"` | A [ChartMarker](#marker-styles-with-chartmarker) with the specified shape. Use `Marker="None"` to hide the symbol and keep the point available for inspection. |
+| `Timestamp="{charts:Timestamp Value='2026-01-12T09:00Z'}"` | A UTC `DateTimeOffset` on a `LinePoint` or `HeatmapCell`. |
+| `Appearance="{charts:Appearance Fill=Teal, FillOpacity=0.5}"` | [Appearance overrides](#styling-individual-marks) for a chart, series or individual mark. |
+| `Appearance="{charts:Appearance Fill={charts:Brush StartColor=Teal, EndColor=Transparent}}"` | A [ChartBrush](#area-fills-with-chartbrush) with a top-to-bottom gradient. Set `AreaFillMode` on a line chart to show the area. |
+| `Palette="Sunset"` | A built-in [palette](#color-palettes) with light and dark colors. |
+| `Palette="{charts:Palette Accent=#0078D4, Count=6, Kind=Ramp}"` | Six shades of blue for ordered values, generated separately for light and dark themes. |
+| `YAxisDefinition="{charts:Axis Minimum=0}"` | A [ChartAxis](#bindable-axes) with an automatic upper bound. Use the corresponding axis definition property on each chart. |
+| `References="{charts:ReferenceLine Value=80, Label='Budget'}"` | One numeric [reference line](#reference-lines) on a `ChartAxis`. Set `Pen` to style it. |
+| `References="{charts:ReferenceBand Start=80, End=160, Label='Over budget', Fill=#D48135}"` | One shaded interval on a `ChartAxis`. |
+| `Milestones="{charts:Milestone X=16, Y=84, Label='Cold start'}"` | One [milestone](#milestone-markers) on a line or scatter chart. Omit `Y` for a marker at the top. With `Y`, the point is hollow unless you set `Marker.Fill`. |
+| `Viewport="10,90"` | The initial [visible X range](#zoom-and-pan) of a line chart. Use two numbers or two timestamps. |
+| `Viewport="10,90,20,80"` | The initial [scatter chart](#scatter-chart) ranges, from 10 to 90 on X and 20 to 80 on Y. |
+| `ValueRange="200,400"` | Both bounds of a `LiveAreaGraph` in one update, even when the new minimum exceeds the initial maximum of 100. |
+| `DataLabel="LabelAndValue"` | A new label with automatic placement. The same shorthand works for Sankey `NodeLabel` and `LinkLabel`. |
+| `DataLabel="{charts:Label Mode=LabelAndValue, Position=Center}"` | A [ChartLabel](#data-labels-with-chartlabel) showing the name and value at the center of the mark. |
+
+Use finite numbers for numeric coordinates. On a line chart with a time
+axis, use `Timestamp` in place of `Value` on a reference line or `X` on a
+milestone. For example, `References="{charts:ReferenceLine Timestamp='2026-01-12T11:30Z', Label='Campaign launch'}"`
+marks the time between two hourly readings in the Gallery's visitor chart.
+Give every milestone a nonblank `Label`.
+
+For data points, heatmap cells and inline marks, bind a `DateTimeOffset`
+directly or use `{charts:Timestamp}` for literals. Both readings below are
+at 09:00 UTC.
+
+```xml
+<charts:LinePoint Timestamp="{charts:Timestamp Value='2026-01-12T09:00Z'}" Y="28" />
+<charts:HeatmapCell Timestamp="{charts:Timestamp Value='2026-01-12T10:00+01:00'}" Value="28" />
+```
+
+Use `StartTimestamp` and `EndTimestamp` together for a time band. This
+example shades the range from 30 to 70 requests between 10:00 and 12:00 UTC.
+The milestone appears at 14:00 UTC.
+
+```xml
+<charts:LineChart Data="{x:Bind RequestData}"
+                  XAxisDefinition="{charts:Axis References={charts:ReferenceBand
+                      StartTimestamp='2026-01-12T10:00Z', EndTimestamp='2026-01-12T12:00Z',
+                      CrossMinimum=30, CrossMaximum=70, Label='API gap', Fill=#D48135}}"
+                  Milestones="{charts:Milestone Timestamp='2026-01-12T15:00+01:00', Label='Media gap'}" />
+```
+
+Write timestamps as `yyyy-MM-ddTHH:mm` followed by `Z` or an explicit offset
+such as `-05:00`. You can include seconds and up to seven fractional digits.
+Time bounds must increase in UTC. Numeric bands and live ranges also require
+two increasing bounds. Supply both `CrossMinimum` and `CrossMaximum` to limit
+a band on the perpendicular numeric axis, or omit both for a full band.
+For several marks or values that change, use [inline marks](#inline-marks).
+
+Any `ChartBrush` property accepts a WinUI color such as `Teal`, `#299AB3`
+or `#80299AB3`. In C#, `ChartBrush.Parse` uses WinUI on the UI thread.
+Use `ChartBrush.Solid(color)` on any thread.
+
+Use `{charts:Brush}` for extra settings. Choose one source per expression
+from `Color`, a pair of `StartColor` and `EndColor`, [gradient stops](#area-fills-with-chartbrush),
+or a nonnegative `PaletteIndex`. For example,
+`GridLinePen="{charts:Pen Brush={charts:Brush Color=Gray, Opacity=0.5}}"`
+sets a translucent grid. `Fill={charts:Brush PaletteIndex=1, Palette=Sunset}`
+uses the second Sunset gradient regardless of the chart's palette.
+The `Fill` and `Stroke` properties on `LineSeries` take native WinUI brushes.
+
+Marker shapes, label modes, dash presets and built-in palette names are
+case-insensitive. For example, `Marker="diamond"` and `Marker="Diamond"`
+select the same shape.
+
+Use `DashStyle="Dashed"` directly on a `LineSeries` or
+`Pen="{charts:Pen DashStyle=Dashed}"` for a pen. The presets are
+`Solid`, `Dashed`, `Dotted`, `DashDot` and `DashDotDot`.
+For a custom pattern, separate dash and gap lengths with spaces or commas.
+Quote the list inside a pen, as in `Pen="{charts:Pen DashStyle='4 2'}"`.
+Lengths must be nonnegative and finite with at least one positive value.
+Odd-length patterns repeat twice. Use a decimal point in patterns and ranges.
+Separate the two bounds of a live range with a comma.
+
+In `{charts:Axis}`, omit either bound or use `NaN` for automatic scaling.
+When both bounds are fixed, `Minimum` must be less than `Maximum`.
+`LabelOpacity` must be between 0 and 1 inclusive. A bindable `ChartAxis`
+element still uses automatic bounds while bindings are out of order and
+clamps finite opacity values.
+
+Choose `Circle`, `Square`, `Diamond`, `Triangle` or `None` for markers and
+`Value`, `Label`, `LabelAndValue` or `None` for labels. In `{charts:Label}`, use a positive
+`FontSize` up to 4096 or omit it to inherit the chart font size.
+
+The built-in [palettes](#color-palettes) are `Default`, `Vivid`, `Soft`,
+`Earth`, `Sunset`, `Papaya` and `ActivityGreen`. WinUI reports a
+`XamlParseException` when compiled XAML contains conflicting sources, unknown
+names or invalid values such as a zero pen thickness. If the message only
+says the extension could not provide a value, check the extension's XML
+documentation for the validation rules. For an unknown palette or dash
+preset, pass the text to `ChartColorSet.Parse` or `ChartDashStyle.Parse`
+in C#. The `FormatException` lists the valid names.
+
+WinUI evaluates the extensions when it loads the XAML. For live changes,
+bind the resulting property or keep a `ChartAxis` or `ChartLabel` element
+with bindings on individual settings. Local series settings still take
+precedence. Try changing the stroke width in **Line chart > Line styles
+with ChartPen** in the Gallery.
+
+### Inline marks
+
+**Unreleased.** Put `ReferenceLineItem` and `ReferenceBandItem` elements
+inside a `ChartAxis` to combine a target line and a shaded range. These
+elements populate `ChartAxis.ReferenceItems`. Use a line or scatter chart's
+`XAxisDefinition` or `YAxisDefinition`, or a bar chart's `ValueAxisDefinition`.
+
+Line and scatter charts also accept several `MilestoneItem` elements in
+`MilestoneItems`. The chart's default content still holds the series.
+
+`ReferenceBandItem.Fill` and `MilestoneItem.Fill` accept WinUI brushes, just
+like `LineSeries.Fill`. Use a color, a `LinearGradientBrush` or a theme
+resource such as `Fill="{ThemeResource AccentFillColorDefaultBrush}"`.
+For a palette index, use the [single-mark extensions](#chart-markup-extensions)
+with `Fill={charts:Brush PaletteIndex=1}` or set `Fill` on a C# snapshot.
+
+This example highlights the readings at 09:00 and 11:00 and shades
+latencies above 80 ms.
+
+```xml
+<charts:LineChart Height="260" AutomationProperties.Name="Hourly latency in milliseconds">
+    <charts:LineChart.YAxisDefinition>
+        <charts:ChartAxis Minimum="0" Maximum="120">
+            <charts:ReferenceBandItem Start="80" End="120" Fill="#D48135" />
+            <charts:ReferenceLineItem Value="80" Label="Budget"
+                Pen="{charts:Pen Color=#D48135, DashStyle=Dashed}" />
+        </charts:ChartAxis>
+    </charts:LineChart.YAxisDefinition>
+    <charts:LineChart.MilestoneItems>
+        <charts:MilestoneItem X="9" Y="102" Label="Deploy" />
+        <charts:MilestoneItem X="11" Y="48" Label="Recovery" />
+    </charts:LineChart.MilestoneItems>
+    <charts:LineSeries Title="Latency">
+        <charts:LinePoint X="8" Y="42" />
+        <charts:LinePoint X="9" Y="102" />
+        <charts:LinePoint X="10" Y="91" />
+        <charts:LinePoint X="11" Y="48" />
+    </charts:LineSeries>
+</charts:LineChart>
+```
+
+Bind `IsVisible` on a line, band or milestone to hide the whole mark,
+including its label. It defaults to true. For example, given a toggle
+named `ShowEvents` and a `DateTimeOffset` property named `DeployTime`, use the following items in a time chart.
+
+```xml
+<charts:LineChart.MilestoneItems>
+    <charts:MilestoneItem Label="Deploy" Timestamp="{x:Bind DeployTime, Mode=OneWay}"
+        IsVisible="{x:Bind ShowEvents.IsOn, Mode=OneWay}" />
+    <charts:MilestoneItem Label="Review" Timestamp="{charts:Timestamp Value='2026-01-12T12:00Z'}" />
+</charts:LineChart.MilestoneItems>
+```
+
+Like `LinePoint.Timestamp`, the inline `Timestamp`, `StartTimestamp` and
+`EndTimestamp` properties accept nullable `DateTimeOffset` values. The
+[single-mark extensions](#chart-markup-extensions) accept ISO 8601 strings
+directly. Edit the collections on the UI thread. Incomplete or conflicting
+bindings hide only the affected mark until corrected. An invalid
+`{charts:Timestamp}` literal fails when XAML loads.
+
+Inline marks work with both inline series and bound `Data`. A non-null
+`ChartAxis.References` snapshot overrides `ReferenceItems`. A non-null
+`Milestones` snapshot overrides `MilestoneItems`. Clear either
+snapshot to show the latest inline values again. Editing references or
+milestones preserves selected ranges and ongoing selection and zoom drags.
+
+In the Gallery, move the visitor slider in **Line chart > Declare lines in XAML**
+to see the latest milestone follow its point. In **Scatter chart > Declare
+points in XAML**, move the retry point across the 80 ms budget line.
 
 ### Shared chart properties
 
@@ -262,6 +464,19 @@ Optional colors and brushes on individual series take priority, including
 and gauge band descriptors require colors or brushes. Setting a palette
 overrides those required colors for display. Set `Palette` to `null` to restore them without replacing data or history.
 
+To generate a palette in XAML, supply an `Accent` color and a positive
+`Count` (default 6). Choose a `Kind` based on what the color represents.
+
+| Kind | XAML | Gallery example | C# factory |
+| --- | --- | --- | --- |
+| `Categorical` (default) | `Palette="{charts:Palette Accent=#604ACE, Count=4}"` | Line chart markers | `ChartPalette.CreateFromAccent` |
+| `Ramp` | `Palette="{charts:Palette Accent=#138779, Count=3, Kind=Ramp}"` | Funnel stages | `ChartPalette.CreateRamp` |
+| `Gradient` | `Palette="{charts:Palette Accent=#0078D4, Count=2, Kind=Gradient}"` | Storage bars | `ChartPalette.CreateGradientFromAccent` |
+
+For custom colors, create a `ChartColorSet` in C# with matching light and
+dark color arrays. The Gallery's Sankey feedback example exposes it as
+`Sorbet` and sets `Palette="{x:Bind Sorbet}"`.
+
 Use `CreateFromAccent` for categorical solids or `CreateGradientFromAccent`
 for gradients. Both generate light and dark variants. To choose every stop,
 pass two equally sized sets to `CreateGradient`. Each set accepts separate
@@ -313,8 +528,26 @@ In preview.6 or later, open **Line chart > Area fills with ChartBrush** in
 the Gallery. Move the opacity slider to compare the same data with a solid
 fill, a two-color gradient, custom stops, and a theme-aware palette entry.
 
-Use one immutable brush for the stroke and a translucent copy for the area.
-You can construct the brush before dispatching data to the UI thread.
+**Unreleased.** To share gradient stops between an area fill and a pen,
+define a WinUI `GradientStopCollection` in the page resources.
+
+```xml
+<GradientStopCollection x:Key="LoadStops">
+    <GradientStop Offset="0" Color="Teal" />
+    <GradientStop Offset="0.35" Color="MediumSeaGreen" />
+    <GradientStop Offset="0.7" Color="Goldenrod" />
+    <GradientStop Offset="1" Color="OrangeRed" />
+</GradientStopCollection>
+```
+
+Use `{charts:Brush GradientStops={StaticResource LoadStops}, EndPoint='1,0'}`
+in both places. You can also put the stops directly inside
+`<charts:BrushExtension>`. Supply at least two stops in order from 0 to 1.
+Repeat an offset for a hard edge. Each chart brush copies the colors and
+offsets when XAML loads. Later changes to the collection do not affect it.
+
+In C#, use one immutable brush for the stroke and a translucent copy for the
+area. You can construct the brush before dispatching data to the UI thread.
 
 ```csharp
 var gradient = ChartBrush.LinearGradient(
@@ -567,7 +800,8 @@ bind the upper limit to a slider or view-model property on the page.
 
 A definition supplies the entire axis while it is assigned. Clear it to
 restore the original snapshot, including its binding. One definition can be
-shared by multiple charts on the same UI thread. Set `References` to a new
+shared by multiple charts on the same UI thread. Add [inline marks](#inline-marks)
+to the definition or set `References` to a new
 `ChartAxisReferences` snapshot to update lines and bands together. Numeric
 limits apply to numeric axes.
 Category, heatmap and spider axes keep their existing label and grid behavior.
@@ -649,11 +883,18 @@ value inside each bar.
 </charts:BarChart>
 ```
 
-All five settings are dependency properties. Bind them individually or share
-a `ChartLabel` resource across charts. Changes refresh every chart using it.
+Bind these dependency properties individually or share a `ChartLabel`
+resource across charts. Changes refresh every chart using it.
+In the unreleased Gallery samples, the Funnel and Sankey charts bind
+`IsVisible` to a switch so hiding a label preserves its mode and position.
+
+```xml
+<charts:ChartLabel Mode="LabelAndValue" IsVisible="{x:Bind LabelsSwitch.IsOn, Mode=OneWay}" />
+```
 
 | Setting | Default | Behavior |
 | --- | --- | --- |
+| `IsVisible` (unreleased) | `True` | Set to `False` to hide labels. A mode or position of `None` always hides them. |
 | `Mode` | `Value` | `None` hides data labels. `Label` shows the name when present. `LabelAndValue` shows both, falling back to the value for unnamed items. |
 | `Position` | `Auto` | Choose `Above`, `Below`, `Center`, `Left` or `Right`. The existing `None` position also hides labels. |
 | `ValueFormat` | `null` | Use the chart's format or supply a .NET numeric format for the data labels alone. |
@@ -1242,6 +1483,19 @@ the chart is focused to inspect supplied values.
 
 #### Zoom and pan
 
+Set `Viewport="10,90"` to start at X values 10 through 90. For a time
+axis, give both timestamps an explicit offset or `Z`.
+
+```xml
+<charts:LineChart Data="{x:Bind Timeline}"
+                  Viewport="2026-01-12T09:00Z,2026-01-12T11:00+01:00" />
+```
+
+The example shows one hour, from 09:00 to 10:00 UTC. Separate the bounds
+with a comma and use a decimal point for numeric values. Both bounds must
+be of the same kind and increase in numeric or UTC order. `LineChartViewport.Parse`
+uses the same rules in C#.
+
 Set `ViewportInteractions="Pan,RangeSelection"` to enable panning and range selection on the plot. Drag with the left mouse button to select a range.
 Drag inside the selection to move it, or drag either fence to resize it.
 Escape cancels the current drag. Escape or a click away from the selection
@@ -1432,9 +1686,16 @@ Supply finite numeric coordinates in any order. Points can share either
 coordinate. Hover picks the nearest point within reach. Keyboard navigation
 visits each point in X then Y order, including overlapping points.
 
+**Unreleased.** Set `Viewport="0,140,0,180"` to show X values from 0 to 140
+and Y values from 0 to 180. The order matches the `ScatterChartViewport`
+constructor (`MinimumX, MaximumX, MinimumY, MaximumY`). Use a decimal point
+and two finite, increasing bounds per axis. `ScatterChartViewport.Parse`
+accepts the same text in C#. In **Scatter chart > Declare points in XAML**,
+move the retry slider to see the point move while the axes stay fixed.
+
+Bind `Viewport` to a `ScatterChartViewport` to update both ranges together.
 Set `DragMode="Zoom"` to zoom a scatter plot by drawing a rectangle.
-Bind `Viewport` to a requested `ScatterChartViewport` with finite, increasing X
-and Y bounds. Observe `VisibleViewport` or `ViewportChanged` for navigation.
+Observe `VisibleViewport` or `ViewportChanged` for navigation.
 A null visible viewport fits the configured axes and data. Zoom, pan and
 `ResetViewport()` preserve the request and its binding. A new snapshot
 reapplies the requested bounds.
@@ -1477,7 +1738,8 @@ TemperatureChart.XAxis = new ChartAxisOptions
 ```
 
 Add a `ChartReferenceBand` to `ReferenceBands` to shade a numeric or UTC
-interval. Set its `CrossRange` for a rectangular region on numeric plots.
+interval. Set its `CrossRange` for a rectangular region when the other axis
+is numeric. In [XAML](#chart-markup-extensions), set `CrossMinimum` and `CrossMaximum`.
 Regions are clipped to visible bounds and do not participate in hit testing.
 The region applies 14% opacity on top of the fill brush opacity. High
 contrast draws a system outline instead.
@@ -1518,7 +1780,7 @@ a binding, replace the axis options snapshot.
 
 ### Milestone markers
 
-Bind `LineChart.Milestones` or `ScatterChart.Milestones` to a
+Declare [inline milestones](#inline-marks) or bind `LineChart.Milestones` or `ScatterChart.Milestones` to a
 `ChartMilestones` snapshot. A milestone with only X appears as a diamond at
 the top of the plot. Supply Y to outline a specific point, including one
 between samples. Use numeric X values on numeric charts and
@@ -1535,9 +1797,20 @@ private ChartMilestones Events { get; } = new(
 
 Milestones follow the visible axes and zoom window without changing their
 ranges. The chart can omit overlapping captions while keeping their
-symbols. Use `ChartMilestone.Marker` to change the shape, size, fill and
-outline. The outline pen also styles the short timeline stem. Set the marker
-to `ChartMarker.None` for a caption alone. Replace the snapshot to update the events.
+symbols. Set `Marker` to `None` for a caption alone. Replace a bound
+snapshot to update its events.
+
+On both `MilestoneItem` and `{charts:Milestone}`, `Fill` sets the default
+outline color or brush. Without `Y`, it also paints the timeline symbol
+and its stem. With `Y`, the point stays hollow unless you set `Marker.Fill`.
+The marker's `OutlinePen` can override the outline and stem.
+
+```xml
+<charts:LineChart.MilestoneItems>
+    <charts:MilestoneItem X="9" Y="102" Label="Deploy" Fill="Teal" />
+    <charts:MilestoneItem X="11" Y="48" Label="Recovery" Marker="{charts:Marker Fill=Teal}" />
+</charts:LineChart.MilestoneItems>
+```
 
 ### Compact dashboard charts
 

@@ -12,7 +12,8 @@ public sealed class ChartMilestone
     /// <summary>Gets the symbol at this milestone. None keeps only the label.</summary>
     public ChartMarker? Marker { get; init; }
 
-    /// <summary>Gets the fill that takes precedence over the existing brush or color.</summary>
+    /// <summary>Gets the default outline and timeline brush. Takes precedence over <see cref="Brush"/>.</summary>
+    /// <remarks>With Y set, the point is hollow unless <see cref="ChartMarker.Fill"/> is set on Marker.</remarks>
     public ChartBrush? Fill { get; init; }
 
     /// <summary>Gets the coordinate on a numeric X axis.</summary>
@@ -27,7 +28,7 @@ public sealed class ChartMilestone
     /// <summary>Gets the event label.</summary>
     public string Label { get; }
 
-    /// <summary>Gets the marker brush. Null uses the chart foreground.</summary>
+    /// <summary>Gets the fallback outline and timeline brush when Fill is null. Null uses the chart foreground.</summary>
     public Brush? Brush { get; init; }
 
     /// <summary>Creates a milestone on a numeric X axis.</summary>

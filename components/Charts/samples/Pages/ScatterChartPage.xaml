@@ -25,13 +25,18 @@
                     Data="{x:Bind RequestData}"
                     DragMode="Select"
                     MarkerSize="{x:Bind MarkerSizeSlider.Value, Mode=OneWay}"
-                    Milestones="{x:Bind RequestMilestones}"
+                    Milestones="{charts:Milestone X=16,
+                                                  Y=84,
+                                                  Label='Cold start'}"
                     SelectionEffect="Outline"
                     SelectionMode="Extended"
                     SelectionUnit="DataPoint"
-                    XAxis="{x:Bind SizeAxis}"
+                    XAxisDefinition="{charts:Axis References={charts:ReferenceLine Value=64,
+                                                                                   Label='64 KB target'}}"
                     XValueFormat="0' KB'"
-                    YAxis="{x:Bind LatencyAxis}"
+                    YAxisDefinition="{charts:Axis References={charts:ReferenceLine Value=80,
+                                                                                   Label='80 ms budget',
+                                                                                   Pen={charts:Pen DashStyle=Dashed}}}"
                     YValueFormat="0' ms'" />
                 <sample:ExampleCard.SampleControls>
                     <StackPanel Spacing="12">
@@ -150,9 +155,9 @@
                     Data="{x:Bind RequestData}"
                     GridLineVisibility="Collapsed"
                     MarkerSize="6"
-                    XAxis="{x:Bind SubtleAxis}"
+                    XAxisDefinition="{charts:Axis LabelOpacity=0.78}"
                     XValueFormat="0' KB'"
-                    YAxis="{x:Bind SubtleAxis}"
+                    YAxisDefinition="{charts:Axis LabelOpacity=0.78}"
                     YValueFormat="0' ms'" />
                 <sample:ExampleCard.Options>
                     <demo:ChartSampleOptions Target="{x:Bind SubtleRequests}" />

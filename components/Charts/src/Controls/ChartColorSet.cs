@@ -5,11 +5,13 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
+using Windows.Foundation.Metadata;
 using Windows.UI;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
 /// <summary>An ordered set of colors with corresponding light and dark variants.</summary>
+[CreateFromString(MethodName = nameof(Parse))]
 public sealed class ChartColorSet
 {
     private readonly (ChartColorSet Start, ChartColorSet End)? _gradient;
@@ -59,6 +61,20 @@ public sealed class ChartColorSet
         this._gradient = (start, end);
         this.LightColors = end.LightColors;
         this.DarkColors = start.DarkColors;
+    }
+
+    /// <summary>Looks up a built-in palette by its case-insensitive XAML name.</summary>
+    /// <param name="text">Default, Vivid, Soft, Earth, Sunset, Papaya or ActivityGreen.</param>
+    /// <returns>The shared light and dark colors from <see cref="ChartPalette"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is null.</exception>
+    /// <exception cref="FormatException">The name does not match a built-in palette.</exception>
+    public static ChartColorSet Parse(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return ChartPalette.BuiltIns.TryGetValue(text, out var palette)
+            ? palette
+            : throw new FormatException(
+                $"Unknown chart palette '{text}'. Use a built-in palette ({string.Join(", ", ChartPalette.BuiltIns.Keys)}).");
     }
 
     internal (Color Start, Color End)? GetGradient(int index, ElementTheme theme)

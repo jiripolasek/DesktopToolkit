@@ -4,6 +4,16 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts">
     <Page.Resources>
+        <LinearGradientBrush x:Key="MilestoneGradient" EndPoint="0,1">
+            <GradientStop Offset="0" Color="Teal" />
+            <GradientStop Offset="1" Color="Goldenrod" />
+        </LinearGradientBrush>
+        <GradientStopCollection x:Key="MilestoneStops">
+            <GradientStop Offset="0" Color="Teal" />
+            <GradientStop Offset="0.35" Color="MediumSeaGreen" />
+            <GradientStop Offset="1" Color="Goldenrod" />
+        </GradientStopCollection>
+        <charts:ChartAxis x:Key="CheckpointAxis" References="{charts:ReferenceLine Timestamp='2026-01-02T10:30:00+01:00', Label='Checkpoint', Pen={charts:Pen DashStyle=Dashed}}" />
         <Style x:Key="Profiles" TargetType="charts:SpiderChart">
             <Setter Property="SelectionMode" Value="Single" />
             <Setter Property="LegendHoverEffect" Value="Emphasize" />
@@ -26,7 +36,8 @@
         <charts:LiveAreaGraph
             x:Name="Timeline"
             Height="140"
-            SeriesSource="{x:Bind TimelineSeries}" />
+            SeriesSource="{x:Bind TimelineSeries}"
+            ValueRange="200,400" />
         <charts:BarChart
             x:Name="Bars"
             Height="140"
@@ -43,9 +54,14 @@
             AnimationMode="Never"
             SelectionEffect="Emphasize"
             SelectionMode="Extended"
-            SelectionUnit="DataPoint" />
+            SelectionUnit="DataPoint"
+            Viewport="2,8" />
         <ContentControl x:Name="ViewportReadout" Content="{x:Bind Line.VisibleViewport, Mode=OneWay}" />
         <Slider x:Name="Orders" Value="18" />
+        <ToggleSwitch
+            x:Name="ShowMarks"
+            IsOn="True"
+            Visibility="Collapsed" />
         <charts:BarChart
             x:Name="InlineBars"
             Height="140"
@@ -57,7 +73,23 @@
                     BoundsMode="Exact"
                     GridLineVisibility="Collapsed"
                     Maximum="{x:Bind Orders.Value, Mode=OneWay}"
-                    Minimum="0" />
+                    Minimum="0">
+                    <charts:ReferenceLineItem
+                        IsVisible="{x:Bind ShowMarks.IsOn, Mode=OneWay}"
+                        Label="Goal"
+                        Pen="{charts:Pen DashStyle=Dotted}"
+                        Value="12" />
+                    <charts:ReferenceBandItem End="{x:Bind Orders.Value, Mode=OneWay}" Start="12">
+                        <charts:ReferenceBandItem.Fill>
+                            <LinearGradientBrush Opacity="0.75" StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Offset="0" Color="Teal" />
+                                <GradientStop Offset="0.5" Color="#80299AB3" />
+                                <GradientStop Offset="0.5" Color="Goldenrod" />
+                                <GradientStop Offset="1" Color="OrangeRed" />
+                            </LinearGradientBrush>
+                        </charts:ReferenceBandItem.Fill>
+                    </charts:ReferenceBandItem>
+                </charts:ChartAxis>
             </charts:BarChart.ValueAxisDefinition>
             <charts:BarChart.DataLabel>
                 <charts:ChartLabel
@@ -89,16 +121,75 @@
             Height="140"
             AreaFillBaseline="15"
             AreaFillMode="Baseline"
+            CrosshairPen="{charts:Pen DashStyle='6 2 1 2',
+                                      DashOffset=0.5,
+                                      DashCap=Square}"
+            GridLinePen="{charts:Pen DashStyle=dotted}"
+            Milestones="{charts:Milestone Timestamp='2026-01-02T09:30Z',
+                                          Y=15,
+                                          Label='Deploy',
+                                          Fill=Teal}"
+            Palette="vivid"
             ShowLegend="False"
-            ViewportInteractions="All">
+            Viewport="2026-01-02T09:00Z,2026-01-02T11:00+01:00"
+            ViewportInteractions="All"
+            YAxisDefinition="{charts:Axis Minimum=0,
+                                          Maximum=100,
+                                          LabelOpacity=0.75,
+                                          GridLineVisibility=Visible,
+                                          References={charts:ReferenceLine Value=80,
+                                                                           Label='80 ms budget',
+                                                                           Pen={charts:Pen DashStyle=Dashed}}}">
+            <charts:LineChart.XAxisDefinition>
+                <charts:ChartAxis References="{charts:ReferenceBand StartTimestamp='2026-01-02T09:15Z', EndTimestamp='2026-01-02T10:45+01:00', CrossMinimum=10, CrossMaximum=20, Fill={charts:Brush PaletteIndex=1}}">
+                    <charts:ChartAxis.ReferenceItems>
+                        <charts:ReferenceLineItem Label="Midpoint" Timestamp="{charts:Timestamp Value='2026-01-02T10:30+01:00'}" />
+                        <charts:ReferenceBandItem
+                            EndTimestamp="{x:Bind EndTime}"
+                            Fill="{ThemeResource AccentFillColorDefaultBrush}"
+                            IsVisible="{x:Bind ShowMarks.IsOn, Mode=OneWay}"
+                            Label="Window"
+                            StartTimestamp="{x:Bind StartTime}" />
+                    </charts:ChartAxis.ReferenceItems>
+                </charts:ChartAxis>
+            </charts:LineChart.XAxisDefinition>
+            <charts:LineChart.MilestoneItems>
+                <charts:MilestoneItem
+                    Fill="{ThemeResource AccentFillColorDefaultBrush}"
+                    IsVisible="{x:Bind ShowMarks.IsOn, Mode=OneWay}"
+                    Label="Start"
+                    Timestamp="{x:Bind StartMarkTime}" />
+                <charts:MilestoneItem
+                    Fill="Teal"
+                    Label="End"
+                    Marker="square"
+                    Timestamp="{charts:Timestamp Value='2026-01-02T10:50+01:00'}"
+                    Y="{x:Bind Orders.Value, Mode=OneWay}" />
+            </charts:LineChart.MilestoneItems>
             <charts:LineSeries
                 Key="orders"
                 Title="Orders"
-                DashStyle="{x:Bind charts:ChartDashStyle.Dotted}"
-                MarkerShape="Diamond"
-                Stroke="Teal"
+                DashStyle="5 2.5"
+                Marker="{charts:Marker Shape=Diamond,
+                                       Size=8,
+                                       Fill={charts:Brush PaletteIndex=1,
+                                                          Palette=sunset},
+                                       OutlinePen={charts:Pen Color=White}}"
+                Pen="{charts:Pen Color=Teal,
+                                 Thickness=2,
+                                 DashStyle=Dashed}"
                 StrokeThickness="3">
-                <charts:LinePoint Timestamp="{x:Bind StartTime}" Y="12" />
+                <charts:LineSeries.Appearance>
+                    <charts:AppearanceExtension FillOpacity="0.5">
+                        <charts:AppearanceExtension.Fill>
+                            <charts:BrushExtension>
+                                <GradientStop Offset="0" Color="Teal" />
+                                <GradientStop Offset="1" Color="Transparent" />
+                            </charts:BrushExtension>
+                        </charts:AppearanceExtension.Fill>
+                    </charts:AppearanceExtension>
+                </charts:LineSeries.Appearance>
+                <charts:LinePoint Timestamp="{charts:Timestamp Value='2026-01-02T10:00+01:00'}" Y="12" />
                 <charts:LinePoint
                     Key="latest"
                     Timestamp="{x:Bind EndTime}"
@@ -108,7 +199,36 @@
         <charts:ScatterChart
             x:Name="InlineScatter"
             Height="140"
-            ShowLegend="False">
+            GridLinePen="{charts:Pen Brush={charts:Brush Color=Gray,
+                                                         Opacity=0.5},
+                                     DashStyle='4 2',
+                                     Thickness=1.5}"
+            Milestones="{charts:Milestone X=2,
+                                          Y=12,
+                                          Label='First order',
+                                          Marker={charts:Marker Shape=Square,
+                                                                Fill=#299AB3,
+                                                                Size=9},
+                                          Fill={charts:Brush GradientStops={StaticResource MilestoneStops}}}"
+            Palette="{charts:Palette Accent=#0078D4}"
+            ShowLegend="False"
+            Viewport="0.5,2.5,10,20"
+            YAxisDefinition="{charts:Axis References={charts:ReferenceBand Start=13,
+                                                                           End=17,
+                                                                           CrossMinimum=1,
+                                                                           CrossMaximum=2,
+                                                                           Label='Expected',
+                                                                           Fill=#80D48135}}">
+            <charts:ScatterChart.MilestoneItems>
+                <charts:MilestoneItem
+                    Fill="{StaticResource MilestoneGradient}"
+                    Label="Low"
+                    X="1" />
+                <charts:MilestoneItem
+                    Label="High"
+                    X="2"
+                    Y="12" />
+            </charts:ScatterChart.MilestoneItems>
             <charts:ScatterSeries
                 Key="orders"
                 Title="Orders"
@@ -143,12 +263,13 @@
             x:Name="InlineHeat"
             Height="140"
             CellAspectRatio="1.5"
+            DataLabel="labelAndValue"
             ValueFormat="0">
-            <charts:HeatmapChart.DataLabel>
-                <charts:ChartLabel Mode="LabelAndValue" />
-            </charts:HeatmapChart.DataLabel>
             <charts:HeatmapRow Label="Tue">
-                <charts:HeatmapCell ColumnLabel="AM" Value="8" />
+                <charts:HeatmapCell
+                    ColumnLabel="AM"
+                    Timestamp="{charts:Timestamp Value='2026-01-02T09:00Z'}"
+                    Value="8" />
                 <charts:HeatmapCell
                     Key="orders"
                     ColumnLabel="PM"
@@ -157,7 +278,14 @@
                     Value="{x:Bind Orders.Value, Mode=OneWay}" />
             </charts:HeatmapRow>
         </charts:HeatmapChart>
-        <charts:FunnelChart x:Name="InlineFunnel" Height="140">
+        <charts:FunnelChart
+            x:Name="InlineFunnel"
+            Height="140"
+            DataLabel="{charts:Label Mode=LabelAndValue,
+                                     FontSize=12}"
+            Palette="{charts:Palette Accent=Teal,
+                                     Count=3,
+                                     Kind=Ramp}">
             <charts:FunnelChart.Series>
                 <charts:FunnelSeries Title="New" Fill="Teal">
                     <charts:FunnelStage
@@ -171,6 +299,10 @@
                 </charts:FunnelSeries>
             </charts:FunnelChart.Series>
         </charts:FunnelChart>
+        <ToggleSwitch
+            x:Name="ShowFlowLabels"
+            IsOn="True"
+            Visibility="Collapsed" />
         <charts:SankeyChart
             x:Name="InlineFlow"
             Height="140"
@@ -180,12 +312,16 @@
             LinkOpacity="0.4"
             LinkOpacityMode="FadeMiddle"
             NodeLabelPlacement="BetweenNodes"
+            Palette="{x:Bind FlowPalette}"
             SelectionMode="Single">
             <charts:SankeyChart.NodeLabel>
-                <charts:ChartLabel Mode="Label" />
+                <charts:ChartLabel IsVisible="{x:Bind ShowFlowLabels.IsOn, Mode=OneWay}" Mode="Label" />
             </charts:SankeyChart.NodeLabel>
             <charts:SankeyChart.LinkLabel>
-                <charts:ChartLabel Mode="Value" ValueFormat="0' flow'" />
+                <charts:ChartLabel
+                    IsVisible="{x:Bind ShowFlowLabels.IsOn, Mode=OneWay}"
+                    Mode="Value"
+                    ValueFormat="0' flow'" />
             </charts:SankeyChart.LinkLabel>
             <charts:SankeyNode
                 Key="start"
@@ -212,6 +348,9 @@
             x:Name="InlineTree"
             Height="140"
             IsDrillDownEnabled="True"
+            Palette="{charts:Palette Accent=#0078D4,
+                                     Count=2,
+                                     Kind=Gradient}"
             RootLabel="Week">
             <charts:HierarchyNode Key="week" Label="Week">
                 <charts:HierarchyNode

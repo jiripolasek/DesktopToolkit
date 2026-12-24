@@ -14,11 +14,6 @@ public sealed partial class LineChartPage : Page
 {
     private static readonly DateTimeOffset TemperatureStart = new(2026, 1, 12, 9, 0, 0, TimeSpan.Zero);
 
-    private ChartAxisOptions TemperatureAxis { get; } = new()
-    {
-        TimeTickFormatter = time => time.ToString("HH:mm", System.Globalization.CultureInfo.CurrentCulture)
-    };
-
     public LineChartData NumericData { get; } = new(
     [
         new LineChartSeries("Before tuning", [new(0, 32), new(10, 39), new(40, 66), new(70, 92), new(100, 110)]),
@@ -27,17 +22,11 @@ public sealed partial class LineChartPage : Page
 
     public LineChartData TemperatureData { get; } = CreateTemperatureData();
 
-    private ChartMilestones TemperatureMilestones { get; } = new(
-        new ChartMilestone(TemperatureStart.AddMinutes(15), "Firmware rollout"),
-        new ChartMilestone(TemperatureStart.AddMinutes(40), "Fan curve adjusted"));
+    private DateTimeOffset FirmwareRollout => TemperatureStart.AddMinutes(15);
 
-    private ChartAxisOptions LatencyAxis { get; } = new() { ReferenceLines = (ChartReferenceLine[])[new(80, "80 ms budget")], };
+    private DateTimeOffset FanCurveAdjustment => TemperatureStart.AddMinutes(40);
 
     public LineChartData RequestData { get; } = CreateRequestData();
-
-    public ChartColorSet StackedColors { get; } = ChartPalette.Papaya;
-
-    public ChartColorSet TemperatureColors { get; } = ChartPalette.Sunset;
 
     public LineChartPage()
     {
@@ -68,22 +57,24 @@ public sealed partial class LineChartPage : Page
                                            </DataTemplate>
                                        </StackPanel.Resources>
                                        <charts:LineChart Height="250" Data="{x:Bind NumericData}"
-                                           YAxis="{x:Bind GetLatencyAxis(LatencyBudgetSwitch.IsOn, YAxisLabelsSwitch.IsOn), Mode=OneWay}"
+                                           Viewport="10,90"
                                            ViewportInteractions="All"
                                            LegendItemTemplate="{StaticResource LatencyLegendTemplate}"
                                            InspectionTemplate="{StaticResource LatencyInspectorTemplate}"
                                            XValueFormat="0' r/s'" ValueFormat="0' ms'"
-                                           AutomationProperties.Name="Latency by request rate" />
+                                           AutomationProperties.Name="Latency by request rate">
+                                           <charts:LineChart.YAxisDefinition>
+                                               <charts:ChartAxis LabelVisibility="{x:Bind YAxisLabelsSwitch.IsOn, Mode=OneWay}">
+                                                   <charts:ReferenceLineItem Value="80" Label="80 ms budget"
+                                                       IsVisible="{x:Bind LatencyBudgetSwitch.IsOn, Mode=OneWay}" />
+                                               </charts:ChartAxis>
+                                           </charts:LineChart.YAxisDefinition>
+                                       </charts:LineChart>
                                        <ToggleSwitch x:Name="LatencyBudgetSwitch" Header="Latency budget" IsOn="True" />
                                        <ToggleSwitch x:Name="YAxisLabelsSwitch" Header="Y-axis labels" IsOn="True" />
                                    </StackPanel>
                                    """;
         const string numericSource = """
-                                     private ChartAxisOptions LatencyAxis { get; } = new()
-                                     {
-                                         ReferenceLines = (ChartReferenceLine[])[new(80, "80 ms budget")],
-                                     };
-
                                      public LineChartData NumericData { get; } = new(
                                      [
                                          new LineChartSeries("Before tuning",
@@ -92,26 +83,12 @@ public sealed partial class LineChartPage : Page
                                              [new(0, 21), new(20, 29), new(50, 41), new(80, 64), new(100, 76)]),
                                      ]);
                                      """;
-        this.NumericExample.CSharp = numericSource
-                                     + "\n\n"
-                                     + """
-                                       private ChartAxisOptions? GetLatencyAxis(bool showBudget, bool showLabels)
-                                       {
-                                           if (showLabels)
-                                           {
-                                               return showBudget ? LatencyAxis : null;
-                                           }
-
-                                           return new(showLabels: false)
-                                           {
-                                               ReferenceLines = showBudget ? LatencyAxis.ReferenceLines : [],
-                                           };
-                                       }
-                                       """;
+        this.NumericExample.CSharp = numericSource;
         this.CompactLatencyExample.Xaml = ChartStylingGuide.Get(nameof(LineChart))?.Xaml
                                           + "\n\n"
                                           + """
-                                            <charts:LineChart Height="140" Data="{x:Bind NumericData}" YAxis="{x:Bind LatencyAxis}"
+                                            <charts:LineChart Height="140" Data="{x:Bind NumericData}"
+                                                YAxisDefinition="{charts:Axis References={charts:ReferenceLine Value=80, Label='80 ms budget'}}"
                                                 Style="{StaticResource CompactTrend}"
                                                 XValueFormat="0' r/s'" ValueFormat="0' ms'"
                                                 AutomationProperties.Name="Compact latency comparison by request rate" />
@@ -120,28 +97,30 @@ public sealed partial class LineChartPage : Page
         this.TimeExample.Xaml = """
                                 <StackPanel Spacing="12">
                                     <charts:LineChart x:Name="TemperatureChart" Height="250" Data="{x:Bind TemperatureData}"
-                                        XAxis="{x:Bind TemperatureAxis}" Milestones="{x:Bind TemperatureMilestones}"
                                         LegendValueMode="Value" LegendHoverEffect="Emphasize"
-                                        Palette="{x:Bind TemperatureColors}"
+                                        Palette="Sunset"
                                         HoverEffect="Emphasize"
                                         XValueFormat="HH:mm" ValueFormat="0.#' C'" AreaFillMode="Zero"
-                                        AutomationProperties.Name="Sensor temperatures over one hour in UTC" />
+                                        AutomationProperties.Name="Sensor temperatures over one hour in UTC">
+                                        <charts:LineChart.MilestoneItems>
+                                            <charts:MilestoneItem Timestamp="{x:Bind FirmwareRollout}" Label="Firmware rollout"
+                                                IsVisible="{x:Bind MilestoneSwitch.IsOn, Mode=OneWay}" />
+                                            <charts:MilestoneItem Timestamp="{x:Bind FanCurveAdjustment}" Label="Fan curve adjusted"
+                                                IsVisible="{x:Bind MilestoneSwitch.IsOn, Mode=OneWay}" />
+                                        </charts:LineChart.MilestoneItems>
+                                    </charts:LineChart>
+                                    <ToggleSwitch x:Name="MilestoneSwitch" Header="Maintenance milestones" IsOn="True" />
                                     <ToggleSwitch Header="Interpolation" OffContent="Straight" OnContent="Monotone"
                                         Toggled="OnInterpolationToggled" />
                                 </StackPanel>
                                 """;
         this.TimeExample.CSharp = """
-                                  public ChartColorSet TemperatureColors { get; } = ChartPalette.Sunset;
-
                                   private static readonly DateTimeOffset TemperatureStart = new(2026, 1, 12, 9, 0, 0, TimeSpan.Zero);
-
-                                  private ChartAxisOptions TemperatureAxis { get; } = new() { TimeTickFormatter = time => time.ToString("HH:mm", System.Globalization.CultureInfo.CurrentCulture) };
 
                                   public LineChartData TemperatureData { get; } = CreateTemperatureData();
 
-                                  private ChartMilestones TemperatureMilestones { get; } = new(
-                                      new ChartMilestone(TemperatureStart.AddMinutes(15), "Firmware rollout"),
-                                      new ChartMilestone(TemperatureStart.AddMinutes(40), "Fan curve adjusted"));
+                                  private DateTimeOffset FirmwareRollout => TemperatureStart.AddMinutes(15);
+                                  private DateTimeOffset FanCurveAdjustment => TemperatureStart.AddMinutes(40);
 
                                   private static LineChartData CreateTemperatureData()
                                   {
@@ -166,12 +145,15 @@ public sealed partial class LineChartPage : Page
                                   """;
         this.StackedExample.Xaml = """
                                    <charts:LineChart Height="250" Mode="StackedArea" Interpolation="Monotone"
-                                       Palette="{x:Bind StackedColors}"
+                                       Palette="Papaya"
+                                       Milestones="{charts:Milestone Timestamp='2026-01-12T15:00+01:00', Label='Media gap'}"
+                                       XAxisDefinition="{charts:Axis References={charts:ReferenceBand
+                                           StartTimestamp='2026-01-12T10:00Z', EndTimestamp='2026-01-12T12:00Z',
+                                           CrossMinimum=30, CrossMaximum=70, Label='API gap', Fill=#D48135}}"
                                        Data="{x:Bind RequestData}" XValueFormat="HH:mm" ValueFormat="0"
                                        AutomationProperties.Name="Stacked hourly requests by service in UTC" />
                                    """;
         this.StackedExample.CSharp = """
-                                     public ChartColorSet StackedColors { get; } = ChartPalette.Papaya;
                                      public LineChartData RequestData { get; } = CreateRequestData();
 
                                      private static LineChartData CreateRequestData()
@@ -219,21 +201,6 @@ public sealed partial class LineChartPage : Page
     private void OnOpenMemory(object sender, RoutedEventArgs args)
     {
         this.Frame?.Navigate(typeof(MemoryAnalysisPage));
-    }
-
-    private ChartMilestones? GetTemperatureMilestones(bool show)
-    {
-        return show ? this.TemperatureMilestones : null;
-    }
-
-    private ChartAxisOptions? GetLatencyAxis(bool showBudget, bool showLabels)
-    {
-        if (showLabels)
-        {
-            return showBudget ? this.LatencyAxis : null;
-        }
-
-        return new(showLabels: false) { ReferenceLines = showBudget ? this.LatencyAxis.ReferenceLines : [], };
     }
 
     private string GetViewportSummary(LineChartViewport? viewport, LineChartViewport? selection)

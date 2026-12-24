@@ -30,16 +30,14 @@ public sealed partial class SalesPerformancePage : Page
         }
 
         this.RegionalVariance.SelectionChanged += (_, _) => this.UpdateMonth();
-        this.RevenueHistory.Palette = ChartPalette.Soft;
         this.RevenueHistory.XAxis = new ChartAxisOptions(tickLabelFormat: "MMM d");
-        this.RegionalVariance.Palette = ChartPalette.Earth;
         this.RevenueHistory.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.RegionalVariance.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.ReturnRates.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.ReturnRates.ActualThemeChanged += (_, _) => this.UpdateLegendScale();
         this.UpdateLegendScale();
         this.RevenueExample.Xaml = """
-                                   <charts:LineChart x:Name="RevenueHistory" Height="235"
+                                   <charts:LineChart x:Name="RevenueHistory" Palette="Soft" Height="235"
                                        XValueFormat="MMM" ValueFormat="0.#' k USD'" />
                                    """;
         this.RevenueExample.CSharp = """
@@ -53,7 +51,7 @@ public sealed partial class SalesPerformancePage : Page
                                      ]);
                                      """;
         this.VarianceExample.Xaml = """
-                                    <charts:BarChart x:Name="RegionalVariance" Height="235" Mode="Stacked"
+                                    <charts:BarChart x:Name="RegionalVariance" Palette="Earth" Height="235" Mode="Stacked"
                                         ValueFormat="+0.#' k USD';-0.#' k USD';0' k USD'" />
                                     """;
         this.VarianceExample.CSharp = """
@@ -62,7 +60,7 @@ public sealed partial class SalesPerformancePage : Page
                                       """;
         this.ReturnsExample.Xaml = """
                                    <StackPanel Spacing="12">
-                                       <charts:BarChart x:Name="RegionalVariance" Height="235" Mode="Stacked" />
+                                       <charts:BarChart x:Name="RegionalVariance" Palette="Earth" Height="235" Mode="Stacked" />
                                        <charts:HeatmapChart x:Name="ReturnRates" Height="195" ValueFormat="0.#'%'" />
                                    </StackPanel>
                                    """;

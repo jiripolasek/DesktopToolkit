@@ -10,8 +10,6 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Examples;
 
 public sealed partial class SpiderActivityExample : Page
 {
-    public ChartAxisOptions Spokes { get; } = new(showGridLines: false, showLabels: false);
-
     public SpiderChartData Activity { get; }
 
     public string[] Labels { get; }

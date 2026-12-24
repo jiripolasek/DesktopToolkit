@@ -34,10 +34,13 @@
                     SelectionMode="Single"
                     ValueFormat="N0">
                     <charts:SankeyChart.NodeLabel>
-                        <charts:ChartLabel Mode="{x:Bind GetLabelMode(LabelsSwitch.IsOn), Mode=OneWay}" />
+                        <charts:ChartLabel IsVisible="{x:Bind LabelsSwitch.IsOn, Mode=OneWay}" Mode="Label" />
                     </charts:SankeyChart.NodeLabel>
                     <charts:SankeyChart.LinkLabel>
-                        <charts:ChartLabel Mode="{x:Bind GetLinkLabelMode(LinkLabelsSwitch.IsOn), Mode=OneWay}" Position="Center" />
+                        <charts:ChartLabel
+                            IsVisible="{x:Bind LinkLabelsSwitch.IsOn, Mode=OneWay}"
+                            Mode="Value"
+                            Position="Center" />
                     </charts:SankeyChart.LinkLabel>
                 </charts:SankeyChart>
                 <sample:ExampleCard.SampleControls>

@@ -2,8 +2,10 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Markup;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
@@ -50,6 +52,7 @@ public sealed class ChartAxisReferences
 }
 
 /// <summary>Bindable settings for one axis. Assign the same instance to share updates between charts.</summary>
+[ContentProperty(Name = nameof(ReferenceItems))]
 public sealed partial class ChartAxis : DependencyObject
 {
     /// <summary>Identifies the <see cref="Minimum"/> dependency property.</summary>
@@ -98,6 +101,8 @@ public sealed partial class ChartAxis : DependencyObject
         nameof(TimeTickFormatter), typeof(Func<DateTimeOffset, string>), typeof(ChartAxis), new PropertyMetadata(null, OnChanged));
 
     private readonly List<Subscription> _subscriptions = [];
+    private InlineChartSource? _inline;
+    private ObservableCollection<ChartAxisMark>? _referenceItems;
     private ChartAxisOptions? _snapshot;
 
     /// <summary>The numeric lower bound, or NaN to calculate it automatically.</summary>
@@ -158,7 +163,12 @@ public sealed partial class ChartAxis : DependencyObject
         set => this.SetValue(GridLineVisibilityProperty, value);
     }
 
-    /// <summary>Gets or sets the reference lines and bands for this axis.</summary>
+    /// <summary>Gets the inline reference lines and bands used when References is null. This is the default XAML content.</summary>
+    public ObservableCollection<ChartAxisMark> ReferenceItems =>
+        this._referenceItems ??= (this._inline ??= new(null, this.References is null, _ => this.Invalidate(marksOnly: true)))
+            .Create<ChartAxisMark>();
+
+    /// <summary>Gets or sets the reference snapshot. Null uses <see cref="ReferenceItems"/>.</summary>
     public ChartAxisReferences? References
     {
         get => (ChartAxisReferences?)this.GetValue(ReferencesProperty);
@@ -197,20 +207,56 @@ public sealed partial class ChartAxis : DependencyObject
             ChartGridLineVisibility.Collapsed => false,
             _ => null,
         };
+        var (lines, bands) = this.GetReferences();
         return new ChartAxisOptions(min, max, this.LabelFormat, grid, this.LabelVisibility == Visibility.Visible)
         {
             BoundsMode = this.BoundsMode,
             ShowAxisLine = this.AxisLineVisibility == Visibility.Visible,
             LabelOpacity = double.IsFinite(this.LabelOpacity) ? Math.Clamp(this.LabelOpacity, 0, 1) : 1,
-            ReferenceLines = this.References?.Lines ?? [],
-            ReferenceBands = this.References?.Bands ?? [],
+            ReferenceLines = lines,
+            ReferenceBands = bands,
             TickFormatter = this.TickFormatter,
             TimeTickFormatter = this.TimeTickFormatter,
         };
     }
 
+    private (IReadOnlyList<ChartReferenceLine> Lines, IReadOnlyList<ChartReferenceBand> Bands) GetReferences()
+    {
+        if (this.References is { } snapshot)
+        {
+            return (snapshot.Lines, snapshot.Bands);
+        }
+
+        if (this._referenceItems is not { Count: > 0 } marks)
+        {
+            return ([], []);
+        }
+
+        List<ChartReferenceLine> lines = [];
+        List<ChartReferenceBand> bands = [];
+        foreach (var mark in marks)
+        {
+            if (!mark.IsVisible)
+            {
+                continue;
+            }
+
+            switch (mark)
+            {
+                case ReferenceLineItem line when InlineChartSource.Snapshot(line.CreateSnapshot) is { } reference:
+                    lines.Add(reference);
+                    break;
+                case ReferenceBandItem band when InlineChartSource.Snapshot(band.CreateSnapshot) is { } interval:
+                    bands.Add(interval);
+                    break;
+            }
+        }
+
+        return (lines, bands);
+    }
+
     [WinRT.DynamicWindowsRuntimeCast(typeof(Control))]
-    internal static PropertyMetadata Metadata(Action<Control, DependencyProperty> refresh)
+    internal static PropertyMetadata Metadata(Action<Control, DependencyProperty> refresh, Action<Control>? refreshMarks = null)
     {
         return new(
             null, (sender, args) =>
@@ -224,7 +270,7 @@ public sealed partial class ChartAxis : DependencyObject
 
                 if (args.NewValue is ChartAxis current)
                 {
-                    current._subscriptions.Add(new(new(owner), args.Property, refresh));
+                    current._subscriptions.Add(new(new(owner), args.Property, refresh, refreshMarks));
                 }
 
                 refresh(owner, args.Property);
@@ -234,16 +280,33 @@ public sealed partial class ChartAxis : DependencyObject
     private static void OnChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var axis = (ChartAxis)sender;
-        axis._snapshot = null;
-        foreach (var subscription in axis._subscriptions.ToArray())
+        if (args.Property == ReferencesProperty)
+        {
+            axis._inline?.SetEnabled(axis.References is null);
+        }
+
+        axis.Invalidate(marksOnly: args.Property == ReferencesProperty);
+    }
+
+    private void Invalidate(bool marksOnly)
+    {
+        this._snapshot = null;
+        foreach (var subscription in this._subscriptions.ToArray())
         {
             if (!subscription.Owner.TryGetTarget(out var owner))
             {
-                axis._subscriptions.Remove(subscription);
+                this._subscriptions.Remove(subscription);
             }
-            else if (ReferenceEquals(owner.GetValue(subscription.Property), axis))
+            else if (ReferenceEquals(owner.GetValue(subscription.Property), this))
             {
-                subscription.Refresh(owner, subscription.Property);
+                if (marksOnly && subscription.RefreshMarks is { } refreshMarks)
+                {
+                    refreshMarks(owner);
+                }
+                else
+                {
+                    subscription.Refresh(owner, subscription.Property);
+                }
             }
         }
     }
@@ -251,5 +314,6 @@ public sealed partial class ChartAxis : DependencyObject
     private sealed record Subscription(
         WeakReference<Control> Owner,
         DependencyProperty Property,
-        Action<Control, DependencyProperty> Refresh);
+        Action<Control, DependencyProperty> Refresh,
+        Action<Control>? RefreshMarks);
 }
