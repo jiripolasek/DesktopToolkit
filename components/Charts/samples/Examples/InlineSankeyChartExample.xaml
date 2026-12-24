@@ -9,16 +9,22 @@
         AutomationProperties.Name="Weekly support requests by status"
         SelectionMode="Single">
         <charts:SankeyNode Key="in" Label="Requests">
-            <charts:SankeyLink TargetKey="done" Value="{x:Bind ResolvedRequests, Mode=OneWay}" />
-            <charts:SankeyLink TargetKey="open" Value="24" />
+            <charts:SankeyLink
+                Fill="{ThemeResource SystemFillColorSuccessBrush}"
+                TargetKey="done"
+                Value="{x:Bind ResolvedRequests, Mode=OneWay}" />
+            <charts:SankeyLink
+                Fill="{ThemeResource SystemFillColorCautionBrush}"
+                TargetKey="open"
+                Value="24" />
         </charts:SankeyNode>
         <charts:SankeyNode
             Key="done"
-            Fill="#138779"
+            Fill="{ThemeResource SystemFillColorSuccessBrush}"
             Label="Resolved" />
         <charts:SankeyNode
             Key="open"
-            Fill="#D48135"
+            Fill="{ThemeResource SystemFillColorCautionBrush}"
             Label="Pending" />
     </charts:SankeyChart>
 </Page>

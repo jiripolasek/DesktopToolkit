@@ -64,7 +64,7 @@
             <charts:ScatterPoint X="128" Y="120" />
             <charts:ScatterPoint
                 Key="retry"
-                Fill="#D48135"
+                Fill="{ThemeResource SystemFillColorCautionBrush}"
                 Label="Retry"
                 Marker="Triangle"
                 MarkerSize="16"

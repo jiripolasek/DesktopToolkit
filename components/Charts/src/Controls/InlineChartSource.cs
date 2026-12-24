@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Globalization;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
@@ -22,6 +23,10 @@ internal interface IInlineChartElement
     Action<InlineChange>? Changed { get; set; }
 
     string? Key => null;
+
+    Brush? Fill => null;
+
+    Brush? Stroke => null;
 
     object? Identity => this.Key;
 
@@ -71,6 +76,9 @@ internal sealed class InlineChartSource
     private static readonly DependencyProperty InlineMarksProperty = DependencyProperty.RegisterAttached(
         "InlineMarks", typeof(DependencyObjectCollection), typeof(InlineChartSource), new PropertyMetadata(null));
 
+    private static readonly DependencyProperty InlineBrushOwnersProperty = DependencyProperty.RegisterAttached(
+        "InlineBrushOwners", typeof(DependencyObjectCollection), typeof(InlineChartSource), new PropertyMetadata(null));
+
     private readonly FrameworkElement? _owner;
     private readonly Action<InlineChange> _refresh;
     private readonly WeakReference<InlineChartSource>? _immediateSource;
@@ -81,6 +89,7 @@ internal sealed class InlineChartSource
     private readonly List<(IInlineChartElement Element, object? Identity, int Parent)> _order = [];
     private Action? _observeRoots;
     private DependencyObject? _markOwner;
+    private DependencyObjectCollection? _brushOwners;
     private bool _enabled;
     private bool _queued;
     private InlineChange? _pending;
@@ -195,7 +204,7 @@ internal sealed class InlineChartSource
         this._enabled = enabled;
         if (enabled && (this._immediateSource is not null || this._owner?.IsLoaded == true))
         {
-            this._observeRoots?.Invoke();
+            this.ObserveRoots();
         }
     }
 
@@ -208,7 +217,7 @@ internal sealed class InlineChartSource
 
         var previous = this._order.ToArray();
         this.StopObserving();
-        this._observeRoots?.Invoke();
+        this.ObserveRoots();
         if (previous.Length > 0 || this._order.Count > 0)
         {
             this._refresh(this._order.SequenceEqual(previous) ? InlineChange.Value : InlineChange.Structure);
@@ -223,8 +232,18 @@ internal sealed class InlineChartSource
         }
     }
 
+    private void ObserveRoots()
+    {
+        this._observeRoots?.Invoke();
+        if (this._brushOwners is not null)
+        {
+            // Data and milestones can change independently on the same chart.
+            this._owner?.SetValue(InlineBrushOwnersProperty, this._brushOwners);
+        }
+    }
+
     internal void Observe<T>(ObservableCollection<T> collection)
-        where T : class, IInlineChartElement
+        where T : DependencyObject, IInlineChartElement
     {
         var parent = this._collections.Count;
         this._collections.Add(collection);
@@ -237,6 +256,10 @@ internal sealed class InlineChartSource
             {
                 item.Changed += handler;
                 item.ObserveChildren(this);
+                if (this._markOwner is null && (item.Fill is not null || item.Stroke is not null))
+                {
+                    (this._brushOwners ??= []).Add(item);
+                }
             }
         }
     }
@@ -276,6 +299,12 @@ internal sealed class InlineChartSource
 
         this._markOwner?.ClearValue(InlineMarksProperty);
         this._markOwner = null;
+        if (this._brushOwners is not null)
+        {
+            this._owner?.ClearValue(InlineBrushOwnersProperty);
+            this._brushOwners = null;
+        }
+
         this._collections.Clear();
         this._elements.Clear();
         if (!keepOrder)
@@ -314,7 +343,7 @@ internal sealed class InlineChartSource
         if (change == InlineChange.Structure)
         {
             this.StopObserving();
-            this._observeRoots?.Invoke();
+            this.ObserveRoots();
         }
 
         this._refresh(change);

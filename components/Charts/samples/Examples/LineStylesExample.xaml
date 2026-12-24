@@ -12,7 +12,10 @@
         LegendHoverEffect="DimOthers"
         LegendTapAction="ToggleVisibility"
         ShowLegend="True">
-        <charts:LineSeries Title="Solid" StrokeThickness="{x:Bind PenThickness, Mode=OneWay}">
+        <charts:LineSeries
+            Title="Solid"
+            Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+            StrokeThickness="{x:Bind PenThickness, Mode=OneWay}">
             <charts:LinePoint Y="90" />
             <charts:LinePoint Y="95" />
             <charts:LinePoint Y="87" />

@@ -13,6 +13,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Windows.UI;
+using ChartPath = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace ChartsPackageConsumer;
 
@@ -69,6 +70,7 @@ public sealed partial class ChartPage : Page
                 Marker = new ChartMarker { Shape = ChartMarkerShape.Square, Size = 9 },
             }
         ]);
+        BrushHost.RequestedTheme = RequestedTheme;
     }
 
     private int _profileChanges;
@@ -576,6 +578,7 @@ public sealed partial class ChartPage : Page
         }
 
         ChartSelection.SetSelectedIndex(Bars, -1);
+        await VerifyInlineBrushesAsync();
         await VerifyGradientPalettesAsync();
         await VerifyInteractionContractsAsync();
         var generated = ChartPalette.CreateGradientFromAccent(SeriesColor, 3);
@@ -703,6 +706,74 @@ public sealed partial class ChartPage : Page
         if (!Bars.SetSeriesVisible(1, false) || ChartSeriesVisibility.IsVisible(Bars, 1) || !Bars.SetSeriesVisible(1, true))
         {
             throw new InvalidOperationException("Series visibility did not round-trip.");
+        }
+    }
+
+    private async Task VerifyInlineBrushesAsync()
+    {
+        var initial = BrushHost.RequestedTheme;
+        var other = initial == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
+        await CheckThemeAsync(initial);
+        BrushHost.RequestedTheme = other;
+        await CheckThemeAsync(other);
+
+        var points = ThemedScatter.Series[0].Points;
+        var point = points[1];
+        points.RemoveAt(1);
+        for (var index = 1; index < 2048; index++)
+        {
+            points.Add(new ScatterPoint { X = index % 64, Y = index / 64 });
+        }
+
+        ThemedLine.Data = Line.Data;
+        await WaitForAsync(() => FindDescendant<ChartPath>(
+            ThemedScatter, path => path.Data is GeometryGroup group && group.Children.Count == points.Count) is not null);
+        BrushHost.RequestedTheme = initial;
+        await WaitForAsync(() => BrushReference.ActualTheme == initial);
+        points.Insert(1, point);
+        ThemedLine.Data = null;
+        await CheckThemeAsync(initial);
+
+        async Task CheckThemeAsync(ElementTheme theme)
+        {
+            await WaitForAsync(() => BrushReference.ActualTheme == theme);
+            var accent = BrushReference.Background;
+            var text = BrushReference.BorderBrush;
+            await WaitForAsync(() => ThemedLine.Series[0].Stroke == accent && ThemedLine.Series[1].Fill == text);
+            await WaitForAsync(() => ThemedLine.MilestoneItems[0].Fill == text);
+            var bars = ThemedBars.Series[0];
+            await WaitForAsync(() => bars.Fill == accent && bars.Stroke == text && bars.Items[1].Fill == text);
+            var scatter = ThemedScatter.Series[0];
+            await WaitForAsync(() => scatter.Fill == accent && scatter.Stroke == text && scatter.Points[1].Fill == text);
+            var funnel = ThemedFunnel.Series[0];
+            await WaitForAsync(() => funnel.Fill == accent && funnel.Stages[0].Fill == text);
+            await WaitForAsync(() => ThemedFunnel.Stages[0].Fill == accent);
+            var start = ThemedFlow.Nodes[0];
+            await WaitForAsync(() => start.Fill == accent && start.Links[0].Fill == text);
+            await WaitForAsync(() => ThemedSpider.Series[0].Fill == accent && ThemedMeter.Segments[0].Fill == accent);
+            if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+            {
+                return;
+            }
+
+            static bool HasFill(DependencyObject chart, Brush brush) =>
+                FindDescendant<ChartPath>(chart, path => path.Fill == brush) is not null;
+
+            await WaitForAsync(() => FindDescendant<ChartPath>(ThemedLine, path => path.Stroke == accent) is not null);
+            await WaitForAsync(() => HasFill(ThemedLine, text));
+            await WaitForAsync(() =>
+                FindDescendant<Border>(ThemedBars, bar => bar.Background == accent && bar.BorderBrush == text) is not null);
+            await WaitForAsync(() => FindDescendant<Border>(ThemedBars, bar => bar.Background == text) is not null);
+            await WaitForAsync(() =>
+                FindDescendant<ChartPath>(ThemedScatter, path => path.Fill == accent && path.Stroke == text) is not null);
+            await WaitForAsync(() => HasFill(ThemedScatter, text));
+            await WaitForAsync(() => HasFill(ThemedSpider, accent));
+            await WaitForAsync(() => HasFill(ThemedFunnel, text));
+            ThemedFunnel.Presentation = FunnelChartPresentation.Flow;
+            await WaitForAsync(() => HasFill(ThemedFunnel, accent));
+            ThemedFunnel.Presentation = FunnelChartPresentation.Stages;
+            await WaitForAsync(() => HasFill(ThemedFlow, accent) && HasFill(ThemedFlow, text));
+            await WaitForAsync(() => FindDescendant<Border>(ThemedMeter, segment => segment.Background == accent) is not null);
         }
     }
 
