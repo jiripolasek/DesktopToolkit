@@ -271,6 +271,7 @@ public partial class App
                           $"{p.Image.Label} {p.Size} loaded={fallbackSurface.LoadedImage(p.Image) is not null} failed={fallbackSurface.IsImageUnavailable(p.Image)}")),
             timeout: TimeSpan.FromSeconds(8));
         Console.WriteLine("PASS BuiltInRasterAndSvgFallback");
+        await this.SvgSurvivesParagraphReflow();
         await this.SvgRendererCanBeReplaced();
 
         static Stream NonSeekableSvg()

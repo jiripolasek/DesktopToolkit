@@ -1990,8 +1990,6 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                     }
 
                     entry.IsSvg = true;
-                    var box = entry.IsLinkIcon ? null : this._layout?.Boxes.FirstOrDefault(b => b.Part.Runs.Any(r => r.Image == image));
-                    var placement = box?.Part.ImagePlacement ?? MarkdownImagePlacement.Standalone;
                     var parsed = vector ?? await MarkdownSvgDocument.ReadAsync(stream!, token);
                     token.ThrowIfCancellationRequested();
                     if (!await StillNeeded())
@@ -2003,6 +2001,9 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                     renderedIconPixels = entry.IconPixels;
                     var displayScale = this.XamlRoot?.RasterizationScale ?? 1;
                     var iconSize = renderedIconPixels / displayScale;
+                    // A reflow during SVG parsing can dispose the previous text layout.
+                    var box = entry.IsLinkIcon ? null : this._layout?.Boxes.FirstOrDefault(b => b.Part.Runs.Any(r => r.Image == image));
+                    var placement = box?.Part.ImagePlacement ?? MarkdownImagePlacement.Standalone;
                     var svg = await parsed.RenderAsync(
                         this.Configuration?.SvgRenderer, request, displayScale, box?.Layout.RequestedSize.Width ?? this.ActualWidth, token,
                         this.Configuration?.MeasureImage, placement,
