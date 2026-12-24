@@ -68,6 +68,9 @@ internal sealed class InlineChartCollection<T> : ObservableCollection<T>
 // Shared axes have no Loaded event. Live columns must be ready before the chart loads.
 internal sealed class InlineChartSource
 {
+    private static readonly DependencyProperty InlineMarksProperty = DependencyProperty.RegisterAttached(
+        "InlineMarks", typeof(DependencyObjectCollection), typeof(InlineChartSource), new PropertyMetadata(null));
+
     private readonly FrameworkElement? _owner;
     private readonly Action<InlineChange> _refresh;
     private readonly WeakReference<InlineChartSource>? _immediateSource;
@@ -77,6 +80,7 @@ internal sealed class InlineChartSource
     private readonly Dictionary<IInlineChartElement, Action<InlineChange>> _elements = new(ReferenceEqualityComparer.Instance);
     private readonly List<(IInlineChartElement Element, object? Identity, int Parent)> _order = [];
     private Action? _observeRoots;
+    private DependencyObject? _markOwner;
     private bool _enabled;
     private bool _queued;
     private InlineChange? _pending;
@@ -159,17 +163,30 @@ internal sealed class InlineChartSource
         }
     }
 
-    internal ObservableCollection<T> Create<T>()
-        where T : class, IInlineChartElement
+    internal ObservableCollection<T> Create<T>(DependencyObject? markOwner = null)
+        where T : DependencyObject, IInlineChartElement
     {
         var collection = new InlineChartCollection<T>();
-        this._observeRoots += () => this.Observe(collection);
+        this._observeRoots += ObserveRoot;
         if (this._enabled && (this._immediateSource is not null || this._owner?.IsLoaded == true))
         {
-            this.Observe(collection);
+            ObserveRoot();
         }
 
         return collection;
+
+        void ObserveRoot()
+        {
+            if (markOwner is not null && collection.Count > 0)
+            {
+                // Assign a populated native collection so WinUI also themes marks added after load.
+                DependencyObjectCollection marks = [.. collection];
+                markOwner.SetValue(InlineMarksProperty, marks);
+                this._markOwner = markOwner;
+            }
+
+            this.Observe(collection);
+        }
     }
 
     internal void SetEnabled(bool enabled)
@@ -257,6 +274,8 @@ internal sealed class InlineChartSource
             item.Changed -= handler;
         }
 
+        this._markOwner?.ClearValue(InlineMarksProperty);
+        this._markOwner = null;
         this._collections.Clear();
         this._elements.Clear();
         if (!keepOrder)

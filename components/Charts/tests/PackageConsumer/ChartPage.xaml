@@ -27,6 +27,7 @@
         </DataTemplate>
     </Page.Resources>
     <StackPanel Width="360" Spacing="12">
+        <Border x:Name="MarkBrushReference" Background="{ThemeResource AccentFillColorDefaultBrush}" />
         <charts:DoughnutGraph
             x:Name="Doughnut"
             Height="140"
@@ -225,6 +226,7 @@
                     Label="Low"
                     X="1" />
                 <charts:MilestoneItem
+                    Fill="{ThemeResource AccentFillColorDefaultBrush}"
                     Label="High"
                     X="2"
                     Y="12" />

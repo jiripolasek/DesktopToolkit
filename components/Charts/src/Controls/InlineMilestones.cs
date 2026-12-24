@@ -24,7 +24,7 @@ internal sealed class InlineMilestones
                 this._snapshot = null;
                 render();
             });
-        this.Items = this._source.Create<MilestoneItem>();
+        this.Items = this._source.Create<MilestoneItem>(owner);
     }
 
     internal void SetEnabled(bool enabled)

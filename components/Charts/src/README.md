@@ -315,9 +315,11 @@ elements populate `ChartAxis.ReferenceItems`. Use a line or scatter chart's
 Line and scatter charts also accept several `MilestoneItem` elements in
 `MilestoneItems`. The chart's default content still holds the series.
 
-`ReferenceBandItem.Fill` and `MilestoneItem.Fill` accept WinUI brushes, just
-like `LineSeries.Fill`. Use a color, a `LinearGradientBrush` or a theme
-resource such as `Fill="{ThemeResource AccentFillColorDefaultBrush}"`.
+`ReferenceBandItem.Fill` and `MilestoneItem.Fill` accept WinUI brushes.
+In XAML, use a color or a `LinearGradientBrush`. To follow the chart's theme,
+use `Fill="{ThemeResource AccentFillColorDefaultBrush}"`. Give charts with
+different themes separate marks and axes so each can resolve its own brush.
+
 For a palette index, use the [single-mark extensions](#chart-markup-extensions)
 with `Fill={charts:Brush PaletteIndex=1}` or set `Fill` on a C# snapshot.
 

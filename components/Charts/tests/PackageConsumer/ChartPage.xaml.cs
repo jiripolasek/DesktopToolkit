@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
 using Windows.UI;
 
 namespace ChartsPackageConsumer;
@@ -50,6 +51,7 @@ public sealed partial class ChartPage : Page
     public ChartPage()
     {
         InitializeComponent();
+        RequestedTheme = Application.Current.RequestedTheme == ApplicationTheme.Light ? ElementTheme.Dark : ElementTheme.Light;
         Bindings.Update();
         Doughnut.AddSeries("Used", SeriesColor);
         Doughnut.SetValues(42);
@@ -203,17 +205,11 @@ public sealed partial class ChartPage : Page
                 [ReferenceLineItem { Label: "Goal", Value: 12 } line, ReferenceBandItem { Start: 12, End: 18 } band]
             || line.Pen?.DashStyle != ChartDashStyle.Dotted
             || InlineLine.MilestoneItems is not [{ Label: "Start" }, { Label: "End", Y: 18, Marker.Shape: ChartMarkerShape.Square }]
-            || InlineScatter.MilestoneItems is not [{ X: 1 }, { X: 2, Y: 12 }])
+            || InlineScatter.MilestoneItems is not [{ X: 1 }, { X: 2, Y: 12 }]
+            || InlineLine.MilestoneItems[1].Fill is not SolidColorBrush literal
+            || literal.Color != Microsoft.UI.Colors.Teal)
         {
             throw new InvalidOperationException("The inline marks lost their order, bound values or nested styles.");
-        }
-
-        if (InlineLine.MilestoneItems[0].Fill is not SolidColorBrush
-            || InlineLine.MilestoneItems[1].Fill is not SolidColorBrush literal
-            || literal.Color != Microsoft.UI.Colors.Teal
-            || InlineLine.XAxisDefinition?.ReferenceItems[1] is not ReferenceBandItem { Fill: SolidColorBrush })
-        {
-            throw new InvalidOperationException("The inline marks did not resolve a theme brush or color literal.");
         }
 
         if (band.Fill is not LinearGradientBrush
@@ -250,6 +246,10 @@ public sealed partial class ChartPage : Page
         InlineLine.Milestones = null;
         InlineScatter.Milestones = null;
         await WaitForAsync(() => HasLabel(InlineLine, "Midpoint") && HasLabel(InlineLine, "Window") && HasLabel(InlineLine, "Start"));
+        await VerifyMarkThemeAsync(window, RequestedTheme);
+        var appTheme = RequestedTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
+        RequestedTheme = ElementTheme.Default;
+        await VerifyMarkThemeAsync(window, appTheme);
         ShowMarks.IsOn = false;
         await WaitForAsync(() =>
             !HasLabel(InlineBars, "Goal")
@@ -264,6 +264,22 @@ public sealed partial class ChartPage : Page
             && HasLabel(InlineLine, "End")
             && HasLabel(InlineScatter, "Low")
             && HasLabel(InlineScatter, "High"));
+    }
+
+    private async Task VerifyMarkThemeAsync(ReferenceBandItem band, ElementTheme theme)
+    {
+        await WaitForAsync(() => MarkBrushReference.ActualTheme == theme
+                                 && MarkBrushReference.Background is SolidColorBrush accent
+                                 && band.Fill == accent
+                                 && InlineLine.MilestoneItems[0].Fill == accent
+                                 && InlineScatter.MilestoneItems[1].Fill == accent);
+        if (!new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            var brush = MarkBrushReference.Background;
+            await WaitForAsync(() => FindDescendant<Rectangle>(InlineLine, shape => shape.Fill == brush) is not null);
+            await WaitForAsync(() => FindDescendant<Polygon>(InlineLine, shape => shape.Stroke == brush) is not null);
+            await WaitForAsync(() => FindDescendant<Polygon>(InlineScatter, shape => shape.Stroke == brush) is not null);
+        }
     }
 
     private async Task VerifyDataLabelsAsync()

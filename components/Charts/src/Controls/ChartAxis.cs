@@ -166,7 +166,7 @@ public sealed partial class ChartAxis : DependencyObject
     /// <summary>Gets the inline reference lines and bands used when References is null. This is the default XAML content.</summary>
     public ObservableCollection<ChartAxisMark> ReferenceItems =>
         this._referenceItems ??= (this._inline ??= new(null, this.References is null, _ => this.Invalidate(marksOnly: true)))
-            .Create<ChartAxisMark>();
+            .Create<ChartAxisMark>(this);
 
     /// <summary>Gets or sets the reference snapshot. Null uses <see cref="ReferenceItems"/>.</summary>
     public ChartAxisReferences? References
