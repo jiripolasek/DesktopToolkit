@@ -13,6 +13,42 @@ namespace JPSoftworks.DesktopToolkit.Controls.MarkdownControlTests;
 
 public partial class App
 {
+    private async Task EditorStylingSample()
+    {
+        var page = new Samples.MarkdownStylingExample { Width = 450 };
+        var editor = (MarkdownEditor)page.FindName("Editor");
+        var style = (ComboBox)page.FindName("TextStyle");
+        var toggle = (ToggleSwitch)page.FindName("ShowArtwork");
+        var artwork = (FrameworkElement)page.FindName("Artwork");
+        this._window.Content = new StackPanel { Children = { page, page.TakeSampleControls() } };
+        var custom = editor.RenderResources;
+        var original = editor.Text;
+
+        bool HasBullet(string symbol) => editor.Layout?.Boxes.Any(box => box.Marker.Symbol == symbol) == true;
+
+        await WaitFor(() => HasBullet("\u2726") && artwork.ActualWidth > 0, () => "The custom style or artwork did not load.");
+        Check(
+            editor.Configuration?.MathRenderer is null && !artwork.IsHitTestVisible,
+            "The styling sample enabled math or intercepted input.");
+        editor.FocusDocument();
+        editor.SetCaretFromSourceOffset(original.Length);
+        editor.Session.Replace(" Extra.", typing: true);
+        toggle.IsOn = false;
+        Check(
+            artwork.Visibility == Visibility.Collapsed && editor.Margin.Top == 0 && editor.RenderResources == custom,
+            "Hiding the artwork changed the text style or left a gap.");
+        style.SelectedIndex = 1;
+        await WaitFor(() => HasBullet("\u2022"), () => "Fluent did not restore standard bullets.");
+        Check(
+            editor.RenderResources is FluentMarkdownResources && artwork.Visibility == Visibility.Collapsed,
+            "Switching to Fluent failed or restored the artwork.");
+        style.SelectedIndex = 0;
+        toggle.IsOn = true;
+        await WaitFor(() => HasBullet("\u2726") && artwork.Visibility == Visibility.Visible, () => "The custom style did not return.");
+        Check(editor.RenderResources == custom && editor.Margin.Top > 0, "The restored style or artwork lost its layout.");
+        Check(editor.Text == original + " Extra." && editor.Undo() && editor.Text == original, "Changing styles lost an edit or undo.");
+    }
+
     private async Task ViewerReleaseNoteTypography()
     {
         const string notes = "## Highlights\n\n**Faster** startup.\n\nMore fixes.\n\n### Tools\n\n"

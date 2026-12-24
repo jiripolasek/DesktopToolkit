@@ -441,6 +441,12 @@
   <data name="MarkdownMathExampleDescription" xml:space="preserve">
     <value>編輯公式即可查看其 LaTeX 原始碼。關閉公式轉譯，就能查看同一份文件未套用數學格式的內容。</value>
   </data>
+  <data name="MarkdownStylingExampleTitle" xml:space="preserve">
+    <value>自訂樣式</value>
+  </data>
+  <data name="MarkdownStylingExampleDescription" xml:space="preserve">
+    <value>在 Synthwave 和 Fluent 之間切換。隱藏背景圖案，比較標題、項目符號和行內程式碼的樣式。</value>
+  </data>
   <data name="MarkdownPadExampleTitle" xml:space="preserve">
     <value>Markdown 記事本</value>
   </data>
@@ -694,7 +700,7 @@
     <value>在原生 Win2D 文件介面中編輯 README。</value>
   </data>
   <data name="MarkdownEditorSearchTerms" xml:space="preserve">
-    <value>MarkdownEditor Win2D GitHub RTF 編輯器 語法 大綱 標題 清單 連結 圖片 表格 Mermaid 圖表 流程圖 協助工具 記事本 LaTeX 數學 公式</value>
+    <value>MarkdownEditor Win2D GitHub RTF 編輯器 語法 大綱 標題 清單 連結 圖片 表格 Mermaid 圖表 流程圖 協助工具 記事本 LaTeX 數學 公式 RenderResources Synthwave Fluent 自訂樣式</value>
   </data>
   <data name="MarkdownEditorApiNotes" xml:space="preserve">
     <value>雙向繫結 MarkdownEditor.Text 以編輯文件。</value>

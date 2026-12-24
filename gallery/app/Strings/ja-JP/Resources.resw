@@ -441,6 +441,12 @@
   <data name="MarkdownMathExampleDescription" xml:space="preserve">
     <value>数式を編集すると LaTeX のソースが表示されます。数式の描画をオフにすると、同じ文書で数式の書式を適用する前の状態を確認できます。</value>
   </data>
+  <data name="MarkdownStylingExampleTitle" xml:space="preserve">
+    <value>スタイルのカスタマイズ</value>
+  </data>
+  <data name="MarkdownStylingExampleDescription" xml:space="preserve">
+    <value>Synthwave と Fluent を切り替えます。背景の装飾を非表示にすると、見出し、箇条書きの記号、インライン コードを比較できます。</value>
+  </data>
   <data name="MarkdownPadExampleTitle" xml:space="preserve">
     <value>Markdown メモ帳</value>
   </data>
@@ -694,7 +700,7 @@
     <value>Win2D ネイティブのドキュメント編集領域で README を編集します。</value>
   </data>
   <data name="MarkdownEditorSearchTerms" xml:space="preserve">
-    <value>MarkdownEditor Win2D GitHub リッチ テキスト エディター 構文 アウトライン 見出し リスト リンク 画像 表 Mermaid 図 フローチャート アクセシビリティ メモ帳 LaTeX 数学 数式</value>
+    <value>MarkdownEditor Win2D GitHub リッチ テキスト エディター 構文 アウトライン 見出し リスト リンク 画像 表 Mermaid 図 フローチャート アクセシビリティ メモ帳 LaTeX 数学 数式 RenderResources Synthwave Fluent スタイル カスタマイズ</value>
   </data>
   <data name="MarkdownEditorApiNotes" xml:space="preserve">
     <value>MarkdownEditor.Text を双方向にバインドしてドキュメントを編集します。</value>

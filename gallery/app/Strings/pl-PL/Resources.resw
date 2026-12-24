@@ -441,6 +441,12 @@
   <data name="MarkdownMathExampleDescription" xml:space="preserve">
     <value>Edytuj równanie, aby zobaczyć jego kod LaTeX. Wyłącz renderowanie, aby zobaczyć ten sam dokument bez formatowania matematycznego.</value>
   </data>
+  <data name="MarkdownStylingExampleTitle" xml:space="preserve">
+    <value>Styl niestandardowy</value>
+  </data>
+  <data name="MarkdownStylingExampleDescription" xml:space="preserve">
+    <value>Przełączaj się między stylami Synthwave i Fluent. Ukryj grafikę, aby porównać nagłówki, punktory i kod w tekście.</value>
+  </data>
   <data name="MarkdownPadExampleTitle" xml:space="preserve">
     <value>Markdown Pad</value>
   </data>
@@ -694,7 +700,7 @@
     <value>Edytuj plik README na natywnej powierzchni dokumentu Win2D.</value>
   </data>
   <data name="MarkdownEditorSearchTerms" xml:space="preserve">
-    <value>MarkdownEditor Win2D GitHub tekst sformatowany edytor składnia konspekt nagłówki listy linki obrazy tabele Mermaid diagram schemat blokowy dostępność notatnik LaTeX matematyka równania</value>
+    <value>MarkdownEditor Win2D GitHub tekst sformatowany edytor składnia konspekt nagłówki listy linki obrazy tabele Mermaid diagram schemat blokowy dostępność notatnik LaTeX matematyka równania RenderResources Synthwave Fluent styl niestandardowy</value>
   </data>
   <data name="MarkdownEditorApiNotes" xml:space="preserve">
     <value>Użyj powiązania dwukierunkowego dla właściwości MarkdownEditor.Text, aby edytować dokument.</value>

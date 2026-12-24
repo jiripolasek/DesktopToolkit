@@ -20,7 +20,9 @@ Preview the link and badge styles in the [light theme](docs/inline-tokens-light.
 
 The **Community Toolkit Markdown sample** on the viewer page opens the [original example document](samples/Documents/CommunityToolkit.md) in either the reader or the canvas editor. Its host loads the original raster and SVG assets from local resources and offers a natural-size image override.
 
-In **Markdown editor > Math equations**, move the caret into the distance formula to edit the LaTeX. Switch **Render equations** off and on to compare the same document. Choose **Insert equation** to add a code fence and edit its preview. [Math example](samples/Examples/MarkdownMathExample.xaml.cs)
+In **Markdown editor > Math equations**, move the caret into the distance formula to edit the LaTeX. Switch **Render equations** off and on to compare the same document. Choose **Insert equation** to add a code fence and edit its preview. [View the sample code](samples/Examples/MarkdownMathExample.xaml.cs) or [preview the rendered equations](docs/math-equations.png).
+
+In **Markdown editor > Custom styling**, switch **Text style** between Synthwave and Fluent. Turn off **Show artwork** to see how [`RenderResources`](samples/Examples/MarkdownStylingExample.xaml) styles headings, bullets and inline code. The [waveform and grid](samples/Examples/SynthwaveArtwork.xaml.cs) are a separate layer behind the editor. [Preview the Synthwave style](docs/custom-styling.png)
 
 The **Live preview** sample registers a `:::visit` container and recognizes task lists with at least three items. Toggle a task to update the native progress bar in both controls. [Registration and custom syntax](src/README.md#register-custom-blocks)
 

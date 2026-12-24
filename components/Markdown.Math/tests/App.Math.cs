@@ -982,10 +982,14 @@ public partial class App
         await MathClipboardAndFormatting();
         await this.MathLayout();
         var page = new MarkdownMathExample { Width = 740 };
-        this._window.Content = page;
         var editor = (MarkdownEditor)page.FindName("Editor");
-        var viewer = (MarkdownViewer)page.FindName("Reader");
         var toggle = (ToggleSwitch)page.FindName("RenderMath");
+        var insert = (Button)page.FindName("Insert");
+
+        // Exercise the viewer separately with the same snapshots as the editor.
+        var viewer = new MarkdownViewer { Height = 310, Configuration = editor.Configuration, Document = editor.Document };
+        editor.DocumentChanged += (_, _) => viewer.Document = editor.Document;
+        this._window.Content = new StackPanel { Children = { page, page.TakeSampleControls(), viewer } };
         var reader = await WaitForReader(viewer);
         var highContrast = new AccessibilitySettings().HighContrast;
         var original = editor.Text;
@@ -1004,20 +1008,29 @@ public partial class App
                    == true;
         }
 
-        await WaitFor(
-            () => HasMath(editor) && HasMath(reader) && (Equation(reader) is null) == highContrast,
-            () => "The Gallery example did not render math in both controls.");
+        bool Rendered(MarkdownEditor surface) => HasMath(surface) && (Equation(surface) is null) == highContrast;
+
+        await WaitFor(() => Rendered(editor) && Rendered(reader), () => "The editor or viewer did not render the sample equations.");
+        var background = editor.Layout!.Ink.CodeBackground;
         Check(
-            Equation(editor) is null && (highContrast || AutomationProperties.GetName(Equation(reader)!).Contains(@"\sqrt")),
-            "The example ignored ShowCodePreviews or lost its accessible equation label.");
+            editor.RenderResources is FluentMarkdownResources
+            && (highContrast || background.R == background.G && background.G == background.B),
+            $"The Gallery math block did not use a neutral Fluent background: {background}.");
+        Check(
+            highContrast || AutomationProperties.GetName(Equation(reader)!).Contains(@"\sqrt"),
+            "The equation lost its accessible label.");
+        editor.ShowCodePreviews = false;
+        await WaitFor(() => Equation(editor) is null, () => "ShowCodePreviews did not hide the editor's fence preview.");
+        editor.ShowCodePreviews = true;
         toggle.IsOn = false;
         await WaitFor(
-            () => !HasMath(editor) && !HasMath(reader) && Equation(reader) is null, () => "Disabling math retained an old preview.");
+            () => !HasMath(editor) && !HasMath(reader) && Equation(reader) is null && !insert.IsEnabled,
+            () => "Disabling math retained an old preview or left insertion enabled.");
         Check(editor.Text == original && !editor.TryInsertBlock("math"), "Disabling math changed the source or retained the command.");
         toggle.IsOn = true;
         page.Width = 380;
         await WaitFor(
-            () => HasMath(editor) && HasMath(reader) && (Equation(reader) is null) == highContrast,
+            () => Rendered(editor) && Rendered(reader) && insert.IsEnabled,
             () => "Re-enabling math lost the equation in the narrow example.");
 
         editor.FocusDocument();
@@ -1096,9 +1109,11 @@ public partial class App
         Check(
             editor.Session.Document.Text == paste && !editor.Session.Document.Parts[0].HasMath, "Literal paste unexpectedly created math.");
         editor.LoadSource("");
-        Check(
-            editor.TryInsertBlock("math") && editor.Document.Blocks.Single().ExtensionId == "math" && editor.Undo() && editor.Text == "",
-            "Equation insertion did not undo as one edit.");
+        Invoke(insert);
+        await WaitFor(
+            () => editor.Document.Blocks is [{ ExtensionId: "math" }],
+            () => "The sidebar did not insert a single equation.");
+        Check(editor.Undo() && editor.Text == "", "Equation insertion did not undo as one edit.");
 
         if (!highContrast)
         {

@@ -1,0 +1,53 @@
+<Grid
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.SynthwaveArtwork"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    AutomationProperties.AccessibilityView="Raw">
+    <Grid.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <LinearGradientBrush x:Key="Paper" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Offset="0" Color="#261448" />
+                        <GradientStop Offset="0.55" Color="#170F35" />
+                        <GradientStop Offset="1" Color="#091F3C" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="GridInk" Color="#126EABFF" />
+                    <LinearGradientBrush x:Key="WaveInk" StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Offset="0" Color="#FF56BB" />
+                        <GradientStop Offset="0.48" Color="#AD7CFF" />
+                        <GradientStop Offset="1" Color="#32FFE6" />
+                    </LinearGradientBrush>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <LinearGradientBrush x:Key="Paper" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Offset="0" Color="#FFE9F4" />
+                        <GradientStop Offset="0.6" Color="#FAF7FF" />
+                        <GradientStop Offset="1" Color="#DCF8FF" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="GridInk" Color="#123A5CCD" />
+                    <LinearGradientBrush x:Key="WaveInk" StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Offset="0" Color="#D80965" />
+                        <GradientStop Offset="0.48" Color="#781FEB" />
+                        <GradientStop Offset="1" Color="#007CBE" />
+                    </LinearGradientBrush>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="Paper" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="GridInk" Color="Transparent" />
+                    <SolidColorBrush x:Key="WaveInk" Color="Transparent" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Grid.Resources>
+    <Canvas Background="{ThemeResource Paper}" SizeChanged="DrawGrid">
+        <Path x:Name="GridLines" Stroke="{ThemeResource GridInk}" />
+    </Canvas>
+    <Path
+        x:Name="Waves"
+        Height="88"
+        Margin="0,10,0,0"
+        VerticalAlignment="Top"
+        Stretch="Fill"
+        Stroke="{ThemeResource WaveInk}" />
+</Grid>

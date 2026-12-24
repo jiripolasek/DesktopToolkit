@@ -14,7 +14,7 @@ public sealed partial class MarkdownMathExample : Page
     public MarkdownMathExample()
     {
         this.InitializeComponent();
-        this.Editor.Configuration = this.Reader.Configuration = this._math;
+        this.Editor.Configuration = this._math;
         this.Editor.Text = """
                            ## Distance between points
 
@@ -28,23 +28,13 @@ public sealed partial class MarkdownMathExample : Page
                            d=\sqrt{3^2+4^2}=5
                            ```
                            """;
-        this.Reader.Document = this.Editor.Document;
-        this.Editor.DocumentChanged += (_, _) => this.Reader.Document = this.Editor.Document;
         this.Insert.Click += (_, _) => this.Editor.TryInsertBlock("math");
-        this.RenderMath.Toggled += (_, _) =>
-        {
-            this.Insert.IsEnabled = this.RenderMath.IsOn;
-            this.Reader.Configuration = this.Editor.Configuration = this.RenderMath.IsOn ? this._math : null;
-            this.Reader.Document = this.Editor.Document;
-        };
+        this.RenderMath.Toggled += (_, _) => this.Editor.Configuration = this.RenderMath.IsOn ? this._math : null;
     }
 
-    private void ArrangePreview(object sender, SizeChangedEventArgs args)
+    public FrameworkElement TakeSampleControls()
     {
-        var stacked = args.NewSize.Width < 680;
-        Grid.SetColumnSpan(this.EditPane, stacked ? 2 : 1);
-        Grid.SetColumnSpan(this.ReadPane, stacked ? 2 : 1);
-        Grid.SetColumn(this.ReadPane, stacked ? 0 : 1);
-        Grid.SetRow(this.ReadPane, stacked ? 1 : 0);
+        this.SampleLayout.Children.Remove(this.Settings);
+        return this.Settings;
     }
 }

@@ -122,6 +122,7 @@ public partial class App
             new("code-line-numbers", app => app.CodeLineNumbers(), "code-block-headers"),
             new("viewer-code-line-numbers", app => app.ViewerCodeLineNumbers(), "code-block-headers"),
             new("viewer-styles", app => app.ViewerAppliesReadmeStylesAndOverrides(), "viewer", "code-block-headers"),
+            new("editor-styling-sample", app => app.EditorStylingSample(), "canvas"),
             new("viewer-typography", app => app.ViewerReleaseNoteTypography(), "viewer"),
             new("mixed-list-layout", app => app.MixedListLayout(), "viewer"),
             new("viewer-level-styles", app => app.ViewerLevelStyles(), "viewer"),
