@@ -168,12 +168,7 @@ public partial class App
             var height = reader.ActualHeight;
             page.ChangeView(null, 300, null, true);
             await WaitFor(() => Status() == MarkdownImageLoadState.Evicted, State);
-            await Task.Run(() =>
-            {
-                GC.Collect();
-                GC.WaitForPendingFinalizers();
-                GC.Collect();
-            });
+            await CollectGarbageAsync();
             page.ChangeView(null, 0, null, true);
             await WaitFor(() => Status() == MarkdownImageLoadState.Loading && HasPlaceholder(), State);
             Check(reader.ScrollOffset == 0 && reader.ActualHeight == height && calls == 2, State());

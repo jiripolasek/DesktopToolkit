@@ -9,6 +9,16 @@ namespace JPSoftworks.DesktopToolkit.Controls.MarkdownControlTests;
 
 public partial class App
 {
+    private static Task CollectGarbageAsync()
+    {
+        return Task.Run(() =>
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+        });
+    }
+
     private async Task ViewerImageClipping()
     {
         var requests = new List<(string Address, bool Preload)>();
@@ -106,12 +116,7 @@ public partial class App
             for (var i = 0; i < 10 && (viewer.IsAlive || reader.IsAlive); i++)
             {
                 await Task.Delay(60);
-                await Task.Run(() =>
-                {
-                    GC.Collect();
-                    GC.WaitForPendingFinalizers();
-                    GC.Collect();
-                });
+                await CollectGarbageAsync();
             }
 
             Check(!viewer.IsAlive && !reader.IsAlive && !stream.CanRead,
@@ -229,9 +234,16 @@ public partial class App
             MarkdownImageLoadState Status() => viewer.GetImageLoadStates().GetValueOrDefault(image);
             string State() => $"State {Status()}, attempts {attempts}, item {reader.ImageItemStatus(image)}, retry {reader.ImageRetryButtons.Count()}.";
             await WaitFor(() => Status() == MarkdownImageLoadState.Failed, State);
-            ViewerScroll(viewer).ChangeView(null, 98, null, true);
-            await WaitFor(() => Status() == MarkdownImageLoadState.Queued && reader.ImageItemStatus(image) == WinUIResourceStrings.Get("ImageLoading")
-                                && !reader.ImageRetryButtons.Any(), State);
+            bool Queued() => Status() == MarkdownImageLoadState.Queued && reader.ImageItemStatus(image) == WinUIResourceStrings.Get("ImageLoading")
+                             && !reader.ImageRetryButtons.Any();
+            viewer.Height = 280;
+            await WaitFor(Queued, State);
+
+            // Hiding a queued retry must not start another speculative request.
+            viewer.Height = 160;
+            await WaitFor(() => Status() == MarkdownImageLoadState.Failed, State);
+            viewer.Height = 280;
+            await WaitFor(Queued, State);
             Check(attempts == 1 && !reader.IsImageUnavailable(image), State());
             gate.TrySetResult();
             await WaitFor(() => Status() == MarkdownImageLoadState.Ready, State);

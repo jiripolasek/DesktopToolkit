@@ -96,6 +96,7 @@ public partial class App
     {
         var pending = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var requests = 0;
+        var sample = new Samples.MarkdownImageLoadingExample();
         var viewer = new MarkdownViewer
         {
             Width = 340,
@@ -141,8 +142,9 @@ public partial class App
                     $"The {theme} placeholder was missing its alt text or compact icon.");
             }
 
-            var sample = new Samples.MarkdownImageLoadingExample();
-            viewer.Configuration!.Theme = (ResourceDictionary)sample.Resources["PostcardPlaceholders"];
+            var templates = (ResourceDictionary)sample.Resources["PostcardPlaceholders"];
+            await CollectGarbageAsync();
+            viewer.Configuration!.Theme = templates;
             int CustomLoading() => Visuals<TextBlock>(viewer).Count(block => block.Text == "Fetching postcard" && block.ActualWidth > 0);
             await WaitFor(() => CustomLoading() == 2, () => "Expected templates on both large images and a compact inline indicator.");
             Check(!Visuals<TextBlock>(viewer).Any(block => block.Text == "Map" && block.ActualWidth > 0),
@@ -163,6 +165,8 @@ public partial class App
         finally
         {
             pending.TrySetCanceled();
+            // The x:Bind templates need their owning page while the viewer uses them.
+            GC.KeepAlive(sample);
         }
     }
 

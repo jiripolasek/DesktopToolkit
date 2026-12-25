@@ -43,7 +43,7 @@ public sealed partial class MarkdownEditor
 
     internal bool IsImageUnavailable(MarkdownImageSource image)
     {
-        return this._images.GetValueOrDefault(image)?.Unavailable == true;
+        return this._images.GetValueOrDefault(image)?.ShowFailure == true;
     }
 
     internal string ImageItemStatus(MarkdownImageSource image)
@@ -105,7 +105,7 @@ public sealed partial class MarkdownEditor
         this._imageViewportHeight = this._scroll.ViewportHeight;
         HashSet<(CanvasParagraph Part, int Start)>? present = null;
         var loading = 0;
-        if (this._layout is { } layout && (this._imageLoadingTemplate is not null || this._images.Values.Any(entry => entry.Unavailable)))
+        if (this._layout is { } layout && (this._imageLoadingTemplate is not null || this._images.Values.Any(entry => entry.ShowFailure)))
         {
             var top = this.ScrollOffset;
             var bottom = top + this._imageViewportHeight;
@@ -120,14 +120,14 @@ public sealed partial class MarkdownEditor
                 {
                     var entry = this._images.GetValueOrDefault(picture.Image);
                     var templated = entry?.Bitmap is null && picture.Image.EmojiShortcode is null && this.UseLoadingTemplate(picture.Size);
-                    if (entry?.Unavailable != true && !templated
+                    if (entry?.ShowFailure != true && !templated
                         || box.Origin.Y + picture.Top >= bottom || box.Origin.Y + picture.Top + picture.Size.Height <= top
                         || layout.ImageBounds(box.Part, picture.Start) is not { Width: > 0, Height: > 0 } bounds)
                     {
                         continue;
                     }
 
-                    if (entry is not { Unavailable: true })
+                    if (entry is not { ShowFailure: true })
                     {
                         this.PositionImagePlaceholder(loading++, picture.Image, bounds);
                         continue;

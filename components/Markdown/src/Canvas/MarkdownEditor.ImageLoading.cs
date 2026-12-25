@@ -431,13 +431,6 @@ public sealed partial class MarkdownEditor
         foreach (var (image, demand) in next)
         {
             var entry = this._images.GetValueOrDefault(image);
-            if (demand == ImageDemand.Visible && entry is { Unavailable: true, RetryOnReveal: true })
-            {
-                // Enter the same queue as a manual retry, even when every slot is busy.
-                this.RetryImage(image);
-                entry = null;
-            }
-
             if (entry is not null)
             {
                 this.RemoveFromImageCache(entry);

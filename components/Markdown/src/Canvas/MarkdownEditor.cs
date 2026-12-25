@@ -2549,6 +2549,9 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         internal uint RenderedIconPixels;
         internal uint FailedIconPixels;
 
+        // A failed preload will retry when visible, even if it has to wait for a slot.
+        internal bool ShowFailure => this.Unavailable && !this.RetryOnReveal;
+
         internal bool IsLinkIcon => this.IconPixels > 0;
 
         internal bool NeedsBitmap(ImageDemand demand)
