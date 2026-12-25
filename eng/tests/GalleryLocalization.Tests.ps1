@@ -95,8 +95,16 @@ foreach ($project in 'app', 'ui', 'Charts', 'Styles') {
             }
         }
 
-        # The catalog builds its lookup keys from the icon name or example key.
         $catalog = Get-Content -Raw -LiteralPath "$root/GalleryCatalog.cs"
+        $sections = [regex]::Matches($catalog, 'new\("(Section\w+)",')
+        if (!$sections.Count) { throw 'No Gallery sections found.' }
+        foreach ($section in $sections) {
+            $key = $section.Groups[1].Value
+            if (!$english.ContainsKey($key)) { throw "Missing section resource '$key'." }
+            if (!(Test-Path -LiteralPath "$root/Assets/Icons/$key.svg" -PathType Leaf)) { throw "Missing section icon '$key'." }
+        }
+
+        # The catalog builds its lookup keys from the icon name or example key.
         $registrations = [regex]::Matches($catalog, 'new\(\s*(?:"[^"]+",\s*)?"(\w+)",\s*(typeof\(|\(\)\s*=>|"\\u)')
         if (!$registrations.Count) { throw 'No Gallery registrations found.' }
         foreach ($registration in $registrations) {

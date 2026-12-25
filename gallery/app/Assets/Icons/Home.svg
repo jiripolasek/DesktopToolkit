@@ -5,20 +5,20 @@
 <path fill-rule="evenodd" clip-rule="evenodd" d="M11.1956 2.2988C11.6545 1.9004 12.3455 1.9004 12.8044 2.2988L21.5926 9.92806C22.0931 10.3626 22.1388 11.1118 21.6945 11.6014C21.2503 12.0911 20.4844 12.1357 19.9838 11.7012L12 4.77023L4.01621 11.7012C3.51565 12.1357 2.74973 12.0911 2.30548 11.6014C1.86123 11.1118 1.90688 10.3626 2.40744 9.92806L11.1956 2.2988Z" fill="url(#paint3_linear_378174_9087)"/>
 <defs>
 <linearGradient id="paint0_linear_378174_9087" x1="12" y1="13" x2="6.7067" y2="21.8251" gradientUnits="userSpaceOnUse">
-<stop stop-color="#944600"/>
-<stop offset="1" stop-color="#CD8E02"/>
+<stop stop-color="#A0341C"/>
+<stop offset="1" stop-color="#E56C39"/>
 </linearGradient>
 <linearGradient id="paint1_linear_378174_9087" x1="4.71799" y1="3.17161" x2="21.5682" y2="17.6733" gradientUnits="userSpaceOnUse">
-<stop stop-color="#FFD394"/>
-<stop offset="1" stop-color="#FFB357"/>
+<stop stop-color="#FFD2A0"/>
+<stop offset="1" stop-color="#FF925A"/>
 </linearGradient>
 <linearGradient id="paint2_linear_378174_9087" x1="8.76835" y1="-0.375046" x2="13.1615" y2="11.5055" gradientUnits="userSpaceOnUse">
-<stop stop-color="#FF921F"/>
-<stop offset="1" stop-color="#EB4824"/>
+<stop stop-color="#FF8252"/>
+<stop offset="1" stop-color="#E6363E"/>
 </linearGradient>
 <linearGradient id="paint3_linear_378174_9087" x1="8.76835" y1="-0.375046" x2="13.1615" y2="11.5055" gradientUnits="userSpaceOnUse">
-<stop stop-color="#FF921F"/>
-<stop offset="1" stop-color="#EB4824"/>
+<stop stop-color="#FF8252"/>
+<stop offset="1" stop-color="#E6363E"/>
 </linearGradient>
 </defs>
 </svg>

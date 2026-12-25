@@ -75,7 +75,10 @@ internal sealed record GalleryDestination(
     }
 }
 
-internal sealed record GallerySection(string Title, GalleryDestination[] Destinations);
+internal sealed record GallerySection(string Key, GalleryDestination[] Destinations, string Glyph)
+{
+    public string Title { get; } = GalleryCatalog.Strings.Get(Key);
+}
 
 internal sealed record GallerySuggestion(GalleryDestination? Destination)
 {
@@ -313,7 +316,7 @@ internal sealed class GalleryCatalog
 
     private GalleryDestination[] Charts { get; } =
     [
-        new("Charts", typeof(ChartsOverviewPage), "\uE9D9"),
+        new("Charts", typeof(ChartsOverviewPage), "\uE736"),
         new("LineChart", typeof(LineChartPage)),
         new("LiveAreaGraph", typeof(LiveAreaGraphPage)),
         new("BarChart", typeof(BarChartPage)),
@@ -351,19 +354,13 @@ internal sealed class GalleryCatalog
         var controls = this.Components.Select(component => component.Destination).ToArray();
         this.Sections =
         [
-            new(Strings.Get("SectionControls"), controls),
-            new(Strings.Get("SectionStyles"), this.Styles),
-            new(Strings.Get("SectionCharts"), this.Charts),
-            new(Strings.Get("SectionScenarios"), this.Scenarios),
+            new("SectionControls", controls, "\uE71D"),
+            new("SectionStyles", this.Styles, "\uE790"),
+            new("SectionCharts", this.Charts, "\uE9D9"),
+            new("SectionScenarios", this.Scenarios, "\uE82F"),
         ];
 
-        this.SearchDestinations =
-        [
-            .. controls,
-            .. this.Styles,
-            .. this.Charts,
-            .. this.Scenarios,
-        ];
+        this.SearchDestinations = this.Sections.SelectMany(section => section.Destinations).ToArray();
     }
 
     public static void Refresh()

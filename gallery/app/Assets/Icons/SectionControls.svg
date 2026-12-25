@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="aqua" x1="0" y1="0" x2="0.6" y2="1">
+      <stop stop-color="#56EDFF" />
+      <stop offset="0.6" stop-color="#139EDF" />
+      <stop offset="1" stop-color="#1669C6" />
+    </linearGradient>
+    <linearGradient id="indigo" x1="0" y1="0" x2="0.6" y2="1">
+      <stop stop-color="#92C5FF" />
+      <stop offset="0.5" stop-color="#5A86F2" />
+      <stop offset="1" stop-color="#4250CE" />
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="0.7" y2="1">
+      <stop stop-color="#44EBBE" />
+      <stop offset="1" stop-color="#008C83" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="9.5" height="9.5" rx="2.6" fill="url(#aqua)" />
+  <path d="m4.4 6.7 1.65 1.7L9 5.1" stroke="#FFFFFF" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="17.7" cy="6.8" r="4.35" fill="url(#indigo)" />
+  <circle cx="17.7" cy="6.8" r="1.9" fill="#FFFFFF" />
+  <rect x="2" y="13.5" width="20" height="8.5" rx="4.25" fill="url(#teal)" />
+  <circle cx="17.6" cy="17.75" r="2.7" fill="#FFFFFF" />
+</svg>
