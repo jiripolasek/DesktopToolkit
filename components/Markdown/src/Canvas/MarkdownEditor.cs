@@ -268,7 +268,8 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
     private bool HasImageViewport =>
         this._sourceSurface is null
         && this._canvas is { ReadyToDraw: true, ActualWidth: >= 1, ActualHeight: >= 1 }
-        && (this._viewerScrollHost is null || this._viewerVisibleInParent);
+        && (this._viewerScrollHost is null || this._viewerVisibleInParent)
+        && (this._viewerImageClip is null || this.ViewerImageViewport.Height >= 1);
 
     /// <summary>Creates a Markdown canvas editor.</summary>
     public MarkdownEditor()
@@ -642,6 +643,14 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         else if (property is nameof(MarkdownConfiguration.SvgRenderer) or nameof(MarkdownConfiguration.MeasureImage)
                  or nameof(MarkdownConfiguration.Theme))
         {
+            if (this.IsViewerSurface && property == nameof(MarkdownConfiguration.MeasureImage))
+            {
+                foreach (var entry in this._images.Values)
+                {
+                    entry.SizeOverride = null;
+                }
+            }
+
             foreach (var (image, entry) in this._images.Where(pair => pair.Value.IsSvg).ToArray())
             {
                 if (this.IsViewerSurface)
@@ -1167,7 +1176,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
     {
         this.ScheduleImageUpgrades(null);
         this._previousPreloadRange = null;
-        if (this._viewerImages.Count > 0 || this._images.Count > 0)
+        if (this.HasViewerImageStates)
         {
             this._viewerImages = [];
             this.ViewerImageStatesChanged?.Invoke();
@@ -2130,7 +2139,8 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             var provider = configuration?.OpenImageAsync;
             if (canRead && vector is null && provider is not null && (this.IsViewerSurface || entry.IsLinkIcon))
             {
-                requestedPixels = this.ImageRequestPixels(image, entry);
+                requestedPixels = this.ImageRequestPixels(image, entry, out var sizeOverride);
+                entry.SizeOverride = sizeOverride;
             }
 
             var opened = canRead && vector is null
@@ -2525,6 +2535,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         internal CanvasBitmap? Bitmap;
         internal ImageResolution Resolution;
         internal (int Width, int Height) RequestedPixels;
+        internal MarkdownImagePlacement? SizeOverride;
         internal LinkedListNode<CanvasImage>? CacheNode;
         internal long CachedBytes;
         internal bool RetryOnReveal;

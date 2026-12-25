@@ -749,10 +749,17 @@ internal static partial class MarkdownMedia
         {
             using var writer = output.GetOutputStreamAt(0).AsStreamForWrite();
             var buffer = new byte[81920];
-            int count;
             long total = 0;
-            while ((count = await input.ReadAsync(buffer, token).ConfigureAwait(false)) > 0)
+            while (true)
             {
+                // A stream can ignore cancellation. Leave the outstanding read its own buffer.
+                var read = input.ReadAsync(buffer, token);
+                var count = read.IsCompletedSuccessfully ? read.Result : await read.AsTask().WaitAsync(token).ConfigureAwait(false);
+                if (count == 0)
+                {
+                    break;
+                }
+
                 total += count;
                 if (total > MarkdownContentLimits.ImageBytes)
                 {

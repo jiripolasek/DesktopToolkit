@@ -65,8 +65,10 @@ internal sealed partial class MarkdownCanvasLayout
     }
 
     internal (int Width, int Height) DesiredImagePixels(
-        MarkdownImageSource image, Size? intrinsic, double widthLimit, double displayScale, (int Width, int Height)? previousMeasure)
+        MarkdownImageSource image, Size? intrinsic, double widthLimit, double displayScale,
+        (int Width, int Height, MarkdownImagePlacement? Override)? previousMeasure, out MarkdownImagePlacement? sizeOverride)
     {
+        sizeOverride = null;
         var maxWidth = 0d;
         var maxHeight = 0d;
         foreach (var (box, width, thumbnail) in this.ImageBoxes(image, widthLimit))
@@ -81,11 +83,12 @@ internal sealed partial class MarkdownCanvasLayout
                     return default;
                 }
 
-                // A server thumbnail can make a fixed host size match the new default.
-                if (previous.Width >= Pixels(picture.Size.Width) && previous.Height >= Pixels(picture.Size.Height)
+                // A server thumbnail can match a fixed host size, but only in the same placement.
+                if (previous.Override == placement && previous.Width >= Pixels(picture.Size.Width) && previous.Height >= Pixels(picture.Size.Height)
                     || picture.Size != image.Measure(intrinsic, box.LayoutWidth, thumbnail, placement, reservePlaceholder: true))
                 {
                     bounds = picture.Size;
+                    sizeOverride = placement;
                 }
             }
 

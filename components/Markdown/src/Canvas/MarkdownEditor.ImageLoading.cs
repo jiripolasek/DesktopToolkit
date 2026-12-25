@@ -4,6 +4,7 @@
 
 using Microsoft.Graphics.Canvas;
 using Microsoft.UI.Dispatching;
+using Windows.Foundation;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
 
@@ -20,9 +21,12 @@ public sealed partial class MarkdownEditor
     private double _imagePreloadDistance;
     private (double Top, int Direction) _imageScroll;
     private bool _viewerImagesQueued;
+    private Rect? _viewerImageClip;
     private (int Revision, double Top, double Height, double PreloadMargin)? _viewerImageWindow;
 
     internal Action? ViewerImageStatesChanged { get; set; }
+
+    internal bool HasViewerImageStates => this._viewerImages.Count > 0 || this._images.Count > 0;
 
     private MarkdownImageLoadingOptions ViewerImageLoading => this.Configuration?.ViewerImageLoading ?? MarkdownImageLoadingOptions.Default;
 
@@ -64,12 +68,51 @@ public sealed partial class MarkdownEditor
     private double ImagePreloadMargin =>
         this._imagePreloadDistance * (this._viewerParentHeight > 0 ? this._viewerParentHeight : this._canvas!.ActualHeight);
 
+    private (double Top, double Height) ViewerImageViewport
+    {
+        get
+        {
+            var height = this._canvas?.ActualHeight ?? 0;
+            if (this._viewerScrollHost is not null || this._viewerImageClip is not { } clip)
+            {
+                return (this.ScrollOffset, height);
+            }
+
+            // An internally scrolling viewer can itself be clipped by an outer scroller.
+            var top = Math.Max(0, clip.Top);
+            var visible = clip.Right <= 0 || clip.Left >= this.ActualWidth ? 0 : Math.Max(0, Math.Min(clip.Bottom, height) - top);
+            return (this.ScrollOffset + top, visible);
+        }
+    }
+
+    internal void SetViewerImageClip(Rect clip)
+    {
+        var previous = this.ViewerImageViewport;
+        this._viewerImageClip = clip;
+        var current = this.ViewerImageViewport;
+        if (previous == current)
+        {
+            return;
+        }
+
+        if (current.Height < 1)
+        {
+            this.ClearLinkIconImages();
+            this.CancelViewerImages();
+        }
+        else
+        {
+            this._canvas?.Invalidate();
+        }
+    }
+
     private void QueueViewerImages()
     {
         // Providers can replace the document. Start them outside the Win2D draw callback.
+        var (top, height) = this.ViewerImageViewport;
         if (!this._viewerImagesQueued && this.HasImageViewport && this._layout is { } layout
             && (layout.HasPictures || this._viewerImages.Count > 0)
-            && this._viewerImageWindow != (layout.ArrangementVersion, this.ScrollOffset, this._canvas!.ActualHeight, this.ImagePreloadMargin))
+            && this._viewerImageWindow != (layout.ArrangementVersion, top, height, this.ImagePreloadMargin))
         {
             this._viewerImagesQueued = this.DispatcherQueue.TryEnqueue(this.LoadViewerImages);
         }
@@ -83,12 +126,11 @@ public sealed partial class MarkdownEditor
             return;
         }
 
-        var top = this.ScrollOffset;
-        var height = this._canvas!.ActualHeight;
+        var (top, height) = this.ViewerImageViewport;
         var revision = layout.ArrangementVersion;
         var margin = this.ImagePreloadMargin;
         bool IsCurrent() => this.HasImageViewport && this._layout == layout && layout.ArrangementVersion == revision
-                            && this._arranged == this.Session.Document && top == this.ScrollOffset && height == this._canvas!.ActualHeight
+                            && this._arranged == this.Session.Document && (top, height) == this.ViewerImageViewport
                             && margin == this.ImagePreloadMargin;
 
         var next = new Dictionary<MarkdownImageSource, ImageDemand>();
@@ -127,7 +169,7 @@ public sealed partial class MarkdownEditor
                         continue;
                     }
 
-                    var desired = this.ImageRequestPixels(image, thumbnail);
+                    var desired = this.ImageRequestPixels(image, thumbnail, out _);
                     if (requested == default || NeedsLargerImage(requested, desired))
                     {
                         var upgrade = this._imageUpgrades?.TryGetValue(thumbnail, out var prior) == true && prior.Pixels == desired
@@ -270,18 +312,20 @@ public sealed partial class MarkdownEditor
         this._imageUpgradeTimer.Start();
     }
 
-    private (int Width, int Height) ImageRequestPixels(MarkdownImageSource image, CanvasImage entry)
+    private (int Width, int Height) ImageRequestPixels(MarkdownImageSource image, CanvasImage entry, out MarkdownImagePlacement? sizeOverride)
     {
+        sizeOverride = null;
         if (entry.IsLinkIcon)
         {
             return ((int)entry.IconPixels, (int)entry.IconPixels);
         }
 
         var measure = this.Configuration?.MeasureImage;
+        var previous = entry.RequestedPixels;
         var intrinsic = entry.NaturalSize ?? (measure is null ? null : this.ImageMetadata(image)?.OriginalSize);
         return this.IsViewerSurface && image.EmojiShortcode is null && this._layout is { } layout
             ? layout.DesiredImagePixels(image, intrinsic, this._viewerWidthLimit, this.XamlRoot?.RasterizationScale ?? 1,
-                measure is null ? null : entry.RequestedPixels)
+                measure is null ? null : (previous.Width, previous.Height, entry.SizeOverride), out sizeOverride)
             : default;
     }
 
@@ -387,6 +431,13 @@ public sealed partial class MarkdownEditor
         foreach (var (image, demand) in next)
         {
             var entry = this._images.GetValueOrDefault(image);
+            if (demand == ImageDemand.Visible && entry is { Unavailable: true, RetryOnReveal: true })
+            {
+                // Enter the same queue as a manual retry, even when every slot is busy.
+                this.RetryImage(image);
+                entry = null;
+            }
+
             if (entry is not null)
             {
                 this.RemoveFromImageCache(entry);

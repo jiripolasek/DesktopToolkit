@@ -322,6 +322,7 @@ public sealed partial class MarkdownViewer
     private void OnEffectiveViewportChanged(FrameworkElement sender, EffectiveViewportChangedEventArgs args)
     {
         this._parentViewport = args.EffectiveViewport;
+        this._viewport?.SetViewerImageClip(this._parentViewport);
         if (this._scrollWithParent
             && this._viewport is { } viewport
             && Math.Abs(viewport.Height - this.GetDrawingHeight(sender.ActualHeight, viewport.Height)) >= .5)
@@ -463,6 +464,11 @@ public sealed partial class MarkdownViewer
         this._viewport = null;
         viewport.ViewerContentSizeChanged = null;
         viewport.ViewerImageStatesChanged = null;
+        if (viewport.HasViewerImageStates)
+        {
+            this.QueueImageNotification();
+        }
+
         viewport.ViewerLineNumbersChanged = null;
         viewport.SetViewerBlockRenderer(null);
         viewport.Session.Recovery = new();
