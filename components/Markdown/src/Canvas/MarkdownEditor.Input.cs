@@ -48,7 +48,12 @@ public sealed partial class MarkdownEditor
     private void ConnectInput()
     {
         this.ConnectImageImport();
-        this._input.GotFocus += (_, _) => this.OnSelectionChanged();
+        this._input.GotFocus += (_, _) =>
+        {
+            var revealCaret = !this._restoringImageFocus;
+            this._restoringImageFocus = false;
+            this.OnSelectionChanged(revealCaret);
+        };
         this._input.LostFocus += (_, _) =>
         {
             this._mouseClick = null;

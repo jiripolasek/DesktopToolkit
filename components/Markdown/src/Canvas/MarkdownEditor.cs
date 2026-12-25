@@ -652,6 +652,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                     entry.Unavailable = false;
                     entry.TimedOut = false;
                     entry.VectorDocument = this._viewerImages.ContainsKey(image) ? vector : null;
+                    this.ViewerImageStatesChanged?.Invoke();
                 }
                 else
                 {

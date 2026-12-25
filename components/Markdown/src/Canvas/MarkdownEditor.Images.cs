@@ -18,6 +18,7 @@ public sealed partial class MarkdownEditor
 {
     private readonly Dictionary<(CanvasParagraph Part, int Start), MarkdownImageFallback> _imageFallbacks = [];
     private double _imageViewportHeight;
+    private bool _restoringImageFocus;
     private readonly List<ContentPresenter> _imagePlaceholders = [];
     private DataTemplate? _imageLoadingTemplate;
     private DataTemplate? _imageFailedTemplate;
@@ -173,7 +174,12 @@ public sealed partial class MarkdownEditor
                 fallback.RetryButton.Click -= this.OnImageRetryClicked;
                 if (fallback.RetryButton.FocusState != FocusState.Unfocused)
                 {
-                    this.FocusDocument();
+                    // GotFocus can arrive after this scroll has finished.
+                    this._restoringImageFocus = true;
+                    if (!this.FocusDocument())
+                    {
+                        this._restoringImageFocus = false;
+                    }
                 }
 
                 this._extent.Children.Remove(fallback);
@@ -210,6 +216,7 @@ public sealed partial class MarkdownEditor
     [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
     private void ConnectImageAdorner()
     {
+        WinUIResourceStrings.ObserveChanges(this, () => this._canvas?.Invalidate());
         this._imageGrip.Children.Add(this._gripMark);
         this._imageProperties.Style = (Style)this.Resources["MarkdownEditorGripStyle"];
         this._imageProperties.Content = ((DataTemplate)this.Resources["MarkdownEditorEllipsisGripTemplate"]).LoadContent();

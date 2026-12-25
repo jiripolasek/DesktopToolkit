@@ -22,7 +22,6 @@ internal sealed partial class MarkdownImageFallback : UserControl
         bool linked = false)
     {
         this.InitializeComponent();
-        this.Caption.Text = WinUIResourceStrings.Get("ImageUnavailable");
         this.Custom.ContentTemplate = template;
         if (retryStyle?.TargetType == typeof(Button))
         {
@@ -32,6 +31,7 @@ internal sealed partial class MarkdownImageFallback : UserControl
         this._canRetry = canRetry;
         this._linked = linked;
         this.Describe(image, address);
+        WinUIResourceStrings.ObserveChanges(this, this.RefreshStrings);
         this.SizeChanged += (_, args) => this.Fit(args.NewSize);
     }
 
@@ -47,8 +47,18 @@ internal sealed partial class MarkdownImageFallback : UserControl
         this.Image = image;
         this._address = address;
         this.Detail.Text = string.IsNullOrWhiteSpace(image.Label) ? address ?? "" : image.Label;
+        this.RefreshStrings();
+        if (this.ActualWidth > 0)
+        {
+            this.Fit(new Size(this.ActualWidth, this.ActualHeight));
+        }
+    }
+
+    private void RefreshStrings()
+    {
+        this.Caption.Text = WinUIResourceStrings.Get("ImageUnavailable");
         var description = string.Join(
-            "\n", new[] { this.Caption.Text, this.Detail.Text, address }.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct());
+            "\n", new[] { this.Caption.Text, this.Detail.Text, this._address }.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct());
         AutomationProperties.SetName(this, description);
         ToolTipService.SetToolTip(this, description);
         if (this._canRetry)
@@ -57,11 +67,6 @@ internal sealed partial class MarkdownImageFallback : UserControl
             var name = this.Detail.Text.Length == 0 ? retry : $"{retry}, {this.Detail.Text}";
             AutomationProperties.SetName(this.RetryButton, name);
             ToolTipService.SetToolTip(this.RetryButton, name);
-        }
-
-        if (this.ActualWidth > 0)
-        {
-            this.Fit(new Size(this.ActualWidth, this.ActualHeight));
         }
     }
 

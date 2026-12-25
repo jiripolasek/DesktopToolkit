@@ -2,6 +2,7 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using JPSoftworks.DesktopToolkit.Localization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -126,6 +127,8 @@ public partial class App
         finally
         {
             pending.TrySetCanceled();
+            // The x:Bind templates need their owning page while the viewer uses them.
+            GC.KeepAlive(sample);
         }
     }
 
@@ -165,13 +168,22 @@ public partial class App
             var height = reader.ActualHeight;
             page.ChangeView(null, 300, null, true);
             await WaitFor(() => Status() == MarkdownImageLoadState.Evicted, State);
+            await Task.Run(() =>
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+            });
             page.ChangeView(null, 0, null, true);
             await WaitFor(() => Status() == MarkdownImageLoadState.Loading && HasPlaceholder(), State);
             Check(reader.ScrollOffset == 0 && reader.ActualHeight == height && calls == 2, State());
+            Check(Visuals<TextBlock>(viewer).Any(text => text.Text == "Postcard"), "The reloaded template lost its image label.");
         }
         finally
         {
             pending.TrySetCanceled();
+            // The x:Bind templates need their owning page while the viewer uses them.
+            GC.KeepAlive(sample);
         }
     }
 
@@ -192,16 +204,24 @@ public partial class App
         };
         this._window.Content = viewer;
         var reader = await WaitForReader(viewer);
-        string State() => $"Offset {reader.ScrollOffset}, retry: {string.Join(", ", reader.ImageRetryButtons.Select(AutomationProperties.GetName))}";
+        var scroll = ViewerScroll(viewer);
+        var target = reader.Layout!.Boxes[1].Bounds.Top + 1;
+        var restored = false;
+        string State() => $"Offset {scroll.VerticalOffset} of {target}, focus restored {restored}, "
+                          + $"retry: {string.Join(", ", reader.ImageRetryButtons.Select(AutomationProperties.GetName))}";
         await WaitFor(() => viewer.GetImageLoadStates().Values.Count(state => state == MarkdownImageLoadState.Failed) == 2
-                            && reader.ImageRetryButtons.Count() == 1, State);
+                            && scroll.ScrollableHeight >= target && reader.ImageRetryButtons.Any(button => button.ActualWidth > 0), State);
         var first = reader.ImageRetryButtons.Single();
         Check(AutomationProperties.GetName(first) == "Retry, First" && first.Focus(FocusState.Keyboard), State());
-        ViewerScroll(viewer).ChangeView(null, reader.Layout!.Boxes[1].Bounds.Top + 1, null, true);
-        await WaitFor(() => reader.ImageRetryButtons.SingleOrDefault() is { } button
-                            && AutomationProperties.GetName(button) == "Retry, Second", State);
+        reader.Input.GotFocus += (_, _) => restored = true;
+        Check(scroll.ChangeView(null, target, null, true), State());
+        await WaitFor(() => restored && reader.ImageRetryButtons.Any(button => AutomationProperties.GetName(button) == "Retry, Second"), State);
+        // Allow a caret reveal requested by GotFocus to reach the scroll viewer.
+        await Task.Delay(150);
+        Check(Math.Abs(scroll.VerticalOffset - target) < 1 && reader.ImageRetryButtons.Count() == 1, State());
         var second = reader.ImageRetryButtons.Single();
-        Check(!ReferenceEquals(first, second) && second.FocusState == FocusState.Unfocused && reader.Input.FocusState != FocusState.Unfocused,
+        Check(AutomationProperties.GetName(second) == "Retry, Second" && !ReferenceEquals(first, second)
+              && second.FocusState == FocusState.Unfocused && reader.Input.FocusState != FocusState.Unfocused,
             $"Focus moved to a different retry action. {State()}");
     }
 
@@ -428,6 +448,49 @@ public partial class App
                             && reader.LoadedImage(picture.Image)?.SizeInPixels.Width == 1280, State);
     }
 
+    private async Task ViewerImageQueuedSvg()
+    {
+        const string svg = "<svg xmlns='http://www.w3.org/2000/svg' width='48' height='16'><rect width='48' height='16'/></svg>";
+        var pending = new TaskCompletionSource<Stream?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var viewer = new MarkdownViewer
+        {
+            Width = 340,
+            Height = 280,
+            Text = "![Vector](vector.svg)\n\n![Held](held)",
+            Configuration = new()
+            {
+                ViewerImageLoading = new() { MaxConcurrentLoads = 1 },
+                MeasureImage = _ => new(120, 60),
+                OpenImageAsync = (request, token) => request.Address == "held"
+                    ? pending.Task.WaitAsync(token)
+                    : Task.FromResult<Stream?>(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(svg))),
+            },
+        };
+        var states = viewer.GetImageLoadStates();
+        viewer.ImageLoadStatesChanged += (_, _) => states = viewer.GetImageLoadStates();
+        this._window.Content = viewer;
+        try
+        {
+            var reader = await WaitForReader(viewer);
+            var vector = ReaderPictures(reader)[0].Image;
+            string State() => $"Vector notified {states.GetValueOrDefault(vector)}, actual {viewer.GetImageLoadStates().GetValueOrDefault(vector)}, "
+                              + $"bitmap {reader.LoadedImage(vector) is not null}.";
+            await WaitFor(() => states.GetValueOrDefault(vector) == MarkdownImageLoadState.Ready
+                                && states.Values.Contains(MarkdownImageLoadState.Loading), State);
+
+            // The held image prevents a new load from announcing the change for us.
+            viewer.Configuration.MeasureImage = _ => new(126, 63);
+            await WaitFor(() => states.GetValueOrDefault(vector) == MarkdownImageLoadState.Queued, State);
+            Check(reader.LoadedImage(vector) is null && viewer.GetImageLoadStates()[vector] == MarkdownImageLoadState.Queued, State());
+            pending.TrySetResult(ImageLogo());
+            await WaitFor(() => states.Values.Count(state => state == MarkdownImageLoadState.Ready) == 2, State);
+        }
+        finally
+        {
+            pending.TrySetCanceled();
+        }
+    }
+
     private async Task ViewerImageQueuedTheme()
     {
         var pending = new TaskCompletionSource<Stream?>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -577,6 +640,65 @@ public partial class App
 
             Check(calls.SequenceEqual(Enumerable.Range(0, count).Select(i => i.ToString())) && !initial.ContainsKey(images[^1].Image), State());
         }
+    }
+
+    private async Task ViewerImageLocalization()
+    {
+        var viewer = new MarkdownViewer
+        {
+            Width = 400,
+            Height = 250,
+            Text = "![First](first)",
+            Configuration = new()
+            {
+                MeasureImage = _ => new(240, 90),
+                OpenImageAsync = (_, _) => throw new FileNotFoundException(),
+            },
+        };
+        this._window.Content = viewer;
+        var reader = await WaitForReader(viewer);
+        await WaitFor(() => reader.ImageRetryButtons.Any(button => button.ActualWidth > 0), () => "Missing retry button.");
+        var fallback = Visuals<MarkdownImageFallback>(viewer).Single();
+        var button = reader.ImageRetryButtons.Single();
+        var original = ToolkitLocalization.StringResourceLoader;
+        try
+        {
+            var strings = new ImageStrings();
+            ToolkitLocalization.StringResourceLoader = strings;
+            CheckStrings();
+            strings.Caption = "Cannot display image";
+            strings.Retry = "Reload";
+            ToolkitLocalization.InvalidateStringResources();
+            CheckStrings();
+
+            void CheckStrings()
+            {
+                var name = $"{strings.Retry}, First";
+                var description = $"{strings.Caption}\nFirst\nfirst";
+                Check(Visuals<TextBlock>(fallback).Any(text => text.Text == strings.Caption)
+                      && AutomationProperties.GetName(fallback) == description && ToolTipService.GetToolTip(fallback) as string == description
+                      && AutomationProperties.GetName(button) == name && ToolTipService.GetToolTip(button) as string == name,
+                    $"Stale image warning: {AutomationProperties.GetName(fallback)}, retry: {AutomationProperties.GetName(button)}.");
+            }
+        }
+        finally
+        {
+            ToolkitLocalization.StringResourceLoader = original;
+        }
+    }
+
+    private sealed class ImageStrings : IStringResourceLoader
+    {
+        public string Caption { get; set; } = "Image missing";
+
+        public string Retry { get; set; } = "Try again";
+
+        public string? GetString(string catalogName, string key) => key switch
+        {
+            "ImageUnavailable" => this.Caption,
+            "RecoveryRetry" => this.Retry,
+            _ => null,
+        };
     }
 
     private async Task ViewerImageBadge()
