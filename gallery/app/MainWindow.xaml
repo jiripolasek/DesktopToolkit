@@ -39,18 +39,6 @@
             Height="48"
             Background="Transparent"
             Loaded="OnTitleBarLoaded">
-            <Grid.Resources>
-                <Style
-                    x:Key="TitleBarButtonStyle"
-                    BasedOn="{StaticResource SubtleButtonStyle}"
-                    TargetType="Button">
-                    <Setter Property="Width" Value="40" />
-                    <Setter Property="Height" Value="44" />
-                    <Setter Property="Margin" Value="2,0" />
-                    <Setter Property="Padding" Value="0" />
-                    <Setter Property="VerticalAlignment" Value="Center" />
-                </Style>
-            </Grid.Resources>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="TitleBarLeftInset" Width="0" />
                 <ColumnDefinition Width="Auto" />
@@ -63,23 +51,16 @@
                 Grid.Column="1"
                 AutomationProperties.Name="{x:Bind local:GalleryCatalog.Strings.Get('Back'), Mode=OneTime}"
                 Click="OnBackRequested"
-                Style="{StaticResource TitleBarButtonStyle}"
+                Style="{ThemeResource TitleBarBackButtonStyle}"
                 ToolTipService.ToolTip="{x:Bind local:GalleryCatalog.Strings.Get('Back'), Mode=OneTime}"
-                Visibility="Collapsed">
-                <FontIcon
-                    FontSize="16"
-                    Glyph="&#xE72B;"
-                    MirroredWhenRightToLeft="True" />
-            </Button>
+                Visibility="Collapsed" />
             <Button
                 x:Name="TitleBarPaneToggleButton"
                 Grid.Column="2"
                 AutomationProperties.Name="{x:Bind local:GalleryCatalog.Strings.Get('ToggleNavigation'), Mode=OneTime}"
                 Click="OnPaneToggleRequested"
-                Style="{StaticResource TitleBarButtonStyle}"
-                ToolTipService.ToolTip="{x:Bind local:GalleryCatalog.Strings.Get('ToggleNavigation'), Mode=OneTime}">
-                <FontIcon FontSize="16" Glyph="&#xE700;" />
-            </Button>
+                Style="{ThemeResource TitleBarPaneToggleButtonStyle}"
+                ToolTipService.ToolTip="{x:Bind local:GalleryCatalog.Strings.Get('ToggleNavigation'), Mode=OneTime}" />
             <Grid
                 x:Name="TitleBarContentGrid"
                 Grid.Column="3"
