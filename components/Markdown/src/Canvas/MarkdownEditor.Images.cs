@@ -43,7 +43,7 @@ public sealed partial class MarkdownEditor
 
     internal bool IsImageUnavailable(MarkdownImageSource image)
     {
-        return this._images.GetValueOrDefault(image)?.ShowFailure == true;
+        return this.CurrentImage(image)?.ShowFailure == true;
     }
 
     internal string ImageItemStatus(MarkdownImageSource image)
@@ -89,7 +89,7 @@ public sealed partial class MarkdownEditor
 
     private void RetryImage(MarkdownImageSource image)
     {
-        if (this._images.GetValueOrDefault(image) is not { Unavailable: true, Loading: null })
+        if (this.CurrentImage(image) is not { Unavailable: true, Loading: null })
         {
             return;
         }
@@ -118,7 +118,7 @@ public sealed partial class MarkdownEditor
 
                 foreach (var picture in box.Pictures)
                 {
-                    var entry = this._images.GetValueOrDefault(picture.Image);
+                    var entry = this.CurrentImage(picture.Image);
                     var templated = entry?.Bitmap is null && picture.Image.EmojiShortcode is null && this.UseLoadingTemplate(picture.Size);
                     if (entry?.ShowFailure != true && !templated
                         || box.Origin.Y + picture.Top >= bottom || box.Origin.Y + picture.Top + picture.Size.Height <= top

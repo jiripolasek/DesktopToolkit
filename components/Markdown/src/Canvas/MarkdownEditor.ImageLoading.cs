@@ -217,7 +217,7 @@ public sealed partial class MarkdownEditor
             {
                 nearby?.Remove(image);
                 var first = next.TryAdd(image, ImageDemand.Visible);
-                if (this._images.GetValueOrDefault(image) is
+                if (this.CurrentImage(image) is
                     { Resolution: ImageResolution.Reduced or ImageResolution.UpgradeRequested, Bitmap: { } bitmap } thumbnail)
                 {
                     var requested = thumbnail.RequestedPixels;
@@ -238,7 +238,7 @@ public sealed partial class MarkdownEditor
 
                     var desired = vector
                         ? (Width: (int)Math.Ceiling(size.Width * displayScale), Height: (int)Math.Ceiling(size.Height * displayScale))
-                        : this.ImageRequestPixels(image, thumbnail, out _);
+                        : this.ImageRequestPixels(image, thumbnail);
                     if (vector && upgrades?.TryGetValue(thumbnail, out var other) == true)
                     {
                         // One raster must cover all visible occurrences of this vector.
@@ -393,9 +393,8 @@ public sealed partial class MarkdownEditor
     }
 
     private (int Width, int Height) ImageRequestPixels(
-        MarkdownImageSource image, CanvasImage entry, out MarkdownCanvasLayout.ImageSizeOverride? sizeOverride)
+        MarkdownImageSource image, CanvasImage entry, HashSet<MarkdownCanvasLayout.ImageSizeOverride>? overrides = null)
     {
-        sizeOverride = null;
         if (entry.IsLinkIcon)
         {
             return ((int)entry.IconPixels, (int)entry.IconPixels);
@@ -405,7 +404,7 @@ public sealed partial class MarkdownEditor
         var intrinsic = entry.NaturalSize ?? (measure is null ? null : this.ImageMetadata(image)?.OriginalSize);
         return this.IsViewerSurface && image.EmojiShortcode is null && this._layout is { } layout
             ? layout.DesiredImagePixels(image, intrinsic, this._viewerWidthLimit, this.XamlRoot?.RasterizationScale ?? 1,
-                measure is not null, entry.SizeOverride, out sizeOverride)
+                measure is not null, entry.SizeOverrides, overrides)
             : default;
     }
 

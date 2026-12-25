@@ -657,7 +657,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             {
                 foreach (var entry in this._images.Values)
                 {
-                    entry.SizeOverride = null;
+                    entry.SizeOverrides = null;
                 }
             }
 
@@ -1824,15 +1824,27 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
     private Size MeasureImage(MarkdownImageSource image, double width, double thumbnail, MarkdownImagePlacement placement)
     {
-        var entry = this._images.GetValueOrDefault(image);
+        var entry = this.CurrentImage(image);
         var intrinsic = entry?.NaturalSize ?? this.ImageMetadata(image)?.OriginalSize;
         var measure = this.Configuration?.MeasureImage;
-        if (measure is not null && entry is { SizeOverride: { } previous, NaturalSize: { } supplied }
-            && entry.RequestedPixels != default && previous.Size == supplied && previous.Placement == placement && previous.Width != width)
+        if (measure is not null && entry is { SizeOverrides: { } overrides, NaturalSize: { } supplied }
+            && entry.RequestedPixels != default && !overrides.Contains(new(placement, width, supplied)))
         {
             // A thumbnail matching the host size masks a switch to DefaultSize. Recheck the pending layout at the new width.
-            var pending = image.Measure(null, width, thumbnail, placement, measure, recovery: this.Recovery, reservePlaceholder: true);
-            entry.SizeOverride = pending == previous.Size ? previous with { Width = width } : null;
+            foreach (var previous in overrides)
+            {
+                if (previous.Placement == placement && previous.Size == supplied)
+                {
+                    var pending = image.Measure(null, width, thumbnail, placement, measure, recovery: this.Recovery, reservePlaceholder: true);
+                    overrides.Remove(previous);
+                    if (pending == supplied)
+                    {
+                        overrides.Add(previous with { Width = width });
+                    }
+
+                    break;
+                }
+            }
         }
 
         return image.Measure(
@@ -1840,10 +1852,16 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             reservePlaceholder: this.IsViewerSurface);
     }
 
-    internal CanvasBitmap? LoadedImage(MarkdownImageSource image)
+    private CanvasImage? CurrentImage(MarkdownImageSource image)
     {
-        return this._images.GetValueOrDefault(image)?.Bitmap;
+        var entry = this._images.GetValueOrDefault(image);
+        // A queued theme change can still have the previous source cached.
+        return this.IsViewerSurface && image.PictureSources != default && entry?.Address != image.AddressFor(this.ActualTheme)
+            ? null
+            : entry;
     }
+
+    internal CanvasBitmap? LoadedImage(MarkdownImageSource image) => this.CurrentImage(image)?.Bitmap;
 
     internal (CanvasBitmap Bitmap, Size Intrinsic)? LoadedLinkIcon(MarkdownImageSource image)
     {
@@ -1997,6 +2015,8 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             {
                 entry.Bitmap?.Dispose();
                 entry.Bitmap = null;
+                entry.NaturalSize = null;
+                entry.SizeOverrides = null;
             }
 
             if (entry.Unavailable)
@@ -2175,8 +2195,9 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             var provider = configuration?.OpenImageAsync;
             if (canRead && vector is null && provider is not null && (this.IsViewerSurface || entry.IsLinkIcon))
             {
-                requestedPixels = this.ImageRequestPixels(image, entry, out var sizeOverride);
-                entry.SizeOverride = sizeOverride;
+                HashSet<MarkdownCanvasLayout.ImageSizeOverride>? overrides = !entry.IsLinkIcon && configuration?.MeasureImage is not null ? [] : null;
+                requestedPixels = this.ImageRequestPixels(image, entry, overrides);
+                entry.SizeOverrides = overrides is { Count: > 0 } ? overrides : null;
             }
 
             var opened = canRead && vector is null
@@ -2592,7 +2613,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         internal CanvasBitmap? Bitmap;
         internal ImageResolution Resolution;
         internal (int Width, int Height) RequestedPixels;
-        internal MarkdownCanvasLayout.ImageSizeOverride? SizeOverride;
+        internal HashSet<MarkdownCanvasLayout.ImageSizeOverride>? SizeOverrides;
         internal LinkedListNode<CanvasImage>? CacheNode;
         internal long CachedBytes;
         internal bool RetryOnReveal;

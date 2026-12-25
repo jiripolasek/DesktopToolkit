@@ -70,6 +70,86 @@ public partial class App
         }
     }
 
+    private async Task ViewerImageFixedHeight()
+    {
+        foreach (var metadata in new[] { true, false })
+        {
+            var calls = new List<string>();
+            var viewer = new MarkdownViewer
+            {
+                Width = 56,
+                Height = 46,
+                Padding = new(0),
+                Text = "<img src='thumb' height='80'>\n\n![Other](other)",
+                Configuration = new()
+                {
+                    ViewerImageLoading = new() { MaxConcurrentLoads = 1 },
+                    GetImageMetadata = metadata ? _ => new(new Size(1600, 1600)) : null,
+                    OpenImageAsync = async (request, token) =>
+                    {
+                        calls.Add(request.Address);
+                        var side = request.Address == "thumb" ? (uint)Math.Min(request.DesiredPixelWidth, request.DesiredPixelHeight) : 64u;
+                        return await ViewerThumbnailAsync(side, side, token);
+                    },
+                },
+            };
+            this._window.Content = viewer;
+            var reader = await WaitForReader(viewer);
+            var image = ReaderPictures(reader)[0].Image;
+            var scale = viewer.XamlRoot.RasterizationScale;
+            uint? Width() => reader.LoadedImage(image)?.SizeInPixels.Width;
+            string State() => $"Metadata {metadata}, requests {string.Join(", ", calls)}, pixels {Width()}.";
+            await WaitFor(() => Width() == Math.Ceiling(56 * scale), State);
+            viewer.Width = 160;
+            await WaitFor(() => Width() == Math.Ceiling(80 * scale), State);
+            var bitmap = reader.LoadedImage(image);
+            viewer.Width = 280;
+            await WaitFor(() => reader.Layout?.Boxes[0].LayoutWidth == 280, State);
+            await Task.Delay(350);
+            viewer.Height = 300;
+            await WaitFor(() => viewer.GetImageLoadStates().Values.Count(s => s == MarkdownImageLoadState.Ready) == 2, State);
+            Check(calls is ["thumb", "thumb", "other"] && ReferenceEquals(bitmap, reader.LoadedImage(image)), State());
+        }
+    }
+
+    private async Task ViewerImageSharedSizing()
+    {
+        const string standalone = "![Same](p)";
+        const string inline = "Also ![Same](p)";
+        foreach (var first in new[] { standalone, inline })
+        {
+            var requests = new List<(int Width, int Height)>();
+            var viewer = new MarkdownViewer
+            {
+                Width = 400,
+                Height = 280,
+                Padding = new(0),
+                Text = first + "\n\n" + (first == standalone ? inline : standalone),
+                Configuration = new()
+                {
+                    MeasureImage = layout => layout.Placement == MarkdownImagePlacement.Standalone ? new(100, 50) : new(68, 34),
+                    OpenImageAsync = async (request, token) =>
+                    {
+                        requests.Add((request.DesiredPixelWidth, request.DesiredPixelHeight));
+                        var width = requests.Count == 1 ? 100u : (uint)request.DesiredPixelWidth;
+                        return await ViewerThumbnailAsync(width, width / 2, token);
+                    },
+                },
+            };
+            this._window.Content = viewer;
+            var reader = await WaitForReader(viewer);
+            var image = ReaderPictures(reader)[0].Image;
+            int Pixels(int value) => (int)Math.Ceiling(value * viewer.XamlRoot.RasterizationScale);
+            string State() => $"First {first}, requests {string.Join(", ", requests)}.";
+            await WaitFor(() => reader.LoadedImage(image) is not null && ReaderPictures(reader).Length == 2, State);
+            await Task.Delay(350);
+            Check(requests.Count == 1 && requests[0] == (Pixels(100), Pixels(50)), State());
+            viewer.Configuration.MeasureImage = _ => new(160, 80);
+            await WaitFor(() => reader.LoadedImage(image)?.SizeInPixels.Width == Pixels(160), State);
+            Check(requests.Count == 2 && requests[1] == (Pixels(160), Pixels(80)), State());
+        }
+    }
+
     private async Task ViewerImageSmallerUpgrade()
     {
         var widths = new List<int>();

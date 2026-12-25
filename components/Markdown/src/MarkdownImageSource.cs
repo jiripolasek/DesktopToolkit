@@ -176,13 +176,13 @@ public sealed record MarkdownImageSource(string? Url, string Label, string Title
     internal bool HasZeroDimension => this.AuthoredWidth(1) == 0 || Length(this.Height, false) == 0;
 
     // Keep unknown axes unbounded until the provider supplies the aspect ratio.
-    internal Size RequestBounds(double available, double thumbnail, MarkdownImagePlacement placement)
+    internal Size RequestBounds(double available, double thumbnail, MarkdownImagePlacement placement, Size? intrinsic)
     {
         var width = this.AuthoredWidth(available);
         var height = Length(this.Height, false);
-        if (width is not null && height is not null && double.IsFinite(width.Value))
+        if (height is not null && (width is null ? intrinsic is not null : double.IsFinite(width.Value)))
         {
-            return this.Measure(null, available, thumbnail, placement);
+            return this.Measure(intrinsic, available, thumbnail, placement);
         }
 
         if (width is null && height is null && placement != MarkdownImagePlacement.Standalone)

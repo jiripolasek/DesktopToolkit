@@ -487,15 +487,17 @@ public partial class App
         }
     }
 
-    private async Task ViewerImageQueuedTheme()
+    private async Task ViewerImageQueuedTheme(bool fail)
     {
         var pending = new TaskCompletionSource<Stream?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var calls = new List<string>();
+        var loading = (DataTemplate)this.Resources["WaitingForImage"];
         var viewer = new MarkdownViewer
         {
             Width = 340,
             Height = 240,
             RequestedTheme = ElementTheme.Light,
+            RenderResources = new() { ["ImageLoadingTemplate"] = loading },
             Text = "<picture><source media='(prefers-color-scheme: dark)' srcset='dark.png'>"
                    + "<img src='light.png' alt='Cover'></picture>\n\n![Held](held)",
             Configuration = new()
@@ -505,7 +507,12 @@ public partial class App
                 OpenImageAsync = (request, token) =>
                 {
                     calls.Add(request.Address);
-                    return request.Address == "held" ? pending.Task.WaitAsync(token) : Task.FromResult<Stream?>(ImageLogo());
+                    return request.Address switch
+                    {
+                        "held" => pending.Task.WaitAsync(token),
+                        "light.png" when fail => throw new FileNotFoundException(),
+                        _ => Task.FromResult<Stream?>(ImageLogo()),
+                    };
                 },
             },
         };
@@ -516,15 +523,28 @@ public partial class App
         {
             var reader = await WaitForReader(viewer);
             var cover = ReaderPictures(reader)[0].Image;
+            var light = fail ? MarkdownImageLoadState.Failed : MarkdownImageLoadState.Ready;
+            bool LoadingCover() => Visuals<ContentPresenter>(reader).Any(p =>
+                p.ContentTemplate == loading && Equals(p.Content, cover) && p.ActualWidth > 0);
+            bool ShowsLight() => states.GetValueOrDefault(cover) == light && reader.ImageRetryButtons.Any() == fail
+                                 && (reader.LoadedImage(cover) is null) == fail && !LoadingCover();
             string State() => $"{string.Join(", ", calls)}, notified {states.GetValueOrDefault(cover)}, "
-                              + $"actual {viewer.GetImageLoadStates().GetValueOrDefault(cover)}";
-            await WaitFor(() => states.GetValueOrDefault(cover) == MarkdownImageLoadState.Ready
-                                && states.Values.Contains(MarkdownImageLoadState.Loading), State);
+                              + $"status {reader.ImageItemStatus(cover)}, retry {reader.ImageRetryButtons.Any()}, "
+                              + $"bitmap {reader.LoadedImage(cover) is not null}, loading template {LoadingCover()}.";
+            await WaitFor(() => ShowsLight() && states.Values.Contains(MarkdownImageLoadState.Loading), State);
+            var first = reader.LoadedImage(cover);
+            viewer.RequestedTheme = ElementTheme.Dark;
+            await WaitFor(() => states.GetValueOrDefault(cover) == MarkdownImageLoadState.Queued && reader.LoadedImage(cover) is null
+                                && reader.ImageItemStatus(cover) == WinUIResourceStrings.Get("ImageLoading")
+                                && !reader.ImageRetryButtons.Any() && LoadingCover(), State);
+            viewer.RequestedTheme = ElementTheme.Light;
+            await WaitFor(ShowsLight, State);
+            Check(calls is ["light.png", "held"] && ReferenceEquals(first, reader.LoadedImage(cover)), State());
             viewer.RequestedTheme = ElementTheme.Dark;
             await WaitFor(() => states.GetValueOrDefault(cover) == MarkdownImageLoadState.Queued, State);
-            viewer.RequestedTheme = ElementTheme.Light;
-            await WaitFor(() => states.GetValueOrDefault(cover) == MarkdownImageLoadState.Ready, State);
-            Check(calls is ["light.png", "held"], State());
+            pending.SetResult(ImageLogo());
+            await WaitFor(() => states.GetValueOrDefault(cover) == MarkdownImageLoadState.Ready && !LoadingCover(), State);
+            Check(calls is ["light.png", "held", "dark.png"] && !reader.ImageRetryButtons.Any(), State());
         }
         finally
         {

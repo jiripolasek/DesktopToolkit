@@ -68,15 +68,14 @@ internal sealed partial class MarkdownCanvasLayout
 
     internal (int Width, int Height) DesiredImagePixels(
         MarkdownImageSource image, Size? intrinsic, double widthLimit, double displayScale,
-        bool hasMeasure, ImageSizeOverride? previous, out ImageSizeOverride? sizeOverride)
+        bool hasMeasure, HashSet<ImageSizeOverride>? previous, HashSet<ImageSizeOverride>? overrides)
     {
-        sizeOverride = null;
         var maxWidth = 0d;
         var maxHeight = 0d;
         foreach (var (box, width, thumbnail) in this.ImageBoxes(image, widthLimit))
         {
             var placement = box.Part.ImagePlacement;
-            var bounds = image.RequestBounds(width, thumbnail, placement);
+            var bounds = image.RequestBounds(width, thumbnail, placement, intrinsic);
             if (hasMeasure)
             {
                 // Use the host's measured size without invoking it again or realizing an offscreen paragraph.
@@ -86,11 +85,11 @@ internal sealed partial class MarkdownCanvasLayout
                 }
 
                 var current = new ImageSizeOverride(placement, box.LayoutWidth, picture.Size);
-                if (previous == current
+                if (previous?.Contains(current) == true
                     || picture.Size != image.Measure(intrinsic, box.LayoutWidth, thumbnail, placement, reservePlaceholder: true))
                 {
                     bounds = picture.Size;
-                    sizeOverride = current;
+                    overrides?.Add(current);
                 }
             }
 
