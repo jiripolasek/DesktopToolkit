@@ -211,16 +211,22 @@ public sealed partial class MarkdownConfiguration
 {
     internal MarkdownExtensionRegistry? Registry { get; private set; }
 
-    /// <summary>Gets or initializes the block registrations. The list is copied at configuration construction.</summary>
+    /// <summary>Gets or sets the block registrations. The list is copied on assignment.</summary>
     /// <exception cref="ArgumentNullException">The list is null.</exception>
     /// <exception cref="ArgumentException">An entry is null or multiple entries have the same identifier ignoring case.</exception>
     public IReadOnlyList<MarkdownBlockExtension> BlockExtensions
     {
         get => this.Registry?.ConfiguredEntries ?? [];
-        init
+        set
         {
             ArgumentNullException.ThrowIfNull(value);
+            if (this.BlockExtensions.SequenceEqual(value))
+            {
+                return;
+            }
+
             this.Registry = MarkdownExtensionRegistry.Create(value, this.InlineTokens, this.LinkTokenPatterns, this.MathRenderer);
+            this.Changed(nameof(this.BlockExtensions));
         }
     }
 }

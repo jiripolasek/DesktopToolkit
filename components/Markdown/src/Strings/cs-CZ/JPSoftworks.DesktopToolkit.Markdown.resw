@@ -148,6 +148,7 @@
   <data name="CanvasTable" xml:space="preserve"><value>Tabulka</value></data>
   <data name="ImageProperties" xml:space="preserve"><value>Vlastnosti obrázku</value></data>
   <data name="ImageWidth" xml:space="preserve"><value>Šířka (px nebo %)</value></data>
+  <data name="ImageLoading" xml:space="preserve"><value>Na&#x10D;&#xED;t&#xE1;n&#xED; obr&#xE1;zku</value></data>
   <data name="ImageUnavailable" xml:space="preserve"><value>Obrázek není dostupný</value></data>
   <data name="ImageHeight" xml:space="preserve"><value>Výška (px)</value></data>
   <data name="AutoImageDimension" xml:space="preserve"><value>Automaticky</value></data>

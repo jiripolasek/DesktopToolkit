@@ -459,6 +459,18 @@
   <data name="MarkdownViewerExampleDescription" xml:space="preserve">
     <value>Prohlédněte si sekvenční diagram Mermaid nebo přejděte na některý z nadpisů v části Contents.</value>
   </data>
+  <data name="MarkdownEditorImageLoadingExampleTitle" xml:space="preserve">
+    <value>Úpravy při načítání fotografie</value>
+  </data>
+  <data name="MarkdownEditorImageLoadingExampleDescription" xml:space="preserve">
+    <value>Vyberte Restart a během načítání fotografie upravte text pod ní.</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleTitle" xml:space="preserve">
+    <value>Pomalé načítání obrázků</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleDescription" xml:space="preserve">
+    <value>Počkejte, až se načte obrázek jezera, a vyberte View coast. Zapněte Preload images a postup zopakujte. Po změně vzdálenosti vyberte Restart a vymažte tak obrázky z mezipaměti.</value>
+  </data>
   <data name="MarkdownLinkActionsExampleTitle" xml:space="preserve">
     <value>Ikony a akce odkazů</value>
   </data>
@@ -712,7 +724,7 @@
     <value>Čtěte a vybírejte text ve formátu Markdown v nativním dokumentu WinUI.</value>
   </data>
   <data name="MarkdownViewerSearchTerms" xml:space="preserve">
-    <value>čtení odkazy ikony obrázky tabulky seznamy kód diagram strom osnova obsah navigace</value>
+    <value>čtení odkazy ikony obrázky tabulky seznamy kód diagram strom osnova obsah navigace pomalé načítání přednačítání zástupné obrázky pohlednice</value>
   </data>
   <data name="MarkdownViewerApiNotes" xml:space="preserve">
     <value>Sdílejte MarkdownDocumentSnapshot mezi prohlížečem a prvkem TreeView navázaným na vlastnost Outline.</value>

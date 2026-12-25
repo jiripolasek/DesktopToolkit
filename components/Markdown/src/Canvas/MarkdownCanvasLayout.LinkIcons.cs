@@ -401,6 +401,8 @@ internal sealed partial class MarkdownCanvasLayout
         return text.CombineWith(slots, Matrix3x2.Identity, CanvasGeometryCombine.Exclude);
     }
 
+    internal delegate (CanvasBitmap Bitmap, Size Intrinsic)? LinkIconLoader(MarkdownImageSource image, Rect bounds);
+
     private void DrawLinkGlyphs(
         CanvasDrawingSession drawing,
         Box box,
@@ -408,7 +410,7 @@ internal sealed partial class MarkdownCanvasLayout
         double height,
         int selectionStart,
         int selectionEnd,
-        Func<MarkdownImageSource, double, (CanvasBitmap Bitmap, Size Intrinsic)?>? linkIconBitmap,
+        LinkIconLoader? linkIconBitmap,
         (int Start, Color Color)? hoverInk = null)
     {
         var origin = new Vector2(box.Origin.X, box.Origin.Y - scroll);
@@ -443,9 +445,9 @@ internal sealed partial class MarkdownCanvasLayout
         CanvasDrawingSession drawing,
         MarkdownImageSource image,
         Rect bounds,
-        Func<MarkdownImageSource, double, (CanvasBitmap Bitmap, Size Intrinsic)?>? bitmap)
+        LinkIconLoader? bitmap)
     {
-        if (bounds.Width > 0 && bitmap?.Invoke(image, bounds.Width) is { } artwork)
+        if (bounds.Width > 0 && bounds.Height > 0 && bitmap?.Invoke(image, bounds) is { } artwork)
         {
             var fit = MarkdownMedia.FitImage(artwork.Intrinsic, new(bounds.Width, bounds.Height));
             drawing.DrawImage(

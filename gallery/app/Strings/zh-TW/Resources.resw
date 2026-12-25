@@ -459,6 +459,18 @@
   <data name="MarkdownViewerExampleDescription" xml:space="preserve">
     <value>閱讀 Mermaid 循序圖，或在「Contents」中選取標題以跳至對應的章節。</value>
   </data>
+  <data name="MarkdownEditorImageLoadingExampleTitle" xml:space="preserve">
+    <value>在相片載入時編輯</value>
+  </data>
+  <data name="MarkdownEditorImageLoadingExampleDescription" xml:space="preserve">
+    <value>選取 Restart，然後在相片載入時編輯下方的文字。</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleTitle" xml:space="preserve">
+    <value>圖片載入緩慢</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleDescription" xml:space="preserve">
+    <value>等湖景圖片顯示後，選取 View coast。開啟 Preload images，重複上述操作。調整預先載入距離後，選取 Restart 清除圖片快取。</value>
+  </data>
   <data name="MarkdownLinkActionsExampleTitle" xml:space="preserve">
     <value>連結圖示和操作</value>
   </data>
@@ -712,7 +724,7 @@
     <value>在原生 WinUI 文件中閱讀和選取 Markdown 內容。</value>
   </data>
   <data name="MarkdownViewerSearchTerms" xml:space="preserve">
-    <value>MarkdownViewer Markdown README 閱讀器 超連結 連結 圖示 內嵌 標記 人員 徽章 內容功能表 登錄 圖片 表格 清單 程式碼 Mermaid 圖表 循序圖 樹狀檢視 大綱 目錄 導覽</value>
+    <value>MarkdownViewer Markdown README 閱讀器 超連結 連結 圖示 內嵌 標記 人員 徽章 內容功能表 登錄 圖片 表格 清單 程式碼 Mermaid 圖表 循序圖 樹狀檢視 大綱 目錄 導覽 圖片載入 緩慢 預先載入 預留位置 明信片</value>
   </data>
   <data name="MarkdownViewerApiNotes" xml:space="preserve">
     <value>讓檢視器和 TreeView 共用一個 MarkdownDocumentSnapshot，並將 TreeView 繫結到該快照的 Outline。</value>

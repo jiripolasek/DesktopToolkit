@@ -186,8 +186,21 @@ public partial class App
         Check(
             registered.Blocks[0].ExtensionId == "visit" && editor.Document == registered,
             "Equivalent registrations replaced the revision.");
+        editor.Configuration.BlockExtensions = Array.Empty<MarkdownBlockExtension>();
+        Check(editor.Document.Blocks[0].Kind == MarkdownBlockKind.Paragraph, "Removing an extension did not update the editor.");
+        editor.Configuration.BlockExtensions = new[] { visit };
+        Check(editor.Document.Blocks[0].ExtensionId == "visit", "Replacing extensions did not reparse the document.");
+        var textViewer = new MarkdownViewer { Text = "$x$", Configuration = editor.Configuration };
+        var math = new MarkdownMathRenderer();
+        editor.Configuration.MathRenderer = math;
+        Check(textViewer.Document.Registry?.MathRenderer == math && editor.Document.Registry?.MathRenderer == math,
+            "Changing the math renderer did not update the reading dialect.");
+        editor.Configuration.MathRenderer = null;
+        Check(textViewer.Document.Registry?.MathRenderer is null && editor.Document.Blocks[0].ExtensionId == "visit",
+            "Clearing the renderer dropped another extension.");
+        var beforeEmoji = editor.Document;
         editor.Configuration.EmojiProvider = emoji;
-        Check(editor.Document != registered && editor.Document.EmojiProvider == emoji, "Changing the shortcode reader did not reparse.");
+        Check(editor.Document != beforeEmoji && editor.Document.EmojiProvider == emoji, "Changing the shortcode reader did not reparse.");
     }
 
     private async Task PublicRenderContracts()

@@ -128,7 +128,8 @@ public sealed record MarkdownImageSource(string? Url, string Label, string Title
         MarkdownImagePlacement placement = MarkdownImagePlacement.Inline,
         Func<MarkdownImageLayout, Size>? measure = null,
         bool unavailable = false,
-        MarkdownRecoveryLog? recovery = null)
+        MarkdownRecoveryLog? recovery = null,
+        bool reservePlaceholder = false)
     {
         if (this.EmojiShortcode is not null)
         {
@@ -138,7 +139,8 @@ public sealed record MarkdownImageSource(string? Url, string Label, string Title
 
         available = Math.Clamp(available, 1, 32768);
         var standalone = placement == MarkdownImagePlacement.Standalone;
-        var size = unavailable && standalone && this.Width.Length == 0 && this.Height.Length == 0
+        var placeholder = (unavailable || reservePlaceholder) && intrinsic is null;
+        var size = placeholder && standalone && this.Width.Length == 0 && this.Height.Length == 0
             ? new Size(Math.Min(208, available), 48)
             : this.DefaultSize(intrinsic, available, thumbnail, standalone);
         if (measure is null)
@@ -166,16 +168,49 @@ public sealed record MarkdownImageSource(string? Url, string Label, string Title
         return new(requested.Width * fit, requested.Height * fit);
     }
 
+    private const double ThumbnailWidth = 240;
+
+    private double? AuthoredWidth(double available) =>
+        this.WidthPercentage is { } percent ? available * (Math.Min(percent, 100) / 100) : Length(this.Width, false);
+
+    internal bool HasZeroDimension => this.AuthoredWidth(1) == 0 || Length(this.Height, false) == 0;
+
+    // Keep unknown axes unbounded until the provider supplies the aspect ratio.
+    internal Size RequestBounds(double available, double thumbnail, MarkdownImagePlacement placement, Size? intrinsic)
+    {
+        var width = this.AuthoredWidth(available);
+        var height = Length(this.Height, false);
+        if (height is not null && (width is null ? intrinsic is not null : double.IsFinite(width.Value)))
+        {
+            return this.Measure(intrinsic, available, thumbnail, placement);
+        }
+
+        if (width is null && height is null && placement != MarkdownImagePlacement.Standalone)
+        {
+            var maxWidth = Math.Min(ThumbnailWidth, available);
+            if (intrinsic is not { Width: > 0, Height: > 0 } source)
+            {
+                return new(maxWidth, thumbnail);
+            }
+
+            // Fit each occurrence before combining bounds. The source may itself be a thumbnail.
+            var ratio = source.Width / source.Height;
+            return new(Math.Min(maxWidth, thumbnail * ratio), Math.Min(thumbnail, maxWidth / ratio));
+        }
+
+        return new(Math.Min(width ?? available, available), height ?? double.PositiveInfinity);
+    }
+
     private Size DefaultSize(Size? intrinsic, double available, double thumbnail, bool standalone)
     {
-        var w = this.WidthPercentage is { } percent ? available * (Math.Min(percent, 100) / 100) : Length(this.Width, false);
+        var w = this.AuthoredWidth(available);
         var h = Length(this.Height, false);
 
         var natural = intrinsic is { Width: > 0, Height: > 0 } value ? value : new Size(thumbnail, thumbnail);
         var ratio = natural.Width / natural.Height;
         if (w is null && h is null)
         {
-            var maxWidth = standalone ? available : Math.Min(240, available);
+            var maxWidth = standalone ? available : Math.Min(ThumbnailWidth, available);
             var maxHeight = standalone ? 32768 : thumbnail;
             var scale = Math.Min(1, Math.Min(maxHeight / natural.Height, maxWidth / natural.Width));
             return new(natural.Width * scale, natural.Height * scale);

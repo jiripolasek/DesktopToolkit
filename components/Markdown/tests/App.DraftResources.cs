@@ -14,12 +14,14 @@ public partial class App
 {
     private async Task StagedImageSave()
     {
-        var sample = new Samples.MarkdownEditorExample();
+        var sample = new Samples.MarkdownEditorExample { Width = 960 };
         var editor = (MarkdownEditor)sample.FindName("Editor");
         var reader = (MarkdownViewer)sample.FindName("Reader");
         var preview = (Expander)sample.FindName("Preview");
         var status = (TextBlock)sample.FindName("FileStatus");
-        this._window.Content = sample;
+
+        // Keep the preview in view even on a short test desktop.
+        this._window.Content = new Viewbox { Child = sample };
         preview.IsExpanded = true;
         await WaitFor(() => editor.Layout is not null && reader.IsLoaded, () => "The staging sample did not load.");
         var folder = Directory.CreateTempSubdirectory("markdown-staging-");

@@ -148,6 +148,7 @@
   <data name="CanvasTable" xml:space="preserve"><value>Tabela</value></data>
   <data name="ImageProperties" xml:space="preserve"><value>Propriedades da imagem</value></data>
   <data name="ImageWidth" xml:space="preserve"><value>Largura (px ou %)</value></data>
+  <data name="ImageLoading" xml:space="preserve"><value>Carregando imagem</value></data>
   <data name="ImageUnavailable" xml:space="preserve"><value>Imagem indisponível</value></data>
   <data name="ImageHeight" xml:space="preserve"><value>Altura (px)</value></data>
   <data name="AutoImageDimension" xml:space="preserve"><value>Automático</value></data>

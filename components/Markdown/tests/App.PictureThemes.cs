@@ -82,13 +82,16 @@ public partial class App
                    && SizeOf("Cell") is { } cell
                    && cell.Width == (light ? 30 : 20)
                    && ViewerImage("Hero")?.SizeInPixels.Width == (light ? 50 : 288)
-                   && ViewerImage("Cell")?.SizeInPixels.Width == (light ? 288 : 50);
+                   && ViewerImage("Cell")?.SizeInPixels.Width == Math.Min(light ? 288 : 50, Math.Round(cell.Width * viewer.XamlRoot.RasterizationScale));
         }
 
         string State()
         {
             return
-                $"Canvas hero {SizeOf("Hero")}, cell {SizeOf("Cell")}, active light requests {ActiveLightRequests()}/{pending.Count}. Requests: "
+                $"Canvas hero {SizeOf("Hero")}, cell {SizeOf("Cell")}. Viewer: "
+                + string.Join(", ", viewer.GetImageLoadStates().Select(pair =>
+                    $"{pair.Key.Label}={pair.Value} ({ViewerImage(pair.Key.Label)?.SizeInPixels.Width} px)"))
+                + $". Active light requests {ActiveLightRequests()}/{pending.Count}. Requests: "
                 + string.Join(", ", requests.Select(r => $"{r.Image.Label}={r.Address}"));
         }
 

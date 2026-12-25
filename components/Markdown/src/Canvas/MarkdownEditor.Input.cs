@@ -48,7 +48,12 @@ public sealed partial class MarkdownEditor
     private void ConnectInput()
     {
         this.ConnectImageImport();
-        this._input.GotFocus += (_, _) => this.OnSelectionChanged();
+        this._input.GotFocus += (_, _) =>
+        {
+            var revealCaret = !this._restoringImageFocus;
+            this._restoringImageFocus = false;
+            this.OnSelectionChanged(revealCaret);
+        };
         this._input.LostFocus += (_, _) =>
         {
             this._mouseClick = null;
@@ -699,6 +704,18 @@ public sealed partial class MarkdownEditor
             }
 
             var target = MarkdownElementEdit.ForCanvas(MarkdownElementKind.Image, this.Session);
+            if (target.Picture is { } image && this.IsImageUnavailable(image))
+            {
+                Command(
+                    "RecoveryRetry", true, () =>
+                    {
+                        if (StillSelected())
+                        {
+                            this.RetryImage(image);
+                        }
+                    }, icon: Symbol.Refresh);
+            }
+
             if (!this.IsReadOnly)
             {
                 Command(

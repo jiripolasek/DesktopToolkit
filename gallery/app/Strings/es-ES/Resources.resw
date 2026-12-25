@@ -459,6 +459,18 @@
   <data name="MarkdownViewerExampleDescription" xml:space="preserve">
     <value>Consulta el diagrama de secuencia de Mermaid o elige un encabezado en Contents para ir a una sección.</value>
   </data>
+  <data name="MarkdownEditorImageLoadingExampleTitle" xml:space="preserve">
+    <value>Editar mientras se carga una foto</value>
+  </data>
+  <data name="MarkdownEditorImageLoadingExampleDescription" xml:space="preserve">
+    <value>Seleccione Restart y edite el texto debajo de la foto mientras se carga.</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleTitle" xml:space="preserve">
+    <value>Carga lenta de imágenes</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleDescription" xml:space="preserve">
+    <value>Espere a que aparezca el lago y seleccione View coast. Active Preload images y repita los pasos. Tras cambiar la distancia, seleccione Restart para borrar las imágenes de la caché.</value>
+  </data>
   <data name="MarkdownLinkActionsExampleTitle" xml:space="preserve">
     <value>Iconos y acciones de los vínculos</value>
   </data>
@@ -712,7 +724,7 @@
     <value>Lee y selecciona texto Markdown en un documento nativo de WinUI.</value>
   </data>
   <data name="MarkdownViewerSearchTerms" xml:space="preserve">
-    <value>MarkdownViewer markdown readme lector hipervínculos enlaces iconos elementos en línea persona distintivo menú contextual registro imágenes tablas listas código Mermaid diagrama secuencia vista de árbol esquema tabla de contenido navegación</value>
+    <value>MarkdownViewer markdown readme lector hipervínculos enlaces iconos elementos en línea persona distintivo menú contextual registro imágenes tablas listas código Mermaid diagrama secuencia vista de árbol esquema tabla de contenido navegación carga lenta precarga marcadores de posición postales</value>
   </data>
   <data name="MarkdownViewerApiNotes" xml:space="preserve">
     <value>Comparte una instancia de MarkdownDocumentSnapshot entre el visor y un TreeView enlazado a su propiedad Outline.</value>

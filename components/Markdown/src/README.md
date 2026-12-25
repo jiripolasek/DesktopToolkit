@@ -51,11 +51,13 @@ Changing `SvgRenderer` refreshes displayed SVGs in both controls. The Skia rende
 
 Both controls follow their inherited light or dark theme when displaying an HTML `<picture>`. The first supported `<source>` matching `prefers-color-scheme` or applying to both themes supplies the image. Each `srcset` uses its first valid candidate. The nested `<img src>` supplies the fallback and owns the alt text and dimensions. `request.Address` and `request.ResolvedUri` identify the selected asset. `request.Image.Url` preserves the authored `<img src>` across theme changes.
 
-`MeasureImage` receives the authored image, its decoded dimensions when available, the available width, and its default display size. An image alone in a paragraph uses its natural size up to the available width. Images alongside text or inside table cells use thumbnail sizing. Authored width and height take precedence in each case. Use `layout.Placement` to customize sizing for a particular location, such as `MarkdownImagePlacement.TableCell`. Changing the callback updates the layout without fetching the image again. The [Gallery sample](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/samples/Examples/MarkdownToolkitExample.xaml.cs) shows both hooks.
+`MeasureImage` receives the authored image, its original dimensions when available, the available width, and its default display size. An image alone in a paragraph uses its natural size up to the available width. Images alongside text or inside table cells use thumbnail sizing. Authored width and height take precedence in each case. Use `layout.Placement` to customize sizing for a particular location, such as `MarkdownImagePlacement.TableCell`. The viewer can call this callback during decoding and layout. Increasing the display size can cause another request. The [Gallery sample](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/samples/Examples/MarkdownToolkitExample.xaml.cs) shows both hooks.
 
 `HandleLink` can consume an activated link by returning true. Returning false continues with the built-in fragment or URI handling. Handle the viewer's `BlockRendering` event to present a block, such as a fenced diagram, with a native element.
 
 Assign the same `MarkdownConfiguration` to a `MarkdownEditor` and a `MarkdownViewer`. Each control also works with its default GitHub README settings.
+
+**Upgrading from preview.6.** Rebuild any assembly that sets `BlockExtensions`. The accessor changed from `init` to `set` so WinUI can generate the XAML factory. Existing C# object initializers still work. Also review the [new image request limits](#preload-images-in-the-viewer) for custom providers.
 
 ```csharp
 var options = new MarkdownConfiguration
@@ -386,6 +388,186 @@ Set `DocumentUri` to the document URI or a directory URI ending in a slash to re
     Text="{x:Bind ViewModel.Markdown, Mode=OneWay}" />
 ```
 
+### Edit while images load
+
+In builds newer than preview.6, the editor draws a loading indicator inside each image's existing bounds. Select a failed image and press **Shift+F10**, or right-click it, then choose **Retry**. Retrying preserves the source and undo history. If the image changes size during a resize gesture, the editor cancels that gesture. Drag again to resize the loaded image.
+
+To reserve space before the image arrives, provide the original dimensions and opt in on the editor. This keeps the caption in place while you type.
+
+```csharp
+var photo = new MarkdownImageMetadata(new Windows.Foundation.Size(4000, 3000));
+editor.Configuration = new MarkdownConfiguration
+{
+    GetImageMetadata = image => image.Url == "photo.jpg" ? photo : null,
+};
+editor.UseImageMetadataForLayout = true;
+```
+
+The default is false, even when a viewer shares this configuration. Once the image loads, the editor uses its actual dimensions. Authored sizes and `MeasureImage` still apply. The editor requests originals for document images and ignores viewer preload, timeout and bitmap limits.
+
+Try **Markdown editor > Editing while a photo loads** in the Gallery. Choose **Restart**, then click the text below the photo and type while it loads. Compare **Reserve photo space** on and off. Turn on **Fail first request** to try **Retry**.
+
+### Preload images in the viewer
+
+Image placeholders and preloading require a build newer than preview.6. While a document image loads, `MarkdownViewer` shows three dots. Larger placeholders also show a localized loading label and the alternative text. An unsized image in its own paragraph initially occupies up to 208 by 48 DIPs. Supply both dimensions in an HTML `img` tag or return a size from `MeasureImage` to reserve the final space. A failed request shows a warning icon and, where space allows, an **Image unavailable** message. Screen readers can query the image's status separately from its alternative text.
+
+By default the viewer requests images as they enter the viewport. A measured image with zero width or height waits until it has a positive display size. If your `MeasureImage` callback needs the image dimensions, return `layout.DefaultSize` while they are unknown. Link icons load when their own bounds enter the visible area.
+
+For image-heavy documents, enable preloading on the viewer.
+
+```xml
+<controls:MarkdownViewer
+    Height="420"
+    IsImagePreloadingEnabled="True"
+    ImagePreloadDistance="1.5"
+    Text="{x:Bind ViewModel.Markdown}" />
+```
+
+`ImagePreloadDistance` is the number of viewport heights to look above and below the visible area. It defaults to 2 and accepts finite, nonnegative values. In this example a 420-DIP viewport gives the viewer 630 DIPs of extra range on each side. When the document scrolls with a parent page, the viewer uses the parent viewport height even if only a few lines are visible. A fully hidden viewer makes no requests. Zero or `IsImagePreloadingEnabled="False"` disables preloading.
+
+The viewer prioritizes visible images, then preloads up to two nearby images at a time. It favors images ahead of the current scroll direction, nearest first, and can still use spare slots behind you. A completed preload frees a slot when the bitmap fits in the offscreen limit or comes into view. Images already viewed and failed requests do not occupy preload slots. For paragraphs outside the measured layout, the whole estimated paragraph must fit in the preload range. Preloading can call `ResolveResource` and `OpenImageAsync` or start network access before you scroll. Link icons, emoji artwork and the editor do not preload.
+
+Changing the viewport or preload range cancels obsolete requests. An image that was visible can finish loading up to one viewport away if no other request needs its slot. A preload that comes into view continues without a second request. If a preload failed because of a temporary connection error or timeout, the viewer retries once on reveal. Use the retry button on a warning to reload that image, or choose **Retry** from its context menu. A small inline warning acts as the retry button unless the image is linked. Selecting a linked badge follows its link. `RefreshRendering()` clears all failures so images can retry when they are visible or within preload range. Every attempt follows the same image policy and concurrency limit.
+
+**Upgrading from preview.6 or earlier.** The new limits also apply to existing `OpenImageAsync` providers, even when preloading is off. Requests now time out after 30 seconds, including time spent waiting for user consent. Increase `ViewerImageLoading.Timeout` or set it to `System.Threading.Timeout.InfiniteTimeSpan` in C# to disable the viewer timeout. Scrolling away can cancel a request, and the viewer may request an evicted image again. Honor the cancellation token and return a fresh stream on each call.
+
+In builds newer than preview.6, declare the configuration in XAML or set it in code. This example lets a provider take up to 90 seconds to fetch and decode an image.
+
+```xml
+<controls:MarkdownViewer Text="{x:Bind ViewModel.Markdown}">
+    <controls:MarkdownViewer.Configuration>
+        <controls:MarkdownConfiguration>
+            <controls:MarkdownConfiguration.ViewerImageLoading>
+                <controls:MarkdownImageLoadingOptions
+                    OffscreenBitmapLimitInBytes="67108864"
+                    MaxConcurrentLoads="2"
+                    Timeout="00:01:30" />
+            </controls:MarkdownConfiguration.ViewerImageLoading>
+        </controls:MarkdownConfiguration>
+    </controls:MarkdownViewer.Configuration>
+</controls:MarkdownViewer>
+```
+
+The following C# example shows the defaults. `ViewerImageLoading` applies to document images in `MarkdownViewer`. It has no effect on the editor or link icons. Each configuration starts with its own options. Assign a new `MarkdownImageLoadingOptions` to restore the defaults. Change options on the UI thread.
+
+```csharp
+viewer.Configuration = new MarkdownConfiguration
+{
+    ViewerImageLoading = new()
+    {
+        MaxConcurrentLoads = 4,
+        Timeout = TimeSpan.FromSeconds(30),
+        OffscreenBitmapLimitInBytes = 64 * 1024 * 1024,
+    },
+};
+```
+
+The timeout starts when a request leaves the queue and covers fetching and decoding. Finite values range from 1 to 2,147,483,647 milliseconds. A running request keeps its original timeout. `MaxConcurrentLoads` must be at least one and includes preloads. Lowering it lets active visible requests finish.
+
+Return promptly from `OpenImageAsync` and honor its cancellation token. On timeout, the viewer frees the slot and ignores late results. A provider that blocks synchronously or ignores cancellation can continue to consume resources.
+
+`OffscreenBitmapLimitInBytes` limits decoded memory **per viewer**, even when viewers share a configuration. It accepts 0 through 2,147,483,647 bytes and counts four bytes per decoded pixel. Visible images and up to two preloads are outside this limit.
+
+For raster thumbnails the viewer asks Windows to decode at the display size, accounting for screen scale. A 4000 by 3000 photo displayed at 96 by 72 DIPs on a 100% display needs 27,648 bytes of bitmap pixels instead of 48 MB. Local downsampling leaves the download size unchanged. Temporary memory during decoding depends on the image format.
+
+The viewer can also use an authored size, `MeasureImage`, or a fixed `Width`, `MaxWidth` or `MaxContentWidth` to limit decoding. A resizable column with a maximum keeps enough pixels for that maximum. An unconstrained standalone photo keeps its full resolution. Equal image sources share a bitmap sized for their largest use, even when `MeasureImage` gives inline and standalone images different sizes. For an `img` with only a height, widening the column stops triggering requests once the image fits at that height.
+
+Prefer a stable `MaxContentWidth` when you know the widest column. If you change the limit continuously, layout still updates on every change. The viewer keeps drawing the existing bitmap and waits for the requested size to stay steady for 200 ms before fetching more detail. Shrinking back to a size the bitmap covers drops the pending upgrade. First loads and preloads start without this delay. If an upgrade fails, `RefreshRendering()` allows another attempt.
+
+With a limit of zero, the viewer can still hold two preloads. It waits for a slot before fetching more. With a larger limit, completed preloads share the available space with previously viewed images. The viewer evicts the least recently used history first and keeps the image dimensions to avoid shifting the document.
+
+Handle `ImageLoadStatesChanged` on the UI thread and call `viewer.GetImageLoadStates()` for a new snapshot. One notification can cover several changes. Equal `MarkdownImageSource` values share an entry. Unrequested images and requests canceled before their first result are absent, so `snapshot.GetValueOrDefault(image)` returns `NotRequested`. The other states are `Queued`, `Loading`, `Ready`, `Failed`, `TimedOut` and `Evicted`.
+
+When a theme change selects a different `picture` source, the viewer shows a loading placeholder while the new source is queued. Switching back before that request starts restores the previous image or warning.
+
+Try **Markdown viewer > Slow image loading** in the Gallery. Turn on **Preload images**, set **Preload distance** to 1 and choose **Restart**. Wait for the lake, then choose **View coast**. Repeat at 2 and 4 to see which pictures are ready before you scroll. The status area shows the last pixel size requested by the viewer. The [sample provider](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/samples/Examples/MarkdownImageLoadingExample.xaml.cs) simulates a delay of 1, 3 or 6 seconds per image using local SVGs. Select **Loading and failed** to compare the two states side by side. Select **Coast fails once** or **Coast stalls** to try recovery. Use **60 postcards** to compare request counts with **Offscreen bitmaps** set to **0 MiB** and **64 MiB**.
+
+Choose **Resize a photo** to compare width changes with requests for a bundled JPEG. Drag **Maximum photo width** to the right, pause, then drag back. Choose **Restart** to load the photo at the current width and reset the counters.
+
+### Reserve space and control preloading
+
+Use `MarkdownConfiguration.GetImageMetadata` for dimensions the app already knows. The viewer can reserve the right aspect ratio before a request starts, including while the image is queued. Supply the original pixel dimensions after orientation. Authored width and height and `MeasureImage` still control the displayed size.
+
+```csharp
+var photo = new MarkdownImageMetadata(new Windows.Foundation.Size(4000, 3000));
+var visibleOnly = new MarkdownImageMetadata(canPreload: false);
+viewer.Configuration = new MarkdownConfiguration
+{
+    GetImageMetadata = image => image.Url switch
+    {
+        "photo.jpg" => photo,
+        "private.jpg" => visibleOnly,
+        _ => null,
+    },
+};
+```
+
+This lookup runs synchronously on the UI thread, including during layout. Use in-memory data and return `null` for the defaults. If the original dimensions arrive with a server thumbnail, update your lookup before returning the stream from `OpenImageAsync`. The viewer checks again when decoding it. A known small original needs no higher-resolution request.
+
+`request.IsPreload` tells `OpenImageAsync` why a request started. It stays true if the image scrolls into view while loading. For images that require consent, set `canPreload: false` to skip speculative requests. Returning `null` from `OpenImageAsync` still delegates to the built-in loader. Always authorize access when opening the image.
+
+In **Slow image loading**, try **Photo placeholder** and toggle **Reserve photo space** to compare caption movement. In **Slow connection**, enable **Preload images** and toggle **Load coast only when visible**.
+
+### Request smaller images from a server
+
+`OpenImageAsync` receives optional `DesiredPixelWidth` and `DesiredPixelHeight` hints for viewer images, including preloads, and for link icons. The values already include display scale. A 96 by 72 DIP thumbnail on a 200% display requests 192 by 144 pixels. A photo in a 320 DIP column can request 640 by 0 pixels when only the width is known.
+
+Zero leaves that axis unconstrained. When both values are zero, return the original, as for editing and copying. If your server supports resizing, fit the image within the bounds and preserve its aspect ratio. You can always return the original. The built-in loader leaves URLs unchanged.
+
+In the viewer, `MeasureImage` sees the original size from `GetImageMetadata` when available. Otherwise it sees the dimensions of the supplied file. A larger display size can trigger a new request. The viewer cancels the upgrade if the current bitmap fits again and keeps it if the provider returns a smaller variant. For an SVG, the viewer can render the retained vector at the larger size without reopening the stream.
+
+### Cache downloads in the app
+
+An evicted image can be requested again when it becomes visible or reenters the preload range. The built-in loader can download it again. The viewer keeps decoded bitmaps in memory and does not save downloaded files.
+
+Here the app owns `imageCache`. Both methods validate the target, check access for the current account and return cached or freshly downloaded bytes. Include the size in cache keys for resized variants. `MarkdownImageRequest` equality includes the dimensions and `IsPreload`. To share the same bytes across visible and preload requests, key the cache by the authorized resource and size.
+
+```csharp
+viewer.Configuration = new MarkdownConfiguration
+{
+    OpenImageAsync = async (request, token) =>
+    {
+        var size = (request.DesiredPixelWidth, request.DesiredPixelHeight);
+        var bytes = size == default
+            ? await imageCache.GetOriginalAsync(request, token)
+            : await imageCache.GetThumbnailAsync(request, size, token);
+        return new MemoryStream(bytes, writable: false);
+    },
+};
+```
+
+Return a fresh readable stream on each call. The control disposes it. Returning `null` delegates to the built-in loader. To reject a request, throw an exception such as `UnauthorizedAccessException`.
+
+### Customize image placeholders
+
+Set either template in `MarkdownViewer.RenderResources` or share it through `MarkdownConfiguration.Theme`. Both receive the authored `MarkdownImageSource`. The viewer keeps control of loading, sizing, accessible status and retry.
+
+```xml
+<controls:MarkdownViewer Text="{x:Bind ViewModel.Markdown}">
+    <controls:MarkdownViewer.RenderResources>
+        <ResourceDictionary>
+            <DataTemplate x:Key="ImageLoadingTemplate" x:DataType="controls:MarkdownImageSource">
+                <Border Background="{ThemeResource LayerFillColorDefaultBrush}" Padding="8,0">
+                    <TextBlock VerticalAlignment="Center" Text="{x:Bind Label}" TextTrimming="CharacterEllipsis" />
+                </Border>
+            </DataTemplate>
+            <DataTemplate x:Key="ImageFailedTemplate" x:DataType="controls:MarkdownImageSource">
+                <Border Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}" Padding="8,0,36,0">
+                    <TextBlock VerticalAlignment="Center" Text="Could not load image" TextTrimming="CharacterEllipsis" />
+                </Border>
+            </DataTemplate>
+            <Style x:Key="ImageRetryButtonStyle" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+            </Style>
+        </ResourceDictionary>
+    </controls:MarkdownViewer.RenderResources>
+</controls:MarkdownViewer>
+```
+
+The viewer looks in `RenderResources` before `Configuration.Theme`. Use a `DataTemplate` for each message and a `Style` targeting `Button` for the retry action. Call `RefreshRendering()` after editing a resource dictionary in place.
+
+Use noninteractive content that fits the reserved image size. Leave 36 DIPs at the trailing edge of the failure template for the viewer's retry button. The loading template covers queued and loading images. The failure template covers errors and timeouts. Templates require at least 96 DIPs of width and 20 DIPs of height. Smaller images keep compact indicators. Omit a key to keep its default. In **Slow image loading**, choose **Loading and failed** and switch **Placeholders** to **Custom** to try these overrides.
+
 ## Customize the viewer
 
 The viewer and editor use GitHub styling by default. To use WinUI spacing, heading sizes, accent links and neutral code backgrounds, assign `FluentMarkdownResources` to either control. This preset requires a build newer than preview.6.
@@ -431,6 +613,7 @@ Use the normal WinUI `FontFamily`, `FontSize`, `Foreground`, `Background`, and `
 | Element | Resource keys |
 | --- | --- |
 | Inline images | `InlineImageMaxSize`, `TableImageMaxSize` (34 and 20 DIPs by default) |
+| [Viewer image placeholders](#customize-image-placeholders) | `ImageLoadingTemplate`, `ImageFailedTemplate`, `ImageRetryButtonStyle` |
 | Body | `BodyForeground`, `BodyFontSize`, `BoldFontWeight`, `ParagraphSpacing`, `BodyLineHeight`, `LineSpacingScale` (a 0.5 to 4 multiplier for prose line height) |
 | Lists | `ListIndent`, `ListItemSpacing`, `ListBulletIndent`, `ListBulletSpacing`, `ListBulletSymbol`, `ListBulletForeground` |
 | List levels starting at 1 | `List1BulletSymbol`, `List1BulletForeground` (replace `1` with the nesting level) |
@@ -721,7 +904,7 @@ configuration.TokenInvoked += (_, args) =>
 
 ## Register custom blocks
 
-Set `BlockExtensions` when constructing a `MarkdownConfiguration`. The controls can share this configuration. A snapshot also carries the registrations into a viewer that receives it through `Document`. For a standalone snapshot use `MarkdownDocumentSnapshot.Parse(text, configuration)`.
+Assign `BlockExtensions` on a `MarkdownConfiguration` shared by the controls. In builds newer than preview.6, replacing the list reparses text-backed documents. A snapshot also carries the registrations into a viewer that receives it through `Document`. For a standalone snapshot use `MarkdownDocumentSnapshot.Parse(text, configuration)`.
 
 ```csharp
 var configuration = new MarkdownConfiguration

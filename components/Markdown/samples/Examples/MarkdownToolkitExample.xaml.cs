@@ -45,7 +45,13 @@ public sealed partial class MarkdownToolkitExample : Page
             this.LinkTarget.Visibility = Visibility.Visible;
             return true;
         };
-        this._viewer = new() { Configuration = this._configuration, DocumentUri = DocumentUri, Text = ReadSample() };
+        this._viewer = new()
+        {
+            Configuration = this._configuration,
+            DocumentUri = DocumentUri,
+            IsImagePreloadingEnabled = true,
+            Text = ReadSample(),
+        };
         this.Surface.Content = this._viewer;
         this.SetSections(this._viewer.Document);
     }

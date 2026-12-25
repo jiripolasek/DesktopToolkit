@@ -459,6 +459,18 @@
   <data name="MarkdownViewerExampleDescription" xml:space="preserve">
     <value>Read the Mermaid sequence diagram or choose a heading in Contents to jump to a section.</value>
   </data>
+  <data name="MarkdownEditorImageLoadingExampleTitle" xml:space="preserve">
+    <value>Editing while a photo loads</value>
+  </data>
+  <data name="MarkdownEditorImageLoadingExampleDescription" xml:space="preserve">
+    <value>Choose Restart, then edit the text below the photo while it loads.</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleTitle" xml:space="preserve">
+    <value>Slow image loading</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleDescription" xml:space="preserve">
+    <value>Wait for the lake, then choose View coast. Turn on Preload images and repeat. After changing the distance, choose Restart to clear cached pictures.</value>
+  </data>
   <data name="MarkdownLinkActionsExampleTitle" xml:space="preserve">
     <value>Link icons and actions</value>
   </data>
@@ -712,7 +724,7 @@
     <value>Read and select Markdown in a native WinUI document.</value>
   </data>
   <data name="MarkdownViewerSearchTerms" xml:space="preserve">
-    <value>MarkdownViewer markdown readme reader hyperlinks link icons inline tokens person badge context menu registry images tables lists code Mermaid diagram sequence tree view outline table of contents navigation</value>
+    <value>MarkdownViewer markdown readme reader hyperlinks link icons inline tokens person badge context menu registry images tables lists code Mermaid diagram sequence tree view outline table of contents navigation slow image loading preloading placeholders postcards preload distance slider IsImagePreloadingEnabled ImagePreloadDistance OpenImageAsync</value>
   </data>
   <data name="MarkdownViewerApiNotes" xml:space="preserve">
     <value>Share a MarkdownDocumentSnapshot between the viewer and a TreeView bound to its Outline.</value>

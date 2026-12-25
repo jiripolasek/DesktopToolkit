@@ -15,6 +15,7 @@ public sealed partial class MarkdownEditor
 
     private Action<BringIntoViewOptions, bool>? _viewerScrollHost;
     private bool _viewerVisibleInParent;
+    private double _viewerParentHeight;
 
     /// <summary>Gets the block at the top of the viewport and how far it is scrolled past.</summary>
     public MarkdownScrollAnchor ScrollAnchor
@@ -144,6 +145,7 @@ public sealed partial class MarkdownEditor
             this._extent.BringIntoViewRequested -= this.ForwardViewerBringIntoView;
             this._scroll.ClearValue(ScrollViewer.VerticalScrollModeProperty);
             this._viewerVisibleInParent = false;
+            this._viewerParentHeight = 0;
         }
         else
         {
@@ -152,20 +154,22 @@ public sealed partial class MarkdownEditor
         }
     }
 
-    internal void SyncViewerScrollOffset(double offset, bool visible)
+    internal void SyncViewerScrollOffset(double offset, bool visible, double parentHeight)
     {
-        var visibilityChanged = this._viewerVisibleInParent != visible;
+        var viewportChanged = this._viewerVisibleInParent != visible || this._viewerParentHeight != parentHeight;
+        this._viewerParentHeight = parentHeight;
         this._viewerVisibleInParent = visible;
         if (Math.Abs(offset - this.ScrollOffset) >= .5)
         {
             this._scroll.ChangeView(null, offset, null, true);
         }
 
-        if (this._viewerScrollHost is not null && !this._viewerVisibleInParent && this._linkIconImages.Count > 0)
+        if (this._viewerScrollHost is not null && !this._viewerVisibleInParent)
         {
             this.ClearLinkIconImages();
+            this.CancelViewerImages();
         }
-        else if (visibilityChanged)
+        else if (viewportChanged)
         {
             this._canvas?.Invalidate();
         }

@@ -459,6 +459,18 @@
   <data name="MarkdownViewerExampleDescription" xml:space="preserve">
     <value>Consulta il diagramma di sequenza Mermaid o scegli un titolo in Contents per passare a una sezione.</value>
   </data>
+  <data name="MarkdownEditorImageLoadingExampleTitle" xml:space="preserve">
+    <value>Modifiche durante il caricamento di una foto</value>
+  </data>
+  <data name="MarkdownEditorImageLoadingExampleDescription" xml:space="preserve">
+    <value>Seleziona Restart e modifica il testo sotto la foto mentre viene caricata.</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleTitle" xml:space="preserve">
+    <value>Caricamento lento delle immagini</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleDescription" xml:space="preserve">
+    <value>Attendi che appaia il lago, quindi seleziona View coast. Attiva Preload images e ripeti la prova. Dopo aver modificato la distanza, seleziona Restart per svuotare la cache delle immagini.</value>
+  </data>
   <data name="MarkdownLinkActionsExampleTitle" xml:space="preserve">
     <value>Icone e azioni dei collegamenti</value>
   </data>
@@ -712,7 +724,7 @@
     <value>Leggi e seleziona testo Markdown in un documento nativo di WinUI.</value>
   </data>
   <data name="MarkdownViewerSearchTerms" xml:space="preserve">
-    <value>MarkdownViewer markdown readme lettore collegamenti ipertestuali icone elementi in linea persona distintivo menu di scelta rapida registro immagini tabelle elenchi codice Mermaid diagramma sequenza vista albero struttura sommario navigazione</value>
+    <value>MarkdownViewer markdown readme lettore collegamenti ipertestuali icone elementi in linea persona distintivo menu di scelta rapida registro immagini tabelle elenchi codice Mermaid diagramma sequenza vista albero struttura sommario navigazione caricamento lento precaricamento segnaposto cartoline</value>
   </data>
   <data name="MarkdownViewerApiNotes" xml:space="preserve">
     <value>Condividi un oggetto MarkdownDocumentSnapshot tra il visualizzatore e un controllo TreeView associato alla sua proprietà Outline.</value>
