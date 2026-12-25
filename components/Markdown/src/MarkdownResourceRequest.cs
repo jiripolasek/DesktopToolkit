@@ -102,6 +102,32 @@ public readonly record struct MarkdownLinkIconPattern(string Pattern, MarkdownLi
     }
 }
 
+/// <summary>Describes an image for layout and viewer preloading.</summary>
+public sealed class MarkdownImageMetadata
+{
+    /// <summary>Creates a description for layout and preloading.</summary>
+    /// <param name="originalSize">The original dimensions in pixels after orientation, or null if unknown.</param>
+    /// <param name="canPreload">Whether the viewer may open the image before it is visible.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A supplied dimension is not positive and finite.</exception>
+    public MarkdownImageMetadata(Size? originalSize = null, bool canPreload = true)
+    {
+        if (originalSize is { } size
+            && (!double.IsFinite(size.Width) || !double.IsFinite(size.Height) || size.Width <= 0 || size.Height <= 0))
+        {
+            throw new ArgumentOutOfRangeException(nameof(originalSize));
+        }
+
+        this.OriginalSize = originalSize;
+        this.CanPreload = canPreload;
+    }
+
+    /// <summary>Gets the original dimensions in pixels, even when the provider supplies a thumbnail.</summary>
+    public Size? OriginalSize { get; }
+
+    /// <summary>Gets whether the viewer may preload this image. The default is true.</summary>
+    public bool CanPreload { get; }
+}
+
 /// <summary>Describes an authored raster or SVG image before its bytes are loaded.</summary>
 /// <param name="Image">The image, including its HTML attributes.</param>
 /// <param name="Address">The selected picture source or image address before URI resolution.</param>
@@ -113,7 +139,18 @@ public readonly record struct MarkdownImageRequest(
     string Address,
     Uri? DocumentUri,
     Uri? ResolvedUri,
-    Guid? ResourceOwnerId = null);
+    Guid? ResourceOwnerId = null)
+{
+    /// <summary>Gets whether the viewer started this request for an offscreen image.</summary>
+    /// <remarks>The value stays the same if the image becomes visible while the request is running.</remarks>
+    public bool IsPreload { get; internal init; }
+
+    /// <summary>Gets the desired width in physical pixels, or zero for no width constraint.</summary>
+    public int DesiredPixelWidth { get; internal init; }
+
+    /// <summary>Gets the desired height in physical pixels, or zero for no height constraint.</summary>
+    public int DesiredPixelHeight { get; internal init; }
+}
 
 /// <summary>Supplies an image file or clipboard bitmap to the host for import.</summary>
 /// <param name="Content">Encoded image data, readable until the callback returns. Clipboard bitmaps are PNG.</param>
@@ -145,7 +182,7 @@ public enum MarkdownImagePlacement
 
 /// <summary>Describes one image layout pass in the viewer or canvas editor.</summary>
 /// <param name="Image">The authored image, including any width and height.</param>
-/// <param name="IntrinsicSize">The decoded dimensions, when available.</param>
+/// <param name="IntrinsicSize">The reported original size, or the supplied image dimensions before local downsampling when known.</param>
 /// <param name="AvailableWidth">The available document or cell width in device-independent pixels.</param>
 /// <param name="Placement">The image's placement within the document.</param>
 /// <param name="DefaultSize">The dimensions the built-in layout would use.</param>

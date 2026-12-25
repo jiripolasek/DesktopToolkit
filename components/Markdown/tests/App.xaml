@@ -8,6 +8,15 @@
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources />
             </ResourceDictionary.MergedDictionaries>
+            <!-- Compile the generated WinUI setters for both configuration types. -->
+            <controls:MarkdownConfiguration x:Key="ImageConfiguration">
+                <controls:MarkdownConfiguration.ViewerImageLoading>
+                    <controls:MarkdownImageLoadingOptions
+                        OffscreenBitmapLimitInBytes="8192"
+                        MaxConcurrentLoads="1"
+                        Timeout="00:00:12" />
+                </controls:MarkdownConfiguration.ViewerImageLoading>
+            </controls:MarkdownConfiguration>
             <ControlTemplate x:Key="DocumentOnlyTemplate" TargetType="controls:MarkdownEditor">
                 <Border>
                     <ContentPresenter

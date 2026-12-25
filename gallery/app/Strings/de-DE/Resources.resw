@@ -459,6 +459,18 @@
   <data name="MarkdownViewerExampleDescription" xml:space="preserve">
     <value>Sehen Sie sich das Mermaid-Sequenzdiagramm an oder wählen Sie unter „Contents“ eine Überschrift aus, um zum Abschnitt zu springen.</value>
   </data>
+  <data name="MarkdownEditorImageLoadingExampleTitle" xml:space="preserve">
+    <value>Bearbeiten während des Ladens eines Fotos</value>
+  </data>
+  <data name="MarkdownEditorImageLoadingExampleDescription" xml:space="preserve">
+    <value>Wählen Sie Restart und bearbeiten Sie den Text unter dem Foto, während es geladen wird.</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleTitle" xml:space="preserve">
+    <value>Langsames Laden von Bildern</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleDescription" xml:space="preserve">
+    <value>Warten Sie, bis der See zu sehen ist, und wählen Sie View coast. Aktivieren Sie Preload images und wiederholen Sie den Vorgang. Wählen Sie nach einer Änderung der Entfernung Restart, um den Bildcache zu leeren.</value>
+  </data>
   <data name="MarkdownLinkActionsExampleTitle" xml:space="preserve">
     <value>Linksymbole und Aktionen</value>
   </data>
@@ -712,7 +724,7 @@
     <value>Lesen und markieren Sie Markdown in einem nativen WinUI-Dokument.</value>
   </data>
   <data name="MarkdownViewerSearchTerms" xml:space="preserve">
-    <value>MarkdownViewer Markdown README Leser Hyperlinks Linksymbole Inlinetoken Personenkennzeichen Kontextmenü Registrierung Bilder Tabellen Listen Code Mermaid Diagramm Sequenz Baumansicht Gliederung Inhaltsverzeichnis Navigation</value>
+    <value>MarkdownViewer Markdown README Leser Hyperlinks Linksymbole Inlinetoken Personenkennzeichen Kontextmenü Registrierung Bilder Tabellen Listen Code Mermaid Diagramm Sequenz Baumansicht Gliederung Inhaltsverzeichnis Navigation langsames Laden Vorladen Platzhalter Postkarten</value>
   </data>
   <data name="MarkdownViewerApiNotes" xml:space="preserve">
     <value>Verwenden Sie denselben MarkdownDocumentSnapshot für den Viewer und eine an dessen Outline gebundene TreeView.</value>

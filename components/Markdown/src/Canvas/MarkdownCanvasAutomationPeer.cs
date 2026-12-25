@@ -439,7 +439,7 @@ internal sealed partial class MarkdownCanvasAutomationPeer(MarkdownEditor editor
             }
         }
 
-        foreach (var button in editor.AlertTypeButtons.Concat(editor.DisclosureButtons))
+        foreach (var button in editor.AlertTypeButtons.Concat(editor.DisclosureButtons).Concat(editor.ImageRetryButtons))
         {
             if (CreatePeerForElement(button) is { } peer)
             {
@@ -647,8 +647,7 @@ internal sealed partial class MarkdownCanvasAutomationPeer(MarkdownEditor editor
 
         protected override string GetItemStatusCore()
         {
-            return root.OnUI(() =>
-                image is not null && root.Editor.IsImageUnavailable(image) ? WinUIResourceStrings.Get("ImageUnavailable") : "");
+            return root.OnUI(() => image is null ? string.Empty : root.Editor.ImageItemStatus(image));
         }
 
         protected override bool IsContentElementCore()

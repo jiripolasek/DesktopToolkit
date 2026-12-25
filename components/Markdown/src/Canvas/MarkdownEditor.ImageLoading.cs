@@ -1,0 +1,545 @@
+// ------------------------------------------------------------
+// Copyright (c) Jiri Polasek. All rights reserved.
+// ------------------------------------------------------------
+
+using Microsoft.Graphics.Canvas;
+using Microsoft.UI.Dispatching;
+
+namespace JPSoftworks.DesktopToolkit.Controls;
+
+public sealed partial class MarkdownEditor
+{
+    private const int MaxImagePreloads = 2;
+    private const int ImageUpgradeDelayMs = 200;
+    private DispatcherQueueTimer? _imageUpgradeTimer;
+    private Dictionary<CanvasImage, ImageUpgrade>? _imageUpgrades;
+    private readonly LinkedList<CanvasImage> _cachedImages = new();
+    private Dictionary<MarkdownImageSource, ImageDemand> _viewerImages = [];
+    private Dictionary<MarkdownImageSource, double>? _previousPreloadRange;
+    private long _cachedImageBytes;
+    private double _imagePreloadDistance;
+    private (double Top, int Direction) _imageScroll;
+    private bool _viewerImagesQueued;
+    private (int Revision, double Top, double Height, double PreloadMargin)? _viewerImageWindow;
+
+    internal Action? ViewerImageStatesChanged { get; set; }
+
+    private MarkdownImageLoadingOptions ViewerImageLoading => this.Configuration?.ViewerImageLoading ?? MarkdownImageLoadingOptions.Default;
+
+    internal IReadOnlyDictionary<MarkdownImageSource, MarkdownImageLoadState> GetImageLoadStates()
+    {
+        var states = new Dictionary<MarkdownImageSource, MarkdownImageLoadState>();
+        foreach (var (image, entry) in this._images)
+        {
+            states[image] = entry switch
+            {
+                { Loading: not null } => MarkdownImageLoadState.Loading,
+                { Bitmap: not null } => MarkdownImageLoadState.Ready,
+                { TimedOut: true } => MarkdownImageLoadState.TimedOut,
+                { Unavailable: true } => MarkdownImageLoadState.Failed,
+                _ => MarkdownImageLoadState.Evicted,
+            };
+        }
+
+        foreach (var (image, demand) in this._viewerImages)
+        {
+            if (this.NeedsImage(image, demand))
+            {
+                states[image] = MarkdownImageLoadState.Queued;
+            }
+        }
+
+        return states;
+    }
+
+    internal void SetImagePreloadDistance(double distance)
+    {
+        if (this._imagePreloadDistance != distance)
+        {
+            this._imagePreloadDistance = distance;
+            this._canvas?.Invalidate();
+        }
+    }
+
+    private double ImagePreloadMargin =>
+        this._imagePreloadDistance * (this._viewerParentHeight > 0 ? this._viewerParentHeight : this._canvas!.ActualHeight);
+
+    private void QueueViewerImages()
+    {
+        // Providers can replace the document. Start them outside the Win2D draw callback.
+        if (!this._viewerImagesQueued && this.HasImageViewport && this._layout is { } layout
+            && (layout.HasPictures || this._viewerImages.Count > 0)
+            && this._viewerImageWindow != (layout.ArrangementVersion, this.ScrollOffset, this._canvas!.ActualHeight, this.ImagePreloadMargin))
+        {
+            this._viewerImagesQueued = this.DispatcherQueue.TryEnqueue(this.LoadViewerImages);
+        }
+    }
+
+    private void LoadViewerImages()
+    {
+        this._viewerImagesQueued = false;
+        if (!this.HasImageViewport || this._layout is not { } layout || this._arranging || this._arranged != this.Session.Document)
+        {
+            return;
+        }
+
+        var top = this.ScrollOffset;
+        var height = this._canvas!.ActualHeight;
+        var revision = layout.ArrangementVersion;
+        var margin = this.ImagePreloadMargin;
+        bool IsCurrent() => this.HasImageViewport && this._layout == layout && layout.ArrangementVersion == revision
+                            && this._arranged == this.Session.Document && top == this.ScrollOffset && height == this._canvas!.ActualHeight
+                            && margin == this.ImagePreloadMargin;
+
+        var next = new Dictionary<MarkdownImageSource, ImageDemand>();
+        Dictionary<MarkdownImageSource, double>? nearby = null;
+        List<MarkdownImageSource>? finishing = null;
+        var keepNearby = margin < height && this._viewerImages.Any(pair =>
+            pair.Value == ImageDemand.Visible && this._images.GetValueOrDefault(pair.Key)?.Loading is not null);
+        var displayScale = this.XamlRoot?.RasterizationScale ?? 1;
+        Dictionary<CanvasImage, ImageUpgrade>? upgrades = null;
+        if (top != this._imageScroll.Top)
+        {
+            this._imageScroll = (top, top > this._imageScroll.Top ? 1 : -1);
+        }
+
+        foreach (var (image, distance, size, above) in layout.ImagesInViewport(top, height, margin, keepNearby))
+        {
+            if (distance < 0)
+            {
+                nearby?.Remove(image);
+                var first = next.TryAdd(image, ImageDemand.Visible);
+                if (this._images.GetValueOrDefault(image) is
+                    { Resolution: ImageResolution.Reduced or ImageResolution.UpgradeRequested, Loading: null, Bitmap: { } bitmap } thumbnail)
+                {
+                    if (first)
+                    {
+                        // A queued upgrade can become unnecessary before a load slot opens.
+                        thumbnail.Resolution = ImageResolution.Reduced;
+                    }
+
+                    var requested = thumbnail.RequestedPixels;
+                    if (requested == default)
+                    {
+                        var pixels = bitmap.SizeInPixels;
+                        if (size.Width * displayScale <= pixels.Width + 1 && size.Height * displayScale <= pixels.Height + 1)
+                        {
+                            continue;
+                        }
+                    }
+                    else if (!first)
+                    {
+                        // Server thumbnails share one target size across occurrences.
+                        continue;
+                    }
+
+                    var desired = this.ImageRequestPixels(image, thumbnail);
+                    if (requested == default || NeedsLargerImage(requested, desired))
+                    {
+                        var upgrade = this._imageUpgrades?.TryGetValue(thumbnail, out var prior) == true && prior.Pixels == desired
+                            ? prior
+                            : new ImageUpgrade(desired, Environment.TickCount64 + ImageUpgradeDelayMs);
+                        (upgrades ??= [])[thumbnail] = upgrade;
+                    }
+                }
+            }
+            else if (!next.ContainsKey(image) && distance < margin)
+            {
+                nearby ??= [];
+                // Keep both sides in range, with nearest-first ordering on each side.
+                var behind = above ? this._imageScroll.Direction > 0 : this._imageScroll.Direction < 0;
+                var priority = behind ? distance + margin : distance;
+                nearby[image] = Math.Min(priority, nearby.GetValueOrDefault(image, double.PositiveInfinity));
+            }
+            else if (keepNearby && this._viewerImages.TryGetValue(image, out var previous) && previous == ImageDemand.Visible
+                     && this._images.GetValueOrDefault(image) is { Loading: not null } entry && entry.Address == image.AddressFor(this.ActualTheme))
+            {
+                (finishing ??= []).Add(image);
+            }
+        }
+
+        this.ScheduleImageUpgrades(upgrades);
+        var preloadBytes = nearby is null ? 0 : this.AddImagePreloads(nearby, next);
+        if (!IsCurrent())
+        {
+            return;
+        }
+
+        // A small scroll can leave a previously visible image loading if no other request needs its slot.
+        if (finishing is not null)
+        {
+            var free = this.ViewerImageLoading.MaxConcurrentLoads - next.Count(pair =>
+                this._images.GetValueOrDefault(pair.Key)?.Loading is not null || this.NeedsImage(pair.Key, pair.Value));
+            foreach (var image in finishing)
+            {
+                if (free > 0 && next.TryAdd(image, ImageDemand.Visible))
+                {
+                    free--;
+                }
+            }
+        }
+
+        // Rebuild the queue from the current viewport, so a fast scroll never leaves a backlog.
+        this._previousPreloadRange = nearby;
+        this._viewerImageWindow = (revision, top, height, margin);
+        this.UpdateImageDemand(next, preloadBytes);
+        if (!IsCurrent())
+        {
+            return;
+        }
+
+        var active = next.Keys.Count(image => this._images.GetValueOrDefault(image)?.Loading is not null);
+        foreach (var (image, demand) in next)
+        {
+            if (active >= this.ViewerImageLoading.MaxConcurrentLoads)
+            {
+                break;
+            }
+
+            if (this.NeedsImage(image, demand))
+            {
+                var entry = this.GetImage(image, 0);
+                this.ViewerImageStatesChanged?.Invoke();
+                if (!IsCurrent())
+                {
+                    return;
+                }
+
+                if (entry.Loading is not null)
+                {
+                    active++;
+                }
+            }
+        }
+    }
+
+    private readonly record struct ImageUpgrade((int Width, int Height) Pixels, long Due);
+
+    private void ScheduleImageUpgrades(Dictionary<CanvasImage, ImageUpgrade>? upgrades)
+    {
+        this._imageUpgrades = upgrades;
+        this._imageUpgradeTimer?.Stop();
+        if (upgrades is null)
+        {
+            this._imageUpgradeTimer = null;
+            return;
+        }
+
+        // Wait outside the load queue. A redraw rechecks visibility and size before starting any request.
+        var now = Environment.TickCount64;
+        var earliest = long.MaxValue;
+        foreach (var (entry, upgrade) in upgrades)
+        {
+            if (upgrade.Due <= now)
+            {
+                entry.Resolution = ImageResolution.UpgradeRequested;
+            }
+            else
+            {
+                earliest = Math.Min(earliest, upgrade.Due);
+            }
+        }
+
+        if (earliest == long.MaxValue)
+        {
+            return;
+        }
+
+        if (this._imageUpgradeTimer is null)
+        {
+            this._imageUpgradeTimer = this.DispatcherQueue.CreateTimer();
+            this._imageUpgradeTimer.IsRepeating = false;
+            this._imageUpgradeTimer.Tick += (_, _) =>
+            {
+                this._viewerImageWindow = null;
+                this._canvas?.Invalidate();
+            };
+        }
+
+        this._imageUpgradeTimer.Interval = TimeSpan.FromMilliseconds(earliest - now);
+        this._imageUpgradeTimer.Start();
+    }
+
+    private (int Width, int Height) ImageRequestPixels(MarkdownImageSource image, CanvasImage entry)
+    {
+        if (entry.IsLinkIcon)
+        {
+            return ((int)entry.IconPixels, (int)entry.IconPixels);
+        }
+
+        var measure = this.Configuration?.MeasureImage;
+        var intrinsic = entry.NaturalSize ?? (measure is null ? null : this.ImageMetadata(image)?.OriginalSize);
+        return this.IsViewerSurface && image.EmojiShortcode is null && this._layout is { } layout
+            ? layout.DesiredImagePixels(image, intrinsic, this._viewerWidthLimit, this.XamlRoot?.RasterizationScale ?? 1,
+                measure is null ? null : entry.RequestedPixels)
+            : default;
+    }
+
+    private static bool NeedsLargerImage((int Width, int Height) previous, (int Width, int Height) desired) =>
+        previous.Width > 0 && (desired.Width == 0 || desired.Width > previous.Width)
+        || previous.Height > 0 && (desired.Height == 0 || desired.Height > previous.Height);
+
+    private long AddImagePreloads(
+        Dictionary<MarkdownImageSource, double> nearby,
+        Dictionary<MarkdownImageSource, ImageDemand> next)
+    {
+        var requests = new List<MarkdownImageSource>(MaxImagePreloads);
+        var ready = new List<(MarkdownImageSource Image, long Bytes)>();
+        // A reversal should not restart in-flight requests that are still in range.
+        foreach (var (image, _) in nearby.OrderByDescending(pair => this._images.GetValueOrDefault(pair.Key)?.Loading is not null)
+                     .ThenBy(pair => pair.Value))
+        {
+            var entry = this._images.GetValueOrDefault(image);
+            if (entry?.Loading is not null || this.NeedsImage(image, ImageDemand.Preload))
+            {
+                if (requests.Count < MaxImagePreloads
+                    && !(entry is { Evicted: true } && this._previousPreloadRange?.ContainsKey(image) == true)
+                    && (entry?.Loading is not null || this.ImageMetadata(image)?.CanPreload != false))
+                {
+                    requests.Add(image);
+                }
+            }
+            else if (entry?.Bitmap is { } bitmap && this._viewerImages.GetValueOrDefault(image) == ImageDemand.Preload)
+            {
+                ready.Add((image, BitmapBytes(bitmap)));
+            }
+        }
+
+        // Each request needs a reserved slot until its decoded size is known.
+        var limit = this.ViewerImageLoading.OffscreenBitmapLimitInBytes;
+        var reserved = 0L;
+        var count = ready.Count + requests.Count;
+        foreach (var (image, bytes) in ready.OrderBy(item => item.Bytes))
+        {
+            if (count <= MaxImagePreloads || reserved + bytes > limit)
+            {
+                break;
+            }
+
+            next.Add(image, ImageDemand.Preload);
+            reserved += bytes;
+            count--;
+        }
+
+        // Preserve unconsumed results before starting more work, even with a zero limit.
+        var slots = MaxImagePreloads;
+        foreach (var (image, _) in ready)
+        {
+            if (next.TryAdd(image, ImageDemand.Preload) && --slots == 0)
+            {
+                return reserved;
+            }
+        }
+
+        foreach (var image in requests.Take(slots))
+        {
+            next.Add(image, ImageDemand.Preload);
+        }
+
+        return reserved;
+    }
+
+    private static long BitmapBytes(CanvasBitmap bitmap)
+    {
+        var pixels = bitmap.SizeInPixels;
+        return (long)pixels.Width * pixels.Height * 4;
+    }
+
+    private bool NeedsImage(MarkdownImageSource image, ImageDemand demand)
+    {
+        if (!this._images.TryGetValue(image, out var entry))
+        {
+            return true;
+        }
+
+        return entry.Loading is null && (entry.Address != image.AddressFor(this.ActualTheme) || entry.NeedsBitmap(demand));
+    }
+
+    private void CancelViewerImages()
+    {
+        this._imageScroll = default;
+        this.ScheduleImageUpgrades(null);
+        this._previousPreloadRange = null;
+        this._viewerImageWindow = null;
+        if (this._viewerImages.Count > 0)
+        {
+            this.UpdateImageDemand([]);
+        }
+    }
+
+    private void UpdateImageDemand(Dictionary<MarkdownImageSource, ImageDemand> next, long preloadBytes = 0)
+    {
+        var previous = this._viewerImages;
+        this._viewerImages = next;
+        if (previous.Count != next.Count || previous.Keys.Any(image => !next.ContainsKey(image)))
+        {
+            this.ViewerImageStatesChanged?.Invoke();
+        }
+
+        var spare = this.ViewerImageLoading.MaxConcurrentLoads;
+        foreach (var (image, demand) in next)
+        {
+            var entry = this._images.GetValueOrDefault(image);
+            if (entry is not null)
+            {
+                this.RemoveFromImageCache(entry);
+            }
+
+            if (demand == ImageDemand.Visible && (entry?.Loading is not null || this.NeedsImage(image, demand)))
+            {
+                spare--;
+            }
+        }
+
+        List<CancellationTokenSource>? canceled = null;
+        foreach (var image in previous.Keys)
+        {
+            if (!this._images.TryGetValue(image, out var entry))
+            {
+                continue;
+            }
+
+            var wanted = next.TryGetValue(image, out var demand);
+            if (entry.Loading is not null && (!wanted || entry.Address != image.AddressFor(this.ActualTheme)
+                || demand == ImageDemand.Preload && spare-- <= 0))
+            {
+                (canceled ??= []).Add(entry.Loading);
+                entry.Loading = null;
+                entry.VectorDocument = null;
+                if (entry.NaturalSize is null)
+                {
+                    this._images.Remove(image);
+                }
+            }
+
+            if (!wanted && entry.Bitmap is { } bitmap)
+            {
+                entry.CachedBytes = BitmapBytes(bitmap);
+                this._cachedImageBytes += entry.CachedBytes;
+                entry.CacheNode = this._cachedImages.AddLast(entry);
+            }
+        }
+
+        this.TrimImageCache(preloadBytes);
+
+        // Cancellation callbacks can replace the document or configuration.
+        if (canceled is not null)
+        {
+            foreach (var loading in canceled)
+            {
+                this.CancelImageLoad(loading);
+            }
+        }
+    }
+
+    private void TrimImageCache(long preloadBytes = 0)
+    {
+        var budget = this.ViewerImageLoading.OffscreenBitmapLimitInBytes - preloadBytes;
+        if (this._cachedImageBytes <= budget)
+        {
+            return;
+        }
+
+        while (this._cachedImageBytes > budget && this._cachedImages.First is { } oldest)
+        {
+            // Keep the intrinsic size so revisiting an evicted image does not move the document.
+            oldest.Value.Evicted = true;
+            this.ReleaseImage(oldest.Value);
+        }
+
+        this.ViewerImageStatesChanged?.Invoke();
+    }
+
+    private void RemoveFromImageCache(CanvasImage entry)
+    {
+        if (entry.CacheNode is { } node)
+        {
+            this._cachedImageBytes -= entry.CachedBytes;
+            entry.CachedBytes = 0;
+            this._cachedImages.Remove(node);
+            entry.CacheNode = null;
+        }
+    }
+
+    private static bool IsTransientImageFailure(Exception error)
+    {
+        return error switch
+        {
+            HttpRequestException http => (int?)http.StatusCode is null or 408 or 429 or >= 500 and < 600,
+            IOException and not (FileNotFoundException or DirectoryNotFoundException or PathTooLongException) => true,
+            TimeoutException or OperationCanceledException => true,
+            _ => false,
+        };
+    }
+
+    private async Task LoadViewerBitmap(
+        CanvasDevice device,
+        MarkdownImageSource image,
+        CanvasImage entry,
+        string? address,
+        CancellationTokenSource attempt)
+    {
+        var preload = this._viewerImages.GetValueOrDefault(image) == ImageDemand.Preload;
+        var token = attempt.Token;
+        var timeout = this.ViewerImageLoading.Timeout;
+        try
+        {
+            await this.LoadBitmap(device, image, entry, address, attempt).WaitAsync(timeout, token);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+        }
+        catch (TimeoutException)
+        {
+            if (entry.Loading != attempt)
+            {
+                return;
+            }
+
+            // Detach before cancellation. A host may complete synchronously or ignore the token.
+            entry.Loading = null;
+            if (this.KeepReducedBitmap(image, entry))
+            {
+                this.CancelImageLoad(attempt);
+                return;
+            }
+
+            entry.Unavailable = true;
+            entry.TimedOut = true;
+            entry.RetryOnReveal = preload;
+            entry.Bitmap?.Dispose();
+            entry.Bitmap = null;
+            entry.VectorDocument = null;
+            this._viewerImageWindow = null;
+            this.InvalidateImage(image, entry, true);
+            this.CancelImageLoad(attempt);
+        }
+    }
+
+    private bool KeepReducedBitmap(MarkdownImageSource image, CanvasImage entry)
+    {
+        if (entry.Resolution != ImageResolution.UpgradeRequested || entry.Bitmap is null)
+        {
+            return false;
+        }
+
+        entry.Resolution = ImageResolution.UpgradeFailed;
+        this._viewerImageWindow = null;
+        this.InvalidateImage(image, entry, false);
+        return true;
+    }
+
+    private enum ImageResolution
+    {
+        Original,
+        Reduced,
+        UpgradeRequested,
+        UpgradeFailed,
+    }
+
+    private enum ImageDemand
+    {
+        Visible,
+        Preload,
+    }
+}

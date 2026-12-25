@@ -1009,6 +1009,7 @@ public partial class App
             firstBox.LinkGlyphs.Count(glyph => glyph.Icon.Image == bitmapIcon.Image) == 2
             && firstBox.Origin.Y + firstVector.Bounds.Top > reader.ActualHeight
             && loaded.Select(request => request.Address).SequenceEqual(resolved)
+            && loaded[0].DesiredPixelWidth == pixelsWide && loaded[0].DesiredPixelHeight == pixelsWide
             && resolved is [bitmapPath], "The layout loaded an offscreen icon or fetched a repeated bitmap more than once.");
         Check(
             bitmap.Intrinsic.Width == 288 && BitmapSide(bitmap.Bitmap) == pixelsWide,
@@ -1323,12 +1324,12 @@ public partial class App
         Check(present is not null, "The fallback fixture was unavailable.");
 
         var stillNeeded = true;
-        using var skipped = await MarkdownMedia.OpenAuthorizedImageDataAsync(
+        using var skipped = (await MarkdownMedia.OpenAuthorizedImageDataAsync(
             request, (_, _) =>
             {
                 stillNeeded = false;
                 return Task.FromResult<Stream?>(null);
-            }, CancellationToken.None, stillNeeded: () => ValueTask.FromResult(stillNeeded));
+            }, CancellationToken.None, stillNeeded: () => ValueTask.FromResult(stillNeeded))).Stream;
         Check(!stillNeeded && skipped is null, "A superseded icon request continued into the built-in URI fallback.");
     }
 

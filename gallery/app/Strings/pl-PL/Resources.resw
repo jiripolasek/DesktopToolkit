@@ -459,6 +459,18 @@
   <data name="MarkdownViewerExampleDescription" xml:space="preserve">
     <value>Przejrzyj diagram sekwencji Mermaid lub wybierz nagłówek w sekcji „Contents”, aby przejść do odpowiedniej części dokumentu.</value>
   </data>
+  <data name="MarkdownEditorImageLoadingExampleTitle" xml:space="preserve">
+    <value>Edycja podczas ładowania zdjęcia</value>
+  </data>
+  <data name="MarkdownEditorImageLoadingExampleDescription" xml:space="preserve">
+    <value>Wybierz Restart i edytuj tekst pod zdjęciem podczas jego ładowania.</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleTitle" xml:space="preserve">
+    <value>Powolne wczytywanie obrazów</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleDescription" xml:space="preserve">
+    <value>Poczekaj, aż pojawi się obraz jeziora, a następnie wybierz View coast. Włącz Preload images i powtórz te kroki. Po zmianie odległości wybierz Restart, aby usunąć obrazy z pamięci podręcznej.</value>
+  </data>
   <data name="MarkdownLinkActionsExampleTitle" xml:space="preserve">
     <value>Ikony i akcje linków</value>
   </data>
@@ -712,7 +724,7 @@
     <value>Czytaj i zaznaczaj tekst Markdown w natywnym dokumencie WinUI.</value>
   </data>
   <data name="MarkdownViewerSearchTerms" xml:space="preserve">
-    <value>MarkdownViewer markdown readme czytnik hiperłącza ikony linków tokeny w tekście wizytówka menu kontekstowe rejestr obrazy tabele listy kod Mermaid diagram sekwencji widok drzewa konspekt spis treści nawigacja</value>
+    <value>MarkdownViewer markdown readme czytnik hiperłącza ikony linków tokeny w tekście wizytówka menu kontekstowe rejestr obrazy tabele listy kod Mermaid diagram sekwencji widok drzewa konspekt spis treści nawigacja powolne wczytywanie ładowanie wstępne symbole zastępcze pocztówki</value>
   </data>
   <data name="MarkdownViewerApiNotes" xml:space="preserve">
     <value>Udostępnij ten sam obiekt MarkdownDocumentSnapshot przeglądarce i kontrolce TreeView powiązanej z jego właściwością Outline.</value>

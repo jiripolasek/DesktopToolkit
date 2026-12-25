@@ -699,6 +699,18 @@ public sealed partial class MarkdownEditor
             }
 
             var target = MarkdownElementEdit.ForCanvas(MarkdownElementKind.Image, this.Session);
+            if (target.Picture is { } image && this.IsImageUnavailable(image))
+            {
+                Command(
+                    "RecoveryRetry", true, () =>
+                    {
+                        if (StillSelected())
+                        {
+                            this.RetryImage(image);
+                        }
+                    }, icon: Symbol.Refresh);
+            }
+
             if (!this.IsReadOnly)
             {
                 Command(

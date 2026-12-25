@@ -127,6 +127,7 @@ public sealed partial class MarkdownEditor
         };
 
         this.ClearLinkIconImages();
+        this.CancelViewerImages();
         if (box == this._sourceSurface)
         {
             this.Recovery.Report(stage, "DisplayDocument", MarkdownRecovery.DocumentSource, error);

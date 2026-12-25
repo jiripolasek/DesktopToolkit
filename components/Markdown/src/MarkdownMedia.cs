@@ -596,10 +596,10 @@ internal static partial class MarkdownMedia
             return null;
         }
 
-        return await OpenAuthorizedImageDataAsync(request, provider, token, recovery);
+        return (await OpenAuthorizedImageDataAsync(request, provider, token, recovery)).Stream;
     }
 
-    internal static async Task<IRandomAccessStream?> OpenAuthorizedImageDataAsync(
+    internal static async Task<(IRandomAccessStream? Stream, bool FromProvider)> OpenAuthorizedImageDataAsync(
         MarkdownImageRequest request,
         Func<MarkdownImageRequest, CancellationToken, Task<Stream?>>? provider,
         CancellationToken token,
@@ -609,20 +609,21 @@ internal static partial class MarkdownMedia
         token.ThrowIfCancellationRequested();
         if (stillNeeded is not null && !await stillNeeded())
         {
-            return null;
+            return default;
         }
 
         if (provider is not null && await OpenOverrideAsync(provider, request, token, recovery, stillNeeded) is { } supplied)
         {
-            return supplied;
+            return (supplied, true);
         }
 
         if (stillNeeded is not null && !await stillNeeded())
         {
-            return null;
+            return default;
         }
 
-        return await OpenUriAsync(Allowed(request.ResolvedUri, request.DocumentUri, true, request.Address), request.DocumentUri, token);
+        var uri = Allowed(request.ResolvedUri, request.DocumentUri, true, request.Address);
+        return (await OpenUriAsync(uri, request.DocumentUri, token), false);
     }
 
     internal static bool CanReadImage(MarkdownImageRequest request, MarkdownResourceTransfer? transfer, CancellationToken token)
@@ -684,9 +685,17 @@ internal static partial class MarkdownMedia
         Func<ValueTask<bool>>? stillNeeded = null)
     {
         Stream? source;
+        Task<Stream?>? pending = null;
         try
         {
-            source = await provider(request, token);
+            pending = provider(request, token);
+            source = await pending.WaitAsync(token);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested && pending is not null)
+        {
+            // A noncooperative provider must not retain the viewer through its await continuation.
+            _ = DisposeLateStreamAsync(pending);
+            throw;
         }
         catch (Exception error) when (!token.IsCancellationRequested && MarkdownRecoveryLog.CanRecover(error))
         {
@@ -718,6 +727,18 @@ internal static partial class MarkdownMedia
             }
 
             return await CopyImageAsync(source, token).ConfigureAwait(false);
+        }
+    }
+
+    private static async Task DisposeLateStreamAsync(Task<Stream?> pending)
+    {
+        try
+        {
+            using var stream = await pending.ConfigureAwait(false);
+        }
+        catch (Exception error) when (MarkdownRecoveryLog.CanRecover(error))
+        {
+            // The request has already been canceled.
         }
     }
 

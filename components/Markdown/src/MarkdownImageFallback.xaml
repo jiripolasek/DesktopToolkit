@@ -8,7 +8,7 @@
     <Grid Background="Transparent">
         <Border
             x:Name="Plate"
-            Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+            Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="4" />
@@ -45,5 +45,28 @@
                     TextTrimming="CharacterEllipsis" />
             </StackPanel>
         </Grid>
+        <ContentPresenter
+            x:Name="Custom"
+            HorizontalContentAlignment="Stretch"
+            VerticalContentAlignment="Stretch"
+            AutomationProperties.AccessibilityView="Raw"
+            IsHitTestVisible="False"
+            Visibility="Collapsed" />
+        <Button
+            x:Name="RetryButton"
+            MinWidth="0"
+            MinHeight="0"
+            Padding="0"
+            VerticalAlignment="Center"
+            x:FieldModifier="internal"
+            AllowFocusOnInteraction="False"
+            AutomationProperties.AutomationId="RetryImage"
+            Style="{StaticResource SubtleButtonStyle}"
+            Visibility="Collapsed">
+            <FontIcon
+                x:Name="RetryIcon"
+                FontSize="14"
+                Glyph="&#xE72C;" />
+        </Button>
     </Grid>
 </UserControl>

@@ -148,6 +148,7 @@
   <data name="CanvasTable" xml:space="preserve"><value>表格</value></data>
   <data name="ImageProperties" xml:space="preserve"><value>圖片內容</value></data>
   <data name="ImageWidth" xml:space="preserve"><value>寬度（px 或 %）</value></data>
+  <data name="ImageLoading" xml:space="preserve"><value>&#x6B63;&#x5728;&#x8F09;&#x5165;&#x5F71;&#x50CF;</value></data>
   <data name="ImageUnavailable" xml:space="preserve"><value>無法使用圖片</value></data>
   <data name="ImageHeight" xml:space="preserve"><value>高度 (px)</value></data>
   <data name="AutoImageDimension" xml:space="preserve"><value>自動</value></data>
