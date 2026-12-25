@@ -62,6 +62,8 @@ public partial class App
             new("viewer-image-vector-upgrade", app => app.ViewerImageVectorUpgrade(), "viewer", "images"),
             new("viewer-image-zero-area", app => app.ViewerImageZeroArea(), "viewer", "images"),
             new("viewer-image-responsive-size", app => app.ViewerImageResponsiveSize(), "viewer", "images"),
+            new("viewer-image-shrink-expand", app => app.ViewerImageShrinkExpand(), "viewer", "images"),
+            new("viewer-image-thumbnail-bounds", app => app.ViewerImageThumbnailBounds(), "viewer", "images"),
             new("viewer-image-fixed-height", app => app.ViewerImageFixedHeight(), "viewer", "images"),
             new("viewer-image-shared-sizing", app => app.ViewerImageSharedSizing(), "viewer", "images"),
             new("viewer-image-svg-metadata", app => app.ViewerImageSvgMetadata(), "viewer", "images"),

@@ -232,7 +232,7 @@ public sealed partial class MarkdownImageLoadingExample : Page
         this.Instructions.Text = scenario switch
         {
             1 => "Preload at 2 viewports. Wait for the coast to fail, then choose View coast to see one automatic retry.",
-            2 => $"Choose View coast and wait {timeout} seconds for the request to time out. Then choose Retry failed.",
+            2 => $"The coast loads only when visible. Choose View coast, wait {timeout} seconds for the timeout, then choose Retry failed.",
             3 => "Try a smaller offscreen bitmap limit. Jump to the island, then return to the lake and compare request counts.",
             4 => "The coast fails immediately. Use the retry button on the warning to reload just that postcard.",
             ResizePhoto => "Wait for the photo, then drag the width slider to the right. Pause to request more detail. "
@@ -259,7 +259,7 @@ public sealed partial class MarkdownImageLoadingExample : Page
 
         // A fresh configuration releases decoded bitmaps and cancels pending requests.
         var reserve = scenario == PhotoPlaceholder && this.ReserveSpace.IsOn;
-        var deferCoast = scenario == 0 && this.WaitForCoast.IsOn;
+        var deferCoast = scenario == 2 || scenario == 0 && this.WaitForCoast.IsOn;
         this.Viewer.Configuration = new()
         {
             GetImageMetadata = image => image.Url switch

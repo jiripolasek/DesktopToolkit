@@ -218,7 +218,7 @@ public sealed partial class MarkdownEditor
                 nearby?.Remove(image);
                 var first = next.TryAdd(image, ImageDemand.Visible);
                 if (this.CurrentImage(image) is
-                    { Resolution: ImageResolution.Reduced or ImageResolution.UpgradeRequested, Bitmap: { } bitmap } thumbnail)
+                    { Resolution: not ImageResolution.Original, Bitmap: { } bitmap } thumbnail)
                 {
                     var requested = thumbnail.RequestedPixels;
                     var vector = thumbnail.VectorDocument is not null;
@@ -245,7 +245,12 @@ public sealed partial class MarkdownEditor
                         desired = (Math.Max(desired.Width, other.Pixels.Width), Math.Max(desired.Height, other.Pixels.Height));
                     }
 
-                    if (requested == default || NeedsLargerImage(requested, desired))
+                    if (thumbnail.Resolution == ImageResolution.UpgradeFailed && thumbnail.UpgradePixels == desired)
+                    {
+                        continue;
+                    }
+
+                    if (requested == default || NeedsLargerImage(requested, desired, vector ? null : thumbnail.NaturalSize))
                     {
                         var upgrade = this._imageUpgrades?.TryGetValue(thumbnail, out var prior) == true && prior.Pixels == desired
                             ? prior
@@ -360,6 +365,11 @@ public sealed partial class MarkdownEditor
             }
 
             var resolution = upgrade.Due <= now ? ImageResolution.UpgradeRequested : ImageResolution.Reduced;
+            if (resolution == ImageResolution.UpgradeRequested)
+            {
+                entry.UpgradePixels = upgrade.Pixels;
+            }
+
             if (entry.Resolution != resolution)
             {
                 entry.Resolution = resolution;
@@ -408,9 +418,20 @@ public sealed partial class MarkdownEditor
             : default;
     }
 
-    private static bool NeedsLargerImage((int Width, int Height) previous, (int Width, int Height) desired) =>
-        previous.Width > 0 && (desired.Width == 0 || desired.Width > previous.Width)
-        || previous.Height > 0 && (desired.Height == 0 || desired.Height > previous.Height);
+    private static bool NeedsLargerImage((int Width, int Height) previous, (int Width, int Height) desired, Size? intrinsic)
+    {
+        if (intrinsic is not { Width: > 0, Height: > 0 } size)
+        {
+            return desired.Width > previous.Width || desired.Height > previous.Height;
+        }
+
+        // Server thumbnails fit both bounds, with zero leaving that axis unconstrained.
+        return Fit(desired) > Fit(previous);
+
+        double Fit((int Width, int Height) bounds) => Math.Min(
+            bounds.Width == 0 ? double.PositiveInfinity : bounds.Width / size.Width,
+            bounds.Height == 0 ? double.PositiveInfinity : bounds.Height / size.Height);
+    }
 
     private long AddImagePreloads(
         Dictionary<MarkdownImageSource, double> nearby,

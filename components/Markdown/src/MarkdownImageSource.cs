@@ -187,7 +187,15 @@ public sealed record MarkdownImageSource(string? Url, string Label, string Title
 
         if (width is null && height is null && placement != MarkdownImagePlacement.Standalone)
         {
-            return new(Math.Min(ThumbnailWidth, available), thumbnail);
+            var maxWidth = Math.Min(ThumbnailWidth, available);
+            if (intrinsic is not { Width: > 0, Height: > 0 } source)
+            {
+                return new(maxWidth, thumbnail);
+            }
+
+            // Fit each occurrence before combining bounds. The source may itself be a thumbnail.
+            var ratio = source.Width / source.Height;
+            return new(Math.Min(maxWidth, thumbnail * ratio), Math.Min(thumbnail, maxWidth / ratio));
         }
 
         return new(Math.Min(width ?? available, available), height ?? double.PositiveInfinity);

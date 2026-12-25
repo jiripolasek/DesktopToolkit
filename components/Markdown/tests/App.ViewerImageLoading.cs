@@ -41,12 +41,17 @@ public partial class App
         await WaitFor(() => coast.Text == "Ready", State, limit);
         Check(reader.LoadedImage(ReaderPictures(reader)[1].Image) is not null, "The Gallery reported Ready before decode.");
 
-        preload.IsOn = false;
         scenario.SelectedIndex = 2;
-        Invoke(showCoast);
-        await WaitFor(() => coast.Text == "Timed out" && retry.IsEnabled, State, limit);
-        Invoke(retry);
-        await WaitFor(() => coast.Text == "Ready" && !retry.IsEnabled, State, limit);
+        foreach (var enabled in new[] { true, false })
+        {
+            preload.IsOn = enabled;
+            await WaitFor(() => lake.Text == "Ready", State, limit);
+            Check(viewer.IsImagePreloadingEnabled == enabled && coast.Text == "Not requested", State());
+            Invoke(showCoast);
+            await WaitFor(() => coast.Text == "Timed out" && retry.IsEnabled, State, limit);
+            Invoke(retry);
+            await WaitFor(() => coast.Text == "Ready" && !retry.IsEnabled, State, limit);
+        }
 
         scenario.SelectedIndex = 4;
         await WaitFor(() => coast.Text == "Failed" && lake.Text == "Loading..." && retry.IsEnabled

@@ -2613,6 +2613,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         internal CanvasBitmap? Bitmap;
         internal ImageResolution Resolution;
         internal (int Width, int Height) RequestedPixels;
+        internal (int Width, int Height) UpgradePixels;
         internal HashSet<MarkdownCanvasLayout.ImageSizeOverride>? SizeOverrides;
         internal LinkedListNode<CanvasImage>? CacheNode;
         internal long CachedBytes;
