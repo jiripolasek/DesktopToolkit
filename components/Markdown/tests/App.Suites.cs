@@ -52,6 +52,7 @@ public partial class App
             new("viewer-image-reveal", app => app.ViewerRetriesTransientPreloads(), "viewer", "images"),
             new("viewer-image-limit", app => app.ViewerImageQueue(), "viewer", "images"),
             new("viewer-image-priority", app => app.ViewerImagePriority(), "viewer", "images"),
+            new("viewer-image-layout-reset", app => app.ViewerImageLayoutReset(), "viewer", "images"),
             new("viewer-image-clipping", app => app.ViewerImageClipping(), "viewer", "images"),
             new("viewer-image-default-sizing", app => app.ViewerImageDefaultSizing(), "viewer", "images"),
             new("viewer-image-stalled-read", app => app.ViewerImageStalledRead(), "viewer", "images"),

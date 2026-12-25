@@ -19,6 +19,35 @@ public partial class App
         });
     }
 
+    private async Task ViewerImageLayoutReset()
+    {
+        var requests = 0;
+        var viewer = new MarkdownViewer
+        {
+            Width = 320,
+            Height = 200,
+            Text = "| Icon |\n| --- |\n| ![Cell](cell) |",
+        };
+        var bytes = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Assets", "Helpers.png"));
+        viewer.Configuration = new()
+        {
+            OpenImageAsync = (_, _) =>
+            {
+                requests++;
+                viewer.RefreshRendering();
+                return Task.FromResult<Stream?>(new MemoryStream(bytes, writable: false));
+            },
+        };
+        this._window.Content = viewer;
+        var reader = await WaitForReader(viewer);
+        var image = ReaderPictures(reader).Single().Image;
+        var expected = Math.Round(30 * viewer.XamlRoot.RasterizationScale);
+        uint? Width() => reader.LoadedImage(image)?.SizeInPixels.Width;
+        string State() => $"Decoded {Width()} pixels, expected {expected}, requests {requests}.";
+        await WaitFor(() => Width() is not null, State);
+        Check(requests == 1 && Width() == expected, State());
+    }
+
     private async Task ViewerImageClipping()
     {
         var requests = new List<(string Address, bool Preload)>();

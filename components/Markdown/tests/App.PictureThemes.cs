@@ -88,7 +88,10 @@ public partial class App
         string State()
         {
             return
-                $"Canvas hero {SizeOf("Hero")}, cell {SizeOf("Cell")}, active light requests {ActiveLightRequests()}/{pending.Count}. Requests: "
+                $"Canvas hero {SizeOf("Hero")}, cell {SizeOf("Cell")}. Viewer: "
+                + string.Join(", ", viewer.GetImageLoadStates().Select(pair =>
+                    $"{pair.Key.Label}={pair.Value} ({ViewerImage(pair.Key.Label)?.SizeInPixels.Width} px)"))
+                + $". Active light requests {ActiveLightRequests()}/{pending.Count}. Requests: "
                 + string.Join(", ", requests.Select(r => $"{r.Image.Label}={r.Address}"));
         }
 

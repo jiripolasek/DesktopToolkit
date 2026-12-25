@@ -147,7 +147,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
     private MarkdownCanvasLayout? _arrangingLayout;
     private bool _arranging;
     private MarkdownCanvasDocument? _arranged;
-    private TaskCompletionSource? _linkIconLayoutReady;
+    private TaskCompletionSource? _imageLayoutReady;
     private double _width;
     private MarkdownDocumentSnapshot _committed = MarkdownDocumentSnapshot.Empty;
     private bool _caret = true;
@@ -1174,6 +1174,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
     private void ResetGraphics()
     {
+        this._imageLayoutReady = null;
         this.ScheduleImageUpgrades(null);
         this._previousPreloadRange = null;
         if (this.HasViewerImageStates)
@@ -1239,9 +1240,9 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         finally
         {
             this._arranging = false;
-            if (this._arranged == this.Session.Document && this._layout is not null && this._linkIconLayoutReady is { } ready)
+            if (this._arranged == this.Session.Document && this._layout is not null && this._imageLayoutReady is { } ready)
             {
-                this._linkIconLayoutReady = null;
+                this._imageLayoutReady = null;
                 ready.TrySetResult();
             }
         }
@@ -1837,7 +1838,6 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
     private void ClearLinkIconImages()
     {
-        this._linkIconLayoutReady = null;
         this.ClearImages(this._linkIconImages);
     }
 
@@ -2064,6 +2064,12 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         attempt.Dispose();
     }
 
+    private Task WaitForNextImageLayoutAsync(CancellationToken token)
+    {
+        var ready = this._imageLayoutReady ??= new(TaskCreationOptions.RunContinuationsAsynchronously);
+        return ready.Task.WaitAsync(token);
+    }
+
     private async Task LoadBitmap(
         CanvasDevice device,
         MarkdownImageSource image,
@@ -2108,10 +2114,9 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                     break;
                 }
 
-                var ready = this._linkIconLayoutReady ??= new(TaskCreationOptions.RunContinuationsAsynchronously);
                 try
                 {
-                    await ready.Task.WaitAsync(token);
+                    await this.WaitForNextImageLayoutAsync(token);
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested)
                 {
@@ -2213,8 +2218,15 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                     else
                     {
                         var scale = 1d;
-                        if (this.IsViewerSurface && image.EmojiShortcode is null && this._layout is { } current)
+                        if (this.IsViewerSurface && image.EmojiShortcode is null)
                         {
+                            // A theme or style change can reset the layout while the header is being read.
+                            while (this._arranging || this._arranged != this.Session.Document || this._layout is null)
+                            {
+                                await this.WaitForNextImageLayoutAsync(token);
+                            }
+
+                            var current = this._layout;
                             var source = new Size(decoder.OrientedPixelWidth, decoder.OrientedPixelHeight);
                             intrinsic = this.ImageMetadata(image)?.OriginalSize;
                             token.ThrowIfCancellationRequested();
