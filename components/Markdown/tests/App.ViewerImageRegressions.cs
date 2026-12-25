@@ -39,22 +39,30 @@ public partial class App
             await pending.Task.WaitAsync(token);
             return ImageLogo();
         };
+        configuration.MeasureImage = _ => new(240, 230);
         var viewer = new MarkdownViewer
         {
             Width = 340,
             Height = 190,
-            Text = "![A](a) ![B](b)",
+            IsImagePreloadingEnabled = true,
+            Text = "![A](a)\n\n![B](b)",
             Configuration = configuration,
         };
+        var states = viewer.GetImageLoadStates();
+        viewer.ImageLoadStatesChanged += (_, _) => states = viewer.GetImageLoadStates();
         this._window.Content = viewer;
         try
         {
             await WaitForReader(viewer);
-            string State() => $"{string.Join(", ", calls)}, {string.Join(", ", viewer.GetImageLoadStates().Values)}";
-            await WaitFor(() => calls.Count == 1 && viewer.GetImageLoadStates().Values.Contains(MarkdownImageLoadState.Queued), State);
+            string State() => $"{string.Join(", ", calls)}, notified {string.Join(", ", states.Values)}, "
+                              + $"actual {string.Join(", ", viewer.GetImageLoadStates().Values)}";
+            await WaitFor(() => calls.Count == 1 && states.Values.Contains(MarkdownImageLoadState.Queued), State);
             options.MaxConcurrentLoads = 2;
-            await WaitFor(() => calls.Count == 2, State);
+            await WaitFor(() => states.Values.Count(state => state == MarkdownImageLoadState.Loading) == 2, State);
             Check(calls is ["a", "b"] && changes == 1 && other.ViewerImageLoading.MaxConcurrentLoads == 4, State());
+            options.MaxConcurrentLoads = 1;
+            await WaitFor(() => states.Values.Contains(MarkdownImageLoadState.Queued), State);
+            Check(calls.Count == 2 && changes == 2, State());
         }
         finally
         {
@@ -114,6 +122,52 @@ public partial class App
             page.ChangeView(null, 330, null, true);
             await WaitFor(() => reader.ActualHeight <= 31 && !reader.ImageRetryButtons.Any()
                                 && !Visuals<TextBlock>(viewer).Any(text => text.Text == "Fetching postcard"), State);
+        }
+        finally
+        {
+            pending.TrySetCanceled();
+        }
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ResourceDictionary))]
+    private async Task ViewerImageReturn()
+    {
+        var pending = new TaskCompletionSource<Stream?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var calls = 0;
+        var sample = new Samples.MarkdownImageLoadingExample();
+        var viewer = new MarkdownViewer
+        {
+            Text = "![Postcard](photo)",
+            Padding = new(0),
+            RenderResources = (ResourceDictionary)sample.Resources["PostcardPlaceholders"],
+            Configuration = new()
+            {
+                ViewerImageLoading = new() { OffscreenBitmapLimitInBytes = 0 },
+                MeasureImage = _ => new(150, 60),
+                OpenImageAsync = (_, token) => ++calls == 1 ? Task.FromResult<Stream?>(ImageLogo()) : pending.Task.WaitAsync(token),
+            },
+        };
+        var page = new ScrollViewer
+        {
+            Width = 400,
+            Height = 200,
+            Content = new StackPanel { Children = { viewer, new Border { Height = 500 } } },
+        };
+        this._window.Content = page;
+        try
+        {
+            var reader = await WaitForReader(viewer);
+            bool HasPlaceholder() => Visuals<TextBlock>(viewer).Any(text => text.Text == "Fetching postcard" && text.ActualWidth > 0);
+            MarkdownImageLoadState Status() => viewer.GetImageLoadStates().Values.SingleOrDefault();
+            string State() => $"Page {page.VerticalOffset}, reader {reader.ScrollOffset} x {reader.ActualHeight}, "
+                              + $"requests {calls}, state {Status()}, placeholder {HasPlaceholder()}.";
+            await WaitFor(() => Status() == MarkdownImageLoadState.Ready && !HasPlaceholder(), State);
+            var height = reader.ActualHeight;
+            page.ChangeView(null, 300, null, true);
+            await WaitFor(() => Status() == MarkdownImageLoadState.Evicted, State);
+            page.ChangeView(null, 0, null, true);
+            await WaitFor(() => Status() == MarkdownImageLoadState.Loading && HasPlaceholder(), State);
+            Check(reader.ScrollOffset == 0 && reader.ActualHeight == height && calls == 2, State());
         }
         finally
         {
@@ -374,6 +428,51 @@ public partial class App
                             && reader.LoadedImage(picture.Image)?.SizeInPixels.Width == 1280, State);
     }
 
+    private async Task ViewerImageQueuedTheme()
+    {
+        var pending = new TaskCompletionSource<Stream?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var calls = new List<string>();
+        var viewer = new MarkdownViewer
+        {
+            Width = 340,
+            Height = 240,
+            RequestedTheme = ElementTheme.Light,
+            Text = "<picture><source media='(prefers-color-scheme: dark)' srcset='dark.png'>"
+                   + "<img src='light.png' alt='Cover'></picture>\n\n![Held](held)",
+            Configuration = new()
+            {
+                ViewerImageLoading = new() { MaxConcurrentLoads = 1 },
+                MeasureImage = _ => new(120, 60),
+                OpenImageAsync = (request, token) =>
+                {
+                    calls.Add(request.Address);
+                    return request.Address == "held" ? pending.Task.WaitAsync(token) : Task.FromResult<Stream?>(ImageLogo());
+                },
+            },
+        };
+        var states = viewer.GetImageLoadStates();
+        viewer.ImageLoadStatesChanged += (_, _) => states = viewer.GetImageLoadStates();
+        this._window.Content = viewer;
+        try
+        {
+            var reader = await WaitForReader(viewer);
+            var cover = ReaderPictures(reader)[0].Image;
+            string State() => $"{string.Join(", ", calls)}, notified {states.GetValueOrDefault(cover)}, "
+                              + $"actual {viewer.GetImageLoadStates().GetValueOrDefault(cover)}";
+            await WaitFor(() => states.GetValueOrDefault(cover) == MarkdownImageLoadState.Ready
+                                && states.Values.Contains(MarkdownImageLoadState.Loading), State);
+            viewer.RequestedTheme = ElementTheme.Dark;
+            await WaitFor(() => states.GetValueOrDefault(cover) == MarkdownImageLoadState.Queued, State);
+            viewer.RequestedTheme = ElementTheme.Light;
+            await WaitFor(() => states.GetValueOrDefault(cover) == MarkdownImageLoadState.Ready, State);
+            Check(calls is ["light.png", "held"], State());
+        }
+        finally
+        {
+            pending.TrySetCanceled();
+        }
+    }
+
     private async Task ViewerImageQueuedUpgrade()
     {
         var pending = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -400,17 +499,24 @@ public partial class App
                 },
             },
         };
+        var states = viewer.GetImageLoadStates();
+        viewer.ImageLoadStatesChanged += (_, _) => states = viewer.GetImageLoadStates();
         this._window.Content = viewer;
         await WaitForReader(viewer);
-        string State() => $"{string.Join(", ", calls)}, {string.Join(", ", viewer.GetImageLoadStates().Values)}";
-        bool BothReady() => viewer.GetImageLoadStates().Values.Count(state => state == MarkdownImageLoadState.Ready) == 2;
+        string State() => $"{string.Join(", ", calls)}, notified {string.Join(", ", states.Values)}, "
+                          + $"actual {string.Join(", ", viewer.GetImageLoadStates().Values)}";
+        bool BothReady() => states.Values.Count(state => state == MarkdownImageLoadState.Ready) == 2;
         await WaitFor(BothReady, State);
         try
         {
-            viewer.MaxContentWidth = 160;
-            await WaitFor(() => calls.Count == 3 && viewer.GetImageLoadStates().Values.Contains(MarkdownImageLoadState.Queued), State);
-            viewer.MaxContentWidth = 80;
-            await WaitFor(() => viewer.GetImageLoadStates().Values.Contains(MarkdownImageLoadState.Ready), State);
+            // The held request leaves only the queued image changing state on subsequent resizes.
+            for (var i = 0; i < 2; i++)
+            {
+                viewer.MaxContentWidth = 160;
+                await WaitFor(() => calls.Count == 3 && states.Values.Contains(MarkdownImageLoadState.Queued), State);
+                viewer.MaxContentWidth = 80;
+                await WaitFor(() => states.Values.Contains(MarkdownImageLoadState.Ready), State);
+            }
         }
         finally
         {

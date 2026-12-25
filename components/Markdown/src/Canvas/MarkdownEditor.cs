@@ -476,7 +476,14 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                     }
                 });
             });
-        this.ActualThemeChanged += (_, _) => this.ResetLayout();
+        this.ActualThemeChanged += (_, _) =>
+        {
+            this.ResetLayout();
+            if (this._viewerImages.Keys.Any(image => image.PictureSources != default))
+            {
+                this.ViewerImageStatesChanged?.Invoke();
+            }
+        };
         this.SizeChanged += (_, _) =>
         {
             this.ArrangeDocument();

@@ -114,6 +114,47 @@ public partial class App
         Check(opens == 1 && ReaderPictures(surface).Single().Size == new Size(50, 50), $"Small original opened {opens} times.");
     }
 
+    private async Task ViewerImageVisibleOnly()
+    {
+        var pending = new TaskCompletionSource<Stream?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var calls = new List<(string Address, bool Preload, CancellationToken Token)>();
+        var viewer = new MarkdownViewer
+        {
+            Width = 340,
+            Height = 160,
+            Padding = new(0),
+            IsImagePreloadingEnabled = true,
+            Text = "![First](first)\n\n![Second](second)",
+            Configuration = new()
+            {
+                ViewerImageLoading = new() { MaxConcurrentLoads = 1 },
+                MeasureImage = _ => new(260, 240),
+                GetImageMetadata = _ => new(canPreload: false),
+                OpenImageAsync = (request, token) =>
+                {
+                    calls.Add((request.Address, request.IsPreload, token));
+                    return request.Address == "first" ? pending.Task.WaitAsync(token) : throw new FileNotFoundException();
+                },
+            },
+        };
+        this._window.Content = viewer;
+        try
+        {
+            var reader = await WaitForReader(viewer);
+            var pictures = ReaderPictures(reader);
+            string State() => string.Join(", ", calls.Select(call => $"{call.Address} (preload {call.Preload})"));
+            await WaitFor(() => calls.Count == 1, State);
+            ViewerScroll(viewer).ChangeView(null, reader.Layout!.Boxes[1].Bounds.Top + 2, null, true);
+            await WaitFor(() => viewer.GetImageLoadStates().GetValueOrDefault(pictures[1].Image) == MarkdownImageLoadState.Failed, State);
+            Check(calls is [("first", false, _), ("second", false, _)] && calls[0].Token.IsCancellationRequested
+                  && !viewer.GetImageLoadStates().ContainsKey(pictures[0].Image), State());
+        }
+        finally
+        {
+            pending.TrySetCanceled();
+        }
+    }
+
     private async Task ViewerImageDirection()
     {
         foreach (var up in new[] { false, true })

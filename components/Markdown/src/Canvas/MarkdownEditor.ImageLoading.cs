@@ -112,12 +112,6 @@ public sealed partial class MarkdownEditor
                 if (this._images.GetValueOrDefault(image) is
                     { Resolution: ImageResolution.Reduced or ImageResolution.UpgradeRequested, Loading: null, Bitmap: { } bitmap } thumbnail)
                 {
-                    if (first)
-                    {
-                        // A queued upgrade can become unnecessary before a load slot opens.
-                        thumbnail.Resolution = ImageResolution.Reduced;
-                    }
-
                     var requested = thumbnail.RequestedPixels;
                     if (requested == default)
                     {
@@ -217,6 +211,19 @@ public sealed partial class MarkdownEditor
 
     private void ScheduleImageUpgrades(Dictionary<CanvasImage, ImageUpgrade>? upgrades)
     {
+        // A queued upgrade can become unnecessary before a load slot opens.
+        if (this._imageUpgrades is { } previous)
+        {
+            foreach (var entry in previous.Keys)
+            {
+                if (entry is { Resolution: ImageResolution.UpgradeRequested, Loading: null } && upgrades?.ContainsKey(entry) != true)
+                {
+                    entry.Resolution = ImageResolution.Reduced;
+                    this.ViewerImageStatesChanged?.Invoke();
+                }
+            }
+        }
+
         this._imageUpgrades = upgrades;
         this._imageUpgradeTimer?.Stop();
         if (upgrades is null)
@@ -230,11 +237,14 @@ public sealed partial class MarkdownEditor
         var earliest = long.MaxValue;
         foreach (var (entry, upgrade) in upgrades)
         {
-            if (upgrade.Due <= now)
+            var resolution = upgrade.Due <= now ? ImageResolution.UpgradeRequested : ImageResolution.Reduced;
+            if (entry.Resolution != resolution)
             {
-                entry.Resolution = ImageResolution.UpgradeRequested;
+                entry.Resolution = resolution;
+                this.ViewerImageStatesChanged?.Invoke();
             }
-            else
+
+            if (upgrade.Due > now)
             {
                 earliest = Math.Min(earliest, upgrade.Due);
             }
@@ -294,7 +304,7 @@ public sealed partial class MarkdownEditor
             {
                 if (requests.Count < MaxImagePreloads
                     && !(entry is { Evicted: true } && this._previousPreloadRange?.ContainsKey(image) == true)
-                    && (entry?.Loading is not null || this.ImageMetadata(image)?.CanPreload != false))
+                    && this.ImageMetadata(image)?.CanPreload != false)
                 {
                     requests.Add(image);
                 }
@@ -363,6 +373,8 @@ public sealed partial class MarkdownEditor
         this._viewerImageWindow = null;
         if (this._viewerImages.Count > 0)
         {
+            // A hidden viewer can evict bitmaps and return with the same viewport.
+            this._imageViewportHeight = double.NaN;
             this.UpdateImageDemand([]);
         }
     }
@@ -371,11 +383,6 @@ public sealed partial class MarkdownEditor
     {
         var previous = this._viewerImages;
         this._viewerImages = next;
-        if (previous.Count != next.Count || previous.Keys.Any(image => !next.ContainsKey(image)))
-        {
-            this.ViewerImageStatesChanged?.Invoke();
-        }
-
         var spare = this.ViewerImageLoading.MaxConcurrentLoads;
         foreach (var (image, demand) in next)
         {
@@ -405,6 +412,11 @@ public sealed partial class MarkdownEditor
             {
                 (canceled ??= []).Add(entry.Loading);
                 entry.Loading = null;
+                if (entry.Resolution == ImageResolution.UpgradeRequested)
+                {
+                    entry.Resolution = ImageResolution.Reduced;
+                }
+
                 entry.VectorDocument = null;
                 if (entry.NaturalSize is null)
                 {
@@ -421,6 +433,10 @@ public sealed partial class MarkdownEditor
         }
 
         this.TrimImageCache(preloadBytes);
+        if (canceled is not null || previous.Count != next.Count || previous.Keys.Any(image => !next.ContainsKey(image)))
+        {
+            this.ViewerImageStatesChanged?.Invoke();
+        }
 
         // Cancellation callbacks can replace the document or configuration.
         if (canceled is not null)
