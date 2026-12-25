@@ -400,7 +400,7 @@ public partial class App
         MarkdownEditor reader,
         Func<MarkdownImageSource, CanvasBitmap?> image,
         CanvasSelection selection = default,
-        Func<MarkdownImageSource, double, (CanvasBitmap Bitmap, Size Intrinsic)?>? linkIconBitmap = null,
+        MarkdownCanvasLayout.LinkIconLoader? linkIconBitmap = null,
         MarkdownCanvasLayout.LinkHover? hover = null,
         float dpi = 96)
     {

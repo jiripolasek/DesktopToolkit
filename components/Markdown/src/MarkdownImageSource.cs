@@ -173,6 +173,8 @@ public sealed record MarkdownImageSource(string? Url, string Label, string Title
     private double? AuthoredWidth(double available) =>
         this.WidthPercentage is { } percent ? available * (Math.Min(percent, 100) / 100) : Length(this.Width, false);
 
+    internal bool HasZeroDimension => this.AuthoredWidth(1) == 0 || Length(this.Height, false) == 0;
+
     // Keep unknown axes unbounded until the provider supplies the aspect ratio.
     internal Size RequestBounds(double available, double thumbnail, MarkdownImagePlacement placement)
     {

@@ -546,6 +546,7 @@ public partial class App
             Configuration = new()
             {
                 ViewerImageLoading = new() { MaxConcurrentLoads = 1 },
+                MeasureImage = layout => layout.Image.Label == "Second" && layout.AvailableWidth <= 120 ? new(96, 80) : layout.DefaultSize,
                 OpenImageAsync = async (request, token) =>
                 {
                     calls.Add(request.Address);
@@ -573,7 +574,7 @@ public partial class App
             {
                 viewer.MaxContentWidth = 160;
                 await WaitFor(() => calls.Count == 3 && states.Values.Contains(MarkdownImageLoadState.Queued), State);
-                viewer.MaxContentWidth = 80;
+                viewer.MaxContentWidth = 120;
                 await WaitFor(() => states.Values.Contains(MarkdownImageLoadState.Ready), State);
             }
         }

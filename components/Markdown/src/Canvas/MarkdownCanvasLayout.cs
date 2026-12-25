@@ -2066,7 +2066,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         bool trailing,
         bool editing,
         Func<MarkdownImageSource, CanvasBitmap?> bitmap,
-        Func<MarkdownImageSource, double, (CanvasBitmap Bitmap, Size Intrinsic)?>? linkIconBitmap = null,
+        LinkIconLoader? linkIconBitmap = null,
         LinkHover? hover = null)
     {
         using var emojiFrame = new EmojiFrame(this._activeEmojiCaches);

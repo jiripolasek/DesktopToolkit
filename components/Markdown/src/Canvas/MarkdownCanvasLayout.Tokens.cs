@@ -55,7 +55,7 @@ internal sealed partial class MarkdownCanvasLayout
         };
 
         internal (CanvasDrawingSession Drawing, double Height, int Start, int End, Color Foreground, LinkCharacterRange Hover, Color?
-            HoverInk, Func<MarkdownImageSource, double, (CanvasBitmap Bitmap, Size Intrinsic)?>? Bitmap)? Session
+            HoverInk, LinkIconLoader? Bitmap)? Session
         {
             get;
             set;

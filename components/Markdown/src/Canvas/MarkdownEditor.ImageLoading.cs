@@ -163,11 +163,12 @@ public sealed partial class MarkdownEditor
 
     private void QueueViewerImages()
     {
-        if (this._layout is { HasPictures: true } && this._imageAncestors is null && this.IsLoaded)
+        var hasImages = this._layout is { HasPictures: true } or { HasWindowedLinkIcons: true } || this._linkIconImages.Count > 0;
+        if (hasImages && this._imageAncestors is null && this.IsLoaded)
         {
             this.ObserveImageVisibility();
         }
-        else if (this._layout is { HasPictures: false } && this._imageAncestors is not null)
+        else if (!hasImages && this._imageAncestors is not null)
         {
             this.StopObservingImageVisibility();
         }
@@ -217,10 +218,11 @@ public sealed partial class MarkdownEditor
                 nearby?.Remove(image);
                 var first = next.TryAdd(image, ImageDemand.Visible);
                 if (this._images.GetValueOrDefault(image) is
-                    { Resolution: ImageResolution.Reduced or ImageResolution.UpgradeRequested, Loading: null, Bitmap: { } bitmap } thumbnail)
+                    { Resolution: ImageResolution.Reduced or ImageResolution.UpgradeRequested, Bitmap: { } bitmap } thumbnail)
                 {
                     var requested = thumbnail.RequestedPixels;
-                    if (requested == default)
+                    var vector = thumbnail.VectorDocument is not null;
+                    if (requested == default || vector)
                     {
                         var pixels = bitmap.SizeInPixels;
                         if (size.Width * displayScale <= pixels.Width + 1 && size.Height * displayScale <= pixels.Height + 1)
@@ -234,7 +236,15 @@ public sealed partial class MarkdownEditor
                         continue;
                     }
 
-                    var desired = this.ImageRequestPixels(image, thumbnail, out _);
+                    var desired = vector
+                        ? (Width: (int)Math.Ceiling(size.Width * displayScale), Height: (int)Math.Ceiling(size.Height * displayScale))
+                        : this.ImageRequestPixels(image, thumbnail, out _);
+                    if (vector && upgrades?.TryGetValue(thumbnail, out var other) == true)
+                    {
+                        // One raster must cover all visible occurrences of this vector.
+                        desired = (Math.Max(desired.Width, other.Pixels.Width), Math.Max(desired.Height, other.Pixels.Height));
+                    }
+
                     if (requested == default || NeedsLargerImage(requested, desired))
                     {
                         var upgrade = this._imageUpgrades?.TryGetValue(thumbnail, out var prior) == true && prior.Pixels == desired
@@ -344,6 +354,11 @@ public sealed partial class MarkdownEditor
         var earliest = long.MaxValue;
         foreach (var (entry, upgrade) in upgrades)
         {
+            if (entry.Loading is not null)
+            {
+                continue;
+            }
+
             var resolution = upgrade.Due <= now ? ImageResolution.UpgradeRequested : ImageResolution.Reduced;
             if (entry.Resolution != resolution)
             {
@@ -509,6 +524,9 @@ public sealed partial class MarkdownEditor
 
     private void UpdateImageDemand(Dictionary<MarkdownImageSource, ImageDemand> next, long preloadBytes = 0)
     {
+        bool ObsoleteUpgrade(CanvasImage entry) =>
+            entry is { Resolution: ImageResolution.UpgradeRequested, Bitmap: not null } && this._imageUpgrades?.ContainsKey(entry) != true;
+
         var previous = this._viewerImages;
         this._viewerImages = next;
         var spare = this.ViewerImageLoading.MaxConcurrentLoads;
@@ -520,7 +538,8 @@ public sealed partial class MarkdownEditor
                 this.RemoveFromImageCache(entry);
             }
 
-            if (demand == ImageDemand.Visible && (entry?.Loading is not null || this.NeedsImage(image, demand)))
+            var loading = entry?.Loading is not null && !ObsoleteUpgrade(entry);
+            if (demand == ImageDemand.Visible && (loading || this.NeedsImage(image, demand)))
             {
                 spare--;
             }
@@ -535,7 +554,7 @@ public sealed partial class MarkdownEditor
             }
 
             var wanted = next.TryGetValue(image, out var demand);
-            if (entry.Loading is not null && (!wanted || entry.Address != image.AddressFor(this.ActualTheme)
+            if (entry.Loading is not null && (!wanted || ObsoleteUpgrade(entry) || entry.Address != image.AddressFor(this.ActualTheme)
                 || demand == ImageDemand.Preload && spare-- <= 0))
             {
                 (canceled ??= []).Add(entry.Loading);
@@ -545,7 +564,11 @@ public sealed partial class MarkdownEditor
                     entry.Resolution = ImageResolution.Reduced;
                 }
 
-                entry.VectorDocument = null;
+                if (entry.Bitmap is null)
+                {
+                    entry.VectorDocument = null;
+                }
+
                 if (entry.NaturalSize is null)
                 {
                     this._images.Remove(image);
@@ -662,11 +685,21 @@ public sealed partial class MarkdownEditor
         }
     }
 
-    private bool KeepReducedBitmap(MarkdownImageSource image, CanvasImage entry)
+    private bool KeepReducedBitmap(MarkdownImageSource image, CanvasImage entry, CanvasBitmap? replacement = null)
     {
-        if (entry.Resolution != ImageResolution.UpgradeRequested || entry.Bitmap is null)
+        if (entry.Resolution != ImageResolution.UpgradeRequested || entry.Bitmap is not { } current)
         {
             return false;
+        }
+
+        if (replacement is not null)
+        {
+            var before = current.SizeInPixels;
+            var after = replacement.SizeInPixels;
+            if (after.Width >= before.Width && after.Height >= before.Height)
+            {
+                return false;
+            }
         }
 
         entry.Resolution = ImageResolution.UpgradeFailed;

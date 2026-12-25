@@ -411,7 +411,9 @@ Try **Markdown editor > Editing while a photo loads** in the Gallery. Choose **R
 
 Image placeholders and preloading require a build newer than preview.6. While a document image loads, `MarkdownViewer` shows three dots. Larger placeholders also show a localized loading label and the alternative text. An unsized image in its own paragraph initially occupies up to 208 by 48 DIPs. Supply both dimensions in an HTML `img` tag or return a size from `MeasureImage` to reserve the final space. A failed request shows a warning icon and, where space allows, an **Image unavailable** message. Screen readers can query the image's status separately from its alternative text.
 
-By default the viewer requests images as they enter the viewport. For image-heavy documents, enable preloading on the viewer.
+By default the viewer requests images as they enter the viewport. A measured image with zero width or height waits until it has a positive display size. If your `MeasureImage` callback needs the image dimensions, return `layout.DefaultSize` while they are unknown. Link icons load when their own bounds enter the visible area.
+
+For image-heavy documents, enable preloading on the viewer.
 
 ```xml
 <controls:MarkdownViewer
@@ -510,7 +512,7 @@ In **Slow image loading**, try **Photo placeholder** and toggle **Reserve photo 
 
 Zero leaves that axis unconstrained. When both values are zero, return the original, as for editing and copying. If your server supports resizing, fit the image within the bounds and preserve its aspect ratio. You can always return the original. The built-in loader leaves URLs unchanged.
 
-`MeasureImage` sees the original size from `GetImageMetadata` when available. Otherwise it sees the dimensions of the supplied file. A larger display size can trigger a new request.
+In the viewer, `MeasureImage` sees the original size from `GetImageMetadata` when available. Otherwise it sees the dimensions of the supplied file. A larger display size can trigger a new request. The viewer cancels the upgrade if the current bitmap fits again and keeps it if the provider returns a smaller variant. For an SVG, the viewer can render the retained vector at the larger size without reopening the stream.
 
 ### Cache downloads in the app
 

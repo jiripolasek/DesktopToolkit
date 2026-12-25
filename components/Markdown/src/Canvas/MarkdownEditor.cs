@@ -1941,15 +1941,25 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         return this.GetImage(image, 0).Bitmap;
     }
 
-    private (CanvasBitmap Bitmap, Size Intrinsic)? LinkIconBitmap(MarkdownImageSource image, double size)
+    private (CanvasBitmap Bitmap, Size Intrinsic)? LinkIconBitmap(MarkdownImageSource image, Rect bounds)
     {
         if (!this.HasImageViewport)
         {
             return null;
         }
 
+        if (this.IsViewerSurface && this._viewerImageClip is not null)
+        {
+            var viewport = this.ViewerImageViewport;
+            var top = viewport.Top - this.ScrollOffset;
+            if (bounds.Bottom <= top || bounds.Top >= top + viewport.Height || bounds.Right <= viewport.Left || bounds.Left >= viewport.Right)
+            {
+                return null;
+            }
+        }
+
         var displayScale = this.XamlRoot?.RasterizationScale ?? 1;
-        var pixels = (uint)Math.Clamp(Math.Ceiling(size * displayScale), 1, MarkdownSvgRenderOptions.MaximumSide);
+        var pixels = (uint)Math.Clamp(Math.Ceiling(bounds.Width * displayScale), 1, MarkdownSvgRenderOptions.MaximumSide);
         return IconArtwork(this.GetImage(image, pixels));
     }
 
@@ -2051,6 +2061,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         var document = this._arranged;
         var scroll = this.ScrollOffset;
         var height = canvas.ActualHeight;
+        var viewport = this.ViewerImageViewport;
         if (!this.DispatcherQueue.TryEnqueue(() =>
             {
                 if (entry.Loading != attempt
@@ -2058,6 +2069,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                     || this._layout != layout
                     || layout?.ArrangementVersion != revision
                     || this.Session.Document != document
+                    || this.ViewerImageViewport != viewport
                     || this.ScrollOffset != scroll
                     || canvas.ActualHeight != height)
                 {
@@ -2205,13 +2217,22 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                     // A preloaded SVG can be outside the measured text window.
                     var box = entry.IsLinkIcon ? null : this._layout?.Boxes.FirstOrDefault(b => b.Part.Runs.Any(r => r.Image == image));
                     var placement = box?.Part.ImagePlacement ?? MarkdownImagePlacement.Standalone;
-                    var originalSize = entry.IsLinkIcon ? null : this.ImageMetadata(image)?.OriginalSize;
+                    var originalSize = this.IsViewerSurface && !entry.IsLinkIcon ? this.ImageMetadata(image)?.OriginalSize : null;
                     token.ThrowIfCancellationRequested();
+                    requestedPixels = default;
+                    Size? renderSize = null;
+                    if (vector is not null && entry.Resolution == ImageResolution.UpgradeRequested
+                        && this._imageUpgrades?.TryGetValue(entry, out var upgrade) == true)
+                    {
+                        requestedPixels = upgrade.Pixels;
+                        renderSize = new(requestedPixels.Width / displayScale, requestedPixels.Height / displayScale);
+                    }
+
                     var svg = await parsed.RenderAsync(
                         this.Configuration?.SvgRenderer, request, displayScale, box?.LayoutWidth ?? this.ActualWidth, token,
                         this.Configuration?.MeasureImage, placement,
                         placement == MarkdownImagePlacement.TableCell ? MarkdownMedia.CellImageSize : MarkdownMedia.InlineImageSize,
-                        this.Recovery, entry.IsLinkIcon ? new Size(iconSize, iconSize) : null, originalSize);
+                        this.Recovery, entry.IsLinkIcon ? new Size(iconSize, iconSize) : null, originalSize, renderSize);
                     token.ThrowIfCancellationRequested();
                     intrinsic = originalSize ?? svg.IntrinsicSize;
                     bitmap = svg.ToCanvasBitmap(device);
@@ -2311,8 +2332,9 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         {
             entry.VectorDocument = null;
         }
-        else if (bitmap is null && this.KeepReducedBitmap(image, entry))
+        else if (this.KeepReducedBitmap(image, entry, bitmap))
         {
+            bitmap?.Dispose();
             return;
         }
         else if (bitmap is null && entry.IsLinkIcon && entry.Bitmap is not null && entry.RenderedIconPixels > 0)
@@ -2328,8 +2350,9 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         var reflow = !entry.IsLinkIcon && (size != entry.NaturalSize || unavailable != entry.Unavailable);
         entry.Bitmap?.Dispose();
         entry.Bitmap = bitmap;
-        entry.RequestedPixels = unavailable || entry.IsLinkIcon || entry.IsSvg ? default : requestedPixels;
-        entry.Resolution = reduced || entry.RequestedPixels != default ? ImageResolution.Reduced : ImageResolution.Original;
+        entry.RequestedPixels = unavailable || entry.IsLinkIcon ? default : requestedPixels;
+        var scalable = this.IsViewerSurface && !entry.IsLinkIcon && !unavailable && entry.VectorDocument is not null;
+        entry.Resolution = scalable || reduced || entry.RequestedPixels != default ? ImageResolution.Reduced : ImageResolution.Original;
         entry.RetryOnReveal = retry;
         if (this.IsViewerSurface && !entry.IsLinkIcon)
         {

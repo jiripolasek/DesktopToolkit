@@ -155,7 +155,7 @@ internal sealed partial class MarkdownCanvasLayout
                 {
                     foreach (var run in box.Part.Runs)
                     {
-                        if (run.Image is { EmojiShortcode: null } image)
+                        if (run.Image is { EmojiShortcode: null, HasZeroDimension: false } image)
                         {
                             yield return (image, gap, default, bounds.Bottom <= top);
                         }
@@ -167,6 +167,11 @@ internal sealed partial class MarkdownCanvasLayout
 
             foreach (var picture in pictures)
             {
+                if (picture.Size.Width <= 0 || picture.Size.Height <= 0)
+                {
+                    continue;
+                }
+
                 var y = box.Origin.Y + picture.Top;
                 var distance = Math.Max(y - bottom, top - (y + picture.Size.Height));
                 if (distance < 0 || distance < range && picture.Image.EmojiShortcode is null)
