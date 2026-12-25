@@ -133,14 +133,15 @@ public partial class App
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(ResourceDictionary))]
-    private async Task ViewerImageReturn()
+    private async Task ViewerImageReturn(bool bounded)
     {
         var pending = new TaskCompletionSource<Stream?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var calls = 0;
         var sample = new Samples.MarkdownImageLoadingExample();
         var viewer = new MarkdownViewer
         {
-            Text = "![Postcard](photo)",
+            Text = "![Postcard](photo)" + (bounded ? string.Concat(Enumerable.Repeat("\n\nParagraph.", 22)) : string.Empty),
+            Height = bounded ? 440 : double.NaN,
             Padding = new(0),
             RenderResources = (ResourceDictionary)sample.Resources["PostcardPlaceholders"],
             Configuration = new()

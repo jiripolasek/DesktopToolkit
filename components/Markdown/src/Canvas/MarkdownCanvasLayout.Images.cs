@@ -66,7 +66,8 @@ internal sealed partial class MarkdownCanvasLayout
 
     internal (int Width, int Height) DesiredImagePixels(
         MarkdownImageSource image, Size? intrinsic, double widthLimit, double displayScale,
-        (int Width, int Height, MarkdownImagePlacement? Override)? previousMeasure, out MarkdownImagePlacement? sizeOverride)
+        (int Width, int Height, (MarkdownImagePlacement Placement, float Width)? Override)? previousMeasure,
+        out (MarkdownImagePlacement Placement, float Width)? sizeOverride)
     {
         sizeOverride = null;
         var maxWidth = 0d;
@@ -83,12 +84,13 @@ internal sealed partial class MarkdownCanvasLayout
                     return default;
                 }
 
-                // A server thumbnail can match a fixed host size, but only in the same placement.
-                if (previous.Override == placement && previous.Width >= Pixels(picture.Size.Width) && previous.Height >= Pixels(picture.Size.Height)
+                // A host can switch back to default sizing when its available width changes.
+                if (previous.Override == (placement, box.LayoutWidth)
+                    && previous.Width >= Pixels(picture.Size.Width) && previous.Height >= Pixels(picture.Size.Height)
                     || picture.Size != image.Measure(intrinsic, box.LayoutWidth, thumbnail, placement, reservePlaceholder: true))
                 {
                     bounds = picture.Size;
-                    sizeOverride = placement;
+                    sizeOverride = (placement, box.LayoutWidth);
                 }
             }
 
@@ -132,9 +134,10 @@ internal sealed partial class MarkdownCanvasLayout
     }
 
     internal IEnumerable<(MarkdownImageSource Image, double Distance, Size Size, bool Above)> ImagesInViewport(
-        double top, double height, double margin, bool keepNearby)
+        double top, double height, double margin, bool keepNearby, double left, double right)
     {
         var bottom = top + height;
+        var clipped = left > 0 || double.IsFinite(right);
         var range = keepNearby ? Math.Max(margin, height) : margin;
         foreach (var box in this.VisibleBoxes(top - range, bottom + range))
         {
@@ -168,6 +171,15 @@ internal sealed partial class MarkdownCanvasLayout
                 var distance = Math.Max(y - bottom, top - (y + picture.Size.Height));
                 if (distance < 0 || distance < range && picture.Image.EmojiShortcode is null)
                 {
+                    if (clipped)
+                    {
+                        var bounds = ImageBounds(box, picture);
+                        if (bounds.Right <= left || bounds.Left >= right)
+                        {
+                            continue;
+                        }
+                    }
+
                     yield return (picture.Image, distance, picture.Size, y + picture.Size.Height <= top);
                 }
             }

@@ -1801,6 +1801,12 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
             return null;
         }
 
+        return ImageBounds(box, picture);
+    }
+
+    private static Rect ImageBounds(Box box, Picture picture)
+    {
+        var start = picture.Start;
         var region = box.Layout.GetCharacterRegions(start, 1)[0].LayoutBounds;
         // The text region includes the icon's reserved space.
         var left = box.LinkGlyphs.Any(glyph => glyph.Start == start && glyph.SlotBounds.Left <= region.Left + .1)

@@ -4,6 +4,8 @@
 
 using Microsoft.Graphics.Canvas;
 using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 
 namespace JPSoftworks.DesktopToolkit.Controls;
@@ -22,7 +24,9 @@ public sealed partial class MarkdownEditor
     private (double Top, int Direction) _imageScroll;
     private bool _viewerImagesQueued;
     private Rect? _viewerImageClip;
-    private (int Revision, double Top, double Height, double PreloadMargin)? _viewerImageWindow;
+    private List<(UIElement Element, long Token)>? _imageAncestors;
+    private bool _imagesHidden;
+    private (int Revision, ImageViewport Viewport, double PreloadMargin)? _viewerImageWindow;
 
     internal Action? ViewerImageStatesChanged { get; set; }
 
@@ -68,20 +72,69 @@ public sealed partial class MarkdownEditor
     private double ImagePreloadMargin =>
         this._imagePreloadDistance * (this._viewerParentHeight > 0 ? this._viewerParentHeight : this._canvas!.ActualHeight);
 
-    private (double Top, double Height) ViewerImageViewport
+    private readonly record struct ImageViewport(double Top, double Height, double Left = 0, double Right = double.PositiveInfinity);
+
+    private ImageViewport ViewerImageViewport
     {
         get
         {
             var height = this._canvas?.ActualHeight ?? 0;
-            if (this._viewerScrollHost is not null || this._viewerImageClip is not { } clip)
+            if (this._viewerImageClip is not { } clip)
             {
-                return (this.ScrollOffset, height);
+                return new(this.ScrollOffset, height);
             }
 
-            // An internally scrolling viewer can itself be clipped by an outer scroller.
+            var left = Math.Max(0, clip.Left);
+            if (clip.Right <= left || left >= this.ActualWidth)
+            {
+                return default;
+            }
+
+            var right = clip.Right < this.ActualWidth ? clip.Right : double.PositiveInfinity;
+            // Parent scrolling already accounts for the vertical clip in the canvas height and offset.
+            if (this._viewerScrollHost is not null)
+            {
+                return new(this.ScrollOffset, height, left, right);
+            }
+
             var top = Math.Max(0, clip.Top);
-            var visible = clip.Right <= 0 || clip.Left >= this.ActualWidth ? 0 : Math.Max(0, Math.Min(clip.Bottom, height) - top);
-            return (this.ScrollOffset + top, visible);
+            return new(this.ScrollOffset + top, Math.Max(0, Math.Min(clip.Bottom, height) - top), left, right);
+        }
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(UIElement))]
+    private void ObserveImageVisibility()
+    {
+        // Collapsing an ancestor can leave the canvas size and effective viewport unchanged.
+        this._imageAncestors = [];
+        for (UIElement? element = this; element is not null; element = VisualTreeHelper.GetParent(element) as UIElement)
+        {
+            var token = element.RegisterPropertyChangedCallback(VisibilityProperty, this.OnImageVisibilityChanged);
+            this._imageAncestors.Add((element, token));
+            this._imagesHidden |= element.Visibility == Visibility.Collapsed;
+        }
+    }
+
+    private void StopObservingImageVisibility()
+    {
+        if (this._imageAncestors is { } ancestors)
+        {
+            this._imageAncestors = null;
+            this._imagesHidden = false;
+            foreach (var (element, token) in ancestors)
+            {
+                element.UnregisterPropertyChangedCallback(VisibilityProperty, token);
+            }
+        }
+    }
+
+    private void OnImageVisibilityChanged(DependencyObject sender, DependencyProperty property)
+    {
+        var hidden = this._imageAncestors?.Any(item => item.Element.Visibility == Visibility.Collapsed) == true;
+        if (hidden != this._imagesHidden)
+        {
+            this._imagesHidden = hidden;
+            this.RefreshImageViewport();
         }
     }
 
@@ -89,13 +142,15 @@ public sealed partial class MarkdownEditor
     {
         var previous = this.ViewerImageViewport;
         this._viewerImageClip = clip;
-        var current = this.ViewerImageViewport;
-        if (previous == current)
+        if (previous != this.ViewerImageViewport)
         {
-            return;
+            this.RefreshImageViewport();
         }
+    }
 
-        if (current.Height < 1)
+    private void RefreshImageViewport()
+    {
+        if (this._imagesHidden || this.ViewerImageViewport.Height < 1)
         {
             this.ClearLinkIconImages();
             this.CancelViewerImages();
@@ -108,11 +163,20 @@ public sealed partial class MarkdownEditor
 
     private void QueueViewerImages()
     {
+        if (this._layout is { HasPictures: true } && this._imageAncestors is null && this.IsLoaded)
+        {
+            this.ObserveImageVisibility();
+        }
+        else if (this._layout is { HasPictures: false } && this._imageAncestors is not null)
+        {
+            this.StopObservingImageVisibility();
+        }
+
         // Providers can replace the document. Start them outside the Win2D draw callback.
-        var (top, height) = this.ViewerImageViewport;
+        var viewport = this.ViewerImageViewport;
         if (!this._viewerImagesQueued && this.HasImageViewport && this._layout is { } layout
             && (layout.HasPictures || this._viewerImages.Count > 0)
-            && this._viewerImageWindow != (layout.ArrangementVersion, top, height, this.ImagePreloadMargin))
+            && this._viewerImageWindow != (layout.ArrangementVersion, viewport, this.ImagePreloadMargin))
         {
             this._viewerImagesQueued = this.DispatcherQueue.TryEnqueue(this.LoadViewerImages);
         }
@@ -126,11 +190,12 @@ public sealed partial class MarkdownEditor
             return;
         }
 
-        var (top, height) = this.ViewerImageViewport;
+        var viewport = this.ViewerImageViewport;
+        var (top, height, left, right) = viewport;
         var revision = layout.ArrangementVersion;
         var margin = this.ImagePreloadMargin;
         bool IsCurrent() => this.HasImageViewport && this._layout == layout && layout.ArrangementVersion == revision
-                            && this._arranged == this.Session.Document && (top, height) == this.ViewerImageViewport
+                            && this._arranged == this.Session.Document && viewport == this.ViewerImageViewport
                             && margin == this.ImagePreloadMargin;
 
         var next = new Dictionary<MarkdownImageSource, ImageDemand>();
@@ -145,7 +210,7 @@ public sealed partial class MarkdownEditor
             this._imageScroll = (top, top > this._imageScroll.Top ? 1 : -1);
         }
 
-        foreach (var (image, distance, size, above) in layout.ImagesInViewport(top, height, margin, keepNearby))
+        foreach (var (image, distance, size, above) in layout.ImagesInViewport(top, height, margin, keepNearby, left, right))
         {
             if (distance < 0)
             {
@@ -217,7 +282,7 @@ public sealed partial class MarkdownEditor
 
         // Rebuild the queue from the current viewport, so a fast scroll never leaves a backlog.
         this._previousPreloadRange = nearby;
-        this._viewerImageWindow = (revision, top, height, margin);
+        this._viewerImageWindow = (revision, viewport, margin);
         this.UpdateImageDemand(next, preloadBytes);
         if (!IsCurrent())
         {
@@ -312,7 +377,8 @@ public sealed partial class MarkdownEditor
         this._imageUpgradeTimer.Start();
     }
 
-    private (int Width, int Height) ImageRequestPixels(MarkdownImageSource image, CanvasImage entry, out MarkdownImagePlacement? sizeOverride)
+    private (int Width, int Height) ImageRequestPixels(
+        MarkdownImageSource image, CanvasImage entry, out (MarkdownImagePlacement Placement, float Width)? sizeOverride)
     {
         sizeOverride = null;
         if (entry.IsLinkIcon)
@@ -407,6 +473,25 @@ public sealed partial class MarkdownEditor
         }
 
         return entry.Loading is null && (entry.Address != image.AddressFor(this.ActualTheme) || entry.NeedsBitmap(demand));
+    }
+
+    private void PruneViewerImageDemand(HashSet<MarkdownImageSource> present)
+    {
+        var count = this._viewerImages.Count;
+        foreach (var image in this._viewerImages.Keys)
+        {
+            if (!present.Contains(image))
+            {
+                this._viewerImages.Remove(image);
+                this._previousPreloadRange?.Remove(image);
+            }
+        }
+
+        if (count != this._viewerImages.Count)
+        {
+            this._viewerImageWindow = null;
+            this.ViewerImageStatesChanged?.Invoke();
+        }
     }
 
     private void CancelViewerImages()
@@ -505,6 +590,8 @@ public sealed partial class MarkdownEditor
             // Keep the intrinsic size so revisiting an evicted image does not move the document.
             oldest.Value.Evicted = true;
             this.ReleaseImage(oldest.Value);
+            // Recreate loading templates even when only the outer page scrolled.
+            this._imageViewportHeight = double.NaN;
         }
 
         this.ViewerImageStatesChanged?.Invoke();

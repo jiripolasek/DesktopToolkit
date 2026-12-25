@@ -267,6 +267,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
     private bool HasImageViewport =>
         this._sourceSurface is null
+        && (!this.IsViewerSurface || this.IsLoaded && !this._imagesHidden)
         && this._canvas is { ReadyToDraw: true, ActualWidth: >= 1, ActualHeight: >= 1 }
         && (this._viewerScrollHost is null || this._viewerVisibleInParent)
         && (this._viewerImageClip is null || this.ViewerImageViewport.Height >= 1);
@@ -383,10 +384,11 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                     return;
                 }
 
-                if (this._images.Count > 0)
+                if (this.HasViewerImageStates)
                 {
                     var present = this.Session.Document.Parts.SelectMany(p => p.Runs).Select(r => r.Image ?? r.EmojiArtwork)
                         .OfType<MarkdownImageSource>().ToHashSet();
+                    this.PruneViewerImageDemand(present);
                     foreach (var key in this._images.Keys.Where(key => !present.Contains(key)).ToArray())
                     {
                         this.RemoveImage(this._images, key);
@@ -446,6 +448,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         };
         this.Loaded += (_, _) =>
         {
+            this.StopObservingImageVisibility();
             this.OpenCanvas();
             AutomationProperties.SetName(
                 this._input,
@@ -457,6 +460,13 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             }
 
             this._canvas?.Invalidate();
+        };
+        this.Unloaded += (_, _) =>
+        {
+            if (!this.IsLoaded)
+            {
+                this.StopObservingImageVisibility();
+            }
         };
         ElementLifetime.OnDetached(
             this, () =>
@@ -2186,13 +2196,15 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                     // A preloaded SVG can be outside the measured text window.
                     var box = entry.IsLinkIcon ? null : this._layout?.Boxes.FirstOrDefault(b => b.Part.Runs.Any(r => r.Image == image));
                     var placement = box?.Part.ImagePlacement ?? MarkdownImagePlacement.Standalone;
+                    var originalSize = entry.IsLinkIcon ? null : this.ImageMetadata(image)?.OriginalSize;
+                    token.ThrowIfCancellationRequested();
                     var svg = await parsed.RenderAsync(
                         this.Configuration?.SvgRenderer, request, displayScale, box?.LayoutWidth ?? this.ActualWidth, token,
                         this.Configuration?.MeasureImage, placement,
                         placement == MarkdownImagePlacement.TableCell ? MarkdownMedia.CellImageSize : MarkdownMedia.InlineImageSize,
-                        this.Recovery, entry.IsLinkIcon ? new Size(iconSize, iconSize) : null);
+                        this.Recovery, entry.IsLinkIcon ? new Size(iconSize, iconSize) : null, originalSize);
                     token.ThrowIfCancellationRequested();
-                    intrinsic = svg.IntrinsicSize;
+                    intrinsic = originalSize ?? svg.IntrinsicSize;
                     bitmap = svg.ToCanvasBitmap(device);
                 }
                 else
@@ -2237,7 +2249,8 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                                 ? source.Width >= known.Width && source.Height >= known.Height
                                 : source.Width > requestedPixels.Width && requestedPixels.Width > 0
                                   || source.Height > requestedPixels.Height && requestedPixels.Height > 0;
-                            if (original)
+                            // A resize during the request can shrink the local decode below the provider hint.
+                            if (original || scale < 1)
                             {
                                 requestedPixels = default;
                             }
@@ -2547,7 +2560,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         internal CanvasBitmap? Bitmap;
         internal ImageResolution Resolution;
         internal (int Width, int Height) RequestedPixels;
-        internal MarkdownImagePlacement? SizeOverride;
+        internal (MarkdownImagePlacement Placement, float Width)? SizeOverride;
         internal LinkedListNode<CanvasImage>? CacheNode;
         internal long CachedBytes;
         internal bool RetryOnReveal;

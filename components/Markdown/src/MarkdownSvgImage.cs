@@ -36,12 +36,14 @@ internal sealed record MarkdownSvgDocument(byte[] Content, Size Viewport)
         MarkdownImagePlacement placement = MarkdownImagePlacement.Standalone,
         double thumbnail = MarkdownMedia.InlineImageSize,
         MarkdownRecoveryLog? recovery = null,
-        Size? fitBounds = null)
+        Size? fitBounds = null,
+        Size? originalSize = null)
     {
         Size Desired(Size natural)
         {
+            var intrinsic = originalSize ?? natural;
             return request.Image.Measure(
-                natural, availableWidth > 0 ? availableWidth : natural.Width, thumbnail, placement, measure, recovery: recovery);
+                intrinsic, availableWidth > 0 ? availableWidth : intrinsic.Width, thumbnail, placement, measure, recovery: recovery);
         }
 
         var measured = fitBounds is null && measure is not null && request.Image.EmojiShortcode is null
