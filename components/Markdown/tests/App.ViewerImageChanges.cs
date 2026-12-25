@@ -164,7 +164,7 @@ public partial class App
             Text = "![Photo](photo)",
             Configuration = new()
             {
-                MeasureImage = layout => layout.AvailableWidth < 200 ? new(80, 40) : layout.DefaultSize,
+                MeasureImage = layout => layout.AvailableWidth < 300 ? new(80, 40) : layout.DefaultSize,
                 OpenImageAsync = async (request, token) =>
                 {
                     requests.Add((request.DesiredPixelWidth, request.DesiredPixelHeight));
@@ -178,6 +178,11 @@ public partial class App
         var image = ReaderPictures(reader).Single().Image;
         string State() => $"Requests {string.Join(", ", requests)}, pixels {reader.LoadedImage(image)?.SizeInPixels.Width}.";
         await WaitFor(() => reader.LoadedImage(image)?.SizeInPixels.Width == 80, State);
+        viewer.Width = 240;
+        await WaitFor(() => reader.Layout?.Boxes[0].LayoutWidth == 240, State);
+        await Task.Delay(350);
+        Check(requests.Count == 1, State());
+
         var target = (int)Math.Ceiling(360 * viewer.XamlRoot.RasterizationScale);
         viewer.Width = 360;
         await WaitFor(() => reader.LoadedImage(image)?.SizeInPixels.Width == target, State);

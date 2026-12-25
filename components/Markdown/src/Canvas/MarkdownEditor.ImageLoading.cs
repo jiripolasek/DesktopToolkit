@@ -378,7 +378,7 @@ public sealed partial class MarkdownEditor
     }
 
     private (int Width, int Height) ImageRequestPixels(
-        MarkdownImageSource image, CanvasImage entry, out (MarkdownImagePlacement Placement, float Width)? sizeOverride)
+        MarkdownImageSource image, CanvasImage entry, out MarkdownCanvasLayout.ImageSizeOverride? sizeOverride)
     {
         sizeOverride = null;
         if (entry.IsLinkIcon)
@@ -387,11 +387,10 @@ public sealed partial class MarkdownEditor
         }
 
         var measure = this.Configuration?.MeasureImage;
-        var previous = entry.RequestedPixels;
         var intrinsic = entry.NaturalSize ?? (measure is null ? null : this.ImageMetadata(image)?.OriginalSize);
         return this.IsViewerSurface && image.EmojiShortcode is null && this._layout is { } layout
             ? layout.DesiredImagePixels(image, intrinsic, this._viewerWidthLimit, this.XamlRoot?.RasterizationScale ?? 1,
-                measure is null ? null : (previous.Width, previous.Height, entry.SizeOverride), out sizeOverride)
+                measure is not null, entry.SizeOverride, out sizeOverride)
             : default;
     }
 

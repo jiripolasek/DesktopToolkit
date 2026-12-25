@@ -64,10 +64,11 @@ internal sealed partial class MarkdownCanvasLayout
         }
     }
 
+    internal readonly record struct ImageSizeOverride(MarkdownImagePlacement Placement, double Width, Size Size);
+
     internal (int Width, int Height) DesiredImagePixels(
         MarkdownImageSource image, Size? intrinsic, double widthLimit, double displayScale,
-        (int Width, int Height, (MarkdownImagePlacement Placement, float Width)? Override)? previousMeasure,
-        out (MarkdownImagePlacement Placement, float Width)? sizeOverride)
+        bool hasMeasure, ImageSizeOverride? previous, out ImageSizeOverride? sizeOverride)
     {
         sizeOverride = null;
         var maxWidth = 0d;
@@ -76,7 +77,7 @@ internal sealed partial class MarkdownCanvasLayout
         {
             var placement = box.Part.ImagePlacement;
             var bounds = image.RequestBounds(width, thumbnail, placement);
-            if (previousMeasure is { } previous)
+            if (hasMeasure)
             {
                 // Use the host's measured size without invoking it again or realizing an offscreen paragraph.
                 if (box.RealizedPictures?.Find(picture => picture.Image == image) is not { } picture)
@@ -84,13 +85,12 @@ internal sealed partial class MarkdownCanvasLayout
                     return default;
                 }
 
-                // A host can switch back to default sizing when its available width changes.
-                if (previous.Override == (placement, box.LayoutWidth)
-                    && previous.Width >= Pixels(picture.Size.Width) && previous.Height >= Pixels(picture.Size.Height)
+                var current = new ImageSizeOverride(placement, box.LayoutWidth, picture.Size);
+                if (previous == current
                     || picture.Size != image.Measure(intrinsic, box.LayoutWidth, thumbnail, placement, reservePlaceholder: true))
                 {
                     bounds = picture.Size;
-                    sizeOverride = (placement, box.LayoutWidth);
+                    sizeOverride = current;
                 }
             }
 

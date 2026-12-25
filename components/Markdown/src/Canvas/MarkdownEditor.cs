@@ -1826,8 +1826,17 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
     {
         var entry = this._images.GetValueOrDefault(image);
         var intrinsic = entry?.NaturalSize ?? this.ImageMetadata(image)?.OriginalSize;
+        var measure = this.Configuration?.MeasureImage;
+        if (measure is not null && entry is { SizeOverride: { } previous, NaturalSize: { } supplied }
+            && entry.RequestedPixels != default && previous.Size == supplied && previous.Placement == placement && previous.Width != width)
+        {
+            // A thumbnail matching the host size masks a switch to DefaultSize. Recheck the pending layout at the new width.
+            var pending = image.Measure(null, width, thumbnail, placement, measure, recovery: this.Recovery, reservePlaceholder: true);
+            entry.SizeOverride = pending == previous.Size ? previous with { Width = width } : null;
+        }
+
         return image.Measure(
-            intrinsic, width, thumbnail, placement, this.Configuration?.MeasureImage, entry?.Unavailable == true, this.Recovery,
+            intrinsic, width, thumbnail, placement, measure, entry?.Unavailable == true, this.Recovery,
             reservePlaceholder: this.IsViewerSurface);
     }
 
@@ -2560,7 +2569,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         internal CanvasBitmap? Bitmap;
         internal ImageResolution Resolution;
         internal (int Width, int Height) RequestedPixels;
-        internal (MarkdownImagePlacement Placement, float Width)? SizeOverride;
+        internal MarkdownCanvasLayout.ImageSizeOverride? SizeOverride;
         internal LinkedListNode<CanvasImage>? CacheNode;
         internal long CachedBytes;
         internal bool RetryOnReveal;
