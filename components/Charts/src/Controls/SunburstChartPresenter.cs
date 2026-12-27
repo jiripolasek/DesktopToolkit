@@ -128,7 +128,8 @@ internal sealed class SunburstChartPresenter
                 if (!fills.TryGetValue(key, out var branchFill))
                 {
                     var tint = 0.27 + 0.075 * Math.Min(partition.Depth, 3);
-                    var slot = style.PaletteIndex ?? partition.Branch;
+                    var slot = style.PaletteIndex ?? ChartPalette.Slot(
+                        this._owner, ChartDataPoint.SeriesKeyAt(this._owner.EffectiveData, partition.Branch), partition.Branch);
                     branchFill = hollow > 0 || style.Fill is not null || style.FillColor is not null
                         ? style.CreateBrush(branchPalette, slot, theme)
                         : HierarchyChartPalette.CreateFill(branchPalette, slot, theme, surface.Color, tint, horizontal: false);

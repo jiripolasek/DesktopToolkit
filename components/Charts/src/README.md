@@ -296,8 +296,7 @@ Choose `Circle`, `Square`, `Diamond`, `Triangle` or `None` for markers and
 `Value`, `Label`, `LabelAndValue` or `None` for labels. In `{charts:Label}`, use a positive
 `FontSize` up to 4096 or omit it to inherit the chart font size.
 
-The built-in [palettes](#color-palettes) are `Default`, `Vivid`, `Soft`,
-`Earth`, `Sunset`, `Papaya` and `ActivityGreen`. WinUI reports a
+Use any [built-in palette name](#color-palettes) in XAML. WinUI reports a
 `XamlParseException` when compiled XAML contains conflicting sources, unknown
 names or invalid values such as a zero pen thickness. If the message only
 says the extension could not provide a value, check the extension's XML
@@ -426,9 +425,15 @@ Use the attached `ChartInteractionGroup.Group` property to link multiple views.
 
 ### Color palettes
 
-Set `Palette` on any chart. It accepts one-way bindings and picks
-the light or dark colors automatically. The solid presets are `Default`,
-`Vivid`, `Soft`, and `Earth`.
+Set `Palette` on any chart. It accepts a preset name such as `Palette="Signal"`
+or a one-way binding and picks the light or dark colors automatically.
+
+| Purpose | Presets | Base colors |
+| --- | --- | --- |
+| Categorical solids | `Default`, `Vivid`, `Soft`, `Earth`, `Signal` | 6 |
+| Larger category sets | `Prism` | 8 |
+| Categorical gradients | `Sunset`, `Papaya`, `Aurora` | 6 |
+| [Ordered numeric scales](#numeric-color-scales) | `Tide`, `Balance`, `ActivityGreen` | 7, 5, 5 |
 
 ```xml
 <charts:BarChart Data="{x:Bind UsageData}" Palette="{x:Bind UsageColors}" />
@@ -438,10 +443,26 @@ the light or dark colors automatically. The solid presets are `Default`,
 public ChartColorSet UsageColors { get; } = ChartPalette.Vivid;
 ```
 
-Preview.6 adds two palettes that repeat every three series.
-`ChartPalette.Sunset` uses orange, rose, and violet. `ChartPalette.Papaya`
-uses coral, tangerine, and teal. Open **Charts > Chart palettes** in the Gallery
-to compare both across all chart types. Choose a palette above either column,
+Built-in categorical palettes use `PaletteCycleMode="Adaptive"` by default.
+They run through the base colors, then two passes with different lightness.
+For a six-color palette, series 7 and 13 are variations of series 1.
+Series 19 starts over. Set `PaletteCycleMode="Repeat"` to reuse the original
+colors starting at series 7. Ordered, generated and custom sets always repeat
+exactly. `ChartColorSet.Count` counts only base colors. For exact repeats
+outside a chart, use `colors.GetColor(index % colors.Count, theme)` or pass
+the same index to `CreateBrush`.
+
+**Upgrading from preview.6** preserves the first five colors of `Default`
+and the first three gradients of `Sunset` and `Papaya`. Review charts with
+more series. To keep the old period, set `ChartAppearance.PaletteIndex` to
+the source index modulo 5 or 3 for each series.
+
+Open **Charts > Chart palettes** in the Gallery. **All presets** shows every
+swatch. **Compare series** previews 2 to 24 series with color vision simulations,
+markers and dashes. Inspect a series to see its colors and contrast. The minimum
+checks the original colors at both gradient endpoints against the displayed
+surface. Check labels, outlines and adjacent colors in your app too.
+In **Chart examples**, choose a palette above either column,
 or click its swatches to generate gradients from an accent color. **Jump to
 chart** moves to a specific pair. **Palette code** copies the two color
 assignments for your own charts. **Reset comparison** restores Sunset and Papaya.
@@ -517,18 +538,55 @@ High contrast uses the chart's system colors and filled marks.
 For filled marks, set `OutlineBrush` to a solid brush to separate
 adjacent marks. Clear the brush to restore the chart's own borders.
 
-Use `ChartPalette.CreateRamp(accentColor, count: 5)` for an ordered range of
-intensities. Pair the ramp with ascending values through
-`HeatmapColorScale.FromPalette`. The `ActivityGreen` preset begins with a
-neutral zero and includes four green intensities for contribution calendars.
+#### Keep colors stable by key
+
+Give each series a `Key` and share an immutable `ChartPaletteMap` across charts
+and data updates. In this example, mobile always uses the second color,
+even when the chart is sorted or desktop drops out. Try **Series keys** in
+the Gallery to switch between snapshots.
 
 ```csharp
-Calendar.ColorScale = HeatmapColorScale.FromPalette(
-    ChartPalette.ActivityGreen, [0, 1, 3, 5, 8], Calendar.ActualTheme, interpolation: ChartColorInterpolationMode.Stepped);
+var slots = new ChartPaletteMap(["desktop", "mobile", "tablet", "tv"]);
+Requests.Palette = Latency.Palette = ChartPalette.Signal;
+Requests.PaletteMap = Latency.PaletteMap = slots;
+Requests.Data = new BarChartData(["Fri"], [
+    new("Mobile", [86]) { Key = "mobile" },
+    new("Desktop", [72]) { Key = "desktop" },
+]);
 ```
 
-Refresh an assigned heatmap scale on `ActualThemeChanged` to pick up the
-other variant. The gallery's daily contributions example shows this pattern.
+The map copies unique, nonblank keys in palette order. Matching is ordinal
+and case-sensitive. Unknown or absent keys use the source index and can
+share a slot with a mapped key. Append new keys when building a replacement
+map to preserve earlier assignments. Explicit brushes, colors and palette
+indices keep their existing precedence. To look up a slot for a custom
+legend, call `slots.TryGetIndex(key, out var index)`.
+
+#### Numeric color scales
+
+Use **Numeric scales** in the Gallery to compare the same heatmap in both
+themes. Share a scale between charts to keep colors comparable as values
+change. Each chart resolves the scale against its own `ActualTheme`.
+
+```csharp
+Latency.ColorScale = HeatmapColorScale.Sequential(ChartPalette.Tide, 0, 120);
+Change.ColorScale = HeatmapColorScale.Diverging(ChartPalette.Balance, -8, 0, 24);
+Calendar.ColorScale = HeatmapColorScale.FromThemedPalette(
+    ChartPalette.ActivityGreen, [0, 1, 3, 5, 8], ChartColorInterpolationMode.Stepped);
+```
+
+`Sequential` spaces colors evenly between two bounds. `Diverging` puts the
+middle color at the chosen midpoint and spaces each side independently.
+Use an odd number of at least three colors. `FromThemedPalette` takes one
+ascending value per color. Each stepped band starts at its threshold, so
+values from 3 up to but excluding 5 use the third activity color. All three
+factories also support `Linear` (default) and `Nearest` interpolation. Values
+outside the range use the nearest endpoint.
+
+For a custom ramp, pass `ChartPalette.CreateRamp(accentColor, count: 5)`.
+Read `scale.ForTheme(theme).GetColor(value)` to match a chart outside the
+control. Direct reads of a themed scale use light colors. The original
+`FromPalette` and the stop constructor still return fixed colors.
 
 ### Area fills with ChartBrush
 
@@ -1138,6 +1196,8 @@ then restores the template's current visibility.
 | Previous usage | Instance usage |
 | --- | --- |
 | `charts:ChartPalette.Colors` | `Palette` |
+| `charts:ChartPalette.CycleMode` | `PaletteCycleMode` |
+| `charts:ChartPalette.Map` | `PaletteMap` |
 | `charts:ChartSelection.Mode`, `charts:ChartSelection.Unit` | `SelectionMode`, `SelectionUnit` |
 | `charts:ChartSelection.HoverEffect`, `charts:ChartLegend.HoverEffect` | `HoverEffect`, `LegendHoverEffect` |
 | `charts:ChartInspection.IsEnabled`, `charts:ChartMotion.Mode` | `IsInspectionEnabled`, `AnimationMode` |
@@ -1456,7 +1516,7 @@ uses the chart's baseline when enabled and falls back to `Zero` when the chart
 has no area fill. Set `AreaFillMode="None"` on the series to suppress its fill.
 In stacked area mode each band fills to the preceding series.
 
-With `ChartPalette.Sunset` or `ChartPalette.Papaya`, automatic area fills
+With a gradient palette such as `ChartPalette.Sunset`, automatic area fills
 fade from top to bottom. Stacked bands keep more color at the bottom.
 Use [ChartBrush](#area-fills-with-chartbrush) for a reusable fill, or set
 `LineChartSeries.FillBrush` for a WinUI gradient. Both take precedence
@@ -2725,7 +2785,7 @@ preview. For the timeline overview, open **Memory analysis**.
 
 ### HeatmapChart
 
-- **Appearance** Use `ColorScale` for continuous or stepped values. `HeatmapColorScale.FromPalette` pairs a theme-specific ramp such as `ChartPalette.ActivityGreen` with numeric stops.
+- **Appearance** Use [numeric color scales](#numeric-color-scales) to map continuous or stepped values to both theme variants.
 - **Colors and labels** `CellAspectRatio`, `CellSpacing`, and `CellCornerRadius` shape the grid. Set `DataLabel` to show labels or formatted values inside cells. Use `RowAxis` and `ColumnAxis` for axis label visibility and opacity. `ShowLegend` toggles the color key and `LegendAlignment` positions it.
 - **Template parts** Keep `PART_Plot` (`Canvas`) for the drawing surface, `PART_Legend` (`Panel`) for the color key, `PART_Details` (`TextBlock`), and `PART_Inspector`.
 - **Gallery** Select a cell in **Temperature by month and hour** to read its value. Switch between server names, values and both in **Heatmap cell labels**, or customize **Request latency by region**.

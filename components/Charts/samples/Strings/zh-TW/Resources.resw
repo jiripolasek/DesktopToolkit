@@ -1251,4 +1251,142 @@
   <data name="StyleTryDoughnutGraph" xml:space="preserve">
     <value>選取扇形區塊將它向外移動。框住可用空間並調整位移。</value>
   </data>
+  <data name="PaletteViewName" xml:space="preserve">
+    <value>調色盤檢視</value>
+  </data>
+  <data name="PaletteCharts" xml:space="preserve">
+    <value>圖表範例</value>
+  </data>
+  <data name="PalettePresets" xml:space="preserve">
+    <value>所有預設組合</value>
+  </data>
+  <data name="PaletteCompare" xml:space="preserve">
+    <value>比較數列</value>
+  </data>
+  <data name="PaletteNumeric" xml:space="preserve">
+    <value>數值色階</value>
+  </data>
+  <data name="PaletteKeys" xml:space="preserve">
+    <value>數列索引鍵</value>
+  </data>
+  <data name="PaletteRepeat" xml:space="preserve">
+    <value>原樣重複使用色彩</value>
+  </data>
+  <data name="PaletteVision" xml:space="preserve">
+    <value>色覺預覽</value>
+  </data>
+  <data name="PaletteOriginal" xml:space="preserve">
+    <value>原始色彩</value>
+  </data>
+  <data name="PaletteDeuteranopia" xml:space="preserve">
+    <value>綠色盲</value>
+  </data>
+  <data name="PaletteProtanopia" xml:space="preserve">
+    <value>紅色盲</value>
+  </data>
+  <data name="PaletteTritanopia" xml:space="preserve">
+    <value>藍色盲</value>
+  </data>
+  <data name="PaletteGray" xml:space="preserve">
+    <value>灰階</value>
+  </data>
+  <data name="PaletteSymbols" xml:space="preserve">
+    <value>標記與虛線</value>
+  </data>
+  <data name="PaletteInspect" xml:space="preserve">
+    <value>檢視數列</value>
+  </data>
+  <data name="PaletteAll" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="PaletteInterpolation" xml:space="preserve">
+    <value>內插方式</value>
+  </data>
+  <data name="PaletteSnapshot" xml:space="preserve">
+    <value>延遲時間快照</value>
+  </data>
+  <data name="PaletteByKey" xml:space="preserve">
+    <value>依索引鍵指派色彩</value>
+  </data>
+  <data name="PaletteTide" xml:space="preserve">
+    <value>Tide / 循序色階</value>
+  </data>
+  <data name="PaletteBalance" xml:space="preserve">
+    <value>Balance / 發散色階</value>
+  </data>
+  <data name="PaletteActivity" xml:space="preserve">
+    <value>ActivityGreen / 閾值</value>
+  </data>
+  <data name="PaletteLinear" xml:space="preserve">
+    <value>線性內插</value>
+  </data>
+  <data name="PaletteStepped" xml:space="preserve">
+    <value>階梯式內插</value>
+  </data>
+  <data name="PaletteNearest" xml:space="preserve">
+    <value>最鄰近內插</value>
+  </data>
+  <data name="PaletteOrder" xml:space="preserve">
+    <value>原始順序</value>
+  </data>
+  <data name="PaletteSorted" xml:space="preserve">
+    <value>依延遲時間排序</value>
+  </data>
+  <data name="PaletteReplace" xml:space="preserve">
+    <value>以 TV 取代 Mobile</value>
+  </data>
+  <data name="PaletteReturn" xml:space="preserve">
+    <value>重新加入 Mobile</value>
+  </data>
+  <data name="PalettePresetsHint" xml:space="preserve">
+    <value>選取預設組合來比較數列或檢視該組合的數值色階。</value>
+  </data>
+  <data name="PaletteSeriesCount" xml:space="preserve">
+    <value>數列數目 ({0})</value>
+    <comment>{0} Number of series in each chart.</comment>
+  </data>
+  <data name="PaletteMethod" xml:space="preserve">
+    <value>最小對比度是根據原始色彩及漸層兩端的色彩與背景色 {0} 的對比度計算而得。在 OKLab 色彩空間中比較模擬後的色彩，即可找出顏色最接近的兩條線。</value>
+    <comment>{0} Plot background as an RGB hex code.</comment>
+  </data>
+  <data name="PaletteUnique" xml:space="preserve">
+    <value>不同的填滿樣式 {0}</value>
+    <comment>{0} Distinct fill count over the number of series.</comment>
+  </data>
+  <data name="PaletteMinimum" xml:space="preserve">
+    <value>最小對比度 {0}</value>
+    <comment>{0} Contrast ratio and series identifier.</comment>
+  </data>
+  <data name="PaletteClosest" xml:space="preserve">
+    <value>顏色最接近的線條 {0}</value>
+    <comment>{0} Two series identifiers.</comment>
+  </data>
+  <data name="PaletteWeak" xml:space="preserve">
+    <value>低於 3:1 ({0})</value>
+    <comment>{0} Number of series below the contrast reference.</comment>
+  </data>
+  <data name="PaletteMidpoint" xml:space="preserve">
+    <value>中點 ({0})</value>
+    <comment>{0} Value at the neutral color.</comment>
+  </data>
+  <data name="PaletteLight" xml:space="preserve">
+    <value>淺色</value>
+  </data>
+  <data name="PaletteDark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="PaletteStops" xml:space="preserve">
+    <value>色階節點值：{0}。空白儲存格表示缺少資料。</value>
+    <comment>{0} List of increasing scale values.</comment>
+  </data>
+  <data name="PaletteRequests" xml:space="preserve">
+    <value>星期五的要求數</value>
+  </data>
+  <data name="PaletteLatency" xml:space="preserve">
+    <value>星期一至星期五的延遲時間 (ms)</value>
+  </data>
+  <data name="PaletteMatches" xml:space="preserve">
+    <value>在調色盤中位置不變的共用索引鍵數目：{0}</value>
+    <comment>{0} Matching count over number of keys present in both charts.</comment>
+  </data>
 </root>

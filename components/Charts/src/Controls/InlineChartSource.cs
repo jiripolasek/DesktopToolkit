@@ -131,6 +131,8 @@ internal sealed class InlineChartSource
         {
             owner.ActualThemeChanged += (_, _) => this.RefreshPalette();
             owner.RegisterPropertyChangedCallback(ChartPalette.ColorsProperty, (_, _) => this.RefreshPalette());
+            owner.RegisterPropertyChangedCallback(ChartPalette.CycleModeProperty, (_, _) => this.RefreshPalette());
+            owner.RegisterPropertyChangedCallback(ChartPalette.MapProperty, (_, _) => this.RefreshPalette());
             owner.RegisterPropertyChangedCallback(ChartPalette.AppearanceProperty, (_, _) => this.RefreshPalette());
         }
     }

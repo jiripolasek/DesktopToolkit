@@ -18,6 +18,8 @@ internal sealed class DoughnutLegendPresenter
     private readonly Action<int> _highlight;
     private DoughnutGraphSeries[] _series = [];
     private ChartColorSet? _palette;
+    private ChartPaletteMap? _map;
+    private ChartPaletteCycleMode _cycleMode;
     private ChartAppearance? _appearance;
     private (bool Hollow, double Thickness) _outline;
     private ElementTheme _theme;
@@ -44,6 +46,8 @@ internal sealed class DoughnutLegendPresenter
         var outline = (ChartPalette.GetFillMode(this._owner) == ChartFillMode.OutlineOnly, ChartPalette.GetOutlineThickness(this._owner));
         if (this._series != series
             || this._palette != palette
+            || this._map != this._owner.PaletteMap
+            || this._cycleMode != this._owner.PaletteCycleMode
             || this._theme != theme
             || this._appearance != appearance
             || this._outline != outline)
@@ -53,6 +57,8 @@ internal sealed class DoughnutLegendPresenter
             this._series = series;
             this._theme = theme;
             this._palette = palette;
+            this._map = this._owner.PaletteMap;
+            this._cycleMode = this._owner.PaletteCycleMode;
             this._brushes = series.Select(this._owner.SliceBrush).ToArray();
         }
 

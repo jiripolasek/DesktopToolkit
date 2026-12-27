@@ -85,7 +85,8 @@ internal static class LineChartOverviewTrace
             var color = highContrast
                 ? settings.UIElementColor(index % 2 == 0 ? UIElementType.WindowText : UIElementType.Highlight)
                 : series.Pen?.Color
-                  ?? series.LineColor ?? (appearance.Palette ?? palette).GetColor(appearance.PaletteIndex ?? index, target.ActualTheme);
+                  ?? series.LineColor ?? (appearance.Palette ?? palette).GetColor(
+                      appearance.PaletteIndex ?? ChartPalette.Slot(target, series.Key, index), target.ActualTheme);
             var path = new Path
             {
                 Data = trace.Build(),

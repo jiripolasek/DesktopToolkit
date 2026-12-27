@@ -36,7 +36,7 @@ public sealed partial class RadialGauge
     {
         var palette = ChartPalette.GetEffectiveColors(this);
         var bands = this.Thresholds.Select((band, index) => new RadialGaugeBand(
-                band.Minimum, band.Maximum, band.Color ?? palette.GetColor(index, this.ActualTheme), band.Label,
+                band.Minimum, band.Maximum, band.Color ?? palette.GetColor(ChartPalette.Slot(this, band.Key, index), this.ActualTheme), band.Label,
                 new RadialGaugeBandOptions { Key = band.Key, Appearance = InlineChartSource.WithColor(band.Appearance, band.Color) }))
             .OrderBy(band => band.Minimum).ToArray();
         ChartDataPoint.ValidateKeys(bands, static item => item.Key, nameof(this.Thresholds));

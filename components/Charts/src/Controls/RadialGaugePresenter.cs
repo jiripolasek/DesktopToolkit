@@ -161,7 +161,7 @@ internal sealed class RadialGaugePresenter
             this._plot.Children.Insert(this._plot.Children.IndexOf(this._indicator), this._indicatorOutline);
         }
 
-        var indicatorStyle = ChartPalette.GetAppearance(this._owner);
+        var indicatorStyle = ChartPalette.Resolve(this._owner, null);
         this._paletteIndicator = null;
         if (!this._accessibility.HighContrast && this._owner.IndicatorBrush is null)
         {
@@ -322,7 +322,7 @@ internal sealed class RadialGaugePresenter
     private void RenderBands()
     {
         var highContrast = this._accessibility.HighContrast;
-        var palette = ChartPalette.GetAppearance(this._owner)?.Palette ?? ChartPalette.GetColors(this._owner);
+        var palette = ChartPalette.GetAssignedColors(this._owner);
         var outline = ChartPalette.GetOutline(this._owner, highContrast);
         for (var index = 0; index < this._owner.Bands.Count; index++)
         {
@@ -341,7 +341,8 @@ internal sealed class RadialGaugePresenter
             path.Stroke = highContrast ? this._owner.Foreground :
                 style.Fill is { } fill ? fill.CreateBrush(style.Palette ?? palette, this._owner.ActualTheme) :
                 style.FillColor is { } color ? new SolidColorBrush(color) :
-                (style.Palette ?? palette)?.CreateBrush(style.PaletteIndex ?? index, this._owner.ActualTheme)
+                (style.Palette ?? palette)?.CreateBrush(
+                    style.PaletteIndex ?? ChartPalette.Slot(this._owner, band.Key, index), this._owner.ActualTheme)
                 ?? new SolidColorBrush(band.Color);
             if (!highContrast)
             {

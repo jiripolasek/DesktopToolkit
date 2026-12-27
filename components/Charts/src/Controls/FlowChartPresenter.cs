@@ -126,7 +126,7 @@ internal sealed class FlowChartPresenter
         }
     }
 
-    public Brush Fill(int index, ChartBrush? fill, Brush? brush, ChartAppearance? appearance = null)
+    public Brush Fill(int index, ChartBrush? fill, Brush? brush, ChartAppearance? appearance = null, string? key = null)
     {
         if (this._accessibility.HighContrast)
         {
@@ -136,7 +136,8 @@ internal sealed class FlowChartPresenter
         var style = ChartPalette.Resolve(this._owner, appearance);
         var palette = style.Palette ?? ChartPalette.GetEffectiveColors(this._owner);
         var theme = this._owner.ActualTheme;
-        return fill?.CreateBrush(palette, theme) ?? brush ?? style.CreateBrush(palette, index, theme, horizontal: true);
+        return fill?.CreateBrush(palette, theme) ?? brush
+               ?? style.CreateBrush(palette, ChartPalette.Slot(this._owner, key, index), theme, horizontal: true);
     }
 
     private Interior? AddInterior(Path path, int series, ChartAppearance? appearance = null)

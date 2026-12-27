@@ -94,7 +94,7 @@ internal sealed class BarChartPresenter
             brushes[index] = highContrast
                 ? new SolidColorBrush(this._uiSettings.UIElementColor(index % 2 == 0 ? UIElementType.Highlight : UIElementType.WindowText))
                 : series.Fill?.CreateBrush(style.Palette ?? palette, theme)
-                  ?? series.Brush ?? style.CreateBrush(palette, index, theme, horizontal);
+                  ?? series.Brush ?? style.CreateBrush(palette, ChartPalette.Slot(this._owner, series.Key, index), theme, horizontal);
         }
 
         this._outline = highContrast
@@ -568,8 +568,9 @@ internal sealed class BarChartPresenter
                 ChartPalette.Resolve(this._owner, series.Appearance).WithSeriesStroke(series.Stroke), local);
             var brush = item?.Fill
                         ?? (local is { Fill: not null } or { FillColor: not null } or { Palette: not null } or { PaletteIndex: not null }
-                            ? style.CreateBrush(
-                                ChartPalette.GetEffectiveColors(this._owner), segment.Series, this._owner.ActualTheme, layout.Horizontal)
+                            ? ChartPalette.ApplyCycleMode(this._owner, style).CreateBrush(
+                                ChartPalette.GetEffectiveColors(this._owner), ChartPalette.Slot(this._owner, series.Key, segment.Series),
+                                this._owner.ActualTheme, layout.Horizontal)
                             : brushes[segment.Series]);
             this.UpdateBarBrushes(bar, brush, highContrast, segment.Series, style, series.Stroke);
             bar.Opacity = ChartSelection.Opacity(this._owner, segment.Series, this._highlightedLegendSeries);

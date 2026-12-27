@@ -47,6 +47,9 @@
             charts:ChartSelection.Mode="Single"
             GridLineVisibility="Visible"
             Mode="Stacked"
+            Palette="Signal"
+            PaletteCycleMode="Repeat"
+            PaletteMap="{x:Bind MemoryMap}"
             SegmentCornerRadius="4" />
         <charts:ChartLegendView x:Name="DetachedLegend" Chart="{x:Bind Bars}" />
         <charts:LineChart
@@ -265,6 +268,7 @@
             x:Name="InlineHeat"
             Height="140"
             CellAspectRatio="1.5"
+            ColorScale="{x:Bind ActivityScale}"
             DataLabel="labelAndValue"
             ValueFormat="0">
             <charts:HeatmapRow Label="Tue">

@@ -83,7 +83,8 @@ internal sealed class SpiderChartPresenter
                 ? this._settings.UIElementColor(index % 2 == 0 ? UIElementType.WindowText : UIElementType.Highlight)
                 : paint?.RepresentativeColor
                   ?? series.Pen?.Color
-                  ?? series.LineColor ?? (appearance.Palette ?? palette).GetColor(appearance.PaletteIndex ?? index, theme);
+                  ?? series.LineColor ?? (appearance.Palette ?? palette).GetColor(
+                      appearance.PaletteIndex ?? ChartPalette.Slot(this._owner, series.Key, index), theme);
             brushes[index] = paint?.CreateBrush() ?? new SolidColorBrush(color);
             names[index] = series.Name;
             var hollow = appearance.HollowWidth(this._owner, highContrast);
@@ -226,6 +227,7 @@ internal sealed class SpiderChartPresenter
 
         var geometry = new PathGeometry { FillRule = FillRule.Nonzero };
         var appearance = ChartPalette.Resolve(this._owner, series.Appearance);
+        var paletteIndex = appearance.PaletteIndex ?? ChartPalette.Slot(this._owner, series.Key, index);
         var hollow = appearance.HollowWidth(this._owner, highContrast);
         var fill = complete && !highContrast && hollow == 0;
         if (complete)
@@ -249,14 +251,14 @@ internal sealed class SpiderChartPresenter
             Data = geometry,
             Stroke = hollow > 0 && series.Pen?.Brush is null && series.Pen?.Color is null && series.LineColor is null
                 ? (appearance.Palette ?? ChartPalette.GetEffectiveColors(this._owner)).CreateBrush(
-                    appearance.PaletteIndex ?? index, this._owner.ActualTheme)
+                    paletteIndex, this._owner.ActualTheme)
                 : brush,
             StrokeThickness = pen.Thickness!.Value,
             Stretch = Stretch.None,
             IsHitTestVisible = false,
             Fill = fill
                 ? appearance.GetAreaBrush(
-                      this._owner, index, series.Fill, series.FillBrush, series.FillColor, series.Pen, series.LineColor, 42d / 255)
+                      this._owner, paletteIndex, series.Fill, series.FillBrush, series.FillColor, series.Pen, series.LineColor, 42d / 255)
                   ?? new SolidColorBrush(Color.FromArgb(42, color.R, color.G, color.B))
                 : null,
             HighContrastAdjustment = highContrast ? ElementHighContrastAdjustment.None : ElementHighContrastAdjustment.Application,

@@ -140,6 +140,8 @@ public sealed partial class LiveAreaGraph : ChartBase
     private LiveGraphSeries[] _seriesSnapshot = [];
     private ChartCanvasLabelStyle? _labelStyle;
     private ChartColorSet? _palette;
+    private ChartPaletteMap? _paletteMap;
+    private bool _repeatPalette;
     private ChartAppearance? _appearance;
     private bool _useSystemColors;
     private ElementTheme _paletteTheme;
@@ -1102,7 +1104,7 @@ public sealed partial class LiveAreaGraph : ChartBase
         var highContrast = this._accessibility.HighContrast;
         var labelStyle = this.CaptureLabels(highContrast);
         var appearance = ChartPalette.GetAppearance(this);
-        var palette = highContrast ? null : appearance?.Palette ?? ChartPalette.GetColors(this);
+        var palette = highContrast ? null : ChartPalette.GetAssignedColors(this);
         var theme = this.ActualTheme;
         var outline = ChartPalette.GetCanvasOutline(this, highContrast);
         var selection = ChartSelection.CanvasSelection(this, highContrast);
@@ -1119,6 +1121,8 @@ public sealed partial class LiveAreaGraph : ChartBase
             this._crosshairPen = crosshairPen;
             this._selectionPen = selectionPen;
             this._palette = palette;
+            this._paletteMap = this.PaletteMap;
+            this._repeatPalette = this.PaletteCycleMode == ChartPaletteCycleMode.Repeat;
             this._appearance = appearance;
             this._useSystemColors = highContrast;
             this._paletteTheme = theme;
@@ -1165,8 +1169,8 @@ public sealed partial class LiveAreaGraph : ChartBase
         {
             var item = source[index];
             var style = this._useSystemColors ? ChartAppearance.Empty : ChartAppearance.Resolve(this._appearance, item.Appearance);
-            var palette = style.Palette ?? this._palette;
-            var slot = style.PaletteIndex ?? index;
+            var palette = (this._repeatPalette ? style.Palette?.Repeating : style.Palette) ?? this._palette;
+            var slot = style.PaletteIndex ?? this._paletteMap?.Resolve(item.Key, index) ?? index;
             var pen = this._useSystemColors && item.Pen is not null
                 ? item.Pen with { Brush = null, Color = null }
                 : item.Pen?.ResolveBrush(palette, this._paletteTheme);

@@ -15,6 +15,10 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 public sealed class ChartColorSet
 {
     private readonly (ChartColorSet Start, ChartColorSet End)? _gradient;
+    private readonly Lazy<ChartColorSet>? _passes;
+    private readonly ChartColorSet? _original;
+
+    internal ChartColorSet Repeating => this._original ?? this;
 
     /// <summary>Gets the colors for a light background.</summary>
     public IReadOnlyList<Color> LightColors { get; }
@@ -22,7 +26,7 @@ public sealed class ChartColorSet
     /// <summary>Gets the matching colors for a dark background.</summary>
     public IReadOnlyList<Color> DarkColors { get; }
 
-    /// <summary>Gets the number of colors in each theme.</summary>
+    /// <summary>Gets the number of base colors in each theme, excluding adaptive variations.</summary>
     public int Count => this.LightColors.Count;
 
     /// <summary>Gets whether each entry has two gradient stops.</summary>
@@ -63,8 +67,17 @@ public sealed class ChartColorSet
         this.DarkColors = start.DarkColors;
     }
 
+    internal ChartColorSet(ChartColorSet original)
+    {
+        this._original = original;
+        this._gradient = original._gradient;
+        this.LightColors = original.LightColors;
+        this.DarkColors = original.DarkColors;
+        this._passes = new(() => ChartColorGenerator.CreatePasses(original));
+    }
+
     /// <summary>Looks up a built-in palette by its case-insensitive XAML name.</summary>
-    /// <param name="text">Default, Vivid, Soft, Earth, Sunset, Papaya or ActivityGreen.</param>
+    /// <param name="text">The name of a preset on <see cref="ChartPalette"/>.</param>
     /// <returns>The shared light and dark colors from <see cref="ChartPalette"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is null.</exception>
     /// <exception cref="FormatException">The name does not match a built-in palette.</exception>
@@ -79,7 +92,19 @@ public sealed class ChartColorSet
 
     internal (Color Start, Color End)? GetGradient(int index, ElementTheme theme)
     {
-        return this._gradient is { } gradient ? (gradient.Start.GetColor(index, theme), gradient.End.GetColor(index, theme)) : null;
+        if (this._gradient is not { } gradient)
+        {
+            return null;
+        }
+
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        if (index >= this.Count && this._passes is not null)
+        {
+            return this._passes.Value.GetGradient(index, theme);
+        }
+
+        var slot = index % this.Count;
+        return (gradient.Start.GetColor(slot, theme), gradient.End.GetColor(slot, theme));
     }
 
     /// <summary>Creates a solid or gradient brush on the UI thread, cycling through the entries.</summary>
@@ -120,10 +145,17 @@ public sealed class ChartColorSet
     /// <remarks>
     /// Pass the chart's ActualTheme. Default selects the light variant.
     /// Gradient palettes use the deeper endpoint in light mode and the brighter endpoint in dark mode.
+    /// Built-in categorical palettes repeat after three passes. Use index % Count for an exact repeat.
+    /// Ordered, generated and caller-supplied palettes always repeat after one pass.
     /// </remarks>
     public Color GetColor(int index, ElementTheme theme = ElementTheme.Default)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
+        if (index >= this.Count && this._passes is not null)
+        {
+            return this._passes.Value.GetColor(index, theme);
+        }
+
         return (theme == ElementTheme.Dark ? this.DarkColors : this.LightColors)[index % this.Count];
     }
 }

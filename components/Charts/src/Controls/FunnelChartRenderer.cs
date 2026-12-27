@@ -69,7 +69,7 @@ internal static class FunnelChartRenderer
             var (nextStart, nextEnd) = Span(nextWidth);
             var geometry = CreateBand(
                 new Point(start, top), new Point(end, top), new Point(nextStart, bottom), new Point(nextEnd, bottom), radius);
-            var fill = presenter.Fill(index, stage.Fill, stage.Brush);
+            var fill = presenter.Fill(index, stage.Fill, stage.Brush, key: stage.Key);
             presenter.AddMark(
                 geometry, new Rect(bounds.Left, top, bounds.Width, height), fill,
                 ReadStage(owner, data, index, new Point(end, middle), fill),

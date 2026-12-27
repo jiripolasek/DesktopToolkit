@@ -1251,4 +1251,142 @@
   <data name="StyleTryDoughnutGraph" xml:space="preserve">
     <value>Seleziona un settore per spostarlo verso l’esterno. Delinea lo spazio libero e regola lo scostamento.</value>
   </data>
+  <data name="PaletteViewName" xml:space="preserve">
+    <value>Vista tavolozza</value>
+  </data>
+  <data name="PaletteCharts" xml:space="preserve">
+    <value>Esempi di grafici</value>
+  </data>
+  <data name="PalettePresets" xml:space="preserve">
+    <value>Tutte le preimpostazioni</value>
+  </data>
+  <data name="PaletteCompare" xml:space="preserve">
+    <value>Confronta serie</value>
+  </data>
+  <data name="PaletteNumeric" xml:space="preserve">
+    <value>Scale numeriche</value>
+  </data>
+  <data name="PaletteKeys" xml:space="preserve">
+    <value>Chiavi delle serie</value>
+  </data>
+  <data name="PaletteRepeat" xml:space="preserve">
+    <value>Ripeti i colori senza modifiche</value>
+  </data>
+  <data name="PaletteVision" xml:space="preserve">
+    <value>Anteprima della visione dei colori</value>
+  </data>
+  <data name="PaletteOriginal" xml:space="preserve">
+    <value>Colori originali</value>
+  </data>
+  <data name="PaletteDeuteranopia" xml:space="preserve">
+    <value>Deuteranopia</value>
+  </data>
+  <data name="PaletteProtanopia" xml:space="preserve">
+    <value>Protanopia</value>
+  </data>
+  <data name="PaletteTritanopia" xml:space="preserve">
+    <value>Tritanopia</value>
+  </data>
+  <data name="PaletteGray" xml:space="preserve">
+    <value>Scala di grigi</value>
+  </data>
+  <data name="PaletteSymbols" xml:space="preserve">
+    <value>Indicatori e tratteggi</value>
+  </data>
+  <data name="PaletteInspect" xml:space="preserve">
+    <value>Esamina serie</value>
+  </data>
+  <data name="PaletteAll" xml:space="preserve">
+    <value>Tutte</value>
+  </data>
+  <data name="PaletteInterpolation" xml:space="preserve">
+    <value>Interpolazione</value>
+  </data>
+  <data name="PaletteSnapshot" xml:space="preserve">
+    <value>Istantanea della latenza</value>
+  </data>
+  <data name="PaletteByKey" xml:space="preserve">
+    <value>Assegna colori per chiave</value>
+  </data>
+  <data name="PaletteTide" xml:space="preserve">
+    <value>Tide / Sequenziale</value>
+  </data>
+  <data name="PaletteBalance" xml:space="preserve">
+    <value>Balance / Divergente</value>
+  </data>
+  <data name="PaletteActivity" xml:space="preserve">
+    <value>ActivityGreen / Soglie</value>
+  </data>
+  <data name="PaletteLinear" xml:space="preserve">
+    <value>Lineare</value>
+  </data>
+  <data name="PaletteStepped" xml:space="preserve">
+    <value>A gradini</value>
+  </data>
+  <data name="PaletteNearest" xml:space="preserve">
+    <value>Valore più vicino</value>
+  </data>
+  <data name="PaletteOrder" xml:space="preserve">
+    <value>Ordine originale</value>
+  </data>
+  <data name="PaletteSorted" xml:space="preserve">
+    <value>Ordine per latenza</value>
+  </data>
+  <data name="PaletteReplace" xml:space="preserve">
+    <value>TV al posto di Mobile</value>
+  </data>
+  <data name="PaletteReturn" xml:space="preserve">
+    <value>Ritorno di Mobile</value>
+  </data>
+  <data name="PalettePresetsHint" xml:space="preserve">
+    <value>Scegli una preimpostazione per confrontare le serie o esaminarne la scala numerica.</value>
+  </data>
+  <data name="PaletteSeriesCount" xml:space="preserve">
+    <value>Serie ({0})</value>
+    <comment>{0} Number of series in each chart.</comment>
+  </data>
+  <data name="PaletteMethod" xml:space="preserve">
+    <value>Il contrasto minimo viene calcolato con i colori originali e quelli alle estremità delle sfumature sullo sfondo {0}. Per individuare le linee dai colori più simili, si confrontano i colori simulati nello spazio OKLab.</value>
+    <comment>{0} Plot background as an RGB hex code.</comment>
+  </data>
+  <data name="PaletteUnique" xml:space="preserve">
+    <value>Riempimenti distinti {0}</value>
+    <comment>{0} Distinct fill count over the number of series.</comment>
+  </data>
+  <data name="PaletteMinimum" xml:space="preserve">
+    <value>Contrasto minimo {0}</value>
+    <comment>{0} Contrast ratio and series identifier.</comment>
+  </data>
+  <data name="PaletteClosest" xml:space="preserve">
+    <value>Linee dai colori più simili {0}</value>
+    <comment>{0} Two series identifiers.</comment>
+  </data>
+  <data name="PaletteWeak" xml:space="preserve">
+    <value>Sotto 3:1 ({0})</value>
+    <comment>{0} Number of series below the contrast reference.</comment>
+  </data>
+  <data name="PaletteMidpoint" xml:space="preserve">
+    <value>Punto medio ({0})</value>
+    <comment>{0} Value at the neutral color.</comment>
+  </data>
+  <data name="PaletteLight" xml:space="preserve">
+    <value>Chiaro</value>
+  </data>
+  <data name="PaletteDark" xml:space="preserve">
+    <value>Scuro</value>
+  </data>
+  <data name="PaletteStops" xml:space="preserve">
+    <value>Valori dei punti di colore: {0}. La cella vuota indica che mancano dati.</value>
+    <comment>{0} List of increasing scale values.</comment>
+  </data>
+  <data name="PaletteRequests" xml:space="preserve">
+    <value>Richieste del venerdì</value>
+  </data>
+  <data name="PaletteLatency" xml:space="preserve">
+    <value>Latenza da lunedì a venerdì (ms)</value>
+  </data>
+  <data name="PaletteMatches" xml:space="preserve">
+    <value>Chiavi comuni che mantengono la posizione nella tavolozza: {0}</value>
+    <comment>{0} Matching count over number of keys present in both charts.</comment>
+  </data>
 </root>

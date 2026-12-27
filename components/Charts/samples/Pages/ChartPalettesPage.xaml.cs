@@ -41,8 +41,7 @@ public sealed partial class ChartPalettesPage : Page
             "OptionDefault", "OptionCircle", "OptionSquare", "OptionDiamond", "OptionTriangle");
         this.SelectionModeBox.SelectedIndex = this.MarkerShapeBox.SelectedIndex = this.ScatterDrag.SelectedIndex = 0;
         this.CreateExamples();
-        this.SampleLayout.PageHeader.SetExampleList(
-            this.SampleLayout.Scroll, this._first.Select(item => item.Title).ToArray(), index => this.Examples.Children[index]);
+        this.InitializeExplorer();
         this.UpdateInteractions();
         foreach (var picker in new[]
                  {
@@ -70,6 +69,7 @@ public sealed partial class ChartPalettesPage : Page
         {
             this.UpdateSwatches(this.FirstColors, ChartPalette.GetColors(this._first[0].Chart)!);
             this.UpdateSwatches(this.SecondColors, ChartPalette.GetColors(this._second[0].Chart)!);
+            this.UpdateExplorer();
         };
     }
 
@@ -289,7 +289,12 @@ public sealed partial class ChartPalettesPage : Page
         var width = args.NewSize.Width;
         var stacked = width < 680;
         this.AppearanceLabel.Visibility = this.InteractionLabel.Visibility = width < 640 ? Visibility.Collapsed : Visibility.Visible;
-        var narrow = width < 600;
+        var compact = width < 420;
+        Grid.SetColumnSpan(this.PaletteView, compact ? 2 : 1);
+        Grid.SetColumn(this.RepeatColors, compact ? 0 : 1);
+        Grid.SetRow(this.RepeatColors, compact ? 1 : 0);
+        Grid.SetColumnSpan(this.RepeatColors, compact ? 2 : 1);
+        var narrow = width < 680;
         this.PalettePickers.RowSpacing = narrow ? 8 : 0;
         Grid.SetColumnSpan(this.FirstPicker, narrow ? 2 : 1);
         Grid.SetColumnSpan(this.SecondPicker, narrow ? 2 : 1);
@@ -366,24 +371,27 @@ public sealed partial class ChartPalettesPage : Page
 
     internal string GetPaletteCode()
     {
-        return $"firstChart.Palette = {Expression(this.FirstPalette, 0)};\n"
-               + $"secondChart.Palette = {Expression(this.SecondPalette, 1)};";
+        return $"firstChart.Palette = {this.GetPaletteExpression(this.FirstPalette, 0)};\n"
+               + $"secondChart.Palette = {this.GetPaletteExpression(this.SecondPalette, 1)};"
+               + (this.RepeatColors.IsChecked == true
+                   ? "\nfirstChart.PaletteCycleMode = secondChart.PaletteCycleMode = ChartPaletteCycleMode.Repeat;"
+                   : string.Empty);
+    }
 
-        string Expression(ComboBox picker, int column)
+    private string GetPaletteExpression(ComboBox picker, int column)
+    {
+        var color = this._accents[column];
+        var name = picker.SelectedIndex == ChartSampleOptions.Palettes.Length
+            ? null
+            : ChartSampleOptions.Palettes[Math.Max(0, picker.SelectedIndex)].Name;
+        return name switch
         {
-            var color = this._accents[column];
-            var name = picker.SelectedIndex == ChartSampleOptions.Palettes.Length
-                ? null
-                : ChartSampleOptions.Palettes[Math.Max(0, picker.SelectedIndex)].Name;
-            return name switch
-            {
-                null => $"ChartPalette.CreateGradientFromAccent(Windows.UI.Color.FromArgb(255, {color.R}, {color.G}, {color.B}), 3)",
-                nameof(ChartPalette.CreateFromAccent) => "ChartPalette.CreateFromAccent(Windows.UI.Color.FromArgb(255, 96, 74, 206), 6)",
-                nameof(ChartPalette.CreateGradientFromAccent) =>
-                    "ChartPalette.CreateGradientFromAccent(Windows.UI.Color.FromArgb(255, 96, 74, 206), 6)",
-                _ => $"ChartPalette.{name}",
-            };
-        }
+            null => $"ChartPalette.CreateGradientFromAccent(Windows.UI.Color.FromArgb(255, {color.R}, {color.G}, {color.B}), 3)",
+            nameof(ChartPalette.CreateFromAccent) => "ChartPalette.CreateFromAccent(Windows.UI.Color.FromArgb(255, 96, 74, 206), 6)",
+            nameof(ChartPalette.CreateGradientFromAccent) =>
+                "ChartPalette.CreateGradientFromAccent(Windows.UI.Color.FromArgb(255, 96, 74, 206), 6)",
+            _ => $"ChartPalette.{name}",
+        };
     }
 
     private void OnCopyCode(object sender, RoutedEventArgs args)
@@ -401,6 +409,7 @@ public sealed partial class ChartPalettesPage : Page
         this.OnClearSelection(sender, args);
         this.OnResetViews(sender, args);
         this._accents[0] = this._accents[1] = Color.FromArgb(255, 96, 74, 206);
+        this.RepeatColors.IsChecked = false;
         this.FirstPalette.ItemsSource = this.SecondPalette.ItemsSource = ChartSampleOptions.PaletteNames;
         this.FirstPalette.SelectedItem = nameof(ChartPalette.Sunset);
         this.SecondPalette.SelectedItem = nameof(ChartPalette.Papaya);
@@ -729,17 +738,19 @@ public sealed partial class ChartPalettesPage : Page
                 ChartPalette.SetColors(chart, palette);
             }
         }
+
+        this.UpdateExplorer();
     }
 
     private void UpdateSwatches(StackPanel swatches, ChartColorSet palette)
     {
         swatches.Children.Clear();
-        for (var index = 0; index < 3; index++)
+        for (var index = 0; index < palette.Count; index++)
         {
             swatches.Children.Add(
                 new Border
                 {
-                    Width = 18,
+                    Width = Math.Min(18, 96d / palette.Count),
                     Height = 18,
                     CornerRadius = new CornerRadius(5),
                     Background = palette.CreateBrush(index, this.SampleLayout.PreviewArea.ActualTheme),

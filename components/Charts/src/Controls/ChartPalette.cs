@@ -33,6 +33,26 @@ public static class ChartPalette
                 _ => null,
             }));
 
+    /// <summary>Identifies the CycleMode attached property.</summary>
+    public static readonly DependencyProperty CycleModeProperty = DependencyProperty.RegisterAttached(
+        "CycleMode", typeof(ChartPaletteCycleMode), typeof(ChartPalette), ChartProperty.Metadata(
+            ChartPaletteCycleMode.Adaptive, static target => target switch
+            {
+                ChartBase => ChartBase.PaletteCycleModeProperty,
+                ChartRangeBase => ChartRangeBase.PaletteCycleModeProperty,
+                _ => null,
+            }));
+
+    /// <summary>Identifies the Map attached property.</summary>
+    public static readonly DependencyProperty MapProperty = DependencyProperty.RegisterAttached(
+        "Map", typeof(ChartPaletteMap), typeof(ChartPalette), ChartProperty.Metadata(
+            null, static target => target switch
+            {
+                ChartBase => ChartBase.PaletteMapProperty,
+                ChartRangeBase => ChartRangeBase.PaletteMapProperty,
+                _ => null,
+            }));
+
     /// <summary>Identifies the Colors attached property.</summary>
     public static readonly DependencyProperty ColorsProperty = DependencyProperty.RegisterAttached(
         "Colors", typeof(ChartColorSet), typeof(ChartPalette), ChartProperty.Metadata(
@@ -73,31 +93,60 @@ public static class ChartPalette
                 _ => null,
             }));
 
-    /// <summary>Gets the standard chart colors.</summary>
-    public static ChartColorSet Default { get; } = Create(
-        [0x0066B4, 0x8141B0, 0x00776F, 0xA94C17, 0xAD3168], [0x63AEF4, 0xC694F2, 0x52CBB8, 0xF6AC6C, 0xF184B1]);
+    /// <summary>Gets the six standard chart colors.</summary>
+    public static ChartColorSet Default { get; } = Categorical(
+        [0x0066B4, 0x8141B0, 0x00776F, 0xA94C17, 0xAD3168, 0x708B00],
+        [0x63AEF4, 0xC694F2, 0x52CBB8, 0xF6AC6C, 0xF184B1, 0xB6E570]);
 
     /// <summary>Gets saturated colors for distinguishing categories and series.</summary>
-    public static ChartColorSet Vivid { get; } = Create(
-        [0x005CC5, 0xC34813, 0x08795B, 0x8A3EC4, 0xBE3269, 0x866500], [0x67B0FF, 0xFFA363, 0x4FDBA5, 0xCF9DFF, 0xFF8BB7, 0xF0CA54]);
+    public static ChartColorSet Vivid { get; } = Categorical(
+        [0x005CC5, 0xC34813, 0x08795B, 0x8A3EC4, 0xBE3269, 0x866500],
+        [0x67B0FF, 0xFFA363, 0x4FDBA5, 0xCF9DFF, 0xFF8BB7, 0xF0CA54]);
 
     /// <summary>Gets muted colors for compact dashboards.</summary>
-    public static ChartColorSet Soft { get; } = Create(
-        [0x4C6D94, 0x956079, 0x3D7F75, 0x966841, 0x726492, 0x637747], [0x9DB9D8, 0xCE9FB5, 0x8CBFB6, 0xCFB097, 0xB7A9D4, 0xACBC8D]);
+    public static ChartColorSet Soft { get; } = Categorical(
+        [0x4C6D94, 0x956079, 0x3D7F75, 0x966841, 0x726492, 0x637747],
+        [0x9DB9D8, 0xCE9FB5, 0x8CBFB6, 0xCFB097, 0xB7A9D4, 0xACBC8D]);
 
     /// <summary>Gets colors inspired by forest, clay, water, and stone.</summary>
-    public static ChartColorSet Earth { get; } = Create(
-        [0x32664A, 0xAC553D, 0x2F6E91, 0x8E691D, 0x755568, 0x4D6683], [0x82BD9B, 0xF2A58D, 0x80BDE4, 0xDABC6C, 0xC99EB5, 0xA2B2C9]);
+    public static ChartColorSet Earth { get; } = Categorical(
+        [0x32664A, 0xAC553D, 0x2F6E91, 0x8E691D, 0x755568, 0x4D6683],
+        [0x82BD9B, 0xF2A58D, 0x80BDE4, 0xDABC6C, 0xC99EB5, 0xA2B2C9]);
 
-    /// <summary>Gets orange, rose, and violet gradients.</summary>
-    public static ChartColorSet Sunset { get; } = new(
-        start: Create([0xE66E21, 0xDF5881, 0x9D73D7], [0xFFB66B, 0xFF96AD, 0xCBA3F7]),
-        end: Create([0xC04A13, 0xB32561, 0x7042AB], [0xF37A32, 0xDF5083, 0x9967D1]));
+    /// <summary>Gets six colors with varied luminance for grayscale viewing.</summary>
+    public static ChartColorSet Signal { get; } = Categorical(
+        [0x1942CC, 0xBB4800, 0x660050, 0x009788, 0x75528E, 0x274800],
+        [0x26ACFF, 0xFFBF3C, 0xCF589D, 0x5CFFF3, 0x9141EC, 0x76A000]);
 
-    /// <summary>Gets coral, tangerine, and teal gradients.</summary>
-    public static ChartColorSet Papaya { get; } = new(
-        start: Create([0xF25B67, 0xDE7423, 0x23A094], [0xFF9892, 0xFFCA73, 0x74DECA]),
-        end: Create([0xCE305D, 0xC35B12, 0x05777A], [0xF7537A, 0xF89039, 0x22AAAD]));
+    /// <summary>Gets eight distinct hues for larger categorical charts.</summary>
+    public static ChartColorSet Prism { get; } = Categorical(
+        [0x4268E4, 0xB87B00, 0x005543, 0xEA3584, 0x6E3398, 0x577104, 0x920906, 0x0096B2],
+        [0x49B8FF, 0xFFD193, 0x22A77A, 0xFF79C1, 0x966FE6, 0xA1C634, 0xEA492E, 0x63EAFB]);
+
+    /// <summary>Gets six gradients from orange and rose to violet, blue, amber and cyan.</summary>
+    public static ChartColorSet Sunset { get; } = new(new ChartColorSet(
+        start: Create([0xE66E21, 0xDF5881, 0x9D73D7, 0x477EEB, 0xBC8303, 0x2797B1], [0xFFB66B, 0xFF96AD, 0xCBA3F7, 0x7594FE, 0xFFE354, 0x69E2EC]),
+        end: Create([0xC04A13, 0xB32561, 0x7042AB, 0x1A378B, 0x754D00, 0x006F86], [0xF37A32, 0xDF5083, 0x9967D1, 0x416BCB, 0xDB8A0B, 0x2895AA])));
+
+    /// <summary>Gets six coral, tangerine, teal, lime, berry and blue gradients.</summary>
+    public static ChartColorSet Papaya { get; } = new(new ChartColorSet(
+        start: Create([0xF25B67, 0xDE7423, 0x23A094, 0x789B1F, 0xD253AA, 0x178BD6], [0xFF9892, 0xFFCA73, 0x74DECA, 0x85B72E, 0xED62C1, 0x4EA6FB]),
+        end: Create([0xCE305D, 0xC35B12, 0x05777A, 0x405F13, 0x8D1D62, 0x123B8F], [0xF7537A, 0xF89039, 0x22AAAD, 0x4F811D, 0xB73A94, 0x306DCB])));
+
+    /// <summary>Gets six saturated blue, mint, violet, amber, rose and green gradients.</summary>
+    public static ChartColorSet Aurora { get; } = new(new ChartColorSet(
+        start: Create([0x0086C5, 0x009472, 0xAD56DD, 0xC47417, 0xE04469, 0x85912D], [0x469DF4, 0x4DF5BC, 0xD1BEFF, 0xFFC456, 0xF3729F, 0x8FAD2A]),
+        end: Create([0x0062DD, 0x005847, 0x5B137E, 0x940C00, 0xB83D8C, 0x517200], [0x555ED6, 0x128B83, 0x8E5BDB, 0xDD7538, 0xDA426E, 0x388638])));
+
+    /// <summary>Gets seven ordered colors for increasing values.</summary>
+    public static ChartColorSet Tide { get; } = Create(
+        [0xE0F5F1, 0xA2E1DB, 0x58BDBE, 0x208DA4, 0x1B668E, 0x24457A, 0x2D2057],
+        [0x302953, 0x373F77, 0x305C97, 0x227FA7, 0x24A8B5, 0x52D4CA, 0xAFF3DD]);
+
+    /// <summary>Gets five ordered colors with a neutral middle stop for diverging values.</summary>
+    public static ChartColorSet Balance { get; } = Create(
+        [0x155DA6, 0x78B7EA, 0xE3E4E6, 0xE9AD63, 0xA34312],
+        [0x78CBFF, 0x328ACB, 0x3B3D42, 0xC58047, 0xFFD18B]);
 
     /// <summary>Gets five ordered activity colors, starting with a neutral color for zero.</summary>
     public static ChartColorSet ActivityGreen { get; } = new(
@@ -113,6 +162,11 @@ public static class ChartPalette
             [nameof(Earth)] = Earth,
             [nameof(Sunset)] = Sunset,
             [nameof(Papaya)] = Papaya,
+            [nameof(Prism)] = Prism,
+            [nameof(Signal)] = Signal,
+            [nameof(Aurora)] = Aurora,
+            [nameof(Tide)] = Tide,
+            [nameof(Balance)] = Balance,
             [nameof(ActivityGreen)] = ActivityGreen,
         };
 
@@ -142,7 +196,43 @@ public static class ChartPalette
 
     internal static ChartAppearance Resolve(DependencyObject chart, ChartAppearance? local)
     {
-        return ChartAppearance.Resolve(GetAppearance(chart), local);
+        return ApplyCycleMode(chart, ChartAppearance.Resolve(GetAppearance(chart), local));
+    }
+
+    internal static ChartAppearance ApplyCycleMode(DependencyObject chart, ChartAppearance style)
+    {
+        return style.Palette is { } colors && colors != colors.Repeating && GetCycleMode(chart) == ChartPaletteCycleMode.Repeat
+            ? style with { Palette = colors.Repeating }
+            : style;
+    }
+
+    /// <summary>Gets the cycling mode for built-in categorical colors.</summary>
+    public static ChartPaletteCycleMode GetCycleMode(DependencyObject chart)
+    {
+        return (ChartPaletteCycleMode)chart.GetValue(CycleModeProperty);
+    }
+
+    /// <summary>Sets the cycling mode. Custom, generated and ordered sets always repeat exactly.</summary>
+    public static void SetCycleMode(DependencyObject chart, ChartPaletteCycleMode value)
+    {
+        chart.SetValue(CycleModeProperty, value);
+    }
+
+    /// <summary>Gets the shared palette assignments, or null for source order.</summary>
+    public static ChartPaletteMap? GetMap(DependencyObject chart)
+    {
+        return (ChartPaletteMap?)chart.GetValue(MapProperty);
+    }
+
+    /// <summary>Sets the shared palette assignments. Pass null to restore source order.</summary>
+    public static void SetMap(DependencyObject chart, ChartPaletteMap? value)
+    {
+        chart.SetValue(MapProperty, value);
+    }
+
+    internal static int Slot(DependencyObject chart, string? key, int index)
+    {
+        return key is null ? index : GetMap(chart)?.Resolve(key, index) ?? index;
     }
 
     /// <summary>Gets the chart palette, or null to use the control defaults.</summary>
@@ -233,6 +323,8 @@ public static class ChartPalette
             chart is ChartBase ? ChartBase.AutomationFormatterProperty : ChartRangeBase.AutomationFormatterProperty,
             redrawLabels ?? redraw);
         chart.RegisterPropertyChangedCallback(ColorsProperty, redraw);
+        chart.RegisterPropertyChangedCallback(CycleModeProperty, redraw);
+        chart.RegisterPropertyChangedCallback(MapProperty, redraw);
         chart.RegisterPropertyChangedCallback(AppearanceProperty, redraw);
         chart.RegisterPropertyChangedCallback(AppearanceSelectorProperty, redraw);
         chart.RegisterPropertyChangedCallback(ChartSelection.UnitProperty, redraw);
@@ -330,7 +422,18 @@ public static class ChartPalette
 
     internal static ChartColorSet GetEffectiveColors(DependencyObject chart)
     {
-        return GetAppearance(chart)?.Palette ?? GetColors(chart) ?? Default;
+        return GetAssignedColors(chart, Default)!;
+    }
+
+    internal static ChartColorSet? GetAssignedColors(DependencyObject chart, ChartColorSet? fallback = null)
+    {
+        var colors = GetAppearance(chart)?.Palette ?? GetColors(chart) ?? fallback;
+        return GetCycleMode(chart) == ChartPaletteCycleMode.Repeat ? colors?.Repeating : colors;
+    }
+
+    private static ChartColorSet Categorical(uint[] light, uint[] dark)
+    {
+        return new ChartColorSet(Create(light, dark));
     }
 
     private static ChartColorSet Create(uint[] light, uint[] dark)

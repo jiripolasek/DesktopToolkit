@@ -14,8 +14,9 @@ public readonly record struct HeatmapColorStop(double Value, Color Color);
 public sealed class HeatmapColorScale
 {
     private readonly HeatmapColorStop[] _stops;
+    private readonly (HeatmapColorScale Light, HeatmapColorScale Dark)? _variants;
 
-    /// <summary>Gets the stops in ascending order.</summary>
+    /// <summary>Gets ascending stops. A themed scale exposes its light stops until resolved with <see cref="ForTheme"/>.</summary>
     public IReadOnlyList<HeatmapColorStop> Stops { get; }
 
     /// <summary>Gets the interpolation between color stops.</summary>
@@ -43,6 +44,82 @@ public sealed class HeatmapColorScale
         this.Interpolation = Enum.IsDefined(interpolation) ? interpolation : throw new ArgumentOutOfRangeException(nameof(interpolation));
     }
 
+    private HeatmapColorScale(HeatmapColorScale light, HeatmapColorScale dark)
+    {
+        this._variants = (light, dark);
+        this._stops = light._stops;
+        this.Stops = light.Stops;
+        this.Interpolation = light.Interpolation;
+    }
+
+    /// <summary>Returns a fixed snapshot for the requested theme. Default uses light. Fixed scales return themselves.</summary>
+    public HeatmapColorScale ForTheme(ElementTheme theme)
+    {
+        return this._variants is { } variants ? theme == ElementTheme.Dark ? variants.Dark : variants.Light : this;
+    }
+
+    /// <summary>Pairs ascending values with both theme variants. Each chart resolves the scale using its actual theme.</summary>
+    /// <remarks>Supply one finite value per color. In stepped mode each value starts a band.</remarks>
+    public static HeatmapColorScale FromThemedPalette(
+        ChartColorSet colors,
+        double[] values,
+        ChartColorInterpolationMode interpolation = ChartColorInterpolationMode.Linear)
+    {
+        return new(
+            FromPalette(colors, values, ElementTheme.Light, interpolation),
+            FromPalette(colors, values, ElementTheme.Dark, interpolation));
+    }
+
+    /// <summary>Spreads at least two ordered colors evenly over a finite increasing range in both themes.</summary>
+    public static HeatmapColorScale Sequential(
+        ChartColorSet colors,
+        double minimum,
+        double maximum,
+        ChartColorInterpolationMode interpolation = ChartColorInterpolationMode.Linear)
+    {
+        ArgumentNullException.ThrowIfNull(colors);
+        if (colors.Count < 2)
+        {
+            throw new ArgumentException("Supply at least two colors.", nameof(colors));
+        }
+
+        var values = new double[colors.Count];
+        for (var index = 0; index < values.Length; index++)
+        {
+            values[index] = ChartScale.Interpolate(minimum, maximum, (double)index / (values.Length - 1));
+        }
+
+        return FromThemedPalette(colors, values, interpolation);
+    }
+
+    /// <summary>Places the middle color at the midpoint and spaces the other colors evenly on each side in both themes.</summary>
+    /// <remarks>Use an odd number of colors (at least three) and finite, strictly increasing bounds and midpoint.</remarks>
+    public static HeatmapColorScale Diverging(
+        ChartColorSet colors,
+        double minimum,
+        double midpoint,
+        double maximum,
+        ChartColorInterpolationMode interpolation = ChartColorInterpolationMode.Linear)
+    {
+        ArgumentNullException.ThrowIfNull(colors);
+        if (colors.Count < 3 || colors.Count % 2 == 0)
+        {
+            throw new ArgumentException("Supply an odd number of at least three colors.", nameof(colors));
+        }
+
+        var values = new double[colors.Count];
+        var middle = colors.Count / 2;
+        for (var index = 0; index < middle; index++)
+        {
+            var fraction = (double)index / middle;
+            values[index] = ChartScale.Interpolate(minimum, midpoint, fraction);
+            values[middle + index] = ChartScale.Interpolate(midpoint, maximum, fraction);
+        }
+
+        values[^1] = maximum;
+        return FromThemedPalette(colors, values, interpolation);
+    }
+
     /// <summary>Pairs an ordered color set with the same number of ascending stop values.</summary>
     /// <remarks>Pass the chart's ActualTheme and recreate the scale when its theme changes.</remarks>
     public static HeatmapColorScale FromPalette(
@@ -67,7 +144,7 @@ public sealed class HeatmapColorScale
         return new HeatmapColorScale(stops, interpolation);
     }
 
-    /// <summary>Gets the color for a measurement, clamped to the available stops.</summary>
+    /// <summary>Gets the color for a measurement, clamped to the available stops. Unresolved themed scales use light colors.</summary>
     public Color GetColor(double value)
     {
         if (!double.IsFinite(value))

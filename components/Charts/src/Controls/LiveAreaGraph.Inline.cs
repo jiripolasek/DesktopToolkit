@@ -41,7 +41,7 @@ public sealed partial class LiveAreaGraph
         var palette = ChartPalette.GetEffectiveColors(this);
         var columns = this.Traces.Select((trace, index) =>
         {
-            var color = trace.Color ?? palette.GetColor(index, this.ActualTheme);
+            var color = trace.Color ?? palette.GetColor(ChartPalette.Slot(this, trace.Key, index), this.ActualTheme);
             return new LiveGraphSeries(
                 InlineChartSource.Title(trace.Title, index), color, trace.FillColor ?? ChartColorSet.Fade(color, 0.22))
             {

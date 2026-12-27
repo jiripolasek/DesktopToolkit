@@ -171,7 +171,7 @@ public sealed partial class FunnelChart : LegendChartBase
             }
 
             entries[index] = new(
-                cohort.Label, this._presenter.Fill(index, cohort.Fill, cohort.Brush, cohort.Appearance), text,
+                cohort.Label, this._presenter.Fill(index, cohort.Fill, cohort.Brush, cohort.Appearance, cohort.Key), text,
                 FillOpacity: ChartPalette.Resolve(this, cohort.Appearance).FillOpacity ?? 1);
         }
 

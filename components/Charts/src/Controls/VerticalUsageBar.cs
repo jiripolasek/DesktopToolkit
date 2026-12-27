@@ -1271,7 +1271,8 @@ public sealed partial class VerticalUsageBar : ChartRangeBase
             && (!single || this.ReadLocalValue(IndicatorBrushProperty) == DependencyProperty.UnsetValue))
         {
             brush = style.CreateBrush(
-                ChartPalette.GetEffectiveColors(this), index, this.ActualTheme, this.Orientation == Orientation.Horizontal);
+                ChartPalette.GetEffectiveColors(this), single ? index : ChartPalette.Slot(this, this._series[index].Key, index),
+                this.ActualTheme, this.Orientation == Orientation.Horizontal);
         }
 
         return brush;

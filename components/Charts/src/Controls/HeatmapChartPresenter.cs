@@ -389,7 +389,7 @@ internal sealed class HeatmapChartPresenter
 
         var theme = this._owner.ActualTheme;
         if (this._owner.ColorScale is null
-            && (ChartPalette.GetAppearance(this._owner)?.Palette ?? ChartPalette.GetColors(this._owner)) is { } palette)
+            && ChartPalette.GetAssignedColors(this._owner) is { } palette)
         {
             var ramp = ChartPalette.CreateRamp(palette.GetColor(ChartPalette.GetAppearance(this._owner)?.PaletteIndex ?? 0, theme), 2);
             return (false, null, ramp.GetColor(0, theme), ramp.GetColor(1, theme));
@@ -398,7 +398,7 @@ internal sealed class HeatmapChartPresenter
         var dark = theme == ElementTheme.Dark;
         var low = dark ? Color.FromArgb(255, 38, 48, 65) : Color.FromArgb(255, 225, 237, 250);
         var high = dark ? Color.FromArgb(255, 126, 199, 255) : Color.FromArgb(255, 8, 82, 160);
-        return (false, this._owner.ColorScale, low, high);
+        return (false, this._owner.ColorScale?.ForTheme(theme), low, high);
     }
 
     public void RefreshLegend()

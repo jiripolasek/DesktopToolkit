@@ -6,17 +6,17 @@ using Windows.UI;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
-internal static class ChartColorGenerator
+internal static partial class ChartColorGenerator
 {
     private static readonly double HueStep = Math.PI * (3 - Math.Sqrt(5));
 
     public static ChartColorSet CreateCategorical(Color accent, int count, double lightness = 0.56, double darkLightness = 0.81)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
-        var (hue, chroma) = ToHueChroma(accent);
+        var (_, hue, chroma) = ToOklch(accent);
         if (chroma < 0.01)
         {
-            (hue, chroma) = ToHueChroma(ChartPalette.Default.GetColor(0));
+            (_, hue, chroma) = ToOklch(ChartPalette.Default.GetColor(0));
         }
 
         chroma = Math.Clamp(chroma, 0.105, 0.18);
@@ -36,7 +36,7 @@ internal static class ChartColorGenerator
     public static ChartColorSet CreateRamp(Color accent, int count)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
-        var (hue, chroma) = ToHueChroma(accent);
+        var (_, hue, chroma) = ToOklch(accent);
         var light = new Color[count];
         var dark = new Color[count];
         for (var index = 0; index < count; index++)
@@ -56,7 +56,7 @@ internal static class ChartColorGenerator
     }
 
     // Oklab conversion matrices from https://bottosson.github.io/posts/oklab/.
-    private static (double Hue, double Chroma) ToHueChroma(Color color)
+    private static (double Lightness, double Hue, double Chroma) ToOklch(Color color)
     {
         var r = ToLinear(color.R);
         var g = ToLinear(color.G);
@@ -66,7 +66,8 @@ internal static class ChartColorGenerator
         var s = Math.Cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * blue);
         var a = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
         var b = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
-        return (Math.Atan2(b, a), Math.Sqrt(a * a + b * b));
+        var lightness = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s;
+        return (lightness, Math.Atan2(b, a), Math.Sqrt(a * a + b * b));
     }
 
     private static Color FromOklch(double lightness, double chroma, double hue)
