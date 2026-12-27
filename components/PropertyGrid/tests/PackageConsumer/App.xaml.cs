@@ -14,6 +14,7 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.Windows.Globalization;
 
 namespace PackageConsumer;
 
@@ -36,7 +37,11 @@ public partial class App : Application
     private bool _replaying;
     private Window _window = null!;
 
-    public App() => InitializeComponent();
+    public App()
+    {
+        ApplicationLanguages.PrimaryLanguageOverride = "en-US";
+        InitializeComponent();
+    }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
     protected override void OnLaunched(LaunchActivatedEventArgs args)
@@ -127,7 +132,7 @@ public partial class App : Application
             await this.VerifyRestoredRowHighlight(grid);
             await this.VerifyParentText(grid);
 #if CONTROLS_BUNDLE
-            await VerifyDialogs(grid);
+            await VerifyDialogsAsync(grid);
             await this.VerifyNavigationAsync();
             await this.VerifyShortcutsAsync();
 #endif
@@ -142,37 +147,6 @@ public partial class App : Application
             this._window.Close();
         }
     }
-
-#if CONTROLS_BUNDLE
-    [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
-    private static async Task VerifyDialogs(FrameworkElement owner)
-    {
-        var presenter = new DialogPresenter(owner);
-        var dialog = new Dialog("Preview", "Review the changes.");
-        dialog.Opened += (_, _) => dialog.Hide();
-        if (await presenter.ShowAsync(dialog) != ContentDialogResult.None || dialog.CloseButtonText != "Cancel")
-            throw new InvalidOperationException("The bundled dialog did not load its default resources.");
-
-        var layout = new DialogLayout
-        {
-            Title = "Apply changes?",
-            Severity = DialogSeverity.Informational,
-            PrimaryButtonText = "Apply",
-            StretchButtons = true
-        };
-        var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        layout.Opened += (_, _) => opened.TrySetResult();
-        var result = presenter.ShowAsync(layout);
-        await Task.WhenAny(opened.Task, result).WaitAsync(TimeSpan.FromSeconds(10));
-        if (result.IsCompleted || Find(layout, "PrimaryButton") is not Button button)
-            throw new InvalidOperationException("The bundled layout did not open with a primary button.");
-        ((IInvokeProvider)new ButtonAutomationPeer(button)).Invoke();
-        if (await result.WaitAsync(TimeSpan.FromSeconds(10)) != ContentDialogResult.Primary)
-            throw new InvalidOperationException("The bundled dialog lost its action.");
-
-        Console.WriteLine("PASS Bundled Dialog and DialogLayout resources and actions.");
-    }
-#endif
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(TextBox))]
     private async Task VerifyParentText(PropertyGrid grid)
@@ -204,14 +178,18 @@ public partial class App : Application
             throw new InvalidOperationException("The parent text did not follow an in-place child edit and undo.");
 
         grid.TextCommitMode = PropertyTextCommitMode.OnEnterOrLostFocus;
+        var parentGotFocus = false;
+        editor.GotFocus += (_, _) => parentGotFocus = true;
         if (!editor.Focus(FocusState.Programmatic))
             throw new InvalidOperationException("Could not focus the parent editor.");
+        // Focus can return before WinUI finishes focusing the editor.
+        await WaitFor(grid, "PropertyEditor_note", element => parentGotFocus && ReferenceEquals(element, editor));
         editor.Text = "Draft";
         grid.Refresh();
         if (note != original || note.Text != "First" || editor.Text != "Draft" || !leaf.Focus(FocusState.Programmatic))
             throw new InvalidOperationException("Refreshing the sheet committed or replaced an active parent draft.");
         await WaitFor(grid, "PropertyEditor_note.text", element => ((TextBox)element).Text == "Draft");
-        if (this._undo.Count != history + 1 || !this.Undo() || editor.Text != "First")
+        if (note.Text != "Draft" || this._undo.Count != history + 1 || !this.Undo() || note != original || editor.Text != "First")
             throw new InvalidOperationException("The deferred parent edit did not commit on focus loss and undo.");
         Console.WriteLine("PASS Expandable parent text, validation, child refresh, deferred commit and application undo.");
     }
