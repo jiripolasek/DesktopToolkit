@@ -1251,4 +1251,142 @@
   <data name="StyleTryDoughnutGraph" xml:space="preserve">
     <value>Vyberte výseč a vysuňte ji. Ohraničte volné místo a upravte odsazení výseče.</value>
   </data>
+  <data name="PaletteViewName" xml:space="preserve">
+    <value>Zobrazení palety</value>
+  </data>
+  <data name="PaletteCharts" xml:space="preserve">
+    <value>Příklady grafů</value>
+  </data>
+  <data name="PalettePresets" xml:space="preserve">
+    <value>Všechny předvolby</value>
+  </data>
+  <data name="PaletteCompare" xml:space="preserve">
+    <value>Porovnat řady</value>
+  </data>
+  <data name="PaletteNumeric" xml:space="preserve">
+    <value>Číselné stupnice</value>
+  </data>
+  <data name="PaletteKeys" xml:space="preserve">
+    <value>Klíče řad</value>
+  </data>
+  <data name="PaletteRepeat" xml:space="preserve">
+    <value>Opakovat barvy beze změny</value>
+  </data>
+  <data name="PaletteVision" xml:space="preserve">
+    <value>Náhled barevného vidění</value>
+  </data>
+  <data name="PaletteOriginal" xml:space="preserve">
+    <value>Původní barvy</value>
+  </data>
+  <data name="PaletteDeuteranopia" xml:space="preserve">
+    <value>Deuteranopie</value>
+  </data>
+  <data name="PaletteProtanopia" xml:space="preserve">
+    <value>Protanopie</value>
+  </data>
+  <data name="PaletteTritanopia" xml:space="preserve">
+    <value>Tritanopie</value>
+  </data>
+  <data name="PaletteGray" xml:space="preserve">
+    <value>Odstíny šedi</value>
+  </data>
+  <data name="PaletteSymbols" xml:space="preserve">
+    <value>Značky a čárkování</value>
+  </data>
+  <data name="PaletteInspect" xml:space="preserve">
+    <value>Prozkoumat řadu</value>
+  </data>
+  <data name="PaletteAll" xml:space="preserve">
+    <value>Všechny</value>
+  </data>
+  <data name="PaletteInterpolation" xml:space="preserve">
+    <value>Interpolace</value>
+  </data>
+  <data name="PaletteSnapshot" xml:space="preserve">
+    <value>Snímek doby odezvy</value>
+  </data>
+  <data name="PaletteByKey" xml:space="preserve">
+    <value>Přiřadit barvy podle klíče</value>
+  </data>
+  <data name="PaletteTide" xml:space="preserve">
+    <value>Tide / Sekvenční</value>
+  </data>
+  <data name="PaletteBalance" xml:space="preserve">
+    <value>Balance / Divergentní</value>
+  </data>
+  <data name="PaletteActivity" xml:space="preserve">
+    <value>ActivityGreen / Prahové hodnoty</value>
+  </data>
+  <data name="PaletteLinear" xml:space="preserve">
+    <value>Lineární</value>
+  </data>
+  <data name="PaletteStepped" xml:space="preserve">
+    <value>Stupňovitá</value>
+  </data>
+  <data name="PaletteNearest" xml:space="preserve">
+    <value>Nejbližší hodnota</value>
+  </data>
+  <data name="PaletteOrder" xml:space="preserve">
+    <value>Původní pořadí</value>
+  </data>
+  <data name="PaletteSorted" xml:space="preserve">
+    <value>Seřazeno podle doby odezvy</value>
+  </data>
+  <data name="PaletteReplace" xml:space="preserve">
+    <value>TV místo Mobile</value>
+  </data>
+  <data name="PaletteReturn" xml:space="preserve">
+    <value>Návrat Mobile</value>
+  </data>
+  <data name="PalettePresetsHint" xml:space="preserve">
+    <value>Vyberte předvolbu a porovnejte řady nebo prozkoumejte její číselnou stupnici.</value>
+  </data>
+  <data name="PaletteSeriesCount" xml:space="preserve">
+    <value>Počet řad ({0})</value>
+    <comment>{0} Number of series in each chart.</comment>
+  </data>
+  <data name="PaletteMethod" xml:space="preserve">
+    <value>Minimální kontrast se počítá z původních barev a krajních barev přechodů na pozadí {0}. Čáry s nejpodobnějšími barvami se určují porovnáním simulovaných barev v prostoru OKLab.</value>
+    <comment>{0} Plot background as an RGB hex code.</comment>
+  </data>
+  <data name="PaletteUnique" xml:space="preserve">
+    <value>Jedinečné výplně {0}</value>
+    <comment>{0} Distinct fill count over the number of series.</comment>
+  </data>
+  <data name="PaletteMinimum" xml:space="preserve">
+    <value>Minimální kontrast {0}</value>
+    <comment>{0} Contrast ratio and series identifier.</comment>
+  </data>
+  <data name="PaletteClosest" xml:space="preserve">
+    <value>Barevně nejpodobnější čáry {0}</value>
+    <comment>{0} Two series identifiers.</comment>
+  </data>
+  <data name="PaletteWeak" xml:space="preserve">
+    <value>Pod 3:1 ({0})</value>
+    <comment>{0} Number of series below the contrast reference.</comment>
+  </data>
+  <data name="PaletteMidpoint" xml:space="preserve">
+    <value>Střed ({0})</value>
+    <comment>{0} Value at the neutral color.</comment>
+  </data>
+  <data name="PaletteLight" xml:space="preserve">
+    <value>Světlý</value>
+  </data>
+  <data name="PaletteDark" xml:space="preserve">
+    <value>Tmavý</value>
+  </data>
+  <data name="PaletteStops" xml:space="preserve">
+    <value>Hodnoty bodů stupnice: {0}. Prázdná buňka označuje chybějící data.</value>
+    <comment>{0} List of increasing scale values.</comment>
+  </data>
+  <data name="PaletteRequests" xml:space="preserve">
+    <value>Páteční požadavky</value>
+  </data>
+  <data name="PaletteLatency" xml:space="preserve">
+    <value>Doba odezvy od pondělí do pátku (ms)</value>
+  </data>
+  <data name="PaletteMatches" xml:space="preserve">
+    <value>Společné klíče, které si zachovaly pozici v paletě: {0}</value>
+    <comment>{0} Matching count over number of keys present in both charts.</comment>
+  </data>
 </root>
