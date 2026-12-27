@@ -4,6 +4,7 @@
 
 using System.Reflection;
 using JPSoftworks.DesktopToolkit.Charts;
+using Microsoft.Graphics.Canvas.UI.Xaml;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
@@ -92,6 +93,7 @@ internal static partial class PackageSmokeTests
                 if (chart is LiveAreaGraph live)
                 {
                     await VerifyLiveInspectionInputAsync(live);
+                    await VerifyLiveCanvasReplacementAsync(live, emptyTemplate);
                 }
 
                 if (chart is RadialGauge or VerticalUsageBar)
@@ -117,6 +119,47 @@ internal static partial class PackageSmokeTests
         VerifyLiveResumeBoundary();
         await VerifyInlineRecoveryAsync(host);
         await VerifyPlotStorageAsync(host);
+    }
+
+    private static async Task VerifyLiveCanvasReplacementAsync(LiveAreaGraph graph, ControlTemplate emptyTemplate)
+    {
+        graph.IsPaused = true;
+        var original = graph.Template;
+        for (var pass = 0; pass < 3; pass++)
+        {
+            var previous = Descendants(graph).OfType<CanvasAnimatedControl>().Single();
+            await WaitForAsync(() => previous.IsLoaded && previous.ActualWidth > 0);
+            var unloaded = false;
+            void OnUnloaded(object sender, RoutedEventArgs args) => unloaded = true;
+
+            // Replace the template before Win2D can process the pending redraw.
+            previous.Unloaded += OnUnloaded;
+            previous.Invalidate();
+            graph.Template = emptyTemplate;
+            graph.ApplyTemplate();
+            graph.Template = original;
+            graph.ApplyTemplate();
+            graph.UpdateLayout();
+
+            var replacement = Descendants(graph).OfType<CanvasAnimatedControl>().Single();
+            var draws = 0;
+            void OnDraw(ICanvasAnimatedControl sender, CanvasAnimatedDrawEventArgs args) => Interlocked.Increment(ref draws);
+
+            replacement.Draw += OnDraw;
+            try
+            {
+                replacement.Invalidate();
+                await WaitForAsync(() => unloaded && Volatile.Read(ref draws) > 0);
+                Assert(
+                    !ReferenceEquals(previous, replacement) && replacement.Paused,
+                    "Replacing a paused live graph unloads the old canvas and draws on the new one");
+            }
+            finally
+            {
+                previous.Unloaded -= OnUnloaded;
+                replacement.Draw -= OnDraw;
+            }
+        }
     }
 
     private static async Task VerifyInlineRecoveryAsync(Grid host)
