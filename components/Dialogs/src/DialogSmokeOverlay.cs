@@ -14,9 +14,19 @@ internal sealed class DialogSmokeOverlay(XamlRoot root)
     private readonly Border _shade = new() { IsHitTestVisible = false };
     private Popup? _popup;
 
-    internal void Show(Brush brush)
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
+    internal void Show(Brush? brush)
     {
-        this._shade.Background = brush;
+        if (brush is not null)
+        {
+            this._shade.Background = brush;
+        }
+        else
+        {
+            this._shade.ClearValue(Border.BackgroundProperty);
+            this._shade.Style ??= (Style)DialogStyles.CreateSurfaceResources()["DialogWindowSmokeOverlayStyle"];
+        }
+
         if (this._popup is not null)
         {
             return;

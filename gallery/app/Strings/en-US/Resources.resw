@@ -327,29 +327,35 @@
   <data name="DialogBuilderExampleDescription" xml:space="preserve">
     <value>Choose the content, severity and buttons, then compare the same dialog in the app and in modal or modeless windows.</value>
   </data>
-  <data name="DialogLayoutExampleTitle" xml:space="preserve">
-    <value>Shared dialog layout</value>
+  <data name="DialogRenameExampleTitle" xml:space="preserve">
+    <value>Rename a report</value>
   </data>
-  <data name="DialogLayoutExampleDescription" xml:space="preserve">
-    <value>Clear the file name and choose Export to try inline validation in the Gallery or a modal window.</value>
+  <data name="DialogRenameExampleDescription" xml:space="preserve">
+    <value>Define a dialog in XAML and open it in the app or in a modal window.</value>
   </data>
   <data name="DialogSubjectExampleTitle" xml:space="preserve">
-    <value>Title and subject</value>
+    <value>Title, subject and subtitle</value>
   </data>
   <data name="DialogSubjectExampleDescription" xml:space="preserve">
-    <value>Open the dialog to see the item name in regular weight next to the title. Clear Subject and open it again to compare.</value>
+    <value>The subject appears in regular weight beside the title. The subtitle appears below it. Clear either field and reopen the dialog to compare.</value>
   </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>Find in registry</value>
   </data>
   <data name="DialogFindExampleDescription" xml:space="preserve">
-    <value>Open a non-modal window to keep using the Gallery while you adjust the filters. This sample never accesses the registry.</value>
+    <value>Open the large search form in the app or a separate window. Collapse More filters to see the window resize. This sample never accesses the registry.</value>
+  </data>
+  <data name="DialogModalWindowExampleTitle" xml:space="preserve">
+    <value>A custom modal window</value>
+  </data>
+  <data name="DialogModalWindowExampleDescription" xml:space="preserve">
+    <value>Use ShowModalAsync to edit notes in a WinUI Window. The Gallery stays blocked until you close the editor.</value>
   </data>
   <data name="DialogSeverityExampleTitle" xml:space="preserve">
     <value>Severity and help</value>
   </data>
   <data name="DialogSeverityExampleDescription" xml:space="preserve">
-    <value>Try the severity icons and help button in either presentation of the shared layout.</value>
+    <value>Compare four built-in severity icons and a custom icon. Look for ? beside the heading in the app and in the title bar of the separate window.</value>
   </data>
   <data name="DialogExampleTitle" xml:space="preserve">
     <value>Inline validation</value>
@@ -664,10 +670,10 @@
     <value>Show a confirmation or form in the app or in a separate window.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter content confirmation form modal modeless non-modal window find registry filters builder DialogBuilderExample tester Title and subject DialogLayout.Subject DialogSubjectExample</value>
+    <value>Dialog content confirmation form modal modeless non-modal window find registry filters builder DialogBuilderExample tester Title and subject Dialog.Subject DialogSubjectExample subtitle Dialog.Subtitle ShowAsync ShowWindowAsync ShowModalAsync DialogModalWindowExample</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
-    <value>Use Dialog for native WinUI buttons or DialogLayout for the same heading and commands in both hosts. Both support inline validation.</value>
+    <value>Define a Dialog once. Use ShowAsync to open it in the app or ShowWindowAsync to open a modal or modeless window.</value>
   </data>
   <data name="InfoLabelTitle" xml:space="preserve">
     <value>Help Tooltips</value>

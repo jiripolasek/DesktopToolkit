@@ -14,6 +14,13 @@
 
   <ItemGroup>
     <Compile Include="../../../eng/ControlTestTrace.cs" Link="ControlTestTrace.cs" />
+    <Page Include="../samples/Examples/FindInRegistry*.xaml" Link="Examples/%(Filename)%(Extension)" />
+    <Page Include="../samples/Examples/DialogRenameExample.xaml;../samples/Examples/RenameReportDialog.xaml" Link="Examples/%(Filename)%(Extension)" />
+    <Compile Include="../samples/Examples/DialogRenameExample.xaml.cs;../samples/Examples/RenameReportDialog.xaml.cs;../samples/Examples/ModalRequest.cs" Link="Examples/%(Filename)%(Extension)" />
+    <Compile Include="../samples/Examples/FindInRegistry*.xaml.cs" Link="Examples/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../src/JPSoftworks.DesktopToolkit.Controls.Dialogs.csproj" />
   </ItemGroup>
 </Project>

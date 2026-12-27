@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory, ParameterSetName = 'Setup')][string]$SetupDirectory,
     [ValidateSet('x64', 'ARM64')][string]$Architecture = 'x64',
     [ValidateSet('Jit', 'Trimmed', 'Aot')][string[]]$Flavor = 'Aot',
-    [switch]$ColdRestore
+    [switch]$ColdRestore,
+    [Parameter(ParameterSetName = 'Verify')][switch]$RequireForeground
 )
 
 $ErrorActionPreference = 'Stop'
@@ -14,7 +15,8 @@ $app = 'DialogsPackageConsumer'
 
 function Copy-Consumer([string]$Destination) {
     $source = "$component/tests/PackageConsumer"
-    Copy-Item -LiteralPath "$source/$app.csproj", "$source/App.xaml", "$source/App.xaml.cs" -Destination $Destination
+    Copy-Item -LiteralPath "$source/$app.csproj", "$source/App.xaml", "$source/App.xaml.cs",
+        "$source/RenameDialog.xaml", "$source/RenameDialog.xaml.cs" -Destination $Destination
     Copy-Item -LiteralPath "$root/eng/WinUI.ControlTests.manifest" -Destination "$Destination/app.manifest"
 }
 
@@ -39,8 +41,8 @@ foreach ($file in 'Directory.Build.props', 'Directory.Build.targets', 'Directory
     Set-Content -LiteralPath "$work/$file" -Value '<Project />'
 }
 $settings = New-ConsumerRestoreArguments $work $package.DirectoryName -ColdRestore:$ColdRestore
-$resources = @('App.xbf', "$app.pri", "$id/Dialog.xbf", "$id/Themes/DialogHeader.xbf",
-    "$id/Themes/Generic.xbf", "$id/Themes/DialogLayoutStyles.xbf")
+$resources = @('App.xbf', 'RenameDialog.xbf', "$app.pri", "$id/Themes/DialogResources.xbf", "$id/Themes/DialogHeader.xbf",
+    "$id/Themes/Generic.xbf", "$id/Themes/DialogStyles.xbf")
 foreach ($mode in ($Flavor | Select-Object -Unique)) {
     $consumer = [IO.Directory]::CreateDirectory("$work/$mode").FullName
     Copy-Consumer $consumer
@@ -61,6 +63,7 @@ foreach ($mode in ($Flavor | Select-Object -Unique)) {
         throw "Unexpected runtime layout for $mode."
     }
     if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -ine $Architecture) {
+        if ($RequireForeground) { throw "Foreground checks require a matching $Architecture host." }
         Write-Host "Published $mode for $Architecture. Runtime checks require a matching host."
         continue
     }
@@ -75,7 +78,10 @@ foreach ($mode in ($Flavor | Select-Object -Unique)) {
     }
     Get-Content -LiteralPath $stdout
     if ($process.ExitCode) { throw "Dialogs $mode failed ($($process.ExitCode)). $(Get-Content -Raw -LiteralPath $stderr)" }
-    foreach ($check in 'Default Dialog', 'Modal validation', 'Optional layout style', 'Localization overrides') {
+    foreach ($check in 'Default Dialog', 'Custom modal window activation', 'Modal validation', 'XAML dialog', 'Optional dialog style', 'Localization overrides') {
         if (!(Select-String -Quiet -LiteralPath $stdout -SimpleMatch "PASS $check")) { throw "$mode did not complete '$check'." }
+    }
+    if ($RequireForeground -and @(Select-String -LiteralPath $stdout -Pattern '^PASS Modal foreground for ').Count -ne 4) {
+        throw "$mode did not verify all four foreground cases. Run on an interactive desktop with the consumer in front."
     }
 }

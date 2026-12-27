@@ -65,7 +65,7 @@ The [Controls bundle](components/Controls/src/README.md) installs the packages b
 - **KeyVisual** renders keycaps, presents shortcuts inline, and lets users capture and edit keyboard shortcuts.
 - **CalendarDateRangePicker** selects date ranges with presets and customizable flyout content.
 - **ColumnListView** displays virtualized rows with configurable columns, multi-selection, and inline editing.
-- **Dialogs** provides content dialogs with validation and a shared layout for in-app dialogs, modal windows, and non-modal windows.
+- **Dialogs** lets you define a form or message once with `Dialog` and show it in the app or in a modal or modeless window. [Migrate from preview.6](components/Dialogs/src/README.md#migrating-from-preview6).
 - **InfoLabel** adds a native help tooltip beside a field or label.
 - **Breadcrumbs Bar** displays a hierarchy with searchable child menus and overflow.
 - **Omnibox** supports search, scoped commands, and editable locations. Put a BreadcrumbsBar in its display slot to make an editable address bar.
@@ -106,7 +106,7 @@ dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --prerelease
 dotnet add package JPSoftworks.DesktopToolkit.ToastWindows --prerelease
 ```
 
-BreadcrumbsBar, CalendarDateRangePicker, ColumnListView, Dialog, DialogLayout, InfoLabel, KeyVisual, NotificationHost, Omnibox, PropertyGrid, and Searchable Flyouts share `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"`. Property Grid models and descriptors use `JPSoftworks.DesktopToolkit.PropertyEditing`. Charts uses `xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"`. [Controls usage examples](components/Controls/src/README.md#usage)
+BreadcrumbsBar, CalendarDateRangePicker, ColumnListView, Dialog, InfoLabel, KeyVisual, NotificationHost, Omnibox, PropertyGrid, and Searchable Flyouts share `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"`. Property Grid models and descriptors use `JPSoftworks.DesktopToolkit.PropertyEditing`. Charts uses `xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"`. [Controls usage examples](components/Controls/src/README.md#usage)
 
 Dialogs, Breadcrumbs Bar, Omnibox, [In-App Notifications](components/Notifications/src/README.md#installation), and [Mermaid diagrams](components/Markdown.Mermaid/src/README.md#installation) require preview.6 or later. The same applies to [declaring chart data in XAML](components/Charts/src/README.md#declare-a-chart-in-xaml). If your feed has an earlier version, [build the matching packages locally](eng/README.md#build-and-run).
 

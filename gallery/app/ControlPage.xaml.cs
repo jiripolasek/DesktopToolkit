@@ -243,7 +243,7 @@ public sealed partial class ControlPage : Page
             SampleControls = example.TakeSampleControls?.Invoke(preview),
         };
         card.SetPreviewTheme(this.PageHeader.PreviewTheme);
-        card.UseEmbeddedSource(preview.GetType());
+        card.UseEmbeddedSource(preview.GetType(), example.SourceFiles);
         return card;
     }
 }

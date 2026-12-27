@@ -10,6 +10,11 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 internal static class DialogStyles
 {
+    internal static ResourceDictionary CreateSurfaceResources() => new()
+    {
+        Source = new Uri("ms-appx:///JPSoftworks.DesktopToolkit.Controls.Dialogs/Themes/DialogResources.xaml")
+    };
+
     [DynamicWindowsRuntimeCast(typeof(Style))]
     internal static Setter? FindSetter(Control control, DependencyProperty property)
     {

@@ -1,4 +1,13 @@
-# Updating custom styles for preview.6
+# Updating custom styles
+
+## Dialogs after preview.6
+
+The next preview replaces `DialogLayout` with `Dialog`. Follow the
+[Dialogs migration guide](../components/Dialogs/src/README.md#migrating-from-preview6)
+for the replacement template, button styles and removed resources.
+The part and style names below describe the earlier preview.6 changes.
+
+## Updating to preview.6
 
 Apps using default templates pick up the changes automatically. For a custom
 template, update `x:Name`, visual state targets, element bindings, lookups,

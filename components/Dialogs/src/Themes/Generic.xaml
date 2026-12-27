@@ -7,201 +7,338 @@
     </ResourceDictionary.MergedDictionaries>
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-            <StaticResource x:Key="DialogContentBackgroundBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
             <StaticResource x:Key="DialogFooterBackgroundBrush" ResourceKey="SolidBackgroundFillColorSecondaryBrush" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-            <StaticResource x:Key="DialogContentBackgroundBrush" ResourceKey="SolidBackgroundFillColorTertiaryBrush" />
             <StaticResource x:Key="DialogFooterBackgroundBrush" ResourceKey="ContentDialogBackground" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
-            <StaticResource x:Key="DialogContentBackgroundBrush" ResourceKey="SystemColorWindowColorBrush" />
             <StaticResource x:Key="DialogFooterBackgroundBrush" ResourceKey="SystemColorWindowColorBrush" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
     <Style BasedOn="{StaticResource DefaultContentDialogStyle}" TargetType="local:Dialog">
         <Setter Property="Background" Value="{ThemeResource DialogFooterBackgroundBrush}" />
         <Setter Property="ErrorForeground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
-    </Style>
-
-    <Style TargetType="local:DialogLayout">
-        <Setter Property="Background" Value="{ThemeResource DialogContentBackgroundBrush}" />
-        <Setter Property="Foreground" Value="{ThemeResource ContentDialogForeground}" />
-        <Setter Property="ErrorForeground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
-        <Setter Property="FooterBackground" Value="{ThemeResource DialogFooterBackgroundBrush}" />
-        <Setter Property="SmokeOverlayBrush" Value="{ThemeResource ContentDialogSmokeFill}" />
-        <Setter Property="SeparatorBrush" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
-        <Setter Property="DefaultButtonStyle" Value="{StaticResource AccentButtonStyle}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Top" />
+        <Setter Property="ScrollViewer.HorizontalScrollMode" Value="Disabled" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ScrollViewer.VerticalScrollMode" Value="Auto" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="local:DialogLayout">
-                    <ScrollViewer
-                        x:Name="PART_LayoutViewport"
-                        HorizontalContentAlignment="Stretch"
-                        VerticalContentAlignment="Stretch"
-                        IsTabStop="False"
-                        VerticalScrollBarVisibility="Disabled"
-                        VerticalScrollMode="Auto"
-                        ZoomMode="Disabled">
-                        <Grid
-                            x:Name="PART_LayoutRoot"
-                            Background="{TemplateBinding Background}"
-                            RowDefinitions="Auto,*,Auto,Auto"
-                            TabFocusNavigation="Cycle">
-                            <Grid.Resources>
-                                <DataTemplate x:Key="DialogButtonTextTemplate">
-                                    <TextBlock
-                                        Text="{Binding}"
-                                        TextAlignment="Center"
-                                        TextWrapping="Wrap" />
-                                </DataTemplate>
-                            </Grid.Resources>
-                            <Border
-                                x:Name="PART_Header"
-                                Padding="24,14,16,2"
-                                Background="{TemplateBinding HeaderBackground}"
-                                BorderBrush="{TemplateBinding SeparatorBrush}">
-                                <Grid ColumnDefinitions="*,Auto,Auto">
-                                    <Grid ColumnDefinitions="Auto,*">
-                                        <Border
-                                            x:Name="PART_SeverityIconHost"
-                                            VerticalAlignment="Top"
-                                            Visibility="Collapsed" />
-                                        <StackPanel Grid.Column="1" Spacing="4">
-                                            <TextBlock
-                                                x:Name="PART_Heading"
-                                                AutomationProperties.AutomationId="DialogHeading"
-                                                AutomationProperties.HeadingLevel="Level1"
-                                                IsTextSelectionEnabled="True"
-                                                MaxLines="2"
-                                                Style="{StaticResource SubtitleTextBlockStyle}"
-                                                TextTrimming="CharacterEllipsis"
-                                                TextWrapping="Wrap" />
-                                            <TextBlock
-                                                x:Name="PART_Subtitle"
-                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                MaxLines="2"
-                                                Style="{StaticResource CaptionTextBlockStyle}"
-                                                TextTrimming="CharacterEllipsis"
-                                                TextWrapping="Wrap"
-                                                Visibility="Collapsed" />
-                                        </StackPanel>
-                                    </Grid>
-                                    <Button
-                                        x:Name="PART_HeaderHelpButton"
-                                        Grid.Column="1"
-                                        Margin="8,0,0,0"
-                                        VerticalAlignment="Top"
-                                        AutomationProperties.AutomationId="DialogHeaderHelpButton"
-                                        Content="?"
-                                        Style="{StaticResource DialogHeaderHelpButtonStyle}"
-                                        Visibility="Collapsed" />
-                                    <Button
-                                        x:Name="PART_DismissButton"
-                                        Grid.Column="2"
-                                        Width="32"
-                                        Height="32"
-                                        Margin="4,0,0,0"
-                                        Padding="0"
-                                        VerticalAlignment="Top"
-                                        AutomationProperties.AutomationId="DialogDismissButton"
-                                        Style="{StaticResource SubtleButtonStyle}"
-                                        Visibility="Collapsed">
-                                        <FontIcon FontSize="12" Glyph="&#xE711;" />
-                                    </Button>
-                                </Grid>
-                            </Border>
-                            <ScrollViewer
-                                x:Name="PART_Body"
-                                Grid.Row="1"
-                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                AutomationProperties.AutomationId="DialogBody"
-                                ZoomMode="Disabled">
-                                <Grid x:Name="PART_BodyContent" Padding="{TemplateBinding BodyPadding}">
-                                    <TextBlock
-                                        x:Name="PART_Message"
-                                        Foreground="{TemplateBinding Foreground}"
-                                        IsTextSelectionEnabled="True"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-                                    <ContentPresenter
-                                        x:Name="PART_Content"
-                                        Margin="0,0,0,4"
-                                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                        VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                        Content="{TemplateBinding Content}"
-                                        ContentTemplate="{TemplateBinding ContentTemplate}"
-                                        ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}" />
-                                </Grid>
-                            </ScrollViewer>
-                            <TextBlock
-                                x:Name="PART_ErrorText"
-                                Grid.Row="2"
-                                Margin="{TemplateBinding BodyPadding}"
-                                AutomationProperties.AutomationId="DialogError"
-                                AutomationProperties.LiveSetting="Polite"
-                                Foreground="{TemplateBinding ErrorForeground}"
-                                TextWrapping="Wrap"
-                                Visibility="Collapsed" />
-                            <Border
-                                x:Name="PART_Footer"
-                                Grid.Row="3"
-                                Padding="{TemplateBinding FooterPadding}"
-                                Background="{TemplateBinding FooterBackground}"
-                                BorderBrush="{TemplateBinding SeparatorBrush}"
-                                BorderThickness="0,1,0,0">
-                                <Grid x:Name="PART_ActionsLayout">
-                                    <Grid
-                                        x:Name="PART_Actions"
-                                        ColumnSpacing="8"
-                                        RowSpacing="8">
-                                        <Button
-                                            x:Name="PART_PrimaryButton"
-                                            HorizontalAlignment="Stretch"
-                                            VerticalAlignment="Center"
-                                            AutomationProperties.AutomationId="PrimaryButton"
-                                            ContentTemplate="{StaticResource DialogButtonTextTemplate}"
-                                            Visibility="Collapsed" />
-                                        <Button
-                                            x:Name="PART_SecondaryButton"
-                                            HorizontalAlignment="Stretch"
-                                            VerticalAlignment="Center"
-                                            AutomationProperties.AutomationId="SecondaryButton"
-                                            ContentTemplate="{StaticResource DialogButtonTextTemplate}"
-                                            Visibility="Collapsed" />
-                                        <Button
-                                            x:Name="PART_CloseButton"
-                                            HorizontalAlignment="Stretch"
-                                            VerticalAlignment="Center"
-                                            AutomationProperties.AutomationId="CloseButton"
-                                            ContentTemplate="{StaticResource DialogButtonTextTemplate}"
-                                            Visibility="Collapsed" />
-                                    </Grid>
-                                </Grid>
-                            </Border>
-                        </Grid>
+                <ControlTemplate TargetType="local:Dialog">
+                    <Border x:Name="Container">
                         <VisualStateManager.VisualStateGroups>
-                            <VisualStateGroup x:Name="HeaderStates">
-                                <VisualState x:Name="CompactHeader" />
-                                <VisualState x:Name="SeparatedHeader">
+                            <VisualStateGroup x:Name="DialogShowingStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition To="DialogHidden">
+                                        <Storyboard>
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LayoutRoot" Storyboard.TargetProperty="Visibility">
+                                                <DiscreteObjectKeyFrame KeyTime="0" Value="Visible" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LayoutRoot" Storyboard.TargetProperty="IsHitTestVisible">
+                                                <DiscreteObjectKeyFrame KeyTime="0" Value="False" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <DoubleAnimation Storyboard.TargetName="LayoutRoot" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource ControlFasterAnimationDuration}" />
+                                        </Storyboard>
+                                    </VisualTransition>
+                                    <VisualTransition To="DialogShowing">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="LayoutRoot" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="{StaticResource ControlFasterAnimationDuration}" />
+                                        </Storyboard>
+                                    </VisualTransition>
+                                </VisualStateGroup.Transitions>
+                                <VisualState x:Name="DialogHidden" />
+                                <VisualState x:Name="DialogShowing">
                                     <VisualState.Setters>
-                                        <Setter Target="PART_Header.Padding" Value="24,16,24,12" />
-                                        <Setter Target="PART_Header.BorderThickness" Value="0,0,0,1" />
-                                        <Setter Target="PART_Header.Margin" Value="0,0,0,8" />
+                                        <Setter Target="LayoutRoot.Visibility" Value="Visible" />
+                                        <Setter Target="PrimaryButton.IsTabStop" Value="True" />
+                                        <Setter Target="SecondaryButton.IsTabStop" Value="True" />
+                                        <Setter Target="CloseButton.IsTabStop" Value="True" />
                                     </VisualState.Setters>
                                 </VisualState>
-                                <VisualState x:Name="UntitledForm">
+                                <VisualState x:Name="DialogShowingWithoutSmokeLayer">
                                     <VisualState.Setters>
-                                        <Setter Target="PART_Header.Padding" Value="24,0,24,0" />
-                                        <Setter Target="PART_Header.MinHeight" Value="28" />
+                                        <Setter Target="LayoutRoot.Visibility" Value="Visible" />
+                                        <Setter Target="PrimaryButton.IsTabStop" Value="True" />
+                                        <Setter Target="SecondaryButton.IsTabStop" Value="True" />
+                                        <Setter Target="CloseButton.IsTabStop" Value="True" />
+                                        <Setter Target="LayoutRoot.Background" Value="{x:Null}" />
+                                        <Setter Target="BackgroundElement.TabFocusNavigation" Value="Local" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="DialogSizingStates">
+                                <VisualState x:Name="DefaultDialogSizing" />
+                                <VisualState x:Name="FullDialogSizing">
+                                    <VisualState.Setters>
+                                        <Setter Target="BackgroundElement.VerticalAlignment" Value="Stretch" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="ButtonsVisibilityStates">
+                                <VisualState x:Name="AllVisible" />
+                                <VisualState x:Name="NoneVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="CommandSpace.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PrimaryVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="SecondaryButton.Visibility" Value="Collapsed" />
+                                        <Setter Target="CloseButton.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="SecondaryVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="PrimaryButton.Visibility" Value="Collapsed" />
+                                        <Setter Target="CloseButton.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CloseVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="PrimaryButton.Visibility" Value="Collapsed" />
+                                        <Setter Target="SecondaryButton.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PrimaryAndSecondaryVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="CloseButton.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PrimaryAndCloseVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="SecondaryButton.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="SecondaryAndCloseVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="PrimaryButton.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="DefaultButtonStates">
+                                <VisualState x:Name="NoDefaultButton" />
+                                <VisualState x:Name="PrimaryAsDefaultButton">
+                                    <VisualState.Setters>
+                                        <Setter Target="PrimaryButton.Style" Value="{StaticResource AccentButtonStyle}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="SecondaryAsDefaultButton">
+                                    <VisualState.Setters>
+                                        <Setter Target="SecondaryButton.Style" Value="{StaticResource AccentButtonStyle}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CloseAsDefaultButton">
+                                    <VisualState.Setters>
+                                        <Setter Target="CloseButton.Style" Value="{StaticResource AccentButtonStyle}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="DialogBorderStates">
+                                <VisualState x:Name="NoBorder" />
+                                <VisualState x:Name="AccentColorBorder">
+                                    <VisualState.Setters>
+                                        <Setter Target="BackgroundElement.BorderBrush" Value="{ThemeResource SystemControlForegroundAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="ViewportStates">
+                                <VisualState x:Name="ScrollBody" />
+                                <VisualState x:Name="ScrollSurface">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_LayoutViewport.VerticalScrollBarVisibility" Value="Auto" />
+                                        <Setter Target="ContentScrollViewer.VerticalScrollMode" Value="Disabled" />
+                                        <Setter Target="ContentScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
                                     </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
-                    </ScrollViewer>
+                        <Grid x:Name="LayoutRoot" Visibility="Collapsed">
+                            <Rectangle x:Name="SmokeLayerBackground" Fill="{ThemeResource ContentDialogSmokeFill}" />
+                            <Border
+                                x:Name="BackgroundElement"
+                                MinWidth="{ThemeResource ContentDialogMinWidth}"
+                                MaxWidth="{ThemeResource ContentDialogMaxWidth}"
+                                MinHeight="{ThemeResource ContentDialogMinHeight}"
+                                MaxHeight="{ThemeResource ContentDialogMaxHeight}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Background="{TemplateBinding Background}"
+                                BackgroundSizing="InnerBorderEdge"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                FlowDirection="{TemplateBinding FlowDirection}"
+                                TabFocusNavigation="Cycle">
+                                <ScrollViewer
+                                    x:Name="PART_LayoutViewport"
+                                    HorizontalContentAlignment="Stretch"
+                                    VerticalContentAlignment="Stretch"
+                                    IsTabStop="False"
+                                    VerticalScrollBarVisibility="Disabled"
+                                    VerticalScrollMode="Auto"
+                                    ZoomMode="Disabled">
+                                    <Grid
+                                        x:Name="DialogSpace"
+                                        Background="{ThemeResource ContentDialogTopOverlay}"
+                                        CornerRadius="{TemplateBinding CornerRadius}"
+                                        RowDefinitions="Auto,*,Auto,Auto">
+                                        <Grid.Resources>
+                                            <DataTemplate x:Key="DialogButtonTextTemplate">
+                                                <TextBlock
+                                                    Text="{Binding}"
+                                                    TextAlignment="Center"
+                                                    TextWrapping="Wrap" />
+                                            </DataTemplate>
+                                        </Grid.Resources>
+                                        <Border
+                                            x:Name="PART_Header"
+                                            Padding="24,14,16,2"
+                                            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+                                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                                <Grid ColumnDefinitions="Auto,*">
+                                                    <Border
+                                                        x:Name="PART_SeverityIconHost"
+                                                        VerticalAlignment="Top"
+                                                        Visibility="Collapsed" />
+                                                    <StackPanel Grid.Column="1" Spacing="4">
+                                                        <Grid x:Name="PART_CustomTitle">
+                                                            <ContentControl
+                                                                x:Name="Title"
+                                                                HorizontalContentAlignment="Stretch"
+                                                                Content="{TemplateBinding Title}"
+                                                                ContentTemplate="{TemplateBinding TitleTemplate}"
+                                                                FontSize="20"
+                                                                FontWeight="SemiBold"
+                                                                Foreground="{TemplateBinding Foreground}"
+                                                                IsTabStop="False" />
+                                                        </Grid>
+                                                        <TextBlock
+                                                            x:Name="PART_Heading"
+                                                            AutomationProperties.AutomationId="DialogHeading"
+                                                            AutomationProperties.HeadingLevel="Level1"
+                                                            MaxLines="2"
+                                                            Style="{StaticResource SubtitleTextBlockStyle}"
+                                                            TextTrimming="CharacterEllipsis"
+                                                            TextWrapping="Wrap" />
+                                                        <TextBlock
+                                                            x:Name="PART_Subtitle"
+                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                            MaxLines="2"
+                                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                                            TextTrimming="CharacterEllipsis"
+                                                            TextWrapping="Wrap"
+                                                            Visibility="Collapsed" />
+                                                    </StackPanel>
+                                                </Grid>
+                                                <Button
+                                                    x:Name="PART_HeaderHelpButton"
+                                                    Grid.Column="1"
+                                                    Margin="8,0,0,0"
+                                                    VerticalAlignment="Top"
+                                                    AutomationProperties.AutomationId="DialogHeaderHelpButton"
+                                                    Content="?"
+                                                    Style="{StaticResource DialogHeaderHelpButtonStyle}"
+                                                    Visibility="Collapsed" />
+                                                <Button
+                                                    x:Name="PART_DismissButton"
+                                                    Grid.Column="2"
+                                                    Width="32"
+                                                    Height="32"
+                                                    Margin="4,0,0,0"
+                                                    Padding="0"
+                                                    VerticalAlignment="Top"
+                                                    AutomationProperties.AutomationId="DialogDismissButton"
+                                                    Style="{StaticResource SubtleButtonStyle}"
+                                                    Visibility="Collapsed">
+                                                    <FontIcon FontSize="12" Glyph="&#xE711;" />
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                        <ScrollViewer
+                                            x:Name="ContentScrollViewer"
+                                            Grid.Row="1"
+                                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                            AutomationProperties.AutomationId="DialogBody"
+                                            HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                                            HorizontalScrollMode="{TemplateBinding ScrollViewer.HorizontalScrollMode}"
+                                            IsTabStop="False"
+                                            VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+                                            VerticalScrollMode="{TemplateBinding ScrollViewer.VerticalScrollMode}"
+                                            ZoomMode="Disabled">
+                                            <Grid x:Name="PART_BodyContent" Padding="24,8,24,20">
+                                                <TextBlock
+                                                    x:Name="PART_Message"
+                                                    Foreground="{TemplateBinding Foreground}"
+                                                    IsTextSelectionEnabled="True"
+                                                    TextWrapping="Wrap"
+                                                    Visibility="Collapsed" />
+                                                <ContentPresenter
+                                                    x:Name="Content"
+                                                    Margin="0,0,0,4"
+                                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                    Content="{TemplateBinding Content}"
+                                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                    ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}" />
+                                            </Grid>
+                                        </ScrollViewer>
+                                        <TextBlock
+                                            x:Name="PART_ErrorText"
+                                            Grid.Row="2"
+                                            Margin="24,0,24,16"
+                                            AutomationProperties.AutomationId="DialogError"
+                                            AutomationProperties.LiveSetting="Polite"
+                                            Foreground="{TemplateBinding ErrorForeground}"
+                                            TextWrapping="Wrap"
+                                            Visibility="Collapsed" />
+                                        <Grid
+                                            x:Name="CommandSpace"
+                                            Grid.Row="3"
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                            BorderThickness="0,1,0,0"
+                                            Padding="{TemplateBinding FooterPadding}"
+                                            XYFocusKeyboardNavigation="Enabled">
+                                            <Grid x:Name="PART_ActionsLayout">
+                                                <Grid x:Name="PART_Actions" ColumnSpacing="8" RowSpacing="8">
+                                                    <Button
+                                                        x:Name="PrimaryButton"
+                                                        HorizontalAlignment="Stretch"
+                                                        Content="{TemplateBinding PrimaryButtonText}"
+                                                        ContentTemplate="{StaticResource DialogButtonTextTemplate}"
+                                                        ElementSoundMode="FocusOnly"
+                                                        IsEnabled="{TemplateBinding IsPrimaryButtonEnabled}"
+                                                        IsTabStop="False"
+                                                        Style="{TemplateBinding PrimaryButtonStyle}" />
+                                                    <Button
+                                                        x:Name="SecondaryButton"
+                                                        HorizontalAlignment="Stretch"
+                                                        Content="{TemplateBinding SecondaryButtonText}"
+                                                        ContentTemplate="{StaticResource DialogButtonTextTemplate}"
+                                                        ElementSoundMode="FocusOnly"
+                                                        IsEnabled="{TemplateBinding IsSecondaryButtonEnabled}"
+                                                        IsTabStop="False"
+                                                        Style="{TemplateBinding SecondaryButtonStyle}" />
+                                                    <Button
+                                                        x:Name="CloseButton"
+                                                        HorizontalAlignment="Stretch"
+                                                        Content="{TemplateBinding CloseButtonText}"
+                                                        ContentTemplate="{StaticResource DialogButtonTextTemplate}"
+                                                        ElementSoundMode="FocusOnly"
+                                                        IsTabStop="False"
+                                                        Style="{TemplateBinding CloseButtonStyle}" />
+                                                </Grid>
+                                            </Grid>
+                                        </Grid>
+                                    </Grid>
+                                </ScrollViewer>
+                            </Border>
+                        </Grid>
+                    </Border>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

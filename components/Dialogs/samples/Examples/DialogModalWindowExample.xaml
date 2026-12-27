@@ -1,0 +1,19 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.DialogModalWindowExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12">
+        <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Quarterly report" />
+        <TextBlock
+            x:Name="Notes"
+            AutomationProperties.LiveSetting="Polite"
+            MaxLines="3"
+            Text="Check the revenue figures before sharing the report."
+            TextTrimming="CharacterEllipsis"
+            TextWrapping="Wrap" />
+        <Button
+            AutomationProperties.AutomationId="EditReportNotesButton"
+            Click="EditNotes_Click"
+            Content="Edit notes" />
+    </StackPanel>
+</Page>

@@ -1,0 +1,14 @@
+<controls:Dialog
+    x:Class="DialogsPackageConsumer.RenameDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"
+    Title="Rename report"
+    DialogWidth="{x:Bind RequestedWidth, Mode=TwoWay}"
+    DialogHeight="320"
+    DefaultButton="Primary"
+    IsPrimaryButtonEnabled="{x:Bind HasName(NameInput.Text), Mode=OneWay}"
+    PrimaryButtonText="Rename"
+    SelectAllOnOpen="True">
+    <TextBox x:Name="NameInput" x:FieldModifier="internal" Header="Report name" />
+</controls:Dialog>

@@ -9,6 +9,7 @@ using JPSoftworks.DesktopToolkit.Controls.SearchableFlyouts.Samples;
 using JPSoftworks.DesktopToolkit.Gallery.UI;
 using JPSoftworks.DesktopToolkit.Styles.Samples;
 using JPSoftworks.DesktopToolkit.ToastWindows.Samples;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -96,7 +97,8 @@ internal sealed record GalleryExample(
     string ResourceKey,
     Func<Page> CreatePreview,
     Func<Page, FrameworkElement>? TakeSampleControls = null,
-    double EstimatedHeight = 240)
+    double EstimatedHeight = 240,
+    string[]? SourceFiles = null)
 {
     public string Title { get; } = GalleryCatalog.Strings.Get(ResourceKey + "Title");
 
@@ -171,20 +173,25 @@ internal sealed class GalleryCatalog
                 GalleryLink.ForComponentSource("Dialogs"),
                 GalleryLink.ForNuGetPackage("JPSoftworks.DesktopToolkit.Controls.Dialogs"),
             ], [
-                new("DialogLayoutExample", () => new DialogLayoutExample(), preview => ((DialogLayoutExample)preview).TakeSampleControls()),
                 new(
-                    "DialogSubjectExample", () => new DialogSubjectExample(),
-                    preview => ((DialogSubjectExample)preview).TakeSampleControls()),
+                    "DialogRenameExample", () => new DialogRenameExample(),
+                    SourceFiles: ["RenameReportDialog.xaml", "RenameReportDialog.xaml.cs", "DialogRenameExample.xaml", "DialogRenameExample.xaml.cs", "ModalRequest.cs"]),
+                new("DialogExample", () => new DialogExample(),
+                    SourceFiles: ["DialogExample.xaml", "DialogExample.xaml.cs", "ModalRequest.cs"]),
+                new("DialogSubjectExample", () => new DialogSubjectExample(),
+                    SourceFiles: ["DialogSubjectExample.xaml", "DialogSubjectExample.xaml.cs", "ModalRequest.cs"]),
                 new(
-                    "DialogFindExample", () => new DialogFindExample(), preview => ((DialogFindExample)preview).TakeSampleControls(),
-                    EstimatedHeight: 300),
+                    "DialogFindExample", () => new DialogFindExample(),
+                    SourceFiles: ["FindInRegistryDialog.xaml", "FindInRegistryDialog.xaml.cs", "DialogFindExample.xaml", "DialogFindExample.xaml.cs", "FindInRegistryForm.xaml", "FindInRegistryForm.xaml.cs", "ModalRequest.cs"]),
+                new("DialogSeverityExample", () => new DialogSeverityExample(),
+                    SourceFiles: ["DialogSeverityExample.xaml", "DialogSeverityExample.xaml.cs", "ModalRequest.cs"]),
                 new(
-                    "DialogSeverityExample", () => new DialogSeverityExample(),
-                    preview => ((DialogSeverityExample)preview).TakeSampleControls()),
-                new("DialogExample", () => new DialogExample(), preview => ((DialogExample)preview).TakeSampleControls()),
+                    "DialogModalWindowExample", () => new DialogModalWindowExample(((App)Application.Current).Services.GetRequiredService<MainWindow>()),
+                    SourceFiles: ["DialogModalWindowExample.xaml.cs", "ReportNotesWindow.xaml", "ReportNotesWindow.xaml.cs", "DialogModalWindowExample.xaml", "ModalRequest.cs"]),
                 new(
                     "DialogBuilderExample", () => new DialogBuilderExample(),
-                    preview => ((DialogBuilderExample)preview).TakeSampleControls(), EstimatedHeight: 560),
+                    preview => ((DialogBuilderExample)preview).TakeSampleControls(), EstimatedHeight: 560,
+                    SourceFiles: ["DialogBuilderExample.xaml", "DialogBuilderExample.xaml.cs", "FindInRegistryForm.xaml", "FindInRegistryForm.xaml.cs", "ModalRequest.cs"]),
             ]),
         new(
             "info-label", "InfoLabel", "\uE946", "JPSoftworks.DesktopToolkit.Controls", [

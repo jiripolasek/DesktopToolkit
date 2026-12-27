@@ -58,6 +58,9 @@
   <data name="SourceLanguage" xml:space="preserve">
     <value>原始程式碼語言</value>
   </data>
+  <data name="ShowAllTabs" xml:space="preserve">
+    <value>顯示所有索引標籤</value>
+  </data>
   <data name="CopySource" xml:space="preserve">
     <value>複製原始程式碼</value>
   </data>

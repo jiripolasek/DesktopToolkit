@@ -327,29 +327,35 @@
   <data name="DialogBuilderExampleDescription" xml:space="preserve">
     <value>Scegli il contenuto, il livello di gravità e i pulsanti. Confronta la stessa finestra di dialogo nell’app e in finestre modali o non modali.</value>
   </data>
-  <data name="DialogLayoutExampleTitle" xml:space="preserve">
-    <value>Layout condiviso delle finestre di dialogo</value>
+  <data name="DialogRenameExampleTitle" xml:space="preserve">
+    <value>Rinominare un report</value>
   </data>
-  <data name="DialogLayoutExampleDescription" xml:space="preserve">
-    <value>Cancella il nome del file e scegli Export per provare la convalida direttamente nel modulo, nella raccolta o in una finestra modale.</value>
+  <data name="DialogRenameExampleDescription" xml:space="preserve">
+    <value>Definisci una finestra di dialogo in XAML e aprila nell’app o in una finestra modale.</value>
   </data>
   <data name="DialogSubjectExampleTitle" xml:space="preserve">
-    <value>Titolo e oggetto</value>
+    <value>Titolo, oggetto e sottotitolo</value>
   </data>
   <data name="DialogSubjectExampleDescription" xml:space="preserve">
-    <value>Apri la finestra di dialogo per vedere il nome dell’elemento in carattere normale accanto al titolo. Svuota il campo Subject e riapri la finestra per confrontare i risultati.</value>
+    <value>L’oggetto appare in caratteri normali accanto al titolo e il sottotitolo appare sotto. Svuota uno dei campi e riapri la finestra di dialogo per confrontare i risultati.</value>
   </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>Ricerca nel Registro di sistema</value>
   </data>
   <data name="DialogFindExampleDescription" xml:space="preserve">
-    <value>Apri una finestra non modale per continuare a usare la raccolta mentre regoli i filtri. Questo esempio non accede mai al Registro di sistema.</value>
+    <value>Apri il modulo di ricerca esteso nell’app o in una finestra separata. Comprimi i filtri aggiuntivi per vedere come si ridimensiona la finestra. L’esempio non accede al Registro di sistema.</value>
+  </data>
+  <data name="DialogModalWindowExampleTitle" xml:space="preserve">
+    <value>Finestra modale personalizzata</value>
+  </data>
+  <data name="DialogModalWindowExampleDescription" xml:space="preserve">
+    <value>Usa ShowModalAsync per modificare le note in una finestra WinUI. La raccolta rimane bloccata finché non chiudi l’editor.</value>
   </data>
   <data name="DialogSeverityExampleTitle" xml:space="preserve">
     <value>Gravità e guida</value>
   </data>
   <data name="DialogSeverityExampleDescription" xml:space="preserve">
-    <value>Prova le icone di gravità e il pulsante della guida in entrambe le versioni del layout condiviso.</value>
+    <value>Confronta le quattro icone di gravità predefinite con un’icona personalizzata. Cerca il punto interrogativo accanto all’intestazione nell’app e nella barra del titolo della finestra separata.</value>
   </data>
   <data name="DialogExampleTitle" xml:space="preserve">
     <value>Convalida nel modulo</value>
@@ -664,10 +670,10 @@
     <value>Mostra una conferma o un modulo nell’app o in una finestra separata.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter contenuto conferma modulo modale non modale finestra ricerca registro filtri Creazione di finestre di dialogo Titolo e oggetto</value>
+    <value>Dialog contenuto conferma modulo modale non modale finestra ricerca registro filtri Creazione di finestre di dialogo Titolo e oggetto sottotitolo ShowAsync ShowWindowAsync ShowModalAsync DialogModalWindowExample</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
-    <value>Usa Dialog per i pulsanti nativi di WinUI oppure DialogLayout per condividere l’intestazione e i comandi tra i due contenitori. Entrambi supportano la convalida nel modulo.</value>
+    <value>Definisci Dialog una sola volta. Usa ShowAsync per aprirlo nell’app o ShowWindowAsync per aprirlo in una finestra modale o non modale.</value>
   </data>
   <data name="InfoLabelTitle" xml:space="preserve">
     <value>Suggerimenti della guida</value>

@@ -1,0 +1,13 @@
+<controls:Dialog
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.FindInRegistryDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"
+    xmlns:local="using:JPSoftworks.DesktopToolkit.Controls.Samples"
+    Title="Find in registry"
+    DialogWidth="484"
+    MaxDialogHeight="736"
+    DefaultButton="Primary"
+    PrimaryButtonText="Find">
+    <local:FindInRegistryForm x:Name="Form" />
+</controls:Dialog>

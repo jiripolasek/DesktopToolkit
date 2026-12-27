@@ -15,23 +15,23 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 internal static class DialogBody
 {
-    internal static bool TryFocusFirst(FrameworkElement? scope, bool selectAll = false)
+    internal static bool TryFocusFirst(FrameworkElement? scope, bool selectAll = false, FocusState state = FocusState.Programmatic)
     {
-        return scope is { Visibility: Visibility.Visible } && TryFocus(FocusManager.FindFirstFocusableElement(scope), selectAll);
+        return scope is { Visibility: Visibility.Visible } && TryFocus(FocusManager.FindFirstFocusableElement(scope), selectAll, state);
     }
 
     [DynamicWindowsRuntimeCast(typeof(UIElement))]
     [DynamicWindowsRuntimeCast(typeof(Hyperlink))]
     [DynamicWindowsRuntimeCast(typeof(TextBox))]
     [DynamicWindowsRuntimeCast(typeof(PasswordBox))]
-    internal static bool TryFocus(DependencyObject? target, bool selectAll = false)
+    internal static bool TryFocus(DependencyObject? target, bool selectAll = false, FocusState state = FocusState.Programmatic)
     {
         if (target is Hyperlink link)
         {
-            return link.Focus(FocusState.Programmatic);
+            return link.Focus(state);
         }
 
-        if (target is not UIElement field || (field.FocusState == FocusState.Unfocused && !field.Focus(FocusState.Programmatic)))
+        if (target is not UIElement field || (field.FocusState == FocusState.Unfocused && !field.Focus(state)))
         {
             return false;
         }

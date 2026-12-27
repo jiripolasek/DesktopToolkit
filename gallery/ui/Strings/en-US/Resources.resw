@@ -58,6 +58,9 @@
   <data name="SourceLanguage" xml:space="preserve">
     <value>Source language</value>
   </data>
+  <data name="ShowAllTabs" xml:space="preserve">
+    <value>Show all tabs</value>
+  </data>
   <data name="CopySource" xml:space="preserve">
     <value>Copy source code</value>
   </data>

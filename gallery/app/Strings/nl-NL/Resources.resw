@@ -327,29 +327,35 @@
   <data name="DialogBuilderExampleDescription" xml:space="preserve">
     <value>Kies de inhoud, de ernst en de knoppen. Vergelijk hetzelfde dialoogvenster in de app en in modale of niet-modale vensters.</value>
   </data>
-  <data name="DialogLayoutExampleTitle" xml:space="preserve">
-    <value>Gedeelde dialoogvensterindeling</value>
+  <data name="DialogRenameExampleTitle" xml:space="preserve">
+    <value>Een rapport hernoemen</value>
   </data>
-  <data name="DialogLayoutExampleDescription" xml:space="preserve">
-    <value>Wis de bestandsnaam en kies 'Export' om directe invoercontrole in de galerie of in een modaal venster te testen.</value>
+  <data name="DialogRenameExampleDescription" xml:space="preserve">
+    <value>Definieer een dialoogvenster in XAML en open het in de app of in een modaal venster.</value>
   </data>
   <data name="DialogSubjectExampleTitle" xml:space="preserve">
-    <value>Titel en onderwerp</value>
+    <value>Titel, onderwerp en subtitel</value>
   </data>
   <data name="DialogSubjectExampleDescription" xml:space="preserve">
-    <value>Open het dialoogvenster. De naam van het item staat in normale letterdikte naast de titel. Maak het veld Subject leeg en open het dialoogvenster opnieuw om het verschil te zien.</value>
+    <value>Het onderwerp staat in normale letterdikte naast de titel. De subtitel staat eronder. Maak een van de velden leeg en open het dialoogvenster opnieuw om het verschil te zien.</value>
   </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>Zoeken in het register</value>
   </data>
   <data name="DialogFindExampleDescription" xml:space="preserve">
-    <value>Open een niet-modaal venster om de galerie te blijven gebruiken terwijl je de filters aanpast. Dit voorbeeld leest of wijzigt het register nooit.</value>
+    <value>Open het grote zoekformulier in de app of in een apart venster. Klap de extra filters in om te zien hoe het venster kleiner wordt. Dit voorbeeld leest of wijzigt het register nooit.</value>
+  </data>
+  <data name="DialogModalWindowExampleTitle" xml:space="preserve">
+    <value>Een eigen modaal venster</value>
+  </data>
+  <data name="DialogModalWindowExampleDescription" xml:space="preserve">
+    <value>Gebruik ShowModalAsync om notities te bewerken in een WinUI-venster. De galerie blijft geblokkeerd totdat u de editor sluit.</value>
   </data>
   <data name="DialogSeverityExampleTitle" xml:space="preserve">
     <value>Ernst en hulp</value>
   </data>
   <data name="DialogSeverityExampleDescription" xml:space="preserve">
-    <value>Probeer de pictogrammen voor het ernstniveau en de Help-knop in beide varianten van de gedeelde indeling.</value>
+    <value>Vergelijk de vier ingebouwde pictogrammen voor ernstniveaus met een eigen pictogram. Het vraagteken staat in de app naast de kop en in het aparte venster op de titelbalk.</value>
   </data>
   <data name="DialogExampleTitle" xml:space="preserve">
     <value>Directe invoercontrole</value>
@@ -664,10 +670,10 @@
     <value>Toon een bevestiging of formulier in de app of in een apart venster.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter inhoud bevestiging formulier modaal niet-modaal venster zoeken register filters Dialoogvensterontwerper Titel en onderwerp</value>
+    <value>Dialog inhoud bevestiging formulier modaal niet-modaal venster zoeken register filters Dialoogvensterontwerper Titel en onderwerp subtitel ShowAsync ShowWindowAsync ShowModalAsync DialogModalWindowExample</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
-    <value>Gebruik Dialog voor standaardknoppen van WinUI of DialogLayout voor dezelfde kop en opdrachten op beide locaties. Beide ondersteunen directe invoercontrole.</value>
+    <value>Definieer Dialog één keer. Open het dialoogvenster met ShowAsync in de app of met ShowWindowAsync in een modaal of niet-modaal venster.</value>
   </data>
   <data name="InfoLabelTitle" xml:space="preserve">
     <value>Knopinfo met hulptekst</value>

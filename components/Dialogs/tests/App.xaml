@@ -7,27 +7,14 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources />
-                <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.Dialogs/Themes/DialogLayoutStyles.xaml" />
+                <ResourceDictionary Source="ms-appx:///JPSoftworks.DesktopToolkit.Controls.Dialogs/Themes/DialogStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <Style x:Key="TestLayoutStyle" TargetType="controls:DialogLayout">
-                <Setter Property="HeaderBackground" Value="{ThemeResource SystemFillColorAttentionBackgroundBrush}" />
-                <Setter Property="SeparatorBrush" Value="{ThemeResource TextFillColorPrimaryBrush}" />
-                <Setter Property="CloseButtonText" Value="Keep style caption" />
-                <Setter Property="BodyPadding" Value="36,20" />
-                <Setter Property="SelectAllOnOpen" Value="True" />
-                <Setter Property="ShowDismissButton" Value="False" />
-                <Setter Property="ErrorMessage" Value="Review the values." />
-                <Setter Property="ErrorForeground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
-            </Style>
             <Style x:Key="TestNoCloseButtonStyle" TargetType="controls:Dialog">
                 <Setter Property="CloseButtonText" Value="" />
             </Style>
             <Style x:Key="TestContentDialogStyle" TargetType="controls:Dialog">
-                <Setter Property="MaxBodyWidth" Value="350" />
+                <Setter Property="MaxDialogWidth" Value="350" />
                 <Setter Property="CloseButtonText" Value="Keep native style caption" />
-            </Style>
-            <Style x:Key="TestHiddenCancelLayoutStyle" TargetType="controls:DialogLayout">
-                <Setter Property="CloseButtonText" Value="" />
             </Style>
             <ControlTemplate x:Key="CustomDialogTemplate" TargetType="controls:Dialog">
                 <Grid>
@@ -40,24 +27,7 @@
                         HorizontalAlignment="Center" />
                 </Grid>
             </ControlTemplate>
-            <ControlTemplate x:Key="LegacyHeaderTemplate" TargetType="controls:DialogLayout">
-                <Grid>
-                    <Border x:Name="PART_Header">
-                        <TextBlock x:Name="PART_Heading" />
-                    </Border>
-                    <VisualStateManager.VisualStateGroups>
-                        <VisualStateGroup x:Name="HeaderStates">
-                            <VisualState x:Name="CompactHeader" />
-                            <VisualState x:Name="SeparatedHeader">
-                                <VisualState.Setters>
-                                    <Setter Target="PART_Header.BorderThickness" Value="0,0,0,1" />
-                                </VisualState.Setters>
-                            </VisualState>
-                        </VisualStateGroup>
-                    </VisualStateManager.VisualStateGroups>
-                </Grid>
-            </ControlTemplate>
-            <ControlTemplate x:Key="ErrorOnlyTemplate" TargetType="controls:DialogLayout">
+            <ControlTemplate x:Key="ErrorOnlyTemplate" TargetType="controls:Dialog">
                 <TextBlock
                     x:Name="PART_ErrorText"
                     AutomationProperties.LiveSetting="Polite"
@@ -67,16 +37,26 @@
                 <Style TargetType="controls:Dialog">
                     <Setter Property="CloseButtonText" Value="" />
                 </Style>
-                <Style TargetType="controls:DialogLayout">
-                    <Setter Property="CloseButtonText" Value="" />
+            </ResourceDictionary>
+            <ResourceDictionary x:Key="TestDialogSizes">
+                <Style TargetType="controls:Dialog">
+                    <Setter Property="DialogWidth" Value="700" />
                 </Style>
             </ResourceDictionary>
+            <DataTemplate x:Key="TestStringTemplate">
+                <TextBlock x:Name="TemplatedText" Text="{Binding}" />
+            </DataTemplate>
             <DataTemplate x:Key="ContentDialogMarkup">
                 <controls:Dialog
                     Title="Confirm"
                     SelectAllOnOpen="True"
                     ShowDismissButton="True">
-                    <TextBlock Text="Body from markup" />
+                    <controls:Dialog.Resources>
+                        <ResourceDictionary>
+                            <x:String x:Key="LocalMessage">Body from markup</x:String>
+                        </ResourceDictionary>
+                    </controls:Dialog.Resources>
+                    <TextBlock Text="{StaticResource LocalMessage}" />
                 </controls:Dialog>
             </DataTemplate>
         </ResourceDictionary>

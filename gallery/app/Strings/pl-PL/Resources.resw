@@ -327,29 +327,35 @@
   <data name="DialogBuilderExampleDescription" xml:space="preserve">
     <value>Wybierz treść, poziom ważności i przyciski. Porównaj to samo okno dialogowe w aplikacji oraz w oknach modalnych i niemodalnych.</value>
   </data>
-  <data name="DialogLayoutExampleTitle" xml:space="preserve">
-    <value>Wspólny układ okna dialogowego</value>
+  <data name="DialogRenameExampleTitle" xml:space="preserve">
+    <value>Zmiana nazwy raportu</value>
   </data>
-  <data name="DialogLayoutExampleDescription" xml:space="preserve">
-    <value>Wyczyść nazwę pliku i wybierz „Export”, aby wypróbować sprawdzanie poprawności bezpośrednio w formularzu w galerii lub w oknie modalnym.</value>
+  <data name="DialogRenameExampleDescription" xml:space="preserve">
+    <value>Zdefiniuj okno dialogowe w języku XAML i otwórz je w aplikacji lub w oknie modalnym.</value>
   </data>
   <data name="DialogSubjectExampleTitle" xml:space="preserve">
-    <value>Tytuł i temat</value>
+    <value>Tytuł, temat i podtytuł</value>
   </data>
   <data name="DialogSubjectExampleDescription" xml:space="preserve">
-    <value>Otwórz okno dialogowe. Obok tytułu zobaczysz nazwę elementu zapisaną zwykłą czcionką. Dla porównania wyczyść pole Subject i ponownie otwórz okno.</value>
+    <value>Temat jest wyświetlany zwykłą czcionką obok tytułu, a podtytuł poniżej. Dla porównania wyczyść jedno z pól i ponownie otwórz okno dialogowe.</value>
   </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>Wyszukiwanie w rejestrze</value>
   </data>
   <data name="DialogFindExampleDescription" xml:space="preserve">
-    <value>Otwórz okno niemodalne, aby nadal korzystać z galerii podczas dostosowywania filtrów. Ten przykład nie korzysta z rejestru.</value>
+    <value>Otwórz duży formularz wyszukiwania w aplikacji lub w osobnym oknie. Zwiń dodatkowe filtry, aby zobaczyć, jak zmniejsza się okno. Przykład nie korzysta z rejestru.</value>
+  </data>
+  <data name="DialogModalWindowExampleTitle" xml:space="preserve">
+    <value>Własne okno modalne</value>
+  </data>
+  <data name="DialogModalWindowExampleDescription" xml:space="preserve">
+    <value>Użyj metody ShowModalAsync, aby edytować notatki w oknie WinUI. Galeria pozostanie zablokowana do czasu zamknięcia edytora.</value>
   </data>
   <data name="DialogSeverityExampleTitle" xml:space="preserve">
     <value>Poziom ważności i pomoc</value>
   </data>
   <data name="DialogSeverityExampleDescription" xml:space="preserve">
-    <value>Wypróbuj ikony poziomu ważności i przycisk pomocy w obu wariantach wspólnego układu.</value>
+    <value>Porównaj cztery wbudowane ikony poziomu ważności z własną ikoną. Znak zapytania znajdziesz obok nagłówka w aplikacji lub na pasku tytułu osobnego okna.</value>
   </data>
   <data name="DialogExampleTitle" xml:space="preserve">
     <value>Sprawdzanie poprawności w formularzu</value>
@@ -664,10 +670,10 @@
     <value>Wyświetl potwierdzenie lub formularz w aplikacji albo w osobnym oknie.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter zawartość potwierdzenie formularz modalne niemodalne okno wyszukiwanie rejestr filtry Kreator okien dialogowych Tytuł i temat</value>
+    <value>Dialog zawartość potwierdzenie formularz modalne niemodalne okno wyszukiwanie rejestr filtry Kreator okien dialogowych Tytuł i temat podtytuł ShowAsync ShowWindowAsync ShowModalAsync DialogModalWindowExample</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
-    <value>Użyj kontrolki Dialog do wyświetlania natywnych przycisków WinUI lub DialogLayout, aby uzyskać ten sam nagłówek i polecenia w obu miejscach. Obie kontrolki obsługują sprawdzanie poprawności w formularzu.</value>
+    <value>Zdefiniuj Dialog tylko raz. Użyj metody ShowAsync, aby otworzyć go w aplikacji, lub ShowWindowAsync, aby otworzyć go w oknie modalnym lub niemodalnym.</value>
   </data>
   <data name="InfoLabelTitle" xml:space="preserve">
     <value>Etykietki z pomocą</value>

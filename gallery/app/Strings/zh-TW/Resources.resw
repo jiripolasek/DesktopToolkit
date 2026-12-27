@@ -327,29 +327,35 @@
   <data name="DialogBuilderExampleDescription" xml:space="preserve">
     <value>選擇內容、嚴重性和按鈕，然後比較同一個對話方塊在應用程式內、強制回應視窗和非強制回應視窗中的顯示效果。</value>
   </data>
-  <data name="DialogLayoutExampleTitle" xml:space="preserve">
-    <value>共用對話方塊版面配置</value>
+  <data name="DialogRenameExampleTitle" xml:space="preserve">
+    <value>重新命名報表</value>
   </data>
-  <data name="DialogLayoutExampleDescription" xml:space="preserve">
-    <value>清空檔名並選取「Export」，在元件庫或強制回應視窗中體驗內嵌驗證。</value>
+  <data name="DialogRenameExampleDescription" xml:space="preserve">
+    <value>在 XAML 中定義對話方塊，然後在應用程式內或強制回應視窗中開啟。</value>
   </data>
   <data name="DialogSubjectExampleTitle" xml:space="preserve">
-    <value>標題與主旨</value>
+    <value>標題、主旨與副標題</value>
   </data>
   <data name="DialogSubjectExampleDescription" xml:space="preserve">
-    <value>開啟對話方塊，查看標題旁以一般字重顯示的項目名稱。清空 Subject 欄位後重新開啟對話方塊，比較兩者的差異。</value>
+    <value>主旨以一般字重顯示在標題旁，副標題顯示在標題下方。清空其中一個欄位後重新開啟對話方塊，比較顯示效果。</value>
   </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>在登錄中尋找</value>
   </data>
   <data name="DialogFindExampleDescription" xml:space="preserve">
-    <value>開啟非強制回應視窗，調整篩選條件時仍可使用元件庫。此範例不會存取登錄。</value>
+    <value>在應用程式內或獨立視窗中開啟大型搜尋表單。摺疊其他篩選條件，觀察視窗如何縮小。此範例不會存取登錄。</value>
+  </data>
+  <data name="DialogModalWindowExampleTitle" xml:space="preserve">
+    <value>自訂強制回應視窗</value>
+  </data>
+  <data name="DialogModalWindowExampleDescription" xml:space="preserve">
+    <value>使用 ShowModalAsync 在 WinUI 視窗中編輯附註。關閉編輯器之前，無法操作資源庫視窗。</value>
   </data>
   <data name="DialogSeverityExampleTitle" xml:space="preserve">
     <value>嚴重性和說明</value>
   </data>
   <data name="DialogSeverityExampleDescription" xml:space="preserve">
-    <value>在共用版面配置的兩種顯示方式中試用嚴重性圖示和說明按鈕。</value>
+    <value>比較四種內建的嚴重性圖示和自訂圖示。說明按鈕的問號在應用程式內位於標題旁，在獨立視窗中則位於標題列上。</value>
   </data>
   <data name="DialogExampleTitle" xml:space="preserve">
     <value>內嵌驗證</value>
@@ -664,10 +670,10 @@
     <value>在應用程式內或獨立的視窗中顯示確認提示或表單。</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter 內容 確認 表單 強制回應 非強制回應 視窗 尋找 登錄 篩選 對話方塊產生器 標題與主旨</value>
+    <value>Dialog 內容 確認 表單 強制回應 非強制回應 視窗 尋找 登錄 篩選 對話方塊產生器 標題與主旨 副標題 ShowAsync ShowWindowAsync ShowModalAsync DialogModalWindowExample</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
-    <value>使用 Dialog 可顯示原生 WinUI 按鈕，使用 DialogLayout 可讓兩種呈現方式共用相同的標題和命令。兩者都支援內嵌驗證。</value>
+    <value>只需定義一次 Dialog。使用 ShowAsync 在應用程式內開啟對話方塊，或使用 ShowWindowAsync 在強制回應或非強制回應視窗中開啟對話方塊。</value>
   </data>
   <data name="InfoLabelTitle" xml:space="preserve">
     <value>說明工具提示</value>

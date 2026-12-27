@@ -25,6 +25,7 @@
   <Target Name="PublishConsumerResources" BeforeTargets="ComputeResolvedFilesToPublishList" DependsOnTargets="$(GenerateProjectPriFile)">
     <ItemGroup>
       <ResolvedFileToPublish Include="$(TargetDir)App.xbf" RelativePath="App.xbf" CopyToPublishDirectory="PreserveNewest" />
+      <ResolvedFileToPublish Include="$(TargetDir)RenameDialog.xbf" RelativePath="RenameDialog.xbf" CopyToPublishDirectory="PreserveNewest" />
       <ResolvedFileToPublish Include="$(ProjectPriFullPath)" RelativePath="$(ProjectPriFileName)" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>
