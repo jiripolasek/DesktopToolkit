@@ -161,6 +161,7 @@ public sealed partial class LiveAreaGraph : ChartBase
     private ChartInspectorMotion? _tooltipMotion;
     private Grid? _canvasHost;
     private CanvasAnimatedControl? _canvas;
+    private CanvasLifetime? _canvasLifetime;
     private Border? _tooltipBorder;
     private TextBlock? _tooltipTimeText;
     private StackPanel? _tooltipValuesPanel;
@@ -1013,14 +1014,14 @@ public sealed partial class LiveAreaGraph : ChartBase
         canvas.Draw += this.OnCanvasDraw;
         canvas.SizeChanged += OnCanvasSizeChanged;
 
+        this._canvasLifetime = new CanvasLifetime(canvas);
         this._canvas = canvas;
         this._canvasHost.Children.Insert(0, canvas);
     }
 
     private void DestroyCanvas()
     {
-        var canvas = this._canvas;
-        if (canvas is null)
+        if (this._canvas is not { } canvas || this._canvasLifetime is not { } lifetime)
         {
             return;
         }
@@ -1028,6 +1029,7 @@ public sealed partial class LiveAreaGraph : ChartBase
         lock (this._strokeStyleLock)
         {
             this._canvas = null;
+            this._canvasLifetime = null;
             this.ReleaseStrokeStyles();
         }
 
@@ -1035,7 +1037,7 @@ public sealed partial class LiveAreaGraph : ChartBase
         canvas.SizeChanged -= OnCanvasSizeChanged;
         canvas.Paused = true;
         this._canvasHost?.Children.Remove(canvas);
-        canvas.RemoveFromVisualTree();
+        lifetime.Retire(canvas);
     }
 
     private void ReleaseStrokeStyles()
@@ -2540,6 +2542,49 @@ public sealed partial class LiveAreaGraph : ChartBase
     private static double Blend(double start, double target, double amount)
     {
         return Math.Clamp((1 - amount) * start + amount * target, Math.Min(start, target), Math.Max(start, target));
+    }
+
+    // Win2D can process queued redraws even when paused, until its last Unloaded event.
+    private sealed class CanvasLifetime
+    {
+        private int _loadCount;
+        private bool _retired;
+
+        public CanvasLifetime(CanvasAnimatedControl canvas)
+        {
+            canvas.Loaded += this.OnLoaded;
+            canvas.Unloaded += this.OnUnloaded;
+        }
+
+        public void Retire(CanvasAnimatedControl canvas)
+        {
+            this._retired = true;
+            this.TryRelease(canvas);
+        }
+
+        private void OnLoaded(object sender, RoutedEventArgs args)
+        {
+            this._loadCount++;
+        }
+
+        [WinRT.DynamicWindowsRuntimeCast(typeof(CanvasAnimatedControl))]
+        private void OnUnloaded(object sender, RoutedEventArgs args)
+        {
+            this._loadCount--;
+            this.TryRelease((CanvasAnimatedControl)sender);
+        }
+
+        private void TryRelease(CanvasAnimatedControl canvas)
+        {
+            if (!this._retired || this._loadCount != 0)
+            {
+                return;
+            }
+
+            canvas.Loaded -= this.OnLoaded;
+            canvas.Unloaded -= this.OnUnloaded;
+            canvas.RemoveFromVisualTree();
+        }
     }
 
     private readonly record struct RenderSnapshot(
