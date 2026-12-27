@@ -131,10 +131,30 @@ public sealed record MarkdownImageSource(string? Url, string Label, string Title
         MarkdownRecoveryLog? recovery = null,
         bool reservePlaceholder = false)
     {
+        return this.MeasureLayout(intrinsic, available, thumbnail, placement, measure, unavailable, recovery, reservePlaceholder).Size;
+    }
+
+    internal readonly record struct Measurement(Size Size, Size? RequestedSize = null, bool UsesHostSize = false)
+    {
+        // A thumbnail can make the new default equal to a previously explicit target.
+        internal Size? ResolveHostSize(Size? previous = null) =>
+            this.UsesHostSize || this.RequestedSize == previous ? this.RequestedSize : null;
+    }
+
+    internal Measurement MeasureLayout(
+        Size? intrinsic,
+        double available,
+        double thumbnail,
+        MarkdownImagePlacement placement,
+        Func<MarkdownImageLayout, Size>? measure,
+        bool unavailable = false,
+        MarkdownRecoveryLog? recovery = null,
+        bool reservePlaceholder = false)
+    {
         if (this.EmojiShortcode is not null)
         {
             var em = Math.Min(available, thumbnail);
-            return unavailable ? default : new(em, em);
+            return unavailable ? default : new(new Size(em, em));
         }
 
         available = Math.Clamp(available, 1, 32768);
@@ -145,7 +165,7 @@ public sealed record MarkdownImageSource(string? Url, string Label, string Title
             : this.DefaultSize(intrinsic, available, thumbnail, standalone);
         if (measure is null)
         {
-            return size;
+            return new(size);
         }
 
         Size requested;
@@ -156,16 +176,17 @@ public sealed record MarkdownImageSource(string? Url, string Label, string Title
         catch (Exception error) when (MarkdownRecoveryLog.CanRecover(error))
         {
             recovery?.Report(MarkdownFailureStage.Host, "MeasureImage", MarkdownRecovery.Skipped, error);
-            return size;
+            return new(size);
         }
 
         if (!double.IsFinite(requested.Width) || !double.IsFinite(requested.Height) || requested.Width < 0 || requested.Height < 0)
         {
-            return size;
+            return new(size);
         }
 
+        // Keep the callback's decision before fitting the image to the column.
         var fit = Math.Min(1, Math.Min(available / Math.Max(1, requested.Width), 32768 / Math.Max(1, requested.Height)));
-        return new(requested.Width * fit, requested.Height * fit);
+        return new(new Size(requested.Width * fit, requested.Height * fit), requested, requested != size);
     }
 
     private const double ThumbnailWidth = 240;
@@ -175,14 +196,29 @@ public sealed record MarkdownImageSource(string? Url, string Label, string Title
 
     internal bool HasZeroDimension => this.AuthoredWidth(1) == 0 || Length(this.Height, false) == 0;
 
+    // A proportional server thumbnail must cover both axes of a stretched image.
+    internal static Size CoverRequestBounds(Size size, Size? intrinsic)
+    {
+        if (intrinsic is not { Width: > 0, Height: > 0 } source || size.Width <= 0 || size.Height <= 0)
+        {
+            return size;
+        }
+
+        var ratio = source.Width / source.Height;
+        return new(Math.Max(size.Width, size.Height * ratio), Math.Max(size.Height, size.Width / ratio));
+    }
+
     // Keep unknown axes unbounded until the provider supplies the aspect ratio.
-    internal Size RequestBounds(double available, double thumbnail, MarkdownImagePlacement placement, Size? intrinsic)
+    internal Size RequestBounds(double available, double layoutWidth, double thumbnail, MarkdownImagePlacement placement, Size? intrinsic)
     {
         var width = this.AuthoredWidth(available);
         var height = Length(this.Height, false);
-        if (height is not null && (width is null ? intrinsic is not null : double.IsFinite(width.Value)))
+        if (height is not null && (width is not null || intrinsic is not null))
         {
-            return this.Measure(intrinsic, available, thumbnail, placement);
+            // Resolve a percentage against the current column when it has no width limit.
+            var column = width is { } authored && !double.IsFinite(authored) ? layoutWidth : available;
+            var size = this.Measure(intrinsic, column, thumbnail, placement);
+            return width is null ? size : CoverRequestBounds(size, intrinsic);
         }
 
         if (width is null && height is null && placement != MarkdownImagePlacement.Standalone)

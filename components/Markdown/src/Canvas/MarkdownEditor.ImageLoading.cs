@@ -39,6 +39,12 @@ public sealed partial class MarkdownEditor
         var states = new Dictionary<MarkdownImageSource, MarkdownImageLoadState>();
         foreach (var (image, entry) in this._images)
         {
+            // An offscreen picture can retain a cached source from the previous theme.
+            if (image.PictureSources != default && this.CurrentImage(image) is null)
+            {
+                continue;
+            }
+
             states[image] = entry switch
             {
                 { Loading: not null } => MarkdownImageLoadState.Loading,
@@ -72,7 +78,11 @@ public sealed partial class MarkdownEditor
     private double ImagePreloadMargin =>
         this._imagePreloadDistance * (this._viewerParentHeight > 0 ? this._viewerParentHeight : this._canvas!.ActualHeight);
 
-    private readonly record struct ImageViewport(double Top, double Height, double Left = 0, double Right = double.PositiveInfinity);
+    private readonly record struct ImageViewport(double Top, double Height, double Left = 0, double Right = double.PositiveInfinity)
+    {
+        internal bool Intersects(Rect bounds) =>
+            bounds.Bottom > this.Top && bounds.Top < this.Top + this.Height && bounds.Right > this.Left && bounds.Left < this.Right;
+    }
 
     private ImageViewport ViewerImageViewport
     {
@@ -195,15 +205,19 @@ public sealed partial class MarkdownEditor
         var (top, height, left, right) = viewport;
         var revision = layout.ArrangementVersion;
         var margin = this.ImagePreloadMargin;
-        bool IsCurrent() => this.HasImageViewport && this._layout == layout && layout.ArrangementVersion == revision
+        // A callback can hide and restore the viewer, clearing demand without changing the viewport.
+        var expectedDemand = this._viewerImages;
+        bool IsCurrent() => this._viewerImages == expectedDemand && this.HasImageViewport
+                            && this._layout == layout && layout.ArrangementVersion == revision
                             && this._arranged == this.Session.Document && viewport == this.ViewerImageViewport
                             && margin == this.ImagePreloadMargin;
 
         var next = new Dictionary<MarkdownImageSource, ImageDemand>();
         Dictionary<MarkdownImageSource, double>? nearby = null;
         List<MarkdownImageSource>? finishing = null;
+        // Offscreen upgrades are canceled. Their existing bitmaps must return to the cache.
         var keepNearby = margin < height && this._viewerImages.Any(pair =>
-            pair.Value == ImageDemand.Visible && this._images.GetValueOrDefault(pair.Key)?.Loading is not null);
+            pair.Value == ImageDemand.Visible && this._images.GetValueOrDefault(pair.Key) is { Loading: not null, Bitmap: null });
         var displayScale = this.XamlRoot?.RasterizationScale ?? 1;
         Dictionary<CanvasImage, ImageUpgrade>? upgrades = null;
         if (top != this._imageScroll.Top)
@@ -211,7 +225,7 @@ public sealed partial class MarkdownEditor
             this._imageScroll = (top, top > this._imageScroll.Top ? 1 : -1);
         }
 
-        foreach (var (image, distance, size, above) in layout.ImagesInViewport(top, height, margin, keepNearby, left, right))
+        foreach (var (image, distance, size, above) in layout.ImagesInViewport(top, height, margin, keepNearby, left, right, IsCurrent))
         {
             if (distance < 0)
             {
@@ -222,35 +236,38 @@ public sealed partial class MarkdownEditor
                 {
                     var requested = thumbnail.RequestedPixels;
                     var vector = thumbnail.VectorDocument is not null;
-                    if (requested == default || vector)
+                    // Check each local decode against the display and the shared provider bounds once.
+                    var checkProvider = first && !vector && requested != default;
+                    var needsPixels = false;
+                    if (thumbnail.Downsampled || vector)
                     {
                         var pixels = bitmap.SizeInPixels;
-                        if (size.Width * displayScale <= pixels.Width + 1 && size.Height * displayScale <= pixels.Height + 1)
-                        {
-                            continue;
-                        }
+                        needsPixels = size.Width * displayScale > pixels.Width + 1 || size.Height * displayScale > pixels.Height + 1;
                     }
-                    else if (!first)
+
+                    if (!needsPixels && !checkProvider)
                     {
-                        // Server thumbnails share one target size across occurrences.
                         continue;
                     }
 
                     var desired = vector
                         ? (Width: (int)Math.Ceiling(size.Width * displayScale), Height: (int)Math.Ceiling(size.Height * displayScale))
                         : this.ImageRequestPixels(image, thumbnail);
+                    // Measuring an offscreen occurrence can replace the layout we are enumerating.
+                    if (!IsCurrent())
+                    {
+                        return;
+                    }
+
                     if (vector && upgrades?.TryGetValue(thumbnail, out var other) == true)
                     {
                         // One raster must cover all visible occurrences of this vector.
                         desired = (Math.Max(desired.Width, other.Pixels.Width), Math.Max(desired.Height, other.Pixels.Height));
                     }
 
-                    if (thumbnail.Resolution == ImageResolution.UpgradeFailed && thumbnail.UpgradePixels == desired)
-                    {
-                        continue;
-                    }
-
-                    if (requested == default || NeedsLargerImage(requested, desired, vector ? null : thumbnail.NaturalSize))
+                    var stretched = thumbnail.SizeOverrides is not null || image.Width.Length > 0 && image.Height.Length > 0;
+                    if (requested == default || !vector && needsPixels
+                        || NeedsLargerImage(requested, desired, vector ? null : thumbnail.NaturalSize, stretched))
                     {
                         var upgrade = this._imageUpgrades?.TryGetValue(thumbnail, out var prior) == true && prior.Pixels == desired
                             ? prior
@@ -268,10 +285,16 @@ public sealed partial class MarkdownEditor
                 nearby[image] = Math.Min(priority, nearby.GetValueOrDefault(image, double.PositiveInfinity));
             }
             else if (keepNearby && this._viewerImages.TryGetValue(image, out var previous) && previous == ImageDemand.Visible
-                     && this._images.GetValueOrDefault(image) is { Loading: not null } entry && entry.Address == image.AddressFor(this.ActualTheme))
+                     && this._images.GetValueOrDefault(image) is { Loading: not null, Bitmap: null } entry
+                     && entry.Address == image.AddressFor(this.ActualTheme))
             {
                 (finishing ??= []).Add(image);
             }
+        }
+
+        if (!IsCurrent())
+        {
+            return;
         }
 
         this.ScheduleImageUpgrades(upgrades);
@@ -298,6 +321,7 @@ public sealed partial class MarkdownEditor
         // Rebuild the queue from the current viewport, so a fast scroll never leaves a backlog.
         this._previousPreloadRange = nearby;
         this._viewerImageWindow = (revision, viewport, margin);
+        expectedDemand = next;
         this.UpdateImageDemand(next, preloadBytes);
         if (!IsCurrent())
         {
@@ -364,19 +388,16 @@ public sealed partial class MarkdownEditor
                 continue;
             }
 
-            var resolution = upgrade.Due <= now ? ImageResolution.UpgradeRequested : ImageResolution.Reduced;
-            if (resolution == ImageResolution.UpgradeRequested)
-            {
-                entry.UpgradePixels = upgrade.Pixels;
-            }
-
+            // Compare failures only after all visible occurrences have contributed to the target.
+            var failed = entry.FailedUpgradePixels == upgrade.Pixels;
+            var resolution = !failed && upgrade.Due <= now ? ImageResolution.UpgradeRequested : ImageResolution.Reduced;
             if (entry.Resolution != resolution)
             {
                 entry.Resolution = resolution;
                 this.ViewerImageStatesChanged?.Invoke();
             }
 
-            if (upgrade.Due > now)
+            if (!failed && upgrade.Due > now)
             {
                 earliest = Math.Min(earliest, upgrade.Due);
             }
@@ -411,18 +432,28 @@ public sealed partial class MarkdownEditor
         }
 
         var measure = this.Configuration?.MeasureImage;
-        var intrinsic = entry.NaturalSize ?? (measure is null ? null : this.ImageMetadata(image)?.OriginalSize);
+        var intrinsic = entry.NaturalSize ?? this.ImageMetadata(image)?.OriginalSize;
         return this.IsViewerSurface && image.EmojiShortcode is null && this._layout is { } layout
             ? layout.DesiredImagePixels(image, intrinsic, this._viewerWidthLimit, this.XamlRoot?.RasterizationScale ?? 1,
-                measure is not null, entry.SizeOverrides, overrides)
+                measure is not null, overrides)
             : default;
     }
 
-    private static bool NeedsLargerImage((int Width, int Height) previous, (int Width, int Height) desired, Size? intrinsic)
+    private static bool NeedsLargerImage(
+        (int Width, int Height) previous, (int Width, int Height) desired, Size? intrinsic, bool stretched)
     {
         if (intrinsic is not { Width: > 0, Height: > 0 } size)
         {
             return desired.Width > previous.Width || desired.Height > previous.Height;
+        }
+
+        if (stretched && previous.Width > 0 && previous.Height > 0 && desired.Width > 0 && desired.Height > 0)
+        {
+            // A thumbnail touches a requested edge. A smaller original or capped variant already served this display size.
+            var covered = size.Width + 1 < previous.Width && size.Height + 1 < previous.Height
+                ? Math.Max(previous.Width / size.Width, previous.Height / size.Height)
+                : Fit(previous);
+            return (Fit(desired) - covered) * Math.Max(size.Width, size.Height) > 1;
         }
 
         // Server thumbnails fit both bounds, with zero leaving that axis unconstrained.
@@ -440,11 +471,12 @@ public sealed partial class MarkdownEditor
         var requests = new List<MarkdownImageSource>(MaxImagePreloads);
         var ready = new List<(MarkdownImageSource Image, long Bytes)>();
         // A reversal should not restart in-flight requests that are still in range.
-        foreach (var (image, _) in nearby.OrderByDescending(pair => this._images.GetValueOrDefault(pair.Key)?.Loading is not null)
+        foreach (var (image, _) in nearby.OrderByDescending(pair => this.CurrentImage(pair.Key) is { Loading: not null, Bitmap: null })
                      .ThenBy(pair => pair.Value))
         {
-            var entry = this._images.GetValueOrDefault(image);
-            if (entry?.Loading is not null || this.NeedsImage(image, ImageDemand.Preload))
+            // An in-flight first load needs a slot. An upgrade already has a usable bitmap.
+            var entry = this.CurrentImage(image);
+            if (entry is null || entry.NeedsBitmap(ImageDemand.Preload))
             {
                 if (requests.Count < MaxImagePreloads
                     && !(entry is { Evicted: true } && this._previousPreloadRange?.ContainsKey(image) == true)
@@ -453,7 +485,7 @@ public sealed partial class MarkdownEditor
                     requests.Add(image);
                 }
             }
-            else if (entry?.Bitmap is { } bitmap && this._viewerImages.GetValueOrDefault(image) == ImageDemand.Preload)
+            else if (entry.Bitmap is { } bitmap && this._viewerImages.GetValueOrDefault(image) == ImageDemand.Preload)
             {
                 ready.Add((image, BitmapBytes(bitmap)));
             }
@@ -534,10 +566,13 @@ public sealed partial class MarkdownEditor
         this.ScheduleImageUpgrades(null);
         this._previousPreloadRange = null;
         this._viewerImageWindow = null;
+        if (this.IsViewerSurface && (this._imageFallbacks.Count > 0 || this._imagePlaceholders.Count > 0))
+        {
+            this.PositionImageFallbacks();
+        }
+
         if (this._viewerImages.Count > 0)
         {
-            // A hidden viewer can evict bitmaps and return with the same viewport.
-            this._imageViewportHeight = double.NaN;
             this.UpdateImageDemand([]);
         }
     }
@@ -552,6 +587,11 @@ public sealed partial class MarkdownEditor
         var spare = this.ViewerImageLoading.MaxConcurrentLoads;
         foreach (var (image, demand) in next)
         {
+            if (!previous.ContainsKey(image))
+            {
+                this.QueueImageAutomation(image);
+            }
+
             var entry = this._images.GetValueOrDefault(image);
             if (entry is not null)
             {
@@ -568,12 +608,17 @@ public sealed partial class MarkdownEditor
         List<CancellationTokenSource>? canceled = null;
         foreach (var image in previous.Keys)
         {
+            var wanted = next.TryGetValue(image, out var demand);
+            if (!wanted)
+            {
+                this.QueueImageAutomation(image);
+            }
+
             if (!this._images.TryGetValue(image, out var entry))
             {
                 continue;
             }
 
-            var wanted = next.TryGetValue(image, out var demand);
             if (entry.Loading is not null && (!wanted || ObsoleteUpgrade(entry) || entry.Address != image.AddressFor(this.ActualTheme)
                 || demand == ImageDemand.Preload && spare-- <= 0))
             {
@@ -633,7 +678,7 @@ public sealed partial class MarkdownEditor
             oldest.Value.Evicted = true;
             this.ReleaseImage(oldest.Value);
             // Recreate loading templates even when only the outer page scrolled.
-            this._imageViewportHeight = double.NaN;
+            this._imageFallbackViewport = null;
         }
 
         this.ViewerImageStatesChanged?.Invoke();
@@ -671,9 +716,13 @@ public sealed partial class MarkdownEditor
         var preload = this._viewerImages.GetValueOrDefault(image) == ImageDemand.Preload;
         var token = attempt.Token;
         var timeout = this.ViewerImageLoading.Timeout;
+        // Only a load that acquired a slot supersedes a failed upgrade.
+        (int Width, int Height)? upgrade = entry.Resolution == ImageResolution.UpgradeRequested && entry.Bitmap is not null
+            && this._imageUpgrades?.TryGetValue(entry, out var target) == true ? target.Pixels : null;
+        entry.FailedUpgradePixels = null;
         try
         {
-            await this.LoadBitmap(device, image, entry, address, attempt).WaitAsync(timeout, token);
+            await this.LoadBitmap(device, image, entry, address, attempt, upgrade).WaitAsync(timeout, token);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -687,7 +736,7 @@ public sealed partial class MarkdownEditor
 
             // Detach before cancellation. A host may complete synchronously or ignore the token.
             entry.Loading = null;
-            if (this.KeepReducedBitmap(image, entry))
+            if (this.KeepReducedBitmap(image, entry, upgrade))
             {
                 this.CancelImageLoad(attempt);
                 return;
@@ -705,9 +754,10 @@ public sealed partial class MarkdownEditor
         }
     }
 
-    private bool KeepReducedBitmap(MarkdownImageSource image, CanvasImage entry, CanvasBitmap? replacement = null)
+    private bool KeepReducedBitmap(
+        MarkdownImageSource image, CanvasImage entry, (int Width, int Height)? upgrade, CanvasBitmap? replacement = null)
     {
-        if (entry.Resolution != ImageResolution.UpgradeRequested || entry.Bitmap is not { } current)
+        if (upgrade is null || entry.Bitmap is not { } current)
         {
             return false;
         }
@@ -722,7 +772,8 @@ public sealed partial class MarkdownEditor
             }
         }
 
-        entry.Resolution = ImageResolution.UpgradeFailed;
+        entry.FailedUpgradePixels = upgrade;
+        entry.Resolution = ImageResolution.Reduced;
         this._viewerImageWindow = null;
         this.InvalidateImage(image, entry, false);
         return true;
@@ -733,7 +784,6 @@ public sealed partial class MarkdownEditor
         Original,
         Reduced,
         UpgradeRequested,
-        UpgradeFailed,
     }
 
     private enum ImageDemand

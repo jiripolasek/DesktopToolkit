@@ -409,9 +409,9 @@ Try **Markdown editor > Editing while a photo loads** in the Gallery. Choose **R
 
 ### Preload images in the viewer
 
-Image placeholders and preloading require a build newer than preview.6. While a document image loads, `MarkdownViewer` shows three dots. Larger placeholders also show a localized loading label and the alternative text. An unsized image in its own paragraph initially occupies up to 208 by 48 DIPs. Supply both dimensions in an HTML `img` tag or return a size from `MeasureImage` to reserve the final space. A failed request shows a warning icon and, where space allows, an **Image unavailable** message. Screen readers can query the image's status separately from its alternative text.
+Image placeholders and preloading require a build newer than preview.6. While a document image loads, `MarkdownViewer` shows three dots. Larger placeholders also show a localized loading label and the alternative text. An unsized image in its own paragraph initially occupies up to 208 by 48 DIPs. Supply both dimensions in an HTML `img` tag or return a size from `MeasureImage` to reserve the final space. A failed request shows a warning icon and, where space allows, an **Image unavailable** message. UI Automation clients can query the image's `ItemStatus` separately from its alternative text and listen for changes as the request completes or fails.
 
-By default the viewer requests images as they enter the viewport. A measured image with zero width or height waits until it has a positive display size. If your `MeasureImage` callback needs the image dimensions, return `layout.DefaultSize` while they are unknown. Link icons load when their own bounds enter the visible area.
+By default the viewer requests images as they enter the viewport. The viewer skips images with zero display width or height, including when `MeasureImage` returns zero for a potential preload outside the layout window. If your `MeasureImage` callback needs the image dimensions, return `layout.DefaultSize` while they are unknown. Link icons load when their own bounds enter the visible area.
 
 For image-heavy documents, enable preloading on the viewer.
 
@@ -425,9 +425,11 @@ For image-heavy documents, enable preloading on the viewer.
 
 `ImagePreloadDistance` is the number of viewport heights to look above and below the visible area. It defaults to 2 and accepts finite, nonnegative values. In this example a 420-DIP viewport gives the viewer 630 DIPs of extra range on each side. When the document scrolls with a parent page, the viewer uses the parent viewport height even if only a few lines are visible. A fully hidden viewer makes no requests. Zero or `IsImagePreloadingEnabled="False"` disables preloading.
 
-The viewer prioritizes visible images, then preloads up to two nearby images at a time. It favors images ahead of the current scroll direction, nearest first, and can still use spare slots behind you. A completed preload frees a slot when the bitmap fits in the offscreen limit or comes into view. Images already viewed and failed requests do not occupy preload slots. For paragraphs outside the measured layout, the whole estimated paragraph must fit in the preload range. Preloading can call `ResolveResource` and `OpenImageAsync` or start network access before you scroll. Link icons, emoji artwork and the editor do not preload.
+The viewer prioritizes visible images, then preloads up to two nearby images at a time. It favors images ahead of the current scroll direction, nearest first, and can still use spare slots behind you. A completed preload frees a slot when the bitmap fits in the offscreen limit or comes into view. Previously displayed images in the cache and failed requests do not use preload slots. An evicted image can preload again when it reenters the range. For paragraphs outside the measured layout, the whole estimated paragraph must fit in the preload range. Preloading can call `ResolveResource` and `OpenImageAsync` or start network access before you scroll. Link icons, emoji artwork and the editor do not preload.
 
-Changing the viewport or preload range cancels obsolete requests. An image that was visible can finish loading up to one viewport away if no other request needs its slot. A preload that comes into view continues without a second request. If a preload failed because of a temporary connection error or timeout, the viewer retries once on reveal. Use the retry button on a warning to reload that image, or choose **Retry** from its context menu. A small inline warning acts as the retry button unless the image is linked. Selecting a linked badge follows its link. `RefreshRendering()` clears all failures so images can retry when they are visible or within preload range. Every attempt follows the same image policy and concurrency limit.
+Changing the viewport or preload range cancels obsolete requests. An image that was visible can finish its first load up to one viewport away if no other request needs its slot. When a higher-resolution request leaves the viewport, the viewer cancels it and applies the offscreen bitmap limit to the existing thumbnail. A preload that comes into view continues without a second request. If a preload failed because of a temporary connection error or timeout, the viewer retries once on reveal.
+
+Use the retry button on a warning to reload that image, or choose **Retry** from its context menu. If you scroll a focused retry button out of view, focus returns to the document without moving the page back. A small inline warning acts as the retry button unless the image is linked. Selecting a linked badge follows its link. `RefreshRendering()` clears all failures so images can retry when they are visible or within preload range. Every attempt follows the same image policy and concurrency limit.
 
 **Upgrading from preview.6 or earlier.** The new limits also apply to existing `OpenImageAsync` providers, even when preloading is off. Requests now time out after 30 seconds, including time spent waiting for user consent. Increase `ViewerImageLoading.Timeout` or set it to `System.Threading.Timeout.InfiniteTimeSpan` in C# to disable the viewer timeout. Scrolling away can cancel a request, and the viewer may request an evicted image again. Honor the cancellation token and return a fresh stream on each call.
 
@@ -478,7 +480,7 @@ With a limit of zero, the viewer can still hold two preloads. It waits for a slo
 
 Handle `ImageLoadStatesChanged` on the UI thread and call `viewer.GetImageLoadStates()` for a new snapshot. One notification can cover several changes. Equal `MarkdownImageSource` values share an entry. Unrequested images and requests canceled before their first result are absent, so `snapshot.GetValueOrDefault(image)` returns `NotRequested`. The other states are `Queued`, `Loading`, `Ready`, `Failed`, `TimedOut` and `Evicted`.
 
-When a theme change selects a different `picture` source, the viewer shows a loading placeholder while the new source is queued. Switching back before that request starts restores the previous image or warning.
+When a theme change selects a different `picture` source, the snapshot omits the previous source while the image is offscreen. The viewer shows a loading placeholder while the new source is queued. Switching back before that request starts restores the previous image or warning.
 
 Try **Markdown viewer > Slow image loading** in the Gallery. Turn on **Preload images**, set **Preload distance** to 1 and choose **Restart**. Wait for the lake, then choose **View coast**. Repeat at 2 and 4 to see which pictures are ready before you scroll. The status area shows the last pixel size requested by the viewer. The [sample provider](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/samples/Examples/MarkdownImageLoadingExample.xaml.cs) simulates a delay of 1, 3 or 6 seconds per image using local SVGs. Select **Loading and failed** to compare the two states side by side. Select **Coast fails once** or **Coast stalls** to try recovery. Use **60 postcards** to compare request counts with **Offscreen bitmaps** set to **0 MiB** and **64 MiB**.
 
@@ -510,9 +512,11 @@ In **Slow image loading**, try **Photo placeholder** and toggle **Reserve photo 
 
 ### Request smaller images from a server
 
-`OpenImageAsync` receives optional `DesiredPixelWidth` and `DesiredPixelHeight` hints for viewer images, including preloads, and for link icons. The values already include display scale. A 96 by 72 DIP thumbnail on a 200% display requests 192 by 144 pixels. A photo in a 320 DIP column can request 640 by 0 pixels when only the width is known.
+`OpenImageAsync` receives optional `DesiredPixelWidth` and `DesiredPixelHeight` hints for viewer images, including preloads, and for link icons. The values already include display scale. A 96 by 72 DIP thumbnail of a 4:3 photo on a 200% display requests 192 by 144 pixels. A photo in a 320 DIP column can request 640 by 0 pixels when only the width is known.
 
 Zero leaves that axis unconstrained. When both values are zero, return the original, as for editing and copying. If your server supports resizing, fit the image within the bounds and preserve its aspect ratio. You can always return the original. The built-in loader leaves URLs unchanged.
+
+When the display stretches an image to a different aspect ratio, the viewer can request a larger thumbnail to keep both dimensions sharp. For example, a square photo stretched to 200 by 20 DIPs on a 100% display needs 200 by 200 source pixels. Supply the original size through `GetImageMetadata` to avoid an extra request while the viewer learns the aspect ratio.
 
 In the viewer, `MeasureImage` sees the original size from `GetImageMetadata` when available. Otherwise it sees the dimensions of the supplied file. A larger display size can trigger a new request. The viewer cancels the upgrade if the current bitmap fits again and keeps it if the provider returns a smaller variant. For an SVG, the viewer can render the retained vector at the larger size without reopening the stream.
 
@@ -564,7 +568,7 @@ Set either template in `MarkdownViewer.RenderResources` or share it through `Mar
 </controls:MarkdownViewer>
 ```
 
-The viewer looks in `RenderResources` before `Configuration.Theme`. Use a `DataTemplate` for each message and a `Style` targeting `Button` for the retry action. Call `RefreshRendering()` after editing a resource dictionary in place.
+The viewer looks in `RenderResources` before `Configuration.Theme`. Use a `DataTemplate` for each message and a `Style` targeting `Button` for the retry action. Set `AutomationProperties.Name` in `ImageRetryButtonStyle` to override the default accessible name. Call `RefreshRendering()` after editing a resource dictionary in place.
 
 Use noninteractive content that fits the reserved image size. Leave 36 DIPs at the trailing edge of the failure template for the viewer's retry button. The loading template covers queued and loading images. The failure template covers errors and timeouts. Templates require at least 96 DIPs of width and 20 DIPs of height. Smaller images keep compact indicators. Omit a key to keep its default. In **Slow image loading**, choose **Loading and failed** and switch **Placeholders** to **Custom** to try these overrides.
 

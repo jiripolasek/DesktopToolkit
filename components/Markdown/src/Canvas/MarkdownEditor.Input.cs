@@ -48,11 +48,16 @@ public sealed partial class MarkdownEditor
     private void ConnectInput()
     {
         this.ConnectImageImport();
-        this._input.GotFocus += (_, _) =>
+        // Several queued GotFocus events can arrive during the same restoration.
+        this._input.GotFocus += (_, _) => this.OnSelectionChanged(!this._focusRestoredFromImage);
+        this._input.LosingFocus += (_, _) => this._focusRestoredFromImage = false;
+        // WinUI can also ask an outer scroller to reveal the hidden input after focus returns.
+        this.BringIntoViewRequested += (_, args) =>
         {
-            var revealCaret = !this._restoringImageFocus;
-            this._restoringImageFocus = false;
-            this.OnSelectionChanged(revealCaret);
+            if (this._focusRestoredFromImage && args.TargetElement == this._input)
+            {
+                args.Handled = true;
+            }
         };
         this._input.LostFocus += (_, _) =>
         {

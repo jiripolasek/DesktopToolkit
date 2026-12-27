@@ -17,8 +17,10 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 public sealed partial class MarkdownEditor
 {
     private readonly Dictionary<(CanvasParagraph Part, int Start), MarkdownImageFallback> _imageFallbacks = [];
-    private double _imageViewportHeight;
-    private bool _restoringImageFocus;
+    private ImageViewport? _imageFallbackViewport;
+    private bool _positioningImageFallbacks;
+    private bool _imageFallbacksInvalidated;
+    private bool _focusRestoredFromImage;
     private readonly List<ContentPresenter> _imagePlaceholders = [];
     private DataTemplate? _imageLoadingTemplate;
     private DataTemplate? _imageFailedTemplate;
@@ -38,8 +40,13 @@ public sealed partial class MarkdownEditor
 
     internal Button ImagePropertiesButton => this._imageProperties;
 
-    internal IEnumerable<Button> ImageRetryButtons => this._imageFallbacks.Values.Select(fallback => fallback.RetryButton)
+    internal IEnumerable<Button> ImageRetryButtons => this._extent.Children.OfType<MarkdownImageFallback>()
+        .Select(fallback => fallback.RetryButton)
         .Where(button => button.Visibility == Visibility.Visible);
+
+    private ImageViewport ImageFallbackViewport => !this.IsViewerSurface
+        ? new(this.ScrollOffset, this._scroll.ViewportHeight)
+        : this.HasImageViewport ? this.ViewerImageViewport : default;
 
     internal bool IsImageUnavailable(MarkdownImageSource image)
     {
@@ -102,14 +109,41 @@ public sealed partial class MarkdownEditor
 
     private void PositionImageFallbacks()
     {
-        this._imageViewportHeight = this._scroll.ViewportHeight;
+        // Focus and visibility callbacks can synchronously replace the layout.
+        if (this._positioningImageFallbacks)
+        {
+            this._imageFallbacksInvalidated = true;
+            return;
+        }
+
+        this._positioningImageFallbacks = true;
+        try
+        {
+            var focusAttempted = false;
+            do
+            {
+                this._imageFallbacksInvalidated = false;
+                this.PositionImageFallbacksCore(ref focusAttempted);
+            }
+            while (this._imageFallbacksInvalidated);
+        }
+        finally
+        {
+            this._positioningImageFallbacks = false;
+        }
+    }
+
+    private void PositionImageFallbacksCore(ref bool focusAttempted)
+    {
+        var viewport = this.ImageFallbackViewport;
+        this._imageFallbackViewport = viewport;
         HashSet<(CanvasParagraph Part, int Start)>? present = null;
         var loading = 0;
-        if (this._layout is { } layout && (this._imageLoadingTemplate is not null || this._images.Values.Any(entry => entry.ShowFailure)))
+        if (viewport.Height > 0 && this._layout is { } layout
+            && (this._imageLoadingTemplate is not null || this._images.Values.Any(entry => entry.ShowFailure)))
         {
-            var top = this.ScrollOffset;
-            var bottom = top + this._imageViewportHeight;
-            foreach (var box in layout.VisibleBoxes(top, bottom))
+            MarkdownImageFallback? previous = null;
+            foreach (var box in layout.VisibleBoxes(viewport.Top, viewport.Top + viewport.Height))
             {
                 if (box.IsReplacement || !box.Part.HasPictures)
                 {
@@ -121,8 +155,8 @@ public sealed partial class MarkdownEditor
                     var entry = this.CurrentImage(picture.Image);
                     var templated = entry?.Bitmap is null && picture.Image.EmojiShortcode is null && this.UseLoadingTemplate(picture.Size);
                     if (entry?.ShowFailure != true && !templated
-                        || box.Origin.Y + picture.Top >= bottom || box.Origin.Y + picture.Top + picture.Size.Height <= top
-                        || layout.ImageBounds(box.Part, picture.Start) is not { Width: > 0, Height: > 0 } bounds)
+                        || layout.ImageBounds(box.Part, picture.Start) is not { Width: > 0, Height: > 0 } bounds
+                        || !viewport.Intersects(bounds))
                     {
                         continue;
                     }
@@ -130,6 +164,11 @@ public sealed partial class MarkdownEditor
                     if (entry is not { ShowFailure: true })
                     {
                         this.PositionImagePlaceholder(loading++, picture.Image, bounds);
+                        if (this._imageFallbacksInvalidated)
+                        {
+                            return;
+                        }
+
                         continue;
                     }
 
@@ -147,15 +186,42 @@ public sealed partial class MarkdownEditor
                             fallback.RetryButton.Click += this.OnImageRetryClicked;
                         }
 
-                        this._extent.Children.Insert(0, fallback);
+                        // Keep tab order in document order without moving an already focused button.
+                        var index = previous is null ? 0 : this._extent.Children.IndexOf(previous) + 1;
+                        this._extent.Children.Insert(index, fallback);
                         this._imageFallbacks.Add(key, fallback);
                     }
 
+                    previous = fallback;
                     fallback.Describe(picture.Image, detail);
+                    if (this._imageFallbacksInvalidated)
+                    {
+                        return;
+                    }
+
+                    if (this.IsViewerSurface)
+                    {
+                        var clipped = !viewport.Intersects(MarkdownImageFallback.RetryBounds(bounds));
+                        if (clipped && !this.RestoreImageFocus(fallback, ref focusAttempted))
+                        {
+                            return;
+                        }
+
+                        fallback.SetRetryClipped(clipped);
+                        if (this._imageFallbacksInvalidated)
+                        {
+                            return;
+                        }
+                    }
+
                     fallback.Width = bounds.Width;
                     fallback.Height = bounds.Height;
                     Canvas.SetLeft(fallback, bounds.X);
                     Canvas.SetTop(fallback, bounds.Y);
+                    if (this._imageFallbacksInvalidated)
+                    {
+                        return;
+                    }
                 }
             }
         }
@@ -171,21 +237,31 @@ public sealed partial class MarkdownEditor
             foreach (var key in this._imageFallbacks.Keys.Where(key => present?.Contains(key) != true).ToArray())
             {
                 var fallback = this._imageFallbacks[key];
-                fallback.RetryButton.Click -= this.OnImageRetryClicked;
-                if (fallback.RetryButton.FocusState != FocusState.Unfocused)
+                if (!this.RestoreImageFocus(fallback, ref focusAttempted))
                 {
-                    // GotFocus can arrive after this scroll has finished.
-                    this._restoringImageFocus = true;
-                    if (!this.FocusDocument())
-                    {
-                        this._restoringImageFocus = false;
-                    }
+                    return;
                 }
 
+                fallback.RetryButton.Click -= this.OnImageRetryClicked;
                 this._extent.Children.Remove(fallback);
                 this._imageFallbacks.Remove(key);
             }
         }
+    }
+
+    private bool RestoreImageFocus(MarkdownImageFallback fallback, ref bool focusAttempted)
+    {
+        if (!focusAttempted && fallback.RetryButton.FocusState != FocusState.Unfocused)
+        {
+            focusAttempted = true;
+            this._focusRestoredFromImage = true;
+            if (!this.FocusDocument())
+            {
+                this._focusRestoredFromImage = false;
+            }
+        }
+
+        return !this._imageFallbacksInvalidated;
     }
 
     private void PositionImagePlaceholder(int index, MarkdownImageSource image, Rect bounds)
@@ -216,7 +292,11 @@ public sealed partial class MarkdownEditor
     [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
     private void ConnectImageAdorner()
     {
-        WinUIResourceStrings.ObserveChanges(this, () => this._canvas?.Invalidate());
+        WinUIResourceStrings.ObserveChanges(this, () =>
+        {
+            this.QueueImageAutomation();
+            this._canvas?.Invalidate();
+        });
         this._imageGrip.Children.Add(this._gripMark);
         this._imageProperties.Style = (Style)this.Resources["MarkdownEditorGripStyle"];
         this._imageProperties.Content = ((DataTemplate)this.Resources["MarkdownEditorEllipsisGripTemplate"]).LoadContent();

@@ -11,8 +11,10 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 internal sealed partial class MarkdownImageFallback : UserControl
 {
+    private const double RetryInset = 4;
     private readonly bool _canRetry;
     private readonly bool _linked;
+    private bool _retryClipped;
     private string? _address;
 
     internal MarkdownImageSource? Image { get; private set; }
@@ -36,6 +38,22 @@ internal sealed partial class MarkdownImageFallback : UserControl
     }
 
     internal static bool HasMessageSpace(Size size) => size.Width >= 96 && size.Height >= 20;
+
+    private static double RetrySide(Size size) => Math.Min(28, Math.Min(size.Width, size.Height));
+
+    internal static Rect RetryBounds(Rect bounds)
+    {
+        var size = new Size(bounds.Width, bounds.Height);
+        var side = RetrySide(size);
+        var left = HasMessageSpace(size) ? bounds.Right - RetryInset - side : bounds.Left + (bounds.Width - side) / 2;
+        return new(left, bounds.Top + (bounds.Height - side) / 2, side, side);
+    }
+
+    internal void SetRetryClipped(bool clipped)
+    {
+        this._retryClipped = clipped;
+        this.RetryButton.Visibility = this._canRetry && this.IsHitTestVisible && !clipped ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     internal void Describe(MarkdownImageSource image, string? address)
     {
@@ -65,7 +83,7 @@ internal sealed partial class MarkdownImageFallback : UserControl
         {
             var retry = WinUIResourceStrings.Get("RecoveryRetry");
             var name = this.Detail.Text.Length == 0 ? retry : $"{retry}, {this.Detail.Text}";
-            AutomationProperties.SetName(this.RetryButton, name);
+            WinUIResourceStrings.SetDefaultAutomationName(this.RetryButton, name);
             ToolTipService.SetToolTip(this.RetryButton, name);
         }
     }
@@ -83,16 +101,16 @@ internal sealed partial class MarkdownImageFallback : UserControl
         // A compact linked badge needs its whole hit area for the link.
         this.IsHitTestVisible = wide || !this._linked;
         var canRetry = this._canRetry && this.IsHitTestVisible;
-        this.RetryButton.Visibility = canRetry ? Visibility.Visible : Visibility.Collapsed;
+        this.SetRetryClipped(this._retryClipped);
         this.Message.Margin = wide ? new Thickness(8, 0, canRetry ? 36 : 8, 0) : new Thickness(0);
         this.Warning.FontSize = Math.Clamp(Math.Min(size.Width, size.Height), 1, 16);
         if (canRetry)
         {
             // On inline images the warning itself is the retry target.
             this.RetryIcon.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
-            this.RetryButton.Width = this.RetryButton.Height = Math.Min(28, Math.Min(size.Width, size.Height));
+            this.RetryButton.Width = this.RetryButton.Height = RetrySide(size);
             this.RetryButton.HorizontalAlignment = wide ? HorizontalAlignment.Right : HorizontalAlignment.Center;
-            this.RetryButton.Margin = new Thickness(0, 0, wide ? 4 : 0, 0);
+            this.RetryButton.Margin = new Thickness(0, 0, wide ? RetryInset : 0, 0);
         }
     }
 }

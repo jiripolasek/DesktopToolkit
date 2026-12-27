@@ -296,6 +296,15 @@ public partial class App
         await WaitFor(() => viewer.GetImageLoadStates().Values.Count(state => state == MarkdownImageLoadState.Ready) == 4
                             && !Shows("Fetching postcard"), State, TimeSpan.FromSeconds(6));
         Check(outcomes.Text.Contains("Requests 5") && outcomes.Text.Contains("Canceled 0"), State());
+
+        scenario.SelectedIndex = 6;
+        await WaitFor(() => viewer.GetImageLoadStates().Values.Contains(MarkdownImageLoadState.Loading)
+                            && viewer.Text.Contains("Red squirrel"), State);
+        Check(viewer.RenderResources is null && !Shows("Fetching postcard"), State());
+
+        scenario.SelectedIndex = 4;
+        await WaitFor(() => Shows("Postcard unavailable") && Shows("Fetching postcard"), State);
+        Check(placeholders.SelectedIndex == 1, State());
     }
 
     private async Task ViewerImageRetry()
@@ -342,10 +351,10 @@ public partial class App
 
             await WaitFor(() => calls.Count == 4 && reader.ImageRetryButtons.Count(button => button.ActualWidth > 0) == 2, State);
             var bitmap = reader.LoadedImage(ready);
-            Check(bitmap is not null && Actions() is ["Retry, Coast", "Retry, Map"], State());
+            Check(bitmap is not null && Actions().SequenceEqual(new[] { ImageRetryName("Coast"), ImageRetryName("Map") }), State());
             Invoke(reader.ImageRetryButtons.First());
             await WaitFor(() => viewer.GetImageLoadStates().TryGetValue(coast, out var state)
-                                && state == MarkdownImageLoadState.Queued && Actions() is ["Retry, Map"], State);
+                                && state == MarkdownImageLoadState.Queued && Actions().SequenceEqual(new[] { ImageRetryName("Map") }), State);
             Check(calls is ["ready", "coast", "map", "busy"] && reader.IsImageUnavailable(map), State());
 
             pending.SetResult();

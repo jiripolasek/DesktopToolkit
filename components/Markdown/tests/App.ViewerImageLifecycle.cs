@@ -2,7 +2,10 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using JPSoftworks.DesktopToolkit.Localization;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 
 namespace JPSoftworks.DesktopToolkit.Controls.MarkdownControlTests;
@@ -17,6 +20,69 @@ public partial class App
             GC.WaitForPendingFinalizers();
             GC.Collect();
         });
+    }
+
+    private async Task ViewerImageAutomation()
+    {
+        const string hostName = "Fetch the map again";
+        var style = new Style(typeof(Button));
+        style.Setters.Add(new Setter(AutomationProperties.NameProperty, hostName));
+        var first = new TaskCompletionSource<Stream?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var retry = new TaskCompletionSource<Stream?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var attempts = 0;
+        var viewer = new MarkdownViewer
+        {
+            Width = 360,
+            Height = 240,
+            Text = "![Map](map)\n\n![Map](map)",
+            RenderResources = new() { ["ImageRetryButtonStyle"] = style },
+            Configuration = new()
+            {
+                MeasureImage = _ => new(144, 48),
+                OpenImageAsync = (_, token) => (++attempts == 1 ? first : retry).Task.WaitAsync(token),
+            },
+        };
+        var original = ToolkitLocalization.StringResourceLoader;
+        this._window.Content = viewer;
+        try
+        {
+            var reader = await WaitForReader(viewer);
+            await WaitFor(() => attempts == 1, () => $"Expected one shared request, got {attempts}.");
+            var peer = ReaderPeer(reader);
+            var images = peer.Nodes.Where(node => node.Kind == AutomationControlType.Image).ToArray();
+            string State() => $"Attempts {attempts}, statuses {string.Join(", ", images.Select(node => node.LastImageStatus))}, "
+                              + $"buttons {string.Join(", ", reader.ImageRetryButtons.Select(AutomationProperties.GetName))}.";
+            bool Status(string expected) => images.Length == 2 && images.All(node => node.LastImageStatus == expected);
+            bool Named() => peer.GetChildren().Count(child => child.GetAutomationId() == "RetryImage" && child.GetName() == hostName) == 2;
+            var loading = WinUIResourceStrings.Get("ImageLoading");
+            Check(Status(loading), State());
+
+            // Observe the original peers' notification values without polling GetItemStatus.
+            first.SetException(new FileNotFoundException());
+            await WaitFor(() => Status(WinUIResourceStrings.Get("ImageUnavailable"))
+                                && reader.ImageRetryButtons.Count(button => button.ActualWidth > 0) == 2, State);
+            Check(Named(), State());
+            var strings = new ImageStrings();
+            ToolkitLocalization.StringResourceLoader = strings;
+            await WaitFor(() => Status(strings.Caption), State);
+            strings.Caption = "Map missing";
+            strings.Retry = "Refresh";
+            ToolkitLocalization.InvalidateStringResources();
+            await WaitFor(() => Status(strings.Caption), State);
+            Check(Named() && reader.ImageRetryButtons.All(button => ToolTipService.GetToolTip(button) as string == "Refresh, Map"), State());
+
+            Invoke(reader.ImageRetryButtons.First());
+            await WaitFor(() => attempts == 2 && Status(loading) && !reader.ImageRetryButtons.Any(), State);
+            retry.SetResult(ImageLogo());
+            await WaitFor(() => Status(string.Empty) && reader.LoadedImage(ReaderPictures(reader)[0].Image) is not null, State);
+            Check(attempts == 2 && images.All(node => node.GetItemStatus() == string.Empty), State());
+        }
+        finally
+        {
+            first.TrySetCanceled();
+            retry.TrySetCanceled();
+            ToolkitLocalization.StringResourceLoader = original;
+        }
     }
 
     private async Task ViewerImageLayoutReset()

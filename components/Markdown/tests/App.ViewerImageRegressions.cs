@@ -6,6 +6,7 @@ using JPSoftworks.DesktopToolkit.Localization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Windows.Foundation;
 using Windows.Graphics.Imaging;
 using Windows.Storage.Streams;
@@ -183,6 +184,8 @@ public partial class App
         }
     }
 
+    private static string ImageRetryName(string label) => $"{WinUIResourceStrings.Get("RecoveryRetry")}, {label}";
+
     private async Task ViewerImageFocus()
     {
         var viewer = new MarkdownViewer
@@ -208,17 +211,93 @@ public partial class App
         await WaitFor(() => viewer.GetImageLoadStates().Values.Count(state => state == MarkdownImageLoadState.Failed) == 2
                             && scroll.ScrollableHeight >= target && reader.ImageRetryButtons.Any(button => button.ActualWidth > 0), State);
         var first = reader.ImageRetryButtons.Single();
-        Check(AutomationProperties.GetName(first) == "Retry, First" && first.Focus(FocusState.Keyboard), State());
+        Check(AutomationProperties.GetName(first) == ImageRetryName("First") && first.Focus(FocusState.Keyboard), State());
         reader.Input.GotFocus += (_, _) => restored = true;
         Check(scroll.ChangeView(null, target, null, true), State());
-        await WaitFor(() => restored && reader.ImageRetryButtons.Any(button => AutomationProperties.GetName(button) == "Retry, Second"), State);
+        await WaitFor(() => restored && reader.ImageRetryButtons.Any(button => AutomationProperties.GetName(button) == ImageRetryName("Second")), State);
         // Allow a caret reveal requested by GotFocus to reach the scroll viewer.
         await Task.Delay(150);
         Check(Math.Abs(scroll.VerticalOffset - target) < 1 && reader.ImageRetryButtons.Count() == 1, State());
         var second = reader.ImageRetryButtons.Single();
-        Check(AutomationProperties.GetName(second) == "Retry, Second" && !ReferenceEquals(first, second)
+        Check(AutomationProperties.GetName(second) == ImageRetryName("Second") && !ReferenceEquals(first, second)
               && second.FocusState == FocusState.Unfocused && reader.Input.FocusState != FocusState.Unfocused,
             $"Focus moved to a different retry action. {State()}");
+
+        // A later deliberate return to the document must reveal the caret normally.
+        var focused = false;
+        second.GotFocus += (_, _) => focused = true;
+        Check(second.Focus(FocusState.Keyboard), State());
+        await WaitFor(() => focused && Equals(FocusManager.GetFocusedElement(viewer.XamlRoot), second), State);
+        Check(reader.FocusDocument(), State());
+        await WaitFor(() => scroll.VerticalOffset < 1 && Equals(FocusManager.GetFocusedElement(viewer.XamlRoot), reader.Input), State);
+    }
+
+    private async Task ViewerImageRetryOrder()
+    {
+        var middle = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var viewer = new MarkdownViewer
+        {
+            Width = 400,
+            Height = 300,
+            Padding = new(0),
+            Text = "![First](one)\n\n![Second](two)\n\n![Third](three)",
+            Configuration = new()
+            {
+                MeasureImage = _ => new(160, 50),
+                OpenImageAsync = async (request, token) =>
+                {
+                    if (request.Address == "two")
+                    {
+                        await middle.Task.WaitAsync(token);
+                    }
+
+                    throw new FileNotFoundException();
+                },
+            },
+        };
+        var before = new Button();
+        var page = new StackPanel { Children = { before, viewer } };
+        var original = ToolkitLocalization.StringResourceLoader;
+        var strings = new ImageStrings { Retry = "Erneut versuchen" };
+        try
+        {
+            ToolkitLocalization.StringResourceLoader = strings;
+            this._window.Content = page;
+            var reader = await WaitForReader(viewer);
+            var navigation = new FindNextElementOptions { SearchRoot = page };
+            string State() => $"Retry buttons: {string.Join(", ", reader.ImageRetryButtons.Select(AutomationProperties.GetName))}.";
+            async Task Move(FocusNavigationDirection direction, string expected)
+            {
+                var moved = await FocusManager.TryMoveFocusAsync(direction, navigation);
+                var focused = FocusManager.GetFocusedElement(viewer.XamlRoot) as Button;
+                var name = focused is null ? null : AutomationProperties.GetName(focused);
+                Check(moved.Succeeded && name == expected, $"{direction} reached '{name}' instead of '{expected}'. {State()}");
+            }
+
+            await WaitFor(() => reader.ImageRetryButtons.Count(button => button.ActualWidth > 0) == 2, State);
+            var firstName = $"{strings.Retry}, First";
+            var secondName = $"{strings.Retry}, Second";
+            var thirdName = $"{strings.Retry}, Third";
+            var first = reader.ImageRetryButtons.Single(button => AutomationProperties.GetName(button) == firstName);
+            Check(first.Focus(FocusState.Keyboard), State());
+            middle.SetResult();
+            await WaitFor(() => reader.ImageRetryButtons.Count(button => button.ActualWidth > 0) == 3, State);
+            Check(Equals(FocusManager.GetFocusedElement(viewer.XamlRoot), first), State());
+            var actions = ReaderPeer(reader).GetChildren().Where(peer => peer.GetAutomationId() == "RetryImage")
+                .Select(peer => peer.GetName()).ToArray();
+            Check(actions.SequenceEqual(new[] { firstName, secondName, thirdName }), $"Automation order: {string.Join(", ", actions)}.");
+            Check(before.Focus(FocusState.Keyboard), State());
+            await Move(FocusNavigationDirection.Next, firstName);
+            await Move(FocusNavigationDirection.Next, secondName);
+            await Move(FocusNavigationDirection.Next, thirdName);
+            await Move(FocusNavigationDirection.Previous, secondName);
+            await Move(FocusNavigationDirection.Previous, firstName);
+        }
+        finally
+        {
+            ToolkitLocalization.StringResourceLoader = original;
+            middle.TrySetCanceled();
+        }
     }
 
     private async Task ViewerImageSlots()

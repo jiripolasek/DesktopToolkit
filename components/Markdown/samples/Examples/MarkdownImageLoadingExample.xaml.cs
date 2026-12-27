@@ -95,7 +95,7 @@ public sealed partial class MarkdownImageLoadingExample : Page
         this.Viewer.Text = this._story;
         this.Viewer.ImageLoadStatesChanged += (_, _) => this.UpdateProgress();
         this.Loaded += (_, _) => this.StartOver();
-        this.Placeholders.SelectionChanged += this.OnPlaceholdersChanged;
+        this.Placeholders.SelectionChanged += (_, _) => this.UpdatePlaceholders();
         this.Scenario.SelectionChanged += (_, _) => this.StartOver();
         this.PhotoWidth.ValueChanged += (_, args) =>
         {
@@ -156,9 +156,9 @@ public sealed partial class MarkdownImageLoadingExample : Page
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(ResourceDictionary))]
-    private void OnPlaceholdersChanged(object sender, SelectionChangedEventArgs args)
+    private void UpdatePlaceholders()
     {
-        this.Viewer.RenderResources = this.Placeholders.SelectedIndex == 1
+        this.Viewer.RenderResources = this.PostcardOptions.Visibility == Visibility.Visible && this.Placeholders.SelectedIndex == 1
             ? (ResourceDictionary)this.Resources["PostcardPlaceholders"]
             : null;
     }
@@ -212,6 +212,7 @@ public sealed partial class MarkdownImageLoadingExample : Page
         this.WaitForCoast.Visibility = scenario == 0 && this.Preload.IsOn ? Visibility.Visible : Visibility.Collapsed;
         var postcards = photo ? Visibility.Collapsed : Visibility.Visible;
         this.PostcardOptions.Visibility = postcards;
+        this.UpdatePlaceholders();
         this.Preload.Visibility = postcards;
         this.Distance.Visibility = postcards;
         this.Delay.Visibility = scenario == ResizePhoto ? Visibility.Collapsed : Visibility.Visible;

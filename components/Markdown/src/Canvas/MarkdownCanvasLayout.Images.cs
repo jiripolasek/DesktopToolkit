@@ -64,32 +64,34 @@ internal sealed partial class MarkdownCanvasLayout
         }
     }
 
-    internal readonly record struct ImageSizeOverride(MarkdownImagePlacement Placement, double Width, Size Size);
+    internal readonly record struct ImageSizeOverride(MarkdownImagePlacement Placement, double AvailableWidth, Size HostSize);
 
     internal (int Width, int Height) DesiredImagePixels(
         MarkdownImageSource image, Size? intrinsic, double widthLimit, double displayScale,
-        bool hasMeasure, HashSet<ImageSizeOverride>? previous, HashSet<ImageSizeOverride>? overrides)
+        bool hasMeasure, HashSet<ImageSizeOverride>? overrides)
     {
         var maxWidth = 0d;
         var maxHeight = 0d;
         foreach (var (box, width, thumbnail) in this.ImageBoxes(image, widthLimit))
         {
             var placement = box.Part.ImagePlacement;
-            var bounds = image.RequestBounds(width, thumbnail, placement, intrinsic);
+            var bounds = image.RequestBounds(width, box.LayoutWidth, thumbnail, placement, intrinsic);
             if (hasMeasure)
             {
-                // Use the host's measured size without invoking it again or realizing an offscreen paragraph.
-                if (box.RealizedPictures?.Find(picture => picture.Image == image) is not { } picture)
+                // Measure only the image when the paragraph is outside the layout window.
+                var picture = box.RealizedPictures?.Find(picture => picture.Image == image);
+                var (size, hostSize) = picture is null
+                    ? this._measureImage(image, box.LayoutWidth, thumbnail, placement)
+                    : (picture.Size, picture.HostSize);
+                if (size.Width <= 0 || size.Height <= 0)
                 {
-                    return default;
+                    continue;
                 }
 
-                var current = new ImageSizeOverride(placement, box.LayoutWidth, picture.Size);
-                if (previous?.Contains(current) == true
-                    || picture.Size != image.Measure(intrinsic, box.LayoutWidth, thumbnail, placement, reservePlaceholder: true))
+                if (hostSize is { } target)
                 {
-                    bounds = picture.Size;
-                    overrides?.Add(current);
+                    bounds = MarkdownImageSource.CoverRequestBounds(size, intrinsic);
+                    overrides?.Add(new(placement, box.LayoutWidth, target));
                 }
             }
 
@@ -100,6 +102,27 @@ internal sealed partial class MarkdownCanvasLayout
         return (Pixels(maxWidth), Pixels(maxHeight));
 
         int Pixels(double size) => double.IsFinite(size) && size > 0 ? (int)Math.Clamp(Math.Ceiling(size * displayScale), 1, int.MaxValue) : 0;
+    }
+
+    internal Size? InitialSvgSize(
+        MarkdownImageSource image, Size intrinsic, Func<MarkdownImageLayout, Size> measure, Func<bool> isCurrent)
+    {
+        foreach (var (box, _, thumbnail) in this.ImageBoxes(image, double.PositiveInfinity))
+        {
+            var size = image.Measure(intrinsic, box.LayoutWidth, thumbnail, box.Part.ImagePlacement, measure, recovery: this.Recovery);
+            if (!isCurrent())
+            {
+                return null;
+            }
+
+            if (size.Width > 0 && size.Height > 0)
+            {
+                return size;
+            }
+        }
+
+        // All occurrences can become hidden once the SVG dimensions are known.
+        return new Size(1, 1);
     }
 
     internal double ImageDecodeScale(
@@ -114,11 +137,17 @@ internal sealed partial class MarkdownCanvasLayout
             var size = image.Measure(intrinsic, Math.Max(width, box.LayoutWidth), thumbnail, placement);
             if (measure is not null)
             {
-                var requested = image.Measure(intrinsic, box.LayoutWidth, thumbnail, placement, measure, recovery: this.Recovery);
-                if (requested != image.Measure(intrinsic, box.LayoutWidth, thumbnail, placement))
+                var measured = image.MeasureLayout(intrinsic, box.LayoutWidth, thumbnail, placement, measure, recovery: this.Recovery);
+                var previous = box.RealizedPictures?.Find(picture => picture.Image == image)?.HostSize;
+                if (measured.ResolveHostSize(previous) is not null)
                 {
-                    size = requested;
+                    size = measured.Size;
                 }
+            }
+
+            if (size.Width <= 0 || size.Height <= 0)
+            {
+                continue;
             }
 
             // The supplied bytes can already be a resized variant of the original.
@@ -133,7 +162,7 @@ internal sealed partial class MarkdownCanvasLayout
     }
 
     internal IEnumerable<(MarkdownImageSource Image, double Distance, Size Size, bool Above)> ImagesInViewport(
-        double top, double height, double margin, bool keepNearby, double left, double right)
+        double top, double height, double margin, bool keepNearby, double left, double right, Func<bool> isCurrent)
     {
         var bottom = top + height;
         var clipped = left > 0 || double.IsFinite(right);
@@ -154,10 +183,32 @@ internal sealed partial class MarkdownCanvasLayout
                 {
                     foreach (var run in box.Part.Runs)
                     {
-                        if (run.Image is { EmojiShortcode: null, HasZeroDimension: false } image)
+                        if (run.Image is not { EmojiShortcode: null } image)
                         {
-                            yield return (image, gap, default, bounds.Bottom <= top);
+                            continue;
                         }
+
+                        if (this._configuration?.MeasureImage is not null)
+                        {
+                            // Check this occurrence without realizing its paragraph or confusing zero area with unbounded hints.
+                            var thumbnail = box.Part.Table is null ? this._metrics.InlineImageSize : this._metrics.CellImageSize;
+                            var size = this._measureImage(image, box.LayoutWidth, thumbnail, box.Part.ImagePlacement).Size;
+                            if (!isCurrent())
+                            {
+                                yield break;
+                            }
+
+                            if (size.Width <= 0 || size.Height <= 0)
+                            {
+                                continue;
+                            }
+                        }
+                        else if (image.HasZeroDimension)
+                        {
+                            continue;
+                        }
+
+                        yield return (image, gap, default, bounds.Bottom <= top);
                     }
                 }
 

@@ -490,8 +490,10 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         this.ActualThemeChanged += (_, _) =>
         {
             this.ResetLayout();
-            if (this._viewerImages.Keys.Any(image => image.PictureSources != default))
+            if (this.IsViewerSurface && (this._viewerImages.Keys.Any(image => image.PictureSources != default)
+                                         || this._images.Keys.Any(image => image.PictureSources != default)))
             {
+                this.QueueImageAutomation();
                 this.ViewerImageStatesChanged?.Invoke();
             }
         };
@@ -519,10 +521,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         RetryImages(this._images);
         foreach (var entry in this._images.Values)
         {
-            if (entry.Resolution == ImageResolution.UpgradeFailed)
-            {
-                entry.Resolution = ImageResolution.Reduced;
-            }
+            entry.FailedUpgradePixels = null;
         }
 
         RetryImages(this._linkIconImages);
@@ -671,6 +670,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                     entry.Unavailable = false;
                     entry.TimedOut = false;
                     entry.VectorDocument = this._viewerImages.ContainsKey(image) ? vector : null;
+                    this.QueueImageAutomation(image);
                     this.ViewerImageStatesChanged?.Invoke();
                 }
                 else
@@ -1190,6 +1190,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         if (this.HasViewerImageStates)
         {
             this._viewerImages = [];
+            this.QueueImageAutomation();
             this.ViewerImageStatesChanged?.Invoke();
         }
 
@@ -1307,7 +1308,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             && this._layout.Covers(this.ScrollOffset, canvas.ActualHeight))
         {
             this._extent.Height = Math.Max(this._layout.Height, canvas.ActualHeight);
-            if (this._imageViewportHeight != this._scroll.ViewportHeight)
+            if (this._imageFallbackViewport != this.ImageFallbackViewport)
             {
                 this.PositionImageFallbacks();
             }
@@ -1822,34 +1823,41 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         }
     }
 
-    private Size MeasureImage(MarkdownImageSource image, double width, double thumbnail, MarkdownImagePlacement placement)
+    private (Size Size, Size? HostSize) MeasureImage(
+        MarkdownImageSource image, double width, double thumbnail, MarkdownImagePlacement placement)
     {
         var entry = this.CurrentImage(image);
         var intrinsic = entry?.NaturalSize ?? this.ImageMetadata(image)?.OriginalSize;
         var measure = this.Configuration?.MeasureImage;
-        if (measure is not null && entry is { SizeOverrides: { } overrides, NaturalSize: { } supplied }
-            && entry.RequestedPixels != default && !overrides.Contains(new(placement, width, supplied)))
+        var measured = image.MeasureLayout(intrinsic, width, thumbnail, placement, measure,
+            entry?.Unavailable == true, this.Recovery, reservePlaceholder: this.IsViewerSurface);
+        if (measured.UsesHostSize || measured.RequestedSize is null || entry?.SizeOverrides is not { } overrides)
         {
-            // A thumbnail matching the host size masks a switch to DefaultSize. Recheck the pending layout at the new width.
-            foreach (var previous in overrides)
-            {
-                if (previous.Placement == placement && previous.Size == supplied)
-                {
-                    var pending = image.Measure(null, width, thumbnail, placement, measure, recovery: this.Recovery, reservePlaceholder: true);
-                    overrides.Remove(previous);
-                    if (pending == supplied)
-                    {
-                        overrides.Add(previous with { Width = width });
-                    }
+            return (measured.Size, measured.ResolveHostSize());
+        }
 
-                    break;
-                }
+        foreach (var previous in overrides)
+        {
+            if (previous.Placement != placement)
+            {
+                continue;
+            }
+
+            Size? target = previous.HostSize;
+            if (previous.AvailableWidth != width && entry.RequestedPixels != default && this.ImageMetadata(image)?.OriginalSize is null)
+            {
+                // Replay the callback without the server thumbnail at the new width.
+                var pending = image.MeasureLayout(null, width, thumbnail, placement, measure, recovery: this.Recovery, reservePlaceholder: true);
+                target = pending.ResolveHostSize(previous.HostSize);
+            }
+
+            if (measured.ResolveHostSize(target) is { } hostSize)
+            {
+                return (measured.Size, hostSize);
             }
         }
 
-        return image.Measure(
-            intrinsic, width, thumbnail, placement, measure, entry?.Unavailable == true, this.Recovery,
-            reservePlaceholder: this.IsViewerSurface);
+        return (measured.Size, null);
     }
 
     private CanvasImage? CurrentImage(MarkdownImageSource image)
@@ -1894,6 +1902,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         {
             if (!entry.IsLinkIcon)
             {
+                this.QueueImageAutomation(image);
                 this.ViewerImageStatesChanged?.Invoke();
             }
 
@@ -1990,7 +1999,8 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             entry.IconPixels = Math.Max(entry.IconPixels, iconPixels);
             if (entry.Address == address)
             {
-                if (this.IsViewerSurface && !entry.IsLinkIcon && entry.Loading is null && entry.NeedsBitmap(this._viewerImages[image]))
+                if (this.IsViewerSurface && !entry.IsLinkIcon && entry.Loading is null
+                    && this._viewerImages.TryGetValue(image, out var demand) && entry.NeedsBitmap(demand))
                 {
                     if (entry.Unavailable)
                     {
@@ -2072,6 +2082,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         // A host image provider can change the viewer. Run it outside the icon draw pass.
         if (!entry.IsLinkIcon)
         {
+            this.QueueImageAutomation(image);
             Load();
             return;
         }
@@ -2126,7 +2137,8 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         MarkdownImageSource image,
         CanvasImage entry,
         string? address,
-        CancellationTokenSource attempt)
+        CancellationTokenSource attempt,
+        (int Width, int Height)? upgrade = null)
     {
         using var lifetime = attempt;
         var token = attempt.Token;
@@ -2134,6 +2146,8 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         Size? intrinsic = null;
         var renderedIconPixels = entry.IconPixels;
         (int Width, int Height) requestedPixels = default;
+        HashSet<MarkdownCanvasLayout.ImageSizeOverride>? overrides = null;
+        var measure = this.IsViewerSurface && !entry.IsLinkIcon ? this.Configuration?.MeasureImage : null;
         var reduced = false;
         var layout = this._layout;
         var revision = layout?.ArrangementVersion;
@@ -2193,11 +2207,10 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
             canRead = MarkdownMedia.CanReadImage(request, configuration?.ResourceTransfer, token);
             var vector = canRead ? entry.VectorDocument : null;
             var provider = configuration?.OpenImageAsync;
-            if (canRead && vector is null && provider is not null && (this.IsViewerSurface || entry.IsLinkIcon))
+            if (canRead && vector is null && (measure is not null || provider is not null && (this.IsViewerSurface || entry.IsLinkIcon)))
             {
-                HashSet<MarkdownCanvasLayout.ImageSizeOverride>? overrides = !entry.IsLinkIcon && configuration?.MeasureImage is not null ? [] : null;
+                overrides = measure is null ? null : [];
                 requestedPixels = this.ImageRequestPixels(image, entry, overrides);
-                entry.SizeOverrides = overrides is { Count: > 0 } ? overrides : null;
             }
 
             var opened = canRead && vector is null
@@ -2235,20 +2248,37 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                     renderedIconPixels = entry.IconPixels;
                     var displayScale = this.XamlRoot?.RasterizationScale ?? 1;
                     var iconSize = renderedIconPixels / displayScale;
-                    // A preloaded SVG can be outside the measured text window.
-                    var box = entry.IsLinkIcon ? null : this._layout?.Boxes.FirstOrDefault(b => b.Part.Runs.Any(r => r.Image == image));
-                    var placement = box?.Part.ImagePlacement ?? MarkdownImagePlacement.Standalone;
                     var originalSize = this.IsViewerSurface && !entry.IsLinkIcon ? this.ImageMetadata(image)?.OriginalSize : null;
                     token.ThrowIfCancellationRequested();
                     requestedPixels = default;
                     Size? renderSize = null;
-                    if (vector is not null && entry.Resolution == ImageResolution.UpgradeRequested
-                        && this._imageUpgrades?.TryGetValue(entry, out var upgrade) == true)
+                    if (vector is not null && upgrade is { } pixels)
                     {
-                        requestedPixels = upgrade.Pixels;
+                        requestedPixels = pixels;
                         renderSize = new(requestedPixels.Width / displayScale, requestedPixels.Height / displayScale);
                     }
+                    else if (this.IsViewerSurface && !entry.IsLinkIcon && image.EmojiShortcode is null
+                             && this.Configuration?.MeasureImage is { } measureSvg)
+                    {
+                        // A shared SVG can start with a hidden occurrence outside the measured text window.
+                        while (renderSize is null)
+                        {
+                            if (this._arranging || this._arranged != this.Session.Document || this._layout is not { } current)
+                            {
+                                await this.WaitForNextImageLayoutAsync(token);
+                                continue;
+                            }
 
+                            var version = current.ArrangementVersion;
+                            renderSize = current.InitialSvgSize(image, originalSize ?? parsed.Viewport, measureSvg,
+                                () => this._layout == current && current.ArrangementVersion == version);
+                            token.ThrowIfCancellationRequested();
+                        }
+                    }
+
+                    var box = entry.IsLinkIcon || renderSize is not null ? null
+                        : this._layout?.Boxes.FirstOrDefault(b => b.Part.Runs.Any(r => r.Image == image));
+                    var placement = box?.Part.ImagePlacement ?? MarkdownImagePlacement.Standalone;
                     var svg = await parsed.RenderAsync(
                         this.Configuration?.SvgRenderer, request, displayScale, box?.LayoutWidth ?? this.ActualWidth, token,
                         this.Configuration?.MeasureImage, placement,
@@ -2300,8 +2330,8 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
                                 ? source.Width >= known.Width && source.Height >= known.Height
                                 : source.Width > requestedPixels.Width && requestedPixels.Width > 0
                                   || source.Height > requestedPixels.Height && requestedPixels.Height > 0;
-                            // A resize during the request can shrink the local decode below the provider hint.
-                            if (original || scale < 1)
+                            // A local downsample does not change the bounds requested from the server.
+                            if (original)
                             {
                                 requestedPixels = default;
                             }
@@ -2353,7 +2383,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         {
             entry.VectorDocument = null;
         }
-        else if (this.KeepReducedBitmap(image, entry, bitmap))
+        else if (this.KeepReducedBitmap(image, entry, upgrade, bitmap))
         {
             bitmap?.Dispose();
             return;
@@ -2372,6 +2402,8 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         entry.Bitmap?.Dispose();
         entry.Bitmap = bitmap;
         entry.RequestedPixels = unavailable || entry.IsLinkIcon ? default : requestedPixels;
+        entry.Downsampled = !unavailable && reduced;
+        entry.SizeOverrides = overrides is { Count: > 0 } && measure == this.Configuration?.MeasureImage ? overrides : null;
         var scalable = this.IsViewerSurface && !entry.IsLinkIcon && !unavailable && entry.VectorDocument is not null;
         entry.Resolution = scalable || reduced || entry.RequestedPixels != default ? ImageResolution.Reduced : ImageResolution.Original;
         entry.RetryOnReveal = retry;
@@ -2419,6 +2451,7 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
 
             if (!entry.IsLinkIcon)
             {
+                this.QueueImageAutomation(image);
                 this.ViewerImageStatesChanged?.Invoke();
             }
 
@@ -2613,7 +2646,8 @@ public sealed partial class MarkdownEditor : Control, INotifyPropertyChanged
         internal CanvasBitmap? Bitmap;
         internal ImageResolution Resolution;
         internal (int Width, int Height) RequestedPixels;
-        internal (int Width, int Height) UpgradePixels;
+        internal bool Downsampled;
+        internal (int Width, int Height)? FailedUpgradePixels;
         internal HashSet<MarkdownCanvasLayout.ImageSizeOverride>? SizeOverrides;
         internal LinkedListNode<CanvasImage>? CacheNode;
         internal long CachedBytes;

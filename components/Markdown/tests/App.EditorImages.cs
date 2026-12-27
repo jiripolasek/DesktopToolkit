@@ -5,6 +5,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Windows.Foundation;
 
 namespace JPSoftworks.DesktopToolkit.Controls.MarkdownControlTests;
@@ -44,9 +45,8 @@ public partial class App
                     },
                 },
             };
-            var focused = false;
-            editor.Input.GotFocus += (_, _) => focused = true;
-            this._window.Content = editor;
+            var beforeEditor = new Button();
+            this._window.Content = new StackPanel { Children = { beforeEditor, editor } };
             var session = editor.Session;
             double Y() => editor.Layout!.Caret(session.Document, session.Selection.Active).Y - editor.ScrollOffset;
             string State() => $"{mode}, caret {Y()}, offset {editor.ScrollOffset}, focus {editor.Input.FocusState}, requests {requests.Count}";
@@ -54,9 +54,13 @@ public partial class App
             var image = requests[0].Image;
             var original = editor.Text;
             var caption = session.Document.Text.IndexOf("Caption", StringComparison.Ordinal);
-            editor.FocusDocument();
-            // The input's GotFocus handler reveals the caret before the user can scroll away.
-            await WaitFor(() => focused, State);
+            // Make focus enter the document and finish the caret reveal before scrolling away.
+            Check(beforeEditor.Focus(FocusState.Keyboard), State());
+            await WaitFor(() => Equals(FocusManager.GetFocusedElement(editor.XamlRoot), beforeEditor), State);
+            var focused = false;
+            editor.Input.GotFocus += (_, _) => focused = true;
+            Check(editor.FocusDocument(), State());
+            await WaitFor(() => focused && Equals(FocusManager.GetFocusedElement(editor.XamlRoot), editor.Input), State);
             session.Select(caption, caption + 3);
             var selection = session.Selection;
             if (mode == "compose")

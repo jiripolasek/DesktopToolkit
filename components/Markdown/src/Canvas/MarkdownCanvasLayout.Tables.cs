@@ -171,7 +171,7 @@ internal sealed partial class MarkdownCanvasLayout
                 continue;
             }
 
-            var size = this._measureImage(image, width, this._metrics.CellImageSize, MarkdownImagePlacement.TableCell);
+            var size = this._measureImage(image, width, this._metrics.CellImageSize, MarkdownImagePlacement.TableCell).Size;
             (pictures ??= []).Add((run.Start, image, size));
             limit = Math.Max(limit, (float)size.Width + 26);
         }

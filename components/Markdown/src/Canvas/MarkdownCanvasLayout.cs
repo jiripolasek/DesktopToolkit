@@ -140,7 +140,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
     private readonly CanvasDevice _device;
     private readonly CanvasInk _ink;
     private readonly CanvasBlockMetrics _metrics;
-    private readonly Func<MarkdownImageSource, double, double, MarkdownImagePlacement, Size> _measureImage;
+    private readonly Func<MarkdownImageSource, double, double, MarkdownImagePlacement, (Size Size, Size? HostSize)> _measureImage;
     private readonly float _size;
     private readonly string _font;
     private readonly int _codeTabSize;
@@ -149,8 +149,8 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
     private readonly Func<MarkdownCodeStyle, Color?>? _codeColor;
     private readonly Dictionary<MarkdownCodeStyle, Color> _codeColors = [];
 
-    private readonly Dictionary<(string Text, float Width, CanvasParagraphKind Kind, int Heading, CanvasParagraph? LinkPart), float>
-        _heights = [];
+    private readonly Dictionary<(string Text, float Width, CanvasParagraphKind Kind, int Heading, CanvasParagraph? LinkPart,
+        CanvasImageReferences? ImageReferences), float> _heights = [];
 
     private readonly Dictionary<ShapeKey, Shape> _requestedShapes = [];
     private readonly Queue<ShapeKey> _requestedOrder = [];
@@ -250,7 +250,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         CanvasBlockMetrics metrics,
         double size,
         string font,
-        Func<MarkdownImageSource, double, double, MarkdownImagePlacement, Size> measureImage,
+        Func<MarkdownImageSource, double, double, MarkdownImagePlacement, (Size Size, Size? HostSize)> measureImage,
         MarkdownCodeBlockHeaderOptions codeHeaderOptions,
         int codeTabSize,
         MarkdownConfiguration? configuration = null,
@@ -343,7 +343,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         return new(
             this._document!.Source[p.From..p.To], p.Text, width, p.Kind, p.Heading, p.Table is not null, p.HeaderCell, align, p.FenceInfo,
             this.UnwrappedCode(p), decorateLinks ? this.LinkPart(p) : null, p.HasTokens ? this._tokenRevision : 0,
-            p.HasMath ? this._document.Snapshot.Registry?.MathRenderer : null, this.EditingOffset(p));
+            p.ImageReferences, p.HasMath ? this._document.Snapshot.Registry?.MathRenderer : null, this.EditingOffset(p));
     }
 
     private bool UnwrappedCode(CanvasParagraph part)
@@ -598,7 +598,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
                     var previewHeight = preview.Height;
                     if (preview.FallbackCaption is { } caption)
                     {
-                        var captionKey = (caption.Text, width, caption.Kind, caption.Heading, this.LinkPart(caption));
+                        var captionKey = (caption.Text, width, caption.Kind, caption.Heading, this.LinkPart(caption), caption.ImageReferences);
                         if (!this._heights.TryGetValue(captionKey, out previewHeight))
                         {
                             previewHeight = this.EstimatedHeight(caption, width);
@@ -693,7 +693,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
             var textTop = y + (float)inset.Top + captionHeight;
             Shape? paragraph = null;
             var key = (part.HasPictures || part.HasTokens ? doc.Source[part.From..part.To] : part.Text, shapeWidth, part.Kind, part.Heading,
-                this.LinkPart(part));
+                this.LinkPart(part), part.ImageReferences);
             float bodyHeight = 0;
             if (windowed && part != caret && (y > measureBottom || y < measureTop))
             {
@@ -1479,10 +1479,10 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
             {
                 var thumbnail = run.EmojiArtwork is not null ? format.FontSize :
                     p.Table is null ? this._metrics.InlineImageSize : this._metrics.CellImageSize;
-                var size = this._measureImage(image, width, thumbnail, p.ImagePlacement);
+                var (size, hostSize) = this._measureImage(image, width, thumbnail, p.ImagePlacement);
                 if (run.EmojiArtwork is null || size.Width > 0)
                 {
-                    var picture = new Picture(start, image, size);
+                    var picture = new Picture(start, image, size) { HostSize = hostSize };
                     layout.SetInlineObject(start, length, picture);
                     pictures.Add(picture);
                     continue;
@@ -2434,6 +2434,7 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         bool Unwrapped,
         CanvasParagraph? LinkPart,
         int TokenRevision,
+        CanvasImageReferences? ImageReferences,
         IMarkdownMathRenderer? MathRenderer,
         int EditingOffset);
 
@@ -2493,6 +2494,8 @@ internal sealed partial class MarkdownCanvasLayout : IDisposable
         internal int Start => start;
 
         internal MarkdownImageSource Image => image;
+
+        internal Size? HostSize { get; init; }
 
         internal CanvasDrawingSession? Session { get; set; }
 

@@ -160,6 +160,35 @@ internal readonly record struct CanvasParagraphRemoval(int From, int To, int Wra
     }
 }
 
+// Identical paragraph text can resolve to different images, even in two sections of one document.
+internal sealed record CanvasImageReferences
+{
+    private readonly List<(int Start, MarkdownImageSource Image)> _images = new(1);
+    private readonly int _hash;
+
+    internal CanvasImageReferences(List<CanvasTextRun> runs)
+    {
+        var hash = new HashCode();
+        foreach (var run in runs)
+        {
+            if ((run.Image ?? run.EmojiArtwork) is { } image)
+            {
+                this._images.Add((run.Start, image));
+                hash.Add((run.Start, image));
+            }
+        }
+
+        this._hash = hash.ToHashCode();
+    }
+
+    public bool Equals(CanvasImageReferences? other)
+    {
+        return ReferenceEquals(this, other) || other is not null && this._images.SequenceEqual(other._images);
+    }
+
+    public override int GetHashCode() => this._hash;
+}
+
 internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
 {
     private readonly List<CanvasMarkup> _markup = [];
@@ -187,6 +216,8 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
     internal List<CanvasBlockPreview>? Previews { get; set; }
 
     internal bool HasPictures { get; private set; }
+
+    internal CanvasImageReferences? ImageReferences { get; private set; }
 
     internal bool HasSearchObjects { get; private set; }
 
@@ -492,6 +523,7 @@ internal sealed class CanvasParagraph(int from, int to) : ICanvasCellContent
             return;
         }
 
+        this.ImageReferences = this.HasPictures ? new(this.Runs) : null;
         this.Text = this._builder?.ToString() ?? this.Runs[0].Text;
         this._builder = null;
     }
