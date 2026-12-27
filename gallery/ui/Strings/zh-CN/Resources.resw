@@ -58,6 +58,9 @@
   <data name="SourceLanguage" xml:space="preserve">
     <value>源代码语言</value>
   </data>
+  <data name="ShowAllTabs" xml:space="preserve">
+    <value>显示所有选项卡</value>
+  </data>
   <data name="CopySource" xml:space="preserve">
     <value>复制源代码</value>
   </data>

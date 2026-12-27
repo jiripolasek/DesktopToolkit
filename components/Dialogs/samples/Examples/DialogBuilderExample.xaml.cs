@@ -3,14 +3,13 @@
 // ------------------------------------------------------------
 
 using System;
+using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using Windows.Foundation;
 using WinRT;
 
 namespace JPSoftworks.DesktopToolkit.Controls.Samples;
@@ -19,6 +18,7 @@ public sealed partial class DialogBuilderExample : Page
 {
     private const string DefaultTitle = "Replace report preset?";
     private string _suggestedTitle = DefaultTitle;
+    private bool _defaultButtonEdited;
     private int _modelessCount;
 
     public string WindowTitle { get; set; } = "Desktop Toolkit Gallery";
@@ -90,9 +90,11 @@ public sealed partial class DialogBuilderExample : Page
         this.PrimaryLabel.Text = string.Empty;
         this.SecondaryLabel.Text = string.Empty;
         this.CloseLabel.Text = string.Empty;
+        this._defaultButtonEdited = false;
         this.UpdateActions();
         this.TitleInput.Text = DefaultTitle;
         this.SubjectInput.Text = string.Empty;
+        this.SubtitleInput.Text = string.Empty;
         this.MessageInput.Text = "Replacing the preset discards its previous settings.";
         this.RightAlignButtons.IsChecked = false;
         this.CompactButtonPadding.IsChecked = false;
@@ -134,6 +136,7 @@ public sealed partial class DialogBuilderExample : Page
         this.UpdateActions();
     }
 
+    [DynamicWindowsRuntimeCast(typeof(ComboBoxItem))]
     private void UpdateActions()
     {
         var buttons = this.ButtonPicker.SelectedIndex;
@@ -149,13 +152,19 @@ public sealed partial class DialogBuilderExample : Page
         this.DefaultPrimary.IsEnabled = primary;
         this.DefaultSecondary.IsEnabled = secondary;
         this.DefaultClose.IsEnabled = close;
-        var form = this.ContentPicker.SelectedIndex >= 3;
-        this.DefaultButtonPicker.SelectedItem = primary && (form || !close) ? this.DefaultPrimary : this.DefaultClose;
+        if (!this._defaultButtonEdited || this.DefaultButtonPicker.SelectedItem is not ComboBoxItem { IsEnabled: true })
+        {
+            var form = this.ContentPicker.SelectedIndex >= 3;
+            this.DefaultButtonPicker.SelectedItem = primary && (form || !close) ? this.DefaultPrimary : this.DefaultClose;
+            this._defaultButtonEdited = false;
+        }
+
         this.UpdateFocusOptions();
     }
 
     private void DefaultButtonPicker_SelectionChanged(object sender, SelectionChangedEventArgs args)
     {
+        this._defaultButtonEdited = true;
         this.UpdateFocusOptions();
     }
 
@@ -184,9 +193,59 @@ public sealed partial class DialogBuilderExample : Page
         this.ResultText.Text = $"{message} {status}".Trim();
     }
 
-    private async void Show_Click(object sender, RoutedEventArgs args)
+    private async void NativeButton_Click(object sender, RoutedEventArgs args)
     {
-        var button = (Button)sender;
+        using var request = ModalRequest.TryStart(this);
+        if (request is null)
+        {
+            return;
+        }
+
+        var dialog = new ContentDialog
+        {
+            Title = this.TitleInput.Text,
+            Content = this.CreateContent().Content,
+            PrimaryButtonText = Label(this.PrimaryLabel),
+            SecondaryButtonText = Label(this.SecondaryLabel),
+            CloseButtonText = Label(this.CloseLabel),
+            DefaultButton = this.SelectedDefaultButton
+        };
+        await this.TrackPreviewAsync(this.NativeButton, dialog.ShowAsync(this));
+    }
+
+    private async void InAppButton_Click(object sender, RoutedEventArgs args)
+    {
+        using var request = ModalRequest.TryStart(this);
+        if (request is null)
+        {
+            return;
+        }
+
+        await this.TrackPreviewAsync(this.InAppButton, this.CreateDialog().ShowAsync(this));
+    }
+
+    private async void ModalButton_Click(object sender, RoutedEventArgs args)
+    {
+        using var request = ModalRequest.TryStart(this);
+        if (request is null)
+        {
+            return;
+        }
+
+        await this.TrackPreviewAsync(this.ModalButton, this.CreateWindowDialog().ShowWindowAsync(this));
+    }
+
+    private async void ModelessButton_Click(object sender, RoutedEventArgs args)
+    {
+        var preview = this.CreateWindowDialog().ShowWindowAsync(this, DialogWindowMode.Modeless);
+        await this.TrackPreviewAsync(this.ModelessButton, preview);
+    }
+
+    private async Task TrackPreviewAsync(Button button, Task<ContentDialogResult> preview)
+    {
+        // A modeless preview keeps its labels while the builder is edited.
+        var primary = Label(this.PrimaryLabel);
+        var secondary = Label(this.SecondaryLabel);
         var modeless = button == this.ModelessButton;
         var result = string.Empty;
         if (modeless)
@@ -197,10 +256,15 @@ public sealed partial class DialogBuilderExample : Page
         try
         {
             this.ShowResult(modeless ? string.Empty : $"{button.Content} is open.");
-            var choice = await this.ShowAsync(button);
+            var choice = (await preview) switch
+            {
+                ContentDialogResult.Primary => primary,
+                ContentDialogResult.Secondary => secondary,
+                _ => null
+            };
             result = choice is null ? $"{button.Content} dismissed." : $"{button.Content} closed. You chose {choice}.";
         }
-        catch (InvalidOperationException error)
+        catch (Exception error) when (error is InvalidOperationException or Win32Exception)
         {
             result = error.Message;
         }
@@ -221,219 +285,112 @@ public sealed partial class DialogBuilderExample : Page
             string.IsNullOrWhiteSpace(field.Text) ? field.PlaceholderText : field.Text.Trim();
     }
 
-    private async Task<string?> ShowAsync(Button button)
+    private ContentDialogButton SelectedDefaultButton => this.DefaultButtonPicker.SelectedIndex switch
     {
-        var presenter = new DialogPresenter(this);
+        0 => ContentDialogButton.Primary,
+        1 => ContentDialogButton.Secondary,
+        2 => ContentDialogButton.Close,
+        _ => ContentDialogButton.None
+    };
+
+    private (object Content, TextBox? FirstInput) CreateContent()
+    {
+        var content = this.ContentPicker.SelectedIndex;
+        switch (content)
+        {
+            case 1:
+                return (string.Empty, null);
+            case 2:
+                return (string.Join("\n\n", Enumerable.Repeat(this.MessageInput.Text, 15)), null);
+            case 3:
+                var fileName = new TextBox { Header = "File name", Text = "Quarterly report" };
+                return (ExportForm(fileName), fileName);
+            case 4 or 5:
+                var find = new FindInRegistryForm(expanded: content == 5);
+                return (find, find.FirstInput);
+            default:
+                return (this.MessageInput.Text, null);
+        }
+    }
+
+    private Dialog CreateDialog()
+    {
+        var (body, firstInput) = this.CreateContent();
         var severity = (DialogSeverity)this.SeverityPicker.SelectedIndex;
         var icon = severity == DialogSeverity.Custom ? new SymbolIconSource { Symbol = Symbol.Sync } : null;
         var severityLabel = severity == DialogSeverity.Custom ? "Sync" : null;
         var content = this.ContentPicker.SelectedIndex;
-        var firstInput = content switch
-        {
-            3 => new TextBox { Header = "File name", Text = "Quarterly report" },
-            4 or 5 => new TextBox { Header = "Find what" },
-            _ => null
-        };
-        object body = content switch
-        {
-            1 => string.Empty,
-            2 => string.Join("\n\n", Enumerable.Repeat(this.MessageInput.Text, 15)),
-            3 => ExportForm(firstInput!),
-            4 or 5 => this.FindForm(firstInput!, expanded: content == 5),
-            _ => this.MessageInput.Text
-        };
         var focus = ReferenceEquals(this.FocusPicker.SelectedItem, this.FocusInput) ? firstInput : null;
-        var focusDefault = ReferenceEquals(this.FocusPicker.SelectedItem, this.FocusDefault);
-        var primary = Label(this.PrimaryLabel);
-        var secondary = Label(this.SecondaryLabel);
-        var close = Label(this.CloseLabel);
-        var defaultButton = this.DefaultButtonPicker.SelectedIndex switch
+        var (defaultWidth, maxHeight) = content switch
         {
-            0 => ContentDialogButton.Primary,
-            1 => ContentDialogButton.Secondary,
-            2 => ContentDialogButton.Close,
-            _ => ContentDialogButton.None
+            2 or 4 or 5 => (484, 736),
+            3 => (428, 480),
+            _ => (428, 320)
         };
         var width = this.WidthPicker.SelectedIndex switch
         {
             1 => 360,
             2 => 484,
             3 => 600,
-            _ => content is 4 or 5 ? 484 : 428
+            _ => content is 0 or 1 ? double.NaN : defaultWidth
         };
-        var autoWidth = firstInput is null && this.WidthPicker.SelectedIndex == 0;
 
-        string? SelectedAction(ContentDialogResult result)
-        {
-            return result switch
-            {
-                ContentDialogResult.Primary => primary,
-                ContentDialogResult.Secondary => secondary,
-                _ => null
-            };
-        }
-
-        var stretch = this.RightAlignButtons.IsChecked != true;
-        var padding = this.CompactButtonPadding.IsChecked == true ? new Thickness(24, 12, 24, 12) : new Thickness(24);
-        if (button == this.NativeButton)
-        {
-            var dialog = new Dialog(this.TitleInput.Text, body, primary, close, defaultButton)
-            {
-                SecondaryButtonText = secondary,
-                Severity = severity,
-                SeverityLabel = severityLabel,
-                HeaderIconSource = icon,
-                InitialFocusElement = focus,
-                SelectAllOnOpen = focus is not null,
-                ShowDismissButton = this.ShowDismiss.IsChecked == true,
-                StretchButtons = stretch,
-                FooterPadding = padding
-            };
-            dialog.HelpButtonCommand = this.CreateHelpCommand(dialog);
-            return SelectedAction(await this.ShowNativeAsync(presenter, dialog, width, autoWidth, focusDefault));
-        }
-
-        var height = content switch { 3 => 480, 4 or 5 => 736, _ => 320 };
-        var layout = new DialogLayout
+        var dialog = new Dialog
         {
             Title = this.TitleInput.Text,
             Subject = this.SubjectInput.Text.Trim(),
+            Subtitle = this.SubtitleInput.Text.Trim(),
             Content = body,
-            PreferredWidth = autoWidth ? double.NaN : width,
-            AutoSizeWindowWidth = autoWidth,
+            DialogWidth = width,
+            MaxDialogWidth = double.IsNaN(width) ? defaultWidth : double.PositiveInfinity,
+            MaxDialogHeight = maxHeight,
             InitialFocusElement = focus,
             SelectAllOnOpen = focus is not null,
             Severity = severity,
             SeverityLabel = severityLabel,
             HeaderIconSource = icon,
-            PrimaryButtonText = primary,
-            SecondaryButtonText = secondary,
-            CloseButtonText = close,
-            DefaultButton = defaultButton,
+            PrimaryButtonText = Label(this.PrimaryLabel),
+            SecondaryButtonText = Label(this.SecondaryLabel),
+            CloseButtonText = Label(this.CloseLabel),
+            DefaultButton = this.SelectedDefaultButton,
             ShowDismissButton = this.ShowDismiss.IsChecked == true,
-            StretchButtons = stretch,
-            FooterPadding = padding
+            StretchButtons = this.RightAlignButtons.IsChecked != true,
+            FooterPadding = this.CompactButtonPadding.IsChecked == true ? new Thickness(24, 12, 24, 12) : new Thickness(24)
         };
-        if (focusDefault)
+        if (ReferenceEquals(this.FocusPicker.SelectedItem, this.FocusDefault))
         {
-            layout.Loaded += SetInitialButton;
+            dialog.Opened += SetInitialButton;
         }
 
-        layout.HelpButtonCommand = this.CreateHelpCommand(layout);
-        if (button == this.InAppButton)
-        {
-            return SelectedAction(await presenter.ShowAsync(layout, width));
-        }
+        dialog.HelpButtonCommand = this.CreateHelpCommand(dialog);
+        return dialog;
+    }
 
-        layout.WindowTitle = this.WindowTitle;
+    private Dialog CreateWindowDialog()
+    {
+        var dialog = this.CreateDialog();
+        dialog.WindowTitle = this.WindowTitle;
         if (this.ShowAppIcon.IsChecked == true)
         {
-            layout.WindowIconSource = new BitmapIconSource
+            dialog.WindowIconSource = new BitmapIconSource
             {
                 UriSource = new Uri("ms-appx:///Assets/Square44x44Logo.png"), ShowAsMonochrome = false
             };
         }
 
-        layout.AutoSizeWindowHeight = this.AutoHeight.IsChecked == true;
-        layout.ShowSmokeOverlay = this.DimOwner.IsChecked == true;
-        var mode = button == this.ModalButton ? DialogWindowMode.Modal : DialogWindowMode.Modeless;
-        return SelectedAction(await presenter.ShowWindowAsync(layout, new Size(width, height), mode));
+        dialog.DialogHeight = this.AutoHeight.IsChecked == true ? double.NaN : dialog.MaxDialogHeight;
+        dialog.ShowSmokeOverlay = this.DimOwner.IsChecked == true;
+        return dialog;
     }
 
     [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     [DynamicWindowsRuntimeCast(typeof(Button))]
-    private static void SetInitialButton(object sender, RoutedEventArgs args)
+    private static void SetInitialButton(ContentDialog sender, ContentDialogOpenedEventArgs args)
     {
-        var layout = (DialogLayout)sender;
-        if (VisualTreeHelper.GetChild(layout, 0) is FrameworkElement root)
+        if (VisualTreeHelper.GetChildrenCount(sender) > 0 && VisualTreeHelper.GetChild(sender, 0) is FrameworkElement root
+            && root.FindName($"{sender.DefaultButton}Button") is Button action)
         {
-            layout.InitialFocusElement = root.FindName($"PART_{layout.DefaultButton}Button") as Button;
-        }
-    }
-
-    [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
-    [DynamicWindowsRuntimeCast(typeof(Button))]
-    private async Task<ContentDialogResult> ShowNativeAsync(
-        DialogPresenter presenter,
-        Dialog dialog,
-        double width,
-        bool autoWidth,
-        bool focusDefault)
-    {
-        var root = this.XamlRoot;
-        var body = (FrameworkElement)dialog.Content;
-        dialog.Resources["ContentDialogMaxWidth"] = width + 2;
-        dialog.Resources["ContentDialogMinWidth"] = 0d;
-        dialog.MaxBodyWidth = width - 48;
-
-        void SizeBody(XamlRoot sender, XamlRootChangedEventArgs? args)
-        {
-            // Reserve the same owner margin and horizontal padding as the in-app layout.
-            body.MinWidth = Math.Max(0, Math.Min(autoWidth ? 320 : width, sender.Size.Width - 32) - 48);
-        }
-
-        var focusPending = focusDefault && dialog.DefaultButton != ContentDialogButton.None;
-        if (focusPending)
-        {
-            dialog.Opened += OnOpened;
-            dialog.Closed += OnClosed;
-        }
-
-        void OnOpened(ContentDialog sender, ContentDialogOpenedEventArgs args)
-        {
-            // The body can finish loading after the native dialog opens.
-            body.Loaded += OnBodyLoaded;
-            if (body.IsLoaded)
-            {
-                QueueFocus();
-            }
-        }
-
-        void OnBodyLoaded(object sender, RoutedEventArgs args)
-        {
-            QueueFocus();
-        }
-
-        void QueueFocus()
-        {
-            dialog.DispatcherQueue.TryEnqueue(
-                DispatcherQueuePriority.Low, () =>
-                {
-                    if (focusPending
-                        && body.IsLoaded
-                        && body.XamlRoot == dialog.XamlRoot
-                        && VisualTreeHelper.GetParent(body) is FrameworkElement host
-                        && host.FindName($"{dialog.DefaultButton}Button") is Button action)
-                    {
-                        StopWaiting();
-                        action.Focus(FocusState.Programmatic);
-                    }
-                });
-        }
-
-        void OnClosed(ContentDialog sender, ContentDialogClosedEventArgs args)
-        {
-            StopWaiting();
-        }
-
-        void StopWaiting()
-        {
-            focusPending = false;
-            body.Loaded -= OnBodyLoaded;
-            dialog.Opened -= OnOpened;
-            dialog.Closed -= OnClosed;
-        }
-
-        SizeBody(root, null);
-        root.Changed += SizeBody;
-        try
-        {
-            return await presenter.ShowAsync(dialog);
-        }
-        finally
-        {
-            StopWaiting();
-            root.Changed -= SizeBody;
+            action.Focus(FocusState.Programmatic);
         }
     }
 
@@ -455,11 +412,6 @@ public sealed partial class DialogBuilderExample : Page
         return help;
     }
 
-    private static ComboBox Picker(string header, params string[] choices)
-    {
-        return new() { Header = header, ItemsSource = choices, SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
-    }
-
     private static StackPanel ExportForm(TextBox name)
     {
         return new()
@@ -467,57 +419,14 @@ public sealed partial class DialogBuilderExample : Page
             Spacing = 8,
             Children =
             {
-                name, Picker("File format", "PDF document", "Excel workbook"), new CheckBox { Content = "Include report notes" }
-            }
-        };
-    }
-
-    private StackPanel FindForm(TextBox query, bool expanded)
-    {
-        return new()
-        {
-            Spacing = 12,
-            Children =
-            {
-                query,
-                Picker("Search in", "Current key and subkeys", "All hives on this computer"),
-                Row(
-                    new CheckBox { Content = "Key names", IsChecked = true },
-                    new CheckBox { Content = "Value names", IsChecked = true }),
-                Row(new CheckBox { Content = "Value data", IsChecked = true }, new CheckBox { Content = "Match case" }),
-                new Expander
+                name,
+                new ComboBox
                 {
-                    Header = "More filters",
-                    IsExpanded = expanded,
-                    HorizontalAlignment = HorizontalAlignment.Stretch,
-                    HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                    Content = new StackPanel
-                    {
-                        Spacing = 8,
-                        Children =
-                        {
-                            new TextBox { Header = "Value types", PlaceholderText = "REG_SZ, REG_DWORD" },
-                            this.FilterFields()
-                        }
-                    }
-                }
+                    Header = "File format", ItemsSource = new[] { "PDF document", "Excel workbook" },
+                    SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch
+                },
+                new CheckBox { Content = "Include report notes" }
             }
-        };
-    }
-
-    private Grid FilterFields()
-    {
-        var row = Row(Picker("My activity", "Any activity", "Edited"), Picker("Last modified", "Any time", "Last hour"));
-        row.SizeChanged += this.Fields_SizeChanged;
-        return row;
-    }
-
-    private static Grid Row(FrameworkElement first, FrameworkElement second)
-    {
-        Grid.SetColumn(second, 1);
-        return new Grid
-        {
-            ColumnDefinitions = { new ColumnDefinition(), new ColumnDefinition() }, ColumnSpacing = 12, Children = { first, second }
         };
     }
 }

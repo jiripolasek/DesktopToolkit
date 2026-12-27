@@ -58,6 +58,9 @@
   <data name="SourceLanguage" xml:space="preserve">
     <value>Jazyk zdrojového kódu</value>
   </data>
+  <data name="ShowAllTabs" xml:space="preserve">
+    <value>Zobrazit všechny karty</value>
+  </data>
   <data name="CopySource" xml:space="preserve">
     <value>Kopírovat zdrojový kód</value>
   </data>

@@ -327,29 +327,35 @@
   <data name="DialogBuilderExampleDescription" xml:space="preserve">
     <value>Wählen Sie Inhalt, Schweregrad und Schaltflächen aus. Vergleichen Sie denselben Dialog in der App und in modalen oder nicht modalen Fenstern.</value>
   </data>
-  <data name="DialogLayoutExampleTitle" xml:space="preserve">
-    <value>Gemeinsames Dialoglayout</value>
+  <data name="DialogRenameExampleTitle" xml:space="preserve">
+    <value>Bericht umbenennen</value>
   </data>
-  <data name="DialogLayoutExampleDescription" xml:space="preserve">
-    <value>Löschen Sie den Dateinamen und wählen Sie „Export“, um die direkte Eingabeprüfung in der Galerie oder in einem modalen Fenster zu testen.</value>
+  <data name="DialogRenameExampleDescription" xml:space="preserve">
+    <value>Definieren Sie einen Dialog in XAML und öffnen Sie ihn in der App oder in einem modalen Fenster.</value>
   </data>
   <data name="DialogSubjectExampleTitle" xml:space="preserve">
-    <value>Titel und Betreff</value>
+    <value>Titel, Betreff und Untertitel</value>
   </data>
   <data name="DialogSubjectExampleDescription" xml:space="preserve">
-    <value>Öffnen Sie den Dialog. Neben dem Titel steht der Name des Elements in normaler Schriftstärke. Leeren Sie zum Vergleich das Feld Subject und öffnen Sie den Dialog erneut.</value>
+    <value>Der Betreff steht in normaler Schriftstärke neben dem Titel, der Untertitel darunter. Leeren Sie zum Vergleich eines der Felder und öffnen Sie den Dialog erneut.</value>
   </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>In der Registrierung suchen</value>
   </data>
   <data name="DialogFindExampleDescription" xml:space="preserve">
-    <value>Öffnen Sie ein nicht modales Fenster, um die Galerie beim Anpassen der Filter weiter zu verwenden. Das Beispiel greift nie auf die Registrierung zu.</value>
+    <value>Öffnen Sie das große Suchformular in der App oder in einem eigenen Fenster. Blenden Sie die zusätzlichen Filter aus, um das Fenster zu verkleinern. Das Beispiel greift nicht auf die Registrierung zu.</value>
+  </data>
+  <data name="DialogModalWindowExampleTitle" xml:space="preserve">
+    <value>Eigenes modales Fenster</value>
+  </data>
+  <data name="DialogModalWindowExampleDescription" xml:space="preserve">
+    <value>Bearbeiten Sie mit ShowModalAsync Notizen in einem WinUI-Fenster. Die Galerie bleibt gesperrt, bis Sie den Editor schließen.</value>
   </data>
   <data name="DialogSeverityExampleTitle" xml:space="preserve">
     <value>Schweregrad und Hilfe</value>
   </data>
   <data name="DialogSeverityExampleDescription" xml:space="preserve">
-    <value>Testen Sie die Symbole für den Schweregrad und die Hilfeschaltfläche in beiden Varianten des gemeinsamen Layouts.</value>
+    <value>Vergleichen Sie die vier integrierten Schweregradsymbole mit einem eigenen Symbol. Das Fragezeichen für die Hilfe steht in der App neben der Überschrift und im separaten Fenster in der Titelleiste.</value>
   </data>
   <data name="DialogExampleTitle" xml:space="preserve">
     <value>Direkte Eingabeprüfung</value>
@@ -664,10 +670,10 @@
     <value>Zeigen Sie eine Bestätigung oder ein Formular in der App oder in einem eigenen Fenster an.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter Inhalt Bestätigung Formular modal nicht modal nichtmodal Fenster Suche Registrierung Filter Dialog-Designer Titel und Betreff</value>
+    <value>Dialog Inhalt Bestätigung Formular modal nicht modal nichtmodal Fenster Suche Registrierung Filter Dialog-Designer Titel und Betreff Untertitel ShowAsync ShowWindowAsync ShowModalAsync DialogModalWindowExample</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
-    <value>Verwenden Sie Dialog für native WinUI-Schaltflächen oder DialogLayout für einheitliche Überschriften und Befehle in beiden Umgebungen. Beide unterstützen die direkte Eingabeprüfung.</value>
+    <value>Definieren Sie Dialog einmal. Öffnen Sie ihn mit ShowAsync in der App oder mit ShowWindowAsync in einem modalen oder nicht modalen Fenster.</value>
   </data>
   <data name="InfoLabelTitle" xml:space="preserve">
     <value>QuickInfos zur Hilfe</value>

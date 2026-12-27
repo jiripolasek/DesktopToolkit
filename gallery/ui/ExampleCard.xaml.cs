@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Markup;
+using Microsoft.UI.Xaml.Media;
 using Windows.ApplicationModel.DataTransfer;
 using WinUIEditor;
 
@@ -46,6 +47,9 @@ public sealed partial class ExampleCard : UserControl
         nameof(CSharp), typeof(string), typeof(ExampleCard), new PropertyMetadata(string.Empty, OnSourceChanged));
 
     private Type? _embeddedSourceType;
+    private string[]? _sourceFiles;
+    private string? _displayedSource;
+    private bool _sourceTabsInView;
     private CodeEditorControl? _sourceEditor;
     private string? _embeddedXaml;
     private string? _embeddedCSharp;
@@ -93,9 +97,12 @@ public sealed partial class ExampleCard : UserControl
         this.InitializeComponent();
     }
 
-    public void UseEmbeddedSource(Type previewType)
+    public void UseEmbeddedSource(Type previewType) => this.UseEmbeddedSource(previewType, null);
+
+    public void UseEmbeddedSource(Type previewType, string[]? files)
     {
         this._embeddedSourceType = previewType;
+        this._sourceFiles = files is { Length: > 0 } ? files : null;
         this.UpdateSource();
     }
 
@@ -169,11 +176,29 @@ public sealed partial class ExampleCard : UserControl
             return;
         }
 
-        if (this._embeddedSourceType is { } sourceType)
+        if (this._sourceFiles is { } files)
         {
-            this._embeddedXaml = ReadEmbeddedSource(sourceType, ".xaml");
-            this._embeddedCSharp = ReadEmbeddedSource(sourceType, ".xaml.cs");
+            AutomationProperties.SetName(this.SourceLanguage, GalleryStrings.Shared.Get("SourceCode"));
+            this.SourceLanguage.Items.Clear();
+            foreach (var file in files)
+            {
+                this.SourceLanguage.Items.Add(new SelectorBarItem { Text = file });
+            }
+
+            this.SourceLanguage.SelectedItem = this.SourceLanguage.Items[0];
         }
+        else if (this._embeddedSourceType is { } sourceType)
+        {
+            this._embeddedXaml = ReadEmbeddedSource(sourceType, sourceType.Name + ".xaml");
+            this._embeddedCSharp = ReadEmbeddedSource(sourceType, sourceType.Name + ".xaml.cs");
+        }
+
+        // Bringing a tab into view also scrolls the page if this card is offscreen.
+        this.SourceTabs.EffectiveViewportChanged += (row, viewport) =>
+        {
+            var bounds = viewport.EffectiveViewport;
+            this._sourceTabsInView = bounds.Top <= 0 && bounds.Bottom >= row.ActualHeight;
+        };
 
         this._sourceEditor = new CodeEditorControl();
         AutomationProperties.SetName(this._sourceEditor, GalleryStrings.Shared.Get("SampleSource"));
@@ -181,9 +206,9 @@ public sealed partial class ExampleCard : UserControl
         this.UpdateSource();
     }
 
-    private static string? ReadEmbeddedSource(Type sourceType, string extension)
+    private static string? ReadEmbeddedSource(Type sourceType, string file)
     {
-        using var stream = sourceType.Assembly.GetManifestResourceStream($"ExampleSource.{sourceType.Name}{extension}");
+        using var stream = sourceType.Assembly.GetManifestResourceStream($"ExampleSource.{file}");
         if (stream is null)
         {
             return null;
@@ -205,19 +230,88 @@ public sealed partial class ExampleCard : UserControl
             return;
         }
 
-        this.XamlSourceItem.Visibility = this.XamlSource is null ? Visibility.Collapsed : Visibility.Visible;
-        this.CSharpSourceItem.Visibility = this.CSharpSource is null ? Visibility.Collapsed : Visibility.Visible;
-        if (this.SourceLanguage.SelectedItem is null || this.SelectedSource is null)
+        if (this._sourceFiles is null)
         {
-            this.SourceLanguage.SelectedItem = this.XamlSource is not null ? this.XamlSourceItem : this.CSharpSourceItem;
+            this.XamlSourceItem.Visibility = this.XamlSource is null ? Visibility.Collapsed : Visibility.Visible;
+            this.CSharpSourceItem.Visibility = this.CSharpSource is null ? Visibility.Collapsed : Visibility.Visible;
+            if (this.SourceLanguage.SelectedItem is null || this.SelectedSource is null)
+            {
+                this.SourceLanguage.SelectedItem = this.XamlSource is not null ? this.XamlSourceItem : this.CSharpSourceItem;
+            }
         }
 
         this.DisplaySource();
     }
 
+    private void OnSourceTabsSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        // Compare with the whole row so the overflow button never keeps itself visible.
+        this.SourceOverflow.Visibility = this.SourceLanguage.ActualWidth > this.SourceTabs.ActualWidth
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+    }
+
+    private void OnSourceMenuOpening(object sender, object args)
+    {
+        this.SourceMenu.Items.Clear();
+        foreach (var tab in this.SourceLanguage.Items)
+        {
+            if (tab.Visibility != Visibility.Visible)
+            {
+                continue;
+            }
+
+            var item = new ToggleMenuFlyoutItem { Text = tab.Text, IsChecked = tab == this.SourceLanguage.SelectedItem };
+            item.Click += (_, _) =>
+            {
+                if (tab == this.SourceLanguage.SelectedItem)
+                {
+                    this.RevealSourceTab();
+                }
+                else
+                {
+                    this.SourceLanguage.SelectedItem = tab;
+                }
+            };
+            this.SourceMenu.Items.Add(item);
+        }
+    }
+
     private void OnSourceLanguageChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
     {
         this.DisplaySource();
+        this.RevealSourceTab();
+    }
+
+    private void OnSourceScrollSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        if (this._sourceTabsInView && args.NewSize.Width < args.PreviousSize.Width)
+        {
+            this.RevealSourceTab();
+        }
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(ItemsView))]
+    private void RevealSourceTab()
+    {
+        var tabs = this.SourceLanguage;
+        if (tabs.SelectedItem is not { } tab || this.SourceScroll.ScrollableWidth <= 0)
+        {
+            return;
+        }
+
+        // SelectorBar can virtualize an offscreen tab. Bring it into view by index.
+        if (VisualTreeHelper.GetChildrenCount(tabs) > 0
+            && VisualTreeHelper.GetChild(tabs, 0) is FrameworkElement root
+            && root.FindName("PART_ItemsView") is ItemsView view)
+        {
+            view.StartBringItemIntoView(tabs.Items.IndexOf(tab), new BringIntoViewOptions { AnimationDesired = false });
+        }
+        else
+        {
+            tab.StartBringIntoView();
+        }
     }
 
     private void DisplaySource()
@@ -228,8 +322,16 @@ public sealed partial class ExampleCard : UserControl
         }
 
         var source = this.SelectedSource;
+        var isCSharp = this.IsCSharpSelected;
+        if (this._sourceFiles is not null && this.SourceLanguage.SelectedItem is { Text: var file } && this._embeddedSourceType is { } sourceType)
+        {
+            source = ReadEmbeddedSource(sourceType, file);
+            isCSharp = file.EndsWith(".cs", StringComparison.Ordinal);
+        }
+
+        this._displayedSource = source;
         var editor = this._sourceEditor.Editor;
-        this._sourceEditor.HighlightingLanguage = source is null ? string.Empty : this.IsCSharpSelected ? "csharp" : "xml";
+        this._sourceEditor.HighlightingLanguage = source is null ? string.Empty : isCSharp ? "csharp" : "xml";
         editor.ReadOnly = false;
         editor.SetText(source ?? GalleryStrings.Shared.Get("SourceUnavailable"));
         editor.EmptyUndoBuffer();
@@ -243,7 +345,7 @@ public sealed partial class ExampleCard : UserControl
 
     private void OnCopySource(object sender, RoutedEventArgs args)
     {
-        if (this.SelectedSource is { } source)
+        if (this._displayedSource is { } source)
         {
             CopyText(source, this.CopySource);
         }

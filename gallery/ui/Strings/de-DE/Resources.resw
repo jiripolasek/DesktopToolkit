@@ -58,6 +58,9 @@
   <data name="SourceLanguage" xml:space="preserve">
     <value>Programmiersprache</value>
   </data>
+  <data name="ShowAllTabs" xml:space="preserve">
+    <value>Alle Registerkarten anzeigen</value>
+  </data>
   <data name="CopySource" xml:space="preserve">
     <value>Quellcode kopieren</value>
   </data>

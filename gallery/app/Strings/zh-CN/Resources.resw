@@ -327,29 +327,35 @@
   <data name="DialogBuilderExampleDescription" xml:space="preserve">
     <value>选择内容、严重性和按钮，然后比较同一对话框在应用内、模态窗口和非模态窗口中的显示效果。</value>
   </data>
-  <data name="DialogLayoutExampleTitle" xml:space="preserve">
-    <value>共享对话框布局</value>
+  <data name="DialogRenameExampleTitle" xml:space="preserve">
+    <value>重命名报表</value>
   </data>
-  <data name="DialogLayoutExampleDescription" xml:space="preserve">
-    <value>清空文件名并选择“Export”，在组件库或模式窗口中体验内联验证。</value>
+  <data name="DialogRenameExampleDescription" xml:space="preserve">
+    <value>在 XAML 中定义对话框，然后在应用内或模态窗口中打开它。</value>
   </data>
   <data name="DialogSubjectExampleTitle" xml:space="preserve">
-    <value>标题和主题</value>
+    <value>标题、主题和副标题</value>
   </data>
   <data name="DialogSubjectExampleDescription" xml:space="preserve">
-    <value>打开对话框，查看标题旁以常规字重显示的项目名称。清空 Subject 字段后重新打开对话框，比较两者的区别。</value>
+    <value>主题以常规字重显示在标题旁，副标题显示在标题下方。清空其中一个字段后重新打开对话框，比较显示效果。</value>
   </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>在注册表中查找</value>
   </data>
   <data name="DialogFindExampleDescription" xml:space="preserve">
-    <value>打开非模式窗口，即可在调整筛选条件时继续使用组件库。此示例不会访问注册表。</value>
+    <value>在应用内或单独的窗口中打开大型搜索表单。折叠更多筛选器，观察窗口如何缩小。此示例不会访问注册表。</value>
+  </data>
+  <data name="DialogModalWindowExampleTitle" xml:space="preserve">
+    <value>自定义模态窗口</value>
+  </data>
+  <data name="DialogModalWindowExampleDescription" xml:space="preserve">
+    <value>使用 ShowModalAsync 在 WinUI 窗口中编辑备注。关闭编辑器之前，无法操作库窗口。</value>
   </data>
   <data name="DialogSeverityExampleTitle" xml:space="preserve">
     <value>严重性和帮助</value>
   </data>
   <data name="DialogSeverityExampleDescription" xml:space="preserve">
-    <value>在共享布局的两种显示方式中试用严重性图标和帮助按钮。</value>
+    <value>将四种内置严重性图标与自定义图标进行比较。帮助问号在应用内显示在标题旁，在单独的窗口中显示在标题栏上。</value>
   </data>
   <data name="DialogExampleTitle" xml:space="preserve">
     <value>内联验证</value>
@@ -664,10 +670,10 @@
     <value>在应用内或单独的窗口中显示确认提示或表单。</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter 内容 确认 表单 模式 非模式 模态 非模态 窗口 查找 注册表 筛选 对话框生成器 标题和主题</value>
+    <value>Dialog 内容 确认 表单 模式 非模式 模态 非模态 窗口 查找 注册表 筛选 对话框生成器 标题和主题 副标题 ShowAsync ShowWindowAsync ShowModalAsync DialogModalWindowExample</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
-    <value>使用 Dialog 可显示原生 WinUI 按钮，使用 DialogLayout 可让两种宿主显示相同的标题和命令。两者都支持内联验证。</value>
+    <value>只需定义一次 Dialog。使用 ShowAsync 在应用内打开对话框，或使用 ShowWindowAsync 在模态或非模态窗口中打开对话框。</value>
   </data>
   <data name="InfoLabelTitle" xml:space="preserve">
     <value>帮助工具提示</value>

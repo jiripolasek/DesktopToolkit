@@ -11,7 +11,7 @@ The bundle brings in Breadcrumbs Bar, ColumnListView, Date and Time Controls, Di
 - `JPSoftworks.DesktopToolkit.Controls`
     - `ColumnListView` displays virtualized rows with configurable columns and inline editing.
     - `CalendarDateRangePicker` for choosing dates and `InfoLabel` for field-level help.
-    - `Dialog` and `DialogLayout` for native prompts and owned windows.
+    - `Dialog` for in-app prompts, forms and owned modal or modeless windows.
     - `KeyVisual`, `ShortcutPresenter`, and `ShortcutEditor` for keyboard shortcuts.
     - `SearchableMenuFlyout`, `SearchableItemsFlyout`, and `SearchableDropDown` for filtering commands and choices.
     - `PropertyGrid` inspects a `SelectedObject` or a multi-object selection. Import `JPSoftworks.DesktopToolkit.PropertyEditing` and mark a partial model with `[GeneratePropertySheet]` to generate its descriptors at compile time. The bundle includes the generator and supports Native AOT. [Property Grid setup and example](https://desktoptoolkit.jiripolasek.com/components/property-grid/#inspect-a-selected-object)

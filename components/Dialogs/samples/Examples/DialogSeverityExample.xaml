@@ -2,65 +2,72 @@
     x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.DialogSeverityExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <StackPanel x:Name="SampleLayout" Spacing="12">
+    <StackPanel Spacing="12">
         <Grid
             HorizontalAlignment="Left"
             ColumnDefinitions="*,*"
-            ColumnSpacing="8">
+            ColumnSpacing="8"
+            RowDefinitions="Auto,Auto"
+            RowSpacing="12">
+            <ComboBox
+                x:Name="SeverityExamples"
+                Grid.ColumnSpan="2"
+                HorizontalAlignment="Stretch"
+                Header="Severity"
+                SelectedIndex="1">
+                <ComboBoxItem AutomationProperties.Name="Information">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon FontSize="16" Foreground="{ThemeResource SystemFillColorAttentionBrush}" Glyph="&#xE946;" />
+                        <TextBlock Text="Information" />
+                    </StackPanel>
+                </ComboBoxItem>
+                <ComboBoxItem AutomationProperties.Name="Warning">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon FontSize="16" Foreground="{ThemeResource SystemFillColorCautionBrush}" Glyph="&#xE7BA;" />
+                        <TextBlock Text="Warning" />
+                    </StackPanel>
+                </ComboBoxItem>
+                <ComboBoxItem AutomationProperties.Name="Error">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon FontSize="16" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Glyph="&#xEA39;" />
+                        <TextBlock Text="Error" />
+                    </StackPanel>
+                </ComboBoxItem>
+                <ComboBoxItem AutomationProperties.Name="Success">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon FontSize="16" Foreground="{ThemeResource SystemFillColorSuccessBrush}" Glyph="&#xE930;" />
+                        <TextBlock Text="Success" />
+                    </StackPanel>
+                </ComboBoxItem>
+                <ComboBoxItem AutomationProperties.Name="Custom">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon FontSize="16" Glyph="&#xE895;" />
+                        <TextBlock Text="Custom" />
+                    </StackPanel>
+                </ComboBoxItem>
+            </ComboBox>
             <Button
+                Grid.Row="1"
                 HorizontalAlignment="Stretch"
                 AutomationProperties.AutomationId="ShowSeverityDialogButton"
                 AutomationProperties.Name="In-app dialog, severity and help"
                 Click="ShowInApp_Click">
-                <TextBlock
-                    Text="In-app dialog"
-                    TextAlignment="Center"
-                    TextWrapping="Wrap" />
+                <TextBlock Text="In-app dialog" TextAlignment="Center" TextWrapping="Wrap" />
             </Button>
             <Button
+                Grid.Row="1"
                 Grid.Column="1"
                 HorizontalAlignment="Stretch"
                 AutomationProperties.AutomationId="ShowWindowedSeverityDialogButton"
                 AutomationProperties.Name="Modal window, severity and help"
                 Click="ShowWindow_Click">
-                <TextBlock
-                    Text="Modal window"
-                    TextAlignment="Center"
-                    TextWrapping="Wrap" />
+                <TextBlock Text="Modal window" TextAlignment="Center" TextWrapping="Wrap" />
             </Button>
         </Grid>
         <TextBlock
             x:Name="ResultText"
             AutomationProperties.AutomationId="DialogSeverityExampleResult"
             AutomationProperties.LiveSetting="Polite"
-            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
             TextWrapping="Wrap" />
-        <StackPanel x:Name="SampleOptions">
-            <ComboBox
-                x:Name="SeverityPicker"
-                Margin="0,0,0,8"
-                HorizontalAlignment="Stretch"
-                Header="Severity"
-                SelectedIndex="1">
-                <x:String>Informational</x:String>
-                <x:String>Warning</x:String>
-                <x:String>Error</x:String>
-                <x:String>Success</x:String>
-                <x:String>Custom</x:String>
-            </ComboBox>
-            <CheckBox
-                x:Name="RightAlignButtons"
-                AutomationProperties.AutomationId="SeverityRightAlignButtonsCheckBox"
-                Content="Right-align buttons" />
-            <CheckBox
-                x:Name="CompactButtonPadding"
-                AutomationProperties.AutomationId="SeverityCompactButtonPaddingCheckBox"
-                Content="Compact button padding"
-                ToolTipService.ToolTip="Use 12 DIPs above and below the buttons and keep 24 DIPs at the sides." />
-            <CheckBox
-                x:Name="ShowAppIcon"
-                AutomationProperties.AutomationId="SeverityShowAppIconCheckBox"
-                Content="Show app icon in caption" />
-        </StackPanel>
     </StackPanel>
 </Page>

@@ -58,6 +58,9 @@
   <data name="SourceLanguage" xml:space="preserve">
     <value>Lenguaje del código fuente</value>
   </data>
+  <data name="ShowAllTabs" xml:space="preserve">
+    <value>Mostrar todas las pestañas</value>
+  </data>
   <data name="CopySource" xml:space="preserve">
     <value>Copiar código fuente</value>
   </data>

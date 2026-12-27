@@ -12,6 +12,12 @@ Those pages use the shared controls, and the main Gallery also uses them directl
 The separate project prevents a circular reference. The Gallery already references `Charts.Samples`, so putting
 the shared controls in the Gallery app would require `Charts.Samples` to reference the Gallery in return.
 
+For a sample with several XAML files, list the filenames and their code-behind files in the
+`SourceFiles` argument of `GalleryExample`. Embed each file as `ExampleSource.<filename>`.
+Each file gets a tab with its filename. The card opens the first tab and copies the selected file.
+When the tabs overflow, scroll horizontally or use **Show all tabs** beside **Copy** to select a file.
+Examples with a single XAML and C# pair keep their language tabs.
+
 ## Sample page headers
 
 Use [GalleryPageLayout](GalleryPageLayout.xaml) as the root of each sample page, as in

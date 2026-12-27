@@ -21,29 +21,34 @@ internal sealed partial class DialogWindowHeight : IDisposable
     private readonly RowDefinition _row;
     private readonly Border _body;
     private readonly XamlRoot _root;
+    private readonly double _minimum;
     private readonly double _maximum;
     private readonly double _caption;
     private double _scale;
     private int _expectedHeight;
-    private bool _initial = true;
+    private AppWindow? _initialOwner;
     private bool _inMoveSize;
     private bool _queued;
     private bool _stopped;
 
     internal DialogWindowHeight(
         AppWindow window,
+        AppWindow owner,
         RowDefinition row,
         Border body,
+        double minimum,
         double maximum,
         double caption,
         Func<AppWindow, RectInt32>? getWorkArea = null)
     {
         this._window = window;
+        this._initialOwner = owner;
         this._dispatcher = body.DispatcherQueue;
         this._getWorkArea = getWorkArea ?? GetWorkArea;
         this._row = row;
         this._body = body;
         this._root = body.XamlRoot;
+        this._minimum = minimum;
         this._maximum = maximum;
         this._caption = caption;
         this._displays.Updated += this.OnDisplayUpdated;
@@ -73,6 +78,7 @@ internal sealed partial class DialogWindowHeight : IDisposable
         this._root.Changed -= this.OnRootChanged;
         this._body.SizeChanged -= this.OnBodySizeChanged;
         this._row.ClearValue(RowDefinition.HeightProperty);
+        this._body.ClearValue(FrameworkElement.MinHeightProperty);
         this._body.ClearValue(FrameworkElement.MaxHeightProperty);
     }
 
@@ -94,13 +100,14 @@ internal sealed partial class DialogWindowHeight : IDisposable
 
     private bool UpdateBodyLimit(int workHeight, int frame)
     {
-        var limit = Math.Min(this._maximum, workHeight / this._scale);
-        var height = Math.Max(0, limit - this._caption - frame / this._scale);
+        var available = (workHeight - frame) / this._scale - this._caption;
+        var height = Math.Clamp(available, 0, this._maximum);
         if (this._body.MaxHeight == height)
         {
             return false;
         }
 
+        this._body.MinHeight = Math.Min(this._minimum, height);
         this._body.MaxHeight = height;
         return true;
     }
@@ -180,7 +187,7 @@ internal sealed partial class DialogWindowHeight : IDisposable
         // A monitor change can alter the work area without changing the scale.
         var work = this._getWorkArea(this._window);
         var frame = size.Height - this._window.ClientSize.Height;
-        if (this.UpdateBodyLimit(work.Height, frame) || this._initial)
+        if (this.UpdateBodyLimit(work.Height, frame) || this._initialOwner is not null)
         {
             this._body.UpdateLayout();
         }
@@ -190,17 +197,23 @@ internal sealed partial class DialogWindowHeight : IDisposable
             return false;
         }
 
-        var maximum = (int)Math.Clamp(Math.Ceiling(this._maximum * this._scale), 1, work.Height);
-        var height = Math.Min(maximum, frame + (int)Math.Ceiling((this._body.ActualHeight + this._caption) * this._scale));
-        var offset = this._initial ? (size.Height - height) / 2 : 0;
-        this._initial = false;
-        if (height == size.Height)
+        var height = Math.Min(work.Height, frame + (int)Math.Ceiling((this._body.ActualHeight + this._caption) * this._scale));
+        // Center the first fit on the owner without carrying over rounding from the estimate.
+        var owner = this._initialOwner;
+        this._initialOwner = null;
+        if (owner is null && height == size.Height)
         {
             return false;
         }
 
         var position = this._window.Position;
-        var y = Math.Clamp(position.Y + offset, work.Y, work.Y + work.Height - height);
+        var top = owner is null ? position.Y : owner.Position.Y + (owner.Size.Height - height) / 2;
+        var y = Math.Clamp(top, work.Y, work.Y + work.Height - height);
+        if (height == size.Height && y == position.Y)
+        {
+            return false;
+        }
+
         this._expectedHeight = height;
         this._window.MoveAndResize(new RectInt32(position.X, y, size.Width, height));
         return true;

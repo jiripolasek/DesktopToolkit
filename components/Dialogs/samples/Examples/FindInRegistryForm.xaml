@@ -1,0 +1,78 @@
+<UserControl
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Samples.FindInRegistryForm"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12">
+        <TextBox
+            x:Name="QueryInput"
+            AutomationProperties.AutomationId="DialogFindQuery"
+            Header="Find what"
+            PlaceholderText="Leave blank to search by filters alone" />
+        <ComboBox
+            x:Name="ScopePicker"
+            HorizontalAlignment="Stretch"
+            Header="Search in"
+            SelectedIndex="0">
+            <x:String>Current key and subkeys</x:String>
+            <x:String>All hives on this computer</x:String>
+        </ComboBox>
+
+        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+        <StackPanel>
+            <TextBlock
+                AutomationProperties.HeadingLevel="Level2"
+                FontWeight="SemiBold"
+                Text="Search options" />
+            <Grid
+                ColumnDefinitions="*,*"
+                ColumnSpacing="12"
+                RowDefinitions="Auto,Auto,Auto">
+                <CheckBox Content="Key names" IsChecked="True" />
+                <CheckBox Grid.Column="1" Content="Value names" IsChecked="True" />
+                <CheckBox Grid.Row="1" Content="Value data" IsChecked="True" />
+                <CheckBox Grid.Row="1" Grid.Column="1" Content="Notes" />
+                <CheckBox Grid.Row="2" Content="Whole string" />
+                <CheckBox Grid.Row="2" Grid.Column="1" Content="Match case" />
+            </Grid>
+        </StackPanel>
+
+        <Expander
+            x:Name="MoreFilters"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Stretch"
+            Header="More filters">
+            <StackPanel Spacing="12">
+                <TextBox Header="Value types (blank for all)" PlaceholderText="REG_SZ, REG_DWORD, 99" />
+                <Grid
+                    x:Name="Filters"
+                    ColumnDefinitions="*,*"
+                    ColumnSpacing="12"
+                    RowDefinitions="Auto,Auto"
+                    SizeChanged="Filters_SizeChanged">
+                    <ComboBox
+                        x:Name="ActivityPicker"
+                        HorizontalAlignment="Stretch"
+                        Header="My activity"
+                        SelectedIndex="0">
+                        <x:String>Any</x:String>
+                        <x:String>Edited</x:String>
+                        <x:String>Inspected</x:String>
+                        <x:String>Edited or inspected</x:String>
+                    </ComboBox>
+                    <ComboBox
+                        x:Name="ModifiedPicker"
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        Header="Last modified"
+                        SelectedIndex="0">
+                        <x:String>Any time</x:String>
+                        <x:String>Last hour</x:String>
+                        <x:String>Last 24 hours</x:String>
+                        <x:String>Last 7 days</x:String>
+                        <x:String>Last 30 days</x:String>
+                    </ComboBox>
+                </Grid>
+            </StackPanel>
+        </Expander>
+    </StackPanel>
+</UserControl>

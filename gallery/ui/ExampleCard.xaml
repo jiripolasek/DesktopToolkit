@@ -116,13 +116,47 @@
                 Visibility="Collapsed">
                 <StackPanel Spacing="4">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <SelectorBar
-                            x:Name="SourceLanguage"
-                            AutomationProperties.Name="{x:Bind local:GalleryStrings.Shared.Get('SourceLanguage'), Mode=OneTime}"
-                            SelectionChanged="OnSourceLanguageChanged">
-                            <SelectorBarItem x:Name="XamlSourceItem" Text="XAML" />
-                            <SelectorBarItem x:Name="CSharpSourceItem" Text="C#" />
-                        </SelectorBar>
+                        <Grid
+                            x:Name="SourceTabs"
+                            ColumnDefinitions="*,Auto"
+                            SizeChanged="OnSourceTabsSizeChanged">
+                            <ScrollViewer
+                                x:Name="SourceScroll"
+                                HorizontalScrollBarVisibility="Hidden"
+                                HorizontalScrollMode="Enabled"
+                                IsTabStop="False"
+                                SizeChanged="OnSourceScrollSizeChanged"
+                                VerticalScrollBarVisibility="Disabled"
+                                VerticalScrollMode="Disabled">
+                                <SelectorBar
+                                    x:Name="SourceLanguage"
+                                    AutomationProperties.Name="{x:Bind local:GalleryStrings.Shared.Get('SourceLanguage'), Mode=OneTime}"
+                                    SelectionChanged="OnSourceLanguageChanged"
+                                    SizeChanged="OnSourceTabsSizeChanged">
+                                    <SelectorBarItem x:Name="XamlSourceItem" Text="XAML" />
+                                    <SelectorBarItem x:Name="CSharpSourceItem" Text="C#" />
+                                </SelectorBar>
+                            </ScrollViewer>
+                            <Button
+                                x:Name="SourceOverflow"
+                                Grid.Column="1"
+                                Width="32"
+                                Height="32"
+                                Padding="0"
+                                VerticalAlignment="Center"
+                                AutomationProperties.Name="{x:Bind local:GalleryStrings.Shared.Get('ShowAllTabs'), Mode=OneTime}"
+                                Style="{ThemeResource SubtleButtonStyle}"
+                                ToolTipService.ToolTip="{x:Bind local:GalleryStrings.Shared.Get('ShowAllTabs'), Mode=OneTime}"
+                                Visibility="Collapsed">
+                                <FontIcon FontSize="16" Glyph="&#xE712;" />
+                                <Button.Flyout>
+                                    <MenuFlyout
+                                        x:Name="SourceMenu"
+                                        Opening="OnSourceMenuOpening"
+                                        Placement="BottomEdgeAlignedRight" />
+                                </Button.Flyout>
+                            </Button>
+                        </Grid>
                         <Button
                             x:Name="CopySource"
                             Grid.Column="1"

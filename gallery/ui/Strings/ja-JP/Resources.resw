@@ -58,6 +58,9 @@
   <data name="SourceLanguage" xml:space="preserve">
     <value>ソース コードの言語</value>
   </data>
+  <data name="ShowAllTabs" xml:space="preserve">
+    <value>すべてのタブを表示</value>
+  </data>
   <data name="CopySource" xml:space="preserve">
     <value>ソース コードをコピー</value>
   </data>

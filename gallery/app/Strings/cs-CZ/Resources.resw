@@ -327,29 +327,35 @@
   <data name="DialogBuilderExampleDescription" xml:space="preserve">
     <value>Vyberte obsah, závažnost a tlačítka. Porovnejte stejný dialog v aplikaci, v modálním okně a v nemodálním okně.</value>
   </data>
-  <data name="DialogLayoutExampleTitle" xml:space="preserve">
-    <value>Společné rozložení dialogu</value>
+  <data name="DialogRenameExampleTitle" xml:space="preserve">
+    <value>Přejmenování sestavy</value>
   </data>
-  <data name="DialogLayoutExampleDescription" xml:space="preserve">
-    <value>Vymažte název souboru a zvolte Export. Vyzkoušejte si ověření přímo ve formuláři v galerii nebo v modálním okně.</value>
+  <data name="DialogRenameExampleDescription" xml:space="preserve">
+    <value>Definujte dialog v XAML a otevřete ho v aplikaci nebo v modálním okně.</value>
   </data>
   <data name="DialogSubjectExampleTitle" xml:space="preserve">
-    <value>Nadpis a předmět</value>
+    <value>Nadpis, předmět a podnadpis</value>
   </data>
   <data name="DialogSubjectExampleDescription" xml:space="preserve">
-    <value>Otevřete dialog. Vedle nadpisu uvidíte název položky běžným písmem. Pro srovnání vymažte obsah pole Subject a dialog znovu otevřete.</value>
+    <value>Předmět se zobrazí běžným písmem vedle nadpisu a podnadpis na řádku pod ním. Pro srovnání vymažte jedno z polí a dialog znovu otevřete.</value>
   </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>Hledání v registru</value>
   </data>
   <data name="DialogFindExampleDescription" xml:space="preserve">
-    <value>Otevřete nemodální okno a při úpravě filtrů dál používejte galerii. Ukázka k registru nepřistupuje.</value>
+    <value>Otevřete velký vyhledávací formulář v aplikaci nebo v samostatném okně. Po sbalení dalších filtrů se okno zmenší. Ukázka k registru nepřistupuje.</value>
+  </data>
+  <data name="DialogModalWindowExampleTitle" xml:space="preserve">
+    <value>Vlastní modální okno</value>
+  </data>
+  <data name="DialogModalWindowExampleDescription" xml:space="preserve">
+    <value>Pomocí ShowModalAsync otevřete editor poznámek v okně WinUI. Galerie zůstane zablokovaná, dokud editor nezavřete.</value>
   </data>
   <data name="DialogSeverityExampleTitle" xml:space="preserve">
     <value>Závažnost a nápověda</value>
   </data>
   <data name="DialogSeverityExampleDescription" xml:space="preserve">
-    <value>V obou variantách dialogu vyzkoušejte ikony závažnosti a tlačítko nápovědy.</value>
+    <value>Porovnejte čtyři vestavěné ikony závažnosti s vlastní ikonou. Otazník pro nápovědu najdete v aplikaci vedle nadpisu a v samostatném okně v záhlaví.</value>
   </data>
   <data name="DialogExampleTitle" xml:space="preserve">
     <value>Ověření ve formuláři</value>
@@ -664,10 +670,10 @@
     <value>Zobrazte potvrzení nebo formulář přímo v aplikaci nebo v samostatném okně.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>dialogové okno potvrzení formulář modální nemodální hledání registr filtry Návrhář dialogů Nadpis a předmět</value>
+    <value>dialogové okno potvrzení formulář modální nemodální hledání registr filtry Návrhář dialogů Nadpis a předmět podnadpis ShowAsync ShowWindowAsync ShowModalAsync DialogModalWindowExample</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
-    <value>Pro standardní tlačítka WinUI použijte Dialog. Pro stejné záhlaví a příkazy v obou typech oken použijte DialogLayout. Obě varianty podporují ověření přímo ve formuláři.</value>
+    <value>Dialog stačí definovat jednou. Pomocí ShowAsync ho otevřete v aplikaci, pomocí ShowWindowAsync v modálním nebo nemodálním okně.</value>
   </data>
   <data name="InfoLabelTitle" xml:space="preserve">
     <value>Kontextová nápověda</value>

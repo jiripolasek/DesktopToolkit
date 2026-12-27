@@ -11,7 +11,7 @@ $resources = 0
 $families = @{
     Charts = '(?:CartesianChart|HierarchyChart|Chart)'
     DateTime = 'CalendarDateRangePicker'
-    Dialogs = '(?:Compact|StretchedButtons)?Dialog'
+    Dialogs = '(?:Compact)?Dialog'
     HexEditor = '(?:Default|Plain)?HexEditor'
     KeyVisual = '(?:Capture|Default|Subtle|Accent|Small|Large|TextOnly)?KeyVisual'
     Markdown = '(?:Markdown|(?:Form|Workspace)MarkdownEditor)'
@@ -96,7 +96,7 @@ function Test-ResourceKey($Node, $Family, $File) {
         $issues.Add("$File resource '$key' needs the suffix '$suffix'.")
     }
     $target = $Node.GetAttribute('TargetType').Split(':')[-1]
-    if ($target -in 'DialogLayout', 'HexEditor', 'KeyVisual', 'MarkdownEditor', 'NotificationCard', 'NotificationHost' -and
+    if ($target -in 'Dialog', 'HexEditor', 'KeyVisual', 'MarkdownEditor', 'NotificationCard', 'NotificationHost' -and
         !$key.EndsWith("$target$suffix", [StringComparison]::Ordinal)) {
         $issues.Add("$File resource '$key' must put the variant before '$target$suffix'.")
     }
@@ -112,9 +112,10 @@ function Resolve-PartName([string]$Expression, $Constants) {
 # Match the repository's typed as/is lookups across partials, including HexEditor's FindPart helper.
 $declaration = '\[TemplatePart\(\s*Name\s*=\s*([^,]+),\s*Type\s*=\s*typeof\((\w+)\)\s*\)\]'
 $lookup = '\b(GetTemplateChild|FindPart)\((nameof\((?:this\.)?\w+\)|[^()]+)\)\s+(?:as|is(?:\s+not)?)\s+(\w+)'
-$nativeParts = 'Dialog.Title', 'Dialog.CommandSpace', 'ColumnListView.ScrollViewer', 'NotificationInfoBar.CloseButton'
-$alternativeParts = 'CalendarDateRangePicker.PART_StartDate', 'CalendarDateRangePicker.PART_EndDate',
-    'Dialog.PART_SeverityIconHost', 'Dialog.PART_HeaderHelpButton', 'Dialog.PART_DismissButton'
+$nativeParts = 'Dialog.Container', 'Dialog.LayoutRoot', 'Dialog.Title', 'Dialog.Content', 'Dialog.CommandSpace', 'Dialog.BackgroundElement',
+    'Dialog.ContentScrollViewer', 'Dialog.PrimaryButton', 'Dialog.SecondaryButton', 'Dialog.CloseButton', 'DialogPresenter.BackgroundElement',
+    'ColumnListView.ScrollViewer', 'NotificationInfoBar.CloseButton'
+$alternativeParts = 'CalendarDateRangePicker.PART_StartDate', 'CalendarDateRangePicker.PART_EndDate'
 
 function Get-ComponentFiles([string]$Path) {
     foreach ($item in Get-ChildItem -LiteralPath $Path) {
@@ -149,6 +150,7 @@ foreach ($component in Get-ChildItem (Join-Path $SourceRoot 'components') -Direc
             # Data templates and adapted native controls have separate namescopes.
             foreach ($match in [regex]::Matches($text, '\b(?:FindName\(|(?:Find(?:OrDefault)?|FindEditorPart<\w+>)\(\w+(?:\.\w+)?,\s*)"([\w]+)"')) {
                 $name = $match.Groups[1].Value
+                if ("$($file.BaseName).$name" -cin $nativeParts) { continue }
                 if ($name -cin 'SuggestionsList', 'SuggestionsContainer', 'DeleteButton', 'MenuFlyoutPresenterScrollViewer', 'PART_TitleText') { continue }
                 if ($name -cnotmatch '^PART_[A-Z][A-Za-z0-9]*$') { $issues.Add("$($file.Name) lookup '$name' needs a PART_ name.") }
                 [void]$nestedNames.Add($name)
@@ -215,8 +217,7 @@ foreach ($component in Get-ChildItem (Join-Path $SourceRoot 'components') -Direc
                 $issues.Add("$id is an invalid or duplicate template part.")
             }
             $type = $match.Groups[2].Value
-            if ($type -ceq 'Button' -and $control -notin 'BreadcrumbsBar', 'BreadcrumbSegment' -and
-                $id -cnotmatch '^DialogLayout\.PART_(Primary|Secondary|Close)Button$') {
+            if ($type -ceq 'Button' -and $control -notin 'BreadcrumbsBar', 'BreadcrumbSegment') {
                 $issues.Add("$id should use ButtonBase for click handling or document its Button dependency.")
             }
             $declared[$id] = $type

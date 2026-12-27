@@ -2,10 +2,8 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
-using System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Windows.Foundation;
 
 namespace JPSoftworks.DesktopToolkit.Controls.Samples;
 
@@ -16,36 +14,44 @@ public sealed partial class DialogSubjectExample : Page
         this.InitializeComponent();
     }
 
-    public FrameworkElement TakeSampleControls()
+    private async void ShowInApp_Click(object sender, RoutedEventArgs args)
     {
-        this.SampleLayout.Children.Remove(this.SubjectInput);
-        return this.SubjectInput;
+        using var request = ModalRequest.TryStart(this);
+        if (request is null)
+        {
+            return;
+        }
+
+        var dialog = this.CreateDialog();
+        this.ShowResult(dialog, await dialog.ShowAsync(this));
     }
 
-    private async void Show_Click(object sender, RoutedEventArgs args)
+    private async void ShowWindow_Click(object sender, RoutedEventArgs args)
     {
-        var layout = new DialogLayout
+        using var request = ModalRequest.TryStart(this);
+        if (request is null)
         {
-            Title = "Review",
-            Subject = this.SubjectInput.Text.Trim(),
-            Content = "Check the summary before continuing.",
-            PrimaryButtonText = "Continue",
-            WindowTitle = "Desktop Toolkit Gallery",
-            AutoSizeWindowHeight = true,
-            AutoSizeWindowWidth = true
-        };
+            return;
+        }
 
-        var presenter = new DialogPresenter(this);
-        try
+        var dialog = this.CreateDialog();
+        this.ShowResult(dialog, await dialog.ShowWindowAsync(this));
+    }
+
+    private Dialog CreateDialog()
+    {
+        return new Dialog("Review", "Have you checked the figures in this report?", "Mark reviewed")
         {
-            var result = ReferenceEquals(sender, this.WindowButton)
-                ? await presenter.ShowWindowAsync(layout, new Size(428, 320))
-                : await presenter.ShowAsync(layout, maxWidth: 428);
-            this.ResultText.Text = result == ContentDialogResult.Primary ? "You chose Continue." : "Dialog dismissed.";
-        }
-        catch (InvalidOperationException error)
-        {
-            this.ResultText.Text = error.Message;
-        }
+            Subject = this.SubjectInput.Text.Trim(),
+            Subtitle = this.SubtitleInput.Text.Trim(),
+            ShowDismissButton = true
+        };
+    }
+
+    private void ShowResult(Dialog dialog, ContentDialogResult result)
+    {
+        this.ResultText.Text = result != ContentDialogResult.Primary ? "Review dismissed."
+            : string.IsNullOrEmpty(dialog.Subject) ? "Report marked as reviewed."
+            : $"{dialog.Subject} marked as reviewed.";
     }
 }

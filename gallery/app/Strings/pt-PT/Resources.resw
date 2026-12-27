@@ -327,29 +327,35 @@
   <data name="DialogBuilderExampleDescription" xml:space="preserve">
     <value>Escolha o conteúdo, a gravidade e os botões. Compare a mesma caixa de diálogo na aplicação e em janelas modais ou não modais.</value>
   </data>
-  <data name="DialogLayoutExampleTitle" xml:space="preserve">
-    <value>Esquema de diálogo partilhado</value>
+  <data name="DialogRenameExampleTitle" xml:space="preserve">
+    <value>Mudar o nome de um relatório</value>
   </data>
-  <data name="DialogLayoutExampleDescription" xml:space="preserve">
-    <value>Limpe o nome do ficheiro e escolha Export para testar a validação no próprio campo, na galeria ou numa janela modal.</value>
+  <data name="DialogRenameExampleDescription" xml:space="preserve">
+    <value>Defina uma caixa de diálogo em XAML e abra-a na aplicação ou numa janela modal.</value>
   </data>
   <data name="DialogSubjectExampleTitle" xml:space="preserve">
-    <value>Título e assunto</value>
+    <value>Título, assunto e subtítulo</value>
   </data>
   <data name="DialogSubjectExampleDescription" xml:space="preserve">
-    <value>Abra a caixa de diálogo para ver o nome do item em letra normal junto ao título. Limpe o campo Subject e volte a abrir a caixa de diálogo para comparar.</value>
+    <value>O assunto aparece em letra normal junto ao título e o subtítulo aparece por baixo. Limpe um dos campos e volte a abrir a caixa de diálogo para comparar.</value>
   </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>Localizar no Registo</value>
   </data>
   <data name="DialogFindExampleDescription" xml:space="preserve">
-    <value>Abra uma janela não modal para continuar a utilizar a galeria enquanto ajusta os filtros. Este exemplo nunca acede ao Registo.</value>
+    <value>Abra o formulário de pesquisa grande na aplicação ou numa janela separada. Recolha os filtros adicionais para ver a janela diminuir. O exemplo não acede ao Registo.</value>
+  </data>
+  <data name="DialogModalWindowExampleTitle" xml:space="preserve">
+    <value>Janela modal personalizada</value>
+  </data>
+  <data name="DialogModalWindowExampleDescription" xml:space="preserve">
+    <value>Utilize ShowModalAsync para editar notas numa janela do WinUI. A galeria permanece bloqueada até fechar o editor.</value>
   </data>
   <data name="DialogSeverityExampleTitle" xml:space="preserve">
     <value>Gravidade e ajuda</value>
   </data>
   <data name="DialogSeverityExampleDescription" xml:space="preserve">
-    <value>Experimente os ícones de gravidade e o botão de ajuda nas duas apresentações do esquema partilhado.</value>
+    <value>Compare os quatro ícones de gravidade incorporados com um ícone personalizado. Procure o ponto de interrogação junto ao cabeçalho na aplicação ou na barra de título da janela separada.</value>
   </data>
   <data name="DialogExampleTitle" xml:space="preserve">
     <value>Validação no próprio campo</value>
@@ -664,10 +670,10 @@
     <value>Apresente uma confirmação ou um formulário na aplicação ou numa janela separada.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter conteúdo confirmação formulário modal não modal janela localizar registo filtros Criador de caixas de diálogo Título e assunto</value>
+    <value>Dialog conteúdo confirmação formulário modal não modal janela localizar registo filtros Criador de caixas de diálogo Título e assunto subtítulo ShowAsync ShowWindowAsync ShowModalAsync DialogModalWindowExample</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
-    <value>Utilize Dialog para obter botões nativos do WinUI ou DialogLayout para manter o título e os comandos nas duas apresentações. Ambos permitem validar os dados no próprio campo.</value>
+    <value>Defina Dialog uma única vez. Utilize ShowAsync para o abrir na aplicação ou ShowWindowAsync para o abrir numa janela modal ou não modal.</value>
   </data>
   <data name="InfoLabelTitle" xml:space="preserve">
     <value>Descrições de ajuda</value>

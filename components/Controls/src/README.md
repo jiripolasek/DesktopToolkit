@@ -43,7 +43,7 @@ Restore all toolkit packages from the [local source with an isolated cache](http
 
 ## Usage
 
-BreadcrumbsBar, CalendarDateRangePicker, ColumnListView, Dialog, DialogLayout, InfoLabel, KeyVisual, Omnibox, PropertyGrid, and Searchable Flyouts share the `JPSoftworks.DesktopToolkit.Controls` XAML namespace. Declare it once on the page, whether you install the bundle or the individual packages.
+BreadcrumbsBar, CalendarDateRangePicker, ColumnListView, Dialog, InfoLabel, KeyVisual, Omnibox, PropertyGrid, and Searchable Flyouts share the `JPSoftworks.DesktopToolkit.Controls` XAML namespace. Declare it once on the page, whether you install the bundle or the individual packages.
 
 ```xml
 <StackPanel xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls" Orientation="Horizontal">
@@ -61,7 +61,7 @@ To use `<controls:PropertyGrid>`, merge its theme dictionary in `App.xaml`, impo
 | --- | --- |
 | [`JPSoftworks.DesktopToolkit.Controls.ColumnListView`](../../ColumnListView/src/README.md) | Virtualized lists with configurable columns, multi-selection, and inline editing |
 | `JPSoftworks.DesktopToolkit.Controls.DateTime` | Calendar date range picker with presets and period comparison |
-| [`JPSoftworks.DesktopToolkit.Controls.Dialogs`](https://desktoptoolkit.jiripolasek.com/components/dialogs/) | Content dialogs, shared layouts, and modal and non-modal windows |
+| [`JPSoftworks.DesktopToolkit.Controls.Dialogs`](https://desktoptoolkit.jiripolasek.com/components/dialogs/) | In-app dialogs, modal and modeless dialog windows, and custom modal windows |
 | `JPSoftworks.DesktopToolkit.Controls.InfoLabel` | Contextual help beside fields and labels |
 | `JPSoftworks.DesktopToolkit.Controls.KeyVisual` | Keycaps, shortcut presentation, and shortcut editing |
 | [`JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar`](../../BreadcrumbsBar/src/README.md) | Hierarchical trails, ancestor overflow, and searchable child menus |

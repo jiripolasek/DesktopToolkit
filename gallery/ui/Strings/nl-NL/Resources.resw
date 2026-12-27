@@ -58,6 +58,9 @@
   <data name="SourceLanguage" xml:space="preserve">
     <value>Taal van de broncode</value>
   </data>
+  <data name="ShowAllTabs" xml:space="preserve">
+    <value>Alle tabbladen weergeven</value>
+  </data>
   <data name="CopySource" xml:space="preserve">
     <value>Broncode kopiëren</value>
   </data>

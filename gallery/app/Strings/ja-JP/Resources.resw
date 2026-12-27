@@ -327,29 +327,35 @@
   <data name="DialogBuilderExampleDescription" xml:space="preserve">
     <value>内容、重大度、ボタンを選択し、同じダイアログをアプリ内、モーダル ウィンドウ、モードレス ウィンドウで比較します。</value>
   </data>
-  <data name="DialogLayoutExampleTitle" xml:space="preserve">
-    <value>共通のダイアログ レイアウト</value>
+  <data name="DialogRenameExampleTitle" xml:space="preserve">
+    <value>レポート名の変更</value>
   </data>
-  <data name="DialogLayoutExampleDescription" xml:space="preserve">
-    <value>ファイル名を消して [Export] を選び、ギャラリー内またはモーダル ウィンドウでインライン検証を試します。</value>
+  <data name="DialogRenameExampleDescription" xml:space="preserve">
+    <value>XAML でダイアログを定義し、アプリ内またはモーダル ウィンドウで開きます。</value>
   </data>
   <data name="DialogSubjectExampleTitle" xml:space="preserve">
-    <value>タイトルと件名</value>
+    <value>タイトル、件名、サブタイトル</value>
   </data>
   <data name="DialogSubjectExampleDescription" xml:space="preserve">
-    <value>ダイアログを開くと、タイトルの横に項目名が標準の太さで表示されます。Subject 欄を空にしてもう一度開き、違いを確認してください。</value>
+    <value>タイトルの横に件名が標準の太さで表示され、その下にサブタイトルが表示されます。どちらかの欄を空にして、もう一度ダイアログを開くと違いを確認できます。</value>
   </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>レジストリの検索</value>
   </data>
   <data name="DialogFindExampleDescription" xml:space="preserve">
-    <value>モードレス ウィンドウを開くと、フィルターの調整中もギャラリーを操作できます。このサンプルがレジストリにアクセスすることはありません。</value>
+    <value>大きな検索フォームをアプリ内または別のウィンドウで開きます。追加のフィルターを折りたたむと、ウィンドウが小さくなります。このサンプルはレジストリにアクセスしません。</value>
+  </data>
+  <data name="DialogModalWindowExampleTitle" xml:space="preserve">
+    <value>カスタム モーダル ウィンドウ</value>
+  </data>
+  <data name="DialogModalWindowExampleDescription" xml:space="preserve">
+    <value>ShowModalAsync を使って WinUI ウィンドウでメモを編集します。エディターを閉じるまでギャラリーは操作できません。</value>
   </data>
   <data name="DialogSeverityExampleTitle" xml:space="preserve">
     <value>重大度とヘルプ</value>
   </data>
   <data name="DialogSeverityExampleDescription" xml:space="preserve">
-    <value>共通レイアウトの 2 種類の表示方法で、重大度アイコンとヘルプ ボタンを試します。</value>
+    <value>重要度を示す 4 種類の組み込みアイコンとカスタム アイコンを比較できます。ヘルプの「?」は、アプリ内では見出しの横に、別ウィンドウではタイトル バーに表示されます。</value>
   </data>
   <data name="DialogExampleTitle" xml:space="preserve">
     <value>インライン検証</value>
@@ -664,10 +670,10 @@
     <value>アプリ内または別のウィンドウに確認メッセージやフォームを表示します。</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter コンテンツ 確認 フォーム モーダル モードレス 非モーダル ウィンドウ 検索 レジストリ フィルター ダイアログ ビルダー タイトルと件名</value>
+    <value>Dialog コンテンツ 確認 フォーム モーダル モードレス 非モーダル ウィンドウ 検索 レジストリ フィルター ダイアログ ビルダー タイトルと件名 サブタイトル ShowAsync ShowWindowAsync ShowModalAsync DialogModalWindowExample</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
-    <value>WinUI 標準のボタンを使う場合は Dialog を、両方のホストで見出しとコマンドを共通にする場合は DialogLayout を使います。いずれもインライン検証に対応しています。</value>
+    <value>Dialog は一度だけ定義します。アプリ内で開くには ShowAsync を、モーダルまたはモードレス ウィンドウで開くには ShowWindowAsync を使います。</value>
   </data>
   <data name="InfoLabelTitle" xml:space="preserve">
     <value>ヘルプ ツールヒント</value>

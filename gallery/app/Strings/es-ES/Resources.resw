@@ -327,29 +327,35 @@
   <data name="DialogBuilderExampleDescription" xml:space="preserve">
     <value>Elige el contenido, la gravedad y los botones. Compara el mismo diálogo en la aplicación y en ventanas modales o no modales.</value>
   </data>
-  <data name="DialogLayoutExampleTitle" xml:space="preserve">
-    <value>Diseño compartido de cuadros de diálogo</value>
+  <data name="DialogRenameExampleTitle" xml:space="preserve">
+    <value>Cambiar el nombre de un informe</value>
   </data>
-  <data name="DialogLayoutExampleDescription" xml:space="preserve">
-    <value>Borra el nombre de archivo y elige Export para probar la validación en el propio formulario, tanto en la galería como en una ventana modal.</value>
+  <data name="DialogRenameExampleDescription" xml:space="preserve">
+    <value>Define un cuadro de diálogo en XAML y ábrelo en la aplicación o en una ventana modal.</value>
   </data>
   <data name="DialogSubjectExampleTitle" xml:space="preserve">
-    <value>Título y asunto</value>
+    <value>Título, asunto y subtítulo</value>
   </data>
   <data name="DialogSubjectExampleDescription" xml:space="preserve">
-    <value>Abra el diálogo para ver el nombre del elemento en letra normal junto al título. Borre el contenido de Subject y vuelva a abrir el diálogo para comparar.</value>
+    <value>El asunto aparece en letra normal junto al título y el subtítulo se muestra debajo. Borra el contenido de uno de los campos y vuelve a abrir el diálogo para comparar.</value>
   </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>Buscar en el Registro</value>
   </data>
   <data name="DialogFindExampleDescription" xml:space="preserve">
-    <value>Abre una ventana no modal para seguir usando la galería mientras ajustas los filtros. Este ejemplo nunca accede al Registro.</value>
+    <value>Abre el formulario de búsqueda grande en la aplicación o en una ventana aparte. Contrae los filtros adicionales para ver cómo se reduce la ventana. Este ejemplo no accede al Registro.</value>
+  </data>
+  <data name="DialogModalWindowExampleTitle" xml:space="preserve">
+    <value>Ventana modal personalizada</value>
+  </data>
+  <data name="DialogModalWindowExampleDescription" xml:space="preserve">
+    <value>Use ShowModalAsync para editar notas en una ventana de WinUI. La galería permanece bloqueada hasta que cierre el editor.</value>
   </data>
   <data name="DialogSeverityExampleTitle" xml:space="preserve">
     <value>Gravedad y ayuda</value>
   </data>
   <data name="DialogSeverityExampleDescription" xml:space="preserve">
-    <value>Prueba los iconos de gravedad y el botón de ayuda en las dos presentaciones del diseño compartido.</value>
+    <value>Compara los cuatro iconos de gravedad integrados con un icono personalizado. Busca el signo de interrogación junto al encabezado en la aplicación o en la barra de título de la ventana independiente.</value>
   </data>
   <data name="DialogExampleTitle" xml:space="preserve">
     <value>Validación en el formulario</value>
@@ -664,10 +670,10 @@
     <value>Muestra una confirmación o un formulario en la aplicación o en una ventana independiente.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter contenido confirmación formulario modal no modal ventana buscar registro filtros Diseñador de diálogos Título y asunto</value>
+    <value>Dialog contenido confirmación formulario modal no modal ventana buscar registro filtros Diseñador de diálogos Título y asunto subtítulo ShowAsync ShowWindowAsync ShowModalAsync DialogModalWindowExample</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
-    <value>Usa Dialog para los botones nativos de WinUI o DialogLayout para compartir el encabezado y los comandos entre ambos contenedores. Los dos admiten la validación en el formulario.</value>
+    <value>Defina Dialog una sola vez. Use ShowAsync para abrirlo en la aplicación o ShowWindowAsync para abrirlo en una ventana modal o no modal.</value>
   </data>
   <data name="InfoLabelTitle" xml:space="preserve">
     <value>Ayuda emergente</value>

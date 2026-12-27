@@ -327,29 +327,35 @@
   <data name="DialogBuilderExampleDescription" xml:space="preserve">
     <value>Choisissez le contenu, le niveau de gravité et les boutons. Comparez la même boîte de dialogue dans l’application et dans des fenêtres modales ou non modales.</value>
   </data>
-  <data name="DialogLayoutExampleTitle" xml:space="preserve">
-    <value>Disposition commune des boîtes de dialogue</value>
+  <data name="DialogRenameExampleTitle" xml:space="preserve">
+    <value>Renommer un rapport</value>
   </data>
-  <data name="DialogLayoutExampleDescription" xml:space="preserve">
-    <value>Effacez le nom du fichier et choisissez Export pour tester la validation dans le formulaire, dans la galerie ou dans une fenêtre modale.</value>
+  <data name="DialogRenameExampleDescription" xml:space="preserve">
+    <value>Définissez une boîte de dialogue en XAML et ouvrez-la dans l’application ou dans une fenêtre modale.</value>
   </data>
   <data name="DialogSubjectExampleTitle" xml:space="preserve">
-    <value>Titre et objet</value>
+    <value>Titre, objet et sous-titre</value>
   </data>
   <data name="DialogSubjectExampleDescription" xml:space="preserve">
-    <value>Ouvrez la boîte de dialogue. Le nom de l’élément apparaît en caractères normaux à côté du titre. Videz le champ Subject et rouvrez la boîte de dialogue pour comparer.</value>
+    <value>L’objet apparaît en caractères normaux à côté du titre et le sous-titre s’affiche en dessous. Videz l’un des champs et rouvrez la boîte de dialogue pour comparer.</value>
   </data>
   <data name="DialogFindExampleTitle" xml:space="preserve">
     <value>Rechercher dans le Registre</value>
   </data>
   <data name="DialogFindExampleDescription" xml:space="preserve">
-    <value>Ouvrez une fenêtre non modale pour continuer à utiliser la galerie pendant le réglage des filtres. Cet exemple n’accède jamais au Registre.</value>
+    <value>Ouvrez le grand formulaire de recherche dans l’application ou dans une fenêtre distincte. Réduisez les filtres supplémentaires pour voir la fenêtre se redimensionner. Cet exemple n’accède jamais au Registre.</value>
+  </data>
+  <data name="DialogModalWindowExampleTitle" xml:space="preserve">
+    <value>Fenêtre modale personnalisée</value>
+  </data>
+  <data name="DialogModalWindowExampleDescription" xml:space="preserve">
+    <value>Utilisez ShowModalAsync pour modifier les notes dans une fenêtre WinUI. La galerie reste bloquée tant que l’éditeur est ouvert.</value>
   </data>
   <data name="DialogSeverityExampleTitle" xml:space="preserve">
     <value>Gravité et aide</value>
   </data>
   <data name="DialogSeverityExampleDescription" xml:space="preserve">
-    <value>Essayez les icônes de gravité et le bouton d’aide dans les deux présentations de la disposition commune.</value>
+    <value>Comparez les quatre icônes de gravité intégrées à une icône personnalisée. Le point d’interrogation se trouve à côté du titre dans l’application et dans la barre de titre de la fenêtre distincte.</value>
   </data>
   <data name="DialogExampleTitle" xml:space="preserve">
     <value>Validation dans le formulaire</value>
@@ -664,10 +670,10 @@
     <value>Affichez une confirmation ou un formulaire dans l’application ou dans une fenêtre distincte.</value>
   </data>
   <data name="DialogsSearchTerms" xml:space="preserve">
-    <value>Dialog DialogLayout DialogPresenter contenu confirmation formulaire modal non modal fenêtre recherche registre filtres Créateur de boîtes de dialogue Titre et objet</value>
+    <value>Dialog contenu confirmation formulaire modal non modal fenêtre recherche registre filtres Créateur de boîtes de dialogue Titre et objet sous-titre ShowAsync ShowWindowAsync ShowModalAsync DialogModalWindowExample</value>
   </data>
   <data name="DialogsApiNotes" xml:space="preserve">
-    <value>Utilisez Dialog pour les boutons natifs de WinUI ou DialogLayout pour afficher le même titre et les mêmes commandes dans les deux hôtes. Les deux prennent en charge la validation dans le formulaire.</value>
+    <value>Définissez Dialog une seule fois. Utilisez ShowAsync pour l’ouvrir dans l’application ou ShowWindowAsync pour l’ouvrir dans une fenêtre modale ou non modale.</value>
   </data>
   <data name="InfoLabelTitle" xml:space="preserve">
     <value>Info-bulles d’aide</value>

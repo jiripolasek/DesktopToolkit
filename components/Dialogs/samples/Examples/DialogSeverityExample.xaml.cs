@@ -2,128 +2,110 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
-using System;
-using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
-using Windows.Foundation;
 
 namespace JPSoftworks.DesktopToolkit.Controls.Samples;
 
 public sealed partial class DialogSeverityExample : Page
 {
-    private const string HelpHint = "Use the ? button to see help for this message.";
-
     public DialogSeverityExample()
     {
         this.InitializeComponent();
-        this.SeverityPicker.SelectionChanged += (_, _) => this.ResultText.Text = HelpHint;
-        this.ResultText.Text = HelpHint;
-    }
-
-    public FrameworkElement TakeSampleControls()
-    {
-        this.SampleLayout.Children.Remove(this.SampleOptions);
-        return this.SampleOptions;
     }
 
     private async void ShowInApp_Click(object sender, RoutedEventArgs args)
     {
-        await this.ShowAsync(windowed: false);
+        using var request = ModalRequest.TryStart(this);
+        if (request is null)
+        {
+            return;
+        }
+
+        var dialog = this.CreateDialog();
+        this.ShowResult(dialog, await dialog.ShowAsync(this));
     }
 
     private async void ShowWindow_Click(object sender, RoutedEventArgs args)
     {
-        await this.ShowAsync(windowed: true);
+        using var request = ModalRequest.TryStart(this);
+        if (request is null)
+        {
+            return;
+        }
+
+        var dialog = this.CreateDialog();
+        this.ShowResult(dialog, await dialog.ShowWindowAsync(this));
     }
 
-    private async Task ShowAsync(bool windowed)
+    private Dialog CreateDialog()
     {
-        var layout = this.SeverityPicker.SelectedIndex switch
+        var dialog = new Dialog { MaxDialogWidth = 428, DefaultButton = ContentDialogButton.Primary };
+        string helpText;
+        switch (this.SeverityExamples.SelectedIndex)
         {
-            0 => new DialogLayout
-            {
-                Title = "Choose rows to export",
-                Content = "The current filters show 38 of the 50 rows in this report.",
-                HelpButtonCommandParameter = "Choose All rows to include rows hidden by filters. Your filters will stay in place.",
-                Severity = DialogSeverity.Informational,
-                PrimaryButtonText = "Visible rows",
-                SecondaryButtonText = "All rows",
-            },
-            1 => new DialogLayout
-            {
-                Title = "Replace report preset?",
-                Content = "Replacing the preset discards its previous settings.",
-                HelpButtonCommandParameter = "To keep both presets, cancel and save the new preset under a different name.",
-                Severity = DialogSeverity.Warning,
-                PrimaryButtonText = "Replace",
-            },
-            2 => new DialogLayout
-            {
-                Title = "Couldn't open report",
-                Content = "Check that the file is still available and try again.",
-                HelpButtonCommandParameter = "If the file moved, open it from its new location to update the report link.",
-                Severity = DialogSeverity.Error,
-                PrimaryButtonText = "Retry",
-                CloseButtonText = "Close",
-            },
-            3 => new DialogLayout
-            {
-                Title = "Publish report?",
-                Content = "The report passed all checks.",
-                HelpButtonCommandParameter = "Publishing makes the report available to everyone in your workspace.",
-                Severity = DialogSeverity.Success,
-                PrimaryButtonText = "Publish",
-            },
-            _ => new DialogLayout
-            {
-                Title = "Open offline copy?",
-                Content = "The saved copy may be out of date.",
-                HelpButtonCommandParameter
-                    = "The server is offline. To get the latest version, cancel and reopen the report after reconnecting.",
-                Severity = DialogSeverity.Custom,
-                HeaderIconSource = new SymbolIconSource { Symbol = Symbol.Sync },
-                SeverityLabel = "Offline",
-                PrimaryButtonText = "Open copy",
-            },
-        };
-        layout.DefaultButton = ContentDialogButton.Close;
-        layout.StretchButtons = this.RightAlignButtons.IsChecked != true;
-        if (this.CompactButtonPadding.IsChecked == true)
-        {
-            layout.FooterPadding = new Thickness(24, 12, 24, 12);
+            case 0:
+                dialog.Severity = DialogSeverity.Informational;
+                dialog.Title = "Choose rows to export";
+                dialog.Content = "The current filters show 38 of the 50 rows in this report.";
+                dialog.PrimaryButtonText = "Visible rows";
+                dialog.SecondaryButtonText = "All rows";
+                helpText = "Choose All rows to include hidden rows without changing your filters.";
+                break;
+            case 1:
+                dialog.Severity = DialogSeverity.Warning;
+                dialog.Title = "Replace report preset?";
+                dialog.Content = "Replacing this preset discards its previous settings.";
+                dialog.PrimaryButtonText = "Replace";
+                dialog.DefaultButton = ContentDialogButton.Close;
+                helpText = "To keep both presets, cancel and save the new preset under a different name.";
+                break;
+            case 2:
+                dialog.Severity = DialogSeverity.Error;
+                dialog.Title = "Couldn't open report";
+                dialog.Content = "Check that the file is still available and try again.";
+                dialog.PrimaryButtonText = "Retry";
+                dialog.CloseButtonText = "Close";
+                helpText = "If the file moved, open it from its new location to update the report link.";
+                break;
+            case 3:
+                dialog.Severity = DialogSeverity.Success;
+                dialog.Title = "Publish report?";
+                dialog.Content = "The report passed all checks.";
+                dialog.PrimaryButtonText = "Publish";
+                helpText = "Publishing makes the report available to everyone in your workspace.";
+                break;
+            default:
+                dialog.Severity = DialogSeverity.Custom;
+                dialog.HeaderIconSource = new SymbolIconSource { Symbol = Symbol.Sync };
+                dialog.SeverityLabel = "Offline";
+                dialog.Title = "Open offline copy?";
+                dialog.Content = "The saved copy may be out of date.";
+                dialog.PrimaryButtonText = "Open copy";
+                helpText = "To get the latest version, cancel and reopen the report after reconnecting.";
+                break;
         }
 
-        layout.WindowTitle = "Desktop Toolkit Gallery";
-        layout.WindowIconSource = windowed && this.ShowAppIcon.IsChecked == true
-            ? new BitmapIconSource { UriSource = new Uri("ms-appx:///Assets/Square44x44Logo.png"), ShowAsMonochrome = false }
-            : null;
-        layout.AutoSizeWindowHeight = true;
-        layout.AutoSizeWindowWidth = true;
         var help = new XamlUICommand();
-        help.ExecuteRequested += (_, request) => new Flyout
+        help.ExecuteRequested += (_, _) => new Flyout
         {
-            Content = new TextBlock { Text = (string)request.Parameter, TextWrapping = TextWrapping.Wrap, MaxWidth = 240 }
-        }.ShowAt(layout);
-        layout.HelpButtonCommand = help;
+            ShouldConstrainToRootBounds = false,
+            Placement = FlyoutPlacementMode.RightEdgeAlignedTop,
+            Content = new TextBlock { Text = helpText, MaxWidth = 260, TextWrapping = TextWrapping.Wrap }
+        }.ShowAt(dialog);
+        dialog.HelpButtonCommand = help;
+        return dialog;
+    }
 
-        var presenter = new DialogPresenter(this);
-        try
+    private void ShowResult(Dialog dialog, ContentDialogResult result)
+    {
+        this.ResultText.Text = result switch
         {
-            var result = windowed
-                ? await presenter.ShowWindowAsync(layout, new Size(428, 320))
-                : await presenter.ShowAsync(layout, maxWidth: 428);
-            this.ResultText.Text = result switch
-            {
-                ContentDialogResult.Primary => $"You chose {layout.PrimaryButtonText}.",
-                ContentDialogResult.Secondary => $"You chose {layout.SecondaryButtonText}.",
-                _ => "Dialog dismissed."
-            };
-        }
-        catch (InvalidOperationException error)
-        {
-            this.ResultText.Text = error.Message;
-        }
+            ContentDialogResult.Primary => $"You chose {dialog.PrimaryButtonText}.",
+            ContentDialogResult.Secondary => $"You chose {dialog.SecondaryButtonText}.",
+            _ => "Dialog dismissed."
+        };
     }
 }

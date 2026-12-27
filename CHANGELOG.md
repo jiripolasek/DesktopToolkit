@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Dialogs
+
+- **Rebuild direct and Controls bundle consumers.** Replace `DialogLayout` and `DialogPresenter` with `Dialog` and the owner extensions. Replace `Body` and `BodyTemplate` with `Content` and `ContentTemplate`. Check [button defaults, validation and resource changes](components/Dialogs/src/README.md#migrating-from-preview6).
+- Use one XAML definition for in-app, modal and modeless dialogs. Configure the heading, caption, dimming and scrolling on `Dialog`. Set `DialogWidth` and `DialogHeight` to size the visible surface.
+- Call `ShowAsync(owner)` or `ShowWindowAsync(owner)` on a WinUI `ContentDialog`. Repeating a modeless call for the same instance and owner brings the open window forward.
+- Call `ShowModalAsync(owner)` on an app-defined WinUI `Window` to keep its own content and title bar.
+
 ## 0.1.0-preview.6
 
 ### Upgrading from preview.5

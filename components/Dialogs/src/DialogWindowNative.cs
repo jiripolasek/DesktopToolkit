@@ -11,8 +11,6 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 internal static partial class DialogWindowNative
 {
     private const int WindowOwnerIndex = -8;
-    private const uint CloseCommand = 0xF060;
-    private const uint GrayedByCommand = 0x0001;
     private const int CbtHook = 5;
     private const int DestroyWindowNotification = 4;
     private const uint EnterSizeMove = 0x0231;
@@ -24,6 +22,9 @@ internal static partial class DialogWindowNative
 
     [ThreadStatic]
     private static Dictionary<nint, HashSet<nint>>? _ownedDialogs;
+
+    [ThreadStatic]
+    private static Dictionary<nint, Action>? _beforeDestroy;
 
     [ThreadStatic]
     private static nint _ownerDestroyHook;
@@ -74,7 +75,9 @@ internal static partial class DialogWindowNative
         }
     }
 
-    internal static unsafe void WatchOwner(nint owner, nint dialog)
+    internal static bool HasOwnedWindows(nint owner) => _ownedDialogs?.ContainsKey(owner) == true;
+
+    internal static unsafe void WatchOwner(nint owner, nint dialog, Action? beforeDestroy = null)
     {
         var thread = GetCurrentThreadId();
         if (GetWindowThreadProcessId(owner, 0) != thread)
@@ -99,10 +102,15 @@ internal static partial class DialogWindowNative
         }
 
         dialogs.Add(dialog);
+        if (beforeDestroy is not null)
+        {
+            (_beforeDestroy ??= new())[dialog] = beforeDestroy;
+        }
     }
 
     internal static void UnwatchOwner(nint owner, nint dialog)
     {
+        _beforeDestroy?.Remove(dialog);
         if (_ownedDialogs?.TryGetValue(owner, out var dialogs) == true && dialogs.Remove(dialog) && dialogs.Count == 0)
         {
             _ownedDialogs.Remove(owner);
@@ -118,7 +126,12 @@ internal static partial class DialogWindowNative
     private static nint OnCbtNotification(int code, nuint wParam, nint lParam)
     {
         var result = CallNextHookEx(0, code, wParam, lParam);
-        if (result == 0 && code == DestroyWindowNotification && _ownedDialogs?.Remove((nint)wParam, out var dialogs) == true)
+        if (result != 0 || code != DestroyWindowNotification)
+        {
+            return result;
+        }
+
+        if (_ownedDialogs?.Remove((nint)wParam, out var dialogs) == true)
         {
             // Keep each WinUI window alive until it can close on its dispatcher.
             foreach (var dialog in dialogs)
@@ -127,21 +140,17 @@ internal static partial class DialogWindowNative
             }
         }
 
+        if (_beforeDestroy?.Remove((nint)wParam, out var beforeDestroy) == true)
+        {
+            beforeDestroy();
+        }
+
         return result;
     }
 
     private static nint SetNativeOwner(nint window, nint owner)
     {
         return IntPtr.Size == 8 ? SetWindowLongPtr(window, WindowOwnerIndex, owner) : SetWindowLong(window, WindowOwnerIndex, (int)owner);
-    }
-
-    internal static void SetCloseEnabled(nint window, bool enabled)
-    {
-        var menu = GetSystemMenu(window, 0);
-        if (menu != 0)
-        {
-            EnableMenuItem(menu, CloseCommand, enabled ? 0 : GrayedByCommand);
-        }
     }
 
     internal static bool IsEnabled(nint window)
@@ -201,12 +210,6 @@ internal static partial class DialogWindowNative
     private static partial int SetWindowLong(nint window, int index, int value);
 
     [LibraryImport("user32.dll")]
-    private static partial nint GetSystemMenu(nint window, int revert);
-
-    [LibraryImport("user32.dll")]
-    private static partial int EnableMenuItem(nint menu, uint item, uint flags);
-
-    [LibraryImport("user32.dll")]
     private static partial int IsWindowEnabled(nint window);
 
     [LibraryImport("user32.dll")]
@@ -216,7 +219,7 @@ internal static partial class DialogWindowNative
     private static partial int IsWindow(nint window);
 
     [LibraryImport("user32.dll")]
-    private static partial nint GetActiveWindow();
+    internal static partial nint GetActiveWindow();
 
     [LibraryImport("user32.dll")]
     private static partial nint SetActiveWindow(nint window);

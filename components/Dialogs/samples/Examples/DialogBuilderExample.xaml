@@ -34,7 +34,7 @@
                 Header="Severity" />
         </Grid>
         <Grid
-            ColumnDefinitions="*,*"
+            ColumnDefinitions="*,*,*"
             ColumnSpacing="12"
             SizeChanged="Fields_SizeChanged">
             <TextBox x:Name="TitleInput" Header="Title" />
@@ -42,7 +42,14 @@
                 x:Name="SubjectInput"
                 Grid.Column="1"
                 AutomationProperties.AutomationId="BuilderSubjectInput"
-                Header="Subject (layout only)"
+                Header="Subject (toolkit only)"
+                PlaceholderText="Optional"
+                ToolTipService.ToolTip="The native dialog uses only the title." />
+            <TextBox
+                x:Name="SubtitleInput"
+                Grid.Column="2"
+                AutomationProperties.AutomationId="BuilderSubtitleInput"
+                Header="Subtitle (toolkit only)"
                 PlaceholderText="Optional"
                 ToolTipService.ToolTip="The native dialog uses only the title." />
         </Grid>
@@ -80,8 +87,8 @@
             <ComboBox
                 x:Name="WidthPicker"
                 HorizontalAlignment="Stretch"
-                Header="Preferred width">
-                <x:String>Auto</x:String>
+                Header="Width">
+                <x:String>Default</x:String>
                 <x:String>Compact (360 DIPs)</x:String>
                 <x:String>Standard (484 DIPs)</x:String>
                 <x:String>Wide (600 DIPs)</x:String>
@@ -149,16 +156,17 @@
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Stretch"
                 AutomationProperties.AutomationId="BuilderNativeButton"
-                Click="Show_Click"
+                Click="NativeButton_Click"
                 Content="Native dialog"
-                ContentTemplate="{StaticResource LaunchLabel}" />
+                ContentTemplate="{StaticResource LaunchLabel}"
+                ToolTipService.ToolTip="Compare the title, content and buttons with WinUI defaults for layout and focus." />
             <Button
                 x:Name="InAppButton"
                 Grid.Column="1"
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Stretch"
                 AutomationProperties.AutomationId="BuilderInAppButton"
-                Click="Show_Click"
+                Click="InAppButton_Click"
                 Content="In-app dialog"
                 ContentTemplate="{StaticResource LaunchLabel}" />
             <Button
@@ -167,7 +175,7 @@
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Stretch"
                 AutomationProperties.AutomationId="BuilderModalButton"
-                Click="Show_Click"
+                Click="ModalButton_Click"
                 Content="Modal window"
                 ContentTemplate="{StaticResource LaunchLabel}" />
             <Button
@@ -177,7 +185,7 @@
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Stretch"
                 AutomationProperties.AutomationId="BuilderModelessButton"
-                Click="Show_Click"
+                Click="ModelessButton_Click"
                 Content="Modeless window"
                 ContentTemplate="{StaticResource LaunchLabel}" />
         </Grid>

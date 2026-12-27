@@ -58,6 +58,9 @@
   <data name="SourceLanguage" xml:space="preserve">
     <value>소스 코드 언어</value>
   </data>
+  <data name="ShowAllTabs" xml:space="preserve">
+    <value>모든 탭 표시</value>
+  </data>
   <data name="CopySource" xml:space="preserve">
     <value>소스 코드 복사</value>
   </data>
