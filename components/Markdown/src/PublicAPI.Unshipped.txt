@@ -5,7 +5,9 @@ JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer
 JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer.CreateGeometry(Microsoft.Graphics.Canvas.CanvasDevice! device, string! expression, JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions! options) -> JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry?
 JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer.CreatePreview(JPSoftworks.DesktopToolkit.Controls.MarkdownBlockContext! context) -> Microsoft.UI.Xaml.FrameworkElement?
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MathRenderer.get -> JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer?
-JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MathRenderer.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MathRenderer.set -> void
+*REMOVED*JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.BlockExtensions.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.BlockExtensions.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Math = 13 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
 JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry
 JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry.Baseline.get -> float
@@ -19,3 +21,41 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions.FontSize.init -> v
 JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions.IsDisplayStyle.get -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions.IsDisplayStyle.init -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions.MarkdownMathRenderOptions() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ViewerImageLoading.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions!
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ViewerImageLoading.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState.Evicted = 6 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState.Failed = 4 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState.Loading = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState.NotRequested = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState.Queued = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState.Ready = 3 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState.TimedOut = 5 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions.OffscreenBitmapLimitInBytes.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions.OffscreenBitmapLimitInBytes.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions.MarkdownImageLoadingOptions() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions.MaxConcurrentLoads.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions.MaxConcurrentLoads.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions.Timeout.get -> System.TimeSpan
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions.Timeout.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.GetImageMetadata.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource!, JPSoftworks.DesktopToolkit.Controls.MarkdownImageMetadata?>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.GetImageMetadata.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.UseImageMetadataForLayout.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.UseImageMetadataForLayout.set -> void
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.UseImageMetadataForLayoutProperty -> Microsoft.UI.Xaml.DependencyProperty!
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageMetadata
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageMetadata.CanPreload.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageMetadata.MarkdownImageMetadata(Windows.Foundation.Size? originalSize = null, bool canPreload = true) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageMetadata.OriginalSize.get -> Windows.Foundation.Size?
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.IsPreload.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.DesiredPixelHeight.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.DesiredPixelWidth.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.GetImageLoadStates() -> System.Collections.Generic.IReadOnlyDictionary<JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource!, JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ImageLoadStatesChanged -> System.EventHandler?
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ImagePreloadDistance.get -> double
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ImagePreloadDistance.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.IsImagePreloadingEnabled.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.IsImagePreloadingEnabled.set -> void
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ImagePreloadDistanceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.IsImagePreloadingEnabledProperty -> Microsoft.UI.Xaml.DependencyProperty!

@@ -1,5 +1,9 @@
 # Markdown sample assets
 
+## Slow image loading
+
+The [lake](PostcardLake.svg), [coast](PostcardCoast.svg), [harbor](PostcardHarbor.svg) and [island](PostcardIsland.svg) illustrations are original Gallery assets. The sample reads them as embedded resources after a cancellable delay.
+
 ## Field guide and field journal
 
 The Gallery bundles a 1280-pixel-wide copy of Peter Trimming's *The Squirrel Pose* for offline use in the editor and viewer. [Bundled photograph](RedSquirrel.jpg), [Wikimedia Commons source](https://commons.wikimedia.org/wiki/File:Squirrel_posing.jpg), [CC BY 2.0 license](https://creativecommons.org/licenses/by/2.0/).

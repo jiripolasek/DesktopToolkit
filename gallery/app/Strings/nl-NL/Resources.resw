@@ -459,6 +459,18 @@
   <data name="MarkdownViewerExampleDescription" xml:space="preserve">
     <value>Bekijk het Mermaid-sequentiediagram of kies een kop in 'Contents' om naar een sectie te gaan.</value>
   </data>
+  <data name="MarkdownEditorImageLoadingExampleTitle" xml:space="preserve">
+    <value>Bewerken terwijl een foto wordt geladen</value>
+  </data>
+  <data name="MarkdownEditorImageLoadingExampleDescription" xml:space="preserve">
+    <value>Kies Restart en bewerk de tekst onder de foto terwijl deze wordt geladen.</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleTitle" xml:space="preserve">
+    <value>Afbeeldingen langzaam laden</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleDescription" xml:space="preserve">
+    <value>Wacht tot het meer verschijnt en kies View coast. Schakel Preload images in en herhaal de stappen. Kies na het wijzigen van de afstand Restart om de afbeeldingen uit de cache te wissen.</value>
+  </data>
   <data name="MarkdownLinkActionsExampleTitle" xml:space="preserve">
     <value>Pictogrammen en acties voor koppelingen</value>
   </data>
@@ -712,7 +724,7 @@
     <value>Lees en selecteer Markdown in een systeemeigen WinUI-document.</value>
   </data>
   <data name="MarkdownViewerSearchTerms" xml:space="preserve">
-    <value>MarkdownViewer markdown readme lezer hyperlinks koppelingspictogrammen inline tokens persoonsbadge snelmenu register afbeeldingen tabellen lijsten code Mermaid diagram sequentie structuurweergave overzicht inhoudsopgave navigatie</value>
+    <value>MarkdownViewer markdown readme lezer hyperlinks koppelingspictogrammen inline tokens persoonsbadge snelmenu register afbeeldingen tabellen lijsten code Mermaid diagram sequentie structuurweergave overzicht inhoudsopgave navigatie langzaam laden vooraf laden tijdelijke aanduidingen ansichtkaarten</value>
   </data>
   <data name="MarkdownViewerApiNotes" xml:space="preserve">
     <value>Deel een MarkdownDocumentSnapshot tussen de viewer en een TreeView die aan de eigenschap Outline van de momentopname is gebonden.</value>

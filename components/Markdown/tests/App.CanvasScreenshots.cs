@@ -40,6 +40,41 @@ public partial class App
         }
 
         var arguments = Environment.GetCommandLineArgs();
+        if (arguments.Contains("--image-placeholders", StringComparer.Ordinal))
+        {
+            var pending = new TaskCompletionSource<Stream?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var viewer = new MarkdownViewer
+            {
+                Width = 440,
+                Height = 388,
+                Padding = new(20),
+                Text = "## Field notes\n\n![Pine forest at dawn](forest.png)\n\n"
+                       + "Look for the <img src='map.png' alt='Map' height='20'> symbol along the trail.\n\n"
+                       + "<img src='coast.jpg' alt='Northern coast' width='190' height='92'> "
+                       + "<img src='missing.jpg' alt='Harbor at dusk' width='190' height='92'>",
+                Configuration = new()
+                {
+                    OpenImageAsync = (request, token) => request.Address == "missing.jpg"
+                        ? throw new FileNotFoundException()
+                        : pending.Task.WaitAsync(token),
+                },
+            };
+            this._window.Content = viewer;
+            foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+            {
+                viewer.RequestedTheme = theme;
+                viewer.Background = new SolidColorBrush(theme == ElementTheme.Light
+                    ? Microsoft.UI.Colors.White : Windows.UI.Color.FromArgb(255, 32, 32, 32));
+                await WaitForReader(viewer);
+                await WaitFor(() => Visuals<MarkdownImageFallback>(viewer).Any(marker => marker.ActualWidth > 0),
+                    () => "The failed image did not show alongside the pending images.");
+                await Save($"image-placeholders-{theme}.png", viewer, 660);
+            }
+
+            pending.TrySetCanceled();
+            return;
+        }
+
         if (arguments.Contains("--canvas-parity", StringComparer.Ordinal))
         {
             const string text

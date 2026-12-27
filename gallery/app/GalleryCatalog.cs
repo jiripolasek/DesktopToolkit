@@ -232,6 +232,9 @@ internal sealed class GalleryCatalog
                 new(
                     "MarkdownStylingExample", () => new MarkdownStylingExample(),
                     page => ((MarkdownStylingExample)page).TakeSampleControls(), EstimatedHeight: 590),
+                new(
+                    "MarkdownEditorImageLoadingExample", MarkdownImageLoadingExample.ForEditor,
+                    page => ((MarkdownImageLoadingExample)page).TakeSampleControls(), EstimatedHeight: 540),
                 new("MarkdownPadExample", () => new MarkdownPadExample()),
             ], IsExperimental: true),
         new(
@@ -239,6 +242,9 @@ internal sealed class GalleryCatalog
                 GalleryLink.ForComponentSource("Markdown"),
             ], [
                 new("MarkdownViewerExample", () => new MarkdownViewerExample()),
+                new(
+                    "MarkdownImageLoadingExample", () => new MarkdownImageLoadingExample(),
+                    page => ((MarkdownImageLoadingExample)page).TakeSampleControls(), EstimatedHeight: 590),
                 new("MarkdownLinkActionsExample", () => new MarkdownLinkActionsExample(), EstimatedHeight: 430),
                 new("MarkdownChatExample", () => new MarkdownChatExample(), EstimatedHeight: 530),
                 new("MarkdownToolkitExample", () => new MarkdownToolkitExample(), EstimatedHeight: 680),

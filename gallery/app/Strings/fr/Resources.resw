@@ -459,6 +459,18 @@
   <data name="MarkdownViewerExampleDescription" xml:space="preserve">
     <value>Consultez le diagramme de séquence Mermaid ou choisissez un titre dans Contents pour accéder à une section.</value>
   </data>
+  <data name="MarkdownEditorImageLoadingExampleTitle" xml:space="preserve">
+    <value>Modifier le document pendant le chargement d’une photo</value>
+  </data>
+  <data name="MarkdownEditorImageLoadingExampleDescription" xml:space="preserve">
+    <value>Sélectionnez Restart, puis modifiez le texte sous la photo pendant son chargement.</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleTitle" xml:space="preserve">
+    <value>Chargement lent des images</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleDescription" xml:space="preserve">
+    <value>Attendez que le lac apparaisse, puis sélectionnez View coast. Activez Preload images et recommencez. Après avoir modifié la distance, sélectionnez Restart pour vider le cache des images.</value>
+  </data>
   <data name="MarkdownLinkActionsExampleTitle" xml:space="preserve">
     <value>Icônes et actions des liens</value>
   </data>
@@ -712,7 +724,7 @@
     <value>Lisez et sélectionnez du texte Markdown dans un document WinUI natif.</value>
   </data>
   <data name="MarkdownViewerSearchTerms" xml:space="preserve">
-    <value>MarkdownViewer markdown readme lecteur liens hypertexte icônes éléments incorporés personne badge menu contextuel registre images tableaux listes code Mermaid diagramme séquence arborescence plan table des matières navigation</value>
+    <value>MarkdownViewer markdown readme lecteur liens hypertexte icônes éléments incorporés personne badge menu contextuel registre images tableaux listes code Mermaid diagramme séquence arborescence plan table des matières navigation chargement lent préchargement espaces réservés cartes postales</value>
   </data>
   <data name="MarkdownViewerApiNotes" xml:space="preserve">
     <value>Partagez un objet MarkdownDocumentSnapshot entre la visionneuse et un contrôle TreeView lié à sa propriété Outline.</value>

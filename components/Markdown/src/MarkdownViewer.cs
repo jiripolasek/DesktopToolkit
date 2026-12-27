@@ -124,7 +124,7 @@ public sealed partial class MarkdownViewer : Control
         set => this.SetValue(DocumentUriProperty, value);
     }
 
-    /// <summary>Gets or sets per-viewer overrides for Markdown metrics, brushes, fonts, and alert icon templates.</summary>
+    /// <summary>Gets or sets per-viewer overrides for Markdown metrics, brushes, fonts, alert icons and image placeholders.</summary>
     public ResourceDictionary? RenderResources
     {
         [WinRT.DynamicWindowsRuntimeCast(typeof(ResourceDictionary))]
@@ -173,7 +173,8 @@ public sealed partial class MarkdownViewer : Control
         }
     }
 
-    /// <summary>Rebuilds the canvas presentation and retries failed images for the current document.</summary>
+    /// <summary>Rebuilds the canvas presentation and clears failed image states for the current document.</summary>
+    /// <remarks>Failed images retry when in range. Ready images and pending requests are retained.</remarks>
     public void RefreshRendering()
     {
         this._viewport?.RefreshRendering();

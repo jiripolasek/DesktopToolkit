@@ -243,7 +243,7 @@ internal sealed partial class MarkdownCanvasLayout
         int from = 0,
         int to = 0,
         LinkHover? hover = null,
-        Func<MarkdownImageSource, double, (CanvasBitmap Bitmap, Size Intrinsic)?>? linkIconBitmap = null)
+        LinkIconLoader? linkIconBitmap = null)
     {
         var start = from < to ? from - box.Part.Start : 0;
         var end = from < to ? to - box.Part.Start : 0;

@@ -16,7 +16,15 @@ namespace JPSoftworks.DesktopToolkit.Controls;
 
 public sealed partial class MarkdownEditor
 {
-    private readonly List<MarkdownImageFallback> _imageFallbacks = [];
+    private readonly Dictionary<(CanvasParagraph Part, int Start), MarkdownImageFallback> _imageFallbacks = [];
+    private ImageViewport? _imageFallbackViewport;
+    private bool _positioningImageFallbacks;
+    private bool _imageFallbacksInvalidated;
+    private bool _focusRestoredFromImage;
+    private readonly List<ContentPresenter> _imagePlaceholders = [];
+    private DataTemplate? _imageLoadingTemplate;
+    private DataTemplate? _imageFailedTemplate;
+    private Style? _imageRetryButtonStyle;
     private readonly Border _imageOutline = new() { BorderThickness = new(1.5), CornerRadius = new(2), IsHitTestVisible = false };
     private readonly Button _imageProperties = new() { MinWidth = 28, MinHeight = 24, Padding = new(0) };
 
@@ -32,57 +40,263 @@ public sealed partial class MarkdownEditor
 
     internal Button ImagePropertiesButton => this._imageProperties;
 
+    internal IEnumerable<Button> ImageRetryButtons => this._extent.Children.OfType<MarkdownImageFallback>()
+        .Select(fallback => fallback.RetryButton)
+        .Where(button => button.Visibility == Visibility.Visible);
+
+    private ImageViewport ImageFallbackViewport => !this.IsViewerSurface
+        ? new(this.ScrollOffset, this._scroll.ViewportHeight)
+        : this.HasImageViewport ? this.ViewerImageViewport : default;
+
     internal bool IsImageUnavailable(MarkdownImageSource image)
     {
-        return this._images.GetValueOrDefault(image)?.Unavailable == true;
+        return this.CurrentImage(image)?.ShowFailure == true;
+    }
+
+    internal string ImageItemStatus(MarkdownImageSource image)
+    {
+        if (this.IsImageUnavailable(image))
+        {
+            return WinUIResourceStrings.Get("ImageUnavailable");
+        }
+
+        var loading = this.IsViewerSurface
+            ? this._viewerImages.ContainsKey(image) && this.LoadedImage(image) is null
+            : this._images.GetValueOrDefault(image) is { Loading: not null, Bitmap: null };
+        return loading && image.EmojiShortcode is null ? WinUIResourceStrings.Get("ImageLoading") : string.Empty;
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
+    private void ResolveImageTemplates()
+    {
+        if (this.IsViewerSurface)
+        {
+            this._imageLoadingTemplate = this.RenderValue("ImageLoadingTemplate") as DataTemplate;
+            this._imageFailedTemplate = this.RenderValue("ImageFailedTemplate") as DataTemplate;
+            this._imageRetryButtonStyle = this.RenderValue("ImageRetryButtonStyle") as Style;
+        }
+    }
+
+    private bool UseLoadingTemplate(Size size) => this._imageLoadingTemplate is not null && MarkdownImageFallback.HasMessageSpace(size);
+
+    private bool ShowImagePlaceholder(MarkdownImageSource image, Size size)
+    {
+        return !this.UseLoadingTemplate(size) && !this.IsImageUnavailable(image);
+    }
+
+    private void OnImageRetryClicked(object sender, RoutedEventArgs args)
+    {
+        var fallback = this._imageFallbacks.Values.FirstOrDefault(item => ReferenceEquals(item.RetryButton, sender));
+        if (fallback?.Image is { } image)
+        {
+            this.RetryImage(image);
+        }
+    }
+
+    private void RetryImage(MarkdownImageSource image)
+    {
+        if (this.CurrentImage(image) is not { Unavailable: true, Loading: null })
+        {
+            return;
+        }
+
+        this.RemoveImage(this._images, image);
+        this._viewerImageWindow = null;
+        this._resizedPictures.Add(image);
+        this._canvas?.Invalidate();
     }
 
     private void PositionImageFallbacks()
     {
-        var used = 0;
-        if (this._layout is { } layout && this._images.Values.Any(entry => entry.Unavailable))
+        // Focus and visibility callbacks can synchronously replace the layout.
+        if (this._positioningImageFallbacks)
         {
-            var top = this.ScrollOffset;
-            var bottom = top + this._scroll.ViewportHeight;
-            foreach (var box in layout.VisibleBoxes(top, bottom))
+            this._imageFallbacksInvalidated = true;
+            return;
+        }
+
+        this._positioningImageFallbacks = true;
+        try
+        {
+            var focusAttempted = false;
+            do
             {
+                this._imageFallbacksInvalidated = false;
+                this.PositionImageFallbacksCore(ref focusAttempted);
+            }
+            while (this._imageFallbacksInvalidated);
+        }
+        finally
+        {
+            this._positioningImageFallbacks = false;
+        }
+    }
+
+    private void PositionImageFallbacksCore(ref bool focusAttempted)
+    {
+        var viewport = this.ImageFallbackViewport;
+        this._imageFallbackViewport = viewport;
+        HashSet<(CanvasParagraph Part, int Start)>? present = null;
+        var loading = 0;
+        if (viewport.Height > 0 && this._layout is { } layout
+            && (this._imageLoadingTemplate is not null || this._images.Values.Any(entry => entry.ShowFailure)))
+        {
+            MarkdownImageFallback? previous = null;
+            foreach (var box in layout.VisibleBoxes(viewport.Top, viewport.Top + viewport.Height))
+            {
+                if (box.IsReplacement || !box.Part.HasPictures)
+                {
+                    continue;
+                }
+
                 foreach (var picture in box.Pictures)
                 {
-                    if (this._images.GetValueOrDefault(picture.Image) is not { Unavailable: true } entry
-                        || layout.ImageBounds(box.Part, picture.Start) is not { Width: > 0, Height: > 0 } bounds)
+                    var entry = this.CurrentImage(picture.Image);
+                    var templated = entry?.Bitmap is null && picture.Image.EmojiShortcode is null && this.UseLoadingTemplate(picture.Size);
+                    if (entry?.ShowFailure != true && !templated
+                        || layout.ImageBounds(box.Part, picture.Start) is not { Width: > 0, Height: > 0 } bounds
+                        || !viewport.Intersects(bounds))
                     {
                         continue;
                     }
 
-                    var detail = this.Configuration?.ResourceTransfer?.Contains(entry.Address) == true ? null : entry.Address;
-                    if (used == this._imageFallbacks.Count)
+                    if (entry is not { ShowFailure: true })
                     {
-                        var created = new MarkdownImageFallback(picture.Image, detail);
-                        this._extent.Children.Insert(0, created);
-                        this._imageFallbacks.Add(created);
+                        this.PositionImagePlaceholder(loading++, picture.Image, bounds);
+                        if (this._imageFallbacksInvalidated)
+                        {
+                            return;
+                        }
+
+                        continue;
                     }
 
-                    var fallback = this._imageFallbacks[used++];
+                    var detail = this.Configuration?.ResourceTransfer?.Contains(entry.Address) == true ? null : entry.Address;
+                    var key = (box.Part, picture.Start);
+                    (present ??= []).Add(key);
+                    if (!this._imageFallbacks.TryGetValue(key, out var fallback))
+                    {
+                        var linked = this.IsViewerSurface
+                                     && LinkMarkupAt(box.Part, box.Part.Start + picture.Start, false).ActivationAddress is not null;
+                        fallback = new(
+                            picture.Image, detail, this.IsViewerSurface, this._imageFailedTemplate, this._imageRetryButtonStyle, linked);
+                        if (this.IsViewerSurface)
+                        {
+                            fallback.RetryButton.Click += this.OnImageRetryClicked;
+                        }
+
+                        // Keep tab order in document order without moving an already focused button.
+                        var index = previous is null ? 0 : this._extent.Children.IndexOf(previous) + 1;
+                        this._extent.Children.Insert(index, fallback);
+                        this._imageFallbacks.Add(key, fallback);
+                    }
+
+                    previous = fallback;
                     fallback.Describe(picture.Image, detail);
+                    if (this._imageFallbacksInvalidated)
+                    {
+                        return;
+                    }
+
+                    if (this.IsViewerSurface)
+                    {
+                        var clipped = !viewport.Intersects(MarkdownImageFallback.RetryBounds(bounds));
+                        if (clipped && !this.RestoreImageFocus(fallback, ref focusAttempted))
+                        {
+                            return;
+                        }
+
+                        fallback.SetRetryClipped(clipped);
+                        if (this._imageFallbacksInvalidated)
+                        {
+                            return;
+                        }
+                    }
+
                     fallback.Width = bounds.Width;
                     fallback.Height = bounds.Height;
                     Canvas.SetLeft(fallback, bounds.X);
                     Canvas.SetTop(fallback, bounds.Y);
+                    if (this._imageFallbacksInvalidated)
+                    {
+                        return;
+                    }
                 }
             }
         }
 
-        while (this._imageFallbacks.Count > used)
+        while (this._imagePlaceholders.Count > loading)
         {
-            this._extent.Children.Remove(this._imageFallbacks[^1]);
-            this._imageFallbacks.RemoveAt(this._imageFallbacks.Count - 1);
+            this._extent.Children.Remove(this._imagePlaceholders[^1]);
+            this._imagePlaceholders.RemoveAt(this._imagePlaceholders.Count - 1);
         }
+
+        if (this._imageFallbacks.Count > (present?.Count ?? 0))
+        {
+            foreach (var key in this._imageFallbacks.Keys.Where(key => present?.Contains(key) != true).ToArray())
+            {
+                var fallback = this._imageFallbacks[key];
+                if (!this.RestoreImageFocus(fallback, ref focusAttempted))
+                {
+                    return;
+                }
+
+                fallback.RetryButton.Click -= this.OnImageRetryClicked;
+                this._extent.Children.Remove(fallback);
+                this._imageFallbacks.Remove(key);
+            }
+        }
+    }
+
+    private bool RestoreImageFocus(MarkdownImageFallback fallback, ref bool focusAttempted)
+    {
+        if (!focusAttempted && fallback.RetryButton.FocusState != FocusState.Unfocused)
+        {
+            focusAttempted = true;
+            this._focusRestoredFromImage = true;
+            if (!this.FocusDocument())
+            {
+                this._focusRestoredFromImage = false;
+            }
+        }
+
+        return !this._imageFallbacksInvalidated;
+    }
+
+    private void PositionImagePlaceholder(int index, MarkdownImageSource image, Rect bounds)
+    {
+        if (index == this._imagePlaceholders.Count)
+        {
+            var created = new ContentPresenter
+            {
+                ContentTemplate = this._imageLoadingTemplate,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                VerticalContentAlignment = VerticalAlignment.Stretch,
+                IsHitTestVisible = false,
+            };
+            AutomationProperties.SetAccessibilityView(created, AccessibilityView.Raw);
+            this._extent.Children.Insert(0, created);
+            this._imagePlaceholders.Add(created);
+        }
+
+        var presenter = this._imagePlaceholders[index];
+        presenter.Content = image;
+        presenter.Width = bounds.Width;
+        presenter.Height = bounds.Height;
+        Canvas.SetLeft(presenter, bounds.X);
+        Canvas.SetTop(presenter, bounds.Y);
     }
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(DataTemplate))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Style))]
     private void ConnectImageAdorner()
     {
+        WinUIResourceStrings.ObserveChanges(this, () =>
+        {
+            this.QueueImageAutomation();
+            this._canvas?.Invalidate();
+        });
         this._imageGrip.Children.Add(this._gripMark);
         this._imageProperties.Style = (Style)this.Resources["MarkdownEditorGripStyle"];
         this._imageProperties.Content = ((DataTemplate)this.Resources["MarkdownEditorEllipsisGripTemplate"]).LoadContent();
@@ -171,8 +385,10 @@ public sealed partial class MarkdownEditor
 
     private void PositionImageAdorner()
     {
+        var rect = this.IsReadOnly ? null : this.SelectedImageBounds();
+        // A late image can replace a placeholder while the pointer is captured.
         if (this._resize is { } drag
-            && (this.IsReadOnly
+            && (rect is not { } current || current.Width != drag.Original.Width || current.Height != drag.Original.Height
                 || this.Session.Document != drag.Document
                 || this.Session.Selection != drag.Selection
                 || !this.CanResize(drag.Target)))
@@ -181,7 +397,6 @@ public sealed partial class MarkdownEditor
             return;
         }
 
-        var rect = this.IsReadOnly ? null : this.SelectedImageBounds();
         var visibility = rect is { Width: > 0, Height: > 0 } ? Visibility.Visible : Visibility.Collapsed;
         this._imageOutline.Visibility = this._imageGrip.Visibility = visibility;
         this._imageProperties.Visibility = this._previewSize is null ? visibility : Visibility.Collapsed;

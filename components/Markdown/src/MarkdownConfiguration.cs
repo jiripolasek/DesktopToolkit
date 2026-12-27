@@ -173,6 +173,8 @@ public sealed partial class MarkdownConfiguration : INotifyPropertyChanged
     private Func<MarkdownResourceRequest, bool>? _shouldLinkOnPaste;
     private MarkdownPasteOptions _pasteOptions = MarkdownPasteOptions.All;
     private Func<string, bool>? _copyCode;
+    private MarkdownImageLoadingOptions? _viewerImageLoading;
+    private Func<MarkdownImageSource, MarkdownImageMetadata?>? _getImageMetadata;
     private Func<MarkdownImageRequest, CancellationToken, Task<Stream?>>? _openImage;
     private Func<MarkdownImageImportRequest, CancellationToken, Task<MarkdownImageSource?>>? _importImage;
     private IMarkdownSvgRenderer? _svgRenderer;
@@ -366,11 +368,59 @@ public sealed partial class MarkdownConfiguration : INotifyPropertyChanged
         set => this.SetCallback(ref this._shouldLinkOnPaste, value);
     }
 
+    /// <summary>Gets or sets the image loading options for each <see cref="MarkdownViewer"/> using this configuration.</summary>
+    /// <remarks>
+    /// Each configuration starts with its own default options. Assign a new <see cref="MarkdownImageLoadingOptions"/>
+    /// to restore the defaults. The options do not apply to the editor or link icons.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The value is null.</exception>
+    public MarkdownImageLoadingOptions ViewerImageLoading
+    {
+        get => this._viewerImageLoading ??= this.AttachViewerImageLoading(new());
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (ReferenceEquals(value, this._viewerImageLoading))
+            {
+                return;
+            }
+
+            this._viewerImageLoading?.Owners.Remove(this);
+            this._viewerImageLoading = this.AttachViewerImageLoading(value);
+            this.Changed(nameof(this.ViewerImageLoading));
+        }
+    }
+
+    private MarkdownImageLoadingOptions AttachViewerImageLoading(MarkdownImageLoadingOptions options)
+    {
+        options.Owners.Add(this, () => this.Changed(nameof(this.ViewerImageLoading)));
+        return options;
+    }
+
+    /// <summary>Gets or sets a callback that supplies known image dimensions and viewer preload preferences.</summary>
+    /// <remarks>
+    /// Called synchronously on the UI thread during layout, preload selection and after a provider returns raster data.
+    /// Use a fast in-memory lookup without I/O. Return null for the default behavior.
+    /// Set <see cref="MarkdownImageMetadata.CanPreload"/> to false to wait until the image is visible.
+    /// The editor uses dimensions only when <see cref="MarkdownEditor.UseImageMetadataForLayout"/> is true.
+    /// Emoji and link icons do not use this callback.
+    /// </remarks>
+    public Func<MarkdownImageSource, MarkdownImageMetadata?>? GetImageMetadata
+    {
+        get => this._getImageMetadata;
+        set => this.SetCallback(ref this._getImageMetadata, value);
+    }
+
     /// <summary>Gets or sets a provider of encoded image bytes. Return null to use the built-in URI loader.</summary>
     /// <remarks>
     /// The request can contain an untrusted URI that the built-in loader would reject. Validate schemes, files,
     /// network targets and redirects before fetching data yourself. Returning null delegates to the built-in policy.
     /// Return a fresh readable stream per request. It may be non-seekable. The control disposes it.
+    /// The viewer can request an image before it appears, cancel it on scroll or request it again after eviction.
+    /// Check <see cref="MarkdownImageRequest.IsPreload"/> to prioritize visible requests.
+    /// For viewer images and link icons, a provider can fit the image within the desired pixel dimensions
+    /// while preserving its aspect ratio. A zero dimension is unconstrained. Both zero request the original.
+    /// The app owns any cache of downloaded bytes. Honor cancellation when opening and reading the stream.
     /// </remarks>
     public Func<MarkdownImageRequest, CancellationToken, Task<Stream?>>? OpenImageAsync
     {
@@ -421,7 +471,11 @@ public sealed partial class MarkdownConfiguration : INotifyPropertyChanged
     }
 
     /// <summary>Gets or sets a display-size override for viewer and canvas images, in device-independent pixels.</summary>
-    /// <remarks>Emoji artwork follows the surrounding font size and bypasses this callback.</remarks>
+    /// <remarks>
+    /// The viewer can also call this when choosing a raster decode size. Use the original dimensions in
+    /// <see cref="MarkdownImageLayout.IntrinsicSize"/> when available. Increasing the display size can reopen the image.
+    /// Emoji artwork follows the surrounding font size and bypasses this callback.
+    /// </remarks>
     public Func<MarkdownImageLayout, Size>? MeasureImage
     {
         get => this._measureImage;
@@ -783,7 +837,7 @@ public sealed partial class MarkdownConfiguration : INotifyPropertyChanged
     private void Changed(string name)
     {
         var readingChanged = name is nameof(this.ReadFeatures) or nameof(this.EmojiProvider) or nameof(this.InlineTokens)
-            or nameof(this.LinkTokenPatterns);
+            or nameof(this.LinkTokenPatterns) or nameof(this.BlockExtensions) or nameof(this.MathRenderer);
         foreach (var control in this._controls)
         {
             control.Value(name, readingChanged);

@@ -43,6 +43,10 @@ The base package includes the Windows renderer for basic SVG artwork. To use you
 
 ## Upgrading
 
+In builds newer than preview.6, `MarkdownViewer` loads images as they come into view. Set `IsImagePreloadingEnabled="True"` to [preload nearby images](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/src/README.md#preload-images-in-the-viewer). Even with preloading off, the viewer can cancel requests on scroll and applies a 30-second timeout by default. Honor the cancellation token in `OpenImageAsync` and adjust `ViewerImageLoading.Timeout` if your provider waits for user consent.
+
+Rebuild assemblies that set `MarkdownConfiguration.BlockExtensions` when upgrading from preview.6 or earlier. The accessor changed from `init` to `set` to support XAML configuration. Existing C# initializers still work.
+
 This preview requires YamlDotNet 18.1.2 or later for YAML front matter.
 It updates the dependency for [GHSA-r5w3-c3gf-w53h](https://github.com/advisories/GHSA-r5w3-c3gf-w53h).
 If your app pins YamlDotNet 16, update or remove that pin before restoring

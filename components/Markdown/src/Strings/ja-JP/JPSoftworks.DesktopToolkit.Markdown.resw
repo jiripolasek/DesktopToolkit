@@ -148,6 +148,7 @@
   <data name="CanvasTable" xml:space="preserve"><value>表</value></data>
   <data name="ImageProperties" xml:space="preserve"><value>画像のプロパティ</value></data>
   <data name="ImageWidth" xml:space="preserve"><value>幅 (px または %)</value></data>
+  <data name="ImageLoading" xml:space="preserve"><value>&#x753B;&#x50CF;&#x3092;&#x8AAD;&#x307F;&#x8FBC;&#x307F;&#x4E2D;</value></data>
   <data name="ImageUnavailable" xml:space="preserve"><value>画像を表示できません</value></data>
   <data name="ImageHeight" xml:space="preserve"><value>高さ (px)</value></data>
   <data name="AutoImageDimension" xml:space="preserve"><value>自動</value></data>

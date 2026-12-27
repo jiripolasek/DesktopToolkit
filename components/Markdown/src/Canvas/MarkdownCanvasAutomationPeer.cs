@@ -19,6 +19,14 @@ public sealed partial class MarkdownEditor
         return new MarkdownCanvasAutomationPeer(this);
     }
 
+    private void QueueImageAutomation(MarkdownImageSource? image = null)
+    {
+        if (FrameworkElementAutomationPeer.FromElement(this) is MarkdownCanvasAutomationPeer peer)
+        {
+            peer.QueueImageStatus(image);
+        }
+    }
+
     private void RaiseTextAutomation(bool text)
     {
         if (FrameworkElementAutomationPeer.FromElement(this) is not MarkdownCanvasAutomationPeer peer)
@@ -76,6 +84,8 @@ internal sealed partial class MarkdownCanvasAutomationPeer(MarkdownEditor editor
     private readonly Microsoft.UI.Dispatching.DispatcherQueue _dispatcher = editor.DispatcherQueue;
     private string _observed = editor.Session.Document.Text;
     private List<Node>? _nodes;
+    private Dictionary<MarkdownImageSource, List<Node>>? _imageNodes;
+    private HashSet<MarkdownImageSource>? _pendingImageStatuses;
 
     internal MarkdownEditor Editor => editor;
 
@@ -91,6 +101,7 @@ internal sealed partial class MarkdownCanvasAutomationPeer(MarkdownEditor editor
             }
 
             var nodes = new List<Node>();
+            Dictionary<MarkdownImageSource, List<Node>>? imageNodes = null;
             var entries = new Dictionary<CanvasBlock, Node>();
             var fields = new Dictionary<CanvasDefinitionField, Node>();
             var tables = new Dictionary<CanvasTable, Node>();
@@ -155,13 +166,21 @@ internal sealed partial class MarkdownCanvasAutomationPeer(MarkdownEditor editor
                         continue;
                     }
 
-                    nodes.Add(
-                        new(
-                            this, cell ?? fieldNode, p, p.Start + r.Start, p.Start + r.Start + r.Text.Length, AutomationControlType.Image,
-                            image.Label.Length > 0 ? image.Label : WinUIResourceStrings.Get("Image"), image: image));
+                    var node = new Node(
+                        this, cell ?? fieldNode, p, p.Start + r.Start, p.Start + r.Start + r.Text.Length, AutomationControlType.Image,
+                        image.Label.Length > 0 ? image.Label : WinUIResourceStrings.Get("Image"), image: image);
+                    nodes.Add(node);
+                    imageNodes ??= [];
+                    if (!imageNodes.TryGetValue(image, out var occurrences))
+                    {
+                        imageNodes.Add(image, occurrences = []);
+                    }
+
+                    occurrences.Add(node);
                 }
             }
 
+            this._imageNodes = imageNodes;
             return this._nodes = nodes;
 
             Node TableNode(CanvasTable table, Node? enclosing)
@@ -439,7 +458,7 @@ internal sealed partial class MarkdownCanvasAutomationPeer(MarkdownEditor editor
             }
         }
 
-        foreach (var button in editor.AlertTypeButtons.Concat(editor.DisclosureButtons))
+        foreach (var button in editor.AlertTypeButtons.Concat(editor.DisclosureButtons).Concat(editor.ImageRetryButtons))
         {
             if (CreatePeerForElement(button) is { } peer)
             {
@@ -502,6 +521,50 @@ internal sealed partial class MarkdownCanvasAutomationPeer(MarkdownEditor editor
 
         this._observed = value;
         this._nodes = null;
+        this._imageNodes = null;
+        this._pendingImageStatuses?.Clear();
+    }
+
+    internal void QueueImageStatus(MarkdownImageSource? image)
+    {
+        if (this._imageNodes is not { } nodes || image is not null && !nodes.ContainsKey(image))
+        {
+            return;
+        }
+
+        // Coalesce demand and load changes outside the draw callback.
+        if (this._pendingImageStatuses is null && !this._dispatcher.TryEnqueue(this.RefreshImageStatuses))
+        {
+            return;
+        }
+
+        this._pendingImageStatuses ??= [];
+        if (image is null)
+        {
+            this._pendingImageStatuses.UnionWith(nodes.Keys);
+        }
+        else
+        {
+            this._pendingImageStatuses.Add(image);
+        }
+    }
+
+    private void RefreshImageStatuses()
+    {
+        var pending = this._pendingImageStatuses!;
+        this._pendingImageStatuses = null;
+        var notify = editor.IsLoaded && ListenerExists(AutomationEvents.PropertyChanged);
+        foreach (var image in pending)
+        {
+            if (this._imageNodes?.TryGetValue(image, out var nodes) == true)
+            {
+                var status = editor.ImageItemStatus(image);
+                foreach (var node in nodes)
+                {
+                    node.UpdateImageStatus(status, notify);
+                }
+            }
+        }
     }
 
     internal Rect Screen(Rect r)
@@ -560,6 +623,18 @@ internal sealed partial class MarkdownCanvasAutomationPeer(MarkdownEditor editor
         internal int End { get; set; } = end;
 
         internal AutomationControlType Kind => kind;
+
+        internal string LastImageStatus { get; private set; } = image is null ? string.Empty : root.Editor.ImageItemStatus(image);
+
+        internal void UpdateImageStatus(string status, bool notify)
+        {
+            var previous = this.LastImageStatus;
+            this.LastImageStatus = status;
+            if (notify && previous != status)
+            {
+                this.RaisePropertyChangedEvent(AutomationElementIdentifiers.ItemStatusProperty, previous, status);
+            }
+        }
 
         private bool Current => root.Document.Parts.Contains(part);
 
@@ -647,8 +722,7 @@ internal sealed partial class MarkdownCanvasAutomationPeer(MarkdownEditor editor
 
         protected override string GetItemStatusCore()
         {
-            return root.OnUI(() =>
-                image is not null && root.Editor.IsImageUnavailable(image) ? WinUIResourceStrings.Get("ImageUnavailable") : "");
+            return root.OnUI(() => image is null ? string.Empty : root.Editor.ImageItemStatus(image));
         }
 
         protected override bool IsContentElementCore()

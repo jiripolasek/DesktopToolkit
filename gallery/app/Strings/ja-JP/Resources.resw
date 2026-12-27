@@ -459,6 +459,18 @@
   <data name="MarkdownViewerExampleDescription" xml:space="preserve">
     <value>Mermaid のシーケンス図を確認するか、[Contents] で見出しを選んで該当のセクションに移動します。</value>
   </data>
+  <data name="MarkdownEditorImageLoadingExampleTitle" xml:space="preserve">
+    <value>写真の読み込み中に編集する</value>
+  </data>
+  <data name="MarkdownEditorImageLoadingExampleDescription" xml:space="preserve">
+    <value>Restart を選択し、写真の読み込み中にその下のテキストを編集します。</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleTitle" xml:space="preserve">
+    <value>画像の読み込みが遅い場合</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleDescription" xml:space="preserve">
+    <value>湖の画像が表示されたら、View coast を選択します。Preload images をオンにして同じ操作を繰り返します。先読みする距離を変更したら、Restart を選択して画像のキャッシュを消去します。</value>
+  </data>
   <data name="MarkdownLinkActionsExampleTitle" xml:space="preserve">
     <value>リンクのアイコンと操作</value>
   </data>
@@ -712,7 +724,7 @@
     <value>WinUI ネイティブのドキュメントで Markdown を閲覧し、テキストを選択します。</value>
   </data>
   <data name="MarkdownViewerSearchTerms" xml:space="preserve">
-    <value>MarkdownViewer Markdown README リーダー ハイパーリンク リンク アイコン インライン トークン 人物 バッジ コンテキスト メニュー レジストリ 画像 表 リスト コード Mermaid 図 シーケンス ツリー ビュー アウトライン 目次 ナビゲーション</value>
+    <value>MarkdownViewer Markdown README リーダー ハイパーリンク リンク アイコン インライン トークン 人物 バッジ コンテキスト メニュー レジストリ 画像 表 リスト コード Mermaid 図 シーケンス ツリー ビュー アウトライン 目次 ナビゲーション 画像 読み込み 遅延 先読み プリロード プレースホルダー 絵はがき</value>
   </data>
   <data name="MarkdownViewerApiNotes" xml:space="preserve">
     <value>ビューアーと TreeView で MarkdownDocumentSnapshot を共有し、その Outline に TreeView をバインドします。</value>

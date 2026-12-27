@@ -192,6 +192,9 @@ public partial class App
             () => Both() && ReaderPictures(reader).Count(p => reader.LoadedImage(p.Image) is not null && p.Size.Width is 72 or 48) == 2,
             () => "Viewer " + State());
         Check(blockCreated, "The viewer did not invoke the host block renderer.");
+        var scale = viewer.XamlRoot.RasterizationScale;
+        Check(requests.Any(r => r.Image.Label == "Raster" && r.DesiredPixelWidth == Math.Ceiling(72 * scale)
+                                && r.DesiredPixelHeight == Math.Ceiling(24 * scale)), "Missing custom image size.");
         ReaderPeer(reader).Nodes.Single(n => n.Kind == AutomationControlType.Hyperlink).Invoke();
         await WaitFor(() => activated?.Address == "app:inspect", () => "Linked image did not invoke the host.");
         var measure = configuration.MeasureImage;
@@ -238,6 +241,8 @@ public partial class App
             }
         }
 
+        Check(requests.Count > loads && requests.All(r => r.DesiredPixelWidth == 0 && r.DesiredPixelHeight == 0),
+            "Editing and copying images should request originals.");
         Console.WriteLine("PASS SharedRasterAndSvgProviderWithAttributesInProseAndTables");
 
         var fallback = new MarkdownViewer

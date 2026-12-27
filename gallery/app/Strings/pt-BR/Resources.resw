@@ -459,6 +459,18 @@
   <data name="MarkdownViewerExampleDescription" xml:space="preserve">
     <value>Leia o diagrama de sequência Mermaid ou escolha um título em Contents para ir até uma seção.</value>
   </data>
+  <data name="MarkdownEditorImageLoadingExampleTitle" xml:space="preserve">
+    <value>Editar enquanto uma foto é carregada</value>
+  </data>
+  <data name="MarkdownEditorImageLoadingExampleDescription" xml:space="preserve">
+    <value>Selecione Restart e edite o texto abaixo da foto enquanto ela é carregada.</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleTitle" xml:space="preserve">
+    <value>Carregamento lento de imagens</value>
+  </data>
+  <data name="MarkdownImageLoadingExampleDescription" xml:space="preserve">
+    <value>Espere a imagem do lago aparecer e selecione View coast. Ative Preload images e repita o processo. Depois de alterar a distância, selecione Restart para limpar o cache de imagens.</value>
+  </data>
   <data name="MarkdownLinkActionsExampleTitle" xml:space="preserve">
     <value>Ícones e ações de links</value>
   </data>
@@ -712,7 +724,7 @@
     <value>Leia e selecione texto Markdown em um documento nativo do WinUI.</value>
   </data>
   <data name="MarkdownViewerSearchTerms" xml:space="preserve">
-    <value>MarkdownViewer markdown readme leitor hiperlinks links ícones tokens pessoa selo menu de contexto registro imagens tabelas listas código Mermaid diagrama sequência árvore estrutura sumário navegação</value>
+    <value>MarkdownViewer markdown readme leitor hiperlinks links ícones tokens pessoa selo menu de contexto registro imagens tabelas listas código Mermaid diagrama sequência árvore estrutura sumário navegação carregamento lento pré-carregamento espaços reservados cartões-postais</value>
   </data>
   <data name="MarkdownViewerApiNotes" xml:space="preserve">
     <value>Compartilhe um MarkdownDocumentSnapshot entre o visualizador e um TreeView associado à propriedade Outline.</value>

@@ -69,7 +69,9 @@ public partial class App
 
             int Ready()
             {
-                return ReaderPictures(reader).Count(p => reader.LoadedImage(p.Image)?.SizeInPixels.Width == 50);
+                var pixels = Math.Min(50, Math.Round(16 * reader.XamlRoot.RasterizationScale));
+                return ReaderPictures(reader).Count(p => reader.LoadedImage(p.Image)?.SizeInPixels.Width
+                                                         == (p.Image.Height == "16" ? pixels : 50));
             }
 
             await WaitFor(
@@ -87,6 +89,8 @@ public partial class App
                 var full = markers().Single(m => m != compact);
                 Check(
                     compact.ActualHeight == 16
+                    && compact.RetryButton.Visibility == Visibility.Collapsed
+                    && full.RetryButton.Visibility == (control == viewer ? Visibility.Visible : Visibility.Collapsed)
                     && ((StackPanel)compact.FindName("Words")).Visibility == Visibility.Collapsed
                     && ToolTipService.GetToolTip(compact) is string tip
                     && tip.Contains("Tool icon")
