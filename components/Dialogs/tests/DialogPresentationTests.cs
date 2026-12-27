@@ -558,11 +558,26 @@ public partial class App
                         await UntilAsync(() => surface.ActualWidth > 0);
                         Check(dialog.Request.Width == width && dialog.Request.Height == height,
                             $"WinUI wrote the host size back to x:Bind ({mode}, {dialog.Request.Width}x{dialog.Request.Height}).");
-                        await UntilAsync(() => Math.Abs(surface.ActualWidth - width) < 1 && Math.Abs(surface.ActualHeight - height) < 1);
-                        if (mode == "Window")
+
+                        bool MatchesOpeningSize()
                         {
-                            await UntilAsync(() => Math.Abs(native.XamlRoot.Size.Width - width) <= 1);
+                            if (mode != "Window")
+                            {
+                                return Math.Abs(surface.ActualWidth - width) < 1 && Math.Abs(surface.ActualHeight - height) < 1;
+                            }
+
+                            // An extended title bar can leave XAML one physical pixel shorter than the client area.
+                            var host = native.XamlRoot;
+                            var client = AppWindow.GetFromWindowId(host.ContentIslandEnvironment.AppWindowId).ClientSize;
+                            var caption = dialog.WindowCaption?.ActualHeight ?? 0;
+                            return client.Width == Math.Ceiling(width * host.RasterizationScale)
+                                && client.Height == Math.Ceiling((height + caption) * host.RasterizationScale)
+                                && Math.Abs(surface.ActualWidth - host.Size.Width) < 1
+                                && Math.Abs(surface.ActualHeight + caption - host.Size.Height) < 1
+                                && Math.Abs(surface.ActualHeight - height) <= 1;
                         }
+
+                        await UntilAsync(MatchesOpeningSize);
 
                         if (mode == "Owner" && width == 620)
                         {
@@ -577,7 +592,7 @@ public partial class App
                         dialog.Request.Height = 310;
                         await Task.Yield();
                         native.UpdateLayout();
-                        Check(Math.Abs(surface.ActualWidth - width) < 1 && Math.Abs(surface.ActualHeight - height) < 1,
+                        Check(MatchesOpeningSize(),
                             "The opening size changed with the binding.");
                     }
                     finally
