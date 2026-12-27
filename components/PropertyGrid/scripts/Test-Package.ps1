@@ -56,7 +56,8 @@ $settings = @("-p:PropertyGridPackageVersion=$version", "-p:ConsumerWindowsAppSD
 $settings += New-ConsumerRestoreArguments $work $package.DirectoryName -ColdRestore:$ColdRestore
 
 if ($ControlsBundle) {
-    Copy-Item -LiteralPath "$root/components/Controls/tests/NavigationChecks.cs", "$root/components/Controls/tests/ShortcutChecks.cs" -Destination $consumer
+    $bundleTests = Join-Path $root 'components/Controls/tests'
+    Copy-Item -LiteralPath "$bundleTests/DialogChecks.cs", "$bundleTests/NavigationChecks.cs", "$bundleTests/ShortcutChecks.cs" -Destination $consumer
     $settings += "-p:ControlsBundleVersion=$($bundle.Version)"
 } else {
     $modelConsumer = (New-Item -ItemType Directory -Path (Join-Path $work 'ModelConsumer')).FullName
@@ -106,7 +107,9 @@ if ($process.ExitCode -ne 0) {
 }
 $checks = 'PASS SelectedObject', 'PASS Expandable parent text', 'PASS Mixed custom editor', 'PASS Responsive column headers', 'PASS Background model validation',
     'PASS Background PropertyChanged', 'PASS Restored selection'
-if ($ControlsBundle) { $checks += 'PASS Breadcrumb menu veto and editor focus', 'PASS Shortcut template bindings' }
+if ($ControlsBundle) {
+    $checks += 'PASS Bundled Dialog resources and actions', 'PASS Breadcrumb menu veto and editor focus', 'PASS Shortcut template bindings'
+}
 foreach ($check in $checks) {
     if (!(Select-String -LiteralPath $stdout -SimpleMatch $check -Quiet)) { throw "The consumer did not complete '$check'." }
 }
