@@ -38,6 +38,15 @@ public abstract partial class ChartRangeBase : RangeBase, INotifyPropertyChanged
     public static readonly DependencyProperty DataLabelProperty = DependencyProperty.Register(
         nameof(DataLabel), typeof(ChartLabel), typeof(ChartRangeBase), new PropertyMetadata(null, ChartLabel.OnDataLabelChanged));
 
+    /// <summary>Identifies the <see cref="PaletteCycleMode"/> dependency property.</summary>
+    public static readonly DependencyProperty PaletteCycleModeProperty = DependencyProperty.Register(
+        nameof(PaletteCycleMode), typeof(ChartPaletteCycleMode), typeof(ChartRangeBase),
+        ChartProperty.Metadata(ChartPaletteCycleMode.Adaptive, static _ => ChartPalette.CycleModeProperty));
+
+    /// <summary>Identifies the <see cref="PaletteMap"/> dependency property.</summary>
+    public static readonly DependencyProperty PaletteMapProperty = DependencyProperty.Register(
+        nameof(PaletteMap), typeof(ChartPaletteMap), typeof(ChartRangeBase), ChartProperty.Metadata(null, static _ => ChartPalette.MapProperty));
+
     /// <summary>Identifies the <see cref="Palette"/> dependency property.</summary>
     public static readonly DependencyProperty PaletteProperty = DependencyProperty.Register(
         nameof(Palette), typeof(ChartColorSet), typeof(ChartRangeBase),
@@ -168,6 +177,20 @@ public abstract partial class ChartRangeBase : RangeBase, INotifyPropertyChanged
     {
         get => (ChartColorSet?)this.GetValue(PaletteProperty);
         set => this.SetValue(PaletteProperty, value);
+    }
+
+    /// <summary>Gets or sets the wrap behavior for built-in categorical palettes. Defaults to Adaptive.</summary>
+    public ChartPaletteCycleMode PaletteCycleMode
+    {
+        get => (ChartPaletteCycleMode)this.GetValue(PaletteCycleModeProperty);
+        set => this.SetValue(PaletteCycleModeProperty, value);
+    }
+
+    /// <summary>Gets or sets the shared key assignments for automatic palette colors. Null uses source order.</summary>
+    public ChartPaletteMap? PaletteMap
+    {
+        get => (ChartPaletteMap?)this.GetValue(PaletteMapProperty);
+        set => this.SetValue(PaletteMapProperty, value);
     }
 
     /// <summary>Gets or sets the appearance applied before series and item overrides.</summary>

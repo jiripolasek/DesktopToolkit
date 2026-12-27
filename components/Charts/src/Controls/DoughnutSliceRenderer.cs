@@ -34,6 +34,8 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
     public ChartPen? SelectionPen { get; set; }
 
     public ChartAppearance? Appearance { get; set; }
+    public ChartPaletteMap? PaletteMap { get; set; }
+    public bool RepeatPalette { get; set; }
 
     public bool IsOutlineOnly { get; set; }
 
@@ -232,8 +234,8 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
             var opacity = this.Selection.Selected.Contains(index) ? 1 : ChartLegendHighlight.OpacityFor(index, this.HighlightedSeries);
             var extent = new Vector2(0, radius + strokeWidth / 2);
             var style = this.HighContrast ? ChartAppearance.Empty : ChartAppearance.Resolve(this.Appearance, series[index].Appearance);
-            var colors = style.Palette ?? palette;
-            var slot = style.PaletteIndex ?? index;
+            var colors = (this.RepeatPalette ? style.Palette?.Repeating : style.Palette) ?? palette;
+            var slot = style.PaletteIndex ?? this.PaletteMap?.Resolve(series[index].Key, index) ?? index;
             var bounds = new Rect(center.X - extent.Y, center.Y - extent.Y, extent.Y * 2, extent.Y * 2);
             using ICanvasBrush brush = style.Fill is { } fill
                 ? fill.Resolve(colors, theme).CreateCanvasBrush(resourceCreator, bounds)

@@ -31,7 +31,7 @@ internal static class SankeyChartRenderer
         var layout = SankeyLayout.Create(
             data, new Rect(gutter, 4, bounds.Width - 2 * gutter, bounds.Height - 8), owner.NodeWidth, owner.NodeSpacing,
             owner.FeedbackLinkPlacement);
-        var fills = data.Nodes.Select((node, index) => presenter.Fill(index, node.Fill, node.Brush)).ToArray();
+        var fills = data.Nodes.Select((node, index) => presenter.Fill(index, node.Fill, node.Brush, key: node.Key)).ToArray();
         var modeForLinks = presenter.HighContrast ? SankeyLinkFillMode.Source : owner.LinkFillMode;
         var opacity = owner.EffectiveLinkOpacity;
         var endpoint = owner.LinkEndpointOpacity is >= 0 and <= 1 ? owner.LinkEndpointOpacity : 1;

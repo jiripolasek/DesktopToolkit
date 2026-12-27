@@ -1251,4 +1251,142 @@
   <data name="StyleTryDoughnutGraph" xml:space="preserve">
     <value>Select a slice to move it outwards. Outline free space and adjust the pie offset.</value>
   </data>
+  <data name="PaletteViewName" xml:space="preserve">
+    <value>Palette view</value>
+  </data>
+  <data name="PaletteCharts" xml:space="preserve">
+    <value>Chart examples</value>
+  </data>
+  <data name="PalettePresets" xml:space="preserve">
+    <value>All presets</value>
+  </data>
+  <data name="PaletteCompare" xml:space="preserve">
+    <value>Compare series</value>
+  </data>
+  <data name="PaletteNumeric" xml:space="preserve">
+    <value>Numeric scales</value>
+  </data>
+  <data name="PaletteKeys" xml:space="preserve">
+    <value>Series keys</value>
+  </data>
+  <data name="PaletteRepeat" xml:space="preserve">
+    <value>Repeat exactly</value>
+  </data>
+  <data name="PaletteVision" xml:space="preserve">
+    <value>Color vision preview</value>
+  </data>
+  <data name="PaletteOriginal" xml:space="preserve">
+    <value>Original colors</value>
+  </data>
+  <data name="PaletteDeuteranopia" xml:space="preserve">
+    <value>Deuteranopia</value>
+  </data>
+  <data name="PaletteProtanopia" xml:space="preserve">
+    <value>Protanopia</value>
+  </data>
+  <data name="PaletteTritanopia" xml:space="preserve">
+    <value>Tritanopia</value>
+  </data>
+  <data name="PaletteGray" xml:space="preserve">
+    <value>Grayscale</value>
+  </data>
+  <data name="PaletteSymbols" xml:space="preserve">
+    <value>Markers and dashes</value>
+  </data>
+  <data name="PaletteInspect" xml:space="preserve">
+    <value>Inspect series</value>
+  </data>
+  <data name="PaletteAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="PaletteInterpolation" xml:space="preserve">
+    <value>Interpolation</value>
+  </data>
+  <data name="PaletteSnapshot" xml:space="preserve">
+    <value>Latency snapshot</value>
+  </data>
+  <data name="PaletteByKey" xml:space="preserve">
+    <value>Assign colors by key</value>
+  </data>
+  <data name="PaletteTide" xml:space="preserve">
+    <value>Tide / Sequential</value>
+  </data>
+  <data name="PaletteBalance" xml:space="preserve">
+    <value>Balance / Diverging</value>
+  </data>
+  <data name="PaletteActivity" xml:space="preserve">
+    <value>ActivityGreen / Thresholds</value>
+  </data>
+  <data name="PaletteLinear" xml:space="preserve">
+    <value>Linear</value>
+  </data>
+  <data name="PaletteStepped" xml:space="preserve">
+    <value>Stepped</value>
+  </data>
+  <data name="PaletteNearest" xml:space="preserve">
+    <value>Nearest</value>
+  </data>
+  <data name="PaletteOrder" xml:space="preserve">
+    <value>Original order</value>
+  </data>
+  <data name="PaletteSorted" xml:space="preserve">
+    <value>Sorted by latency</value>
+  </data>
+  <data name="PaletteReplace" xml:space="preserve">
+    <value>Mobile out, TV in</value>
+  </data>
+  <data name="PaletteReturn" xml:space="preserve">
+    <value>Mobile returns</value>
+  </data>
+  <data name="PalettePresetsHint" xml:space="preserve">
+    <value>Select a preset to compare series or inspect its numeric scale.</value>
+  </data>
+  <data name="PaletteSeriesCount" xml:space="preserve">
+    <value>Series ({0})</value>
+    <comment>{0} Number of series in each chart.</comment>
+  </data>
+  <data name="PaletteMethod" xml:space="preserve">
+    <value>Minimum contrast uses the original colors and gradient endpoints on {0}. Closest lines use the simulated colors in OKLab.</value>
+    <comment>{0} Plot background as an RGB hex code.</comment>
+  </data>
+  <data name="PaletteUnique" xml:space="preserve">
+    <value>Unique fills {0}</value>
+    <comment>{0} Distinct fill count over the number of series.</comment>
+  </data>
+  <data name="PaletteMinimum" xml:space="preserve">
+    <value>Minimum contrast {0}</value>
+    <comment>{0} Contrast ratio and series identifier.</comment>
+  </data>
+  <data name="PaletteClosest" xml:space="preserve">
+    <value>Closest lines {0}</value>
+    <comment>{0} Two series identifiers.</comment>
+  </data>
+  <data name="PaletteWeak" xml:space="preserve">
+    <value>Below 3:1 ({0})</value>
+    <comment>{0} Number of series below the contrast reference.</comment>
+  </data>
+  <data name="PaletteMidpoint" xml:space="preserve">
+    <value>Midpoint ({0})</value>
+    <comment>{0} Value at the neutral color.</comment>
+  </data>
+  <data name="PaletteLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="PaletteDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="PaletteStops" xml:space="preserve">
+    <value>Stop values: {0}. The blank cell is missing data.</value>
+    <comment>{0} List of increasing scale values.</comment>
+  </data>
+  <data name="PaletteRequests" xml:space="preserve">
+    <value>Requests on Friday</value>
+  </data>
+  <data name="PaletteLatency" xml:space="preserve">
+    <value>Latency from Monday to Friday (ms)</value>
+  </data>
+  <data name="PaletteMatches" xml:space="preserve">
+    <value>Shared keys keeping their color slot: {0}</value>
+    <comment>{0} Matching count over number of keys present in both charts.</comment>
+  </data>
 </root>

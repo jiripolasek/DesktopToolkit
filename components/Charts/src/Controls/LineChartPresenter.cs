@@ -221,7 +221,8 @@ internal sealed class LineChartPresenter
                 ? this._settings.UIElementColor(index % 2 == 0 ? UIElementType.WindowText : UIElementType.Highlight)
                 : paint?.RepresentativeColor
                   ?? series.Pen?.Color
-                  ?? series.LineColor ?? (appearance.Palette ?? palette).GetColor(appearance.PaletteIndex ?? index, theme);
+                  ?? series.LineColor ?? (appearance.Palette ?? palette).GetColor(
+                      appearance.PaletteIndex ?? ChartPalette.Slot(this._owner, series.Key, index), theme);
             brushes[index] = (highContrast ? null : series.StrokeBrush) ?? paint?.CreateBrush() ?? new SolidColorBrush(color);
             var hollow = appearance.HollowWidth(this._owner, highContrast);
             pens[index] = ChartPen.ResolveLine(
@@ -391,7 +392,8 @@ internal sealed class LineChartPresenter
                                  || style.FillColor.HasValue
                                  || style.Palette is not null
                                  || style.PaletteIndex.HasValue)
-                    ? style.CreateBrush(palette, point.Series, theme)
+                    ? ChartPalette.ApplyCycleMode(this._owner, style).CreateBrush(
+                        palette, ChartPalette.Slot(this._owner, point.Trace.Key, point.Series), theme)
                     : point.Brush;
                 this._points[i] = this._points[i] with { Brush = fill, HasMarker = true };
                 var marker = new Path
@@ -1216,6 +1218,7 @@ internal sealed class LineChartPresenter
         bool stacked)
     {
         var appearance = ChartPalette.Resolve(this._owner, series.Appearance);
+        var paletteIndex = appearance.PaletteIndex ?? ChartPalette.Slot(this._owner, series.Key, seriesIndex);
         var hollow = appearance.HollowWidth(this._owner, highContrast);
         if (hollow == 0 && fill is not null && fill.Figures.Count > 0)
         {
@@ -1224,7 +1227,7 @@ internal sealed class LineChartPresenter
             var area = highContrast
                 ? new SolidColorBrush(Color.FromArgb(45, lineColor.R, lineColor.G, lineColor.B))
                 : appearance.GetAreaBrush(
-                      this._owner, seriesIndex, series.Fill, series.FillBrush, series.FillColor, series.Pen, series.LineColor, opacity,
+                      this._owner, paletteIndex, series.Fill, series.FillBrush, series.FillColor, series.Pen, series.LineColor, opacity,
                       stacked, series.StrokeBrush)
                   ?? new SolidColorBrush(ChartColorSet.Fade(lineColor, opacity));
             var areaPath = new Path { Data = fill, Fill = area };
@@ -1264,7 +1267,7 @@ internal sealed class LineChartPresenter
                       && series.Pen?.Color is null
                       && series.LineColor is null
                         ? (appearance.Palette ?? ChartPalette.GetEffectiveColors(this._owner)).CreateBrush(
-                            appearance.PaletteIndex ?? seriesIndex, this._owner.ActualTheme, horizontal: true)
+                            paletteIndex, this._owner.ActualTheme, horizontal: true)
                         : brush,
                 StrokeThickness = pen.Thickness!.Value,
             };

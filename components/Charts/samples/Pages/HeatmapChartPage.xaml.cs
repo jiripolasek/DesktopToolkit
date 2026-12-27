@@ -141,9 +141,8 @@ public sealed partial class HeatmapChartPage : Page
                                                  : "Select a cell to see the temperature.";
                                          }
                                          """;
-        this.UpdateCalendarScale();
-        this.Calendar.ActualThemeChanged += (_, _) => this.UpdateCalendarScale();
-        this.Latency.ActualThemeChanged += (_, _) => this.UpdateLatencyScale();
+        this.Calendar.ColorScale = HeatmapColorScale.FromThemedPalette(
+            ChartPalette.ActivityGreen, ContributionStops, ChartColorInterpolationMode.Stepped);
         this.Calendar.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.Latency.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
         this.LatencyTiles.ContextMenuProvider = ChartDetailsMenuProvider.Instance;
@@ -153,7 +152,7 @@ public sealed partial class HeatmapChartPage : Page
                                     """;
         this.CalendarExample.CSharp = """
                                       public HeatmapColorScale ContributionScale { get; } =
-                                          HeatmapColorScale.FromPalette(ChartPalette.ActivityGreen, [0, 1, 3, 5, 8], interpolation: ChartColorInterpolationMode.Stepped);
+                                          HeatmapColorScale.FromThemedPalette(ChartPalette.ActivityGreen, [0, 1, 3, 5, 8], ChartColorInterpolationMode.Stepped);
 
                                       public HeatmapChartData CalendarData { get; } = CreateCalendar();
 
@@ -189,7 +188,7 @@ public sealed partial class HeatmapChartPage : Page
                                         new double?[,] { { 42, 38, 56 }, { 21, 38, null } },
                                         ["Americas", "Europe"], ["00:00", "04:00", "08:00"]);
 
-                                    public HeatmapColorScale LatencyBands { get; } = HeatmapColorScale.FromPalette(
+                                    public HeatmapColorScale LatencyBands { get; } = HeatmapColorScale.FromThemedPalette(
                                         ChartPalette.CreateRamp(Windows.UI.Color.FromArgb(255, 209, 103, 40), 4),
                                         [20, 40, 60, 80], interpolation: ChartColorInterpolationMode.Stepped);
                                     """;
@@ -217,12 +216,6 @@ public sealed partial class HeatmapChartPage : Page
             : "Select a cell to see the temperature.";
     }
 
-    private void UpdateCalendarScale()
-    {
-        this.Calendar.ColorScale = HeatmapColorScale.FromPalette(
-            ChartPalette.ActivityGreen, ContributionStops, this.Calendar.ActualTheme, interpolation: ChartColorInterpolationMode.Stepped);
-    }
-
     private void OnScaleChanged(object sender, SelectionChangedEventArgs args)
     {
         this.UpdateLatencyScale();
@@ -233,8 +226,7 @@ public sealed partial class HeatmapChartPage : Page
         if (this.Latency is not null && this.ScaleBox is not null)
         {
             this.Latency.ColorScale = this.ScaleBox.SelectedIndex == 1
-                ? HeatmapColorScale.FromPalette(
-                    LatencyRamp, [20, 40, 60, 80], this.Latency.ActualTheme, interpolation: ChartColorInterpolationMode.Stepped)
+                ? HeatmapColorScale.FromThemedPalette(LatencyRamp, [20, 40, 60, 80], ChartColorInterpolationMode.Stepped)
                 : null;
             this.LatencyOptions?.UpdateFromTarget();
         }

@@ -24,6 +24,12 @@ public sealed partial class ChartSampleOptions : UserControl
         ("Earth", ChartPalette.Earth),
         ("Sunset", ChartPalette.Sunset),
         ("Papaya", ChartPalette.Papaya),
+        (nameof(ChartPalette.Signal), ChartPalette.Signal),
+        (nameof(ChartPalette.Prism), ChartPalette.Prism),
+        (nameof(ChartPalette.Aurora), ChartPalette.Aurora),
+        (nameof(ChartPalette.Tide), ChartPalette.Tide),
+        (nameof(ChartPalette.Balance), ChartPalette.Balance),
+        (nameof(ChartPalette.ActivityGreen), ChartPalette.ActivityGreen),
         (nameof(ChartPalette.CreateFromAccent), ChartPalette.CreateFromAccent(Color.FromArgb(255, 96, 74, 206), 6)),
         (nameof(ChartPalette.CreateGradientFromAccent), ChartPalette.CreateGradientFromAccent(Color.FromArgb(255, 96, 74, 206), 6)),
     ];

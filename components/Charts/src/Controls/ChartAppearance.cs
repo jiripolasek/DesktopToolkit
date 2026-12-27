@@ -57,7 +57,7 @@ public sealed record ChartAppearance
     /// <summary>Gets the palette for this series or branch and its descendants.</summary>
     public ChartColorSet? Palette { get; init; }
 
-    /// <summary>Gets the palette slot. The default follows the series index.</summary>
+    /// <summary>Gets the palette slot. The default uses the mapped key or the series index.</summary>
     public int? PaletteIndex
     {
         get => this._paletteIndex;
@@ -153,7 +153,7 @@ public sealed record ChartAppearance
 
     internal static ChartAppearance MarkerStyle(Control owner, ChartAppearance? series, ChartMarker? marker)
     {
-        return Resolve(ForMarkers(ChartPalette.GetAppearance(owner)), ForMarkers(series, marker));
+        return ChartPalette.ApplyCycleMode(owner, Resolve(ForMarkers(ChartPalette.GetAppearance(owner)), ForMarkers(series, marker)));
     }
 
     internal ChartMarker? GetMarker(ChartColorSet? palette, ElementTheme theme, bool highContrast)

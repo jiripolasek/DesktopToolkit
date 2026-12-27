@@ -135,7 +135,7 @@ internal sealed partial class ScatterChartPresenter
                         ? fill.CreateBrush(styles[index].Palette ?? palette, theme)
                         : series.MarkerColor is { } color
                             ? new SolidColorBrush(color)
-                            : styles[index].CreateBrush(palette, index, theme);
+                            : styles[index].CreateBrush(palette, ChartPalette.Slot(this._owner, series.Key, index), theme);
         }
 
         this._cartesian.RebuildLegend(
@@ -209,7 +209,8 @@ internal sealed partial class ScatterChartPresenter
                         ? brushes[index]
                         : pointFill
                           ?? (local is { Fill: not null } or { Palette: not null } or { FillColor: not null } or { PaletteIndex: not null }
-                              ? appearance.CreateBrush(palette, index, theme)
+                              ? ChartPalette.ApplyCycleMode(this._owner, appearance).CreateBrush(
+                                  palette, ChartPalette.Slot(this._owner, series.Key, index), theme)
                               : brushes[index]);
                     groups.Add((appearance, new GeometryGroup { FillRule = FillRule.Nonzero }, fill, pointFill));
                 }

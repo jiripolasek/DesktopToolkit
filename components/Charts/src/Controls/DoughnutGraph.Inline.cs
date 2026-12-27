@@ -45,7 +45,8 @@ public sealed partial class DoughnutGraph
 
         var palette = ChartPalette.GetEffectiveColors(this);
         var series = this.Slices.Select((slice, index) =>
-            new DoughnutGraphSeries(InlineChartSource.Title(slice.Title, index), slice.Color ?? palette.GetColor(index, this.ActualTheme))
+            new DoughnutGraphSeries(
+                InlineChartSource.Title(slice.Title, index), slice.Color ?? palette.GetColor(ChartPalette.Slot(this, slice.Key, index), this.ActualTheme))
             {
                 Key = slice.Key, Appearance = InlineChartSource.WithColor(slice.Appearance, slice.Color), Offset = slice.Offset,
             }).ToArray();

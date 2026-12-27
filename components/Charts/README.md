@@ -13,6 +13,16 @@ Run it from the repository root.
 dotnet run --project components/Charts/dev -p:Platform=x64
 ```
 
+In **Chart palettes**, choose **Compare series** and set the count to 18.
+Turn on **Repeat exactly** to compare the original six colors with adaptive cycling.
+
+![Sunset and Papaya over three passes with markers, dashes and contrast results](docs/palette-cycling.png)
+
+Choose **Numeric scales** and move the midpoint to see how one diverging scale
+maps the same values in light and dark themes. The blank cell represents missing data.
+
+![Two heatmaps share the Balance scale with a midpoint of zero](docs/palette-scales.png)
+
 ## Development
 
 - [src/](src/) contains the chart controls, templates, and API documentation.

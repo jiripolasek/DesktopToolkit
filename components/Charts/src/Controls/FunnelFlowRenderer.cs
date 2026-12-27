@@ -40,7 +40,8 @@ internal static class FunnelFlowRenderer
         {
             var cohort = series.Count > 0 ? series[index] : null;
             fills[index] = presenter.Fill(
-                index, cohort is null ? stages[0].Fill : cohort.Fill, cohort is null ? stages[0].Brush : cohort.Brush, cohort?.Appearance);
+                index, cohort is null ? stages[0].Fill : cohort.Fill, cohort is null ? stages[0].Brush : cohort.Brush, cohort?.Appearance,
+                cohort is null ? stages[0].Key : cohort.Key);
             for (var stage = 0; stage < count; stage++)
             {
                 upper[stage] = lower[stage];

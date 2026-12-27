@@ -132,7 +132,8 @@ internal sealed class HierarchyChartPresenter
             if (!brushes.TryGetValue(key, out var tileBrushes))
             {
                 var palette = style.Palette ?? chartPalette;
-                var slot = style.PaletteIndex ?? tile.ColorIndex ?? tile.Branch;
+                var slot = style.PaletteIndex ?? tile.ColorIndex
+                    ?? ChartPalette.Slot(this._owner, ChartDataPoint.SeriesKeyAt(data, tile.Branch), tile.Branch);
                 var hollow = style.HollowWidth(this._owner, highContrast);
                 var (fill, stroke) = this.GetTileBrushes(tile, surface, text, highContrast, palette, theme, slot);
                 if (highContrast || tile.Branch < 0)

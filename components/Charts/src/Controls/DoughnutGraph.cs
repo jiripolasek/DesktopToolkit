@@ -259,7 +259,7 @@ public sealed partial class DoughnutGraph : LegendChartBase
 
     internal ChartColorSet? EffectivePalette => this._accessibility.HighContrast
         ? null
-        : ChartPalette.GetAppearance(this)?.Palette ?? ChartPalette.GetColors(this);
+        : ChartPalette.GetAssignedColors(this);
 
     /// <summary>Initializes a new instance with the default theme and animation settings.</summary>
     public DoughnutGraph()
@@ -722,6 +722,8 @@ public sealed partial class DoughnutGraph : LegendChartBase
             this._renderer.SelectedOffset = this.SelectedOffset;
             this._renderer.HighContrast = this._accessibility.HighContrast;
             this._renderer.Appearance = ChartPalette.GetAppearance(this);
+            this._renderer.PaletteMap = this.PaletteMap;
+            this._renderer.RepeatPalette = this.PaletteCycleMode == ChartPaletteCycleMode.Repeat;
             this._renderer.IsOutlineOnly = ChartPalette.GetFillMode(this) == ChartFillMode.OutlineOnly;
             this._renderer.OutlineThickness = ChartPalette.GetOutlineThickness(this);
         }
@@ -923,7 +925,8 @@ public sealed partial class DoughnutGraph : LegendChartBase
         var style = this._accessibility.HighContrast ? ChartAppearance.Empty : ChartPalette.Resolve(this, slice.Appearance);
         var brush = style.Fill is { } fill ? fill.CreateBrush(style.Palette ?? this.EffectivePalette, this.ActualTheme) :
             style.FillColor is { } color ? new SolidColorBrush(color) :
-            (style.Palette ?? this.EffectivePalette)?.CreateBrush(style.PaletteIndex ?? index, this.ActualTheme)
+            (style.Palette ?? this.EffectivePalette)?.CreateBrush(
+                style.PaletteIndex ?? ChartPalette.Slot(this, slice.Key, index), this.ActualTheme)
             ?? new SolidColorBrush(slice.Color);
         if (style.HollowWidth(this, this._accessibility.HighContrast) > 0)
         {

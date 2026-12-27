@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Charts
+
+- **Review series colors after upgrading.** `Default`, `Sunset` and `Papaya` now have six entries. Built-in categorical palettes vary lightness for two more passes. Set `PaletteCycleMode="Repeat"` for exact repeats of the new base colors. See [color palettes](components/Charts/src/README.md#color-palettes) to keep the previous cycle length.
+- Try `Signal`, `Prism` and `Aurora` for categories. Share a `ChartPaletteMap` to keep colors stable when series move between charts or snapshots.
+- Use `Tide`, `Balance` or `ActivityGreen` with theme-aware numeric scales. Compare swatches, color vision previews and contrast in the Gallery.
+
 ### Dialogs
 
 - **Rebuild direct and Controls bundle consumers.** Replace `DialogLayout` and `DialogPresenter` with `Dialog` and the owner extensions. Replace `Body` and `BodyTemplate` with `Content` and `ContentTemplate`. Check [button defaults, validation and resource changes](components/Dialogs/src/README.md#migrating-from-preview6).

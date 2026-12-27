@@ -21,6 +21,11 @@ public sealed partial class ChartPage : Page
 {
     private static readonly Color SeriesColor = Color.FromArgb(255, 48, 128, 224);
 
+    public ChartPaletteMap MemoryMap { get; } = new(["used", "free"]);
+
+    public HeatmapColorScale ActivityScale { get; } = HeatmapColorScale.FromThemedPalette(
+        ChartPalette.ActivityGreen, [0, 1, 3, 5, 8], ChartColorInterpolationMode.Stepped);
+
     public ChartColorSet FlowPalette { get; } = new(
         lightColors: [Microsoft.UI.Colors.Teal, Color.FromArgb(255, 255, 128, 0)],
         darkColors: [Color.FromArgb(255, 128, 160, 192), Microsoft.UI.Colors.White]);
@@ -61,7 +66,7 @@ public sealed partial class ChartPage : Page
         ChartAxisAppearance.SetGridLinePen(Line, Timeline.GridLinePen);
         ChartInspection.SetCrosshairPen(Line, new ChartPen { DashStyle = ChartDashStyle.Dashed });
         Timeline.AppendSample(242);
-        Bars.Data = new BarChartData(["Memory"], [new("Used", [42]), new("Free", [18])]);
+        Bars.Data = new BarChartData(["Memory"], [new("Used", [42]) { Key = "used" }, new("Free", [18]) { Key = "free" }]);
         Line.Data = new LineChartData(
         [
             new LineChartSeries("Memory", [new LineChartPoint(0, 42), new LineChartPoint(10, 50)])
@@ -148,6 +153,16 @@ public sealed partial class ChartPage : Page
 
     private void VerifyTimeMarksAndPalettes()
     {
+        if (Bars.Palette != ChartPalette.Signal || ChartPalette.GetCycleMode(Bars) != ChartPaletteCycleMode.Repeat
+            || ChartPalette.GetMap(Bars) != MemoryMap || !MemoryMap.TryGetIndex("free", out var slot) || slot != 1
+            || InlineHeat.ColorScale != ActivityScale || ActivityScale.ForTheme(ElementTheme.Dark).GetColor(8) != ChartPalette.ActivityGreen.DarkColors[4]
+            || ChartPalette.Signal.GetColor(6) == ChartPalette.Signal.GetColor(0)
+            || HeatmapColorScale.Diverging(ChartPalette.Balance, -8, 0, 24).GetColor(0) != ChartPalette.Balance.LightColors[2]
+            || HeatmapColorScale.Sequential(ChartPalette.Tide, 0, 120).GetColor(60) != ChartPalette.Tide.LightColors[3])
+        {
+            throw new InvalidOperationException("The packaged palette, series keys or themed numeric scales did not resolve.");
+        }
+
         if (Line.Viewport != new LineChartViewport(2, 8)
             || Line.VisibleViewport != Line.Viewport
             || InlineLine.Viewport != new LineChartViewport(StartTime, EndTime)

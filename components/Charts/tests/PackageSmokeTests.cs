@@ -1612,7 +1612,7 @@ internal static partial class PackageSmokeTests
         Throws<ArgumentNullException>(() => ScatterChartViewport.Parse(null!), "A null scatter viewport is rejected");
         Throws<ArgumentNullException>(() => LiveGraphRange.Parse(null!), "A null live range is rejected");
         var paletteError = Throws<FormatException>(() => ChartColorSet.Parse("Ocean"), "An unknown palette is rejected");
-        var palettes = new[] { "Default", "Vivid", "Soft", "Earth", "Sunset", "Papaya", "ActivityGreen" };
+        string[] palettes = ["Default", "Vivid", "Soft", "Earth", "Sunset", "Papaya", "Prism", "Signal", "Aurora", "Tide", "Balance", "ActivityGreen"];
         Assert(
             paletteError.Message.Contains("Unknown chart palette 'Ocean'", StringComparison.Ordinal)
             && palettes.All(name => paletteError.Message.Contains(name, StringComparison.Ordinal)),
@@ -2842,13 +2842,33 @@ internal static partial class PackageSmokeTests
             ChartPalette.Default.GetColor(0) == blue
             && ChartPalette.Default.GetColor(0, ElementTheme.Dark) == Color.FromArgb(255, 99, 174, 244),
             "The default palette preserves the original theme colors");
-        foreach (var palette in new[] { ChartPalette.Sunset, ChartPalette.Papaya })
+        foreach (var name in new[] { "Default", "Vivid", "Soft", "Earth", "Signal", "Prism", "Sunset", "Papaya", "Aurora" })
         {
-            Assert(
-                palette.Count == 3
-                && palette.GetColor(3) == palette.GetColor(0, ElementTheme.Light)
-                && palette.GetColor(0) != palette.GetColor(0, ElementTheme.Dark),
-                "Gradient palettes cycle through three theme-specific solid colors");
+            var palette = ChartColorSet.Parse(name.ToLowerInvariant());
+            var count = palette.Count;
+            Assert(count == (name == "Prism" ? 8 : 6), $"{name} exposes its complete base pass");
+            foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+            {
+                var colors = theme == ElementTheme.Light ? palette.LightColors : palette.DarkColors;
+                for (var index = 0; index < count; index++)
+                {
+                    var second = palette.GetColor(count + index, theme);
+                    var third = palette.GetColor(2 * count + index, theme);
+                    Assert(
+                        palette.GetColor(index, theme) == colors[index]
+                        && second != colors[index] && third != colors[index] && second != third
+                        && palette.GetColor(3 * count + index, theme) == colors[index],
+                        $"{name} {theme} slot {index} repeats after two distinct lightness variations");
+                    if (palette.HasGradients)
+                    {
+                        var brush = (LinearGradientBrush)palette.CreateBrush(count + index, theme);
+                        Assert(
+                            brush.GradientStops[0].Color != brush.GradientStops[1].Color
+                            && brush.GradientStops[theme == ElementTheme.Dark ? 0 : 1].Color == second,
+                            $"{name} {theme} slot {index} keeps gradients and matching solid marks in sync");
+                    }
+                }
+            }
         }
 
         var paired = ChartPalette.CreateGradient(custom, new ChartColorSet([red], [blue]));
@@ -2898,6 +2918,67 @@ internal static partial class PackageSmokeTests
             "The activity scale maps the requested thresholds to dark colors");
         Throws<ArgumentException>(
             () => HeatmapColorScale.FromPalette(ramp, [0, 1]), "A palette-based heatmap scale requires one stop per color");
+        foreach (var palette in new[] { generated, accent, ramp, ChartPalette.Tide, ChartPalette.Balance, ChartPalette.ActivityGreen })
+        {
+            Assert(palette.GetColor(palette.Count) == palette.GetColor(0), "Generated and ordered colors repeat exactly");
+        }
+
+        VerifyThemedScales(scale);
+        VerifyPaletteMap();
+    }
+
+    private static void VerifyThemedScales(HeatmapColorScale fixedScale)
+    {
+        var tide = ChartColorSet.Parse("tide");
+        var sequential = HeatmapColorScale.Sequential(tide, 0, 120);
+        var balance = ChartColorSet.Parse("BALANCE");
+        var diverging = HeatmapColorScale.Diverging(balance, -8, 0, 24);
+        var values = new double[] { 0, 1, 3, 5, 8 };
+        var bands = HeatmapColorScale.FromThemedPalette(ChartPalette.ActivityGreen, values, ChartColorInterpolationMode.Stepped);
+        values[2] = 2;
+        Assert(
+            fixedScale.ForTheme(ElementTheme.Light) == fixedScale
+            && sequential.Stops.Select(stop => stop.Value).SequenceEqual(new[] { 0d, 20, 40, 60, 80, 100, 120 })
+            && diverging.Stops.Select(stop => stop.Value).SequenceEqual(new[] { -8d, -4, 0, 12, 24 }),
+            "Themed factories space stops on each side of the midpoint and preserve fixed scales");
+        foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+        {
+            var steps = bands.ForTheme(theme);
+            Assert(
+                sequential.ForTheme(theme).GetColor(60) == tide.GetColor(3, theme)
+                && diverging.ForTheme(theme).GetColor(0) == balance.GetColor(2, theme)
+                && steps.GetColor(-1) == ChartPalette.ActivityGreen.GetColor(0, theme)
+                && steps.GetColor(2) == ChartPalette.ActivityGreen.GetColor(1, theme)
+                && steps.GetColor(3) == ChartPalette.ActivityGreen.GetColor(2, theme)
+                && steps.GetColor(10) == ChartPalette.ActivityGreen.GetColor(4, theme),
+                $"{theme} scales use their own midpoint and copy stepped thresholds");
+        }
+
+        Throws<ArgumentException>(() => HeatmapColorScale.Sequential(tide, 1, 1), "Empty ranges are invalid");
+        Throws<ArgumentException>(() => HeatmapColorScale.Sequential(tide, 0, double.NaN), "Scale endpoints must be finite");
+        Throws<ArgumentException>(() => HeatmapColorScale.Diverging(balance, 0, 1, 1), "The midpoint must be inside the range");
+        Throws<ArgumentException>(() => HeatmapColorScale.Diverging(ChartPalette.Signal, 0, 1, 2), "Diverging scales need a middle color");
+    }
+
+    private static void VerifyPaletteMap()
+    {
+        var keys = new[] { "web", "Mobile" };
+        var map = new ChartPaletteMap(keys);
+        keys[1] = "changed";
+        Assert(
+            map.TryGetIndex("Mobile", out var index) && index == 1
+            && !map.TryGetIndex("mobile", out _) && !map.TryGetIndex(null, out _) && !map.TryGetIndex("changed", out _),
+            "Palette keys use an ordinal snapshot");
+        Throws<ArgumentException>(() => new ChartPaletteMap(["web", "web"]), "Color keys cannot repeat");
+        Throws<ArgumentException>(() => new ChartPaletteMap([" "]), "Color keys cannot be blank");
+        var chart = new BarChart { PaletteMap = map };
+        ChartPalette.SetCycleMode(chart, ChartPaletteCycleMode.Repeat);
+        Assert(ChartPalette.GetMap(chart) == map && chart.PaletteCycleMode == ChartPaletteCycleMode.Repeat,
+            "Direct and attached palette settings stay synchronized");
+        ChartPalette.SetMap(chart, null);
+        chart.PaletteCycleMode = ChartPaletteCycleMode.Adaptive;
+        Assert(chart.PaletteMap is null && ChartPalette.GetCycleMode(chart) == ChartPaletteCycleMode.Adaptive,
+            "Clearing a palette map restores source order");
     }
 
     private static async Task VerifySpiderGalleryAsync(Control[] controls)
@@ -7936,6 +8017,103 @@ internal static partial class PackageSmokeTests
             "Series selection links both plots and reports the peak");
     }
 
+    private static async Task VerifyPaletteExplorerAsync(Page page)
+    {
+        var highContrast = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast;
+        var view = (ComboBox)page.FindName("PaletteView");
+        var results = (StackPanel)page.FindName("PaletteResults");
+        var first = (ComboBox)page.FindName("FirstPalette");
+        var repeat = (CheckBox)page.FindName("RepeatColors");
+        var vision = (ComboBox)page.FindName("Vision");
+        view.SelectedIndex = 1;
+        Assert(results.Children.OfType<Button>().Count() == 12, "All twelve built-ins have selectable swatches");
+        first.SelectedItem = nameof(ChartPalette.Prism);
+        Assert(((StackPanel)page.FindName("FirstColors")).Children.Count == 8, "Pickers show every color in a longer palette");
+        view.SelectedIndex = 2;
+        ((Slider)page.FindName("SeriesCount")).Value = 24;
+        ((CheckBox)page.FindName("ShowSymbols")).IsChecked = true;
+        var inspect = (ComboBox)page.FindName("InspectSeries");
+        inspect.SelectedIndex = 23;
+        vision.SelectedIndex = 4;
+        repeat.IsChecked = true;
+        Assert(
+            inspect.Items.Count == 25
+            && ((TextBlock)page.FindName("PaletteStatus")).Text.Contains("8/24", StringComparison.Ordinal)
+            && Descendants(results).OfType<TextBlock>().Any(label => label.Text.Contains("S23", StringComparison.Ordinal)),
+            "The simulated comparison reports repeats and inspects every series");
+        vision.SelectedIndex = 0;
+        repeat.IsChecked = false;
+        view.SelectedIndex = 3;
+        ((Slider)page.FindName("Midpoint")).Value = 4;
+        await WaitForAsync(() => Descendants(results).OfType<HeatmapChart>().Count(chart => chart.IsLoaded) == 2);
+        var maps = Descendants(results).OfType<HeatmapChart>().ToArray();
+        Assert(
+            maps[0].ColorScale == maps[1].ColorScale && maps[0].ColorScale!.Stops[2].Value == 4
+            && maps[0].ActualTheme == ElementTheme.Light && maps[1].ActualTheme == ElementTheme.Dark,
+            "Both heatmaps share one scale and use opposite themes");
+        if (!highContrast)
+        {
+            await WaitForAsync(() => maps.All(chart => LegendColor(chart, 0) == ChartPalette.Balance.GetColor(0, chart.ActualTheme)));
+            Assert(LegendColor(maps[0], 0) != LegendColor(maps[1], 0), "Heatmap legends resolve the two theme variants independently");
+        }
+
+        ((ComboBox)page.FindName("ScalePreset")).SelectedIndex = 2;
+        Assert(Descendants(results).OfType<HeatmapChart>().First().ColorScale!.Interpolation == ChartColorInterpolationMode.Stepped,
+            "The activity example starts with stepped thresholds");
+        first.SelectedIndex = 0;
+        view.SelectedIndex = 4;
+        ((ComboBox)page.FindName("Snapshot")).SelectedIndex = 3;
+        var bars = results.Children.OfType<BarChart>().Single();
+        var line = results.Children.OfType<LineChart>().Single();
+        await WaitForAsync(() => bars.IsLoaded && GetChartBars(bars).Length == 3 && line.IsLoaded);
+        Assert(bars.PaletteMap is not null && line.PaletteMap == bars.PaletteMap && line.Data!.Series[0].Key == "mobile",
+            "Different snapshots share a map across chart types");
+        if (!highContrast)
+        {
+            await WaitForAsync(() => LegendColor(line, 0) == ChartPalette.Default.GetColor(1, line.ActualTheme));
+            Assert(LegendColor(line, 0) == LegendColor(bars, 1), "Mobile has the same color in both legends despite its changed position");
+        }
+
+        ((CheckBox)page.FindName("ByKey")).IsChecked = false;
+        Assert(bars.PaletteMap is null && line.PaletteMap is null, "Source order is selectable on both charts");
+        if (!highContrast)
+        {
+            await WaitForAsync(() => LegendColor(line, 0) == ChartPalette.Default.GetColor(0, line.ActualTheme));
+            bars.PaletteMap = new ChartPaletteMap(["a", "b", "c", "d", "e", "f", "mobile"]);
+            bars.Data = new BarChartData(["Fri"], [new("Mobile", [86]) { Key = "mobile" }]);
+            await WaitForAsync(() => ShowsColor(6));
+            ChartPalette.SetCycleMode(bars, ChartPaletteCycleMode.Repeat);
+            await WaitForAsync(() => ShowsColor(0));
+            bars.PaletteCycleMode = ChartPaletteCycleMode.Adaptive;
+            bars.PaletteMap = new ChartPaletteMap(["other", "mobile"]);
+            await WaitForAsync(() => ShowsColor(1));
+            bars.Data = new BarChartData(["Mon"], [new("Mobile", [64]) { Key = "mobile", Appearance = new() { PaletteIndex = 2 } }]);
+            await WaitForAsync(() => ShowsColor(2));
+            bars.Data = new BarChartData(["Tue"], [new("Tablet", [42]) { Key = "tablet" }]);
+            await WaitForAsync(() => ShowsColor(0));
+            bars.Data = new BarChartData(["Wed"], [new("Mobile", [56]) { Key = "mobile" }]);
+            await WaitForAsync(() => ShowsColor(1));
+            bars.PaletteMap = null;
+            await WaitForAsync(() => ShowsColor(0));
+            Assert(LegendColor(bars, 0) == ChartPalette.Default.GetColor(0, bars.ActualTheme),
+                "Clearing the key map restores the same automatic slot for the bar and its legend");
+        }
+
+        view.SelectedIndex = 0;
+
+        bool ShowsColor(int slot) =>
+            GetChartBars(bars) is [{ Background: SolidColorBrush brush }] && brush.Color == ChartPalette.Default.GetColor(slot, bars.ActualTheme);
+
+        static Color? LegendColor(Control chart, int index)
+        {
+            var type = typeof(ChartLegend).Assembly.GetType("JPSoftworks.DesktopToolkit.Charts.ChartLegendSource")!;
+            var source = type.GetMethod("For")!.Invoke(null, [chart]);
+            var entries = (Array)type.GetProperty("Entries")!.GetValue(source)!;
+            var entry = index < entries.Length ? entries.GetValue(index) : null;
+            return (entry?.GetType().GetProperty("Fill")!.GetValue(entry) as SolidColorBrush)?.Color;
+        }
+    }
+
     private static async Task VerifyPaletteComparisonAsync(Page page, Control[] controls, ElementTheme theme)
     {
         static int PaletteIndex(Control chart) => Grid.GetRow(chart) == 3 ? 1 : Grid.GetColumn(chart);
@@ -8127,6 +8305,7 @@ internal static partial class PackageSmokeTests
             && GetChartBars(bars).All(bar => bar.Opacity == 1)
             && ((Button)page.FindName("ClearSelection")).Visibility == Visibility.Collapsed, "Turning off selection resets the preview");
         VerifyAdvancedOptions(controls, theme);
+        await VerifyPaletteExplorerAsync(page);
 
         async Task VerifyPreviewThemeAsync()
         {

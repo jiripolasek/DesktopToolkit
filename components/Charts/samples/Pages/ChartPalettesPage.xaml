@@ -11,6 +11,21 @@
         <ui:GalleryPageLayout.Toolbar>
             <StackPanel Margin="0,8,0,12" Spacing="10">
                 <Grid
+                    x:Name="PaletteModeBar"
+                    ColumnDefinitions="*,Auto"
+                    ColumnSpacing="12"
+                    RowDefinitions="Auto,Auto">
+                    <ComboBox
+                        x:Name="PaletteView"
+                        MinWidth="0"
+                        HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('PaletteViewName')}" />
+                    <CheckBox
+                        x:Name="RepeatColors"
+                        Grid.Column="1"
+                        Content="{x:Bind demo:ChartStrings.Get('PaletteRepeat')}" />
+                </Grid>
+                <Grid
                     x:Name="PalettePickers"
                     ColumnDefinitions="*,*"
                     ColumnSpacing="16"
@@ -63,7 +78,7 @@
                         </Button>
                     </Grid>
                 </Grid>
-                <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6">
+                <Grid x:Name="ChartActions" ColumnDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6">
                     <DropDownButton
                         x:Name="AppearanceButton"
                         Padding="8,6"
@@ -226,7 +241,7 @@
                         <FontIcon FontSize="16" Glyph="&#xE777;" />
                     </Button>
                 </Grid>
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                <Grid x:Name="ChartDetails" ColumnDefinitions="*,Auto" ColumnSpacing="4">
                     <TextBlock
                         x:Name="SelectionDetails"
                         Grid.Column="0"
@@ -250,6 +265,68 @@
                 </Grid>
             </StackPanel>
         </ui:GalleryPageLayout.Toolbar>
-        <StackPanel x:Name="Examples" Spacing="24" />
+        <StackPanel>
+            <StackPanel x:Name="Examples" Spacing="24" />
+            <StackPanel x:Name="Explorer" Spacing="12" Visibility="Collapsed">
+                <ComboBox
+                    x:Name="Vision"
+                    HorizontalAlignment="Stretch"
+                    Header="{x:Bind demo:ChartStrings.Get('PaletteVision')}" />
+                <StackPanel x:Name="CompareOptions" Spacing="8">
+                    <Slider
+                        x:Name="SeriesCount"
+                        Maximum="24"
+                        Minimum="2"
+                        StepFrequency="1"
+                        Value="18" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <CheckBox x:Name="ShowSymbols" Content="{x:Bind demo:ChartStrings.Get('PaletteSymbols')}" />
+                        <ComboBox
+                            x:Name="InspectSeries"
+                            Grid.Column="1"
+                            MinWidth="92"
+                            AutomationProperties.Name="{x:Bind demo:ChartStrings.Get('PaletteInspect')}" />
+                    </Grid>
+                </StackPanel>
+                <StackPanel x:Name="ScaleOptions" Spacing="8">
+                    <ComboBox
+                        x:Name="ScalePreset"
+                        HorizontalAlignment="Stretch"
+                        Header="{x:Bind demo:ChartStrings.Get('PaletteNumeric')}" />
+                    <ComboBox
+                        x:Name="Interpolation"
+                        HorizontalAlignment="Stretch"
+                        Header="{x:Bind demo:ChartStrings.Get('PaletteInterpolation')}" />
+                    <Slider
+                        x:Name="Midpoint"
+                        Maximum="12"
+                        Minimum="-4"
+                        StepFrequency="4"
+                        Value="0" />
+                </StackPanel>
+                <StackPanel x:Name="KeyOptions" Spacing="8">
+                    <ComboBox
+                        x:Name="Snapshot"
+                        HorizontalAlignment="Stretch"
+                        Header="{x:Bind demo:ChartStrings.Get('PaletteSnapshot')}" />
+                    <CheckBox
+                        x:Name="ByKey"
+                        Content="{x:Bind demo:ChartStrings.Get('PaletteByKey')}"
+                        IsChecked="True" />
+                </StackPanel>
+                <StackPanel x:Name="PaletteResults" Spacing="12" />
+                <TextBlock
+                    x:Name="PaletteStatus"
+                    AutomationProperties.LiveSetting="Polite"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    TextWrapping="Wrap" />
+                <TextBox
+                    x:Name="ExplorerCode"
+                    FontFamily="Consolas"
+                    Header="C#"
+                    IsReadOnly="True"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </StackPanel>
     </ui:GalleryPageLayout>
 </Page>

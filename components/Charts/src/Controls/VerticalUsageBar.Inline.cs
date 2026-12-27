@@ -8,7 +8,7 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 
 public sealed partial class VerticalUsageBar
 {
-    private readonly List<Microsoft.UI.Xaml.Media.Brush> _defaultBrushes = [];
+    private readonly Dictionary<int, Microsoft.UI.Xaml.Media.Brush> _defaultBrushes = [];
     private InlineChartSource? _inline;
     private VerticalUsageBarData? _inlineData;
     private ObservableCollection<UsageSegment>? _inlineSegments;
@@ -48,12 +48,13 @@ public sealed partial class VerticalUsageBar
             this._defaultBrushes.Clear();
         }
 
-        while (this._defaultBrushes.Count <= index)
+        if (!this._defaultBrushes.TryGetValue(index, out var brush))
         {
-            this._defaultBrushes.Add(palette.CreateBrush(this._defaultBrushes.Count, this.ActualTheme));
+            brush = palette.CreateBrush(index, this.ActualTheme);
+            this._defaultBrushes.Add(index, brush);
         }
 
-        return this._defaultBrushes[index];
+        return brush;
     }
 
     private VerticalUsageBarData? CreateSnapshot()
@@ -65,7 +66,8 @@ public sealed partial class VerticalUsageBar
 
         var palette = ChartPalette.GetEffectiveColors(this);
         var series = this.Segments.Select((item, index) =>
-            new VerticalUsageBarSeries(InlineChartSource.Title(item.Title, index), item.Fill ?? this.DefaultBrush(palette, index))
+            new VerticalUsageBarSeries(
+                InlineChartSource.Title(item.Title, index), item.Fill ?? this.DefaultBrush(palette, ChartPalette.Slot(this, item.Key, index)))
             {
                 Key = item.Key, Appearance = item.Appearance,
             }).ToArray();
