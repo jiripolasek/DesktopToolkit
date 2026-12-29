@@ -15,15 +15,13 @@ For a separate desktop window, see [Toast Windows](../../Toasts/src/README.md).
 
 ## Installation
 
-Notifications requires preview.6 or later. If your feed offers the package, run this command in your
-app project directory.
+Notifications requires preview.6 or later. Run this command in your app project directory.
 
 ```powershell
 dotnet add package JPSoftworks.DesktopToolkit.Controls.Notifications --prerelease
 ```
 
-If the package is unavailable, build Notifications and Core together. Notifications needs localization
-access that Core preview.5 lacks. Give both packages a shared, unique local version so NuGet can
+To try a local build, pack Notifications and Core together. Give both packages a shared, unique local version so NuGet can
 distinguish them from previously restored packages.
 
 ```powershell

@@ -2,7 +2,7 @@
 
 Edit formatted Markdown directly in a native WinUI 3 document. The Win2D editor supports headings, lists, GitHub alerts, inline code, images and editable tables. The selectable viewer uses the same Win2D renderer and can share the editor's current revision, rendering settings and heading outline.
 
-[Developer guide](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/src/README.md) | [Gallery examples](https://github.com/jiripolasek/DesktopToolkit/tree/main/components/Markdown/samples/Examples)
+[Developer guide](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/Markdown/src/README.md) | [Gallery examples](https://github.com/jiripolasek/DesktopToolkit/tree/main/components/Markdown/samples/Examples) | [License](https://github.com/jiripolasek/DesktopToolkit/blob/main/LICENSE)
 
 ## Connect an editor and preview
 

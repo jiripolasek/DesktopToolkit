@@ -6,13 +6,13 @@ Use `BreadcrumbsBar` to navigate a location hierarchy with optional root and chi
 
 The package targets WinUI 3 applications on .NET 8, .NET 10, and .NET 11, with Windows 10 version 2004 or later. Use Windows App SDK 1.8.260317003 or later. The Controls bundle also includes this package.
 
-BreadcrumbsBar requires preview.6 or later. If your feed offers the package, run this command in your app project directory.
+BreadcrumbsBar requires preview.6 or later. Run this command in your app project directory.
 
 ```powershell
 dotnet add package JPSoftworks.DesktopToolkit.Controls.BreadcrumbsBar --prerelease
 ```
 
-If the package is unavailable, build it from the toolkit checkout. Use the same build of Core and Searchable Flyouts.
+To try a local build, pack BreadcrumbsBar with the matching Core and Searchable Flyouts packages from the toolkit checkout.
 
 ```powershell
 $component = ./eng/Get-Components.ps1 | Where-Object slug -eq 'breadcrumbs-bar'

@@ -7,7 +7,15 @@ Display a virtualized list with resizable, reorderable, and hideable columns. A 
 - Windows 10 version 2004 (build 19041) or later
 - A WinUI 3 app targeting .NET 8 or later
 
-Reference `JPSoftworks.DesktopToolkit.Controls.ColumnListView` directly or use the Controls bundle. The custom control loads its own default style and template.
+## Installation
+
+Run this command from your app project directory, or install the [Controls bundle](../../Controls/src/README.md).
+
+```powershell
+dotnet add package JPSoftworks.DesktopToolkit.Controls.ColumnListView --prerelease
+```
+
+The control loads its own default style and template.
 
 ## Display and sort rows
 

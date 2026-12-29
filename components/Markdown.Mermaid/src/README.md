@@ -12,7 +12,6 @@ update it to the same toolkit version as Mermaid.
 ### From NuGet.org
 
 Run this command in the directory containing your app's `.csproj` file.
-If the package is unavailable, use the local build below.
 
 ```powershell
 dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown.Mermaid --prerelease
@@ -42,7 +41,7 @@ Installing the package alone leaves Mermaid fences as code. To see the editable
 source and rendered diagram side by side, use this grid as the content of
 `MainWindow.xaml`.
 
-```xaml
+```xml
 <Grid xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls" ColumnSpacing="16">
     <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" />
