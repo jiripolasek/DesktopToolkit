@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-preview.7
 
 ### Markdown editor and viewer
 
