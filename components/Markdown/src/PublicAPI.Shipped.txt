@@ -1,4 +1,6 @@
 #nullable enable
+JPSoftworks.DesktopToolkit.Controls.FluentMarkdownResources
+JPSoftworks.DesktopToolkit.Controls.FluentMarkdownResources.FluentMarkdownResources() -> void
 JPSoftworks.DesktopToolkit.Controls.IMarkdownCodeHighlighter
 JPSoftworks.DesktopToolkit.Controls.IMarkdownCodeHighlighter.Highlight(string! language, string! text) -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownCodeSpan>!
 JPSoftworks.DesktopToolkit.Controls.IMarkdownCodeHighlighter.Languages.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownCodeLanguage!>!
@@ -8,6 +10,9 @@ JPSoftworks.DesktopToolkit.Controls.IMarkdownCodePreview.PreviewChanged -> Syste
 JPSoftworks.DesktopToolkit.Controls.IMarkdownCodePreview.Update(JPSoftworks.DesktopToolkit.Controls.MarkdownBlockContext! context) -> void
 JPSoftworks.DesktopToolkit.Controls.IMarkdownEmojiProvider
 JPSoftworks.DesktopToolkit.Controls.IMarkdownEmojiProvider.Resolve(string! shortcode) -> JPSoftworks.DesktopToolkit.Controls.MarkdownEmoji?
+JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer
+JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer.CreateGeometry(Microsoft.Graphics.Canvas.CanvasDevice! device, string! expression, JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions! options) -> JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry?
+JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer.CreatePreview(JPSoftworks.DesktopToolkit.Controls.MarkdownBlockContext! context) -> Microsoft.UI.Xaml.FrameworkElement?
 JPSoftworks.DesktopToolkit.Controls.IMarkdownSvgRenderer
 JPSoftworks.DesktopToolkit.Controls.IMarkdownSvgRenderer.RenderAsync(System.IO.Stream! source, JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRenderOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<JPSoftworks.DesktopToolkit.Controls.MarkdownSvgRaster!>!
 JPSoftworks.DesktopToolkit.Controls.JPSoftworks_DesktopToolkit_Controls_Markdown_XamlTypeInfo.XamlMetaDataProvider
@@ -137,7 +142,7 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.AddLinkContextMenuItem
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.AddTokenContextMenuItems.get -> System.Action<JPSoftworks.DesktopToolkit.Controls.MarkdownTokenContext!, System.Collections.Generic.IList<Microsoft.UI.Xaml.Controls.MenuFlyoutItemBase!>!>?
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.AddTokenContextMenuItems.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.BlockExtensions.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownBlockExtension!>!
-JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.BlockExtensions.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.BlockExtensions.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.CanAuthor(JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures features) -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.CodeFenceStyle.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownCodeFenceStyle
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.CodeFenceStyle.set -> void
@@ -155,6 +160,8 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.FormattingPolicy.get -
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.FormattingPolicy.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.FrontMatterVisibility.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownFrontMatterVisibility
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.FrontMatterVisibility.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.GetImageMetadata.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource!, JPSoftworks.DesktopToolkit.Controls.MarkdownImageMetadata?>?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.GetImageMetadata.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.HandleLink.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownResourceRequest, bool>?
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.HandleLink.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ImportImageAsync.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownImageImportRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource?>!>?
@@ -176,6 +183,8 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.LinkStylePatterns.set 
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.LinkTokenPatterns.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownLinkTokenPattern!>!
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.LinkTokenPatterns.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MarkdownConfiguration() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MathRenderer.get -> JPSoftworks.DesktopToolkit.Controls.IMarkdownMathRenderer?
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MathRenderer.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MeasureImage.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout, Windows.Foundation.Size>?
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.MeasureImage.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.OpenImageAsync.get -> System.Func<JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.IO.Stream?>!>?
@@ -205,6 +214,8 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.Theme.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.TokenInvoked -> System.EventHandler<JPSoftworks.DesktopToolkit.Controls.MarkdownTokenInvokedEventArgs!>?
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ViewerCodeBlockHeader.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownCodeBlockHeaderOptions
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ViewerCodeBlockHeader.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ViewerImageLoading.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions!
+JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.ViewerImageLoading.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.WriteFeatures.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownFeatures
 JPSoftworks.DesktopToolkit.Controls.MarkdownConfiguration.WriteFeatures.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownDiagnostic
@@ -324,6 +335,8 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ToggleUnderline() -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.TryInsertBlock(string! extensionId) -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.TrySetSelection(JPSoftworks.DesktopToolkit.Controls.MarkdownSelection! selection) -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.Undo() -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.UseImageMetadataForLayout.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.UseImageMetadataForLayout.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ViewportChanged -> System.EventHandler?
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.WrapCodeLines.get -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.WrapCodeLines.set -> void
@@ -467,6 +480,26 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.MarkdownImageLayout() ->
 JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.MarkdownImageLayout(JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource! Image, Windows.Foundation.Size? IntrinsicSize, double AvailableWidth, JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement Placement, Windows.Foundation.Size DefaultSize) -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.Placement.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement
 JPSoftworks.DesktopToolkit.Controls.MarkdownImageLayout.Placement.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState.Evicted = 6 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState.Failed = 4 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState.Loading = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState.NotRequested = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState.Queued = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState.Ready = 3 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState.TimedOut = 5 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions.MarkdownImageLoadingOptions() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions.MaxConcurrentLoads.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions.MaxConcurrentLoads.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions.OffscreenBitmapLimitInBytes.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions.OffscreenBitmapLimitInBytes.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions.Timeout.get -> System.TimeSpan
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadingOptions.Timeout.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageMetadata
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageMetadata.CanPreload.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageMetadata.MarkdownImageMetadata(Windows.Foundation.Size? originalSize = null, bool canPreload = true) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageMetadata.OriginalSize.get -> Windows.Foundation.Size?
 JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement
 JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement.Inline = 0 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement
 JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement.Standalone = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownImagePlacement
@@ -475,11 +508,14 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest
 JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.Address.get -> string!
 JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.Address.init -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.Deconstruct(out JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource! Image, out string! Address, out System.Uri? DocumentUri, out System.Uri? ResolvedUri, out System.Guid? ResourceOwnerId) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.DesiredPixelHeight.get -> int
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.DesiredPixelWidth.get -> int
 JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.DocumentUri.get -> System.Uri?
 JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.DocumentUri.init -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.Equals(JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest other) -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.Image.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource!
 JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.Image.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.IsPreload.get -> bool
 JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.MarkdownImageRequest() -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.MarkdownImageRequest(JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource! Image, string! Address, System.Uri? DocumentUri, System.Uri? ResolvedUri, System.Guid? ResourceOwnerId = null) -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownImageRequest.ResolvedUri.get -> System.Uri?
@@ -522,6 +558,7 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.HardBreak = 6 -> JPSoftwo
 JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Html = 7 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
 JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Image = 4 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
 JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Link = 3 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
+JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Math = 13 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
 JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.SoftBreak = 5 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
 JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.Source = 11 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
 JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind.TaskMarker = 8 -> JPSoftworks.DesktopToolkit.Controls.MarkdownInlineKind
@@ -664,6 +701,18 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle.None = 0 -> JPSoftworks.De
 JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle.Ordered = 2 -> JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle
 JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle.Task = 3 -> JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle
 JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle.Unordered = 1 -> JPSoftworks.DesktopToolkit.Controls.MarkdownListStyle
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry.Baseline.get -> float
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry.Dispose() -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry.IntrinsicSize.get -> Windows.Foundation.Size
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry.MarkdownMathGeometry(Microsoft.Graphics.Canvas.Geometry.CanvasGeometry! outline, Windows.Foundation.Size intrinsicSize, float baseline) -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathGeometry.Outline.get -> Microsoft.Graphics.Canvas.Geometry.CanvasGeometry!
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions.FontSize.get -> float
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions.FontSize.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions.IsDisplayStyle.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions.IsDisplayStyle.init -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownMathRenderOptions.MarkdownMathRenderOptions() -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownNode
 JPSoftworks.DesktopToolkit.Controls.MarkdownNode.Document.get -> JPSoftworks.DesktopToolkit.Controls.MarkdownDocumentSnapshot!
 JPSoftworks.DesktopToolkit.Controls.MarkdownNode.GetSourceText() -> string!
@@ -917,6 +966,12 @@ JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.Failed -> System.EventHandler
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.FindAll(string! query, JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions options = JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions.None) -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch!>!
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.FindNext(string! query, JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch? after = null, JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions options = JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions.None, bool wrap = true) -> JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch?
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.FindPrevious(string! query, JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch? before = null, JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions options = JPSoftworks.DesktopToolkit.Controls.MarkdownSearchOptions.None, bool wrap = true) -> JPSoftworks.DesktopToolkit.Controls.MarkdownSearchMatch?
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.GetImageLoadStates() -> System.Collections.Generic.IReadOnlyDictionary<JPSoftworks.DesktopToolkit.Controls.MarkdownImageSource!, JPSoftworks.DesktopToolkit.Controls.MarkdownImageLoadState>!
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ImageLoadStatesChanged -> System.EventHandler?
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ImagePreloadDistance.get -> double
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ImagePreloadDistance.set -> void
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.IsImagePreloadingEnabled.get -> bool
+JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.IsImagePreloadingEnabled.set -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.MarkdownViewer() -> void
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.MaxContentWidth.get -> double
 JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.MaxContentWidth.set -> void
@@ -1069,11 +1124,14 @@ static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.RenderResourc
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ShowCodeLineNumbersProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.ShowCodePreviewsProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.TextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.UseImageMetadataForLayoutProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownEditor.WrapCodeLinesProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.CanToggleCodeLineNumbersProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ConfigurationProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.DocumentProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.DocumentUriProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ImagePreloadDistanceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.IsImagePreloadingEnabledProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.MaxContentWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.RenderResourcesProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Controls.MarkdownViewer.ShowCodeLineNumbersProperty -> Microsoft.UI.Xaml.DependencyProperty!
