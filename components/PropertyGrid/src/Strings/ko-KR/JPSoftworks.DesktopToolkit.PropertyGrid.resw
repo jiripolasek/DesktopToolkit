@@ -29,4 +29,20 @@
   <data name="ClearValue" xml:space="preserve"><value>{0}을(를) null로 설정</value></data>
   <data name="IncreaseValue" xml:space="preserve"><value>{0} 늘리기</value></data>
   <data name="DecreaseValue" xml:space="preserve"><value>{0} 줄이기</value></data>
+  <data name="CannotEdit" xml:space="preserve"><value>이 속성은 편집할 수 없습니다.</value></data>
+  <data name="CustomEditorRequired" xml:space="preserve"><value>이 속성에는 사용자 지정 편집기가 필요합니다.</value></data>
+  <data name="InvalidValue" xml:space="preserve"><value>유효한 값을 입력하세요.</value></data>
+  <data name="IncompatibleType" xml:space="preserve"><value>값의 형식이 호환되지 않습니다.</value></data>
+  <data name="ValueRequired" xml:space="preserve"><value>값을 입력해야 합니다.</value></data>
+  <data name="InvalidChoice" xml:space="preserve"><value>사용 가능한 값 중 하나를 선택하세요.</value></data>
+  <data name="InvalidFlag" xml:space="preserve"><value>이 속성의 열거형에 속하는 플래그를 선택하세요.</value></data>
+  <data name="NumberRange" xml:space="preserve"><value>{0} 이상 {1} 이하의 숫자를 입력하세요.</value></data>
+  <data name="FiniteNumberRequired" xml:space="preserve"><value>유한한 숫자를 입력하세요.</value></data>
+  <data name="NumberMinimum" xml:space="preserve"><value>{0} 이상의 숫자를 입력하세요.</value></data>
+  <data name="NumberMaximum" xml:space="preserve"><value>{0} 이하의 숫자를 입력하세요.</value></data>
+  <data name="StepUnsupported" xml:space="preserve"><value>이 속성은 숫자를 단계별로 변경할 수 없습니다.</value></data>
+  <data name="StepOutOfRange" xml:space="preserve"><value>이 단계는 숫자 형식의 범위를 벗어납니다.</value></data>
+  <data name="CannotReset" xml:space="preserve"><value>이 속성은 초기화할 수 없습니다.</value></data>
+  <data name="UndoStateNotRestored" xml:space="preserve"><value>모델이 변경 전 상태로 돌아가지 않았습니다.</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>{0} {1} 복원 실패: {2}</value></data>
 </root>

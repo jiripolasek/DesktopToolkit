@@ -29,4 +29,20 @@
   <data name="ClearValue" xml:space="preserve"><value>Definir {0} como null</value></data>
   <data name="IncreaseValue" xml:space="preserve"><value>Aumentar {0}</value></data>
   <data name="DecreaseValue" xml:space="preserve"><value>Diminuir {0}</value></data>
+  <data name="CannotEdit" xml:space="preserve"><value>Não é possível editar esta propriedade.</value></data>
+  <data name="CustomEditorRequired" xml:space="preserve"><value>Esta propriedade requer um editor personalizado.</value></data>
+  <data name="InvalidValue" xml:space="preserve"><value>Introduza um valor válido.</value></data>
+  <data name="IncompatibleType" xml:space="preserve"><value>O tipo do valor é incompatível.</value></data>
+  <data name="ValueRequired" xml:space="preserve"><value>É necessário introduzir um valor.</value></data>
+  <data name="InvalidChoice" xml:space="preserve"><value>Escolha um dos valores disponíveis.</value></data>
+  <data name="InvalidFlag" xml:space="preserve"><value>Escolha um sinalizador do tipo de enumeração desta propriedade.</value></data>
+  <data name="NumberRange" xml:space="preserve"><value>Introduza um número de {0} a {1}.</value></data>
+  <data name="FiniteNumberRequired" xml:space="preserve"><value>Introduza um número finito.</value></data>
+  <data name="NumberMinimum" xml:space="preserve"><value>Introduza um número maior ou igual a {0}.</value></data>
+  <data name="NumberMaximum" xml:space="preserve"><value>Introduza um número menor ou igual a {0}.</value></data>
+  <data name="StepUnsupported" xml:space="preserve"><value>Esta propriedade não suporta incrementos numéricos.</value></data>
+  <data name="StepOutOfRange" xml:space="preserve"><value>Este incremento excede o intervalo do tipo numérico.</value></data>
+  <data name="CannotReset" xml:space="preserve"><value>Não é possível repor esta propriedade.</value></data>
+  <data name="UndoStateNotRestored" xml:space="preserve"><value>O modelo não repôs o estado anterior à alteração.</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>{0} Não foi possível repor {1}: {2}</value></data>
 </root>

@@ -9,6 +9,7 @@
 - Set `IsImagePreloadingEnabled="True"` to fetch nearby images in the viewer. Both controls show loading and failure states. [Retry a failed image in the editor](components/Markdown/src/README.md#edit-while-images-load) without changing the document or undo history. Inline SVGs stay visible during reflow.
 - Render inline and display LaTeX offline with the optional [Math for Markdown package](components/Markdown.Math/src/README.md). Set `MathRenderer` before loading the document. Math stays off by default.
 - Apply [FluentMarkdownResources](components/Markdown/src/README.md#customize-the-viewer) to either control or customize headings, bullets and inline code. GitHub styling remains the default.
+- The open Find bar now refreshes its prompts, match count and accessibility labels when the language changes. The search stays in place.
 
 ### Charts
 
@@ -25,10 +26,15 @@
 - Call `ShowAsync(owner)` or `ShowWindowAsync(owner)` on a WinUI `ContentDialog`. Repeating a modeless call for the same instance and owner brings the open window forward.
 - Call `ShowModalAsync(owner)` on an app-defined WinUI `Window` to keep its own content and title bar.
 
+### Property Grid
+
+- The grid now [localizes built-in validation messages](components/PropertyGrid/src/README.md#localizing-the-inspector) in rows and UI Automation help text. Messages from your app stay as supplied.
+
 ### Gallery
 
 - Expand **Controls**, **Styles**, **Charts** and **Scenarios** independently. Search and Back reveal the selected sample in the tree. The Back and menu buttons now use WinUI animations.
 - Under **Markdown editor**, try **Math equations** and **Custom styling**.
+- Updated the translated bar, line and scatter chart instructions to explain how to preview theme changes.
 
 ## 0.1.0-preview.6
 

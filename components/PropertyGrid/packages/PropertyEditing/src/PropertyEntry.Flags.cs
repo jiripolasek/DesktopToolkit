@@ -107,12 +107,12 @@ public sealed partial class PropertyEntry
     {
         if (this._flagBits is null || this._flagValue is null || flag is null || !this._accepts(flag))
         {
-            return this.Reject("Choose a flag of this property's enum type.");
+            return this.Reject(new EditError("Choose a flag of this property's enum type.", "InvalidFlag"));
         }
 
         if (this.IsReadOnly || !this.IsEnabled)
         {
-            return this.Reject("This property cannot be edited.");
+            return this.Reject(EditError.CannotEdit);
         }
 
         var mask = this._flagBits(flag);

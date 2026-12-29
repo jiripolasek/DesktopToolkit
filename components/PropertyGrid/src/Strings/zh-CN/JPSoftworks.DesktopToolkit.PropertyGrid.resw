@@ -29,4 +29,20 @@
   <data name="ClearValue" xml:space="preserve"><value>将{0}设置为 null</value></data>
   <data name="IncreaseValue" xml:space="preserve"><value>增大{0}</value></data>
   <data name="DecreaseValue" xml:space="preserve"><value>减小{0}</value></data>
+  <data name="CannotEdit" xml:space="preserve"><value>无法编辑此属性。</value></data>
+  <data name="CustomEditorRequired" xml:space="preserve"><value>此属性需要自定义编辑器。</value></data>
+  <data name="InvalidValue" xml:space="preserve"><value>请输入有效值。</value></data>
+  <data name="IncompatibleType" xml:space="preserve"><value>值的类型不兼容。</value></data>
+  <data name="ValueRequired" xml:space="preserve"><value>必须输入一个值。</value></data>
+  <data name="InvalidChoice" xml:space="preserve"><value>请选择一个可用值。</value></data>
+  <data name="InvalidFlag" xml:space="preserve"><value>请选择属于此属性的枚举类型的标志。</value></data>
+  <data name="NumberRange" xml:space="preserve"><value>请输入介于 {0} 和 {1} 之间的数字。</value></data>
+  <data name="FiniteNumberRequired" xml:space="preserve"><value>请输入有限数值。</value></data>
+  <data name="NumberMinimum" xml:space="preserve"><value>请输入大于或等于 {0} 的数字。</value></data>
+  <data name="NumberMaximum" xml:space="preserve"><value>请输入小于或等于 {0} 的数字。</value></data>
+  <data name="StepUnsupported" xml:space="preserve"><value>此属性不支持按步长调整数值。</value></data>
+  <data name="StepOutOfRange" xml:space="preserve"><value>此步长会超出数值类型的范围。</value></data>
+  <data name="CannotReset" xml:space="preserve"><value>无法重置此属性。</value></data>
+  <data name="UndoStateNotRestored" xml:space="preserve"><value>模型未恢复到更改前的状态。</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>{0} 无法恢复 {1}：{2}</value></data>
 </root>

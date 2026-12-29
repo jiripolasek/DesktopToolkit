@@ -170,6 +170,8 @@
   <data name="MatchCase" xml:space="preserve"><value>Maiuscole/minuscole</value></data>
   <data name="WholeWord" xml:space="preserve"><value>Parole intere</value></data>
   <data name="ShowReplacement" xml:space="preserve"><value>Mostra sostituzione</value></data>
+  <data name="ReplacementExpanded" xml:space="preserve"><value>Espanso</value></data>
+  <data name="ReplacementCollapsed" xml:space="preserve"><value>Compresso</value></data>
   <data name="CloseFind" xml:space="preserve"><value>Chiudi ricerca (Esc)</value></data>
   <data name="ReplaceMatch" xml:space="preserve"><value>Sostituisci</value></data>
   <data name="ReplaceAll" xml:space="preserve"><value>Sostituisci tutto</value></data>

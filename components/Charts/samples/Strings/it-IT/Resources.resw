@@ -18,7 +18,7 @@
     <value>Dichiarare le barre in XAML</value>
   </data>
   <data name="BarChartInlineExample.Description" xml:space="preserve">
-    <value>Modifica gli ordini online del venerdì con il dispositivo di scorrimento. Usa l'interruttore per mostrare il contorno delle barre del negozio. Entrambe le impostazioni usano associazioni unidirezionali.</value>
+    <value>Modifica il numero di ordini online del venerdì con il dispositivo di scorrimento. Mostra il contorno delle barre degli ordini in negozio, poi cambia il tema dell'anteprima per vedere come cambia il pennello del contorno.</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>Utilizzo della CPU per processore logico</value>
@@ -342,7 +342,7 @@
     <value>Stili di linea con ChartPen</value>
   </data>
   <data name="LineChartStylesExample.Description" xml:space="preserve">
-    <value>Regola lo spessore per confrontare cinque stili predefiniti di ChartDashStyle con un motivo personalizzato. Seleziona una voce della legenda per nascondere o mostrare la linea.</value>
+    <value>Regola lo spessore per confrontare cinque stili di tratteggio predefiniti con un motivo personalizzato. Cambia il tema dell'anteprima per vedere come la linea continua assume il colore del pennello di evidenziazione.</value>
   </data>
   <data name="LineChartMarkersExample.Header" xml:space="preserve">
     <value>Stili dei marcatori con ChartMarker</value>
@@ -522,7 +522,7 @@
     <value>Dichiarare i punti in XAML</value>
   </data>
   <data name="ScatterChartInlineExample.Description" xml:space="preserve">
-    <value>Sposta il punto del nuovo tentativo e ridimensiona gli indicatori delle richieste in cache. Ogni dispositivo di scorrimento usa un binding unidirezionale.</value>
+    <value>Sposta il punto del nuovo tentativo e ridimensiona gli indicatori delle richieste in cache. Cambia il tema dell'anteprima per vedere come il triangolo del nuovo tentativo assume il colore di avviso del sistema.</value>
   </data>
   <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
     <value>Etichette dati con ChartLabel</value>

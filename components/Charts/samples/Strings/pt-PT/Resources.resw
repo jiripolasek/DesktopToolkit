@@ -18,7 +18,7 @@
     <value>Declarar barras em XAML</value>
   </data>
   <data name="BarChartInlineExample.Description" xml:space="preserve">
-    <value>Ajuste as encomendas online de sexta-feira com o controlo de deslize. Utilize o interruptor para mostrar o contorno das barras da loja. Ambas as definições utilizam enlaces unidirecionais.</value>
+    <value>Ajuste o número de encomendas online de sexta-feira com o controlo de deslize. Ative o contorno das barras de encomendas na loja e altere o tema da pré-visualização para ver como muda o pincel do contorno.</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>Utilização do CPU por processador lógico</value>
@@ -342,7 +342,7 @@
     <value>Estilos de linha com ChartPen</value>
   </data>
   <data name="LineChartStylesExample.Description" xml:space="preserve">
-    <value>Ajuste a espessura para comparar cinco estilos predefinidos de ChartDashStyle com um padrão personalizado. Selecione uma entrada da legenda para ocultar ou mostrar a linha.</value>
+    <value>Ajuste a espessura para comparar cinco estilos de tracejado predefinidos com um padrão personalizado. Altere o tema da pré-visualização para ver como a linha contínua assume a cor do pincel de destaque.</value>
   </data>
   <data name="LineChartMarkersExample.Header" xml:space="preserve">
     <value>Estilos de marcador com ChartMarker</value>
@@ -522,7 +522,7 @@
     <value>Declarar pontos em XAML</value>
   </data>
   <data name="ScatterChartInlineExample.Description" xml:space="preserve">
-    <value>Mova o ponto de nova tentativa e redimensione os marcadores dos pedidos em cache. Cada controlo de deslize utiliza uma ligação unidirecional.</value>
+    <value>Mova o ponto de nova tentativa e redimensione os marcadores dos pedidos em cache. Altere o tema da pré-visualização para ver como o triângulo de nova tentativa assume a cor de aviso do sistema.</value>
   </data>
   <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
     <value>Etiquetas de dados com ChartLabel</value>

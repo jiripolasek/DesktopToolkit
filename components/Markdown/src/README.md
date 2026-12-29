@@ -177,6 +177,8 @@ The Gallery's **Markdown viewer > Chat messages** example uses a virtualizing Wi
 
 Ctrl+F opens Find on either control. Ctrl+H opens Replace in an editable document. F3 and Shift+F3 navigate results. A host can open the same UI with `editor.ShowFindBar(replace: true)`, or set `configuration.IsFindBarEnabled = false` and build its own.
 
+After changing the app language, call `ToolkitLocalization.InvalidateStringResources()`. In builds newer than preview.6, the open Find bar updates its labels, tooltips and match count while keeping the query, replacement text and selection.
+
 ```csharp
 var options = MarkdownSearchOptions.WholeWord;
 var match = editor.FindNext("station", options: options);

@@ -29,4 +29,20 @@
   <data name="ClearValue" xml:space="preserve"><value>Imposta {0} su null</value></data>
   <data name="IncreaseValue" xml:space="preserve"><value>Aumenta {0}</value></data>
   <data name="DecreaseValue" xml:space="preserve"><value>Diminuisci {0}</value></data>
+  <data name="CannotEdit" xml:space="preserve"><value>Non è possibile modificare questa proprietà.</value></data>
+  <data name="CustomEditorRequired" xml:space="preserve"><value>Questa proprietà richiede un editor personalizzato.</value></data>
+  <data name="InvalidValue" xml:space="preserve"><value>Immetti un valore valido.</value></data>
+  <data name="IncompatibleType" xml:space="preserve"><value>Il tipo del valore non è compatibile.</value></data>
+  <data name="ValueRequired" xml:space="preserve"><value>È necessario immettere un valore.</value></data>
+  <data name="InvalidChoice" xml:space="preserve"><value>Scegli uno dei valori disponibili.</value></data>
+  <data name="InvalidFlag" xml:space="preserve"><value>Scegli un flag del tipo enumerato di questa proprietà.</value></data>
+  <data name="NumberRange" xml:space="preserve"><value>Immetti un numero da {0} a {1}.</value></data>
+  <data name="FiniteNumberRequired" xml:space="preserve"><value>Immetti un numero finito.</value></data>
+  <data name="NumberMinimum" xml:space="preserve"><value>Immetti un numero maggiore o uguale a {0}.</value></data>
+  <data name="NumberMaximum" xml:space="preserve"><value>Immetti un numero minore o uguale a {0}.</value></data>
+  <data name="StepUnsupported" xml:space="preserve"><value>Questa proprietà non supporta gli incrementi numerici.</value></data>
+  <data name="StepOutOfRange" xml:space="preserve"><value>Questo incremento supera l'intervallo del tipo numerico.</value></data>
+  <data name="CannotReset" xml:space="preserve"><value>Non è possibile reimpostare questa proprietà.</value></data>
+  <data name="UndoStateNotRestored" xml:space="preserve"><value>Il modello non ha ripristinato lo stato precedente alla modifica.</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>{0} Impossibile ripristinare {1}: {2}</value></data>
 </root>

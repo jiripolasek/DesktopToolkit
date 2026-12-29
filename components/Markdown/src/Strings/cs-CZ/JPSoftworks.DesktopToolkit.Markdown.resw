@@ -170,6 +170,8 @@
   <data name="MatchCase" xml:space="preserve"><value>Rozlišovat malá a velká písmena</value></data>
   <data name="WholeWord" xml:space="preserve"><value>Celá slova</value></data>
   <data name="ShowReplacement" xml:space="preserve"><value>Zobrazit nahrazení</value></data>
+  <data name="ReplacementExpanded" xml:space="preserve"><value>Rozbaleno</value></data>
+  <data name="ReplacementCollapsed" xml:space="preserve"><value>Sbaleno</value></data>
   <data name="CloseFind" xml:space="preserve"><value>Zavřít hledání (Esc)</value></data>
   <data name="ReplaceMatch" xml:space="preserve"><value>Nahradit</value></data>
   <data name="ReplaceAll" xml:space="preserve"><value>Nahradit vše</value></data>

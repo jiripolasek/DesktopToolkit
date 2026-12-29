@@ -956,6 +956,7 @@
   </data>
   <data name="OptionShape" xml:space="preserve">
     <value>Markers ({0})</value>
+    <comment>{0} is the selected marker shape.</comment>
   </data>
   <data name="OptionBands" xml:space="preserve">
     <value>Track bands</value>
@@ -974,33 +975,43 @@
   </data>
   <data name="OptionFirst" xml:space="preserve">
     <value>First - {0}</value>
+    <comment>{0} is the name of the first chart palette.</comment>
   </data>
   <data name="OptionSecond" xml:space="preserve">
     <value>Second - {0}</value>
+    <comment>{0} is the name of the second chart palette.</comment>
   </data>
   <data name="OptionColumnNumber" xml:space="preserve">
     <value>Column {0}</value>
+    <comment>{0} is the chart column number, starting at 1.</comment>
   </data>
   <data name="OptionCount" xml:space="preserve">
     <value>{0} selected</value>
+    <comment>{0} is the number of selected chart items.</comment>
   </data>
   <data name="OptionTotal" xml:space="preserve">
     <value>Total {0}</value>
+    <comment>{0} is the sum of the values in the bar series.</comment>
   </data>
   <data name="OptionPeak" xml:space="preserve">
     <value>Peak {0}</value>
+    <comment>{0} is the peak value in the series and may include a unit.</comment>
   </data>
   <data name="OptionSamples" xml:space="preserve">
     <value>Samples: {0}</value>
+    <comment>{0} is the number of points in the scatter series.</comment>
   </data>
   <data name="OptionAverage" xml:space="preserve">
     <value>Average {0}</value>
+    <comment>{0} is the average of the values in the spider chart series.</comment>
   </data>
   <data name="OptionDays" xml:space="preserve">
     <value>Days: {0}</value>
+    <comment>{0} is the number of days in the heatmap.</comment>
   </data>
   <data name="OptionFolders" xml:space="preserve">
     <value>Folders: {0}</value>
+    <comment>{0} is the number of child folders.</comment>
   </data>
   <data name="OptionRequests" xml:space="preserve">
     <value>Requests (thousands)</value>
@@ -1034,6 +1045,7 @@
   </data>
   <data name="OptionRequestCount" xml:space="preserve">
     <value>{0}k requests</value>
+    <comment>{0} is the number of requests in thousands.</comment>
   </data>
   <data name="OptionThroughput" xml:space="preserve">
     <value>Throughput by service</value>
@@ -1100,6 +1112,7 @@
   </data>
   <data name="OptionShare" xml:space="preserve">
     <value>{0} of this view</value>
+    <comment>{0} is the percentage of the current view occupied by this item.</comment>
   </data>
   <data name="OptionKeepPath" xml:space="preserve">
     <value>Select a folder to keep its path and size visible. Sibling colors stay unchanged.</value>

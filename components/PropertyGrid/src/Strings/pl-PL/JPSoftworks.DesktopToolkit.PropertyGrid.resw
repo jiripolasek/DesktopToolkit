@@ -29,4 +29,20 @@
   <data name="ClearValue" xml:space="preserve"><value>Ustaw {0} na null</value></data>
   <data name="IncreaseValue" xml:space="preserve"><value>Zwiększ: {0}</value></data>
   <data name="DecreaseValue" xml:space="preserve"><value>Zmniejsz: {0}</value></data>
+  <data name="CannotEdit" xml:space="preserve"><value>Nie można edytować tej właściwości.</value></data>
+  <data name="CustomEditorRequired" xml:space="preserve"><value>Ta właściwość wymaga edytora niestandardowego.</value></data>
+  <data name="InvalidValue" xml:space="preserve"><value>Wprowadź prawidłową wartość.</value></data>
+  <data name="IncompatibleType" xml:space="preserve"><value>Typ wartości jest niezgodny.</value></data>
+  <data name="ValueRequired" xml:space="preserve"><value>Wartość jest wymagana.</value></data>
+  <data name="InvalidChoice" xml:space="preserve"><value>Wybierz jedną z dostępnych wartości.</value></data>
+  <data name="InvalidFlag" xml:space="preserve"><value>Wybierz flagę należącą do typu wyliczeniowego tej właściwości.</value></data>
+  <data name="NumberRange" xml:space="preserve"><value>Wprowadź liczbę od {0} do {1}.</value></data>
+  <data name="FiniteNumberRequired" xml:space="preserve"><value>Wprowadź liczbę skończoną.</value></data>
+  <data name="NumberMinimum" xml:space="preserve"><value>Wprowadź liczbę większą niż {0} lub równą tej wartości.</value></data>
+  <data name="NumberMaximum" xml:space="preserve"><value>Wprowadź liczbę mniejszą niż {0} lub równą tej wartości.</value></data>
+  <data name="StepUnsupported" xml:space="preserve"><value>Ta właściwość nie obsługuje zmiany wartości o krok liczbowy.</value></data>
+  <data name="StepOutOfRange" xml:space="preserve"><value>Ten krok wykracza poza zakres typu liczbowego.</value></data>
+  <data name="CannotReset" xml:space="preserve"><value>Nie można zresetować tej właściwości.</value></data>
+  <data name="UndoStateNotRestored" xml:space="preserve"><value>Model nie przywrócił stanu sprzed zmiany.</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>{0} Nie udało się przywrócić właściwości {1}: {2}</value></data>
 </root>

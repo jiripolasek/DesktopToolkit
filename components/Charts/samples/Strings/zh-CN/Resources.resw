@@ -18,7 +18,7 @@
     <value>在 XAML 中声明条形</value>
   </data>
   <data name="BarChartInlineExample.Description" xml:space="preserve">
-    <value>使用滑块调整星期五的在线订单数。打开开关以显示店内订单条形的轮廓。两项设置均使用单向绑定。</value>
+    <value>使用滑块调整星期五的在线订单数。显示店内订单条形的轮廓，然后切换预览主题，观察轮廓画笔的变化。</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>各逻辑处理器的 CPU 使用率</value>
@@ -342,7 +342,7 @@
     <value>使用 ChartPen 设置线条样式</value>
   </data>
   <data name="LineChartStylesExample.Description" xml:space="preserve">
-    <value>调整粗细，比较五种 ChartDashStyle 预设样式和自定义图案。选择图例项可隐藏或显示相应的线条。</value>
+    <value>调整线条粗细，比较五种预设虚线样式和自定义图案。切换预览主题，观察实线颜色如何随强调色画笔变化。</value>
   </data>
   <data name="LineChartMarkersExample.Header" xml:space="preserve">
     <value>使用 ChartMarker 设置标记样式</value>
@@ -522,7 +522,7 @@
     <value>在 XAML 中声明点</value>
   </data>
   <data name="ScatterChartInlineExample.Description" xml:space="preserve">
-    <value>移动重试点并调整缓存请求的标记大小。每个滑块都使用单向绑定。</value>
+    <value>移动重试点并调整缓存请求的标记大小。切换预览主题，查看表示重试的三角形如何使用系统警示色。</value>
   </data>
   <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
     <value>使用 ChartLabel 添加数据标签</value>

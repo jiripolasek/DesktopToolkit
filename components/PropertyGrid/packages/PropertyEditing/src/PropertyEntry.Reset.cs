@@ -135,7 +135,7 @@ public sealed partial class PropertyEntry
                 }
                 else
                 {
-                    if (target.CheckValue(target._defaultValue) is { Length: > 0 } error)
+                    if (target.CheckValue(target._defaultValue) is { } error)
                     {
                         return this.Reject(error);
                     }
@@ -146,7 +146,7 @@ public sealed partial class PropertyEntry
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            return this.Reject(exception.Message);
+            return this.Reject(EditError.FromMessage(exception.Message));
         }
 
         return writes.Count > 0 && this.CommitWrites(writes, WriteMode.Batch);
@@ -157,7 +157,7 @@ public sealed partial class PropertyEntry
         var owner = this.Root;
         if (!this.SupportsReset || this.IsReadOnly || !this.IsEnabled || this._reset is not { } reset)
         {
-            return owner.Reject("This property cannot be reset.");
+            return owner.Reject(new EditError("This property cannot be reset.", "CannotReset"));
         }
 
         if (!owner.WriteModel(null, reset))
@@ -171,6 +171,6 @@ public sealed partial class PropertyEntry
             error = owner.ValidateValue(owner.Value);
         }
 
-        return string.IsNullOrEmpty(error) || owner.Reject(error);
+        return error is null || owner.Reject(error);
     }
 }

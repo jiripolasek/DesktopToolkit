@@ -170,6 +170,8 @@
   <data name="MatchCase" xml:space="preserve"><value>Hoofdlettergevoelig</value></data>
   <data name="WholeWord" xml:space="preserve"><value>Hele woorden</value></data>
   <data name="ShowReplacement" xml:space="preserve"><value>Vervangingsveld weergeven</value></data>
+  <data name="ReplacementExpanded" xml:space="preserve"><value>Uitgevouwen</value></data>
+  <data name="ReplacementCollapsed" xml:space="preserve"><value>Samengevouwen</value></data>
   <data name="CloseFind" xml:space="preserve"><value>Zoeken sluiten (Esc)</value></data>
   <data name="ReplaceMatch" xml:space="preserve"><value>Vervangen</value></data>
   <data name="ReplaceAll" xml:space="preserve"><value>Alles vervangen</value></data>

@@ -3,11 +3,11 @@
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
   <data name="ColumnListSelectItem" xml:space="preserve"><value>Select item</value></data>
-  <data name="ColumnListSelectNamedItem" xml:space="preserve"><value>Select {0}</value></data>
+  <data name="ColumnListSelectNamedItem" xml:space="preserve"><value>Select {0}</value><comment>{0} is the name of the item to select.</comment></data>
   <data name="ColumnListSelectAll" xml:space="preserve"><value>Select all items</value></data>
   <data name="ColumnListSelectAllHelp" xml:space="preserve"><value>Select or clear all items</value></data>
-  <data name="ColumnListEditCell" xml:space="preserve"><value>Edit {0}</value></data>
-  <data name="ColumnListResizeColumn" xml:space="preserve"><value>Resize {0} column</value></data>
+  <data name="ColumnListEditCell" xml:space="preserve"><value>Edit {0}</value><comment>{0} is the name of the column containing the cell.</comment></data>
+  <data name="ColumnListResizeColumn" xml:space="preserve"><value>Resize {0} column</value><comment>{0} is the name of the column to resize.</comment></data>
   <data name="ColumnListSortedAscending" xml:space="preserve"><value>Sorted ascending</value></data>
   <data name="ColumnListSortedDescending" xml:space="preserve"><value>Sorted descending</value></data>
   <data name="ColumnListUnsorted" xml:space="preserve"><value>Not sorted</value></data>

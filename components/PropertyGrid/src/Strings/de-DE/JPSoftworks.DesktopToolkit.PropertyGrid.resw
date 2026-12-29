@@ -29,4 +29,20 @@
   <data name="ClearValue" xml:space="preserve"><value>{0} auf null festlegen</value></data>
   <data name="IncreaseValue" xml:space="preserve"><value>{0} erhöhen</value></data>
   <data name="DecreaseValue" xml:space="preserve"><value>{0} verringern</value></data>
+  <data name="CannotEdit" xml:space="preserve"><value>Diese Eigenschaft kann nicht bearbeitet werden.</value></data>
+  <data name="CustomEditorRequired" xml:space="preserve"><value>Für diese Eigenschaft ist ein benutzerdefinierter Editor erforderlich.</value></data>
+  <data name="InvalidValue" xml:space="preserve"><value>Geben Sie einen gültigen Wert ein.</value></data>
+  <data name="IncompatibleType" xml:space="preserve"><value>Der Wert hat einen inkompatiblen Typ.</value></data>
+  <data name="ValueRequired" xml:space="preserve"><value>Ein Wert ist erforderlich.</value></data>
+  <data name="InvalidChoice" xml:space="preserve"><value>Wählen Sie einen der verfügbaren Werte aus.</value></data>
+  <data name="InvalidFlag" xml:space="preserve"><value>Wählen Sie ein Flag aus dem Enumerationstyp dieser Eigenschaft aus.</value></data>
+  <data name="NumberRange" xml:space="preserve"><value>Geben Sie eine Zahl von {0} bis {1} ein.</value></data>
+  <data name="FiniteNumberRequired" xml:space="preserve"><value>Geben Sie eine endliche Zahl ein.</value></data>
+  <data name="NumberMinimum" xml:space="preserve"><value>Geben Sie eine Zahl größer oder gleich {0} ein.</value></data>
+  <data name="NumberMaximum" xml:space="preserve"><value>Geben Sie eine Zahl kleiner oder gleich {0} ein.</value></data>
+  <data name="StepUnsupported" xml:space="preserve"><value>Diese Eigenschaft unterstützt keine numerischen Schritte.</value></data>
+  <data name="StepOutOfRange" xml:space="preserve"><value>Dieser Schritt überschreitet den Wertebereich des numerischen Typs.</value></data>
+  <data name="CannotReset" xml:space="preserve"><value>Diese Eigenschaft kann nicht zurückgesetzt werden.</value></data>
+  <data name="UndoStateNotRestored" xml:space="preserve"><value>Das Modell hat den Zustand vor der Änderung nicht wiederhergestellt.</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>{0} Die Eigenschaft „{1}“ konnte nicht wiederhergestellt werden: {2}</value></data>
 </root>

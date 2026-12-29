@@ -170,6 +170,8 @@
   <data name="MatchCase" xml:space="preserve"><value>區分大小寫</value></data>
   <data name="WholeWord" xml:space="preserve"><value>全字拼寫須相符</value></data>
   <data name="ShowReplacement" xml:space="preserve"><value>顯示取代欄位</value></data>
+  <data name="ReplacementExpanded" xml:space="preserve"><value>已展開</value></data>
+  <data name="ReplacementCollapsed" xml:space="preserve"><value>已摺疊</value></data>
   <data name="CloseFind" xml:space="preserve"><value>關閉尋找 (Esc)</value></data>
   <data name="ReplaceMatch" xml:space="preserve"><value>取代</value></data>
   <data name="ReplaceAll" xml:space="preserve"><value>全部取代</value></data>

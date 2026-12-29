@@ -106,7 +106,7 @@ if ($process.ExitCode -ne 0) {
     throw "The consumer failed ($($process.ExitCode)). $(Get-Content -Raw -LiteralPath $stderr)"
 }
 $checks = 'PASS SelectedObject', 'PASS Expandable parent text', 'PASS Mixed custom editor', 'PASS Responsive column headers', 'PASS Background model validation',
-    'PASS Background PropertyChanged', 'PASS Restored selection'
+    'PASS Background PropertyChanged', 'PASS Localized validation', 'PASS Restored selection'
 if ($ControlsBundle) {
     $checks += 'PASS Bundled Dialog resources and actions', 'PASS Breadcrumb menu veto and editor focus', 'PASS Shortcut template bindings'
 }

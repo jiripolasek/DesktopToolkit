@@ -18,7 +18,7 @@
     <value>Déclarer des barres en XAML</value>
   </data>
   <data name="BarChartInlineExample.Description" xml:space="preserve">
-    <value>Modifiez les commandes en ligne du vendredi avec le curseur. Activez le commutateur pour tracer le contour des barres du magasin. Les deux réglages utilisent des liaisons unidirectionnelles.</value>
+    <value>Modifiez le nombre de commandes en ligne du vendredi avec le curseur. Affichez le contour des barres des commandes en magasin, puis changez le thème de l'aperçu pour voir le pinceau du contour changer.</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>Utilisation du CPU par processeur logique</value>
@@ -342,7 +342,7 @@
     <value>Styles de trait avec ChartPen</value>
   </data>
   <data name="LineChartStylesExample.Description" xml:space="preserve">
-    <value>Modifiez l'épaisseur pour comparer cinq styles ChartDashStyle à un motif personnalisé. Sélectionnez une entrée de la légende pour masquer ou afficher sa courbe.</value>
+    <value>Réglez l'épaisseur pour comparer cinq styles de tirets prédéfinis à un motif personnalisé. Changez le thème de l'aperçu pour voir la ligne continue prendre la couleur du pinceau d'accentuation.</value>
   </data>
   <data name="LineChartMarkersExample.Header" xml:space="preserve">
     <value>Styles de marqueur avec ChartMarker</value>
@@ -522,7 +522,7 @@
     <value>Déclarer des points en XAML</value>
   </data>
   <data name="ScatterChartInlineExample.Description" xml:space="preserve">
-    <value>Déplacez le point de nouvelle tentative et redimensionnez les marqueurs des requêtes en cache. Chaque curseur utilise une liaison unidirectionnelle.</value>
+    <value>Déplacez le point de nouvelle tentative et redimensionnez les marqueurs des requêtes en cache. Changez le thème de l'aperçu pour voir le triangle de nouvelle tentative prendre la couleur d'avertissement du système.</value>
   </data>
   <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
     <value>Étiquettes de données avec ChartLabel</value>

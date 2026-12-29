@@ -18,7 +18,7 @@
     <value>XAML で棒を宣言する</value>
   </data>
   <data name="BarChartInlineExample.Description" xml:space="preserve">
-    <value>スライダーで金曜日のオンライン注文数を変更し、スイッチで店頭注文の棒を枠線表示に切り替えます。どちらの設定も一方向バインディングを使用します。</value>
+    <value>スライダーで金曜日のオンライン注文数を変更します。店頭注文の棒に枠線を表示し、プレビューのテーマを切り替えて、枠線のブラシの変化を確認します。</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>論理プロセッサ別の CPU 使用率</value>
@@ -342,7 +342,7 @@
     <value>ChartPen による線のスタイル</value>
   </data>
   <data name="LineChartStylesExample.Description" xml:space="preserve">
-    <value>線の太さを調整して、ChartDashStyle の 5 種類のプリセットとカスタム パターンを比較します。凡例の項目を選択すると、線の表示と非表示が切り替わります。</value>
+    <value>線の太さを調整し、5 種類の破線のプリセットとカスタム パターンを比較します。プレビューのテーマを切り替え、アクセント ブラシに合わせて実線の色が変わることを確認します。</value>
   </data>
   <data name="LineChartMarkersExample.Header" xml:space="preserve">
     <value>ChartMarker によるマーカーのスタイル</value>
@@ -522,7 +522,7 @@
     <value>XAML で点を宣言する</value>
   </data>
   <data name="ScatterChartInlineExample.Description" xml:space="preserve">
-    <value>再試行の点を移動し、キャッシュされた要求のマーカーのサイズを変更します。各スライダーは一方向バインディングを使用します。</value>
+    <value>再試行の点を移動し、キャッシュされた要求のマーカーのサイズを変更します。プレビューのテーマを切り替え、再試行を示す三角形にシステムの注意色が適用されることを確認します。</value>
   </data>
   <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
     <value>ChartLabel によるデータ ラベル</value>
