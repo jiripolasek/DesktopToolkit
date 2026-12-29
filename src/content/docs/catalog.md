@@ -26,12 +26,13 @@ Each guide includes setup instructions and examples. Check the version it requir
 - ![](../../assets/gallery-icons/ColumnListView.svg) [ColumnListView](../components/column-list-view/). Sort and resize columns in a virtualized list or edit a cell in place.
 - ![](../../assets/gallery-icons/MarkdownEditor.svg) [MarkdownEditor](../components/markdown/). Write formatted documents with images, tables, and code blocks.
 - ![](../../assets/gallery-icons/MarkdownViewer.svg) [MarkdownViewer](../components/markdown/#read-a-document). Display a read-only README with a heading outline and clickable links.
+- ![](../../assets/gallery-icons/MarkdownEditor.svg) [Math for Markdown](../components/markdown-math/#installation). Render inline and display LaTeX equations offline with the optional renderer.
 - ![](../../assets/gallery-icons/HexEditor.svg) [HexEditor](../components/hex-editor/). Inspect and edit a stream as hexadecimal bytes or ASCII text.
 
 ## Help and notifications
 
-- ![](../../assets/gallery-icons/Dialogs.svg) [Dialog](../components/dialogs/#inline-validation-with-dialog). Validate input and show an error inside a content dialog.
-- ![](../../assets/gallery-icons/Dialogs.svg) [DialogLayout](../components/dialogs/#shared-layout). Reuse the same form in an in-app dialog or a separate window.
+- ![](../../assets/gallery-icons/Dialogs.svg) [Dialog](../components/dialogs/#choose-where-to-show-the-dialog). Show the same form and validation in the app or in a modal or modeless window.
+- ![](../../assets/gallery-icons/Dialogs.svg) [ShowModalAsync](../components/dialogs/#show-your-own-window-modally). Open a custom WinUI window modally and wait for it to close.
 - ![](../../assets/gallery-icons/InfoLabel.svg) [InfoLabel](../components/info-label/). Put help beside a field using a native tooltip.
 - ![](../../assets/gallery-icons/Notifications.svg) [NotificationHost](../components/notifications/#add-a-notification-host). Stack in-app notifications over a page, update progress, and show recent messages.
 - ![](../../assets/gallery-icons/Notifications.svg) [NotificationCard](../components/notifications/#style-the-host-cards-and-history). Customize the layout and appearance of individual notifications.
@@ -56,6 +57,7 @@ Each guide includes setup instructions and examples. Check the version it requir
 - ![](../../assets/gallery-icons/RadialGauge.svg) [RadialGauge](../components/charts/#radial-gauge). Show a value on an arc with threshold bands.
 - ![](../../assets/gallery-icons/Doughnut.svg) [DoughnutGraph](../components/charts/#usage-meter-and-doughnut). Show parts of a whole as a doughnut or a filled pie.
 - ![](../../assets/gallery-icons/ChartLegends.svg) [ChartLegendView](../components/charts/#legends). Place a chart legend in a separate panel.
+- ![](../../assets/gallery-icons/Charts.svg) [Chart palettes](../components/charts/#color-palettes). Keep series colors consistent across charts or map a numeric range to a theme-aware scale.
 
 ## Styles
 

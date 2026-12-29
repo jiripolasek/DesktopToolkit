@@ -17,6 +17,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   integrations: [
     starlight({
+      disable404Route: true,
       title: 'JPSoftworks Desktop Toolkit',
       favicon: '/favicon.ico?v=2',
       logo: { src: './src/assets/toolkit-icon.png', alt: '' },

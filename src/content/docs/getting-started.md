@@ -24,9 +24,11 @@ Run this command from your WinUI 3 app's project directory.
 dotnet add package JPSoftworks.DesktopToolkit.Controls --prerelease
 ```
 
-The [Controls package](../components/controls/) includes [ColumnListView](../components/column-list-view/), Date and Time Controls, InfoLabel, KeyVisual, [Property Grid](../components/property-grid/), Searchable Flyouts, and Styles. Dialogs, Breadcrumbs Bar, and Omnibox require **preview.6 or later**. If your feed has an older version, follow the [local bundle instructions](../components/controls/#installation).
+The [Controls package](../components/controls/) includes [ColumnListView](../components/column-list-view/), Date and Time Controls, InfoLabel, KeyVisual, [Property Grid](../components/property-grid/), Searchable Flyouts, and Styles. It also includes Dialogs, Breadcrumbs Bar, and Omnibox from **preview.6** onward.
 
-Add [Charts](../components/charts/) or [Toast Windows](../components/toasts/) separately. To declare chart data in XAML, use [Charts preview.6 or later](../components/charts/#installation). The [package index](../packages/) lists all the individual component packages.
+Add [Charts](../components/charts/), [Markdown](../components/markdown/), [In-App Notifications](../components/notifications/) or [Toast Windows](../components/toasts/) separately. Keep direct Toolkit references at the same version. The [package index](../packages/) lists all the individual packages.
+
+The [new dialog API](../components/dialogs/#migrating-from-preview6), [chart markup extensions](../components/charts/#chart-markup-extensions) and [Math for Markdown](../components/markdown-math/#installation) require a build newer than preview.6. Check the version your app restored. If your feed still has preview.6, [build the packages locally](#build-packages-locally).
 
 ## Native AOT and trimming
 
@@ -49,7 +51,7 @@ dotnet publish -c Release -r win-x64
 
 Run the published app with its XAML and resource files in place. See the [notification packaging example](../components/notifications/#native-aot-publishing) if you distribute a self-contained app.
 
-The optional [Mermaid extension](../components/markdown-mermaid/#installation) requires preview.6 or later. Its Jint dependency can emit [Native AOT warnings](../components/markdown-mermaid/#rendering-and-limits). Builds that treat warnings as errors can fail.
+For [Markdown](../components/markdown/#installation) with Native AOT, use .NET 10 or 11. The optional [Mermaid extension](../components/markdown-mermaid/#installation) requires preview.6 or later. Its Jint dependency can emit [Native AOT warnings](../components/markdown-mermaid/#rendering-and-limits). Builds that treat warnings as errors can fail.
 
 ### Troubleshoot .NET 10 trimmed publishing
 
@@ -86,9 +88,9 @@ To translate built-in prompts, labels, and accessibility text in your app, follo
 
 Open `JPSoftworks.DesktopToolkit.slnx` on Windows with the .NET 11 SDK, the .NET 8 and .NET 10 runtimes for control tests, and the Windows SDK and C++ development tools installed. Choose the platform that matches your machine, set **JPSoftworks.DesktopToolkit.Gallery** as the startup project, and press F5.
 
-The gallery uses project references to run the code in your checkout. Browse its controls, charts, and scenarios to see examples before adding a package to your app.
+The Gallery uses project references to run the code in your checkout. Expand **Controls**, **Styles**, **Charts** or **Scenarios** in the navigation tree, or search for a sample by name.
 
-![Desktop Toolkit Gallery home with a searchable list of controls and colorful icons for each sample.](../../assets/gallery/Home.png)
+![Gallery Home shows control cards beside the navigation tree, with Styles and Scenarios expanded.](../../assets/gallery/Home.png)
 
 ## Build packages locally
 
@@ -98,4 +100,4 @@ To try changes from a checkout, run this command in PowerShell using the [galler
 ./eng/Build.ps1
 ```
 
-Add the checkout's `artifacts/packages` directory to your NuGet sources. In Visual Studio, go to **Tools > NuGet Package Manager > Package Manager Settings > Package Sources**. Keep your regular NuGet sources enabled for dependencies.
+Add the checkout's `artifacts/packages` directory to your NuGet sources. In Visual Studio, go to **Tools > NuGet Package Manager > Package Manager Settings > Package Sources**. Use [source mapping and a separate package cache](../components/property-grid/#try-a-local-build) to restore the local Toolkit packages even when their version matches a published preview. Keep your regular sources enabled for other dependencies.
