@@ -25,8 +25,11 @@ and guide slug to `src/components/gallery.ts`. The home page and the matching gu
 Astro builds small WebP previews and the viewer loads the original PNG on demand.
 
 The header uses the [NuGet mark from Simple Icons](https://github.com/simple-icons/simple-icons/blob/develop/icons/nuget.svg)
-and the 20 px regular Apps and Person icons from [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)
+and the 20 px regular Apps, Person, Weather Sunny and Weather Moon icons from [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)
 ([MIT license](public/licenses/fluent-system-icons.txt)). These SVGs use `currentColor` to follow the site theme.
+
+The theme button follows the system until the reader chooses light or dark. It keeps Starlight's
+`starlight-theme` preference. The ripple uses the View Transition API and respects reduced motion.
 
 The sync copies each component's English RESW catalog to `public/localization-templates/`.
 Edit the catalog in the library checkout. Link new templates from `src/content/docs/localization.md`.
