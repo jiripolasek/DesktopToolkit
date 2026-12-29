@@ -2,7 +2,7 @@
   <Import Project="../../eng/WinUI.PackagedApp.props" />
 
   <PropertyGroup>
-    <Version>0.1.0-preview.6</Version>
+    <Version>0.1.0-preview.7</Version>
     <RestoreEnablePackagePruning>true</RestoreEnablePackagePruning>
     <WindowsAppSDKSelfContained Condition="'$(PublishAot)' == 'true' or '$(PublishPortableGallery)' == 'true'">true</WindowsAppSDKSelfContained>
   </PropertyGroup>

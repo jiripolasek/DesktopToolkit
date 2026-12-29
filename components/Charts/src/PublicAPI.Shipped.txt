@@ -1,4 +1,54 @@
 #nullable enable
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.AppearanceExtension() -> void
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.Fill.get -> JPSoftworks.DesktopToolkit.Charts.ChartBrush?
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.Fill.set -> void
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.FillColor.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.FillColor.set -> void
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.FillMode.get -> JPSoftworks.DesktopToolkit.Charts.ChartFillMode?
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.FillMode.set -> void
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.FillOpacity.get -> double?
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.FillOpacity.set -> void
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.LabelPosition.get -> JPSoftworks.DesktopToolkit.Charts.ChartLabelPosition?
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.LabelPosition.set -> void
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.Marker.get -> JPSoftworks.DesktopToolkit.Charts.ChartMarker?
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.Marker.set -> void
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.MarkerShape.get -> JPSoftworks.DesktopToolkit.Charts.ChartMarkerShape?
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.MarkerShape.set -> void
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.MarkerSize.get -> double?
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.MarkerSize.set -> void
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.OutlinePen.get -> JPSoftworks.DesktopToolkit.Charts.ChartPen?
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.OutlinePen.set -> void
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.Palette.get -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet?
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.Palette.set -> void
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.PaletteIndex.get -> int?
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.PaletteIndex.set -> void
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.StrokeColor.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.StrokeColor.set -> void
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.StrokeMode.get -> JPSoftworks.DesktopToolkit.Charts.ChartStrokeMode?
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.StrokeMode.set -> void
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.StrokeThickness.get -> double?
+JPSoftworks.DesktopToolkit.Charts.AppearanceExtension.StrokeThickness.set -> void
+JPSoftworks.DesktopToolkit.Charts.AxisExtension
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.AxisExtension() -> void
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.AxisLineVisibility.get -> Microsoft.UI.Xaml.Visibility
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.AxisLineVisibility.set -> void
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.BoundsMode.get -> JPSoftworks.DesktopToolkit.Charts.ChartAxisBoundsMode
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.BoundsMode.set -> void
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.GridLineVisibility.get -> JPSoftworks.DesktopToolkit.Charts.ChartGridLineVisibility
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.GridLineVisibility.set -> void
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.LabelFormat.get -> string?
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.LabelFormat.set -> void
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.LabelOpacity.get -> double
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.LabelOpacity.set -> void
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.LabelVisibility.get -> Microsoft.UI.Xaml.Visibility
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.LabelVisibility.set -> void
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.Maximum.get -> double
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.Maximum.set -> void
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.Minimum.get -> double
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.Minimum.set -> void
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.References.get -> JPSoftworks.DesktopToolkit.Charts.ChartAxisReferences?
+JPSoftworks.DesktopToolkit.Charts.AxisExtension.References.set -> void
 JPSoftworks.DesktopToolkit.Charts.BarChart
 JPSoftworks.DesktopToolkit.Charts.BarChart.BarChart() -> void
 JPSoftworks.DesktopToolkit.Charts.BarChart.BarSpacing.get -> double
@@ -100,6 +150,26 @@ JPSoftworks.DesktopToolkit.Charts.BarSeries.StrokeThickness.get -> double
 JPSoftworks.DesktopToolkit.Charts.BarSeries.StrokeThickness.set -> void
 JPSoftworks.DesktopToolkit.Charts.BarSeries.Title.get -> string!
 JPSoftworks.DesktopToolkit.Charts.BarSeries.Title.set -> void
+JPSoftworks.DesktopToolkit.Charts.BrushExtension
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.BrushExtension() -> void
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.Color.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.Color.set -> void
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.EndColor.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.EndColor.set -> void
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.EndPoint.get -> Windows.Foundation.Point
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.EndPoint.set -> void
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.GradientStops.get -> Microsoft.UI.Xaml.Media.GradientStopCollection!
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.GradientStops.set -> void
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.Opacity.get -> double
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.Opacity.set -> void
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.Palette.get -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet?
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.Palette.set -> void
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.PaletteIndex.get -> int?
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.PaletteIndex.set -> void
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.StartColor.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.StartColor.set -> void
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.StartPoint.get -> Windows.Foundation.Point
+JPSoftworks.DesktopToolkit.Charts.BrushExtension.StartPoint.set -> void
 JPSoftworks.DesktopToolkit.Charts.CartesianChartBase
 JPSoftworks.DesktopToolkit.Charts.CartesianChartBase.AppearanceSelector.get -> JPSoftworks.DesktopToolkit.Charts.ChartAppearanceSelector?
 JPSoftworks.DesktopToolkit.Charts.CartesianChartBase.AppearanceSelector.set -> void
@@ -189,6 +259,7 @@ JPSoftworks.DesktopToolkit.Charts.ChartAxis.Maximum.get -> double
 JPSoftworks.DesktopToolkit.Charts.ChartAxis.Maximum.set -> void
 JPSoftworks.DesktopToolkit.Charts.ChartAxis.Minimum.get -> double
 JPSoftworks.DesktopToolkit.Charts.ChartAxis.Minimum.set -> void
+JPSoftworks.DesktopToolkit.Charts.ChartAxis.ReferenceItems.get -> System.Collections.ObjectModel.ObservableCollection<JPSoftworks.DesktopToolkit.Charts.ChartAxisMark!>!
 JPSoftworks.DesktopToolkit.Charts.ChartAxis.References.get -> JPSoftworks.DesktopToolkit.Charts.ChartAxisReferences?
 JPSoftworks.DesktopToolkit.Charts.ChartAxis.References.set -> void
 JPSoftworks.DesktopToolkit.Charts.ChartAxis.TickFormatter.get -> System.Func<double, string!>?
@@ -200,6 +271,11 @@ JPSoftworks.DesktopToolkit.Charts.ChartAxisBoundsMode
 JPSoftworks.DesktopToolkit.Charts.ChartAxisBoundsMode.Automatic = 0 -> JPSoftworks.DesktopToolkit.Charts.ChartAxisBoundsMode
 JPSoftworks.DesktopToolkit.Charts.ChartAxisBoundsMode.Exact = 2 -> JPSoftworks.DesktopToolkit.Charts.ChartAxisBoundsMode
 JPSoftworks.DesktopToolkit.Charts.ChartAxisBoundsMode.IncludeZero = 1 -> JPSoftworks.DesktopToolkit.Charts.ChartAxisBoundsMode
+JPSoftworks.DesktopToolkit.Charts.ChartAxisMark
+JPSoftworks.DesktopToolkit.Charts.ChartAxisMark.IsVisible.get -> bool
+JPSoftworks.DesktopToolkit.Charts.ChartAxisMark.IsVisible.set -> void
+JPSoftworks.DesktopToolkit.Charts.ChartAxisMark.Label.get -> string?
+JPSoftworks.DesktopToolkit.Charts.ChartAxisMark.Label.set -> void
 JPSoftworks.DesktopToolkit.Charts.ChartAxisOptions
 JPSoftworks.DesktopToolkit.Charts.ChartAxisOptions.BoundsMode.get -> JPSoftworks.DesktopToolkit.Charts.ChartAxisBoundsMode
 JPSoftworks.DesktopToolkit.Charts.ChartAxisOptions.BoundsMode.init -> void
@@ -263,6 +339,10 @@ JPSoftworks.DesktopToolkit.Charts.ChartBase.OutlineThickness.get -> double
 JPSoftworks.DesktopToolkit.Charts.ChartBase.OutlineThickness.set -> void
 JPSoftworks.DesktopToolkit.Charts.ChartBase.Palette.get -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet?
 JPSoftworks.DesktopToolkit.Charts.ChartBase.Palette.set -> void
+JPSoftworks.DesktopToolkit.Charts.ChartBase.PaletteCycleMode.get -> JPSoftworks.DesktopToolkit.Charts.ChartPaletteCycleMode
+JPSoftworks.DesktopToolkit.Charts.ChartBase.PaletteCycleMode.set -> void
+JPSoftworks.DesktopToolkit.Charts.ChartBase.PaletteMap.get -> JPSoftworks.DesktopToolkit.Charts.ChartPaletteMap?
+JPSoftworks.DesktopToolkit.Charts.ChartBase.PaletteMap.set -> void
 JPSoftworks.DesktopToolkit.Charts.ChartBase.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
 JPSoftworks.DesktopToolkit.Charts.ChartBase.SelectedIndex.get -> int
 JPSoftworks.DesktopToolkit.Charts.ChartBase.SelectedIndex.set -> void
@@ -425,6 +505,8 @@ JPSoftworks.DesktopToolkit.Charts.ChartLabel.FontSize.get -> double
 JPSoftworks.DesktopToolkit.Charts.ChartLabel.FontSize.set -> void
 JPSoftworks.DesktopToolkit.Charts.ChartLabel.Formatter.get -> JPSoftworks.DesktopToolkit.Charts.ChartValueFormatter?
 JPSoftworks.DesktopToolkit.Charts.ChartLabel.Formatter.set -> void
+JPSoftworks.DesktopToolkit.Charts.ChartLabel.IsVisible.get -> bool
+JPSoftworks.DesktopToolkit.Charts.ChartLabel.IsVisible.set -> void
 JPSoftworks.DesktopToolkit.Charts.ChartLabel.Mode.get -> JPSoftworks.DesktopToolkit.Charts.ChartLabelMode
 JPSoftworks.DesktopToolkit.Charts.ChartLabel.Mode.set -> void
 JPSoftworks.DesktopToolkit.Charts.ChartLabel.Position.get -> JPSoftworks.DesktopToolkit.Charts.ChartLabelPosition
@@ -525,6 +607,16 @@ JPSoftworks.DesktopToolkit.Charts.ChartMilestones.ChartMilestones(params JPSoftw
 JPSoftworks.DesktopToolkit.Charts.ChartMilestones.Items.get -> System.Collections.Generic.IReadOnlyList<JPSoftworks.DesktopToolkit.Charts.ChartMilestone!>!
 JPSoftworks.DesktopToolkit.Charts.ChartMotion
 JPSoftworks.DesktopToolkit.Charts.ChartPalette
+JPSoftworks.DesktopToolkit.Charts.ChartPaletteCycleMode
+JPSoftworks.DesktopToolkit.Charts.ChartPaletteCycleMode.Adaptive = 0 -> JPSoftworks.DesktopToolkit.Charts.ChartPaletteCycleMode
+JPSoftworks.DesktopToolkit.Charts.ChartPaletteCycleMode.Repeat = 1 -> JPSoftworks.DesktopToolkit.Charts.ChartPaletteCycleMode
+JPSoftworks.DesktopToolkit.Charts.ChartPaletteKind
+JPSoftworks.DesktopToolkit.Charts.ChartPaletteKind.Categorical = 0 -> JPSoftworks.DesktopToolkit.Charts.ChartPaletteKind
+JPSoftworks.DesktopToolkit.Charts.ChartPaletteKind.Gradient = 2 -> JPSoftworks.DesktopToolkit.Charts.ChartPaletteKind
+JPSoftworks.DesktopToolkit.Charts.ChartPaletteKind.Ramp = 1 -> JPSoftworks.DesktopToolkit.Charts.ChartPaletteKind
+JPSoftworks.DesktopToolkit.Charts.ChartPaletteMap
+JPSoftworks.DesktopToolkit.Charts.ChartPaletteMap.ChartPaletteMap(string![]! keys) -> void
+JPSoftworks.DesktopToolkit.Charts.ChartPaletteMap.TryGetIndex(string? key, out int index) -> bool
 JPSoftworks.DesktopToolkit.Charts.ChartPen
 JPSoftworks.DesktopToolkit.Charts.ChartPen.<Clone>$() -> JPSoftworks.DesktopToolkit.Charts.ChartPen!
 JPSoftworks.DesktopToolkit.Charts.ChartPen.Brush.get -> JPSoftworks.DesktopToolkit.Charts.ChartBrush?
@@ -577,6 +669,10 @@ JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.OutlineThickness.get -> double
 JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.OutlineThickness.set -> void
 JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.Palette.get -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet?
 JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.Palette.set -> void
+JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.PaletteCycleMode.get -> JPSoftworks.DesktopToolkit.Charts.ChartPaletteCycleMode
+JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.PaletteCycleMode.set -> void
+JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.PaletteMap.get -> JPSoftworks.DesktopToolkit.Charts.ChartPaletteMap?
+JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.PaletteMap.set -> void
 JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
 JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.SelectedIndex.get -> int
 JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.SelectedIndex.set -> void
@@ -925,6 +1021,7 @@ JPSoftworks.DesktopToolkit.Charts.HeatmapChartData.RowLabels.get -> System.Colle
 JPSoftworks.DesktopToolkit.Charts.HeatmapChartData.WithCell(int row, int column, JPSoftworks.DesktopToolkit.Charts.HeatmapChartCell? cell) -> JPSoftworks.DesktopToolkit.Charts.HeatmapChartData!
 JPSoftworks.DesktopToolkit.Charts.HeatmapChartData.this[int row, int column].get -> JPSoftworks.DesktopToolkit.Charts.HeatmapChartCell?
 JPSoftworks.DesktopToolkit.Charts.HeatmapColorScale
+JPSoftworks.DesktopToolkit.Charts.HeatmapColorScale.ForTheme(Microsoft.UI.Xaml.ElementTheme theme) -> JPSoftworks.DesktopToolkit.Charts.HeatmapColorScale!
 JPSoftworks.DesktopToolkit.Charts.HeatmapColorScale.GetColor(double value) -> Windows.UI.Color
 JPSoftworks.DesktopToolkit.Charts.HeatmapColorScale.HeatmapColorScale(JPSoftworks.DesktopToolkit.Charts.HeatmapColorStop[]! stops, JPSoftworks.DesktopToolkit.Charts.ChartColorInterpolationMode interpolation = JPSoftworks.DesktopToolkit.Charts.ChartColorInterpolationMode.Linear) -> void
 JPSoftworks.DesktopToolkit.Charts.HeatmapColorScale.Interpolation.get -> JPSoftworks.DesktopToolkit.Charts.ChartColorInterpolationMode
@@ -1006,6 +1103,20 @@ JPSoftworks.DesktopToolkit.Charts.IcicleChart.ValueFormat.get -> string?
 JPSoftworks.DesktopToolkit.Charts.IcicleChart.ValueFormat.set -> void
 JPSoftworks.DesktopToolkit.Charts.JPSoftworks_DesktopToolkit_Controls_Charts_XamlTypeInfo.XamlMetaDataProvider
 JPSoftworks.DesktopToolkit.Charts.JPSoftworks_DesktopToolkit_Controls_Charts_XamlTypeInfo.XamlMetaDataProvider.XamlMetaDataProvider() -> void
+JPSoftworks.DesktopToolkit.Charts.LabelExtension
+JPSoftworks.DesktopToolkit.Charts.LabelExtension.ContrastMode.get -> JPSoftworks.DesktopToolkit.Charts.ChartLabelContrastMode
+JPSoftworks.DesktopToolkit.Charts.LabelExtension.ContrastMode.set -> void
+JPSoftworks.DesktopToolkit.Charts.LabelExtension.FontSize.get -> double
+JPSoftworks.DesktopToolkit.Charts.LabelExtension.FontSize.set -> void
+JPSoftworks.DesktopToolkit.Charts.LabelExtension.IsVisible.get -> bool
+JPSoftworks.DesktopToolkit.Charts.LabelExtension.IsVisible.set -> void
+JPSoftworks.DesktopToolkit.Charts.LabelExtension.LabelExtension() -> void
+JPSoftworks.DesktopToolkit.Charts.LabelExtension.Mode.get -> JPSoftworks.DesktopToolkit.Charts.ChartLabelMode
+JPSoftworks.DesktopToolkit.Charts.LabelExtension.Mode.set -> void
+JPSoftworks.DesktopToolkit.Charts.LabelExtension.Position.get -> JPSoftworks.DesktopToolkit.Charts.ChartLabelPosition
+JPSoftworks.DesktopToolkit.Charts.LabelExtension.Position.set -> void
+JPSoftworks.DesktopToolkit.Charts.LabelExtension.ValueFormat.get -> string?
+JPSoftworks.DesktopToolkit.Charts.LabelExtension.ValueFormat.set -> void
 JPSoftworks.DesktopToolkit.Charts.LegendChartBase
 JPSoftworks.DesktopToolkit.Charts.LegendChartBase.LegendAlignment.get -> Microsoft.UI.Xaml.HorizontalAlignment
 JPSoftworks.DesktopToolkit.Charts.LegendChartBase.LegendAlignment.set -> void
@@ -1038,6 +1149,7 @@ JPSoftworks.DesktopToolkit.Charts.LineChart.Interpolation.set -> void
 JPSoftworks.DesktopToolkit.Charts.LineChart.IsRangeSelectionEnabled.get -> bool
 JPSoftworks.DesktopToolkit.Charts.LineChart.IsRangeSelectionEnabled.set -> void
 JPSoftworks.DesktopToolkit.Charts.LineChart.LineChart() -> void
+JPSoftworks.DesktopToolkit.Charts.LineChart.MilestoneItems.get -> System.Collections.ObjectModel.ObservableCollection<JPSoftworks.DesktopToolkit.Charts.MilestoneItem!>!
 JPSoftworks.DesktopToolkit.Charts.LineChart.Milestones.get -> JPSoftworks.DesktopToolkit.Charts.ChartMilestones?
 JPSoftworks.DesktopToolkit.Charts.LineChart.Milestones.set -> void
 JPSoftworks.DesktopToolkit.Charts.LineChart.Mode.get -> JPSoftworks.DesktopToolkit.Charts.LineChartMode
@@ -1288,6 +1400,72 @@ JPSoftworks.DesktopToolkit.Charts.LiveSeries.Pen.get -> JPSoftworks.DesktopToolk
 JPSoftworks.DesktopToolkit.Charts.LiveSeries.Pen.set -> void
 JPSoftworks.DesktopToolkit.Charts.LiveSeries.Title.get -> string?
 JPSoftworks.DesktopToolkit.Charts.LiveSeries.Title.set -> void
+JPSoftworks.DesktopToolkit.Charts.MarkerExtension
+JPSoftworks.DesktopToolkit.Charts.MarkerExtension.Fill.get -> JPSoftworks.DesktopToolkit.Charts.ChartBrush?
+JPSoftworks.DesktopToolkit.Charts.MarkerExtension.Fill.set -> void
+JPSoftworks.DesktopToolkit.Charts.MarkerExtension.IsVisible.get -> bool
+JPSoftworks.DesktopToolkit.Charts.MarkerExtension.IsVisible.set -> void
+JPSoftworks.DesktopToolkit.Charts.MarkerExtension.MarkerExtension() -> void
+JPSoftworks.DesktopToolkit.Charts.MarkerExtension.OutlinePen.get -> JPSoftworks.DesktopToolkit.Charts.ChartPen?
+JPSoftworks.DesktopToolkit.Charts.MarkerExtension.OutlinePen.set -> void
+JPSoftworks.DesktopToolkit.Charts.MarkerExtension.Shape.get -> JPSoftworks.DesktopToolkit.Charts.ChartMarkerShape?
+JPSoftworks.DesktopToolkit.Charts.MarkerExtension.Shape.set -> void
+JPSoftworks.DesktopToolkit.Charts.MarkerExtension.Size.get -> double?
+JPSoftworks.DesktopToolkit.Charts.MarkerExtension.Size.set -> void
+JPSoftworks.DesktopToolkit.Charts.MilestoneExtension
+JPSoftworks.DesktopToolkit.Charts.MilestoneExtension.Fill.get -> JPSoftworks.DesktopToolkit.Charts.ChartBrush?
+JPSoftworks.DesktopToolkit.Charts.MilestoneExtension.Fill.set -> void
+JPSoftworks.DesktopToolkit.Charts.MilestoneExtension.Label.get -> string!
+JPSoftworks.DesktopToolkit.Charts.MilestoneExtension.Label.set -> void
+JPSoftworks.DesktopToolkit.Charts.MilestoneExtension.Marker.get -> JPSoftworks.DesktopToolkit.Charts.ChartMarker?
+JPSoftworks.DesktopToolkit.Charts.MilestoneExtension.Marker.set -> void
+JPSoftworks.DesktopToolkit.Charts.MilestoneExtension.MilestoneExtension() -> void
+JPSoftworks.DesktopToolkit.Charts.MilestoneExtension.Timestamp.get -> string?
+JPSoftworks.DesktopToolkit.Charts.MilestoneExtension.Timestamp.set -> void
+JPSoftworks.DesktopToolkit.Charts.MilestoneExtension.X.get -> double
+JPSoftworks.DesktopToolkit.Charts.MilestoneExtension.X.set -> void
+JPSoftworks.DesktopToolkit.Charts.MilestoneExtension.Y.get -> double?
+JPSoftworks.DesktopToolkit.Charts.MilestoneExtension.Y.set -> void
+JPSoftworks.DesktopToolkit.Charts.MilestoneItem
+JPSoftworks.DesktopToolkit.Charts.MilestoneItem.Fill.get -> Microsoft.UI.Xaml.Media.Brush?
+JPSoftworks.DesktopToolkit.Charts.MilestoneItem.Fill.set -> void
+JPSoftworks.DesktopToolkit.Charts.MilestoneItem.IsVisible.get -> bool
+JPSoftworks.DesktopToolkit.Charts.MilestoneItem.IsVisible.set -> void
+JPSoftworks.DesktopToolkit.Charts.MilestoneItem.Label.get -> string!
+JPSoftworks.DesktopToolkit.Charts.MilestoneItem.Label.set -> void
+JPSoftworks.DesktopToolkit.Charts.MilestoneItem.Marker.get -> JPSoftworks.DesktopToolkit.Charts.ChartMarker?
+JPSoftworks.DesktopToolkit.Charts.MilestoneItem.Marker.set -> void
+JPSoftworks.DesktopToolkit.Charts.MilestoneItem.MilestoneItem() -> void
+JPSoftworks.DesktopToolkit.Charts.MilestoneItem.Timestamp.get -> System.DateTimeOffset?
+JPSoftworks.DesktopToolkit.Charts.MilestoneItem.Timestamp.set -> void
+JPSoftworks.DesktopToolkit.Charts.MilestoneItem.X.get -> double
+JPSoftworks.DesktopToolkit.Charts.MilestoneItem.X.set -> void
+JPSoftworks.DesktopToolkit.Charts.MilestoneItem.Y.get -> double?
+JPSoftworks.DesktopToolkit.Charts.MilestoneItem.Y.set -> void
+JPSoftworks.DesktopToolkit.Charts.PaletteExtension
+JPSoftworks.DesktopToolkit.Charts.PaletteExtension.Accent.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Charts.PaletteExtension.Accent.set -> void
+JPSoftworks.DesktopToolkit.Charts.PaletteExtension.Count.get -> int
+JPSoftworks.DesktopToolkit.Charts.PaletteExtension.Count.set -> void
+JPSoftworks.DesktopToolkit.Charts.PaletteExtension.Kind.get -> JPSoftworks.DesktopToolkit.Charts.ChartPaletteKind
+JPSoftworks.DesktopToolkit.Charts.PaletteExtension.Kind.set -> void
+JPSoftworks.DesktopToolkit.Charts.PaletteExtension.PaletteExtension() -> void
+JPSoftworks.DesktopToolkit.Charts.PenExtension
+JPSoftworks.DesktopToolkit.Charts.PenExtension.Brush.get -> JPSoftworks.DesktopToolkit.Charts.ChartBrush?
+JPSoftworks.DesktopToolkit.Charts.PenExtension.Brush.set -> void
+JPSoftworks.DesktopToolkit.Charts.PenExtension.Color.get -> Windows.UI.Color?
+JPSoftworks.DesktopToolkit.Charts.PenExtension.Color.set -> void
+JPSoftworks.DesktopToolkit.Charts.PenExtension.DashCap.get -> Microsoft.UI.Xaml.Media.PenLineCap?
+JPSoftworks.DesktopToolkit.Charts.PenExtension.DashCap.set -> void
+JPSoftworks.DesktopToolkit.Charts.PenExtension.DashOffset.get -> double?
+JPSoftworks.DesktopToolkit.Charts.PenExtension.DashOffset.set -> void
+JPSoftworks.DesktopToolkit.Charts.PenExtension.DashStyle.get -> JPSoftworks.DesktopToolkit.Charts.ChartDashStyle?
+JPSoftworks.DesktopToolkit.Charts.PenExtension.DashStyle.set -> void
+JPSoftworks.DesktopToolkit.Charts.PenExtension.LineJoin.get -> Microsoft.UI.Xaml.Media.PenLineJoin?
+JPSoftworks.DesktopToolkit.Charts.PenExtension.LineJoin.set -> void
+JPSoftworks.DesktopToolkit.Charts.PenExtension.PenExtension() -> void
+JPSoftworks.DesktopToolkit.Charts.PenExtension.Thickness.get -> double?
+JPSoftworks.DesktopToolkit.Charts.PenExtension.Thickness.set -> void
 JPSoftworks.DesktopToolkit.Charts.RadialGauge
 JPSoftworks.DesktopToolkit.Charts.RadialGauge.ArcThickness.get -> double
 JPSoftworks.DesktopToolkit.Charts.RadialGauge.ArcThickness.set -> void
@@ -1346,6 +1524,58 @@ JPSoftworks.DesktopToolkit.Charts.RadialGaugeIndicatorMode.Auto = 0 -> JPSoftwor
 JPSoftworks.DesktopToolkit.Charts.RadialGaugeIndicatorMode.Both = 3 -> JPSoftworks.DesktopToolkit.Charts.RadialGaugeIndicatorMode
 JPSoftworks.DesktopToolkit.Charts.RadialGaugeIndicatorMode.Needle = 1 -> JPSoftworks.DesktopToolkit.Charts.RadialGaugeIndicatorMode
 JPSoftworks.DesktopToolkit.Charts.RadialGaugeIndicatorMode.Progress = 2 -> JPSoftworks.DesktopToolkit.Charts.RadialGaugeIndicatorMode
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.CrossMaximum.get -> double?
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.CrossMaximum.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.CrossMinimum.get -> double?
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.CrossMinimum.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.End.get -> double
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.End.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.EndTimestamp.get -> string?
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.EndTimestamp.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.Fill.get -> JPSoftworks.DesktopToolkit.Charts.ChartBrush?
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.Fill.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.Label.get -> string?
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.Label.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.ReferenceBandExtension() -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.Start.get -> double
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.Start.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.StartTimestamp.get -> string?
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandExtension.StartTimestamp.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.CrossMaximum.get -> double?
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.CrossMaximum.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.CrossMinimum.get -> double?
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.CrossMinimum.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.End.get -> double
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.End.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.EndTimestamp.get -> System.DateTimeOffset?
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.EndTimestamp.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.Fill.get -> Microsoft.UI.Xaml.Media.Brush?
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.Fill.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.ReferenceBandItem() -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.Start.get -> double
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.Start.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.StartTimestamp.get -> System.DateTimeOffset?
+JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.StartTimestamp.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineExtension
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineExtension.Label.get -> string?
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineExtension.Label.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineExtension.Pen.get -> JPSoftworks.DesktopToolkit.Charts.ChartPen?
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineExtension.Pen.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineExtension.ReferenceLineExtension() -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineExtension.Timestamp.get -> string?
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineExtension.Timestamp.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineExtension.Value.get -> double
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineExtension.Value.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineItem
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineItem.Pen.get -> JPSoftworks.DesktopToolkit.Charts.ChartPen?
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineItem.Pen.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineItem.ReferenceLineItem() -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineItem.Timestamp.get -> System.DateTimeOffset?
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineItem.Timestamp.set -> void
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineItem.Value.get -> double
+JPSoftworks.DesktopToolkit.Charts.ReferenceLineItem.Value.set -> void
 JPSoftworks.DesktopToolkit.Charts.SankeyChart
 JPSoftworks.DesktopToolkit.Charts.SankeyChart.Data.get -> JPSoftworks.DesktopToolkit.Charts.SankeyChartData?
 JPSoftworks.DesktopToolkit.Charts.SankeyChart.Data.set -> void
@@ -1461,6 +1691,7 @@ JPSoftworks.DesktopToolkit.Charts.ScatterChart.GridLineVisibility.get -> JPSoftw
 JPSoftworks.DesktopToolkit.Charts.ScatterChart.GridLineVisibility.set -> void
 JPSoftworks.DesktopToolkit.Charts.ScatterChart.MarkerSize.get -> double
 JPSoftworks.DesktopToolkit.Charts.ScatterChart.MarkerSize.set -> void
+JPSoftworks.DesktopToolkit.Charts.ScatterChart.MilestoneItems.get -> System.Collections.ObjectModel.ObservableCollection<JPSoftworks.DesktopToolkit.Charts.MilestoneItem!>!
 JPSoftworks.DesktopToolkit.Charts.ScatterChart.Milestones.get -> JPSoftworks.DesktopToolkit.Charts.ChartMilestones?
 JPSoftworks.DesktopToolkit.Charts.ScatterChart.Milestones.set -> void
 JPSoftworks.DesktopToolkit.Charts.ScatterChart.PanBy(double fractionX, double fractionY) -> bool
@@ -1667,6 +1898,10 @@ JPSoftworks.DesktopToolkit.Charts.SunburstChart.SunburstChart() -> void
 JPSoftworks.DesktopToolkit.Charts.SunburstChart.TryGetTileBounds(string! key, out Windows.Foundation.Rect bounds) -> bool
 JPSoftworks.DesktopToolkit.Charts.SunburstChart.ValueFormat.get -> string?
 JPSoftworks.DesktopToolkit.Charts.SunburstChart.ValueFormat.set -> void
+JPSoftworks.DesktopToolkit.Charts.TimestampExtension
+JPSoftworks.DesktopToolkit.Charts.TimestampExtension.TimestampExtension() -> void
+JPSoftworks.DesktopToolkit.Charts.TimestampExtension.Value.get -> string!
+JPSoftworks.DesktopToolkit.Charts.TimestampExtension.Value.set -> void
 JPSoftworks.DesktopToolkit.Charts.TreemapChart
 JPSoftworks.DesktopToolkit.Charts.TreemapChart.BranchPadding.get -> double
 JPSoftworks.DesktopToolkit.Charts.TreemapChart.BranchPadding.set -> void
@@ -1839,9 +2074,11 @@ static JPSoftworks.DesktopToolkit.Charts.ChartAxisAppearance.SetPresentation(Mic
 static JPSoftworks.DesktopToolkit.Charts.ChartBrush.FromPalette(int index, JPSoftworks.DesktopToolkit.Charts.ChartColorSet? palette = null) -> JPSoftworks.DesktopToolkit.Charts.ChartBrush!
 static JPSoftworks.DesktopToolkit.Charts.ChartBrush.LinearGradient(JPSoftworks.DesktopToolkit.Charts.ChartGradientStop[]! stops) -> JPSoftworks.DesktopToolkit.Charts.ChartBrush!
 static JPSoftworks.DesktopToolkit.Charts.ChartBrush.LinearGradient(Windows.UI.Color start, Windows.UI.Color end) -> JPSoftworks.DesktopToolkit.Charts.ChartBrush!
+static JPSoftworks.DesktopToolkit.Charts.ChartBrush.Parse(string! text) -> JPSoftworks.DesktopToolkit.Charts.ChartBrush!
 static JPSoftworks.DesktopToolkit.Charts.ChartBrush.Solid(Windows.UI.Color color) -> JPSoftworks.DesktopToolkit.Charts.ChartBrush!
 static JPSoftworks.DesktopToolkit.Charts.ChartBrush.operator !=(JPSoftworks.DesktopToolkit.Charts.ChartBrush? left, JPSoftworks.DesktopToolkit.Charts.ChartBrush? right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.ChartBrush.operator ==(JPSoftworks.DesktopToolkit.Charts.ChartBrush? left, JPSoftworks.DesktopToolkit.Charts.ChartBrush? right) -> bool
+static JPSoftworks.DesktopToolkit.Charts.ChartColorSet.Parse(string! text) -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet!
 static JPSoftworks.DesktopToolkit.Charts.ChartContextMenu.GetProvider(Microsoft.UI.Xaml.DependencyObject! chart) -> JPSoftworks.DesktopToolkit.Charts.IChartContextMenuProvider?
 static JPSoftworks.DesktopToolkit.Charts.ChartContextMenu.SetProvider(Microsoft.UI.Xaml.DependencyObject! chart, JPSoftworks.DesktopToolkit.Charts.IChartContextMenuProvider? provider) -> void
 static JPSoftworks.DesktopToolkit.Charts.ChartContextValue.operator !=(JPSoftworks.DesktopToolkit.Charts.ChartContextValue left, JPSoftworks.DesktopToolkit.Charts.ChartContextValue right) -> bool
@@ -1851,6 +2088,7 @@ static JPSoftworks.DesktopToolkit.Charts.ChartDashStyle.DashDot.get -> JPSoftwor
 static JPSoftworks.DesktopToolkit.Charts.ChartDashStyle.DashDotDot.get -> JPSoftworks.DesktopToolkit.Charts.ChartDashStyle!
 static JPSoftworks.DesktopToolkit.Charts.ChartDashStyle.Dashed.get -> JPSoftworks.DesktopToolkit.Charts.ChartDashStyle!
 static JPSoftworks.DesktopToolkit.Charts.ChartDashStyle.Dotted.get -> JPSoftworks.DesktopToolkit.Charts.ChartDashStyle!
+static JPSoftworks.DesktopToolkit.Charts.ChartDashStyle.Parse(string! text) -> JPSoftworks.DesktopToolkit.Charts.ChartDashStyle!
 static JPSoftworks.DesktopToolkit.Charts.ChartDashStyle.Solid.get -> JPSoftworks.DesktopToolkit.Charts.ChartDashStyle!
 static JPSoftworks.DesktopToolkit.Charts.ChartHierarchy.CanNavigateBack(Microsoft.UI.Xaml.Controls.Control! chart) -> bool
 static JPSoftworks.DesktopToolkit.Charts.ChartHierarchy.GetCurrentRootKey(Microsoft.UI.Xaml.DependencyObject! chart) -> string?
@@ -1874,6 +2112,7 @@ static JPSoftworks.DesktopToolkit.Charts.ChartInspectionRow.operator !=(JPSoftwo
 static JPSoftworks.DesktopToolkit.Charts.ChartInspectionRow.operator ==(JPSoftworks.DesktopToolkit.Charts.ChartInspectionRow left, JPSoftworks.DesktopToolkit.Charts.ChartInspectionRow right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.ChartInteractionGroup.GetGroup(Microsoft.UI.Xaml.Controls.Control! chart) -> JPSoftworks.DesktopToolkit.Charts.ChartInteractionGroup?
 static JPSoftworks.DesktopToolkit.Charts.ChartInteractionGroup.SetGroup(Microsoft.UI.Xaml.Controls.Control! chart, JPSoftworks.DesktopToolkit.Charts.ChartInteractionGroup? group) -> void
+static JPSoftworks.DesktopToolkit.Charts.ChartLabel.Parse(string! text) -> JPSoftworks.DesktopToolkit.Charts.ChartLabel!
 static JPSoftworks.DesktopToolkit.Charts.ChartLegend.GetAlignment(Microsoft.UI.Xaml.DependencyObject! chart) -> Microsoft.UI.Xaml.HorizontalAlignment
 static JPSoftworks.DesktopToolkit.Charts.ChartLegend.GetHoverEffect(Microsoft.UI.Xaml.DependencyObject! chart) -> JPSoftworks.DesktopToolkit.Charts.ChartHighlightEffect
 static JPSoftworks.DesktopToolkit.Charts.ChartLegend.GetItemSpacing(Microsoft.UI.Xaml.DependencyObject! chart) -> double
@@ -1889,11 +2128,14 @@ static JPSoftworks.DesktopToolkit.Charts.ChartLegend.SetLayout(Microsoft.UI.Xaml
 static JPSoftworks.DesktopToolkit.Charts.ChartLegend.SetPlacement(Microsoft.UI.Xaml.DependencyObject! chart, JPSoftworks.DesktopToolkit.Charts.ChartLegendPlacement value) -> void
 static JPSoftworks.DesktopToolkit.Charts.ChartLegend.SetValueMode(Microsoft.UI.Xaml.DependencyObject! chart, JPSoftworks.DesktopToolkit.Charts.ChartLegendValueMode value) -> void
 static JPSoftworks.DesktopToolkit.Charts.ChartMarker.None.get -> JPSoftworks.DesktopToolkit.Charts.ChartMarker!
+static JPSoftworks.DesktopToolkit.Charts.ChartMarker.Parse(string! text) -> JPSoftworks.DesktopToolkit.Charts.ChartMarker!
 static JPSoftworks.DesktopToolkit.Charts.ChartMarker.operator !=(JPSoftworks.DesktopToolkit.Charts.ChartMarker? left, JPSoftworks.DesktopToolkit.Charts.ChartMarker? right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.ChartMarker.operator ==(JPSoftworks.DesktopToolkit.Charts.ChartMarker? left, JPSoftworks.DesktopToolkit.Charts.ChartMarker? right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.ChartMotion.GetMode(Microsoft.UI.Xaml.DependencyObject! chart) -> JPSoftworks.DesktopToolkit.Charts.ChartAnimationMode
 static JPSoftworks.DesktopToolkit.Charts.ChartMotion.SetMode(Microsoft.UI.Xaml.DependencyObject! chart, JPSoftworks.DesktopToolkit.Charts.ChartAnimationMode mode) -> void
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.ActivityGreen.get -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet!
+static JPSoftworks.DesktopToolkit.Charts.ChartPalette.Aurora.get -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet!
+static JPSoftworks.DesktopToolkit.Charts.ChartPalette.Balance.get -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet!
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.CreateFromAccent(Windows.UI.Color accent, int count) -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet!
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.CreateGradient(JPSoftworks.DesktopToolkit.Charts.ChartColorSet! start, JPSoftworks.DesktopToolkit.Charts.ChartColorSet! end) -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet!
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.CreateGradientFromAccent(Windows.UI.Color accent, int count) -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet!
@@ -1903,18 +2145,25 @@ static JPSoftworks.DesktopToolkit.Charts.ChartPalette.Earth.get -> JPSoftworks.D
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.GetAppearance(Microsoft.UI.Xaml.DependencyObject! chart) -> JPSoftworks.DesktopToolkit.Charts.ChartAppearance?
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.GetAppearanceSelector(Microsoft.UI.Xaml.DependencyObject! chart) -> JPSoftworks.DesktopToolkit.Charts.ChartAppearanceSelector?
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.GetColors(Microsoft.UI.Xaml.DependencyObject! chart) -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet?
+static JPSoftworks.DesktopToolkit.Charts.ChartPalette.GetCycleMode(Microsoft.UI.Xaml.DependencyObject! chart) -> JPSoftworks.DesktopToolkit.Charts.ChartPaletteCycleMode
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.GetFillMode(Microsoft.UI.Xaml.DependencyObject! chart) -> JPSoftworks.DesktopToolkit.Charts.ChartFillMode
+static JPSoftworks.DesktopToolkit.Charts.ChartPalette.GetMap(Microsoft.UI.Xaml.DependencyObject! chart) -> JPSoftworks.DesktopToolkit.Charts.ChartPaletteMap?
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.GetOutlineBrush(Microsoft.UI.Xaml.DependencyObject! chart) -> Microsoft.UI.Xaml.Media.SolidColorBrush?
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.GetOutlineThickness(Microsoft.UI.Xaml.DependencyObject! chart) -> double
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.Papaya.get -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet!
+static JPSoftworks.DesktopToolkit.Charts.ChartPalette.Prism.get -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet!
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.SetAppearance(Microsoft.UI.Xaml.DependencyObject! chart, JPSoftworks.DesktopToolkit.Charts.ChartAppearance? value) -> void
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.SetAppearanceSelector(Microsoft.UI.Xaml.DependencyObject! chart, JPSoftworks.DesktopToolkit.Charts.ChartAppearanceSelector? selector) -> void
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.SetColors(Microsoft.UI.Xaml.DependencyObject! chart, JPSoftworks.DesktopToolkit.Charts.ChartColorSet? colors) -> void
+static JPSoftworks.DesktopToolkit.Charts.ChartPalette.SetCycleMode(Microsoft.UI.Xaml.DependencyObject! chart, JPSoftworks.DesktopToolkit.Charts.ChartPaletteCycleMode value) -> void
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.SetFillMode(Microsoft.UI.Xaml.DependencyObject! chart, JPSoftworks.DesktopToolkit.Charts.ChartFillMode value) -> void
+static JPSoftworks.DesktopToolkit.Charts.ChartPalette.SetMap(Microsoft.UI.Xaml.DependencyObject! chart, JPSoftworks.DesktopToolkit.Charts.ChartPaletteMap? value) -> void
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.SetOutlineBrush(Microsoft.UI.Xaml.DependencyObject! chart, Microsoft.UI.Xaml.Media.SolidColorBrush? brush) -> void
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.SetOutlineThickness(Microsoft.UI.Xaml.DependencyObject! chart, double thickness) -> void
+static JPSoftworks.DesktopToolkit.Charts.ChartPalette.Signal.get -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet!
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.Soft.get -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet!
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.Sunset.get -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet!
+static JPSoftworks.DesktopToolkit.Charts.ChartPalette.Tide.get -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet!
 static JPSoftworks.DesktopToolkit.Charts.ChartPalette.Vivid.get -> JPSoftworks.DesktopToolkit.Charts.ChartColorSet!
 static JPSoftworks.DesktopToolkit.Charts.ChartPen.operator !=(JPSoftworks.DesktopToolkit.Charts.ChartPen? left, JPSoftworks.DesktopToolkit.Charts.ChartPen? right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.ChartPen.operator ==(JPSoftworks.DesktopToolkit.Charts.ChartPen? left, JPSoftworks.DesktopToolkit.Charts.ChartPen? right) -> bool
@@ -1962,20 +2211,26 @@ static JPSoftworks.DesktopToolkit.Charts.FunnelChartStage.operator !=(JPSoftwork
 static JPSoftworks.DesktopToolkit.Charts.FunnelChartStage.operator ==(JPSoftworks.DesktopToolkit.Charts.FunnelChartStage? left, JPSoftworks.DesktopToolkit.Charts.FunnelChartStage? right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.HeatmapChartCell.operator !=(JPSoftworks.DesktopToolkit.Charts.HeatmapChartCell left, JPSoftworks.DesktopToolkit.Charts.HeatmapChartCell right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.HeatmapChartCell.operator ==(JPSoftworks.DesktopToolkit.Charts.HeatmapChartCell left, JPSoftworks.DesktopToolkit.Charts.HeatmapChartCell right) -> bool
+static JPSoftworks.DesktopToolkit.Charts.HeatmapColorScale.Diverging(JPSoftworks.DesktopToolkit.Charts.ChartColorSet! colors, double minimum, double midpoint, double maximum, JPSoftworks.DesktopToolkit.Charts.ChartColorInterpolationMode interpolation = JPSoftworks.DesktopToolkit.Charts.ChartColorInterpolationMode.Linear) -> JPSoftworks.DesktopToolkit.Charts.HeatmapColorScale!
 static JPSoftworks.DesktopToolkit.Charts.HeatmapColorScale.FromPalette(JPSoftworks.DesktopToolkit.Charts.ChartColorSet! colors, double[]! values, Microsoft.UI.Xaml.ElementTheme theme = Microsoft.UI.Xaml.ElementTheme.Default, JPSoftworks.DesktopToolkit.Charts.ChartColorInterpolationMode interpolation = JPSoftworks.DesktopToolkit.Charts.ChartColorInterpolationMode.Linear) -> JPSoftworks.DesktopToolkit.Charts.HeatmapColorScale!
+static JPSoftworks.DesktopToolkit.Charts.HeatmapColorScale.FromThemedPalette(JPSoftworks.DesktopToolkit.Charts.ChartColorSet! colors, double[]! values, JPSoftworks.DesktopToolkit.Charts.ChartColorInterpolationMode interpolation = JPSoftworks.DesktopToolkit.Charts.ChartColorInterpolationMode.Linear) -> JPSoftworks.DesktopToolkit.Charts.HeatmapColorScale!
+static JPSoftworks.DesktopToolkit.Charts.HeatmapColorScale.Sequential(JPSoftworks.DesktopToolkit.Charts.ChartColorSet! colors, double minimum, double maximum, JPSoftworks.DesktopToolkit.Charts.ChartColorInterpolationMode interpolation = JPSoftworks.DesktopToolkit.Charts.ChartColorInterpolationMode.Linear) -> JPSoftworks.DesktopToolkit.Charts.HeatmapColorScale!
 static JPSoftworks.DesktopToolkit.Charts.HeatmapColorStop.operator !=(JPSoftworks.DesktopToolkit.Charts.HeatmapColorStop left, JPSoftworks.DesktopToolkit.Charts.HeatmapColorStop right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.HeatmapColorStop.operator ==(JPSoftworks.DesktopToolkit.Charts.HeatmapColorStop left, JPSoftworks.DesktopToolkit.Charts.HeatmapColorStop right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.HierarchyChartNode.CreateDeferredBranch(string! key, string! label, double value) -> JPSoftworks.DesktopToolkit.Charts.HierarchyChartNode!
 static JPSoftworks.DesktopToolkit.Charts.LineChartPoint.operator !=(JPSoftworks.DesktopToolkit.Charts.LineChartPoint left, JPSoftworks.DesktopToolkit.Charts.LineChartPoint right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.LineChartPoint.operator ==(JPSoftworks.DesktopToolkit.Charts.LineChartPoint left, JPSoftworks.DesktopToolkit.Charts.LineChartPoint right) -> bool
+static JPSoftworks.DesktopToolkit.Charts.LineChartViewport.Parse(string! text) -> JPSoftworks.DesktopToolkit.Charts.LineChartViewport!
 static JPSoftworks.DesktopToolkit.Charts.LineChartViewport.operator !=(JPSoftworks.DesktopToolkit.Charts.LineChartViewport? left, JPSoftworks.DesktopToolkit.Charts.LineChartViewport? right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.LineChartViewport.operator ==(JPSoftworks.DesktopToolkit.Charts.LineChartViewport? left, JPSoftworks.DesktopToolkit.Charts.LineChartViewport? right) -> bool
+static JPSoftworks.DesktopToolkit.Charts.LiveGraphRange.Parse(string! text) -> JPSoftworks.DesktopToolkit.Charts.LiveGraphRange!
 static JPSoftworks.DesktopToolkit.Charts.SankeyChartLink.operator !=(JPSoftworks.DesktopToolkit.Charts.SankeyChartLink? left, JPSoftworks.DesktopToolkit.Charts.SankeyChartLink? right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.SankeyChartLink.operator ==(JPSoftworks.DesktopToolkit.Charts.SankeyChartLink? left, JPSoftworks.DesktopToolkit.Charts.SankeyChartLink? right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.SankeyChartNode.operator !=(JPSoftworks.DesktopToolkit.Charts.SankeyChartNode? left, JPSoftworks.DesktopToolkit.Charts.SankeyChartNode? right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.SankeyChartNode.operator ==(JPSoftworks.DesktopToolkit.Charts.SankeyChartNode? left, JPSoftworks.DesktopToolkit.Charts.SankeyChartNode? right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.ScatterChartPoint.operator !=(JPSoftworks.DesktopToolkit.Charts.ScatterChartPoint left, JPSoftworks.DesktopToolkit.Charts.ScatterChartPoint right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.ScatterChartPoint.operator ==(JPSoftworks.DesktopToolkit.Charts.ScatterChartPoint left, JPSoftworks.DesktopToolkit.Charts.ScatterChartPoint right) -> bool
+static JPSoftworks.DesktopToolkit.Charts.ScatterChartViewport.Parse(string! text) -> JPSoftworks.DesktopToolkit.Charts.ScatterChartViewport!
 static JPSoftworks.DesktopToolkit.Charts.ScatterChartViewport.operator !=(JPSoftworks.DesktopToolkit.Charts.ScatterChartViewport? left, JPSoftworks.DesktopToolkit.Charts.ScatterChartViewport? right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.ScatterChartViewport.operator ==(JPSoftworks.DesktopToolkit.Charts.ScatterChartViewport? left, JPSoftworks.DesktopToolkit.Charts.ScatterChartViewport? right) -> bool
 static JPSoftworks.DesktopToolkit.Charts.TreemapLayouts.Binary.get -> JPSoftworks.DesktopToolkit.Charts.ITreemapLayout!
@@ -2042,6 +2297,8 @@ static readonly JPSoftworks.DesktopToolkit.Charts.ChartAxisAppearance.LabelBrush
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartAxisAppearance.LineBrushProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartAxisAppearance.LinePenProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartAxisAppearance.PresentationProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ChartAxisMark.IsVisibleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ChartAxisMark.LabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartBase.AnimationModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartBase.AppearanceProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartBase.AutomationFormatterProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -2057,6 +2314,8 @@ static readonly JPSoftworks.DesktopToolkit.Charts.ChartBase.IsInspectionEnabledP
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartBase.LegendValueFormatterProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartBase.OutlineBrushProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartBase.OutlineThicknessProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ChartBase.PaletteCycleModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ChartBase.PaletteMapProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartBase.PaletteProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartBase.SelectedIndexProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartBase.SelectedItemProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -2078,6 +2337,7 @@ static readonly JPSoftworks.DesktopToolkit.Charts.ChartInteractionGroup.GroupPro
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartLabel.ContrastModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartLabel.FontSizeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartLabel.FormatterProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ChartLabel.IsVisibleProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartLabel.ModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartLabel.PositionProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartLabel.ValueFormatProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -2093,7 +2353,9 @@ static readonly JPSoftworks.DesktopToolkit.Charts.ChartMotion.ModeProperty -> Mi
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartPalette.AppearanceProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartPalette.AppearanceSelectorProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartPalette.ColorsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ChartPalette.CycleModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartPalette.FillModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ChartPalette.MapProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartPalette.OutlineBrushProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartPalette.OutlineThicknessProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.AnimationModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -2111,6 +2373,8 @@ static readonly JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.IsInspectionEna
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.LegendValueFormatterProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.OutlineBrushProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.OutlineThicknessProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.PaletteCycleModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.PaletteMapProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.PaletteProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.SelectedIndexProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.ChartRangeBase.SelectedItemProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -2284,6 +2548,13 @@ static readonly JPSoftworks.DesktopToolkit.Charts.LiveSeries.KeyProperty -> Micr
 static readonly JPSoftworks.DesktopToolkit.Charts.LiveSeries.MarkerProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.LiveSeries.PenProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.LiveSeries.TitleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.MilestoneItem.FillProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.MilestoneItem.IsVisibleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.MilestoneItem.LabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.MilestoneItem.MarkerProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.MilestoneItem.TimestampProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.MilestoneItem.XProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.MilestoneItem.YProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.RadialGauge.ArcThicknessProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.RadialGauge.BandPlacementProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.RadialGauge.BandsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -2299,6 +2570,16 @@ static readonly JPSoftworks.DesktopToolkit.Charts.RadialGauge.StartAngleProperty
 static readonly JPSoftworks.DesktopToolkit.Charts.RadialGauge.SweepAngleProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.RadialGauge.TrackBrushProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.RadialGauge.ValueFormatProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.CrossMaximumProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.CrossMinimumProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.EndProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.EndTimestampProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.FillProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.StartProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ReferenceBandItem.StartTimestampProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ReferenceLineItem.PenProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ReferenceLineItem.TimestampProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly JPSoftworks.DesktopToolkit.Charts.ReferenceLineItem.ValueProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.SankeyChart.DataProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.SankeyChart.FeedbackLinkPlacementProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly JPSoftworks.DesktopToolkit.Charts.SankeyChart.LinkEndpointOpacityProperty -> Microsoft.UI.Xaml.DependencyProperty!
