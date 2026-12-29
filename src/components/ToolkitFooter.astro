@@ -4,7 +4,7 @@ import { Icon } from '@astrojs/starlight/components';
 import Pagination from 'virtual:starlight/components/Pagination';
 import creatorMark from '../assets/creator-mark.png';
 import toolkitIcon from '../assets/toolkit-icon.png';
-import { repositoryUrl, websiteUrl } from '../../site-links.mjs';
+import { galleryUrl, repositoryUrl, websiteUrl } from '../../site-links.mjs';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const home = base + '/';
@@ -40,7 +40,8 @@ const isHome = Astro.url.pathname.replace(/\/$/, '') === base;
     <p>Made by <a href={websiteUrl}>Ji&#345;&#237; Pol&#225;&#353;ek</a></p>
     <nav aria-label="Footer navigation">
       <a href={base + '/catalog/'}>Control catalog</a>
-      <a href={base + '/packages/'}>Packages</a>
+      <a href={base + '/packages/'}>Package index</a>
+      <a href={galleryUrl}>Gallery downloads</a>
       <a href={base + '/privacy/'}>Privacy policy</a>
       <a href={repositoryUrl}>GitHub</a>
       <a href={websiteUrl}>jiripolasek.com <Icon name="external" size="1em" /></a>

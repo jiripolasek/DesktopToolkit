@@ -24,6 +24,10 @@ the sample open, save the PNG in `src/assets/gallery/` using the icon's base nam
 and guide slug to `src/components/gallery.ts`. The home page and the matching guide share that entry.
 Astro builds small WebP previews and the viewer loads the original PNG on demand.
 
+The header uses the [NuGet mark from Simple Icons](https://github.com/simple-icons/simple-icons/blob/develop/icons/nuget.svg)
+and the 20 px regular Apps and Person icons from [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)
+([MIT license](public/licenses/fluent-system-icons.txt)). These SVGs use `currentColor` to follow the site theme.
+
 The sync copies each component's English RESW catalog to `public/localization-templates/`.
 Edit the catalog in the library checkout. Link new templates from `src/content/docs/localization.md`.
 

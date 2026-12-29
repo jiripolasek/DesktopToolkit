@@ -1,11 +1,24 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
-import config from 'virtual:starlight/user-config';
+import { galleryUrl, packagesUrl, repositoryUrl, websiteUrl } from '../../site-links.mjs';
+import Apps from '../assets/icons/apps-regular.svg';
+import NuGet from '../assets/icons/nuget.svg';
+import Person from '../assets/icons/person-regular.svg';
 ---
 
-{config.social?.map(({ href, label, icon }) => (
-  <a class="project-link" {href} aria-label={label} title={label}>
-    <Icon name={icon} />
-    <span>{label}</span>
-  </a>
-))}
+<a class="project-link" href={packagesUrl} aria-label="Packages on NuGet" title="Packages on NuGet">
+  <NuGet aria-hidden="true" />
+  <span>Packages</span>
+</a>
+<a class="project-link" href={galleryUrl} aria-label="Gallery downloads" title="Gallery downloads">
+  <Apps aria-hidden="true" />
+  <span>Gallery</span>
+</a>
+<a class="project-link website-link" href={websiteUrl} title="Ji&#345;&#237; Pol&#225;&#353;ek (jiripolasek.com)">
+  <Person aria-hidden="true" />
+  <span>Author</span>
+</a>
+<a class="project-link" href={repositoryUrl} aria-label="GitHub" title="GitHub">
+  <Icon name="github" size="1rem" />
+  <span>GitHub</span>
+</a>

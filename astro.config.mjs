@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
-import { repositoryUrl, websiteUrl } from './site-links.mjs';
 
 export default defineConfig({
   site: process.env.SITE_ORIGIN || 'https://desktoptoolkit.jiripolasek.com',
@@ -33,10 +32,6 @@ export default defineConfig({
         SocialIcons: './src/components/ProjectLinks.astro',
         Footer: './src/components/ToolkitFooter.astro',
       },
-      social: [
-        { icon: 'external', label: 'Website', href: websiteUrl },
-        { icon: 'github', label: 'GitHub', href: repositoryUrl },
-      ],
       sidebar: [
         { label: 'Getting started', slug: 'getting-started' },
         { label: 'Localization', slug: 'localization' },
