@@ -18,7 +18,7 @@
     <value>Declarar barras em XAML</value>
   </data>
   <data name="BarChartInlineExample.Description" xml:space="preserve">
-    <value>Ajuste os pedidos online de sexta-feira com o controle deslizante. Use a opção para exibir o contorno das barras da loja. As duas configurações usam associações unidirecionais.</value>
+    <value>Ajuste o número de pedidos online de sexta-feira com o controle deslizante. Ative o contorno das barras de pedidos na loja e mude o tema da visualização para ver como o pincel do contorno muda.</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>Uso da CPU por processador lógico</value>
@@ -342,7 +342,7 @@
     <value>Estilos de linha com ChartPen</value>
   </data>
   <data name="LineChartStylesExample.Description" xml:space="preserve">
-    <value>Ajuste a espessura para comparar cinco estilos predefinidos de ChartDashStyle com um padrão personalizado. Selecione um item da legenda para ocultar ou mostrar a linha.</value>
+    <value>Ajuste a espessura para comparar cinco estilos de tracejado predefinidos com um padrão personalizado. Mude o tema da visualização para ver como a linha contínua adota a cor do pincel de destaque.</value>
   </data>
   <data name="LineChartMarkersExample.Header" xml:space="preserve">
     <value>Estilos de marcador com ChartMarker</value>
@@ -522,7 +522,7 @@
     <value>Declarar pontos em XAML</value>
   </data>
   <data name="ScatterChartInlineExample.Description" xml:space="preserve">
-    <value>Mova o ponto de nova tentativa e redimensione os marcadores de solicitações em cache. Cada controle deslizante usa uma associação unidirecional.</value>
+    <value>Mova o ponto de nova tentativa e redimensione os marcadores de solicitações em cache. Mude o tema da visualização para ver o triângulo de nova tentativa usar a cor de aviso do sistema.</value>
   </data>
   <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
     <value>Rótulos de dados com ChartLabel</value>

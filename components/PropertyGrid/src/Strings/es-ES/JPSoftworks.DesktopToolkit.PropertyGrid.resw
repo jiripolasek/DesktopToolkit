@@ -29,4 +29,20 @@
   <data name="ClearValue" xml:space="preserve"><value>Establecer {0} en null</value></data>
   <data name="IncreaseValue" xml:space="preserve"><value>Aumentar {0}</value></data>
   <data name="DecreaseValue" xml:space="preserve"><value>Disminuir {0}</value></data>
+  <data name="CannotEdit" xml:space="preserve"><value>No se puede editar esta propiedad.</value></data>
+  <data name="CustomEditorRequired" xml:space="preserve"><value>Esta propiedad requiere un editor personalizado.</value></data>
+  <data name="InvalidValue" xml:space="preserve"><value>Escribe un valor válido.</value></data>
+  <data name="IncompatibleType" xml:space="preserve"><value>El valor es de un tipo incompatible.</value></data>
+  <data name="ValueRequired" xml:space="preserve"><value>Se requiere un valor.</value></data>
+  <data name="InvalidChoice" xml:space="preserve"><value>Selecciona uno de los valores disponibles.</value></data>
+  <data name="InvalidFlag" xml:space="preserve"><value>Selecciona una marca del tipo de enumeración de esta propiedad.</value></data>
+  <data name="NumberRange" xml:space="preserve"><value>Escribe un número entre {0} y {1}.</value></data>
+  <data name="FiniteNumberRequired" xml:space="preserve"><value>Escribe un número finito.</value></data>
+  <data name="NumberMinimum" xml:space="preserve"><value>Escribe un número mayor o igual que {0}.</value></data>
+  <data name="NumberMaximum" xml:space="preserve"><value>Escribe un número menor o igual que {0}.</value></data>
+  <data name="StepUnsupported" xml:space="preserve"><value>Esta propiedad no admite incrementos numéricos.</value></data>
+  <data name="StepOutOfRange" xml:space="preserve"><value>Este incremento supera el intervalo del tipo numérico.</value></data>
+  <data name="CannotReset" xml:space="preserve"><value>No se puede restablecer esta propiedad.</value></data>
+  <data name="UndoStateNotRestored" xml:space="preserve"><value>El modelo no restauró el estado anterior al cambio.</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>{0} No se pudo restaurar {1}: {2}</value></data>
 </root>

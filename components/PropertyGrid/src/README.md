@@ -511,7 +511,9 @@ The demo demonstrates a compiled custom slider in a published Native AOT app. Ap
 
 Supply translations for the `JPSoftworks.DesktopToolkit.PropertyGrid` catalog through the toolkit's `IStringResourceLoader` or application RESW resources. The catalog covers headings, filter and empty states, accessible actions, default category and picker captions. The [English catalog](https://github.com/jiripolasek/DesktopToolkit/blob/main/components/PropertyGrid/src/Strings/en-US/JPSoftworks.DesktopToolkit.PropertyGrid.resw) lists each key and format argument.
 
-Assign `ToolkitLocalization.StringResourceLoader` to switch loaders, or call `ToolkitLocalization.InvalidateStringResources()` after the active language changes. Existing controls update in place. Templates can supply their own headings and tooltips. Supply translated property captions, help content, choice labels and model error messages in the model or descriptor.
+Assign `ToolkitLocalization.StringResourceLoader` to switch loaders, or call `ToolkitLocalization.InvalidateStringResources()` after the active language changes. Existing controls update in place. Templates can supply their own headings and tooltips. Supply translated property captions, help content and choice labels in the model or descriptor.
+
+The grid localizes built-in validation messages in the row and in the editor's UI Automation help text. For example, override `InvalidValue` for a parse failure or `NumberMinimum` for a lower bound (`{0}`). A language change updates an existing error without discarding the edit. The grid displays messages from validators, exceptions and `INotifyDataErrorInfo` as supplied. The standalone Property Editing API keeps its English defaults in `PropertyEntry.ErrorText` and `GetErrors`.
 
 Category headers span the grid. Select a header to expand or collapse its category. A property with children has a disclosure button on its name. A guide runs from that button to its visible children. It branches at each sibling and ends at the last child, including when a filter narrows the tree. Properties at the same level share a label alignment. Both disclosure buttons support Enter and Space when focused.
 

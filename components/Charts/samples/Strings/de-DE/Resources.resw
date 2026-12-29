@@ -18,7 +18,7 @@
     <value>Balken in XAML deklarieren</value>
   </data>
   <data name="BarChartInlineExample.Description" xml:space="preserve">
-    <value>Ändern Sie mit dem Schieberegler die Onlinebestellungen am Freitag. Der Schalter zeigt die Umrisse der Balken für den Laden an. Beide Einstellungen verwenden unidirektionale Bindungen.</value>
+    <value>Ändern Sie mit dem Schieberegler die Anzahl der Onlinebestellungen am Freitag. Blenden Sie die Umrisse der Balken für Bestellungen im Laden ein und wechseln Sie das Vorschaudesign, um zu sehen, wie sich der Pinsel für die Umrisse ändert.</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>CPU-Auslastung nach logischem Prozessor</value>
@@ -342,7 +342,7 @@
     <value>Linienstile mit ChartPen</value>
   </data>
   <data name="LineChartStylesExample.Description" xml:space="preserve">
-    <value>Ändern Sie die Linienstärke und vergleichen Sie fünf ChartDashStyle-Vorgaben mit einem eigenen Muster. Wählen Sie einen Legendeneintrag aus, um die Linie ein- oder auszublenden.</value>
+    <value>Ändern Sie die Linienstärke und vergleichen Sie fünf vordefinierte Strichmuster mit einem eigenen Muster. Wechseln Sie das Vorschaudesign, um zu sehen, wie die durchgezogene Linie die Akzentfarbe übernimmt.</value>
   </data>
   <data name="LineChartMarkersExample.Header" xml:space="preserve">
     <value>Markierungen mit ChartMarker</value>
@@ -522,7 +522,7 @@
     <value>Punkte in XAML deklarieren</value>
   </data>
   <data name="ScatterChartInlineExample.Description" xml:space="preserve">
-    <value>Verschieben Sie den Punkt für den erneuten Versuch und ändern Sie die Größe der Cache-Marker. Beide Schieberegler verwenden eine unidirektionale Bindung.</value>
+    <value>Verschieben Sie den Punkt für den erneuten Versuch und ändern Sie die Größe der Cache-Marker. Wechseln Sie das Vorschaudesign, um zu sehen, wie das Dreieck für den erneuten Versuch die Warnfarbe des Systems übernimmt.</value>
   </data>
   <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
     <value>Datenbeschriftungen mit ChartLabel</value>

@@ -18,7 +18,7 @@
     <value>Balken declareren in XAML</value>
   </data>
   <data name="BarChartInlineExample.Description" xml:space="preserve">
-    <value>Wijzig met de schuifregelaar het aantal online bestellingen op vrijdag. Gebruik de schakelaar om de winkelbalken te omlijnen. Beide instellingen gebruiken eenrichtingsbindingen.</value>
+    <value>Wijzig met de schuifregelaar het aantal online bestellingen op vrijdag. Omlijn de balken voor bestellingen in de winkel en wissel van voorbeeldthema om te zien hoe het penseel voor de omtrek verandert.</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>CPU-gebruik per logische processor</value>
@@ -342,7 +342,7 @@
     <value>Lijnstijlen met ChartPen</value>
   </data>
   <data name="LineChartStylesExample.Description" xml:space="preserve">
-    <value>Pas de lijndikte aan en vergelijk vijf standaardstijlen van ChartDashStyle met een eigen patroon. Selecteer een legenda-item om de lijn te verbergen of weer te geven.</value>
+    <value>Pas de lijndikte aan en vergelijk vijf vooraf ingestelde streeppatronen met een eigen patroon. Wissel van voorbeeldthema om te zien hoe de doorgetrokken lijn de kleur van het accentpenseel overneemt.</value>
   </data>
   <data name="LineChartMarkersExample.Header" xml:space="preserve">
     <value>Markeringsstijlen met ChartMarker</value>
@@ -522,7 +522,7 @@
     <value>Punten declareren in XAML</value>
   </data>
   <data name="ScatterChartInlineExample.Description" xml:space="preserve">
-    <value>Verplaats het punt van de nieuwe poging en wijzig de grootte van de markeringen voor aanvragen uit de cache. Elke schuifregelaar gebruikt een eenrichtingsbinding.</value>
+    <value>Verplaats het punt van de nieuwe poging en wijzig de grootte van de markeringen voor aanvragen uit de cache. Wissel van voorbeeldthema om te zien hoe de driehoek voor de nieuwe poging de waarschuwingskleur van het systeem overneemt.</value>
   </data>
   <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
     <value>Gegevenslabels met ChartLabel</value>

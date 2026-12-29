@@ -129,6 +129,7 @@ public partial class App : Application
             await VerifyColumnHeadersAndLocalization(grid);
             await this.VerifyModelValidation(grid);
             await this.VerifyBackgroundSelectionChanges(grid);
+            await VerifyLocalizedValidation(grid);
             await this.VerifyRestoredRowHighlight(grid);
             await this.VerifyParentText(grid);
 #if CONTROLS_BUNDLE
@@ -314,6 +315,65 @@ public partial class App : Application
         Console.WriteLine("PASS Background PropertyChanged on a multi-object selection.");
     }
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(TextBox))]
+    [WinRT.DynamicWindowsRuntimeCast(typeof(TextBlock))]
+    private static async Task VerifyLocalizedValidation(PropertyGrid grid)
+    {
+        const string invalid = "Enter a valid value.";
+        var model = new Document { Priority = DayOfWeek.Monday };
+        var entry = PropertyEntry.Numeric("priority", "Priority", () => (int)model.Priority!.Value,
+            value => model.Priority = (DayOfWeek)value, minimum: 1, maximum: 5);
+        entry.ValidationPropertyName = nameof(Document.Priority);
+        entry.Description = "Weekday";
+        using var sheet = new PropertySheet { Groups = { new PropertyGroup("group") { Entries = { entry } } } };
+        sheet.Observe(model);
+        grid.Properties = sheet;
+        var editor = (TextBox)await WaitFor(grid, "PropertyEditor_priority", element => element is TextBox);
+        editor.Text = "bad";
+        var error = (TextBlock)await WaitFor(grid, "PropertyError_priority", element => element.Visibility == Visibility.Visible);
+
+        void Check(string expected)
+        {
+            var help = AutomationProperties.GetHelpText(editor);
+            if (error.Text != expected || help != expected)
+                throw new InvalidOperationException($"Expected '{expected}' in the row and editor help, got '{error.Text}' and '{help}'.");
+        }
+
+        Check(invalid);
+        try
+        {
+            ApplicationLanguages.PrimaryLanguageOverride = "cs-CZ";
+            ToolkitLocalization.InvalidateStringResources();
+            Check("Zadejte platnou hodnotu.");
+            if (editor.Text != "bad" || entry.ErrorText != invalid)
+                throw new InvalidOperationException("Changing language replaced the rejected input or changed the model error.");
+
+            model.ReportPriorityError(invalid);
+            Check($"Zadejte platnou hodnotu.{Environment.NewLine}{invalid}");
+            model.ReportPriorityError(null);
+            Check("Zadejte platnou hodnotu.");
+
+            ApplicationLanguages.PrimaryLanguageOverride = "en-US";
+            ToolkitLocalization.StringResourceLoader = new TestStrings();
+            Check("Check the input.");
+            editor.Text = "0";
+            Check("Minimum is 1.");
+            editor.Text = "6";
+            Check("Enter a number less than or equal to 5.");
+            entry.CancelEdit();
+            if (error.Visibility != Visibility.Collapsed || AutomationProperties.GetHelpText(editor) != entry.Description)
+                throw new InvalidOperationException("Cancel did not restore the editor description.");
+        }
+        finally
+        {
+            ApplicationLanguages.PrimaryLanguageOverride = "en-US";
+            ToolkitLocalization.StringResourceLoader = null;
+            ToolkitLocalization.InvalidateStringResources();
+        }
+
+        Console.WriteLine("PASS Localized validation, editor help, model messages and malformed format fallback.");
+    }
+
     [WinRT.DynamicWindowsRuntimeCast(typeof(ControlTemplate))]
     [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
     private async Task VerifyRestoredRowHighlight(PropertyGrid grid)
@@ -406,6 +466,9 @@ public partial class App : Application
                 "ResetToDefault" => "Restore value",
                 "MultipleValues" => "Different values",
                 "NotSet" => "Unset",
+                "InvalidValue" => "Check the input.",
+                "NumberMinimum" => "Minimum is {0}.",
+                "NumberMaximum" => "Invalid format {9}",
                 _ => null
             }
             : null;

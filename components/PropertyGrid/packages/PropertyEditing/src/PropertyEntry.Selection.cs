@@ -147,7 +147,7 @@ public sealed partial class PropertyEntry
     {
         if (this.IsReadOnly || !this.IsEnabled)
         {
-            return this.Reject("This property cannot be edited.");
+            return this.Reject(EditError.CannotEdit);
         }
 
         var writes = new List<PendingWrite>();
@@ -157,10 +157,10 @@ public sealed partial class PropertyEntry
             var (parsed, value) = getValue(target);
             if (!parsed)
             {
-                return this.Reject("Enter a valid value.");
+                return this.Reject(EditError.InvalidValue);
             }
 
-            if (target.CheckValue(value) is { Length: > 0 } error)
+            if (target.CheckValue(value) is { } error)
             {
                 return this.Reject(error);
             }
@@ -171,7 +171,7 @@ public sealed partial class PropertyEntry
             }
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
-                return this.Reject(exception.Message);
+                return this.Reject(EditError.FromMessage(exception.Message));
             }
         }
 
@@ -198,7 +198,7 @@ public sealed partial class PropertyEntry
         var wasMixed = root.HasMixedValue;
         root._writing = root._targets is not null;
         bool success;
-        string message;
+        EditError? message;
         try
         {
             success = ApplyWrites(writes, out message, mode);
@@ -214,7 +214,7 @@ public sealed partial class PropertyEntry
             return this.Reject(message);
         }
 
-        this.SetError(string.Empty);
+        this.SetError(null);
         var actual = writes.Select(write => new PropertyEditChange(write.Entry, write.OldValue, write.Entry.Value) { State = write.State })
             .Where(change => change.HasChange).ToArray();
         if (actual.Length > 0)
@@ -231,13 +231,13 @@ public sealed partial class PropertyEntry
         return true;
     }
 
-    internal static bool ApplyWrites(IReadOnlyList<PendingWrite> writes, out string message, WriteMode mode)
+    internal static bool ApplyWrites(IReadOnlyList<PendingWrite> writes, out EditError? message, WriteMode mode)
     {
         try
         {
             foreach (var write in writes)
             {
-                if (write.ResetTarget is not null || write.Entry.CheckValue(write.NewValue) is not { Length: > 0 } error)
+                if (write.ResetTarget is not null || write.Entry.CheckValue(write.NewValue) is not { } error)
                 {
                     continue;
                 }
@@ -248,7 +248,7 @@ public sealed partial class PropertyEntry
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            message = exception.Message;
+            message = EditError.FromMessage(exception.Message);
             return false;
         }
 
@@ -266,7 +266,7 @@ public sealed partial class PropertyEntry
             }
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
-                message = exception.Message;
+                message = EditError.FromMessage(exception.Message);
             }
 
             for (var j = i; j >= 0; j--)
@@ -276,19 +276,19 @@ public sealed partial class PropertyEntry
                 {
                     if (!RestoreWrite(prior, mode))
                     {
-                        message += $" Could not restore {prior.Entry.DisplayName}: {prior.Entry._editError}";
+                        message = EditError.RestoreFailed(message, prior.Entry.DisplayName, prior.Entry._editError);
                     }
                 }
                 catch (Exception exception) when (exception is not OutOfMemoryException)
                 {
-                    message += $" Could not restore {prior.Entry.DisplayName}: {exception.Message}";
+                    message = EditError.RestoreFailed(message, prior.Entry.DisplayName, EditError.FromMessage(exception.Message));
                 }
             }
 
             return false;
         }
 
-        message = string.Empty;
+        message = null;
         return true;
     }
 
@@ -297,7 +297,7 @@ public sealed partial class PropertyEntry
         var entry = write.Entry;
         if (entry.IsReadOnly || !entry.IsEnabled)
         {
-            return entry.Reject("This property cannot be edited.");
+            return entry.Reject(EditError.CannotEdit);
         }
 
         if (mode == WriteMode.Replay && write.State is { } replay)
@@ -307,7 +307,8 @@ public sealed partial class PropertyEntry
                 return false;
             }
 
-            return Equals(replay.Capture(), replay.After) || entry.Reject("The model did not restore its undo state.");
+            return Equals(replay.Capture(), replay.After)
+                || entry.Reject(new EditError("The model did not restore its undo state.", "UndoStateNotRestored"));
         }
 
         bool applied;

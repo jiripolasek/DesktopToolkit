@@ -645,9 +645,10 @@ public sealed partial class PropertyGridRow : Control
                 string.IsNullOrEmpty(this._entry.Description) ? this._entry.DisplayName : this._entry.Description);
         }
 
+        var errorText = this._entry.GetErrorText(WinUIResourceStrings.FormatDefault);
         if (this._error is not null)
         {
-            this._error.Text = this._entry.ErrorText;
+            this._error.Text = errorText;
             this._error.Visibility = this._entry.HasErrors ? Visibility.Visible : Visibility.Collapsed;
             AutomationProperties.SetAutomationId(this._error, $"PropertyError_{this._entry.Id}");
         }
@@ -667,7 +668,7 @@ public sealed partial class PropertyGridRow : Control
         if (this._editor is not null)
         {
             AutomationProperties.SetName(this._editor, this.AccessibleName);
-            AutomationProperties.SetHelpText(this._editor, this._entry.HasErrors ? this._entry.ErrorText : this._entry.Description);
+            AutomationProperties.SetHelpText(this._editor, this._entry.HasErrors ? errorText : this._entry.Description);
             AutomationProperties.SetLabeledBy(this._editor, this._depth == 0 ? label : null);
         }
 

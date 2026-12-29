@@ -29,4 +29,20 @@
   <data name="ClearValue" xml:space="preserve"><value>{0} instellen op null</value></data>
   <data name="IncreaseValue" xml:space="preserve"><value>{0} verhogen</value></data>
   <data name="DecreaseValue" xml:space="preserve"><value>{0} verlagen</value></data>
+  <data name="CannotEdit" xml:space="preserve"><value>Deze eigenschap kan niet worden bewerkt.</value></data>
+  <data name="CustomEditorRequired" xml:space="preserve"><value>Voor deze eigenschap is een aangepaste editor vereist.</value></data>
+  <data name="InvalidValue" xml:space="preserve"><value>Voer een geldige waarde in.</value></data>
+  <data name="IncompatibleType" xml:space="preserve"><value>De waarde heeft een incompatibel type.</value></data>
+  <data name="ValueRequired" xml:space="preserve"><value>Een waarde is vereist.</value></data>
+  <data name="InvalidChoice" xml:space="preserve"><value>Kies een van de beschikbare waarden.</value></data>
+  <data name="InvalidFlag" xml:space="preserve"><value>Kies een vlag uit het opsommingstype van deze eigenschap.</value></data>
+  <data name="NumberRange" xml:space="preserve"><value>Voer een getal in van {0} tot en met {1}.</value></data>
+  <data name="FiniteNumberRequired" xml:space="preserve"><value>Voer een eindig getal in.</value></data>
+  <data name="NumberMinimum" xml:space="preserve"><value>Voer een getal in dat groter is dan of gelijk is aan {0}.</value></data>
+  <data name="NumberMaximum" xml:space="preserve"><value>Voer een getal in dat kleiner is dan of gelijk is aan {0}.</value></data>
+  <data name="StepUnsupported" xml:space="preserve"><value>Deze eigenschap ondersteunt geen numerieke stappen.</value></data>
+  <data name="StepOutOfRange" xml:space="preserve"><value>Deze stap valt buiten het bereik van het numerieke type.</value></data>
+  <data name="CannotReset" xml:space="preserve"><value>Deze eigenschap kan niet opnieuw worden ingesteld.</value></data>
+  <data name="UndoStateNotRestored" xml:space="preserve"><value>Het model heeft de toestand van voor de wijziging niet hersteld.</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>{0} Kan {1} niet herstellen: {2}</value></data>
 </root>

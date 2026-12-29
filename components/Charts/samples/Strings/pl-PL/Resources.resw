@@ -18,7 +18,7 @@
     <value>Deklarowanie słupków w XAML</value>
   </data>
   <data name="BarChartInlineExample.Description" xml:space="preserve">
-    <value>Zmień suwakiem liczbę piątkowych zamówień online. Włącz przełącznik, aby wyświetlić obrysy słupków sklepu. Oba ustawienia korzystają z powiązań jednokierunkowych.</value>
+    <value>Zmień suwakiem liczbę piątkowych zamówień online. Włącz obrysy słupków zamówień w sklepie stacjonarnym, a następnie zmień motyw podglądu, aby zobaczyć, jak zmienia się pędzel obrysu.</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>Użycie CPU według procesora logicznego</value>
@@ -342,7 +342,7 @@
     <value>Style linii z użyciem ChartPen</value>
   </data>
   <data name="LineChartStylesExample.Description" xml:space="preserve">
-    <value>Zmień grubość linii, aby porównać pięć stylów ChartDashStyle z własnym wzorem. Wybierz pozycję legendy, aby ukryć lub pokazać linię.</value>
+    <value>Zmień grubość linii, aby porównać pięć gotowych stylów kreskowania z własnym wzorem. Zmień motyw podglądu, aby zobaczyć, jak linia ciągła przyjmuje kolor pędzla akcentu.</value>
   </data>
   <data name="LineChartMarkersExample.Header" xml:space="preserve">
     <value>Style znaczników z ChartMarker</value>
@@ -522,7 +522,7 @@
     <value>Deklarowanie punktów w XAML</value>
   </data>
   <data name="ScatterChartInlineExample.Description" xml:space="preserve">
-    <value>Przesuń punkt ponownej próby i zmień rozmiar znaczników żądań z pamięci podręcznej. Każdy suwak używa powiązania jednokierunkowego.</value>
+    <value>Przesuń punkt ponownej próby i zmień rozmiar znaczników żądań z pamięci podręcznej. Zmień motyw podglądu, aby zobaczyć, jak trójkąt ponownej próby przyjmuje systemowy kolor ostrzeżenia.</value>
   </data>
   <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
     <value>Etykiety danych z ChartLabel</value>

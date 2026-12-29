@@ -85,11 +85,11 @@ public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataE
     private readonly Func<object?> _get;
     private readonly Action<object?>? _set;
     private readonly Func<object?, bool> _accepts;
-    private readonly Func<object?, string?> _validate;
+    private readonly Func<object?, EditError?> _validate;
     private readonly string _id;
     private Func<object?, string> _format;
     private Func<string, (bool Success, object? Value)>? _parse;
-    private Func<object?, string?>? _editorValidation;
+    private Func<object?, EditError?>? _editorValidation;
     private object? _value;
     private string _displayName;
     private string _description = string.Empty;
@@ -220,7 +220,7 @@ public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataE
         Func<object?> get,
         Action<object?>? set,
         Func<object?, bool> accepts,
-        Func<object?, string?> validate,
+        Func<object?, EditError?> validate,
         Func<object?, string> format,
         Func<string, (bool, object?)>? parse)
     {
@@ -263,10 +263,24 @@ public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataE
         Func<T, string>? format = null,
         PropertyParser<T>? parse = null)
     {
+        return CreateCore(
+            id, displayName, get, set, kind, value => EditError.FromMessage(validate?.Invoke(value)), format, parse);
+    }
+
+    private static PropertyEntry CreateCore<T>(
+        string id,
+        string displayName,
+        Func<T> get,
+        Action<T>? set,
+        PropertyEditorKind kind,
+        Func<T, EditError?> validate,
+        Func<T, string>? format = null,
+        PropertyParser<T>? parse = null)
+    {
         ArgumentNullException.ThrowIfNull(get);
         return new PropertyEntry(
             id, displayName, kind, () => get(), set is null ? null : value => set((T)value!),
-            value => value is T || value is null && default(T) is null, value => validate?.Invoke((T)value!),
+            value => value is T || value is null && default(T) is null, value => validate((T)value!),
             value => format is not null ? format((T)value!) : Convert.ToString(value, CultureInfo.CurrentCulture) ?? string.Empty,
             parse is null ? null : text => parse(text, out var value) ? (true, value) : (false, null)) { ValueType = typeof(T) };
     }
@@ -314,11 +328,11 @@ public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataE
             throw new ArgumentOutOfRangeException(nameof(step));
         }
 
-        var entry = Create(
+        var entry = CreateCore(
             id, displayName, get, set, PropertyEditorKind.Number,
             value => !double.IsFinite(value) || value < minimum || value > maximum
-                ? $"Enter a number from {minimum} to {maximum}."
-                : validate?.Invoke(value));
+                ? new EditError($"Enter a number from {minimum} to {maximum}.", "NumberRange", minimum, maximum)
+                : EditError.FromMessage(validate?.Invoke(value)));
         entry.Minimum = minimum;
         entry.Maximum = maximum;
         entry.SmallChange = step;
@@ -339,9 +353,9 @@ public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataE
 
     private static PropertyEntry CreateChoice<T>(string id, string displayName, Func<T> get, Action<T>? set, PropertyChoice[] options)
     {
-        var entry = Create(
+        var entry = CreateCore(
             id, displayName, get, set, PropertyEditorKind.Choice,
-            value => options.Any(option => Equals(option.Value, value)) ? null : "Choose one of the available values.",
+            value => options.Any(option => Equals(option.Value, value)) ? null : EditError.InvalidChoice,
             value => options.FirstOrDefault(option => Equals(option.Value, value))?.DisplayName ?? value?.ToString() ?? string.Empty);
         entry.Choices = options;
         return entry;
@@ -382,13 +396,13 @@ public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataE
     /// <summary>Discards the input error and refreshes the editor from the model.</summary>
     public void CancelEdit()
     {
-        if (this.HasEditError && this._componentOwner?._editError == this._editError)
+        if (this._editError is not null && this._componentOwner?._editError == this._editError)
         {
-            this._componentOwner.SetError(string.Empty);
+            this._componentOwner.SetError(null);
         }
 
         this.Refresh();
-        this.SetError(string.Empty);
+        this.SetError(null);
         this.NotifyValueChanged();
     }
 
@@ -397,7 +411,7 @@ public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataE
     {
         if (this._parse is null)
         {
-            return this.Reject("This property requires a custom editor.");
+            return this.Reject(new EditError("This property requires a custom editor.", "CustomEditorRequired"));
         }
 
         if (this._targets is not null)
@@ -406,14 +420,14 @@ public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataE
         }
 
         var result = this._parse(text);
-        return result.Success ? this.TrySetValue(result.Value) : this.Reject("Enter a valid value.");
+        return result.Success ? this.TrySetValue(result.Value) : this.Reject(EditError.InvalidValue);
     }
 
     /// <summary>Validates and writes the typed value. Returns false and sets ErrorText when rejected.</summary>
     public bool TrySetValue(object? value)
     {
         var error = this.CheckValue(value);
-        if (!string.IsNullOrEmpty(error))
+        if (error is not null)
         {
             return this.Reject(error);
         }
@@ -426,7 +440,7 @@ public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataE
         this.RefreshHierarchy();
         if (Equals(this._value, value))
         {
-            this.SetError(string.Empty);
+            this.SetError(null);
             return true;
         }
 
@@ -437,7 +451,7 @@ public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataE
                 return this.Reject(this._componentOwner!._editError);
             }
 
-            this.SetError(string.Empty);
+            this.SetError(null);
             if (!Equals(this._value, value))
             {
                 this.NotifyValueChanged();
@@ -455,7 +469,7 @@ public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataE
             }
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
-                return this.Reject(exception.Message);
+                return this.Reject(EditError.FromMessage(exception.Message));
             }
 
             return this.CommitWrites([write], WriteMode.Batch);
@@ -494,14 +508,14 @@ public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataE
         {
             this._writing = false;
             this.RefreshHierarchy();
-            return this.Reject(exception.Message);
+            return this.Reject(EditError.FromMessage(exception.Message));
         }
         finally
         {
             this._writing = false;
         }
 
-        this.SetError(string.Empty);
+        this.SetError(null);
         this.RefreshHierarchy();
         return true;
     }
@@ -555,7 +569,7 @@ public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataE
 
         var wasMixed = this.HasMixedValue;
         this._value = current;
-        this.SetError(string.Empty);
+        this.SetError(null);
         if (wasMixed != this.HasMixedValue)
         {
             this.OnPropertyChanged(nameof(this.HasMixedValue));
@@ -608,19 +622,19 @@ public sealed partial class PropertyEntry : INotifyPropertyChanged, INotifyDataE
         }
     }
 
-    private string? CheckValue(object? value)
+    private EditError? CheckValue(object? value)
     {
-        return this.IsReadOnly || !this.IsEnabled ? "This property cannot be edited." : this.ValidateValue(value);
+        return this.IsReadOnly || !this.IsEnabled ? EditError.CannotEdit : this.ValidateValue(value);
     }
 
-    private string? ValidateValue(object? value)
+    private EditError? ValidateValue(object? value)
     {
         return this._accepts(value)
             ? this._editorValidation?.Invoke(value) ?? this._validate(value)
-            : "The value has an incompatible type.";
+            : new EditError("The value has an incompatible type.", "IncompatibleType");
     }
 
-    private bool Reject(string error)
+    private bool Reject(EditError? error)
     {
         this.SetError(error);
         return false;

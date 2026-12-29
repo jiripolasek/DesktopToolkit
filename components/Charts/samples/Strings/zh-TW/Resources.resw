@@ -18,7 +18,7 @@
     <value>在 XAML 中宣告長條</value>
   </data>
   <data name="BarChartInlineExample.Description" xml:space="preserve">
-    <value>使用滑桿調整星期五的線上訂單數。開啟切換開關以顯示店內訂單長條的外框。兩項設定皆使用單向繫結。</value>
+    <value>使用滑桿調整星期五的線上訂單數。顯示店內訂單長條的外框，然後切換預覽主題，觀察外框筆刷的變化。</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>各邏輯處理器的 CPU 使用率</value>
@@ -342,7 +342,7 @@
     <value>使用 ChartPen 設定線條樣式</value>
   </data>
   <data name="LineChartStylesExample.Description" xml:space="preserve">
-    <value>調整粗細，比較五種 ChartDashStyle 預設樣式與自訂圖樣。選取圖例項目即可隱藏或顯示對應的線條。</value>
+    <value>調整線條粗細，比較五種預設虛線樣式與自訂圖樣。切換預覽主題，觀察實線顏色如何隨輔色筆刷變化。</value>
   </data>
   <data name="LineChartMarkersExample.Header" xml:space="preserve">
     <value>使用 ChartMarker 設定標記樣式</value>
@@ -522,7 +522,7 @@
     <value>在 XAML 中宣告資料點</value>
   </data>
   <data name="ScatterChartInlineExample.Description" xml:space="preserve">
-    <value>移動重試點並調整快取要求的標記大小。每個滑桿都使用單向繫結。</value>
+    <value>移動重試點並調整快取要求的標記大小。切換預覽主題，查看代表重試的三角形如何使用系統警示色。</value>
   </data>
   <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
     <value>使用 ChartLabel 加入資料標籤</value>

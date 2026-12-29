@@ -29,4 +29,20 @@
   <data name="ClearValue" xml:space="preserve"><value>Nastavit {0} na null</value></data>
   <data name="IncreaseValue" xml:space="preserve"><value>Zvýšit: {0}</value></data>
   <data name="DecreaseValue" xml:space="preserve"><value>Snížit: {0}</value></data>
+  <data name="CannotEdit" xml:space="preserve"><value>Tuto vlastnost nelze upravit.</value></data>
+  <data name="CustomEditorRequired" xml:space="preserve"><value>Tato vlastnost vyžaduje vlastní editor.</value></data>
+  <data name="InvalidValue" xml:space="preserve"><value>Zadejte platnou hodnotu.</value></data>
+  <data name="IncompatibleType" xml:space="preserve"><value>Hodnota má nekompatibilní typ.</value></data>
+  <data name="ValueRequired" xml:space="preserve"><value>Je nutné zadat hodnotu.</value></data>
+  <data name="InvalidChoice" xml:space="preserve"><value>Vyberte jednu z dostupných hodnot.</value></data>
+  <data name="InvalidFlag" xml:space="preserve"><value>Vyberte příznak z výčtového typu této vlastnosti.</value></data>
+  <data name="NumberRange" xml:space="preserve"><value>Zadejte číslo od {0} do {1}.</value></data>
+  <data name="FiniteNumberRequired" xml:space="preserve"><value>Zadejte konečné číslo.</value></data>
+  <data name="NumberMinimum" xml:space="preserve"><value>Zadejte číslo větší nebo rovno {0}.</value></data>
+  <data name="NumberMaximum" xml:space="preserve"><value>Zadejte číslo menší nebo rovno {0}.</value></data>
+  <data name="StepUnsupported" xml:space="preserve"><value>Tato vlastnost nepodporuje změny hodnoty po číselných krocích.</value></data>
+  <data name="StepOutOfRange" xml:space="preserve"><value>Tento krok překračuje rozsah číselného typu.</value></data>
+  <data name="CannotReset" xml:space="preserve"><value>Tuto vlastnost nelze obnovit na výchozí hodnotu.</value></data>
+  <data name="UndoStateNotRestored" xml:space="preserve"><value>Model neobnovil stav před změnou.</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>{0} Nepodařilo se obnovit vlastnost {1}: {2}</value></data>
 </root>

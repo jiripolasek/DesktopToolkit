@@ -45,7 +45,7 @@ public sealed partial class PropertyEntry
         where T : struct, INumber<T>
     {
         var settings = new NumericSettings<T>(minimum, maximum, step);
-        var entry = Create(
+        var entry = CreateCore(
             id, displayName, get, set, PropertyEditorKind.Numeric, value => settings.Validate(value),
             parse: (string text, out T value) => T.TryParse(text, CultureInfo.CurrentCulture, out value));
         entry._numericSettings = settings;
@@ -64,7 +64,7 @@ public sealed partial class PropertyEntry
         where T : struct, INumber<T>
     {
         var settings = new NumericSettings<T>(minimum, maximum, step);
-        var entry = Create(id, displayName, get, set, PropertyEditorKind.Numeric, settings.Validate, parse: Parse);
+        var entry = CreateCore(id, displayName, get, set, PropertyEditorKind.Numeric, settings.Validate, parse: Parse);
         entry.AllowsNull = true;
         entry._numericSettings = settings;
         return entry;
@@ -92,12 +92,12 @@ public sealed partial class PropertyEntry
     {
         if (this.IsReadOnly || !this.IsEnabled)
         {
-            return this.Reject("This property cannot be edited.");
+            return this.Reject(EditError.CannotEdit);
         }
 
         if (this._numericSettings is null)
         {
-            return this.Reject("This property does not support numeric steps.");
+            return this.Reject(new EditError("This property does not support numeric steps.", "StepUnsupported"));
         }
 
         try
@@ -112,7 +112,7 @@ public sealed partial class PropertyEntry
         }
         catch (OverflowException)
         {
-            return this.Reject("This step exceeds the range of the numeric type.");
+            return this.Reject(new EditError("This step exceeds the range of the numeric type.", "StepOutOfRange"));
         }
     }
 
@@ -213,7 +213,7 @@ public sealed partial class PropertyEntry
             return T.Zero;
         }
 
-        public string? Validate(T? value)
+        public EditError? Validate(T? value)
         {
             if (value is not T number)
             {
@@ -222,17 +222,17 @@ public sealed partial class PropertyEntry
 
             if (!T.IsFinite(number))
             {
-                return "Enter a finite number.";
+                return new EditError("Enter a finite number.", "FiniteNumberRequired");
             }
 
             if (this._minimum is T min && number < min)
             {
-                return $"Enter a number greater than or equal to {min}.";
+                return new EditError($"Enter a number greater than or equal to {min}.", "NumberMinimum", min);
             }
 
             if (this._maximum is T max && number > max)
             {
-                return $"Enter a number less than or equal to {max}.";
+                return new EditError($"Enter a number less than or equal to {max}.", "NumberMaximum", max);
             }
 
             return null;

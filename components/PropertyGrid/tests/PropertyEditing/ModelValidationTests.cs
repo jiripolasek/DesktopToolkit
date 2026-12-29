@@ -34,6 +34,24 @@ public partial class ModelValidationTests
     }
 
     [Fact]
+    public void MatchingModelAndEditErrorsStayDistinctUntilPresented()
+    {
+        const string message = "Enter a valid value.";
+        var model = new Document();
+        using var sheet = PropertySheet.FromObject(model)!;
+        var count = sheet.Entries.Single(entry => entry.Id == "count");
+        Assert.False(count.TrySetText("invalid"));
+        Assert.Equal(message, count.ErrorText);
+
+        model.Report(nameof(Document.Count), message);
+        Assert.Equal(message, Assert.Single(count.GetErrors(null).Cast<string>()));
+        count.CancelEdit();
+        Assert.Equal(message, count.ErrorText);
+        model.Report(nameof(Document.Count));
+        Assert.False(count.HasErrors);
+    }
+
+    [Fact]
     public void ExternalDescriptorCombinesMappedErrorsAndDetachesEveryTarget()
     {
         var first = new Document();

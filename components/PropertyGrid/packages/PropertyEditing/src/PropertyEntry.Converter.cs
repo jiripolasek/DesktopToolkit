@@ -169,13 +169,13 @@ public sealed partial class PropertyEntry
 
                 return parse(text, out var value) ? (true, value) : (false, null);
             };
-        this._editorValidation = value => value is null && !allowsNull ? "A value is required." : null;
+        this._editorValidation = value => value is null && !allowsNull ? new EditError("A value is required.", "ValueRequired") : null;
         if (this.Choices.Count > 0)
         {
             this.EditorKind = PropertyEditorKind.Choice;
             this._editorValidation = value => this.Choices.Any(choice => Equals(choice.Value, value))
                 ? null
-                : "Choose one of the available values.";
+                : EditError.InvalidChoice;
             this._format = value =>
                 this.Choices.FirstOrDefault(choice => Equals(choice.Value, value))?.DisplayName ?? value?.ToString() ?? string.Empty;
         }

@@ -18,7 +18,7 @@
     <value>Declarar barras en XAML</value>
   </data>
   <data name="BarChartInlineExample.Description" xml:space="preserve">
-    <value>Ajusta los pedidos en línea del viernes con el control deslizante. Activa el interruptor para mostrar el contorno de las barras de la tienda. Ambos ajustes usan enlaces unidireccionales.</value>
+    <value>Ajusta el número de pedidos en línea del viernes con el control deslizante. Activa el contorno de las barras de pedidos en tienda y cambia el tema de la vista previa para ver cómo cambia el pincel del contorno.</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>Uso de la CPU por procesador lógico</value>
@@ -342,7 +342,7 @@
     <value>Estilos de línea con ChartPen</value>
   </data>
   <data name="LineChartStylesExample.Description" xml:space="preserve">
-    <value>Ajusta el grosor para comparar cinco estilos de ChartDashStyle con un patrón personalizado. Selecciona una entrada de la leyenda para ocultar o mostrar su línea.</value>
+    <value>Ajusta el grosor para comparar cinco estilos de trazo predefinidos con un patrón personalizado. Cambia el tema de la vista previa para ver cómo la línea continua adopta el color del pincel de énfasis.</value>
   </data>
   <data name="LineChartMarkersExample.Header" xml:space="preserve">
     <value>Estilos de marcador con ChartMarker</value>
@@ -522,7 +522,7 @@
     <value>Declarar puntos en XAML</value>
   </data>
   <data name="ScatterChartInlineExample.Description" xml:space="preserve">
-    <value>Mueve el punto de reintento y cambia el tamaño de los marcadores de caché. Cada control deslizante usa un enlace unidireccional.</value>
+    <value>Mueve el punto de reintento y cambia el tamaño de los marcadores de las solicitudes en caché. Cambia el tema de la vista previa para ver cómo el triángulo de reintento adopta el color de advertencia del sistema.</value>
   </data>
   <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
     <value>Etiquetas de datos con ChartLabel</value>

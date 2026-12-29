@@ -18,7 +18,7 @@
     <value>Sloupce definované v XAML</value>
   </data>
   <data name="BarChartInlineExample.Description" xml:space="preserve">
-    <value>Posuvníkem změňte počet pátečních online objednávek. Přepínačem zobrazíte obrysy sloupců prodejny. Obě nastavení používají jednosměrnou vazbu.</value>
+    <value>Posuvníkem změňte počet pátečních online objednávek. Zapněte obrysy sloupců pro objednávky na prodejně a přepněte motiv náhledu. Všimněte si, jak se změní štětec obrysů.</value>
   </data>
   <data name="BarChartCpuExample.Header" xml:space="preserve">
     <value>Vytížení jednotlivých logických procesorů</value>
@@ -342,7 +342,7 @@
     <value>Styly čar pomocí ChartPen</value>
   </data>
   <data name="LineChartStylesExample.Description" xml:space="preserve">
-    <value>Změňte tloušťku a porovnejte pět přednastavených stylů ChartDashStyle s vlastním vzorem. Výběrem položky v legendě čáru skryjete nebo zobrazíte.</value>
+    <value>Změňte tloušťku čáry a porovnejte pět přednastavených stylů čárkování s vlastním vzorem. Přepněte motiv náhledu a sledujte, jak plná čára přebírá barvu zvýraznění.</value>
   </data>
   <data name="LineChartMarkersExample.Header" xml:space="preserve">
     <value>Styly značek s ChartMarker</value>
@@ -522,7 +522,7 @@
     <value>Deklarace bodů v XAML</value>
   </data>
   <data name="ScatterChartInlineExample.Description" xml:space="preserve">
-    <value>Posuňte bod opakovaného požadavku a změňte velikost značek pro požadavky z mezipaměti. Oba posuvníky používají jednosměrnou vazbu.</value>
+    <value>Posuňte bod opakovaného požadavku a změňte velikost značek pro požadavky z mezipaměti. Přepněte motiv náhledu a všimněte si, že trojúhelník opakovaného požadavku používá systémovou barvu upozornění.</value>
   </data>
   <data name="ScatterChartLabelsExample.Header" xml:space="preserve">
     <value>Popisky dat pomocí ChartLabel</value>
