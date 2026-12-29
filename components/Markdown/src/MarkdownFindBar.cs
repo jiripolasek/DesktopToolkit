@@ -10,6 +10,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Windows.Foundation;
 using Windows.System;
 using Windows.UI.Core;
 
@@ -33,6 +34,7 @@ internal sealed partial class MarkdownFindBar : StackPanel
         VerticalAlignment = VerticalAlignment.Center,
         Margin = new(6, 0, 4, 0),
         MinWidth = 44,
+        TextWrapping = TextWrapping.Wrap,
         TextAlignment = TextAlignment.Right
     };
 
@@ -158,6 +160,32 @@ internal sealed partial class MarkdownFindBar : StackPanel
             Grid.SetColumnSpan(element, span);
             this._layout.Children.Add(element);
         }
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        // Keep the search field usable when an inline result message would crowd it out.
+        var width = Math.Min(availableSize.Width, this.MaxWidth);
+        this._status.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        var below = width - this._status.DesiredSize.Width < 296;
+        if (below != (Grid.GetRow(this._status) == 2))
+        {
+            if (below)
+            {
+                this._layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            }
+            else
+            {
+                this._layout.RowDefinitions.RemoveAt(2);
+            }
+
+            Grid.SetRow(this._status, below ? 2 : 0);
+            Grid.SetColumn(this._status, below ? 0 : 2);
+            Grid.SetColumnSpan(this._status, below ? this._layout.ColumnDefinitions.Count : 1);
+        }
+
+        var desired = base.MeasureOverride(availableSize);
+        return new Size(width, desired.Height);
     }
 
     private void RefreshStrings()

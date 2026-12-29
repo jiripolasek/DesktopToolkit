@@ -159,7 +159,7 @@ public partial class App
         host.UpdateLayout();
         var query = FindField(host, "MarkdownFindQuery");
         var left = query.TransformToVisual(host).TransformPoint(default).X;
-        Check(left >= 0 && query.ActualWidth >= 32 && left + query.ActualWidth <= host.ActualWidth,
+        Check(left >= 0 && query.ActualWidth >= 80 && left + query.ActualWidth <= host.ActualWidth,
             "The query field must fit inside a narrow document.");
         host.Width = width;
         host.UpdateLayout();
@@ -191,6 +191,9 @@ public partial class App
                 "The active Find bar did not refresh its query, action labels and current match.");
             Check(query.Text == "needle" && replacement.Text == "done" && editor.Selection.Equals(selection),
                 "Refreshing Find strings changed the search or selection.");
+            strings.ResultFormat = "Current search result number {0} out of {1} matching items";
+            ToolkitLocalization.InvalidateStringResources();
+            CheckFindBarWidth(editor);
             Invoke(toggle);
             await WaitFor(() => AutomationProperties.GetItemStatus(toggle) == "Closed", () => "Missing collapsed replacement status.");
             Invoke(toggle);
@@ -208,6 +211,8 @@ public partial class App
     {
         public string Query { get; set; } = "Query";
 
+        public string ResultFormat { get; set; } = "Result {0}/{1}";
+
         public string? GetString(string catalogName, string key) => key switch
         {
             "FindText" => this.Query,
@@ -215,7 +220,7 @@ public partial class App
             "ReplaceAll" => "Change every match",
             "ReplacementExpanded" => "Open",
             "ReplacementCollapsed" => "Closed",
-            "MatchNumber" => "Result {0}/{1}",
+            "MatchNumber" => this.ResultFormat,
             _ => null,
         };
     }
