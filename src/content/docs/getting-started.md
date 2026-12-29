@@ -28,7 +28,7 @@ The [Controls package](../components/controls/) includes [ColumnListView](../com
 
 Add [Charts](../components/charts/), [Markdown](../components/markdown/), [In-App Notifications](../components/notifications/) or [Toast Windows](../components/toasts/) separately. Keep direct Toolkit references at the same version. The [package index](../packages/) lists all the individual packages.
 
-The [new dialog API](../components/dialogs/#migrating-from-preview6), [chart markup extensions](../components/charts/#chart-markup-extensions) and [Math for Markdown](../components/markdown-math/#installation) require a build newer than preview.6. Check the version your app restored. If your feed still has preview.6, [build the packages locally](#build-packages-locally).
+The [new dialog API](../components/dialogs/#migrating-from-preview6), [chart markup extensions](../components/charts/#chart-markup-extensions) and [Math for Markdown](../components/markdown-math/#installation) require **preview.7** or later.
 
 ## Native AOT and trimming
 
@@ -84,17 +84,23 @@ To inspect an object with the bundle, follow [Edit a coordinate with Property Gr
 
 To translate built-in prompts, labels, and accessibility text in your app, follow the [localization guide](../localization/).
 
-## Try the gallery
+## Try the Gallery
 
-Open `JPSoftworks.DesktopToolkit.slnx` on Windows with the .NET 11 SDK, the .NET 8 and .NET 10 runtimes for control tests, and the Windows SDK and C++ development tools installed. Choose the platform that matches your machine, set **JPSoftworks.DesktopToolkit.Gallery** as the startup project, and press F5.
+On [GitHub Releases](https://github.com/jiripolasek/DesktopToolkit/releases), find **Gallery downloads** and choose the **Portable ZIP** for your Windows PC (x64 or ARM64). Extract the entire ZIP and run `JPSoftworks.DesktopToolkit.Gallery.exe`.
 
-The Gallery uses project references to run the code in your checkout. Expand **Controls**, **Styles**, **Charts** or **Scenarios** in the navigation tree, or search for a sample by name.
+Expand **Controls**, **Styles**, **Charts** or **Scenarios** in the navigation tree, or search for a sample by name.
 
 ![Gallery Home shows control cards beside the navigation tree, with Styles and Scenarios expanded.](../../assets/gallery/Home.png)
 
+### Run the Gallery from source
+
+Install the .NET 11 SDK, the Windows SDK and the C++ development tools on Windows. The control tests also need the .NET 8 and .NET 10 runtimes.
+
+Open `JPSoftworks.DesktopToolkit.slnx` in Visual Studio. Choose the platform that matches your machine, set **JPSoftworks.DesktopToolkit.Gallery** as the startup project, and press F5.
+
 ## Build packages locally
 
-To try changes from a checkout, run this command in PowerShell using the [gallery build prerequisites](#try-the-gallery).
+To try changes from a checkout, run this command in PowerShell using the [Gallery build prerequisites](#run-the-gallery-from-source).
 
 ```powershell
 ./eng/Build.ps1

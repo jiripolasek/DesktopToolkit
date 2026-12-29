@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { repositoryUrl } from '../site-links.mjs';
+import { packagesUrl, repositoryUrl } from '../site-links.mjs';
 import { syncApiReference } from './sync-api-reference.mjs';
 
 const site = fileURLToPath(new URL('../', import.meta.url));
@@ -97,7 +97,7 @@ const packageIndex = [
   'description: Package IDs, versions, and guides for JPSoftworks Desktop Toolkit.',
   '---',
   '',
-  'These versions come from the source checkout and may be ahead of NuGet. Open a guide for installation options, supported app targets, and examples.',
+  'Browse [published packages on NuGet](' + packagesUrl + '), including prereleases. The versions below come from the source checkout and may be newer.',
   '',
 ];
 for (const item of catalog) {
