@@ -85,9 +85,11 @@
   </data>
   <data name="OffsetToolTip" xml:space="preserve">
     <value>Offset {0} ({1:N0})</value>
+    <comment>{0} is the hexadecimal byte offset with a 0x prefix. {1:N0} is the same offset in decimal.</comment>
   </data>
   <data name="OffsetOutOfRange" xml:space="preserve">
     <value>Enter a hexadecimal offset from 0 to {0:X}.</value>
+    <comment>{0:X} is the last valid byte offset in hexadecimal.</comment>
   </data>
   <data name="CopyLimit" xml:space="preserve">
     <value>Select up to 1 MiB to copy to the text clipboard.</value>
@@ -100,15 +102,19 @@
   </data>
   <data name="StatusEndOfData" xml:space="preserve">
     <value>{0}, end of data</value>
+    <comment>{0} is the active editing mode, Hex or ASCII.</comment>
   </data>
   <data name="StatusByte" xml:space="preserve">
     <value>{0}, offset {1:X}, byte {2}</value>
+    <comment>{0} is the editing mode. {1:X} is the hexadecimal caret offset. {2} is the byte value.</comment>
   </data>
   <data name="StatusWithDetail" xml:space="preserve">
     <value>{0}, {1}</value>
+    <comment>{0} is the current editor status. {1} adds a detail such as the selection length.</comment>
   </data>
   <data name="StatusSelectionLength" xml:space="preserve">
     <value>{0:N0} bytes selected</value>
+    <comment>{0:N0} is the number of selected bytes.</comment>
   </data>
   <data name="StatusLowDigit" xml:space="preserve">
     <value>low digit</value>
@@ -124,6 +130,7 @@
   </data>
   <data name="StatusMaximumLength" xml:space="preserve">
     <value>maximum length {0:N0} bytes</value>
+    <comment>{0:N0} is the maximum buffer size in bytes.</comment>
   </data>
   <data name="StatusAppend" xml:space="preserve">
     <value>type to append</value>
@@ -139,6 +146,7 @@
   </data>
   <data name="PasteMaximumLength" xml:space="preserve">
     <value>Pasted {0:N0} bytes. The maximum length is {1:N0} bytes.</value>
+    <comment>{0:N0} is the number of bytes pasted. {1:N0} is the maximum buffer size in bytes.</comment>
   </data>
   <data name="PasteDecodeFailed" xml:space="preserve">
     <value>The clipboard data could not be decoded.</value>

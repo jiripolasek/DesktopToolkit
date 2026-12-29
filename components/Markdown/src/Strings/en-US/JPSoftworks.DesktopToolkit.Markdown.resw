@@ -5,14 +5,14 @@
   <data name="Document" xml:space="preserve"><value>Markdown document</value></data>
   <data name="ParagraphStyle" xml:space="preserve"><value>Paragraph style</value></data>
   <data name="Paragraph" xml:space="preserve"><value>Paragraph</value></data>
-  <data name="HeadingFormat" xml:space="preserve"><value>Heading {0}</value></data>
+  <data name="HeadingFormat" xml:space="preserve"><value>Heading {0}</value><comment>{0} is the heading level from 1 to 6.</comment></data>
   <data name="Strike" xml:space="preserve"><value>Strikethrough</value></data>
   <data name="Code" xml:space="preserve"><value>Inline code</value></data>
   <data name="FrontMatter" xml:space="preserve"><value>Document metadata</value></data>
   <data name="MetadataStyle" xml:space="preserve"><value>Metadata</value></data>
   <data name="RemoveMetadata" xml:space="preserve"><value>Remove document metadata</value></data>
   <data name="AddMetadataField" xml:space="preserve"><value>Add metadata field</value></data>
-  <data name="RemoveMetadataField" xml:space="preserve"><value>Remove field "{0}"</value></data>
+  <data name="RemoveMetadataField" xml:space="preserve"><value>Remove field "{0}"</value><comment>{0} is the name of the metadata field to remove.</comment></data>
   <data name="EditMetadataSource" xml:space="preserve"><value>Edit document metadata</value></data>
   <data name="MetadataYaml" xml:space="preserve"><value>YAML fields</value></data>
   <data name="InvalidMetadata" xml:space="preserve"><value>Enter a YAML mapping with field names and values.</value></data>
@@ -24,7 +24,7 @@
   <data name="Link" xml:space="preserve"><value>Link</value></data>
   <data name="Image" xml:space="preserve"><value>Image</value></data>
   <data name="CopyCode" xml:space="preserve"><value>Copy code</value></data>
-  <data name="CopyCodeLanguage" xml:space="preserve"><value>Copy {0} code</value></data>
+  <data name="CopyCodeLanguage" xml:space="preserve"><value>Copy {0} code</value><comment>{0} is the programming language of the code block.</comment></data>
   <data name="CodeBlockMoreOptions" xml:space="preserve"><value>More code block options</value></data>
   <data name="CodeWordWrap" xml:space="preserve"><value>Word wrap</value></data>
   <data name="WrapCodeLines" xml:space="preserve"><value>Wrap code lines in all blocks in this editor</value></data>
@@ -50,8 +50,8 @@
   <data name="BlockScopeHelp" xml:space="preserve"><value>Click to select this block, drag to move it, or right-click for commands.</value></data>
   <data name="BlockGripHelp" xml:space="preserve"><value>Click to select, click again to select the enclosing block, drag to move, or right-click for commands.</value></data>
   <data name="HeaderRowActions" xml:space="preserve"><value>Header row actions</value></data>
-  <data name="RowActions" xml:space="preserve"><value>Row {0} actions</value></data>
-  <data name="ColumnActions" xml:space="preserve"><value>Column {0} actions</value></data>
+  <data name="RowActions" xml:space="preserve"><value>Row {0} actions</value><comment>{0} is the table row number.</comment></data>
+  <data name="ColumnActions" xml:space="preserve"><value>Column {0} actions</value><comment>{0} is the table column number.</comment></data>
   <data name="AddCellParagraph" xml:space="preserve"><value>Add paragraph to cell</value></data>
   <data name="ContainingTable" xml:space="preserve"><value>Containing table</value></data>
   <data name="InsertRowAbove" xml:space="preserve"><value>Insert row above</value></data>
@@ -98,15 +98,15 @@
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="DeleteRow" xml:space="preserve"><value>Delete row</value></data>
   <data name="DeleteColumn" xml:space="preserve"><value>Delete column</value></data>
-  <data name="ColumnFormat" xml:space="preserve"><value>Column {0}</value></data>
+  <data name="ColumnFormat" xml:space="preserve"><value>Column {0}</value><comment>{0} is the number used to name a new table column.</comment></data>
   <data name="DefaultAlignment" xml:space="preserve"><value>Default</value></data>
   <data name="BlockAlignment" xml:space="preserve"><value>Block alignment</value></data>
   <data name="AlignLeft" xml:space="preserve"><value>Left</value></data>
   <data name="AlignCenter" xml:space="preserve"><value>Center</value></data>
   <data name="AlignRight" xml:space="preserve"><value>Right</value></data>
-  <data name="HeaderCell" xml:space="preserve"><value>Header, column {0}</value></data>
-  <data name="BodyCell" xml:space="preserve"><value>Row {0}, column {1}</value></data>
-  <data name="BlockGripName" xml:space="preserve"><value>{0} actions</value></data>
+  <data name="HeaderCell" xml:space="preserve"><value>Header, column {0}</value><comment>{0} is the column number of the table header cell.</comment></data>
+  <data name="BodyCell" xml:space="preserve"><value>Row {0}, column {1}</value><comment>{0} is the table row number. {1} is the column number.</comment></data>
+  <data name="BlockGripName" xml:space="preserve"><value>{0} actions</value><comment>{0} is the name of the document block whose actions are available.</comment></data>
   <data name="SelectBlock" xml:space="preserve"><value>Select block</value></data>
   <data name="SelectEntireList" xml:space="preserve"><value>Select entire list</value></data>
   <data name="ListItem" xml:space="preserve"><value>List item</value></data>
@@ -122,10 +122,10 @@
   <data name="AddDefinitionDescription" xml:space="preserve"><value>Add another description</value></data>
   <data name="AlertBlock" xml:space="preserve"><value>Alert</value></data>
   <data name="CodeLanguage" xml:space="preserve"><value>Code language</value></data>
-  <data name="ChangeCodeLanguage" xml:space="preserve"><value>Change code language, {0}</value></data>
+  <data name="ChangeCodeLanguage" xml:space="preserve"><value>Change code language, {0}</value><comment>{0} is the current language label of the code block.</comment></data>
   <data name="CodeLanguagePlaceholder" xml:space="preserve"><value>Enter a language identifier</value></data>
   <data name="CodePlainText" xml:space="preserve"><value>Plain text</value></data>
-  <data name="ChangeAlertType" xml:space="preserve"><value>Change alert type, {0}</value></data>
+  <data name="ChangeAlertType" xml:space="preserve"><value>Change alert type, {0}</value><comment>{0} is the current alert type.</comment></data>
   <data name="AlertType" xml:space="preserve"><value>Alert type</value></data>
   <data name="OtherBlockStyles" xml:space="preserve"><value>Other block styles</value></data>
   <data name="HtmlBlock" xml:space="preserve"><value>HTML block</value></data>
@@ -136,8 +136,8 @@
   <data name="Footnote" xml:space="preserve"><value>Footnote</value></data>
   <data name="InsertFootnote" xml:space="preserve"><value>Insert footnote</value></data>
   <data name="GoToFootnote" xml:space="preserve"><value>Go to footnote</value></data>
-  <data name="GoToFootnoteNumber" xml:space="preserve"><value>Go to footnote {0}</value></data>
-  <data name="ReturnToFootnoteReference" xml:space="preserve"><value>Return to footnote {0}, reference {1}</value></data>
+  <data name="GoToFootnoteNumber" xml:space="preserve"><value>Go to footnote {0}</value><comment>{0} is the number of the target footnote.</comment></data>
+  <data name="ReturnToFootnoteReference" xml:space="preserve"><value>Return to footnote {0}, reference {1}</value><comment>{0} is the footnote number. {1} identifies the reference to return to.</comment></data>
   <data name="CanvasCopyAddress" xml:space="preserve"><value>Copy link address</value></data>
   <data name="CanvasCut" xml:space="preserve"><value>Cut</value></data>
   <data name="CanvasMove" xml:space="preserve"><value>Move</value></data>
@@ -156,11 +156,11 @@
   <data name="ResizeImage" xml:space="preserve"><value>Resize image</value></data>
   <data name="ResizeImageHelp" xml:space="preserve"><value>Drag the corner to resize. Open image properties for exact dimensions.</value></data>
   <data name="ResetImageSize" xml:space="preserve"><value>Reset image size</value></data>
-  <data name="ImageDimensionsFormat" xml:space="preserve"><value>{0} &#215; {1}</value></data>
+  <data name="ImageDimensionsFormat" xml:space="preserve"><value>{0} &#215; {1}</value><comment>{0} is the image width. {1} is the image height.</comment></data>
   <data name="ImageSizeError" xml:space="preserve"><value>Enter whole pixels or leave the field empty. Width also accepts a percentage such as 50%.</value></data>
   <data name="Details" xml:space="preserve"><value>Details</value></data>
-  <data name="ExpandDetails" xml:space="preserve"><value>Expand {0}</value></data>
-  <data name="CollapseDetails" xml:space="preserve"><value>Collapse {0}</value></data>
+  <data name="ExpandDetails" xml:space="preserve"><value>Expand {0}</value><comment>{0} is the summary of the collapsed section.</comment></data>
+  <data name="CollapseDetails" xml:space="preserve"><value>Collapse {0}</value><comment>{0} is the summary of the expanded section.</comment></data>
   <data name="RangePasteHelp" xml:space="preserve"><value>This range needs a rectangle of unmerged cells. Choose another starting cell, extend the table, or use Ctrl+Shift+V to paste as text.</value></data>
   <data name="FindText" xml:space="preserve"><value>Find in document</value></data>
   <data name="ReplacementText" xml:space="preserve"><value>Replace with</value></data>
@@ -175,10 +175,10 @@
   <data name="CloseFind" xml:space="preserve"><value>Close find (Esc)</value></data>
   <data name="ReplaceMatch" xml:space="preserve"><value>Replace</value></data>
   <data name="ReplaceAll" xml:space="preserve"><value>Replace all</value></data>
-  <data name="MatchNumber" xml:space="preserve"><value>{0} of {1}</value></data>
-  <data name="MatchCount" xml:space="preserve"><value>{0} matches</value></data>
+  <data name="MatchNumber" xml:space="preserve"><value>{0} of {1}</value><comment>{0} is the current match number. {1} is the total number of matches.</comment></data>
+  <data name="MatchCount" xml:space="preserve"><value>{0} matches</value><comment>{0} is the total number of search matches.</comment></data>
   <data name="NoMatches" xml:space="preserve"><value>No matches</value></data>
-  <data name="ReplacedCount" xml:space="preserve"><value>Replaced {0} matches</value></data>
+  <data name="ReplacedCount" xml:space="preserve"><value>Replaced {0} matches</value><comment>{0} is the number of matches replaced.</comment></data>
   <data name="CannotReplace" xml:space="preserve"><value>This match could not be replaced.</value></data>
   <data name="RecoverySource" xml:space="preserve"><value>Showing Markdown source because the document could not be displayed.</value></data>
   <data name="RecoveryRetry" xml:space="preserve"><value>Retry</value></data>
