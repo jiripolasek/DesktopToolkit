@@ -9,6 +9,7 @@
 - Set `IsImagePreloadingEnabled="True"` to fetch nearby images in the viewer. Both controls show loading and failure states. [Retry a failed image in the editor](components/Markdown/src/README.md#edit-while-images-load) without changing the document or undo history. Inline SVGs stay visible during reflow.
 - Render inline and display LaTeX offline with the optional [Math for Markdown package](components/Markdown.Math/src/README.md). Set `MathRenderer` before loading the document. Math stays off by default.
 - Apply [FluentMarkdownResources](components/Markdown/src/README.md#customize-the-viewer) to either control or customize headings, bullets and inline code. GitHub styling remains the default.
+- The open Find bar now refreshes its prompts, match count and accessibility labels when the language changes. The search stays in place.
 
 ### Charts
 

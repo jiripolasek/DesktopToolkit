@@ -170,6 +170,8 @@
   <data name="MatchCase" xml:space="preserve"><value>대/소문자 구분</value></data>
   <data name="WholeWord" xml:space="preserve"><value>단어 단위로</value></data>
   <data name="ShowReplacement" xml:space="preserve"><value>바꾸기 표시</value></data>
+  <data name="ReplacementExpanded" xml:space="preserve"><value>확장됨</value></data>
+  <data name="ReplacementCollapsed" xml:space="preserve"><value>축소됨</value></data>
   <data name="CloseFind" xml:space="preserve"><value>찾기 닫기 (Esc)</value></data>
   <data name="ReplaceMatch" xml:space="preserve"><value>바꾸기</value></data>
   <data name="ReplaceAll" xml:space="preserve"><value>모두 바꾸기</value></data>

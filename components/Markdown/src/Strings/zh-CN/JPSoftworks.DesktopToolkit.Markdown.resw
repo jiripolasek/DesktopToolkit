@@ -170,6 +170,8 @@
   <data name="MatchCase" xml:space="preserve"><value>区分大小写</value></data>
   <data name="WholeWord" xml:space="preserve"><value>全字匹配</value></data>
   <data name="ShowReplacement" xml:space="preserve"><value>显示替换框</value></data>
+  <data name="ReplacementExpanded" xml:space="preserve"><value>已展开</value></data>
+  <data name="ReplacementCollapsed" xml:space="preserve"><value>已折叠</value></data>
   <data name="CloseFind" xml:space="preserve"><value>关闭查找 (Esc)</value></data>
   <data name="ReplaceMatch" xml:space="preserve"><value>替换</value></data>
   <data name="ReplaceAll" xml:space="preserve"><value>全部替换</value></data>

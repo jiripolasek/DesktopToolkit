@@ -170,6 +170,8 @@
   <data name="MatchCase" xml:space="preserve"><value>大文字と小文字を区別する</value></data>
   <data name="WholeWord" xml:space="preserve"><value>単語単位で検索</value></data>
   <data name="ShowReplacement" xml:space="preserve"><value>置換欄を表示</value></data>
+  <data name="ReplacementExpanded" xml:space="preserve"><value>展開済み</value></data>
+  <data name="ReplacementCollapsed" xml:space="preserve"><value>折りたたみ済み</value></data>
   <data name="CloseFind" xml:space="preserve"><value>検索を閉じる (Esc)</value></data>
   <data name="ReplaceMatch" xml:space="preserve"><value>置換</value></data>
   <data name="ReplaceAll" xml:space="preserve"><value>すべて置換</value></data>

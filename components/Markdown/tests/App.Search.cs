@@ -2,6 +2,7 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using JPSoftworks.DesktopToolkit.Localization;
 using Microsoft.Graphics.Canvas;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -127,6 +128,7 @@ public partial class App
         Check(viewer.ShowFindBar(), "The viewer Find bar did not open.");
         FindField(viewer, "MarkdownFindQuery").Text = "Rose";
         await WaitFor(() => ReaderCanvas(viewer).FindSelection() == "Rose", () => "Viewer Find bar missed the nested cell.");
+        CheckFindBarWidth(viewer);
         viewer.Configuration = new() { IsFindBarEnabled = false };
         Check(!viewer.ShowFindBar() && viewer.FindNext("Rose")?.Text == "Rose", "Disabling the UI disabled host search.");
 
@@ -142,10 +144,80 @@ public partial class App
         FindField(editor, "MarkdownReplacement").Text = "done";
         var all = Visuals<Button>(editor).Single(b => AutomationProperties.GetAutomationId(b) == "MarkdownReplaceAll");
         await WaitFor(() => all.IsEnabled, () => "Search did not enable Replace all.");
+        CheckFindBarWidth(editor);
+        await CheckFindTranslation(editor, all);
         Invoke(all);
         await WaitFor(() => editor.Text == "done done", () => "The Replace all button did not update the document.");
         editor.Undo();
         Check(editor.Text == "needle needle" && !editor.Formatting.CanUndo, "Bar replacements did not undo together.");
+    }
+
+    private static void CheckFindBarWidth(FrameworkElement host)
+    {
+        var width = host.Width;
+        host.Width = 320;
+        host.UpdateLayout();
+        var query = FindField(host, "MarkdownFindQuery");
+        var left = query.TransformToVisual(host).TransformPoint(default).X;
+        Check(left >= 0 && query.ActualWidth >= 32 && left + query.ActualWidth <= host.ActualWidth,
+            "The query field must fit inside a narrow document.");
+        host.Width = width;
+        host.UpdateLayout();
+    }
+
+    private static async Task CheckFindTranslation(MarkdownEditor editor, Button all)
+    {
+        var query = FindField(editor, "MarkdownFindQuery");
+        var replacement = FindField(editor, "MarkdownReplacement");
+        var toggle = Visuals<Button>(editor).Single(b => AutomationProperties.GetAutomationId(b) == "MarkdownShowReplacement");
+        var close = Visuals<Button>(editor).Single(b => AutomationProperties.GetAutomationId(b) == "MarkdownCloseFind");
+        AutomationProperties.SetName(close, "Dismiss search");
+        var original = ToolkitLocalization.StringResourceLoader;
+        var strings = new FindStrings();
+        var selection = editor.Selection;
+        var placeholder = query.PlaceholderText;
+        try
+        {
+            ToolkitLocalization.StringResourceLoader = strings;
+            Check(query.PlaceholderText == "Query" && AutomationProperties.GetName(query) == "Query"
+                && replacement.PlaceholderText == "Substitute" && AutomationProperties.GetName(replacement) == "Substitute"
+                && AutomationProperties.GetItemStatus(toggle) == "Open", "The active Find bar kept stale field names or state.");
+            strings.Query = "Search here";
+            ToolkitLocalization.InvalidateStringResources();
+            Check(query.PlaceholderText == strings.Query && AutomationProperties.GetName(query) == strings.Query
+                && AutomationProperties.GetName(all) == "Change every match" && ToolTipService.GetToolTip(all) is "Change every match"
+                && AutomationProperties.GetName(close) == "Dismiss search"
+                && Visuals<TextBlock>(editor).Any(block => block.Text == "Result 1/2"),
+                "The active Find bar did not refresh its query, action labels and current match.");
+            Check(query.Text == "needle" && replacement.Text == "done" && editor.Selection.Equals(selection),
+                "Refreshing Find strings changed the search or selection.");
+            Invoke(toggle);
+            await WaitFor(() => AutomationProperties.GetItemStatus(toggle) == "Closed", () => "Missing collapsed replacement status.");
+            Invoke(toggle);
+            await WaitFor(() => AutomationProperties.GetItemStatus(toggle) == "Open", () => "Missing expanded replacement status.");
+        }
+        finally
+        {
+            ToolkitLocalization.StringResourceLoader = original;
+        }
+
+        Check(query.PlaceholderText == placeholder, "Restoring the loader did not restore the query hint.");
+    }
+
+    private sealed class FindStrings : IStringResourceLoader
+    {
+        public string Query { get; set; } = "Query";
+
+        public string? GetString(string catalogName, string key) => key switch
+        {
+            "FindText" => this.Query,
+            "ReplacementText" => "Substitute",
+            "ReplaceAll" => "Change every match",
+            "ReplacementExpanded" => "Open",
+            "ReplacementCollapsed" => "Closed",
+            "MatchNumber" => "Result {0}/{1}",
+            _ => null,
+        };
     }
 
     private async Task LongTextSelection()

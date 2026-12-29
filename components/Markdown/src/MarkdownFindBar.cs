@@ -37,6 +37,7 @@ internal sealed partial class MarkdownFindBar : StackPanel
     };
 
     private readonly Grid _layout = new() { ColumnSpacing = 2, RowSpacing = 4 };
+    private readonly List<(ButtonBase Button, string Key)> _actions = [];
     private readonly Button _showReplace;
     private readonly ToggleButton _case;
     private readonly ToggleButton _word;
@@ -45,6 +46,7 @@ internal sealed partial class MarkdownFindBar : StackPanel
     private readonly Button _one;
     private readonly Button _all;
     private bool _replaceShown;
+    private (string Key, object[] Arguments)? _message;
     private MarkdownSearchMatch? _current;
     private int _origin;
     private bool _refreshQueued;
@@ -72,7 +74,7 @@ internal sealed partial class MarkdownFindBar : StackPanel
         this.HorizontalAlignment = HorizontalAlignment.Right;
         this.VerticalAlignment = VerticalAlignment.Top;
         this.Margin = new(0, 8, 24, 0);
-        this.Width = 400;
+        this.MaxWidth = 400;
         this.Padding = new(4);
         this.CornerRadius = new(8);
         this.BorderThickness = new(1);
@@ -83,28 +85,24 @@ internal sealed partial class MarkdownFindBar : StackPanel
         this.Style = (Style)styles["MarkdownFindBarStyle"];
         this.Shadow = new ThemeShadow();
         this.Translation = new(0, 0, 16);
-        this._query.PlaceholderText = NameFor("FindText");
-        this._replacement.PlaceholderText = NameFor("ReplacementText");
-        AutomationProperties.SetName(this._query, this._query.PlaceholderText);
-        AutomationProperties.SetName(this._replacement, this._replacement.PlaceholderText);
         AutomationProperties.SetAutomationId(this._query, "MarkdownFindQuery");
         AutomationProperties.SetAutomationId(this._replacement, "MarkdownReplacement");
         AutomationProperties.SetLiveSetting(this._status, AutomationLiveSetting.Polite);
         this._status.Style = (Style)styles["MarkdownFindBarStatusStyle"];
 
-        this._showReplace = ActionButton("ShowReplacement", Glyph(0xE76C), () => this.ShowReplacement(!this._replaceShown));
+        this._showReplace = this.ActionButton("ShowReplacement", Glyph(0xE76C), () => this.ShowReplacement(!this._replaceShown));
         this._showReplace.Width = 24;
-        this._case = Toggle("MatchCase", null, "Aa");
-        this._word = Toggle("WholeWord", null, "ab");
+        this._case = this.Toggle("MatchCase", null, "Aa");
+        this._word = this.Toggle("WholeWord", null, "ab");
         this._word.Content = new TextBlock { Text = "ab", TextDecorations = Windows.UI.Text.TextDecorations.Underline, FontSize = 13 };
         this._case.Click += (_, _) => this.StartSearch();
         this._word.Click += (_, _) => this.StartSearch();
         this._case.Style = this._word.Style = (Style)styles["MarkdownFindBarToggleButtonStyle"];
-        this._previous = ActionButton("PreviousMatch", Glyph(0xE70E), () => this.Move(true));
-        this._next = ActionButton("NextMatch", Glyph(0xE70D), () => this.Move(false));
-        var close = ActionButton("CloseFind", Glyph(0xE711), this.Close);
-        this._one = ActionButton("ReplaceMatch", Glyph(0xE8AB), this.ReplaceCurrent);
-        this._all = ActionButton("ReplaceAll", Glyph(0xE8B3), this.ReplaceEvery);
+        this._previous = this.ActionButton("PreviousMatch", Glyph(0xE70E), () => this.Move(true));
+        this._next = this.ActionButton("NextMatch", Glyph(0xE70D), () => this.Move(false));
+        var close = this.ActionButton("CloseFind", Glyph(0xE711), this.Close);
+        this._one = this.ActionButton("ReplaceMatch", Glyph(0xE8AB), this.ReplaceCurrent);
+        this._all = this.ActionButton("ReplaceAll", Glyph(0xE8B3), this.ReplaceEvery);
 
         // Row 0: [replace toggle] query [status] [Aa] [ab] [prev] [next] [close]
         // Row 1:                  replacement     [one] [all]
@@ -132,7 +130,8 @@ internal sealed partial class MarkdownFindBar : StackPanel
         Place(this._all, 1, 6);
         this.Children.Add(this._layout);
         this._showReplace.Visibility = replace is null ? Visibility.Collapsed : Visibility.Visible;
-        this.ShowReplacement(false);
+        this.RefreshStrings();
+        WinUIResourceStrings.ObserveChanges(this, this.RefreshStrings);
 
         this._query.TextChanged += (_, _) => this.StartSearch();
         this._query.PreviewKeyDown += (_, e) =>
@@ -161,9 +160,21 @@ internal sealed partial class MarkdownFindBar : StackPanel
         }
     }
 
-    private static string NameFor(string key)
+    private void RefreshStrings()
     {
-        return WinUIResourceStrings.Get(key);
+        this._query.PlaceholderText = WinUIResourceStrings.Get("FindText");
+        this._replacement.PlaceholderText = WinUIResourceStrings.Get("ReplacementText");
+        WinUIResourceStrings.SetDefaultAutomationName(this._query, this._query.PlaceholderText);
+        WinUIResourceStrings.SetDefaultAutomationName(this._replacement, this._replacement.PlaceholderText);
+        foreach (var (button, key) in this._actions)
+        {
+            var label = WinUIResourceStrings.Get(key);
+            ToolTipService.SetToolTip(button, label);
+            WinUIResourceStrings.SetDefaultAutomationName(button, label);
+        }
+
+        this.ShowReplacement(this._replaceShown);
+        this.RefreshMessage();
     }
 
     private static string Glyph(int code)
@@ -177,9 +188,8 @@ internal sealed partial class MarkdownFindBar : StackPanel
         return Application.Current.Resources.TryGetValue(key, out var value) && value is Style style ? style : null;
     }
 
-    private static Button ActionButton(string key, string glyph, Action action)
+    private Button ActionButton(string key, string glyph, Action action)
     {
-        var label = NameFor(key);
         var button = new Button
         {
             Content = new FontIcon { Glyph = glyph, FontSize = 14 },
@@ -193,16 +203,14 @@ internal sealed partial class MarkdownFindBar : StackPanel
             button.Style = style;
         }
 
-        ToolTipService.SetToolTip(button, label);
-        AutomationProperties.SetName(button, label);
+        this._actions.Add((button, key));
         AutomationProperties.SetAutomationId(button, "Markdown" + key);
         button.Click += (_, _) => action();
         return button;
     }
 
-    private static ToggleButton Toggle(string key, string? glyph, string? text = null)
+    private ToggleButton Toggle(string key, string? glyph, string? text = null)
     {
-        var label = NameFor(key);
         var button = new ToggleButton
         {
             Content = glyph is null ? new TextBlock { Text = text, FontSize = 13 } : new FontIcon { Glyph = glyph, FontSize = 12 },
@@ -212,8 +220,7 @@ internal sealed partial class MarkdownFindBar : StackPanel
             VerticalAlignment = VerticalAlignment.Center,
             BorderThickness = new(0),
         };
-        ToolTipService.SetToolTip(button, label);
-        AutomationProperties.SetName(button, label);
+        this._actions.Add((button, key));
         AutomationProperties.SetAutomationId(button, "Markdown" + key);
         return button;
     }
@@ -237,7 +244,7 @@ internal sealed partial class MarkdownFindBar : StackPanel
     private void ShowReplacement(bool show)
     {
         this._replaceShown = show;
-        AutomationProperties.SetItemStatus(this._showReplace, show ? "Expanded" : "Collapsed");
+        AutomationProperties.SetItemStatus(this._showReplace, WinUIResourceStrings.Get(show ? "ReplacementExpanded" : "ReplacementCollapsed"));
         ((FontIcon)this._showReplace.Content).Glyph = show ? Glyph(0xE70D) : Glyph(0xE76C);
         this._replacement.Visibility = this._one.Visibility = this._all.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -327,9 +334,17 @@ internal sealed partial class MarkdownFindBar : StackPanel
               + 1;
         this._previous.IsEnabled = this._next.IsEnabled = this._all.IsEnabled = matches.Count > 0;
         this._one.IsEnabled = number > 0;
-        this._status.Text = this._query.Text.Length == 0 ? "" :
-            number > 0 ? WinUIResourceStrings.FormatDefault("MatchNumber", number, matches.Count) :
-            matches.Count == 0 ? NameFor("NoMatches") : WinUIResourceStrings.FormatDefault("MatchCount", matches.Count);
+        this._message = this._query.Text.Length == 0 ? null :
+            number > 0 ? ("MatchNumber", [number, matches.Count]) :
+            matches.Count == 0 ? ("NoMatches", []) : ("MatchCount", [matches.Count]);
+        this.RefreshMessage();
+    }
+
+    private void RefreshMessage()
+    {
+        this._status.Text = this._message is not { } message ? string.Empty :
+            message.Arguments.Length == 0 ? WinUIResourceStrings.Get(message.Key) :
+            WinUIResourceStrings.FormatDefault(message.Key, message.Arguments);
     }
 
     private void ReplaceCurrent()
@@ -347,7 +362,8 @@ internal sealed partial class MarkdownFindBar : StackPanel
 
         if (!this._replace(match, this._replacement.Text))
         {
-            this._status.Text = NameFor("CannotReplace");
+            this._message = ("CannotReplace", []);
+            this.RefreshMessage();
             return;
         }
 
@@ -364,7 +380,8 @@ internal sealed partial class MarkdownFindBar : StackPanel
         var changed = this._replaceAll(this._query.Text, this._replacement.Text, this.Options);
         this._current = null;
         this.Describe(this._find(this._query.Text, this.Options));
-        this._status.Text = WinUIResourceStrings.FormatDefault("ReplacedCount", changed);
+        this._message = ("ReplacedCount", [changed]);
+        this.RefreshMessage();
     }
 
     private static bool Down(VirtualKey key)
