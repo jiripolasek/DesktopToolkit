@@ -12,7 +12,7 @@ dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown --prerelease
 
 The controls target WinUI 3 on .NET 8, 10 and 11, starting with Windows 10 build 19041. For Native AOT, use .NET 10 or 11. On .NET 8, use a managed build because of a [WinRT lifetime issue](https://github.com/dotnet/runtime/issues/104582).
 
-Check the version your project resolved. The [Fluent preset](#customize-the-viewer), [image loading options](#preload-images-in-the-viewer) and [optional math renderer](../../Markdown.Math/src/README.md#installation) require a build newer than preview.6. For these examples, [build the packages locally](../../../eng/README.md#build-and-run) and use a [separate package cache](../../PropertyGrid/src/README.md#try-a-local-build) until a newer preview is available.
+The [Fluent preset](#customize-the-viewer), [image loading options](#preload-images-in-the-viewer) and [optional math renderer](../../Markdown.Math/src/README.md#installation) require preview.7 or later.
 
 Declare `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"` on the XAML page that hosts `controls:MarkdownEditor` or `controls:MarkdownViewer`. Set their `Text` property to the Markdown source.
 
