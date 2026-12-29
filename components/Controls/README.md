@@ -9,7 +9,7 @@ See the [package guide](src/README.md) for requirements, installation, and usage
 The [metapackage project](src/JPSoftworks.DesktopToolkit.Controls.csproj) defines the dependencies. Use the
 component pages for their examples and development notes.
 
-- [ColumnListView](../ColumnListView/README.md)
+- [ColumnListView](../ColumnListView/src/README.md)
 - [Date and Time Controls](../DateTime/README.md)
 - [Dialogs](../Dialogs/README.md)
 - [InfoLabel](../InfoLabel/README.md)
@@ -22,7 +22,7 @@ component pages for their examples and development notes.
 
 See the [toolkit development guide](../../eng/README.md) for build prerequisites and shared commands.
 
-Run the Native AOT consumer from the repository root. The app references only Controls, edits and undoes a property change, checks both dialog layouts, and verifies menu cancellation and keyboard focus when BreadcrumbsBar is hosted by Omnibox. It also checks the shortcut editor's button style and keycaps as the shortcut changes.
+Run the Native AOT consumer from the repository root. The app references only Controls, edits and undoes a property change, checks the default dialog resources and primary action, and verifies menu cancellation and keyboard focus when BreadcrumbsBar is hosted by Omnibox. It also checks the shortcut editor's button style and keycaps as the shortcut changes.
 
 ```powershell
 $bundle = ./eng/Get-Components.ps1 | Where-Object slug -eq 'controls'

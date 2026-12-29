@@ -29,7 +29,13 @@ Use `LegendPlacement` and `LegendLayout` on series legends, including usage bars
 Use `SelectedItem` and `SelectionChanged` for chart items, including individual Sankey links.
 Read `Points` in inspectors and context menus for typed identities. Use `ChartValueFormatter` to customize captions, readouts, legend values and accessible text.
 For a line chart's X range, use `SelectedRange` and `RangeSelectionChanged`.
-Rebuild preview consumers after [migrating the selection and appearance settings](https://desktoptoolkit.jiripolasek.com/components/charts/#migrating-from-preview5).
+Use [markup extensions](https://desktoptoolkit.jiripolasek.com/components/charts/#chart-markup-extensions) to set chart values and styles in XAML. Share a `ChartPaletteMap` to give the same series a consistent color across charts.
+
+## Upgrading
+
+From preview.6, check charts with many series. `Default`, `Sunset` and `Papaya` now have six base colors. Built-in categorical palettes vary lightness on later passes. Use `PaletteCycleMode="Repeat"` to repeat the new base colors or [set the palette index explicitly](https://desktoptoolkit.jiripolasek.com/components/charts/#color-palettes) to keep the old cycle.
+
+From preview.5, rebuild consumers after [migrating the selection and appearance settings](https://desktoptoolkit.jiripolasek.com/components/charts/#migrating-from-preview5).
 
 ## Documentation
 

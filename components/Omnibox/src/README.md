@@ -6,13 +6,13 @@ Use `Omnibox` for search, scoped commands, and editable locations. Install it al
 
 The package targets WinUI 3 applications on .NET 8, .NET 10, and .NET 11, with Windows 10 version 2004 or later. Use Windows App SDK 1.8.260317003 or later. The Controls bundle also includes this package.
 
-Omnibox requires preview.6 or later. If your feed offers the package, run this command in your app project directory.
+Omnibox requires preview.6 or later. Run this command in your app project directory.
 
 ```powershell
 dotnet add package JPSoftworks.DesktopToolkit.Controls.Omnibox --prerelease
 ```
 
-If the package is unavailable, build it from the toolkit checkout. Use the same build of Core. For the editable address example, build BreadcrumbsBar from the same checkout.
+To try a local build, pack Omnibox and Core together. For the editable address example, build BreadcrumbsBar from the same checkout.
 
 ```powershell
 $component = ./eng/Get-Components.ps1 | Where-Object slug -eq 'omnibox'

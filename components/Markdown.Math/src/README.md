@@ -1,11 +1,34 @@
 # Math for Markdown
 
 Render LaTeX in a WinUI 3 Markdown document without a browser or network connection.
-Reference the local preview package `JPSoftworks.DesktopToolkit.Controls.Markdown.Math`
-from a .NET 8, 10 or 11 WinUI app. It depends on the matching Markdown controls.
 Math is off by default. Referencing the package alone leaves existing documents unchanged.
 
-In the Desktop Toolkit Gallery, open **Markdown editor > Math equations**.
+## Installation
+
+The optional `JPSoftworks.DesktopToolkit.Controls.Markdown.Math` package requires
+Markdown controls newer than preview.6. It targets WinUI 3 on .NET 8, 10 and 11.
+For Native AOT, use .NET 10 or 11. The package brings in the matching Markdown controls.
+
+Until the first package is published, run these commands from the toolkit checkout
+to pack Math, Markdown and Core into `artifacts/packages`.
+
+```powershell
+$math = ./eng/Get-Components.ps1 | Where-Object slug -eq 'markdown-math'
+./eng/Build.ps1 -ReleaseTag $math.tag
+```
+
+Configure a [local source and isolated package cache](../../PropertyGrid/src/README.md#try-a-local-build)
+for all Toolkit packages. The local Markdown package can share a version number with a
+published build that lacks `MathRenderer`. In the same PowerShell session, switch to
+your app project directory and run the following command.
+
+```powershell
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown.Math --version $math.version
+```
+
+## Render equations
+
+In the Gallery built from this checkout, open **Markdown editor > Math equations**.
 Toggle **Render equations** to compare the same source with and without the renderer.
 
 ```csharp

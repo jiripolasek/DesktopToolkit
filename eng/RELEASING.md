@@ -24,11 +24,12 @@ compatibility test's assembly list with all shipped friend grants, including
 older consumers. Keep the expected list independent of the current grants
 so a removed grant fails the test.
 
-Use the current version if it is unpublished, or choose a newer one. For example, when
-`main` already contains `0.1.0-preview.6` and the last tag is `v0.1.0-preview.5`, enter
-`0.1.0-preview.6`. Preparation keeps the package and Gallery versions and the existing
+Choose a version newer than the last release tag and confirm that no package
+has published it on NuGet.org. For example, after `v0.1.0-preview.6`, use
+`0.1.0-preview.7` for the next preview. If `main` already contains that unpublished
+version, preparation keeps the package and Gallery versions and the existing
 first changelog section. The default draft adds first-parent commit subjects since
-`v0.1.0-preview.5` above the authored notes. Review and edit that list before merging.
+the last tag above the authored notes. Review and edit that list before merging.
 
 - Run **Actions > Prepare release** on `main` to preview the diff. Only creating
   the draft PR from Actions requires the GitHub App. To do that, clear **Preview the diff**.
@@ -40,7 +41,7 @@ first changelog section. The default draft adds first-parent commit subjects sin
 
 ```powershell
 git fetch origin main --tags
-./eng/Prepare-Release.ps1 -Version 0.1.0-preview.6 -OpenPullRequest -Repository jiripolasek/DesktopToolkit
+./eng/Prepare-Release.ps1 -Version 0.1.0-preview.7 -OpenPullRequest -Repository jiripolasek/DesktopToolkit
 ```
 
 For a new version, collect notes under one `## Unreleased` heading at the top of
@@ -128,11 +129,13 @@ For `0.1.0-preview.1`, hands-on accessibility and display checks and runtime che
 In the repository's Pages settings, select GitHub Actions as the publishing source. If the `github-pages` environment restricts deployments, allow both `main` and `docs`.
 
 The [Pages workflow](../.github/workflows/pages.yml) publishes independently of
-release tags. For preview.6, merge the package guides and release automation into
-`main` first. Check the redesigned site's PR against that version of `main`, then
-merge the site into `docs` during the release. Verify the deployment, including
-the [catalog](https://desktoptoolkit.jiripolasek.com/catalog/), Gallery images,
-package examples and API search, before pushing the signed tag.
+release tags. It combines component guides and APIs from `main` with the site
+from `docs`. Check the [hand-written pages](COMPONENT-DOCS.md#github-pages)
+against the release candidate, including links to renamed guide sections.
+Verify the deployed [catalog](https://desktoptoolkit.jiripolasek.com/catalog/),
+Gallery images, package examples and API search before pushing the signed tag.
+After publication, confirm new packages are available on NuGet.org before
+adding their badges and public install commands.
 
 For a local preview, use Node 24 and PowerShell 7.4 or later. From the library
 checkout you want to preview, set `$env:COMPONENTS_ROOT = (Get-Location).Path`.
@@ -140,5 +143,5 @@ In the same shell, open the `docs` worktree listed by `git worktree list`, or
 create one with `git worktree add ../DesktopToolkit-docs docs`. Run `npm ci` there.
 
 To include the API reference, use Windows with the SDK selected by `global.json`, the .NET 10 runtime,
-and Windows SDK 10.0.19041.0. Run `npm run build:api`.
-Run `npm run dev` to start the local preview.
+and Windows SDK 10.0.19041.0. Run `npm run build:api` followed by `npm run build`.
+Run `npm run preview` to inspect the built site or `npm run dev` while editing.

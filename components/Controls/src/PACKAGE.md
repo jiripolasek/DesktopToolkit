@@ -20,6 +20,8 @@ The bundle brings in Breadcrumbs Bar, ColumnListView, Date and Time Controls, Di
 
 ## Documentation
 
+**Upgrading from preview.6** requires rebuilding apps and libraries that use Dialogs. Replace `DialogLayout` and `DialogPresenter` with `Dialog` and the owner extensions. See the [Dialogs migration guide](https://desktoptoolkit.jiripolasek.com/components/dialogs/#migrating-from-preview6).
+
 See the full guide for requirements, installation, and usage examples. [Controls guide](https://desktoptoolkit.jiripolasek.com/components/controls/)
 
 ## .NET 10 trimmed publishing

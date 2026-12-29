@@ -36,17 +36,18 @@ Run this command from your WinUI app project directory to install the latest pub
 dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --prerelease
 ```
 
-The examples in this guide target **preview.6 or later** unless marked unreleased. Check the version your
-project resolved. If you are upgrading, [rebuild your consumers and update renamed properties](#migrating-from-preview5).
+The examples in this guide target **preview.6 or later** unless marked unreleased.
+If you are upgrading from preview.5, [rebuild your consumers and update renamed properties](#migrating-from-preview5).
+From preview.6, [check the colors of charts with multiple series](#color-palettes).
 
-If your feed still offers an earlier preview, build Charts and its dependencies from the toolkit checkout.
+For unreleased examples, build Charts and its dependencies from the toolkit checkout.
 
 ```powershell
 $charts = ./eng/Get-Components.ps1 | Where-Object slug -eq 'charts'
 ./eng/Build.ps1 -ReleaseTag $charts.tag
 ```
 
-Configure the [local package source](../../../eng/README.md#build-and-run), then switch to your app project directory in the same PowerShell session.
+Configure a [local source and isolated cache](../../PropertyGrid/src/README.md#try-a-local-build), then switch to your app project directory in the same PowerShell session.
 
 ```powershell
 dotnet add package JPSoftworks.DesktopToolkit.Controls.Charts --version $charts.version
@@ -424,6 +425,9 @@ for the distinction between item selection and the selected X range.
 Use the attached `ChartInteractionGroup.Group` property to link multiple views.
 
 ### Color palettes
+
+**Unreleased.** The expanded palettes, adaptive cycling, `ChartPaletteMap` and
+theme-aware numeric scales require a build newer than preview.6.
 
 Set `Palette` on any chart. It accepts a preset name such as `Palette="Signal"`
 or a one-way binding and picks the light or dark colors automatically.

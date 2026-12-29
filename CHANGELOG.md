@@ -2,11 +2,21 @@
 
 ## Unreleased
 
+### Markdown editor and viewer
+
+- **Rebuild assemblies that set `MarkdownConfiguration.BlockExtensions`.** The accessor changed from `init` to `set` for XAML support. Existing C# initializers still work. If your app pins YamlDotNet, update the pin to 18.1.2 or later or remove it before restoring.
+- **Check custom image providers.** The viewer can cancel requests during scrolling and now times out after 30 seconds, including time spent waiting for consent. Honor the cancellation token, return a fresh stream per request and [adjust the timeout](components/Markdown/src/README.md#preload-images-in-the-viewer) when needed.
+- Set `IsImagePreloadingEnabled="True"` to fetch nearby images in the viewer. Both controls show loading and failure states. [Retry a failed image in the editor](components/Markdown/src/README.md#edit-while-images-load) without changing the document or undo history. Inline SVGs stay visible during reflow.
+- Render inline and display LaTeX offline with the optional [Math for Markdown package](components/Markdown.Math/src/README.md). Set `MathRenderer` before loading the document. Math stays off by default.
+- Apply [FluentMarkdownResources](components/Markdown/src/README.md#customize-the-viewer) to either control or customize headings, bullets and inline code. GitHub styling remains the default.
+
 ### Charts
 
 - **Review series colors after upgrading.** `Default`, `Sunset` and `Papaya` now have six entries. Built-in categorical palettes vary lightness for two more passes. Set `PaletteCycleMode="Repeat"` for exact repeats of the new base colors. See [color palettes](components/Charts/src/README.md#color-palettes) to keep the previous cycle length.
 - Try `Signal`, `Prism` and `Aurora` for categories. Share a `ChartPaletteMap` to keep colors stable when series move between charts or snapshots.
 - Use `Tide`, `Balance` or `ActivityGreen` with theme-aware numeric scales. Compare swatches, color vision previews and contrast in the Gallery.
+- Use [XAML markup extensions](components/Charts/src/README.md#chart-markup-extensions) for chart values and styles. Declare [reference lines, bands and milestones](components/Charts/src/README.md#inline-marks) alongside the data. Inline fills and strokes follow the chart's theme.
+- Fixed a crash when a `LiveAreaGraph` canvas was being torn down.
 
 ### Dialogs
 
@@ -14,6 +24,11 @@
 - Use one XAML definition for in-app, modal and modeless dialogs. Configure the heading, caption, dimming and scrolling on `Dialog`. Set `DialogWidth` and `DialogHeight` to size the visible surface.
 - Call `ShowAsync(owner)` or `ShowWindowAsync(owner)` on a WinUI `ContentDialog`. Repeating a modeless call for the same instance and owner brings the open window forward.
 - Call `ShowModalAsync(owner)` on an app-defined WinUI `Window` to keep its own content and title bar.
+
+### Gallery
+
+- Expand **Controls**, **Styles**, **Charts** and **Scenarios** independently. Search and Back reveal the selected sample in the tree. The Back and menu buttons now use WinUI animations.
+- Under **Markdown editor**, try **Math equations** and **Custom styling**.
 
 ## 0.1.0-preview.6
 

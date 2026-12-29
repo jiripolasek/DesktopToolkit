@@ -10,7 +10,9 @@ Run this command from your WinUI app project directory to install the latest com
 dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown --prerelease
 ```
 
-For examples marked **preview.6 or later**, check the version your project resolved. If your feed only has earlier versions, [build the matching packages locally](https://github.com/jiripolasek/DesktopToolkit/blob/main/eng/README.md#build-and-run).
+The controls target WinUI 3 on .NET 8, 10 and 11, starting with Windows 10 build 19041. For Native AOT, use .NET 10 or 11. On .NET 8, use a managed build because of a [WinRT lifetime issue](https://github.com/dotnet/runtime/issues/104582).
+
+Check the version your project resolved. The [Fluent preset](#customize-the-viewer), [image loading options](#preload-images-in-the-viewer) and [optional math renderer](../../Markdown.Math/src/README.md#installation) require a build newer than preview.6. For these examples, [build the packages locally](../../../eng/README.md#build-and-run) and use a [separate package cache](../../PropertyGrid/src/README.md#try-a-local-build) until a newer preview is available.
 
 Declare `xmlns:controls="using:JPSoftworks.DesktopToolkit.Controls"` on the XAML page that hosts `controls:MarkdownEditor` or `controls:MarkdownViewer`. Set their `Text` property to the Markdown source.
 
@@ -57,7 +59,7 @@ Both controls follow their inherited light or dark theme when displaying an HTML
 
 Assign the same `MarkdownConfiguration` to a `MarkdownEditor` and a `MarkdownViewer`. Each control also works with its default GitHub README settings.
 
-**Upgrading from preview.6.** Rebuild any assembly that sets `BlockExtensions`. The accessor changed from `init` to `set` so WinUI can generate the XAML factory. Existing C# object initializers still work. Also review the [new image request limits](#preload-images-in-the-viewer) for custom providers.
+**Upgrading from preview.6.** Rebuild any assembly that sets `BlockExtensions`. The accessor changed from `init` to `set` so WinUI can generate the XAML factory. Existing C# object initializers still work. If your app pins YamlDotNet below 18.1.2, update or remove the pin before restoring. Also review the [new image request limits](#preload-images-in-the-viewer) for custom providers.
 
 ```csharp
 var options = new MarkdownConfiguration
@@ -320,13 +322,13 @@ Set `IsReadOnly` to read the same layout. `Document` exposes the blocks, inlines
 
 The canvas displays GitHub task items, alerts, fenced code, inline formatting, links, pictures, pipe tables and common README HTML. HTML table cells support `rowspan`, `colspan`, rich text and breaks. The editor keeps the original markup and edits the affected source ranges. Each fenced `MarkdownBlock` exposes its language, arguments and body, including Mermaid diagrams shown as editable code.
 
-To render [LaTeX equations](../../Markdown.Math/src/README.md), reference the optional Markdown.Math package and set `MathRenderer = new MarkdownMathRenderer()` on the shared configuration before loading text. The editor reveals the source of the active inline equation. Use `editor.TryInsertBlock("math")` to insert a display equation. Existing configurations leave dollar syntax alone.
+To render [LaTeX equations](../../Markdown.Math/src/README.md#installation) in builds newer than preview.6, reference the optional Markdown.Math package and set `MathRenderer = new MarkdownMathRenderer()` on the shared configuration before loading text. The editor reveals the source of the active inline equation. Use `editor.TryInsertBlock("math")` to insert a display equation. Existing configurations leave dollar syntax alone.
 
 To render Mermaid diagrams, [install the optional Markdown.Mermaid package](../../Markdown.Mermaid/src/README.md#installation) (**preview.6 or later**). Add `MermaidBlockExtension.Create()` to `BlockExtensions` before loading the document. The editor shows the diagram below the source. The viewer keeps the code header and falls back to selectable code when a diagram cannot render. Both controls can expand a scaled-down diagram for zooming and panning.
 
 Set `CodeHighlighter = new MermaidCodeHighlighter()` to color the source and add Mermaid to the language picker. Use `new MermaidCodeHighlighter(new LexillaCodeHighlighter())` to include Lexilla's languages too.
 
-Use a local `RenderResources` dictionary to customize the canvas. Brush keys include `BodyForeground`, `LinkForeground`, `TableBorderBrush`, `TableAlternateRowBackground`, `CodeBlockBackground`, `SelectionBackground`, `SelectionForeground` and `TipForeground`. Call `RefreshRendering` after changing a brush in place. Arbitrary HTML layout and math typesetting are outside the current rendering coverage.
+Use a local `RenderResources` dictionary to customize the canvas. Brush keys include `BodyForeground`, `LinkForeground`, `TableBorderBrush`, `TableAlternateRowBackground`, `CodeBlockBackground`, `SelectionBackground`, `SelectionForeground` and `TipForeground`. Call `RefreshRendering` after changing a brush in place. The renderer does not support arbitrary HTML layout.
 
 The editor puts 16 DIPs between ordinary blocks, 24 before headings, and 4 between list items. Set `ParagraphSpacing`, `HeadingSpacing`, and `ListItemSpacing` to change those gaps. The default list indent is 16 DIPs per level. The editor and viewer share `HeadingRuleBrush`, `HeadingRuleThickness` (1 DIP), and `HeadingRulePaddingScale` (0.3 times the heading font size) for H1 and H2. Set `HeadingRuleThickness` to zero to remove the divider and its padding in the editor. While editing inside a div, `ContainerOutlineBrush` draws a dashed outline around its contents.
 

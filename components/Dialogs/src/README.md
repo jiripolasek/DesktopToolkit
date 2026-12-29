@@ -12,11 +12,11 @@ For feedback beside a form or document, use an `InfoBar`. Use an in-app notifica
 
 - Windows 10 version 2004 (build 19041) or later
 - A WinUI 3 app targeting .NET 8 or later
-- Windows App SDK 1.8.260224000 or later
+- `Microsoft.WindowsAppSDK.WinUI` 1.8.260224000 or later, included in Windows App SDK 1.8.260317003
 
 ## Installation
 
-The examples in this guide require an unreleased build. Published preview.6 lacks the `ShowAsync(owner)`, `ShowWindowAsync(owner)` and `ShowModalAsync(owner)` extensions. To try the examples, follow the local build steps below.
+The `ShowAsync(owner)`, `ShowWindowAsync(owner)` and `ShowModalAsync(owner)` extensions require a build newer than preview.6. For the published preview.6 API, see the [preview.6 guide](https://github.com/jiripolasek/DesktopToolkit/blob/v0.1.0-preview.6/components/Dialogs/src/README.md). To update an existing app, follow the [migration steps](#migrating-from-preview6).
 
 To install the latest published preview in your app project, run this command.
 
@@ -24,14 +24,14 @@ To install the latest published preview in your app project, run this command.
 dotnet add package JPSoftworks.DesktopToolkit.Controls.Dialogs --prerelease
 ```
 
-For the API shown here, build Dialogs and its matching Core package from the repository root.
+If your feed still offers preview.6, build Dialogs and its matching Core package from the repository root to try the examples below.
 
 ```powershell
 $dialogs = ./eng/Get-Components.ps1 | Where-Object slug -eq 'dialogs'
 ./eng/Build.ps1 -ReleaseTag $dialogs.tag
 ```
 
-Configure the app's [local source and isolated package cache](https://desktoptoolkit.jiripolasek.com/components/property-grid/#try-a-local-build) for all `JPSoftworks.DesktopToolkit.*` packages. Keep shared fallback folders out of this restore. A cached Core package can have the same version as the local build and lack the localization access required by Dialogs.
+Configure the app's [local source and isolated package cache](../../PropertyGrid/src/README.md#try-a-local-build) for all `JPSoftworks.DesktopToolkit.*` packages. Keep shared fallback folders out of this restore. NuGet can otherwise reuse a published Dialogs package with the same version as the local build.
 
 In the same PowerShell session, switch to your app project directory and run the following command.
 
