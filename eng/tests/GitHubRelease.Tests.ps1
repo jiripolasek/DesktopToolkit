@@ -25,6 +25,7 @@ function gh {
             if (!$state.Draft -or $args -notcontains '--clobber') { throw 'Only replace draft assets.' }
             foreach ($path in $args[3..($args.IndexOf('--repo') - 1)]) {
                 $name = Split-Path -Leaf $path
+                if ($name -like '*.msixupload') { throw 'Store uploads must stay out of GitHub release assets.' }
                 $state.Uploads++
                 $digest = 'sha256:' + (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
                 if ($name -eq 'SHA256SUMS' -and $badUpload) { $digest = 'sha256:wrong' }
@@ -64,6 +65,10 @@ param($Tag)
 [pscustomobject]@{packageId='Example.Bundle';hasSymbols=$false}
 '@ | Set-Content -LiteralPath (Join-Path $eng 'Get-Components.ps1')
 
+    foreach ($arch in 'x64', 'ARM64') {
+        $upload = "JPSoftworks.DesktopToolkit.Gallery_0.1.0.0_$arch.msixupload"
+        Set-Content -LiteralPath (Join-Path $assets $upload) -Value $upload
+    }
     foreach ($testVersion in '1.2.3-preview.5', '1.2.3') {
         $state.Draft = $null
         $state.Remote.Clear()
@@ -94,6 +99,9 @@ param($Tag)
         if (!$state.Notes.Contains('### Migration') -or !$state.Notes.Contains("$url/blob/v$testVersion/components/Test/README.md#upgrade") -or
             !$state.Notes.Contains('[Site](https://example.org/)') -or $state.Notes.Contains('Older notes')) { throw 'Wrong changelog section or links.' }
         $sums = @(Get-Content -LiteralPath (Join-Path $assets 'SHA256SUMS'))
+        if ($state.Notes -like '*.msixupload*' -or $sums -like '*.msixupload') {
+            throw 'Store uploads must stay out of release notes and checksums.'
+        }
         if ($sums.Count -ne 7) { throw 'Expected one checksum per download.' }
         foreach ($line in $sums) {
             $hash, $name = $line -split '  ', 2

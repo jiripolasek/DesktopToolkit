@@ -8,9 +8,15 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(PublishPortableGallery)' != 'true' and '$(PublishAot)' == 'true'">
+    <!-- Packaged builds run the AOT compiler from Build without the publish defaults. -->
+    <SelfContained>true</SelfContained>
     <!-- Use the Native AOT symbols from the publish output. -->
     <IncludeDebugSymbolsProjectOutputGroup>false</IncludeDebugSymbolsProjectOutputGroup>
   </PropertyGroup>
+
+  <ItemGroup Condition="'$(GalleryStoreNotices)' != ''">
+    <Content Include="$(GalleryStoreNotices)\**\*" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
 
   <!-- Keep copy-local resources for PRI generation, then package binaries from the native publish. -->
   <Target Name="FilterGalleryNativePackage" BeforeTargets="_ComputeAppxPackagePayload"

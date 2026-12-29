@@ -43,6 +43,24 @@ foreach ($file in @($manifests) + $gallery) {
     if (!$reuse) { $edits[$file] = $content.Replace($old, "<Version>$Version</Version>") }
 }
 
+# Store builds advance independently of the toolkit prerelease suffix.
+$appx = 'gallery/app/Package.appxmanifest'
+$content = [IO.File]::ReadAllText((Join-Path $root $appx))
+$identity = ([xml]$content).Package.Identity.Version
+$storeVersion = $identity -as [version]
+if (!$storeVersion -or $storeVersion.ToString() -cne $identity -or $storeVersion.Revision -ne 0 -or
+    $storeVersion.Major -gt [uint16]::MaxValue -or $storeVersion.Minor -gt [uint16]::MaxValue -or $storeVersion.Build -gt [uint16]::MaxValue) {
+    throw "Expected a Gallery Store version of the form major.minor.build.0 in $appx."
+}
+if (!$reuse) {
+    if ($storeVersion.Build -eq [uint16]::MaxValue) { throw "Cannot advance Gallery Store version $identity. Choose a new major or minor version." }
+    $attributes = [regex]::Matches($content, '<Identity\b[^>]*?\sVersion\s*=\s*"([^"]+)"')
+    if ($attributes.Count -ne 1 -or $attributes[0].Groups[1].Value -cne $identity) { throw "Expected one Identity version in $appx." }
+    $value = $attributes[0].Groups[1]
+    $updatedVersion = [version]::new($storeVersion.Major, $storeVersion.Minor, $storeVersion.Build + 1, 0)
+    $edits[$appx] = $content.Remove($value.Index, $value.Length).Insert($value.Index, $updatedVersion.ToString())
+}
+
 $changelog = [IO.File]::ReadAllText((Join-Path $root 'CHANGELOG.md'))
 $nl = if ($changelog.Contains("`r`n")) { "`r`n" } else { "`n" }
 $header = "# Changelog$nl$nl"
