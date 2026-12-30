@@ -5,12 +5,21 @@ Math is off by default. Referencing the package alone leaves existing documents 
 
 ## Installation
 
-The optional `JPSoftworks.DesktopToolkit.Controls.Markdown.Math` package requires
-Markdown controls newer than preview.6. It targets WinUI 3 on .NET 8, 10 and 11.
+Math requires **preview.7 or later**. It targets WinUI 3 on .NET 8, 10 and 11.
 For Native AOT, use .NET 10 or 11. The package brings in the matching Markdown controls.
 
-Until the first package is published, run these commands from the toolkit checkout
-to pack Math, Markdown and Core into `artifacts/packages`.
+### From NuGet.org
+
+Run this command from your WinUI app project directory.
+
+```powershell
+dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown.Math --prerelease
+```
+
+### From a local build
+
+Run these commands from the toolkit checkout to pack Math, Markdown and Core
+into `artifacts/packages`.
 
 ```powershell
 $math = ./eng/Get-Components.ps1 | Where-Object slug -eq 'markdown-math'
@@ -18,9 +27,8 @@ $math = ./eng/Get-Components.ps1 | Where-Object slug -eq 'markdown-math'
 ```
 
 Configure a [local source and isolated package cache](../../PropertyGrid/src/README.md#try-a-local-build)
-for all Toolkit packages. The local Markdown package can share a version number with a
-published build that lacks `MathRenderer`. In the same PowerShell session, switch to
-your app project directory and run the following command.
+for all Toolkit packages. In the same PowerShell session, switch to your app
+project directory and install the version you built.
 
 ```powershell
 dotnet add package JPSoftworks.DesktopToolkit.Controls.Markdown.Math --version $math.version
