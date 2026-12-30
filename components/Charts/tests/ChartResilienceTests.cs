@@ -49,6 +49,34 @@ internal static partial class PackageSmokeTests
         }
     }
 
+    private static async Task VerifyDenseSunburstAsync(Grid host)
+    {
+        if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            return;
+        }
+
+        var chart = new SunburstChart
+        {
+            Width = 480, Height = 300,
+            Data = new(new HierarchyChartNode("root", "Root",
+                Enumerable.Range(0, 100).Select(i => new HierarchyChartNode($"node{i}", $"Tile {i}", 1)).ToArray())),
+        };
+        host.Children.Add(chart);
+        try
+        {
+            await WaitForAsync(() => Descendants(chart).OfType<CanvasControl>().Any());
+            await WaitForDrawAsync(Descendants(chart).OfType<CanvasControl>().Single());
+            Assert(chart.TryGetTileBounds("node20", out var bounds) && bounds.Width > 0, "Win2D sunburst preserves sector bounds");
+            chart.Data = null;
+            Assert(!Descendants(chart).OfType<CanvasControl>().Any(), "Clearing sunburst removes the drawing surface");
+        }
+        finally
+        {
+            host.Children.Remove(chart);
+        }
+    }
+
     private static async Task VerifyDenseLineAsync(Grid host)
     {
         if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
@@ -115,6 +143,7 @@ internal static partial class PackageSmokeTests
         VerifySnapshotRejections();
         await VerifyDenseScatterAsync(host);
         await VerifyDenseLineAsync(host);
+        await VerifyDenseSunburstAsync(host);
         var treemap = new TreemapChart();
         await VerifyTileLayerAsync(host, treemap, value => treemap.Data = value);
         var icicle = new IcicleChart();
