@@ -14,7 +14,7 @@ public partial class App : Application
     {
 #if SMOKE_TESTS
         var arguments = Environment.GetCommandLineArgs();
-        if (arguments.Length == 3 && arguments[1] == "--smoke-test")
+        if (arguments.Length == 3 && arguments[1] is "--smoke-test" or "--benchmark" or "--benchmark-full")
         {
             UnhandledException += (_, error) =>
             {
@@ -30,10 +30,19 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
+#if SMOKE_TESTS
+        var arguments = Environment.GetCommandLineArgs();
+        if (arguments.Length == 3 && arguments[1] is "--benchmark" or "--benchmark-full")
+        {
+            this._window = new Window { Title = "Charts benchmarks" };
+            this._window.Activate();
+            _ = Diagnostics.ChartBenchmarks.RunAsync(this._window, arguments[2], arguments[1] == "--benchmark-full");
+            return;
+        }
+#endif
         this._window = new MainWindow();
         this._window.Activate();
 #if SMOKE_TESTS
-        var arguments = Environment.GetCommandLineArgs();
         if (arguments.Length == 3 && arguments[1] == "--smoke-test")
         {
             _ = Diagnostics.PackageSmokeTests.RunAsync((MainWindow)_window, arguments[2]);
