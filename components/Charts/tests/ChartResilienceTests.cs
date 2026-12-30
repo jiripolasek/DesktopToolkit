@@ -49,6 +49,37 @@ internal static partial class PackageSmokeTests
         }
     }
 
+    private static async Task VerifyDenseSankeyAsync(Grid host)
+    {
+        if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            return;
+        }
+
+        var chart = new SankeyChart { Width = 600, Height = 400 };
+        var targets = Enumerable.Range(0, 64).Select(i => new SankeyChartNode($"b{i}", $"Target {i}")).ToArray();
+        chart.Data = new SankeyChartData([new("a", "Source"), .. targets],
+            targets.Select(node => new SankeyChartLink("a", node.Key, 1)).ToArray());
+        host.Children.Add(chart);
+        try
+        {
+            await WaitForAsync(() => chart.IsLoaded && chart.ActualWidth > 0);
+            chart.UpdateLayout();
+            var plot = Descendants(chart).OfType<Canvas>().Single(item => item.Name == "PART_Plot");
+            var layer = plot.Children.OfType<Grid>()
+                .Select(child => Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementChildVisual(child))
+                .OfType<Microsoft.UI.Composition.ShapeVisual>().Single();
+            Assert(layer.Shapes.Count == targets.Length, "Sankey draws a Composition path for every solid ribbon");
+            chart.LinkFillMode = SankeyLinkFillMode.Gradient;
+            Assert(plot.Children.OfType<Microsoft.UI.Xaml.Shapes.Path>().Count(path => path.Fill is LinearGradientBrush) >= 64,
+                "Sankey restores XAML gradients when the fill mode changes");
+        }
+        finally
+        {
+            host.Children.Remove(chart);
+        }
+    }
+
     private static async Task VerifyDenseSunburstAsync(Grid host)
     {
         if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
@@ -144,6 +175,7 @@ internal static partial class PackageSmokeTests
         await VerifyDenseScatterAsync(host);
         await VerifyDenseLineAsync(host);
         await VerifyDenseSunburstAsync(host);
+        await VerifyDenseSankeyAsync(host);
         var treemap = new TreemapChart();
         await VerifyTileLayerAsync(host, treemap, value => treemap.Data = value);
         var icicle = new IcicleChart();

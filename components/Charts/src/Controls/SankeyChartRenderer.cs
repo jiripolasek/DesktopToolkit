@@ -10,6 +10,7 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 
 internal static class SankeyChartRenderer
 {
+    [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
     public static void Draw(SankeyChart owner, FlowChartPresenter presenter, Rect bounds)
     {
         if (owner.EffectiveData is not { Layers.Length: > 0 } data)
@@ -52,6 +53,15 @@ internal static class SankeyChartRenderer
         }
 
         var fade = !presenter.HighContrast && owner.LinkOpacityMode == SankeyLinkOpacityMode.FadeMiddle;
+        var compose = layout.Ribbons.Length >= 64 && layout.Ribbons.All(ribbon => ribbon.Thickness > 0)
+                      && !presenter.HighContrast && !fade && selectedNodes.Count == 0
+                      && modeForLinks != SankeyLinkFillMode.Gradient && ChartPalette.GetAppearance(owner) is null
+                      && ChartPalette.GetHollowWidth(owner, false) == 0 && ChartPalette.GetOutline(owner, false).Brush is null
+                      && data.Nodes.All(node => node.Brush is null)
+                      && data.Edges.All(edge => edge.Link.Brush is null && edge.Link.Fill is null && !edge.IsFeedback
+                          && ChartSelection.Outline(owner, edge.Source, false) is null)
+                      && fills.All(brush => brush is SolidColorBrush);
+        var shapes = compose ? presenter.PrepareRibbons(layout.Ribbons.Length) : null;
         for (var index = 0; index < layout.Ribbons.Length; index++)
         {
             var ribbon = layout.Ribbons[index];
@@ -81,11 +91,14 @@ internal static class SankeyChartRenderer
             }
 
             var value = ChartInspectorPresenter.FormatValue(edge.Link.Value, owner.ValueFormat);
+            var shape = shapes?[index];
+            shape?.Update(ribbon, (SolidColorBrush)fill);
             presenter.AddMark(
-                CreateRibbon(ribbon), ribbon.Bounds, fill,
+                shape is null ? CreateRibbon(ribbon) : shape.Bounds, ribbon.Bounds, fill,
                 new ChartInspectionItem(ribbon.Anchor, WinUIResourceStrings.FormatDefault("LabelValueFormat", point.Context.Label, value))
                     .WithSwatch(fill), point.Context, opacity, ribbon.Contains, edge.Source, faded, point,
-                selectedNodes.Count == 0 ? null : selectedLinks.Contains(edge.Index));
+                selectedNodes.Count == 0 ? null : selectedLinks.Contains(edge.Index),
+                shape);
         }
 
         for (var layerIndex = 0; layerIndex < data.Layers.Length; layerIndex++)
@@ -197,7 +210,7 @@ internal static class SankeyChartRenderer
         }
     }
 
-    private static PathGeometry CreateRibbon(SankeyRibbon ribbon)
+    internal static PathGeometry CreateRibbon(SankeyRibbon ribbon)
     {
         if (ribbon.Feedback is { } path)
         {
