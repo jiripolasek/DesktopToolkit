@@ -2,6 +2,7 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.Numerics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -23,6 +24,7 @@ internal sealed partial class ScatterChartPresenter
     private readonly AccessibilitySettings _accessibility = new();
     private readonly UISettings _settings = new();
     private readonly List<PlottedPoint> _points = [];
+    private readonly List<ChartDrawingLayer> _layers = [];
     private readonly Ellipse _selectionOuter = new() { IsHitTestVisible = false, StrokeThickness = 4 };
     private readonly Ellipse _selectionInner = new() { IsHitTestVisible = false, StrokeThickness = 1.5 };
     private Path? _pointSelection;
@@ -105,6 +107,7 @@ internal sealed partial class ScatterChartPresenter
         var data = this._owner.EffectiveData;
         if (data is null || data.Series.Count == 0)
         {
+            this._layers.Clear();
             this._cartesian.RebuildLegend(null, [], this._owner.ShowLegend);
             this.ClearInspection();
             return;
@@ -175,6 +178,7 @@ internal sealed partial class ScatterChartPresenter
         this._layout = layout;
         ChartReferenceBand.Draw(this._plot, this._owner, layout.Bounds, xScale, xOptions, true, highContrast, yScale);
         ChartReferenceBand.Draw(this._plot, this._owner, layout.Bounds, yScale, yOptions, false, highContrast, xScale);
+        var usedLayers = 0;
         var size = this._owner.MarkerSize;
         this._radius = double.IsFinite(size) ? Math.Clamp(size, 1, 48) / 2 : 4;
         for (var index = 0; index < data.Series.Count; index++)
@@ -189,6 +193,13 @@ internal sealed partial class ScatterChartPresenter
             var groups = new List<(ChartAppearance Style, GeometryGroup Geometry, Brush Brush, Brush? Override)>();
             var selector = highContrast ? null : ChartPalette.GetAppearanceSelector(this._owner);
             var selection = ChartSelection.Outline(this._owner, index, highContrast);
+            if (!highContrast && selector is null && selection is null && usedLayers < 8
+                && this.TryDrawMarkers(series, index, style, brushes[index], layout, usedLayers))
+            {
+                usedLayers++;
+                continue;
+            }
+
             var rings = selection is null ? null : new GeometryGroup { FillRule = FillRule.Nonzero };
             for (var sourceIndex = 0; sourceIndex < series.Points.Count; sourceIndex++)
             {
@@ -274,6 +285,11 @@ internal sealed partial class ScatterChartPresenter
             }
         }
 
+        if (usedLayers < this._layers.Count)
+        {
+            this._layers.RemoveRange(usedLayers, this._layers.Count - usedLayers);
+        }
+
         this._cartesian.DrawReferenceLines(layout, xOptions, yOptions, highContrast);
         ChartMilestoneRenderer.Draw(this._plot, this._owner, layout, this._owner.EffectiveMilestones, highContrast);
 
@@ -329,6 +345,61 @@ internal sealed partial class ScatterChartPresenter
                 ChartInspectorPresenter.FormatValue(point.Y, this._owner.YValueFormat));
             return this._owner.LegendValueFormatter?.Invoke(ChartDataPoint.At(this._owner, index, last)!, text) ?? text;
         }
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
+    private bool TryDrawMarkers(
+        ScatterChartSeries series, int index, ChartAppearance style, Brush brush, CartesianPlotLayout layout, int layer)
+    {
+        if (series.Points.Count < 256 || !ChartDrawingLayer.Fits(this._plot)
+            || series.FillBrush is not null || series.StrokeBrush is not null || series.PointFills is not null
+            || this._owner.DataLabel is { Visible: true } || style.LabelPosition is > ChartLabelPosition.None
+            || style.Marker is { IsVisible: false } || style.MarkerShape is not (null or ChartMarkerShape.Circle or ChartMarkerShape.Square)
+            || style.Paint(this._owner, brush) is not { Fill: SolidColorBrush { Opacity: 1 } solid, Stroke: null }
+            || solid.Color.A != 255 || series.Points.Any(static point => point.Appearance is not null))
+        {
+            return false;
+        }
+
+        var radius = style.MarkerSize / 2 ?? this._radius;
+        var centers = new List<Vector2>();
+        for (var i = 0; i < series.Points.Count; i++)
+        {
+            var point = series.Points[i];
+            if (series.IsMissing(i) || !layout.X.Contains(point.X) || !layout.Y.Contains(point.Y))
+            {
+                continue;
+            }
+
+            var center = new Point(layout.MapX(point.X), layout.MapY(point.Y));
+            centers.Add(new Vector2((float)center.X, (float)center.Y));
+            this._points.Add(new PlottedPoint(center, point, series.Name, index, this._points.Count, i, brush, radius, style.MarkerShape));
+        }
+
+        if (layer == this._layers.Count)
+        {
+            this._layers.Add(new ChartDrawingLayer());
+        }
+
+        var color = solid.Color;
+        var square = style.MarkerShape == ChartMarkerShape.Square;
+        var r = (float)radius;
+        var host = this._layers[layer].Attach(this._plot, session =>
+        {
+            foreach (var center in centers)
+            {
+                if (square)
+                {
+                    session.FillRectangle(center.X - r, center.Y - r, 2 * r, 2 * r, color);
+                }
+                else
+                {
+                    session.FillCircle(center, r, color);
+                }
+            }
+        });
+        this._cartesian.TrackSeriesVisual(host, index);
+        return true;
     }
 
     private int LinkedIndex(ChartDataPoint point)

@@ -19,9 +19,39 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Diagnostics;
 
 internal static partial class PackageSmokeTests
 {
+    private static async Task VerifyDenseScatterAsync(Grid host)
+    {
+        if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            return;
+        }
+
+        var points = Enumerable.Range(0, 512).Select(i => new ScatterChartPoint(i, i % 17)).ToArray();
+        var chart = new ScatterChart { Width = 480, Height = 300, Data = new([new("Series", points)]) };
+        host.Children.Add(chart);
+        try
+        {
+            await WaitForAsync(() => Descendants(chart).OfType<CanvasControl>().Any());
+            await WaitForDrawAsync(Descendants(chart).OfType<CanvasControl>().Single());
+            chart.Viewport = new ScatterChartViewport(100, 400, 0, 17);
+            await WaitForDrawAsync(Descendants(chart).OfType<CanvasControl>().Single());
+            points[88] = points[88] with { Appearance = new ChartAppearance { MarkerSize = 12 } };
+            chart.Data = new([new("Series", points)]);
+            Assert(!Descendants(chart).OfType<CanvasControl>().Any(), "Mixed scatter styles use the XAML marker path");
+            chart.Data = new([new("Series", points[100..])]);
+            await WaitForAsync(() => Descendants(chart).OfType<CanvasControl>().Any());
+            Assert(chart.VisibleViewport is not null, "Dense scatter redraw retains the viewport");
+        }
+        finally
+        {
+            host.Children.Remove(chart);
+        }
+    }
+
     private static async Task VerifyChartResilienceAsync(Grid host)
     {
         VerifySnapshotRejections();
+        await VerifyDenseScatterAsync(host);
         var emptyTemplate = (ControlTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load(
             """<ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" TargetType="Control"><Grid /></ControlTemplate>""");
         Control[] controls =
