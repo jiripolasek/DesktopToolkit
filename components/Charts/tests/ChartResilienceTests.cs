@@ -19,6 +19,36 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Diagnostics;
 
 internal static partial class PackageSmokeTests
 {
+    private static async Task VerifyTileLayerAsync(Grid host, TreemapChart chart)
+    {
+        if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            return;
+        }
+
+        chart.Width = 600;
+        chart.Height = 320;
+        chart.Data = new HierarchyChartData(new HierarchyChartNode("root", "Root",
+            Enumerable.Range(0, 100).Select(i => new HierarchyChartNode($"node{i}", $"Tile {i}", i + 1)).ToArray()));
+        host.Children.Add(chart);
+        try
+        {
+            await WaitForAsync(() => chart.IsLoaded && chart.ActualWidth > 0);
+            chart.UpdateLayout();
+            var plot = Descendants(chart).OfType<Canvas>().Single(item => item.Name == "PART_Plot");
+            var shapes = plot.Children.OfType<Grid>()
+                .Select(child => Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementChildVisual(child))
+                .OfType<Microsoft.UI.Composition.ShapeVisual>().ToArray();
+            Assert(shapes.Sum(layer => layer.Shapes.Count) > 50, "Dense tiles share Composition hosts");
+            chart.Data = null;
+            Assert(!plot.Children.OfType<Grid>().Any(), "Clearing hierarchy data removes the Composition host");
+        }
+        finally
+        {
+            host.Children.Remove(chart);
+        }
+    }
+
     private static async Task VerifyDenseLineAsync(Grid host)
     {
         if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
@@ -85,6 +115,7 @@ internal static partial class PackageSmokeTests
         VerifySnapshotRejections();
         await VerifyDenseScatterAsync(host);
         await VerifyDenseLineAsync(host);
+        await VerifyTileLayerAsync(host, new TreemapChart());
         var emptyTemplate = (ControlTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load(
             """<ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" TargetType="Control"><Grid /></ControlTemplate>""");
         Control[] controls =

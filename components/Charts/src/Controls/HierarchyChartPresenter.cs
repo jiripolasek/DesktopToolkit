@@ -2,6 +2,7 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using Microsoft.UI.Composition;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -25,6 +26,7 @@ internal sealed class HierarchyChartPresenter
     private readonly TreemapChart? _treemap;
     private readonly ChartInspectorPresenter _inspector;
     private readonly ChartLegendHighlight _branches = new();
+    private readonly List<(ChartShapeLayer Layer, CompositionSpriteShape Shape, int Branch, Color Color)> _blocks = [];
     private readonly AccessibilitySettings _accessibility = new();
     private readonly UISettings _settings = new();
     private readonly Rectangle _outlineOuter = new() { IsHitTestVisible = false };
@@ -55,7 +57,7 @@ internal sealed class HierarchyChartPresenter
                 return [ChartDataPoint.Node(node)];
             },
             series: new(
-                owner, () => ChartHierarchy.Root(owner, data())?.Children.Count ?? 0, this._branches.Select,
+                owner, () => ChartHierarchy.Root(owner, data())?.Children.Count ?? 0, this.HighlightBranch,
                 (hit, _) => this._tiles[hit].Branch, (hit, _) => ChartDataPoint.Node(this._tiles[hit].Node)),
             linkedIndex: point => this._tiles.FindIndex(tile => tile.Node.Key == point.Key));
         plot.SizeChanged += this.OnSizeChanged;
@@ -86,12 +88,15 @@ internal sealed class HierarchyChartPresenter
         this.Render();
     }
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
     public void Render()
     {
         var index = this._inspector.FocusedIndex;
         var selected = index >= 0 ? this._tiles[index].Node.Key : null;
         this._plot.Children.Clear();
         this._branches.ClearMarks();
+        var reusable = this._blocks.Count > 0 ? this._blocks[0].Layer : null;
+        this._blocks.Clear();
         this._swatches.Clear();
         var width = this._plot.ActualWidth;
         var height = this._plot.ActualHeight;
@@ -125,6 +130,8 @@ internal sealed class HierarchyChartPresenter
             : null;
         var labelHeight = (labels?.Size(this._owner) ?? this._owner.FontSize) * 1.5;
         this._tiles = this._layout(root, bounds, labelHeight);
+        ChartShapeLayer? layer = null;
+        var useShapes = this._treemap is { Layout: null } && !highContrast && this._tiles.Count >= 64;
         foreach (var tile in this._tiles)
         {
             var style = highContrast ? ChartAppearance.Empty : ChartPalette.Resolve(this._owner, data!.GetAppearance(tile.Node));
@@ -157,19 +164,41 @@ internal sealed class HierarchyChartPresenter
             this._swatches.Add((tileBrushes.Fill, tileBrushes.Stroke));
 
             var radius = this.CornerRadius(tile);
-            var block = new Rectangle
-            {
-                Fill = tileBrushes.Fill,
-                Stroke = tileBrushes.Stroke,
-                StrokeThickness = tileBrushes.Width,
-                RadiusX = radius,
-                RadiusY = radius,
-                HighContrastAdjustment = ElementHighContrastAdjustment.None,
-                IsHitTestVisible = false,
-            };
             var firstVisual = this._plot.Children.Count;
-            style.OutlinePen?.ApplyPattern(block);
-            this.Place(block, tile.Bounds);
+            if (useShapes && !tile.IsExpanded && tile.Branch >= 0 && tileBrushes.Stroke is null
+                && tileBrushes.Fill is SolidColorBrush solid)
+            {
+                if (layer is null && reusable is not null)
+                {
+                    layer = reusable;
+                    reusable = null;
+                    layer.Attach(this._plot);
+                }
+
+                layer ??= new ChartShapeLayer(this._plot);
+                var tint = ChartColorSet.Fade(solid.Color, solid.Opacity);
+                var shape = layer.Rectangle(tile.Bounds, radius, ChartColorSet.Fade(tint, this._branches.GetOpacity(tile.Branch)));
+                this._blocks.Add((layer, shape, tile.Branch, tint));
+                firstVisual = this._plot.Children.Count;
+            }
+            else
+            {
+                layer?.FinishRectangles();
+                layer = null;
+                var block = new Rectangle
+                {
+                    Fill = tileBrushes.Fill,
+                    Stroke = tileBrushes.Stroke,
+                    StrokeThickness = tileBrushes.Width,
+                    RadiusX = radius,
+                    RadiusY = radius,
+                    HighContrastAdjustment = ElementHighContrastAdjustment.None,
+                    IsHitTestVisible = false,
+                };
+                style.OutlinePen?.ApplyPattern(block);
+                this.Place(block, tile.Bounds);
+            }
+
             var labelBrush = labels is { ContrastMode: not ChartLabelContrastMode.Auto } ? fixedText : tileBrushes.Text;
             if (marks is not null && labels is not null)
             {
@@ -220,6 +249,7 @@ internal sealed class HierarchyChartPresenter
             }
         }
 
+        layer?.FinishRectangles();
         this._outlineOuter.Stroke = surface;
         this._outlineInner.Stroke = text;
         this._outlineOuter.HighContrastAdjustment = this._outlineInner.HighContrastAdjustment = ElementHighContrastAdjustment.None;
@@ -227,6 +257,15 @@ internal sealed class HierarchyChartPresenter
         this._plot.Children.Add(this._outlineOuter);
         this._plot.Children.Add(this._outlineInner);
         this._inspector.Refresh(selected is null ? -1 : this._tiles.FindIndex(tile => tile.Node.Key == selected));
+    }
+
+    private void HighlightBranch(int index)
+    {
+        this._branches.Select(index);
+        foreach (var (layer, shape, branch, color) in this._blocks)
+        {
+            shape.FillBrush = layer.Brush(ChartColorSet.Fade(color, this._branches.GetOpacity(branch)));
+        }
     }
 
     private (Brush Fill, Brush? Outline) GetTileBrushes(
