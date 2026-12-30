@@ -30,6 +30,8 @@ export default defineConfig({
         PageTitle: './src/components/ToolkitTitle.astro',
         Search: './src/components/ToolkitSearch.astro',
         SocialIcons: './src/components/ProjectLinks.astro',
+        ThemeProvider: './src/components/ThemeProvider.astro',
+        ThemeSelect: './src/components/ThemeToggle.astro',
         Footer: './src/components/ToolkitFooter.astro',
       },
       sidebar: [

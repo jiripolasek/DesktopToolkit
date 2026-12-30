@@ -1,0 +1,14 @@
+<script is:inline>
+  // Apply the theme before first paint, even if the browser blocks storage.
+  (() => {
+    let theme;
+    try {
+      theme = localStorage.getItem('starlight-theme');
+    } catch {
+      // Fall back to the system preference.
+    }
+    document.documentElement.dataset.theme = theme === 'light' || theme === 'dark'
+      ? theme
+      : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  })();
+</script>

@@ -1,0 +1,133 @@
+---
+import Moon from '../assets/icons/weather-moon-regular.svg';
+import Sun from '../assets/icons/weather-sunny-regular.svg';
+---
+
+<button type="button" class="theme-toggle" aria-label="Switch color theme" disabled>
+  <Sun class="sun" aria-hidden="true" />
+  <Moon class="moon" aria-hidden="true" />
+</button>
+
+<script>
+  type Theme = 'light' | 'dark';
+  const key = 'starlight-theme';
+  const systemLight = matchMedia('(prefers-color-scheme: light)');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.theme-toggle');
+  let preference: Theme | undefined;
+
+  function getTheme(): Theme {
+    return preference ?? (systemLight.matches ? 'light' : 'dark');
+  }
+
+  function render() {
+    const theme = getTheme();
+    document.documentElement.dataset.theme = theme;
+    const label = theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
+    for (const button of buttons) {
+      button.title = label;
+      button.setAttribute('aria-label', label);
+    }
+  }
+
+  function restore() {
+    try {
+      const saved = localStorage.getItem(key);
+      preference = saved === 'light' || saved === 'dark' ? saved : undefined;
+    } catch {
+      // Keep the in-memory preference when storage is blocked.
+    }
+    render();
+  }
+
+  function toggle() {
+    preference = getTheme() === 'light' ? 'dark' : 'light';
+    render();
+    try {
+      localStorage.setItem(key, preference);
+    } catch {
+      // The selected theme still applies to this page.
+    }
+  }
+
+  restore();
+  systemLight.addEventListener('change', () => {
+    if (!preference) render();
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key === key || event.key === null) restore();
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) restore();
+  });
+
+  for (const button of buttons) {
+    button.disabled = false;
+    button.addEventListener('click', (event) => {
+      if (reducedMotion.matches || !document.startViewTransition) {
+        toggle();
+        return;
+      }
+
+      const rect = button.getBoundingClientRect();
+      const x = event.detail ? event.clientX : rect.left + rect.width / 2;
+      const y = event.detail ? event.clientY : rect.top + rect.height / 2;
+      document.documentElement.style.setProperty('--theme-origin', x + 'px ' + y + 'px');
+      const transition = document.startViewTransition(toggle);
+      // A second click can skip the animation while the theme change still runs.
+      transition.ready.catch(() => {});
+    });
+  }
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--sl-color-gray-2);
+    cursor: pointer;
+  }
+
+  .theme-toggle:disabled { visibility: hidden; }
+  .theme-toggle:hover { background: var(--toolkit-hover); }
+  .theme-toggle:active { background: var(--toolkit-control-hover); }
+  :global([data-theme=light]) .moon,
+  :global([data-theme=dark]) .sun { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-toggle { transition: background-color 180ms; }
+  }
+</style>
+
+<style is:global>
+  @property --theme-radius {
+    syntax: "<percentage>";
+    initial-value: 0%;
+    inherits: false;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+
+    ::view-transition-new(root) {
+      mask-image: radial-gradient(circle farthest-corner at var(--theme-origin),
+        black var(--theme-radius), transparent calc(var(--theme-radius) / 0.7));
+      animation: reveal-theme 500ms ease-in both;
+    }
+  }
+
+  @keyframes reveal-theme {
+    to { --theme-radius: 100%; }
+  }
+</style>
