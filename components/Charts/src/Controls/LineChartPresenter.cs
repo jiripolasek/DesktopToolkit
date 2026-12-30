@@ -30,6 +30,7 @@ internal sealed class LineChartPresenter
     private readonly UISettings _settings = new();
     private readonly List<PlottedPoint> _points = [];
     private readonly List<TraceSegment> _segments = [];
+    private readonly List<LineChartDrawing> _drawings = [];
     private readonly Dictionary<int, Path> _areas = [];
     private readonly List<int> _columns = [];
     private readonly List<(int Series, Path Trace, double Thickness)> _traces = [];
@@ -131,6 +132,19 @@ internal sealed class LineChartPresenter
 
     public void QueueViewportRender()
     {
+        if (this._drawings.Count == 1 && this._visibleSeries.Length == 1 && this._hasViewport
+            && this._viewportInput.IsInteracting && this._renderedXAxis is { } axis && this._boundsData is { } data
+            && this._owner.VisibleViewport is { } viewport && this._owner.DataLabel is null)
+        {
+            var (first, last) = viewport.GetBounds(data.TimeOriginTicks);
+            var scale = (axis.Maximum - axis.Minimum) / (last - first);
+            var shift = (axis.Minimum - first) / (last - first) * this._plotBounds.Width;
+            if (scale is > 0.5 and < 2 && Math.Abs(shift) < this._plotBounds.Width)
+            {
+                this._drawings[0].Preview(scale, this._plotBounds.Left * (1 - scale) + shift);
+            }
+        }
+
         if (!this._viewportRenderQueued)
         {
             this._viewportRenderQueued = this._owner.DispatcherQueue.TryEnqueue(
@@ -173,6 +187,7 @@ internal sealed class LineChartPresenter
         this._points.Clear();
         this._columns.Clear();
         this._traces.Clear();
+        this._drawings.Clear();
         this._markers.Children.Clear();
         this._plotMessage = null;
         var data = this._owner.EffectiveData;
@@ -728,6 +743,11 @@ internal sealed class LineChartPresenter
 
     private void Emphasize(int series)
     {
+        foreach (var drawing in this._drawings)
+        {
+            drawing.Emphasize(ChartSelection.IsEmphasized(this._owner, drawing.Series));
+        }
+
         foreach (var (index, trace, width) in this._traces)
         {
             trace.StrokeThickness = width + (ChartSelection.IsEmphasized(this._owner, index) ? 1.5 : 0);
@@ -898,6 +918,14 @@ internal sealed class LineChartPresenter
     [WinRT.DynamicWindowsRuntimeCast(typeof(GradientBrush))]
     private bool HasVisibleArea(int series)
     {
+        foreach (var drawing in this._drawings)
+        {
+            if (drawing.Series == series)
+            {
+                return drawing.HasArea;
+            }
+        }
+
         if (!this._areas.TryGetValue(series, out var area) || area.Opacity == 0 || area.Fill is not { Opacity: > 0 } brush)
         {
             return false;
@@ -1003,6 +1031,10 @@ internal sealed class LineChartPresenter
             (first, end) = FindVisibleRange(series.Points, data.GetX, layout.X, neighbors: 2);
         }
 
+        var drawing = !highContrast && selection is null && end - first >= 2048 && this._visibleSeries.Length <= 4
+            ? this.CreateDrawing(series, seriesIndex, pen, fill is not null, baseline)
+            : null;
+        var scale = this._plot.XamlRoot?.RasterizationScale ?? 1;
         var count = series.HasGaps ? 0 : end - first;
         if (count > 0)
         {
@@ -1030,7 +1062,16 @@ internal sealed class LineChartPresenter
         }
 
         FinishRun();
-        this.AddSeriesVisuals(series, seriesIndex, brush, pen, line, fill, selection, outline, highContrast, stacked: false);
+        if (drawing is not null)
+        {
+            this._drawings.Add(drawing);
+            drawing.Attach(this._plot, this._cartesian, this.NeedsClip ? this._plotBounds : null,
+                ChartSelection.IsEmphasized(this._owner, seriesIndex));
+        }
+        else
+        {
+            this.AddSeriesVisuals(series, seriesIndex, brush, pen, line, fill, selection, outline, highContrast, stacked: false);
+        }
 
         void FinishRun()
         {
@@ -1048,6 +1089,13 @@ internal sealed class LineChartPresenter
                     ? MonotoneCurve.CreateSegments(run)
                     : null;
                 this.TrackRun(run, seriesIndex, zero: fill is null ? null : baseline, curve: curve);
+                if (drawing is not null)
+                {
+                    drawing.AddRun(run, scale);
+                    run.Clear();
+                    return;
+                }
+
                 AddRun(line, run, curve, baseline: null);
                 if (outline is not null)
                 {
@@ -1062,6 +1110,40 @@ internal sealed class LineChartPresenter
 
             run.Clear();
         }
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
+    private LineChartDrawing? CreateDrawing(LineChartSeries series, int index, ChartPen pen, bool filled, double baseline)
+    {
+        if (this._owner.Interpolation != LineChartInterpolation.Linear || !ChartDrawingLayer.Fits(this._plot)
+            || series.StrokeBrush is not null || series.FillBrush is not null || pen.Brush is not null
+            || pen.DashStyle != ChartDashStyle.Solid || pen.Thickness is not > 0)
+        {
+            return null;
+        }
+
+        var style = ChartPalette.Resolve(this._owner, series.Appearance);
+        if (style.HollowWidth(this._owner, false) > 0)
+        {
+            return null;
+        }
+
+        Color? area = null;
+        if (filled)
+        {
+            var slot = style.PaletteIndex ?? ChartPalette.Slot(this._owner, series.Key, index);
+            var brush = style.GetAreaBrush(this._owner, slot, series.Fill, null, series.FillColor, series.Pen, series.LineColor, 0.22)
+                        ?? new SolidColorBrush(ChartColorSet.Fade(pen.Color!.Value, 0.22));
+            var paint = (style with { FillOpacity = series.AreaOpacity ?? style.FillOpacity ?? 1 }).Paint(this._owner, brush);
+            if (paint is not { Fill: SolidColorBrush solid, Stroke: null })
+            {
+                return null;
+            }
+
+            area = ChartColorSet.Fade(solid.Color, solid.Opacity);
+        }
+
+        return new LineChartDrawing(index, pen, area, baseline);
     }
 
     private void DrawStackedSeries(
@@ -1290,15 +1372,17 @@ internal sealed class LineChartPresenter
         }
     }
 
+    private bool NeedsClip => this._hasViewport
+                              || this._owner.EffectiveXAxis?.Minimum is not null
+                              || this._owner.EffectiveXAxis?.Maximum is not null
+                              || this._owner.EffectiveYAxis?.Minimum is not null
+                              || this._owner.EffectiveYAxis?.Maximum is not null;
+
     private void AddSeriesPath(Path path, int layer, bool highContrast, int seriesIndex, bool trackHighlight = true)
     {
         path.Stretch = Stretch.None;
         path.IsHitTestVisible = false;
-        if (this._hasViewport
-            || this._owner.EffectiveXAxis?.Minimum is not null
-            || this._owner.EffectiveXAxis?.Maximum is not null
-            || this._owner.EffectiveYAxis?.Minimum is not null
-            || this._owner.EffectiveYAxis?.Maximum is not null)
+        if (this.NeedsClip)
         {
             path.Clip = new RectangleGeometry { Rect = this._plotBounds };
         }

@@ -19,6 +19,38 @@ namespace JPSoftworks.DesktopToolkit.Controls.Demo.Diagnostics;
 
 internal static partial class PackageSmokeTests
 {
+    private static async Task VerifyDenseLineAsync(Grid host)
+    {
+        if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            return;
+        }
+
+        var points = Enumerable.Range(0, 5000).Select(i => new LineChartPoint(i, i == 2500 ? null : i % 31)).ToArray();
+        var chart = new LineChart
+        {
+            Width = 480, Height = 300, AreaFillMode = ChartAreaFillMode.Zero,
+            Data = new([new("Series", points, Microsoft.UI.Colors.Blue, Microsoft.UI.Colors.LightBlue)]),
+        };
+        host.Children.Add(chart);
+        try
+        {
+            await WaitForAsync(() => Descendants(chart).OfType<CanvasControl>().Count() == 2);
+            foreach (var layer in Descendants(chart).OfType<CanvasControl>().ToArray())
+            {
+                await WaitForDrawAsync(layer);
+            }
+
+            chart.Viewport = new LineChartViewport(100, 200);
+            await WaitForAsync(() => !Descendants(chart).OfType<CanvasControl>().Any());
+            Assert(chart.Data.Series[0].Points.Count == points.Length, "Line zoom retains the full source snapshot");
+        }
+        finally
+        {
+            host.Children.Remove(chart);
+        }
+    }
+
     private static async Task VerifyDenseScatterAsync(Grid host)
     {
         if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
@@ -52,6 +84,7 @@ internal static partial class PackageSmokeTests
     {
         VerifySnapshotRejections();
         await VerifyDenseScatterAsync(host);
+        await VerifyDenseLineAsync(host);
         var emptyTemplate = (ControlTemplate)Microsoft.UI.Xaml.Markup.XamlReader.Load(
             """<ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" TargetType="Control"><Grid /></ControlTemplate>""");
         Control[] controls =
