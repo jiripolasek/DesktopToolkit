@@ -20,7 +20,6 @@ public sealed partial class MarkdownEditor
     private ImageViewport? _imageFallbackViewport;
     private bool _positioningImageFallbacks;
     private bool _imageFallbacksInvalidated;
-    private bool _focusRestoredFromImage;
     private readonly List<ContentPresenter> _imagePlaceholders = [];
     private DataTemplate? _imageLoadingTemplate;
     private DataTemplate? _imageFailedTemplate;
@@ -254,11 +253,7 @@ public sealed partial class MarkdownEditor
         if (!focusAttempted && fallback.RetryButton.FocusState != FocusState.Unfocused)
         {
             focusAttempted = true;
-            this._focusRestoredFromImage = true;
-            if (!this.FocusDocument())
-            {
-                this._focusRestoredFromImage = false;
-            }
+            this.FocusWithoutCaretReveal(FocusState.Programmatic);
         }
 
         return !this._imageFallbacksInvalidated;

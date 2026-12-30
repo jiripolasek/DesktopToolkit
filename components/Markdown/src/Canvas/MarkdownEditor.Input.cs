@@ -22,6 +22,7 @@ public sealed partial class MarkdownEditor
     private readonly Windows.UI.ViewManagement.UISettings _clickSettings = new();
     private (CanvasParagraph Part, Point Point, long Time, int Count)? _mouseClick;
     private (MarkdownCanvasDocument Document, CanvasSelection Range, bool Paragraph)? _selectionUnit;
+    private bool _suppressFocusReveal;
     private bool _resettingInput;
     private bool _compositionEnding;
     private int _inputGeneration;
@@ -45,16 +46,26 @@ public sealed partial class MarkdownEditor
         return (InputKeyboardSource.GetKeyStateForCurrentThread(key) & CoreVirtualKeyStates.Down) != 0;
     }
 
+    private void FocusWithoutCaretReveal(FocusState state)
+    {
+        this._suppressFocusReveal = true;
+        var focused = state == FocusState.Programmatic ? this.FocusDocument() : this._input.Focus(state);
+        if (!focused)
+        {
+            this._suppressFocusReveal = false;
+        }
+    }
+
     private void ConnectInput()
     {
         this.ConnectImageImport();
-        // Several queued GotFocus events can arrive during the same restoration.
-        this._input.GotFocus += (_, _) => this.OnSelectionChanged(!this._focusRestoredFromImage);
-        this._input.LosingFocus += (_, _) => this._focusRestoredFromImage = false;
+        // Several queued GotFocus events can arrive for the same focus change.
+        this._input.GotFocus += (_, _) => this.OnSelectionChanged(!this._suppressFocusReveal);
+        this._input.LosingFocus += (_, _) => this._suppressFocusReveal = false;
         // WinUI can also ask an outer scroller to reveal the hidden input after focus returns.
         this.BringIntoViewRequested += (_, args) =>
         {
-            if (this._focusRestoredFromImage && args.TargetElement == this._input)
+            if (this._suppressFocusReveal && args.TargetElement == this._input)
             {
                 args.Handled = true;
             }
@@ -994,6 +1005,12 @@ public sealed partial class MarkdownEditor
             return;
         }
 
+        if (this.TryToggleTaskMarker(box, point))
+        {
+            e.Handled = true;
+            return;
+        }
+
         this._input.Focus(FocusState.Pointer);
         if (this.IsReadOnly
             && hit.Part.IsSummary
@@ -1002,13 +1019,6 @@ public sealed partial class MarkdownEditor
         {
             var disclosure = hit.Part.Disclosure!;
             this.Session.SetDisclosure(disclosure, !disclosure.Expanded);
-            e.Handled = true;
-            return;
-        }
-
-        if (!this.IsReadOnly && hit.Part.TaskOffset >= 0 && HitMarker(box, point))
-        {
-            this.Session.ToggleTask(hit.Part);
             e.Handled = true;
             return;
         }
@@ -1055,6 +1065,34 @@ public sealed partial class MarkdownEditor
         }
 
         e.Handled = true;
+    }
+
+    internal bool TryToggleTaskMarker(MarkdownCanvasLayout.Box box, Point point)
+    {
+        if (this.IsReadOnly || box.Part.TaskOffset < 0 || !HitMarker(box, point))
+        {
+            return false;
+        }
+
+        var document = this.Session.Document;
+        this.FocusWithoutCaretReveal(FocusState.Pointer);
+        if (this.IsReadOnly || this.Session.Document != document)
+        {
+            return true;
+        }
+
+        // The edit keeps the existing selection, which can be several screens away.
+        var previous = this._suppressCaretReveal;
+        this._suppressCaretReveal = true;
+        try
+        {
+            this.Session.ToggleTask(box.Part);
+            return true;
+        }
+        finally
+        {
+            this._suppressCaretReveal = previous;
+        }
     }
 
     internal void BeginSelectionGesture(Point point, bool extend, long? mouseTime = null)

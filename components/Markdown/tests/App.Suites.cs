@@ -188,6 +188,7 @@ public partial class App
             new("viewport", app => app.WithCanvas(app.DistantSearchAndLayout), "search"),
             new("table-viewport", app => app.WithCanvas(app.DistantTableGeometry), "search"),
             new("document-outline", app => Sync(app.SnapshotExposesNavigableStructure), "viewer"),
+            new("editor-task-scroll", app => app.EditorTaskScroll(), "canvas"),
             new("viewer-tasks", app => app.ViewerShowsReadOnlyTaskStates(), "viewer"),
             new("viewer-links", app => app.ViewerRendersNativeTextAndLinks(), "viewer"),
             new("viewer-blocks", app => app.ViewerRendersQuotesAlertsAndDivs(), "viewer"),
