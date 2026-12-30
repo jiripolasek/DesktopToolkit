@@ -49,6 +49,39 @@ internal static partial class PackageSmokeTests
         }
     }
 
+    private static async Task VerifyDenseBarsAsync(Grid host)
+    {
+        if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            return;
+        }
+
+        var categories = Enumerable.Range(0, 80).Select(i => $"Category {i}").ToArray();
+        var values = categories.Select((_, i) => (double?)(i % 2 == 0 ? -1 : 2)).ToArray();
+        var chart = new BarChart { Width = 600, Height = 400, Data = new(categories, [new("Series", values)]) };
+        host.Children.Add(chart);
+        try
+        {
+            await WaitForAsync(() => chart.IsLoaded && chart.ActualWidth > 0);
+            chart.UpdateLayout();
+            var plot = Descendants(chart).OfType<Canvas>().Single(item => item.Name == "PART_Plot");
+            var layers = plot.Children.OfType<Grid>()
+                .Select(child => Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementChildVisual(child))
+                .OfType<Microsoft.UI.Composition.ShapeVisual>();
+            Assert(layers.Sum(layer => layer.Shapes.Count) == values.Length, "Signed bars render on both sides of the baseline");
+            Assert(plot.Children.OfType<Border>().Count(bar => AutomationProperties.GetName(bar).Length > 0) == values.Length,
+                "Composition bars keep their automation names");
+            var brush = new SolidColorBrush(Microsoft.UI.Colors.Orange);
+            chart.Data = new(categories, [new("Series", values, brush)]);
+            Assert(plot.Children.OfType<Border>().Count(bar => bar.Background == brush) == values.Length,
+                "Native bar brushes retain the original brush object");
+        }
+        finally
+        {
+            host.Children.Remove(chart);
+        }
+    }
+
     private static async Task VerifyDenseSankeyAsync(Grid host)
     {
         if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
@@ -176,6 +209,7 @@ internal static partial class PackageSmokeTests
         await VerifyDenseLineAsync(host);
         await VerifyDenseSunburstAsync(host);
         await VerifyDenseSankeyAsync(host);
+        await VerifyDenseBarsAsync(host);
         var treemap = new TreemapChart();
         await VerifyTileLayerAsync(host, treemap, value => treemap.Data = value);
         var icicle = new IcicleChart();

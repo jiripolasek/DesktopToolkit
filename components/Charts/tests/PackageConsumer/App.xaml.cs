@@ -33,6 +33,7 @@ public sealed partial class App : Application
                 await page.AppendBeforeLoadAsync();
                 window.Content = page;
                 await page.VerifyAsync();
+                await ChartPage.VerifyRenderingAsync(window);
                 window.Content = null;
                 await Task.Delay(50);
             }

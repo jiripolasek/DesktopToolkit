@@ -24,6 +24,7 @@ internal sealed class BarChartPresenter
     private readonly ChartPixelSnap _pixels;
     private readonly Canvas _selection = new() { IsHitTestVisible = false };
     private readonly List<BarMark> _marks = [];
+    private readonly Dictionary<(int Series, int Side), ChartShapeLayer> _layers = [];
     private readonly AccessibilitySettings _accessibility = new();
     private readonly UISettings _uiSettings = new();
     private int _highlightedLegendSeries = -1;
@@ -77,6 +78,7 @@ internal sealed class BarChartPresenter
         var data = this._owner.EffectiveData;
         if (data is null || data.Categories.Count == 0 || data.Series.Count == 0)
         {
+            this._layers.Clear();
             this.RebuildLegend(null, []);
             this.ClearInspection();
             return;
@@ -137,19 +139,18 @@ internal sealed class BarChartPresenter
                         : ChartInspectorPresenter.FormatValue(value, valueAxis?.TickLabelFormat ?? this._owner.ValueFormat, "G4")),
                     valueAxis))
                 .ToArray();
-        var categoryLabels = !showLabels || categoryAxis?.ShowLabels == false
-            ? []
-            : data.Categories.Select(label => this.MeasureLabel(label, categoryAxis)).ToArray();
+        var categories = showLabels && categoryAxis?.ShowLabels != false ? data.Categories : null;
+        var categorySize = categories is null ? default : this.MeasureCategories(categories);
         var tickHeight = tickLabels.Select(label => label.DesiredSize.Height).DefaultIfEmpty().Max();
-        var textHeight = Math.Max(tickHeight, categoryLabels.Select(label => label.DesiredSize.Height).DefaultIfEmpty().Max());
+        var textHeight = Math.Max(tickHeight, categorySize.Height);
         var tickWidth = Math.Min(tickLabels.Select(label => label.DesiredSize.Width).DefaultIfEmpty().Max(), width * 0.24);
-        var categoryWidth = Math.Min(categoryLabels.Select(label => label.DesiredSize.Width).DefaultIfEmpty().Max(), width * 0.32);
-        var fullPlot = tickLabels.Length == 0 && categoryLabels.Length == 0 && !showBaseline && !showGrid;
+        var categoryWidth = Math.Min(categorySize.Width, width * 0.32);
+        var fullPlot = tickLabels.Length == 0 && categories is null && !showBaseline && !showGrid;
         var left = (horizontal ? Math.Max(categoryWidth, tickWidth / 2) : tickWidth)
-                   + (tickLabels.Length > 0 || (horizontal && categoryLabels.Length > 0) ? 8 : 2);
+                   + (tickLabels.Length > 0 || (horizontal && categories is not null) ? 8 : 2);
         var right = width - (horizontal ? tickWidth / 2 + 2 : 4);
         var top = horizontal ? 4 : (tickLabels.Length > 0 ? textHeight / 2 : 0) + 2;
-        var hasBottomLabels = horizontal ? tickLabels.Length > 0 : categoryLabels.Length > 0;
+        var hasBottomLabels = horizontal ? tickLabels.Length > 0 : categories is not null;
         var bottom = height - (hasBottomLabels ? textHeight + 8 : (horizontal ? 0 : tickHeight / 2) + 2);
         if (right - left < 1 || bottom - top < 1)
         {
@@ -162,9 +163,9 @@ internal sealed class BarChartPresenter
             horizontal, bounds, data.Categories.Count, Math.Max(1, visible.Length), mode, this._owner.BarSpacing);
         ChartReferenceBand.Draw(this._plot, this._owner, bounds, scale, valueAxis, horizontal, highContrast);
         this.DrawValueAxis(layout, scale, tickLabels, tickWidth, textHeight, showGrid, showBaseline);
-        if (categoryLabels.Length > 0)
+        if (categories is not null)
         {
-            this.DrawCategoryLabels(layout, categoryLabels, categoryWidth, textHeight);
+            this.DrawCategoryLabels(layout, categories, categoryAxis, categorySize.Width, categoryWidth, textHeight);
         }
 
         this.DrawBars(data, segments.Items, layout, scale, brushes, highContrast, showBaseline, previous);
@@ -467,28 +468,48 @@ internal sealed class BarChartPresenter
         }
     }
 
-    private void DrawCategoryLabels(PlotLayout layout, TextBlock[] labels, double horizontalWidth, double textHeight)
+    private Size MeasureCategories(IReadOnlyList<string> categories)
+    {
+        // Most labels in dense plots are skipped by the stride calculation.
+        var probe = this.OpenLabel(string.Empty);
+        var available = new Size(double.PositiveInfinity, double.PositiveInfinity);
+        var maximum = new Size();
+        foreach (var category in categories)
+        {
+            probe.Text = category;
+            probe.Measure(available);
+            maximum.Width = Math.Max(maximum.Width, probe.DesiredSize.Width);
+            maximum.Height = Math.Max(maximum.Height, probe.DesiredSize.Height);
+        }
+
+        return maximum;
+    }
+
+    private void DrawCategoryLabels(
+        PlotLayout layout, IReadOnlyList<string> labels, ChartAxisOptions? options, double widest, double horizontalWidth, double textHeight)
     {
         var bounds = layout.Bounds;
         var slot = layout.CategoryPitch;
-        var labelSize = layout.Horizontal ? textHeight : Math.Min(bounds.Width, labels.Max(label => label.DesiredSize.Width));
+        var labelSize = layout.Horizontal ? textHeight : Math.Min(bounds.Width, widest);
         var stride = Math.Max(1, (int)Math.Ceiling((labelSize + 4) / slot));
-        for (var category = 0; category < labels.Length; category += stride)
+        for (var category = 0; category < labels.Count; category += stride)
         {
             var center = layout.CategoryCenter(category);
+            var label = this.MeasureLabel(labels[category], options);
             if (layout.Horizontal)
             {
-                this.PlaceLabel(labels[category], 0, bounds.Top + center - textHeight / 2, horizontalWidth, TextAlignment.Right);
+                this.PlaceLabel(label, 0, bounds.Top + center - textHeight / 2, horizontalWidth, TextAlignment.Right);
             }
             else
             {
                 var width = Math.Min(bounds.Width, slot * stride - 4);
                 var x = Math.Clamp(bounds.Left + center - width / 2, bounds.Left, bounds.Right - width);
-                this.PlaceLabel(labels[category], x, bounds.Bottom + 5, width, TextAlignment.Center);
+                this.PlaceLabel(label, x, bounds.Bottom + 5, width, TextAlignment.Center);
             }
         }
     }
 
+    [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
     private void DrawBars(
         BarChartData data,
         IReadOnlyList<BarChartSegment> segments,
@@ -515,6 +536,17 @@ internal sealed class BarChartPresenter
 
         double? baseline = showBaseline ? ValuePosition(0) : null;
         var outerOnly = stacked && this._owner.SegmentRounding != BarChartSegmentRounding.AllCorners;
+        var compose = segments.Count >= 64 && visible.Length <= 8 && !highContrast && (!stacked || cornerRadius == 0)
+                      && this._owner.DataLabel is null && ChartPalette.GetAppearanceSelector(this._owner) is null
+                      && ChartPalette.GetAppearance(this._owner) is null && ChartPalette.GetOutline(this._owner, false).Brush is null
+                      && ChartPalette.GetHollowWidth(this._owner, false) == 0
+                      && data.Series.All(series => series is { Stroke: null, Brush: null, ItemStyles: null, Appearance: null })
+                      && brushes.All(brush => brush is SolidColorBrush);
+        if (compose != (this._layers.Count > 0))
+        {
+            previous.Clear();
+        }
+
         var stackExtents = halfGap > 0 || (outerOnly && cornerRadius > 0)
             ? GetStackExtents(segments, layout.CategoryCount, ValuePosition)
             : null;
@@ -572,8 +604,6 @@ internal sealed class BarChartPresenter
                                 ChartPalette.GetEffectiveColors(this._owner), ChartPalette.Slot(this._owner, series.Key, segment.Series),
                                 this._owner.ActualTheme, layout.Horizontal)
                             : brushes[segment.Series]);
-            this.UpdateBarBrushes(bar, brush, highContrast, segment.Series, style, series.Stroke);
-            bar.Opacity = ChartSelection.Opacity(this._owner, segment.Series, this._highlightedLegendSeries);
             var radius = stacked ? Math.Min(cornerRadius, Math.Min(length, thickness) / 2) : 2;
             var startRadius = start != baseline && (!outerOnly || startsStack) ? radius : 0;
             var endRadius = end != baseline && (!outerOnly || endsStack) ? radius : 0;
@@ -583,12 +613,26 @@ internal sealed class BarChartPresenter
 
             bar.Width = layout.Horizontal ? length : thickness;
             bar.Height = layout.Horizontal ? thickness : length;
-            ChartBorder.ApplyPen(bar, highContrast ? null : style.OutlinePen);
-            ChartBorder.Layout(bar, bar.Width, bar.Height);
-            var interior = bar.Background;
-            ChartBorder.ApplyOpacity(bar, highContrast ? null : style.FillOpacity);
             var x = layout.Horizontal ? start : layout.Bounds.Left + offset;
             var y = layout.Horizontal ? layout.Bounds.Top + offset : start;
+            var bounds = new Rect(x, y, bar.Width, bar.Height);
+            Brush? interior;
+            if (compose)
+            {
+                // Keep the named border at the original bounds for automation and selection.
+                interior = brush;
+                this.DrawShape(segment.Series, bounds, layout.Horizontal, startRadius, endRadius, (SolidColorBrush)brush);
+            }
+            else
+            {
+                this.UpdateBarBrushes(bar, brush, highContrast, segment.Series, style, series.Stroke);
+                bar.Opacity = ChartSelection.Opacity(this._owner, segment.Series, this._highlightedLegendSeries);
+                ChartBorder.ApplyPen(bar, highContrast ? null : style.OutlinePen);
+                ChartBorder.Layout(bar, bar.Width, bar.Height);
+                interior = bar.Background;
+                ChartBorder.ApplyOpacity(bar, highContrast ? null : style.FillOpacity);
+            }
+
             Canvas.SetLeft(bar, x);
             Canvas.SetTop(bar, y);
             var valueText = this.FormatValue(segment.Value);
@@ -620,11 +664,66 @@ internal sealed class BarChartPresenter
                     description));
         }
 
+        foreach (var (key, layer) in this._layers)
+        {
+            if (layer.Host.Parent is null)
+            {
+                this._layers.Remove(key);
+            }
+            else
+            {
+                layer.FinishRectangles();
+                layer.Host.Opacity = ChartSelection.Opacity(this._owner, key.Series, this._highlightedLegendSeries);
+                if (key.Side != 0 && baseline is double zero)
+                {
+                    var clip = new Rect(0, 0, this._plot.ActualWidth, this._plot.ActualHeight);
+                    var start = key.Side > 0 ? zero : 0;
+                    var end = key.Side < 0 ? zero : layout.Horizontal ? clip.Right : clip.Bottom;
+                    layer.Host.Clip = new RectangleGeometry
+                    {
+                        Rect = layout.Horizontal ? new Rect(start, 0, end - start, clip.Height) : new Rect(0, start, clip.Width, end - start),
+                    };
+                }
+            }
+        }
+
         double ValuePosition(double value)
         {
             var position = layout.ValuePosition(scale.Normalize(value));
             return stacked && pixelScale > 0 ? ChartPixelSnap.Round(position, pixelScale) : position;
         }
+    }
+
+    private void DrawShape(int series, Rect bounds, bool horizontal, double startRadius, double endRadius, SolidColorBrush brush)
+    {
+        // Extend rounded rectangles past the baseline and clip once for each side.
+        var side = startRadius == endRadius ? 0 : startRadius == 0 ? 1 : -1;
+        var key = (series, side);
+        if (!this._layers.TryGetValue(key, out var layer))
+        {
+            layer = new ChartShapeLayer(this._plot);
+            this._layers.Add(key, layer);
+        }
+        else if (layer.Host.Parent is null)
+        {
+            layer.Attach(this._plot);
+        }
+
+        var radius = Math.Min(Math.Max(startRadius, endRadius), (horizontal ? bounds.Height : bounds.Width) / 2);
+        if (side != 0)
+        {
+            var origin = side > 0 ? radius : 0;
+            if (horizontal)
+            {
+                bounds = new Rect(bounds.Left - origin, bounds.Top, bounds.Width + radius, bounds.Height);
+            }
+            else
+            {
+                bounds = new Rect(bounds.Left, bounds.Top - origin, bounds.Width, bounds.Height + radius);
+            }
+        }
+
+        layer.Rectangle(bounds, radius, ChartColorSet.Fade(brush.Color, brush.Opacity));
     }
 
     private static (double Start, double End)[] GetStackExtents(
@@ -684,6 +783,16 @@ internal sealed class BarChartPresenter
     private void HighlightLegendSeries(int index)
     {
         this._highlightedLegendSeries = index;
+        if (this._layers.Count > 0)
+        {
+            foreach (var (key, layer) in this._layers)
+            {
+                layer.Host.Opacity = ChartSelection.Opacity(this._owner, key.Series, index);
+            }
+
+            return;
+        }
+
         foreach (var mark in this._marks)
         {
             mark.Visual.Opacity = ChartSelection.Opacity(this._owner, mark.Series, index);

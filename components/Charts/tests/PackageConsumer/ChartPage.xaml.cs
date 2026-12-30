@@ -655,6 +655,69 @@ public sealed partial class ChartPage : Page
         }
     }
 
+    internal static async Task VerifyRenderingAsync(Window window)
+    {
+        if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            return;
+        }
+
+        var indices = Enumerable.Range(0, 96).ToArray();
+        var tree = new HierarchyChartData(new HierarchyChartNode("root", "Root",
+            indices.Select(i => new HierarchyChartNode($"node{i}", $"Tile {i}", 1)).ToArray()));
+        await CheckShapesAsync(new TreemapChart { Data = tree });
+        await CheckShapesAsync(new IcicleChart { Data = tree });
+        await CheckShapesAsync(new BarChart
+        {
+            Data = new(indices.Select(i => $"C{i}").ToArray(), [new("Values", indices.Select(i => (double?)(i + 1)).ToArray())]),
+        });
+        await CheckShapesAsync(new SankeyChart
+        {
+            Data = new([new("a", "Source"), .. indices.Select(i => new SankeyChartNode($"b{i}", $"Target {i}"))],
+                indices.Select(i => new SankeyChartLink("a", $"b{i}", 1)).ToArray()),
+        });
+
+        await CheckDrawAsync(new SunburstChart { Data = tree });
+        await CheckDrawAsync(new ScatterChart
+        {
+            Data = new([new("Samples", Enumerable.Range(0, 512).Select(i => new ScatterChartPoint(i, i % 17)).ToArray())]),
+        });
+        await CheckDrawAsync(new LineChart
+        {
+            Data = new([new("Trend", Enumerable.Range(0, 4096).Select(i => new LineChartPoint(i, Math.Sin(i))).ToArray())]),
+        });
+
+        async Task CheckShapesAsync(Control chart)
+        {
+            window.Content = chart;
+            await WaitForAsync(() => FindDescendant<Grid>(chart, HasShapes) is not null);
+        }
+
+        async Task CheckDrawAsync(Control chart)
+        {
+            window.Content = chart;
+            await WaitForAsync(() => FindDescendant<CanvasControl>(chart) is not null);
+            var canvas = FindDescendant<CanvasControl>(chart)!;
+            var drawn = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            void OnDraw(CanvasControl sender, CanvasDrawEventArgs args) => drawn.TrySetResult();
+            canvas.Draw += OnDraw;
+            try
+            {
+                canvas.Invalidate();
+                await drawn.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            }
+            finally
+            {
+                canvas.Draw -= OnDraw;
+            }
+        }
+    }
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(Microsoft.UI.Composition.ShapeVisual))]
+    private static bool HasShapes(Grid grid) =>
+        Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementChildVisual(grid)
+            is Microsoft.UI.Composition.ShapeVisual { Shapes.Count: > 0 };
+
     private async Task VerifyInteractionContractsAsync()
     {
         await WaitForAsync(() => FindDescendant<TextBlock>(Doughnut, label => label.Text == "Capacity") is not null);
