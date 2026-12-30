@@ -131,7 +131,7 @@ internal sealed class HierarchyChartPresenter
         var labelHeight = (labels?.Size(this._owner) ?? this._owner.FontSize) * 1.5;
         this._tiles = this._layout(root, bounds, labelHeight);
         ChartShapeLayer? layer = null;
-        var useShapes = this._treemap is { Layout: null } && !highContrast && this._tiles.Count >= 64;
+        var useShapes = this._treemap?.Layout is null && !highContrast && this._tiles.Count >= 64;
         foreach (var tile in this._tiles)
         {
             var style = highContrast ? ChartAppearance.Empty : ChartPalette.Resolve(this._owner, data!.GetAppearance(tile.Node));
