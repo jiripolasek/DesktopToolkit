@@ -391,6 +391,54 @@ internal static partial class PackageSmokeTests
         }
     }
 
+    private static async Task VerifyScatterEdgesAsync(ScatterChart chart)
+    {
+        ScatterChartPoint[] edges = [new(0, 0), new(100, 100), new(25, 50), new(75, 50), new(50, 25), new(50, 75)];
+        chart.MarkerSize = 20;
+        chart.Data = new([new("Win2D", [.. edges, .. Enumerable.Repeat(edges[0], 250)]), new("XAML", edges)]);
+        await WaitForAsync(() => Descendants(chart).OfType<CanvasControl>().Any());
+        var surface = Descendants(chart).OfType<CanvasControl>().Single();
+        await WaitForDrawAsync(surface);
+        var plot = Descendants(chart).OfType<Canvas>().Single(item => item.Name == "PART_Plot");
+        var host = (Grid)surface.Parent;
+        Rect Clip() => ((RectangleGeometry)host.Clip).Rect;
+        Microsoft.UI.Xaml.Shapes.Path MarkerPath() => plot.Children.OfType<Microsoft.UI.Xaml.Shapes.Path>().Single();
+        EllipseGeometry[] Markers() => ((GeometryGroup)MarkerPath().Data).Children.OfType<EllipseGeometry>().ToArray();
+
+        var bounds = Clip();
+        var markers = Markers();
+        Assert(markers.Length == edges.Length && markers.All(mark =>
+                mark.Center.X - mark.RadiusX >= bounds.Left - 0.01 && mark.Center.X + mark.RadiusX <= bounds.Right + 0.01
+                && mark.Center.Y - mark.RadiusY >= bounds.Top - 0.01 && mark.Center.Y + mark.RadiusY <= bounds.Bottom + 0.01),
+            "Automatic scatter bounds leave room for the full markers at both extremes");
+        await VerifyRetainedDrawAsync(chart, () =>
+        {
+            chart.XAxis = new ChartAxisOptions(minimum: 0);
+            chart.YAxis = new ChartAxisOptions { BoundsMode = ChartAxisBoundsMode.Exact };
+        });
+        bounds = Clip();
+        markers = Markers();
+        Assert(Near(markers[0].Center.X, bounds.Left) && markers[1].Center.X + markers[1].RadiusX <= bounds.Right + 0.01
+               && Near(markers[0].Center.Y, bounds.Bottom) && Near(markers[1].Center.Y, bounds.Top),
+            "Only the automatic end of a partially configured scatter axis is padded");
+
+        // Each side cuts through a marker whose center is just outside the viewport.
+        await VerifyRetainedDrawAsync(chart, () => chart.Viewport = new ScatterChartViewport(25.1, 74.9, 25.1, 74.9));
+        bounds = Clip();
+        markers = Markers();
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var presenter = typeof(ScatterChart).GetField("_presenter", flags)!.GetValue(chart)!;
+        var layer = ((System.Collections.IList)presenter.GetType().GetField("_layers", flags)!.GetValue(presenter)!)[0]!;
+        var centers = (List<System.Numerics.Vector2>)layer.GetType().GetProperty("Centers", flags)!.GetValue(layer)!;
+        Assert(MarkerPath().Clip is RectangleGeometry clip && clip.Rect == bounds && markers.Length == 4 && centers.Count == 4
+               && markers[0].Center.X < bounds.Left && markers[1].Center.X > bounds.Right
+               && markers[2].Center.Y > bounds.Bottom && markers[3].Center.Y < bounds.Top
+               && markers.Zip(centers).All(pair => Near(pair.First.Center.X, pair.Second.X) && Near(pair.First.Center.Y, pair.Second.Y)),
+            "XAML and Win2D clip the same four partial markers at the settled plot edges");
+        Assert(presenter.GetType().GetField("_points", flags)!.GetValue(presenter) is System.Collections.IList { Count: 0 },
+            "Partial markers outside the viewport are not inspection targets");
+    }
+
     private static async Task VerifyDenseScatterAsync(Grid host)
     {
         if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
@@ -399,13 +447,18 @@ internal static partial class PackageSmokeTests
         }
 
         var points = Enumerable.Range(0, 512).Select(i => new ScatterChartPoint(i, i % 17)).ToArray();
-        var chart = new ScatterChart { Width = 480, Height = 300, Data = new([new("Series", points)]) };
+        var chart = new ScatterChart { Width = 480, Height = 300 };
         host.Children.Add(chart);
         try
         {
-            await WaitForAsync(() => Descendants(chart).OfType<CanvasControl>().Any());
-            await WaitForDrawAsync(Descendants(chart).OfType<CanvasControl>().Single());
-            await VerifyRetainedDrawAsync(chart, () => chart.Viewport = new ScatterChartViewport(100, 400, 0, 17));
+            await VerifyScatterEdgesAsync(chart);
+            await VerifyRetainedDrawAsync(chart, () =>
+            {
+                chart.ClearValue(ScatterChart.MarkerSizeProperty);
+                chart.XAxis = chart.YAxis = null;
+                chart.Data = new([new("Series", points)]);
+                chart.Viewport = new ScatterChartViewport(100, 400, 0, 17);
+            });
             await VerifyRetainedDrawAsync(chart, () => chart.Width = 520);
             chart.Data = new([new("A", points), new("Small", points[100..120]), new("B", points)]);
             await WaitForAsync(() => Descendants(chart).OfType<CanvasControl>().Count() == 2);
@@ -460,8 +513,16 @@ internal static partial class PackageSmokeTests
         var visual = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(surface);
         async Task<System.Numerics.Matrix4x4> VerifyTranslationAsync(double x, double y)
         {
+            var host = (Grid)surface.Parent;
+            var clip = ((RectangleGeometry)host.Clip).Rect;
             var transform = System.Numerics.Matrix4x4.Identity;
-            void Observe(CanvasControl sender, CanvasDrawEventArgs args) => transform = visual.TransformMatrix;
+            Rect? movingClip = null;
+            void Observe(CanvasControl sender, CanvasDrawEventArgs args)
+            {
+                transform = visual.TransformMatrix;
+                movingClip = (host.Clip as RectangleGeometry)?.Rect;
+            }
+
             surface.Draw += Observe;
             try
             {
@@ -472,6 +533,7 @@ internal static partial class PackageSmokeTests
                 surface.Draw -= Observe;
             }
 
+            Assert(movingClip == clip, "Panning keeps the settled marker clip");
             Assert(transform.M41 != 0 && (transform.M42 == 0) == (y == 0)
                    && transform == System.Numerics.Matrix4x4.CreateTranslation(transform.M41, transform.M42, 0),
                 "An oversized pan surface moves without scaling markers");

@@ -68,6 +68,10 @@ internal sealed partial class ScatterChartPresenter
     {
         ChartSelection.UpdateMarkers(
             this._owner, this._plot, ref this._pointSelection, this._accessibility.HighContrast, this.SelectedMarkers);
+        if (this._pointSelection is { } outline && this._layout is { } layout)
+        {
+            outline.Clip = new RectangleGeometry { Rect = layout.Bounds };
+        }
     }
 
     private IEnumerable<(Point Center, double Radius, ChartMarkerShape? Shape)> SelectedMarkers(ChartSelectionModel model)
@@ -102,7 +106,7 @@ internal sealed partial class ScatterChartPresenter
         {
             if (owner._plot.IsLoaded)
             {
-                owner.Render(keepDrag: true);
+                owner.Render(keepDrag: true, settling: true);
             }
         });
         this._settle.Stop();
@@ -189,7 +193,7 @@ internal sealed partial class ScatterChartPresenter
             bounds, reuse, retain);
     }
 
-    internal void Render(bool keepDrag, bool navigate = false)
+    internal void Render(bool keepDrag, bool navigate = false, bool settling = false)
     {
         this._settle?.Stop();
         if (!keepDrag)
@@ -265,7 +269,7 @@ internal sealed partial class ScatterChartPresenter
         var width = this._plot.ActualWidth;
         var height = this._plot.ActualHeight;
         var moving = navigate && ReferenceEquals(data, this._extentData);
-        this.Extent = moving && previousExtent.HasValue ? previousExtent : this._owner.GetScales(data, width, height);
+        this.Extent = (moving || settling) && previousExtent.HasValue ? previousExtent : this._owner.GetScales(data, width, height);
         var mode = this.GetCacheMode(data, navigate);
         this._extentData = data;
         if (this.Extent is not { } scales || width < 20 || height < 20)
@@ -285,15 +289,15 @@ internal sealed partial class ScatterChartPresenter
         }
 
         // Changing tick widths during a pan would scale the markers and move their hit targets.
-        var pan = moving && previousLayout is { } prior && ScatterChartDrawing.SameZoom(prior, xScale, yScale)
-                  && this._layers.Count > 0 && data.Series.Any(s => ScatterChartDrawing.CanNavigate(mode, s.Points.Count));
+        var translate = moving && previousLayout is { } prior && ScatterChartDrawing.SameZoom(prior, xScale, yScale);
+        var pan = translate && this._layers.Count > 0 && data.Series.Any(s => ScatterChartDrawing.CanNavigate(mode, s.Points.Count));
 
         // Keep the settled axes ready for the first pan when the overlay can also be reused.
         var retain = !highContrast && data.Series.Count == 1 && this._owner.EffectiveMilestones is null
                      && ScatterChartDrawing.CanNavigate(mode, data.Series[0].Points.Count)
                      && xOptions is null or { ReferenceBands.Count: 0, ReferenceLines.Count: 0, TickFormatter: null }
                      && yOptions is null or { ReferenceBands.Count: 0, ReferenceLines.Count: 0, TickFormatter: null };
-        if (this.DrawAxes(xScale, yScale, xOptions, yOptions, highContrast, pan ? previousLayout?.Bounds : null,
+        if (this.DrawAxes(xScale, yScale, xOptions, yOptions, highContrast, translate || settling ? previousLayout?.Bounds : null,
                 retain: retain) is not { } layout)
         {
             this.ClearInspection();
@@ -324,18 +328,31 @@ internal sealed partial class ScatterChartPresenter
             }
 
             var rings = selection is null ? null : new GeometryGroup { FillRule = FillRule.Nonzero };
+            var outline = ChartPalette.GetOutlineThickness(this._owner);
             for (var sourceIndex = 0; sourceIndex < series.Points.Count; sourceIndex++)
             {
                 var point = series.Points[sourceIndex];
-                if (series.IsMissing(sourceIndex) || !xScale.Contains(point.X) || !yScale.Contains(point.Y))
+                if (series.IsMissing(sourceIndex))
                 {
                     continue;
                 }
 
                 var center = new Point(layout.MapX(point.X), layout.MapY(point.Y));
+                var inside = xScale.Contains(point.X) && yScale.Contains(point.Y);
                 var rule = selector?.Invoke(new ChartContextValue(series.Name, point.Y, point, index, X: point.X));
                 var local = ChartAppearance.Resolve(ChartAppearance.ForMarkers(rule), ChartAppearance.ForMarkers(point.Appearance));
                 var appearance = ChartAppearance.Resolve(style, local);
+                var radius = appearance.MarkerSize / 2 ?? this._radius;
+                if (!inside)
+                {
+                    var reach = radius + (appearance.OutlineWidth ?? outline) / 2;
+                    if (center.X < layout.Bounds.Left - reach || center.X > layout.Bounds.Right + reach
+                        || center.Y < layout.Bounds.Top - reach || center.Y > layout.Bounds.Bottom + reach)
+                    {
+                        continue;
+                    }
+                }
+
                 var pointFill = highContrast ? null : series.PointFills?[sourceIndex];
                 if (groups.Count == 0 || groups[^1].Style != appearance || groups[^1].Override != pointFill)
                 {
@@ -350,13 +367,17 @@ internal sealed partial class ScatterChartPresenter
                 }
 
                 var group = groups[^1];
-                var radius = appearance.MarkerSize / 2 ?? this._radius;
                 if (appearance.Marker?.IsVisible != false)
                 {
                     group.Geometry.Children.Add(ChartMark.Geometry(center, radius, appearance.MarkerShape));
                 }
 
                 rings?.Children.Add(ChartMark.Geometry(center, radius + (appearance.OutlineWidth ?? 1) / 2 + 1.5, appearance.MarkerShape));
+                if (!inside)
+                {
+                    continue;
+                }
+
                 this._points.Add(
                     new PlottedPoint(
                         center, point, series.Name, index, this._points.Count, sourceIndex, group.Brush, radius, appearance.MarkerShape));
@@ -385,6 +406,7 @@ internal sealed partial class ScatterChartPresenter
                 var path = new Path
                 {
                     Data = group.Geometry,
+                    Clip = new RectangleGeometry { Rect = layout.Bounds },
                     Fill = group.Brush,
                     Stretch = Stretch.None,
                     IsHitTestVisible = false,
@@ -392,6 +414,7 @@ internal sealed partial class ScatterChartPresenter
                 };
                 if (!highContrast && appearance.PaintPath(this._owner, path, group.Brush, series.StrokeBrush) is { } interior)
                 {
+                    interior.Clip = new RectangleGeometry { Rect = layout.Bounds };
                     this._plot.Children.Add(interior);
                     this._cartesian.TrackSeriesVisual(interior, index);
                 }
@@ -403,6 +426,7 @@ internal sealed partial class ScatterChartPresenter
             if (rings is not null)
             {
                 var halo = new Path { Data = rings, Stretch = Stretch.None, IsHitTestVisible = false };
+                halo.Clip = new RectangleGeometry { Rect = layout.Bounds };
                 ChartSelection.ApplyStroke(this._owner, halo, selection!, 1.5, highContrast);
                 this._plot.Children.Add(halo);
             }
@@ -516,17 +540,23 @@ internal sealed partial class ScatterChartPresenter
             var current = this._layout!.Value;
             var centers = includeCenters ? layer.Centers : null;
             centers?.Clear();
+            var visible = new ScatterMarkerRange(current, includeCenters ? (float)radius : 0);
             var points = series.PointSpan;
             for (var i = 0; i < points.Length; i++)
             {
                 ref readonly var point = ref points[i];
-                if (series.IsMissing(i) || !current.X.Contains(point.X) || !current.Y.Contains(point.Y))
+                if (!visible.Contains(point) || series.IsMissing(i))
                 {
                     continue;
                 }
 
                 var center = new Point(current.MapX(point.X), current.MapY(point.Y));
                 centers?.Add(new Vector2((float)center.X, (float)center.Y));
+                if (includeCenters && (!current.X.Contains(point.X) || !current.Y.Contains(point.Y)))
+                {
+                    continue;
+                }
+
                 this._points.Add(new PlottedPoint(center, point, series.Name, index, this._points.Count, i, brush, radius, style.MarkerShape));
             }
         }
@@ -590,7 +620,8 @@ internal sealed partial class ScatterChartPresenter
 
     private int HitTest(Point pointer)
     {
-        if (this._pointer is not null && this._rectangle.Parent is not null)
+        if (this._layout is not { } layout || !layout.Bounds.Contains(pointer)
+            || (this._pointer is not null && this._rectangle.Parent is not null))
         {
             return -1;
         }
@@ -667,12 +698,17 @@ internal sealed partial class ScatterChartPresenter
         var point = this.InspectionPoints[index];
         var center = point.Center;
         var radius = point.Radius + 3;
+        var bounds = this._layout!.Value.Bounds;
         Position(this._selectionOuter);
         Position(this._selectionInner);
 
         void Position(Ellipse ellipse)
         {
             ellipse.Width = ellipse.Height = 2 * radius;
+            ellipse.Clip = new RectangleGeometry
+            {
+                Rect = new Rect(bounds.Left - center.X + radius, bounds.Top - center.Y + radius, bounds.Width, bounds.Height),
+            };
             Canvas.SetLeft(ellipse, center.X - radius);
             Canvas.SetTop(ellipse, center.Y - radius);
         }

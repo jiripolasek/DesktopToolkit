@@ -150,6 +150,30 @@ internal sealed class ChartScale
             options.Maximum is null && options.BoundsMode != ChartAxisBoundsMode.Exact);
     }
 
+    internal static ChartScale ForScatter(double minimum, double maximum, int intervals, ChartAxisOptions? options,
+        double radius, double length)
+    {
+        var scale = ForAxis(minimum, maximum, intervals, options);
+        var padMinimum = options?.Minimum is null && scale.Normalize(minimum) * length < radius;
+        var padMaximum = options?.Maximum is null && (1 - scale.Normalize(maximum)) * length < radius;
+        if (options?.BoundsMode == ChartAxisBoundsMode.Exact || length <= 0 || (!padMinimum && !padMaximum))
+        {
+            return scale;
+        }
+
+        // Retain the rounded ticks and expand only automatic ends that lack marker clearance.
+        var fraction = radius / Math.Max(radius, length - 2 * radius);
+        var span = scale.Maximum - scale.Minimum;
+        var margin = double.IsFinite(span) ? span * fraction : scale.Maximum * fraction - scale.Minimum * fraction;
+        var lower = options?.Minimum is null
+            ? Math.Min(scale.Minimum, Math.Min(minimum - margin, Math.BitDecrement(minimum)))
+            : scale.Minimum;
+        var upper = options?.Maximum is null
+            ? Math.Max(scale.Maximum, Math.Max(maximum + margin, Math.BitIncrement(maximum)))
+            : scale.Maximum;
+        return new ChartScale(Math.Max(-double.MaxValue, lower), Math.Min(double.MaxValue, upper), scale._ticks);
+    }
+
     public static ChartScale ForTime(double duration, int intervals)
     {
         return ForTime(0, duration, intervals);

@@ -192,7 +192,7 @@ internal sealed partial class ScatterPanMask(int width, int height, Vector2 orig
             {
                 if (this._preview is null)
                 {
-                    this.Rasterize(pixels, view, series, radius, left, right, bottom, top);
+                    this.Rasterize(pixels, view, series, radius);
                 }
 
                 target.SetPixelBytes(pixels.AsBuffer(0, this.Width * this.Height));
@@ -229,12 +229,13 @@ internal sealed partial class ScatterPanMask(int width, int height, Vector2 orig
             }
         }
 
+        var visible = new ScatterMarkerRange(view, radius);
         using var buffer = target?.CreateDrawingSession();
         if (buffer is null)
         {
             // The worker prepares managed pixels and the first refill without touching Win2D.
             this._preview = new byte[this.Width * this.Height];
-            this.Rasterize(this._preview, view, series, radius, left, right, bottom, top);
+            this.Rasterize(this._preview, view, series, radius);
             if (RuntimeFeature.IsDynamicCodeCompiled)
             {
                 RuntimeHelpers.PrepareDelegate((Action<Rect, Vector2>)DrawTile);
@@ -290,10 +291,10 @@ internal sealed partial class ScatterPanMask(int width, int height, Vector2 orig
             buffer.Antialiasing = CanvasAntialiasing.Antialiased;
             using var batch = this._stamp is null ? null : buffer.CreateSpriteBatch();
             var pad = radius + 1 / scale;
-            var x0 = Math.Max(left, view.X.Interpolate((rect.Left - pad - origin.X - bounds.Left) / bounds.Width));
-            var x1 = Math.Min(right, view.X.Interpolate((rect.Right + pad - origin.X - bounds.Left) / bounds.Width));
-            var y0 = Math.Max(bottom, view.Y.Interpolate(1 - (rect.Bottom + pad - origin.Y - bounds.Top) / bounds.Height));
-            var y1 = Math.Min(top, view.Y.Interpolate(1 - (rect.Top - pad - origin.Y - bounds.Top) / bounds.Height));
+            var x0 = view.X.Interpolate((rect.Left - pad - origin.X - bounds.Left) / bounds.Width);
+            var x1 = view.X.Interpolate((rect.Right + pad - origin.X - bounds.Left) / bounds.Width);
+            var y0 = view.Y.Interpolate(1 - (rect.Bottom + pad - origin.Y - bounds.Top) / bounds.Height);
+            var y1 = view.Y.Interpolate(1 - (rect.Top - pad - origin.Y - bounds.Top) / bounds.Height);
             var points = series.PointSpan;
             if (!(x0 <= x1 && y0 <= y1))
             {
@@ -312,7 +313,7 @@ internal sealed partial class ScatterPanMask(int width, int height, Vector2 orig
                 }
 
                 if (point.X < x0 || point.X > x1 || point.Y < y0 || point.Y > y1 || series.IsMissing(i)
-                    || (border && !preview && view.X.Contains(point.X) && view.Y.Contains(point.Y)))
+                    || (border && !preview && visible.Contains(point)))
                 {
                     continue;
                 }
@@ -333,8 +334,7 @@ internal sealed partial class ScatterPanMask(int width, int height, Vector2 orig
 
     // Upload the first mask once instead of submitting thousands of small circles through WinRT.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void Rasterize(byte[] bytes, CartesianPlotLayout view, ScatterChartSeries series,
-        float radius, double left, double right, double bottom, double top)
+    private void Rasterize(byte[] bytes, CartesianPlotLayout view, ScatterChartSeries series, float radius)
     {
         var width = this.Width;
         var height = this.Height;
@@ -344,7 +344,7 @@ internal sealed partial class ScatterPanMask(int width, int height, Vector2 orig
         for (var i = 0; i < points.Length; i++)
         {
             ref readonly var point = ref points[i];
-            if (point.X < left || point.X > right || point.Y < bottom || point.Y > top || series.IsMissing(i))
+            if (series.IsMissing(i))
             {
                 continue;
             }

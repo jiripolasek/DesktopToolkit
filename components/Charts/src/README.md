@@ -1825,6 +1825,12 @@ A null visible viewport fits the configured axes and data. Zoom, pan and
 `ResetViewport()` preserve the request and its binding. A new snapshot
 reapplies the requested bounds.
 
+Scatter markers are clipped to the plot rectangle. A marker can remain
+partly visible as its center leaves the viewport. Only centers inside the
+viewport participate in inspection and rectangle selection. When fitting
+the data, automatic axis ends allow room for the markers. Explicit limits,
+`BoundsMode="Exact"` and requested viewports receive no extra padding.
+
 ```csharp
 Requests.ViewportChanged += (_, _) => ResetButton.IsEnabled = Requests.VisibleViewport is not null;
 Requests.ZoomBy(2, anchorX: 0.5, anchorY: 0.5);
@@ -1851,8 +1857,8 @@ Changing it preserves the viewport and selection.
 | `PreferPerformance` | Prepare a wider border for eligible zoomed series, including a preset viewport. Reuse it for nearby pan requests. |
 | `PreferMemory` | Draw each changed view directly and release optional navigation buffers. |
 
-A cached pan translates markers at their current size. The plot keeps its
-margins during the gesture and can adjust them when tick labels settle.
+A cached pan translates markers at their current size. The plot keeps the
+same margins during the gesture and the final redraw.
 Zoom previews can temporarily scale markers until the final redraw. For a
 stream that replaces the entire dataset, start with `Auto` or `PreferMemory`.
 Marker caching applies to dense scatter series with solid circles or

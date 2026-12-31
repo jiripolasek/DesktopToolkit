@@ -259,6 +259,14 @@ public sealed partial class ScatterChart
 
     internal (ChartScale X, ChartScale Y)? GetScales(ScatterChartData data, double width, double height)
     {
+        var xOptions = this.EffectiveXAxis;
+        var yOptions = this.EffectiveYAxis;
+        var automatic = IsAutomatic(xOptions) || IsAutomatic(yOptions);
+        var size = this.MarkerSize;
+        var defaultSize = double.IsFinite(size) ? Math.Clamp(size, 1, 48) : 8;
+        var outline = this.OutlineThickness;
+        var defaultStroke = outline is > 0 and <= float.MaxValue ? outline : 0;
+        var diameter = 0d;
         var xMin = double.PositiveInfinity;
         var xMax = double.NegativeInfinity;
         var yMin = double.PositiveInfinity;
@@ -271,11 +279,27 @@ public sealed partial class ScatterChart
             }
 
             var series = data.Series[index];
-            for (var i = 0; i < series.Points.Count; i++)
+            var style = automatic ? ChartAppearance.MarkerStyle(this, series.Appearance, series.Marker) : null;
+            var seriesSize = style?.MarkerSize ?? defaultSize;
+            var stroke = style?.OutlineWidth ?? defaultStroke;
+            if (style?.Marker is not { IsVisible: false })
+            {
+                diameter = Math.Max(diameter, seriesSize + stroke);
+            }
+
+            var points = series.PointSpan;
+            for (var i = 0; i < points.Length; i++)
             {
                 if (!series.IsMissing(i))
                 {
-                    var point = series.Points[i];
+                    ref readonly var point = ref points[i];
+                    if (automatic && point.Appearance is { } local && local.Marker is not { IsVisible: false })
+                    {
+                        var pointSize = local.Marker?.Size ?? local.MarkerSize ?? seriesSize;
+                        var pointStroke = local.Marker?.OutlinePen?.Thickness ?? local.OutlineWidth ?? stroke;
+                        diameter = Math.Max(diameter, pointSize + pointStroke);
+                    }
+
                     xMin = Math.Min(xMin, point.X);
                     xMax = Math.Max(xMax, point.X);
                     yMin = Math.Min(yMin, point.Y);
@@ -284,10 +308,24 @@ public sealed partial class ScatterChart
             }
         }
 
-        return !double.IsFinite(xMin)
-            ? null
-            : (ChartScale.ForAxis(xMin, xMax, (int)Math.Clamp(width / 88, 2, 7), this.EffectiveXAxis),
-                ChartScale.ForAxis(yMin, yMax, (int)Math.Clamp(height / 38, 2, 6), this.EffectiveYAxis));
+        if (!double.IsFinite(xMin))
+        {
+            return null;
+        }
+
+        // Allow for the capped label gutters before the axes are measured.
+        var labels = this.AxisPresentation != ChartAxisPresentation.Hidden;
+        var xLabels = labels && xOptions?.ShowLabels != false;
+        var yLabels = labels && yOptions?.ShowLabels != false;
+        var xInset = xLabels ? width * 0.15 + 2 : 2;
+        var yInset = yLabels ? width * 0.23 + 8 : 2;
+        var plotWidth = width - Math.Max(xInset, yInset) - xInset;
+        var plotHeight = height - (xLabels ? 3 * this.FontSize + 10 : yLabels ? this.FontSize + 4 : 4);
+        return (ChartScale.ForScatter(xMin, xMax, (int)Math.Clamp(width / 88, 2, 7), xOptions, diameter / 2, plotWidth),
+            ChartScale.ForScatter(yMin, yMax, (int)Math.Clamp(height / 38, 2, 6), yOptions, diameter / 2, plotHeight));
+
+        static bool IsAutomatic(ChartAxisOptions? options) =>
+            options?.BoundsMode != ChartAxisBoundsMode.Exact && (options?.Minimum is null || options.Maximum is null);
     }
 }
 

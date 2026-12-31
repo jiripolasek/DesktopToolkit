@@ -21,7 +21,25 @@ internal enum ScatterCacheMode
     Performance
 }
 
-// The displayed canvas always has an exact image at rest. Only the optional target includes offscreen markers.
+// Include centers just outside the view when part of their marker is visible.
+internal readonly record struct ScatterMarkerRange(double Left, double Right, double Bottom, double Top)
+{
+    internal ScatterMarkerRange(ChartScale x, ChartScale y) : this(x.Minimum, x.Maximum, y.Minimum, y.Maximum)
+    {
+    }
+
+    internal ScatterMarkerRange(CartesianPlotLayout view, double radius)
+        : this(view.X.Interpolate(-radius / view.Bounds.Width), view.X.Interpolate(1 + radius / view.Bounds.Width),
+            view.Y.Interpolate(-radius / view.Bounds.Height), view.Y.Interpolate(1 + radius / view.Bounds.Height))
+    {
+    }
+
+    internal bool Contains(in ScatterChartPoint point)
+    {
+        return point.X >= this.Left && point.X <= this.Right && point.Y >= this.Bottom && point.Y <= this.Top;
+    }
+}
+
 internal sealed class ScatterChartDrawing : ChartDrawingLayer
 {
     internal const int MinimumAutoPoints = 4096;
@@ -33,15 +51,8 @@ internal sealed class ScatterChartDrawing : ChartDrawingLayer
     private const int MaxPreparedPans = 4;
     private static int _preparedPans;
 
-    private readonly record struct Range(double Left, double Right, double Bottom, double Top)
-    {
-        public Range(ChartScale x, ChartScale y) : this(x.Minimum, x.Maximum, y.Minimum, y.Maximum)
-        {
-        }
-    }
-
     private readonly record struct Paint(ScatterChartSeries Series, Color Color, bool Square, float Radius,
-        double Width, double Height, double Scale, Range Extent, ScatterCacheMode Mode);
+        double Width, double Height, double Scale, ScatterMarkerRange Extent, ScatterCacheMode Mode);
 
     private Paint _paint;
     private CartesianPlotLayout _layout;
@@ -102,10 +113,10 @@ internal sealed class ScatterChartDrawing : ChartDrawingLayer
         ScatterCacheMode mode, bool moving, bool pan, Action settle, bool interactive)
     {
         var next = new Paint(series, color, square, radius, plot.ActualWidth, plot.ActualHeight,
-            plot.XamlRoot?.RasterizationScale ?? 1, new Range(extent.X, extent.Y), mode);
+            plot.XamlRoot?.RasterizationScale ?? 1, new ScatterMarkerRange(extent.X, extent.Y), mode);
         var reusable = this._valid && this._paint == next;
         var unchanged = reusable && !this._transforming && !this._pending && this._layout.Bounds == layout.Bounds
-                        && new Range(this._layout.X, this._layout.Y) == new Range(layout.X, layout.Y);
+                        && new ScatterMarkerRange(this._layout.X, this._layout.Y) == new ScatterMarkerRange(layout.X, layout.Y);
         var prepare = interactive && mode == ScatterCacheMode.Direct && !square && radius * next.Scale is >= 2 and <= 4
                       && series.Points.Count is >= 16_384 and <= 1_000_000;
         if (!unchanged || !prepare)
@@ -450,17 +461,17 @@ internal sealed class ScatterChartDrawing : ChartDrawingLayer
 
     private void ApplyTransform()
     {
+        if (this.Host.Clip is not RectangleGeometry clip || clip.Rect != this._layout.Bounds)
+        {
+            this.Host.Clip = new RectangleGeometry { Rect = this._layout.Bounds };
+        }
+
         if (this._transforming)
         {
-            if (this.Host.Clip is not RectangleGeometry clip || clip.Rect != this._layout.Bounds)
-            {
-                this.Host.Clip = new RectangleGeometry { Rect = this._layout.Bounds };
-            }
             this.Preview(this._matrix);
         }
         else
         {
-            this.Host.Clip = null;
             this.ResetPreview();
         }
     }
@@ -658,7 +669,7 @@ internal sealed class ScatterChartDrawing : ChartDrawingLayer
             this.DrawCachedMarkers(buffer, coverage, border: false);
         }
 
-        // Preserve visible-center clipping at rest before adding the border.
+        // Keep the exact edge markers separate from the overscan used during motion.
         this.Copy(session, target, origin);
         session.Flush();
         if (this._mask?.Cover(target, this._anchor, Vector2.Zero, p.Series, p.Radius, p.Square,
@@ -689,6 +700,7 @@ internal sealed class ScatterChartDrawing : ChartDrawingLayer
         var series = p.Series;
         var source = this._anchor;
         var bounds = source.Bounds;
+        var visible = new ScatterMarkerRange(source, p.Radius);
         var area = this._mask?.Bounds ?? new Rect(bounds.Left - this._overscan.X, bounds.Top - this._overscan.Y,
             bounds.Width + 2 * this._overscan.X, bounds.Height + 2 * this._overscan.Y);
         var count = border ? series.Points.Count : this.Centers.Count;
@@ -728,9 +740,7 @@ internal sealed class ScatterChartDrawing : ChartDrawingLayer
 
             center = default;
             ref readonly var point = ref series.PointSpan[index];
-            if (series.IsMissing(index) || (source.X.Contains(point.X) && source.Y.Contains(point.Y))
-                || point.X < p.Extent.Left || point.X > p.Extent.Right
-                || point.Y < p.Extent.Bottom || point.Y > p.Extent.Top)
+            if (series.IsMissing(index) || visible.Contains(point))
             {
                 return false;
             }
@@ -753,11 +763,12 @@ internal sealed class ScatterChartDrawing : ChartDrawingLayer
         this._restoreCenters = false;
         this.Centers.Clear();
         var series = this._paint.Series;
+        var visible = new ScatterMarkerRange(this._layout, this._paint.Radius);
         var points = series.PointSpan;
         for (var i = 0; i < points.Length; i++)
         {
             ref readonly var point = ref points[i];
-            if (!series.IsMissing(i) && this._layout.X.Contains(point.X) && this._layout.Y.Contains(point.Y))
+            if (visible.Contains(point) && !series.IsMissing(i))
             {
                 this.Centers.Add(new Vector2((float)this._layout.MapX(point.X), (float)this._layout.MapY(point.Y)));
             }
