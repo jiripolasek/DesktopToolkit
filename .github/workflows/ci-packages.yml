@@ -35,6 +35,10 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.consumers == 'charts'
     runs-on: windows-2025
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        viewer: [WinUIEdit, TextBlock]
     permissions:
       contents: read
       actions: read
@@ -59,12 +63,13 @@ jobs:
         shell: pwsh
         env:
           CHARTS_RUNNER: ${{ runner.environment }}
+          CHARTS_TEST_VIEWER: ${{ matrix.viewer }}
         run: ./components/Charts/scripts/Trace-PackageCrash.ps1
       - name: Save Charts logs only
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: charts-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          name: charts-logs-${{ matrix.viewer }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifacts/control-test-failures/**/*.log
           if-no-files-found: ignore
           retention-days: 7

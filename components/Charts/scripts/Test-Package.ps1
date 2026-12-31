@@ -247,6 +247,7 @@ $report = Join-Path $validation 'smoke-results.json'
         $results = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
         if (!$results.Passed -or !$results.Checks.Count) { throw "The package smoke checks failed. See $report." }
         Write-Host "Passed $($results.Checks.Count) chart smoke checks."
+        Get-Content -LiteralPath $env:TOOLKIT_TEST_TRACE_FILE -ErrorAction SilentlyContinue | Write-Host
     } catch {
         Add-Content -LiteralPath $env:TOOLKIT_TEST_TRACE_FILE -Value $_.Exception.Message -ErrorAction SilentlyContinue
         Get-Content -LiteralPath $report -Tail 6 -ErrorAction SilentlyContinue | Write-Host

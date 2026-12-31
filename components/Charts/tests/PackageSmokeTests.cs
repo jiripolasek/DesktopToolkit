@@ -868,6 +868,7 @@ internal static partial class PackageSmokeTests
         await WaitForAsync(() => ring.StartAngle == -90);
         card.ShowSource();
         await WaitForAsync(() => ((Expander)card.FindName("SourceExpander")).IsExpanded);
+        TraceShutdown($"Performance source viewer: {((ContentPresenter)card.FindName("SourceHost")).Content.GetType().FullName}");
         var source = typeof(ExampleCard).GetField("_displayedSource", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var tabs = (SelectorBar)card.FindName("SourceLanguage");
         var copy = (Button)card.FindName("CopySource");

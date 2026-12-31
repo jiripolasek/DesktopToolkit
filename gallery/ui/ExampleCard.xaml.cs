@@ -50,7 +50,7 @@ public sealed partial class ExampleCard : UserControl
     private string[]? _sourceFiles;
     private string? _displayedSource;
     private bool _sourceTabsInView;
-    private CodeEditorControl? _sourceEditor;
+    private FrameworkElement? _sourceEditor;
     private string? _embeddedXaml;
     private string? _embeddedCSharp;
 
@@ -200,7 +200,9 @@ public sealed partial class ExampleCard : UserControl
             this._sourceTabsInView = bounds.Top <= 0 && bounds.Bottom >= row.ActualHeight;
         };
 
-        this._sourceEditor = new CodeEditorControl();
+        this._sourceEditor = Environment.GetEnvironmentVariable("CHARTS_TEST_VIEWER") == "TextBlock"
+            ? new TextBlock { IsTextSelectionEnabled = true, MaxHeight = 360 }
+            : new CodeEditorControl();
         AutomationProperties.SetName(this._sourceEditor, GalleryStrings.Shared.Get("SampleSource"));
         this.SourceHost.Content = this._sourceEditor;
         this.UpdateSource();
@@ -330,14 +332,22 @@ public sealed partial class ExampleCard : UserControl
         }
 
         this._displayedSource = source;
-        var editor = this._sourceEditor.Editor;
-        this._sourceEditor.HighlightingLanguage = source is null ? string.Empty : isCSharp ? "csharp" : "xml";
-        editor.ReadOnly = false;
-        editor.SetText(source ?? GalleryStrings.Shared.Get("SourceUnavailable"));
-        editor.EmptyUndoBuffer();
-        editor.ReadOnly = true;
-        editor.FirstVisibleLine = 0;
-        this._sourceEditor.Height = Math.Clamp(editor.LineCount * 18 + 16, 88, 360);
+        var text = source ?? GalleryStrings.Shared.Get("SourceUnavailable");
+        if (this._sourceEditor is TextBlock plain)
+        {
+            plain.Text = text;
+        }
+        else if (this._sourceEditor is CodeEditorControl control)
+        {
+            var editor = control.Editor;
+            control.HighlightingLanguage = source is null ? string.Empty : isCSharp ? "csharp" : "xml";
+            editor.ReadOnly = false;
+            editor.SetText(text);
+            editor.EmptyUndoBuffer();
+            editor.ReadOnly = true;
+            editor.FirstVisibleLine = 0;
+            control.Height = Math.Clamp(editor.LineCount * 18 + 16, 88, 360);
+        }
 
         this.CopySource.IsEnabled = source is not null;
         this.CopySource.Content = GalleryStrings.Shared.Get("Copy");

@@ -28,8 +28,10 @@ function Get-Debugger {
 function Show-Crash {
     $dump = Get-ChildItem -LiteralPath $dumpDir -Filter '*.dmp' | Select-Object -First 1
     $cdb = Get-Debugger
-    $symbols = "srv*$dumpDir\symbols*https://msdl.microsoft.com/download/symbols"
-    $commands = '.exr -1; .ecxr; kn 60; ~* kn 40; q'
+    $pdb = Get-ChildItem -Path (Join-Path ([IO.Path]::GetTempPath()) 'charts-*/n/winuiedit/*/runtimes/win-x64/native/WinUIEditor.pdb') |
+        Select-Object -First 1
+    $symbols = "$($pdb.DirectoryName);srv*$dumpDir\symbols*https://msdl.microsoft.com/download/symbols"
+    $commands = '.exr -1; .ecxr; kn 60; .frame /r b; .if (@ebx == 0x8001010e) { .echo Confirmed RPC_E_WRONG_THREAD }; ~* kn 40; q'
     $log = Join-Path $dumpDir 'debugger.txt'
     if ($dump) {
         Write-Host "Analyzing private runner dump ($($dump.Length) bytes)"
@@ -53,6 +55,7 @@ function Show-Crash {
     Get-Content $log | Where-Object {
         $_ -match '^\s*(Exception(Address|Code|Flags)|NumberParameters|Parameter\[|Subcode:|FailFast|[0-9a-f]{2,3}\s+([0-9a-f]{8}.[0-9a-f]{8}|\(Inline Function\))|[.# ]*\d+\s+Id:|[0-9a-f]+\.[0-9a-f]+:)'
     } | ForEach-Object { Write-Host $_ }
+    Select-String -Path $log -Pattern '^Confirmed RPC_E_WRONG_THREAD' | ForEach-Object { Write-Host $_.Line }
 }
 
 $selected = ./eng/Get-PackageConsumers.ps1 -Slugs charts
