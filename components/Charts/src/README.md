@@ -1357,6 +1357,46 @@ changes. For a continuous feed, use the streaming APIs below.
 when Windows animations are off. Prefer `System` to respect reduced motion.
 A zero transition duration still applies the change immediately in every mode.
 
+### Rendering preferences
+
+Start with `ChartRendering.Preference="Auto"`. Set `PreferPerformance` to
+prepare optional rendering resources earlier or retain more reusable
+paths. Use `PreferMemory` to release optional caches. You can change the
+preference while a chart is visible. The preference does not change the
+source data or the samples available for inspection.
+
+| Chart | Work the renderer can reuse |
+| --- | --- |
+| Line and filled area | Per-series minima and maxima for dense, aligned traces. |
+| Live area | The settled path between samples. New values and active transitions refresh the geometry. |
+| Heatmap | A bounded image of a dense grid. A single `WithCell` change can repaint one cell when the scale and layout stay fixed. |
+| Sankey | Layout and inspection points for an unchanged snapshot. |
+| Bar | Category label measurements for dense plots. |
+| Doughnut and pie | A bounded set of slice paths. |
+| Sunburst | Slice paths or a cached image for a dense ring of solid sectors. |
+| Scatter | Markers around the current viewport for nearby pan requests. |
+
+The heatmap shortcut needs space between cells, plain fills and no cell
+labels. Changes to the value range of an automatic scale can affect every
+cell. Skipping intermediate snapshots can also cause a complete redraw.
+`WithCell` still copies the underlying matrix.
+
+Treemaps and icicles reuse the current built-in layout when its inputs
+stay the same. Custom treemap layouts run on each redraw.
+
+For a dense single-ring sunburst, `Auto` and `PreferPerformance` can
+combine the contributions of several sectors to a single pixel. The
+cached bitmap uses at most 8 MiB. Edges may look slightly different from
+the vector paths used by `PreferMemory`. Both paths use the original
+sectors for hit testing and selection. Changing only `StartAngle` can
+rotate the cached image when there are no ring labels, selection outlines
+or active inspection marks to reposition.
+
+Open **Charts > Chart performance** in the Gallery to compare modes
+on the same data. Run a pan at 4x zoom or rotate a sunburst. The example
+reports UI update requests and the longest gap between them. The display
+can present fewer frames.
+
 ### Bar chart
 
 #### Declare bars in XAML
@@ -1603,6 +1643,19 @@ axes. Navigating the viewport or replacing the data clears the range.
 Hiding or showing a series keeps the range if it still fits within the
 visible data and viewport.
 
+For dense, straight-line series with distinct X values, the chart can
+draw just the first, last, lowest and highest samples in each screen
+pixel column. Multiple series with the same X coordinates share the
+stroke and fill surfaces. Inspection and selection still use the original
+samples. This also works with solid area fills and time axes. Different
+X coordinates, gaps, point markers, per-point styles and visible data
+labels use the regular path.
+
+`ChartRendering.Preference` controls the optional index of minima and
+maxima for large series. `Auto` builds it in the background when you pan
+or zoom. `PreferPerformance` can prepare it on the first draw.
+`PreferMemory` skips the index and reads the visible samples directly.
+
 ```xml
 <charts:LineChart x:Name="Timeline" Data="{x:Bind TimelineData}"
                   ViewportInteractions="Pan,RangeSelection" />
@@ -1781,6 +1834,29 @@ Requests.PanBy(0.25, 0);
 Zoom anchors run from zero to one, measured from the left and bottom. Pan
 fractions use the visible width and height. Positive values move toward
 larger coordinates. Navigation returns false when the view cannot change.
+
+Set `ChartRendering.Preference` on a chart to balance navigation speed and
+memory. The default is `Auto`. You can also change the preference at runtime
+with `ChartRendering.SetPreference(Requests, ChartRenderingPreference.PreferMemory)`.
+Changing it preserves the viewport and selection.
+
+```xml
+<charts:ScatterChart x:Name="Requests" Height="280" Data="{x:Bind RequestData}"
+                     charts:ChartRendering.Preference="PreferPerformance" />
+```
+
+| Preference | Behavior on a scatter plot |
+| --- | --- |
+| `Auto` | Draw directly for small or static series. When navigating a dense snapshot, cache a border of offscreen markers. Shrink the border under memory pressure and draw directly if pressure becomes severe or the shared cache budget is full. |
+| `PreferPerformance` | Prepare a wider border for eligible zoomed series, including a preset viewport. Reuse it for nearby pan requests. |
+| `PreferMemory` | Draw each changed view directly and release optional navigation buffers. |
+
+A cached pan translates markers at their current size. The plot keeps its
+margins during the gesture and can adjust them when tick labels settle.
+Zoom previews can temporarily scale markers until the final redraw. For a
+stream that replaces the entire dataset, start with `Auto` or `PreferMemory`.
+Marker caching applies to dense scatter series with solid circles or
+squares. Line and area charts use the preference for their sample index.
 
 Use `DragMode="Select"` with `SelectionUnit="DataPoint"` and Multiple or
 Extended mode to select marker centers in a rectangle as one batch. Other

@@ -125,6 +125,9 @@
   <data name="ChartMonitoring" xml:space="preserve">
     <value>資源監視</value>
   </data>
+  <data name="ChartLargeDatasets" xml:space="preserve">
+    <value>大型資料集</value>
+  </data>
   <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
     <value>BarChart.Series, BarSeries, BarItem, LineChart.Series, LineSeries, LinePoint, ScatterChart.Series, ScatterSeries, ScatterPoint, BarChart.Data, BarChartData, BarChartSeries, Palette, LegendPlacement, SelectionMode</value>
   </data>
@@ -613,6 +616,21 @@
   </data>
   <data name="VerticalUsageBarStackedExample.Header" xml:space="preserve">
     <value>堆積顯示的儲存空間用量</value>
+  </data>
+  <data name="ChartPerformancePage.Title" xml:space="preserve">
+    <value>圖表效能</value>
+  </data>
+  <data name="ChartPerformancePage.Description" xml:space="preserve">
+    <value>探索包含大量資料的散佈圖、折線圖和旭日圖，並比較不同的轉譯喜好設定。</value>
+  </data>
+  <data name="ChartPerformancePage.ApiNotes" xml:space="preserve">
+    <value>為每個圖表設定 ChartRendering.Preference。Auto 讓圖表自動選擇，PreferPerformance 優先提升互動回應速度，PreferMemory 減少快取使用量。</value>
+  </data>
+  <data name="ChartPerformanceExample.Header" xml:space="preserve">
+    <value>大型資料集</value>
+  </data>
+  <data name="ChartPerformanceExample.Description" xml:space="preserve">
+    <value>變更資料集大小、在放大 4 倍後啟動平移，或重新整理資料。</value>
   </data>
   <data name="WebAnalyticsPage.Title" xml:space="preserve">
     <value>網站分析</value>

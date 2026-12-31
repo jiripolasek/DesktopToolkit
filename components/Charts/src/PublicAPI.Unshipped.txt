@@ -1,1 +1,9 @@
 #nullable enable
+JPSoftworks.DesktopToolkit.Charts.ChartRendering
+JPSoftworks.DesktopToolkit.Charts.ChartRenderingPreference
+JPSoftworks.DesktopToolkit.Charts.ChartRenderingPreference.Auto = 0 -> JPSoftworks.DesktopToolkit.Charts.ChartRenderingPreference
+JPSoftworks.DesktopToolkit.Charts.ChartRenderingPreference.PreferMemory = 2 -> JPSoftworks.DesktopToolkit.Charts.ChartRenderingPreference
+JPSoftworks.DesktopToolkit.Charts.ChartRenderingPreference.PreferPerformance = 1 -> JPSoftworks.DesktopToolkit.Charts.ChartRenderingPreference
+static JPSoftworks.DesktopToolkit.Charts.ChartRendering.GetPreference(Microsoft.UI.Xaml.DependencyObject! chart) -> JPSoftworks.DesktopToolkit.Charts.ChartRenderingPreference
+static JPSoftworks.DesktopToolkit.Charts.ChartRendering.SetPreference(Microsoft.UI.Xaml.DependencyObject! chart, JPSoftworks.DesktopToolkit.Charts.ChartRenderingPreference value) -> void
+static readonly JPSoftworks.DesktopToolkit.Charts.ChartRendering.PreferenceProperty -> Microsoft.UI.Xaml.DependencyProperty!

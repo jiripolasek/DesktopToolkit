@@ -82,6 +82,7 @@ public sealed partial class SunburstChart : HierarchyChartBase
     public SunburstChart()
     {
         this.DefaultStyleKey = typeof(SunburstChart);
+        this.RegisterPropertyChangedCallback(ChartRendering.PreferenceProperty, (_, _) => this._presenter?.Render());
         WinUIResourceStrings.ObserveChanges(
             this, () =>
             {
@@ -135,7 +136,11 @@ public sealed partial class SunburstChart : HierarchyChartBase
             ((SunburstChart)sender).UpdateSource((HierarchyChartData?)args.OldValue);
         }
 
-        ((SunburstChart)sender)._presenter?.Render();
+        if (((SunburstChart)sender)._presenter is { } presenter
+            && (args.Property != StartAngleProperty || !presenter.TryRotate()))
+        {
+            presenter.Render();
+        }
     }
 
     private void OnAppearanceChanged(DependencyObject sender, DependencyProperty property)

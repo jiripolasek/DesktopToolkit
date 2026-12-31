@@ -40,18 +40,20 @@ internal static class LineChartOverviewTrace
 
         var (minimumX, maximumX) = extent.GetBounds(data.TimeOriginTicks);
         var palette = ChartPalette.GetEffectiveColors(target);
-        var columns = (int)Math.Ceiling(track.ActualWidth);
+        var width = track.ActualWidth;
+        var height = Math.Max(0, track.ActualHeight - 2);
+        var columns = (int)Math.Ceiling(width);
         for (var slot = 0; slot < visible.Length; slot++)
         {
             var index = visible[slot];
             var trace = new TraceBuilder(columns);
             if (stack is null)
             {
-                foreach (var point in data.Series[index].Points)
+                foreach (ref readonly var point in data.Series[index].PointSpan)
                 {
                     if (point.Y is double y)
                     {
-                        Add(point, y);
+                        AddPoint(data.GetX(point), y);
                     }
                     else
                     {
@@ -75,7 +77,7 @@ internal static class LineChartOverviewTrace
                     if (sample.IsIsolated)
                     {
                         trace.Break();
-                        Add(sample.Source, sample.Top);
+                        AddPoint(data.GetX(sample.Source), sample.Top);
                     }
                 }
             }
@@ -104,15 +106,10 @@ internal static class LineChartOverviewTrace
 
             track.Children.Add(path);
 
-            void Add(LineChartPoint point, double y)
-            {
-                AddPoint(data.GetX(point), y);
-            }
-
             void AddPoint(double x, double y)
             {
-                var scaledX = ChartScale.Normalize(x, minimumX, maximumX) * track.ActualWidth;
-                var scaledY = (1 - ChartScale.Normalize(y, minimumY, maximumY)) * Math.Max(0, track.ActualHeight - 2) + 1;
+                var scaledX = ChartScale.Normalize(x, minimumX, maximumX) * width;
+                var scaledY = (1 - ChartScale.Normalize(y, minimumY, maximumY)) * height + 1;
                 trace.Add(new Point(scaledX, scaledY));
             }
         }
@@ -124,14 +121,8 @@ internal static class LineChartOverviewTrace
         var maximum = double.NegativeInfinity;
         foreach (var index in visible)
         {
-            foreach (var point in data.Series[index].Points)
-            {
-                if (point.Y is double y)
-                {
-                    minimum = Math.Min(minimum, y);
-                    maximum = Math.Max(maximum, y);
-                }
-            }
+            minimum = Math.Min(minimum, data.Series[index].MinimumY);
+            maximum = Math.Max(maximum, data.Series[index].MaximumY);
         }
 
         return (minimum, maximum);

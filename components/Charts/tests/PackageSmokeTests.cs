@@ -116,7 +116,7 @@ internal static partial class PackageSmokeTests
                              "overview", "live", "line-chart", "scatter-chart", "spider-chart", "heatmap", "sankey", "funnel",
                              "treemap", "icicle", "sunburst", "bar-chart", "bar", "gauge", "doughnut", "legends", "palettes",
                              "interactions", "dashboard-widgets", "monitor", "memory-analysis", "sales-performance", "web-analytics",
-                             "settings", "live", "doughnut"
+                             "chart-performance", "settings", "live", "doughnut"
                          })
                 {
                     window.NavigateTo(tag);
@@ -219,6 +219,10 @@ internal static partial class PackageSmokeTests
                     if (tag == "overview")
                     {
                         await VerifyChartsOverviewAsync(page, controls);
+                    }
+                    else if (tag == "chart-performance")
+                    {
+                        await VerifyPerformanceExampleAsync(page);
                     }
                     else if (tag == "bar-chart")
                     {
@@ -663,6 +667,70 @@ internal static partial class PackageSmokeTests
             $"{control} styling example loads as a keyed XAML style");
     }
 
+    private static async Task VerifyPerformanceExampleAsync(Page page)
+    {
+        var card = (ExampleCard)page.FindName("PerformanceCard");
+        var example = Descendants(card).OfType<Examples.ChartPerformanceExample>().Single();
+        var plot = (Grid)example.FindName("Plot");
+        var run = (Button)example.FindName("Run");
+        var preference = (ComboBox)example.FindName("Preference");
+        var kind = (ComboBox)example.FindName("ChartKind");
+        var size = (ComboBox)example.FindName("DatasetSize");
+        var rate = (TextBlock)example.FindName("Rate");
+        var gap = (TextBlock)example.FindName("Gap");
+        var apply = (TextBlock)example.FindName("ApplyTime");
+        await WaitForAsync(() => run.IsEnabled && plot.Children.Count == 1);
+        var scatter = (ScatterChart)plot.Children.Single();
+        var data = scatter.Data!;
+        Assert(data.Series[0].Points.Count == 100_000 && apply.Text.EndsWith(" ms", StringComparison.Ordinal),
+            "The performance page starts with 100k scatter points and reports layout time");
+        preference.SelectedIndex = 1;
+        Assert(ReferenceEquals(scatter.Data, data) && ChartRendering.GetPreference(scatter) == ChartRenderingPreference.PreferPerformance,
+            "Changing preference preserves the measured data");
+        Click(run);
+        await WaitForAsync(() => rate.Text != "-" && scatter.VisibleViewport is { MinimumX: > 375 });
+        Click(run);
+        await WaitForAsync(() => (string)run.Content == "Run pan at 4x");
+        Assert(gap.Text.EndsWith(" ms", StringComparison.Ordinal), "The pan reports intervals between UI updates");
+        Click((Button)example.FindName("Fit"));
+        await WaitForAsync(() => scatter.VisibleViewport is null);
+        Click((Button)example.FindName("Refresh"));
+        await WaitForAsync(() => !ReferenceEquals(scatter.Data, data) && run.IsEnabled);
+        kind.SelectedIndex = 1;
+        await WaitForAsync(() => run.IsEnabled && plot.Children.Single() is LineChart);
+        var line = (LineChart)plot.Children.Single();
+        Assert(line.Data!.Series.Count == 4 && line.Data.Series.All(series => series.Points.Count == 25_000),
+            "The line example splits the point count across four channels");
+        size.SelectedIndex = 0;
+        await WaitForAsync(() => line.Data!.Series[0].Points.Count == 2500);
+        preference.SelectedIndex = 2;
+        Assert(ChartRendering.GetPreference(line) == ChartRenderingPreference.PreferMemory, "The line example supports memory mode");
+        preference.SelectedIndex = 0;
+        kind.SelectedIndex = 2;
+        await WaitForAsync(() => run.IsEnabled && plot.Children.Single() is SunburstChart);
+        var ring = (SunburstChart)plot.Children.Single();
+        Assert(ring.Data!.Root.Children.Count == 10_000, "The sunburst example includes ten thousand leaves");
+        Click(run);
+        await WaitForAsync(() => ring.StartAngle > -90 && rate.Text != "-");
+        Click((Button)example.FindName("Fit"));
+        await WaitForAsync(() => ring.StartAngle == -90);
+        card.ShowSource();
+        await WaitForAsync(() => ((Expander)card.FindName("SourceExpander")).IsExpanded);
+        var source = typeof(ExampleCard).GetField("_displayedSource", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var tabs = (SelectorBar)card.FindName("SourceLanguage");
+        var copy = (Button)card.FindName("CopySource");
+        await WaitForAsync(() => copy.IsEnabled && source.GetValue(card) is string xaml && xaml.Contains("DatasetSize", StringComparison.Ordinal));
+        tabs.SelectedItem = (SelectorBarItem)card.FindName("CSharpSourceItem");
+        await WaitForAsync(() => source.GetValue(card) is string text && text.Contains("ChartRendering.SetPreference", StringComparison.Ordinal));
+        Assert(copy.IsEnabled, "The performance example displays its copyable XAML and C# source");
+
+        static void Click(Button button)
+        {
+            var peer = FrameworkElementAutomationPeer.CreatePeerForElement(button)!;
+            ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)!).Invoke();
+        }
+    }
+
     private static async Task VerifyChartsOverviewAsync(Page page, Control[] controls)
     {
         var guides = (Grid)page.FindName("Guides");
@@ -688,9 +756,10 @@ internal static partial class PackageSmokeTests
         var choices = Descendants((StackPanel)page.FindName("ChartIndex")).OfType<HyperlinkButton>().ToArray();
         var scenarios = Descendants((StackPanel)page.FindName("ScenarioIndex")).OfType<HyperlinkButton>().ToArray();
         Assert(
-            choices.Length == 14
+            choices.Length == 15
             && scenarios.Length == 5
-            && choices.Concat(scenarios).Select(AutomationProperties.GetAutomationId).Distinct().Count() == 19,
+            && choices.Any(item => AutomationProperties.GetAutomationId(item) == nameof(ChartPerformancePage))
+            && choices.Concat(scenarios).Select(AutomationProperties.GetAutomationId).Distinct().Count() == 20,
             "The overview links to each chart and scenario once");
         var card = controls.OfType<ExampleCard>().Single();
         var approaches = (Grid)page.FindName("Approaches");
@@ -731,8 +800,8 @@ internal static partial class PackageSmokeTests
         await WaitForAsync(() => first.ActualTheme == page.ActualTheme);
     }
 
-    private static System.Collections.IList LiveSamples(LiveAreaGraph graph) =>
-        (System.Collections.IList)typeof(LiveAreaGraph).GetField("_samples", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(
+    private static IReadOnlyList<object> LiveSamples(LiveAreaGraph graph) =>
+        (IReadOnlyList<object>)typeof(LiveAreaGraph).GetField("_samples", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(
             graph)!;
 
     private static bool HasCpuSample(LiveAreaGraph graph, double value)

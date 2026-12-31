@@ -10,6 +10,7 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>Defines a named series, with points ordered by X coordinate.</summary>
 public sealed class LineChartSeries
 {
+    private readonly LineChartPoint[] _snapshot;
     private double _strokeThickness = 2;
 
     /// <summary>Gets marker overrides. Use ChartMarker.None to hide the symbols.</summary>
@@ -32,6 +33,10 @@ public sealed class LineChartSeries
     internal double MaximumY { get; } = double.NegativeInfinity;
 
     internal bool HasGaps { get; }
+
+    internal bool HasRepeatedX { get; }
+
+    internal ReadOnlySpan<LineChartPoint> PointSpan => this._snapshot;
 
     internal bool HasPointAppearance { get; }
 
@@ -113,6 +118,7 @@ public sealed class LineChartSeries
                 throw new ArgumentException("A series must use one X axis type.", nameof(points));
             }
 
+            this.HasRepeatedX |= point.X == previous.X && point.Timestamp == previous.Timestamp;
             if (point.Timestamp < previous.Timestamp || point.X < previous.X)
             {
                 throw new ArgumentException("Points must be ordered by ascending X coordinate.", nameof(points));
@@ -120,6 +126,7 @@ public sealed class LineChartSeries
         }
 
         this.Name = name;
+        this._snapshot = snapshot;
         this.Points = Array.AsReadOnly(snapshot);
         this.LineColor = lineColor;
         this.FillColor = fillColor;

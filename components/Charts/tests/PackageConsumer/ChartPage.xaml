@@ -203,6 +203,7 @@
         <charts:ScatterChart
             x:Name="InlineScatter"
             Height="140"
+            charts:ChartRendering.Preference="PreferMemory"
             GridLinePen="{charts:Pen Brush={charts:Brush Color=Gray,
                                                          Opacity=0.5},
                                      DashStyle='4 2',

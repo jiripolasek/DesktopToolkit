@@ -2,6 +2,8 @@
 // Copyright (c) Jiri Polasek. All rights reserved.
 // ------------------------------------------------------------
 
+using System.Numerics;
+using Microsoft.Graphics.Canvas.Geometry;
 using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 
@@ -108,6 +110,22 @@ internal readonly record struct SunburstSector(
         var geometry = new PathGeometry();
         geometry.Figures.Add(figure);
         return geometry;
+    }
+
+    public void AppendTo(CanvasPathBuilder builder)
+    {
+        var center = new Vector2((float)this.Center.X, (float)this.Center.Y);
+        var outer = (float)this.OuterRadius;
+        var inner = (float)this.InnerRadius;
+        var start = this.Start + this.AngularInset(this.OuterRadius);
+        var end = this.Start + this.Sweep - this.AngularInset(this.InnerRadius);
+        var first = this.At(this.OuterRadius, start);
+        var last = this.At(this.InnerRadius, end);
+        builder.BeginFigure((float)first.X, (float)first.Y);
+        builder.AddArc(center, outer, outer, (float)start, (float)this.VisibleSweep(this.OuterRadius));
+        builder.AddLine((float)last.X, (float)last.Y);
+        builder.AddArc(center, inner, inner, (float)end, (float)-this.VisibleSweep(this.InnerRadius));
+        builder.EndFigure(CanvasFigureLoop.Closed);
     }
 
     // Offset each arc by the same perpendicular distance from the radial boundary.

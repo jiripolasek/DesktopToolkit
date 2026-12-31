@@ -135,6 +135,10 @@
                         <FontIcon Glyph="&#xE962;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem
+                    controls:GalleryIcon.Template="{StaticResource ChartPerformanceIcon}"
+                    Content="{x:Bind controls:ChartStrings.Get('ChartPerformancePage.Title')}"
+                    Tag="chart-performance" />
                 <NavigationViewItemHeader Content="{x:Bind controls:ChartStrings.Get('DevSectionScenarios')}" />
                 <NavigationViewItem
                     Content="{x:Bind controls:ChartStrings.Get('DashboardWidgetsPage.Title')}"

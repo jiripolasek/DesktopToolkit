@@ -34,6 +34,7 @@ public sealed partial class ChartsOverviewPage : Page
             this.ChartIndex, "ChartHierarchies", (typeof(TreemapChartPage), "Treemap"), (typeof(IcicleChartPage), "Icicle"),
             (typeof(SunburstChartPage), "Sunburst"));
         this.AddRow(this.ChartIndex, "ChartCapacity", (typeof(VerticalUsageBarPage), "UsageBar"), (typeof(RadialGaugePage), "RadialGauge"));
+        this.AddRow(this.ChartIndex, "ChartLargeDatasets", (typeof(ChartPerformancePage), "ChartPerformance"));
 
         this.AddRow(
             this.ScenarioIndex, "ChartDashboards", (typeof(DashboardWidgetsPage), null), (typeof(SalesPerformancePage), "SalesPerformance"),

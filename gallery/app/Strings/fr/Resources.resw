@@ -1002,6 +1002,15 @@
   <data name="SalesPerformanceSearchTerms" xml:space="preserve">
     <value>ventes chiffre d’affaires tableau de bord</value>
   </data>
+  <data name="ChartPerformanceTitle" xml:space="preserve">
+    <value>Performances des graphiques</value>
+  </data>
+  <data name="ChartPerformanceDescription" xml:space="preserve">
+    <value>Explorez des nuages de points, des graphiques en courbes et des graphiques en rayons de soleil avec de grands volumes de données et comparez les préférences de rendu.</value>
+  </data>
+  <data name="ChartPerformanceSearchTerms" xml:space="preserve">
+    <value>grands graphiques jeux de données points rendu mémoire vitesse déplacement zoom ChartRendering.Preference ScatterChart LineChart SunburstChart Auto PreferPerformance PreferMemory</value>
+  </data>
   <data name="WebAnalyticsTitle" xml:space="preserve">
     <value>Analyse du trafic web</value>
   </data>

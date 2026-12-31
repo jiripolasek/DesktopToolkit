@@ -36,6 +36,7 @@ public sealed partial class MainWindow : Window
         ("palettes", "ChartPalettesPage.Title", typeof(ChartPalettesPage)),
         ("legends", "ChartLegendsPage.Title", typeof(ChartLegendsPage)),
         ("interactions", "ChartInteractionsPage.Title", typeof(ChartInteractionsPage)),
+        ("chart-performance", "ChartPerformancePage.Title", typeof(ChartPerformancePage)),
         ("dashboard-widgets", "DashboardWidgetsPage.Title", typeof(DashboardWidgetsPage)),
         ("monitor", "SystemMonitorPage.Title", typeof(SystemMonitorPage)),
         ("memory-analysis", "MemoryAnalysisPage.Title", typeof(MemoryAnalysisPage)),

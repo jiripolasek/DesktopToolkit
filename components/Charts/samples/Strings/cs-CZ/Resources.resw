@@ -125,6 +125,9 @@
   <data name="ChartMonitoring" xml:space="preserve">
     <value>Sledování prostředků</value>
   </data>
+  <data name="ChartLargeDatasets" xml:space="preserve">
+    <value>Velké datové sady</value>
+  </data>
   <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
     <value>BarChart.Series, BarSeries, BarItem, LineChart.Series, LineSeries, LinePoint, ScatterChart.Series, ScatterSeries, ScatterPoint, BarChart.Data, BarChartData, BarChartSeries, Palette, LegendPlacement, SelectionMode</value>
   </data>
@@ -613,6 +616,21 @@
   </data>
   <data name="VerticalUsageBarStackedExample.Header" xml:space="preserve">
     <value>Využití úložiště podle kategorií</value>
+  </data>
+  <data name="ChartPerformancePage.Title" xml:space="preserve">
+    <value>Výkon grafů</value>
+  </data>
+  <data name="ChartPerformancePage.Description" xml:space="preserve">
+    <value>Vyzkoušejte si bodové grafy, spojnicové grafy a víceúrovňové prstence s velkým množstvím dat a porovnejte nastavení vykreslování.</value>
+  </data>
+  <data name="ChartPerformancePage.ApiNotes" xml:space="preserve">
+    <value>Vlastnost ChartRendering.Preference nastavte pro každý graf zvlášť. V režimu Auto rozhoduje graf, PreferPerformance upřednostňuje rychlejší odezvu a PreferMemory omezuje využití mezipaměti.</value>
+  </data>
+  <data name="ChartPerformanceExample.Header" xml:space="preserve">
+    <value>Velké datové sady</value>
+  </data>
+  <data name="ChartPerformanceExample.Description" xml:space="preserve">
+    <value>Změňte velikost datové sady, spusťte posun při čtyřnásobném přiblížení nebo aktualizujte data.</value>
   </data>
   <data name="WebAnalyticsPage.Title" xml:space="preserve">
     <value>Webová analytika</value>

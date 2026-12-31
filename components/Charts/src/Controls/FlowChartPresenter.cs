@@ -27,6 +27,18 @@ internal sealed class FlowChartPresenter
     private readonly ChartLegendHighlight _seriesHighlight = new();
     private Func<Point, int>? _ribbonAt;
     private int _highlighted = -1;
+    private ChartShapeLayer? _ribbonLayer;
+    private SankeyRibbonShape[]? _ribbons;
+    private readonly List<Path> _nodePaths = [];
+    private int _nodeCount;
+    private SankeyLayout? _layout;
+    private LayoutKey? _layoutKey;
+    private ChartDataPoint?[] _linkPoints = [];
+    private ChartDataPoint?[] _nodePoints = [];
+    private string? _linkFormat;
+
+    private readonly record struct LayoutKey(
+        SankeyChartData Data, Rect Bounds, double Width, double Spacing, SankeyFeedbackLinkPlacement Placement);
 
     public bool HighContrast => this._accessibility.HighContrast;
 
@@ -108,12 +120,28 @@ internal sealed class FlowChartPresenter
         this._seriesHighlight.ClearMarks();
         this._ribbonAt = null;
         this._highlighted = -1;
+        this._nodeCount = 0;
+        if (this._layoutKey is { } key && (this._owner is not SankeyChart chart || chart.EffectiveData != key.Data
+            || ChartRendering.GetPreference(chart) == ChartRenderingPreference.PreferMemory))
+        {
+            this._layoutKey = null;
+            this._layout = null;
+            this._nodePoints = [];
+            this._linkPoints = [];
+        }
 
         var bounds = new Rect(0, 0, this._plot.ActualWidth, this._plot.ActualHeight);
         this._plot.Clip = new RectangleGeometry { Rect = bounds };
         if (bounds.Width > 8 && bounds.Height > 8)
         {
             this._draw(this, bounds);
+        }
+
+        this._nodePaths.RemoveRange(this._nodeCount, this._nodePaths.Count - this._nodeCount);
+        if (this._ribbonLayer is { Host.Parent: null })
+        {
+            this._ribbons = null;
+            this._ribbonLayer = null;
         }
 
         if (this._marks.Count == 0)
@@ -158,6 +186,74 @@ internal sealed class FlowChartPresenter
         return new Interior(interior, multiplier.Value);
     }
 
+    public SankeyLayout Layout(SankeyChartData data, Rect bounds, double width, double spacing, SankeyFeedbackLinkPlacement placement)
+    {
+        if (ChartRendering.GetPreference(this._owner) == ChartRenderingPreference.PreferMemory)
+        {
+            return SankeyLayout.Create(data, bounds, width, spacing, placement);
+        }
+
+        var format = WinUIResourceStrings.Get("SankeyLinkFormat");
+        if (this._layoutKey?.Data != data)
+        {
+            this._nodePoints = new ChartDataPoint?[data.Nodes.Count];
+            this._linkPoints = new ChartDataPoint?[data.Links.Count];
+        }
+        else if (format != this._linkFormat)
+        {
+            Array.Clear(this._linkPoints);
+        }
+
+        this._linkFormat = format;
+        var key = new LayoutKey(data, bounds, width, spacing, placement);
+        if (key != this._layoutKey)
+        {
+            this._layout = SankeyLayout.Create(data, bounds, width, spacing, placement);
+            this._layoutKey = key;
+        }
+
+        return this._layout!;
+    }
+
+    public ChartDataPoint LinkPoint(SankeyChartData data, SankeyChartData.IndexedLink edge) =>
+        this._linkPoints.Length == 0 ? data.LinkPoint(edge) : this._linkPoints[edge.Index] ??= data.LinkPoint(edge);
+
+    public ChartDataPoint? NodePoint(SankeyChartData data, int index) =>
+        this._nodePoints.Length == 0 ? data.NodePoint(index) : this._nodePoints[index] ??= data.NodePoint(index);
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(RectangleGeometry))]
+    public Path PrepareNode(Rect bounds)
+    {
+        if (this._nodeCount == this._nodePaths.Count)
+        {
+            this._nodePaths.Add(new Path { Data = new RectangleGeometry() });
+        }
+
+        var path = this._nodePaths[this._nodeCount++];
+        ((RectangleGeometry)path.Data).Rect = bounds;
+        path.Stroke = null;
+        path.StrokeThickness = 0;
+        return path;
+    }
+
+    public SankeyRibbonShape[] PrepareRibbons(int count)
+    {
+        if (this._ribbonLayer is not null && this._ribbons?.Length == count)
+        {
+            this._ribbonLayer.Attach(this._plot);
+            return this._ribbons;
+        }
+
+        this._ribbonLayer = new ChartShapeLayer(this._plot);
+        this._ribbons = new SankeyRibbonShape[count];
+        for (var i = 0; i < count; i++)
+        {
+            this._ribbons[i] = new SankeyRibbonShape(this._ribbonLayer);
+        }
+
+        return this._ribbons;
+    }
+
     public void AddMark(
         Geometry geometry,
         Rect bounds,
@@ -169,12 +265,26 @@ internal sealed class FlowChartPresenter
         int series = -1,
         Brush? fadedFill = null,
         ChartDataPoint? point = null,
-        bool? selected = null)
+        bool? selected = null,
+        SankeyRibbonShape? ribbon = null,
+        Path? node = null)
     {
-        var path = new Path { Data = geometry, Fill = fill, Opacity = opacity };
+        var path = ribbon?.Overlay ?? node ?? new Path { Data = geometry };
+        if (ribbon is null)
+        {
+            path.Fill = fill;
+        }
+
+        path.Opacity = opacity;
         var hollow = false;
         Interior? interior = null;
-        if (series >= 0)
+        if (ribbon is not null)
+        {
+            // Keep the named element and its bounds for automation. Only hover needs the XAML curve.
+            this._seriesHighlight.Add(path, series);
+            ribbon.SetOpacity(path.Opacity);
+        }
+        else if (series >= 0)
         {
             ChartPalette.ApplyOutline(this._owner, path, this._accessibility.HighContrast);
             ChartSelection.ApplyOutline(this._owner, path, series, this._accessibility.HighContrast);
@@ -204,13 +314,17 @@ internal sealed class FlowChartPresenter
         AutomationProperties.SetName(path, description ?? inspection.Text);
         this._marks.Add(
             new Mark(
-                path, bounds, inspection, value, opacity, contains, series, hollow, path.Stroke, path.StrokeThickness, interior, point));
+                path, bounds, inspection, value, opacity, contains, series, hollow, path.Stroke, path.StrokeThickness, interior, point, ribbon));
         this._plot.Children.Add(path);
     }
 
     public void HighlightSeries(int index)
     {
         this._seriesHighlight.Select(index);
+        foreach (var mark in this._marks)
+        {
+            mark.Ribbon?.SetOpacity(mark.Path.Opacity);
+        }
     }
 
     public void SetRibbonHitTest(Func<Point, int> ribbonAt)
@@ -376,11 +490,18 @@ internal sealed class FlowChartPresenter
         Brush? Stroke,
         double StrokeThickness,
         Interior? Interior,
-        ChartDataPoint? Point)
+        ChartDataPoint? Point,
+        SankeyRibbonShape? Ribbon)
     {
         public void SetHighlight(bool active, double multiplier)
         {
             this.Path.Opacity = active && this.Point is null ? 1 : this.Opacity * multiplier;
+            if (this.Ribbon is { } ribbon)
+            {
+                ribbon.SetOpacity(this.Path.Opacity);
+                this.Path.Data = active ? SankeyChartRenderer.CreateRibbon(ribbon.Ribbon) : ribbon.Bounds;
+            }
+
             if (this.Interior is { } interior)
             {
                 interior.Path.Opacity = this.Path.Opacity * interior.Opacity;
