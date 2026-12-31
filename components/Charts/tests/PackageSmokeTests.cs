@@ -42,7 +42,7 @@ internal static partial class PackageSmokeTests
 {
     private static readonly List<string> Checks = [];
 
-    internal static IReadOnlyList<string> CompletedChecks => Checks;
+    private static string? _checkFailure;
 
     private const string ChartCatalog = "JPSoftworks.DesktopToolkit.Controls.Charts/JPSoftworks.DesktopToolkit.Charts";
     private static GalleryStrings? _chartText;
@@ -51,33 +51,106 @@ internal static partial class PackageSmokeTests
 
     internal static async Task RunAsync(MainWindow window, string resultPath)
     {
-        var failure = await RunChecksAsync(window);
+        Environment.ExitCode = 1;
         try
         {
-            await DetachPagesAsync(window);
-            await WaitForLowPriorityAsync(window.Content);
-
-            // Releases dispatched to the UI thread can make more pages collectible.
-            for (var pass = 0; pass < 2; pass++)
+            _checkFailure = await RunChecksAsync(window);
+            if (await CompleteAsync(resultPath, _checkFailure, () => CleanUpAsync(window)))
             {
-                GC.Collect();
-                await Task.Run(GC.WaitForPendingFinalizers);
-                await WaitForLowPriorityAsync(window.Content);
+                Environment.ExitCode = 0;
             }
         }
         catch (Exception error)
         {
-            failure ??= error.ToString();
+            TraceShutdown($"Cannot complete smoke report: {error}");
         }
-
-        object result = failure is null ? new { Passed = true, Checks } : new { Passed = false, Checks, Error = failure };
-        File.WriteAllText(resultPath, JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
-        if (failure is not null)
+        finally
         {
-            Environment.ExitCode = 1;
+            TraceShutdown("Requesting application exit");
+            Application.Current.Exit();
+        }
+    }
+
+    private static async Task<bool> CompleteAsync(string path, string? failure, Func<Task> cleanup)
+    {
+        // A crash or hang during cleanup must leave a readable, unsuccessful report.
+        try
+        {
+            WriteReport(path, failure ?? "Smoke host cleanup is pending.");
+        }
+        catch (Exception error)
+        {
+            // Still detach the pages and try to save the final report.
+            TraceShutdown($"Cannot save smoke checkpoint: {error}");
         }
 
-        Application.Current.Exit();
+        try
+        {
+            await cleanup();
+        }
+        catch (Exception error)
+        {
+            failure = failure is null ? error.ToString() : $"{failure}{Environment.NewLine}Cleanup failed: {error}";
+        }
+
+        WriteReport(path, failure);
+        return failure is null;
+    }
+
+    internal static void ReportUnhandledError(string path, Exception error, string message)
+    {
+        var failure = _checkFailure is null ? error.ToString() : $"{_checkFailure}{Environment.NewLine}Unhandled: {error}";
+        WriteReport(path, failure, message);
+    }
+
+    private static void WriteReport(string path, string? failure, string? message = null)
+    {
+        object report = failure is null
+            ? new { Passed = true, Checks }
+            : new { Passed = false, Checks, Error = failure, Message = message };
+        var temporary = $"{path}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            File.WriteAllText(temporary, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
+            File.Move(temporary, path, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
+    }
+
+    private static void TraceShutdown(string stage)
+    {
+        try
+        {
+            if (Environment.GetEnvironmentVariable("TOOLKIT_TEST_TRACE") != "off"
+                && Environment.GetEnvironmentVariable("TOOLKIT_TEST_TRACE_FILE") is { Length: > 0 } file)
+            {
+                File.AppendAllText(file, $"{DateTime.UtcNow:O} PID {Environment.ProcessId} {stage}{Environment.NewLine}");
+            }
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine($"Cannot save smoke trace: {error.Message}");
+        }
+    }
+
+    private static async Task CleanUpAsync(MainWindow window)
+    {
+        TraceShutdown("Detaching pages");
+        await DetachPagesAsync(window);
+        await WaitForLowPriorityAsync(window.Content);
+
+        // Releases dispatched to the UI thread can make more pages collectible.
+        for (var pass = 1; pass <= 2; pass++)
+        {
+            TraceShutdown($"Draining finalizers, pass {pass}");
+            GC.Collect();
+            await Task.Run(GC.WaitForPendingFinalizers);
+            TraceShutdown($"Waiting for the dispatcher, pass {pass}");
+            await WaitForLowPriorityAsync(window.Content);
+        }
     }
 
     private static async Task DetachPagesAsync(MainWindow window)
@@ -97,6 +170,7 @@ internal static partial class PackageSmokeTests
         {
             await Task.Delay(300);
             await VerifyContractsAsync();
+            await VerifyShutdownReportAsync();
             VerifyLocalizedResources();
             VerifyMalformedChartFormats();
             VerifyFlowChartAutomationNames();
@@ -560,6 +634,39 @@ internal static partial class PackageSmokeTests
         catch (Exception error)
         {
             return error.ToString();
+        }
+    }
+
+    private static async Task VerifyShutdownReportAsync()
+    {
+        var path = System.IO.Path.GetTempFileName();
+        try
+        {
+            foreach (var failure in new string?[] { null, "Earlier check failed" })
+            {
+                string? checkpoint = null;
+                var passed = await CompleteAsync(path, failure, () =>
+                {
+                    checkpoint = File.ReadAllText(path);
+                    throw new InvalidOperationException("Simulated cleanup failure");
+                });
+                using var pending = JsonDocument.Parse(checkpoint!);
+                using var final = JsonDocument.Parse(File.ReadAllText(path));
+                var error = final.RootElement.GetProperty("Error").GetString()!;
+                Assert(!pending.RootElement.GetProperty("Passed").GetBoolean()
+                    && pending.RootElement.GetProperty("Checks").GetArrayLength() == Checks.Count
+                    && (failure is null || pending.RootElement.GetProperty("Error").GetString() == failure)
+                    && !passed && !final.RootElement.GetProperty("Passed").GetBoolean()
+                    && error.Contains("Simulated cleanup failure", StringComparison.Ordinal)
+                    && (failure is null || error.Contains(failure, StringComparison.Ordinal)),
+                    failure is null
+                        ? "The smoke report remains unsuccessful when cleanup fails"
+                        : "The smoke report preserves completed checks and the original failure across cleanup");
+            }
+        }
+        finally
+        {
+            File.Delete(path);
         }
     }
 

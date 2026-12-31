@@ -18,10 +18,14 @@ public partial class App : Application
         {
             UnhandledException += (_, error) =>
             {
-                System.IO.File.WriteAllText(arguments[2], System.Text.Json.JsonSerializer.Serialize(
-                    new { Passed = false, Error = error.Exception.ToString(), error.Message, Checks =
- Diagnostics.PackageSmokeTests.CompletedChecks }));
-                Environment.Exit(1);
+                try
+                {
+                    Diagnostics.PackageSmokeTests.ReportUnhandledError(arguments[2], error.Exception, error.Message);
+                }
+                finally
+                {
+                    Environment.Exit(1);
+                }
             };
         }
 #endif
