@@ -33,6 +33,7 @@ internal sealed partial class ScatterChartPresenter
     private readonly Ellipse _selectionInner = new() { IsHitTestVisible = false, StrokeThickness = 1.5 };
     private Path? _pointSelection;
     private double _radius;
+    private double _markerReach;
     private DispatcherQueueTimer? _settle;
     private ScatterChartData? _extentData;
     private bool _autoNavigating;
@@ -269,7 +270,11 @@ internal sealed partial class ScatterChartPresenter
         var width = this._plot.ActualWidth;
         var height = this._plot.ActualHeight;
         var moving = navigate && ReferenceEquals(data, this._extentData);
-        this.Extent = (moving || settling) && previousExtent.HasValue ? previousExtent : this._owner.GetScales(data, width, height);
+        var selector = highContrast ? null : ChartPalette.GetAppearanceSelector(this._owner);
+        ChartAppearance?[][]? rules = null;
+        this.Extent = (moving || settling) && previousExtent.HasValue
+            ? previousExtent
+            : this._owner.GetScales(data, width, height, out this._markerReach, out rules, width >= 20 && height >= 20 ? selector : null);
         var mode = this.GetCacheMode(data, navigate);
         this._extentData = data;
         if (this.Extent is not { } scales || width < 20 || height < 20)
@@ -309,6 +314,7 @@ internal sealed partial class ScatterChartPresenter
         ChartReferenceBand.Draw(this._plot, this._owner, layout.Bounds, yScale, yOptions, false, highContrast, xScale);
         var size = this._owner.MarkerSize;
         this._radius = double.IsFinite(size) ? Math.Clamp(size, 1, 48) / 2 : 4;
+        var candidates = new ScatterMarkerRange(layout, this._markerReach);
         for (var index = 0; index < data.Series.Count; index++)
         {
             var series = data.Series[index];
@@ -319,7 +325,6 @@ internal sealed partial class ScatterChartPresenter
 
             var style = styles[index];
             var groups = new List<(ChartAppearance Style, GeometryGroup Geometry, Brush Brush, Brush? Override)>();
-            var selector = highContrast ? null : ChartPalette.GetAppearanceSelector(this._owner);
             var selection = ChartSelection.Outline(this._owner, index, highContrast);
             if (!highContrast && selector is null && selection is null && frame.Count < 8
                 && this.TryDrawMarkers(series, index, style, brushes[index], layout, frame, mode, moving, pan, retain))
@@ -332,14 +337,16 @@ internal sealed partial class ScatterChartPresenter
             for (var sourceIndex = 0; sourceIndex < series.Points.Count; sourceIndex++)
             {
                 var point = series.Points[sourceIndex];
-                if (series.IsMissing(sourceIndex))
+                if (!candidates.Contains(point) || series.IsMissing(sourceIndex))
                 {
                     continue;
                 }
 
                 var center = new Point(layout.MapX(point.X), layout.MapY(point.Y));
                 var inside = xScale.Contains(point.X) && yScale.Contains(point.Y);
-                var rule = selector?.Invoke(new ChartContextValue(series.Name, point.Y, point, index, X: point.X));
+                var rule = rules is null
+                    ? selector?.Invoke(new ChartContextValue(series.Name, point.Y, point, index, X: point.X))
+                    : rules[index][sourceIndex];
                 var local = ChartAppearance.Resolve(ChartAppearance.ForMarkers(rule), ChartAppearance.ForMarkers(point.Appearance));
                 var appearance = ChartAppearance.Resolve(style, local);
                 var radius = appearance.MarkerSize / 2 ?? this._radius;

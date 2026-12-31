@@ -451,6 +451,62 @@ internal static partial class PackageSmokeTests
             "Partial markers outside the viewport are not inspection targets");
     }
 
+    private static async Task VerifyScatterSelectorAsync(Grid host)
+    {
+        ScatterChartPoint[] points =
+        [
+            new(0, 0), new(100, 100) { Appearance = new ChartAppearance { MarkerSize = 10 } },
+            new(49, 50), new(50, 50), .. Enumerable.Range(1, 32).Select(i => new ScatterChartPoint(i, i)),
+        ];
+        var chart = new ScatterChart { Width = 480, Height = 300, Data = new([new("Styled", points)]) };
+        host.Children.Add(chart);
+        try
+        {
+            await WaitForAsync(() => chart.IsLoaded && chart.ActualWidth > 0);
+            chart.UpdateLayout();
+            var plot = Descendants(chart).OfType<Canvas>().Single(item => item.Name == "PART_Plot");
+            var large = new ChartAppearance
+            {
+                Marker = new ChartMarker { Size = 48, OutlinePen = new ChartPen { Thickness = 8, Color = Microsoft.UI.Colors.Blue } },
+            };
+            var calls = 0;
+            chart.AppearanceSelector = value =>
+            {
+                calls++;
+                return value.X is 0 or 49 or 100 ? large : null;
+            };
+            var (clip, markers) = ReadMarkers();
+            Assert(calls == points.Length && markers.Length == points.Length && markers[0].RadiusX == 24 && markers[1].RadiusX == 5,
+                "Scatter layout and drawing share one selector call per point and respect local overrides");
+            Assert(markers[0].Center.X >= clip.Left + 28 && markers[0].Center.Y <= clip.Bottom - 28,
+                "Automatic scatter bounds include the selected marker and its outline");
+
+            chart.Viewport = new ScatterChartViewport(49, 51, 49, 51);
+            calls = 0;
+            Assert(chart.PanBy(0.06, 0), "Pan across a styled scatter marker");
+            var (panClip, partial) = ReadMarkers();
+            Assert(calls == 2 && partial.Length == 2 && partial[0].Center.X < panClip.Left
+                   && partial[0].Center.X + 28 > panClip.Left,
+                "Panning skips distant selector calls and keeps a partial outline");
+            chart.ResetViewport();
+            chart.AppearanceSelector = null;
+            var (resetClip, reset) = ReadMarkers();
+            Assert(reset[0].Center.X - resetClip.Left < markers[0].Center.X - clip.Left,
+                "Changing the selector invalidates the previous marker padding");
+
+            (Rect Clip, EllipseGeometry[] Markers) ReadMarkers()
+            {
+                var paths = plot.Children.OfType<Microsoft.UI.Xaml.Shapes.Path>().ToArray();
+                return (((RectangleGeometry)paths[0].Clip).Rect,
+                    paths.SelectMany(path => ((GeometryGroup)path.Data).Children.OfType<EllipseGeometry>()).ToArray());
+            }
+        }
+        finally
+        {
+            host.Children.Remove(chart);
+        }
+    }
+
     private static async Task VerifyDenseScatterAsync(Grid host)
     {
         if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
@@ -458,6 +514,7 @@ internal static partial class PackageSmokeTests
             return;
         }
 
+        await VerifyScatterSelectorAsync(host);
         var points = Enumerable.Range(0, 512).Select(i => new ScatterChartPoint(i, i % 17)).ToArray();
         var chart = new ScatterChart { Width = 480, Height = 300 };
         host.Children.Add(chart);

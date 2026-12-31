@@ -1830,9 +1830,14 @@ The exact viewport edges appear as labels only when they fall on a tick.
 
 Scatter markers are clipped to the plot rectangle. A marker can remain
 partly visible as its center leaves the viewport. Only centers inside the
-viewport participate in inspection and rectangle selection. When fitting
-the data, automatic axis ends allow room for the markers. Explicit limits,
-`BoundsMode="Exact"` and requested viewports receive no extra padding.
+viewport participate in inspection and rectangle selection. Automatic axis
+ends allow room for marker sizes and outlines, including those returned
+by `AppearanceSelector`. Explicit limits, `BoundsMode="Exact"` and requested
+viewports receive no extra padding.
+
+During a pan, the chart skips selector calls for distant points. If your
+selector depends on external state that changes the marker size or outline,
+assign a new selector to recalculate the padding.
 
 ```csharp
 Requests.ViewportChanged += (_, _) => ResetButton.IsEnabled = Requests.VisibleViewport is not null;
