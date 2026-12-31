@@ -42,6 +42,13 @@ public sealed class HeatmapChartData
 
     internal int Count => this._cells.Length;
 
+    // Tokens identify a single edit without retaining the parent matrix.
+    internal object Snapshot { get; } = new();
+
+    internal (object Parent, int Row, int Column)? Change { get; private init; }
+
+    internal bool HasCellAppearance { get; }
+
     internal bool HasValues { get; }
 
     internal double Minimum { get; }
@@ -109,6 +116,7 @@ public sealed class HeatmapChartData
                 throw new ArgumentOutOfRangeException(nameof(cells), "Cell values must be finite.");
             }
 
+            this.HasCellAppearance |= item.Appearance is not null;
             minimum = Math.Min(minimum, item.Value);
             maximum = Math.Max(maximum, item.Value);
         }
@@ -143,7 +151,7 @@ public sealed class HeatmapChartData
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(column, this.ColumnCount);
         var cells = (HeatmapChartCell?[,])this._cells.Clone();
         cells[row, column] = cell;
-        return new HeatmapChartData(cells, this);
+        return new HeatmapChartData(cells, this) { Change = (this.Snapshot, row, column) };
     }
 
     private static IReadOnlyList<string?> CopyLabels(string?[]? labels, int count, string name)

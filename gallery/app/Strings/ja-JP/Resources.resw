@@ -1002,6 +1002,15 @@
   <data name="SalesPerformanceSearchTerms" xml:space="preserve">
     <value>ビジネス 売上高 ダッシュボード</value>
   </data>
+  <data name="ChartPerformanceTitle" xml:space="preserve">
+    <value>グラフのパフォーマンス</value>
+  </data>
+  <data name="ChartPerformanceDescription" xml:space="preserve">
+    <value>大量のデータを使った散布図、折れ線グラフ、サンバーストを操作し、描画設定の違いを比較できます。</value>
+  </data>
+  <data name="ChartPerformanceSearchTerms" xml:space="preserve">
+    <value>大規模 グラフ データセット データポイント 描画 メモリ 速度 パン ズーム ChartRendering.Preference ScatterChart LineChart SunburstChart Auto PreferPerformance PreferMemory</value>
+  </data>
   <data name="WebAnalyticsTitle" xml:space="preserve">
     <value>Web 分析</value>
   </data>

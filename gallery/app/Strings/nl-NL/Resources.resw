@@ -1002,6 +1002,15 @@
   <data name="SalesPerformanceSearchTerms" xml:space="preserve">
     <value>zakelijk omzet dashboard</value>
   </data>
+  <data name="ChartPerformanceTitle" xml:space="preserve">
+    <value>Grafiekprestaties</value>
+  </data>
+  <data name="ChartPerformanceDescription" xml:space="preserve">
+    <value>Verken spreidings-, lijn- en zonnestraaldiagrammen met grote hoeveelheden gegevens en vergelijk de weergavevoorkeuren.</value>
+  </data>
+  <data name="ChartPerformanceSearchTerms" xml:space="preserve">
+    <value>grote grafieken gegevenssets punten weergave geheugen snelheid verschuiven zoomen ChartRendering.Preference ScatterChart LineChart SunburstChart Auto PreferPerformance PreferMemory</value>
+  </data>
   <data name="WebAnalyticsTitle" xml:space="preserve">
     <value>Webanalyse</value>
   </data>

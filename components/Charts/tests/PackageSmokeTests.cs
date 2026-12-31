@@ -42,7 +42,7 @@ internal static partial class PackageSmokeTests
 {
     private static readonly List<string> Checks = [];
 
-    internal static IReadOnlyList<string> CompletedChecks => Checks;
+    private static string? _checkFailure;
 
     private const string ChartCatalog = "JPSoftworks.DesktopToolkit.Controls.Charts/JPSoftworks.DesktopToolkit.Charts";
     private static GalleryStrings? _chartText;
@@ -51,10 +51,126 @@ internal static partial class PackageSmokeTests
 
     internal static async Task RunAsync(MainWindow window, string resultPath)
     {
+        Environment.ExitCode = 1;
+        try
+        {
+            _checkFailure = await RunChecksAsync(window);
+            if (await CompleteAsync(resultPath, _checkFailure, () => CleanUpAsync(window)))
+            {
+                Environment.ExitCode = 0;
+            }
+        }
+        catch (Exception error)
+        {
+            TraceShutdown($"Cannot complete smoke report: {error}");
+        }
+        finally
+        {
+            TraceShutdown("Requesting application exit");
+            Application.Current.Exit();
+        }
+    }
+
+    private static async Task<bool> CompleteAsync(string path, string? failure, Func<Task> cleanup)
+    {
+        // A crash or hang during cleanup must leave a readable, unsuccessful report.
+        try
+        {
+            WriteReport(path, failure ?? "Smoke host cleanup is pending.");
+        }
+        catch (Exception error)
+        {
+            // Still detach the pages and try to save the final report.
+            TraceShutdown($"Cannot save smoke checkpoint: {error}");
+        }
+
+        try
+        {
+            await cleanup();
+        }
+        catch (Exception error)
+        {
+            failure = failure is null ? error.ToString() : $"{failure}{Environment.NewLine}Cleanup failed: {error}";
+        }
+
+        WriteReport(path, failure);
+        return failure is null;
+    }
+
+    internal static void ReportUnhandledError(string path, Exception error, string message)
+    {
+        var failure = _checkFailure is null ? error.ToString() : $"{_checkFailure}{Environment.NewLine}Unhandled: {error}";
+        WriteReport(path, failure, message);
+    }
+
+    private static void WriteReport(string path, string? failure, string? message = null)
+    {
+        object report = failure is null
+            ? new { Passed = true, Checks }
+            : new { Passed = false, Checks, Error = failure, Message = message };
+        var temporary = $"{path}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            File.WriteAllText(temporary, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
+            File.Move(temporary, path, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
+    }
+
+    private static void TraceShutdown(string stage)
+    {
+        try
+        {
+            if (Environment.GetEnvironmentVariable("TOOLKIT_TEST_TRACE") != "off"
+                && Environment.GetEnvironmentVariable("TOOLKIT_TEST_TRACE_FILE") is { Length: > 0 } file)
+            {
+                File.AppendAllText(file, $"{DateTime.UtcNow:O} PID {Environment.ProcessId} {stage}{Environment.NewLine}");
+            }
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine($"Cannot save smoke trace: {error.Message}");
+        }
+    }
+
+    private static async Task CleanUpAsync(MainWindow window)
+    {
+        TraceShutdown("Detaching pages");
+        await DetachPagesAsync(window);
+        await WaitForLowPriorityAsync(window.Content);
+
+        // Releases dispatched to the UI thread can make more pages collectible.
+        for (var pass = 1; pass <= 2; pass++)
+        {
+            TraceShutdown($"Draining finalizers, pass {pass}");
+            GC.Collect();
+            await Task.Run(GC.WaitForPendingFinalizers);
+            TraceShutdown($"Waiting for the dispatcher, pass {pass}");
+            await WaitForLowPriorityAsync(window.Content);
+        }
+    }
+
+    private static async Task DetachPagesAsync(MainWindow window)
+    {
+        var frame = Descendants(window.Content).OfType<Frame>().Single();
+        frame.BackStack.Clear();
+        frame.ForwardStack.Clear();
+        var page = frame.Content as Page;
+        frame.Content = null;
+        await WaitForAsync(() => page is null || !page.IsLoaded);
+        Assert(frame.Content is null && !frame.CanGoBack && !frame.CanGoForward, "The smoke host unloads its pages before shutdown");
+    }
+
+    private static async Task<string?> RunChecksAsync(MainWindow window)
+    {
         try
         {
             await Task.Delay(300);
             await VerifyContractsAsync();
+            await VerifyShutdownReportAsync();
             VerifyLocalizedResources();
             VerifyMalformedChartFormats();
             VerifyFlowChartAutomationNames();
@@ -116,7 +232,7 @@ internal static partial class PackageSmokeTests
                              "overview", "live", "line-chart", "scatter-chart", "spider-chart", "heatmap", "sankey", "funnel",
                              "treemap", "icicle", "sunburst", "bar-chart", "bar", "gauge", "doughnut", "legends", "palettes",
                              "interactions", "dashboard-widgets", "monitor", "memory-analysis", "sales-performance", "web-analytics",
-                             "settings", "live", "doughnut"
+                             "chart-performance", "settings", "live", "doughnut"
                          })
                 {
                     window.NavigateTo(tag);
@@ -219,6 +335,10 @@ internal static partial class PackageSmokeTests
                     if (tag == "overview")
                     {
                         await VerifyChartsOverviewAsync(page, controls);
+                    }
+                    else if (tag == "chart-performance")
+                    {
+                        await VerifyPerformanceExampleAsync(page);
                     }
                     else if (tag == "bar-chart")
                     {
@@ -509,18 +629,44 @@ internal static partial class PackageSmokeTests
                 Assert(((Expander)example.FindName("SourceExpander")).IsExpanded, $"{example.Header}: sample source expands");
             }
 
-            File.WriteAllText(
-                resultPath, JsonSerializer.Serialize(new { Passed = true, Checks }, new JsonSerializerOptions { WriteIndented = true }));
-            Application.Current.Exit();
+            return null;
         }
         catch (Exception error)
         {
-            File.WriteAllText(
-                resultPath,
-                JsonSerializer.Serialize(
-                    new { Passed = false, Checks, Error = error.ToString() }, new JsonSerializerOptions { WriteIndented = true }));
-            Environment.ExitCode = 1;
-            Application.Current.Exit();
+            return error.ToString();
+        }
+    }
+
+    private static async Task VerifyShutdownReportAsync()
+    {
+        var path = System.IO.Path.GetTempFileName();
+        try
+        {
+            foreach (var failure in new string?[] { null, "Earlier check failed" })
+            {
+                string? checkpoint = null;
+                var passed = await CompleteAsync(path, failure, () =>
+                {
+                    checkpoint = File.ReadAllText(path);
+                    throw new InvalidOperationException("Simulated cleanup failure");
+                });
+                using var pending = JsonDocument.Parse(checkpoint!);
+                using var final = JsonDocument.Parse(File.ReadAllText(path));
+                var error = final.RootElement.GetProperty("Error").GetString()!;
+                Assert(!pending.RootElement.GetProperty("Passed").GetBoolean()
+                    && pending.RootElement.GetProperty("Checks").GetArrayLength() == Checks.Count
+                    && (failure is null || pending.RootElement.GetProperty("Error").GetString() == failure)
+                    && !passed && !final.RootElement.GetProperty("Passed").GetBoolean()
+                    && error.Contains("Simulated cleanup failure", StringComparison.Ordinal)
+                    && (failure is null || error.Contains(failure, StringComparison.Ordinal)),
+                    failure is null
+                        ? "The smoke report remains unsuccessful when cleanup fails"
+                        : "The smoke report preserves completed checks and the original failure across cleanup");
+            }
+        }
+        finally
+        {
+            File.Delete(path);
         }
     }
 
@@ -663,6 +809,79 @@ internal static partial class PackageSmokeTests
             $"{control} styling example loads as a keyed XAML style");
     }
 
+    private static async Task VerifyPerformanceExampleAsync(Page page)
+    {
+        var card = (ExampleCard)page.FindName("PerformanceCard");
+        var example = Descendants(card).OfType<Examples.ChartPerformanceExample>().Single();
+        var plot = (Grid)example.FindName("Plot");
+        var navigation = (TextBlock)example.FindName("NavigationHint");
+        var run = (Button)example.FindName("Run");
+        var preference = (ComboBox)example.FindName("Preference");
+        var kind = (ComboBox)example.FindName("ChartKind");
+        var size = (ComboBox)example.FindName("DatasetSize");
+        var rate = (TextBlock)example.FindName("Rate");
+        var gap = (TextBlock)example.FindName("Gap");
+        var apply = (TextBlock)example.FindName("ApplyTime");
+        await WaitForAsync(() => run.IsEnabled && plot.Children.Count == 1);
+        var scatter = (ScatterChart)plot.Children.Single();
+        var data = scatter.Data!;
+        Assert(data.Series[0].Points.Count == 100_000 && apply.Text.EndsWith(" ms", StringComparison.Ordinal),
+            "The performance page starts with 100k scatter points and reports layout time");
+        Assert(navigation.Visibility == Visibility.Visible && !scatter.IsInspectionEnabled && scatter.DragMode == ScatterChartDragMode.Zoom,
+            "The scatter example offers mouse navigation without hover work during the benchmark");
+        Assert(scatter.GridLineBrush is not null && scatter.AxisLineBrush is not null && scatter.GridLineBrush != scatter.AxisLineBrush,
+            "The performance chart distinguishes the axes from the grid");
+        preference.SelectedIndex = 1;
+        Assert(ReferenceEquals(scatter.Data, data) && ChartRendering.GetPreference(scatter) == ChartRenderingPreference.PreferPerformance,
+            "Changing preference preserves the measured data");
+        Click(run);
+        await WaitForAsync(() => rate.Text != "-" && scatter.VisibleViewport is { MinimumX: > 375 });
+        Click(run);
+        await WaitForAsync(() => (string)run.Content == "Run pan at 4x");
+        Assert(gap.Text.EndsWith(" ms", StringComparison.Ordinal), "The pan reports intervals between UI updates");
+        Assert(scatter.ZoomBy(1.35) && scatter.PanBy(-0.1, 0.1), "Manual navigation can resume after the test pan");
+        Click((Button)example.FindName("Fit"));
+        await WaitForAsync(() => scatter.VisibleViewport is null);
+        Click((Button)example.FindName("Refresh"));
+        await WaitForAsync(() => !ReferenceEquals(scatter.Data, data) && run.IsEnabled);
+        kind.SelectedIndex = 1;
+        await WaitForAsync(() => run.IsEnabled && plot.Children.Single() is LineChart);
+        var line = (LineChart)plot.Children.Single();
+        Assert(line.Data!.Series.Count == 4 && line.Data.Series.All(series => series.Points.Count == 25_000),
+            "The line example splits the point count across four channels");
+        Assert(navigation.Visibility == Visibility.Visible && !line.IsInspectionEnabled && line.ZoomBy(1.35) && line.PanBy(0.1),
+            "The line example supports horizontal navigation without hover inspection");
+        size.SelectedIndex = 0;
+        await WaitForAsync(() => line.Data!.Series[0].Points.Count == 2500);
+        preference.SelectedIndex = 2;
+        Assert(ChartRendering.GetPreference(line) == ChartRenderingPreference.PreferMemory, "The line example supports memory mode");
+        preference.SelectedIndex = 0;
+        kind.SelectedIndex = 2;
+        await WaitForAsync(() => run.IsEnabled && plot.Children.Single() is SunburstChart);
+        var ring = (SunburstChart)plot.Children.Single();
+        Assert(ring.Data!.Root.Children.Count == 10_000, "The sunburst example includes ten thousand leaves");
+        Assert(navigation.Visibility == Visibility.Collapsed, "The rotation example hides pan and zoom instructions");
+        Click(run);
+        await WaitForAsync(() => ring.StartAngle > -90 && rate.Text != "-");
+        Click((Button)example.FindName("Fit"));
+        await WaitForAsync(() => ring.StartAngle == -90);
+        card.ShowSource();
+        await WaitForAsync(() => ((Expander)card.FindName("SourceExpander")).IsExpanded);
+        var source = typeof(ExampleCard).GetField("_displayedSource", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var tabs = (SelectorBar)card.FindName("SourceLanguage");
+        var copy = (Button)card.FindName("CopySource");
+        await WaitForAsync(() => copy.IsEnabled && source.GetValue(card) is string xaml && xaml.Contains("DatasetSize", StringComparison.Ordinal));
+        tabs.SelectedItem = (SelectorBarItem)card.FindName("CSharpSourceItem");
+        await WaitForAsync(() => source.GetValue(card) is string text && text.Contains("ChartRendering.SetPreference", StringComparison.Ordinal));
+        Assert(copy.IsEnabled, "The performance example displays its copyable XAML and C# source");
+
+        static void Click(Button button)
+        {
+            var peer = FrameworkElementAutomationPeer.CreatePeerForElement(button)!;
+            ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)!).Invoke();
+        }
+    }
+
     private static async Task VerifyChartsOverviewAsync(Page page, Control[] controls)
     {
         var guides = (Grid)page.FindName("Guides");
@@ -688,9 +907,10 @@ internal static partial class PackageSmokeTests
         var choices = Descendants((StackPanel)page.FindName("ChartIndex")).OfType<HyperlinkButton>().ToArray();
         var scenarios = Descendants((StackPanel)page.FindName("ScenarioIndex")).OfType<HyperlinkButton>().ToArray();
         Assert(
-            choices.Length == 14
+            choices.Length == 15
             && scenarios.Length == 5
-            && choices.Concat(scenarios).Select(AutomationProperties.GetAutomationId).Distinct().Count() == 19,
+            && choices.Any(item => AutomationProperties.GetAutomationId(item) == nameof(ChartPerformancePage))
+            && choices.Concat(scenarios).Select(AutomationProperties.GetAutomationId).Distinct().Count() == 20,
             "The overview links to each chart and scenario once");
         var card = controls.OfType<ExampleCard>().Single();
         var approaches = (Grid)page.FindName("Approaches");
@@ -731,8 +951,8 @@ internal static partial class PackageSmokeTests
         await WaitForAsync(() => first.ActualTheme == page.ActualTheme);
     }
 
-    private static System.Collections.IList LiveSamples(LiveAreaGraph graph) =>
-        (System.Collections.IList)typeof(LiveAreaGraph).GetField("_samples", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(
+    private static IReadOnlyList<object> LiveSamples(LiveAreaGraph graph) =>
+        (IReadOnlyList<object>)typeof(LiveAreaGraph).GetField("_samples", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(
             graph)!;
 
     private static bool HasCpuSample(LiveAreaGraph graph, double value)
@@ -2427,16 +2647,15 @@ internal static partial class PackageSmokeTests
     private static Line[] GetReferenceLines(Canvas plot) =>
         plot.Children.OfType<Line>().Where(line => line.Clip is RectangleGeometry).ToArray();
 
-    private static async Task WaitForViewportRenderAsync(LineChart chart)
+    private static async Task WaitForLowPriorityAsync(DependencyObject target)
     {
-        // Queue behind the chart's coalesced viewport render at the same priority.
-        var rendered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        if (!chart.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => rendered.TrySetResult()))
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (!target.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => completion.TrySetResult()))
         {
-            throw new InvalidOperationException("The line chart dispatcher stopped before drawing its viewport.");
+            throw new InvalidOperationException("The dispatcher stopped before processing queued UI work.");
         }
 
-        await rendered.Task.WaitAsync(TimeSpan.FromSeconds(15));
+        await completion.Task.WaitAsync(TimeSpan.FromSeconds(15));
     }
 
     private static void VerifyReferenceLineOptions()
@@ -3753,6 +3972,7 @@ internal static partial class PackageSmokeTests
             button.Flyout.Hide();
         }
 
+        await WaitForAsync(() => !options.IsLoaded);
         Assert(
             chart.TrySelectLink("edits") && chart.SelectedPoint?.Index == 2 && Loops()[0].Stroke is not null,
             "Selection keeps the original return link index");
@@ -3778,18 +3998,37 @@ internal static partial class PackageSmokeTests
         var inspector = presenter.GetType().GetField("_inspector", fields)!.GetValue(presenter)!;
         var focus = inspector.GetType().GetMethod("TrySelectFromKeyboard", fields)!;
         int FocusedIndex() => (int)inspector.GetType().GetProperty("FocusedIndex")!.GetValue(inspector)!;
-        focus.Invoke(inspector, [3]);
-        returned.Value = 0;
-        await WaitForAsync(() => Loops().Length == 1);
-        Assert(FocusedIndex() == 2, "Keyboard inspection follows the recheck as an earlier ribbon disappears");
-        Assert(chart.SelectedPoint is null && !chart.TrySelectLink("edits"), "A zero return clears its selection and frees its lane");
-        returned.Value = 20;
-        await WaitForAsync(() => Loops().Length == 2);
-        Assert(FocusedIndex() == 3, "Restoring the earlier return preserves keyboard focus on the self-loop");
-        focus.Invoke(inspector, [2]);
-        returned.Value = 0;
-        await WaitForAsync(() => Loops().Length == 1);
-        Assert(FocusedIndex() == -1, "Removing a focused ribbon cannot transfer Enter to another flow");
+        bool RecheckFocused(int slot) => FocusedIndex() == slot
+            && ReadChartPoints(chart, null) is [{ Kind: ChartDataPointKind.SankeyLink, Key: "recheck", Index: 3 }];
+
+        // Keep pointer input from replacing keyboard inspection between redraws.
+        var hitTestVisible = plot.IsHitTestVisible;
+        plot.IsHitTestVisible = false;
+        try
+        {
+            Assert(focus.Invoke(inspector, [3]) is true && RecheckFocused(3), "Keyboard inspection starts on the recheck");
+            returned.Value = 0;
+            await WaitForAsync(() => Loops().Length == 1);
+            Assert(RecheckFocused(2), "Keyboard inspection follows the recheck as an earlier ribbon disappears");
+            Assert(chart.SelectedPoint is null && !chart.TrySelectLink("edits"), "A zero return clears its selection and frees its lane");
+            returned.Value = 20;
+            await WaitForAsync(() => Loops().Length == 2);
+            Assert(RecheckFocused(3), "Restoring the earlier return preserves keyboard focus on the self-loop");
+            Assert(
+                focus.Invoke(inspector, [2]) is true && FocusedIndex() == 2
+                && ReadChartPoints(chart, null) is [{ Kind: ChartDataPointKind.SankeyLink, Key: "edits", Index: 2 }],
+                "Keyboard inspection moves to the return before it disappears");
+            returned.Value = 0;
+            await WaitForAsync(() => Loops().Length == 1);
+            Assert(
+                FocusedIndex() == -1 && ReadChartPoints(chart, null) is null,
+                "Removing a focused ribbon cannot transfer Enter to another flow");
+        }
+        finally
+        {
+            plot.IsHitTestVisible = hitTestVisible;
+        }
+
         returned.Value = 20;
         await WaitForAsync(() => Loops().Length == 2);
         placement.SelectedIndex = 0;
@@ -4749,7 +4988,7 @@ internal static partial class PackageSmokeTests
         Assert(
             ReferenceEquals(budget, numeric.YAxisDefinition.ReferenceItems.Single()), "The budget switch reuses the same reference line");
         numeric.ResetViewport();
-        await WaitForViewportRenderAsync(numeric);
+        await WaitForLowPriorityAsync(numeric);
         Assert(
             numeric.VisibleViewport is null && numeric.Viewport == new LineChartViewport(10, 90),
             "Fitting the plot preserves the requested XAML viewport");
@@ -4857,7 +5096,7 @@ internal static partial class PackageSmokeTests
             && Near(checkpoint.X1, timeFigure.StartPoint.X + timeWidth / 2)
             && Near(checkpoint.X1, checkpoint.X2), "A UTC reference line follows the elapsed time axis and ignores numeric coordinates");
         time.Viewport = new LineChartViewport(start, start.AddMinutes(20));
-        await WaitForViewportRenderAsync(time);
+        await WaitForLowPriorityAsync(time);
         Assert(
             time.VisibleViewport?.End == start.AddMinutes(20) && GetReferenceLines(GetLinePlot(time)).Length == 0,
             "A time reference beyond the viewport vanishes when zooming");
@@ -4873,7 +5112,7 @@ internal static partial class PackageSmokeTests
                 Canvas.GetLeft(milestoneLayer) + Canvas.GetLeft(milestoneMarkers[0]) + milestoneMarkers[0].Points[0].X,
                 timeFigure.StartPoint.X + timeWidth / 4), "Time milestones mark UTC events along the plot edge, including between samples");
         time.Viewport = new LineChartViewport(start.AddMinutes(25), start.AddMinutes(55));
-        await WaitForViewportRenderAsync(time);
+        await WaitForLowPriorityAsync(time);
         Assert(
             GetMilestoneLayer(GetLinePlot(time)) is { } zoomedLayer
             && zoomedLayer.Children.OfType<Polygon>().Count() == 1

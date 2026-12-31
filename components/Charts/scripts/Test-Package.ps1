@@ -69,9 +69,12 @@ function Invoke-Check([string]$Exe, [string[]]$Arguments, [int]$TimeoutSeconds =
         -ArgumentList $Arguments -WindowStyle Hidden -PassThru
     if (!$process.WaitForExit($TimeoutSeconds * 1000)) {
         Stop-Process -Id $process.Id
-        throw "Charts check timed out after $TimeoutSeconds seconds. See $validation."
+        throw "Charts check (PID $($process.Id)) timed out after $TimeoutSeconds seconds. See $validation."
     }
-    if ($process.ExitCode -ne 0) { throw "Charts check failed with exit $($process.ExitCode). See $validation." }
+    if ($process.ExitCode -ne 0) {
+        $code = '{0} (0x{0:X8})' -f $process.ExitCode
+        throw "Charts check (PID $($process.Id)) failed with exit $code. See $validation."
+    }
 }
 
 function Test-PreviousConsumer([string]$CandidateExe, [string]$Project) {
@@ -245,6 +248,7 @@ $report = Join-Path $validation 'smoke-results.json'
         if (!$results.Passed -or !$results.Checks.Count) { throw "The package smoke checks failed. See $report." }
         Write-Host "Passed $($results.Checks.Count) chart smoke checks."
     } catch {
+        Add-Content -LiteralPath $env:TOOLKIT_TEST_TRACE_FILE -Value $_.Exception.Message -ErrorAction SilentlyContinue
         Get-Content -LiteralPath $report -Tail 6 -ErrorAction SilentlyContinue | Write-Host
         throw
     }

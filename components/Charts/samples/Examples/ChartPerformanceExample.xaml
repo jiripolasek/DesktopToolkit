@@ -1,0 +1,124 @@
+<Page
+    x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.ChartPerformanceExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
+    Loaded="OnLoaded"
+    Unloaded="OnUnloaded">
+    <Page.Resources>
+        <Style x:Key="PerformanceAxes" TargetType="charts:CartesianChartBase">
+            <Setter Property="AxisLineBrush" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="GridLineBrush" Value="{ThemeResource TextFillColorDisabledBrush}" />
+        </Style>
+    </Page.Resources>
+    <StackPanel Spacing="16" SizeChanged="OnSizeChanged">
+        <Grid
+            x:Name="Filters"
+            ColumnDefinitions="*,*,*"
+            ColumnSpacing="12"
+            RowDefinitions="Auto,Auto"
+            RowSpacing="8">
+            <ComboBox
+                x:Name="ChartKind"
+                HorizontalAlignment="Stretch"
+                Header="Chart"
+                SelectedIndex="0">
+                <ComboBoxItem Content="Scatter" />
+                <ComboBoxItem Content="Line (4 series)" />
+                <ComboBoxItem Content="Sunburst" />
+            </ComboBox>
+            <ComboBox
+                x:Name="DatasetSize"
+                Grid.Column="1"
+                HorizontalAlignment="Stretch"
+                Header="Dataset" />
+            <ComboBox
+                x:Name="Preference"
+                Grid.Column="2"
+                HorizontalAlignment="Stretch"
+                Header="Rendering preference"
+                SelectedIndex="0">
+                <ComboBoxItem Content="Auto" />
+                <ComboBoxItem Content="PreferPerformance" />
+                <ComboBoxItem Content="PreferMemory" />
+            </ComboBox>
+        </Grid>
+        <Grid Height="340">
+            <Grid
+                x:Name="Plot"
+                PointerCanceled="OnPanEnded"
+                PointerCaptureLost="OnPanEnded"
+                PointerMoved="OnPanMoved"
+                PointerPressed="OnPanPressed"
+                PointerReleased="OnPanReleased"
+                PointerWheelChanged="OnWheel" />
+            <ProgressRing
+                x:Name="BusyRing"
+                AutomationProperties.Name="Preparing chart data"
+                IsHitTestVisible="False"
+                IsActive="False" />
+        </Grid>
+        <TextBlock
+            x:Name="NavigationHint"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{ThemeResource CaptionTextBlockStyle}"
+            TextWrapping="Wrap" />
+        <Grid
+            ColumnDefinitions="Auto,Auto,*,Auto"
+            ColumnSpacing="8"
+            RowDefinitions="Auto,Auto"
+            RowSpacing="8">
+            <Button
+                x:Name="Run"
+                Click="OnRun"
+                Content="Run pan at 4x"
+                Style="{ThemeResource AccentButtonStyle}" />
+            <Button
+                x:Name="Fit"
+                Grid.Column="1"
+                Click="OnFit"
+                Content="Fit chart" />
+            <Button
+                x:Name="Refresh"
+                Grid.Column="3"
+                Click="OnRefresh">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon FontSize="14" Glyph="&#xE72C;" />
+                    <TextBlock Text="Refresh data" />
+                </StackPanel>
+            </Button>
+        </Grid>
+        <Grid
+            x:Name="Metrics"
+            Padding="0,12,0,0"
+            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0"
+            ColumnDefinitions="*,*,*,*"
+            ColumnSpacing="8"
+            RowDefinitions="Auto,Auto"
+            RowSpacing="8">
+            <StackPanel>
+                <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="Build data" />
+                <TextBlock x:Name="BuildTime" Style="{ThemeResource SubtitleTextBlockStyle}" Text="-" />
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+                <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="Apply + layout" />
+                <TextBlock x:Name="ApplyTime" Style="{ThemeResource SubtitleTextBlockStyle}" Text="-" />
+            </StackPanel>
+            <StackPanel x:Name="RatePanel" Grid.Column="2">
+                <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="UI updates/s" />
+                <TextBlock x:Name="Rate" Style="{ThemeResource SubtitleTextBlockStyle}" Text="-" />
+            </StackPanel>
+            <StackPanel x:Name="GapPanel" Grid.Column="3">
+                <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="Longest gap" />
+                <TextBlock x:Name="Gap" Style="{ThemeResource SubtitleTextBlockStyle}" Text="-" />
+            </StackPanel>
+        </Grid>
+        <TextBlock
+            x:Name="Status"
+            AutomationProperties.LiveSetting="Polite"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{ThemeResource CaptionTextBlockStyle}"
+            TextWrapping="Wrap" />
+    </StackPanel>
+</Page>

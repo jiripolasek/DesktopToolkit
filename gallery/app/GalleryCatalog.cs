@@ -347,6 +347,7 @@ internal sealed class GalleryCatalog
         new("ChartPalettes", typeof(ChartPalettesPage), "\uE790"),
         new("ChartLegends", typeof(ChartLegendsPage), "\uE8FD"),
         new("ChartInteractions", typeof(ChartInteractionsPage), "\uE962"),
+        new("ChartPerformance", typeof(ChartPerformancePage)),
     ];
 
     private GalleryDestination[] Scenarios { get; } =

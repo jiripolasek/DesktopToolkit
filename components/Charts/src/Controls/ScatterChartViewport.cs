@@ -181,7 +181,7 @@ public sealed partial class ScatterChart
         return (fractionX != 0 || fractionY != 0) && this.Navigate(1, 0, 0, fractionX, fractionY);
     }
 
-    internal bool ApplyViewport(ScatterChartViewport? viewport)
+    internal bool ApplyViewport(ScatterChartViewport? viewport, bool navigate = true)
     {
         if (this.VisibleViewport == viewport)
         {
@@ -189,7 +189,7 @@ public sealed partial class ScatterChart
         }
 
         this.VisibleViewport = viewport;
-        this._presenter?.Render();
+        this._presenter?.Render(keepDrag: false, navigate: navigate);
         this.NotifyPropertyChanged(VisibleViewportChangedArgs);
         this.ViewportChanged?.Invoke(this, EventArgs.Empty);
         return true;
@@ -198,7 +198,7 @@ public sealed partial class ScatterChart
     private bool Navigate(double factor, double anchorX, double anchorY, double shiftX, double shiftY)
     {
         if (this.EffectiveData is not { } data
-            || (this._presenter?.Extent ?? this.GetScales(data, this.ActualWidth, this.ActualHeight)) is not { } extent)
+            || (this._presenter?.Extent ?? this.GetScales(data, this.ActualWidth, this.ActualHeight, out _, out _)) is not { } extent)
         {
             return false;
         }
@@ -257,8 +257,18 @@ public sealed partial class ScatterChart
         }
     }
 
-    internal (ChartScale X, ChartScale Y)? GetScales(ScatterChartData data, double width, double height)
+    internal (ChartScale X, ChartScale Y)? GetScales(ScatterChartData data, double width, double height,
+        out double markerReach, out ChartAppearance?[][]? rules, ChartAppearanceSelector? selector = null)
     {
+        var xOptions = this.EffectiveXAxis;
+        var yOptions = this.EffectiveYAxis;
+        rules = selector is null ? null : new ChartAppearance?[data.Series.Count][];
+        var size = this.MarkerSize;
+        var defaultSize = double.IsFinite(size) ? Math.Clamp(size, 1, 48) : 8;
+        var outline = this.OutlineThickness;
+        var defaultStroke = outline is > 0 and <= float.MaxValue ? outline : 0;
+        var diameter = 0d;
+        var maxStroke = defaultStroke;
         var xMin = double.PositiveInfinity;
         var xMax = double.NegativeInfinity;
         var yMin = double.PositiveInfinity;
@@ -271,11 +281,46 @@ public sealed partial class ScatterChart
             }
 
             var series = data.Series[index];
-            for (var i = 0; i < series.Points.Count; i++)
+            var style = ChartAppearance.MarkerStyle(this, series.Appearance, series.Marker);
+            var seriesSize = style.MarkerSize ?? defaultSize;
+            var stroke = style.OutlineWidth ?? defaultStroke;
+            maxStroke = Math.Max(maxStroke, stroke);
+            if (style.Marker is not { IsVisible: false })
+            {
+                diameter = Math.Max(diameter, seriesSize + stroke);
+            }
+
+            var points = series.PointSpan;
+            // Share the selector result with this draw, including null overrides.
+            if (rules is not null)
+            {
+                rules[index] = new ChartAppearance?[points.Length];
+            }
+
+            for (var i = 0; i < points.Length; i++)
             {
                 if (!series.IsMissing(i))
                 {
-                    var point = series.Points[i];
+                    ref readonly var point = ref points[i];
+                    var local = point.Appearance;
+                    ChartAppearance? rule = null;
+                    if (selector is not null)
+                    {
+                        rule = selector(new ChartContextValue(series.Name, point.Y, point, index, X: point.X));
+                        rules![index][i] = rule;
+                    }
+
+                    if ((local is not null || rule is not null)
+                        && (local?.Marker ?? rule?.Marker ?? style.Marker) is not { IsVisible: false })
+                    {
+                        var pointSize = local?.Marker?.Size ?? local?.MarkerSize
+                                        ?? rule?.Marker?.Size ?? rule?.MarkerSize ?? seriesSize;
+                        var pointStroke = local?.Marker?.OutlinePen?.Thickness ?? local?.OutlineWidth
+                                          ?? rule?.Marker?.OutlinePen?.Thickness ?? rule?.OutlineWidth ?? stroke;
+                        maxStroke = Math.Max(maxStroke, pointStroke);
+                        diameter = Math.Max(diameter, pointSize + pointStroke);
+                    }
+
                     xMin = Math.Min(xMin, point.X);
                     xMax = Math.Max(xMax, point.X);
                     yMin = Math.Min(yMin, point.Y);
@@ -284,10 +329,23 @@ public sealed partial class ScatterChart
             }
         }
 
-        return !double.IsFinite(xMin)
-            ? null
-            : (ChartScale.ForAxis(xMin, xMax, (int)Math.Clamp(width / 88, 2, 7), this.EffectiveXAxis),
-                ChartScale.ForAxis(yMin, yMax, (int)Math.Clamp(height / 38, 2, 6), this.EffectiveYAxis));
+        // A selector can change marker size while panning. Stroke width has no small fixed limit.
+        markerReach = (selector is null ? diameter : 48 + maxStroke) / 2;
+        if (!double.IsFinite(xMin))
+        {
+            return null;
+        }
+
+        // Allow for the capped label gutters before the axes are measured.
+        var labels = this.AxisPresentation != ChartAxisPresentation.Hidden;
+        var xLabels = labels && xOptions?.ShowLabels != false;
+        var yLabels = labels && yOptions?.ShowLabels != false;
+        var xInset = xLabels ? width * 0.15 + 2 : 2;
+        var yInset = yLabels ? width * 0.23 + 8 : 2;
+        var plotWidth = width - Math.Max(xInset, yInset) - xInset;
+        var plotHeight = height - (xLabels ? 3 * this.FontSize + 10 : yLabels ? this.FontSize + 4 : 4);
+        return (ChartScale.ForScatter(xMin, xMax, (int)Math.Clamp(width / 88, 2, 7), xOptions, diameter / 2, plotWidth),
+            ChartScale.ForScatter(yMin, yMax, (int)Math.Clamp(height / 38, 2, 6), yOptions, diameter / 2, plotHeight));
     }
 }
 
@@ -410,7 +468,7 @@ internal sealed partial class ScatterChartPresenter
         {
             ChartSelection.TrySelectPointsByIndex(
                 this._owner,
-                this._points.Where(point => rect.Contains(point.Center)).Select(point => (point.SeriesIndex, point.SourceIndex)).ToArray(),
+                this.InspectionPoints.Where(point => rect.Contains(point.Center)).Select(point => (point.SeriesIndex, point.SourceIndex)).ToArray(),
                 ChartSelectionChangeReason.UserInteraction);
         }
         else if (this._owner.DragMode == ScatterChartDragMode.Zoom && this._owner.IsEnabled)

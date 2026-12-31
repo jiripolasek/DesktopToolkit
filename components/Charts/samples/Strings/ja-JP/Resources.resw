@@ -125,6 +125,9 @@
   <data name="ChartMonitoring" xml:space="preserve">
     <value>リソースの監視</value>
   </data>
+  <data name="ChartLargeDatasets" xml:space="preserve">
+    <value>大規模なデータセット</value>
+  </data>
   <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
     <value>BarChart.Series, BarSeries, BarItem, LineChart.Series, LineSeries, LinePoint, ScatterChart.Series, ScatterSeries, ScatterPoint, BarChart.Data, BarChartData, BarChartSeries, Palette, LegendPlacement, SelectionMode</value>
   </data>
@@ -613,6 +616,21 @@
   </data>
   <data name="VerticalUsageBarStackedExample.Header" xml:space="preserve">
     <value>ストレージ使用量の積み上げ表示</value>
+  </data>
+  <data name="ChartPerformancePage.Title" xml:space="preserve">
+    <value>グラフのパフォーマンス</value>
+  </data>
+  <data name="ChartPerformancePage.Description" xml:space="preserve">
+    <value>大量のデータを使った散布図、折れ線グラフ、サンバーストを操作し、描画設定の違いを比較できます。</value>
+  </data>
+  <data name="ChartPerformancePage.ApiNotes" xml:space="preserve">
+    <value>グラフごとに ChartRendering.Preference を設定します。Auto ではグラフが自動で判断します。PreferPerformance は操作時の応答速度を優先し、PreferMemory はキャッシュの使用量を抑えます。</value>
+  </data>
+  <data name="ChartPerformanceExample.Header" xml:space="preserve">
+    <value>大規模なデータセット</value>
+  </data>
+  <data name="ChartPerformanceExample.Description" xml:space="preserve">
+    <value>データセットのサイズを変更したり、4 倍に拡大してパンを実行したり、データを更新したりできます。</value>
   </data>
   <data name="WebAnalyticsPage.Title" xml:space="preserve">
     <value>Web 分析</value>

@@ -152,6 +152,7 @@ public sealed partial class HeatmapChart : ChartBase
     public HeatmapChart()
     {
         this.DefaultStyleKey = typeof(HeatmapChart);
+        this.RegisterPropertyChangedCallback(ChartRendering.PreferenceProperty, (_, _) => this._presenter?.InvalidateCells());
         WinUIResourceStrings.ObserveChanges(this, this.RefreshLayout);
         ChartPalette.RegisterCallbacks(this, (_, _) => this._presenter?.UpdateAppearance());
         ChartAxisAppearance.RegisterCallbacks(this, (_, _) => this.RefreshLayout());

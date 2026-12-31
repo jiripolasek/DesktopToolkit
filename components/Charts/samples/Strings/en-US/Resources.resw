@@ -125,6 +125,9 @@
   <data name="ChartMonitoring" xml:space="preserve">
     <value>Resource monitoring</value>
   </data>
+  <data name="ChartLargeDatasets" xml:space="preserve">
+    <value>Large datasets</value>
+  </data>
   <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
     <value>BarChart.Series, BarSeries, BarItem, LineChart.Series, LineSeries, LinePoint, ScatterChart.Series, ScatterSeries, ScatterPoint, BarChart.Data, BarChartData, BarChartSeries, Palette, LegendPlacement, SelectionMode</value>
   </data>
@@ -613,6 +616,21 @@
   </data>
   <data name="VerticalUsageBarStackedExample.Header" xml:space="preserve">
     <value>Stacked storage usage</value>
+  </data>
+  <data name="ChartPerformancePage.Title" xml:space="preserve">
+    <value>Chart performance</value>
+  </data>
+  <data name="ChartPerformancePage.Description" xml:space="preserve">
+    <value>Explore large scatter, line and sunburst charts and compare rendering preferences.</value>
+  </data>
+  <data name="ChartPerformancePage.ApiNotes" xml:space="preserve">
+    <value>Set ChartRendering.Preference on each chart. Auto lets the chart choose, PreferPerformance favors faster interaction and PreferMemory reduces cache use.</value>
+  </data>
+  <data name="ChartPerformanceExample.Header" xml:space="preserve">
+    <value>Large datasets</value>
+  </data>
+  <data name="ChartPerformanceExample.Description" xml:space="preserve">
+    <value>Change the dataset size, run a pan at 4x zoom or refresh the data.</value>
   </data>
   <data name="WebAnalyticsPage.Title" xml:space="preserve">
     <value>Web analytics</value>

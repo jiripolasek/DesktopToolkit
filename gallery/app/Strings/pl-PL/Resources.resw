@@ -1002,6 +1002,15 @@
   <data name="SalesPerformanceSearchTerms" xml:space="preserve">
     <value>biznes przychody pulpit nawigacyjny</value>
   </data>
+  <data name="ChartPerformanceTitle" xml:space="preserve">
+    <value>Wydajność wykresów</value>
+  </data>
+  <data name="ChartPerformanceDescription" xml:space="preserve">
+    <value>Wypróbuj wykresy punktowe, liniowe i wielopoziomowe wykresy pierścieniowe z dużą ilością danych i porównaj ustawienia renderowania.</value>
+  </data>
+  <data name="ChartPerformanceSearchTerms" xml:space="preserve">
+    <value>duże wykresy zbiory danych punkty renderowanie pamięć szybkość przesuwanie powiększenie ChartRendering.Preference ScatterChart LineChart SunburstChart Auto PreferPerformance PreferMemory</value>
+  </data>
   <data name="WebAnalyticsTitle" xml:space="preserve">
     <value>Analityka internetowa</value>
   </data>

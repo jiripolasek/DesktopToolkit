@@ -76,6 +76,7 @@ public sealed partial class ScatterChartPage : Page
         this.RequestExample.Xaml = """
                                    <StackPanel Spacing="12">
                                        <charts:ScatterChart x:Name="Requests" Height="280" Data="{x:Bind RequestData}"
+                                           charts:ChartRendering.Preference="Auto"
                                            Milestones="{charts:Milestone X=16, Y=84, Label='Cold start'}"
                                            SelectionMode="Extended" SelectionUnit="DataPoint"
                                            SelectionEffect="Outline" DragMode="Select" MarkerSize="8"

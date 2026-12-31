@@ -42,7 +42,7 @@ public sealed partial class ScatterChart
             this._presenter?.ClearInspection();
         }
 
-        if (preserve || !this.ApplyViewport(this.Viewport))
+        if (preserve || !this.ApplyViewport(this.Viewport, navigate: false))
         {
             this._presenter?.Render(keepDrag: change < InlineChange.Coordinates);
         }

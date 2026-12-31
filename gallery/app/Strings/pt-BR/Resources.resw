@@ -1002,6 +1002,15 @@
   <data name="SalesPerformanceSearchTerms" xml:space="preserve">
     <value>negócios receita painel</value>
   </data>
+  <data name="ChartPerformanceTitle" xml:space="preserve">
+    <value>Desempenho dos gráficos</value>
+  </data>
+  <data name="ChartPerformanceDescription" xml:space="preserve">
+    <value>Explore gráficos de dispersão, de linhas e de explosão solar com grandes volumes de dados e compare as preferências de renderização.</value>
+  </data>
+  <data name="ChartPerformanceSearchTerms" xml:space="preserve">
+    <value>gráficos grandes conjuntos de dados pontos renderização memória velocidade deslocamento zoom ChartRendering.Preference ScatterChart LineChart SunburstChart Auto PreferPerformance PreferMemory</value>
+  </data>
   <data name="WebAnalyticsTitle" xml:space="preserve">
     <value>Análise da Web</value>
   </data>

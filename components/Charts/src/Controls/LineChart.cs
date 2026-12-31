@@ -553,6 +553,8 @@ public sealed partial class LineChart : CartesianChartBase, INotifyPropertyChang
         return this.SetNavigationWindow(nextStart, nextStart + nextWidth);
     }
 
+    internal void OnRenderingPreferenceChanged() => this._presenter?.Render(keepSelectionDrag: true);
+
     private static void OnMarksChanged(Control owner)
     {
         ((LineChart)owner)._presenter?.Render(keepSelectionDrag: true);

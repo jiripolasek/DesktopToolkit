@@ -125,6 +125,9 @@
   <data name="ChartMonitoring" xml:space="preserve">
     <value>Suivi des ressources</value>
   </data>
+  <data name="ChartLargeDatasets" xml:space="preserve">
+    <value>Grands jeux de données</value>
+  </data>
   <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
     <value>BarChart.Series, BarSeries, BarItem, LineChart.Series, LineSeries, LinePoint, ScatterChart.Series, ScatterSeries, ScatterPoint, BarChart.Data, BarChartData, BarChartSeries, Palette, LegendPlacement, SelectionMode</value>
   </data>
@@ -613,6 +616,21 @@
   </data>
   <data name="VerticalUsageBarStackedExample.Header" xml:space="preserve">
     <value>Utilisation du stockage en segments empilés</value>
+  </data>
+  <data name="ChartPerformancePage.Title" xml:space="preserve">
+    <value>Performances des graphiques</value>
+  </data>
+  <data name="ChartPerformancePage.Description" xml:space="preserve">
+    <value>Explorez des nuages de points, des graphiques en courbes et des graphiques en rayons de soleil avec de grands volumes de données et comparez les préférences de rendu.</value>
+  </data>
+  <data name="ChartPerformancePage.ApiNotes" xml:space="preserve">
+    <value>Définissez ChartRendering.Preference pour chaque graphique. Avec Auto, le graphique choisit le mode de rendu. PreferPerformance privilégie la réactivité et PreferMemory réduit l’utilisation du cache.</value>
+  </data>
+  <data name="ChartPerformanceExample.Header" xml:space="preserve">
+    <value>Grands jeux de données</value>
+  </data>
+  <data name="ChartPerformanceExample.Description" xml:space="preserve">
+    <value>Modifiez la taille du jeu de données, lancez un déplacement avec un zoom de 4x ou actualisez les données.</value>
   </data>
   <data name="WebAnalyticsPage.Title" xml:space="preserve">
     <value>Analyse du trafic web</value>

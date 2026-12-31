@@ -171,6 +171,7 @@ public sealed partial class SankeyChart : ChartBase
     public SankeyChart()
     {
         this.DefaultStyleKey = typeof(SankeyChart);
+        this.RegisterPropertyChangedCallback(ChartRendering.PreferenceProperty, (_, _) => this._presenter?.Render());
         FlowChartPresenter.ObserveAppearance(this, () => this._presenter?.Render());
     }
 
