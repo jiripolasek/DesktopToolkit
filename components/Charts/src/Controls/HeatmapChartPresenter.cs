@@ -17,7 +17,7 @@ using Windows.UI.ViewManagement;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
-internal sealed class HeatmapChartPresenter
+internal sealed partial class HeatmapChartPresenter
 {
     private readonly HeatmapChart _owner;
     private readonly Canvas _plot;
@@ -112,6 +112,11 @@ internal sealed class HeatmapChartPresenter
             {
                 this.DrawLabels(rows, columns, top, width);
             }
+        }
+
+        if (!this._layout.IsValid)
+        {
+            this.ReleaseGrid();
         }
 
         this._plot.Children.Add(this._selection);
@@ -221,25 +226,38 @@ internal sealed class HeatmapChartPresenter
         var selected = ChartSelection.ContrastBrush(this._owner, highContrast);
         var selectionPen = ChartSelection.CanvasPen(this._owner, highContrast);
         using var selectionPattern = selectionPen?.CreateCanvasStyle();
-        var chartPen = highContrast ? null : ChartPalette.GetAppearance(this._owner)?.OutlinePen;
+        var appearance = highContrast ? null : ChartPalette.GetAppearance(this._owner);
+        var useScaleOnly = appearance is null && ChartPalette.GetAppearanceSelector(this._owner) is null;
+        var cached = useScaleOnly && !highContrast && !data.HasCellAppearance && this._highlightedRow < 0
+                     && outline.Width == 0 && outline.HollowWidth == 0 && this._owner.DataLabel is not { Visible: true }
+                     && this.TryDrawGrid(session, data, scale, low, high, radius);
+        if (!cached)
+        {
+            this.ReleaseGrid();
+        }
+        var chartPen = appearance?.OutlinePen;
         using var chartPattern = chartPen?.CreateCanvasStyle();
         using var labels = this._owner.DataLabel is { Visible: true } options
             ? HeatmapCellLabels.Create(this._owner, options, this._layout, this._settings.TextScaleFactor, highContrast, low, high)
             : null;
         for (var row = 0; row < data.RowCount; row++)
         {
-            for (var column = 0; column < data.ColumnCount; column++)
+            var opacity = ChartSelection.Opacity(this._owner, row, this._highlightedRow);
+            for (var column = 0; !cached && column < data.ColumnCount; column++)
             {
                 if (data[row, column] is not { } cell)
                 {
                     continue;
                 }
 
-                var color = this.GetCellColor(data, cell, scale, low, high, row, column, out var pen, out var fill);
+                ChartPen? pen = null;
+                ChartBrush? fill = null;
+                var color = highContrast || (useScaleOnly && cell.Appearance is null)
+                    ? ScaleColor(data, cell, scale, low, high)
+                    : this.GetCellColor(data, cell, scale, low, high, row, column, out pen, out fill);
                 using var localPattern = pen == chartPen ? null : pen?.CreateCanvasStyle();
                 var pattern = localPattern ?? chartPattern;
                 var bounds = this._layout.Cell(row, column);
-                var opacity = ChartSelection.Opacity(this._owner, row, this._highlightedRow);
                 using var edge = pen?.Brush?.CreateCanvasBrush(session, bounds, opacity);
                 using var brush = fill?.CreateCanvasBrush(session, bounds, opacity);
                 if (outline.HollowWidth > 0)
@@ -330,6 +348,12 @@ internal sealed class HeatmapChartPresenter
         }
     }
 
+    private static Color ScaleColor(HeatmapChartData data, HeatmapChartCell cell, HeatmapColorScale? scale, Color low, Color high)
+    {
+        return scale?.GetColor(cell.Value)
+               ?? HeatmapColorScale.Interpolate(low, high, ChartScale.Normalize(cell.Value, data.Minimum, data.Maximum));
+    }
+
     private Color GetCellColor(
         HeatmapChartData data,
         HeatmapChartCell cell,
@@ -343,8 +367,7 @@ internal sealed class HeatmapChartPresenter
     {
         pen = null;
         fill = null;
-        var normalized = ChartScale.Normalize(cell.Value, data.Minimum, data.Maximum);
-        var color = scale?.GetColor(cell.Value) ?? HeatmapColorScale.Interpolate(low, high, normalized);
+        var color = ScaleColor(data, cell, scale, low, high);
         if (this._accessibility.HighContrast)
         {
             return color;
@@ -604,6 +627,7 @@ internal sealed class HeatmapChartPresenter
 
     private void RemoveSurface()
     {
+        this.ReleaseGrid();
         if (this._surface is not { } surface)
         {
             return;

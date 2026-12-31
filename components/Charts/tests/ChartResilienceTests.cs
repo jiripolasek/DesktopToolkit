@@ -706,12 +706,52 @@ internal static partial class PackageSmokeTests
             "Settling dense square markers preserves selection of an overlapping source point");
     }
 
+    private static async Task VerifyGridCacheAsync(Grid host)
+    {
+        if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            return;
+        }
+
+        var cells = new double?[80, 80];
+        cells[0, 0] = 50;
+        cells[1, 0] = 0;
+        cells[2, 0] = 100;
+        var chart = new HeatmapChart
+        {
+            Data = new HeatmapChartData(cells), Width = 480, Height = 480, CellCornerRadius = 0, CellSpacing = 2,
+        };
+        host.Children.Add(chart);
+        try
+        {
+            await WaitForAsync(() => Descendants(chart).OfType<CanvasControl>().Any());
+            await WaitForDrawAsync(Descendants(chart).OfType<CanvasControl>().Single());
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var presenter = typeof(HeatmapChart).GetField("_presenter", flags)!.GetValue(chart)!;
+            var field = presenter.GetType().GetField("_grid", flags)!;
+            await VerifyRetainedDrawAsync(chart, () => chart.Data = chart.Data!.WithCell(0, 0, new HeatmapChartCell(75)));
+            var target = (Microsoft.Graphics.Canvas.CanvasRenderTarget)field.GetValue(presenter)!;
+            var pixel = (int)(target.Dpi / 96);
+            Assert(target.GetPixelColors(pixel, pixel, 1, 1)[0].A > 0, "Dense heatmap caches the filled cell");
+            await VerifyRetainedDrawAsync(chart, () => chart.Data = chart.Data!.WithCell(0, 0, null));
+            Assert(ReferenceEquals(field.GetValue(presenter), target) && target.GetPixelColors(pixel, pixel, 1, 1)[0].A == 0,
+                "Clearing one heatmap cell removes the old pixels on the same target");
+            await VerifyRetainedDrawAsync(chart, () => ChartRendering.SetPreference(chart, ChartRenderingPreference.PreferMemory));
+            Assert(field.GetValue(presenter) is null, "PreferMemory releases the heatmap image");
+        }
+        finally
+        {
+            host.Children.Remove(chart);
+        }
+    }
+
     private static async Task VerifyChartResilienceAsync(Grid host)
     {
         VerifySnapshotRejections();
         await VerifyDenseScatterAsync(host);
         await VerifyDenseLineAsync(host);
         await VerifyOrderedLineAsync(host);
+        await VerifyGridCacheAsync(host);
         await VerifyDenseSunburstAsync(host);
         await VerifyDenseSankeyAsync(host);
         await VerifyDenseBarsAsync(host);
