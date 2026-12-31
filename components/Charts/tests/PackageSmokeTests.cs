@@ -867,13 +867,17 @@ internal static partial class PackageSmokeTests
         await WaitForAsync(() => ring.StartAngle == -90);
         card.ShowSource();
         await WaitForAsync(() => ((Expander)card.FindName("SourceExpander")).IsExpanded);
+        var viewer = (TextBlock)((ContentPresenter)card.FindName("SourceHost")).Content;
         var source = typeof(ExampleCard).GetField("_displayedSource", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var tabs = (SelectorBar)card.FindName("SourceLanguage");
         var copy = (Button)card.FindName("CopySource");
-        await WaitForAsync(() => copy.IsEnabled && source.GetValue(card) is string xaml && xaml.Contains("DatasetSize", StringComparison.Ordinal));
+        await WaitForAsync(() => copy.IsEnabled && ShowsSource("DatasetSize"));
         tabs.SelectedItem = (SelectorBarItem)card.FindName("CSharpSourceItem");
-        await WaitForAsync(() => source.GetValue(card) is string text && text.Contains("ChartRendering.SetPreference", StringComparison.Ordinal));
+        await WaitForAsync(() => ShowsSource("ChartRendering.SetPreference"));
         Assert(copy.IsEnabled, "The performance example displays its copyable XAML and C# source");
+
+        bool ShowsSource(string expected) =>
+            source.GetValue(card) is string text && viewer.Text == text && text.Contains(expected, StringComparison.Ordinal);
 
         static void Click(Button button)
         {
