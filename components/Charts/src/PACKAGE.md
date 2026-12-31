@@ -31,7 +31,21 @@ Read `Points` in inspectors and context menus for typed identities. Use `ChartVa
 For a line chart's X range, use `SelectedRange` and `RangeSelectionChanged`.
 Use [markup extensions](https://desktoptoolkit.jiripolasek.com/components/charts/#chart-markup-extensions) to set chart values and styles in XAML. Share a `ChartPaletteMap` to give the same series a consistent color across charts.
 
+## Large datasets
+
+Keep the same data snapshot while panning or zooming. Rendering preferences
+require a build newer than the published preview.7 package. Start with the
+default `Auto`. Try `charts:ChartRendering.Preference="PreferPerformance"`
+on a chart you navigate frequently, or `PreferMemory` to reduce optional caching.
+See [Rendering preferences](https://desktoptoolkit.jiripolasek.com/components/charts/#rendering-preferences)
+for a 100,000-point scatter example and a repeatable Gallery comparison.
+
 ## Upgrading
+
+When you upgrade from preview.7, existing charts default to `Auto` without
+changes to your XAML. Scatter markers now clip at the plot edge. Automatic
+bounds leave room for marker outlines. Explicit limits and requested
+viewports receive no extra padding.
 
 From preview.6, check charts with many series. `Default`, `Sunset` and `Papaya` now have six base colors. Built-in categorical palettes vary lightness on later passes. Use `PaletteCycleMode="Repeat"` to repeat the new base colors or [set the palette index explicitly](https://desktoptoolkit.jiripolasek.com/components/charts/#color-palettes) to keep the old cycle.
 

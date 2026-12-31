@@ -40,6 +40,11 @@ The examples in this guide target **preview.6 or later** unless marked unrelease
 If you are upgrading from preview.5, [rebuild your consumers and update renamed properties](#migrating-from-preview5).
 From preview.6, [check the colors of charts with multiple series](#color-palettes).
 
+**Unreleased.** The new renderer works with existing chart declarations.
+The [rendering preferences](#rendering-preferences) and
+[Chart performance sample](#compare-modes-in-the-gallery) require a source
+build. The published preview.7 package does not include `ChartRendering.Preference`.
+
 For unreleased examples, build Charts and its dependencies from the toolkit checkout.
 
 ```powershell
@@ -104,8 +109,8 @@ Bind `Data="{x:Bind ViewModel.ChartData, Mode=OneWay}"` and raise
 `INotifyPropertyChanged` when publishing a new snapshot. Snapshot constructors
 copy their data arrays. Update the view model binding on the UI thread.
 For large or frequently replaced series, build a snapshot off the UI thread
-and bind it once per refresh. Limit the displayed points to the detail users
-can see. A full-range redraw still processes every visible line point.
+and bind it once per refresh. When panning or zooming, keep the same snapshot
+and change the viewport so the chart can reuse work across updates.
 
 ### Declare a chart in XAML
 
@@ -1359,28 +1364,67 @@ A zero transition duration still applies the change immediately in every mode.
 
 ### Rendering preferences
 
-**Unreleased.** Build Charts from this checkout to use `ChartRendering.Preference`.
-Start with the default, `Auto`. Set `PreferPerformance` to
-prepare optional rendering resources earlier or retain more reusable
-paths. Use `PreferMemory` to release optional caches. You can change the
-preference while a chart is visible. The preference does not change the
-source data or the samples available for inspection.
+**Unreleased.** Set the `ChartRendering.Preference` attached property on
+an individual chart to balance interaction speed and memory use.
+The chart chooses how to draw each series. All three modes keep the original
+samples available for inspection.
+
+| Preference | When to try it | What changes |
+| --- | --- | --- |
+| `Auto` (default) | Start here for a dashboard or a changing dataset. | The chart decides when to prepare a cache. Scatter plots share a memory budget and can reduce or skip caching under pressure. |
+| `PreferPerformance` | Users repeatedly pan or zoom the same large dataset. | The chart can prepare data earlier or retain more of it. Scatter plots can cache more offscreen markers and use memory outside the shared `Auto` budget. |
+| `PreferMemory` | Several large charts stay open or new snapshots frequently replace the data. | The chart skips optional caches. Panning can require more drawing work. |
+
+You can change the preference at runtime. Line and scatter charts respond
+immediately. Other charts read the preference on their next update. Charts
+without optional caches keep their usual behavior.
+
+#### Compare modes in the Gallery
+
+1. In a source build, open **Charts > Chart performance**. Choose **Scatter**,
+   **100,000 points** and **Auto**.
+2. Select **Run pan at 4x**. The chart pans for eight seconds. Run it again
+   to compare the first pan with a repeat over the same points.
+3. Change **Rendering preference** and repeat both runs. Keep the window
+   size and display scale fixed. **Refresh data** generates different points,
+   so save it until you finish comparing modes.
+
+Check **Longest gap** even if **UI updates/s** looks high. One long pause
+can be hard to spot in an average. The sample counts changes requested
+during WinUI rendering callbacks and times the longest wait for a callback,
+including the first one. The display can present fewer frames.
+
+**Build data** times background data generation. **Apply + layout** times
+assigning the data and updating layout, before the result appears on screen.
+Changing only the preference leaves both timings from the last data load.
+
+To explore the plot yourself, drag to pan, scroll to zoom or hold Shift and
+drag to zoom to a rectangle. **Fit chart** restores the full view. The
+[sample](../samples/Examples/ChartPerformanceExample.xaml.cs) handles mouse
+panning and wheel zoom with `PanBy` and `ZoomBy`.
+
+Try **1,000,000 points** for a larger scatter plot. Choose **Line (4 series)**
+to pan horizontally across four traces, or choose **Sunburst** and select
+**Run rotation** to rotate up to 10,000 sectors.
+
+#### What each chart can reuse
 
 | Chart | Work the renderer can reuse |
 | --- | --- |
 | Line and filled area | Per-series minima and maxima for dense, aligned traces. |
 | Live area | The settled path between samples. New values and active transitions refresh the geometry. |
-| Heatmap | A bounded image of a dense grid. A single `WithCell` change can repaint one cell when the scale and layout stay fixed. |
+| Heatmap | An image of a dense grid. Consecutive `WithCell` updates can repaint one cell at a time. |
 | Sankey | Layout and inspection points for an unchanged snapshot. |
 | Bar | Category label measurements for dense plots. |
 | Doughnut and pie | A bounded set of slice paths. |
 | Sunburst | Slice paths or a cached image for a dense ring of solid sectors. |
-| Scatter | Markers around the current viewport for nearby pan requests. |
+| Scatter | Markers around the current viewport for [panning at a fixed zoom](#pan-a-large-scatter-plot). |
 
-The heatmap shortcut needs space between cells, plain fills and no cell
-labels. Changes to the value range of an automatic scale can affect every
-cell. Skipping intermediate snapshots can also cause a complete redraw.
-`WithCell` still copies the underlying matrix.
+The first `WithCell` update can populate the heatmap cache. To reuse it,
+keep the layout and color scale fixed, leave space between cells and use
+plain fills without cell labels. A change to the automatic color range or
+a skipped snapshot can require a full redraw. Even a single-cell repaint
+still involves [copying the matrix](#updating-snapshots) to create the snapshot.
 
 Treemaps and icicles reuse the current built-in layout when its inputs
 stay the same. Custom treemap layouts run on each redraw.
@@ -1392,11 +1436,6 @@ the vector paths used by `PreferMemory`. Both paths use the original
 sectors for hit testing and selection. Changing only `StartAngle` can
 rotate the cached image when there are no ring labels, selection outlines
 or active inspection marks to reposition.
-
-Open **Charts > Chart performance** in the Gallery to compare modes
-on the same data. Run a pan at 4x zoom or rotate a sunburst. The example
-reports UI update requests and the longest gap between them. The display
-can present fewer frames.
 
 ### Bar chart
 
@@ -1812,7 +1851,7 @@ Supply finite numeric coordinates in any order. Points can share either
 coordinate. Hover picks the nearest point within reach. Keyboard navigation
 visits each point in X then Y order, including overlapping points.
 
-**Unreleased.** Set `Viewport="0,140,0,180"` to show X values from 0 to 140
+**Preview.7 or later.** Set `Viewport="0,140,0,180"` to show X values from 0 to 140
 and Y values from 0 to 180. The order matches the `ScatterChartViewport`
 constructor (`MinimumX, MaximumX, MinimumY, MaximumY`). Use a decimal point
 and two finite, increasing bounds per axis. `ScatterChartViewport.Parse`
@@ -1826,7 +1865,7 @@ A null visible viewport fits the configured axes and data. Zoom, pan and
 `ResetViewport()` preserve the request and its binding. A new snapshot
 reapplies the requested bounds.
 
-Numeric scatter and line viewports use evenly spaced ticks as you pan.
+**Unreleased.** Numeric scatter and line viewports use evenly spaced ticks as you pan.
 The exact viewport edges appear as labels only when they fall on a tick.
 
 Scatter markers are clipped to the plot rectangle. A marker can remain
@@ -1850,30 +1889,58 @@ Zoom anchors run from zero to one, measured from the left and bottom. Pan
 fractions use the visible width and height. Positive values move toward
 larger coordinates. Navigation returns false when the view cannot change.
 
-**Unreleased.** Set `ChartRendering.Preference` on a scatter chart to balance
-navigation speed and memory. The default is `Auto`. You can change it at runtime
-with `ChartRendering.SetPreference(Requests, ChartRenderingPreference.PreferMemory)`.
-Changing it preserves the viewport and selection.
+#### Pan a large scatter plot
+
+**Unreleased.** This example opens a 100,000-point scatter plot at 4x zoom.
+It shows the middle quarter of each axis. Set the [rendering preference](#rendering-preferences)
+on the chart and give it a single snapshot.
 
 ```xml
-<charts:ScatterChart x:Name="Requests" Height="280" Data="{x:Bind RequestData}"
-                     charts:ChartRendering.Preference="PreferPerformance" />
+<charts:ScatterChart x:Name="Signal" Height="340" MarkerSize="3"
+                     Viewport="375,625,37.5,62.5"
+                     charts:ChartRendering.Preference="PreferPerformance"
+                     AutomationProperties.Name="Signal samples" />
 ```
 
-| Preference | Behavior on a scatter plot |
-| --- | --- |
-| `Auto` | Draw directly for small or static series. When navigating a dense snapshot, cache a border of offscreen markers. Shrink the border under memory pressure and draw directly if pressure becomes severe or the shared cache budget is full. |
-| `PreferPerformance` | Prepare a wider border for eligible zoomed series, including a preset viewport. Reuse it for nearby pan requests. |
-| `PreferMemory` | Draw each changed view directly and release optional navigation buffers. |
+In an async event handler on the UI thread, build the snapshot in the
+background and assign it when ready.
+
+```csharp
+Signal.XAxis = new ChartAxisOptions(0, 1000);
+Signal.YAxis = new ChartAxisOptions(0, 100);
+Signal.Data = await Task.Run(() =>
+{
+    var random = new Random(42);
+    var points = new ScatterChartPoint[100_000];
+    for (var i = 0; i < points.Length; i++)
+    {
+        var x = random.NextDouble() * 1000;
+        var y = 50 + 7 * Math.Sin(x / 40) + 4 * (random.NextDouble() - 0.5);
+        points[i] = new ScatterChartPoint(x, y);
+    }
+
+    return new ScatterChartData([new ScatterChartSeries("Samples", points)]);
+});
+```
+
+Call `Signal.PanBy(0.25, 0)` to move right by a quarter of the visible width.
+Switch back to the default with
+`ChartRendering.SetPreference(Signal, ChartRenderingPreference.Auto)`.
+Changing the preference preserves the viewport and selection.
+
+For dense series, use uniform, opaque circles or squares without outlines
+to allow marker caching. Per-point styles, an appearance selector or visible
+data labels can require a different drawing path. With `Auto`, caching can
+start when you navigate an existing snapshot. `PreferPerformance` can prepare
+the cache for a preset viewport. `PreferMemory` draws each new view directly.
 
 A cached pan translates markers at their current size and keeps the plot
 margins fixed during the gesture. A custom Y-axis `TickFormatter` receives
 only visible ticks. If a pan reveals wider labels, the left margin can
 grow when the pan settles.
-Zoom previews can temporarily scale markers until the final redraw. For a
-stream that replaces the entire dataset, start with `Auto` or `PreferMemory`.
-Marker caching applies to dense scatter series with solid circles or
-squares. Line and area charts use the preference for their sample index.
+Zoom previews can temporarily scale markers until the final redraw.
+
+#### Select points and configure axes
 
 Use `DragMode="Select"` with `SelectionUnit="DataPoint"` and Multiple or
 Extended mode to select marker centers in a rectangle as one batch. Other
