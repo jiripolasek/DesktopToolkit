@@ -1825,6 +1825,9 @@ A null visible viewport fits the configured axes and data. Zoom, pan and
 `ResetViewport()` preserve the request and its binding. A new snapshot
 reapplies the requested bounds.
 
+Numeric scatter and line viewports use evenly spaced ticks as you pan.
+The exact viewport edges appear as labels only when they fall on a tick.
+
 Scatter markers are clipped to the plot rectangle. A marker can remain
 partly visible as its center leaves the viewport. Only centers inside the
 viewport participate in inspection and rectangle selection. When fitting

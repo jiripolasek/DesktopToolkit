@@ -178,6 +178,8 @@ internal sealed partial class LineChartPresenter
         }
 
         var navigating = this._viewportRenderQueued;
+        var previousAxis = this._renderedXAxis;
+        var previousBounds = this._plotBounds;
         this._viewportRenderQueued = false;
         this._hasViewport = false;
         this._plotBounds = default;
@@ -316,7 +318,7 @@ internal sealed partial class LineChartPresenter
             this._hasViewport = first < last;
             xScale = data.IsTimeBased
                 ? ChartScale.ForTime(first, last, xIntervals)
-                : ChartScale.ForLine(first, last, xIntervals, roundBounds: false);
+                : ChartScale.ForViewport(first, last, xIntervals);
         }
         else
         {
@@ -324,10 +326,13 @@ internal sealed partial class LineChartPresenter
         }
 
         var yScale = ChartScale.ForAxis(stack?.Minimum ?? yMin, stack?.Maximum ?? yMax, yIntervals, yOptions);
+        var pan = navigating && this._hasViewport && !data.IsTimeBased && previousAxis is not null
+                  && ChartScale.SameSpan(previousAxis, xScale);
         if (this._cartesian.DrawAxes(
                 xScale, yScale, x => this.FormatAxisX(data, x, xScale.Minimum, xScale.Maximum),
                 y => FormatNumber(y, yOptions?.TickLabelFormat ?? this._owner.ValueFormat),
-                this._owner.GridLineVisibility != ChartGridLineVisibility.Collapsed, xOptions, yOptions, highContrast) is not { } layout)
+                this._owner.GridLineVisibility != ChartGridLineVisibility.Collapsed, xOptions, yOptions, highContrast,
+                pan ? previousBounds : null) is not { } layout)
         {
             this.ClearInspection();
             return;

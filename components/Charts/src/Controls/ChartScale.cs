@@ -32,6 +32,12 @@ internal sealed class ChartScale
         return value >= this._minimum && value <= this._maximum;
     }
 
+    internal static bool SameSpan(ChartScale a, ChartScale b)
+    {
+        var length = a.Maximum - a.Minimum;
+        return double.IsFinite(length) && Math.Abs((b.Maximum - b.Minimum) - length) <= length * 1e-9;
+    }
+
     public double Project(double value)
     {
         var span = this._maximum - this._minimum;
@@ -116,6 +122,13 @@ internal sealed class ChartScale
         var padding = Math.Max(1, Math.Abs(minimum) * 0.05);
         return new ChartScale(
             Math.Max(-double.MaxValue, minimum - padding), Math.Min(double.MaxValue, maximum + padding), (double[])[minimum]);
+    }
+
+    internal static ChartScale ForViewport(double minimum, double maximum, int intervals)
+    {
+        return minimum < maximum
+            ? Create(minimum, maximum, Math.Max(4, intervals), false, false, viewport: true)
+            : ForLine(minimum, maximum, intervals);
     }
 
     public static ChartScale ForAxis(double minimum, double maximum, int intervals, ChartAxisOptions? options)
@@ -204,12 +217,19 @@ internal sealed class ChartScale
         return ForLine(minimum, maximum, intervals, roundBounds: false);
     }
 
-    private static ChartScale Create(double minimum, double maximum, int intervals, bool roundMinimum, bool roundMaximum)
+    private static ChartScale Create(double minimum, double maximum, int intervals, bool roundMinimum, bool roundMaximum,
+        bool viewport = false)
     {
         var span = maximum - minimum;
         var roughStep = double.IsFinite(span) ? span / intervals : (maximum / intervals) - (minimum / intervals);
         var magnitude = Math.Pow(10, Math.Floor(Math.Log10(roughStep)));
         var scaledStep = roughStep / magnitude;
+        if (viewport)
+        {
+            // Subtracting translated bounds can move an unchanged span just over a step threshold.
+            scaledStep *= 1 - 1e-9;
+        }
+
         var step = magnitude
                    * (scaledStep switch
                    {
@@ -236,33 +256,42 @@ internal sealed class ChartScale
             maximum = Math.Max(maximum, roundedMaximum);
         }
 
-        return CreateTicks(minimum, maximum, step, intervals);
+        return CreateTicks(minimum, maximum, step, intervals, viewport);
     }
 
-    private static ChartScale CreateTicks(double minimum, double maximum, double step, int intervals)
+    private static ChartScale CreateTicks(double minimum, double maximum, double step, int intervals, bool viewport = false)
     {
         // The loop can emit intervals + 3 ticks in addition to the two endpoints.
         var capacity = checked(Math.Max(0, intervals) + 5);
         Span<double> ticks = capacity <= 64 ? stackalloc double[capacity] : new double[capacity];
-        ticks[0] = minimum;
-        var count = 1;
+        // A viewport moves across a fixed tick grid. Its edges need not be ticks.
+        var count = 0;
+        if (!viewport)
+        {
+            ticks[count++] = minimum;
+        }
+
         var first = Math.Ceiling(minimum / step);
         for (var index = 0; index <= intervals + 2; index++)
         {
             var tick = (first + index) * step;
-            if (tick >= maximum)
+            if (tick > maximum)
             {
                 break;
             }
 
-            if (tick > ticks[count - 1])
+            if (tick >= minimum && (count == 0 || tick > ticks[count - 1]))
             {
                 ticks[count++] = tick;
             }
         }
 
-        ticks[count++] = maximum;
-        return new ChartScale(minimum, maximum, ticks[..count].ToArray());
+        if (!viewport && ticks[count - 1] < maximum)
+        {
+            ticks[count++] = maximum;
+        }
+
+        return new ChartScale(minimum, maximum, count < 2 ? Endpoints(minimum, maximum) : ticks[..count].ToArray());
     }
 
     private static double[] Endpoints(double minimum, double maximum)

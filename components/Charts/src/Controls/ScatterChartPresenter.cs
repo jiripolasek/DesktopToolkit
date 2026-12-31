@@ -160,8 +160,8 @@ internal sealed partial class ScatterChartPresenter
             return false;
         }
 
-        var x = ChartScale.ForLine(viewport.MinimumX, viewport.MaximumX, 6, roundBounds: false);
-        var y = ChartScale.ForLine(viewport.MinimumY, viewport.MaximumY, 5, roundBounds: false);
+        var x = ChartScale.ForViewport(viewport.MinimumX, viewport.MaximumX, 6);
+        var y = ChartScale.ForViewport(viewport.MinimumY, viewport.MaximumY, 5);
         var next = new CartesianPlotLayout(previous.Bounds, x, y);
         if (!ScatterChartDrawing.SameZoom(previous, x, y)
             || !layer.TryPan(this._plot, next, this.GetCacheMode(data, navigate: true), this.RestartSettle))
@@ -284,8 +284,8 @@ internal sealed partial class ScatterChartPresenter
         var (xScale, yScale) = scales;
         if (this._owner.VisibleViewport is { } viewport)
         {
-            xScale = ChartScale.ForLine(viewport.MinimumX, viewport.MaximumX, 6, roundBounds: false);
-            yScale = ChartScale.ForLine(viewport.MinimumY, viewport.MaximumY, 5, roundBounds: false);
+            xScale = ChartScale.ForViewport(viewport.MinimumX, viewport.MaximumX, 6);
+            yScale = ChartScale.ForViewport(viewport.MinimumY, viewport.MaximumY, 5);
         }
 
         // Changing tick widths during a pan would scale the markers and move their hit targets.

@@ -99,13 +99,7 @@ internal sealed class ScatterChartDrawing : ChartDrawingLayer
 
     internal static bool SameZoom(CartesianPlotLayout source, ChartScale x, ChartScale y)
     {
-        static bool SameSpan(ChartScale a, ChartScale b)
-        {
-            var length = a.Maximum - a.Minimum;
-            return double.IsFinite(length) && Math.Abs((b.Maximum - b.Minimum) - length) <= length * 1e-9;
-        }
-
-        return SameSpan(source.X, x) && SameSpan(source.Y, y);
+        return ChartScale.SameSpan(source.X, x) && ChartScale.SameSpan(source.Y, y);
     }
 
     internal bool UpdateMarkers(Canvas plot, ScatterChartSeries series, Color color,

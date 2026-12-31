@@ -603,7 +603,7 @@ internal static partial class PackageSmokeTests
         await VerifyRetainedDrawAsync(chart, () => chart.Viewport = new ScatterChartViewport(3600, 4900, 6, 10));
         await WaitForAsync(() => visual.TransformMatrix == System.Numerics.Matrix4x4.Identity);
         var axisPlot = Descendants(chart).OfType<Canvas>().Single(item => item.Name == "PART_Plot");
-        var settledLabels = axisPlot.Children.OfType<TextBlock>().ToDictionary(label => label, label => label.Text);
+        var settledLabels = VisibleLabels().Where(tick => tick.Alignment == TextAlignment.Center).ToArray();
         var maskField = drawing.GetField("_mask", flags)!;
         var mask = maskField.GetValue(layer);
         var tint = mask?.GetType().GetField("_tint", flags);
@@ -615,9 +615,10 @@ internal static partial class PackageSmokeTests
                 "The first copy of a performance cache reuses its mask effects");
         }
 
-        Assert(axisPlot.Children.OfType<TextBlock>().Any(label =>
-                settledLabels.TryGetValue(label, out var text) && label.Text != text),
-            "The first pan repositions the settled axes and updates their tick text");
+        Assert(TickValues(TextAlignment.Center) is [3750, 4000, 4250, 4500, 4750]
+               && settledLabels.Length == 5 && settledLabels.All(tick =>
+                   tick.Label.Text == tick.Text && Canvas.GetLeft(tick.Label) < tick.X && axisPlot.Children.Contains(tick.Label)),
+            "The first pan moves the same regular X ticks without relabeling them");
         Assert(chart.PanBy(0.075, 0) && chart.PanBy(0.075, 0), "Pan toward the edge of the displayed copy");
         if (mask?.GetType().GetField("_stamp", flags)!.GetValue(mask) is not null)
         {
@@ -656,13 +657,15 @@ internal static partial class PackageSmokeTests
         {
             chart.XAxis = new ChartAxisOptions { LabelOpacity = 0.5 };
             ChartRendering.SetPreference(chart, ChartRenderingPreference.PreferPerformance);
-            chart.Viewport = new ScatterChartViewport(3500, 4750, 6, 10);
+            chart.Viewport = new ScatterChartViewport(3430.125, 4742.625, 6, 10);
         });
         await WaitForAsync(() => visual.TransformMatrix == System.Numerics.Matrix4x4.Identity);
         await VerifyTranslationAsync(0.04, 0);
         var shifted = VisibleLabels();
         var shiftedGuides = VisibleGuides();
-        Assert(chart.PanBy(-0.04, 0), "Return to a viewport with ticks on both endpoints");
+        Assert(TickValues(TextAlignment.Center) is [3500, 3750, 4000, 4250, 4500, 4750],
+            "Fractional viewport endpoints do not become X tick labels");
+        Assert(chart.PanBy(-0.04, 0), "Pan back until the 4750 tick leaves the viewport");
         var aligned = VisibleLabels();
         var alignedGuides = VisibleGuides();
         Assert(shifted.Any(tick => tick.Label.Visibility == Visibility.Collapsed)
@@ -679,6 +682,18 @@ internal static partial class PackageSmokeTests
             "Restoring the extra tick reuses the same labels and grid lines in place");
         Assert(chart.PanBy(-0.04, 0) && aligned.SequenceEqual(VisibleLabels()) && alignedGuides.SequenceEqual(VisibleGuides()),
             "Unused labels and grid lines stay hidden on repeated reversals");
+
+        var plotHost = (Grid)surface.Parent;
+        var settledClip = ((RectangleGeometry)plotHost.Clip).Rect;
+        Assert(chart.PanBy(0, -0.03125) && TickValues(TextAlignment.Right) is [6, 7, 8, 9],
+            "A vertical pan drops the widest Y tick without printing fractional endpoints");
+        await WaitForAsync(() => visual.TransformMatrix == System.Numerics.Matrix4x4.Identity);
+        Assert(plotHost.Clip is RectangleGeometry finalClip && finalClip.Rect == settledClip
+               && TickValues(TextAlignment.Right) is [6, 7, 8, 9],
+            "Shorter Y labels do not move the plot or its markers when a pan settles");
+
+        double[] TickValues(TextAlignment alignment) => VisibleLabels().Where(tick => tick.Alignment == alignment)
+            .Select(tick => double.Parse(tick.Text, System.Globalization.CultureInfo.CurrentCulture)).Order().ToArray();
 
         (TextBlock Label, string Text, double X, double Y, double Width, TextAlignment Alignment, double Opacity)[] VisibleLabels() =>
             axisPlot.Children.OfType<TextBlock>().Where(label => label.Visibility == Visibility.Visible)
@@ -716,6 +731,8 @@ internal static partial class PackageSmokeTests
             chart.Viewport = new ScatterChartViewport(31.875, 32.125, 31.875, 32.125);
         });
         // The viewport contains a 3 by 3 grid. The last copy wins at its center.
+        Assert(TickValues(TextAlignment.Center) is [31.9, 31.95, 32, 32.05, 32.1],
+            "A narrow scatter viewport keeps regular decimal ticks");
         var copies = cluster.Length / (64 * 64);
         var centers = (List<System.Numerics.Vector2>)drawing.GetProperty("Centers", flags)!.GetValue(layer)!;
         Assert(Deferred() && centers.Count == 9 * copies, "PreferMemory projects visible markers without building hit targets");
