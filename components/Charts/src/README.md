@@ -1359,7 +1359,8 @@ A zero transition duration still applies the change immediately in every mode.
 
 ### Rendering preferences
 
-Start with `ChartRendering.Preference="Auto"`. Set `PreferPerformance` to
+**Unreleased.** Build Charts from this checkout to use `ChartRendering.Preference`.
+Start with the default, `Auto`. Set `PreferPerformance` to
 prepare optional rendering resources earlier or retain more reusable
 paths. Use `PreferMemory` to release optional caches. You can change the
 preference while a chart is visible. The preference does not change the
@@ -1651,8 +1652,8 @@ samples. This also works with solid area fills and time axes. Different
 X coordinates, gaps, point markers, per-point styles and visible data
 labels use the regular path.
 
-`ChartRendering.Preference` controls the optional index of minima and
-maxima for large series. `Auto` builds it in the background when you pan
+**Unreleased.** `ChartRendering.Preference` controls the optional index of
+minima and maxima for large series. `Auto` builds it in the background when you pan
 or zoom. `PreferPerformance` can prepare it on the first draw.
 `PreferMemory` skips the index and reads the visible samples directly.
 
@@ -1849,8 +1850,8 @@ Zoom anchors run from zero to one, measured from the left and bottom. Pan
 fractions use the visible width and height. Positive values move toward
 larger coordinates. Navigation returns false when the view cannot change.
 
-Set `ChartRendering.Preference` on a chart to balance navigation speed and
-memory. The default is `Auto`. You can also change the preference at runtime
+**Unreleased.** Set `ChartRendering.Preference` on a scatter chart to balance
+navigation speed and memory. The default is `Auto`. You can change it at runtime
 with `ChartRendering.SetPreference(Requests, ChartRenderingPreference.PreferMemory)`.
 Changing it preserves the viewport and selection.
 
