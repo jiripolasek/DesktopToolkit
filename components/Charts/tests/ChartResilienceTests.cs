@@ -824,6 +824,34 @@ internal static partial class PackageSmokeTests
         await VerifyRetainedDrawAsync(chart, () => chart.XAxis = null);
         Assert(surface.Margin.Right < 0, "Restoring the axis extent re-enables marker caching");
 
+        // Jump more than 100,000 viewport spans from an empty region to the point (7000, 13).
+        await VerifyJumpAsync(1000.5, 13, 1d / 64, 2);
+        await VerifyJumpAsync(7000, 3, 2, 1d / 32768);
+
+        async Task VerifyJumpAsync(double x, double y, double halfWidth, double halfHeight)
+        {
+            var cache = drawing.GetField("_cache", flags)!;
+            ScatterChartViewport Around(double cx, double cy) =>
+                new(cx - halfWidth, cx + halfWidth, cy - halfHeight, cy + halfHeight);
+            bool HasMarkers() => cache.GetValue(layer) is Microsoft.Graphics.Canvas.CanvasRenderTarget target
+                && target.GetPixelBytes().AsSpan().ContainsAnyExcept((byte)0);
+
+            await VerifyRetainedDrawAsync(chart, () => chart.Viewport = Around(x, y));
+            Assert(cache.GetValue(layer) is not null && !HasMarkers(), "The scatter jump starts with an empty cache");
+            bool? firstDraw = null;
+            void Observe(CanvasControl sender, CanvasDrawEventArgs args) => firstDraw ??= HasMarkers();
+            surface.Draw += Observe;
+            try
+            {
+                await VerifyRetainedDrawAsync(chart, () => chart.Viewport = Around(7000, 13));
+                Assert(firstDraw == true, "The first draw after a distant scatter jump includes the destination marker");
+            }
+            finally
+            {
+                surface.Draw -= Observe;
+            }
+        }
+
         var cluster = Enumerable.Range(0, 32768)
             .Select(i => new ScatterChartPoint(28 + i % 64 / 8d, 28 + i / 64 % 64 / 8d)).ToArray();
         cluster[0] = new(0, 0);

@@ -319,6 +319,13 @@ internal sealed class ScatterChartDrawing : ChartDrawingLayer
         var dy = top - margin.Top - sy * (bounds.Top - margin.Top);
         if (pan && this._mask is { } mask)
         {
+            // Stay below the projection clamp and keep 1/16-pixel precision at 4096 pixels per span.
+            const int maxPanSpans = 128;
+            if (Math.Abs(dx) > maxPanSpans * bounds.Width || Math.Abs(dy) > maxPanSpans * bounds.Height)
+            {
+                return false;
+            }
+
             var available = mask.Bounds;
             var compact = this._paint.Mode == ScatterCacheMode.Compact;
             var offset = this._copyOffset;
