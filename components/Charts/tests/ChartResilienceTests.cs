@@ -640,32 +640,91 @@ internal static partial class PackageSmokeTests
         Assert(wide > 0 && surface.Margin.Left > surface.Margin.Right,
             "Performance mode reuses the space under the Y axis for overscan");
 
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var presenter = typeof(ScatterChart).GetField("_presenter", flags)!.GetValue(chart)!;
+        var type = presenter.GetType();
+        object? Field(string name) => type.GetField(name, flags)!.GetValue(presenter);
+        var layers = (System.Collections.IList)Field("_layers")!;
+        var layer = layers[0]!;
+        long Reserved() => (long)drawing.GetField("_reservedBytes", flags)!.GetValue(layer)!;
+        (string Mode, long Bytes, bool Buffered, Thickness Margin) Cache()
+        {
+            var paint = drawing.GetField("_paint", flags)!.GetValue(layer)!;
+            var mode = paint.GetType().GetProperty("Mode")!.GetValue(paint)!.ToString()!;
+            return (mode, Reserved(), drawing.GetField("_cache", flags)!.GetValue(layer) is not null, surface.Margin);
+        }
+
+        bool VerifyAutoCache((string Mode, long Bytes, bool Buffered, Thickness Margin) cache)
+        {
+            if (cache.Bytes == 0)
+            {
+                Assert((cache.Mode is "Auto" or "Compact" or "Direct") && !cache.Buffered && cache.Margin == default,
+                    "A direct draw or denied reservation leaves the dense chart unbuffered");
+                return false;
+            }
+
+            Assert(cache.Buffered && cache.Bytes > 0 && (cache.Mode is "Auto" or "Compact")
+                   && cache.Bytes <= (cache.Mode == "Compact" ? 8 : 32) * 1024 * 1024,
+                "The scatter cache fits its memory policy");
+            var margin = cache.Margin;
+            Assert(margin.Right < 0 && -margin.Right < wide, "Auto uses a smaller border for dense navigation");
+            Assert(margin.Top < margin.Bottom && margin.Bottom <= 0, "Auto reuses the space under the X axis for overscan");
+            return true;
+        }
+
         var visual = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(surface);
-        async Task<System.Numerics.Matrix4x4> VerifyTranslationAsync(double x, double y)
+        async Task<System.Numerics.Matrix4x4> VerifyTranslationAsync(double x, double y, float? reversingFrom = null)
         {
             var host = (Grid)surface.Parent;
             var clip = ((RectangleGeometry)host.Clip).Rect;
+            var before = Cache();
+            var after = before;
             var transform = System.Numerics.Matrix4x4.Identity;
             Rect? movingClip = null;
-            void Observe(CanvasControl sender, CanvasDrawEventArgs args)
+            var drawn = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            void Observe(CanvasControl sender, CanvasDrawEventArgs args) => Capture();
+            void Capture()
             {
+                // A later settle draw can reset both the preview and the memory policy.
+                if (drawn.Task.IsCompleted)
+                {
+                    return;
+                }
+
+                after = Cache();
                 transform = visual.TransformMatrix;
                 movingClip = (host.Clip as RectangleGeometry)?.Rect;
+                drawn.TrySetResult();
             }
 
             surface.Draw += Observe;
             try
             {
-                await VerifyRetainedDrawAsync(chart, () => Assert(chart.PanBy(x, y), "Pan the cached series"));
+                Assert(chart.PanBy(x, y), "Pan the cached series");
+                if (reversingFrom.HasValue && Cache().Mode == before.Mode)
+                {
+                    // A reversal within the displayed copy translates it without a draw.
+                    Capture();
+                }
+
+                await drawn.Task.WaitAsync(TimeSpan.FromSeconds(3));
             }
             finally
             {
                 surface.Draw -= Observe;
             }
 
-            Assert(movingClip == clip, "Panning keeps the settled marker clip");
-            Assert(transform.M41 != 0 && (transform.M42 == 0) == (y == 0)
-                   && transform == System.Numerics.Matrix4x4.CreateTranslation(transform.M41, transform.M42, 0),
+            Assert(surface.IsLoaded && surface.Parent == host && movingClip == clip,
+                "Panning keeps the original surface and settled marker clip");
+            if (ChartRendering.GetPreference(chart) == ChartRenderingPreference.Auto
+                && (!VerifyAutoCache(after) || before.Mode != after.Mode || before.Bytes == 0))
+            {
+                Assert(transform.IsIdentity, "A new cache or direct draw starts at the requested viewport");
+                return transform;
+            }
+
+            var moved = reversingFrom is float edge ? transform.M41 > edge : transform.M41 != 0 && (transform.M42 == 0) == (y == 0);
+            Assert(moved && transform == System.Numerics.Matrix4x4.CreateTranslation(transform.M41, transform.M42, 0),
                 "An oversized pan surface moves without scaling markers");
             return transform;
         }
@@ -684,44 +743,41 @@ internal static partial class PackageSmokeTests
             chart.Data = new([series]);
         });
         Assert(surface.Margin.Left == 0, "Auto keeps a fit view lean");
-        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-        var presenter = typeof(ScatterChart).GetField("_presenter", flags)!.GetValue(chart)!;
-        var type = presenter.GetType();
-        object? Field(string name) => type.GetField(name, flags)!.GetValue(presenter);
         int HitTargetCount() => ((System.Collections.IList)Field("_points")!).Count;
         bool Deferred() => HitTargetCount() == 0 && Field("_projectPoints") is Action;
         Assert(Deferred(), "A dense fit view waits for inspection before building hit targets");
         await VerifyRetainedDrawAsync(chart, () => Assert(chart.ZoomBy(2), "Zoom the dense scatter chart"));
-        var layers = (System.Collections.IList)Field("_layers")!;
-        var layer = layers[0]!;
-        var paint = drawing.GetField("_paint", flags)!.GetValue(layer)!;
-        var mode = paint.GetType().GetProperty("Mode")!.GetValue(paint)!.ToString();
-        long Reserved() => (long)drawing.GetField("_reservedBytes", flags)!.GetValue(layer)!;
-        if (mode == "Auto" || Reserved() != 0)
+        var zoom = Cache();
+        VerifyAutoCache(zoom);
+        var delta = zoom.Mode == "Compact" ? 0.04 : 0.15;
+        var first = await VerifyTranslationAsync(delta, delta);
+
+        bool PreviewActive(System.Numerics.Matrix4x4 preview) =>
+            !preview.IsIdentity && visual.TransformMatrix == preview && drawing.GetField("_transforming", flags)!.GetValue(layer) is true;
+
+        if (zoom.Mode == "Compact" && PreviewActive(first) && drawing.GetField("_mask", flags)!.GetValue(layer) is not null)
         {
-            Assert(Reserved() > 0 && (mode == "Auto" || mode == "Compact" && Reserved() <= 8 * 1024 * 1024),
-                "The scatter cache fits its memory policy");
-            var margin = surface.Margin;
-            Assert(margin.Right < 0 && -margin.Right < wide, "Auto uses a smaller border for dense navigation");
-            Assert(margin.Top < margin.Bottom && margin.Bottom <= 0, "Auto reuses the space under the X axis for overscan");
-            var delta = mode == "Compact" ? 0.04 : 0.15;
-            await VerifyTranslationAsync(delta, delta);
-            if (mode == "Compact" && drawing.GetField("_mask", flags)!.GetValue(layer) is not null)
+            var edge = await VerifyTranslationAsync(0.055, 0.01);
+            if (PreviewActive(edge))
             {
-                var edge = await VerifyTranslationAsync(0.055, 0.01);
-                Assert(edge.M41 > 0 && chart.PanBy(-0.046, 0) && visual.TransformMatrix.M41 > edge.M41,
-                    "A compact cache previews a reversal while the next copy is pending");
+                Assert(edge.M41 > 0, "The compact cache leaves room to reverse at the edge");
+                await VerifyTranslationAsync(-0.046, 0, reversingFrom: edge.M41);
             }
-        }
-        else
-        {
-            Assert(surface.Margin == default && drawing.GetField("_cache", flags)!.GetValue(layer) is null,
-                "A denied reservation leaves the dense chart unbuffered");
         }
 
         await VerifyRetainedDrawAsync(chart, () => chart.Data = new([series]));
         Assert(surface.Margin == default && chart.VisibleViewport is null && Reserved() == 0,
             "Replacing data discards the Auto cache and releases its reservation");
+
+        // A preset viewport starts without a cache, independent of the current memory load.
+        await VerifyRetainedDrawAsync(chart, () =>
+        {
+            chart.Viewport = new ScatterChartViewport(3600, 4900, 6, 10);
+            chart.Data = new([series]);
+        });
+        Assert(Cache() is { Mode: "Direct", Buffered: false, Bytes: 0 }, "A new snapshot starts in direct mode");
+        await VerifyTranslationAsync(0.1, 0);
+        await VerifyRetainedDrawAsync(chart, () => chart.Viewport = null);
 
         ChartRendering.SetPreference(chart, ChartRenderingPreference.PreferPerformance);
         await VerifyRetainedDrawAsync(chart, () => Assert(chart.ZoomBy(2), "Prepare a dense performance cache"));
