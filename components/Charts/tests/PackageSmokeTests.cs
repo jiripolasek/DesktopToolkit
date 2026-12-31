@@ -3865,6 +3865,7 @@ internal static partial class PackageSmokeTests
             button.Flyout.Hide();
         }
 
+        await WaitForAsync(() => !options.IsLoaded);
         Assert(
             chart.TrySelectLink("edits") && chart.SelectedPoint?.Index == 2 && Loops()[0].Stroke is not null,
             "Selection keeps the original return link index");
@@ -3890,18 +3891,37 @@ internal static partial class PackageSmokeTests
         var inspector = presenter.GetType().GetField("_inspector", fields)!.GetValue(presenter)!;
         var focus = inspector.GetType().GetMethod("TrySelectFromKeyboard", fields)!;
         int FocusedIndex() => (int)inspector.GetType().GetProperty("FocusedIndex")!.GetValue(inspector)!;
-        focus.Invoke(inspector, [3]);
-        returned.Value = 0;
-        await WaitForAsync(() => Loops().Length == 1);
-        Assert(FocusedIndex() == 2, "Keyboard inspection follows the recheck as an earlier ribbon disappears");
-        Assert(chart.SelectedPoint is null && !chart.TrySelectLink("edits"), "A zero return clears its selection and frees its lane");
-        returned.Value = 20;
-        await WaitForAsync(() => Loops().Length == 2);
-        Assert(FocusedIndex() == 3, "Restoring the earlier return preserves keyboard focus on the self-loop");
-        focus.Invoke(inspector, [2]);
-        returned.Value = 0;
-        await WaitForAsync(() => Loops().Length == 1);
-        Assert(FocusedIndex() == -1, "Removing a focused ribbon cannot transfer Enter to another flow");
+        bool RecheckFocused(int slot) => FocusedIndex() == slot
+            && ReadChartPoints(chart, null) is [{ Kind: ChartDataPointKind.SankeyLink, Key: "recheck", Index: 3 }];
+
+        // Keep pointer input from replacing keyboard inspection between redraws.
+        var hitTestVisible = plot.IsHitTestVisible;
+        plot.IsHitTestVisible = false;
+        try
+        {
+            Assert(focus.Invoke(inspector, [3]) is true && RecheckFocused(3), "Keyboard inspection starts on the recheck");
+            returned.Value = 0;
+            await WaitForAsync(() => Loops().Length == 1);
+            Assert(RecheckFocused(2), "Keyboard inspection follows the recheck as an earlier ribbon disappears");
+            Assert(chart.SelectedPoint is null && !chart.TrySelectLink("edits"), "A zero return clears its selection and frees its lane");
+            returned.Value = 20;
+            await WaitForAsync(() => Loops().Length == 2);
+            Assert(RecheckFocused(3), "Restoring the earlier return preserves keyboard focus on the self-loop");
+            Assert(
+                focus.Invoke(inspector, [2]) is true && FocusedIndex() == 2
+                && ReadChartPoints(chart, null) is [{ Kind: ChartDataPointKind.SankeyLink, Key: "edits", Index: 2 }],
+                "Keyboard inspection moves to the return before it disappears");
+            returned.Value = 0;
+            await WaitForAsync(() => Loops().Length == 1);
+            Assert(
+                FocusedIndex() == -1 && ReadChartPoints(chart, null) is null,
+                "Removing a focused ribbon cannot transfer Enter to another flow");
+        }
+        finally
+        {
+            plot.IsHitTestVisible = hitTestVisible;
+        }
+
         returned.Value = 20;
         await WaitForAsync(() => Loops().Length == 2);
         placement.SelectedIndex = 0;
