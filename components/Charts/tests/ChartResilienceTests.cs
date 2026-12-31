@@ -704,6 +704,41 @@ internal static partial class PackageSmokeTests
                && TickValues(TextAlignment.Right) is [6, 7, 8, 9],
             "Shorter Y labels do not move the plot or its markers when a pan settles");
 
+        await VerifyRetainedDrawAsync(chart, () =>
+        {
+            chart.YAxis = new ChartAxisOptions(-10000, 10000);
+            chart.Viewport = new ScatterChartViewport(3600, 4900, 0, 4);
+        });
+        await WaitForAsync(() => visual.TransformMatrix == System.Numerics.Matrix4x4.Identity);
+        var narrowClip = ((RectangleGeometry)plotHost.Clip).Rect;
+        await VerifyRetainedDrawAsync(chart, () => Assert(chart.PanBy(0, -1000), "Pan from one digit to four negative digits"));
+        await WaitForAsync(() => visual.TransformMatrix == System.Numerics.Matrix4x4.Identity);
+        Assert(((RectangleGeometry)plotHost.Clip).Rect == narrowClip
+               && TickValues(TextAlignment.Right) is [-4000, -3999, -3998, -3997, -3996]
+               && VisibleLabels().Where(tick => tick.Alignment == TextAlignment.Right).All(tick => Fits(tick.Label)),
+            "Wider Y labels fit after a long pan without moving the plot");
+
+        await VerifyRetainedDrawAsync(chart, () =>
+        {
+            chart.YAxis = new ChartAxisOptions(-2_000_000, 2_000_000);
+            chart.Viewport = new ScatterChartViewport(3600, 4900, 0, 2);
+        });
+        await WaitForAsync(() => visual.TransformMatrix == System.Numerics.Matrix4x4.Identity);
+        var exponentClip = ((RectangleGeometry)plotHost.Clip).Rect;
+        await VerifyRetainedDrawAsync(chart, () => Assert(chart.PanBy(0, -617280), "Pan to a six-digit mantissa"));
+        await WaitForAsync(() => visual.TransformMatrix == System.Numerics.Matrix4x4.Identity);
+        Assert(((RectangleGeometry)plotHost.Clip).Rect == exponentClip
+               && TickValues(TextAlignment.Right).Contains(-1_234_560)
+               && VisibleLabels().Where(tick => tick.Alignment == TextAlignment.Right).All(tick => Fits(tick.Label)),
+            "Rounded scientific notation at the axis limits still leaves room for longer Y labels");
+
+        static bool Fits(TextBlock label)
+        {
+            var natural = new TextBlock { Text = label.Text, FontFamily = label.FontFamily, FontSize = label.FontSize };
+            natural.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return natural.DesiredSize.Width <= label.Width;
+        }
+
         double[] TickValues(TextAlignment alignment) => VisibleLabels().Where(tick => tick.Alignment == alignment)
             .Select(tick => double.Parse(tick.Text, System.Globalization.CultureInfo.CurrentCulture)).Order().ToArray();
 
@@ -718,6 +753,7 @@ internal static partial class PackageSmokeTests
 
         await VerifyRetainedDrawAsync(chart, () =>
         {
+            chart.YAxis = null;
             chart.XAxis = new ChartAxisOptions(0, 5000);
             chart.Viewport = new ScatterChartViewport(3500, 4750, 6, 10);
         });

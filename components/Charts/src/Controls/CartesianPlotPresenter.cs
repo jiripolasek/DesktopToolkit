@@ -80,7 +80,7 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
         ChartAxisOptions? xOptions,
         ChartAxisOptions? yOptions,
         bool highContrast,
-        Rect? panBounds = null, bool reuse = false, bool retain = false)
+        Rect? panBounds = null, bool reuse = false, bool retain = false, ChartScale? yExtent = null)
     {
         if (!reuse)
         {
@@ -133,8 +133,19 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
         var ySize = LabelSize(yLabels);
         var labelHeight = Math.Max(xSize.Height, ySize.Height);
         var xLabelWidth = Math.Min(width * 0.3, xSize.Width);
-        var yLabelWidth = Math.Min(width * 0.23, ySize.Width);
-        var left = Math.Max(yLabels.Length > 0 ? yLabelWidth + 8 : 2, xLabelWidth / 2 + 2);
+        var yLimit = width * 0.23;
+        var yLabelWidth = Math.Min(yLimit, ySize.Width);
+        var gutter = yLabelWidth;
+        if (yCount >= 2 && panBounds is null && yExtent is not null
+            && yScale.Maximum - yScale.Minimum < yExtent.Maximum - yExtent.Minimum)
+        {
+            // A custom formatter must only see visible ticks. Reserve the usual cap in that case.
+            gutter = yOptions?.TickFormatter is not null
+                ? yLimit
+                : Math.Max(gutter, this.MeasurePanLabels(yScale, yExtent, formatY, yLimit));
+        }
+
+        var left = Math.Max(yLabels.Length > 0 ? gutter + 8 : 2, xLabelWidth / 2 + 2);
         var right = width - xLabelWidth / 2 - 2;
         var top = labelHeight / 2 + 2;
         var bottom = height - (xLabels.Length > 0 ? labelHeight + 8 : 2);
@@ -166,6 +177,35 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
         }
 
         return layout;
+    }
+
+    private double MeasurePanLabels(ChartScale scale, ChartScale extent, Func<double, string> format, double limit)
+    {
+        // Check the outer ticks and their neighbors, which may have more decimal places.
+        var step = scale.TickSpan[1] - scale.TickSpan[0];
+        var first = Math.Ceiling(extent.Minimum / step);
+        var last = Math.Floor(extent.Maximum / step);
+        var label = this.CreateLabel(string.Empty);
+        var width = 0d;
+        foreach (var index in (ReadOnlySpan<double>)[first, first + 1, last - 1, last])
+        {
+            var value = index * step;
+            if (extent.Contains(value))
+            {
+                var text = format(value);
+                // Rounding adjacent ticks to the same exponent can hide a longer mantissa.
+                if (text == label.Text && text.AsSpan().ContainsAny('E', 'e'))
+                {
+                    return limit;
+                }
+
+                label.Text = text;
+                label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                width = Math.Max(width, Math.Ceiling(label.DesiredSize.Width) + 1);
+            }
+        }
+
+        return Math.Min(width, limit);
     }
 
     private static Size LabelSize(ReadOnlySpan<TickLabel> labels)

@@ -190,7 +190,7 @@ internal sealed partial class ScatterChartPresenter
                  ?? ChartInspectorPresenter.FormatValue(x, xOptions?.TickLabelFormat ?? this._owner.XValueFormat),
             y => ChartInspectorPresenter.FormatValue(y, yOptions?.TickLabelFormat ?? this._owner.YValueFormat),
             this._owner.GridLineVisibility != ChartGridLineVisibility.Collapsed, xOptions, yOptions, highContrast,
-            bounds, reuse, retain);
+            bounds, reuse, retain, yExtent: this.Extent?.Y);
     }
 
     internal void Render(bool keepDrag, bool navigate = false, bool settling = false)
