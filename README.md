@@ -18,11 +18,12 @@ Build WinUI 3 desktop apps with [reusable controls and styles](#controls-and-sty
 
 Try live examples and view their source code in the Gallery.
 
-<a href="https://apps.microsoft.com/detail/9phsgj3drg1q?referrer=appbadge&amp;mode=full" target="_blank" rel="noopener noreferrer">
-  <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get the Gallery from the Microsoft Store">
-</a>
+<p align="center">
+  &nbsp;&nbsp;<a href="https://apps.microsoft.com/detail/9phsgj3drg1q?referrer=appbadge&amp;mode=full" target="_blank" rel="noopener noreferrer"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" align="middle" alt="Get the Gallery from the Microsoft Store"></a>&nbsp;&nbsp;
+  &nbsp;&nbsp;<a href="https://github.com/jiripolasek/DesktopToolkit/releases"><img src="art/github-releases.svg" width="200" align="middle" alt="Download the portable Gallery ZIP from GitHub Releases"></a>&nbsp;&nbsp;
+</p>
 
-For a portable copy, download the x64 or ARM64 ZIP from [GitHub Releases](https://github.com/jiripolasek/DesktopToolkit/releases). Extract the entire ZIP and run `JPSoftworks.DesktopToolkit.Gallery.exe`.
+For the portable version, choose the x64 or ARM64 ZIP, extract the entire archive, and run `JPSoftworks.DesktopToolkit.Gallery.exe`.
 
 ## NuGet packages
 
