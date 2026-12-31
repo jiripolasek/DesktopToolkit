@@ -11,6 +11,7 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 internal sealed partial class HeatmapChartPresenter
 {
     private CanvasRenderTarget? _grid;
+    private (float Width, float Height) _gridSize;
     private object? _snapshot;
     private GridStyle _gridStyle;
 
@@ -22,6 +23,7 @@ internal sealed partial class HeatmapChartPresenter
     {
         this._grid?.Dispose();
         this._grid = null;
+        this._gridSize = default;
         this._snapshot = null;
         this._gridStyle = default;
     }
@@ -40,15 +42,17 @@ internal sealed partial class HeatmapChartPresenter
             return false;
         }
 
-        if (this._grid is { } target && (target.Device != session.Device || target.Dpi != session.Dpi
-            || target.SizeInPixels.Width != Math.Ceiling(width * pixels) || target.SizeInPixels.Height != Math.Ceiling(height * pixels)))
+        // Compare the requested DIPs before Win2D rounds them to whole pixels.
+        if (this._grid is null || this._grid.Device != session.Device || this._grid.Dpi != session.Dpi
+            || this._gridSize != (width, height))
         {
             this.ReleaseGrid();
+            this._grid = new CanvasRenderTarget(session.Device, width, height, session.Dpi);
+            this._gridSize = (width, height);
         }
 
         var style = new GridStyle(this._layout, data.RowCount, data.ColumnCount, scale, low, high,
             scale is null ? data.Minimum : 0, scale is null ? data.Maximum : 0, radius);
-        this._grid ??= new CanvasRenderTarget(session.Device, width, height, session.Dpi);
         if (this._snapshot != data.Snapshot || this._gridStyle != style)
         {
             using var buffer = this._grid.CreateDrawingSession();
