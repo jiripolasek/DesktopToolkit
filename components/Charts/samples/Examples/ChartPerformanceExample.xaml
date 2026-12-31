@@ -2,8 +2,15 @@
     x:Class="JPSoftworks.DesktopToolkit.Controls.Demo.Examples.ChartPerformanceExample"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:charts="using:JPSoftworks.DesktopToolkit.Charts"
     Loaded="OnLoaded"
     Unloaded="OnUnloaded">
+    <Page.Resources>
+        <Style x:Key="PerformanceAxes" TargetType="charts:CartesianChartBase">
+            <Setter Property="AxisLineBrush" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="GridLineBrush" Value="{ThemeResource TextFillColorDisabledBrush}" />
+        </Style>
+    </Page.Resources>
     <StackPanel Spacing="16" SizeChanged="OnSizeChanged">
         <Grid
             x:Name="Filters"
@@ -37,12 +44,25 @@
             </ComboBox>
         </Grid>
         <Grid Height="340">
-            <Grid x:Name="Plot" />
+            <Grid
+                x:Name="Plot"
+                PointerCanceled="OnPanEnded"
+                PointerCaptureLost="OnPanEnded"
+                PointerMoved="OnPanMoved"
+                PointerPressed="OnPanPressed"
+                PointerReleased="OnPanReleased"
+                PointerWheelChanged="OnWheel" />
             <ProgressRing
                 x:Name="BusyRing"
                 AutomationProperties.Name="Preparing chart data"
+                IsHitTestVisible="False"
                 IsActive="False" />
         </Grid>
+        <TextBlock
+            x:Name="NavigationHint"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{ThemeResource CaptionTextBlockStyle}"
+            TextWrapping="Wrap" />
         <Grid
             ColumnDefinitions="Auto,Auto,*,Auto"
             ColumnSpacing="8"

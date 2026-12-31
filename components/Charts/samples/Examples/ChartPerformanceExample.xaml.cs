@@ -4,10 +4,15 @@
 
 using System.Diagnostics;
 using JPSoftworks.DesktopToolkit.Charts;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
+using Windows.Foundation;
+using Windows.System;
 using Windows.UI;
 
 namespace JPSoftworks.DesktopToolkit.Controls.Demo.Examples;
@@ -19,6 +24,9 @@ public sealed partial class ChartPerformanceExample : Page
 
     private CancellationTokenSource? _pending;
     private ChartBase? _chart;
+    private Pointer? _pan;
+    private Point _lastPosition;
+    private Rect _panBounds;
     private int _seed = 42;
     private long _start;
     private double _last;
@@ -51,6 +59,7 @@ public sealed partial class ChartPerformanceExample : Page
 
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
+        this.EndPan();
         this.Stop();
         this._pending?.Cancel();
         this.DatasetSize.SelectionChanged -= this.OnDatasetChanged;
@@ -84,6 +93,7 @@ public sealed partial class ChartPerformanceExample : Page
 
     private async void LoadData()
     {
+        this.EndPan();
         this.Stop();
         this._pending?.Cancel();
         using var request = new CancellationTokenSource();
@@ -178,7 +188,7 @@ public sealed partial class ChartPerformanceExample : Page
         {
             var plot = this._chart as ScatterChart ?? new ScatterChart
             {
-                ShowLegend = false, MarkerSize = 3, DragMode = ScatterChartDragMode.Zoom,
+                ShowLegend = false, MarkerSize = 3, DragMode = ScatterChartDragMode.Zoom, IsInspectionEnabled = false,
                 XAxis = new ChartAxisOptions(0, 1000), YAxis = new ChartAxisOptions(0, 100),
                 Viewport = new ScatterChartViewport(375, 625, 37.5, 62.5),
             };
@@ -190,6 +200,7 @@ public sealed partial class ChartPerformanceExample : Page
         {
             var plot = this._chart as LineChart ?? new LineChart
             {
+                IsInspectionEnabled = false,
                 XAxis = new ChartAxisOptions(0, 1000), YAxis = new ChartAxisOptions(0, 100),
                 Viewport = new LineChartViewport(375, 625),
             };
@@ -218,10 +229,140 @@ public sealed partial class ChartPerformanceExample : Page
 
         if (chart != this._chart)
         {
+            if (chart is CartesianChartBase cartesian)
+            {
+                cartesian.Style = (Style)this.Resources["PerformanceAxes"];
+            }
+
             ChartRendering.SetPreference(chart, this.Mode);
             this.Plot.Children.Clear();
             this.Plot.Children.Add(chart);
             this._chart = chart;
+            this.NavigationHint.Visibility = chart is SunburstChart ? Visibility.Collapsed : Visibility.Visible;
+            this.NavigationHint.Text = chart is ScatterChart
+                ? "Drag to pan, scroll to zoom, or Shift+drag to zoom to a rectangle."
+                : "Drag to pan horizontally or scroll to zoom.";
+        }
+    }
+
+    private bool TryGetPlot(Canvas canvas, Point position, out Rect bounds)
+    {
+        bounds = default;
+        if (this._pending is not null || this._chart is not (ScatterChart or LineChart)
+            || canvas.Name != "PART_Plot")
+        {
+            return false;
+        }
+
+        // Use the axis spans so tick labels and the legend do not shift the zoom anchor.
+        var guides = canvas.Children.OfType<Line>().Where(line => line.Visibility == Visibility.Visible);
+        var x = guides.FirstOrDefault(line => line.X2 > line.X1 && line.Y1 == line.Y2);
+        var y = guides.FirstOrDefault(line => line.Y2 > line.Y1 && line.X1 == line.X2);
+        if (x is null || y is null)
+        {
+            return false;
+        }
+
+        bounds = canvas.TransformToVisual(this.Plot).TransformBounds(new Rect(x.X1, y.Y1, x.X2 - x.X1, y.Y2 - y.Y1));
+        return bounds.Contains(position);
+    }
+
+    private void OnWheel(object sender, PointerRoutedEventArgs args)
+    {
+        var point = args.GetCurrentPoint(this.Plot);
+        if (this._pan is not null || point.Properties.IsHorizontalMouseWheel || args.OriginalSource is not Canvas canvas
+            || !this.TryGetPlot(canvas, point.Position, out var bounds))
+        {
+            return;
+        }
+
+        this.Stop();
+        var factor = Math.Pow(1.35, Math.Clamp(point.Properties.MouseWheelDelta / 120d, -16, 16));
+        var x = Math.Clamp((point.Position.X - bounds.Left) / bounds.Width, 0, 1);
+        if (this._chart is ScatterChart scatter)
+        {
+            args.Handled = scatter.ZoomBy(factor, x, Math.Clamp((bounds.Bottom - point.Position.Y) / bounds.Height, 0, 1));
+        }
+        else if (this._chart is LineChart line)
+        {
+            args.Handled = line.ZoomBy(factor, x);
+        }
+    }
+
+    private void OnPanPressed(object sender, PointerRoutedEventArgs args)
+    {
+        var point = args.GetCurrentPoint(this.Plot);
+        if (args.Pointer.PointerDeviceType != PointerDeviceType.Mouse || this._pan is not null
+            || (!point.Properties.IsLeftButtonPressed && !point.Properties.IsMiddleButtonPressed)
+            || args.OriginalSource is not Canvas canvas || !this.TryGetPlot(canvas, point.Position, out var bounds))
+        {
+            return;
+        }
+
+        this.Stop();
+        if (this._chart is ScatterChart && point.Properties.IsLeftButtonPressed)
+        {
+            if ((args.KeyModifiers & VirtualKeyModifiers.Shift) != 0)
+            {
+                return;
+            }
+
+            // Leave Shift+drag to the scatter chart's rectangle zoom.
+            canvas.ReleasePointerCapture(args.Pointer);
+        }
+
+        if (this.Plot.CapturePointer(args.Pointer))
+        {
+            this._pan = args.Pointer;
+            this._lastPosition = point.Position;
+            this._panBounds = bounds;
+            args.Handled = true;
+        }
+    }
+
+    private void OnPanMoved(object sender, PointerRoutedEventArgs args)
+    {
+        if (this._pan?.PointerId != args.Pointer.PointerId)
+        {
+            return;
+        }
+
+        var position = args.GetCurrentPoint(this.Plot).Position;
+        var x = (this._lastPosition.X - position.X) / this._panBounds.Width;
+        if (this._chart is ScatterChart scatter)
+        {
+            scatter.PanBy(x, (position.Y - this._lastPosition.Y) / this._panBounds.Height);
+        }
+        else if (this._chart is LineChart line)
+        {
+            line.PanBy(x);
+        }
+
+        this._lastPosition = position;
+        args.Handled = true;
+    }
+
+    private void OnPanReleased(object sender, PointerRoutedEventArgs args)
+    {
+        // A fast drag can end before the last move is delivered.
+        this.OnPanMoved(sender, args);
+        this.OnPanEnded(sender, args);
+    }
+
+    private void OnPanEnded(object sender, PointerRoutedEventArgs args)
+    {
+        if (this._pan?.PointerId == args.Pointer.PointerId)
+        {
+            this.EndPan();
+        }
+    }
+
+    private void EndPan()
+    {
+        if (this._pan is { } pointer)
+        {
+            this._pan = null;
+            this.Plot.ReleasePointerCapture(pointer);
         }
     }
 

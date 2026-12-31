@@ -707,6 +707,7 @@ internal static partial class PackageSmokeTests
         var card = (ExampleCard)page.FindName("PerformanceCard");
         var example = Descendants(card).OfType<Examples.ChartPerformanceExample>().Single();
         var plot = (Grid)example.FindName("Plot");
+        var navigation = (TextBlock)example.FindName("NavigationHint");
         var run = (Button)example.FindName("Run");
         var preference = (ComboBox)example.FindName("Preference");
         var kind = (ComboBox)example.FindName("ChartKind");
@@ -719,6 +720,10 @@ internal static partial class PackageSmokeTests
         var data = scatter.Data!;
         Assert(data.Series[0].Points.Count == 100_000 && apply.Text.EndsWith(" ms", StringComparison.Ordinal),
             "The performance page starts with 100k scatter points and reports layout time");
+        Assert(navigation.Visibility == Visibility.Visible && !scatter.IsInspectionEnabled && scatter.DragMode == ScatterChartDragMode.Zoom,
+            "The scatter example offers mouse navigation without hover work during the benchmark");
+        Assert(scatter.GridLineBrush is not null && scatter.AxisLineBrush is not null && scatter.GridLineBrush != scatter.AxisLineBrush,
+            "The performance chart distinguishes the axes from the grid");
         preference.SelectedIndex = 1;
         Assert(ReferenceEquals(scatter.Data, data) && ChartRendering.GetPreference(scatter) == ChartRenderingPreference.PreferPerformance,
             "Changing preference preserves the measured data");
@@ -727,6 +732,7 @@ internal static partial class PackageSmokeTests
         Click(run);
         await WaitForAsync(() => (string)run.Content == "Run pan at 4x");
         Assert(gap.Text.EndsWith(" ms", StringComparison.Ordinal), "The pan reports intervals between UI updates");
+        Assert(scatter.ZoomBy(1.35) && scatter.PanBy(-0.1, 0.1), "Manual navigation can resume after the test pan");
         Click((Button)example.FindName("Fit"));
         await WaitForAsync(() => scatter.VisibleViewport is null);
         Click((Button)example.FindName("Refresh"));
@@ -736,6 +742,8 @@ internal static partial class PackageSmokeTests
         var line = (LineChart)plot.Children.Single();
         Assert(line.Data!.Series.Count == 4 && line.Data.Series.All(series => series.Points.Count == 25_000),
             "The line example splits the point count across four channels");
+        Assert(navigation.Visibility == Visibility.Visible && !line.IsInspectionEnabled && line.ZoomBy(1.35) && line.PanBy(0.1),
+            "The line example supports horizontal navigation without hover inspection");
         size.SelectedIndex = 0;
         await WaitForAsync(() => line.Data!.Series[0].Points.Count == 2500);
         preference.SelectedIndex = 2;
@@ -745,6 +753,7 @@ internal static partial class PackageSmokeTests
         await WaitForAsync(() => run.IsEnabled && plot.Children.Single() is SunburstChart);
         var ring = (SunburstChart)plot.Children.Single();
         Assert(ring.Data!.Root.Children.Count == 10_000, "The sunburst example includes ten thousand leaves");
+        Assert(navigation.Visibility == Visibility.Collapsed, "The rotation example hides pan and zoom instructions");
         Click(run);
         await WaitForAsync(() => ring.StartAngle > -90 && rate.Text != "-");
         Click((Button)example.FindName("Fit"));
