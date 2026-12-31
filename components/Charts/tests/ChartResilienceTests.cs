@@ -113,6 +113,36 @@ internal static partial class PackageSmokeTests
         }
     }
 
+    private static async Task VerifyRetainedDrawAsync(Control chart, Action update)
+    {
+        var surfaces = Descendants(chart).OfType<CanvasControl>().ToArray();
+        var pending = surfaces.ToHashSet();
+        var unloaded = false;
+        void OnDraw(CanvasControl sender, CanvasDrawEventArgs args) => pending.Remove(sender);
+        void OnUnloaded(object sender, RoutedEventArgs args) => unloaded = true;
+        foreach (var surface in surfaces)
+        {
+            surface.Unloaded += OnUnloaded;
+            surface.Draw += OnDraw;
+        }
+
+        try
+        {
+            update();
+            await WaitForAsync(() => pending.Count == 0 || unloaded);
+            Assert(surfaces.Length > 0 && !unloaded && Descendants(chart).OfType<CanvasControl>().SequenceEqual(surfaces),
+                $"{chart.GetType().Name} redraws its original surfaces without unloading");
+        }
+        finally
+        {
+            foreach (var surface in surfaces)
+            {
+                surface.Draw -= OnDraw;
+                surface.Unloaded -= OnUnloaded;
+            }
+        }
+    }
+
     private static async Task VerifyDenseSunburstAsync(Grid host)
     {
         if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
@@ -163,9 +193,120 @@ internal static partial class PackageSmokeTests
                 await WaitForDrawAsync(layer);
             }
 
+            await VerifyRetainedDrawAsync(chart, () => chart.Data = new([new("Updated", points)]));
+            await VerifyRetainedDrawAsync(chart, () => chart.Viewport = new LineChartViewport(100, 4500));
+            var hosts = Descendants(chart).OfType<CanvasControl>().Select(canvas => (Grid)canvas.Parent).ToArray();
+            Assert(hosts.All(layer => layer.Clip is not null), "Viewport clips the retained area and stroke");
+            await VerifyRetainedDrawAsync(chart, () => chart.Viewport = null);
+            Assert(hosts.All(layer => layer.Clip is null), "Resetting the viewport clears the retained clips");
+            chart.AreaFillMode = ChartAreaFillMode.None;
+            await WaitForAsync(() => Descendants(chart).OfType<CanvasControl>().Count() == 1);
+            Assert(Canvas.GetZIndex((Grid)Descendants(chart).OfType<CanvasControl>().Single().Parent) == 2,
+                "Removing area fill keeps the remaining surface at stroke depth");
             chart.Viewport = new LineChartViewport(100, 200);
             await WaitForAsync(() => !Descendants(chart).OfType<CanvasControl>().Any());
             Assert(chart.Data.Series[0].Points.Count == points.Length, "Line zoom retains the full source snapshot");
+        }
+        finally
+        {
+            host.Children.Remove(chart);
+        }
+    }
+
+    private static async Task VerifyOrderedLineAsync(Grid host)
+    {
+        if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            return;
+        }
+
+        const int length = 65_536;
+        var points = Enumerable.Range(0, length).Select(i => new LineChartPoint(i, i % 53 - 26)).ToArray();
+        var chart = new LineChart
+        {
+            Width = 480, Height = 300, AreaFillMode = ChartAreaFillMode.Zero,
+            Data = new([new("Samples", points)]),
+        };
+        host.Children.Add(chart);
+        try
+        {
+            await WaitForAsync(() => Descendants(chart).OfType<CanvasControl>().Count() == 2);
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var presenter = typeof(LineChart).GetField("_presenter", flags)!.GetValue(chart)!;
+            var type = presenter.GetType();
+            object? Field(string name) => type.GetField(name, flags)!.GetValue(presenter);
+            object? Blocks() => Field("_extrema") is object[] { Length: > 0 } caches
+                ? caches[0].GetType().GetField("_blocks", flags)!.GetValue(caches[0])
+                : null;
+
+            System.Numerics.Vector2[] Vertices()
+            {
+                var drawing = ((System.Collections.IList)Field("_drawings")!)[0]!;
+                return ((List<System.Numerics.Vector2[]>)drawing.GetType().GetField("_runs", flags)!.GetValue(drawing)!).Single();
+            }
+
+            var context = type.GetMethod("ReadContext", flags)!.CreateDelegate<Func<int, ChartDataPoint[]>>(presenter);
+            var hit = type.GetMethod("HitTest", flags)!.CreateDelegate<Func<Point, int>>(presenter);
+            var seriesAt = type.GetMethod("SeriesAt", flags)!.CreateDelegate<Func<Point, int>>(presenter);
+            Assert(Field("_ordered") is not null && Field("_extrema") is null, "Auto draws a static ordered line without a cache");
+            var direct = Vertices();
+            var initial = chart.Data;
+            var group = Enumerable.Range(0, 10).Select(i =>
+                new LineChartSeries($"Series {i}", points[..8192])).ToArray();
+            await VerifyRetainedDrawAsync(chart, () => chart.Data = new LineChartData(group));
+            Assert(Field("_ordered") is Array { Length: 10 } && context(53).Length == 10 && context(53)[9].Index == 53
+                   && context(53)[9].SeriesIndex == 9 && Descendants(chart).OfType<CanvasControl>().Count() == 2,
+                "Aligned traces share fill and stroke surfaces and preserve column membership");
+            ChartSelection.SetUnit(chart, ChartSelectionUnit.DataPoint);
+            Assert(context(539).Single() is { SeriesIndex: 9, Index: 53 }, "Individual mode resolves each ordered point");
+            ChartSelection.SetUnit(chart, ChartSelectionUnit.Series);
+            var offset = new LineChartSeries("Offset", points[1..8193]);
+            chart.Data = new([group[0], offset]);
+            Assert(Field("_ordered") is null && context(0).Length == 1 && context(1).Length == 2,
+                "Traces with different coordinates use independent source columns");
+            chart.Data = initial;
+            await WaitForAsync(() => Descendants(chart).OfType<CanvasControl>().Count() == 2);
+            var data = chart.Data;
+            // A trailing gap keeps the same plot but forces the full projection path.
+            var gapped = new LineChartData([new("Samples", [.. points, new LineChartPoint(length - 1, null)])]);
+            await VerifyRetainedDrawAsync(chart, () => chart.Data = gapped);
+            Assert(Field("_ordered") is null && Vertices().SequenceEqual(direct), "Ordered and full projection emit the same vertices");
+            await VerifyRetainedDrawAsync(chart, () => chart.Data = data);
+            Assert(Field("_ordered") is not null && ((List<int>)Field("_columns")!).Capacity == 0,
+                "Returning to ordered samples releases the full projection buffers");
+            await VerifyRetainedDrawAsync(chart, () => chart.Viewport = new LineChartViewport(8192, 57344));
+            var original = Vertices();
+            await WaitForAsync(() => Blocks() is not null);
+            var built = Blocks();
+            await VerifyRetainedDrawAsync(chart, () => Assert(chart.PanBy(0.125), "Pan the ordered area"));
+            Assert(ReferenceEquals(built, Blocks()) && context(0).Single().Index == 14336, "Pan reuses extrema and updates source indices");
+            await VerifyRetainedDrawAsync(chart, () => Assert(chart.PanBy(-0.125), "Restore the ordered area"));
+            Assert(Vertices().SequenceEqual(original), "Cached and direct line reduction preserve the same vertices");
+            var bounds = (Rect)Field("_plotBounds")!;
+            var center = new Point(bounds.Left + bounds.Width / 2, bounds.Top + bounds.Height / 2);
+            var column = hit(center);
+            Assert(column >= 0 && context(column).Single().Index == 32768, "Dense area inspection resolves the original point");
+            var vertex = original[original.Length / 2];
+            Assert(seriesAt(new Point(vertex.X, vertex.Y)) == 0, "Area hit testing uses the local source segments");
+            Assert(((System.Collections.IList)Field("_points")!).Count == 0 && ((System.Collections.IList)Field("_segments")!).Count == 0,
+                "Inspecting a dense trace leaves full projection buffers empty");
+            await VerifyRetainedDrawAsync(chart, () => ChartRendering.SetPreference(chart, ChartRenderingPreference.PreferMemory));
+            Assert(Field("_extrema") is null && Vertices().SequenceEqual(original), "PreferMemory releases the index without changing the trace");
+            await VerifyRetainedDrawAsync(chart, () => ChartRendering.SetPreference(chart, ChartRenderingPreference.PreferPerformance));
+            await WaitForAsync(() => Blocks() is not null);
+            await VerifyRetainedDrawAsync(chart, () => chart.Viewport = null);
+            var epoch = DateTimeOffset.UnixEpoch;
+            var timed = points.Select((p, i) => new LineChartPoint(epoch.AddSeconds(i), p.Y)).ToArray();
+            await VerifyRetainedDrawAsync(chart, () => chart.Data = new([new("Time", timed)]));
+            await VerifyRetainedDrawAsync(chart, () => chart.Viewport = new LineChartViewport(epoch.AddSeconds(1024), epoch.AddSeconds(9200)));
+            Assert(Field("_ordered") is not null && context(1).Single().Index == 1025 && !ReferenceEquals(Blocks(), built),
+                "Time series rebuild their index and preserve timestamp order");
+            ChartSelection.SetUnit(chart, ChartSelectionUnit.DataPoint);
+            ChartSelection.SetMode(chart, ListViewSelectionMode.Single);
+            Assert(ChartSelection.TrySelectPoint(chart, 0, 2048) && ChartSelection.GetSelectedPoint(chart)?.Index == 2048,
+                "Ordered area selection keeps the original sample index");
+            chart.Data = null;
+            Assert(Field("_ordered") is null && Field("_extrema") is null, "Clearing data releases the ordered trace and extrema");
         }
         finally
         {
@@ -207,6 +348,7 @@ internal static partial class PackageSmokeTests
         VerifySnapshotRejections();
         await VerifyDenseScatterAsync(host);
         await VerifyDenseLineAsync(host);
+        await VerifyOrderedLineAsync(host);
         await VerifyDenseSunburstAsync(host);
         await VerifyDenseSankeyAsync(host);
         await VerifyDenseBarsAsync(host);
@@ -436,7 +578,8 @@ internal static partial class PackageSmokeTests
     private static async Task VerifyPlotStorageAsync(Grid host)
     {
         var chart = new LineChart { Height = 200 };
-        var data = Enumerable.Range(0, 10000).Select(index => new LineChartPoint(index, index)).ToArray();
+        // Repeated coordinates exercise the full projection buffers.
+        var data = Enumerable.Range(0, 10000).Select(index => new LineChartPoint(index / 2, index)).ToArray();
         chart.Data = new LineChartData([new LineChartSeries("Orders", data)]);
         host.Children.Add(chart);
         try

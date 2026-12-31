@@ -1603,6 +1603,19 @@ axes. Navigating the viewport or replacing the data clears the range.
 Hiding or showing a series keeps the range if it still fits within the
 visible data and viewport.
 
+For dense, straight-line series with distinct X values, the chart can
+draw just the first, last, lowest and highest samples in each screen
+pixel column. Multiple series with the same X coordinates share the
+stroke and fill surfaces. Inspection and selection still use the original
+samples. This also works with solid area fills and time axes. Different
+X coordinates, gaps, point markers, per-point styles and visible data
+labels use the regular path.
+
+`ChartRendering.Preference` controls the optional index of minima and
+maxima for large series. `Auto` builds it in the background when you pan
+or zoom. `PreferPerformance` can prepare it on the first draw.
+`PreferMemory` skips the index and reads the visible samples directly.
+
 ```xml
 <charts:LineChart x:Name="Timeline" Data="{x:Bind TimelineData}"
                   ViewportInteractions="Pan,RangeSelection" />

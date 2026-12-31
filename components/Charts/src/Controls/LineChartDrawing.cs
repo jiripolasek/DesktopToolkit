@@ -5,10 +5,6 @@
 using System.Numerics;
 using Microsoft.Graphics.Canvas;
 using Microsoft.Graphics.Canvas.Geometry;
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Hosting;
-using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 using Windows.UI;
 
@@ -17,10 +13,8 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 internal sealed class LineChartDrawing(int series, ChartPen pen, Color? area, double baseline)
 {
     private readonly List<Vector2[]> _runs = [];
-    private readonly ChartDrawingLayer _stroke = new();
-    private readonly ChartDrawingLayer? _fill = area is null ? null : new();
-    private Grid? _strokeHost;
-    private Grid? _areaHost;
+    private ChartDrawingLayer? _stroke;
+    private ChartDrawingLayer? _fill;
     private bool _emphasized;
 
     public int Series => series;
@@ -31,6 +25,7 @@ internal sealed class LineChartDrawing(int series, ChartPen pen, Color? area, do
     public void AddRun(List<Point> run, double scale)
     {
         var reduced = new List<Vector2>();
+        Span<int> indices = stackalloc int[4];
         for (var start = 0; start < run.Count;)
         {
             var column = Math.Floor(run[start].X * scale);
@@ -52,52 +47,129 @@ internal sealed class LineChartDrawing(int series, ChartPen pen, Color? area, do
                 end++;
             }
 
-            Append(start);
-            var first = Math.Min(low, high);
-            var second = Math.Max(low, high);
-            if (first > start && first < end - 1)
+            foreach (var index in ColumnSamples(indices, start, end, low, high))
             {
-                Append(first);
-            }
-
-            if (second > first && second < end - 1)
-            {
-                Append(second);
-            }
-
-            if (end > start + 1)
-            {
-                Append(end - 1);
+                reduced.Add(new Vector2((float)run[index].X, (float)run[index].Y));
             }
 
             start = end;
         }
 
         this._runs.Add(reduced.ToArray());
-
-        void Append(int index) => reduced.Add(new Vector2((float)run[index].X, (float)run[index].Y));
     }
 
-    public void Attach(Canvas plot, CartesianPlotPresenter cartesian, Rect? clip, bool emphasized)
+    // Reduce directly from the ordered snapshot. Only the emitted vertices need a Y projection.
+    internal void AddTrace(LineChartData data, LineChartSeries trace, CartesianPlotLayout layout, double scale,
+        int first, int end, LineChartExtrema? cache)
     {
-        this._emphasized = emphasized;
-        if (this._fill is not null)
+        const int block = LineChartExtrema.BlockSize;
+        var blocks = cache?.Blocks;
+        var points = trace.PointSpan;
+        Span<int> indices = stackalloc int[4];
+        var reduced = new List<Vector2>(Math.Min(end - first, 4 * (int)Math.Ceiling(layout.Bounds.Width * scale)));
+        for (var start = first; start < end;)
         {
-            this._areaHost = AttachLayer(this._fill, 1, session => this.Draw(session, true));
-        }
-
-        this._strokeHost = AttachLayer(this._stroke, 2, session => this.Draw(session, false));
-
-        Grid AttachLayer(ChartDrawingLayer layer, int z, Action<CanvasDrawingSession> draw)
-        {
-            var host = layer.Attach(plot, draw, z);
-            if (clip is { } bounds)
+            var column = Column(start);
+            var low = start;
+            var high = start;
+            var i = start;
+            do
             {
-                host.Clip = new RectangleGeometry { Rect = bounds };
+                var min = i;
+                var max = i;
+                if (blocks is not null && i % block == 0 && end - i >= block && Column(i + block - 1) == column)
+                {
+                    (min, max) = blocks[i / block];
+                    i += block;
+                }
+                else
+                {
+                    i++;
+                }
+
+                if (points[min].Y.GetValueOrDefault() < points[low].Y.GetValueOrDefault())
+                {
+                    low = min;
+                }
+
+                if (points[max].Y.GetValueOrDefault() > points[high].Y.GetValueOrDefault())
+                {
+                    high = max;
+                }
+            }
+            while (i < end && Column(i) == column);
+
+            foreach (var index in ColumnSamples(indices, start, i, low, high))
+            {
+                ref readonly var point = ref points[index];
+                reduced.Add(new Vector2((float)layout.MapX(data.GetX(point)), (float)layout.MapY(point.Y.GetValueOrDefault())));
             }
 
-            cartesian.TrackSeriesVisual(host, series);
-            return host;
+            start = i;
+        }
+
+        this._runs.Add(reduced.ToArray());
+
+        double Column(int index) => Math.Floor((float)layout.MapX(data.GetX(trace.PointSpan[index])) * scale);
+    }
+
+    private static ReadOnlySpan<int> ColumnSamples(Span<int> indices, int start, int end, int low, int high)
+    {
+        var count = 0;
+        indices[count++] = start;
+        var first = Math.Min(low, high);
+        var second = Math.Max(low, high);
+        if (first > start && first < end - 1)
+        {
+            indices[count++] = first;
+        }
+
+        if (second > first && second < end - 1)
+        {
+            indices[count++] = second;
+        }
+
+        if (end > start + 1)
+        {
+            indices[count++] = end - 1;
+        }
+
+        return indices[..count];
+    }
+
+    public void Attach(ChartDrawingFrame frame, CartesianPlotPresenter cartesian, Rect? clip, bool emphasized)
+    {
+        this._emphasized = emphasized;
+        if (area is not null)
+        {
+            this._fill = frame.Add(session => this.Draw(session, true), 1, clip);
+            cartesian.TrackSeriesVisual(this._fill.Host, series);
+        }
+
+        this._stroke = frame.Add(session => this.Draw(session, false), 2, clip);
+        cartesian.TrackSeriesVisual(this._stroke.Host, series);
+    }
+
+    // Keep dense series on at most two surfaces, with all fills behind the strokes.
+    internal static void AttachGroup(List<LineChartDrawing> drawings, ChartDrawingFrame frame, CartesianPlotPresenter cartesian, Rect? clip)
+    {
+        ChartDrawingLayer? fill = drawings.Exists(static d => d.HasArea) ? frame.Add(session => DrawAll(session, true), 1, clip) : null;
+        var stroke = frame.Add(session => DrawAll(session, false), 2, clip);
+        foreach (var drawing in drawings)
+        {
+            drawing._fill = fill;
+            drawing._stroke = stroke;
+        }
+
+        void DrawAll(CanvasDrawingSession session, bool areas)
+        {
+            foreach (var drawing in drawings)
+            {
+                if (!areas || drawing.HasArea)
+                {
+                    drawing.Draw(session, areas, cartesian.SeriesOpacity(drawing.Series));
+                }
+            }
         }
     }
 
@@ -106,26 +178,18 @@ internal sealed class LineChartDrawing(int series, ChartPen pen, Color? area, do
         if (value != this._emphasized)
         {
             this._emphasized = value;
-            this._stroke.Invalidate();
+            this._stroke?.Invalidate();
         }
     }
 
     public void Preview(double scale, double offset)
     {
-        Transform(this._areaHost);
-        Transform(this._strokeHost);
-
-        void Transform(Grid? host)
-        {
-            if (host?.Children.FirstOrDefault() is UIElement surface)
-            {
-                ElementCompositionPreview.GetElementVisual(surface).TransformMatrix =
-                    Matrix4x4.CreateScale((float)scale, 1, 1) * Matrix4x4.CreateTranslation((float)offset, 0, 0);
-            }
-        }
+        var transform = Matrix4x4.CreateScale((float)scale, 1, 1) * Matrix4x4.CreateTranslation((float)offset, 0, 0);
+        this._fill?.Preview(transform);
+        this._stroke?.Preview(transform);
     }
 
-    private void Draw(CanvasDrawingSession session, bool fill)
+    private void Draw(CanvasDrawingSession session, bool fill, double opacity = 1)
     {
         if (this._runs.Count == 0)
         {
@@ -153,12 +217,13 @@ internal sealed class LineChartDrawing(int series, ChartPen pen, Color? area, do
         using var geometry = CanvasGeometry.CreatePath(builder);
         if (fill)
         {
-            session.FillGeometry(geometry, area!.Value);
+            session.FillGeometry(geometry, ChartColorSet.Fade(area!.Value, opacity));
         }
         else
         {
             using var style = pen.CreateCanvasStyle();
-            session.DrawGeometry(geometry, pen.Color!.Value, (float)(pen.Thickness!.Value + (this._emphasized ? 1.5 : 0)), style);
+            session.DrawGeometry(geometry, ChartColorSet.Fade(pen.Color!.Value, opacity),
+                (float)(pen.Thickness!.Value + (this._emphasized ? 1.5 : 0)), style);
         }
     }
 }

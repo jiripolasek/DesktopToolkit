@@ -8,20 +8,23 @@ internal sealed class ChartScale
 {
     private readonly double _minimum;
     private readonly double _maximum;
+    private readonly double[] _ticks;
 
     public static ChartScale Percent { get; } = new(0, 1, (double[])[0, 0.25, 0.5, 0.75, 1]);
 
-    public IReadOnlyList<double> Ticks { get; }
+    public IReadOnlyList<double> Ticks => this._ticks;
+
+    internal ReadOnlySpan<double> TickSpan => this._ticks;
 
     public double Minimum => this._minimum;
 
     public double Maximum => this._maximum;
 
-    private ChartScale(double minimum, double maximum, IReadOnlyList<double> ticks)
+    private ChartScale(double minimum, double maximum, double[] ticks)
     {
         this._minimum = minimum;
         this._maximum = maximum;
-        this.Ticks = ticks;
+        this._ticks = ticks;
     }
 
     public bool Contains(double value)
@@ -214,7 +217,11 @@ internal sealed class ChartScale
 
     private static ChartScale CreateTicks(double minimum, double maximum, double step, int intervals)
     {
-        var ticks = new List<double> { minimum };
+        // The loop can emit intervals + 3 ticks in addition to the two endpoints.
+        var capacity = checked(Math.Max(0, intervals) + 5);
+        Span<double> ticks = capacity <= 64 ? stackalloc double[capacity] : new double[capacity];
+        ticks[0] = minimum;
+        var count = 1;
         var first = Math.Ceiling(minimum / step);
         for (var index = 0; index <= intervals + 2; index++)
         {
@@ -224,14 +231,14 @@ internal sealed class ChartScale
                 break;
             }
 
-            if (tick > ticks[^1])
+            if (tick > ticks[count - 1])
             {
-                ticks.Add(tick);
+                ticks[count++] = tick;
             }
         }
 
-        ticks.Add(maximum);
-        return new ChartScale(minimum, maximum, ticks);
+        ticks[count++] = maximum;
+        return new ChartScale(minimum, maximum, ticks[..count].ToArray());
     }
 
     private static double[] Endpoints(double minimum, double maximum)
