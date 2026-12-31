@@ -1002,6 +1002,15 @@
   <data name="SalesPerformanceSearchTerms" xml:space="preserve">
     <value>business revenue dashboard</value>
   </data>
+  <data name="ChartPerformanceTitle" xml:space="preserve">
+    <value>Chart performance</value>
+  </data>
+  <data name="ChartPerformanceDescription" xml:space="preserve">
+    <value>Explore large scatter, line and sunburst charts and compare rendering preferences.</value>
+  </data>
+  <data name="ChartPerformanceSearchTerms" xml:space="preserve">
+    <value>large charts datasets points rendering memory speed pan zoom ChartRendering.Preference ScatterChart LineChart SunburstChart Auto PreferPerformance PreferMemory</value>
+  </data>
   <data name="WebAnalyticsTitle" xml:space="preserve">
     <value>Web analytics</value>
   </data>

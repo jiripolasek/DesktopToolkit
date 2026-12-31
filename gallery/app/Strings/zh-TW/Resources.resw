@@ -1002,6 +1002,15 @@
   <data name="SalesPerformanceSearchTerms" xml:space="preserve">
     <value>業務 收入 儀表板</value>
   </data>
+  <data name="ChartPerformanceTitle" xml:space="preserve">
+    <value>圖表效能</value>
+  </data>
+  <data name="ChartPerformanceDescription" xml:space="preserve">
+    <value>探索包含大量資料的散佈圖、折線圖和旭日圖，並比較不同的轉譯喜好設定。</value>
+  </data>
+  <data name="ChartPerformanceSearchTerms" xml:space="preserve">
+    <value>大型圖表 資料集 資料點 轉譯 記憶體 速度 平移 縮放 ChartRendering.Preference ScatterChart LineChart SunburstChart Auto PreferPerformance PreferMemory</value>
+  </data>
   <data name="WebAnalyticsTitle" xml:space="preserve">
     <value>網站分析</value>
   </data>

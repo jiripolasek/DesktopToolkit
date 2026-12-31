@@ -1002,6 +1002,15 @@
   <data name="SalesPerformanceSearchTerms" xml:space="preserve">
     <value>비즈니스 매출 대시보드</value>
   </data>
+  <data name="ChartPerformanceTitle" xml:space="preserve">
+    <value>차트 성능</value>
+  </data>
+  <data name="ChartPerformanceDescription" xml:space="preserve">
+    <value>대용량 데이터를 사용한 분산형 차트, 꺾은선형 차트, 선버스트 차트를 살펴보고 렌더링 설정을 비교하세요.</value>
+  </data>
+  <data name="ChartPerformanceSearchTerms" xml:space="preserve">
+    <value>대규모 차트 데이터 세트 데이터 요소 렌더링 메모리 속도 이동 확대 ChartRendering.Preference ScatterChart LineChart SunburstChart Auto PreferPerformance PreferMemory</value>
+  </data>
   <data name="WebAnalyticsTitle" xml:space="preserve">
     <value>웹 분석</value>
   </data>

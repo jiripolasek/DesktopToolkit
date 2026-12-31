@@ -125,6 +125,9 @@
   <data name="ChartMonitoring" xml:space="preserve">
     <value>Monitorowanie zasobów</value>
   </data>
+  <data name="ChartLargeDatasets" xml:space="preserve">
+    <value>Duże zbiory danych</value>
+  </data>
   <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
     <value>BarChart.Series, BarSeries, BarItem, LineChart.Series, LineSeries, LinePoint, ScatterChart.Series, ScatterSeries, ScatterPoint, BarChart.Data, BarChartData, BarChartSeries, Palette, LegendPlacement, SelectionMode</value>
   </data>
@@ -613,6 +616,21 @@
   </data>
   <data name="VerticalUsageBarStackedExample.Header" xml:space="preserve">
     <value>Skumulowane użycie miejsca na dysku</value>
+  </data>
+  <data name="ChartPerformancePage.Title" xml:space="preserve">
+    <value>Wydajność wykresów</value>
+  </data>
+  <data name="ChartPerformancePage.Description" xml:space="preserve">
+    <value>Wypróbuj wykresy punktowe, liniowe i wielopoziomowe wykresy pierścieniowe z dużą ilością danych i porównaj ustawienia renderowania.</value>
+  </data>
+  <data name="ChartPerformancePage.ApiNotes" xml:space="preserve">
+    <value>Ustaw ChartRendering.Preference dla każdego wykresu. W trybie Auto wykres sam wybiera sposób renderowania. PreferPerformance daje pierwszeństwo szybkości reakcji, a PreferMemory ogranicza użycie pamięci podręcznej.</value>
+  </data>
+  <data name="ChartPerformanceExample.Header" xml:space="preserve">
+    <value>Duże zbiory danych</value>
+  </data>
+  <data name="ChartPerformanceExample.Description" xml:space="preserve">
+    <value>Zmień rozmiar zbioru danych, uruchom przesuwanie przy czterokrotnym powiększeniu lub odśwież dane.</value>
   </data>
   <data name="WebAnalyticsPage.Title" xml:space="preserve">
     <value>Analityka internetowa</value>

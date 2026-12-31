@@ -1357,6 +1357,46 @@ changes. For a continuous feed, use the streaming APIs below.
 when Windows animations are off. Prefer `System` to respect reduced motion.
 A zero transition duration still applies the change immediately in every mode.
 
+### Rendering preferences
+
+Start with `ChartRendering.Preference="Auto"`. Set `PreferPerformance` to
+prepare optional rendering resources earlier or retain more reusable
+paths. Use `PreferMemory` to release optional caches. You can change the
+preference while a chart is visible. The preference does not change the
+source data or the samples available for inspection.
+
+| Chart | Work the renderer can reuse |
+| --- | --- |
+| Line and filled area | Per-series minima and maxima for dense, aligned traces. |
+| Live area | The settled path between samples. New values and active transitions refresh the geometry. |
+| Heatmap | A bounded image of a dense grid. A single `WithCell` change can repaint one cell when the scale and layout stay fixed. |
+| Sankey | Layout and inspection points for an unchanged snapshot. |
+| Bar | Category label measurements for dense plots. |
+| Doughnut and pie | A bounded set of slice paths. |
+| Sunburst | Slice paths or a cached image for a dense ring of solid sectors. |
+| Scatter | Markers around the current viewport for nearby pan requests. |
+
+The heatmap shortcut needs space between cells, plain fills and no cell
+labels. Changes to the value range of an automatic scale can affect every
+cell. Skipping intermediate snapshots can also cause a complete redraw.
+`WithCell` still copies the underlying matrix.
+
+Treemaps and icicles reuse the current built-in layout when its inputs
+stay the same. Custom treemap layouts run on each redraw.
+
+For a dense single-ring sunburst, `Auto` and `PreferPerformance` can
+combine the contributions of several sectors to a single pixel. The
+cached bitmap uses at most 8 MiB. Edges may look slightly different from
+the vector paths used by `PreferMemory`. Both paths use the original
+sectors for hit testing and selection. Changing only `StartAngle` can
+rotate the cached image when there are no ring labels, selection outlines
+or active inspection marks to reposition.
+
+Open **Charts > Chart performance** in the Gallery to compare modes
+on the same data. Run a pan at 4x zoom or rotate a sunburst. The example
+reports UI update requests and the longest gap between them. The display
+can present fewer frames.
+
 ### Bar chart
 
 #### Declare bars in XAML

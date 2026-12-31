@@ -1002,6 +1002,15 @@
   <data name="SalesPerformanceSearchTerms" xml:space="preserve">
     <value>Geschäft Umsatz Dashboard</value>
   </data>
+  <data name="ChartPerformanceTitle" xml:space="preserve">
+    <value>Diagrammleistung</value>
+  </data>
+  <data name="ChartPerformanceDescription" xml:space="preserve">
+    <value>Probieren Sie Punkt-, Linien- und Sunburst-Diagramme mit großen Datenmengen aus und vergleichen Sie die Renderoptionen.</value>
+  </data>
+  <data name="ChartPerformanceSearchTerms" xml:space="preserve">
+    <value>große Diagramme Datensätze Punkte Rendering Speicher Geschwindigkeit Schwenken Zoom ChartRendering.Preference ScatterChart LineChart SunburstChart Auto PreferPerformance PreferMemory</value>
+  </data>
   <data name="WebAnalyticsTitle" xml:space="preserve">
     <value>Webanalyse</value>
   </data>

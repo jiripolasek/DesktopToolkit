@@ -125,6 +125,9 @@
   <data name="ChartMonitoring" xml:space="preserve">
     <value>Bronnen bewaken</value>
   </data>
+  <data name="ChartLargeDatasets" xml:space="preserve">
+    <value>Grote gegevenssets</value>
+  </data>
   <data name="ChartsOverviewPage.ApiNotes" xml:space="preserve">
     <value>BarChart.Series, BarSeries, BarItem, LineChart.Series, LineSeries, LinePoint, ScatterChart.Series, ScatterSeries, ScatterPoint, BarChart.Data, BarChartData, BarChartSeries, Palette, LegendPlacement, SelectionMode</value>
   </data>
@@ -613,6 +616,21 @@
   </data>
   <data name="VerticalUsageBarStackedExample.Header" xml:space="preserve">
     <value>Gestapeld opslaggebruik</value>
+  </data>
+  <data name="ChartPerformancePage.Title" xml:space="preserve">
+    <value>Grafiekprestaties</value>
+  </data>
+  <data name="ChartPerformancePage.Description" xml:space="preserve">
+    <value>Verken spreidings-, lijn- en zonnestraaldiagrammen met grote hoeveelheden gegevens en vergelijk de weergavevoorkeuren.</value>
+  </data>
+  <data name="ChartPerformancePage.ApiNotes" xml:space="preserve">
+    <value>Stel ChartRendering.Preference in voor elke grafiek. Met Auto kiest de grafiek zelf. PreferPerformance geeft voorrang aan snellere interactie en PreferMemory beperkt het cachegebruik.</value>
+  </data>
+  <data name="ChartPerformanceExample.Header" xml:space="preserve">
+    <value>Grote gegevenssets</value>
+  </data>
+  <data name="ChartPerformanceExample.Description" xml:space="preserve">
+    <value>Wijzig de grootte van de gegevensset, start een verschuiving bij 4x zoom of vernieuw de gegevens.</value>
   </data>
   <data name="WebAnalyticsPage.Title" xml:space="preserve">
     <value>Webanalyse</value>
