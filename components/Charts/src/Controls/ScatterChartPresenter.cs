@@ -183,7 +183,8 @@ internal sealed partial class ScatterChartPresenter
     }
 
     private CartesianPlotLayout? DrawAxes(ChartScale xScale, ChartScale yScale, ChartAxisOptions? xOptions,
-        ChartAxisOptions? yOptions, bool highContrast, Rect? bounds, bool reuse = false, bool retain = false)
+        ChartAxisOptions? yOptions, bool highContrast, Rect? bounds, bool reuse = false, bool retain = false,
+        bool settling = false)
     {
         return this._cartesian.DrawAxes(
             xScale, yScale,
@@ -191,7 +192,8 @@ internal sealed partial class ScatterChartPresenter
                  ?? ChartInspectorPresenter.FormatValue(x, xOptions?.TickLabelFormat ?? this._owner.XValueFormat),
             y => ChartInspectorPresenter.FormatValue(y, yOptions?.TickLabelFormat ?? this._owner.YValueFormat),
             this._owner.GridLineVisibility != ChartGridLineVisibility.Collapsed, xOptions, yOptions, highContrast,
-            bounds, reuse, retain, yExtent: this.Extent?.Y);
+            bounds, reuse, retain, yExtent: this.Extent?.Y,
+            deferYLabelResize: !settling && yOptions?.TickFormatter is not null ? this.RestartSettle : null);
     }
 
     internal void Render(bool keepDrag, bool navigate = false, bool settling = false)
@@ -303,7 +305,7 @@ internal sealed partial class ScatterChartPresenter
                      && xOptions is null or { ReferenceBands.Count: 0, ReferenceLines.Count: 0, TickFormatter: null }
                      && yOptions is null or { ReferenceBands.Count: 0, ReferenceLines.Count: 0, TickFormatter: null };
         if (this.DrawAxes(xScale, yScale, xOptions, yOptions, highContrast, translate || settling ? previousLayout?.Bounds : null,
-                retain: retain) is not { } layout)
+                retain: retain, settling: settling) is not { } layout)
         {
             this.ClearInspection();
             return;

@@ -507,6 +507,66 @@ internal static partial class PackageSmokeTests
         }
     }
 
+    private static async Task VerifyScatterFormatterAsync(Grid host)
+    {
+        var chart = new ScatterChart { Width = 900, Height = 300, XAxis = new ChartAxisOptions(0, 100, showLabels: false) };
+        var outside = false;
+        chart.YAxis = new ChartAxisOptions(0, 100)
+        {
+            TickFormatter = y =>
+            {
+                var view = chart.VisibleViewport;
+                outside |= view is not null && (y < view.MinimumY || y > view.MaximumY);
+                return view is not null && y > 90 ? "100 thousand" : "1k";
+            },
+        };
+        var anchor = new ScatterChartSeries("Anchor", [new(25, 50)]);
+        chart.Data = new([anchor]);
+        ChartRendering.SetPreference(chart, ChartRenderingPreference.PreferPerformance);
+        host.Children.Add(chart);
+        try
+        {
+            await WaitForAsync(() => chart.IsLoaded && chart.ActualWidth > 0);
+            chart.UpdateLayout();
+            var plot = Descendants(chart).OfType<Canvas>().Single(item => item.Name == "PART_Plot");
+            Microsoft.UI.Xaml.Shapes.Path Marker() => plot.Children.OfType<Microsoft.UI.Xaml.Shapes.Path>().Single();
+            Rect Bounds() => ((RectangleGeometry)Marker().Clip).Rect;
+            double AnchorX() => ((EllipseGeometry)((GeometryGroup)Marker().Data).Children[0]).Center.X;
+
+            await CheckZoomAsync();
+            chart.Data = new([anchor, new("Dense", Enumerable.Repeat(new ScatterChartPoint(50, 50), 512).ToArray())]);
+            await WaitForAsync(() => Descendants(chart).OfType<CanvasControl>().Any(canvas => canvas.IsLoaded));
+            var surface = Descendants(chart).OfType<CanvasControl>().Single();
+            await CheckZoomAsync(surface);
+
+            async Task CheckZoomAsync(CanvasControl? cached = null)
+            {
+                var fit = Bounds();
+                var x = AnchorX();
+                Assert(chart.ZoomBy(1.35, 0.25) && Bounds() == fit && Near(AnchorX(), x) && !outside,
+                    "Short custom Y ticks keep the scatter zoom anchor fixed and only format visible ticks");
+                if (cached is not null)
+                {
+                    await WaitForDrawAsync(cached);
+                    Assert(cached.Margin.Right < 0 && ((Grid)cached.Parent).Clip is RectangleGeometry clip && clip.Rect == fit,
+                        "The cached scatter surface matches the zoomed XAML plot with custom Y ticks");
+                }
+
+                Assert(chart.PanBy(0, 1) && Bounds() == fit, "A wider custom Y tick keeps the plot fixed during a pan");
+                await WaitForAsync(() => Bounds().Left > fit.Left);
+                var label = plot.Children.OfType<TextBlock>().Single(item => item.Text == "100 thousand");
+                Assert(!outside && Near(Bounds().Right, fit.Right) && Near(Bounds().Left, label.Width + 8),
+                    "The settled scatter plot makes room for the wider custom Y tick");
+                chart.ResetViewport();
+                Assert(Bounds() == fit, "Resetting the scatter viewport restores the short custom Y labels");
+            }
+        }
+        finally
+        {
+            host.Children.Remove(chart);
+        }
+    }
+
     private static async Task VerifyDenseScatterAsync(Grid host)
     {
         if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
@@ -515,6 +575,7 @@ internal static partial class PackageSmokeTests
         }
 
         await VerifyScatterSelectorAsync(host);
+        await VerifyScatterFormatterAsync(host);
         var points = Enumerable.Range(0, 512).Select(i => new ScatterChartPoint(i, i % 17)).ToArray();
         var chart = new ScatterChart { Width = 480, Height = 300 };
         host.Children.Add(chart);

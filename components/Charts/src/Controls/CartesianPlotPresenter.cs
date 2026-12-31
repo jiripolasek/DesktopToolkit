@@ -80,7 +80,8 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
         ChartAxisOptions? xOptions,
         ChartAxisOptions? yOptions,
         bool highContrast,
-        Rect? panBounds = null, bool reuse = false, bool retain = false, ChartScale? yExtent = null)
+        Rect? panBounds = null, bool reuse = false, bool retain = false, ChartScale? yExtent = null,
+        Action? deferYLabelResize = null)
     {
         if (!reuse)
         {
@@ -135,17 +136,28 @@ internal sealed class CartesianPlotPresenter(Control owner, Canvas plot, Panel? 
         var xLabelWidth = Math.Min(width * 0.3, xSize.Width);
         var yLimit = width * 0.23;
         var yLabelWidth = Math.Min(yLimit, ySize.Width);
-        var gutter = yLabelWidth;
-        if (yCount >= 2 && panBounds is null && yExtent is not null
+        var gutter = yCount > 0 ? yLabelWidth + 8 : 2;
+        if (yCount >= 2 && panBounds is null && yExtent is not null && yOptions?.TickFormatter is null
             && yScale.Maximum - yScale.Minimum < yExtent.Maximum - yExtent.Minimum)
         {
-            // A custom formatter must only see visible ticks. Reserve the usual cap in that case.
-            gutter = yOptions?.TickFormatter is not null
-                ? yLimit
-                : Math.Max(gutter, this.MeasurePanLabels(yScale, yExtent, formatY, yLimit));
+            gutter = Math.Max(gutter, this.MeasurePanLabels(yScale, yExtent, formatY, yLimit) + 8);
         }
 
-        var left = Math.Max(yLabels.Length > 0 ? gutter + 8 : 2, xLabelWidth / 2 + 2);
+        // Custom formatters only see visible ticks. Expand the gutter after the pan settles.
+        if (panBounds is { } previous && yExtent is not null && yOptions?.TickFormatter is not null
+            && gutter > previous.Left && gutter < previous.Right)
+        {
+            if (deferYLabelResize is not null)
+            {
+                deferYLabelResize();
+            }
+            else
+            {
+                panBounds = new Rect(gutter, previous.Top, previous.Right - gutter, previous.Height);
+            }
+        }
+
+        var left = Math.Max(gutter, xLabelWidth / 2 + 2);
         var right = width - xLabelWidth / 2 - 2;
         var top = labelHeight / 2 + 2;
         var bottom = height - (xLabels.Length > 0 ? labelHeight + 8 : 2);

@@ -1866,8 +1866,10 @@ Changing it preserves the viewport and selection.
 | `PreferPerformance` | Prepare a wider border for eligible zoomed series, including a preset viewport. Reuse it for nearby pan requests. |
 | `PreferMemory` | Draw each changed view directly and release optional navigation buffers. |
 
-A cached pan translates markers at their current size. The plot keeps the
-same margins during the gesture and the final redraw.
+A cached pan translates markers at their current size and keeps the plot
+margins fixed during the gesture. A custom Y-axis `TickFormatter` receives
+only visible ticks. If a pan reveals wider labels, the left margin can
+grow when the pan settles.
 Zoom previews can temporarily scale markers until the final redraw. For a
 stream that replaces the entire dataset, start with `Auto` or `PreferMemory`.
 Marker caching applies to dense scatter series with solid circles or
