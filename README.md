@@ -24,8 +24,6 @@ Try live examples and view their source code in the Gallery.
 
 For a portable copy, download the x64 or ARM64 ZIP from [GitHub Releases](https://github.com/jiripolasek/DesktopToolkit/releases). Extract the entire ZIP and run `JPSoftworks.DesktopToolkit.Gallery.exe`.
 
-[Gallery privacy policy](https://desktoptoolkit.jiripolasek.com/privacy/)
-
 ## NuGet packages
 
 Badges show the latest published NuGet versions. The guides follow the source on `main`. See [the changelog](CHANGELOG.md) before trying newer examples.
