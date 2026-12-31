@@ -770,7 +770,8 @@ internal static partial class PackageSmokeTests
         try
         {
             await WaitForAsync(() => Descendants(chart).OfType<CanvasControl>().Any());
-            await WaitForDrawAsync(Descendants(chart).OfType<CanvasControl>().Single());
+            var surface = Descendants(chart).OfType<CanvasControl>().Single();
+            await WaitForDrawAsync(surface);
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var presenter = typeof(HeatmapChart).GetField("_presenter", flags)!.GetValue(chart)!;
             var field = presenter.GetType().GetField("_grid", flags)!;
@@ -781,6 +782,29 @@ internal static partial class PackageSmokeTests
             await VerifyRetainedDrawAsync(chart, () => chart.Data = chart.Data!.WithCell(0, 0, null));
             Assert(ReferenceEquals(field.GetValue(presenter), target) && target.GetPixelColors(pixel, pixel, 1, 1)[0].A == 0,
                 "Clearing one heatmap cell removes the old pixels on the same target");
+
+            var plot = Descendants(chart).OfType<Canvas>().Single(item => item.Name == "PART_Plot");
+            plot.UseLayoutRounding = false;
+            var displayDpi = surface.Dpi;
+            foreach (var scale in new[] { 1.25, 1.5, 1.75 })
+            {
+                // At each scale the float DIP size converts back to just over 554 pixels.
+                plot.Width = plot.Height = 554 / scale;
+                surface.DpiScale = (float)(96 * scale / displayDpi);
+                chart.UpdateLayout();
+                await WaitForDrawAsync(surface);
+                await VerifyRetainedDrawAsync(chart, () => chart.Data = chart.Data!.WithCell(0, 0, new HeatmapChartCell(75)));
+                target = (Microsoft.Graphics.Canvas.CanvasRenderTarget)field.GetValue(presenter)!;
+                Assert(Math.Abs(target.Dpi - 96 * scale) < 0.01 && target.SizeInPixels is { Width: 554, Height: 554 },
+                    $"Heatmap creates a 554 x 554 grid at {scale:P0}");
+                Assert(target.GetPixelColors(1, 1, 1, 1)[0].A > 0, $"Heatmap fills the changed cell at {scale:P0}");
+                await VerifyRetainedDrawAsync(chart, () => chart.Data = chart.Data!.WithCell(0, 0, null));
+                Assert(ReferenceEquals(field.GetValue(presenter), target), $"Heatmap reuses the grid at {scale:P0}");
+                Assert(target.GetPixelColors(1, 1, 1, 1)[0].A == 0, $"Heatmap clears the changed cell at {scale:P0}");
+            }
+
+            await VerifyRetainedDrawAsync(chart, () => ChartRendering.SetPreference(chart, ChartRenderingPreference.PreferPerformance));
+            Assert(ReferenceEquals(field.GetValue(presenter), target), "PreferPerformance reuses the unchanged heatmap grid");
             await VerifyRetainedDrawAsync(chart, () => ChartRendering.SetPreference(chart, ChartRenderingPreference.PreferMemory));
             Assert(field.GetValue(presenter) is null, "PreferMemory releases the heatmap image");
         }
