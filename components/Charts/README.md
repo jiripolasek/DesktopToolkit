@@ -10,8 +10,14 @@ Open **Charts** in the Desktop Toolkit Gallery. The standalone app in [dev/](dev
 Run it from the repository root.
 
 ```powershell
-dotnet run --project components/Charts/dev -p:Platform=x64
+dotnet run --project components/Charts/dev -c Release -p:Platform=x64
 ```
+
+Open **Chart performance** to [compare rendering preferences](src/README.md#compare-modes-in-the-gallery)
+on the same dataset. Start with **Scatter** and **100,000 points**. Run the
+4x pan twice to compare the first pan with a repeat. The sample reports UI
+update requests. For timing and allocation measurements across chart types,
+use the [rendering benchmark host](tests/BENCHMARKS.md).
 
 In **Chart palettes**, choose **Compare series** and set the count to 18.
 Turn on **Repeat exactly** to compare the original six colors with adaptive cycling.
