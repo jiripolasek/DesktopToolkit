@@ -239,6 +239,11 @@ public sealed partial class ScatterChart : CartesianChartBase
         }
     }
 
+    internal void OnRenderingPreferenceChanged()
+    {
+        this._presenter?.Render(keepDrag: true);
+    }
+
     internal void RefreshPointSelection()
     {
         this._presenter?.RefreshPointSelection();
