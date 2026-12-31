@@ -233,7 +233,7 @@ public sealed partial class ScatterChart : CartesianChartBase
             presenter?.ClearInspection();
         }
 
-        if (args.Property != DataProperty || !chart.ApplyViewport(chart.Viewport))
+        if (args.Property != DataProperty || !chart.ApplyViewport(chart.Viewport, navigate: false))
         {
             presenter?.Render();
         }

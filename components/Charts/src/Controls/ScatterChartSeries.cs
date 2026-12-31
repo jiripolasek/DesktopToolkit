@@ -10,6 +10,8 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 /// <summary>A named set of points with an optional marker color.</summary>
 public sealed class ScatterChartSeries
 {
+    private readonly ScatterChartPoint[] _snapshot;
+
     /// <summary>Gets marker overrides. Use ChartMarker.None to hide the symbols.</summary>
     public ChartMarker? Marker { get; init; }
 
@@ -27,6 +29,8 @@ public sealed class ScatterChartSeries
 
     /// <summary>Gets the marker color, or null to use the chart palette.</summary>
     public Color? MarkerColor { get; }
+
+    internal ReadOnlySpan<ScatterChartPoint> PointSpan => this._snapshot;
 
     internal Brush? FillBrush { get; init; }
 
@@ -50,6 +54,7 @@ public sealed class ScatterChartSeries
         ChartDataPoint.ValidateKeys(snapshot, static point => point.Key, nameof(points));
 
         this.Name = name;
+        this._snapshot = snapshot;
         this.Points = Array.AsReadOnly(snapshot);
         this.MarkerColor = markerColor;
     }

@@ -3,6 +3,7 @@
 // ------------------------------------------------------------
 
 using System.Numerics;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -24,11 +25,17 @@ internal sealed partial class ScatterChartPresenter
     private readonly AccessibilitySettings _accessibility = new();
     private readonly UISettings _settings = new();
     private readonly List<PlottedPoint> _points = [];
+    private ScatterChartSeries? _uniformSeries;
+    private Action? _projectPoints;
+    private Action? _panProjection;
     private readonly List<ChartDrawingLayer> _layers = [];
     private readonly Ellipse _selectionOuter = new() { IsHitTestVisible = false, StrokeThickness = 4 };
     private readonly Ellipse _selectionInner = new() { IsHitTestVisible = false, StrokeThickness = 1.5 };
     private Path? _pointSelection;
     private double _radius;
+    private DispatcherQueueTimer? _settle;
+    private ScatterChartData? _extentData;
+    private bool _autoNavigating;
 
     public ScatterChartPresenter(ScatterChart owner, Canvas plot, Panel? legend, Popup? popup, TextBlock? details)
     {
@@ -38,12 +45,12 @@ internal sealed partial class ScatterChartPresenter
         this._cartesian = new CartesianPlotPresenter(owner, plot, legend, ChartLegendSwatch.Dot);
         this.AttachDrag();
         this._inspector = new ChartInspectorPresenter(
-            owner, plot, popup, () => this._points.Count, this.HitTest, this.ReadPoint, this.Highlight, details,
+            owner, plot, popup, () => this.InspectionPoints.Count, this.HitTest, this.ReadPoint, this.Highlight, details,
             readContext: this.ReadContext,
             series: new(
                 owner, () => owner.EffectiveData?.Series.Count ?? 0, this._cartesian.HighlightSeries,
-                (hit, _) => this._points[hit].SeriesIndex,
-                (hit, _) => ChartDataPoint.At(owner, this._points[hit].SeriesIndex, this._points[hit].SourceIndex)),
+                (hit, _) => this.InspectionPoints[hit].SeriesIndex,
+                (hit, _) => ChartDataPoint.At(owner, this.InspectionPoints[hit].SeriesIndex, this.InspectionPoints[hit].SourceIndex)),
             linkedIndex: this.LinkedIndex);
         plot.SizeChanged += this.OnSizeChanged;
     }
@@ -51,8 +58,10 @@ internal sealed partial class ScatterChartPresenter
     public void Detach()
     {
         this._plot.SizeChanged -= this.OnSizeChanged;
+        this._settle?.Stop();
         this.DetachDrag();
         this._inspector.Detach();
+        ChartDrawingFrame.Clear(this._plot, this._layers);
     }
 
     internal void RefreshPointSelection()
@@ -63,7 +72,7 @@ internal sealed partial class ScatterChartPresenter
 
     private IEnumerable<(Point Center, double Radius, ChartMarkerShape? Shape)> SelectedMarkers(ChartSelectionModel model)
     {
-        foreach (var point in this._points)
+        foreach (var point in this.InspectionPoints)
         {
             if (model.Contains(point.SeriesIndex, point.SourceIndex))
             {
@@ -87,27 +96,135 @@ internal sealed partial class ScatterChartPresenter
         this.Render(keepDrag: false);
     }
 
-    internal void Render(bool keepDrag)
+    private void RestartSettle()
     {
+        this._settle ??= ChartTimer.Create(this._owner.DispatcherQueue, this, static (owner, _, _) =>
+        {
+            if (owner._plot.IsLoaded)
+            {
+                owner.Render(keepDrag: true);
+            }
+        });
+        this._settle.Stop();
+        this._settle.Interval = TimeSpan.FromMilliseconds(150);
+        this._settle.IsRepeating = false;
+        this._settle.Start();
+    }
+
+    private ScatterCacheMode GetCacheMode(ScatterChartData data, bool navigate)
+    {
+        // Auto starts caching only when the user navigates an existing snapshot.
+        var preference = ChartRendering.GetPreference(this._owner);
+        this._autoNavigating = preference == ChartRenderingPreference.Auto
+                               && this._owner.VisibleViewport is not null && ReferenceEquals(data, this._extentData)
+                               && (navigate || this._autoNavigating);
+        // An explicit viewport can include points outside the pan cache's axis bounds.
+        if (preference == ChartRenderingPreference.PreferMemory || !this.IsInsideExtent())
+        {
+            return ScatterCacheMode.Direct;
+        }
+
+        if (preference == ChartRenderingPreference.PreferPerformance)
+        {
+            return ScatterCacheMode.Performance;
+        }
+
+        if (this._autoNavigating && this._plot.IsLoaded)
+        {
+            var memory = GC.GetGCMemoryInfo();
+            return ScatterChartDrawing.AutoCacheMode(memory.MemoryLoadBytes, memory.HighMemoryLoadThresholdBytes);
+        }
+
+        return ScatterCacheMode.Direct;
+    }
+
+    private bool IsInsideExtent()
+    {
+        return this._owner.VisibleViewport is { } view && this.Extent is { } extent
+               && view.MinimumX >= extent.X.Minimum && view.MaximumX <= extent.X.Maximum
+               && view.MinimumY >= extent.Y.Minimum && view.MaximumY <= extent.Y.Maximum;
+    }
+
+    private bool TryPan()
+    {
+        if (this._panProjection is null || this._owner.VisibleViewport is not { } viewport
+            || this._layout is not { } previous || this._layers is not [ScatterChartDrawing layer]
+            || this._pointSelection is not null || this._inspector.FocusedIndex >= 0
+            || this._owner.EffectiveData is not { } data || !ReferenceEquals(data, this._extentData)
+            || this._accessibility.HighContrast)
+        {
+            return false;
+        }
+
+        var x = ChartScale.ForLine(viewport.MinimumX, viewport.MaximumX, 6, roundBounds: false);
+        var y = ChartScale.ForLine(viewport.MinimumY, viewport.MaximumY, 5, roundBounds: false);
+        var next = new CartesianPlotLayout(previous.Bounds, x, y);
+        if (!ScatterChartDrawing.SameZoom(previous, x, y)
+            || !layer.TryPan(this._plot, next, this.GetCacheMode(data, navigate: true), this.RestartSettle))
+        {
+            return false;
+        }
+
+        if (this.DrawAxes(x, y, this._owner.EffectiveXAxis, this._owner.EffectiveYAxis, false, previous.Bounds, reuse: true) is null)
+        {
+            return false;
+        }
+
+        this._layout = next;
+        this._points.Clear();
+        this._projectPoints = this._panProjection;
+        this._inspector.Refresh();
+        return true;
+    }
+
+    private CartesianPlotLayout? DrawAxes(ChartScale xScale, ChartScale yScale, ChartAxisOptions? xOptions,
+        ChartAxisOptions? yOptions, bool highContrast, Rect? bounds, bool reuse = false, bool retain = false)
+    {
+        return this._cartesian.DrawAxes(
+            xScale, yScale,
+            x => xOptions?.TickFormatter?.Invoke(x)
+                 ?? ChartInspectorPresenter.FormatValue(x, xOptions?.TickLabelFormat ?? this._owner.XValueFormat),
+            y => ChartInspectorPresenter.FormatValue(y, yOptions?.TickLabelFormat ?? this._owner.YValueFormat),
+            this._owner.GridLineVisibility != ChartGridLineVisibility.Collapsed, xOptions, yOptions, highContrast,
+            bounds, reuse, retain);
+    }
+
+    internal void Render(bool keepDrag, bool navigate = false)
+    {
+        this._settle?.Stop();
         if (!keepDrag)
         {
             this.CancelDrag();
         }
 
+        if (navigate && this.TryPan())
+        {
+            return;
+        }
+
+        this._panProjection = null;
         var restoreRectangle = keepDrag && this._rectangle.Parent is not null;
+        this._projectPoints = null;
+        var previousLayout = this._layout;
+        var previousExtent = this.Extent;
         this._layout = null;
         this.Extent = null;
         this._markLabels.Reset();
-        this._plot.Children.Clear();
+        using var frame = new ChartDrawingFrame(this._plot, this._layers);
         this._pointSelection = null;
         this._cartesian.ClearSeriesVisuals();
         var focus = this._inspector.FocusedIndex;
         var previous = (uint)focus < (uint)this._points.Count ? this._points[focus] : (PlottedPoint?)null;
         this._points.Clear();
         var data = this._owner.EffectiveData;
+        if (!ReferenceEquals(data, this._extentData))
+        {
+            this._uniformSeries = null;
+        }
+
         if (data is null || data.Series.Count == 0)
         {
-            this._layers.Clear();
+            this._extentData = null;
             this._cartesian.RebuildLegend(null, [], this._owner.ShowLegend);
             this.ClearInspection();
             return;
@@ -147,7 +264,10 @@ internal sealed partial class ScatterChartPresenter
             highContrast: highContrast, markerStroke: index => data.Series[index].StrokeBrush);
         var width = this._plot.ActualWidth;
         var height = this._plot.ActualHeight;
-        this.Extent = this._owner.GetScales(data, width, height);
+        var moving = navigate && ReferenceEquals(data, this._extentData);
+        this.Extent = moving && previousExtent.HasValue ? previousExtent : this._owner.GetScales(data, width, height);
+        var mode = this.GetCacheMode(data, navigate);
+        this._extentData = data;
         if (this.Extent is not { } scales || width < 20 || height < 20)
         {
             this.ClearInspection();
@@ -164,12 +284,17 @@ internal sealed partial class ScatterChartPresenter
             yScale = ChartScale.ForLine(viewport.MinimumY, viewport.MaximumY, 5, roundBounds: false);
         }
 
-        if (this._cartesian.DrawAxes(
-                xScale, yScale,
-                x => xOptions?.TickFormatter?.Invoke(x)
-                     ?? ChartInspectorPresenter.FormatValue(x, xOptions?.TickLabelFormat ?? this._owner.XValueFormat),
-                y => ChartInspectorPresenter.FormatValue(y, yOptions?.TickLabelFormat ?? this._owner.YValueFormat),
-                this._owner.GridLineVisibility != ChartGridLineVisibility.Collapsed, xOptions, yOptions, highContrast) is not { } layout)
+        // Changing tick widths during a pan would scale the markers and move their hit targets.
+        var pan = moving && previousLayout is { } prior && ScatterChartDrawing.SameZoom(prior, xScale, yScale)
+                  && this._layers.Count > 0 && data.Series.Any(s => ScatterChartDrawing.CanNavigate(mode, s.Points.Count));
+
+        // Keep the settled axes ready for the first pan when the overlay can also be reused.
+        var retain = !highContrast && data.Series.Count == 1 && this._owner.EffectiveMilestones is null
+                     && ScatterChartDrawing.CanNavigate(mode, data.Series[0].Points.Count)
+                     && xOptions is null or { ReferenceBands.Count: 0, ReferenceLines.Count: 0, TickFormatter: null }
+                     && yOptions is null or { ReferenceBands.Count: 0, ReferenceLines.Count: 0, TickFormatter: null };
+        if (this.DrawAxes(xScale, yScale, xOptions, yOptions, highContrast, pan ? previousLayout?.Bounds : null,
+                retain: retain) is not { } layout)
         {
             this.ClearInspection();
             return;
@@ -178,7 +303,6 @@ internal sealed partial class ScatterChartPresenter
         this._layout = layout;
         ChartReferenceBand.Draw(this._plot, this._owner, layout.Bounds, xScale, xOptions, true, highContrast, yScale);
         ChartReferenceBand.Draw(this._plot, this._owner, layout.Bounds, yScale, yOptions, false, highContrast, xScale);
-        var usedLayers = 0;
         var size = this._owner.MarkerSize;
         this._radius = double.IsFinite(size) ? Math.Clamp(size, 1, 48) / 2 : 4;
         for (var index = 0; index < data.Series.Count; index++)
@@ -193,10 +317,9 @@ internal sealed partial class ScatterChartPresenter
             var groups = new List<(ChartAppearance Style, GeometryGroup Geometry, Brush Brush, Brush? Override)>();
             var selector = highContrast ? null : ChartPalette.GetAppearanceSelector(this._owner);
             var selection = ChartSelection.Outline(this._owner, index, highContrast);
-            if (!highContrast && selector is null && selection is null && usedLayers < 8
-                && this.TryDrawMarkers(series, index, style, brushes[index], layout, usedLayers))
+            if (!highContrast && selector is null && selection is null && frame.Count < 8
+                && this.TryDrawMarkers(series, index, style, brushes[index], layout, frame, mode, moving, pan, retain))
             {
-                usedLayers++;
                 continue;
             }
 
@@ -285,25 +408,10 @@ internal sealed partial class ScatterChartPresenter
             }
         }
 
-        if (usedLayers < this._layers.Count)
-        {
-            this._layers.RemoveRange(usedLayers, this._layers.Count - usedLayers);
-        }
-
         this._cartesian.DrawReferenceLines(layout, xOptions, yOptions, highContrast);
         ChartMilestoneRenderer.Draw(this._plot, this._owner, layout, this._owner.EffectiveMilestones, highContrast);
 
-        this._points.Sort(static (left, right) =>
-        {
-            var x = left.Source.X.CompareTo(right.Source.X);
-            if (x != 0)
-            {
-                return x;
-            }
-
-            var y = left.Source.Y.CompareTo(right.Source.Y);
-            return y != 0 ? y : left.DrawOrder.CompareTo(right.DrawOrder);
-        });
+        this.SortPoints();
 
         this.RefreshPointSelection();
 
@@ -349,68 +457,111 @@ internal sealed partial class ScatterChartPresenter
 
     [WinRT.DynamicWindowsRuntimeCast(typeof(SolidColorBrush))]
     private bool TryDrawMarkers(
-        ScatterChartSeries series, int index, ChartAppearance style, Brush brush, CartesianPlotLayout layout, int layer)
+        ScatterChartSeries series, int index, ChartAppearance style, Brush brush, CartesianPlotLayout layout, ChartDrawingFrame frame,
+        ScatterCacheMode mode, bool moving, bool pan, bool retain)
     {
         if (series.Points.Count < 256 || !ChartDrawingLayer.Fits(this._plot)
             || series.FillBrush is not null || series.StrokeBrush is not null || series.PointFills is not null
             || this._owner.DataLabel is { Visible: true } || style.LabelPosition is > ChartLabelPosition.None
             || style.Marker is { IsVisible: false } || style.MarkerShape is not (null or ChartMarkerShape.Circle or ChartMarkerShape.Square)
             || style.Paint(this._owner, brush) is not { Fill: SolidColorBrush { Opacity: 1 } solid, Stroke: null }
-            || solid.Color.A != 255 || series.Points.Any(static point => point.Appearance is not null))
+            || solid.Color.A != 255 || (!ReferenceEquals(series, this._uniformSeries)
+                && series.Points.Any(static point => point.Appearance is not null)))
         {
             return false;
         }
 
         var radius = style.MarkerSize / 2 ?? this._radius;
-        var centers = new List<Vector2>();
-        for (var i = 0; i < series.Points.Count; i++)
+        var layer = frame.Acquire<ScatterChartDrawing>();
+        this._uniformSeries = series;
+        var cachedPan = layer.UpdateMarkers(this._plot, series, solid.Color, style.MarkerShape == ChartMarkerShape.Square,
+            (float)radius, layout, this.Extent!.Value, mode, moving, pan, this.RestartSettle,
+            interactive: !moving && mode == ScatterCacheMode.Direct && this._owner.DragMode == ScatterChartDragMode.Zoom
+                         && this._extentData!.Series.Count == 1 && this.IsInsideExtent()
+                         && !ScatterChartDrawing.SameZoom(layout, this.Extent.Value.X, this.Extent.Value.Y)
+                         && ChartRendering.GetPreference(this._owner) == ChartRenderingPreference.Auto);
+        var defer = this._inspector.FocusedIndex < 0 && this._extentData!.Series.Count == 1;
+        if (retain && defer)
         {
-            var point = series.Points[i];
-            if (series.IsMissing(i) || !layout.X.Contains(point.X) || !layout.Y.Contains(point.Y))
-            {
-                continue;
-            }
-
-            var center = new Point(layout.MapX(point.X), layout.MapY(point.Y));
-            centers.Add(new Vector2((float)center.X, (float)center.Y));
-            this._points.Add(new PlottedPoint(center, point, series.Name, index, this._points.Count, i, brush, radius, style.MarkerShape));
+            this._panProjection = ProjectAndSort;
         }
 
-        if (layer == this._layers.Count)
+        // Defer projection until an interaction needs this viewport or the gesture settles.
+        if (cachedPan && defer)
         {
-            this._layers.Add(new ChartDrawingLayer());
+            this._projectPoints = this._panProjection ?? ProjectAndSort;
+        }
+        else
+        {
+            Project();
         }
 
-        var color = solid.Color;
-        var square = style.MarkerShape == ChartMarkerShape.Square;
-        var r = (float)radius;
-        var host = this._layers[layer].Attach(this._plot, session =>
-        {
-            foreach (var center in centers)
-            {
-                if (square)
-                {
-                    session.FillRectangle(center.X - r, center.Y - r, 2 * r, 2 * r, color);
-                }
-                else
-                {
-                    session.FillCircle(center, r, color);
-                }
-            }
-        });
-        this._cartesian.TrackSeriesVisual(host, index);
+        this._cartesian.TrackSeriesVisual(layer.Host, index);
         return true;
+
+        void ProjectAndSort()
+        {
+            Project();
+            this.SortPoints();
+        }
+
+        void Project()
+        {
+            var current = this._layout!.Value;
+            var centers = layer.Centers;
+            centers.Clear();
+            var points = series.PointSpan;
+            for (var i = 0; i < points.Length; i++)
+            {
+                ref readonly var point = ref points[i];
+                if (series.IsMissing(i) || !current.X.Contains(point.X) || !current.Y.Contains(point.Y))
+                {
+                    continue;
+                }
+
+                var center = new Point(current.MapX(point.X), current.MapY(point.Y));
+                centers.Add(new Vector2((float)center.X, (float)center.Y));
+                this._points.Add(new PlottedPoint(center, point, series.Name, index, this._points.Count, i, brush, radius, style.MarkerShape));
+            }
+        }
+    }
+
+    private List<PlottedPoint> InspectionPoints
+    {
+        get
+        {
+            var project = this._projectPoints;
+            this._projectPoints = null;
+            project?.Invoke();
+            return this._points;
+        }
+    }
+
+    private void SortPoints()
+    {
+        this._points.Sort(static (left, right) =>
+        {
+            var x = left.Source.X.CompareTo(right.Source.X);
+            if (x != 0)
+            {
+                return x;
+            }
+
+            var y = left.Source.Y.CompareTo(right.Source.Y);
+            return y != 0 ? y : left.DrawOrder.CompareTo(right.DrawOrder);
+        });
     }
 
     private int LinkedIndex(ChartDataPoint point)
     {
         var x = point.Context.X;
+        var points = this.InspectionPoints;
         var low = 0;
-        var high = this._points.Count;
+        var high = points.Count;
         while (low < high)
         {
             var middle = low + (high - low) / 2;
-            if (this._points[middle].Source.X < x)
+            if (points[middle].Source.X < x)
             {
                 low = middle + 1;
             }
@@ -420,9 +571,9 @@ internal sealed partial class ScatterChartPresenter
             }
         }
 
-        for (var i = low; i < this._points.Count && this._points[i].Source.X == x; i++)
+        for (var i = low; i < points.Count && points[i].Source.X == x; i++)
         {
-            if (this._points[i].SeriesIndex == point.SeriesIndex && this._points[i].SourceIndex == point.Index)
+            if (points[i].SeriesIndex == point.SeriesIndex && points[i].SourceIndex == point.Index)
             {
                 return i;
             }
@@ -439,12 +590,13 @@ internal sealed partial class ScatterChartPresenter
         }
 
         const double reach = 29;
+        var points = this.InspectionPoints;
         var low = 0;
-        var high = this._points.Count;
+        var high = points.Count;
         while (low < high)
         {
             var middle = low + (high - low) / 2;
-            if (this._points[middle].Center.X < pointer.X - reach)
+            if (points[middle].Center.X < pointer.X - reach)
             {
                 low = middle + 1;
             }
@@ -456,9 +608,9 @@ internal sealed partial class ScatterChartPresenter
 
         var selected = -1;
         var nearest = double.PositiveInfinity;
-        for (var index = low; index < this._points.Count && this._points[index].Center.X <= pointer.X + reach; index++)
+        for (var index = low; index < points.Count && points[index].Center.X <= pointer.X + reach; index++)
         {
-            var point = this._points[index];
+            var point = points[index];
             var dx = pointer.X - point.Center.X;
             var dy = pointer.Y - point.Center.Y;
             var distance = dx * dx + dy * dy;
@@ -467,7 +619,7 @@ internal sealed partial class ScatterChartPresenter
                 continue;
             }
 
-            if (distance < nearest || (distance == nearest && (selected < 0 || point.DrawOrder > this._points[selected].DrawOrder)))
+            if (distance < nearest || (distance == nearest && (selected < 0 || point.DrawOrder > points[selected].DrawOrder)))
             {
                 selected = index;
                 nearest = distance;
@@ -479,7 +631,7 @@ internal sealed partial class ScatterChartPresenter
 
     private ChartInspectionItem? ReadPoint(int index)
     {
-        var point = this._points[index];
+        var point = this.InspectionPoints[index];
         var title = string.IsNullOrWhiteSpace(point.Source.Label)
             ? point.Series
             : WinUIResourceStrings.FormatDefault("ScatterPointTitleFormat", point.Series, point.Source.Label);
@@ -493,7 +645,7 @@ internal sealed partial class ScatterChartPresenter
 
     private ChartDataPoint[] ReadContext(int index)
     {
-        var point = this._points[index];
+        var point = this.InspectionPoints[index];
         return [ChartDataPoint.At(this._owner, point.SeriesIndex, point.SourceIndex)!];
     }
 
@@ -506,8 +658,9 @@ internal sealed partial class ScatterChartPresenter
             return;
         }
 
-        var center = this._points[index].Center;
-        var radius = this._points[index].Radius + 3;
+        var point = this.InspectionPoints[index];
+        var center = point.Center;
+        var radius = point.Radius + 3;
         Position(this._selectionOuter);
         Position(this._selectionInner);
 

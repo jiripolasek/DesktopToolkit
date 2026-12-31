@@ -1795,6 +1795,29 @@ Zoom anchors run from zero to one, measured from the left and bottom. Pan
 fractions use the visible width and height. Positive values move toward
 larger coordinates. Navigation returns false when the view cannot change.
 
+Set `ChartRendering.Preference` on a chart to balance navigation speed and
+memory. The default is `Auto`. You can also change the preference at runtime
+with `ChartRendering.SetPreference(Requests, ChartRenderingPreference.PreferMemory)`.
+Changing it preserves the viewport and selection.
+
+```xml
+<charts:ScatterChart x:Name="Requests" Height="280" Data="{x:Bind RequestData}"
+                     charts:ChartRendering.Preference="PreferPerformance" />
+```
+
+| Preference | Behavior on a scatter plot |
+| --- | --- |
+| `Auto` | Draw directly for small or static series. When navigating a dense snapshot, cache a border of offscreen markers. Shrink the border under memory pressure and draw directly if pressure becomes severe or the shared cache budget is full. |
+| `PreferPerformance` | Prepare a wider border for eligible zoomed series, including a preset viewport. Reuse it for nearby pan requests. |
+| `PreferMemory` | Draw each changed view directly and release optional navigation buffers. |
+
+A cached pan translates markers at their current size. The plot keeps its
+margins during the gesture and can adjust them when tick labels settle.
+Zoom previews can temporarily scale markers until the final redraw. For a
+stream that replaces the entire dataset, start with `Auto` or `PreferMemory`.
+Marker caching applies to dense scatter series with solid circles or
+squares. Line and area charts use the preference for their sample index.
+
 Use `DragMode="Select"` with `SelectionUnit="DataPoint"` and Multiple or
 Extended mode to select marker centers in a rectangle as one batch. Other
 units leave the drag to the host. Escape cancels the gesture. The default

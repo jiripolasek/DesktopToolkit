@@ -181,7 +181,7 @@ public sealed partial class ScatterChart
         return (fractionX != 0 || fractionY != 0) && this.Navigate(1, 0, 0, fractionX, fractionY);
     }
 
-    internal bool ApplyViewport(ScatterChartViewport? viewport)
+    internal bool ApplyViewport(ScatterChartViewport? viewport, bool navigate = true)
     {
         if (this.VisibleViewport == viewport)
         {
@@ -189,7 +189,7 @@ public sealed partial class ScatterChart
         }
 
         this.VisibleViewport = viewport;
-        this._presenter?.Render();
+        this._presenter?.Render(keepDrag: false, navigate: navigate);
         this.NotifyPropertyChanged(VisibleViewportChangedArgs);
         this.ViewportChanged?.Invoke(this, EventArgs.Empty);
         return true;
@@ -410,7 +410,7 @@ internal sealed partial class ScatterChartPresenter
         {
             ChartSelection.TrySelectPointsByIndex(
                 this._owner,
-                this._points.Where(point => rect.Contains(point.Center)).Select(point => (point.SeriesIndex, point.SourceIndex)).ToArray(),
+                this.InspectionPoints.Where(point => rect.Contains(point.Center)).Select(point => (point.SeriesIndex, point.SourceIndex)).ToArray(),
                 ChartSelectionChangeReason.UserInteraction);
         }
         else if (this._owner.DragMode == ScatterChartDragMode.Zoom && this._owner.IsEnabled)

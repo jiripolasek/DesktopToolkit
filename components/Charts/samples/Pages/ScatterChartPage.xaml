@@ -21,6 +21,7 @@
                 <charts:ScatterChart
                     x:Name="Requests"
                     Height="280"
+                    charts:ChartRendering.Preference="Auto"
                     AutomationProperties.Name="Request size in kilobytes versus latency in milliseconds"
                     Data="{x:Bind RequestData}"
                     DragMode="Select"
