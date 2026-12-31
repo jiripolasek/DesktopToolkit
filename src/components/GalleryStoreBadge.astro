@@ -1,0 +1,21 @@
+---
+import { galleryProductId, galleryUrl } from '../../site-links.mjs';
+---
+
+<ms-store-badge productid={galleryProductId} window-mode="full" theme="auto" size="large" language="en-us" animation="on">
+  <a href={galleryUrl}>Get the Gallery from the Microsoft Store</a>
+</ms-store-badge>
+
+<script is:inline type="module" src="https://get.microsoft.com/badge/ms-store-badge.bundled.js"></script>
+
+<style>
+  ms-store-badge::part(img) {
+    width: 200px;
+    height: auto;
+    aspect-ratio: 161 / 44;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ms-store-badge::part(img) { transition: none; transform: none; }
+  }
+</style>

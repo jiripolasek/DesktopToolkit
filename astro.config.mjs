@@ -6,6 +6,7 @@ export default defineConfig({
   site: process.env.SITE_ORIGIN || 'https://desktoptoolkit.jiripolasek.com',
   base: process.env.SITE_BASE ?? '/',
   redirects: {
+    '/get-started': '/getting-started/',
     '/components/date-range-picker': '/components/date-time/',
     '/api/date-range-picker': '/api/date-time/',
     '/api/date-range-picker/jpsoftworks.desktoptoolkit.controls.daterange': '/api/date-time/jpsoftworks.desktoptoolkit.controls.daterange/',

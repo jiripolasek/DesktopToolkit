@@ -23,6 +23,9 @@ import Sun from '../assets/icons/weather-sunny-regular.svg';
   function render() {
     const theme = getTheme();
     document.documentElement.dataset.theme = theme;
+    for (const badge of document.querySelectorAll('ms-store-badge')) {
+      badge.setAttribute('theme', theme === 'light' ? 'dark' : 'light');
+    }
     const label = theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
     for (const button of buttons) {
       button.title = label;
