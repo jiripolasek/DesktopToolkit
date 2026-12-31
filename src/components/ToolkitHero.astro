@@ -1,5 +1,6 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
+import GalleryStoreBadge from './GalleryStoreBadge.astro';
 import ControlDemo from './ControlDemo.astro';
 import ControlDirectory from './ControlDirectory.astro';
 import Gallery from './Gallery.astro';
@@ -32,7 +33,10 @@ const { title, tagline, actions } = Astro.locals.starlightRoute.entry.data.hero!
 <section class="wrap tour" aria-labelledby="scenarios">
   <div class="heading">
     <h2 id="scenarios">Gallery scenarios</h2>
-    <a href="./getting-started/#try-the-gallery">Run the Gallery <Icon name="right-arrow" size="1em" /></a>
+    <div class="links">
+      <GalleryStoreBadge />
+      <a href="./getting-started/#try-the-gallery">Portable ZIP and source <Icon name="right-arrow" size="1em" /></a>
+    </div>
   </div>
   <ScenarioShowcase />
 </section>
