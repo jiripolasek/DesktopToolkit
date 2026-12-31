@@ -147,6 +147,7 @@ internal static partial class PackageSmokeTests
         {
             TraceShutdown($"Draining finalizers, pass {pass}");
             GC.Collect();
+            TraceShutdown($"Collection returned, pass {pass}");
             await Task.Run(GC.WaitForPendingFinalizers);
             TraceShutdown($"Waiting for the dispatcher, pass {pass}");
             await WaitForLowPriorityAsync(window.Content);
