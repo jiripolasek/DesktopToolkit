@@ -10,7 +10,7 @@ internal static class HierarchyPartitionLayout
 {
     public static List<HierarchyPartition> Create(HierarchyChartNode root, int maxDepth)
     {
-        var items = new List<HierarchyPartition>();
+        var items = new List<HierarchyPartition>(root.Children.Count + 1);
         if (root.Value > 0)
         {
             Append(root, 0, 1, parent: -1, branch: -1, depth: 0);

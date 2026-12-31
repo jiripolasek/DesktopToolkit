@@ -49,14 +49,6 @@ internal class ChartDrawingLayer
         return plot.ActualWidth * scale is > 0 and <= 4096 && plot.ActualHeight * scale is > 0 and <= 4096;
     }
 
-    public Grid Attach(Canvas plot, Action<CanvasDrawingSession> draw, int layer = 0)
-    {
-        this.SetContent(plot, draw, layer);
-        plot.Children.Add(this.Host);
-        this.Invalidate();
-        return this.Host;
-    }
-
     public void Update(Canvas plot, Action<CanvasDrawingSession> draw, int zIndex, Rect? clip)
     {
         this.SetContent(plot, draw, zIndex);

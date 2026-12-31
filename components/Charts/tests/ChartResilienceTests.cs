@@ -40,6 +40,11 @@ internal static partial class PackageSmokeTests
                 .Select(child => Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementChildVisual(child))
                 .OfType<Microsoft.UI.Composition.ShapeVisual>().ToArray();
             Assert(shapes.Sum(layer => layer.Shapes.Count) > 50, "Dense tiles share Composition hosts");
+            var presenter = chart.GetType().GetField("_presenter", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(chart)!;
+            var tiles = presenter.GetType().GetField("_tiles", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            var layout = tiles.GetValue(presenter);
+            presenter.GetType().GetMethod("Render")!.Invoke(presenter, null);
+            Assert(ReferenceEquals(layout, tiles.GetValue(presenter)), "Unchanged bounds and hierarchy reuse the tile layout");
             assign(null);
             Assert(!plot.Children.OfType<Grid>().Any(), "Clearing hierarchy data removes the Composition host");
         }
@@ -152,16 +157,70 @@ internal static partial class PackageSmokeTests
 
         var chart = new SunburstChart
         {
-            Width = 480, Height = 300,
+            Width = 400, Height = Math.Min(320, Math.Floor(1400 / (host.XamlRoot?.RasterizationScale ?? 1))),
             Data = new(new HierarchyChartNode("root", "Root",
                 Enumerable.Range(0, 100).Select(i => new HierarchyChartNode($"node{i}", $"Tile {i}", 1)).ToArray())),
         };
+        ChartSelection.SetMode(chart, ListViewSelectionMode.Single);
+        ChartSelection.SetUnit(chart, ChartSelectionUnit.DataPoint);
         host.Children.Add(chart);
         try
         {
             await WaitForAsync(() => Descendants(chart).OfType<CanvasControl>().Any());
-            await WaitForDrawAsync(Descendants(chart).OfType<CanvasControl>().Single());
+            var surface = Descendants(chart).OfType<CanvasControl>().Single();
+            await WaitForDrawAsync(surface);
+            await VerifyRetainedDrawAsync(chart, () => chart.Data = new(new HierarchyChartNode("root", "Root",
+                Enumerable.Range(0, 100).Select(i => new HierarchyChartNode($"node{i}", $"Tile {i}", i + 1)).ToArray())));
             Assert(chart.TryGetTileBounds("node20", out var bounds) && bounds.Width > 0, "Win2D sunburst preserves sector bounds");
+
+            static HierarchyChartData DenseRing(int offset) => new(new HierarchyChartNode("root", "Root",
+                Enumerable.Range(0, 10_000).Select(i => new HierarchyChartNode($"node{i}", $"Tile {i}", 1 + (i + offset) % 4)).ToArray()));
+
+            await VerifyRetainedDrawAsync(chart, () => chart.Data = DenseRing(0));
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var presenter = typeof(SunburstChart).GetField("_presenter", flags)!.GetValue(chart)!;
+            var type = presenter.GetType();
+            var layers = (System.Collections.IList)type.GetField("_layers", flags)!.GetValue(presenter)!;
+            var layer = layers[0]!;
+            var field = layer.GetType().GetField("_ring", flags)!;
+            Microsoft.Graphics.Canvas.CanvasBitmap? Ring() => (Microsoft.Graphics.Canvas.CanvasBitmap?)field.GetValue(layer);
+            var first = Ring() ?? throw new InvalidOperationException("Auto did not cache the dense sunburst.");
+            var center = (int)first.SizeInPixels.Width / 2;
+            Assert(first.GetPixelColors(center, center, 1, 1)[0].A == 0
+                   && first.GetPixelColors(center + center / 2, center, 1, 1)[0].A > 0,
+                "The cached sunburst paints the ring and leaves the center transparent");
+            await WaitForDrawAsync(surface);
+            Assert(ReferenceEquals(first, Ring()), "An unchanged dense sunburst reuses its ring bitmap");
+
+            var find = type.GetMethod("FindTile", flags)!.CreateDelegate<Func<string, int>>(presenter);
+            var hit = type.GetMethod("HitTest", flags)!.CreateDelegate<Func<Point, int>>(presenter);
+            Point Anchor(int index)
+            {
+                var item = type.GetMethod("ReadTile", flags)!.Invoke(presenter, [index])!;
+                return (Point)item.GetType().GetProperty("Anchor")!.GetValue(item)!;
+            }
+
+            var tile = find("node8751");
+            var original = Anchor(tile);
+            await VerifyRetainedDrawAsync(chart, () => chart.StartAngle = 0);
+            Assert(ReferenceEquals(first, Ring()) && hit(original) != tile && hit(Anchor(tile)) == tile,
+                "Rotation reuses the ring and moves the inspection target");
+            await VerifyRetainedDrawAsync(chart, () => chart.StartAngle = -90);
+            Assert(ReferenceEquals(first, Ring()) && hit(original) == tile, "Resetting the angle restores the original target");
+
+            var next = DenseRing(1);
+            await VerifyRetainedDrawAsync(chart, () => chart.Data = next);
+            var second = Ring();
+            Assert(second is not null && !ReferenceEquals(first, second), "Changing sector weights replaces the cached ring");
+            var highlight = type.GetMethod("HighlightBranch", flags)!.CreateDelegate<Action<int>>(presenter);
+            await VerifyRetainedDrawAsync(chart, () => highlight(8751));
+            Assert(Ring() is not null && !ReferenceEquals(second, Ring()), "Highlighting a branch refreshes the ring");
+            Assert(hit(Anchor(tile)) == tile && chart.TrySelectNode("node8751")
+                   && ChartSelection.GetSelectedPoint(chart) is { Key: "node8751", Context.Value: 1 } point
+                   && ReferenceEquals(point.Context.Item, next.FindNode("node8751")),
+                "Dense sunburst inspection and selection preserve the original node");
+            await VerifyRetainedDrawAsync(chart, () => ChartRendering.SetPreference(chart, ChartRenderingPreference.PreferMemory));
+            Assert(Ring() is null, "PreferMemory releases the sunburst bitmap");
             chart.Data = null;
             Assert(!Descendants(chart).OfType<CanvasControl>().Any(), "Clearing sunburst removes the drawing surface");
         }

@@ -808,9 +808,18 @@ public static class ChartSelection
         return Visible(owner) && (GetModel(owner).Contains(series, index) || GetModel(owner).Contains(null, index));
     }
 
-    internal static bool Marked(Control owner, int branch, string key)
+    internal readonly struct HierarchyMarks(Control owner)
     {
-        return IsOutlined(owner, branch) || IsEmphasized(owner, branch) || Visible(owner) && GetModel(owner).Contains(null, null, key);
+        private readonly ChartSelectionModel _model = GetModel(owner);
+        private readonly ChartSelectionEffect _effect = GetSelectionEffect(owner);
+        private readonly int _emphasized = (int)owner.GetValue(EmphasizedIndexProperty);
+
+        public bool Contains(int branch, string key)
+        {
+            return branch >= 0 && (this._emphasized == branch
+                    || (this._effect & (ChartSelectionEffect.Outline | ChartSelectionEffect.Emphasize)) != 0 && this._model.Contains(branch))
+                || this._effect != ChartSelectionEffect.None && this._model.Contains(null, null, key);
+        }
     }
 
     internal static IEnumerable<ChartDataPoint> VisiblePoints(Control owner)

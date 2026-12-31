@@ -15,7 +15,10 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 internal sealed class ChartShapeLayer
 {
     private readonly ShapeVisual _visual;
-    private readonly List<(CompositionRoundedRectangleGeometry Geometry, CompositionSpriteShape Shape)> _rectangles = [];
+    private readonly List<RectangleState> _rectangles = [];
+
+    private readonly record struct RectangleState(
+        CompositionRoundedRectangleGeometry Geometry, CompositionSpriteShape Shape, Rect Bounds, float Radius, Color Fill);
     private int _used;
     private readonly Dictionary<Color, CompositionColorBrush> _colors = [];
 
@@ -31,10 +34,16 @@ internal sealed class ChartShapeLayer
     public void Attach(Canvas plot)
     {
         this._used = 0;
-        this._colors.Clear();
-        this.Host.Width = plot.ActualWidth;
-        this.Host.Height = plot.ActualHeight;
-        this._visual.Size = new Vector2((float)plot.ActualWidth, (float)plot.ActualHeight);
+        if (this._colors.Count > 256)
+        {
+            this._colors.Clear();
+        }
+
+        var width = plot.ActualWidth;
+        var height = plot.ActualHeight;
+        this.Host.Width = width;
+        this.Host.Height = height;
+        this._visual.Size = new Vector2((float)width, (float)height);
         plot.Children.Add(this.Host);
     }
 
@@ -61,24 +70,53 @@ internal sealed class ChartShapeLayer
         return shape;
     }
 
-    public CompositionSpriteShape Rectangle(Rect bounds, double radius, Color? fill, Color? stroke = null, double thickness = 0)
+    public int Rectangle(Rect bounds, double radius, Color fill)
     {
-        var inset = stroke is null ? 0 : Math.Min(thickness, Math.Min(bounds.Width, bounds.Height)) / 2;
-        if (this._used == this._rectangles.Count)
+        var index = this._used++;
+        var corner = (float)radius;
+        if (index == this._rectangles.Count)
         {
             var next = this.Compositor.CreateRoundedRectangleGeometry();
-            this._rectangles.Add((next, this.Add(next, null)));
+            next.Offset = new Vector2((float)bounds.X, (float)bounds.Y);
+            next.Size = new Vector2((float)bounds.Width, (float)bounds.Height);
+            next.CornerRadius = new Vector2(corner);
+            this._rectangles.Add(new RectangleState(next, this.Add(next, this.Brush(fill)), bounds, corner, fill));
+            return index;
         }
 
-        var (geometry, shape) = this._rectangles[this._used++];
-        geometry.Offset = new Vector2((float)(bounds.X + inset), (float)(bounds.Y + inset));
-        geometry.Size = new Vector2((float)(bounds.Width - 2 * inset), (float)(bounds.Height - 2 * inset));
-        geometry.CornerRadius = new Vector2((float)radius);
-        shape.FillBrush = fill is { } color ? this.Brush(color) : null;
-        shape.StrokeBrush = stroke is { } edge ? this.Brush(edge) : null;
-        shape.StrokeThickness = (float)thickness;
+        var previous = this._rectangles[index];
+        if (previous.Bounds.X != bounds.X || previous.Bounds.Y != bounds.Y)
+        {
+            previous.Geometry.Offset = new Vector2((float)bounds.X, (float)bounds.Y);
+        }
 
-        return shape;
+        if (previous.Bounds.Width != bounds.Width || previous.Bounds.Height != bounds.Height)
+        {
+            previous.Geometry.Size = new Vector2((float)bounds.Width, (float)bounds.Height);
+        }
+
+        if (previous.Radius != corner)
+        {
+            previous.Geometry.CornerRadius = new Vector2(corner);
+        }
+
+        if (previous.Fill != fill)
+        {
+            previous.Shape.FillBrush = this.Brush(fill);
+        }
+
+        this._rectangles[index] = previous with { Bounds = bounds, Radius = corner, Fill = fill };
+        return index;
+    }
+
+    public void SetFill(int index, Color color)
+    {
+        var previous = this._rectangles[index];
+        if (previous.Fill != color)
+        {
+            previous.Shape.FillBrush = this.Brush(color);
+            this._rectangles[index] = previous with { Fill = color };
+        }
     }
 
     public void FinishRectangles()

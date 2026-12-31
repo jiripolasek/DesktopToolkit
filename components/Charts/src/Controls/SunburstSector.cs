@@ -3,11 +3,9 @@
 // ------------------------------------------------------------
 
 using System.Numerics;
-using Microsoft.Graphics.Canvas;
 using Microsoft.Graphics.Canvas.Geometry;
 using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
-using Windows.UI;
 
 namespace JPSoftworks.DesktopToolkit.Charts;
 
@@ -114,7 +112,7 @@ internal readonly record struct SunburstSector(
         return geometry;
     }
 
-    public void Draw(CanvasDrawingSession session, Color color)
+    public void AppendTo(CanvasPathBuilder builder)
     {
         var center = new Vector2((float)this.Center.X, (float)this.Center.Y);
         var outer = (float)this.OuterRadius;
@@ -123,14 +121,11 @@ internal readonly record struct SunburstSector(
         var end = this.Start + this.Sweep - this.AngularInset(this.InnerRadius);
         var first = this.At(this.OuterRadius, start);
         var last = this.At(this.InnerRadius, end);
-        using var builder = new CanvasPathBuilder(session);
         builder.BeginFigure((float)first.X, (float)first.Y);
         builder.AddArc(center, outer, outer, (float)start, (float)this.VisibleSweep(this.OuterRadius));
         builder.AddLine((float)last.X, (float)last.Y);
         builder.AddArc(center, inner, inner, (float)end, (float)-this.VisibleSweep(this.InnerRadius));
         builder.EndFigure(CanvasFigureLoop.Closed);
-        using var geometry = CanvasGeometry.CreatePath(builder);
-        session.FillGeometry(geometry, color);
     }
 
     // Offset each arc by the same perpendicular distance from the radial boundary.

@@ -70,6 +70,45 @@ internal static class HierarchyChartPalette
             ChartColorGenerator.Luminance(background) > 0.18 ? Microsoft.UI.Colors.Black : Microsoft.UI.Colors.White);
     }
 
+    // Many branches can resolve to the same solid color. Share brushes for this render only.
+    internal sealed class SolidFills
+    {
+        private readonly Dictionary<Color, SolidColorBrush> _brushes = [];
+        private readonly ChartColorSet _palette;
+        private readonly ChartPaletteMap? _map;
+        private readonly ElementTheme _theme;
+        private readonly Color _surface;
+
+        private SolidFills(Control owner, ChartColorSet palette)
+        {
+            this._palette = palette;
+            this._map = ChartPalette.GetMap(owner);
+            this._theme = owner.ActualTheme;
+            this._surface = Surface(this._theme);
+        }
+
+        public static SolidFills? Create(Control owner, ChartColorSet palette)
+        {
+            return !palette.HasGradients && ChartPalette.GetAppearance(owner) is null
+                && ChartPalette.GetFillMode(owner) != ChartFillMode.OutlineOnly && ChartPalette.GetOutlineBrush(owner) is null
+                ? new SolidFills(owner, palette)
+                : null;
+        }
+
+        public SolidColorBrush Get(HierarchyChartData data, int branch, int? colorIndex, double tint)
+        {
+            var slot = colorIndex ?? this._map?.Resolve(ChartDataPoint.SeriesKeyAt(data, branch), branch) ?? branch;
+            var color = Blend(this._surface, this._palette.GetColor(slot, this._theme), tint);
+            if (!this._brushes.TryGetValue(color, out var brush))
+            {
+                brush = new SolidColorBrush(color);
+                this._brushes.Add(color, brush);
+            }
+
+            return brush;
+        }
+    }
+
     private static Color TintForLabel(Color color, double weight)
     {
         var result = Blend(Microsoft.UI.Colors.White, color, weight);

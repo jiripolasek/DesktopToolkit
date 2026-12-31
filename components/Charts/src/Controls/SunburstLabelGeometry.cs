@@ -13,20 +13,20 @@ namespace JPSoftworks.DesktopToolkit.Charts;
 
 internal static partial class SunburstLabelGeometry
 {
-    public static PathGeometry? Create(string text, SunburstSector sector, CanvasTextFormat format, bool mirrorCoordinates)
+    public static PathGeometry? Create(string text, SunburstSector sector, CanvasTextFormat format, float fontSize, bool mirrorCoordinates)
     {
         const double padding = 3;
         var height = sector.OuterRadius - sector.InnerRadius - 2 * padding;
         var radius = sector.MidRadius;
         var labelInnerRadius = sector.InnerRadius + padding;
         var width = radius * Math.Min(sector.VisibleSweep(labelInnerRadius) - 2 * padding / labelInnerRadius, Math.PI / 2);
-        if (height < format.FontSize || width < 2.5 * format.FontSize || string.IsNullOrWhiteSpace(text))
+        if (height < fontSize || width < 2.5 * fontSize || string.IsNullOrWhiteSpace(text))
         {
             return null;
         }
 
-        var singleLine = text.Replace('\r', ' ').Replace('\n', ' ').Replace('\u2028', ' ').Replace('\u2029', ' ');
-        using var layout = new CanvasTextLayout(CanvasDevice.GetSharedDevice(), singleLine, format, (float)width, 2 * format.FontSize);
+        var singleLine = text.ReplaceLineEndings("  ");
+        using var layout = new CanvasTextLayout(CanvasDevice.GetSharedDevice(), singleLine, format, (float)width, 2 * fontSize);
         using var outline = CanvasGeometry.CreateText(layout);
         var ink = outline.ComputeBounds();
         if (ink.Width <= 0 || ink.Width > width + 1 || ink.Height <= 0 || ink.Height > height)
