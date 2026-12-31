@@ -35,7 +35,48 @@ internal static class ChartBenchmarks
             if (full)
             {
                 await LinesAsync(1000000, 1);
+                await LinesAsync(100000, 4);
                 await LinesAsync(10000, 10);
+
+                var heat = new HeatmapChart();
+                var cells = new double?[100, 160];
+                for (var y = 0; y < 100; y++)
+                {
+                    for (var x = 0; x < 160; x++)
+                    {
+                        cells[y, x] = (x + y) % 100;
+                    }
+                }
+
+                var map = new HeatmapChartData(cells);
+                await MeasureAsync("Heatmap cell", cells.Length, heat, value => heat.Data = value,
+                    i => map = map.WithCell(30, 50 + i, new HeatmapChartCell(i)));
+
+                var ring = new DoughnutGraph { TransitionDuration = TimeSpan.Zero, ShowLegend = false };
+                for (var i = 0; i < 128; i++)
+                {
+                    ring.AddSeries($"S{i}", i % 2 == 0 ? Microsoft.UI.Colors.SteelBlue : Microsoft.UI.Colors.Orange);
+                }
+
+                await MeasureAsync("Doughnut", 128, ring, ring.SetValues, i => Points(128, j => 1d + (j + i) % 8));
+
+                var history = new LiveAreaGraph { TransitionDuration = TimeSpan.Zero, HistoryDuration = TimeSpan.FromSeconds(60) };
+                history.AddSeries("Samples", Microsoft.UI.Colors.SteelBlue, Microsoft.UI.Colors.LightBlue);
+                var time = DateTimeOffset.UtcNow.AddSeconds(-68);
+                for (var i = 0; i < 12800; i++)
+                {
+                    history.AppendSample(time, i % 100);
+                    time = time.AddMilliseconds(5);
+                }
+
+                await MeasureAsync("Live append x100", 12000, history, offset =>
+                {
+                    for (var i = 0; i < 100; i++)
+                    {
+                        history.AppendSample(time, (offset + i) % 100);
+                        time = time.AddMilliseconds(5);
+                    }
+                }, i => i);
             }
 
             foreach (var size in full ? new[] { 100, 1000, 10000 } : new[] { 100, 1000 })

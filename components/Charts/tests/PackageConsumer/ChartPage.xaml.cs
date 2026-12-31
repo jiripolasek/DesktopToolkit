@@ -173,6 +173,12 @@ public sealed partial class ChartPage : Page
             throw new InvalidOperationException("The line and scatter viewports did not apply after loading chart data.");
         }
 
+        if (ChartRendering.GetPreference(InlineScatter) != ChartRenderingPreference.PreferMemory
+            || ChartRendering.GetPreference(Line) != ChartRenderingPreference.Auto)
+        {
+            throw new InvalidOperationException("The attached rendering preference must apply only to its chart.");
+        }
+
         Line.Viewport = null;
         InlineScatter.Viewport = null;
         if (InlineLine.Series[0].Points[0].Timestamp != StartTime
@@ -677,15 +683,67 @@ public sealed partial class ChartPage : Page
                 indices.Select(i => new SankeyChartLink("a", $"b{i}", 1)).ToArray()),
         });
 
-        await CheckDrawAsync(new SunburstChart { Data = tree });
-        await CheckDrawAsync(new ScatterChart
+        var sunburst = new SunburstChart { Data = tree, Width = 400, Height = 320 };
+        await CheckDrawAsync(sunburst, () => sunburst.Data = new(new HierarchyChartNode("root", "Root",
+            Enumerable.Range(0, 10_000).Select(i => new HierarchyChartNode($"node{i}", $"Tile {i}", 1 + i % 4)).ToArray())));
+        if (!sunburst.TrySelectNode("node8751")
+            || ChartSelection.GetSelectedPoint(sunburst) is not { Key: "node8751", Context.Value: 4 })
+        {
+            throw new InvalidOperationException("The dense sunburst lost the original node during selection.");
+        }
+
+        var scatter = new ScatterChart
         {
             Data = new([new("Samples", Enumerable.Range(0, 512).Select(i => new ScatterChartPoint(i, i % 17)).ToArray())]),
-        });
-        await CheckDrawAsync(new LineChart
+        };
+        await CheckDrawAsync(scatter, () => scatter.Viewport = new ScatterChartViewport(100, 400, 0, 17));
+        var surface = FindDescendant<CanvasControl>(scatter)!;
+        if (surface.Margin.Left != 0 || ChartRendering.GetPreference(scatter) != ChartRenderingPreference.Auto)
         {
-            Data = new([new("Trend", Enumerable.Range(0, 4096).Select(i => new LineChartPoint(i, Math.Sin(i))).ToArray())]),
-        });
+            throw new InvalidOperationException("Auto should draw a small series directly.");
+        }
+
+        await CheckDrawAsync(scatter, () => ChartRendering.SetPreference(scatter, ChartRenderingPreference.PreferPerformance));
+        if (surface.Margin.Left >= 0 || !scatter.PanBy(0.05, 0))
+        {
+            throw new InvalidOperationException("Performance mode did not prepare a pan buffer.");
+        }
+
+        var viewport = scatter.VisibleViewport;
+        await CheckDrawAsync(scatter, () => ChartRendering.SetPreference(scatter, ChartRenderingPreference.PreferMemory));
+        if (surface.Margin.Left != 0 || scatter.VisibleViewport != viewport || surface != FindDescendant<CanvasControl>(scatter))
+        {
+            throw new InvalidOperationException("Changing preference must drop the buffer and retain the view and surface.");
+        }
+
+        scatter.ClearValue(ChartRendering.PreferenceProperty);
+        if (ChartRendering.GetPreference(scatter) != ChartRenderingPreference.Auto)
+        {
+            throw new InvalidOperationException("Clearing the preference did not restore Auto.");
+        }
+
+        var cells = new double?[80, 80];
+        cells[0, 0] = 0;
+        cells[0, 1] = 100;
+        var heatmap = new HeatmapChart { Data = new HeatmapChartData(cells) };
+        await CheckDrawAsync(heatmap, () => heatmap.Data = heatmap.Data!.WithCell(2, 3, new HeatmapChartCell(75)));
+        await CheckDrawAsync(heatmap, () => heatmap.Data = heatmap.Data!.WithCell(2, 3, null));
+
+        var doughnut = new DoughnutGraph { TransitionDuration = TimeSpan.Zero };
+        doughnut.AddSeries("Read", Microsoft.UI.Colors.SteelBlue);
+        doughnut.AddSeries("Write", Microsoft.UI.Colors.Orange);
+        doughnut.SetValues(1, 2);
+        await CheckDrawAsync(doughnut, () => ChartRendering.SetPreference(doughnut, ChartRenderingPreference.PreferMemory));
+
+        var line = new LineChart
+        {
+            AreaFillMode = ChartAreaFillMode.Zero,
+            Data = new(Enumerable.Range(0, 4).Select(s => new LineChartSeries($"Trend {s}",
+                Enumerable.Range(0, 32_768).Select(i => new LineChartPoint(i, Math.Sin(i + s))).ToArray())).ToArray()),
+        };
+        await CheckDrawAsync(line, () => line.Viewport = new LineChartViewport(100, 16_484));
+        await CheckDrawAsync(line, () => ChartRendering.SetPreference(line, ChartRenderingPreference.PreferPerformance));
+        await CheckDrawAsync(line, () => ChartRendering.SetPreference(line, ChartRenderingPreference.PreferMemory));
 
         async Task CheckShapesAsync(Control chart)
         {
@@ -693,7 +751,7 @@ public sealed partial class ChartPage : Page
             await WaitForAsync(() => FindDescendant<Grid>(chart, HasShapes) is not null);
         }
 
-        async Task CheckDrawAsync(Control chart)
+        async Task CheckDrawAsync(Control chart, Action update)
         {
             window.Content = chart;
             await WaitForAsync(() => FindDescendant<CanvasControl>(chart) is not null);
@@ -705,6 +763,13 @@ public sealed partial class ChartPage : Page
             {
                 canvas.Invalidate();
                 await drawn.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                drawn = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                update();
+                await drawn.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                if (!ReferenceEquals(canvas, FindDescendant<CanvasControl>(chart)))
+                {
+                    throw new InvalidOperationException("Updating the chart replaced its drawing surface.");
+                }
             }
             finally
             {
