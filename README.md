@@ -16,7 +16,15 @@ Build WinUI 3 desktop apps with [reusable controls and styles](#controls-and-sty
 <img src="art/gallery.png" alt="Overlapping Gallery screenshots showing the Desktop Toolkit banner, a Sankey chart, a searchable menu with its filter at the top, and an expanded date range picker">
 </div>
 
-Try live examples and view their source code in the Gallery. Download the ZIP for your Windows PC (x64 or ARM64) from [GitHub Releases](https://github.com/jiripolasek/DesktopToolkit/releases). Extract the entire ZIP and run `JPSoftworks.DesktopToolkit.Gallery.exe`. See the [Gallery privacy policy](https://desktoptoolkit.jiripolasek.com/privacy/).
+Try live examples and view their source code in the Gallery.
+
+<a href="https://apps.microsoft.com/detail/9phsgj3drg1q?referrer=appbadge&amp;mode=full" target="_blank" rel="noopener noreferrer">
+  <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get the Gallery from the Microsoft Store">
+</a>
+
+For a portable copy, download the x64 or ARM64 ZIP from [GitHub Releases](https://github.com/jiripolasek/DesktopToolkit/releases). Extract the entire ZIP and run `JPSoftworks.DesktopToolkit.Gallery.exe`.
+
+[Gallery privacy policy](https://desktoptoolkit.jiripolasek.com/privacy/)
 
 ## NuGet packages
 
