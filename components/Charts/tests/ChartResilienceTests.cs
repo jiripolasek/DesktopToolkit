@@ -492,10 +492,15 @@ internal static partial class PackageSmokeTests
             chart.Data = new([series]);
         });
         Assert(surface.Margin.Left == 0, "Auto keeps a fit view lean");
-        await VerifyRetainedDrawAsync(chart, () => Assert(chart.ZoomBy(2), "Zoom the dense scatter chart"));
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var presenter = typeof(ScatterChart).GetField("_presenter", flags)!.GetValue(chart)!;
-        var layers = (System.Collections.IList)presenter.GetType().GetField("_layers", flags)!.GetValue(presenter)!;
+        var type = presenter.GetType();
+        object? Field(string name) => type.GetField(name, flags)!.GetValue(presenter);
+        int HitTargetCount() => ((System.Collections.IList)Field("_points")!).Count;
+        bool Deferred() => HitTargetCount() == 0 && Field("_projectPoints") is Action;
+        Assert(Deferred(), "A dense fit view waits for inspection before building hit targets");
+        await VerifyRetainedDrawAsync(chart, () => Assert(chart.ZoomBy(2), "Zoom the dense scatter chart"));
+        var layers = (System.Collections.IList)Field("_layers")!;
         var layer = layers[0]!;
         var paint = drawing.GetField("_paint", flags)!.GetValue(layer)!;
         var mode = paint.GetType().GetProperty("Mode")!.GetValue(paint)!.ToString();
@@ -646,8 +651,22 @@ internal static partial class PackageSmokeTests
             ChartRendering.SetPreference(chart, ChartRenderingPreference.PreferMemory);
             chart.Data = new([new("Circles", cluster)]);
             chart.MarkerSize = 6 / chart.XamlRoot.RasterizationScale;
-            chart.Viewport = new ScatterChartViewport(24, 40, 24, 40);
+            chart.Viewport = new ScatterChartViewport(31.875, 32.125, 31.875, 32.125);
         });
+        // The viewport contains a 3 by 3 grid. The last copy wins at its center.
+        var copies = cluster.Length / (64 * 64);
+        var centers = (List<System.Numerics.Vector2>)drawing.GetProperty("Centers", flags)!.GetValue(layer)!;
+        Assert(Deferred() && centers.Count == 9 * copies, "PreferMemory projects visible markers without building hit targets");
+        var layout = Field("_layout")!;
+        var bounds = (Rect)layout.GetType().GetProperty("Bounds")!.GetValue(layout)!;
+        var hit = type.GetMethod("HitTest", flags)!.CreateDelegate<Func<Point, int>>(presenter);
+        var context = type.GetMethod("ReadContext", flags)!.CreateDelegate<Func<int, ChartDataPoint[]>>(presenter);
+        var center = hit(new Point(bounds.Left + bounds.Width / 2, bounds.Top + bounds.Height / 2));
+        Assert(center == 5 * copies - 1 && context(center).Single().Index == Array.FindLastIndex(cluster, p => p is { X: 32, Y: 32 })
+               && HitTargetCount() == centers.Count && Field("_projectPoints") is null,
+            "First inspection filters and sorts the current view once and resolves the topmost source point");
+        await VerifyRetainedDrawAsync(chart, () => chart.Viewport = new ScatterChartViewport(24, 40, 24, 40));
+        Assert(Deferred(), "Changing the viewport discards projected hit targets until the next inspection");
         chart.ClearValue(ChartRendering.PreferenceProperty);
         Assert(Reserved() == 0, "A static zoomed series does not reserve a pan cache");
         var preparation = drawing.GetField("_preparation", flags)!;
@@ -699,6 +718,15 @@ internal static partial class PackageSmokeTests
         await WaitForAsync(() => visual.TransformMatrix == System.Numerics.Matrix4x4.Identity);
         Assert(chart.VisibleViewport is { MinimumX: 24, MaximumX: 40, MinimumY: 24, MaximumY: 40 },
             "Reversing over unsorted strips restores both axes");
+        Assert(Deferred(), "Settling a dense pan keeps inspection points deferred");
+        var inspector = Field("_inspector")!;
+        var pointer = centers[centers.Count / 2];
+        inspector.GetType().GetMethod("InspectPointer", flags)!.Invoke(inspector, [new Point(pointer.X, pointer.Y), false]);
+        Assert(HitTargetCount() > 0 && chart.PanBy(0.0625, 0) && Deferred() && chart.PanBy(-0.0625, 0) && Deferred(),
+            "A stationary pointer does not rebuild dense hit targets on each pan");
+        await WaitForAsync(() => HitTargetCount() > 0 && visual.TransformMatrix == System.Numerics.Matrix4x4.Identity);
+        Assert(HitTargetCount() == centers.Count, "Settling refreshes the stationary pointer");
+        inspector.GetType().GetMethod("Clear")!.Invoke(inspector, null);
         ChartSelection.SetMode(chart, ListViewSelectionMode.Single);
         ChartSelection.SetUnit(chart, ChartSelectionUnit.DataPoint);
         Assert(ChartSelection.TrySelectPoint(chart, 0, 6176)

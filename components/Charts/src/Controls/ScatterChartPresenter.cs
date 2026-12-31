@@ -173,7 +173,7 @@ internal sealed partial class ScatterChartPresenter
         this._layout = next;
         this._points.Clear();
         this._projectPoints = this._panProjection;
-        this._inspector.Refresh();
+        this._inspector.Refresh(deferHover: data.Series[0].Points.Count >= ScatterChartDrawing.MinimumAutoPoints);
         return true;
     }
 
@@ -431,7 +431,8 @@ internal sealed partial class ScatterChartPresenter
         this._inspector.Refresh(
             previous is { } item
                 ? this._points.FindIndex(point => point.SeriesIndex == item.SeriesIndex && point.SourceIndex == item.SourceIndex)
-                : -1);
+                : -1,
+            deferHover: pan && this._projectPoints is not null && data.Series[0].Points.Count >= ScatterChartDrawing.MinimumAutoPoints);
 
         string? ReadLegendValue(int index)
         {
@@ -486,14 +487,19 @@ internal sealed partial class ScatterChartPresenter
             this._panProjection = ProjectAndSort;
         }
 
-        // Defer projection until an interaction needs this viewport or the gesture settles.
-        if (cachedPan && defer)
+        // Drawing dense markers only needs centers. Build sorted hit targets on demand.
+        if (defer && (cachedPan || series.Points.Count >= ScatterChartDrawing.MinimumAutoPoints))
         {
+            if (!cachedPan)
+            {
+                layer.ProjectCenters();
+            }
+
             this._projectPoints = this._panProjection ?? ProjectAndSort;
         }
         else
         {
-            Project();
+            Project(includeCenters: true);
         }
 
         this._cartesian.TrackSeriesVisual(layer.Host, index);
@@ -501,15 +507,15 @@ internal sealed partial class ScatterChartPresenter
 
         void ProjectAndSort()
         {
-            Project();
+            Project(includeCenters: false);
             this.SortPoints();
         }
 
-        void Project()
+        void Project(bool includeCenters)
         {
             var current = this._layout!.Value;
-            var centers = layer.Centers;
-            centers.Clear();
+            var centers = includeCenters ? layer.Centers : null;
+            centers?.Clear();
             var points = series.PointSpan;
             for (var i = 0; i < points.Length; i++)
             {
@@ -520,7 +526,7 @@ internal sealed partial class ScatterChartPresenter
                 }
 
                 var center = new Point(current.MapX(point.X), current.MapY(point.Y));
-                centers.Add(new Vector2((float)center.X, (float)center.Y));
+                centers?.Add(new Vector2((float)center.X, (float)center.Y));
                 this._points.Add(new PlottedPoint(center, point, series.Name, index, this._points.Count, i, brush, radius, style.MarkerShape));
             }
         }

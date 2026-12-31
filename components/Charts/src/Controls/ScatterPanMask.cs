@@ -80,8 +80,11 @@ internal sealed partial class ScatterPanMask(int width, int height, Vector2 orig
     {
         var guard = (int)Math.Ceiling(radius * scale) + 2;
         var bounds = view.Bounds;
-        var (w, x, horizontal) = Span(view.MapX(left), view.MapX(right), bounds.Left + bounds.Right, width * (width >= height ? 1.125 : 1));
-        var (h, y, vertical) = Span(view.MapY(top), view.MapY(bottom), bounds.Top + bounds.Bottom, height * (width < height ? 1.125 : 1));
+        // Keep optional padding from pushing an otherwise valid preview over its pixel budget.
+        var pixels = width * scale * height * scale;
+        var padding = pixels is > 0 and <= MaxPreviewPixels ? Math.Min(1.125, MaxPreviewPixels / pixels) : 1.125;
+        var (w, x, horizontal) = Span(view.MapX(left), view.MapX(right), bounds.Left + bounds.Right, width * (width >= height ? padding : 1));
+        var (h, y, vertical) = Span(view.MapY(top), view.MapY(bottom), bounds.Top + bounds.Bottom, height * (width < height ? padding : 1));
         if (w - 2 * guard < bounds.Width * scale || h - 2 * guard < bounds.Height * scale)
         {
             return null;

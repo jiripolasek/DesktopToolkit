@@ -195,7 +195,7 @@ internal sealed class ChartInspectorPresenter
         }
     }
 
-    public void Refresh(int? focusedIndex = null)
+    public void Refresh(int? focusedIndex = null, bool deferHover = false)
     {
         this._series?.Refresh();
         if (this._refreshLinked)
@@ -214,6 +214,14 @@ internal sealed class ChartInspectorPresenter
 
         if (this._pointer is Point position)
         {
+            // Recheck the stationary pointer once the pan settles.
+            if (deferHover && ChartInteractionGroup.SourcePreview(this._owner) is null)
+            {
+                this.Hide();
+                this._series?.ClearHover();
+                return;
+            }
+
             this.InspectPointer(position, refresh: true);
         }
         else if (this._linked is { } point)

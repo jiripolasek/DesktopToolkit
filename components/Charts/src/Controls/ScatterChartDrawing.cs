@@ -24,7 +24,7 @@ internal enum ScatterCacheMode
 // The displayed canvas always has an exact image at rest. Only the optional target includes offscreen markers.
 internal sealed class ScatterChartDrawing : ChartDrawingLayer
 {
-    private const int MinimumAutoPoints = 4096;
+    internal const int MinimumAutoPoints = 4096;
     private const long AutoCacheLimit = 32 * 1024 * 1024;
     private const long CompactCacheLimit = 8 * 1024 * 1024;
     private static long _autoBytes;
@@ -107,7 +107,7 @@ internal sealed class ScatterChartDrawing : ChartDrawingLayer
         var unchanged = reusable && !this._transforming && !this._pending && this._layout.Bounds == layout.Bounds
                         && new Range(this._layout.X, this._layout.Y) == new Range(layout.X, layout.Y);
         var prepare = interactive && mode == ScatterCacheMode.Direct && !square && radius * next.Scale is >= 2 and <= 4
-                      && series.Points.Count is >= 16_384 and <= 200_000;
+                      && series.Points.Count is >= 16_384 and <= 1_000_000;
         if (!unchanged || !prepare)
         {
             this._prepareTimer?.Stop();
@@ -160,7 +160,7 @@ internal sealed class ScatterChartDrawing : ChartDrawingLayer
         this._valid = false;
         // A first pan can populate the mask directly from the series, before projecting hit targets.
         this._transforming = pan && this._cache is null && overscan != Vector2.Zero
-                             && series.Points.Count is >= MinimumAutoPoints and <= 200_000;
+                             && series.Points.Count >= MinimumAutoPoints;
         this.QueueDraw(pan ? settle : null);
         return this._transforming;
     }
@@ -748,7 +748,7 @@ internal sealed class ScatterChartDrawing : ChartDrawingLayer
         }
     }
 
-    private void ProjectCenters()
+    internal void ProjectCenters()
     {
         this._restoreCenters = false;
         this.Centers.Clear();
