@@ -274,6 +274,18 @@ internal static partial class PackageSmokeTests
             await VerifyRetainedDrawAsync(chart, () => chart.Viewport = new LineChartViewport(100, 4500));
             var hosts = Descendants(chart).OfType<CanvasControl>().Select(canvas => (Grid)canvas.Parent).ToArray();
             Assert(hosts.All(layer => layer.Clip is not null), "Viewport clips the retained area and stroke");
+            var before = ((RectangleGeometry)hosts[0].Clip).Rect;
+            await VerifyRetainedDrawAsync(chart, () =>
+            {
+                Assert(chart.PanBy(0.05), "Queue a numeric line pan before resizing");
+                chart.Width = 320;
+                chart.Height = 240;
+                chart.UpdateLayout();
+            });
+            Assert(hosts.All(layer => layer.Clip is RectangleGeometry clip
+                       && clip.Rect.Width < before.Width && clip.Rect.Height < before.Height
+                       && clip.Rect.Right <= layer.Width && clip.Rect.Bottom <= layer.Height),
+                "A resize during a queued pan fits the area and stroke to the new plot");
             await VerifyRetainedDrawAsync(chart, () => chart.Viewport = null);
             Assert(hosts.All(layer => layer.Clip is null), "Resetting the viewport clears the retained clips");
             chart.AreaFillMode = ChartAreaFillMode.None;

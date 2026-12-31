@@ -159,7 +159,7 @@ internal sealed partial class LineChartPresenter
                 {
                     if (this._viewportRenderQueued && !this._detached)
                     {
-                        this.Render();
+                        this.Render(keepSelectionDrag: false, viewportOnly: true);
                     }
                 });
         }
@@ -170,7 +170,7 @@ internal sealed partial class LineChartPresenter
         this.Render(keepSelectionDrag: false);
     }
 
-    internal void Render(bool keepSelectionDrag)
+    internal void Render(bool keepSelectionDrag, bool viewportOnly = false)
     {
         if (!keepSelectionDrag)
         {
@@ -326,7 +326,7 @@ internal sealed partial class LineChartPresenter
         }
 
         var yScale = ChartScale.ForAxis(stack?.Minimum ?? yMin, stack?.Maximum ?? yMax, yIntervals, yOptions);
-        var pan = navigating && this._hasViewport && !data.IsTimeBased && previousAxis is not null
+        var pan = viewportOnly && this._hasViewport && !data.IsTimeBased && previousAxis is not null
                   && ChartScale.SameSpan(previousAxis, xScale);
         if (this._cartesian.DrawAxes(
                 xScale, yScale, x => this.FormatAxisX(data, x, xScale.Minimum, xScale.Maximum),
