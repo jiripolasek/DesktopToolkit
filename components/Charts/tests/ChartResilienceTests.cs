@@ -706,6 +706,51 @@ internal static partial class PackageSmokeTests
             "Settling dense square markers preserves selection of an overlapping source point");
     }
 
+    private static async Task VerifyLiveHistoryAsync(Grid host)
+    {
+        var graph = new LiveAreaGraph
+        {
+            Width = 480, Height = 300, HistoryDuration = TimeSpan.FromSeconds(4), TransitionDuration = TimeSpan.Zero,
+        };
+        graph.AddSeries("CPU", Microsoft.UI.Colors.Orange, Microsoft.UI.Colors.Orange);
+        var start = DateTimeOffset.UtcNow.AddSeconds(-20);
+        for (var i = 0; i < 2000; i++)
+        {
+            graph.AppendSample(start.AddMilliseconds(i * 10), i % 100);
+        }
+
+        var history = LiveSamples(graph);
+        Assert(history.Count == 602 && HasCpuSample(graph, 99), "Wrapped history retains the left neighbor and newest sample");
+        var first = history[0];
+        Assert((DateTimeOffset)first.GetType().GetProperty("Timestamp")!.GetValue(first)! == start.AddMilliseconds(13980),
+            "Circular history keeps chronological indices after wrapping");
+        host.Children.Add(graph);
+        try
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var gate = typeof(LiveAreaGraph).GetField("_strokeStyleLock", flags)!.GetValue(graph)!;
+            var window = typeof(LiveAreaGraph).GetField("_window", flags)!;
+            bool IsCached()
+            {
+                lock (gate)
+                {
+                    return window.GetValue(graph) is not null;
+                }
+            }
+
+            await WaitForAsync(IsCached);
+            ChartRendering.SetPreference(graph, ChartRenderingPreference.PreferMemory);
+            await WaitForAsync(() => !IsCached());
+            Assert(HasCpuSample(graph, 99), "Releasing live geometry preserves the sample history");
+            graph.Clear();
+            Assert(history.Count == 0, "Clearing a wrapped history removes all samples");
+        }
+        finally
+        {
+            host.Children.Remove(graph);
+        }
+    }
+
     private static async Task VerifyGridCacheAsync(Grid host)
     {
         if (new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
@@ -752,6 +797,7 @@ internal static partial class PackageSmokeTests
         await VerifyDenseLineAsync(host);
         await VerifyOrderedLineAsync(host);
         await VerifyGridCacheAsync(host);
+        await VerifyLiveHistoryAsync(host);
         await VerifyDenseSunburstAsync(host);
         await VerifyDenseSankeyAsync(host);
         await VerifyDenseBarsAsync(host);

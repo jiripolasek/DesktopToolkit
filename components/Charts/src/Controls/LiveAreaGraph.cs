@@ -122,7 +122,7 @@ public sealed partial class LiveAreaGraph : ChartBase
 
     private readonly object _syncRoot = new();
     private readonly MonotonicClock _clock;
-    private readonly List<GraphSample> _samples = [];
+    private readonly SampleHistory _samples = new();
     private readonly List<TextBlock> _tooltipValueTexts = [];
     private readonly DispatcherTimer _inspectionTimer;
     private readonly ChartLegendSource _legendSource;
@@ -443,6 +443,11 @@ public sealed partial class LiveAreaGraph : ChartBase
         this.RegisterPropertyChangedCallback(FontFamilyProperty, OnLegendAppearanceChanged);
         this.RegisterPropertyChangedCallback(LanguageProperty, OnLegendAppearanceChanged);
         this.RegisterPropertyChangedCallback(FlowDirectionProperty, OnLegendAppearanceChanged);
+        this.RegisterPropertyChangedCallback(ChartRendering.PreferenceProperty, (_, _) =>
+        {
+            this._preference = ChartRendering.GetPreference(this);
+            this._canvas?.Invalidate();
+        });
         this.DefaultStyleKey = typeof(LiveAreaGraph);
         this.IsTabStop = true;
         this.UseSystemFocusVisuals = true;
@@ -738,9 +743,12 @@ public sealed partial class LiveAreaGraph : ChartBase
                     $"Expected {this._seriesSnapshot.Length} values, but received {values.Length}.", nameof(values));
             }
 
-            if (values.Any(value => !double.IsFinite(value)))
+            foreach (var value in values)
             {
-                throw new ArgumentException("Graph samples must contain only finite values.", nameof(values));
+                if (!double.IsFinite(value))
+                {
+                    throw new ArgumentException("Graph samples must contain only finite values.", nameof(values));
+                }
             }
 
             if (this._samples.Count > 0 && timestamp < this._samples[^1].Timestamp)
@@ -1044,6 +1052,7 @@ public sealed partial class LiveAreaGraph : ChartBase
 
     private void ReleaseStrokeStyles()
     {
+        this.ClearGeometries();
         foreach (var style in this._edgeStyles)
         {
             style?.Dispose();
@@ -1849,16 +1858,9 @@ public sealed partial class LiveAreaGraph : ChartBase
     {
         var visibleStart = GetWindowStart(newestTimestamp, this._historyDuration);
         var retentionCutoff = GetWindowStart(visibleStart, TimeSpan.FromSeconds(2));
-        var removeCount = 0;
-
-        while (removeCount < this._samples.Count - 1 && this._samples[removeCount + 1].Timestamp < retentionCutoff)
+        while (this._samples.Count > 1 && this._samples[1].Timestamp < retentionCutoff)
         {
-            removeCount++;
-        }
-
-        if (removeCount > 0)
-        {
-            this._samples.RemoveRange(0, removeCount);
+            this._samples.RemoveFirst();
         }
     }
 
@@ -1949,23 +1951,14 @@ public sealed partial class LiveAreaGraph : ChartBase
             if (this._samples.Count > 0)
             {
                 var visibleStart = GetWindowStart(graphTime, this._historyDuration);
-                var firstSampleIndex = 0;
-                while (firstSampleIndex < this._samples.Count - 1 && this._samples[firstSampleIndex + 1].Timestamp < visibleStart)
-                {
-                    firstSampleIndex++;
-                }
-
-                var lastSampleIndex = this._samples.Count - 1;
-                while (lastSampleIndex >= firstSampleIndex && this._samples[lastSampleIndex].Timestamp > graphTime)
-                {
-                    lastSampleIndex--;
-                }
-
+                // Retain the sample that reaches across the left edge.
+                var firstSampleIndex = Math.Max(0, this._samples.Bound(visibleStart, after: false) - 1);
+                var lastSampleIndex = this._samples.Bound(graphTime, after: true) - 1;
                 if (lastSampleIndex >= firstSampleIndex)
                 {
                     sampleCount = lastSampleIndex - firstSampleIndex + 1;
                     rentedSamples = ArrayPool<GraphSample>.Shared.Rent(sampleCount);
-                    this._samples.CopyTo(firstSampleIndex, rentedSamples, 0, sampleCount);
+                    this._samples.CopyTo(firstSampleIndex, rentedSamples, sampleCount);
                     samples = rentedSamples;
                 }
             }
@@ -2066,18 +2059,20 @@ public sealed partial class LiveAreaGraph : ChartBase
     {
         if (snapshot.Series.Length == 0 || snapshot.SampleCount == 0)
         {
+            this.ClearGeometries();
             return;
         }
 
         this.PrepareStrokeStyles(snapshot.Series);
         var bounds = new Rect(0, 0, width, height);
-        var geometries = new List<SeriesGeometry>(snapshot.Series.Length);
-
+        var geometries = this._geometries;
+        var transform = drawingSession.Transform;
         try
         {
-            for (var seriesIndex = 0; seriesIndex < snapshot.Series.Length; seriesIndex++)
+            var shift = this.PrepareGeometries(device, width, height, snapshot);
+            if (shift > 0)
             {
-                geometries.Add(this.CreateSeriesGeometry(device, seriesIndex, width, height, snapshot));
+                drawingSession.Transform = Matrix3x2.CreateTranslation(-shift, 0) * transform;
             }
 
             for (var index = 0; index < geometries.Count; index++)
@@ -2204,9 +2199,10 @@ public sealed partial class LiveAreaGraph : ChartBase
         }
         finally
         {
-            foreach (var geometry in geometries)
+            drawingSession.Transform = transform;
+            if (this._window is null)
             {
-                geometry.Dispose();
+                this.ClearGeometries();
             }
         }
     }
@@ -2279,7 +2275,8 @@ public sealed partial class LiveAreaGraph : ChartBase
         session.DrawGeometry(geometry, edge, (float)(pen.Thickness ?? 1.5), style);
     }
 
-    private SeriesGeometry CreateSeriesGeometry(CanvasDevice device, int seriesIndex, float width, float height, RenderSnapshot snapshot)
+    private SeriesGeometry CreateSeriesGeometry(
+        CanvasDevice device, int seriesIndex, float width, float height, RenderSnapshot snapshot, bool extend)
     {
         var baseline = height
                        * (float)(1
@@ -2290,42 +2287,29 @@ public sealed partial class LiveAreaGraph : ChartBase
             : null;
         using var strokeBuilder = new CanvasPathBuilder(device);
 
-        var points = this.CreateSeriesPoints(seriesIndex, width, height, snapshot);
-
-        var firstPoint = points[0];
-        fillBuilder?.BeginFigure(new Vector2(firstPoint.X, baseline));
-        fillBuilder?.AddLine(firstPoint);
-        strokeBuilder.BeginFigure(firstPoint);
-
-        var lastPoint = firstPoint;
-        for (var pointIndex = 1; pointIndex < points.Count; pointIndex++)
-        {
-            lastPoint = points[pointIndex];
-            fillBuilder?.AddLine(lastPoint);
-            strokeBuilder.AddLine(lastPoint);
-        }
-
-        fillBuilder?.AddLine(new Vector2(lastPoint.X, baseline));
-        fillBuilder?.EndFigure(CanvasFigureLoop.Closed);
-        strokeBuilder.EndFigure(CanvasFigureLoop.Open);
-
-        return new SeriesGeometry(
-            fillBuilder is null ? null : CanvasGeometry.CreatePath(fillBuilder), CanvasGeometry.CreatePath(strokeBuilder), firstPoint,
-            lastPoint);
-    }
-
-    private List<Vector2> CreateSeriesPoints(int seriesIndex, float width, float height, RenderSnapshot snapshot)
-    {
-        var points = new List<Vector2>();
+        var firstPoint = Vector2.Zero;
+        var lastPoint = Vector2.Zero;
+        var started = false;
         var visibleStart = GetWindowStart(snapshot.GraphTime, snapshot.HistoryDuration);
 
         void AddPoint(DateTimeOffset timestamp, double value)
         {
             var point = this.GetPoint(timestamp, value, visibleStart, width, height, snapshot);
-            if (points.Count == 0 || points[^1] != point)
+            if (!started)
             {
-                points.Add(point);
+                firstPoint = point;
+                fillBuilder?.BeginFigure(new Vector2(point.X, baseline));
+                fillBuilder?.AddLine(point);
+                strokeBuilder.BeginFigure(point);
+                started = true;
             }
+            else if (lastPoint != point)
+            {
+                fillBuilder?.AddLine(point);
+                strokeBuilder.AddLine(point);
+            }
+
+            lastPoint = point;
         }
 
         var firstSample = snapshot.Samples[0];
@@ -2384,7 +2368,21 @@ public sealed partial class LiveAreaGraph : ChartBase
             AddPoint(segmentEnd, GetRenderedValue(sample, seriesIndex, segmentEnd));
         }
 
-        return points;
+        // Extend the held value beyond the clipped canvas to cover the next scroll interval.
+        var end = lastPoint;
+        if (extend)
+        {
+            end.X += width / 8;
+            fillBuilder?.AddLine(end);
+            strokeBuilder.AddLine(end);
+        }
+
+        fillBuilder?.AddLine(new Vector2(end.X, baseline));
+        fillBuilder?.EndFigure(CanvasFigureLoop.Closed);
+        strokeBuilder.EndFigure(CanvasFigureLoop.Open);
+        return new SeriesGeometry(
+            fillBuilder is null ? null : CanvasGeometry.CreatePath(fillBuilder), CanvasGeometry.CreatePath(strokeBuilder), firstPoint,
+            lastPoint);
     }
 
     private Vector2 GetPoint(
