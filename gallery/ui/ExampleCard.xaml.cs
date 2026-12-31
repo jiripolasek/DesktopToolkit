@@ -9,7 +9,12 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
 using Windows.ApplicationModel.DataTransfer;
-using WinUIEditor;
+#if SMOKE_TESTS
+// WinUIEdit stops a XAML timer on the finalizer thread during smoke cleanup.
+using SourceViewer = Microsoft.UI.Xaml.Controls.TextBlock;
+#else
+using SourceViewer = WinUIEditor.CodeEditorControl;
+#endif
 
 namespace JPSoftworks.DesktopToolkit.Gallery.UI;
 
@@ -50,7 +55,7 @@ public sealed partial class ExampleCard : UserControl
     private string[]? _sourceFiles;
     private string? _displayedSource;
     private bool _sourceTabsInView;
-    private CodeEditorControl? _sourceEditor;
+    private SourceViewer? _sourceEditor;
     private string? _embeddedXaml;
     private string? _embeddedCSharp;
 
@@ -200,7 +205,11 @@ public sealed partial class ExampleCard : UserControl
             this._sourceTabsInView = bounds.Top <= 0 && bounds.Bottom >= row.ActualHeight;
         };
 
-        this._sourceEditor = new CodeEditorControl();
+        this._sourceEditor = new SourceViewer();
+#if SMOKE_TESTS
+        this._sourceEditor.IsTextSelectionEnabled = true;
+        this._sourceEditor.MaxHeight = 360;
+#endif
         AutomationProperties.SetName(this._sourceEditor, GalleryStrings.Shared.Get("SampleSource"));
         this.SourceHost.Content = this._sourceEditor;
         this.UpdateSource();
@@ -330,14 +339,19 @@ public sealed partial class ExampleCard : UserControl
         }
 
         this._displayedSource = source;
+        var text = source ?? GalleryStrings.Shared.Get("SourceUnavailable");
+#if SMOKE_TESTS
+        this._sourceEditor.Text = text;
+#else
         var editor = this._sourceEditor.Editor;
         this._sourceEditor.HighlightingLanguage = source is null ? string.Empty : isCSharp ? "csharp" : "xml";
         editor.ReadOnly = false;
-        editor.SetText(source ?? GalleryStrings.Shared.Get("SourceUnavailable"));
+        editor.SetText(text);
         editor.EmptyUndoBuffer();
         editor.ReadOnly = true;
         editor.FirstVisibleLine = 0;
         this._sourceEditor.Height = Math.Clamp(editor.LineCount * 18 + 16, 88, 360);
+#endif
 
         this.CopySource.IsEnabled = source is not null;
         this.CopySource.Content = GalleryStrings.Shared.Get("Copy");
