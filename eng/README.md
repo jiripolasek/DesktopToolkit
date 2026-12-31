@@ -122,6 +122,17 @@ The Release package uses Native AOT and includes the Windows App Runtime. Sign i
 winapp package ./gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj --arch x64 -c Release --no-sign
 ```
 
+For Microsoft Store submissions, build separate unsigned Native AOT uploads on Windows with the
+Visual Studio C++ tools for x64 and ARM64. The checked-in Gallery manifest supplies the Store identity.
+
+```powershell
+./eng/Publish-GalleryStore.ps1
+```
+
+Use `-Platform x64` or `-Platform ARM64` to build just one architecture. Find the `.msixupload`
+files in `artifacts/gallery-store`. Each includes one MSIX and its symbols.
+See [Microsoft Store uploads](RELEASING.md#microsoft-store-uploads) for the release handoff.
+
 ## Format code
 
 Run the formatter from the repository root. It restores the repository's pinned ReSharper and XAML Styler tools.

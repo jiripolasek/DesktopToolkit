@@ -9,6 +9,10 @@ $lastTag = "v$original"
 $baseVersion = $original
 $version = "$(([semver]$original).Major + 1).0.0-preview.1"
 $gallery = 'gallery/app/JPSoftworks.DesktopToolkit.Gallery.csproj'
+$storeManifest = 'gallery/app/Package.appxmanifest'
+$storePath = Join-Path $folder.FullName $storeManifest
+$storeXml = "<Package>`r`n  <Identity Name=`"Gallery`" Version=`"0.1.0.0`" />`r`n  <Other Version=`"0.1.0.0`" />`r`n</Package>`r`n"
+$updatedXml = $storeXml.Replace('Name="Gallery" Version="0.1.0.0"', 'Name="Gallery" Version="0.1.1.0"')
 $prepare = Join-Path $folder.FullName 'eng/Prepare-Release.ps1'
 $changelogPath = Join-Path $folder.FullName 'CHANGELOG.md'
 $fixtureHeader = "# Changelog`n`n"
@@ -63,9 +67,14 @@ function gh {
             if ($additions.path -like '*README.md') { throw 'Release preparation must leave install guides alone.' }
             if ($version -ceq $original) {
                 if ($additions.Count -ne 1 -or $additions[0].path -cne 'CHANGELOG.md') { throw 'Expected only a changelog change.' }
-            } elseif ($additions.Count -ne ($catalog.Count + 2) -or
-                ($additions.path -like '*/component.props').Count -ne $catalog.Count -or $additions.path -cnotcontains $gallery) {
-                throw 'Expected updated versions for the full catalog and Gallery.'
+            } else {
+                if ($additions.Count -ne ($catalog.Count + 3) -or
+                    ($additions.path -like '*/component.props').Count -ne $catalog.Count -or $additions.path -cnotcontains $gallery) {
+                    throw 'Expected updated versions for the full catalog and Gallery.'
+                }
+                $appxEdit = $additions | Where-Object path -ceq $storeManifest
+                $xml = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($appxEdit.contents))
+                if ($xml -cne $updatedXml.ReplaceLineEndings("`n")) { throw 'Expected the new Store version in the release PR.' }
             }
             $log = $commit.fileChanges.additions | Where-Object path -ceq 'CHANGELOG.md'
             $text = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($log.contents))
@@ -113,6 +122,7 @@ try {
             [IO.Directory]::CreateDirectory((Split-Path $file)) | Out-Null
             Copy-Item -LiteralPath (Join-Path $root $path) -Destination $file
         }
+        [IO.File]::WriteAllText($storePath, $storeXml)
     }
 
     Restore-Fixture
@@ -128,6 +138,10 @@ try {
     $open = { & $prepare -Version $version -OpenPullRequest -Repository example/toolkit }
     Assert-Rejected $open 'Start with a clean checkout*'
     $dirty = $false
+    [IO.File]::WriteAllText($storePath, $storeXml.Replace('0.1.0.0', '0.1.0.1'))
+    Assert-Rejected { & $prepare -Version $version } 'Expected a Gallery Store version*'
+    [IO.File]::WriteAllText($storePath, $storeXml.Replace('0.1.0.0', '0.1.65535.0'))
+    Assert-Rejected { & $prepare -Version $version } 'Cannot advance Gallery Store version*'
     Set-Content -LiteralPath (Join-Path $folder.FullName $gallery) -Value '<Project />'
     Assert-Rejected { & $prepare -Version $version } 'Expected one *'
     & "$($folder.FullName)/eng/Get-Components.ps1" -Tag "v$original" | Out-Null
@@ -139,6 +153,9 @@ try {
     }
     [IO.File]::WriteAllText($changelogPath, "$fixtureHeader## Unreleased`n`n$previousNotes")
     & $prepare -Version $version -SkipNotes
+    if ([IO.File]::ReadAllText($storePath) -cne $updatedXml) { throw 'Expected only the Store build number to advance.' }
+    & $prepare -Version $version -SkipNotes
+    if ([IO.File]::ReadAllText($storePath) -cne $updatedXml) { throw 'Store build number advanced twice.' }
     if ($requests.Count -or [IO.File]::ReadAllText($changelogPath) -cne "$fixtureHeader## $version`n`n<!-- Add release notes before merging. -->`n`n$previousNotes") {
         throw 'Manual preparation should leave a placeholder and make no GitHub requests.'
     }
@@ -214,6 +231,7 @@ try {
     & $open
     if ($lookups.Count -ne $catalog.Count -or $requests[-1] -ne 'create') { throw 'Expected checks and a draft PR.' }
     & $prepare -Version $version
+    if ([IO.File]::ReadAllText($storePath) -cne $storeXml) { throw 'Changed the Store version when reusing the toolkit version.' }
     if ([IO.File]::ReadAllText($changelogPath) -cne $expectedLog.ReplaceLineEndings("`r`n")) { throw 'Duplicated draft notes.' }
     [IO.File]::WriteAllText($changelogPath, "$existingLog`n## $version`n")
     Assert-Rejected { & $prepare -Version $version } 'Unexpected or duplicate changelog*'

@@ -108,6 +108,22 @@ The workflow verifies the CI archive digest, all four versioned Gallery ZIPs, an
 
 If publication stops partway through, wait for the accepted packages to appear on NuGet.org and rerun the failed jobs. The workflow compares previously published package contents with the validated files, allows for NuGet.org's repository signature, and resumes missing uploads. A conflicting published version requires a new toolkit version.
 
+## Microsoft Store uploads
+
+Preparing a new toolkit version advances the build number in the Gallery manifest once,
+for example from `0.1.0.0` to `0.1.1.0`. This keeps preview releases distinct in the Store.
+Repeating preparation for the same version preserves the number. Check it against the last
+Partner Center submission before tagging.
+
+After tag and CI validation, **Release toolkit** builds the x64 and ARM64 Native AOT packages
+in parallel. Both builds must succeed before NuGet publication. Download `gallery-store-x64`
+and `gallery-store-ARM64` from the workflow run within seven days. Extract the Actions archives
+and submit both `.msixupload` files together in Partner Center for Store signing.
+
+The workflow keeps these unsigned uploads separate from the GitHub release assets and checksums.
+[Actions artifacts](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
+are accessible to signed-in users with repository read access. The workflow does not submit to the Store.
+
 ## GitHub release notes and downloads
 
 The first version section in `CHANGELOG.md` becomes the GitHub release notes. Replace draft commit subjects with the changes that matter to users. Keep migration steps, breaking changes and upgrade requirements in this section. Use repository-relative links such as `components/Markdown/src/README.md` for component guides.

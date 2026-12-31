@@ -46,8 +46,39 @@ jobs:
           compression-level: 0
           overwrite: true
           if-no-files-found: error
-  publish:
+  gallery-store:
     needs: validate
+    runs-on: windows-2025
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [x64, ARM64]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-winui
+      - name: Restore Lexilla and Scintilla source archives
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: artifacts/markdown-lexilla/*.zip
+          key: markdown-lexilla-${{ hashFiles('components/Markdown.Lexilla/native/Build-Lexilla.ps1') }}
+      - name: Build the unsigned Gallery Store upload
+        shell: pwsh
+        env:
+          GALLERY_PLATFORM: ${{ matrix.platform }}
+        run: ./eng/Publish-GalleryStore.ps1 -Platform $env:GALLERY_PLATFORM -OutputDirectory artifacts/gallery-store
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: gallery-store-${{ matrix.platform }}
+          path: artifacts/gallery-store/*_${{ matrix.platform }}.msixupload
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+  publish:
+    needs: [validate, gallery-store]
     runs-on: ubuntu-latest
     environment: nuget
     permissions:
