@@ -19,8 +19,12 @@ Build WinUI 3 desktop apps with [reusable controls and styles](#controls-and-sty
 Try live examples and view their source code in the Gallery.
 
 <p align="center">
-  &nbsp;&nbsp;<a href="https://apps.microsoft.com/detail/9phsgj3drg1q?referrer=appbadge&amp;mode=full" target="_blank" rel="noopener noreferrer"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" align="middle" alt="Get the Gallery from the Microsoft Store"></a>&nbsp;&nbsp;
-  &nbsp;&nbsp;<a href="https://github.com/jiripolasek/DesktopToolkit/releases"><img src="art/github-releases.svg" width="200" align="middle" alt="Download the portable Gallery ZIP from GitHub Releases"></a>&nbsp;&nbsp;
+  &nbsp;&nbsp;<a href="https://apps.microsoft.com/detail/9phsgj3drg1q?referrer=appbadge&amp;mode=full" target="_blank" rel="noopener noreferrer"><picture><source
+    media="(prefers-color-scheme: dark)" srcset="https://get.microsoft.com/images/en-us%20light.svg"><img
+    src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" align="middle" alt="Get the Gallery from the Microsoft Store"></picture></a>&nbsp;&nbsp;
+  &nbsp;&nbsp;<a href="https://github.com/jiripolasek/DesktopToolkit/releases"><picture><source
+    media="(prefers-color-scheme: dark)" srcset="art/github-releases-light.svg"><img
+    src="art/github-releases.svg" width="200" align="middle" alt="Download the portable Gallery ZIP from GitHub Releases"></picture></a>&nbsp;&nbsp;
 </p>
 
 For the portable version, choose the x64 or ARM64 ZIP, extract the entire archive, and run `JPSoftworks.DesktopToolkit.Gallery.exe`.
