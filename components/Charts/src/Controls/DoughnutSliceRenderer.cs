@@ -18,6 +18,11 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
     private const float FullTurn = 2 * MathF.PI;
     private const float MinimumSweep = 0.0001f;
     private CanvasStrokeStyle? _strokeStyle;
+    private readonly ChartGeometryCache<Slice> _paths = new();
+
+    private readonly record struct Slice(Vector2 Center, float Radius, float Start, float Sweep, bool Pie);
+
+    internal ChartRenderingPreference Preference { get; set; }
 
     private (float Offset, float HollowWidth)[] _slices = [];
     private float _margin;
@@ -45,6 +50,7 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
 
     public void Dispose()
     {
+        this._paths.Dispose();
         this._strokeStyle?.Dispose();
     }
 
@@ -62,6 +68,7 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
         ElementTheme theme = ElementTheme.Default,
         (Color Color, float Width, float HollowWidth) outline = default)
     {
+        this._paths.Begin(resourceCreator.Device, this.Preference);
         var pie = mode == DoughnutGraphMode.Pie;
         var limit = Math.Min(size.X, size.Y) / 5;
         var selectedOffset = double.IsFinite(this.SelectedOffset) ? (float)Math.Clamp(this.SelectedOffset, 0, limit) : 0;
@@ -119,6 +126,7 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
 
         if (values.Length != series.Length || nonEmptyCount == 0)
         {
+            this._paths.Dispose();
             return;
         }
 
@@ -173,7 +181,7 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
                 if (this.Selection.Outlined.Contains(index) && sweep > MinimumSweep)
                 {
                     using var sector = CreateSlice(Math.Max(radius - 1, radius / 2), start, sweep);
-                    DrawSelection(sector);
+                    DrawSelection(sector.Geometry);
                 }
 
                 start += sweep;
@@ -237,6 +245,24 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
             var colors = (this.RepeatPalette ? style.Palette?.Repeating : style.Palette) ?? palette;
             var slot = style.PaletteIndex ?? this.PaletteMap?.Resolve(series[index].Key, index) ?? index;
             var bounds = new Rect(center.X - extent.Y, center.Y - extent.Y, extent.Y * 2, extent.Y * 2);
+            if (style.Fill is null && style.OutlinePen is null && outline.Width == 0 && this._slices[index].HollowWidth == 0
+                && !this.Selection.Outlined.Contains(index) && (style.FillColor is not null || colors?.GetGradient(slot, theme) is null))
+            {
+                var solid = style.FillColor ?? colors?.GetColor(slot, theme) ?? series[index].Color;
+                solid = ChartColorSet.Fade(solid, opacity * (style.FillOpacity ?? 1));
+                if (pie)
+                {
+                    drawingSession.FillGeometry(geometry, solid);
+                }
+                else
+                {
+                    this._strokeStyle ??= new CanvasStrokeStyle { StartCap = CanvasCapStyle.Flat, EndCap = CanvasCapStyle.Flat };
+                    drawingSession.DrawGeometry(geometry, solid, strokeWidth, this._strokeStyle);
+                }
+
+                return;
+            }
+
             using ICanvasBrush brush = style.Fill is { } fill
                 ? fill.Resolve(colors, theme).CreateCanvasBrush(resourceCreator, bounds)
                 :
@@ -312,13 +338,19 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
         void DrawSlice(float sliceRadius, float startAngle, float sweepAngle, int index)
         {
             using var geometry = CreateSlice(sliceRadius, startAngle, sweepAngle);
+            if (this._slices[index].Offset == 0)
+            {
+                Paint(geometry.Geometry, index);
+                return;
+            }
+
             var original = drawingSession.Transform;
             try
             {
                 var middle = startAngle + sweepAngle / 2;
                 var shift = Direction(middle) * this._slices[index].Offset;
                 drawingSession.Transform = Matrix3x2.CreateTranslation(shift) * original;
-                Paint(geometry, index);
+                Paint(geometry.Geometry, index);
             }
             finally
             {
@@ -326,19 +358,22 @@ internal sealed partial class DoughnutSliceRenderer : IDisposable
             }
         }
 
-        CanvasGeometry CreateSlice(float sliceRadius, float startAngle, float sweepAngle)
+        ChartGeometryCache<Slice>.Lease CreateSlice(float sliceRadius, float startAngle, float sweepAngle)
         {
-            using var pathBuilder = new CanvasPathBuilder(resourceCreator);
-            var startPoint = center + new Vector2(MathF.Cos(startAngle), MathF.Sin(startAngle)) * sliceRadius;
-            pathBuilder.BeginFigure(pie ? center : startPoint);
-            if (pie)
+            return this._paths.Get(new Slice(center, sliceRadius, startAngle, sweepAngle, pie), static (device, slice) =>
             {
-                pathBuilder.AddLine(startPoint);
-            }
+                using var pathBuilder = new CanvasPathBuilder(device);
+                var startPoint = slice.Center + Direction(slice.Start) * slice.Radius;
+                pathBuilder.BeginFigure(slice.Pie ? slice.Center : startPoint);
+                if (slice.Pie)
+                {
+                    pathBuilder.AddLine(startPoint);
+                }
 
-            pathBuilder.AddArc(center, sliceRadius, sliceRadius, startAngle, sweepAngle);
-            pathBuilder.EndFigure(pie ? CanvasFigureLoop.Closed : CanvasFigureLoop.Open);
-            return CanvasGeometry.CreatePath(pathBuilder);
+                pathBuilder.AddArc(slice.Center, slice.Radius, slice.Radius, slice.Start, slice.Sweep);
+                pathBuilder.EndFigure(slice.Pie ? CanvasFigureLoop.Closed : CanvasFigureLoop.Open);
+                return CanvasGeometry.CreatePath(pathBuilder);
+            });
         }
     }
 

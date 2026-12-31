@@ -273,6 +273,7 @@ public sealed partial class DoughnutGraph : LegendChartBase
         this._valueDispatcher = new ChartValueDispatcher(this.DispatcherQueue, this.SetValuesCore);
         this._motion = new ChartMotionPreference(this, this.FinishAnimation);
         this.DefaultStyleKey = typeof(DoughnutGraph);
+        this.RegisterPropertyChangedCallback(ChartRendering.PreferenceProperty, (_, _) => this._canvas?.Invalidate());
         WinUIResourceStrings.ObserveChanges(this, this.UpdateStrings);
         ChartLegend.RegisterCallbacks(this, static (sender, _) => ((DoughnutGraph)sender).RefreshLegend());
         ChartPalette.RegisterCallbacks(this, (_, _) => this.RefreshColors());
@@ -716,6 +717,7 @@ public sealed partial class DoughnutGraph : LegendChartBase
 
         if (this._renderer is not null)
         {
+            this._renderer.Preference = ChartRendering.GetPreference(this);
             this._renderer.SelectionPen = ChartSelection.CanvasPen(this, this._accessibility.HighContrast);
             this._renderer.Selection = ChartSelection.CanvasSelection(this, this._accessibility.HighContrast);
             this._renderer.SelectedIndex = ChartSelection.GetSelectedIndex(this);
