@@ -51,6 +51,48 @@ internal static partial class PackageSmokeTests
 
     internal static async Task RunAsync(MainWindow window, string resultPath)
     {
+        var failure = await RunChecksAsync(window);
+        try
+        {
+            await DetachPagesAsync(window);
+            await WaitForLowPriorityAsync(window.Content);
+
+            // Releases dispatched to the UI thread can make more pages collectible.
+            for (var pass = 0; pass < 2; pass++)
+            {
+                GC.Collect();
+                await Task.Run(GC.WaitForPendingFinalizers);
+                await WaitForLowPriorityAsync(window.Content);
+            }
+        }
+        catch (Exception error)
+        {
+            failure ??= error.ToString();
+        }
+
+        object result = failure is null ? new { Passed = true, Checks } : new { Passed = false, Checks, Error = failure };
+        File.WriteAllText(resultPath, JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
+        if (failure is not null)
+        {
+            Environment.ExitCode = 1;
+        }
+
+        Application.Current.Exit();
+    }
+
+    private static async Task DetachPagesAsync(MainWindow window)
+    {
+        var frame = Descendants(window.Content).OfType<Frame>().Single();
+        frame.BackStack.Clear();
+        frame.ForwardStack.Clear();
+        var page = frame.Content as Page;
+        frame.Content = null;
+        await WaitForAsync(() => page is null || !page.IsLoaded);
+        Assert(frame.Content is null && !frame.CanGoBack && !frame.CanGoForward, "The smoke host unloads its pages before shutdown");
+    }
+
+    private static async Task<string?> RunChecksAsync(MainWindow window)
+    {
         try
         {
             await Task.Delay(300);
@@ -513,18 +555,11 @@ internal static partial class PackageSmokeTests
                 Assert(((Expander)example.FindName("SourceExpander")).IsExpanded, $"{example.Header}: sample source expands");
             }
 
-            File.WriteAllText(
-                resultPath, JsonSerializer.Serialize(new { Passed = true, Checks }, new JsonSerializerOptions { WriteIndented = true }));
-            Application.Current.Exit();
+            return null;
         }
         catch (Exception error)
         {
-            File.WriteAllText(
-                resultPath,
-                JsonSerializer.Serialize(
-                    new { Passed = false, Checks, Error = error.ToString() }, new JsonSerializerOptions { WriteIndented = true }));
-            Environment.ExitCode = 1;
-            Application.Current.Exit();
+            return error.ToString();
         }
     }
 
@@ -2496,16 +2531,15 @@ internal static partial class PackageSmokeTests
     private static Line[] GetReferenceLines(Canvas plot) =>
         plot.Children.OfType<Line>().Where(line => line.Clip is RectangleGeometry).ToArray();
 
-    private static async Task WaitForViewportRenderAsync(LineChart chart)
+    private static async Task WaitForLowPriorityAsync(DependencyObject target)
     {
-        // Queue behind the chart's coalesced viewport render at the same priority.
-        var rendered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        if (!chart.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => rendered.TrySetResult()))
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (!target.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => completion.TrySetResult()))
         {
-            throw new InvalidOperationException("The line chart dispatcher stopped before drawing its viewport.");
+            throw new InvalidOperationException("The dispatcher stopped before processing queued UI work.");
         }
 
-        await rendered.Task.WaitAsync(TimeSpan.FromSeconds(15));
+        await completion.Task.WaitAsync(TimeSpan.FromSeconds(15));
     }
 
     private static void VerifyReferenceLineOptions()
@@ -4818,7 +4852,7 @@ internal static partial class PackageSmokeTests
         Assert(
             ReferenceEquals(budget, numeric.YAxisDefinition.ReferenceItems.Single()), "The budget switch reuses the same reference line");
         numeric.ResetViewport();
-        await WaitForViewportRenderAsync(numeric);
+        await WaitForLowPriorityAsync(numeric);
         Assert(
             numeric.VisibleViewport is null && numeric.Viewport == new LineChartViewport(10, 90),
             "Fitting the plot preserves the requested XAML viewport");
@@ -4926,7 +4960,7 @@ internal static partial class PackageSmokeTests
             && Near(checkpoint.X1, timeFigure.StartPoint.X + timeWidth / 2)
             && Near(checkpoint.X1, checkpoint.X2), "A UTC reference line follows the elapsed time axis and ignores numeric coordinates");
         time.Viewport = new LineChartViewport(start, start.AddMinutes(20));
-        await WaitForViewportRenderAsync(time);
+        await WaitForLowPriorityAsync(time);
         Assert(
             time.VisibleViewport?.End == start.AddMinutes(20) && GetReferenceLines(GetLinePlot(time)).Length == 0,
             "A time reference beyond the viewport vanishes when zooming");
@@ -4942,7 +4976,7 @@ internal static partial class PackageSmokeTests
                 Canvas.GetLeft(milestoneLayer) + Canvas.GetLeft(milestoneMarkers[0]) + milestoneMarkers[0].Points[0].X,
                 timeFigure.StartPoint.X + timeWidth / 4), "Time milestones mark UTC events along the plot edge, including between samples");
         time.Viewport = new LineChartViewport(start.AddMinutes(25), start.AddMinutes(55));
-        await WaitForViewportRenderAsync(time);
+        await WaitForLowPriorityAsync(time);
         Assert(
             GetMilestoneLayer(GetLinePlot(time)) is { } zoomedLayer
             && zoomedLayer.Children.OfType<Polygon>().Count() == 1
