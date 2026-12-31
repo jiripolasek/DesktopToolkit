@@ -231,6 +231,7 @@ public sealed partial class BarChart : CartesianChartBase
     public BarChart()
     {
         this.DefaultStyleKey = typeof(BarChart);
+        this.RegisterPropertyChangedCallback(ChartRendering.PreferenceProperty, (_, _) => this._presenter?.Render());
         WinUIResourceStrings.ObserveChanges(this, () => this._presenter?.Render());
         ChartPalette.RegisterCallbacks(this, this.OnAppearanceChanged);
         ChartAxisAppearance.RegisterCallbacks(this, this.OnAppearanceChanged);

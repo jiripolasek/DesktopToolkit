@@ -29,6 +29,16 @@ internal sealed class FlowChartPresenter
     private int _highlighted = -1;
     private ChartShapeLayer? _ribbonLayer;
     private SankeyRibbonShape[]? _ribbons;
+    private readonly List<Path> _nodePaths = [];
+    private int _nodeCount;
+    private SankeyLayout? _layout;
+    private LayoutKey? _layoutKey;
+    private ChartDataPoint?[] _linkPoints = [];
+    private ChartDataPoint?[] _nodePoints = [];
+    private string? _linkFormat;
+
+    private readonly record struct LayoutKey(
+        SankeyChartData Data, Rect Bounds, double Width, double Spacing, SankeyFeedbackLinkPlacement Placement);
 
     public bool HighContrast => this._accessibility.HighContrast;
 
@@ -110,6 +120,15 @@ internal sealed class FlowChartPresenter
         this._seriesHighlight.ClearMarks();
         this._ribbonAt = null;
         this._highlighted = -1;
+        this._nodeCount = 0;
+        if (this._layoutKey is { } key && (this._owner is not SankeyChart chart || chart.EffectiveData != key.Data
+            || ChartRendering.GetPreference(chart) == ChartRenderingPreference.PreferMemory))
+        {
+            this._layoutKey = null;
+            this._layout = null;
+            this._nodePoints = [];
+            this._linkPoints = [];
+        }
 
         var bounds = new Rect(0, 0, this._plot.ActualWidth, this._plot.ActualHeight);
         this._plot.Clip = new RectangleGeometry { Rect = bounds };
@@ -118,6 +137,7 @@ internal sealed class FlowChartPresenter
             this._draw(this, bounds);
         }
 
+        this._nodePaths.RemoveRange(this._nodeCount, this._nodePaths.Count - this._nodeCount);
         if (this._ribbonLayer is { Host.Parent: null })
         {
             this._ribbons = null;
@@ -166,6 +186,56 @@ internal sealed class FlowChartPresenter
         return new Interior(interior, multiplier.Value);
     }
 
+    public SankeyLayout Layout(SankeyChartData data, Rect bounds, double width, double spacing, SankeyFeedbackLinkPlacement placement)
+    {
+        if (ChartRendering.GetPreference(this._owner) == ChartRenderingPreference.PreferMemory)
+        {
+            return SankeyLayout.Create(data, bounds, width, spacing, placement);
+        }
+
+        var format = WinUIResourceStrings.Get("SankeyLinkFormat");
+        if (this._layoutKey?.Data != data)
+        {
+            this._nodePoints = new ChartDataPoint?[data.Nodes.Count];
+            this._linkPoints = new ChartDataPoint?[data.Links.Count];
+        }
+        else if (format != this._linkFormat)
+        {
+            Array.Clear(this._linkPoints);
+        }
+
+        this._linkFormat = format;
+        var key = new LayoutKey(data, bounds, width, spacing, placement);
+        if (key != this._layoutKey)
+        {
+            this._layout = SankeyLayout.Create(data, bounds, width, spacing, placement);
+            this._layoutKey = key;
+        }
+
+        return this._layout!;
+    }
+
+    public ChartDataPoint LinkPoint(SankeyChartData data, SankeyChartData.IndexedLink edge) =>
+        this._linkPoints.Length == 0 ? data.LinkPoint(edge) : this._linkPoints[edge.Index] ??= data.LinkPoint(edge);
+
+    public ChartDataPoint? NodePoint(SankeyChartData data, int index) =>
+        this._nodePoints.Length == 0 ? data.NodePoint(index) : this._nodePoints[index] ??= data.NodePoint(index);
+
+    [WinRT.DynamicWindowsRuntimeCast(typeof(RectangleGeometry))]
+    public Path PrepareNode(Rect bounds)
+    {
+        if (this._nodeCount == this._nodePaths.Count)
+        {
+            this._nodePaths.Add(new Path { Data = new RectangleGeometry() });
+        }
+
+        var path = this._nodePaths[this._nodeCount++];
+        ((RectangleGeometry)path.Data).Rect = bounds;
+        path.Stroke = null;
+        path.StrokeThickness = 0;
+        return path;
+    }
+
     public SankeyRibbonShape[] PrepareRibbons(int count)
     {
         if (this._ribbonLayer is not null && this._ribbons?.Length == count)
@@ -196,9 +266,15 @@ internal sealed class FlowChartPresenter
         Brush? fadedFill = null,
         ChartDataPoint? point = null,
         bool? selected = null,
-        SankeyRibbonShape? ribbon = null)
+        SankeyRibbonShape? ribbon = null,
+        Path? node = null)
     {
-        var path = ribbon?.Overlay ?? new Path { Data = geometry, Fill = fill };
+        var path = ribbon?.Overlay ?? node ?? new Path { Data = geometry };
+        if (ribbon is null)
+        {
+            path.Fill = fill;
+        }
+
         path.Opacity = opacity;
         var hollow = false;
         Interior? interior = null;

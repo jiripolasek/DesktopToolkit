@@ -24,6 +24,12 @@ internal sealed class BarChartPresenter
     private readonly ChartPixelSnap _pixels;
     private readonly Canvas _selection = new() { IsHitTestVisible = false };
     private readonly List<BarMark> _marks = [];
+    private IReadOnlyList<string>? _measuredCategories;
+    private CategoryFont _categoryFont;
+    private Size _categorySize;
+
+    private readonly record struct CategoryFont(
+        FontFamily Family, double Size, double TextScale, double PixelScale, string Language, FlowDirection Direction);
     private readonly Dictionary<(int Series, int Side), ChartShapeLayer> _layers = [];
     private readonly AccessibilitySettings _accessibility = new();
     private readonly UISettings _uiSettings = new();
@@ -68,7 +74,7 @@ internal sealed class BarChartPresenter
     {
         var selectedIndex = this._inspector.FocusedIndex;
         BarIdentity? selected = selectedIndex >= 0 ? this.GetInspectionIdentity(selectedIndex) : null;
-        var previous = this._marks.ToDictionary(mark => mark.Identity, mark => mark.Visual);
+        var previous = this._marks.ToDictionary(static mark => mark.Identity.VisualKey);
         this._markLabels.Reset();
         this._plot.Children.Clear();
         this._selection.Children.Clear();
@@ -79,6 +85,7 @@ internal sealed class BarChartPresenter
         if (data is null || data.Categories.Count == 0 || data.Series.Count == 0)
         {
             this._layers.Clear();
+            this._measuredCategories = null;
             this.RebuildLegend(null, []);
             this.ClearInspection();
             return;
@@ -470,6 +477,15 @@ internal sealed class BarChartPresenter
 
     private Size MeasureCategories(IReadOnlyList<string> categories)
     {
+        var font = new CategoryFont(this._owner.FontFamily, this._owner.FontSize, this._uiSettings.TextScaleFactor,
+            this._pixels.Scale, this._owner.Language, this._owner.FlowDirection);
+        var retain = categories.Count >= 64 && ChartRendering.GetPreference(this._owner) != ChartRenderingPreference.PreferMemory;
+        if (retain && font == this._categoryFont && this._measuredCategories is { } previous && categories.SequenceEqual(previous))
+        {
+            this._measuredCategories = categories;
+            return this._categorySize;
+        }
+
         // Most labels in dense plots are skipped by the stride calculation.
         var probe = this.OpenLabel(string.Empty);
         var available = new Size(double.PositiveInfinity, double.PositiveInfinity);
@@ -482,6 +498,9 @@ internal sealed class BarChartPresenter
             maximum.Height = Math.Max(maximum.Height, probe.DesiredSize.Height);
         }
 
+        this._measuredCategories = retain ? categories : null;
+        this._categoryFont = font;
+        this._categorySize = maximum;
         return maximum;
     }
 
@@ -518,7 +537,7 @@ internal sealed class BarChartPresenter
         Brush[] brushes,
         bool highContrast,
         bool showBaseline,
-        Dictionary<BarIdentity, Border> previous)
+        Dictionary<BarIdentity, BarMark> previous)
     {
         var stacked = this._owner.Mode is BarChartMode.Stacked or BarChartMode.Stacked100;
         var visible = ChartSeriesVisibility.VisibleIndices(this._owner, brushes.Length);
@@ -588,16 +607,18 @@ internal sealed class BarChartPresenter
             var identity = new BarIdentity(
                 ItemIdentity.Create(this._owner.ItemSourceIdentity, data.CategoryKeys?[segment.Category], segment.Category),
                 ItemIdentity.Create(this._owner.ItemSourceIdentity, series.Key, segment.Series));
-            var bar = previous.GetValueOrDefault(identity) ?? new Border();
-            var rule = highContrast
+            var prior = previous.GetValueOrDefault(identity.VisualKey);
+            var bar = prior?.Visual ?? new Border();
+            var rule = highContrast || compose
                 ? null
                 : ChartPalette.GetAppearanceSelector(this._owner)?.Invoke(
                     new ChartContextValue(
                         series.Name, segment.Value, series, segment.Series, segment.Category, Category: data.Categories[segment.Category]));
             var item = highContrast ? default : series.ItemStyles?[segment.Category];
             var local = ChartAppearance.Resolve(rule, item?.Appearance);
-            var style = ChartAppearance.Resolve(
-                ChartPalette.Resolve(this._owner, series.Appearance).WithSeriesStroke(series.Stroke), local);
+            var style = compose
+                ? ChartAppearance.Empty
+                : ChartAppearance.Resolve(ChartPalette.Resolve(this._owner, series.Appearance).WithSeriesStroke(series.Stroke), local);
             var brush = item?.Fill
                         ?? (local is { Fill: not null } or { FillColor: not null } or { Palette: not null } or { PaletteIndex: not null }
                             ? ChartPalette.ApplyCycleMode(this._owner, style).CreateBrush(
@@ -607,15 +628,30 @@ internal sealed class BarChartPresenter
             var radius = stacked ? Math.Min(cornerRadius, Math.Min(length, thickness) / 2) : 2;
             var startRadius = start != baseline && (!outerOnly || startsStack) ? radius : 0;
             var endRadius = end != baseline && (!outerOnly || endsStack) ? radius : 0;
-            bar.CornerRadius = layout.Horizontal
+            var corners = layout.Horizontal
                 ? new CornerRadius(startRadius, endRadius, endRadius, startRadius)
                 : new CornerRadius(startRadius, startRadius, endRadius, endRadius);
 
-            bar.Width = layout.Horizontal ? length : thickness;
-            bar.Height = layout.Horizontal ? thickness : length;
+            var barWidth = layout.Horizontal ? length : thickness;
+            var barHeight = layout.Horizontal ? thickness : length;
+            if (prior is null || !prior.Corners.Equals(corners))
+            {
+                bar.CornerRadius = corners;
+            }
+
+            if (prior?.Bounds.Width != barWidth)
+            {
+                bar.Width = barWidth;
+            }
+
+            if (prior?.Bounds.Height != barHeight)
+            {
+                bar.Height = barHeight;
+            }
+
             var x = layout.Horizontal ? start : layout.Bounds.Left + offset;
             var y = layout.Horizontal ? layout.Bounds.Top + offset : start;
-            var bounds = new Rect(x, y, bar.Width, bar.Height);
+            var bounds = new Rect(x, y, barWidth, barHeight);
             Brush? interior;
             if (compose)
             {
@@ -628,13 +664,21 @@ internal sealed class BarChartPresenter
                 this.UpdateBarBrushes(bar, brush, highContrast, segment.Series, style, series.Stroke);
                 bar.Opacity = ChartSelection.Opacity(this._owner, segment.Series, this._highlightedLegendSeries);
                 ChartBorder.ApplyPen(bar, highContrast ? null : style.OutlinePen);
-                ChartBorder.Layout(bar, bar.Width, bar.Height);
+                ChartBorder.Layout(bar, barWidth, barHeight);
                 interior = bar.Background;
                 ChartBorder.ApplyOpacity(bar, highContrast ? null : style.FillOpacity);
             }
 
-            Canvas.SetLeft(bar, x);
-            Canvas.SetTop(bar, y);
+            if (prior?.Bounds.X != x)
+            {
+                Canvas.SetLeft(bar, x);
+            }
+
+            if (prior?.Bounds.Y != y)
+            {
+                Canvas.SetTop(bar, y);
+            }
+
             var valueText = this.FormatValue(segment.Value);
             if (segment.Share is double share)
             {
@@ -646,7 +690,12 @@ internal sealed class BarChartPresenter
             var source = this._owner.AutomationFormatter is not null || this._owner.DataLabel?.Formatter is not null
                 ? ChartDataPoint.At(this._owner, segment.Series, segment.Category)
                 : null;
-            AutomationProperties.SetName(bar, this._owner.AutomationFormatter?.Invoke(source!, description) ?? description);
+            var name = this._owner.AutomationFormatter?.Invoke(source!, description) ?? description;
+            if (prior?.Name != name)
+            {
+                AutomationProperties.SetName(bar, name);
+            }
+
             this._plot.Children.Add(bar);
             var labels = this._owner.DataLabel;
             var caption = labels is null
@@ -655,13 +704,16 @@ internal sealed class BarChartPresenter
                     data.Categories[segment.Category],
                     labels.ValueFormat is null ? valueText : ChartInspectorPresenter.FormatValue(segment.Value, labels.ValueFormat),
                     source);
-            this._markLabels.Label(
-                labels, new Rect(x, y, bar.Width, bar.Height), layout.Bounds, caption, style.LabelPosition,
-                fill: highContrast ? null : ChartBorder.Fill(bar));
+            if (labels is not null || style.LabelPosition is > ChartLabelPosition.None)
+            {
+                this._markLabels.Label(
+                    labels, bounds, layout.Bounds, caption, style.LabelPosition, fill: highContrast ? null : ChartBorder.Fill(bar));
+            }
+
             this._marks.Add(
                 new BarMark(
-                    identity, bar, interior, new Rect(x, y, bar.Width, bar.Height), segment.Category, segment.Series, valueText,
-                    description));
+                    identity, bar, interior, bounds, segment.Category, segment.Series, valueText,
+                    description, name, corners));
         }
 
         foreach (var (key, layer) in this._layers)
@@ -871,7 +923,11 @@ internal sealed class BarChartPresenter
         }
     }
 
-    private readonly record struct BarIdentity(ItemIdentity Category, ItemIdentity Series);
+    private readonly record struct BarIdentity(ItemIdentity Category, ItemIdentity Series)
+    {
+        // Unkeyed visuals can be recycled by position. Focus remains scoped to the data snapshot.
+        internal BarIdentity VisualKey => new(this.Category with { Snapshot = null }, this.Series with { Snapshot = null });
+    }
 
     private sealed record BarMark(
         BarIdentity Identity,
@@ -881,7 +937,9 @@ internal sealed class BarChartPresenter
         int Category,
         int Series,
         string ValueText,
-        string Description);
+        string Description,
+        string Name,
+        CornerRadius Corners);
 
     private readonly record struct PlotLayout(
         bool Horizontal,

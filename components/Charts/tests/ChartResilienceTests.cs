@@ -76,6 +76,12 @@ internal static partial class PackageSmokeTests
             Assert(layers.Sum(layer => layer.Shapes.Count) == values.Length, "Signed bars render on both sides of the baseline");
             Assert(plot.Children.OfType<Border>().Count(bar => AutomationProperties.GetName(bar).Length > 0) == values.Length,
                 "Composition bars keep their automation names");
+            var before = plot.Children.OfType<Border>().ToArray();
+            var oldName = AutomationProperties.GetName(before[1]);
+            values[1] = 3;
+            chart.Data = new(categories, [new("Series", values)]);
+            Assert(before.SequenceEqual(plot.Children.OfType<Border>()) && AutomationProperties.GetName(before[1]) != oldName,
+                "Bar value updates reuse named visuals and refresh the changed value");
             var brush = new SolidColorBrush(Microsoft.UI.Colors.Orange);
             chart.Data = new(categories, [new("Series", values, brush)]);
             Assert(plot.Children.OfType<Border>().Count(bar => bar.Background == brush) == values.Length,
@@ -97,7 +103,7 @@ internal static partial class PackageSmokeTests
         var chart = new SankeyChart { Width = 600, Height = 400 };
         var targets = Enumerable.Range(0, 64).Select(i => new SankeyChartNode($"b{i}", $"Target {i}")).ToArray();
         chart.Data = new SankeyChartData([new("a", "Source"), .. targets],
-            targets.Select(node => new SankeyChartLink("a", node.Key, 1)).ToArray());
+            [new("a", "b0", 0), .. targets.Select(node => new SankeyChartLink("a", node.Key, 1))]);
         host.Children.Add(chart);
         try
         {
@@ -108,6 +114,18 @@ internal static partial class PackageSmokeTests
                 .Select(child => Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementChildVisual(child))
                 .OfType<Microsoft.UI.Composition.ShapeVisual>().Single();
             Assert(layer.Shapes.Count == targets.Length, "Sankey draws a Composition path for every solid ribbon");
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var presenter = typeof(SankeyChart).GetField("_presenter", flags)!.GetValue(chart)!;
+            object? Read(string name) => presenter.GetType().GetField(name, flags)!.GetValue(presenter);
+            var layout = Read("_layout");
+            var points = Read("_linkPoints");
+            var node = ((System.Collections.IList)Read("_nodePaths")!)[0];
+            ChartRendering.SetPreference(chart, ChartRenderingPreference.PreferPerformance);
+            Assert(layout is not null && ReferenceEquals(layout, Read("_layout")) && ReferenceEquals(points, Read("_linkPoints"))
+                   && ReferenceEquals(node, ((System.Collections.IList)Read("_nodePaths")!)[0]),
+                "Sankey reuses the layout, node visual and link points across redraws");
+            ChartRendering.SetPreference(chart, ChartRenderingPreference.PreferMemory);
+            Assert(Read("_layout") is null && ((Array)Read("_linkPoints")!).Length == 0, "Sankey releases optional layout state");
             chart.LinkFillMode = SankeyLinkFillMode.Gradient;
             Assert(plot.Children.OfType<Microsoft.UI.Xaml.Shapes.Path>().Count(path => path.Fill is LinearGradientBrush) >= 64,
                 "Sankey restores XAML gradients when the fill mode changes");

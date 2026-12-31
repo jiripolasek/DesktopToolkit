@@ -29,7 +29,7 @@ internal static class SankeyChartRenderer
                            || !inNode && nodes is { Visible: true, Position: ChartLabelPosition.Left or ChartLabelPosition.Right };
         var labelWidth = reserveSides && bounds.Width >= 160 ? Math.Min(130, bounds.Width * 0.19) : 0;
         var gutter = labelWidth + 3;
-        var layout = SankeyLayout.Create(
+        var layout = presenter.Layout(
             data, new Rect(gutter, 4, bounds.Width - 2 * gutter, bounds.Height - 8), owner.NodeWidth, owner.NodeSpacing,
             owner.FeedbackLinkPlacement);
         var fills = data.Nodes.Select((node, index) => presenter.Fill(index, node.Fill, node.Brush, key: node.Key)).ToArray();
@@ -71,7 +71,7 @@ internal static class SankeyChartRenderer
             }
 
             var edge = data.Edges[index];
-            var point = data.LinkPoint(edge);
+            var point = presenter.LinkPoint(data, edge);
             var automatic = edge.Link.Fill is null && edge.Link.Brush is null;
             var fill = automatic
                 ? SankeyLinkBrush.Resolve(modeForLinks, fills, layout, edge, ribbon)
@@ -136,21 +136,22 @@ internal static class SankeyChartRenderer
                                 "SankeyOutflowFormat", ChartInspectorPresenter.FormatValue(outgoing, owner.ValueFormat))));
                 }
 
+                var visual = shapes is null ? null : presenter.PrepareNode(rect);
                 presenter.AddMark(
-                    new RectangleGeometry { Rect = rect }, rect, fill, new ChartInspectionItem(new Point(rect.Right, middle), rows),
-                    new ChartContextValue(node.Label, value, node), series: index, point: data.NodePoint(index),
-                    selected: selectedNodes.Count == 0 ? null : selectedNodes.Contains(node.Key));
+                    visual?.Data ?? new RectangleGeometry { Rect = rect }, rect, fill, new ChartInspectionItem(new Point(rect.Right, middle), rows),
+                    new ChartContextValue(node.Label, value, node), series: index, point: presenter.NodePoint(data, index),
+                    selected: selectedNodes.Count == 0 ? null : selectedNodes.Contains(node.Key), node: visual);
                 if (nodes is { Visible: true } && (inNode || nodes.Position != ChartLabelPosition.Auto))
                 {
                     presenter.AddDataLabel(
                         nodes, rect, bounds,
-                        nodes.Format(node.Label, value, owner.ValueFormat, nodes.Formatter is null ? null : data.NodePoint(index)), fill,
+                        nodes.Format(node.Label, value, owner.ValueFormat, nodes.Formatter is null ? null : presenter.NodePoint(data, index)), fill,
                         inside: inNode);
                 }
                 else if ((inside || labelWidth > 0) && rect.Height >= fontSize * 1.4 * lines)
                 {
                     var caption = nodes?.Format(
-                                      node.Label, value, owner.ValueFormat, nodes.Formatter is null ? null : data.NodePoint(index))
+                                      node.Label, value, owner.ValueFormat, nodes.Formatter is null ? null : presenter.NodePoint(data, index))
                                   ?? node.Label;
                     if (inside && data.Layers.Length == 1)
                     {
@@ -204,7 +205,7 @@ internal static class SankeyChartRenderer
                     presenter.AddDataLabel(
                         links, new Rect(anchor.X, anchor.Y, 0, 0), bounds,
                         links.Format(
-                            name, edge.Link.Value, owner.ValueFormat, links.Formatter is null ? null : data.LinkPoint(edge)), null);
+                            name, edge.Link.Value, owner.ValueFormat, links.Formatter is null ? null : presenter.LinkPoint(data, edge)), null);
                 }
             }
         }
